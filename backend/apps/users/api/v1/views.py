@@ -7,8 +7,8 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from apps.collection.services import erase_owner_data
+from apps.users.api.v1.serializers import UserSerializer
 from apps.users.models import User
-from apps.users.serializers import UserSerializer
 
 
 @extend_schema(tags=["users"])

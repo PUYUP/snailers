@@ -12,9 +12,11 @@ from typing import Any
 
 from django.conf import settings
 from django.http import HttpRequest
+from django.shortcuts import get_object_or_404
 from django.urls import reverse
 
 from apps.collection.models import Item, Lot, Usage
+from apps.core.media import signed_url
 
 
 def is_shared(item: Item) -> bool:
@@ -53,3 +55,51 @@ def visible_materials(creation: Item) -> tuple[list[Usage], int]:
     )
     shown = [u for u in usages if is_shared(u.material)]
     return shown, len(usages) - len(shown)
+
+
+def public_item(item: Item, request: HttpRequest) -> dict[str, Any]:
+    materials, hidden = visible_materials(item) if item.kind == Item.Kind.CREATION else ([], 0)
+    return {
+        "id": item.id,
+        "kind": item.kind,
+        "name": item.name,
+        "description": item.description,
+        "unit": item.unit,
+        "tags": sorted(tag.name for tag in item.tags.all()),
+        "owner_name": item.owner.name or "A collector",
+        "photos": [
+            {
+                "image": signed_url(photo.image, request),
+                "thumbnail": signed_url(photo.thumbnail or photo.image, request),
+                "caption": photo.caption,
+            }
+            for photo in item.photos.all()
+        ],
+        "purchases": [shared_lot(lot, item.shared_acquisition_fields) for lot in item.lots.all()]
+        if item.shared_acquisition_fields
+        else [],
+        "materials": [
+            {
+                "name": usage.material.name,
+                "kind": usage.material.kind,
+                "part_name": usage.part.name if usage.part else None,
+                "quantity": usage.quantity,
+                "share_url": share_url(usage.material, request),
+            }
+            for usage in materials
+        ],
+        "hidden_materials": hidden,
+        "created_at": item.created_at,
+    }
+
+
+def shared_item_or_404(pk: Any) -> Item:
+    items = Item.objects.select_related("owner").prefetch_related(  # type: ignore[misc]
+        "photos", "lots", "tags"
+    )  # django-stubs doesn't know taggit's manager; taggit supports prefetching it.
+    return get_object_or_404(
+        items,
+        pk=pk,
+        archived_at__isnull=True,
+        visibility__in=[Item.Visibility.UNLISTED, Item.Visibility.PUBLIC],
+    )

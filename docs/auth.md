@@ -23,6 +23,6 @@ Alur di app (`ResetPasswordPage`, route `/reset-password`, link "Forgot password
    (`ACCOUNT_LOGIN_ON_PASSWORD_RESET = True`).
 
 allauth 65.22 error 500 di langkah 2/3 untuk email yang tidak terdaftar. Ini ditambal oleh
-`apps/users/auth_views.py` (dipasang sebelum URL allauth di `config/urls.py`); cek lagi saat upgrade allauth.
+`apps/users/api/auth_views.py` (dipasang sebelum URL allauth di `config/urls.py`); cek lagi saat upgrade allauth.
 
 Spec auth: `openapi/auth.yaml`, dan di dev bisa dibuka di http://localhost:8000/_allauth/openapi.html.

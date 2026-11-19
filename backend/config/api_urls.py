@@ -1,43 +1,51 @@
 """
 Versioned REST API routing (DRF NamespaceVersioning).
 
-Every version is mounted at `api/<version>/` under the URL namespace `<version>`; DRF reads
-`request.version` from that namespace. Rules:
+Each app keeps its REST API in `apps/<app>/api/`:
+
+    api/urls.py        VERSIONS = {"v1": "apps.<app>.api.v1.urls", ...}
+    api/v1/urls.py     URL patterns of v1 (with that version's views, serializers, ...)
+    api/v2/urls.py     ...
+
+Every published version is mounted at `api/<version>/` under the URL namespace
+`<version>`; DRF reads `request.version` from that namespace. Rules:
 
 - Versions are immutable contracts for installed mobile builds. Additive, backward
   compatible changes (new endpoints, new response fields) go into the current version.
-- A breaking change gets a new version. Start it as a copy of the previous one and swap
-  only what changes, e.g.
-
-      V2 = [
-          path("users/", include("apps.users.urls_v2")),  # changed
-          *[p for p in V1 if p is not USERS],            # everything else unchanged
-      ]
-
-  or keep one urls module and branch in the view on `self.request.version`.
-- Register the version in VERSIONS below *and* in REST_FRAMEWORK["ALLOWED_VERSIONS"]
-  (a test enforces they match), then run `make sync`: openapi/api.<version>.yaml and its
-  Dart client are generated automatically.
+- A breaking change gets a new version: add `api/v2/` to the apps that change (start
+  from a copy of v1), point `"v2"` of the other apps at their v1 module, then add "v2"
+  to PUBLISHED below *and* to REST_FRAMEWORK["ALLOWED_VERSIONS"] (a test enforces they
+  match) and run `make sync`: openapi/api.v2.yaml and its Dart client are generated.
 - Always build URLs with `rest_framework.reverse.reverse("users:me", request=request)`:
   it resolves within the caller's version namespace.
 """
+
+from importlib import import_module
 
 from django.conf import settings
 from django.urls import URLPattern, URLResolver, include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
-USERS = path("users/", include("apps.users.urls"))
-COLLECTION = path("collection/", include("apps.collection.urls"))
-PUBLIC = path("public/", include("apps.collection.public_urls"))
+# Apps with a REST API (`apps/<app>/api/urls.py`), and the versions this deployment serves.
+API_APPS = ("apps.users", "apps.collection")
+PUBLISHED = ("v1",)
 
-V1: list[URLPattern | URLResolver] = [
-    USERS,
-    COLLECTION,
-    PUBLIC,
-]
+
+def app_versions(app: str) -> dict[str, str]:
+    """`VERSIONS` of an app's `api/urls.py`: version -> URL module."""
+    return import_module(f"{app}.api.urls").VERSIONS
+
+
+def _routes(version: str) -> list[URLPattern | URLResolver]:
+    return [
+        path("", include(app_versions(app)[version]))
+        for app in API_APPS
+        if version in app_versions(app)
+    ]
+
 
 VERSIONS: dict[str, list[URLPattern | URLResolver]] = {
-    "v1": V1,
+    version: _routes(version) for version in PUBLISHED
 }
 
 

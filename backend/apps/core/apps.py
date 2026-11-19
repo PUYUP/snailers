@@ -11,4 +11,4 @@ class CoreConfig(AppConfig):
         import cryptography.hazmat.primitives.serialization  # noqa: F401
 
         # Register drf-spectacular extensions (auth schemes etc.).
-        from apps.core import schema  # noqa: F401
+        from apps.core.api import schema  # noqa: F401

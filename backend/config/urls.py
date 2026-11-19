@@ -3,9 +3,9 @@ from django.conf import settings
 from django.contrib import admin
 from django.urls import URLPattern, URLResolver, include, path
 
-from apps.collection.public_views import public_item_page
+from apps.collection.views import public_item_page
 from apps.core.media import protected_media
-from apps.users.auth_views import ResetPasswordView
+from apps.users.api.auth_views import ResetPasswordView
 
 urlpatterns: list[URLPattern | URLResolver] = [
     # Overrides one allauth endpoint; must come before the include below.

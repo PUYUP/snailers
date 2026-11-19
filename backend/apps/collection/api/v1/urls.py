@@ -1,6 +1,9 @@
+"""Collection REST API v1: /api/v1/collection/... (owner) and /api/v1/public/... (anyone)."""
+
+from django.urls import include, path
 from rest_framework.routers import SimpleRouter
 
-from apps.collection import views
+from apps.collection.api.v1 import public_views, views
 
 app_name = "collection"
 
@@ -12,4 +15,7 @@ router.register("photos", views.PhotoViewSet, basename="photo")
 router.register("usages", views.UsageViewSet, basename="usage")
 router.register("tags", views.TagViewSet, basename="tag")
 
-urlpatterns = router.urls
+urlpatterns = [
+    path("collection/", include(router.urls)),
+    path("public/items/<uuid:pk>/", public_views.PublicItemView.as_view(), name="public-item"),
+]

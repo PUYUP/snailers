@@ -5,7 +5,7 @@ import yaml
 from django.conf import settings
 from rest_framework.reverse import reverse
 
-from config.api_urls import VERSIONS
+from config.api_urls import API_APPS, VERSIONS, app_versions
 from tests.test_users import _bearer
 
 SWAGGER_PARSER = (
@@ -39,3 +39,10 @@ def test_every_version_has_a_dart_client():
         key = f"api_{version}"
         assert key in inputs, f"add `{key}` to {SWAGGER_PARSER.name}"
         assert inputs[key]["schema_path"].endswith(f"openapi/api.{version}.yaml")
+
+
+def test_apps_only_declare_published_versions():
+    """An app's `api/urls.py` version that isn't published would silently never be served."""
+    for app in API_APPS:
+        unpublished = set(app_versions(app)) - set(VERSIONS)
+        assert not unpublished, f"{app}.api.urls declares {unpublished}; add to PUBLISHED"

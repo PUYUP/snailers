@@ -41,12 +41,30 @@ App versi lama tetap terpasang di HP user berbulan-bulan, jadi:
 
 Memakai DRF [`NamespaceVersioning`](https://www.django-rest-framework.org/api-guide/versioning/#namespaceversioning):
 URL `/api/v1/...` di-mount dengan namespace `v1`, dan DRF mengisi `request.version = "v1"` dari situ.
-Semua versi didaftarkan di satu tempat, [backend/config/api_urls.py](../backend/config/api_urls.py).
+
+**Semua REST API ada di folder `api/` milik tiap app**, satu sub-folder per versi:
+
+```
+apps/<app>/api/
+├── urls.py        VERSIONS = {"v1": "apps.<app>.api.v1.urls", ...}
+├── v1/
+│   ├── urls.py    URL v1 app ini
+│   ├── views.py
+│   └── serializers.py
+└── v2/            (saat ada breaking change)
+```
+
+[backend/config/api_urls.py](../backend/config/api_urls.py) merangkai `api/urls.py` dari setiap app
+di `API_APPS` untuk tiap versi di `PUBLISHED`. Infrastruktur bersama (pagination, hook skema) ada
+di `apps/core/api/`. Halaman web biasa (mis. halaman share `/s/<id>/`, health check) bukan REST
+API dan tetap di luar `api/`.
 
 | | v1 (sekarang) | Menambah v2 |
 |---|---|---|
 | URL | `/api/v1/` | `/api/v2/` |
-| Registry backend | `VERSIONS = {"v1": V1}` | tambah `"v2": V2` + `ALLOWED_VERSIONS` |
+| Kode | `apps/<app>/api/v1/` | `apps/<app>/api/v2/` hanya untuk app yang berubah (mulai dari salinan v1) |
+| Registry app | `api/urls.py`: `"v1": "apps.<app>.api.v1.urls"` | tambah `"v2"`; app yang tidak berubah menunjuk ke modul v1-nya |
+| Registry backend | `PUBLISHED = ("v1",)` | tambah `"v2"` + `ALLOWED_VERSIONS` |
 | Spec | `openapi/api.v1.yaml` | `openapi/api.v2.yaml` (otomatis via `make sync`) |
 | Client Dart | `package:snailstamp_api/api_v1.dart` → `SnailstampApiV1` | input `api_v2` di `swagger_parser.yaml` + `lib/api_v2.dart` |
 
@@ -56,7 +74,8 @@ Semua versi didaftarkan di satu tempat, [backend/config/api_urls.py](../backend/
   dengan `self.request.version` (misalnya di `get_serializer_class`).
 - Membuat URL di backend: `rest_framework.reverse.reverse("users:me", request=request)`, yang
   otomatis tetap berada di versi pemanggil.
-- Guard: test gagal kalau `VERSIONS` ≠ `ALLOWED_VERSIONS`, atau kalau ada versi tanpa client Dart.
+- Guard: test gagal kalau `VERSIONS` ≠ `ALLOWED_VERSIONS`, kalau ada versi tanpa client Dart,
+  atau kalau `api/urls.py` sebuah app mendaftarkan versi yang tidak di-`PUBLISHED`.
   CI gagal kalau sebuah versi dihapus atau mengalami breaking change.
 
 ## Memakai client di Flutter

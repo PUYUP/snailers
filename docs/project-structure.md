@@ -8,9 +8,12 @@ dan client Dart **di-generate** dari file itu, bukan ditulis tangan.
 .
 ├── backend/                     Django project (uv, Python 3.14)
 │   ├── config/settings/         base · local · test · production
-│   ├── apps/core/               base models, pagination, health, email via Celery, export spec
-│   ├── apps/users/              custom User (email-only, UUIDv7), /api/v1/users/me/
-│   ├── apps/collection/         koleksi: item, stok, pemakaian, ledger (docs/collection.md)
+│   ├── apps/core/               base models, health, email via Celery, media, export spec;
+│   │                            api/: pagination + hook skema bersama
+│   ├── apps/users/              custom User (email-only, UUIDv7); api/v1/: /api/v1/users/...
+│   ├── apps/collection/         koleksi: item, stok, pemakaian, ledger (docs/collection.md);
+│   │                            api/v1/: /api/v1/collection/... + /api/v1/public/...
+│   │   (setiap app: REST API di api/<versi>/, didaftarkan di api/urls.py; lihat api-contract.md)
 │   ├── deploy/                  ← SATU-SATUNYA yang dikirim ke server (compose, Caddy, deploy.sh)
 │   └── tests/
 ├── openapi/                     ← KONTRAK (di-generate, di-commit, di-review di PR)

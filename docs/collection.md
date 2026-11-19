@@ -1,6 +1,7 @@
 # Koleksi (Collection)
 
-Backend: `backend/apps/collection/`. Semua penulisan data lewat `services.py`, yang menulis
+Backend: `backend/apps/collection/` (REST API di `api/v1/`, halaman share di `views.py`, aturan
+berbagi di `sharing.py`). Semua penulisan data lewat `services.py`, yang menulis
 perubahan, pergerakan stok, dan catatan ledger dalam **satu transaksi**.
 
 ## Model
@@ -137,7 +138,7 @@ dari server yang belum dikenal app tampil apa adanya, tidak crash.
 
 **Kontrak API untuk client:** objek bersarang yang bisa `null` tidak dipakai di respons,
 karena client Dart hasil generate tidak bisa mem-parse `null` di sana. Hook skema
-(`apps/core/schema.py`) menggagalkan `make schema` kalau ada; pakai field skalar nullable
+(`apps/core/api/schema.py`) menggagalkan `make schema` kalau ada; pakai field skalar nullable
 (contoh: `Usage.reversed_at` + `reversal_note`, bukan objek `reversal`).
 
 **Uji ujung ke ujung:** `make smoke` (butuh `make up` + `make dev`) menjalankan alur lengkap

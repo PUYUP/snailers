@@ -122,7 +122,7 @@ def test_password_reset_wrong_codes_end_the_flow(api_client, user):
 
 @pytest.mark.django_db
 def test_password_reset_unknown_email_is_indistinguishable(api_client):
-    # allauth 65.22 answers 500 here; apps.users.auth_views.ResetPasswordView fixes it.
+    # allauth 65.22 answers 500 here; apps.users.api.auth_views.ResetPasswordView fixes it.
     headers = {"X-Session-Token": _start_password_reset(api_client, "nobody@example.com")}
     response = api_client.get(
         f"{AUTH}/auth/password/reset", headers={**headers, "X-Password-Reset-Key": "XXXX-XXXX"}
