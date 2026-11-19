@@ -6,8 +6,9 @@ import 'package:snailstamp/src/app.dart';
 import 'package:snailstamp/src/features/auth/application/auth_controller.dart';
 import 'package:snailstamp/src/features/auth/data/auth_repository.dart';
 import 'package:snailstamp/src/features/auth/presentation/auth_ui.dart';
-import 'package:snailstamp/src/features/profile/presentation/home_page.dart';
-import 'package:snailstamp_api/api_v1.dart';
+import 'package:snailstamp/src/features/collection/application/collection_providers.dart';
+
+import 'support/fake_collection.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -24,8 +25,8 @@ void main() {
       ProviderScope(
         overrides: [
           authRepositoryProvider.overrideWithValue(repository),
-          // The home page would call the real API; fail fast instead (no endless spinner).
-          meProvider.overrideWith((ref) => Future<User>.error(StateError('offline'))),
+          // Signed-in users land on the collection: give it an empty one.
+          collectionApiProvider.overrideWithValue(emptyCollection()),
         ],
         child: const SnailstampApp(),
       ),
@@ -179,7 +180,7 @@ void main() {
       verify(() => repository.requestPasswordReset('a@example.com')).called(1);
       verify(() => repository.confirmPasswordResetCode('BCDF-GHJK')).called(1);
       verify(() => repository.resetPassword('N3w-snail-pw!')).called(1);
-      expect(find.widgetWithText(AppBar, 'snailstamp'), findsOneWidget);
+      expect(find.text('Your collection starts here'), findsOneWidget);
     });
 
     testWidgets('returns to sign in when the server wants a fresh sign-in', (tester) async {

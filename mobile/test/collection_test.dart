@@ -1,0 +1,274 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:snailstamp/src/features/collection/application/collection_providers.dart';
+import 'package:snailstamp/src/features/collection/presentation/collection_page.dart';
+import 'package:snailstamp/src/features/collection/presentation/item_detail_page.dart';
+import 'package:snailstamp/src/features/collection/presentation/item_form_page.dart';
+import 'package:snailstamp/src/features/collection/presentation/labels.dart';
+import 'package:snailstamp/src/theme/app_theme.dart';
+import 'package:snailstamp_api/api_v1.dart';
+
+import 'support/fake_collection.dart';
+
+const sheetId = '01900000-0000-7000-8000-000000000001';
+const journalId = '01900000-0000-7000-8000-000000000002';
+
+final sheet = itemJson(
+  id: sheetId,
+  name: 'Cats & Friends',
+  unit: 'sheet',
+  parts: [
+    partJson(id: '01900000-0000-7000-8000-0000000000c1', name: 'Cat', quantity: 5),
+    partJson(id: '01900000-0000-7000-8000-0000000000d1', name: 'Dog', perUnit: 2, quantity: 10),
+  ],
+);
+
+Map<String, Object?> usageJson({String? reversedAt}) => {
+  'id': '01900000-0000-7000-8000-0000000000e1',
+  'creation': {'id': journalId, 'name': 'Tuesday night', 'kind': 'creation'},
+  'material': {'id': sheetId, 'name': 'Cats & Friends', 'kind': 'consumable'},
+  'part_id': '01900000-0000-7000-8000-0000000000c1',
+  'part_name': 'Cat',
+  'quantity': 2,
+  'lots': <Object>[],
+  'note': '',
+  'occurred_at': '2026-11-19T20:00:00Z',
+  'recorded_at': '2026-11-19T20:00:00Z',
+  'reversed_at': reversedAt,
+  'reversal_note': reversedAt == null ? null : 'peeled off',
+};
+
+Future<void> pump(WidgetTester tester, MockCollectionClient api, Widget page) async {
+  tester.view
+    ..physicalSize = const Size(1206, 2622)
+    ..devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [collectionApiProvider.overrideWithValue(api)],
+      child: MaterialApp(theme: AppTheme.light(), home: page),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  setUpAll(() {
+    registerFallbackValue(const UsageReverseRequest());
+  });
+
+  group('collection grid', () {
+    testWidgets('shows what is left of each item', (tester) async {
+      final api = emptyCollection(
+        items: [
+          sheet,
+          itemJson(
+            id: '01900000-0000-7000-8000-000000000003',
+            kind: 'durable',
+            name: 'Black pen',
+            status: 'used_up',
+          ),
+          itemJson(id: journalId, kind: 'creation', name: 'Tuesday night'),
+        ],
+      );
+      await pump(tester, api, const CollectionPage());
+
+      expect(find.text('Cat 5 · Dog 10'), findsOneWidget);
+      expect(find.text('Used up'), findsOneWidget);
+      expect(find.text('Creation'), findsOneWidget);
+    });
+
+    testWidgets('an empty collection invites you to start', (tester) async {
+      await pump(tester, emptyCollection(), const CollectionPage());
+      expect(find.text('Your collection starts here'), findsOneWidget);
+    });
+
+    testWidgets('kind chips filter on the server', (tester) async {
+      final api = emptyCollection();
+      await pump(tester, api, const CollectionPage());
+
+      final creations = find.widgetWithText(ChoiceChip, 'Creations');
+      await tester.ensureVisible(creations);
+      await tester.pumpAndSettle();
+      await tester.tap(creations);
+      await tester.pumpAndSettle();
+
+      verify(
+        () => api.collectionItemsList(
+          cursor: any(named: 'cursor'),
+          pageSize: any(named: 'pageSize'),
+          kind: CollectionItemsListKind.creation,
+          tag: any(named: 'tag'),
+          q: any(named: 'q'),
+        ),
+      ).called(1);
+      expect(find.text('Nothing matches'), findsOneWidget);
+    });
+  });
+
+  group('item detail', () {
+    testWidgets('a sticker sheet shows stock per design and its purchases', (tester) async {
+      final api = emptyCollection();
+      when(() => api.collectionItemsRetrieve(id: sheetId)).thenAnswer(
+        (_) async => ItemDetail.fromJson(
+          detailJson(
+            sheet,
+            lots: [
+              {
+                'id': '01900000-0000-7000-8000-0000000000f1',
+                'units': 3,
+                'acquired_on': '2026-11-12',
+                'unit_price': '15000.00',
+                'currency': 'IDR',
+                'place': 'Toko A',
+                'place_url': '',
+                'reason': 'cute, for my cat journal',
+                'notes': '',
+                'created_at': '2026-11-12T10:00:00Z',
+              },
+            ],
+          ),
+        ),
+      );
+      when(
+        () => api.collectionItemsUsedInList(
+          id: sheetId,
+          pageSize: any(named: 'pageSize'),
+        ),
+      ).thenAnswer(
+        (_) async =>
+            PaginatedUsageList(next: null, previous: null, results: [Usage.fromJson(usageJson())]),
+      );
+
+      await pump(tester, api, const ItemDetailPage(itemId: sheetId));
+
+      expect(find.text('Cats & Friends'), findsOneWidget);
+      expect(find.text('Cat'), findsOneWidget);
+      expect(find.text('10'), findsOneWidget);
+      // Used in: the creation and how much went into it.
+      await tester.scrollUntilVisible(find.text('Tuesday night'), 200);
+      expect(find.textContaining('2 × Cat'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('3 sheets · IDR 15,000 each · Toko A'), 200);
+      expect(find.text('3 sheets · IDR 15,000 each · Toko A'), findsOneWidget);
+      expect(find.textContaining('“cute, for my cat journal”'), findsOneWidget);
+    });
+
+    testWidgets('a used material can be taken back', (tester) async {
+      final api = emptyCollection();
+      when(() => api.collectionItemsRetrieve(id: journalId)).thenAnswer(
+        (_) async => ItemDetail.fromJson(
+          detailJson(itemJson(id: journalId, kind: 'creation', name: 'Tuesday night')),
+        ),
+      );
+      when(
+        () => api.collectionItemsMaterialsList(
+          id: journalId,
+          pageSize: any(named: 'pageSize'),
+        ),
+      ).thenAnswer(
+        (_) async =>
+            PaginatedUsageList(next: null, previous: null, results: [Usage.fromJson(usageJson())]),
+      );
+      when(
+        () => api.collectionItemsUsedInList(
+          id: journalId,
+          pageSize: any(named: 'pageSize'),
+        ),
+      ).thenAnswer((_) async => const PaginatedUsageList(next: null, previous: null, results: []));
+      when(
+        () => api.collectionUsagesReverseCreate(
+          id: any(named: 'id'),
+          body: any(named: 'body'),
+        ),
+      ).thenAnswer((_) async => Usage.fromJson(usageJson(reversedAt: '2026-11-19T21:00:00Z')));
+
+      await pump(tester, api, const ItemDetailPage(itemId: journalId));
+      expect(find.text('Cats & Friends'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Take back'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'peeled off');
+      await tester.tap(find.widgetWithText(TextButton, 'Take back'));
+      await tester.pumpAndSettle();
+
+      final captured = verify(
+        () => api.collectionUsagesReverseCreate(
+          id: '01900000-0000-7000-8000-0000000000e1',
+          body: captureAny(named: 'body'),
+        ),
+      ).captured;
+      expect((captured.single as UsageReverseRequest).note, 'peeled off');
+    });
+  });
+
+  group('wording', () {
+    test('prices are grouped, cents only when present', () {
+      expect(formatPrice('15000.00', 'IDR'), 'IDR 15,000');
+      expect(formatPrice('1234567.5', 'USD'), 'USD 1,234,567.50');
+      expect(formatPrice(null, 'IDR'), '');
+    });
+
+    test('hashtags are parsed loosely', () {
+      expect(parseTags('#Washi, cat  #CAT ##'), ['washi', 'cat']);
+    });
+
+    test('history entries read as sentences', () {
+      ItemEvent event(String type, Map<String, Object?> payload) => ItemEvent.fromJson({
+        'id': '01900000-0000-7000-8000-000000000099',
+        'type': type,
+        'payload': payload,
+        'occurred_at': '2026-11-19T20:00:00Z',
+        'recorded_at': '2026-11-19T20:00:00Z',
+      });
+
+      expect(
+        describeEvent(
+          event('updated', {
+            'changes': {
+              'name': {'old': 'Cats', 'new': 'Cats vol.1'},
+              'status': {'old': 'active', 'new': 'used_up'},
+            },
+          }),
+        ),
+        'Renamed from “Cats” to “Cats vol.1”\nMarked as used up',
+      );
+      expect(
+        describeEvent(
+          event('used', {
+            'part': 'Cat',
+            'quantity': 2,
+            'creation': {'id': journalId, 'name': 'Tuesday night'},
+          }),
+        ),
+        'Used 2 × Cat in “Tuesday night”',
+      );
+      expect(
+        describeEvent(
+          event('acquired', {
+            'units': 3,
+            'place': 'Toko A',
+            'unit_price': '15000.00',
+            'currency': 'IDR',
+          }),
+        ),
+        'Bought 3 at Toko A for IDR 15,000 each',
+      );
+      // A type this build doesn't know yet still reads as something.
+      expect(describeEvent(event('gifted_away', {})), 'gifted away');
+    });
+
+    test('stock summary', () {
+      expect(stockSummary(Item.fromJson(sheet)), 'Cat 5 · Dog 10');
+      expect(
+        stockSummary(Item.fromJson(itemJson(unit: 'roll', parts: [partJson(quantity: 1)]))),
+        '1 roll',
+      );
+      expect(
+        stockSummary(Item.fromJson(itemJson(unit: 'sheet', parts: [partJson(quantity: 4)]))),
+        '4 sheets',
+      );
+    });
+  });
+}

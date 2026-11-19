@@ -5,41 +5,9 @@ import 'dart:convert' as convert;
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken, FormData, MultipartFile;
 
 import 'models/adjustment_request.dart' as models show AdjustmentRequest;
-import 'models/collection_items_history_list_kind.dart'
-    as models
-    show CollectionItemsHistoryListKind;
-import 'models/collection_items_history_list_status.dart'
-    as models
-    show CollectionItemsHistoryListStatus;
-import 'models/collection_items_history_list_visibility.dart'
-    as models
-    show CollectionItemsHistoryListVisibility;
 import 'models/collection_items_list_kind.dart' as models show CollectionItemsListKind;
 import 'models/collection_items_list_status.dart' as models show CollectionItemsListStatus;
 import 'models/collection_items_list_visibility.dart' as models show CollectionItemsListVisibility;
-import 'models/collection_items_lots_list_kind.dart' as models show CollectionItemsLotsListKind;
-import 'models/collection_items_lots_list_status.dart' as models show CollectionItemsLotsListStatus;
-import 'models/collection_items_lots_list_visibility.dart'
-    as models
-    show CollectionItemsLotsListVisibility;
-import 'models/collection_items_materials_list_kind.dart'
-    as models
-    show CollectionItemsMaterialsListKind;
-import 'models/collection_items_materials_list_status.dart'
-    as models
-    show CollectionItemsMaterialsListStatus;
-import 'models/collection_items_materials_list_visibility.dart'
-    as models
-    show CollectionItemsMaterialsListVisibility;
-import 'models/collection_items_used_in_list_kind.dart'
-    as models
-    show CollectionItemsUsedInListKind;
-import 'models/collection_items_used_in_list_status.dart'
-    as models
-    show CollectionItemsUsedInListStatus;
-import 'models/collection_items_used_in_list_visibility.dart'
-    as models
-    show CollectionItemsUsedInListVisibility;
 import 'models/item_create_request.dart' as models show ItemCreateRequest;
 import 'models/item_detail.dart' as models show ItemDetail;
 import 'models/item_part.dart' as models show ItemPart;
@@ -325,39 +293,14 @@ class CollectionClient {
     CancelToken? cancelToken,
     Options? options,
 
-    /// Archived items (default: only unarchived)
-    bool? archived,
-
     /// The pagination cursor value.
     String? cursor,
 
     /// A UUID string identifying this item.
     required String id,
 
-    /// * `consumable` - Consumable
-    /// * `durable` - Durable
-    /// * `creation` - Creation
-    models.CollectionItemsHistoryListKind? kind,
-
     /// Number of results to return per page.
     int? pageSize,
-
-    /// Search name and description
-    String? q,
-
-    /// * `active` - Active
-    /// * `used_up` - Used Up
-    /// * `broken` - Broken
-    /// * `lost` - Lost
-    models.CollectionItemsHistoryListStatus? status,
-
-    /// Hashtag, with or without '#'
-    String? tag,
-
-    /// * `private` - Private
-    /// * `unlisted` - Unlisted
-    /// * `public` - Public
-    models.CollectionItemsHistoryListVisibility? visibility,
   }) async {
     if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
       throw ArgumentError('Invalid path segment.');
@@ -373,14 +316,8 @@ class CollectionClient {
       "/api/v1/collection/items/" + Uri.encodeComponent(id) + "/history/",
       options: _options,
       queryParameters: <String, Object?>{
-        if (archived != null) "archived": archived,
         if (cursor != null) "cursor": cursor,
-        if (kind != null) "kind": kind.toJson(),
         if (pageSize != null) "page_size": pageSize,
-        if (q != null) "q": q,
-        if (status != null) "status": status.toJson(),
-        if (tag != null) "tag": tag,
-        if (visibility != null) "visibility": visibility.toJson(),
       },
       cancelToken: cancelToken,
     );
@@ -405,33 +342,8 @@ class CollectionClient {
     CancelToken? cancelToken,
     Options? options,
 
-    /// Archived items (default: only unarchived)
-    bool? archived,
-
     /// A UUID string identifying this item.
     required String id,
-
-    /// * `consumable` - Consumable
-    /// * `durable` - Durable
-    /// * `creation` - Creation
-    models.CollectionItemsLotsListKind? kind,
-
-    /// Search name and description
-    String? q,
-
-    /// * `active` - Active
-    /// * `used_up` - Used Up
-    /// * `broken` - Broken
-    /// * `lost` - Lost
-    models.CollectionItemsLotsListStatus? status,
-
-    /// Hashtag, with or without '#'
-    String? tag,
-
-    /// * `private` - Private
-    /// * `unlisted` - Unlisted
-    /// * `public` - Public
-    models.CollectionItemsLotsListVisibility? visibility,
   }) async {
     if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
       throw ArgumentError('Invalid path segment.');
@@ -446,14 +358,6 @@ class CollectionClient {
     final response = await _transport.request<dynamic>(
       "/api/v1/collection/items/" + Uri.encodeComponent(id) + "/lots/",
       options: _options,
-      queryParameters: <String, Object?>{
-        if (archived != null) "archived": archived,
-        if (kind != null) "kind": kind.toJson(),
-        if (q != null) "q": q,
-        if (status != null) "status": status.toJson(),
-        if (tag != null) "tag": tag,
-        if (visibility != null) "visibility": visibility.toJson(),
-      },
       cancelToken: cancelToken,
     );
     return (response.data as List<Object?>)
@@ -525,39 +429,14 @@ class CollectionClient {
     CancelToken? cancelToken,
     Options? options,
 
-    /// Archived items (default: only unarchived)
-    bool? archived,
-
     /// The pagination cursor value.
     String? cursor,
 
     /// A UUID string identifying this item.
     required String id,
 
-    /// * `consumable` - Consumable
-    /// * `durable` - Durable
-    /// * `creation` - Creation
-    models.CollectionItemsMaterialsListKind? kind,
-
     /// Number of results to return per page.
     int? pageSize,
-
-    /// Search name and description
-    String? q,
-
-    /// * `active` - Active
-    /// * `used_up` - Used Up
-    /// * `broken` - Broken
-    /// * `lost` - Lost
-    models.CollectionItemsMaterialsListStatus? status,
-
-    /// Hashtag, with or without '#'
-    String? tag,
-
-    /// * `private` - Private
-    /// * `unlisted` - Unlisted
-    /// * `public` - Public
-    models.CollectionItemsMaterialsListVisibility? visibility,
   }) async {
     if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
       throw ArgumentError('Invalid path segment.');
@@ -573,14 +452,8 @@ class CollectionClient {
       "/api/v1/collection/items/" + Uri.encodeComponent(id) + "/materials/",
       options: _options,
       queryParameters: <String, Object?>{
-        if (archived != null) "archived": archived,
         if (cursor != null) "cursor": cursor,
-        if (kind != null) "kind": kind.toJson(),
         if (pageSize != null) "page_size": pageSize,
-        if (q != null) "q": q,
-        if (status != null) "status": status.toJson(),
-        if (tag != null) "tag": tag,
-        if (visibility != null) "visibility": visibility.toJson(),
       },
       cancelToken: cancelToken,
     );
@@ -657,39 +530,14 @@ class CollectionClient {
     CancelToken? cancelToken,
     Options? options,
 
-    /// Archived items (default: only unarchived)
-    bool? archived,
-
     /// The pagination cursor value.
     String? cursor,
 
     /// A UUID string identifying this item.
     required String id,
 
-    /// * `consumable` - Consumable
-    /// * `durable` - Durable
-    /// * `creation` - Creation
-    models.CollectionItemsUsedInListKind? kind,
-
     /// Number of results to return per page.
     int? pageSize,
-
-    /// Search name and description
-    String? q,
-
-    /// * `active` - Active
-    /// * `used_up` - Used Up
-    /// * `broken` - Broken
-    /// * `lost` - Lost
-    models.CollectionItemsUsedInListStatus? status,
-
-    /// Hashtag, with or without '#'
-    String? tag,
-
-    /// * `private` - Private
-    /// * `unlisted` - Unlisted
-    /// * `public` - Public
-    models.CollectionItemsUsedInListVisibility? visibility,
   }) async {
     if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
       throw ArgumentError('Invalid path segment.');
@@ -705,14 +553,8 @@ class CollectionClient {
       "/api/v1/collection/items/" + Uri.encodeComponent(id) + "/used-in/",
       options: _options,
       queryParameters: <String, Object?>{
-        if (archived != null) "archived": archived,
         if (cursor != null) "cursor": cursor,
-        if (kind != null) "kind": kind.toJson(),
         if (pageSize != null) "page_size": pageSize,
-        if (q != null) "q": q,
-        if (status != null) "status": status.toJson(),
-        if (tag != null) "tag": tag,
-        if (visibility != null) "visibility": visibility.toJson(),
       },
       cancelToken: cancelToken,
     );

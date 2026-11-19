@@ -13,7 +13,7 @@ class LotQuantity {
     }
     return LotQuantity(
       lot: json["lot"] as String?,
-      quantity: _readJsonInteger(json["quantity"]),
+      quantity: json["quantity"] as int,
       additionalProperties: {
         for (final entry in json.entries)
           if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -35,14 +35,4 @@ class LotQuantity {
     "lot": this.lot,
     "quantity": this.quantity,
   };
-}
-
-int _readJsonInteger(Object? value) {
-  if (value is int) {
-    return value;
-  }
-  if (value is double && value.isFinite && value == value.toInt()) {
-    return value.toInt();
-  }
-  throw FormatException('Expected a JSON integer.', value);
 }

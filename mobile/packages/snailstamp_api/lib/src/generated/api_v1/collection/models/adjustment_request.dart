@@ -25,7 +25,7 @@ class AdjustmentRequest {
         ? DateTime.parse(json["occurred_at"] as String).toUtc()
         : null,
     part: json.containsKey("part") ? json["part"] as String : null,
-    delta: _readJsonInteger(json["delta"]),
+    delta: json["delta"] as int,
     reason: json.containsKey("reason") ? ReasonEnum.fromJson(json["reason"]) : ReasonEnum.adjusted,
     note: json.containsKey("note") ? json["note"] as String : null,
     additionalProperties: {
@@ -62,14 +62,4 @@ class AdjustmentRequest {
     "reason": this.reason.toJson(),
     if (this.note != null) "note": this.note,
   };
-}
-
-int _readJsonInteger(Object? value) {
-  if (value is int) {
-    return value;
-  }
-  if (value is double && value.isFinite && value == value.toInt()) {
-    return value.toInt();
-  }
-  throw FormatException('Expected a JSON integer.', value);
 }

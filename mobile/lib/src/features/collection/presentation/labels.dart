@@ -1,0 +1,164 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:snailstamp_api/api_v1.dart';
+
+/// Words for the API's enums and ledger events. Unknown values (from a newer server)
+/// fall back to their raw text instead of crashing.
+
+extension KindLabels on KindEnum {
+  String get label => switch (this) {
+    KindEnumKnown(value: KindEnumValue.consumable) => 'Material',
+    KindEnumKnown(value: KindEnumValue.durable) => 'Tool',
+    KindEnumKnown(value: KindEnumValue.creation) => 'Creation',
+    KindEnumUnknown(:final rawValue) => rawValue,
+  };
+
+  String get plural => switch (this) {
+    KindEnumKnown(value: KindEnumValue.consumable) => 'Materials',
+    KindEnumKnown(value: KindEnumValue.durable) => 'Tools',
+    KindEnumKnown(value: KindEnumValue.creation) => 'Creations',
+    KindEnumUnknown(:final rawValue) => rawValue,
+  };
+
+  String get explanation => switch (this) {
+    KindEnumKnown(value: KindEnumValue.consumable) =>
+      'Used up as you go: stickers, washi tape, paper.',
+    KindEnumKnown(value: KindEnumValue.durable) => 'Used again and again: pens, glue, scissors.',
+    KindEnumKnown(value: KindEnumValue.creation) =>
+      'Made from your materials: a journal page, a card.',
+    KindEnumUnknown() => '',
+  };
+
+  IconData get icon => switch (this) {
+    KindEnumKnown(value: KindEnumValue.consumable) => Icons.style_outlined,
+    KindEnumKnown(value: KindEnumValue.durable) => Icons.edit_outlined,
+    KindEnumKnown(value: KindEnumValue.creation) => Icons.auto_stories_outlined,
+    KindEnumUnknown() => Icons.category_outlined,
+  };
+
+  bool get tracksStock => this != KindEnum.durable;
+}
+
+extension StatusLabels on StatusEnum {
+  String get label => switch (this) {
+    StatusEnumKnown(value: StatusEnumValue.active) => 'In use',
+    StatusEnumKnown(value: StatusEnumValue.usedUp) => 'Used up',
+    StatusEnumKnown(value: StatusEnumValue.broken) => 'Broken',
+    StatusEnumKnown(value: StatusEnumValue.lost) => 'Lost',
+    StatusEnumUnknown(:final rawValue) => rawValue,
+  };
+}
+
+/// "12 sheets", "Cat 5 · Dog 10", "Used up", or "" for creations.
+String stockSummary(Item item) {
+  if (item.status != StatusEnum.active) return item.status.label;
+  if (!item.kind.tracksStock || item.kind == KindEnum.creation) return item.kind.label;
+  final parts = item.parts;
+  if (parts.length == 1 && parts.first.isDefault) {
+    return quantityLabel(parts.first.quantity, item.unit);
+  }
+  return parts.map((p) => '${p.name} ${p.quantity}').join(' · ');
+}
+
+/// "1 sheet", "3 sheets", "3 left" (no unit).
+String quantityLabel(int quantity, String unit) {
+  if (unit.isEmpty) return '$quantity left';
+  final plural = quantity == 1 || unit.endsWith('s') ? unit : '${unit}s';
+  return '$quantity $plural';
+}
+
+/// "IDR 15,000" / "USD 4.50": thousands separated, cents only when there are any.
+String formatPrice(String? amount, String currency) {
+  if (amount == null) return '';
+  final value = double.tryParse(amount);
+  if (value == null) return amount;
+  final whole = value.truncate();
+  final cents = ((value - whole) * 100).round();
+  final grouped = whole.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
+  final text = cents == 0 ? grouped : '$grouped.${cents.toString().padLeft(2, '0')}';
+  return currency.isEmpty ? text : '$currency $text';
+}
+
+/// One line per purchase: "3 sheets · IDR 15,000 each · Toko A".
+String lotSummary(Lot lot, String unit) => [
+  quantityLabel(lot.units, unit).replaceAll(' left', ''),
+  if (lot.unitPrice != null) '${formatPrice(lot.unitPrice, lot.currency)} each',
+  if (lot.place.isNotEmpty) lot.place,
+].join(' · ');
+
+/// What a usage took: "2 × Cat", "1", or "" for tools.
+String usageAmount(Usage usage) {
+  final quantity = usage.quantity;
+  if (quantity == null) return '';
+  final part = usage.partName;
+  return part == null || part.isEmpty ? '$quantity' : '$quantity × $part';
+}
+
+/// A sentence for one entry of an item's history.
+String describeEvent(ItemEvent event) {
+  final p = switch (event.payload) {
+    final Map<String, Object?> map => map,
+    _ => const <String, Object?>{},
+  };
+  String name(Object? ref) => ref is Map ? '“${ref['name']}”' : 'an item';
+  String amount() {
+    final quantity = p['quantity'];
+    final part = p['part'];
+    if (quantity == null) return '';
+    return (part is String && part.isNotEmpty) ? '$quantity × $part ' : '$quantity ';
+  }
+
+  return switch (event.type) {
+    TypeEnumKnown(value: TypeEnumValue.created) => 'Added to the collection',
+    TypeEnumKnown(value: TypeEnumValue.updated) => _describeChanges(p['changes']),
+    TypeEnumKnown(value: TypeEnumValue.acquired) => [
+      'Bought ${p['units'] ?? ''}',
+      if (p['place'] case final String place when place.isNotEmpty) 'at $place',
+      if (p['unit_price'] case final String price)
+        'for ${formatPrice(price, (p['currency'] as String?) ?? '')} each',
+    ].join(' '),
+    TypeEnumKnown(value: TypeEnumValue.lotUpdated) =>
+      'Purchase details changed: ${_fieldList(p['changes'])}',
+    TypeEnumKnown(value: TypeEnumValue.used) => 'Used ${amount()}in ${name(p['creation'])}',
+    TypeEnumKnown(value: TypeEnumValue.materialAdded) => 'Added ${amount()}${name(p['material'])}',
+    TypeEnumKnown(value: TypeEnumValue.usageReversed) =>
+      p.containsKey('creation')
+          ? 'Taken back ${amount()}from ${name(p['creation'])}'
+          : 'Removed ${amount()}${name(p['material'])}',
+    TypeEnumKnown(value: TypeEnumValue.stockAdjusted) => [
+      p['reason'] == 'lost' ? 'Lost' : 'Stock corrected',
+      '${(p['delta'] as num? ?? 0) > 0 ? '+' : ''}${p['delta']}',
+      if (p['part'] case final String part when part.isNotEmpty) part,
+      if (p['note'] case final String note when note.isNotEmpty) '($note)',
+    ].join(' '),
+    TypeEnumKnown(value: TypeEnumValue.photoAdded) => 'Photo added',
+    TypeEnumKnown(value: TypeEnumValue.photoUpdated) => 'Photo changed',
+    TypeEnumKnown(value: TypeEnumValue.photoRemoved) => 'Photo removed',
+    TypeEnumUnknown(:final rawValue) => rawValue.replaceAll('_', ' '),
+  };
+}
+
+String _describeChanges(Object? changes) {
+  if (changes is! Map) return 'Changed';
+  final lines = <String>[];
+  changes.forEach((field, change) {
+    final old = change is Map ? change['old'] : null;
+    final value = change is Map ? change['new'] : null;
+    lines.add(switch (field) {
+      'name' => 'Renamed from “$old” to “$value”',
+      'status' => 'Marked as ${StatusEnum.fromJson(value).label.toLowerCase()}',
+      'archived' => value == true ? 'Archived' : 'Restored from the archive',
+      'tags' => 'Tags: ${_tags(value)}',
+      'visibility' => 'Visibility: $value',
+      'description' => 'Description changed',
+      'unit' => 'Unit changed to “$value”',
+      _ => '${'$field'.replaceAll('_', ' ')} changed',
+    });
+  });
+  return lines.join('\n');
+}
+
+String _tags(Object? tags) =>
+    tags is List && tags.isNotEmpty ? tags.map((t) => '#$t').join(' ') : 'none';
+
+String _fieldList(Object? changes) =>
+    changes is Map ? changes.keys.map((k) => '$k'.replaceAll('_', ' ')).join(', ') : '';

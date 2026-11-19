@@ -72,3 +72,24 @@ untuk menarik perubahan; foto diunggah dari antrean.
 | `photos/{id}/` | PATCH caption/urutan, DELETE hapus (tercatat) |
 | `usages/` · `usages/{id}/reverse/` | POST pakai bahan · POST batalkan |
 | `tags/` | GET hashtag milik user + jumlah item |
+
+## App (Flutter)
+
+`mobile/lib/src/features/collection/`: halaman utama setelah login adalah koleksi.
+
+| Layar | Rute | Isi |
+|---|---|---|
+| Koleksi | `/` | grid item, filter jenis (Materials/Tools/Creations) + hashtag, cari, tombol + |
+| Tambah / ubah item | `/items/new?kind=`, `/items/:id/edit` | jenis, nama, catatan, satuan, hashtag, desain per satuan, pembelian pertama; saat ubah: status + arsip |
+| Detail | `/items/:id` | foto (tambah dari kamera/galeri, tekan lama untuk hapus), stok per desain + koreksi, "Made with" / "Used in" (bisa *take back*), pembelian |
+| Tambah bahan ke karya | `/items/:id/use` | pilih bahan yang masih ada stok/aktif, desain, jumlah |
+| Riwayat | `/items/:id/history` | ledger item sebagai kalimat, dikelompokkan per hari |
+
+Semua tulis lewat `CollectionActions` (`collection_providers.dart`), yang menyegarkan layar
+terkait setelah berhasil. Teks untuk enum dan riwayat ada di `labels.dart`; nilai baru
+dari server yang belum dikenal app tampil apa adanya, tidak crash.
+
+**Kontrak API untuk client:** objek bersarang yang bisa `null` tidak dipakai di respons,
+karena client Dart hasil generate tidak bisa mem-parse `null` di sana. Hook skema
+(`apps/core/schema.py`) menggagalkan `make schema` kalau ada; pakai field skalar nullable
+(contoh: `Usage.reversed_at` + `reversal_note`, bukan objek `reversal`).

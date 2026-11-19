@@ -8,6 +8,8 @@ the offline mode can later replay queued actions without duplicating them.
 
 from typing import Any
 
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.validators import URLValidator
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -19,7 +21,6 @@ from apps.collection.models import (
     Lot,
     StockMovement,
     Usage,
-    UsageReversal,
 )
 
 # ------------------------------------------------------------------------------ read ----
@@ -38,6 +39,8 @@ class ItemPartSerializer(serializers.ModelSerializer[ItemPart]):
 
 
 class LotSerializer(serializers.ModelSerializer[Lot]):
+    place_url = serializers.CharField(help_text="Shop link, or empty.")
+
     class Meta:
         model = Lot
         fields = (
@@ -118,18 +121,16 @@ class LotQuantitySerializer(serializers.Serializer[Any]):
         return -movement.delta
 
 
-class UsageReversalSerializer(serializers.ModelSerializer[UsageReversal]):
-    class Meta:
-        model = UsageReversal
-        fields = ("id", "note", "occurred_at", "recorded_at")
-
-
 class UsageSerializer(serializers.ModelSerializer[Usage]):
     creation = ItemRefSerializer()
     material = ItemRefSerializer()
-    part = ItemPartSerializer(allow_null=True)
+    part_id = serializers.UUIDField(allow_null=True, help_text="Null for durable materials.")
+    part_name = serializers.SerializerMethodField(
+        help_text="Design used; empty for an item without designs, null for durable ones."
+    )
     lots = serializers.SerializerMethodField(help_text="Which purchase the units came from.")
-    reversal = serializers.SerializerMethodField()
+    reversed_at = serializers.SerializerMethodField(help_text="When it was taken back, if it was.")
+    reversal_note = serializers.SerializerMethodField()
 
     class Meta:
         model = Usage
@@ -137,24 +138,39 @@ class UsageSerializer(serializers.ModelSerializer[Usage]):
             "id",
             "creation",
             "material",
-            "part",
+            "part_id",
+            "part_name",
             "quantity",
             "lots",
             "note",
             "occurred_at",
             "recorded_at",
-            "reversal",
+            "reversed_at",
+            "reversal_note",
         )
+
+    @extend_schema_field(serializers.CharField(allow_null=True))
+    def get_part_name(self, usage: Usage) -> str | None:
+        return usage.part.name if usage.part else None
 
     @extend_schema_field(LotQuantitySerializer(many=True))
     def get_lots(self, usage: Usage) -> list[dict[str, Any]]:
         used = [m for m in usage.movements.all() if m.reason == StockMovement.Reason.USED]
         return LotQuantitySerializer(used, many=True).data  # type: ignore[return-value]
 
-    @extend_schema_field(UsageReversalSerializer(allow_null=True))
-    def get_reversal(self, usage: Usage) -> dict[str, Any] | None:
+    @extend_schema_field(serializers.DateTimeField(allow_null=True))
+    def get_reversed_at(self, usage: Usage) -> str | None:
         reversal = getattr(usage, "reversal", None)
-        return UsageReversalSerializer(reversal).data if reversal else None
+        return (
+            serializers.DateTimeField().to_representation(reversal.occurred_at)
+            if reversal
+            else None
+        )
+
+    @extend_schema_field(serializers.CharField(allow_null=True))
+    def get_reversal_note(self, usage: Usage) -> str | None:
+        reversal = getattr(usage, "reversal", None)
+        return reversal.note if reversal else None
 
 
 class ItemEventSerializer(serializers.ModelSerializer[ItemEvent]):
@@ -169,6 +185,24 @@ class TagSerializer(serializers.Serializer[Any]):
 
 
 # ----------------------------------------------------------------------------- input ----
+
+
+class OptionalURLField(serializers.CharField):
+    """URL or "". Validated here rather than with a validator: spectacular turns a URL
+    validator plus allow_blank into oneOf(uri, "") in the schema, which generated clients
+    wrap in an awkward type. This way it is a plain string."""
+
+    def __init__(self, **kwargs: Any) -> None:
+        super().__init__(allow_blank=True, **kwargs)
+
+    def to_internal_value(self, data: Any) -> str:
+        value = super().to_internal_value(data)
+        if value:
+            try:
+                URLValidator()(value)
+            except DjangoValidationError as error:
+                raise serializers.ValidationError(error.messages) from error
+        return value
 
 
 class _ClientTimed(serializers.Serializer[Any]):
@@ -218,7 +252,7 @@ class _LotFields(_ClientTimed):
     )
     currency = serializers.CharField(max_length=3, required=False, allow_blank=True)
     place = serializers.CharField(max_length=200, required=False, allow_blank=True)
-    place_url = serializers.URLField(required=False, allow_blank=True)
+    place_url = OptionalURLField(required=False, max_length=200)
     reason = serializers.CharField(required=False, allow_blank=True)
     notes = serializers.CharField(required=False, allow_blank=True)
 

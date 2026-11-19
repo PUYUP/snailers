@@ -108,6 +108,7 @@ def test_usage_takes_oldest_purchase_first_and_is_traceable(client, sheet, journ
 
     first = use(client, journal, sheet, "Kucing", 1)
     assert first["lots"] == [{"lot": old_lot, "quantity": 1}]
+    assert first["reversed_at"] is None
 
     # 2 cats left in the old purchase: taking 3 spills over into the new one.
     second = use(client, journal, sheet, "Kucing", 3)
@@ -118,7 +119,7 @@ def test_usage_takes_oldest_purchase_first_and_is_traceable(client, sheet, journ
     used_in = get(client, f"/items/{sheet['id']}/used-in/")["results"]
     assert {u["creation"]["name"] for u in used_in} == {"Jurnal Selasa malam"}
     materials = get(client, f"/items/{journal['id']}/materials/")["results"]
-    assert [(m["material"]["name"], m["part"]["name"], m["quantity"]) for m in materials] == [
+    assert [(m["material"]["name"], m["part_name"], m["quantity"]) for m in materials] == [
         ("Kucing & Kawan", "Kucing", 3),
         ("Kucing & Kawan", "Kucing", 1),
     ]
@@ -141,7 +142,8 @@ def test_part_is_required_when_an_item_has_several(client, sheet, journal):
 def test_reversal_puts_units_back_into_the_same_purchases(client, sheet, journal):
     usage = use(client, journal, sheet, "Kucing", 4)  # 3 from the old lot, 1 from the new
     reversed_ = post(client, f"/usages/{usage['id']}/reverse/", {"note": "dicabut"}, 200)
-    assert reversed_["reversal"]["note"] == "dicabut"
+    assert reversed_["reversal_note"] == "dicabut"
+    assert reversed_["reversed_at"] is not None
     assert stock(client, sheet)["Kucing"] == 5
 
     # The original usage is kept; only the reversal was added.
@@ -294,3 +296,11 @@ def test_client_generated_ids_are_kept(client):
     item_id = uuid.uuid7()
     item = post(client, "/items/", {"id": str(item_id), "kind": "durable", "name": "Lem"})
     assert item["id"] == str(item_id)
+
+
+@pytest.mark.django_db
+def test_shop_link_must_be_a_url_or_empty(client, sheet):
+    post(client, f"/items/{sheet['id']}/lots/", {"place_url": "not a url"}, 400)
+    lot = post(client, f"/items/{sheet['id']}/lots/", {"place_url": "https://shop.example/x"})
+    assert lot["place_url"] == "https://shop.example/x"
+    assert post(client, f"/items/{sheet['id']}/lots/", {"place_url": ""})["place_url"] == ""

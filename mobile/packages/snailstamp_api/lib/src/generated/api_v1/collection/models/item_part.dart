@@ -13,8 +13,8 @@ class ItemPart {
   factory ItemPart.fromJson(Map<String, Object?> json) => ItemPart(
     id: json["id"] as String,
     name: json["name"] as String,
-    perUnit: _readJsonInteger(json["per_unit"]),
-    quantity: _readJsonInteger(json["quantity"]),
+    perUnit: json["per_unit"] as int,
+    quantity: json["quantity"] as int,
     isDefault: json["is_default"] as bool,
     additionalProperties: {
       for (final entry in json.entries)
@@ -45,14 +45,4 @@ class ItemPart {
     "quantity": this.quantity,
     "is_default": this.isDefault,
   };
-}
-
-int _readJsonInteger(Object? value) {
-  if (value is int) {
-    return value;
-  }
-  if (value is double && value.isFinite && value == value.toInt()) {
-    return value.toInt();
-  }
-  throw FormatException('Expected a JSON integer.', value);
 }

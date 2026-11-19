@@ -78,7 +78,7 @@ class ItemDetail {
       photos: (json["photos"] as List<Object?>)
           .map((item) => Photo.fromJson(item as Map<String, Object?>))
           .toList(),
-      timesUsed: _readJsonInteger(json["times_used"]),
+      timesUsed: json["times_used"] as int,
       additionalProperties: {
         for (final entry in json.entries)
           if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -176,14 +176,4 @@ class ItemDetail {
     "photos": this.photos.map((item) => item.toJson()).toList(),
     "times_used": this.timesUsed,
   };
-}
-
-int _readJsonInteger(Object? value) {
-  if (value is int) {
-    return value;
-  }
-  if (value is double && value.isFinite && value == value.toInt()) {
-    return value.toInt();
-  }
-  throw FormatException('Expected a JSON integer.', value);
 }

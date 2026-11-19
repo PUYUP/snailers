@@ -10,7 +10,7 @@ class PatchedPhotoUpdateRequest {
   factory PatchedPhotoUpdateRequest.fromJson(Map<String, Object?> json) =>
       PatchedPhotoUpdateRequest(
         caption: json.containsKey("caption") ? json["caption"] as String : null,
-        position: json.containsKey("position") ? _readJsonInteger(json["position"]) : null,
+        position: json.containsKey("position") ? json["position"] as int : null,
         additionalProperties: {
           for (final entry in json.entries)
             if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -31,14 +31,4 @@ class PatchedPhotoUpdateRequest {
     if (this.caption != null) "caption": this.caption,
     if (this.position != null) "position": this.position,
   };
-}
-
-int _readJsonInteger(Object? value) {
-  if (value is int) {
-    return value;
-  }
-  if (value is double && value.isFinite && value == value.toInt()) {
-    return value.toInt();
-  }
-  throw FormatException('Expected a JSON integer.', value);
 }

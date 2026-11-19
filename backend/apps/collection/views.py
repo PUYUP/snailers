@@ -173,7 +173,7 @@ class ItemViewSet(
         return self._detail(item)
 
     @extend_schema(summary="Purchases of an item", responses=LotSerializer(many=True))
-    @action(detail=True, methods=["get"], pagination_class=None)
+    @action(detail=True, methods=["get"], pagination_class=None, filter_backends=[])
     def lots(self, request: Request, pk: str) -> Response:
         return Response(LotSerializer(self.get_object().lots.all(), many=True).data)
 
@@ -228,6 +228,7 @@ class ItemViewSet(
         detail=True,
         methods=["get"],
         pagination_class=HistoryPagination,
+        filter_backends=[],
         serializer_class=ItemEventSerializer,
     )
     def history(self, request: Request, pk: str) -> Response:
@@ -241,6 +242,7 @@ class ItemViewSet(
         methods=["get"],
         url_path="used-in",
         pagination_class=UsagePagination,
+        filter_backends=[],
         serializer_class=UsageSerializer,
     )
     def used_in(self, request: Request, pk: str) -> Response:
@@ -251,6 +253,7 @@ class ItemViewSet(
         detail=True,
         methods=["get"],
         pagination_class=UsagePagination,
+        filter_backends=[],
         serializer_class=UsageSerializer,
     )
     def materials(self, request: Request, pk: str) -> Response:

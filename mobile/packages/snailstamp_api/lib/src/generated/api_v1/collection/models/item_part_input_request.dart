@@ -9,7 +9,7 @@ class ItemPartInputRequest {
 
   factory ItemPartInputRequest.fromJson(Map<String, Object?> json) => ItemPartInputRequest(
     name: json["name"] as String,
-    perUnit: json.containsKey("per_unit") ? _readJsonInteger(json["per_unit"]) : 1,
+    perUnit: json.containsKey("per_unit") ? json["per_unit"] as int : 1,
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -30,14 +30,4 @@ class ItemPartInputRequest {
     "name": this.name,
     "per_unit": this.perUnit,
   };
-}
-
-int _readJsonInteger(Object? value) {
-  if (value is int) {
-    return value;
-  }
-  if (value is double && value.isFinite && value == value.toInt()) {
-    return value.toInt();
-  }
-  throw FormatException('Expected a JSON integer.', value);
 }

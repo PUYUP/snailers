@@ -190,11 +190,6 @@ paths:
       operationId: collection_items_history_list
       summary: Everything that happened to an item, newest first
       parameters:
-      - in: query
-        name: archived
-        schema:
-          type: boolean
-        description: 'Archived items (default: only unarchived)'
       - name: cursor
         required: false
         in: query
@@ -208,60 +203,12 @@ paths:
           format: uuid
         description: A UUID string identifying this item.
         required: true
-      - in: query
-        name: kind
-        schema:
-          type: string
-          enum:
-          - consumable
-          - creation
-          - durable
-        description: |-
-          * `consumable` - Consumable
-          * `durable` - Durable
-          * `creation` - Creation
       - name: page_size
         required: false
         in: query
         description: Number of results to return per page.
         schema:
           type: integer
-      - in: query
-        name: q
-        schema:
-          type: string
-        description: Search name and description
-      - in: query
-        name: status
-        schema:
-          type: string
-          enum:
-          - active
-          - broken
-          - lost
-          - used_up
-        description: |-
-          * `active` - Active
-          * `used_up` - Used Up
-          * `broken` - Broken
-          * `lost` - Lost
-      - in: query
-        name: tag
-        schema:
-          type: string
-        description: Hashtag, with or without '#'
-      - in: query
-        name: visibility
-        schema:
-          type: string
-          enum:
-          - private
-          - public
-          - unlisted
-        description: |-
-          * `private` - Private
-          * `unlisted` - Unlisted
-          * `public` - Public
       tags:
       - collection
       security:
@@ -278,11 +225,6 @@ paths:
       operationId: collection_items_lots_list
       summary: Purchases of an item
       parameters:
-      - in: query
-        name: archived
-        schema:
-          type: boolean
-        description: 'Archived items (default: only unarchived)'
       - in: path
         name: id
         schema:
@@ -290,54 +232,6 @@ paths:
           format: uuid
         description: A UUID string identifying this item.
         required: true
-      - in: query
-        name: kind
-        schema:
-          type: string
-          enum:
-          - consumable
-          - creation
-          - durable
-        description: |-
-          * `consumable` - Consumable
-          * `durable` - Durable
-          * `creation` - Creation
-      - in: query
-        name: q
-        schema:
-          type: string
-        description: Search name and description
-      - in: query
-        name: status
-        schema:
-          type: string
-          enum:
-          - active
-          - broken
-          - lost
-          - used_up
-        description: |-
-          * `active` - Active
-          * `used_up` - Used Up
-          * `broken` - Broken
-          * `lost` - Lost
-      - in: query
-        name: tag
-        schema:
-          type: string
-        description: Hashtag, with or without '#'
-      - in: query
-        name: visibility
-        schema:
-          type: string
-          enum:
-          - private
-          - public
-          - unlisted
-        description: |-
-          * `private` - Private
-          * `unlisted` - Unlisted
-          * `public` - Public
       tags:
       - collection
       security:
@@ -383,11 +277,6 @@ paths:
       operationId: collection_items_materials_list
       summary: What this creation is made of
       parameters:
-      - in: query
-        name: archived
-        schema:
-          type: boolean
-        description: 'Archived items (default: only unarchived)'
       - name: cursor
         required: false
         in: query
@@ -401,60 +290,12 @@ paths:
           format: uuid
         description: A UUID string identifying this item.
         required: true
-      - in: query
-        name: kind
-        schema:
-          type: string
-          enum:
-          - consumable
-          - creation
-          - durable
-        description: |-
-          * `consumable` - Consumable
-          * `durable` - Durable
-          * `creation` - Creation
       - name: page_size
         required: false
         in: query
         description: Number of results to return per page.
         schema:
           type: integer
-      - in: query
-        name: q
-        schema:
-          type: string
-        description: Search name and description
-      - in: query
-        name: status
-        schema:
-          type: string
-          enum:
-          - active
-          - broken
-          - lost
-          - used_up
-        description: |-
-          * `active` - Active
-          * `used_up` - Used Up
-          * `broken` - Broken
-          * `lost` - Lost
-      - in: query
-        name: tag
-        schema:
-          type: string
-        description: Hashtag, with or without '#'
-      - in: query
-        name: visibility
-        schema:
-          type: string
-          enum:
-          - private
-          - public
-          - unlisted
-        description: |-
-          * `private` - Private
-          * `unlisted` - Unlisted
-          * `public` - Public
       tags:
       - collection
       security:
@@ -500,11 +341,6 @@ paths:
       operationId: collection_items_used_in_list
       summary: Where this item was used
       parameters:
-      - in: query
-        name: archived
-        schema:
-          type: boolean
-        description: 'Archived items (default: only unarchived)'
       - name: cursor
         required: false
         in: query
@@ -518,60 +354,12 @@ paths:
           format: uuid
         description: A UUID string identifying this item.
         required: true
-      - in: query
-        name: kind
-        schema:
-          type: string
-          enum:
-          - consumable
-          - creation
-          - durable
-        description: |-
-          * `consumable` - Consumable
-          * `durable` - Durable
-          * `creation` - Creation
       - name: page_size
         required: false
         in: query
         description: Number of results to return per page.
         schema:
           type: integer
-      - in: query
-        name: q
-        schema:
-          type: string
-        description: Search name and description
-      - in: query
-        name: status
-        schema:
-          type: string
-          enum:
-          - active
-          - broken
-          - lost
-          - used_up
-        description: |-
-          * `active` - Active
-          * `used_up` - Used Up
-          * `broken` - Broken
-          * `lost` - Lost
-      - in: query
-        name: tag
-        schema:
-          type: string
-        description: Hashtag, with or without '#'
-      - in: query
-        name: visibility
-        schema:
-          type: string
-          enum:
-          - private
-          - public
-          - unlisted
-        description: |-
-          * `private` - Private
-          * `unlisted` - Unlisted
-          * `public` - Public
       tags:
       - collection
       security:
@@ -1095,12 +883,8 @@ components:
           type: string
           maxLength: 200
         place_url:
-          oneOf:
-          - type: string
-            format: uri
-            maxLength: 200
-          - type: string
-            maxLength: 0
+          type: string
+          description: Shop link, or empty.
         reason:
           type: string
         notes:
@@ -1142,11 +926,8 @@ components:
           type: string
           maxLength: 200
         place_url:
-          oneOf:
-          - type: string
-            format: uri
-          - type: string
-            maxLength: 0
+          type: string
+          maxLength: 200
         reason:
           type: string
         notes:
@@ -1292,11 +1073,8 @@ components:
           type: string
           maxLength: 200
         place_url:
-          oneOf:
-          - type: string
-            format: uri
-          - type: string
-            maxLength: 0
+          type: string
+          maxLength: 200
         reason:
           type: string
         notes:
@@ -1430,10 +1208,16 @@ components:
           $ref: '#/components/schemas/ItemRef'
         material:
           $ref: '#/components/schemas/ItemRef'
-        part:
-          allOf:
-          - $ref: '#/components/schemas/ItemPart'
+        part_id:
+          type: string
+          format: uuid
           nullable: true
+          description: Null for durable materials.
+        part_name:
+          type: string
+          nullable: true
+          description: Design used; empty for an item without designs, null for durable
+            ones.
         quantity:
           type: integer
           maximum: 2147483647
@@ -1452,9 +1236,13 @@ components:
         recorded_at:
           type: string
           format: date-time
-        reversal:
-          allOf:
-          - $ref: '#/components/schemas/UsageReversal'
+        reversed_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When it was taken back, if it was.
+        reversal_note:
+          type: string
           nullable: true
       required:
       - creation
@@ -1463,10 +1251,12 @@ components:
       - material
       - note
       - occurred_at
-      - part
+      - part_id
+      - part_name
       - quantity
       - recorded_at
-      - reversal
+      - reversal_note
+      - reversed_at
     UsageCreateRequest:
       type: object
       properties:
@@ -1498,25 +1288,6 @@ components:
       required:
       - creation
       - material
-    UsageReversal:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        note:
-          type: string
-        occurred_at:
-          type: string
-          format: date-time
-        recorded_at:
-          type: string
-          format: date-time
-      required:
-      - id
-      - note
-      - occurred_at
-      - recorded_at
     UsageReverseRequest:
       type: object
       properties:

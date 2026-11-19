@@ -122,6 +122,69 @@ abstract final class AppTheme {
         elevation: 0,
       ),
       listTileTheme: const ListTileThemeData(contentPadding: EdgeInsets.zero),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: p.ink,
+        foregroundColor: p.paper,
+        elevation: 0,
+        focusElevation: 0,
+        hoverElevation: 0,
+        highlightElevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: p.paper,
+        selectedColor: p.ink,
+        disabledColor: p.paper,
+        labelStyle: TextStyle(color: p.ink, fontSize: 13, letterSpacing: 0.2),
+        secondaryLabelStyle: TextStyle(color: p.paper, fontSize: 13, letterSpacing: 0.2),
+        side: BorderSide(color: p.rule),
+        shape: const StadiumBorder(),
+        showCheckmark: false,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          backgroundColor: p.paper,
+          foregroundColor: p.ink,
+          selectedBackgroundColor: p.ink,
+          selectedForegroundColor: p.paper,
+          side: BorderSide(color: p.rule),
+          textStyle: const TextStyle(fontSize: 13, letterSpacing: 0.2),
+        ),
+        selectedIcon: const SizedBox.shrink(),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: p.ink,
+          side: BorderSide(color: p.rule),
+          minimumSize: const Size.fromHeight(48),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, letterSpacing: 0.3),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: p.paper,
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: true,
+        dragHandleColor: p.rule,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: p.paper,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: p.paper,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: p.rule),
+        ),
+        elevation: 0,
+      ),
     );
   }
 }

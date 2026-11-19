@@ -25,11 +25,7 @@ class UsageCreateRequest {
     creation: json["creation"] as String,
     material: json["material"] as String,
     part: json.containsKey("part") ? json["part"] as String? : null,
-    quantity: json.containsKey("quantity")
-        ? json["quantity"] == null
-              ? null
-              : _readJsonInteger(json["quantity"])
-        : null,
+    quantity: json.containsKey("quantity") ? json["quantity"] as int? : null,
     note: json.containsKey("note") ? json["note"] as String : null,
     additionalProperties: {
       for (final entry in json.entries)
@@ -77,14 +73,4 @@ class UsageCreateRequest {
     if (this.quantity != null) "quantity": this.quantity,
     if (this.note != null) "note": this.note,
   };
-}
-
-int _readJsonInteger(Object? value) {
-  if (value is int) {
-    return value;
-  }
-  if (value is double && value.isFinite && value == value.toInt()) {
-    return value.toInt();
-  }
-  throw FormatException('Expected a JSON integer.', value);
 }

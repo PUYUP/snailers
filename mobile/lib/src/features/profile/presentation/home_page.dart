@@ -19,7 +19,7 @@ class HomePage extends ConsumerWidget {
     final me = ref.watch(meProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('snailstamp'),
+        title: const Text('Profile'),
         actions: [
           IconButton(
             tooltip: 'Sign out',

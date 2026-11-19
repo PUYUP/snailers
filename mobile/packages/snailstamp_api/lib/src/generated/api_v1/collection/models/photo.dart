@@ -14,7 +14,7 @@ class Photo {
     id: json["id"] as String,
     image: json["image"] as String,
     caption: json["caption"] as String,
-    position: _readJsonInteger(json["position"]),
+    position: json["position"] as int,
     createdAt: DateTime.parse(json["created_at"] as String).toUtc(),
     additionalProperties: {
       for (final entry in json.entries)
@@ -45,14 +45,4 @@ class Photo {
     "position": this.position,
     "created_at": this.createdAt.toUtc().toIso8601String(),
   };
-}
-
-int _readJsonInteger(Object? value) {
-  if (value is int) {
-    return value;
-  }
-  if (value is double && value.isFinite && value == value.toInt()) {
-    return value.toInt();
-  }
-  throw FormatException('Expected a JSON integer.', value);
 }
