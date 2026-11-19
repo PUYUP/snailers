@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -89,6 +90,7 @@ class _ItemBody extends ConsumerWidget {
           const SizedBox(height: 12),
           Text(item.tags.map((t) => '#$t').join('  '), style: muted),
         ],
+        if (item.shareUrl case final url?) _ShareRow(visibility: item.visibility, url: url),
         if (item.kind == KindEnum.consumable) _Stock(item: item),
         if (item.kind == KindEnum.durable) ...[
           const SectionHeader('Use'),
@@ -101,6 +103,45 @@ class _ItemBody extends ConsumerWidget {
         _UsedIn(item: item),
         if (!isCreation) _Purchases(item: item),
       ],
+    );
+  }
+}
+
+/// "Public · Copy link" under the title of a shared item.
+class _ShareRow extends StatelessWidget {
+  const _ShareRow({required this.visibility, required this.url});
+
+  final VisibilityEnum visibility;
+  final String url;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Row(
+        children: [
+          Icon(Icons.link, size: 18, color: theme.colorScheme.onSurfaceVariant),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              visibility.label,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: url));
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context)
+                  .showSnackBar(const SnackBar(content: Text('Link copied')));
+            },
+            child: const Text('Copy link'),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -145,7 +186,7 @@ class _PhotosState extends ConsumerState<_Photos> {
       ),
     );
     if (source == null) return;
-    final file = await ImagePicker().pickImage(source: source, maxWidth: 2400, imageQuality: 85);
+    final file = await ImagePicker().pickImage(source: source, maxWidth: 2400, imageQuality: 88);
     if (file == null || !mounted) return;
     setState(() => _uploading = true);
     await runAction(
@@ -155,23 +196,13 @@ class _PhotosState extends ConsumerState<_Photos> {
     if (mounted) setState(() => _uploading = false);
   }
 
-  Future<void> _remove(Photo photo) async {
-    final confirmed = await showDialog<bool>(
+  Future<void> _edit(Photo photo, int index) async {
+    await showModalBottomSheet<void>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Remove this photo?'),
-        content: const Text('Its removal is noted in the history.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Remove')),
-        ],
-      ),
+      isScrollControlled: true,
+      builder: (_) => _PhotoSheet(itemId: widget.item.id, photo: photo, isCover: index == 0),
     );
-    if (confirmed != true || !mounted) return;
-    await runAction(
-      context,
-      () => ref.read(collectionActionsProvider).removePhoto(widget.item.id, photo.id),
-    );
+    if (mounted) setState(() => _page = 0);
   }
 
   @override
@@ -198,7 +229,9 @@ class _PhotosState extends ConsumerState<_Photos> {
         ),
       );
     }
+    final caption = photos[_page.clamp(0, photos.length - 1)].caption;
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AspectRatio(
           aspectRatio: 4 / 3,
@@ -208,7 +241,7 @@ class _PhotosState extends ConsumerState<_Photos> {
             itemBuilder: (context, index) => Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2),
               child: GestureDetector(
-                onLongPress: () => _remove(photos[index]),
+                onTap: () => _edit(photos[index], index),
                 child: ItemThumb(photoUrl: photos[index].image, kind: widget.item.kind),
               ),
             ),
@@ -227,9 +260,119 @@ class _PhotosState extends ConsumerState<_Photos> {
                   color: i == _page ? colors.onSurface : colors.outline,
                 ),
               ),
-            const Spacer(),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                caption,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: colors.onSurfaceVariant),
+              ),
+            ),
             addButton,
           ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Caption, "make cover", remove.
+class _PhotoSheet extends ConsumerStatefulWidget {
+  const _PhotoSheet({required this.itemId, required this.photo, required this.isCover});
+
+  final String itemId;
+  final Photo photo;
+  final bool isCover;
+
+  @override
+  ConsumerState<_PhotoSheet> createState() => _PhotoSheetState();
+}
+
+class _PhotoSheetState extends ConsumerState<_PhotoSheet> {
+  late final _caption = TextEditingController(text: widget.photo.caption);
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _caption.dispose();
+    super.dispose();
+  }
+
+  Future<void> _do(Future<void> Function(CollectionActions actions) action) async {
+    setState(() => _busy = true);
+    final ok = await runAction(context, () => action(ref.read(collectionActionsProvider)));
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (ok) Navigator.pop(context);
+  }
+
+  Future<void> _remove() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Remove this photo?'),
+        content: const Text('Its removal is noted in the history.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Remove')),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) {
+      await _do((actions) => actions.removePhoto(widget.itemId, widget.photo.id));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SheetBody(
+      title: 'Photo',
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: AspectRatio(
+            aspectRatio: 4 / 3,
+            child: Image.network(widget.photo.thumbnail, fit: BoxFit.cover),
+          ),
+        ),
+        const SizedBox(height: 24),
+        TextField(
+          controller: _caption,
+          decoration: const InputDecoration(labelText: 'Caption'),
+          textCapitalization: TextCapitalization.sentences,
+        ),
+        const SizedBox(height: 32),
+        PrimaryButton(
+          label: 'Save caption',
+          busy: _busy,
+          onPressed: () => _do(
+            (actions) => actions.updatePhoto(
+              widget.itemId,
+              widget.photo.id,
+              PatchedPhotoUpdateRequest(caption: _caption.text.trim()),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (!widget.isCover)
+          OutlinedButton(
+            onPressed: _busy
+                ? null
+                : () => _do(
+                    (actions) => actions.updatePhoto(
+                      widget.itemId,
+                      widget.photo.id,
+                      const PatchedPhotoUpdateRequest(position: 0),
+                    ),
+                  ),
+            child: const Text('Make it the cover'),
+          ),
+        TextButton(
+          onPressed: _busy ? null : _remove,
+          style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+          child: const Text('Remove photo'),
         ),
       ],
     );
@@ -252,40 +395,151 @@ class _Stock extends ConsumerWidget {
       children: [
         SectionHeader(
           'In stock',
-          action: TextButton(onPressed: () => _adjust(context, ref), child: const Text('Correct')),
+          action: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextButton(
+                onPressed: () => _sheet(context, _DesignSheet(item: item)),
+                child: const Text('+ Design'),
+              ),
+              TextButton(
+                onPressed: () => _sheet(context, _AdjustSheet(item: item)),
+                child: const Text('Correct'),
+              ),
+            ],
+          ),
         ),
         for (final part in item.parts)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    single
-                        ? (item.unit.isEmpty ? 'Units' : quantityLabel(2, item.unit).substring(2))
-                        : part.name,
-                    style: theme.textTheme.bodyLarge,
+          InkWell(
+            onTap: single ? null : () => _sheet(context, _DesignSheet(item: item, part: part)),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      single
+                          ? (item.unit.isEmpty ? 'Units' : quantityLabel(2, item.unit).substring(2))
+                          : part.name,
+                      style: theme.textTheme.bodyLarge,
+                    ),
                   ),
-                ),
-                Text(
-                  '${part.quantity}',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w300,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                  if (!single && part.perUnit > 1)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 16),
+                      child: Text(
+                        '${part.perUnit} per ${item.unit.isEmpty ? 'unit' : item.unit}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  Text(
+                    '${part.quantity}',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w300,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
       ],
     );
   }
+}
 
-  Future<void> _adjust(BuildContext context, WidgetRef ref) async {
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => _AdjustSheet(item: item),
+Future<void> _sheet(BuildContext context, Widget sheet) =>
+    showModalBottomSheet<void>(context: context, isScrollControlled: true, builder: (_) => sheet);
+
+/// Add a design (when [part] is null) or rename one.
+class _DesignSheet extends ConsumerStatefulWidget {
+  const _DesignSheet({required this.item, this.part});
+
+  final ItemDetail item;
+  final ItemPart? part;
+
+  @override
+  ConsumerState<_DesignSheet> createState() => _DesignSheetState();
+}
+
+class _DesignSheetState extends ConsumerState<_DesignSheet> {
+  final _formKey = GlobalKey<FormState>();
+  late final _name = TextEditingController(text: widget.part?.name);
+  final _perUnit = TextEditingController(text: '1');
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _perUnit.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_busy || !(_formKey.currentState?.validate() ?? false)) return;
+    setState(() => _busy = true);
+    final actions = ref.read(collectionActionsProvider);
+    final part = widget.part;
+    final ok = await runAction(
+      context,
+      () => part == null
+          ? actions.addPart(
+              widget.item.id,
+              PartCreateRequest(name: _name.text.trim(), perUnit: int.tryParse(_perUnit.text) ?? 1),
+            )
+          : actions.renamePart(widget.item.id, part.id, _name.text.trim()),
+    );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (ok) Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final adding = widget.part == null;
+    final theme = Theme.of(context);
+    final unit = widget.item.unit.isEmpty ? 'unit' : widget.item.unit;
+    final bought = widget.item.lots.fold(0, (sum, lot) => sum + lot.units);
+    return Form(
+      key: _formKey,
+      child: SheetBody(
+        title: adding ? 'Add a design' : 'Rename design',
+        children: [
+          if (adding) ...[
+            Text(
+              bought == 0
+                  ? 'Track one design on each $unit separately, like a cat on a sticker sheet.'
+                  : 'The $bought ${quantityLabel(bought, unit).split(' ').last} you bought '
+                        'already carry it, so they are added to stock.',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 24),
+          ],
+          TextFormField(
+            key: const Key('design-name'),
+            controller: _name,
+            autofocus: true,
+            decoration: const InputDecoration(labelText: 'Design', hintText: 'Cat'),
+            textCapitalization: TextCapitalization.sentences,
+            validator: (v) => (v ?? '').trim().isEmpty ? 'Name it' : null,
+          ),
+          if (adding) ...[
+            const SizedBox(height: 20),
+            TextFormField(
+              controller: _perUnit,
+              decoration: InputDecoration(labelText: 'How many on each $unit'),
+              keyboardType: TextInputType.number,
+              validator: (v) => (int.tryParse(v ?? '') ?? 0) < 1 ? 'At least 1' : null,
+            ),
+          ],
+          const SizedBox(height: 32),
+          PrimaryButton(label: adding ? 'Add design' : 'Rename', busy: _busy, onPressed: _save),
+        ],
+      ),
     );
   }
 }
@@ -336,7 +590,7 @@ class _AdjustSheetState extends ConsumerState<_AdjustSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return _SheetBody(
+    return SheetBody(
       title: 'Correct stock',
       children: [
         if (widget.item.parts.length > 1) ...[
@@ -397,7 +651,7 @@ class _Materials extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final usages = ref.watch(materialsProvider(item.id));
+    final provider = materialsProvider(item.id);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -409,20 +663,14 @@ class _Materials extends ConsumerWidget {
           ),
         ),
         AsyncSection(
-          value: usages,
-          onRetry: () => ref.invalidate(materialsProvider(item.id)),
-          builder: (usages) => usages.isEmpty
-              ? _Muted('Nothing yet. Add the stickers, pens and paper you used.')
-              : Column(
-                  children: [
-                    for (final usage in usages)
-                      _UsageRow(
-                        usage: usage,
-                        other: usage.material,
-                        onUndo: () => _undo(context, ref, usage),
-                      ),
-                  ],
-                ),
+          value: ref.watch(provider),
+          onRetry: () => ref.invalidate(provider),
+          builder: (page) => _UsageList(
+            page: page,
+            empty: 'Nothing yet. Add the stickers, pens and paper you used.',
+            other: (usage) => usage.material,
+            onMore: () => ref.read(provider.notifier).loadMore(),
+          ),
         ),
       ],
     );
@@ -436,30 +684,60 @@ class _UsedIn extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final usages = ref.watch(usedInProvider(item.id));
-    final list = usages.value ?? const <Usage>[];
+    final provider = usedInProvider(item.id);
+    final usages = ref.watch(provider);
     // Creations rarely go into other creations: only show the section when they did.
-    if (item.kind == KindEnum.creation && list.isEmpty) return const SizedBox.shrink();
+    if (item.kind == KindEnum.creation && (usages.value?.items.isEmpty ?? true)) {
+      return const SizedBox.shrink();
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SectionHeader('Used in'),
         AsyncSection(
           value: usages,
-          onRetry: () => ref.invalidate(usedInProvider(item.id)),
-          builder: (usages) => usages.isEmpty
-              ? _Muted('Not used in any creation yet.')
-              : Column(
-                  children: [
-                    for (final usage in usages)
-                      _UsageRow(
-                        usage: usage,
-                        other: usage.creation,
-                        onUndo: () => _undo(context, ref, usage),
-                      ),
-                  ],
-                ),
+          onRetry: () => ref.invalidate(provider),
+          builder: (page) => _UsageList(
+            page: page,
+            empty: 'Not used in any creation yet.',
+            other: (usage) => usage.creation,
+            onMore: () => ref.read(provider.notifier).loadMore(),
+          ),
         ),
+      ],
+    );
+  }
+}
+
+class _UsageList extends ConsumerWidget {
+  const _UsageList({
+    required this.page,
+    required this.empty,
+    required this.other,
+    required this.onMore,
+  });
+
+  final Paged<Usage> page;
+  final String empty;
+  final ItemRef Function(Usage usage) other;
+  final VoidCallback onMore;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (page.items.isEmpty) return _Muted(empty);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final usage in page.items)
+          _UsageRow(usage: usage, other: other(usage), onUndo: () => _undo(context, ref, usage)),
+        if (page.hasMore)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: page.loadingMore ? null : onMore,
+              child: Text(page.loadingMore ? 'Loading…' : 'Show more'),
+            ),
+          ),
       ],
     );
   }
@@ -603,32 +881,31 @@ class _Purchases extends ConsumerWidget {
         SectionHeader(
           'Purchases',
           action: TextButton(
-            onPressed: () => showModalBottomSheet<void>(
-              context: context,
-              isScrollControlled: true,
-              builder: (_) => _PurchaseSheet(item: item),
-            ),
+            onPressed: () => _sheet(context, _PurchaseSheet(item: item)),
             child: const Text('+ Add purchase'),
           ),
         ),
-        if (item.lots.isEmpty) _Muted('No purchases recorded.'),
+        if (item.lots.isEmpty) const _Muted('No purchases recorded.'),
         for (final lot in item.lots.reversed)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(lotSummary(lot, item.unit), style: theme.textTheme.bodyLarge),
-                const SizedBox(height: 2),
-                Text(
-                  [
-                    if (lot.acquiredOn case final date?)
-                      MaterialLocalizations.of(context).formatMediumDate(DateTime.parse(date)),
-                    if (lot.reason.isNotEmpty) '“${lot.reason}”',
-                  ].join(' · '),
-                  style: muted,
-                ),
-              ],
+          InkWell(
+            onTap: () => _sheet(context, _PurchaseSheet(item: item, lot: lot)),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(lotSummary(lot, item.unit), style: theme.textTheme.bodyLarge),
+                  const SizedBox(height: 2),
+                  Text(
+                    [
+                      if (lot.acquiredOn case final date?)
+                        MaterialLocalizations.of(context).formatMediumDate(DateTime.parse(date)),
+                      if (lot.reason.isNotEmpty) '“${lot.reason}”',
+                    ].join(' · '),
+                    style: muted,
+                  ),
+                ],
+              ),
             ),
           ),
       ],
@@ -636,10 +913,12 @@ class _Purchases extends ConsumerWidget {
   }
 }
 
+/// Record a purchase, or edit one ([lot]): its units can't change, only the details.
 class _PurchaseSheet extends ConsumerStatefulWidget {
-  const _PurchaseSheet({required this.item});
+  const _PurchaseSheet({required this.item, this.lot});
 
   final ItemDetail item;
+  final Lot? lot;
 
   @override
   ConsumerState<_PurchaseSheet> createState() => _PurchaseSheetState();
@@ -647,7 +926,10 @@ class _PurchaseSheet extends ConsumerStatefulWidget {
 
 class _PurchaseSheetState extends ConsumerState<_PurchaseSheet> {
   final _formKey = GlobalKey<FormState>();
-  final _draft = PurchaseDraft();
+  late final _draft = switch (widget.lot) {
+    final lot? => PurchaseDraft.of(lot),
+    null => PurchaseDraft(),
+  };
   bool _busy = false;
 
   @override
@@ -659,9 +941,13 @@ class _PurchaseSheetState extends ConsumerState<_PurchaseSheet> {
   Future<void> _save() async {
     if (_busy || !(_formKey.currentState?.validate() ?? false)) return;
     setState(() => _busy = true);
+    final actions = ref.read(collectionActionsProvider);
+    final lot = widget.lot;
     final ok = await runAction(
       context,
-      () => ref.read(collectionActionsProvider).addLot(widget.item.id, _draft.toRequest()),
+      () => lot == null
+          ? actions.addLot(widget.item.id, _draft.toRequest())
+          : actions.updateLot(widget.item.id, lot.id, _draft.toPatch()),
     );
     if (!mounted) return;
     setState(() => _busy = false);
@@ -670,14 +956,30 @@ class _PurchaseSheetState extends ConsumerState<_PurchaseSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final lot = widget.lot;
+    final theme = Theme.of(context);
     return Form(
       key: _formKey,
-      child: _SheetBody(
-        title: 'Add purchase',
+      child: SheetBody(
+        title: lot == null ? 'Add purchase' : 'Edit purchase',
         children: [
+          if (lot != null) ...[
+            Text(
+              '${quantityLabel(lot.units, widget.item.unit).replaceAll(' left', '')} bought. '
+              'To change how many, correct the stock instead.',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 24),
+          ],
           PurchaseFields(draft: _draft, kind: widget.item.kind, unit: widget.item.unit),
           const SizedBox(height: 32),
-          PrimaryButton(label: 'Save purchase', busy: _busy, onPressed: _save),
+          PrimaryButton(
+            label: lot == null ? 'Save purchase' : 'Save changes',
+            busy: _busy,
+            onPressed: _save,
+          ),
         ],
       ),
     );
@@ -686,8 +988,8 @@ class _PurchaseSheetState extends ConsumerState<_PurchaseSheet> {
 
 // --------------------------------------------------------------------------- helpers ----
 
-class _SheetBody extends StatelessWidget {
-  const _SheetBody({required this.title, required this.children});
+class SheetBody extends StatelessWidget {
+  const SheetBody({required this.title, required this.children, super.key});
 
   final String title;
   final List<Widget> children;

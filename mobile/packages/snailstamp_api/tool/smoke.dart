@@ -4,7 +4,9 @@
 //   make smoke
 //
 // Signs up a throwaway user, reads the verification code from Mailpit, verifies,
-// calls the domain API with the JWT and rotates the refresh token.
+// calls the domain API with the JWT, rotates the refresh token, walks through the
+// whole collection (items, purchases, photos, usage, sharing) and deletes the account.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -12,15 +14,20 @@ import 'package:snailstamp_api/api_v1.dart';
 import 'package:snailstamp_api/auth.dart' as auth;
 
 Future<void> main() async {
-  final baseUrl = Platform.environment['API_BASE_URL'] ?? 'http://localhost:8000';
-  final mailpit = Platform.environment['MAILPIT_URL'] ?? 'http://localhost:8025';
+  final baseUrl =
+      Platform.environment['API_BASE_URL'] ?? 'http://localhost:8000';
+  final mailpit =
+      Platform.environment['MAILPIT_URL'] ?? 'http://localhost:8025';
   final email = 'smoke+${DateTime.now().millisecondsSinceEpoch}@example.com';
   final dio = Dio(BaseOptions(baseUrl: baseUrl));
   final authApi = auth.AuthApi(dio);
 
   step('signup $email');
   final signup = await authApi.authenticationAccount.postAuthSignup(
-    body: auth.Signup(email: auth.Email(email), password: auth.Password('Sn4il-stamp-pw!')),
+    body: auth.Signup(
+      email: auth.Email(email),
+      password: auth.Password('Sn4il-stamp-pw!'),
+    ),
   );
   final sessionToken = switch (signup) {
     auth.PostAuthSignup401(:final value) => value.meta.sessionToken!,
@@ -42,23 +49,243 @@ Future<void> main() async {
 
   step('GET /api/v1/users/me/ with the access token');
   final api = SnailstampApiV1(
-    Dio(BaseOptions(baseUrl: baseUrl, headers: {'Authorization': 'Bearer ${meta.accessToken}'})),
+    Dio(
+      BaseOptions(
+        baseUrl: baseUrl,
+        headers: {'Authorization': 'Bearer ${meta.accessToken}'},
+      ),
+    ),
   );
   final me = await api.users.usersMeRetrieve();
   if (me.email != email) fail('unexpected user ${me.email}');
 
   step('PATCH name');
-  final patched = await api.users.usersMePartialUpdate(body: PatchedUserRequest(name: 'Smoke'));
+  final patched = await api.users.usersMePartialUpdate(
+    body: PatchedUserRequest(name: 'Smoke'),
+  );
   if (patched.name != 'Smoke') fail('name not updated');
 
   step('refresh token rotation');
   final refreshed = await authApi.tokens.postTokensRefresh(
-    body: auth.PostTokensRefreshRequest(refreshToken: auth.RefreshToken(meta.refreshToken!)),
+    body: auth.PostTokensRefreshRequest(
+      refreshToken: auth.RefreshToken(meta.refreshToken!),
+    ),
   );
-  if (refreshed is! auth.PostTokensRefresh200) fail('refresh failed: $refreshed');
-  if (refreshed.value.data.refreshToken?.value == meta.refreshToken) fail('refresh not rotated');
+  if (refreshed is! auth.PostTokensRefresh200)
+    fail('refresh failed: $refreshed');
+  if (refreshed.value.data.refreshToken?.value == meta.refreshToken)
+    fail('refresh not rotated');
+
+  try {
+    await _collection(api, authApi, baseUrl, email);
+  } on DioException catch (error) {
+    final request = error.requestOptions;
+    fail(
+      '${request.method} ${request.path} → ${error.response?.statusCode}: ${error.response?.data}',
+    );
+  }
 
   stdout.writeln('\n✓ generated client and backend agree on every call');
+}
+
+Future<void> _collection(
+  SnailstampApiV1 api,
+  auth.AuthApi authApi,
+  String baseUrl,
+  String email,
+) async {
+  final c = api.collection;
+  final anonymous = Dio(
+    BaseOptions(baseUrl: baseUrl, validateStatus: (_) => true),
+  );
+
+  step('collection: sticker sheet with two designs, bought in rupiah');
+  final sheet = await c.collectionItemsCreate(
+    body: const ItemCreateRequest(
+      kind: KindEnum.consumable,
+      name: 'Smoke stickers',
+      unit: 'sheet',
+      tags: ['#Smoke', 'cat'],
+      parts: [
+        ItemPartInputRequest(name: 'Cat', perUnit: 1),
+        ItemPartInputRequest(name: 'Dog', perUnit: 2),
+      ],
+    ),
+  );
+  await c.collectionItemsLotsCreate(
+    id: sheet.id,
+    body: const LotCreateRequest(
+      units: 3,
+      unitPrice: '15000',
+      currency: 'IDR',
+      place: 'Toko A',
+    ),
+  );
+  var detail = await c.collectionItemsRetrieve(id: sheet.id);
+  final stock = {for (final p in detail.parts) p.name: p.quantity};
+  if (stock['Cat'] != 3 || stock['Dog'] != 6) fail('unexpected stock $stock');
+  final cat = detail.parts.firstWhere((p) => p.name == 'Cat');
+
+  step('collection: photo upload, re-encoded, behind a signed URL');
+  final photo = await c.collectionItemsPhotosCreate(
+    id: sheet.id,
+    image: MultipartFile.fromBytes(
+      base64Decode(_png),
+      filename: 'IMG_0001.png',
+    ),
+    caption: 'front',
+  );
+  final image = await anonymous.get<List<int>>(
+    photo.thumbnail,
+    options: Options(responseType: ResponseType.bytes),
+  );
+  if (image.statusCode != 200 ||
+      image.headers.value('content-type') != 'image/jpeg') {
+    fail('signed thumbnail not served: ${image.statusCode} ${image.headers}');
+  }
+  final tampered = await anonymous.get<Object?>(
+    '${photo.thumbnail.substring(0, photo.thumbnail.length - 4)}xx/',
+  );
+  if (tampered.statusCode != 404)
+    fail('tampered media URL answered ${tampered.statusCode}');
+
+  step('collection: use 2 cats in a journal, take them back, use a dog');
+  final journal = await c.collectionItemsCreate(
+    body: const ItemCreateRequest(
+      kind: KindEnum.creation,
+      name: 'Smoke journal',
+    ),
+  );
+  final usage = await c.collectionUsagesCreate(
+    body: UsageCreateRequest(
+      creation: journal.id,
+      material: sheet.id,
+      part: cat.id,
+      quantity: 2,
+    ),
+  );
+  if (usage.lots.single.quantity != 2 || usage.reversedAt != null)
+    fail('usage not traced');
+  final reversed = await c.collectionUsagesReverseCreate(
+    id: usage.id,
+    body: const UsageReverseRequest(note: 'peeled off'),
+  );
+  if (reversed.reversedAt == null || reversed.reversalNote != 'peeled off')
+    fail('not reversed');
+  await c.collectionUsagesCreate(
+    body: UsageCreateRequest(
+      creation: journal.id,
+      material: sheet.id,
+      part: detail.parts.firstWhere((p) => p.name == 'Dog').id,
+      quantity: 1,
+    ),
+  );
+
+  step('collection: a pen used up can no longer be used');
+  final pen = await c.collectionItemsCreate(
+    body: const ItemCreateRequest(kind: KindEnum.durable, name: 'Smoke pen'),
+  );
+  await c.collectionUsagesCreate(
+    body: UsageCreateRequest(creation: journal.id, material: pen.id),
+  );
+  await c.collectionItemsPartialUpdate(
+    id: pen.id,
+    body: const PatchedItemUpdateRequest(status: StatusEnum.usedUp),
+  );
+  await _expectStatus(
+    400,
+    () => c.collectionUsagesCreate(
+      body: UsageCreateRequest(creation: journal.id, material: pen.id),
+    ),
+  );
+
+  step('collection: a design added later gets units from past purchases');
+  final bird = await c.collectionItemsPartsCreate(
+    id: sheet.id,
+    body: const PartCreateRequest(name: 'Bird', perUnit: 1),
+  );
+  if (bird.quantity != 3) fail('bird stock ${bird.quantity}');
+  detail = await c.collectionItemsRetrieve(id: sheet.id);
+  final now = {for (final p in detail.parts) p.name: p.quantity};
+  if (now['Cat'] != 3 || now['Dog'] != 5 || now['Bird'] != 3)
+    fail('unexpected stock $now');
+
+  step('collection: history, tags');
+  final history = await c.collectionItemsHistoryList(id: sheet.id);
+  final types = history.results.map((e) => e.type.toJson()).toSet();
+  for (final type in [
+    'created',
+    'acquired',
+    'photo_added',
+    'used',
+    'usage_reversed',
+    'part_added',
+  ]) {
+    if (!types.contains(type)) fail('history lacks $type: $types');
+  }
+  final tags = await c.collectionTagsList();
+  if (!tags.any((t) => t.name == 'smoke'))
+    fail('tags ${tags.map((t) => t.name)}');
+
+  step('sharing: link-only journal hides its private sticker sheet');
+  final shared = await c.collectionItemsPartialUpdate(
+    id: journal.id,
+    body: const PatchedItemUpdateRequest(visibility: VisibilityEnum.unlisted),
+  );
+  final link = shared.shareUrl ?? fail('no share link');
+  final public = await api.public.publicItemsRetrieve(id: journal.id);
+  // The dog sticker and the pen are both private: listed as a count only.
+  if (public.materials.isNotEmpty || public.hiddenMaterials != 2) {
+    fail('private materials shown: ${public.materials.map((m) => m.name)}');
+  }
+  final page = await anonymous.get<String>(
+    link,
+    options: Options(responseType: ResponseType.plain),
+  );
+  if (page.statusCode != 200 ||
+      !page.data!.contains('Smoke journal') ||
+      page.data!.contains('Smoke stickers')) {
+    fail('share page wrong (${page.statusCode})');
+  }
+  await _expectStatus(404, () => api.public.publicItemsRetrieve(id: sheet.id));
+
+  step('account: wrong password refused, then everything erased');
+  await _expectStatus(
+    400,
+    () => api.users.usersMeDeleteCreate(
+      body: const DeleteAccountRequest(password: 'nope'),
+    ),
+  );
+  await api.users.usersMeDeleteCreate(
+    body: const DeleteAccountRequest(password: 'Sn4il-stamp-pw!'),
+  );
+  final login = await authApi.authenticationAccount.postAuthLogin(
+    body: auth.Login(
+      email: auth.Email(email),
+      password: auth.Password('Sn4il-stamp-pw!'),
+    ),
+  );
+  if (login is! auth.PostAuthLogin400)
+    fail('deleted account can still sign in: $login');
+  final gone = await anonymous.get<Object?>(link);
+  if (gone.statusCode != 404)
+    fail('share page of a deleted account answered ${gone.statusCode}');
+}
+
+/// A 2x2 PNG with transparency.
+const _png =
+    'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFUlEQVR4nGM8ERDQwMDAwMAEIkAYAB4uAexYM+QaAAAAAElFTkSuQmCC';
+
+Future<void> _expectStatus(int status, Future<Object?> Function() call) async {
+  try {
+    await call();
+  } on DioException catch (error) {
+    if (error.response?.statusCode == status) return;
+    fail(
+      'expected $status, got ${error.response?.statusCode}: ${error.response?.data}',
+    );
+  }
+  fail('expected $status, got a success');
 }
 
 Future<String> _latestCode(Dio mailpit, String email) async {
@@ -67,7 +294,8 @@ Future<String> _latestCode(Dio mailpit, String email) async {
       '/api/v1/search',
       queryParameters: {'query': 'to:"$email"'},
     );
-    final messages = (list.data!['messages'] as List<dynamic>).cast<Map<String, dynamic>>();
+    final messages = (list.data!['messages'] as List<dynamic>)
+        .cast<Map<String, dynamic>>();
     if (messages.isNotEmpty) {
       final message = await mailpit.get<Map<String, dynamic>>(
         '/api/v1/message/${messages.first['ID']}',

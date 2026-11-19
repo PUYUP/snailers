@@ -18,7 +18,9 @@ Image: `backend/Dockerfile` (multi-stage, non-root, gunicorn gthread, static via
 | Keamanan | HSTS, SSL redirect, secure cookies, admin di `DJANGO_ADMIN_URL` | TLS di load balancer yang meneruskan `X-Forwarded-Proto` |
 | Observability | Log JSON satu baris per event, Sentry (`SENTRY_DSN`) | Agregator log; atur sample rate tracing |
 | Rate limit | DRF throttle (anon/user, di Redis) + rate limit allauth | Sesuaikan `THROTTLE_*` |
-| Media upload | `FileSystemStorage` | Ganti ke S3/GCS (django-storages) sebelum ada upload user |
+| Media upload | Foto di-encode ulang tanpa metadata, nama acak, hanya lewat URL bertanda tangan; S3-compatible via `MEDIA_S3_*` | Buat bucket **privat** (S3/R2) + kunci akses, isi `MEDIA_S3_*` |
+| Berbagi | Halaman `/s/<id>/` untuk item unlisted/public | Set `PUBLIC_BASE_URL` bila domain publik beda dari API |
+| Tugas terjadwal | `check_stock` harian via Celery beat | Jalankan tepat satu service `beat` |
 
 ## Sebelum rilis pertama mobile
 

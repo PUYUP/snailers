@@ -2,6 +2,7 @@
 
 class PhotoCreateRequest {
   const PhotoCreateRequest({
+    /// JPEG or PNG up to 20 MB; stored without metadata.
     required this.image,
     this.caption,
     this.additionalProperties = const {},
@@ -16,6 +17,7 @@ class PhotoCreateRequest {
     },
   );
 
+  /// JPEG or PNG up to 20 MB; stored without metadata.
   final String image;
 
   final String? caption;

@@ -22,6 +22,9 @@ from apps.collection.models import (
     StockMovement,
     Usage,
 )
+from apps.collection.sharing import share_url
+from apps.core.images import MAX_UPLOAD_BYTES
+from apps.core.media import signed_url
 
 # ------------------------------------------------------------------------------ read ----
 
@@ -58,16 +61,28 @@ class LotSerializer(serializers.ModelSerializer[Lot]):
 
 
 class PhotoSerializer(serializers.ModelSerializer[ItemPhoto]):
+    image = serializers.SerializerMethodField(help_text="Signed URL; expires within hours.")
+    thumbnail = serializers.SerializerMethodField(help_text="Signed URL of a small version.")
+
     class Meta:
         model = ItemPhoto
-        fields = ("id", "image", "caption", "position", "created_at")
+        fields = ("id", "image", "thumbnail", "caption", "position", "created_at")
+
+    def get_image(self, photo: ItemPhoto) -> str:
+        return signed_url(photo.image, self.context.get("request")) or ""
+
+    def get_thumbnail(self, photo: ItemPhoto) -> str:
+        return signed_url(photo.thumbnail or photo.image, self.context.get("request")) or ""
 
 
 class ItemSerializer(serializers.ModelSerializer[Item]):
     tags = serializers.SerializerMethodField()
     parts = ItemPartSerializer(many=True)
-    cover_photo = serializers.SerializerMethodField()
+    cover_photo = serializers.SerializerMethodField(help_text="Signed thumbnail URL.")
     archived = serializers.SerializerMethodField()
+    share_url = serializers.SerializerMethodField(
+        help_text="Public page for unlisted/public items; null while private."
+    )
 
     class Meta:
         model = Item
@@ -84,6 +99,7 @@ class ItemSerializer(serializers.ModelSerializer[Item]):
             "parts",
             "cover_photo",
             "archived",
+            "share_url",
             "created_at",
             "updated_at",
         )
@@ -96,9 +112,11 @@ class ItemSerializer(serializers.ModelSerializer[Item]):
         photos = list(item.photos.all())
         if not photos:
             return None
-        request = self.context.get("request")
-        url = photos[0].image.url
-        return request.build_absolute_uri(url) if request else url
+        return signed_url(photos[0].thumbnail or photos[0].image, self.context.get("request"))
+
+    @extend_schema_field(serializers.URLField(allow_null=True))
+    def get_share_url(self, item: Item) -> str | None:
+        return share_url(item, self.context.get("request"))
 
     def get_archived(self, item: Item) -> bool:
         return item.archived_at is not None
@@ -297,8 +315,22 @@ class AdjustmentSerializer(_ClientTimed):
 
 
 class PhotoCreateSerializer(serializers.Serializer[Any]):
-    image = serializers.ImageField()
+    image = serializers.ImageField(help_text="JPEG or PNG up to 20 MB; stored without metadata.")
     caption = serializers.CharField(max_length=300, required=False, allow_blank=True)
+
+    def validate_image(self, image: Any) -> Any:
+        if image.size > MAX_UPLOAD_BYTES:
+            raise serializers.ValidationError("Photos can be up to 20 MB.")
+        return image
+
+
+class PartCreateSerializer(_ClientTimed):
+    name = serializers.CharField(max_length=120)
+    per_unit = serializers.IntegerField(min_value=1, default=1, help_text="How many per unit.")
+
+
+class PartUpdateSerializer(serializers.Serializer[Any]):
+    name = serializers.CharField(max_length=120)
 
 
 class PhotoUpdateSerializer(serializers.Serializer[Any]):

@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import environ
+from celery.schedules import crontab
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -222,6 +223,7 @@ REST_FRAMEWORK: dict[str, Any] = {
     "DEFAULT_THROTTLE_RATES": {
         "anon": env.str("THROTTLE_ANON", default="60/min"),
         "user": env.str("THROTTLE_USER", default="600/min"),
+        "delete_account": "5/hour",
     },
     "TEST_REQUEST_DEFAULT_FORMAT": "json",
 }
@@ -259,15 +261,39 @@ CSRF_TRUSTED_ORIGINS: list[str] = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 # --------------------------------------------------------------------------------------
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+# Public pages of shared items ("/s/<id>/"). Empty: built from the request's host.
+PUBLIC_BASE_URL = env.str("PUBLIC_BASE_URL", default="")
+
 # Hashtags (django-taggit): "#Washi" and "washi" are the same tag.
 TAGGIT_CASE_INSENSITIVE = True
 
-# User uploads (collection photos). Before real users upload, switch "default" to object
-# storage (S3/GCS/R2 via django-storages) - see docs/production.md.
+# User uploads (collection photos) are private: random names, served only through signed,
+# expiring URLs (apps/core/media.py). Locally they live on disk; set MEDIA_S3_BUCKET to use
+# S3-compatible object storage (AWS S3, Cloudflare R2, MinIO), which presigns its URLs.
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_S3_BUCKET = env.str("MEDIA_S3_BUCKET", default="")
+MEDIA_SIGNED_BY_STORAGE = bool(MEDIA_S3_BUCKET)
+_media_storage: dict[str, Any] = (
+    {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "bucket_name": MEDIA_S3_BUCKET,
+            "endpoint_url": env.str("MEDIA_S3_ENDPOINT_URL", default="") or None,
+            "region_name": env.str("MEDIA_S3_REGION", default="") or None,
+            "access_key": env.str("MEDIA_S3_ACCESS_KEY_ID", default="") or None,
+            "secret_key": env.str("MEDIA_S3_SECRET_ACCESS_KEY", default="") or None,
+            "default_acl": "private",
+            "querystring_auth": True,  # presigned, expiring URLs
+            "querystring_expire": 6 * 60 * 60,
+            "file_overwrite": False,
+        },
+    }
+    if MEDIA_S3_BUCKET
+    else {"BACKEND": "django.core.files.storage.FileSystemStorage"}
+)
 STORAGES = {
-    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "default": _media_storage,
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
 
@@ -309,6 +335,13 @@ CELERY_TASK_SOFT_TIME_LIMIT = 240
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 CELERY_BROKER_TRANSPORT_OPTIONS = {"visibility_timeout": 3600}
 CELERY_TIMEZONE = TIME_ZONE
+CELERY_BEAT_SCHEDULE = {
+    # Stock caches must equal their ledger; logs (and repairs) any drift.
+    "collection-check-stock": {
+        "task": "apps.collection.tasks.check_stock",
+        "schedule": crontab(hour=3, minute=17),
+    },
+}
 
 # --------------------------------------------------------------------------------------
 # Logging

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:snailstamp/src/features/collection/application/collection_providers.dart';
@@ -40,6 +41,19 @@ Map<String, Object?> usageJson({String? reversedAt}) => {
   'reversal_note': reversedAt == null ? null : 'peeled off',
 };
 
+Map<String, Object?> lotJson() => {
+  'id': '01900000-0000-7000-8000-0000000000f1',
+  'units': 3,
+  'acquired_on': '2026-11-12',
+  'unit_price': '15000.00',
+  'currency': 'IDR',
+  'place': 'Toko A',
+  'place_url': '',
+  'reason': 'cute, for my cat journal',
+  'notes': '',
+  'created_at': '2026-11-12T10:00:00Z',
+};
+
 Future<void> pump(WidgetTester tester, MockCollectionClient api, Widget page) async {
   tester.view
     ..physicalSize = const Size(1206, 2622)
@@ -57,6 +71,8 @@ Future<void> pump(WidgetTester tester, MockCollectionClient api, Widget page) as
 void main() {
   setUpAll(() {
     registerFallbackValue(const UsageReverseRequest());
+    registerFallbackValue(const ItemCreateRequest(kind: KindEnum.consumable, name: ''));
+    registerFallbackValue(const LotCreateRequest(units: 1));
   });
 
   group('collection grid', () {
@@ -203,7 +219,129 @@ void main() {
     });
   });
 
+  group('sharing and editing', () {
+    testWidgets('a new item can be shared with chosen purchase details', (tester) async {
+      final api = emptyCollection();
+      when(() => api.collectionItemsCreate(body: any(named: 'body')))
+          .thenAnswer((_) async => ItemDetail.fromJson(detailJson(itemJson(id: sheetId))));
+      when(
+        () => api.collectionItemsLotsCreate(
+          id: sheetId,
+          body: any(named: 'body'),
+        ),
+      ).thenAnswer((invocation) async => Lot.fromJson(lotJson()));
+      tester.view
+        ..physicalSize = const Size(1206, 2622)
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      final router = GoRouter(
+        routes: [
+          GoRoute(path: '/', builder: (_, _) => const ItemFormPage()),
+          GoRoute(path: '/items/:id', builder: (_, _) => const Text('detail')),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [collectionApiProvider.overrideWithValue(api)],
+          child: MaterialApp.router(theme: AppTheme.light(), routerConfig: router),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // The form's own scrollable (each text field has one too).
+      final form = find.byType(Scrollable).first;
+      await tester.enterText(find.byKey(const Key('name')), 'Cats & Friends');
+      final price = find.byKey(const Key('purchase-price'));
+      await tester.scrollUntilVisible(price, 200, scrollable: form);
+      await tester.enterText(price, '15.000');
+      for (final label in ['Public', 'Price']) {
+        await tester.scrollUntilVisible(find.text(label).first, 200, scrollable: form);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(label).first);
+        await tester.pumpAndSettle();
+      }
+      await tester.scrollUntilVisible(
+        find.widgetWithText(FilledButton, 'Add'),
+        200,
+        scrollable: form,
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+      await tester.pumpAndSettle();
+
+      final body =
+          verify(() => api.collectionItemsCreate(body: captureAny(named: 'body'))).captured.single
+              as ItemCreateRequest;
+      expect(body.visibility, VisibilityEnum.public);
+      expect(body.sharedAcquisitionFields, [SharedAcquisitionFieldsEnum.price]);
+      final lot =
+          verify(
+                () => api.collectionItemsLotsCreate(
+                  id: sheetId,
+                  body: captureAny(named: 'body'),
+                ),
+              ).captured.single
+              as LotCreateRequest;
+      expect(lot.unitPrice, '15000'); // "15.000" rupiah, not fifteen
+      expect(find.text('detail'), findsOneWidget);
+    });
+
+    testWidgets('a shared item offers its link; purchases open for editing', (tester) async {
+      final api = emptyCollection();
+      when(() => api.collectionItemsRetrieve(id: sheetId)).thenAnswer(
+        (_) async => ItemDetail.fromJson(
+          detailJson(
+            {...sheet, 'visibility': 'unlisted', 'share_url': 'https://snail.example/s/1/'},
+            lots: [lotJson()],
+          ),
+        ),
+      );
+      when(
+        () => api.collectionItemsUsedInList(
+          id: sheetId,
+          cursor: any(named: 'cursor'),
+          pageSize: any(named: 'pageSize'),
+        ),
+      ).thenAnswer((_) async => const PaginatedUsageList(next: null, previous: null, results: []));
+
+      await pump(tester, api, const ItemDetailPage(itemId: sheetId));
+      expect(find.text('Link only'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Copy link'), findsOneWidget);
+
+      final purchase = find.text('3 sheets · IDR 15,000 each · Toko A');
+      await tester.scrollUntilVisible(purchase, 200);
+      await tester.ensureVisible(purchase);
+      await tester.pumpAndSettle();
+      await tester.tap(purchase);
+      await tester.pumpAndSettle();
+      expect(find.text('Edit purchase'), findsOneWidget);
+      expect(find.byKey(const Key('purchase-units')), findsNothing); // units are fixed
+      expect(
+        tester
+            .widget<TextField>(
+              find.descendant(
+                of: find.byKey(const Key('purchase-price')),
+                matching: find.byType(TextField),
+              ),
+            )
+            .controller!
+            .text,
+        '15,000',
+      );
+    });
+  });
+
   group('wording', () {
+    test('prices are read the way people type them', () {
+      expect(parsePrice('15.000', 'IDR'), '15000');
+      expect(parsePrice('Rp 1.250.000', 'idr'), '1250000');
+      expect(parsePrice('15,000', 'IDR'), '15000');
+      expect(parsePrice('4,50', 'EUR'), '4.50');
+      expect(parsePrice('4.5', 'USD'), '4.50');
+      expect(parsePrice('1,234.99', 'USD'), '1234.99');
+      expect(parsePrice('1.234', 'EUR'), '1234');
+      expect(parsePrice('free', 'IDR'), isNull);
+    });
+
     test('prices are grouped, cents only when present', () {
       expect(formatPrice('15000.00', 'IDR'), 'IDR 15,000');
       expect(formatPrice('1234567.5', 'USD'), 'USD 1,234,567.50');

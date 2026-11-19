@@ -13,9 +13,12 @@ from collections.abc import Iterable
 from decimal import Decimal
 from typing import Any
 
-from django.db import transaction
+from django.contrib.contenttypes.models import ContentType
+from django.core.files.storage import default_storage
+from django.db import connection, transaction
 from django.db.models import Sum
 from django.utils import timezone
+from PIL import Image
 from rest_framework.exceptions import ValidationError
 
 from apps.collection.models import (
@@ -28,6 +31,8 @@ from apps.collection.models import (
     Usage,
     UsageReversal,
 )
+from apps.core.images import process_photo
+from apps.core.models import UUIDTaggedItem
 from apps.users.models import User
 
 ITEM_FIELDS = (
@@ -463,8 +468,17 @@ def _move(
 
 @transaction.atomic
 def add_photo(item: Item, actor: User, *, image: Any, caption: str = "") -> ItemPhoto:
-    position = item.photos.count()
-    photo = ItemPhoto.objects.create(item=item, image=image, caption=caption, position=position)
+    """Stores a re-encoded copy (upright, no EXIF/GPS, size-capped) and a thumbnail,
+    under random names."""
+    try:
+        processed = process_photo(image)
+    except (OSError, ValueError, Image.DecompressionBombError) as error:
+        raise ValidationError({"image": ["This file isn't a photo we can read."]}) from error
+    name = f"{uuid.uuid7().hex}.jpg"
+    photo = ItemPhoto(item=item, caption=caption, position=item.photos.count())
+    photo.image.save(name, processed.full, save=False)
+    photo.thumbnail.save(name.replace(".jpg", "_thumb.jpg"), processed.thumbnail, save=False)
+    photo.save()
     _event(
         item,
         actor,
@@ -476,13 +490,27 @@ def add_photo(item: Item, actor: User, *, image: Any, caption: str = "") -> Item
 
 @transaction.atomic
 def update_photo(photo: ItemPhoto, actor: User, **changes: Any) -> ItemPhoto:
-    diff = {}
-    for field in ("caption", "position"):
-        if field in changes and changes[field] != getattr(photo, field):
-            diff[field] = {"old": getattr(photo, field), "new": changes[field]}
-            setattr(photo, field, changes[field])
+    """Caption, and/or position (0 = cover): the other photos shift to make room."""
+    diff: dict[str, dict[str, Any]] = {}
+    if "caption" in changes and changes["caption"] != photo.caption:
+        diff["caption"] = {"old": photo.caption, "new": changes["caption"]}
+        photo.caption = changes["caption"]
+        photo.save(update_fields=["caption", "updated_at"])
+
+    if "position" in changes:
+        photos = list(photo.item.photos.select_for_update())
+        old = next(i for i, p in enumerate(photos) if p.pk == photo.pk)
+        new = max(0, min(changes["position"], len(photos) - 1))
+        if new != old:
+            photos.insert(new, photos.pop(old))
+            for index, each in enumerate(photos):
+                if each.position != index:
+                    each.position = index
+                    each.save(update_fields=["position", "updated_at"])
+            diff["position"] = {"old": old, "new": new}
+            photo.position = new
+
     if diff:
-        photo.save()
         _event(
             photo.item,
             actor,
@@ -494,13 +522,138 @@ def update_photo(photo: ItemPhoto, actor: User, **changes: Any) -> ItemPhoto:
 
 @transaction.atomic
 def remove_photo(photo: ItemPhoto, actor: User) -> None:
+    item = photo.item
     _event(
-        photo.item,
+        item,
         actor,
         ItemEvent.Type.PHOTO_REMOVED,
-        {"photo": str(photo.id), "caption": photo.caption, "file": photo.image.name},
+        {"photo": str(photo.id), "caption": photo.caption},
     )
-    photo.delete()  # the file stays in storage; the event keeps its name
+    files = [photo.image.name, photo.thumbnail.name]
+    photo.delete()
+    for index, each in enumerate(item.photos.all()):
+        if each.position != index:
+            each.position = index
+            each.save(update_fields=["position", "updated_at"])
+    transaction.on_commit(lambda: _delete_files(files))
+
+
+def _delete_files(names: Iterable[str | None]) -> None:
+    for name in names:
+        if name:
+            default_storage.delete(name)
+
+
+# ---------------------------------------------------------------------------- parts ----
+
+
+@transaction.atomic
+def add_part(
+    item: Item,
+    actor: User,
+    *,
+    name: str,
+    per_unit: int = 1,
+    occurred_at: dt.datetime | None = None,
+) -> ItemPart:
+    """Adds a design to a consumable. Purchases already made get its units too
+    (every sheet bought carries the new design). An item counted as a whole can only
+    be broken down before anything happened to its stock."""
+    if item.kind != Item.Kind.CONSUMABLE:
+        raise ValidationError({"name": ["Only consumable items have designs."]})
+    parts = list(ItemPart.objects.select_for_update().filter(item=item))
+
+    if len(parts) == 1 and parts[0].is_default:
+        default = parts[0]
+        if default.movements.exists():
+            raise ValidationError(
+                {"name": ["This item is counted as a whole and already has stock history."]}
+            )
+        default.name, default.per_unit, default.is_default = name, per_unit, False
+        default.save(update_fields=["name", "per_unit", "is_default", "updated_at"])
+        part = default
+    else:
+        part = ItemPart.objects.create(item=item, name=name, per_unit=per_unit, position=len(parts))
+
+    for lot in item.lots.all():
+        _move(
+            part,
+            lot.units * per_unit,
+            StockMovement.Reason.ACQUIRED,
+            lot=lot,
+            note="design added",
+            occurred_at=occurred_at,
+        )
+    part.refresh_from_db()
+    _event(
+        item,
+        actor,
+        ItemEvent.Type.PART_ADDED,
+        {"part": name, "per_unit": per_unit, "quantity": part.quantity},
+        occurred_at,
+    )
+    return part
+
+
+@transaction.atomic
+def rename_part(part: ItemPart, actor: User, *, name: str) -> ItemPart:
+    if part.is_default:
+        raise ValidationError({"name": ["This item has no designs to rename."]})
+    if name != part.name:
+        old, part.name = part.name, name
+        part.save(update_fields=["name", "updated_at"])
+        _event(part.item, actor, ItemEvent.Type.PART_RENAMED, {"old": old, "new": name})
+    return part
+
+
+# ---------------------------------------------------------------------- maintenance ----
+
+
+def check_stock(*, fix: bool = False) -> list[dict[str, Any]]:
+    """Compare every part's cached quantity with the sum of its stock movements (the
+    ledger). Returns the mismatches; with `fix`, resets the cache to the ledger."""
+    mismatches = []
+    actual = dict(
+        StockMovement.objects.values("part_id")
+        .annotate(total=Sum("delta"))
+        .values_list("part_id", "total")
+    )
+    for part in ItemPart.objects.only("id", "quantity").iterator():
+        expected = actual.get(part.pk, 0)
+        if part.quantity != expected:
+            mismatches.append({"part": str(part.pk), "cached": part.quantity, "ledger": expected})
+            if fix:
+                ItemPart.objects.filter(pk=part.pk).update(quantity=expected)
+    return mismatches
+
+
+@transaction.atomic
+def erase_owner_data(owner: User) -> None:
+    """Deletes the owner's whole collection, ledger included: the one exception to the
+    append-only rule, for account erasure. Photo files go once the transaction commits."""
+    items = Item.objects.filter(owner=owner)
+    files = [
+        name
+        for pair in ItemPhoto.objects.filter(item__in=items).values_list("image", "thumbnail")
+        for name in pair
+    ]
+    with connection.cursor() as cursor:
+        cursor.execute("SET LOCAL collection.erasing = 'on'")  # see migration 0005
+    StockMovement.objects.filter(part__item__in=items).delete()
+    UsageReversal.objects.filter(usage__creation__in=items).delete()
+    Usage.objects.filter(creation__in=items).delete()
+    ItemEvent.objects.filter(item__in=items).delete()
+    ItemPhoto.objects.filter(item__in=items).delete()
+    Lot.objects.filter(item__in=items).delete()
+    ItemPart.objects.filter(item__in=items).delete()
+    UUIDTaggedItem.objects.filter(
+        content_type=ContentType.objects.get_for_model(Item),
+        object_id__in=items.values("id"),
+    ).delete()
+    items.delete()
+    with connection.cursor() as cursor:
+        cursor.execute("SET LOCAL collection.erasing = 'off'")
+    transaction.on_commit(lambda: _delete_files(files))
 
 
 # --------------------------------------------------------------------------- ledger ----

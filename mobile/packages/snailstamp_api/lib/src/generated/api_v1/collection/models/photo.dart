@@ -3,7 +3,12 @@
 class Photo {
   const Photo({
     required this.id,
+
+    /// Signed URL; expires within hours.
     required this.image,
+
+    /// Signed URL of a small version.
+    required this.thumbnail,
     required this.caption,
     required this.position,
     required this.createdAt,
@@ -13,6 +18,7 @@ class Photo {
   factory Photo.fromJson(Map<String, Object?> json) => Photo(
     id: json["id"] as String,
     image: json["image"] as String,
+    thumbnail: json["thumbnail"] as String,
     caption: json["caption"] as String,
     position: json["position"] as int,
     createdAt: DateTime.parse(json["created_at"] as String).toUtc(),
@@ -24,7 +30,11 @@ class Photo {
 
   final String id;
 
+  /// Signed URL; expires within hours.
   final String image;
+
+  /// Signed URL of a small version.
+  final String thumbnail;
 
   final String caption;
 
@@ -32,7 +42,14 @@ class Photo {
 
   final DateTime createdAt;
 
-  static const _knownKeys = <String>{"id", "image", "caption", "position", "created_at"};
+  static const _knownKeys = <String>{
+    "id",
+    "image",
+    "thumbnail",
+    "caption",
+    "position",
+    "created_at",
+  };
 
   final Map<String, Object?> additionalProperties;
 
@@ -41,6 +58,7 @@ class Photo {
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "id": this.id,
     "image": this.image,
+    "thumbnail": this.thumbnail,
     "caption": this.caption,
     "position": this.position,
     "created_at": this.createdAt.toUtc().toIso8601String(),

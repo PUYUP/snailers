@@ -23,17 +23,43 @@ class HistoryPage extends ConsumerWidget {
         child: AsyncSection(
           value: events,
           onRetry: () => ref.invalidate(historyProvider(itemId)),
-          builder: (events) => ListView(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 48),
-            children: [
-              const SizedBox(height: 8),
-              Text(
-                'This record is permanent: entries are never changed or removed.',
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-              ),
-              ..._grouped(context, events),
-            ],
+          builder: (page) => NotificationListener<ScrollEndNotification>(
+            // Near the end: fetch the next page.
+            onNotification: (notification) {
+              if (notification.metrics.extentAfter < 400) {
+                ref.read(historyProvider(itemId).notifier).loadMore();
+              }
+              return false;
+            },
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 48),
+              children: [
+                const SizedBox(height: 8),
+                Text(
+                  'This record is permanent: entries are never changed or removed.',
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                ),
+                ..._grouped(context, page.items),
+                if (page.hasMore)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                    child: Center(
+                      child: page.loadingMore
+                          ? const SizedBox.square(
+                              dimension: 20,
+                              child: CircularProgressIndicator(strokeWidth: 1.6),
+                            )
+                          : TextButton(
+                              onPressed: () =>
+                                  ref.read(historyProvider(itemId).notifier).loadMore(),
+                              child: const Text('Show older'),
+                            ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

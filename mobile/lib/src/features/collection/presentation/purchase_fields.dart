@@ -5,6 +5,20 @@ import 'labels.dart';
 
 /// Form state for one purchase (a lot): how many, price, place, date, why.
 class PurchaseDraft {
+  PurchaseDraft() : editing = false;
+
+  /// Editing a recorded purchase: its units are fixed (stock corrections handle those).
+  PurchaseDraft.of(Lot lot) : editing = true {
+    units.text = '${lot.units}';
+    price.text = lot.unitPrice == null ? '' : formatPrice(lot.unitPrice, '').trim();
+    currency.text = lot.currency.isEmpty ? 'IDR' : lot.currency;
+    place.text = lot.place;
+    placeUrl.text = lot.placeUrl;
+    reason.text = lot.reason;
+    date = lot.acquiredOn == null ? null : DateTime.parse(lot.acquiredOn!);
+  }
+
+  final bool editing;
   final units = TextEditingController(text: '1');
   final price = TextEditingController();
   final currency = TextEditingController(text: 'IDR');
@@ -21,21 +35,36 @@ class PurchaseDraft {
       reason.text.trim().isEmpty &&
       (int.tryParse(units.text) ?? 1) == 1;
 
+  String? get _currency => currency.text.trim().isEmpty ? null : currency.text.trim().toUpperCase();
+
+  String? get _date {
+    final d = date;
+    if (d == null) return null;
+    return '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+  }
+
   LotCreateRequest toRequest() {
     String? text(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
-    final d = date;
     return LotCreateRequest(
       units: int.tryParse(units.text) ?? 1,
-      unitPrice: text(price)?.replaceAll(',', ''),
-      currency: text(currency)?.toUpperCase(),
+      unitPrice: parsePrice(price.text, currency.text),
+      currency: _currency,
       place: text(place),
       placeUrl: text(placeUrl),
       reason: text(reason),
-      acquiredOn: d == null
-          ? null
-          : '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}',
+      acquiredOn: _date,
     );
   }
+
+  /// Every editable field, so clearing one clears it on the server too.
+  PatchedLotUpdateRequest toPatch() => PatchedLotUpdateRequest(
+    unitPrice: parsePrice(price.text, currency.text),
+    currency: _currency ?? '',
+    place: place.text.trim(),
+    placeUrl: placeUrl.text.trim(),
+    reason: reason.text.trim(),
+    acquiredOn: _date,
+  );
 
   void dispose() {
     for (final c in [units, price, currency, place, placeUrl, reason]) {
@@ -75,7 +104,7 @@ class _PurchaseFieldsState extends State<PurchaseFields> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.kind.tracksStock) ...[
+        if (widget.kind.tracksStock && !draft.editing) ...[
           TextFormField(
             key: const Key('purchase-units'),
             controller: draft.units,
@@ -90,13 +119,14 @@ class _PurchaseFieldsState extends State<PurchaseFields> {
           children: [
             Expanded(
               child: TextFormField(
+                key: const Key('purchase-price'),
                 controller: draft.price,
-                decoration: const InputDecoration(labelText: 'Price each'),
+                decoration: const InputDecoration(labelText: 'Price each', hintText: '15.000'),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                validator: (v) {
-                  final text = (v ?? '').trim().replaceAll(',', '');
-                  return text.isEmpty || double.tryParse(text) != null ? null : 'Not a number';
-                },
+                validator: (v) =>
+                    (v ?? '').trim().isEmpty || parsePrice(v!, draft.currency.text) != null
+                    ? null
+                    : 'Not a price',
               ),
             ),
             const SizedBox(width: 16),
@@ -127,6 +157,13 @@ class _PurchaseFieldsState extends State<PurchaseFields> {
           decoration: const InputDecoration(labelText: 'Shop link (optional)'),
           keyboardType: TextInputType.url,
           autocorrect: false,
+          validator: (v) {
+            final text = (v ?? '').trim();
+            final uri = Uri.tryParse(text);
+            return text.isEmpty || (uri != null && uri.hasScheme && uri.host.isNotEmpty)
+                ? null
+                : 'Use a full link, like https://…';
+          },
         ),
         const SizedBox(height: 20),
         InkWell(

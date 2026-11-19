@@ -1,8 +1,11 @@
 """Collection API: stock per part and lot, usage tracing, reversal, and the ledger."""
 
+import contextlib
 import io
+import time
 import uuid
 from typing import Any
+from unittest import mock
 
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -10,10 +13,20 @@ from django.db import IntegrityError, transaction
 from PIL import Image
 from rest_framework.test import APIClient
 
-from apps.collection.models import ItemEvent, StockMovement, Usage
+from apps.collection import services
+from apps.collection.models import Item, ItemEvent, ItemPart, ItemPhoto, StockMovement, Usage
+from apps.core.media import signed_url
 from apps.users.models import User
+from tests.test_auth_flow import PASSWORD
 
 API = "/api/v1/collection"
+
+
+@contextlib.contextmanager
+def time_machine(*, hours: int):
+    """Shift `time.time()` (used by signed media URLs) into the future."""
+    with mock.patch("apps.core.media.time.time", return_value=time.time() + hours * 3600):
+        yield
 
 
 @pytest.fixture
@@ -285,7 +298,7 @@ def test_photos_upload_and_removal_are_logged(client, journal):
     )
     assert response.status_code == 201, response.json()
     photo = response.json()
-    assert get(client, f"/items/{journal['id']}/")["cover_photo"] == photo["image"]
+    assert get(client, f"/items/{journal['id']}/")["cover_photo"] == photo["thumbnail"]
 
     assert client.delete(f"{API}/photos/{photo['id']}/").status_code == 204
     assert [e["type"] for e in history(client, journal)[:2]] == ["photo_removed", "photo_added"]
@@ -304,3 +317,205 @@ def test_shop_link_must_be_a_url_or_empty(client, sheet):
     lot = post(client, f"/items/{sheet['id']}/lots/", {"place_url": "https://shop.example/x"})
     assert lot["place_url"] == "https://shop.example/x"
     assert post(client, f"/items/{sheet['id']}/lots/", {"place_url": ""})["place_url"] == ""
+
+
+# ------------------------------------------------------------------ photos & media ----
+
+
+def jpeg_with_gps(size=(3000, 2000)) -> SimpleUploadedFile:
+    image = Image.new("RGB", size, "white")
+    exif = Image.Exif()
+    exif[0x8825] = {2: (6.0, 10.0, 0.0), 4: (106.0, 49.0, 0.0)}  # GPSInfo: lat/long
+    buffer = io.BytesIO()
+    image.save(buffer, "JPEG", exif=exif)
+    return SimpleUploadedFile("IMG_1234.jpg", buffer.getvalue(), content_type="image/jpeg")
+
+
+def upload(client, item, file=None, caption="") -> dict[str, Any]:
+    response = client.post(
+        f"{API}/items/{item['id']}/photos/",
+        {"image": file or jpeg_with_gps((40, 30)), "caption": caption},
+        format="multipart",
+    )
+    assert response.status_code == 201, response.json()
+    return response.json()
+
+
+@pytest.mark.django_db
+def test_photos_are_stripped_resized_and_renamed(client, journal):
+    upload(client, journal, jpeg_with_gps())
+    photo = ItemPhoto.objects.get(item_id=journal["id"])
+
+    assert "IMG_1234" not in (photo.image.name or "")  # random name, nothing from the phone
+    with Image.open(photo.image) as full:
+        assert max(full.size) == 2400
+        assert not full.getexif()  # GPS and everything else gone
+    with Image.open(photo.thumbnail) as thumb:
+        assert max(thumb.size) == 640
+
+
+@pytest.mark.django_db
+def test_photo_urls_are_signed_and_tamper_proof(client, journal):
+    photo = upload(client, journal)
+    anonymous = APIClient()
+    assert anonymous.get(photo["thumbnail"]).status_code == 200  # the URL is the key
+    assert anonymous.get(photo["thumbnail"][:-3] + "abc/").status_code == 404
+
+    stored = ItemPhoto.objects.get(pk=photo["id"])
+    with time_machine(hours=13):  # past the signature window
+        assert anonymous.get(photo["thumbnail"]).status_code == 404
+    assert signed_url(stored.thumbnail) == signed_url(stored.thumbnail)  # stable: cacheable
+
+
+@pytest.mark.django_db
+def test_not_a_photo_is_rejected(client, journal):
+    fake = SimpleUploadedFile("x.jpg", b"not an image", content_type="image/jpeg")
+    response = client.post(
+        f"{API}/items/{journal['id']}/photos/", {"image": fake}, format="multipart"
+    )
+    assert response.status_code == 400
+
+
+@pytest.mark.django_db
+def test_photos_can_be_reordered(client, journal):
+    first, second, third = (upload(client, journal, caption=c) for c in "abc")
+    response = client.patch(f"{API}/photos/{third['id']}/", {"position": 0}, format="json")
+    assert response.status_code == 200
+    photos = get(client, f"/items/{journal['id']}/")["photos"]
+    assert [p["caption"] for p in photos] == ["c", "a", "b"]
+    assert [p["position"] for p in photos] == [0, 1, 2]
+    client.delete(f"{API}/photos/{first['id']}/")
+    assert [p["position"] for p in get(client, f"/items/{journal['id']}/")["photos"]] == [0, 1]
+    assert second["caption"] == "b"
+
+
+# ----------------------------------------------------------------------- designs ----
+
+
+@pytest.mark.django_db
+def test_designs_added_later_get_units_from_past_purchases(client, sheet):
+    part = post(client, f"/items/{sheet['id']}/parts/", {"name": "Burung", "per_unit": 3})
+    assert part["quantity"] == 15  # 5 sheets bought so far x 3
+    assert stock(client, sheet) == {"Kucing": 5, "Anjing": 10, "Burung": 15}
+
+    response = client.patch(f"{API}/parts/{part['id']}/", {"name": "Bird"}, format="json")
+    assert response.json()["name"] == "Bird"
+    assert [e["type"] for e in history(client, sheet)[:2]] == ["part_renamed", "part_added"]
+
+
+@pytest.mark.django_db
+def test_an_item_counted_as_a_whole_can_be_broken_down_only_before_stock(client):
+    tape = post(client, "/items/", {"kind": "consumable", "name": "Washi"})
+    post(client, f"/items/{tape['id']}/parts/", {"name": "Gold"})
+    assert stock(client, tape) == {"Gold": 0}
+
+    roll = post(client, "/items/", {"kind": "consumable", "name": "Roll"})
+    post(client, f"/items/{roll['id']}/lots/", {"units": 2})
+    post(client, f"/items/{roll['id']}/parts/", {"name": "Gold"}, 400)
+
+
+# ----------------------------------------------------------------- sharing ----
+
+
+@pytest.fixture
+def shared_journal(client, sheet, journal) -> dict[str, Any]:
+    secret = post(client, "/items/", {"kind": "consumable", "name": "Stiker rahasia 18+"})
+    post(client, f"/items/{secret['id']}/lots/", {"units": 1})
+    use(client, journal, get(client, f"/items/{secret['id']}/"), quantity=1)
+    use(client, journal, sheet, "Kucing", 2)
+    client.patch(f"{API}/items/{sheet['id']}/", {"visibility": "public"}, format="json")
+    response = client.patch(
+        f"{API}/items/{journal['id']}/", {"visibility": "unlisted"}, format="json"
+    )
+    return response.json()
+
+
+@pytest.mark.django_db
+def test_private_items_have_no_public_page(client, journal):
+    assert get(client, f"/items/{journal['id']}/")["share_url"] is None
+    assert APIClient().get(f"/api/v1/public/items/{journal['id']}/").status_code == 404
+    assert APIClient().get(f"/s/{journal['id']}/").status_code == 404
+
+
+@pytest.mark.django_db
+def test_shared_creation_hides_private_materials(shared_journal):
+    assert shared_journal["share_url"].endswith(f"/s/{shared_journal['id']}/")
+    data = APIClient().get(f"/api/v1/public/items/{shared_journal['id']}/").json()
+    assert [(m["name"], m["part_name"], m["quantity"]) for m in data["materials"]] == [
+        ("Kucing & Kawan", "Kucing", 2)
+    ]
+    assert data["materials"][0]["share_url"]  # the sticker sheet is public too
+    assert data["hidden_materials"] == 1
+
+    page = APIClient().get(shared_journal["share_url"])
+    assert page.status_code == 200
+    html = page.content.decode()
+    assert "Jurnal Selasa malam" in html
+    assert "Kucing &amp; Kawan" in html
+    assert "rahasia" not in html
+    assert "1 private material" in html
+    assert page["X-Robots-Tag"] == "noindex"  # unlisted
+
+
+@pytest.mark.django_db
+def test_purchase_details_are_shared_only_as_chosen(client, sheet):
+    client.patch(f"{API}/items/{sheet['id']}/", {"visibility": "public"}, format="json")
+    public = APIClient()
+    assert public.get(f"/api/v1/public/items/{sheet['id']}/").json()["purchases"] == []
+
+    client.patch(
+        f"{API}/items/{sheet['id']}/",
+        {"shared_acquisition_fields": ["price", "reason"]},
+        format="json",
+    )
+    first = public.get(f"/api/v1/public/items/{sheet['id']}/").json()["purchases"][0]
+    assert first["unit_price"] == "15000.00"
+    assert first["currency"] == "IDR"
+    assert first["reason"] == "lucu, buat jurnal kucing"
+    assert first["place"] is None
+    assert first["acquired_on"] is None
+
+
+@pytest.mark.django_db
+def test_archived_items_stop_being_shared(client, sheet):
+    client.patch(f"{API}/items/{sheet['id']}/", {"visibility": "public"}, format="json")
+    client.patch(f"{API}/items/{sheet['id']}/", {"archived": True}, format="json")
+    assert APIClient().get(f"/api/v1/public/items/{sheet['id']}/").status_code == 404
+
+
+# ------------------------------------------------------------ account erasure ----
+
+
+@pytest.mark.django_db
+def test_deleting_the_account_erases_the_whole_collection(client, user, shared_journal):
+    upload(client, shared_journal)
+    other = APIClient()
+    other_user = User.objects.create_user(email="other@example.com")
+    other.force_authenticate(other_user)
+    theirs = other.post(f"{API}/items/", {"kind": "durable", "name": "Pen"}, format="json")
+
+    wrong = client.post("/api/v1/users/me/delete/", {"password": "nope"}, format="json")
+    assert wrong.status_code == 400
+    response = client.post("/api/v1/users/me/delete/", {"password": PASSWORD}, format="json")
+    assert response.status_code == 204
+
+    assert not User.objects.filter(pk=user.pk).exists()
+    assert not Item.objects.filter(owner_id=user.pk).exists()
+    assert not ItemEvent.objects.filter(actor_id=user.pk).exists()
+    assert not StockMovement.objects.filter(part__item__owner_id=user.pk).exists()
+    # Someone else's collection is untouched, and the ledger is append-only again.
+    assert other.get(f"{API}/items/{theirs.json()['id']}/").status_code == 200
+    with pytest.raises(IntegrityError), transaction.atomic():
+        ItemEvent.objects.filter(actor=other_user).delete()
+
+
+# ----------------------------------------------------------------- stock check ----
+
+
+@pytest.mark.django_db
+def test_stock_check_finds_and_repairs_drift(sheet):
+    assert services.check_stock() == []
+    ItemPart.objects.filter(item_id=sheet["id"], name="Kucing").update(quantity=99)
+    [mismatch] = services.check_stock(fix=True)
+    assert (mismatch["cached"], mismatch["ledger"]) == (99, 5)
+    assert services.check_stock() == []

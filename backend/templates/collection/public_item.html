@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ item.name }} · snailstamp</title>
+  <meta property="og:title" content="{{ item.name }}">
+  {% if item.description %}<meta property="og:description" content="{{ item.description|truncatechars:160 }}">{% endif %}
+  {% if item.photos %}<meta property="og:image" content="{{ item.photos.0.thumbnail }}">{% endif %}
+  <style>
+    :root { --paper: #faf8f4; --ink: #1f1e1c; --graphite: #75716a; --rule: #dcd7cd; --accent: #3b7a57; }
+    @media (prefers-color-scheme: dark) {
+      :root { --paper: #161514; --ink: #ede9e1; --graphite: #9d988f; --rule: #3a3835; --accent: #7fb898; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink);
+           font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    main { max-width: 640px; margin: 0 auto; padding: 40px 24px 72px; }
+    .mark { display: flex; align-items: center; gap: 12px; color: var(--graphite);
+            font-size: 11px; letter-spacing: .24em; text-transform: uppercase; }
+    .stamp { width: 16px; height: 20px; background: var(--accent);
+             mask: radial-gradient(circle 1.6px, #0000 98%, #000) -2.2px -2.2px / 4.4px 4.4px; }
+    .label { margin: 48px 0 8px; color: var(--graphite); font-size: 11px;
+             letter-spacing: .24em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: 34px; font-weight: 300; letter-spacing: -.02em; line-height: 1.15; }
+    .lead { color: var(--graphite); margin-top: 12px; white-space: pre-line; }
+    .tags { color: var(--graphite); margin-top: 8px; }
+    .photos { display: grid; gap: 8px; margin-top: 32px;
+              grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+    .photos a { display: block; aspect-ratio: 1; border-radius: 10px; overflow: hidden;
+                border: 1px solid var(--rule); }
+    .photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li { padding: 12px 0; border-bottom: 1px solid var(--rule); }
+    li:last-child { border-bottom: 0; }
+    .muted { color: var(--graphite); font-size: 14px; }
+    a { color: inherit; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="mark"><span class="stamp"></span>snailstamp</div>
+
+    <p class="label">{{ item.kind }} · {{ item.owner_name }}</p>
+    <h1>{{ item.name }}</h1>
+    {% if item.description %}<p class="lead">{{ item.description }}</p>{% endif %}
+    {% if item.tags %}<p class="tags">{% for tag in item.tags %}#{{ tag }} {% endfor %}</p>{% endif %}
+
+    {% if item.photos %}
+    <div class="photos">
+      {% for photo in item.photos %}
+      <a href="{{ photo.image }}"><img src="{{ photo.thumbnail }}" alt="{{ photo.caption|default:item.name }}" loading="lazy"></a>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if item.materials or item.hidden_materials %}
+    <p class="label">Made with</p>
+    <ul>
+      {% for material in item.materials %}
+      <li>
+        {% if material.share_url %}<a href="{{ material.share_url }}">{{ material.name }}</a>{% else %}{{ material.name }}{% endif %}
+        {% if material.quantity %}<div class="muted">{{ material.quantity }}{% if material.part_name %} × {{ material.part_name }}{% endif %}</div>{% endif %}
+      </li>
+      {% endfor %}
+      {% if item.hidden_materials %}
+      <li class="muted">and {{ item.hidden_materials }} private material{{ item.hidden_materials|pluralize }}</li>
+      {% endif %}
+    </ul>
+    {% endif %}
+
+    {% if item.purchases %}
+    <p class="label">Purchases</p>
+    <ul>
+      {% for lot in item.purchases %}
+      <li>
+        {{ lot.units }}{% if item.unit %} {{ item.unit }}{{ lot.units|pluralize }}{% endif %}{% if lot.unit_price is not None %} · {{ lot.currency }} {{ lot.unit_price|floatformat:"-2g" }} each{% endif %}{% if lot.place %} · {% if lot.place_url %}<a href="{{ lot.place_url }}" rel="nofollow noopener">{{ lot.place }}</a>{% else %}{{ lot.place }}{% endif %}{% endif %}
+        {% if lot.acquired_on or lot.reason %}<div class="muted">{% if lot.acquired_on %}{{ lot.acquired_on|date:"j M Y" }}{% endif %}{% if lot.acquired_on and lot.reason %} · {% endif %}{% if lot.reason %}“{{ lot.reason }}”{% endif %}</div>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </main>
+</body>
+</html>

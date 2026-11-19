@@ -68,28 +68,89 @@ final itemProvider = FutureProvider.autoDispose.family<ItemDetail, String>(
   (ref, id) => ref.watch(collectionApiProvider).collectionItemsRetrieve(id: id),
 );
 
-/// Creations this item was used in (newest first).
-final usedInProvider = FutureProvider.autoDispose.family<List<Usage>, String>((ref, id) async {
-  final page = await ref
-      .watch(collectionApiProvider)
-      .collectionItemsUsedInList(id: id, pageSize: 50);
-  return page.results;
-});
+/// A list read page by page (cursor pagination); [loadMore] appends the next page.
+class Paged<T> {
+  const Paged(this.items, {this.nextCursor, this.loadingMore = false});
+
+  final List<T> items;
+  final String? nextCursor;
+  final bool loadingMore;
+
+  bool get hasMore => nextCursor != null;
+}
+
+abstract class PagedController<T> extends AsyncNotifier<Paged<T>> {
+  /// One page starting at [cursor]: its rows and the `next` URL.
+  Future<(List<T>, String?)> fetchPage(String? cursor);
+
+  @override
+  Future<Paged<T>> build() => _load(null, const []);
+
+  Future<void> loadMore() async {
+    final current = state.value;
+    if (current == null || !current.hasMore || current.loadingMore) return;
+    state = AsyncData(Paged(current.items, nextCursor: current.nextCursor, loadingMore: true));
+    state = await AsyncValue.guard(() => _load(current.nextCursor, current.items));
+  }
+
+  Future<Paged<T>> _load(String? cursor, List<T> before) async {
+    final (rows, next) = await fetchPage(cursor);
+    return Paged([...before, ...rows], nextCursor: _cursorOf(next));
+  }
+}
+
+/// Creations an item was used in (newest first).
+class UsedInController extends PagedController<Usage> {
+  UsedInController(this.itemId);
+
+  final String itemId;
+
+  @override
+  Future<(List<Usage>, String?)> fetchPage(String? cursor) async {
+    final page = await ref
+        .read(collectionApiProvider)
+        .collectionItemsUsedInList(id: itemId, cursor: cursor, pageSize: 20);
+    return (page.results, page.next);
+  }
+}
 
 /// Materials a creation is made of (newest first).
-final materialsProvider = FutureProvider.autoDispose.family<List<Usage>, String>((ref, id) async {
-  final page = await ref
-      .watch(collectionApiProvider)
-      .collectionItemsMaterialsList(id: id, pageSize: 100);
-  return page.results;
-});
+class MaterialsController extends PagedController<Usage> {
+  MaterialsController(this.itemId);
 
-final historyProvider = FutureProvider.autoDispose.family<List<ItemEvent>, String>((ref, id) async {
-  final page = await ref
-      .watch(collectionApiProvider)
-      .collectionItemsHistoryList(id: id, pageSize: 100);
-  return page.results;
-});
+  final String itemId;
+
+  @override
+  Future<(List<Usage>, String?)> fetchPage(String? cursor) async {
+    final page = await ref
+        .read(collectionApiProvider)
+        .collectionItemsMaterialsList(id: itemId, cursor: cursor, pageSize: 30);
+    return (page.results, page.next);
+  }
+}
+
+class HistoryController extends PagedController<ItemEvent> {
+  HistoryController(this.itemId);
+
+  final String itemId;
+
+  @override
+  Future<(List<ItemEvent>, String?)> fetchPage(String? cursor) async {
+    final page = await ref
+        .read(collectionApiProvider)
+        .collectionItemsHistoryList(id: itemId, cursor: cursor, pageSize: 50);
+    return (page.results, page.next);
+  }
+}
+
+final usedInProvider = AsyncNotifierProvider.autoDispose
+    .family<UsedInController, Paged<Usage>, String>(UsedInController.new);
+
+final materialsProvider = AsyncNotifierProvider.autoDispose
+    .family<MaterialsController, Paged<Usage>, String>(MaterialsController.new);
+
+final historyProvider = AsyncNotifierProvider.autoDispose
+    .family<HistoryController, Paged<ItemEvent>, String>(HistoryController.new);
 
 final tagsProvider = FutureProvider.autoDispose<List<Tag>>(
   (ref) => ref.watch(collectionApiProvider).collectionTagsList(),
@@ -123,6 +184,29 @@ class CollectionActions {
 
   Future<void> addLot(String itemId, LotCreateRequest lot) async {
     await _api.collectionItemsLotsCreate(id: itemId, body: lot);
+    _refreshItem(itemId);
+  }
+
+  Future<void> updateLot(String itemId, String lotId, PatchedLotUpdateRequest changes) async {
+    await _api.collectionLotsPartialUpdate(id: lotId, body: changes);
+    _refreshItem(itemId);
+  }
+
+  Future<void> addPart(String itemId, PartCreateRequest part) async {
+    await _api.collectionItemsPartsCreate(id: itemId, body: part);
+    _refreshItem(itemId);
+  }
+
+  Future<void> renamePart(String itemId, String partId, String name) async {
+    await _api.collectionPartsPartialUpdate(
+      id: partId,
+      body: PatchedPartUpdateRequest(name: name),
+    );
+    _refreshItem(itemId);
+  }
+
+  Future<void> updatePhoto(String itemId, String photoId, PatchedPhotoUpdateRequest changes) async {
+    await _api.collectionPhotosPartialUpdate(id: photoId, body: changes);
     _refreshItem(itemId);
   }
 

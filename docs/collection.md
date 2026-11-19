@@ -26,8 +26,10 @@ Usage                bahan (item/part, qty) dipakai di karya; UsageReversal memb
   Stiker yang identik tidak dibedakan satu per satu; setiap `Usage` adalah jejak stiker
   yang dipakai, termasuk dari pembelian mana (`Usage.lots`). Stiker unik (edisi terbatas)
   dijadikan item sendiri.
-- Part ditentukan saat item dibuat (hanya consumable). Item tanpa rincian punya satu part
-  default (nama kosong) = item itu sendiri.
+- Item tanpa rincian punya satu part default (nama kosong) = item itu sendiri. Desain bisa
+  ditambah belakangan (`POST items/{id}/parts/`): pembelian yang sudah ada ikut mendapat
+  unitnya (setiap lembar yang dibeli memuat desain itu). Item yang dihitung utuh hanya bisa
+  dipecah menjadi desain selama belum punya riwayat stok. Nama desain bisa diganti.
 
 ## Aturan
 
@@ -42,13 +44,44 @@ Usage                bahan (item/part, qty) dipakai di karya; UsageReversal memb
 - **Ledger tidak bisa diubah/dihapus:** trigger PostgreSQL (migrasi `0003`) menolak setiap
   UPDATE/DELETE pada `ItemEvent`, `StockMovement`, `Usage`, `UsageReversal`, termasuk dari
   admin atau shell. Item tidak dihapus, hanya diarsipkan (`archived`). Admin Django hanya baca.
+  **Satu-satunya pengecualian: hapus akun** (lihat di bawah).
 - Semua data milik user; objek user lain dijawab 404.
+- **Cek stok:** `ItemPart.quantity` adalah cache dari ledger. `manage.py check_stock [--fix]`
+  membandingkan keduanya; Celery beat menjalankannya tiap hari 03:17 dan memperbaiki cache
+  sambil mencatat error (selisih berarti ada yang menulis ke DB di luar `services`).
 
-## Privasi (belum ada endpoint publik)
+## Foto
 
-`visibility` dan `shared_acquisition_fields` (price/place/date/reason; default tidak ada)
-sudah disimpan. Saat endpoint publik dibuat: data pembelian hanya tampil untuk field yang
-dipilih pemilik, dan bahan yang privat di karya publik **disembunyikan**.
+- Setiap unggahan di-encode ulang di server: rotasi mengikuti EXIF, lalu **semua metadata
+  dibuang** (termasuk lokasi GPS dari HP), ukuran maks 2400 px, plus thumbnail 640 px.
+  Nama file acak; nama asli dari HP tidak disimpan.
+- File **tidak pernah publik**: hanya bisa diakses lewat URL bertanda tangan yang kedaluwarsa
+  (berlaku sampai akhir jendela 6 jam berikutnya, jadi URL stabil dan bisa di-cache app).
+  Lokal: disajikan `apps/core/media.py` (`/media/<token>/`). Produksi: set `MEDIA_S3_*`
+  (S3, R2, MinIO), bucket privat, URL ditandatangani oleh storage.
+- Grid memakai thumbnail; ganti caption, jadikan cover (urutan 0), hapus (file ikut dihapus).
+
+## Berbagi (privasi)
+
+| `visibility` | Siapa bisa lihat |
+|---|---|
+| `private` (default) | hanya pemilik; tidak ada `share_url` |
+| `unlisted` | siapa saja yang punya link; halaman `noindex` |
+| `public` | siapa saja |
+
+- Item yang dibagikan punya `share_url` → halaman web `/s/<id>/`; JSON di
+  `GET /api/v1/public/items/{id}/` (tanpa login). Item yang diarsipkan berhenti dibagikan.
+- Data pembelian hanya tampil untuk field yang dipilih pemilik (`shared_acquisition_fields`:
+  price, place, date, reason); default tidak ada yang tampil.
+- Di karya yang dibagikan, **bahan yang privat disembunyikan** dan hanya dihitung
+  ("and 2 private materials"), karena bisa saja berisi hal yang tak ingin ditunjukkan.
+
+## Hapus akun
+
+`POST /api/v1/users/me/delete/` dengan password: menghapus seluruh koleksi, termasuk
+ledger dan file foto, lalu akunnya. Trigger ledger mengizinkan DELETE hanya bila transaksi
+menyetel `collection.erasing = 'on'` (`SET LOCAL`, migrasi `0005`), dan itu hanya dilakukan
+`services.erase_owner_data`. UPDATE tetap selalu ditolak.
 
 ## Siap-offline (tahap berikutnya)
 
@@ -66,12 +99,15 @@ untuk menarik perubahan; foto diunggah dari antrean.
 | `items/{id}/lots/` | GET pembelian, POST catat pembelian (stok bertambah) |
 | `items/{id}/adjustments/` | POST koreksi stok / hilang |
 | `items/{id}/photos/` | POST unggah foto (multipart) |
+| `items/{id}/parts/` · `parts/{id}/` | POST tambah desain · PATCH ganti nama |
 | `items/{id}/history/` | GET riwayat item, terbaru dulu |
 | `items/{id}/used-in/` · `materials/` | GET dipakai di mana · dibuat dari apa |
 | `lots/{id}/` | PATCH detail pembelian |
 | `photos/{id}/` | PATCH caption/urutan, DELETE hapus (tercatat) |
 | `usages/` · `usages/{id}/reverse/` | POST pakai bahan · POST batalkan |
 | `tags/` | GET hashtag milik user + jumlah item |
+| `/api/v1/public/items/{id}/` | GET item yang dibagikan, tanpa login |
+| `/api/v1/users/me/delete/` | POST hapus akun + semua datanya (butuh password) |
 
 ## App (Flutter)
 
@@ -80,10 +116,15 @@ untuk menarik perubahan; foto diunggah dari antrean.
 | Layar | Rute | Isi |
 |---|---|---|
 | Koleksi | `/` | grid item, filter jenis (Materials/Tools/Creations) + hashtag, cari, tombol + |
-| Tambah / ubah item | `/items/new?kind=`, `/items/:id/edit` | jenis, nama, catatan, satuan, hashtag, desain per satuan, pembelian pertama; saat ubah: status + arsip |
-| Detail | `/items/:id` | foto (tambah dari kamera/galeri, tekan lama untuk hapus), stok per desain + koreksi, "Made with" / "Used in" (bisa *take back*), pembelian |
+| Tambah / ubah item | `/items/new?kind=`, `/items/:id/edit` | jenis, nama, catatan, satuan, hashtag, desain per satuan, pembelian pertama, berbagi (visibility + detail pembelian yang tampil); saat ubah: status + arsip |
+| Detail | `/items/:id` | foto (ketuk: caption, jadikan cover, hapus), "Copy link" bila dibagikan, stok per desain (+ desain, ganti nama, koreksi), "Made with" / "Used in" (bisa *take back*, "Show more"), pembelian (ketuk untuk ubah) |
 | Tambah bahan ke karya | `/items/:id/use` | pilih bahan yang masih ada stok/aktif, desain, jumlah |
-| Riwayat | `/items/:id/history` | ledger item sebagai kalimat, dikelompokkan per hari |
+| Riwayat | `/items/:id/history` | ledger item sebagai kalimat, dikelompokkan per hari, memuat lanjutan saat di-scroll |
+| Profil | `/profile` | info akun, hapus akun (dengan password) |
+
+Harga diketik seperti biasa: untuk mata uang tanpa sen (IDR, JPY, …) titik dan koma adalah
+pemisah ribuan ("15.000" = 15000); untuk yang lain, pemisah terakhir yang diikuti 1–2 digit
+adalah desimal ("4,50" = 4.50).
 
 Semua tulis lewat `CollectionActions` (`collection_providers.dart`), yang menyegarkan layar
 terkait setelah berhasil. Teks untuk enum dan riwayat ada di `labels.dart`; nilai baru
@@ -93,3 +134,8 @@ dari server yang belum dikenal app tampil apa adanya, tidak crash.
 karena client Dart hasil generate tidak bisa mem-parse `null` di sana. Hook skema
 (`apps/core/schema.py`) menggagalkan `make schema` kalau ada; pakai field skalar nullable
 (contoh: `Usage.reversed_at` + `reversal_note`, bukan objek `reversal`).
+
+**Uji ujung ke ujung:** `make smoke` (butuh `make up` + `make dev`) menjalankan alur lengkap
+lewat client Dart hasil generate terhadap server yang hidup: daftar akun, item + desain,
+pembelian rupiah, unggah foto + URL bertanda tangan, pakai/batal, desain belakangan, riwayat,
+berbagi dengan bahan privat tersembunyi, lalu hapus akun.

@@ -307,6 +307,35 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedUsageList'
           description: ''
+  /api/v1/collection/items/{id}/parts/:
+    post:
+      operationId: collection_items_parts_create
+      summary: Add a design (purchases already made get its units too)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this item.
+        required: true
+      tags:
+      - collection
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PartCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemPart'
+          description: ''
   /api/v1/collection/items/{id}/photos/:
     post:
       operationId: collection_items_photos_create
@@ -399,10 +428,38 @@ paths:
               schema:
                 $ref: '#/components/schemas/Lot'
           description: ''
+  /api/v1/collection/parts/{id}/:
+    patch:
+      operationId: collection_parts_partial_update
+      summary: Rename a design
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this item part.
+        required: true
+      tags:
+      - collection
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPartUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemPart'
+          description: ''
   /api/v1/collection/photos/{id}/:
     patch:
       operationId: collection_photos_partial_update
-      summary: Change a photo's caption or position
+      summary: Change a photo's caption or position (0 = cover)
       parameters:
       - in: path
         name: id
@@ -534,6 +591,26 @@ paths:
               schema:
                 $ref: '#/components/schemas/Usage'
           description: ''
+  /api/v1/public/items/{id}/:
+    get:
+      operationId: public_items_retrieve
+      summary: A shared item, as anyone with its link sees it
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - public
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicItem'
+          description: ''
   /api/v1/users/me/:
     get:
       operationId: users_me_retrieve
@@ -568,6 +645,25 @@ paths:
               schema:
                 $ref: '#/components/schemas/User'
           description: ''
+  /api/v1/users/me/delete/:
+    post:
+      operationId: users_me_delete_create
+      description: Permanently erase the account and everything in it (collection,
+        its history, photos).
+      summary: Delete my account and all its data
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteAccountRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
 components:
   schemas:
     AdjustmentRequest:
@@ -592,6 +688,15 @@ components:
           type: string
       required:
       - delta
+    DeleteAccountRequest:
+      type: object
+      properties:
+        password:
+          type: string
+          minLength: 1
+          description: The current password, to confirm.
+      required:
+      - password
     Item:
       type: object
       properties:
@@ -630,8 +735,14 @@ components:
           type: string
           format: uri
           nullable: true
+          description: Signed thumbnail URL.
         archived:
           type: boolean
+        share_url:
+          type: string
+          format: uri
+          nullable: true
+          description: Public page for unlisted/public items; null while private.
         created_at:
           type: string
           format: date-time
@@ -647,6 +758,7 @@ components:
       - kind
       - name
       - parts
+      - share_url
       - shared_acquisition_fields
       - status
       - tags
@@ -735,8 +847,14 @@ components:
           type: string
           format: uri
           nullable: true
+          description: Signed thumbnail URL.
         archived:
           type: boolean
+        share_url:
+          type: string
+          format: uri
+          nullable: true
+          description: Public page for unlisted/public items; null while private.
         created_at:
           type: string
           format: date-time
@@ -765,6 +883,7 @@ components:
       - name
       - parts
       - photos
+      - share_url
       - shared_acquisition_fields
       - status
       - tags
@@ -1015,6 +1134,24 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Usage'
+    PartCreateRequest:
+      type: object
+      properties:
+        occurred_at:
+          type: string
+          format: date-time
+          description: When it happened (device clock). Defaults to now.
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        per_unit:
+          type: integer
+          minimum: 1
+          default: 1
+          description: How many per unit.
+      required:
+      - name
     PatchedItemUpdateRequest:
       type: object
       properties:
@@ -1079,6 +1216,13 @@ components:
           type: string
         notes:
           type: string
+    PatchedPartUpdateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
     PatchedPhotoUpdateRequest:
       type: object
       properties:
@@ -1102,7 +1246,10 @@ components:
           format: uuid
         image:
           type: string
-          format: uri
+          description: Signed URL; expires within hours.
+        thumbnail:
+          type: string
+          description: Signed URL of a small version.
         caption:
           type: string
           maxLength: 300
@@ -1119,17 +1266,144 @@ components:
       - id
       - image
       - position
+      - thumbnail
     PhotoCreateRequest:
       type: object
       properties:
         image:
           type: string
           format: binary
+          description: JPEG or PNG up to 20 MB; stored without metadata.
         caption:
           type: string
           maxLength: 300
       required:
       - image
+    PublicItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        name:
+          type: string
+        description:
+          type: string
+        unit:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        owner_name:
+          type: string
+        photos:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicPhoto'
+        purchases:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicPurchase'
+        materials:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicMaterial'
+        hidden_materials:
+          type: integer
+          description: Private materials, not listed.
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - description
+      - hidden_materials
+      - id
+      - kind
+      - materials
+      - name
+      - owner_name
+      - photos
+      - purchases
+      - tags
+      - unit
+    PublicMaterial:
+      type: object
+      properties:
+        name:
+          type: string
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        part_name:
+          type: string
+          nullable: true
+        quantity:
+          type: integer
+          nullable: true
+        share_url:
+          type: string
+          format: uri
+          nullable: true
+          description: The material's own page.
+      required:
+      - kind
+      - name
+      - part_name
+      - quantity
+      - share_url
+    PublicPhoto:
+      type: object
+      properties:
+        image:
+          type: string
+          format: uri
+        thumbnail:
+          type: string
+          format: uri
+        caption:
+          type: string
+      required:
+      - caption
+      - image
+      - thumbnail
+    PublicPurchase:
+      type: object
+      description: Only what the owner shares; the other fields are null.
+      properties:
+        units:
+          type: integer
+        acquired_on:
+          type: string
+          format: date
+          nullable: true
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        currency:
+          type: string
+          nullable: true
+        place:
+          type: string
+          nullable: true
+        place_url:
+          type: string
+          nullable: true
+        reason:
+          type: string
+          nullable: true
+      required:
+      - acquired_on
+      - currency
+      - place
+      - place_url
+      - reason
+      - unit_price
+      - units
     ReasonEnum:
       enum:
       - adjusted
@@ -1185,6 +1459,8 @@ components:
       - photo_added
       - photo_updated
       - photo_removed
+      - part_added
+      - part_renamed
       type: string
       description: |-
         * `created` - Created
@@ -1198,6 +1474,8 @@ components:
         * `photo_added` - Photo Added
         * `photo_updated` - Photo Updated
         * `photo_removed` - Photo Removed
+        * `part_added` - Part Added
+        * `part_renamed` - Part Renamed
     Usage:
       type: object
       properties:

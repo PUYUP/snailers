@@ -28,10 +28,12 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 USERS = path("users/", include("apps.users.urls"))
 COLLECTION = path("collection/", include("apps.collection.urls"))
+PUBLIC = path("public/", include("apps.collection.public_urls"))
 
 V1: list[URLPattern | URLResolver] = [
     USERS,
     COLLECTION,
+    PUBLIC,
 ]
 
 VERSIONS: dict[str, list[URLPattern | URLResolver]] = {

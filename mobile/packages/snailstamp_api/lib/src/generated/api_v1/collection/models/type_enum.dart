@@ -11,7 +11,9 @@ enum TypeEnumValue {
   stockAdjusted("stock_adjusted"),
   photoAdded("photo_added"),
   photoUpdated("photo_updated"),
-  photoRemoved("photo_removed");
+  photoRemoved("photo_removed"),
+  partAdded("part_added"),
+  partRenamed("part_renamed");
 
   const TypeEnumValue(this.value);
   final String value;
@@ -30,6 +32,8 @@ sealed class TypeEnum {
   static const photoAdded = TypeEnumKnown(TypeEnumValue.photoAdded);
   static const photoUpdated = TypeEnumKnown(TypeEnumValue.photoUpdated);
   static const photoRemoved = TypeEnumKnown(TypeEnumValue.photoRemoved);
+  static const partAdded = TypeEnumKnown(TypeEnumValue.partAdded);
+  static const partRenamed = TypeEnumKnown(TypeEnumValue.partRenamed);
   factory TypeEnum.fromJson(Object? json) {
     if (!(json is String)) {
       throw ArgumentError.value(json, "TypeEnum");

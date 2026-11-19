@@ -142,7 +142,9 @@ class Lot(PublicModel):
 
 class ItemPhoto(PublicModel):
     item = models.ForeignKey(Item, on_delete=models.PROTECT, related_name="photos")
-    image = models.ImageField(upload_to="collection/%Y/%m/")
+    # Re-encoded on upload (no EXIF/GPS) under random names; served via signed URLs only.
+    image = models.ImageField(upload_to="collection/")
+    thumbnail = models.ImageField(upload_to="collection/", blank=True)
     caption = models.CharField(max_length=300, blank=True)
     position = models.PositiveSmallIntegerField(default=0)
 
@@ -238,6 +240,8 @@ class ItemEvent(LedgerModel):
         PHOTO_ADDED = "photo_added"
         PHOTO_UPDATED = "photo_updated"
         PHOTO_REMOVED = "photo_removed"
+        PART_ADDED = "part_added"  # a design was added to an item
+        PART_RENAMED = "part_renamed"
 
     item = models.ForeignKey(Item, on_delete=models.PROTECT, related_name="events")
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")

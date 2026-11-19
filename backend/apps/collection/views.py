@@ -37,6 +37,8 @@ from apps.collection.serializers import (
     LotCreateSerializer,
     LotSerializer,
     LotUpdateSerializer,
+    PartCreateSerializer,
+    PartUpdateSerializer,
     PhotoCreateSerializer,
     PhotoSerializer,
     PhotoUpdateSerializer,
@@ -208,6 +210,17 @@ class ItemViewSet(
         return Response(ItemPartSerializer(part).data)
 
     @extend_schema(
+        summary="Add a design (purchases already made get its units too)",
+        request=PartCreateSerializer,
+        responses={201: ItemPartSerializer},
+    )
+    @action(detail=True, methods=["post"])
+    def parts(self, request: Request, pk: str) -> Response:
+        data = _validated(PartCreateSerializer, request)
+        part = services.add_part(self.get_object(), _me(request), **data)
+        return Response(ItemPartSerializer(part).data, status.HTTP_201_CREATED)
+
+    @extend_schema(
         summary="Add a photo",
         request={"multipart/form-data": PhotoCreateSerializer},
         responses={201: PhotoSerializer},
@@ -289,7 +302,29 @@ class LotViewSet(mixins.UpdateModelMixin, viewsets.GenericViewSet[Lot]):
 @extend_schema(tags=["collection"])
 @extend_schema_view(
     partial_update=extend_schema(
-        summary="Change a photo's caption or position",
+        summary="Rename a design",
+        request=PartUpdateSerializer,
+        responses=ItemPartSerializer,
+    ),
+)
+class PartViewSet(mixins.UpdateModelMixin, viewsets.GenericViewSet[ItemPart]):
+    queryset = ItemPart.objects.none()  # for schema generation; see get_queryset
+    serializer_class = ItemPartSerializer
+    http_method_names = ["patch", "options"]
+
+    def get_queryset(self) -> QuerySet[ItemPart]:
+        return ItemPart.objects.filter(item__owner=_me(self.request)).select_related("item")
+
+    def partial_update(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        data = _validated(PartUpdateSerializer, request)
+        part = services.rename_part(self.get_object(), _me(request), **data)
+        return Response(ItemPartSerializer(part).data)
+
+
+@extend_schema(tags=["collection"])
+@extend_schema_view(
+    partial_update=extend_schema(
+        summary="Change a photo's caption or position (0 = cover)",
         request=PhotoUpdateSerializer,
         responses=PhotoSerializer,
     ),

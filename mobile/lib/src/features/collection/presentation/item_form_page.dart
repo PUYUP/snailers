@@ -73,6 +73,10 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
   late final _tags = TextEditingController(text: widget.existing?.tags.map((t) => '#$t').join(' '));
   late StatusEnum _status = widget.existing?.status ?? StatusEnum.active;
   late bool _archived = widget.existing?.archived ?? false;
+  late VisibilityEnum _visibility = widget.existing?.visibility ?? VisibilityEnum.private;
+  late final Set<SharedAcquisitionFieldsEnum> _shared = {
+    ...?widget.existing?.sharedAcquisitionFields,
+  };
   final _parts = <_PartDraft>[];
   final _purchase = PurchaseDraft();
   bool _busy = false;
@@ -113,6 +117,8 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
             tags: tags,
             status: _status,
             archived: _archived,
+            visibility: _visibility,
+            sharedAcquisitionFields: _sharedList,
           ),
         );
       } else {
@@ -123,6 +129,8 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
             description: description,
             unit: unit,
             tags: tags,
+            visibility: _visibility,
+            sharedAcquisitionFields: _sharedList,
             parts: _parts.isEmpty
                 ? null
                 : [
@@ -150,6 +158,63 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
       context.pop();
     }
   }
+
+  List<SharedAcquisitionFieldsEnum> get _sharedList => [
+    for (final field in _acquisitionFields)
+      if (_shared.contains(field) && _kind != KindEnum.creation) field,
+  ];
+
+  static const _acquisitionFields = [
+    SharedAcquisitionFieldsEnum.price,
+    SharedAcquisitionFieldsEnum.place,
+    SharedAcquisitionFieldsEnum.date,
+    SharedAcquisitionFieldsEnum.reason,
+  ];
+
+  List<Widget> _sharingSection(TextStyle? muted) => [
+    const SectionHeader('Sharing'),
+    SegmentedButton<VisibilityEnum>(
+      segments: [
+        for (final visibility in [
+          VisibilityEnum.private,
+          VisibilityEnum.unlisted,
+          VisibilityEnum.public,
+        ])
+          ButtonSegment(value: visibility, label: Text(visibility.label)),
+      ],
+      selected: {_visibility},
+      onSelectionChanged: (selection) => setState(() => _visibility = selection.first),
+    ),
+    const SizedBox(height: 8),
+    Text(_visibility.explanation, style: muted),
+    if (_kind != KindEnum.creation) ...[
+      const SizedBox(height: 24),
+      Text('Purchase details others may see', style: Theme.of(context).textTheme.bodyLarge),
+      const SizedBox(height: 12),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final field in _acquisitionFields)
+            FilterChip(
+              label: Text(field.label),
+              selected: _shared.contains(field),
+              onSelected: (selected) =>
+                  setState(() => selected ? _shared.add(field) : _shared.remove(field)),
+            ),
+        ],
+      ),
+      const SizedBox(height: 8),
+      Text(
+        _visibility == VisibilityEnum.private
+            ? 'Only used once the item is shared.'
+            : _shared.isEmpty
+            ? 'None: purchases stay private.'
+            : 'Everything else about your purchases stays private.',
+        style: muted,
+      ),
+    ],
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -223,6 +288,7 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
               SectionHeader(consumable ? 'First purchase' : 'Purchase (optional)'),
               PurchaseFields(draft: _purchase, kind: _kind, unit: _unit.text.trim()),
             ],
+            ..._sharingSection(muted),
             if (_editing && _kind != KindEnum.creation) ...[
               const SectionHeader('Status'),
               SegmentedButton<StatusEnum>(

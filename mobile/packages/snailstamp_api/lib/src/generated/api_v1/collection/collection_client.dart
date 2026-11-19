@@ -16,8 +16,10 @@ import 'models/lot_create_request.dart' as models show LotCreateRequest;
 import 'models/paginated_item_event_list.dart' as models show PaginatedItemEventList;
 import 'models/paginated_item_list.dart' as models show PaginatedItemList;
 import 'models/paginated_usage_list.dart' as models show PaginatedUsageList;
+import 'models/part_create_request.dart' as models show PartCreateRequest;
 import 'models/patched_item_update_request.dart' as models show PatchedItemUpdateRequest;
 import 'models/patched_lot_update_request.dart' as models show PatchedLotUpdateRequest;
+import 'models/patched_part_update_request.dart' as models show PatchedPartUpdateRequest;
 import 'models/patched_photo_update_request.dart' as models show PatchedPhotoUpdateRequest;
 import 'models/photo.dart' as models show Photo;
 import 'models/tag.dart' as models show Tag;
@@ -460,6 +462,52 @@ class CollectionClient {
     return models.PaginatedUsageList.fromJson(response.data as Map<String, Object?>);
   }
 
+  /// Add a design (purchases already made get its units too)
+  Future<models.ItemPart> collectionItemsPartsCreate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// A UUID string identifying this item.
+    required String id,
+    required models.PartCreateRequest body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 201),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/collection/items/" + Uri.encodeComponent(id) + "/parts/",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.ItemPart.fromJson(response.data as Map<String, Object?>);
+  }
+
   /// Add a photo
   Future<models.Photo> collectionItemsPhotosCreate({
     Map<String, Object?> extra = const {
@@ -480,6 +528,8 @@ class CollectionClient {
 
     /// A UUID string identifying this item.
     required String id,
+
+    /// JPEG or PNG up to 20 MB; stored without metadata.
     required MultipartFile image,
     String? caption,
   }) async {
@@ -607,6 +657,52 @@ class CollectionClient {
     return models.Lot.fromJson(response.data as Map<String, Object?>);
   }
 
+  /// Rename a design
+  Future<models.ItemPart> collectionPartsPartialUpdate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// A UUID string identifying this item part.
+    required String id,
+    models.PatchedPartUpdateRequest? body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "PATCH",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/collection/parts/" + Uri.encodeComponent(id) + "/",
+      options: _options,
+      data: body == null ? null : convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.ItemPart.fromJson(response.data as Map<String, Object?>);
+  }
+
   /// Remove a photo (logged in the item's history)
   Future<void> collectionPhotosDestroy({
     Map<String, Object?> extra = const {
@@ -645,7 +741,7 @@ class CollectionClient {
     );
   }
 
-  /// Change a photo's caption or position
+  /// Change a photo's caption or position (0 = cover)
   Future<models.Photo> collectionPhotosPartialUpdate({
     Map<String, Object?> extra = const {
       "openapi.security": [

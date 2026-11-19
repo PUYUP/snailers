@@ -48,6 +48,34 @@ extension StatusLabels on StatusEnum {
   };
 }
 
+extension VisibilityLabels on VisibilityEnum {
+  String get label => switch (this) {
+    VisibilityEnumKnown(value: VisibilityEnumValue.private) => 'Private',
+    VisibilityEnumKnown(value: VisibilityEnumValue.unlisted) => 'Link only',
+    VisibilityEnumKnown(value: VisibilityEnumValue.public) => 'Public',
+    VisibilityEnumUnknown(:final rawValue) => rawValue,
+  };
+
+  String get explanation => switch (this) {
+    VisibilityEnumKnown(value: VisibilityEnumValue.private) => 'Only you can see it.',
+    VisibilityEnumKnown(value: VisibilityEnumValue.unlisted) =>
+      'Anyone with the link can see it. Private materials stay hidden.',
+    VisibilityEnumKnown(value: VisibilityEnumValue.public) =>
+      'Anyone can see it. Private materials stay hidden.',
+    VisibilityEnumUnknown() => '',
+  };
+}
+
+extension AcquisitionFieldLabels on SharedAcquisitionFieldsEnum {
+  String get label => switch (this) {
+    SharedAcquisitionFieldsEnumKnown(value: SharedAcquisitionFieldsEnumValue.price) => 'Price',
+    SharedAcquisitionFieldsEnumKnown(value: SharedAcquisitionFieldsEnumValue.place) => 'Where',
+    SharedAcquisitionFieldsEnumKnown(value: SharedAcquisitionFieldsEnumValue.date) => 'When',
+    SharedAcquisitionFieldsEnumKnown(value: SharedAcquisitionFieldsEnumValue.reason) => 'Why',
+    SharedAcquisitionFieldsEnumUnknown(:final rawValue) => rawValue,
+  };
+}
+
 /// "12 sheets", "Cat 5 · Dog 10", "Used up", or "" for creations.
 String stockSummary(Item item) {
   if (item.status != StatusEnum.active) return item.status.label;
@@ -76,6 +104,25 @@ String formatPrice(String? amount, String currency) {
   final grouped = whole.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
   final text = cents == 0 ? grouped : '$grouped.${cents.toString().padLeft(2, '0')}';
   return currency.isEmpty ? text : '$currency $text';
+}
+
+/// Currencies without cents: any "." or "," typed is a thousands separator ("15.000").
+const _wholeCurrencies = {'IDR', 'JPY', 'KRW', 'VND', 'CLP', 'ISK', 'PYG', 'UGX'};
+
+/// Typed price -> API decimal ("15.000" IDR -> "15000", "4,50" EUR -> "4.50"), or null
+/// when there is no number in it. For other currencies a separator followed by one or
+/// two digits at the end is the decimal point; any other separator groups thousands.
+String? parsePrice(String input, String currency) {
+  final text = input.replaceAll(RegExp(r'[^\d.,]'), '');
+  if (!text.contains(RegExp(r'\d'))) return null;
+  final digitsOnly = text.replaceAll(RegExp('[.,]'), '');
+  if (_wholeCurrencies.contains(currency.trim().toUpperCase())) {
+    return int.parse(digitsOnly).toString();
+  }
+  final decimal = RegExp(r'^(.*)[.,](\d{1,2})$').firstMatch(text);
+  if (decimal == null) return int.parse(digitsOnly).toString();
+  final whole = decimal.group(1)!.replaceAll(RegExp('[.,]'), '');
+  return '${whole.isEmpty ? 0 : int.parse(whole)}.${decimal.group(2)!.padRight(2, '0')}';
 }
 
 /// One line per purchase: "3 sheets · IDR 15,000 each · Toko A".
@@ -131,7 +178,15 @@ String describeEvent(ItemEvent event) {
       if (p['note'] case final String note when note.isNotEmpty) '($note)',
     ].join(' '),
     TypeEnumKnown(value: TypeEnumValue.photoAdded) => 'Photo added',
-    TypeEnumKnown(value: TypeEnumValue.photoUpdated) => 'Photo changed',
+    TypeEnumKnown(value: TypeEnumValue.photoUpdated) => switch (p['changes']) {
+      {'position': {'new': 0}} => 'Photo made the cover',
+      {'position': _} => 'Photo moved',
+      _ => 'Photo caption changed',
+    },
+    TypeEnumKnown(value: TypeEnumValue.partAdded) =>
+      'Design “${p['part']}” added${(p['quantity'] as num? ?? 0) > 0 ? ' (${p['quantity']} from past purchases)' : ''}',
+    TypeEnumKnown(value: TypeEnumValue.partRenamed) =>
+      'Design “${p['old']}” renamed to “${p['new']}”',
     TypeEnumKnown(value: TypeEnumValue.photoRemoved) => 'Photo removed',
     TypeEnumUnknown(:final rawValue) => rawValue.replaceAll('_', ' '),
   };
@@ -148,7 +203,8 @@ String _describeChanges(Object? changes) {
       'status' => 'Marked as ${StatusEnum.fromJson(value).label.toLowerCase()}',
       'archived' => value == true ? 'Archived' : 'Restored from the archive',
       'tags' => 'Tags: ${_tags(value)}',
-      'visibility' => 'Visibility: $value',
+      'visibility' => 'Now ${VisibilityEnum.fromJson(value).label.toLowerCase()}',
+      'shared_acquisition_fields' => 'Shared purchase details: ${_list(value)}',
       'description' => 'Description changed',
       'unit' => 'Unit changed to “$value”',
       _ => '${'$field'.replaceAll('_', ' ')} changed',
@@ -156,6 +212,10 @@ String _describeChanges(Object? changes) {
   });
   return lines.join('\n');
 }
+
+String _list(Object? values) => values is List && values.isNotEmpty
+    ? values.map((v) => SharedAcquisitionFieldsEnum.fromJson(v).label.toLowerCase()).join(', ')
+    : 'none';
 
 String _tags(Object? tags) =>
     tags is List && tags.isNotEmpty ? tags.map((t) => '#$t').join(' ') : 'none';

@@ -37,8 +37,13 @@ class ItemDetail {
     required this.sharedAcquisitionFields,
     required this.tags,
     required this.parts,
+
+    /// Signed thumbnail URL.
     required this.coverPhoto,
     required this.archived,
+
+    /// Public page for unlisted/public items; null while private.
+    required this.shareUrl,
     required this.createdAt,
     required this.updatedAt,
     required this.lots,
@@ -52,6 +57,9 @@ class ItemDetail {
   factory ItemDetail.fromJson(Map<String, Object?> json) {
     if (!json.containsKey("cover_photo")) {
       throw ArgumentError("Missing required property: cover_photo");
+    }
+    if (!json.containsKey("share_url")) {
+      throw ArgumentError("Missing required property: share_url");
     }
     return ItemDetail(
       id: json["id"] as String,
@@ -70,6 +78,7 @@ class ItemDetail {
           .toList(),
       coverPhoto: json["cover_photo"] as String?,
       archived: json["archived"] as bool,
+      shareUrl: json["share_url"] as String?,
       createdAt: DateTime.parse(json["created_at"] as String).toUtc(),
       updatedAt: DateTime.parse(json["updated_at"] as String).toUtc(),
       lots: (json["lots"] as List<Object?>)
@@ -118,9 +127,13 @@ class ItemDetail {
 
   final List<ItemPart> parts;
 
+  /// Signed thumbnail URL.
   final String? coverPhoto;
 
   final bool archived;
+
+  /// Public page for unlisted/public items; null while private.
+  final String? shareUrl;
 
   final DateTime createdAt;
 
@@ -146,6 +159,7 @@ class ItemDetail {
     "parts",
     "cover_photo",
     "archived",
+    "share_url",
     "created_at",
     "updated_at",
     "lots",
@@ -170,6 +184,7 @@ class ItemDetail {
     "parts": this.parts.map((item) => item.toJson()).toList(),
     "cover_photo": this.coverPhoto,
     "archived": this.archived,
+    "share_url": this.shareUrl,
     "created_at": this.createdAt.toUtc().toIso8601String(),
     "updated_at": this.updatedAt.toUtc().toIso8601String(),
     "lots": this.lots.map((item) => item.toJson()).toList(),
