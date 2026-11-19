@@ -13,7 +13,15 @@ final collectionApiProvider = Provider<CollectionClient>(
 /// Which items a list shows. Equal queries share one provider (and its cache).
 @immutable
 class ItemQuery {
-  const ItemQuery({this.kind, this.status, this.retired, this.archived, this.tag, this.search});
+  const ItemQuery({
+    this.kind,
+    this.status,
+    this.retired,
+    this.archived,
+    this.draft,
+    this.tag,
+    this.search,
+  });
 
   final KindEnum? kind;
   final StatusEnum? status;
@@ -23,6 +31,9 @@ class ItemQuery {
 
   /// null: only items that aren't archived (the server's default).
   final bool? archived;
+
+  /// Creations still in the making (true) or finished (false).
+  final bool? draft;
   final String? tag;
   final String? search;
 
@@ -35,6 +46,7 @@ class ItemQuery {
       status: status,
       retired: retired,
       archived: archived,
+      draft: draft,
       tag: isTag ? trimmed.substring(1) : null,
       search: trimmed.isEmpty || isTag ? null : trimmed,
     );
@@ -49,11 +61,12 @@ class ItemQuery {
       other.status == status &&
       other.retired == retired &&
       other.archived == archived &&
+      other.draft == draft &&
       other.tag == tag &&
       other.search == search;
 
   @override
-  int get hashCode => Object.hash(kind, status, retired, archived, tag, search);
+  int get hashCode => Object.hash(kind, status, retired, archived, draft, tag, search);
 }
 
 class ItemList {
@@ -99,6 +112,7 @@ class ItemsController extends AsyncNotifier<ItemList> {
           },
           retired: query.retired,
           archived: query.archived,
+          draft: query.draft,
           tag: query.tag,
           q: query.search,
         );

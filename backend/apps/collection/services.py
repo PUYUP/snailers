@@ -42,6 +42,7 @@ ITEM_FIELDS = (
     "status",
     "visibility",
     "shared_acquisition_fields",
+    "sensitive",
 )
 LOT_FIELDS = (
     "acquired_on",
@@ -66,6 +67,7 @@ def create_item(
     parts: Iterable[dict[str, Any]] = (),
     tags: Iterable[str] = (),
     materials: Iterable[dict[str, Any]] = (),
+    draft: bool = False,
     id: uuid.UUID | None = None,
     occurred_at: dt.datetime | None = None,
     **fields: Any,
@@ -84,6 +86,8 @@ def create_item(
         raise ValidationError({"materials": ["Only creations are made from materials."]})
 
     item = Item(owner=owner, kind=kind, name=name, **fields)
+    if kind == Item.Kind.CREATION and not draft:  # a draft is published later
+        item.published_at = occurred_at or timezone.now()
     if id is not None:
         item.id = id
     item.save()
@@ -641,6 +645,36 @@ def rename_part(part: ItemPart, actor: User, *, name: str) -> ItemPart:
         part.save(update_fields=["name", "updated_at"])
         _event(part.item, actor, ItemEvent.Type.PART_RENAMED, {"old": old, "new": name})
     return part
+
+
+@transaction.atomic
+def publish(item: Item, actor: User, *, occurred_at: dt.datetime | None = None) -> Item:
+    """Finish a draft creation: it shows in the feed (if public) from now on."""
+    item = Item.objects.select_for_update().get(pk=item.pk)
+    if item.kind == Item.Kind.CREATION and item.published_at is None:
+        item.published_at = occurred_at or timezone.now()
+        item.save(update_fields=["published_at", "updated_at"])
+        _event(
+            item,
+            actor,
+            ItemEvent.Type.UPDATED,
+            {"changes": {"published": {"old": False, "new": True}}},
+            occurred_at,
+        )
+    return item
+
+
+# ----------------------------------------------------------------------- moderation ----
+
+
+@transaction.atomic
+def take_down(item: Item, moderator: User, *, reason: str = "") -> None:
+    """Remove an item from everything public (feed, share page). The owner keeps it."""
+    if item.taken_down_at is not None:
+        return
+    item.taken_down_at = timezone.now()
+    item.save(update_fields=["taken_down_at", "updated_at"])
+    _event(item, moderator, ItemEvent.Type.TAKEN_DOWN, {"reason": reason})
 
 
 # ---------------------------------------------------------------------- maintenance ----

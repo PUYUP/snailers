@@ -56,6 +56,9 @@ class CollectionClient {
     /// The pagination cursor value.
     String? cursor,
 
+    /// Creations still in the making (true) / finished (false)
+    bool? draft,
+
     /// * `consumable` - Consumable
     /// * `durable` - Durable
     /// * `creation` - Creation
@@ -98,6 +101,7 @@ class CollectionClient {
       queryParameters: <String, Object?>{
         if (archived != null) "archived": archived,
         if (cursor != null) "cursor": cursor,
+        if (draft != null) "draft": draft,
         if (kind != null) "kind": kind.toJson(),
         if (pageSize != null) "page_size": pageSize,
         if (q != null) "q": q,

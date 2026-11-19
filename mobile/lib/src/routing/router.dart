@@ -14,20 +14,28 @@ import '../features/collection/presentation/item_form_page.dart';
 import '../features/collection/presentation/labels.dart';
 import '../features/collection/presentation/tabs.dart';
 import '../features/collection/presentation/use_material_page.dart';
+import '../features/feed/presentation/author_page.dart';
+import '../features/feed/presentation/feed_item_page.dart';
+import '../features/feed/presentation/feed_tab.dart';
 import '../features/profile/presentation/home_page.dart';
+import '../features/profile/presentation/profile_edit_page.dart';
 import '../features/shell/app_shell.dart';
 
 abstract final class Routes {
   static const splash = '/splash';
+  static const feed = '/feed';
   static const materials = '/materials';
   static const tools = '/tools';
   static const me = '/me';
-  static const home = materials;
+  static const home = feed;
   static const signIn = '/sign-in';
   static const signUp = '/sign-up';
   static const verifyEmail = '/verify-email';
   static const resetPassword = '/reset-password';
   static const profile = '/profile';
+  static const editProfile = '/profile/edit';
+  static String feedItem(String id) => '/feed/items/$id';
+  static String author(String handle) => '/authors/$handle';
   static String newItem(KindEnum kind, {bool wishlist = false}) =>
       '/items/new/${kind.slug}${wishlist ? '?wishlist=1' : ''}';
   static String item(String id) => '/items/$id';
@@ -49,11 +57,12 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: Routes.splash, builder: (_, _) => const _SplashPage()),
       GoRoute(path: '/', redirect: (_, _) => Routes.home),
-      // The three tabs; everything else opens full screen above them.
+      // The four tabs; everything else opens full screen above them.
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell: shell),
         branches: [
           for (final (path, tab) in const [
+            (Routes.feed, FeedTab()),
             (Routes.materials, MaterialsTab()),
             (Routes.tools, ToolsTab()),
             (Routes.me, MeTab()),
@@ -64,6 +73,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(path: Routes.profile, builder: (_, _) => const HomePage()),
+      GoRoute(path: Routes.editProfile, builder: (_, _) => const ProfileEditPage()),
+      GoRoute(
+        path: '/feed/items/:id',
+        builder: (_, state) => FeedItemPage(itemId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/authors/:handle',
+        builder: (_, state) => AuthorPage(handle: state.pathParameters['handle']!),
+      ),
       // `new/…` before `:id`, so "new" isn't taken for an id.
       GoRoute(
         path: '/items/new/:kind',

@@ -1,0 +1,14 @@
+"""Feed REST API v1: /api/v1/feed/..."""
+
+from django.urls import include, path
+from rest_framework.routers import SimpleRouter
+
+from apps.feed.api.v1 import views
+
+app_name = "feed"
+
+router = SimpleRouter()
+router.register("authors", views.AuthorViewSet, basename="author")
+router.register("", views.FeedViewSet, basename="item")
+
+urlpatterns = [path("feed/", include(router.urls))]

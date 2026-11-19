@@ -99,6 +99,8 @@ class ItemSerializer(serializers.ModelSerializer[Item]):
             "parts",
             "cover_photo",
             "archived",
+            "sensitive",
+            "published_at",
             "share_url",
             "created_at",
             "updated_at",
@@ -243,6 +245,9 @@ class _ItemFields(_ClientTimed):
     )
     tags = serializers.ListField(
         child=serializers.CharField(max_length=50), required=False, help_text="Hashtags."
+    )
+    sensitive = serializers.BooleanField(
+        required=False, help_text="Adult or otherwise sensitive: blurred in the feed."
     )
 
 

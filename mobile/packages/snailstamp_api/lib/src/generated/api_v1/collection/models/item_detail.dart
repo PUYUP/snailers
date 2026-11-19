@@ -43,6 +43,10 @@ class ItemDetail {
     required this.coverPhoto,
     required this.archived,
 
+    /// Adult or otherwise sensitive: blurred until tapped in the feed.
+    required this.sensitive,
+    required this.publishedAt,
+
     /// Public page for unlisted/public items; null while private.
     required this.shareUrl,
     required this.createdAt,
@@ -58,6 +62,9 @@ class ItemDetail {
   factory ItemDetail.fromJson(Map<String, Object?> json) {
     if (!json.containsKey("cover_photo")) {
       throw ArgumentError("Missing required property: cover_photo");
+    }
+    if (!json.containsKey("published_at")) {
+      throw ArgumentError("Missing required property: published_at");
     }
     if (!json.containsKey("share_url")) {
       throw ArgumentError("Missing required property: share_url");
@@ -79,6 +86,10 @@ class ItemDetail {
           .toList(),
       coverPhoto: json["cover_photo"] as String?,
       archived: json["archived"] as bool,
+      sensitive: json["sensitive"] as bool,
+      publishedAt: json["published_at"] == null
+          ? null
+          : DateTime.parse(json["published_at"] as String).toUtc(),
       shareUrl: json["share_url"] as String?,
       createdAt: DateTime.parse(json["created_at"] as String).toUtc(),
       updatedAt: DateTime.parse(json["updated_at"] as String).toUtc(),
@@ -134,6 +145,11 @@ class ItemDetail {
 
   final bool archived;
 
+  /// Adult or otherwise sensitive: blurred until tapped in the feed.
+  final bool sensitive;
+
+  final DateTime? publishedAt;
+
   /// Public page for unlisted/public items; null while private.
   final String? shareUrl;
 
@@ -161,6 +177,8 @@ class ItemDetail {
     "parts",
     "cover_photo",
     "archived",
+    "sensitive",
+    "published_at",
     "share_url",
     "created_at",
     "updated_at",
@@ -186,6 +204,8 @@ class ItemDetail {
     "parts": this.parts.map((item) => item.toJson()).toList(),
     "cover_photo": this.coverPhoto,
     "archived": this.archived,
+    "sensitive": this.sensitive,
+    "published_at": this.publishedAt?.toUtc().toIso8601String(),
     "share_url": this.shareUrl,
     "created_at": this.createdAt.toUtc().toIso8601String(),
     "updated_at": this.updatedAt.toUtc().toIso8601String(),

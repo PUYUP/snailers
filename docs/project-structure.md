@@ -13,6 +13,7 @@ dan client Dart **di-generate** dari file itu, bukan ditulis tangan.
 │   ├── apps/users/              custom User (email-only, UUIDv7); api/v1/: /api/v1/users/...
 │   ├── apps/collection/         koleksi: item, stok, pemakaian, ledger (docs/collection.md);
 │   │                            api/v1/: /api/v1/collection/... + /api/v1/public/...
+│   ├── apps/feed/               feed karya publik, like/collect, hide/report, block (docs/feed-and-live.md)
 │   │   (setiap app: REST API di api/<versi>/, didaftarkan di api/urls.py; lihat api-contract.md)
 │   ├── deploy/                  ← SATU-SATUNYA yang dikirim ke server (compose, Caddy, deploy.sh)
 │   └── tests/

@@ -80,9 +80,21 @@ class Item(PublicModel):
     )
     tags = TaggableManager(through=UUIDTaggedItem, blank=True, help_text="Hashtags.")
     archived_at = models.DateTimeField(null=True, blank=True)
+    sensitive = models.BooleanField(
+        default=False, help_text="Adult or otherwise sensitive: blurred until tapped in the feed."
+    )
+    # Creations: when it was finished and shown (feed order); null while still a draft.
+    published_at = models.DateTimeField(null=True, blank=True)
+    # Removed from everything public by a moderator (after reports); the owner keeps it.
+    taken_down_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
-        indexes = [models.Index(fields=["owner", "kind", "-created_at"])]
+        indexes = [
+            models.Index(fields=["owner", "kind", "-created_at"]),
+            models.Index(
+                fields=["kind", "visibility", "-published_at"], name="collection_feed_idx"
+            ),
+        ]
 
     def __str__(self) -> str:
         return self.name
@@ -245,6 +257,7 @@ class ItemEvent(LedgerModel):
         PHOTO_REMOVED = "photo_removed"
         PART_ADDED = "part_added"  # a design was added to an item
         PART_RENAMED = "part_renamed"
+        TAKEN_DOWN = "taken_down"  # removed from public view by a moderator
 
     item = models.ForeignKey(Item, on_delete=models.PROTECT, related_name="events")
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")

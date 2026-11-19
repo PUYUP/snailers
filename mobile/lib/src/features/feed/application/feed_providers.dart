@@ -1,0 +1,115 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:snailstamp_api/api_v1.dart';
+
+import '../../../core/network/api_providers.dart';
+import '../../collection/application/collection_providers.dart';
+
+final feedApiProvider = Provider<FeedClient>((ref) => ref.watch(snailstampApiProvider).feed);
+
+enum FeedSegment { latest, collected }
+
+/// Which cards a feed list shows. A record, so equal queries share a provider.
+typedef FeedQuery = ({FeedSegment segment, String? author, String? tag});
+
+const FeedQuery latestFeed = (segment: FeedSegment.latest, author: null, tag: null);
+
+class FeedController extends PagedController<FeedItem> {
+  FeedController(this.query);
+
+  final FeedQuery query;
+
+  @override
+  Future<(List<FeedItem>, String?)> fetchPage(String? cursor) async {
+    final api = ref.read(feedApiProvider);
+    final page = query.segment == FeedSegment.collected
+        ? await api.feedCollectedList(cursor: cursor, pageSize: 12)
+        : await api.feedList(cursor: cursor, pageSize: 12, author: query.author, tag: query.tag);
+    return (page.results, page.next);
+  }
+}
+
+final feedProvider = AsyncNotifierProvider.autoDispose
+    .family<FeedController, Paged<FeedItem>, FeedQuery>(FeedController.new);
+
+final feedItemProvider = FutureProvider.autoDispose.family<FeedItem, String>(
+  (ref, id) => ref.watch(feedApiProvider).feedRetrieve(id: id),
+);
+
+final authorProvider = FutureProvider.autoDispose.family<AuthorProfile, String>(
+  (ref, handle) => ref.watch(feedApiProvider).feedAuthorsRetrieve(handle: handle),
+);
+
+/// The signed-in user's public face (handle, name, bio, avatar).
+final myProfileProvider = FutureProvider.autoDispose<Profile>(
+  (ref) => ref.watch(snailstampApiProvider).users.usersMeProfileRetrieve(),
+);
+
+/// Reactions and moderation. Like/collect return the new counts for the card to show;
+/// hiding, reporting and blocking drop cards, so the feeds reload.
+class FeedActions {
+  FeedActions(this._ref);
+
+  final Ref _ref;
+
+  FeedClient get _api => _ref.read(feedApiProvider);
+
+  Future<Reactions> like(FeedItem item, {required bool on}) async {
+    if (on) return _api.feedLikeCreate(id: item.id);
+    await _api.feedLikeDestroy(id: item.id);
+    return _api.feedRetrieve(id: item.id).then(_reactionsOf);
+  }
+
+  Future<Reactions> collect(FeedItem item, {required bool on}) async {
+    final reactions = on
+        ? await _api.feedCollectCreate(id: item.id)
+        : await _api
+              .feedCollectDestroy(id: item.id)
+              .then((_) => _api.feedRetrieve(id: item.id).then(_reactionsOf));
+    _ref.invalidate(feedProvider((segment: FeedSegment.collected, author: null, tag: null)));
+    return reactions;
+  }
+
+  Future<void> hide(FeedItem item) async {
+    await _api.feedHideCreate(id: item.id);
+    _ref.invalidate(feedProvider);
+  }
+
+  Future<void> report(FeedItem item, ReportReasonEnum reason, String note) async {
+    await _api.feedReportCreate(
+      id: item.id,
+      body: ReportRequest(reason: reason, note: note.isEmpty ? null : note),
+    );
+    _ref.invalidate(feedProvider);
+  }
+
+  Future<void> block(String handle) async {
+    await _api.feedAuthorsBlockCreate(handle: handle);
+    _ref
+      ..invalidate(feedProvider)
+      ..invalidate(authorProvider(handle));
+  }
+
+  Future<void> updateProfile(PatchedProfileRequest changes) async {
+    await _ref.read(snailstampApiProvider).users.usersMeProfilePartialUpdate(body: changes);
+    _ref
+      ..invalidate(myProfileProvider)
+      ..invalidate(feedProvider);
+  }
+
+  Future<void> setAvatar(XFile file) async {
+    final image = await MultipartFile.fromFile(file.path, filename: file.name);
+    await _ref.read(snailstampApiProvider).users.usersMeProfileAvatarCreate(image: image);
+    _ref.invalidate(myProfileProvider);
+  }
+
+  static Reactions _reactionsOf(FeedItem item) => Reactions(
+    likeCount: item.likeCount,
+    collectCount: item.collectCount,
+    liked: item.liked,
+    collected: item.collected,
+  );
+}
+
+final feedActionsProvider = Provider<FeedActions>(FeedActions.new);

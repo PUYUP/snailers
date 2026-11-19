@@ -1,0 +1,193 @@
+"""Feed REST API v1: the public stream of creations and what people do with it."""
+
+from typing import cast
+
+from django.db import IntegrityError, transaction
+from django.db.models import Count, OuterRef, Q, QuerySet, Subquery
+from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
+from rest_framework import mixins, status, viewsets
+from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
+from rest_framework.request import Request
+from rest_framework.response import Response
+
+from apps.collection.models import Item
+from apps.collection.services import normalize_tag
+from apps.core.api.pagination import CursorPagination
+from apps.feed import queries
+from apps.feed.api.v1.serializers import (
+    AuthorProfileSerializer,
+    AuthorSerializer,
+    FeedItemSerializer,
+    ReactionsSerializer,
+    ReportSerializer,
+)
+from apps.feed.models import Block, Collect, Hide, Like, Report
+from apps.users.models import User
+
+
+def _me(request: Request) -> User:
+    return cast(User, request.user)
+
+
+class FeedPagination(CursorPagination):
+    ordering = "-published_at"
+
+
+class CollectedPagination(CursorPagination):
+    ordering = "-collected_at"
+
+
+@extend_schema(tags=["feed"])
+@extend_schema_view(
+    list=extend_schema(
+        summary="The feed: public creations from everyone, newest first",
+        parameters=[
+            OpenApiParameter("author", str, description="Only this maker's (@handle)."),
+            OpenApiParameter("tag", str, description="Only with this hashtag."),
+        ],
+    ),
+    retrieve=extend_schema(summary="One shared creation, as a feed card"),
+)
+class FeedViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet[Item]):
+    queryset = Item.objects.none()  # for schema generation; see get_queryset
+    serializer_class = FeedItemSerializer
+    pagination_class = FeedPagination
+    filter_backends = ()  # filters below are explicit query params
+
+    def get_queryset(self) -> QuerySet[Item]:
+        me = _me(self.request)
+        if self.action == "list":
+            items = queries.feed(me)
+            if handle := self.request.query_params.get("author"):
+                items = items.filter(owner__profile__handle=handle.lstrip("@").lower())
+            if tag := self.request.query_params.get("tag"):
+                items = items.filter(tags__name=normalize_tag(tag))
+        else:  # a card opened from a link or a profile may be unlisted
+            items = queries.reachable_creations(me)
+        return queries.for_cards(items, me)
+
+    @extend_schema(
+        summary="Creations I collected, most recent first",
+        responses=FeedItemSerializer(many=True),
+    )
+    @action(detail=False, methods=["get"], pagination_class=CollectedPagination)
+    def collected(self, request: Request) -> Response:
+        me = _me(request)
+        mine = Collect.objects.filter(user=me, item=OuterRef("pk"))
+        items = queries.for_cards(
+            queries.reachable_creations(me)
+            .filter(collects__user=me)
+            .annotate(collected_at=Subquery(mine.values("created_at")[:1])),
+            me,
+        )
+        page = self.paginate_queryset(items)
+        return self.get_paginated_response(
+            FeedItemSerializer(page, many=True, context=self.get_serializer_context()).data
+        )
+
+    def _reactions(self, pk: str) -> Response:
+        item = self.get_queryset().get(pk=pk)
+        return Response(ReactionsSerializer(item).data)
+
+    def _toggle(self, request: Request, pk: str, model: type[Like] | type[Collect]) -> Response:
+        item = self.get_object()  # 404 unless reachable
+        me = _me(request)
+        if request.method == "POST":
+            try:
+                with transaction.atomic():
+                    model.objects.create(user=me, item=item)
+            except IntegrityError:
+                pass  # already done: idempotent
+        else:
+            model.objects.filter(user=me, item=item).delete()
+        return self._reactions(pk)
+
+    @extend_schema(
+        summary="Like (POST) or unlike (DELETE)", request=None, responses=ReactionsSerializer
+    )
+    @action(detail=True, methods=["post", "delete"])
+    def like(self, request: Request, pk: str) -> Response:
+        return self._toggle(request, pk, Like)
+
+    @extend_schema(
+        summary="Collect into my saved creations (POST) or remove (DELETE)",
+        request=None,
+        responses=ReactionsSerializer,
+    )
+    @action(detail=True, methods=["post", "delete"])
+    def collect(self, request: Request, pk: str) -> Response:
+        return self._toggle(request, pk, Collect)
+
+    @extend_schema(summary="Don't show me this again", request=None, responses={204: None})
+    @action(detail=True, methods=["post"])
+    def hide(self, request: Request, pk: str) -> Response:
+        Hide.objects.get_or_create(user=_me(request), item=self.get_object())
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @extend_schema(
+        summary="Report to moderators (also hides it for me)",
+        request=ReportSerializer,
+        responses={204: None},
+    )
+    @action(detail=True, methods=["post"])
+    def report(self, request: Request, pk: str) -> Response:
+        serializer = ReportSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        item, me = self.get_object(), _me(request)
+        if item.owner_id == me.pk:
+            raise ValidationError("You can't report your own creation.")
+        with transaction.atomic():
+            Report.objects.create(user=me, item=item, **serializer.validated_data)
+            Hide.objects.get_or_create(user=me, item=item)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@extend_schema(tags=["feed"])
+@extend_schema_view(retrieve=extend_schema(summary="A maker's public profile"))
+class AuthorViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet[User]):
+    queryset = User.objects.none()  # for schema generation; see get_queryset
+    serializer_class = AuthorProfileSerializer
+    lookup_field = "profile__handle"
+    lookup_url_kwarg = "handle"
+    pagination_class = None
+
+    def get_queryset(self) -> QuerySet[User]:
+        me = _me(self.request)
+        return (
+            User.objects.filter(is_active=True, profile__handle__isnull=False)
+            .exclude(pk__in=Block.objects.filter(blocked=me).values("blocker"))
+            .select_related("profile")
+            .annotate(
+                creations=Count(
+                    "collection_items",
+                    filter=Q(collection_items__in=queries.feed(me)),
+                )
+            )
+        )
+
+    def get_object(self) -> User:
+        handle = self.kwargs["handle"].lstrip("@").lower()
+        return get_object_or_404(self.get_queryset(), profile__handle=handle)
+
+    @extend_schema(summary="Block (POST) or unblock (DELETE)", request=None, responses={204: None})
+    @action(detail=True, methods=["post", "delete"])
+    def block(self, request: Request, handle: str) -> Response:
+        me = _me(request)
+        target = get_object_or_404(
+            User, profile__handle=handle.lstrip("@").lower()
+        )  # also reachable once blocked, to unblock
+        if target.pk == me.pk:
+            raise ValidationError("You can't block yourself.")
+        if request.method == "POST":
+            Block.objects.get_or_create(blocker=me, blocked=target)
+        else:
+            Block.objects.filter(blocker=me, blocked=target).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @extend_schema(summary="People I blocked", responses=AuthorSerializer(many=True))
+    @action(detail=False, methods=["get"])
+    def blocked(self, request: Request) -> Response:
+        users = User.objects.filter(blocked_by__blocker=_me(request)).select_related("profile")
+        return Response(AuthorSerializer(users, many=True, context={"request": request}).data)

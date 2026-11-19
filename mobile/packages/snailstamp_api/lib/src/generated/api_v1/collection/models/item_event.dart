@@ -19,6 +19,7 @@ class ItemEvent {
     /// * `photo_removed` - Photo Removed
     /// * `part_added` - Part Added
     /// * `part_renamed` - Part Renamed
+    /// * `taken_down` - Taken Down
     required this.type,
     required this.payload,
     required this.occurredAt,
@@ -58,6 +59,7 @@ class ItemEvent {
   /// * `photo_removed` - Photo Removed
   /// * `part_added` - Part Added
   /// * `part_renamed` - Part Renamed
+  /// * `taken_down` - Taken Down
   final TypeEnum type;
 
   final Object? payload;

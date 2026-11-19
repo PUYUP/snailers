@@ -19,6 +19,9 @@ class PatchedItemUpdateRequest {
 
     /// Hashtags.
     this.tags,
+
+    /// Adult or otherwise sensitive: blurred in the feed.
+    this.sensitive,
     this.name,
 
     /// * `active` - Active
@@ -46,6 +49,7 @@ class PatchedItemUpdateRequest {
     tags: json.containsKey("tags")
         ? (json["tags"] as List<Object?>).map((item) => item as String).toList()
         : null,
+    sensitive: json.containsKey("sensitive") ? json["sensitive"] as bool : null,
     name: json.containsKey("name") ? json["name"] as String : null,
     status: json.containsKey("status") ? StatusEnum.fromJson(json["status"]) : null,
     archived: json.containsKey("archived") ? json["archived"] as bool : null,
@@ -72,6 +76,9 @@ class PatchedItemUpdateRequest {
   /// Hashtags.
   final List<String>? tags;
 
+  /// Adult or otherwise sensitive: blurred in the feed.
+  final bool? sensitive;
+
   final String? name;
 
   /// * `active` - Active
@@ -90,6 +97,7 @@ class PatchedItemUpdateRequest {
     "visibility",
     "shared_acquisition_fields",
     "tags",
+    "sensitive",
     "name",
     "status",
     "archived",
@@ -109,6 +117,7 @@ class PatchedItemUpdateRequest {
           ?.map((item) => item.toJson())
           .toList(),
     if (this.tags != null) "tags": this.tags?.map((item) => item).toList(),
+    if (this.sensitive != null) "sensitive": this.sensitive,
     if (this.name != null) "name": this.name,
     if (this.status != null) "status": this.status?.toJson(),
     if (this.archived != null) "archived": this.archived,

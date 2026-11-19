@@ -7,8 +7,10 @@ import 'package:snailstamp/src/features/auth/application/auth_controller.dart';
 import 'package:snailstamp/src/features/auth/data/auth_repository.dart';
 import 'package:snailstamp/src/features/auth/presentation/auth_ui.dart';
 import 'package:snailstamp/src/features/collection/application/collection_providers.dart';
+import 'package:snailstamp/src/features/feed/application/feed_providers.dart';
 
 import 'support/fake_collection.dart';
+import 'support/fake_feed.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -27,6 +29,9 @@ void main() {
           authRepositoryProvider.overrideWithValue(repository),
           // Signed-in users land on the collection: give it an empty one.
           collectionApiProvider.overrideWithValue(emptyCollection()),
+          // …and the feed (the first tab) an empty one.
+          feedApiProvider.overrideWithValue(fakeFeed()),
+          myProfileProvider.overrideWith((ref) async => profile()),
         ],
         child: const SnailstampApp(),
       ),

@@ -23,6 +23,9 @@ class ItemCreateRequest {
     /// Hashtags.
     this.tags,
 
+    /// Adult or otherwise sensitive: blurred in the feed.
+    this.sensitive,
+
     /// Client-generated UUIDv7 (optional).
     this.id,
 
@@ -64,6 +67,7 @@ class ItemCreateRequest {
     tags: json.containsKey("tags")
         ? (json["tags"] as List<Object?>).map((item) => item as String).toList()
         : null,
+    sensitive: json.containsKey("sensitive") ? json["sensitive"] as bool : null,
     id: json.containsKey("id") ? json["id"] as String : null,
     kind: KindEnum.fromJson(json["kind"]),
     name: json["name"] as String,
@@ -101,6 +105,9 @@ class ItemCreateRequest {
   /// Hashtags.
   final List<String>? tags;
 
+  /// Adult or otherwise sensitive: blurred in the feed.
+  final bool? sensitive;
+
   /// Client-generated UUIDv7 (optional).
   final String? id;
 
@@ -133,6 +140,7 @@ class ItemCreateRequest {
     "visibility",
     "shared_acquisition_fields",
     "tags",
+    "sensitive",
     "id",
     "kind",
     "name",
@@ -155,6 +163,7 @@ class ItemCreateRequest {
           ?.map((item) => item.toJson())
           .toList(),
     if (this.tags != null) "tags": this.tags?.map((item) => item).toList(),
+    if (this.sensitive != null) "sensitive": this.sensitive,
     if (this.id != null) "id": this.id,
     "kind": this.kind.toJson(),
     "name": this.name,

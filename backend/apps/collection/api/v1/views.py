@@ -89,6 +89,9 @@ class ItemFilter(django_filters.FilterSet):
     retired = django_filters.BooleanFilter(
         method="by_retired", label="Used up, broken or lost (true) / anything else (false)"
     )
+    draft = django_filters.BooleanFilter(
+        method="by_draft", label="Creations still in the making (true) / finished (false)"
+    )
 
     class Meta:
         model = Item
@@ -102,6 +105,9 @@ class ItemFilter(django_filters.FilterSet):
 
     def by_archived(self, queryset: QuerySet[Item], name: str, value: bool) -> QuerySet[Item]:
         return queryset.filter(archived_at__isnull=not value)
+
+    def by_draft(self, queryset: QuerySet[Item], name: str, value: bool) -> QuerySet[Item]:
+        return queryset.filter(kind=Item.Kind.CREATION, published_at__isnull=value)
 
     def by_retired(self, queryset: QuerySet[Item], name: str, value: bool) -> QuerySet[Item]:
         retired = Q(status__in=Item.RETIRED)

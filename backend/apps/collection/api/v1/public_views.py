@@ -51,6 +51,9 @@ class PublicItemSerializer(serializers.Serializer[Any]):
     purchases = PublicPurchaseSerializer(many=True)
     materials = PublicMaterialSerializer(many=True)
     hidden_materials = serializers.IntegerField(help_text="Private materials, not listed.")
+    sensitive = serializers.BooleanField(
+        help_text="Show blurred until the viewer chooses to see it."
+    )
     created_at = serializers.DateTimeField()
 
 

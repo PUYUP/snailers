@@ -591,7 +591,9 @@ class _AdjustSheetState extends ConsumerState<_AdjustSheet> {
             AdjustmentRequest(
               part: _part.id,
               delta: _delta,
-              reason: _lost && _delta < 0 ? ReasonEnum.lost : ReasonEnum.adjusted,
+              reason: _lost && _delta < 0
+                  ? AdjustmentReasonEnum.lost
+                  : AdjustmentReasonEnum.adjusted,
               note: _note.text.trim(),
             ),
           ),

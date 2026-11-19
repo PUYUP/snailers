@@ -5,6 +5,7 @@
 | [getting-started.md](getting-started.md) | Prasyarat, quick start, tips dev lokal (Mailpit, Android, port) |
 | [project-structure.md](project-structure.md) | Struktur monorepo dan peran tiap folder |
 | [api-contract.md](api-contract.md) | Sinkronisasi backend ↔ mobile, aturan kontrak API, versioning, memakai client Dart |
+| [feed-and-live.md](feed-and-live.md) | Tab app, profil publik, feed (like/collect/report/block), wishlist |
 | [collection.md](collection.md) | Koleksi: model item/bahan/karya, stok per pembelian, pemakaian, ledger, API |
 | [auth.md](auth.md) | django-allauth headless + JWT, dan alur token di Flutter |
 | [production.md](production.md) | Kesiapan production (secrets, DB, probes, async, keamanan, dll.) dan checklist rilis mobile |

@@ -11,6 +11,7 @@ What other people see of an item, when its owner made it unlisted or public.
 from typing import Any
 
 from django.conf import settings
+from django.db.models import Q, QuerySet
 from django.http import HttpRequest
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
@@ -20,7 +21,13 @@ from apps.core.media import signed_url
 
 
 def is_shared(item: Item) -> bool:
-    return item.visibility != Item.Visibility.PRIVATE and item.archived_at is None
+    """Visible to others: not private, archived, taken down, or an unfinished creation."""
+    return (
+        item.visibility != Item.Visibility.PRIVATE
+        and item.archived_at is None
+        and item.taken_down_at is None
+        and (item.kind != Item.Kind.CREATION or item.published_at is not None)
+    )
 
 
 def share_url(item: Item, request: HttpRequest | None = None) -> str | None:
@@ -89,17 +96,27 @@ def public_item(item: Item, request: HttpRequest) -> dict[str, Any]:
             for usage in materials
         ],
         "hidden_materials": hidden,
+        "sensitive": item.sensitive,
         "created_at": item.created_at,
     }
 
 
-def shared_item_or_404(pk: Any) -> Item:
-    items = Item.objects.select_related("owner").prefetch_related(  # type: ignore[misc]
-        "photos", "lots", "tags"
-    )  # django-stubs doesn't know taggit's manager; taggit supports prefetching it.
-    return get_object_or_404(
-        items,
-        pk=pk,
+def shared_items() -> QuerySet[Item]:
+    """Items others may see (the query form of `is_shared`)."""
+    return Item.objects.filter(
+        Q(published_at__isnull=False) | ~Q(kind=Item.Kind.CREATION),
         archived_at__isnull=True,
+        taken_down_at__isnull=True,
         visibility__in=[Item.Visibility.UNLISTED, Item.Visibility.PUBLIC],
     )
+
+
+def shared_item_or_404(pk: Any) -> Item:
+    items = (
+        shared_items()
+        .select_related("owner")
+        .prefetch_related(  # type: ignore[misc]
+            "photos", "lots", "tags"
+        )
+    )  # django-stubs doesn't know taggit's manager; taggit supports prefetching it.
+    return get_object_or_404(items, pk=pk)

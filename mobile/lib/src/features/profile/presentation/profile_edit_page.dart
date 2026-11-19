@@ -1,0 +1,156 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:snailstamp_api/api_v1.dart';
+
+import '../../auth/presentation/auth_ui.dart';
+import '../../collection/presentation/collection_widgets.dart';
+import '../../feed/application/feed_providers.dart';
+import '../../feed/presentation/feed_card.dart' show AuthorAvatar;
+
+/// What others see of me: avatar, name, @handle, bio.
+class ProfileEditPage extends ConsumerWidget {
+  const ProfileEditPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(myProfileProvider);
+    return Scaffold(
+      appBar: AppBar(title: const Text('Profile')),
+      body: AsyncSection(
+        value: profile,
+        onRetry: () => ref.invalidate(myProfileProvider),
+        builder: (profile) => _ProfileForm(profile: profile),
+      ),
+    );
+  }
+}
+
+class _ProfileForm extends ConsumerStatefulWidget {
+  const _ProfileForm({required this.profile});
+
+  final Profile profile;
+
+  @override
+  ConsumerState<_ProfileForm> createState() => _ProfileFormState();
+}
+
+class _ProfileFormState extends ConsumerState<_ProfileForm> {
+  final _formKey = GlobalKey<FormState>();
+  late final _name = TextEditingController(text: widget.profile.name);
+  late final _handle = TextEditingController(text: widget.profile.handle ?? '');
+  late final _bio = TextEditingController(text: widget.profile.bio);
+  bool _busy = false;
+  bool _uploading = false;
+
+  @override
+  void dispose() {
+    for (final c in [_name, _handle, _bio]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _pickAvatar() async {
+    final file = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1200,
+      imageQuality: 90,
+    );
+    if (file == null || !mounted) return;
+    setState(() => _uploading = true);
+    await runAction(context, () => ref.read(feedActionsProvider).setAvatar(file));
+    if (mounted) setState(() => _uploading = false);
+  }
+
+  Future<void> _save() async {
+    if (_busy || !(_formKey.currentState?.validate() ?? false)) return;
+    setState(() => _busy = true);
+    final handle = _handle.text.trim().replaceFirst('@', '');
+    final ok = await runAction(
+      context,
+      () => ref
+          .read(feedActionsProvider)
+          .updateProfile(
+            PatchedProfileRequest(
+              name: _name.text.trim(),
+              bio: _bio.text.trim(),
+              handle: handle.isEmpty ? null : handle,
+            ),
+          ),
+    );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (ok) context.pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    return Form(
+      key: _formKey,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 48),
+        children: [
+          Center(
+            child: GestureDetector(
+              onTap: _uploading ? null : _pickAvatar,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  AuthorAvatar(name: widget.profile.name, url: widget.profile.avatar, size: 96),
+                  if (_uploading)
+                    const SizedBox.square(
+                      dimension: 24,
+                      child: CircularProgressIndicator(strokeWidth: 1.6),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          Center(
+            child: TextButton(
+              onPressed: _uploading ? null : _pickAvatar,
+              child: const Text('Change photo'),
+            ),
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _name,
+            decoration: const InputDecoration(labelText: 'Name'),
+            textCapitalization: TextCapitalization.words,
+          ),
+          const SizedBox(height: 20),
+          TextFormField(
+            key: const Key('handle'),
+            controller: _handle,
+            decoration: const InputDecoration(labelText: 'Handle', prefixText: '@'),
+            autocorrect: false,
+            validator: (v) {
+              final text = (v ?? '').trim().replaceFirst('@', '').toLowerCase();
+              if (text.isEmpty) return null;
+              return RegExp(r'^[a-z0-9](?:[a-z0-9_.]{1,28}[a-z0-9])$').hasMatch(text)
+                  ? null
+                  : '3–30 letters, digits, _ or .';
+            },
+          ),
+          const SizedBox(height: 6),
+          Text('How others find and mention you.', style: muted),
+          const SizedBox(height: 20),
+          TextFormField(
+            controller: _bio,
+            decoration: const InputDecoration(labelText: 'Bio'),
+            maxLength: 160,
+            maxLines: null,
+          ),
+          const SizedBox(height: 6),
+          Text('Your email is never shown to anyone.', style: muted),
+          const SizedBox(height: 32),
+          PrimaryButton(label: 'Save', busy: _busy, onPressed: _save),
+        ],
+      ),
+    );
+  }
+}

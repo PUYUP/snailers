@@ -24,6 +24,9 @@ class PublicItem {
 
     /// Private materials, not listed.
     required this.hiddenMaterials,
+
+    /// Show blurred until the viewer chooses to see it.
+    required this.sensitive,
     required this.createdAt,
     this.additionalProperties = const {},
   });
@@ -46,6 +49,7 @@ class PublicItem {
         .map((item) => PublicMaterial.fromJson(item as Map<String, Object?>))
         .toList(),
     hiddenMaterials: json["hidden_materials"] as int,
+    sensitive: json["sensitive"] as bool,
     createdAt: DateTime.parse(json["created_at"] as String).toUtc(),
     additionalProperties: {
       for (final entry in json.entries)
@@ -79,6 +83,9 @@ class PublicItem {
   /// Private materials, not listed.
   final int hiddenMaterials;
 
+  /// Show blurred until the viewer chooses to see it.
+  final bool sensitive;
+
   final DateTime createdAt;
 
   static const _knownKeys = <String>{
@@ -93,6 +100,7 @@ class PublicItem {
     "purchases",
     "materials",
     "hidden_materials",
+    "sensitive",
     "created_at",
   };
 
@@ -112,6 +120,7 @@ class PublicItem {
     "purchases": this.purchases.map((item) => item.toJson()).toList(),
     "materials": this.materials.map((item) => item.toJson()).toList(),
     "hidden_materials": this.hiddenMaterials,
+    "sensitive": this.sensitive,
     "created_at": this.createdAt.toUtc().toIso8601String(),
   };
 }

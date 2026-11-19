@@ -279,6 +279,31 @@ Future<void> _collection(
   }
   await _expectStatus(404, () => api.public.publicItemsRetrieve(id: sheet.id));
 
+  step('profile: pick a handle; the email never shows');
+  final handle = 'smoke${DateTime.now().millisecondsSinceEpoch % 100000000}';
+  final profile = await api.users.usersMeProfilePartialUpdate(
+    body: PatchedProfileRequest(handle: handle, bio: 'smoke test'),
+  );
+  if (profile.handle != handle) fail('handle not saved: ${profile.handle}');
+
+  step('feed: a public creation shows up; like and collect it');
+  final publicPage = await c.collectionItemsCreate(
+    body: const ItemCreateRequest(
+      kind: KindEnum.creation,
+      name: 'Smoke public page',
+      visibility: VisibilityEnum.public,
+    ),
+  );
+  final feed = await api.feed.feedList(author: handle);
+  if (feed.results.map((i) => i.id).single != publicPage.id)
+    fail('feed: ${feed.results.map((i) => i.name)}');
+  if (feed.results.single.author.handle != handle) fail('author not shown');
+  final liked = await api.feed.feedLikeCreate(id: publicPage.id);
+  final collected = await api.feed.feedCollectCreate(id: publicPage.id);
+  if (!liked.liked || !collected.collected) fail('reactions not saved');
+  if ((await api.feed.feedCollectedList()).results.single.id != publicPage.id)
+    fail('collected list');
+
   step('account: wrong password refused, then everything erased');
   await _expectStatus(
     400,

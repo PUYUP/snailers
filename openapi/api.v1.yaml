@@ -22,6 +22,11 @@ paths:
         schema:
           type: string
       - in: query
+        name: draft
+        schema:
+          type: boolean
+        description: Creations still in the making (true) / finished (false)
+      - in: query
         name: kind
         schema:
           type: string
@@ -598,6 +603,299 @@ paths:
               schema:
                 $ref: '#/components/schemas/Usage'
           description: ''
+  /api/v1/feed/:
+    get:
+      operationId: feed_list
+      summary: 'The feed: public creations from everyone, newest first'
+      parameters:
+      - in: query
+        name: author
+        schema:
+          type: string
+        description: Only this maker's (@handle).
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: tag
+        schema:
+          type: string
+        description: Only with this hashtag.
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFeedItemList'
+          description: ''
+  /api/v1/feed/{id}/:
+    get:
+      operationId: feed_retrieve
+      summary: One shared creation, as a feed card
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this item.
+        required: true
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedItem'
+          description: ''
+  /api/v1/feed/{id}/collect/:
+    post:
+      operationId: feed_collect_create
+      summary: Collect into my saved creations (POST) or remove (DELETE)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this item.
+        required: true
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reactions'
+          description: ''
+    delete:
+      operationId: feed_collect_destroy
+      summary: Collect into my saved creations (POST) or remove (DELETE)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this item.
+        required: true
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/feed/{id}/hide/:
+    post:
+      operationId: feed_hide_create
+      summary: Don't show me this again
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this item.
+        required: true
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/feed/{id}/like/:
+    post:
+      operationId: feed_like_create
+      summary: Like (POST) or unlike (DELETE)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this item.
+        required: true
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reactions'
+          description: ''
+    delete:
+      operationId: feed_like_destroy
+      summary: Like (POST) or unlike (DELETE)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this item.
+        required: true
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/feed/{id}/report/:
+    post:
+      operationId: feed_report_create
+      summary: Report to moderators (also hides it for me)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this item.
+        required: true
+      tags:
+      - feed
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/feed/authors/{handle}/:
+    get:
+      operationId: feed_authors_retrieve
+      summary: A maker's public profile
+      parameters:
+      - in: path
+        name: handle
+        schema:
+          type: string
+        required: true
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthorProfile'
+          description: ''
+  /api/v1/feed/authors/{handle}/block/:
+    post:
+      operationId: feed_authors_block_create
+      summary: Block (POST) or unblock (DELETE)
+      parameters:
+      - in: path
+        name: handle
+        schema:
+          type: string
+        required: true
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+    delete:
+      operationId: feed_authors_block_destroy
+      summary: Block (POST) or unblock (DELETE)
+      parameters:
+      - in: path
+        name: handle
+        schema:
+          type: string
+        required: true
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/feed/authors/blocked/:
+    get:
+      operationId: feed_authors_blocked_list
+      summary: People I blocked
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Author'
+          description: ''
+  /api/v1/feed/collected/:
+    get:
+      operationId: feed_collected_list
+      summary: Creations I collected, most recent first
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFeedItemList'
+          description: ''
   /api/v1/public/items/{id}/:
     get:
       operationId: public_items_retrieve
@@ -671,8 +969,81 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/users/me/profile/:
+    get:
+      operationId: users_me_profile_retrieve
+      description: 'What others see of me: @handle, name, bio, avatar. Never the email.'
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+    patch:
+      operationId: users_me_profile_partial_update
+      description: 'What others see of me: @handle, name, bio, avatar. Never the email.'
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+  /api/v1/users/me/profile/avatar/:
+    post:
+      operationId: users_me_profile_avatar_create
+      summary: Set my avatar (cropped to a square, no metadata kept)
+      tags:
+      - users
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AvatarRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+    delete:
+      operationId: users_me_profile_avatar_destroy
+      summary: Remove my avatar
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
 components:
   schemas:
+    AdjustmentReasonEnum:
+      enum:
+      - adjusted
+      - lost
+      type: string
+      description: |-
+        * `adjusted` - adjusted
+        * `lost` - lost
     AdjustmentRequest:
       type: object
       properties:
@@ -689,12 +1060,64 @@ components:
           description: Units to add (+) or remove (-).
         reason:
           allOf:
-          - $ref: '#/components/schemas/ReasonEnum'
+          - $ref: '#/components/schemas/AdjustmentReasonEnum'
           default: adjusted
         note:
           type: string
       required:
       - delta
+    Author:
+      type: object
+      description: Who made it. Never the email.
+      properties:
+        handle:
+          type: string
+          nullable: true
+          description: '@handle without the @, or null.'
+        name:
+          type: string
+        avatar:
+          type: string
+          nullable: true
+          description: Signed URL, or null.
+      required:
+      - avatar
+      - handle
+      - name
+    AuthorProfile:
+      type: object
+      description: Who made it. Never the email.
+      properties:
+        handle:
+          type: string
+          nullable: true
+          description: '@handle without the @, or null.'
+        name:
+          type: string
+        avatar:
+          type: string
+          nullable: true
+          description: Signed URL, or null.
+        bio:
+          type: string
+        creations:
+          type: integer
+          description: Public creations.
+      required:
+      - avatar
+      - bio
+      - creations
+      - handle
+      - name
+    AvatarRequest:
+      type: object
+      properties:
+        image:
+          type: string
+          format: binary
+          description: JPEG or PNG up to 20 MB; cropped to a square.
+      required:
+      - image
     DeleteAccountRequest:
       type: object
       properties:
@@ -704,6 +1127,115 @@ components:
           description: The current password, to confirm.
       required:
       - password
+    FeedItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        sensitive:
+          type: boolean
+          description: Blur until the viewer chooses to see it.
+        published_at:
+          type: string
+          format: date-time
+        author:
+          $ref: '#/components/schemas/Author'
+        photos:
+          type: array
+          items:
+            $ref: '#/components/schemas/FeedPhoto'
+        materials:
+          type: array
+          items:
+            $ref: '#/components/schemas/FeedMaterial'
+          description: Materials first, then tools.
+        hidden_materials:
+          type: integer
+          description: Private ones, not listed.
+        like_count:
+          type: integer
+        collect_count:
+          type: integer
+        liked:
+          type: boolean
+          description: By me.
+        collected:
+          type: boolean
+          description: By me.
+        share_url:
+          type: string
+          format: uri
+          nullable: true
+      required:
+      - author
+      - collect_count
+      - collected
+      - description
+      - hidden_materials
+      - id
+      - like_count
+      - liked
+      - materials
+      - name
+      - photos
+      - published_at
+      - sensitive
+      - share_url
+      - tags
+    FeedMaterial:
+      type: object
+      description: A material or tool the creation was made with (shared ones only).
+      properties:
+        name:
+          type: string
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        part_name:
+          type: string
+          nullable: true
+          description: Design used, if any.
+        quantity:
+          type: integer
+          nullable: true
+          description: Null for tools.
+        thumbnail:
+          type: string
+          format: uri
+          nullable: true
+        share_url:
+          type: string
+          format: uri
+          nullable: true
+          description: Its own public page.
+      required:
+      - kind
+      - name
+      - part_name
+      - quantity
+      - share_url
+      - thumbnail
+    FeedPhoto:
+      type: object
+      properties:
+        image:
+          type: string
+          format: uri
+          description: Square, signed.
+        thumbnail:
+          type: string
+          format: uri
+      required:
+      - image
+      - thumbnail
     Item:
       type: object
       properties:
@@ -745,6 +1277,14 @@ components:
           description: Signed thumbnail URL.
         archived:
           type: boolean
+        sensitive:
+          type: boolean
+          description: 'Adult or otherwise sensitive: blurred until tapped in the
+            feed.'
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
         share_url:
           type: string
           format: uri
@@ -765,6 +1305,8 @@ components:
       - kind
       - name
       - parts
+      - published_at
+      - sensitive
       - share_url
       - shared_acquisition_fields
       - status
@@ -797,6 +1339,9 @@ components:
             minLength: 1
             maxLength: 50
           description: Hashtags.
+        sensitive:
+          type: boolean
+          description: 'Adult or otherwise sensitive: blurred in the feed.'
         id:
           type: string
           format: uuid
@@ -874,6 +1419,14 @@ components:
           description: Signed thumbnail URL.
         archived:
           type: boolean
+        sensitive:
+          type: boolean
+          description: 'Adult or otherwise sensitive: blurred until tapped in the
+            feed.'
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
         share_url:
           type: string
           format: uri
@@ -907,6 +1460,8 @@ components:
       - name
       - parts
       - photos
+      - published_at
+      - sensitive
       - share_url
       - shared_acquisition_fields
       - status
@@ -1120,6 +1675,27 @@ components:
           type: string
       required:
       - material
+    PaginatedFeedItemList:
+      type: object
+      required:
+      - next
+      - previous
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/FeedItem'
     PaginatedItemEventList:
       type: object
       required:
@@ -1226,6 +1802,9 @@ components:
             minLength: 1
             maxLength: 50
           description: Hashtags.
+        sensitive:
+          type: boolean
+          description: 'Adult or otherwise sensitive: blurred in the feed.'
         name:
           type: string
           minLength: 1
@@ -1281,6 +1860,24 @@ components:
         position:
           type: integer
           minimum: 0
+    PatchedProfileRequest:
+      type: object
+      description: The public face of the signed-in user (`name` is the user's; the
+        rest the profile's).
+      properties:
+        handle:
+          type: string
+          nullable: true
+          minLength: 1
+          description: '@handle without the @: 3-30 of a-z, 0-9, _ and . (not at the
+            ends).'
+          maxLength: 30
+        name:
+          type: string
+          maxLength: 150
+        bio:
+          type: string
+          maxLength: 160
     PatchedUserRequest:
       type: object
       properties:
@@ -1328,6 +1925,32 @@ components:
           maxLength: 300
       required:
       - image
+    Profile:
+      type: object
+      description: The public face of the signed-in user (`name` is the user's; the
+        rest the profile's).
+      properties:
+        handle:
+          type: string
+          nullable: true
+          description: '@handle without the @: 3-30 of a-z, 0-9, _ and . (not at the
+            ends).'
+          maxLength: 30
+        name:
+          type: string
+          maxLength: 150
+        bio:
+          type: string
+          maxLength: 160
+        avatar:
+          type: string
+          nullable: true
+          description: Signed URL, or null.
+      required:
+      - avatar
+      - bio
+      - handle
+      - name
     PublicItem:
       type: object
       properties:
@@ -1363,6 +1986,9 @@ components:
         hidden_materials:
           type: integer
           description: Private materials, not listed.
+        sensitive:
+          type: boolean
+          description: Show blurred until the viewer chooses to see it.
         created_at:
           type: string
           format: date-time
@@ -1377,6 +2003,7 @@ components:
       - owner_name
       - photos
       - purchases
+      - sensitive
       - tags
       - unit
     PublicMaterial:
@@ -1453,14 +2080,46 @@ components:
       - reason
       - unit_price
       - units
-    ReasonEnum:
+    Reactions:
+      type: object
+      properties:
+        like_count:
+          type: integer
+        collect_count:
+          type: integer
+        liked:
+          type: boolean
+        collected:
+          type: boolean
+      required:
+      - collect_count
+      - collected
+      - like_count
+      - liked
+    ReportReasonEnum:
       enum:
-      - adjusted
-      - lost
+      - unmarked_sensitive
+      - spam
+      - harassment
+      - stolen
+      - other
       type: string
       description: |-
-        * `adjusted` - adjusted
-        * `lost` - lost
+        * `unmarked_sensitive` - Unmarked Sensitive
+        * `spam` - Spam
+        * `harassment` - Harassment
+        * `stolen` - Stolen
+        * `other` - Other
+    ReportRequest:
+      type: object
+      properties:
+        reason:
+          $ref: '#/components/schemas/ReportReasonEnum'
+        note:
+          type: string
+          maxLength: 1000
+      required:
+      - reason
     SharedAcquisitionFieldsEnum:
       enum:
       - price
@@ -1512,6 +2171,7 @@ components:
       - photo_removed
       - part_added
       - part_renamed
+      - taken_down
       type: string
       description: |-
         * `created` - Created
@@ -1527,6 +2187,7 @@ components:
         * `photo_removed` - Photo Removed
         * `part_added` - Part Added
         * `part_renamed` - Part Renamed
+        * `taken_down` - Taken Down
     Usage:
       type: object
       properties:

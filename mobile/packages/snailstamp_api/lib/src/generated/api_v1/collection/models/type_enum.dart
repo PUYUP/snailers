@@ -13,7 +13,8 @@ enum TypeEnumValue {
   photoUpdated("photo_updated"),
   photoRemoved("photo_removed"),
   partAdded("part_added"),
-  partRenamed("part_renamed");
+  partRenamed("part_renamed"),
+  takenDown("taken_down");
 
   const TypeEnumValue(this.value);
   final String value;
@@ -34,6 +35,7 @@ sealed class TypeEnum {
   static const photoRemoved = TypeEnumKnown(TypeEnumValue.photoRemoved);
   static const partAdded = TypeEnumKnown(TypeEnumValue.partAdded);
   static const partRenamed = TypeEnumKnown(TypeEnumValue.partRenamed);
+  static const takenDown = TypeEnumKnown(TypeEnumValue.takenDown);
   factory TypeEnum.fromJson(Object? json) {
     if (!(json is String)) {
       throw ArgumentError.value(json, "TypeEnum");

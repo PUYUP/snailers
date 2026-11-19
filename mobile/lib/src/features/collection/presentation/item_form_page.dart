@@ -81,6 +81,7 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
   late StatusEnum _status = widget.existing?.status ?? StatusEnum.active;
   late bool _archived = widget.existing?.archived ?? false;
   late VisibilityEnum _visibility = widget.existing?.visibility ?? VisibilityEnum.private;
+  late bool _sensitive = widget.existing?.sensitive ?? false;
   late final Set<SharedAcquisitionFieldsEnum> _shared = {
     ...?widget.existing?.sharedAcquisitionFields,
   };
@@ -161,6 +162,7 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
             archived: _archived,
             visibility: _visibility,
             sharedAcquisitionFields: _sharedList,
+            sensitive: _kind == KindEnum.creation ? _sensitive : null,
           ),
         );
       } else {
@@ -174,6 +176,7 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
             tags: tags,
             visibility: _visibility,
             sharedAcquisitionFields: _sharedList,
+            sensitive: _kind == KindEnum.creation ? _sensitive : null,
             materials: _usages.isEmpty ? null : [for (final draft in _usages) draft.toRequest()],
             parts: _parts.isEmpty
                 ? null
@@ -233,6 +236,18 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
     ),
     const SizedBox(height: 8),
     Text(_visibility.explanation, style: muted),
+    if (_kind == KindEnum.creation) ...[
+      const SizedBox(height: 16),
+      SwitchListTile(
+        value: _sensitive,
+        onChanged: (value) => setState(() => _sensitive = value),
+        title: const Text('Sensitive content'),
+        subtitle: Text(
+          'Adult or otherwise sensitive: blurred in the feed until tapped.',
+          style: muted,
+        ),
+      ),
+    ],
     if (_kind != KindEnum.creation) ...[
       const SizedBox(height: 24),
       Text('Purchase details others may see', style: Theme.of(context).textTheme.bodyLarge),

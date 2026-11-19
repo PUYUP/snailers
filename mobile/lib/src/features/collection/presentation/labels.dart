@@ -201,6 +201,7 @@ String describeEvent(ItemEvent event) {
     },
     TypeEnumKnown(value: TypeEnumValue.partAdded) =>
       'Design “${p['part']}” added${(p['quantity'] as num? ?? 0) > 0 ? ' (${p['quantity']} from past purchases)' : ''}',
+    TypeEnumKnown(value: TypeEnumValue.takenDown) => 'Removed from public view by a moderator',
     TypeEnumKnown(value: TypeEnumValue.partRenamed) =>
       'Design “${p['old']}” renamed to “${p['new']}”',
     TypeEnumKnown(value: TypeEnumValue.photoRemoved) => 'Photo removed',
@@ -218,6 +219,8 @@ String _describeChanges(Object? changes) {
       'name' => 'Renamed from “$old” to “$value”',
       'status' => 'Marked as ${StatusEnum.fromJson(value).label.toLowerCase()}',
       'archived' => value == true ? 'Archived' : 'Restored from the archive',
+      'published' => 'Published',
+      'sensitive' => value == true ? 'Marked as sensitive' : 'No longer marked as sensitive',
       'tags' => 'Tags: ${_tags(value)}',
       'visibility' => 'Now ${VisibilityEnum.fromJson(value).label.toLowerCase()}',
       'shared_acquisition_fields' => 'Shared purchase details: ${_list(value)}',

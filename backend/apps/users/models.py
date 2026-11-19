@@ -32,3 +32,29 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def __str__(self) -> str:
         return self.email
+
+
+HANDLE_PATTERN = r"^[a-z0-9](?:[a-z0-9_.]{1,28}[a-z0-9])$"
+RESERVED_HANDLES = frozenset(
+    {"admin", "api", "feed", "help", "live", "me", "public", "settings", "snailstamp", "support"}
+)
+
+
+class Profile(models.Model):
+    """What others see of a user. Never the email."""
+
+    user = models.OneToOneField(
+        User, on_delete=models.CASCADE, primary_key=True, related_name="profile"
+    )
+    # Lowercase, 3-30 of a-z 0-9 _ . (not at the ends). Null until the user picks one.
+    handle = models.CharField(max_length=30, unique=True, null=True, blank=True)
+    bio = models.CharField(max_length=160, blank=True)
+    avatar = models.ImageField(upload_to="avatars/", blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self) -> str:
+        return f"@{self.handle}" if self.handle else str(self.user)
+
+    @classmethod
+    def of(cls, user: User) -> Profile:
+        return cls.objects.get_or_create(user=user)[0]
