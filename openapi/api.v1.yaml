@@ -806,6 +806,12 @@ components:
             $ref: '#/components/schemas/ItemPartInputRequest'
           description: What one unit contains (consumables only); omit for a single
             part.
+        materials:
+          type: array
+          items:
+            $ref: '#/components/schemas/MaterialInputRequest'
+          description: 'Creations only: what it was made with. All are used, or none
+            (one transaction).'
       required:
       - kind
       - name
@@ -1071,6 +1077,31 @@ components:
       required:
       - lot
       - quantity
+    MaterialInputRequest:
+      type: object
+      description: A material or tool used in a new creation.
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Client-generated usage id (optional).
+        material:
+          type: string
+          format: uuid
+        part:
+          type: string
+          format: uuid
+          nullable: true
+          description: Required when the material has several.
+        quantity:
+          type: integer
+          minimum: 1
+          nullable: true
+          description: Omit for tools.
+        note:
+          type: string
+      required:
+      - material
     PaginatedItemEventList:
       type: object
       required:

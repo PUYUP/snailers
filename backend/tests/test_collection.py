@@ -519,3 +519,76 @@ def test_stock_check_finds_and_repairs_drift(sheet):
     [mismatch] = services.check_stock(fix=True)
     assert (mismatch["cached"], mismatch["ledger"]) == (99, 5)
     assert services.check_stock() == []
+
+
+# ------------------------------------------------- creations made with materials ----
+
+
+def part_id(item: dict[str, Any], name: str) -> str:
+    return next(p["id"] for p in item["parts"] if p["name"] == name)
+
+
+@pytest.mark.django_db
+def test_a_creation_is_created_with_its_materials(client, sheet):
+    pen = post(client, "/items/", {"kind": "durable", "name": "Pena hitam"})
+    journal = post(
+        client,
+        "/items/",
+        {
+            "kind": "creation",
+            "name": "Jurnal Rabu",
+            "materials": [
+                {"material": sheet["id"], "part": part_id(sheet, "Kucing"), "quantity": 2},
+                {"material": sheet["id"], "part": part_id(sheet, "Anjing"), "quantity": 1},
+                {"material": pen["id"], "note": "judul"},
+            ],
+        },
+    )
+    assert stock(client, sheet) == {"Kucing": 3, "Anjing": 9}
+    materials = get(client, f"/items/{journal['id']}/materials/")["results"]
+    assert sorted((m["material"]["name"], m["part_name"], m["quantity"]) for m in materials) == [
+        ("Kucing & Kawan", "Anjing", 1),
+        ("Kucing & Kawan", "Kucing", 2),
+        ("Pena hitam", None, None),
+    ]
+    assert get(client, f"/items/{pen['id']}/")["times_used"] == 1
+
+
+@pytest.mark.django_db
+def test_nothing_is_saved_when_one_material_cannot_be_used(client, sheet):
+    before = Item.objects.count()
+    error = post(
+        client,
+        "/items/",
+        {
+            "kind": "creation",
+            "name": "Jurnal gagal",
+            "materials": [
+                {"material": sheet["id"], "part": part_id(sheet, "Anjing"), "quantity": 1},
+                {"material": sheet["id"], "part": part_id(sheet, "Kucing"), "quantity": 9},
+            ],
+        },
+        400,
+    )
+    assert error["materials"][0].startswith("Kucing & Kawan: Only 5 left")
+    assert Item.objects.count() == before
+    assert stock(client, sheet) == {"Kucing": 5, "Anjing": 10}
+
+
+@pytest.mark.django_db
+def test_only_creations_take_materials_and_only_your_own(client, sheet):
+    post(
+        client,
+        "/items/",
+        {"kind": "consumable", "name": "x", "materials": [{"material": sheet["id"]}]},
+        400,
+    )
+    stranger = APIClient()
+    stranger.force_authenticate(User.objects.create_user(email="s@example.com"))
+    response = stranger.post(
+        f"{API}/items/",
+        {"kind": "creation", "name": "y", "materials": [{"material": sheet["id"], "quantity": 1}]},
+        format="json",
+    )
+    assert response.status_code == 400
+    assert response.json()["materials"] == ["One of the materials doesn't exist."]

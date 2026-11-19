@@ -13,6 +13,7 @@ from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
 from rest_framework.parsers import MultiPartParser
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -166,8 +167,21 @@ class ItemViewSet(
 
     def create(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         data = _validated(ItemCreateSerializer, request)
+        data["materials"] = [self._material(entry) for entry in data.get("materials", [])]
         item = services.create_item(_me(request), **data)
         return self._detail(item, status.HTTP_201_CREATED)
+
+    def _material(self, entry: dict[str, Any]) -> dict[str, Any]:
+        """Material/part ids -> the owner's objects (400, not 404: it's one field of many)."""
+        material = Item.objects.filter(pk=entry["material"], owner=_me(self.request)).first()
+        if material is None:
+            raise ValidationError({"materials": ["One of the materials doesn't exist."]})
+        part = None
+        if part_id := entry.get("part"):
+            part = ItemPart.objects.filter(pk=part_id, item=material).first()
+            if part is None:
+                raise ValidationError({"materials": [f"{material}: that design doesn't exist."]})
+        return {**entry, "material": material, "part": part}
 
     def partial_update(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         data = _validated(ItemUpdateSerializer, request)

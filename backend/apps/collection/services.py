@@ -65,13 +65,18 @@ def create_item(
     name: str,
     parts: Iterable[dict[str, Any]] = (),
     tags: Iterable[str] = (),
+    materials: Iterable[dict[str, Any]] = (),
     id: uuid.UUID | None = None,
     occurred_at: dt.datetime | None = None,
     **fields: Any,
 ) -> Item:
-    parts = list(parts)
+    """`materials` (creations only): [{material, part?, quantity?, note?, id?}], used in
+    the same transaction: if one can't be used (e.g. not enough left), nothing is saved."""
+    parts, materials = list(parts), list(materials)
     if kind != Item.Kind.CONSUMABLE and parts:
         raise ValidationError({"parts": ["Only consumable items can be broken down into parts."]})
+    if kind != Item.Kind.CREATION and materials:
+        raise ValidationError({"materials": ["Only creations are made from materials."]})
 
     item = Item(owner=owner, kind=kind, name=name, **fields)
     if id is not None:
@@ -101,7 +106,31 @@ def create_item(
         },
         occurred_at,
     )
+    for entry in materials:
+        material: Item = entry["material"]
+        try:
+            use_material(
+                owner,
+                creation=item,
+                material=material,
+                part=entry.get("part"),
+                quantity=entry.get("quantity"),
+                note=entry.get("note", ""),
+                id=entry.get("id"),
+                occurred_at=occurred_at,
+            )
+        except ValidationError as error:
+            raise ValidationError(
+                {"materials": [f"{material}: {_first_message(error)}"]}
+            ) from error
     return item
+
+
+def _first_message(error: ValidationError) -> str:
+    detail: Any = error.detail
+    while isinstance(detail, (dict, list)) and detail:
+        detail = next(iter(detail.values())) if isinstance(detail, dict) else detail[0]
+    return str(detail)
 
 
 @transaction.atomic

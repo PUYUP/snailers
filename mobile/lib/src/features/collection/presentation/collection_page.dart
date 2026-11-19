@@ -80,9 +80,11 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
       ),
       floatingActionButton: FloatingActionButton(
         tooltip: 'Add to collection',
-        onPressed: () => context.push(
-          _query.kind == null ? Routes.newItem : '${Routes.newItem}?kind=${_query.kind!.toJson()}',
-        ),
+        // Filtered to one kind: that's what is being added.
+        onPressed: () => switch (_query.kind) {
+          final kind? => context.push(Routes.newItem(kind)),
+          null => showAddItemSheet(context),
+        },
         child: const Icon(Icons.add),
       ),
       body: RefreshIndicator(
@@ -201,7 +203,49 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
               onPressed: () => _setQuery(allItems),
               child: const Text('Show everything'),
             )
-          : null,
+          : OutlinedButton(
+              onPressed: () => showAddItemSheet(context),
+              child: const Text('Add the first one'),
+            ),
     );
   }
 }
+
+/// "What are you adding?" Material, tool or creation, each to its own page.
+Future<void> showAddItemSheet(BuildContext context) => showModalBottomSheet<void>(
+  context: context,
+  builder: (sheet) {
+    final theme = Theme.of(sheet);
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: Text('Add to collection', style: theme.textTheme.titleLarge),
+            ),
+            for (final kind in [KindEnum.consumable, KindEnum.durable, KindEnum.creation])
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                leading: Icon(kind.icon),
+                title: Text(kind.label),
+                subtitle: Text(
+                  kind.explanation,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                onTap: () {
+                  Navigator.pop(sheet);
+                  context.push(Routes.newItem(kind));
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  },
+);

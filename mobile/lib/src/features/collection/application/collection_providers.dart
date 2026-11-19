@@ -174,6 +174,9 @@ class CollectionActions {
       await _api.collectionItemsLotsCreate(id: item.id, body: firstPurchase);
     }
     _refreshItem(item.id);
+    for (final used in request.materials ?? const <MaterialInputRequest>[]) {
+      _refreshItem(used.material);
+    }
     return item;
   }
 

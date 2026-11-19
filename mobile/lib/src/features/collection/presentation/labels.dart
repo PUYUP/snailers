@@ -36,6 +36,21 @@ extension KindLabels on KindEnum {
   };
 
   bool get tracksStock => this != KindEnum.durable;
+
+  /// URL segment of the "new item" page: material, tool, creation.
+  String get slug => switch (this) {
+    KindEnumKnown(value: KindEnumValue.consumable) => 'material',
+    KindEnumKnown(value: KindEnumValue.durable) => 'tool',
+    KindEnumKnown(value: KindEnumValue.creation) => 'creation',
+    KindEnumUnknown(:final rawValue) => rawValue,
+  };
+
+  static KindEnum? fromSlug(String slug) => switch (slug) {
+    'material' => KindEnum.consumable,
+    'tool' => KindEnum.durable,
+    'creation' => KindEnum.creation,
+    _ => null,
+  };
 }
 
 extension StatusLabels on StatusEnum {

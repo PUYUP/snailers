@@ -12,6 +12,7 @@ import '../features/collection/presentation/collection_page.dart';
 import '../features/collection/presentation/history_page.dart';
 import '../features/collection/presentation/item_detail_page.dart';
 import '../features/collection/presentation/item_form_page.dart';
+import '../features/collection/presentation/labels.dart';
 import '../features/collection/presentation/use_material_page.dart';
 import '../features/profile/presentation/home_page.dart';
 
@@ -23,7 +24,7 @@ abstract final class Routes {
   static const verifyEmail = '/verify-email';
   static const resetPassword = '/reset-password';
   static const profile = '/profile';
-  static const newItem = '/items/new';
+  static String newItem(KindEnum kind) => '/items/new/${kind.slug}';
   static String item(String id) => '/items/$id';
   static String editItem(String id) => '/items/$id/edit';
   static String itemHistory(String id) => '/items/$id/history';
@@ -44,15 +45,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.splash, builder: (_, _) => const _SplashPage()),
       GoRoute(path: Routes.home, builder: (_, _) => const CollectionPage()),
       GoRoute(path: Routes.profile, builder: (_, _) => const HomePage()),
-      // `new` before `:id`, so it isn't taken for an id.
+      // `new/…` before `:id`, so "new" isn't taken for an id.
       GoRoute(
-        path: Routes.newItem,
-        builder: (_, state) => ItemFormPage(
-          initialKind: switch (state.uri.queryParameters['kind']) {
-            final kind? => KindEnum.fromJson(kind),
-            null => null,
-          },
-        ),
+        path: '/items/new/:kind',
+        redirect: (_, state) =>
+            KindLabels.fromSlug(state.pathParameters['kind']!) == null ? Routes.home : null,
+        builder: (_, state) =>
+            ItemFormPage.create(kind: KindLabels.fromSlug(state.pathParameters['kind']!)!),
       ),
       GoRoute(
         path: '/items/:id',
@@ -60,7 +59,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: 'edit',
-            builder: (_, state) => ItemFormPage(itemId: state.pathParameters['id']),
+            builder: (_, state) => ItemFormPage.edit(itemId: state.pathParameters['id']!),
           ),
           GoRoute(
             path: 'history',

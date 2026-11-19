@@ -33,6 +33,10 @@ Usage                bahan (item/part, qty) dipakai di karya; UsageReversal memb
 
 ## Aturan
 
+- **Karya baru beserta bahannya:** `POST items/` dengan `kind: creation` boleh membawa
+  `materials` ([{material, part?, quantity?}]); karya dan semua pemakaiannya disimpan dalam
+  satu transaksi. Satu bahan gagal (mis. stok kurang) = tidak ada yang tersimpan, dan
+  errornya menyebut bahan mana (`"Kucing & Kawan: Only 5 left…"`).
 - **Pemakaian** mengambil stok dari pembelian terlama dulu (FIFO). Stok tidak boleh minus
   (mode online). Karya tidak boleh dibuat dari dirinya sendiri, langsung maupun berantai.
   Bahan berstatus selain `active` tidak bisa dipakai.
@@ -115,8 +119,9 @@ untuk menarik perubahan; foto diunggah dari antrean.
 
 | Layar | Rute | Isi |
 |---|---|---|
-| Koleksi | `/` | grid item, filter jenis (Materials/Tools/Creations) + hashtag, cari, tombol + |
-| Tambah / ubah item | `/items/new?kind=`, `/items/:id/edit` | jenis, nama, catatan, satuan, hashtag, desain per satuan, pembelian pertama, berbagi (visibility + detail pembelian yang tampil); saat ubah: status + arsip |
+| Koleksi | `/` | grid item, filter jenis (Materials/Tools/Creations) + hashtag, cari; tombol + menanyakan jenisnya (langsung ke jenis yang sedang difilter) |
+| Tambah material / tool / creation | `/items/new/material`, `/tool`, `/creation` | satu halaman per jenis; creation memilih bahan & alat yang dipakai (desain + jumlah untuk material, dibatasi sisa stok), disimpan bersama karyanya |
+| Ubah item | `/items/:id/edit` | jenis, nama, catatan, satuan, hashtag, desain per satuan, pembelian pertama, berbagi (visibility + detail pembelian yang tampil); saat ubah: status + arsip |
 | Detail | `/items/:id` | foto (ketuk: caption, jadikan cover, hapus), "Copy link" bila dibagikan, stok per desain (+ desain, ganti nama, koreksi), "Made with" / "Used in" (bisa *take back*, "Show more"), pembelian (ketuk untuk ubah) |
 | Tambah bahan ke karya | `/items/:id/use` | pilih bahan yang masih ada stok/aktif, desain, jumlah |
 | Riwayat | `/items/:id/history` | ledger item sebagai kalimat, dikelompokkan per hari, memuat lanjutan saat di-scroll |

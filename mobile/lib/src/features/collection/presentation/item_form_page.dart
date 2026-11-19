@@ -8,6 +8,7 @@ import '../../auth/presentation/auth_ui.dart';
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
 import 'labels.dart';
+import 'material_picker.dart';
 import 'purchase_fields.dart';
 
 /// "#Washi, cat" -> ["washi", "cat"]
@@ -16,20 +17,22 @@ List<String> parseTags(String text) => {
     if (word.replaceAll('#', '').trim().toLowerCase() case final tag when tag.isNotEmpty) tag,
 }.toList();
 
-/// Add an item, or edit one when [itemId] is given.
+/// Add a material, a tool or a creation ([kind]), or edit an item ([itemId]).
 class ItemFormPage extends ConsumerWidget {
-  const ItemFormPage({this.itemId, this.initialKind, super.key});
+  const ItemFormPage.create({required KindEnum this.kind, super.key}) : itemId = null;
+
+  const ItemFormPage.edit({required String this.itemId, super.key}) : kind = null;
 
   final String? itemId;
-  final KindEnum? initialKind;
+  final KindEnum? kind;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final id = itemId;
-    if (id == null) return _ItemForm(initialKind: initialKind ?? KindEnum.consumable);
+    if (id == null) return _ItemForm(kind: kind!);
     final item = ref.watch(itemProvider(id));
     return switch (item) {
-      AsyncData(:final value) => _ItemForm(existing: value, initialKind: value.kind),
+      AsyncData(:final value) => _ItemForm(existing: value, kind: value.kind),
       _ => Scaffold(
         appBar: AppBar(),
         body: AsyncSection(
@@ -55,9 +58,9 @@ class _PartDraft {
 }
 
 class _ItemForm extends ConsumerStatefulWidget {
-  const _ItemForm({required this.initialKind, this.existing});
+  const _ItemForm({required this.kind, this.existing});
 
-  final KindEnum initialKind;
+  final KindEnum kind;
   final ItemDetail? existing;
 
   @override
@@ -66,7 +69,7 @@ class _ItemForm extends ConsumerStatefulWidget {
 
 class _ItemFormState extends ConsumerState<_ItemForm> {
   final _formKey = GlobalKey<FormState>();
-  late KindEnum _kind = widget.initialKind;
+  late final KindEnum _kind = widget.kind;
   late final _name = TextEditingController(text: widget.existing?.name);
   late final _description = TextEditingController(text: widget.existing?.description);
   late final _unit = TextEditingController(text: widget.existing?.unit);
@@ -79,6 +82,7 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
   };
   final _parts = <_PartDraft>[];
   final _purchase = PurchaseDraft();
+  final _usages = <UsageDraft>[];
   bool _busy = false;
 
   bool get _editing => widget.existing != null;
@@ -95,8 +99,41 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
     super.dispose();
   }
 
+  Future<void> _addMaterial() async {
+    final item = await Navigator.of(context)
+        .push<Item>(MaterialPageRoute(builder: (_) => const PickMaterialPage()));
+    if (item == null || !mounted) return;
+    final draft = UsageDraft(item);
+    if (draft.tracksStock) {
+      final designs = draft.designs;
+      if (designs.length == 1) draft.part = designs.single;
+      // Same item and design again: one more of it, if there is one.
+      final same = _usages.where((d) => d.material.id == item.id && d.part?.id == draft.part?.id);
+      if (draft.part != null && same.isNotEmpty) {
+        final existing = same.first;
+        if (available(existing.part!, _usages, existing) > existing.quantity) {
+          setState(() => existing.quantity++);
+        } else {
+          _say('No more ${existing.part!.isDefault ? item.name : existing.part!.name} left.');
+        }
+        return;
+      }
+    } else if (_usages.any((d) => d.material.id == item.id)) {
+      _say('${item.name} is already in the list.');
+      return;
+    }
+    setState(() => _usages.add(draft));
+  }
+
+  void _say(String message) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+
   Future<void> _save() async {
     if (_busy || !(_formKey.currentState?.validate() ?? false)) return;
+    if (_usages.any((d) => !d.isComplete)) {
+      _say('Choose which design of each material you used.');
+      return;
+    }
     setState(() => _busy = true);
     final actions = ref.read(collectionActionsProvider);
     final name = _name.text.trim();
@@ -131,6 +168,7 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
             tags: tags,
             visibility: _visibility,
             sharedAcquisitionFields: _sharedList,
+            materials: _usages.isEmpty ? null : [for (final draft in _usages) draft.toRequest()],
             parts: _parts.isEmpty
                 ? null
                 : [
@@ -223,27 +261,13 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
     final consumable = _kind == KindEnum.consumable;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_editing ? 'Edit ${_kind.label.toLowerCase()}' : 'Add to collection'),
-      ),
+      appBar: AppBar(title: Text('${_editing ? 'Edit' : 'New'} ${_kind.label.toLowerCase()}')),
       body: Form(
         key: _formKey,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 48),
           children: [
-            if (!_editing) ...[
-              SegmentedButton<KindEnum>(
-                segments: [
-                  for (final kind in [KindEnum.consumable, KindEnum.durable, KindEnum.creation])
-                    ButtonSegment(value: kind, label: Text(kind.label)),
-                ],
-                selected: {_kind},
-                onSelectionChanged: (selection) => setState(() => _kind = selection.first),
-              ),
-              const SizedBox(height: 12),
-              Text(_kind.explanation, style: muted),
-              const SizedBox(height: 32),
-            ],
+            if (!_editing) ...[Text(_kind.explanation, style: muted), const SizedBox(height: 24)],
             TextFormField(
               key: const Key('name'),
               controller: _name,
@@ -284,6 +308,7 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
               autocorrect: false,
             ),
             if (consumable && !_editing) ..._partsSection(muted),
+            if (_kind == KindEnum.creation && !_editing) ..._madeWithSection(muted),
             if (_kind != KindEnum.creation && !_editing) ...[
               SectionHeader(consumable ? 'First purchase' : 'Purchase (optional)'),
               PurchaseFields(draft: _purchase, kind: _kind, unit: _unit.text.trim()),
@@ -323,6 +348,26 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
       ),
     );
   }
+
+  List<Widget> _madeWithSection(TextStyle? muted) => [
+    SectionHeader(
+      'Made with',
+      action: TextButton(onPressed: _addMaterial, child: const Text('+ Add')),
+    ),
+    if (_usages.isEmpty)
+      Text(
+        'The stickers, paper and tools you used. Materials are taken from your stock.',
+        style: muted,
+      ),
+    for (final draft in _usages)
+      UsageDraftRow(
+        key: ObjectKey(draft),
+        draft: draft,
+        maxQuantity: draft.part == null ? 1 : available(draft.part!, _usages, draft),
+        onChanged: () => setState(() {}),
+        onRemove: () => setState(() => _usages.remove(draft)),
+      ),
+  ];
 
   List<Widget> _partsSection(TextStyle? muted) => [
     SectionHeader(

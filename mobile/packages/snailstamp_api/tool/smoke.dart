@@ -181,6 +181,36 @@ Future<void> _collection(
     ),
   );
 
+  step('collection: a creation made with materials in one go (all or nothing)');
+  final card = await c.collectionItemsCreate(
+    body: ItemCreateRequest(
+      kind: KindEnum.creation,
+      name: 'Smoke card',
+      materials: [
+        MaterialInputRequest(material: sheet.id, part: cat.id, quantity: 1),
+      ],
+    ),
+  );
+  final cardMaterials = await c.collectionItemsMaterialsList(id: card.id);
+  if (cardMaterials.results.single.quantity != 1)
+    fail('card materials not recorded');
+  final before = (await c.collectionItemsList(pageSize: 100)).results.length;
+  await _expectStatus(
+    400,
+    () => c.collectionItemsCreate(
+      body: ItemCreateRequest(
+        kind: KindEnum.creation,
+        name: 'Too greedy',
+        materials: [
+          MaterialInputRequest(material: sheet.id, part: cat.id, quantity: 99),
+        ],
+      ),
+    ),
+  );
+  if ((await c.collectionItemsList(pageSize: 100)).results.length != before) {
+    fail('a failed creation was half-saved');
+  }
+
   step('collection: a pen used up can no longer be used');
   final pen = await c.collectionItemsCreate(
     body: const ItemCreateRequest(kind: KindEnum.durable, name: 'Smoke pen'),
@@ -207,7 +237,7 @@ Future<void> _collection(
   if (bird.quantity != 3) fail('bird stock ${bird.quantity}');
   detail = await c.collectionItemsRetrieve(id: sheet.id);
   final now = {for (final p in detail.parts) p.name: p.quantity};
-  if (now['Cat'] != 3 || now['Dog'] != 5 || now['Bird'] != 3)
+  if (now['Cat'] != 2 || now['Dog'] != 5 || now['Bird'] != 3)
     fail('unexpected stock $now');
 
   step('collection: history, tags');

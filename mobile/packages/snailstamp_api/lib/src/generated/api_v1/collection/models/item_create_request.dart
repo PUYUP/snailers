@@ -2,6 +2,7 @@
 
 import 'item_part_input_request.dart';
 import 'kind_enum.dart';
+import 'material_input_request.dart';
 import 'shared_acquisition_fields_enum.dart';
 import 'visibility_enum.dart';
 
@@ -32,6 +33,9 @@ class ItemCreateRequest {
 
     /// What one unit contains (consumables only); omit for a single part.
     this.parts,
+
+    /// Creations only: what it was made with. All are used, or none (one transaction).
+    this.materials,
     this.additionalProperties = const {},
   });
 
@@ -56,6 +60,11 @@ class ItemCreateRequest {
     parts: json.containsKey("parts")
         ? (json["parts"] as List<Object?>)
               .map((item) => ItemPartInputRequest.fromJson(item as Map<String, Object?>))
+              .toList()
+        : null,
+    materials: json.containsKey("materials")
+        ? (json["materials"] as List<Object?>)
+              .map((item) => MaterialInputRequest.fromJson(item as Map<String, Object?>))
               .toList()
         : null,
     additionalProperties: {
@@ -94,6 +103,9 @@ class ItemCreateRequest {
   /// What one unit contains (consumables only); omit for a single part.
   final List<ItemPartInputRequest>? parts;
 
+  /// Creations only: what it was made with. All are used, or none (one transaction).
+  final List<MaterialInputRequest>? materials;
+
   static const _knownKeys = <String>{
     "occurred_at",
     "description",
@@ -105,6 +117,7 @@ class ItemCreateRequest {
     "kind",
     "name",
     "parts",
+    "materials",
   };
 
   final Map<String, Object?> additionalProperties;
@@ -125,5 +138,6 @@ class ItemCreateRequest {
     "kind": this.kind.toJson(),
     "name": this.name,
     if (this.parts != null) "parts": this.parts?.map((item) => item.toJson()).toList(),
+    if (this.materials != null) "materials": this.materials?.map((item) => item.toJson()).toList(),
   };
 }

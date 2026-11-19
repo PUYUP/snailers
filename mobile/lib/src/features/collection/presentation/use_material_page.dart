@@ -8,6 +8,7 @@ import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
 import 'item_detail_page.dart' show QuantityStepper;
 import 'labels.dart';
+import 'material_picker.dart';
 
 /// Pick a material (and which design, and how many) to add to a creation.
 class UseMaterialPage extends ConsumerStatefulWidget {
@@ -20,7 +21,6 @@ class UseMaterialPage extends ConsumerStatefulWidget {
 }
 
 class _UseMaterialPageState extends ConsumerState<UseMaterialPage> {
-  String? _search;
   Item? _material;
   ItemPart? _part;
   int _quantity = 1;
@@ -32,12 +32,6 @@ class _UseMaterialPageState extends ConsumerState<UseMaterialPage> {
     _note.dispose();
     super.dispose();
   }
-
-  /// Items that can go into this creation right now.
-  bool _usable(Item item) =>
-      item.id != widget.creationId &&
-      item.status == StatusEnum.active &&
-      (!item.kind.tracksStock || item.parts.any((p) => p.quantity > 0));
 
   void _select(Item item) => setState(() {
     _material = item;
@@ -89,83 +83,7 @@ class _UseMaterialPageState extends ConsumerState<UseMaterialPage> {
     );
   }
 
-  Widget _picker() {
-    final query = (kind: null, tag: null, search: _search) as ItemQuery;
-    final items = ref.watch(itemsProvider(query));
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-          child: TextField(
-            decoration: const InputDecoration(
-              labelText: 'Search',
-              suffixIcon: Icon(Icons.search, size: 20),
-            ),
-            textInputAction: TextInputAction.search,
-            onSubmitted: (text) =>
-                setState(() => _search = text.trim().isEmpty ? null : text.trim()),
-          ),
-        ),
-        Expanded(
-          child: AsyncSection(
-            value: items,
-            onRetry: () => ref.invalidate(itemsProvider(query)),
-            builder: (list) {
-              final usable = list.items.where(_usable).toList();
-              if (usable.isEmpty) {
-                return const QuietMessage(
-                  icon: Icons.style_outlined,
-                  title: 'Nothing to use',
-                  body: 'Materials need stock and tools must be in use.',
-                );
-              }
-              return ListView.builder(
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
-                itemCount: usable.length,
-                itemBuilder: (context, index) {
-                  final item = usable[index];
-                  return InkWell(
-                    onTap: () => _select(item),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      child: Row(
-                        children: [
-                          SizedBox.square(
-                            dimension: 52,
-                            child: ItemThumb(
-                              photoUrl: item.coverPhoto,
-                              kind: item.kind,
-                              iconSize: 20,
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(item.name, style: Theme.of(context).textTheme.bodyLarge),
-                                const SizedBox(height: 2),
-                                Text(
-                                  stockSummary(item),
-                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              );
-            },
-          ),
-        ),
-      ],
-    );
-  }
+  Widget _picker() => MaterialPickerList(excludeId: widget.creationId, onPicked: _select);
 
   Widget _amount(Item material) {
     final theme = Theme.of(context);

@@ -236,7 +236,10 @@ void main() {
       addTearDown(tester.view.reset);
       final router = GoRouter(
         routes: [
-          GoRoute(path: '/', builder: (_, _) => const ItemFormPage()),
+          GoRoute(
+            path: '/',
+            builder: (_, _) => const ItemFormPage.create(kind: KindEnum.consumable),
+          ),
           GoRoute(path: '/items/:id', builder: (_, _) => const Text('detail')),
         ],
       );
@@ -327,6 +330,102 @@ void main() {
             .text,
         '15,000',
       );
+    });
+  });
+
+  group('adding by kind', () {
+    Future<GoRouter> pumpRouter(WidgetTester tester, MockCollectionClient api, Widget home) async {
+      tester.view
+        ..physicalSize = const Size(1206, 2622)
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      final router = GoRouter(
+        routes: [
+          GoRoute(path: '/', builder: (_, _) => home),
+          GoRoute(
+            path: '/items/new/:kind',
+            builder: (_, state) => Text('new ${state.pathParameters['kind']}'),
+          ),
+          GoRoute(path: '/items/:id', builder: (_, _) => const Text('detail')),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [collectionApiProvider.overrideWithValue(api)],
+          child: MaterialApp.router(theme: AppTheme.light(), routerConfig: router),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return router;
+    }
+
+    testWidgets('the add button asks what kind of item', (tester) async {
+      await pumpRouter(tester, emptyCollection(), const CollectionPage());
+      await tester.tap(find.byTooltip('Add to collection'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Material'), findsOneWidget);
+      expect(find.text('Tool'), findsOneWidget);
+      await tester.tap(find.text('Creation'));
+      await tester.pumpAndSettle();
+      expect(find.text('new creation'), findsOneWidget);
+    });
+
+    testWidgets('a creation is saved with the materials and tools it used', (tester) async {
+      final pen = itemJson(
+        id: '01900000-0000-7000-8000-000000000003',
+        kind: 'durable',
+        name: 'Black pen',
+      );
+      final api = emptyCollection(items: [sheet, pen]);
+      when(() => api.collectionItemsCreate(body: any(named: 'body'))).thenAnswer(
+        (_) async => ItemDetail.fromJson(detailJson(itemJson(id: journalId, kind: 'creation'))),
+      );
+      await pumpRouter(tester, api, const ItemFormPage.create(kind: KindEnum.creation));
+      expect(find.text('New creation'), findsOneWidget);
+      await tester.enterText(find.byKey(const Key('name')), 'Tuesday night');
+
+      final form = find.byType(Scrollable).first;
+      Future<void> addMaterial(String name) async {
+        final add = find.widgetWithText(TextButton, '+ Add');
+        await tester.scrollUntilVisible(add, 200, scrollable: form);
+        await tester.tap(add);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(name));
+        await tester.pumpAndSettle();
+      }
+
+      await addMaterial('Cats & Friends');
+      expect(find.text('Choose a design'), findsOneWidget);
+      await tester.tap(find.text('Cat · 5'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('More'));
+      await tester.pumpAndSettle();
+      expect(find.text('3 left afterwards'), findsOneWidget);
+
+      await addMaterial('Black pen');
+      await addMaterial('Black pen'); // a tool is listed once
+      expect(find.text('Black pen is already in the list.'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5)); // let the snackbar go
+      await tester.pumpAndSettle();
+
+      final save = find.widgetWithText(FilledButton, 'Add');
+      await tester.scrollUntilVisible(save, 200, scrollable: form);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+
+      final body =
+          verify(() => api.collectionItemsCreate(body: captureAny(named: 'body'))).captured.single
+              as ItemCreateRequest;
+      expect(body.kind, KindEnum.creation);
+      expect(
+        [for (final m in body.materials!) (m.material, m.part, m.quantity)],
+        [
+          (sheetId, '01900000-0000-7000-8000-0000000000c1', 2),
+          ('01900000-0000-7000-8000-000000000003', null, null),
+        ],
+      );
+      expect(find.text('detail'), findsOneWidget);
     });
   });
 

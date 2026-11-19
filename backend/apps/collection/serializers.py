@@ -246,6 +246,20 @@ class _ItemFields(_ClientTimed):
     )
 
 
+class MaterialInputSerializer(serializers.Serializer[Any]):
+    """A material or tool used in a new creation."""
+
+    id = serializers.UUIDField(required=False, help_text="Client-generated usage id (optional).")
+    material = serializers.UUIDField()
+    part = serializers.UUIDField(
+        required=False, allow_null=True, help_text="Required when the material has several."
+    )
+    quantity = serializers.IntegerField(
+        min_value=1, required=False, allow_null=True, help_text="Omit for tools."
+    )
+    note = serializers.CharField(required=False, allow_blank=True)
+
+
 class ItemCreateSerializer(_ItemFields):
     id = serializers.UUIDField(required=False, help_text="Client-generated UUIDv7 (optional).")
     kind = serializers.ChoiceField(Item.Kind.choices)
@@ -254,6 +268,11 @@ class ItemCreateSerializer(_ItemFields):
         many=True,
         required=False,
         help_text="What one unit contains (consumables only); omit for a single part.",
+    )
+    materials = MaterialInputSerializer(
+        many=True,
+        required=False,
+        help_text="Creations only: what it was made with. All are used, or none (one transaction).",
     )
 
 
