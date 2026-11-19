@@ -5,6 +5,747 @@ info:
   description: Domain REST API. Authentication flows (signup, login, token refresh)
     live in the separate allauth headless spec (`openapi/auth.yaml`).
 paths:
+  /api/v1/collection/items/:
+    get:
+      operationId: collection_items_list
+      summary: List my items
+      parameters:
+      - in: query
+        name: archived
+        schema:
+          type: boolean
+        description: 'Archived items (default: only unarchived)'
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - consumable
+          - creation
+          - durable
+        description: |-
+          * `consumable` - Consumable
+          * `durable` - Durable
+          * `creation` - Creation
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Search name and description
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - active
+          - broken
+          - lost
+          - used_up
+        description: |-
+          * `active` - Active
+          * `used_up` - Used Up
+          * `broken` - Broken
+          * `lost` - Lost
+      - in: query
+        name: tag
+        schema:
+          type: string
+        description: Hashtag, with or without '#'
+      - in: query
+        name: visibility
+        schema:
+          type: string
+          enum:
+          - private
+          - public
+          - unlisted
+        description: |-
+          * `private` - Private
+          * `unlisted` - Unlisted
+          * `public` - Public
+      tags:
+      - collection
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedItemList'
+          description: ''
+    post:
+      operationId: collection_items_create
+      summary: Add an item
+      tags:
+      - collection
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ItemCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemDetail'
+          description: ''
+  /api/v1/collection/items/{id}/:
+    get:
+      operationId: collection_items_retrieve
+      summary: Item detail with parts, purchases and photos
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this item.
+        required: true
+      tags:
+      - collection
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemDetail'
+          description: ''
+    patch:
+      operationId: collection_items_partial_update
+      summary: Change an item (logged in its history)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this item.
+        required: true
+      tags:
+      - collection
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedItemUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemDetail'
+          description: ''
+  /api/v1/collection/items/{id}/adjustments/:
+    post:
+      operationId: collection_items_adjustments_create
+      summary: Correct stock or record lost units
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this item.
+        required: true
+      tags:
+      - collection
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdjustmentRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemPart'
+          description: ''
+  /api/v1/collection/items/{id}/history/:
+    get:
+      operationId: collection_items_history_list
+      summary: Everything that happened to an item, newest first
+      parameters:
+      - in: query
+        name: archived
+        schema:
+          type: boolean
+        description: 'Archived items (default: only unarchived)'
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this item.
+        required: true
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - consumable
+          - creation
+          - durable
+        description: |-
+          * `consumable` - Consumable
+          * `durable` - Durable
+          * `creation` - Creation
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Search name and description
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - active
+          - broken
+          - lost
+          - used_up
+        description: |-
+          * `active` - Active
+          * `used_up` - Used Up
+          * `broken` - Broken
+          * `lost` - Lost
+      - in: query
+        name: tag
+        schema:
+          type: string
+        description: Hashtag, with or without '#'
+      - in: query
+        name: visibility
+        schema:
+          type: string
+          enum:
+          - private
+          - public
+          - unlisted
+        description: |-
+          * `private` - Private
+          * `unlisted` - Unlisted
+          * `public` - Public
+      tags:
+      - collection
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedItemEventList'
+          description: ''
+  /api/v1/collection/items/{id}/lots/:
+    get:
+      operationId: collection_items_lots_list
+      summary: Purchases of an item
+      parameters:
+      - in: query
+        name: archived
+        schema:
+          type: boolean
+        description: 'Archived items (default: only unarchived)'
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this item.
+        required: true
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - consumable
+          - creation
+          - durable
+        description: |-
+          * `consumable` - Consumable
+          * `durable` - Durable
+          * `creation` - Creation
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Search name and description
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - active
+          - broken
+          - lost
+          - used_up
+        description: |-
+          * `active` - Active
+          * `used_up` - Used Up
+          * `broken` - Broken
+          * `lost` - Lost
+      - in: query
+        name: tag
+        schema:
+          type: string
+        description: Hashtag, with or without '#'
+      - in: query
+        name: visibility
+        schema:
+          type: string
+          enum:
+          - private
+          - public
+          - unlisted
+        description: |-
+          * `private` - Private
+          * `unlisted` - Unlisted
+          * `public` - Public
+      tags:
+      - collection
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Lot'
+          description: ''
+    post:
+      operationId: collection_items_lots_create
+      summary: Record a purchase (adds its units to stock)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this item.
+        required: true
+      tags:
+      - collection
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LotCreateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lot'
+          description: ''
+  /api/v1/collection/items/{id}/materials/:
+    get:
+      operationId: collection_items_materials_list
+      summary: What this creation is made of
+      parameters:
+      - in: query
+        name: archived
+        schema:
+          type: boolean
+        description: 'Archived items (default: only unarchived)'
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this item.
+        required: true
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - consumable
+          - creation
+          - durable
+        description: |-
+          * `consumable` - Consumable
+          * `durable` - Durable
+          * `creation` - Creation
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Search name and description
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - active
+          - broken
+          - lost
+          - used_up
+        description: |-
+          * `active` - Active
+          * `used_up` - Used Up
+          * `broken` - Broken
+          * `lost` - Lost
+      - in: query
+        name: tag
+        schema:
+          type: string
+        description: Hashtag, with or without '#'
+      - in: query
+        name: visibility
+        schema:
+          type: string
+          enum:
+          - private
+          - public
+          - unlisted
+        description: |-
+          * `private` - Private
+          * `unlisted` - Unlisted
+          * `public` - Public
+      tags:
+      - collection
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUsageList'
+          description: ''
+  /api/v1/collection/items/{id}/photos/:
+    post:
+      operationId: collection_items_photos_create
+      summary: Add a photo
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this item.
+        required: true
+      tags:
+      - collection
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PhotoCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Photo'
+          description: ''
+  /api/v1/collection/items/{id}/used-in/:
+    get:
+      operationId: collection_items_used_in_list
+      summary: Where this item was used
+      parameters:
+      - in: query
+        name: archived
+        schema:
+          type: boolean
+        description: 'Archived items (default: only unarchived)'
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this item.
+        required: true
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - consumable
+          - creation
+          - durable
+        description: |-
+          * `consumable` - Consumable
+          * `durable` - Durable
+          * `creation` - Creation
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Search name and description
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - active
+          - broken
+          - lost
+          - used_up
+        description: |-
+          * `active` - Active
+          * `used_up` - Used Up
+          * `broken` - Broken
+          * `lost` - Lost
+      - in: query
+        name: tag
+        schema:
+          type: string
+        description: Hashtag, with or without '#'
+      - in: query
+        name: visibility
+        schema:
+          type: string
+          enum:
+          - private
+          - public
+          - unlisted
+        description: |-
+          * `private` - Private
+          * `unlisted` - Unlisted
+          * `public` - Public
+      tags:
+      - collection
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUsageList'
+          description: ''
+  /api/v1/collection/lots/{id}/:
+    patch:
+      operationId: collection_lots_partial_update
+      summary: Change purchase details (not units)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this lot.
+        required: true
+      tags:
+      - collection
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedLotUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lot'
+          description: ''
+  /api/v1/collection/photos/{id}/:
+    patch:
+      operationId: collection_photos_partial_update
+      summary: Change a photo's caption or position
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this item photo.
+        required: true
+      tags:
+      - collection
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPhotoUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Photo'
+          description: ''
+    delete:
+      operationId: collection_photos_destroy
+      summary: Remove a photo (logged in the item's history)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this item photo.
+        required: true
+      tags:
+      - collection
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/collection/tags/:
+    get:
+      operationId: collection_tags_list
+      summary: My hashtags, with how many (unarchived) items use each
+      tags:
+      - collection
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Tag'
+          description: ''
+  /api/v1/collection/usages/:
+    post:
+      operationId: collection_usages_create
+      summary: Use a material in a creation (takes stock, oldest purchase first)
+      tags:
+      - collection
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsageCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usage'
+          description: ''
+  /api/v1/collection/usages/{id}/:
+    get:
+      operationId: collection_usages_retrieve
+      summary: A usage, with the purchases its units came from
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this usage.
+        required: true
+      tags:
+      - collection
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usage'
+          description: ''
+  /api/v1/collection/usages/{id}/reverse/:
+    post:
+      operationId: collection_usages_reverse_create
+      summary: Undo a usage (stock goes back to the same purchases)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this usage.
+        required: true
+      tags:
+      - collection
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsageReverseRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usage'
+          description: ''
   /api/v1/users/me/:
     get:
       operationId: users_me_retrieve
@@ -41,12 +782,750 @@ paths:
           description: ''
 components:
   schemas:
+    AdjustmentRequest:
+      type: object
+      properties:
+        occurred_at:
+          type: string
+          format: date-time
+          description: When it happened (device clock). Defaults to now.
+        part:
+          type: string
+          format: uuid
+          description: Defaults to the only part.
+        delta:
+          type: integer
+          description: Units to add (+) or remove (-).
+        reason:
+          allOf:
+          - $ref: '#/components/schemas/ReasonEnum'
+          default: adjusted
+        note:
+          type: string
+      required:
+      - delta
+    Item:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        name:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        unit:
+          type: string
+          description: What one unit is, e.g. 'sheet'.
+          maxLength: 30
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        visibility:
+          $ref: '#/components/schemas/VisibilityEnum'
+        shared_acquisition_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/SharedAcquisitionFieldsEnum'
+          description: Purchase details shown to others when the item is not private.
+        tags:
+          type: array
+          items:
+            type: string
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemPart'
+        cover_photo:
+          type: string
+          format: uri
+          nullable: true
+        archived:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - archived
+      - cover_photo
+      - created_at
+      - description
+      - id
+      - kind
+      - name
+      - parts
+      - shared_acquisition_fields
+      - status
+      - tags
+      - unit
+      - updated_at
+      - visibility
+    ItemCreateRequest:
+      type: object
+      properties:
+        occurred_at:
+          type: string
+          format: date-time
+          description: When it happened (device clock). Defaults to now.
+        description:
+          type: string
+        unit:
+          type: string
+          maxLength: 30
+        visibility:
+          $ref: '#/components/schemas/VisibilityEnum'
+        shared_acquisition_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/SharedAcquisitionFieldsEnum'
+        tags:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 50
+          description: Hashtags.
+        id:
+          type: string
+          format: uuid
+          description: Client-generated UUIDv7 (optional).
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemPartInputRequest'
+          description: What one unit contains (consumables only); omit for a single
+            part.
+      required:
+      - kind
+      - name
+    ItemDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        name:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        unit:
+          type: string
+          description: What one unit is, e.g. 'sheet'.
+          maxLength: 30
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        visibility:
+          $ref: '#/components/schemas/VisibilityEnum'
+        shared_acquisition_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/SharedAcquisitionFieldsEnum'
+          description: Purchase details shown to others when the item is not private.
+        tags:
+          type: array
+          items:
+            type: string
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemPart'
+        cover_photo:
+          type: string
+          format: uri
+          nullable: true
+        archived:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        lots:
+          type: array
+          items:
+            $ref: '#/components/schemas/Lot'
+        photos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Photo'
+        times_used:
+          type: integer
+          description: Usages in creations, not counting undone.
+      required:
+      - archived
+      - cover_photo
+      - created_at
+      - description
+      - id
+      - kind
+      - lots
+      - name
+      - parts
+      - photos
+      - shared_acquisition_fields
+      - status
+      - tags
+      - times_used
+      - unit
+      - updated_at
+      - visibility
+    ItemEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          $ref: '#/components/schemas/TypeEnum'
+        payload: {}
+        occurred_at:
+          type: string
+          format: date-time
+        recorded_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - occurred_at
+      - payload
+      - recorded_at
+      - type
+    ItemPart:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 120
+        per_unit:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        quantity:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        is_default:
+          type: boolean
+      required:
+      - id
+      - is_default
+      - name
+      - per_unit
+      - quantity
+    ItemPartInputRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        per_unit:
+          type: integer
+          minimum: 1
+          default: 1
+      required:
+      - name
+    ItemRef:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 200
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+      required:
+      - id
+      - kind
+      - name
+    KindEnum:
+      enum:
+      - consumable
+      - durable
+      - creation
+      type: string
+      description: |-
+        * `consumable` - Consumable
+        * `durable` - Durable
+        * `creation` - Creation
+    Lot:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        units:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        acquired_on:
+          type: string
+          format: date
+          nullable: true
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        currency:
+          type: string
+          description: ISO 4217, e.g. IDR.
+          maxLength: 3
+        place:
+          type: string
+          maxLength: 200
+        place_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        reason:
+          type: string
+        notes:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - acquired_on
+      - created_at
+      - currency
+      - id
+      - notes
+      - place
+      - place_url
+      - reason
+      - unit_price
+      - units
+    LotCreateRequest:
+      type: object
+      properties:
+        occurred_at:
+          type: string
+          format: date-time
+          description: When it happened (device clock). Defaults to now.
+        acquired_on:
+          type: string
+          format: date
+          nullable: true
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        currency:
+          type: string
+          maxLength: 3
+        place:
+          type: string
+          maxLength: 200
+        place_url:
+          oneOf:
+          - type: string
+            format: uri
+          - type: string
+            maxLength: 0
+        reason:
+          type: string
+        notes:
+          type: string
+        id:
+          type: string
+          format: uuid
+        units:
+          type: integer
+          minimum: 1
+          default: 1
+          description: How many were bought.
+    LotQuantity:
+      type: object
+      properties:
+        lot:
+          type: string
+          format: uuid
+          nullable: true
+        quantity:
+          type: integer
+      required:
+      - lot
+      - quantity
+    PaginatedItemEventList:
+      type: object
+      required:
+      - next
+      - previous
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemEvent'
+    PaginatedItemList:
+      type: object
+      required:
+      - next
+      - previous
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Item'
+    PaginatedUsageList:
+      type: object
+      required:
+      - next
+      - previous
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Usage'
+    PatchedItemUpdateRequest:
+      type: object
+      properties:
+        occurred_at:
+          type: string
+          format: date-time
+          description: When it happened (device clock). Defaults to now.
+        description:
+          type: string
+        unit:
+          type: string
+          maxLength: 30
+        visibility:
+          $ref: '#/components/schemas/VisibilityEnum'
+        shared_acquisition_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/SharedAcquisitionFieldsEnum'
+        tags:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 50
+          description: Hashtags.
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        archived:
+          type: boolean
+    PatchedLotUpdateRequest:
+      type: object
+      description: 'Units can''t change after purchase: correct stock with an adjustment
+        instead.'
+      properties:
+        occurred_at:
+          type: string
+          format: date-time
+          description: When it happened (device clock). Defaults to now.
+        acquired_on:
+          type: string
+          format: date
+          nullable: true
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        currency:
+          type: string
+          maxLength: 3
+        place:
+          type: string
+          maxLength: 200
+        place_url:
+          oneOf:
+          - type: string
+            format: uri
+          - type: string
+            maxLength: 0
+        reason:
+          type: string
+        notes:
+          type: string
+    PatchedPhotoUpdateRequest:
+      type: object
+      properties:
+        caption:
+          type: string
+          maxLength: 300
+        position:
+          type: integer
+          minimum: 0
     PatchedUserRequest:
       type: object
       properties:
         name:
           type: string
           maxLength: 150
+    Photo:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        image:
+          type: string
+          format: uri
+        caption:
+          type: string
+          maxLength: 300
+        position:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - caption
+      - created_at
+      - id
+      - image
+      - position
+    PhotoCreateRequest:
+      type: object
+      properties:
+        image:
+          type: string
+          format: binary
+        caption:
+          type: string
+          maxLength: 300
+      required:
+      - image
+    ReasonEnum:
+      enum:
+      - adjusted
+      - lost
+      type: string
+      description: |-
+        * `adjusted` - adjusted
+        * `lost` - lost
+    SharedAcquisitionFieldsEnum:
+      enum:
+      - price
+      - place
+      - date
+      - reason
+      type: string
+      description: |-
+        * `price` - Price
+        * `place` - Place
+        * `date` - Date
+        * `reason` - Reason
+    StatusEnum:
+      enum:
+      - active
+      - used_up
+      - broken
+      - lost
+      type: string
+      description: |-
+        * `active` - Active
+        * `used_up` - Used Up
+        * `broken` - Broken
+        * `lost` - Lost
+    Tag:
+      type: object
+      properties:
+        name:
+          type: string
+        item_count:
+          type: integer
+      required:
+      - item_count
+      - name
+    TypeEnum:
+      enum:
+      - created
+      - updated
+      - acquired
+      - lot_updated
+      - used
+      - material_added
+      - usage_reversed
+      - stock_adjusted
+      - photo_added
+      - photo_updated
+      - photo_removed
+      type: string
+      description: |-
+        * `created` - Created
+        * `updated` - Updated
+        * `acquired` - Acquired
+        * `lot_updated` - Lot Updated
+        * `used` - Used
+        * `material_added` - Material Added
+        * `usage_reversed` - Usage Reversed
+        * `stock_adjusted` - Stock Adjusted
+        * `photo_added` - Photo Added
+        * `photo_updated` - Photo Updated
+        * `photo_removed` - Photo Removed
+    Usage:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        creation:
+          $ref: '#/components/schemas/ItemRef'
+        material:
+          $ref: '#/components/schemas/ItemRef'
+        part:
+          allOf:
+          - $ref: '#/components/schemas/ItemPart'
+          nullable: true
+        quantity:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        lots:
+          type: array
+          items:
+            $ref: '#/components/schemas/LotQuantity'
+          description: Which purchase the units came from.
+        note:
+          type: string
+        occurred_at:
+          type: string
+          format: date-time
+        recorded_at:
+          type: string
+          format: date-time
+        reversal:
+          allOf:
+          - $ref: '#/components/schemas/UsageReversal'
+          nullable: true
+      required:
+      - creation
+      - id
+      - lots
+      - material
+      - note
+      - occurred_at
+      - part
+      - quantity
+      - recorded_at
+      - reversal
+    UsageCreateRequest:
+      type: object
+      properties:
+        occurred_at:
+          type: string
+          format: date-time
+          description: When it happened (device clock). Defaults to now.
+        id:
+          type: string
+          format: uuid
+        creation:
+          type: string
+          format: uuid
+        material:
+          type: string
+          format: uuid
+        part:
+          type: string
+          format: uuid
+          nullable: true
+          description: Required when the material has several.
+        quantity:
+          type: integer
+          minimum: 1
+          nullable: true
+          description: Omit for durable materials.
+        note:
+          type: string
+      required:
+      - creation
+      - material
+    UsageReversal:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        note:
+          type: string
+        occurred_at:
+          type: string
+          format: date-time
+        recorded_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - note
+      - occurred_at
+      - recorded_at
+    UsageReverseRequest:
+      type: object
+      properties:
+        occurred_at:
+          type: string
+          format: date-time
+          description: When it happened (device clock). Defaults to now.
+        note:
+          type: string
     User:
       type: object
       properties:
@@ -67,6 +1546,16 @@ components:
       - email
       - id
       - name
+    VisibilityEnum:
+      enum:
+      - private
+      - unlisted
+      - public
+      type: string
+      description: |-
+        * `private` - Private
+        * `unlisted` - Unlisted
+        * `public` - Public
   securitySchemes:
     jwtAuth:
       type: http

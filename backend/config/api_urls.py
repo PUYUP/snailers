@@ -27,9 +27,11 @@ from django.urls import URLPattern, URLResolver, include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 USERS = path("users/", include("apps.users.urls"))
+COLLECTION = path("collection/", include("apps.collection.urls"))
 
 V1: list[URLPattern | URLResolver] = [
     USERS,
+    COLLECTION,
 ]
 
 VERSIONS: dict[str, list[URLPattern | URLResolver]] = {

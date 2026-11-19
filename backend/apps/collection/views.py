@@ -1,0 +1,383 @@
+"""
+Collection API. Everything is scoped to the signed-in owner; other users' objects are
+404, never 403, so ids don't reveal what exists. Writes go through
+`apps.collection.services`.
+"""
+
+from typing import Any, cast
+
+import django_filters
+from django.contrib.contenttypes.models import ContentType
+from django.db.models import Count, Q, QuerySet
+from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema, extend_schema_view
+from rest_framework import mixins, status, viewsets
+from rest_framework.decorators import action
+from rest_framework.parsers import MultiPartParser
+from rest_framework.request import Request
+from rest_framework.response import Response
+
+from apps.collection import services
+from apps.collection.models import (
+    Item,
+    ItemEvent,
+    ItemPart,
+    ItemPhoto,
+    Lot,
+    Usage,
+)
+from apps.collection.serializers import (
+    AdjustmentSerializer,
+    ItemCreateSerializer,
+    ItemDetailSerializer,
+    ItemEventSerializer,
+    ItemPartSerializer,
+    ItemSerializer,
+    ItemUpdateSerializer,
+    LotCreateSerializer,
+    LotSerializer,
+    LotUpdateSerializer,
+    PhotoCreateSerializer,
+    PhotoSerializer,
+    PhotoUpdateSerializer,
+    TagSerializer,
+    UsageCreateSerializer,
+    UsageReverseSerializer,
+    UsageSerializer,
+)
+from apps.core.models import UUIDTaggedItem
+from apps.core.pagination import CursorPagination
+from apps.users.models import User
+
+
+class HistoryPagination(CursorPagination):
+    ordering = "-recorded_at"
+
+
+class UsagePagination(CursorPagination):
+    ordering = "-occurred_at"
+
+
+def _me(request: Request) -> User:
+    """The signed-in user (every view here requires authentication)."""
+    return cast(User, request.user)
+
+
+def _validated(serializer_class: type, request: Request, **kwargs: Any) -> dict[str, Any]:
+    serializer = serializer_class(data=request.data, **kwargs)
+    serializer.is_valid(raise_exception=True)
+    return dict(serializer.validated_data)
+
+
+def _usages(request: Request) -> QuerySet[Usage]:
+    return (
+        Usage.objects.filter(creation__owner=_me(request))
+        .select_related("creation", "material", "part", "reversal")
+        .prefetch_related("movements")
+    )
+
+
+class ItemFilter(django_filters.FilterSet):
+    q = django_filters.CharFilter(method="search", label="Search name and description")
+    tag = django_filters.CharFilter(method="by_tag", label="Hashtag, with or without '#'")
+    archived = django_filters.BooleanFilter(
+        method="by_archived", label="Archived items (default: only unarchived)"
+    )
+
+    class Meta:
+        model = Item
+        fields = ("kind", "status", "visibility")
+
+    def search(self, queryset: QuerySet[Item], name: str, value: str) -> QuerySet[Item]:
+        return queryset.filter(Q(name__icontains=value) | Q(description__icontains=value))
+
+    def by_tag(self, queryset: QuerySet[Item], name: str, value: str) -> QuerySet[Item]:
+        return queryset.filter(tags__name=services.normalize_tag(value))
+
+    def by_archived(self, queryset: QuerySet[Item], name: str, value: bool) -> QuerySet[Item]:
+        return queryset.filter(archived_at__isnull=not value)
+
+    @property
+    def qs(self) -> QuerySet[Item]:
+        queryset = super().qs
+        if self.form.cleaned_data.get("archived") is None:
+            queryset = queryset.filter(archived_at__isnull=True)
+        return queryset
+
+
+@extend_schema(tags=["collection"])
+@extend_schema_view(
+    list=extend_schema(summary="List my items"),
+    retrieve=extend_schema(summary="Item detail with parts, purchases and photos"),
+    create=extend_schema(
+        summary="Add an item",
+        request=ItemCreateSerializer,
+        responses={201: ItemDetailSerializer},
+    ),
+    partial_update=extend_schema(
+        summary="Change an item (logged in its history)",
+        request=ItemUpdateSerializer,
+        responses=ItemDetailSerializer,
+    ),
+)
+class ItemViewSet(
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.CreateModelMixin,
+    mixins.UpdateModelMixin,
+    viewsets.GenericViewSet[Item],
+):
+    queryset = Item.objects.none()  # for schema generation; see get_queryset
+    serializer_class = ItemDetailSerializer
+    filterset_class = ItemFilter
+    filter_backends = [django_filters.rest_framework.DjangoFilterBackend]
+    http_method_names = ["get", "post", "patch", "head", "options"]
+
+    def get_queryset(self) -> QuerySet[Item]:
+        # django-stubs doesn't know taggit's manager; taggit supports prefetching it.
+        queryset = Item.objects.filter(owner=_me(self.request)).prefetch_related(  # type: ignore[misc]
+            "tags", "parts", "photos"
+        )
+        if self.action == "retrieve":
+            queryset = queryset.prefetch_related("lots").annotate(
+                times_used=Count("used_in", filter=Q(used_in__reversal__isnull=True))
+            )
+        return queryset
+
+    def get_serializer_class(self) -> type:
+        if self.action == "list":
+            return ItemSerializer
+        if self.action in ("retrieve", "create", "partial_update"):
+            return ItemDetailSerializer
+        return super().get_serializer_class()  # an action's own serializer_class
+
+    def _detail(self, item: Item, status_code: int = status.HTTP_200_OK) -> Response:
+        item = (
+            self.get_queryset()
+            .prefetch_related("lots")
+            .annotate(times_used=Count("used_in", filter=Q(used_in__reversal__isnull=True)))
+            .get(pk=item.pk)
+        )
+        return Response(
+            ItemDetailSerializer(item, context={"request": self.request}).data, status_code
+        )
+
+    def create(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        data = _validated(ItemCreateSerializer, request)
+        item = services.create_item(_me(request), **data)
+        return self._detail(item, status.HTTP_201_CREATED)
+
+    def partial_update(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        data = _validated(ItemUpdateSerializer, request)
+        item = services.update_item(self.get_object(), _me(request), **data)
+        return self._detail(item)
+
+    @extend_schema(summary="Purchases of an item", responses=LotSerializer(many=True))
+    @action(detail=True, methods=["get"], pagination_class=None)
+    def lots(self, request: Request, pk: str) -> Response:
+        return Response(LotSerializer(self.get_object().lots.all(), many=True).data)
+
+    @extend_schema(
+        summary="Record a purchase (adds its units to stock)",
+        request=LotCreateSerializer,
+        responses={201: LotSerializer},
+    )
+    @lots.mapping.post
+    def add_lot(self, request: Request, pk: str) -> Response:
+        data = _validated(LotCreateSerializer, request)
+        lot = services.add_lot(self.get_object(), _me(request), **data)
+        return Response(LotSerializer(lot).data, status.HTTP_201_CREATED)
+
+    @extend_schema(
+        summary="Correct stock or record lost units",
+        request=AdjustmentSerializer,
+        responses=ItemPartSerializer,
+    )
+    @action(detail=True, methods=["post"])
+    def adjustments(self, request: Request, pk: str) -> Response:
+        item = self.get_object()
+        data = _validated(AdjustmentSerializer, request)
+        part_id = data.pop("part", None)
+        parts = list(item.parts.all())
+        if part_id is None and len(parts) == 1:
+            part = parts[0]
+        else:
+            part = get_object_or_404(ItemPart, pk=part_id, item=item)
+        services.adjust_stock(part, _me(request), **data)
+        part.refresh_from_db()
+        return Response(ItemPartSerializer(part).data)
+
+    @extend_schema(
+        summary="Add a photo",
+        request={"multipart/form-data": PhotoCreateSerializer},
+        responses={201: PhotoSerializer},
+    )
+    @action(detail=True, methods=["post"], parser_classes=[MultiPartParser])
+    def photos(self, request: Request, pk: str) -> Response:
+        data = _validated(PhotoCreateSerializer, request)
+        photo = services.add_photo(self.get_object(), _me(request), **data)
+        return Response(
+            PhotoSerializer(photo, context={"request": request}).data, status.HTTP_201_CREATED
+        )
+
+    @extend_schema(
+        summary="Everything that happened to an item, newest first",
+        responses=ItemEventSerializer(many=True),
+    )
+    @action(
+        detail=True,
+        methods=["get"],
+        pagination_class=HistoryPagination,
+        serializer_class=ItemEventSerializer,
+    )
+    def history(self, request: Request, pk: str) -> Response:
+        return self._paginated(
+            ItemEvent.objects.filter(item=self.get_object()), ItemEventSerializer
+        )
+
+    @extend_schema(summary="Where this item was used", responses=UsageSerializer(many=True))
+    @action(
+        detail=True,
+        methods=["get"],
+        url_path="used-in",
+        pagination_class=UsagePagination,
+        serializer_class=UsageSerializer,
+    )
+    def used_in(self, request: Request, pk: str) -> Response:
+        return self._paginated(_usages(request).filter(material=self.get_object()), UsageSerializer)
+
+    @extend_schema(summary="What this creation is made of", responses=UsageSerializer(many=True))
+    @action(
+        detail=True,
+        methods=["get"],
+        pagination_class=UsagePagination,
+        serializer_class=UsageSerializer,
+    )
+    def materials(self, request: Request, pk: str) -> Response:
+        return self._paginated(_usages(request).filter(creation=self.get_object()), UsageSerializer)
+
+    def _paginated(self, queryset: QuerySet[Any], serializer_class: type) -> Response:
+        page = self.paginate_queryset(queryset)
+        return self.get_paginated_response(serializer_class(page, many=True).data)
+
+
+@extend_schema(tags=["collection"])
+@extend_schema_view(
+    partial_update=extend_schema(
+        summary="Change purchase details (not units)",
+        request=LotUpdateSerializer,
+        responses=LotSerializer,
+    ),
+)
+class LotViewSet(mixins.UpdateModelMixin, viewsets.GenericViewSet[Lot]):
+    queryset = Lot.objects.none()  # for schema generation; see get_queryset
+    serializer_class = LotSerializer
+    http_method_names = ["patch", "options"]
+
+    def get_queryset(self) -> QuerySet[Lot]:
+        return Lot.objects.filter(item__owner=_me(self.request)).select_related("item")
+
+    def partial_update(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        data = _validated(LotUpdateSerializer, request)
+        lot = services.update_lot(self.get_object(), _me(request), **data)
+        return Response(LotSerializer(lot).data)
+
+
+@extend_schema(tags=["collection"])
+@extend_schema_view(
+    partial_update=extend_schema(
+        summary="Change a photo's caption or position",
+        request=PhotoUpdateSerializer,
+        responses=PhotoSerializer,
+    ),
+    destroy=extend_schema(summary="Remove a photo (logged in the item's history)"),
+)
+class PhotoViewSet(
+    mixins.UpdateModelMixin, mixins.DestroyModelMixin, viewsets.GenericViewSet[ItemPhoto]
+):
+    queryset = ItemPhoto.objects.none()  # for schema generation; see get_queryset
+    serializer_class = PhotoSerializer
+    http_method_names = ["patch", "delete", "options"]
+
+    def get_queryset(self) -> QuerySet[ItemPhoto]:
+        return ItemPhoto.objects.filter(item__owner=_me(self.request)).select_related("item")
+
+    def partial_update(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        data = _validated(PhotoUpdateSerializer, request)
+        photo = services.update_photo(self.get_object(), _me(request), **data)
+        return Response(PhotoSerializer(photo, context={"request": request}).data)
+
+    def perform_destroy(self, instance: ItemPhoto) -> None:
+        services.remove_photo(instance, _me(self.request))
+
+
+@extend_schema(tags=["collection"])
+@extend_schema_view(
+    retrieve=extend_schema(summary="A usage, with the purchases its units came from"),
+    create=extend_schema(
+        summary="Use a material in a creation (takes stock, oldest purchase first)",
+        request=UsageCreateSerializer,
+        responses={201: UsageSerializer},
+    ),
+)
+class UsageViewSet(
+    mixins.RetrieveModelMixin, mixins.CreateModelMixin, viewsets.GenericViewSet[Usage]
+):
+    queryset = Usage.objects.none()  # for schema generation; see get_queryset
+    serializer_class = UsageSerializer
+    http_method_names = ["get", "post", "options"]
+
+    def get_queryset(self) -> QuerySet[Usage]:
+        return _usages(self.request)
+
+    def _owned(self, model: type, pk: Any) -> Any:
+        return get_object_or_404(model, pk=pk, owner=_me(self.request))
+
+    def create(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        data = _validated(UsageCreateSerializer, request)
+        creation = self._owned(Item, data.pop("creation"))
+        material = self._owned(Item, data.pop("material"))
+        part_id = data.pop("part", None)
+        part = get_object_or_404(ItemPart, pk=part_id, item=material) if part_id else None
+        usage = services.use_material(
+            _me(request),
+            creation=creation,
+            material=material,
+            part=part,
+            **data,
+        )
+        return Response(
+            UsageSerializer(self.get_queryset().get(pk=usage.pk)).data, status.HTTP_201_CREATED
+        )
+
+    @extend_schema(
+        summary="Undo a usage (stock goes back to the same purchases)",
+        request=UsageReverseSerializer,
+        responses=UsageSerializer,
+    )
+    @action(detail=True, methods=["post"])
+    def reverse(self, request: Request, pk: str) -> Response:
+        data = _validated(UsageReverseSerializer, request)
+        services.reverse_usage(self.get_object(), _me(request), **data)
+        return Response(UsageSerializer(self.get_queryset().get(pk=pk)).data)
+
+
+@extend_schema(tags=["collection"])
+class TagViewSet(viewsets.ViewSet):
+    @extend_schema(
+        summary="My hashtags, with how many (unarchived) items use each",
+        responses=TagSerializer(many=True),
+    )
+    def list(self, request: Request) -> Response:
+        mine = Item.objects.filter(owner=_me(request), archived_at__isnull=True)
+        rows = (
+            UUIDTaggedItem.objects.filter(
+                content_type=ContentType.objects.get_for_model(Item),
+                object_id__in=mine.values("id"),
+            )
+            .values("tag__name")
+            .annotate(item_count=Count("id"))
+            .order_by("tag__name")
+        )
+        tags = [{"name": row["tag__name"], "item_count": row["item_count"]} for row in rows]
+        return Response(TagSerializer(tags, many=True).data)

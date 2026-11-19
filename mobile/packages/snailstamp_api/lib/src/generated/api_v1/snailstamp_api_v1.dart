@@ -2,7 +2,7 @@
 
 import 'package:dio/dio.dart' as transport;
 
-import 'exports.dart' as clients show UsersClient;
+import 'exports.dart' as clients show CollectionClient, UsersClient;
 
 export 'exports.dart';
 
@@ -19,5 +19,6 @@ final class SnailstampApiV1 {
   SnailstampApiV1(this._client);
   final transport.Dio _client;
 
+  late final clients.CollectionClient collection = clients.CollectionClient(_client);
   late final clients.UsersClient users = clients.UsersClient(_client);
 }

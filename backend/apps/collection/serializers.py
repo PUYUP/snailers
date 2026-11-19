@@ -1,0 +1,272 @@
+"""
+Read serializers describe what the API returns; *Input serializers validate requests
+and hand plain data to `apps.collection.services` (which does all writing).
+
+Create inputs accept an optional client-generated `id` (UUIDv7) and `occurred_at`, so
+the offline mode can later replay queued actions without duplicating them.
+"""
+
+from typing import Any
+
+from drf_spectacular.utils import extend_schema_field
+from rest_framework import serializers
+
+from apps.collection.models import (
+    Item,
+    ItemEvent,
+    ItemPart,
+    ItemPhoto,
+    Lot,
+    StockMovement,
+    Usage,
+    UsageReversal,
+)
+
+# ------------------------------------------------------------------------------ read ----
+
+
+class ItemRefSerializer(serializers.ModelSerializer[Item]):
+    class Meta:
+        model = Item
+        fields = ("id", "name", "kind")
+
+
+class ItemPartSerializer(serializers.ModelSerializer[ItemPart]):
+    class Meta:
+        model = ItemPart
+        fields = ("id", "name", "per_unit", "quantity", "is_default")
+
+
+class LotSerializer(serializers.ModelSerializer[Lot]):
+    class Meta:
+        model = Lot
+        fields = (
+            "id",
+            "units",
+            "acquired_on",
+            "unit_price",
+            "currency",
+            "place",
+            "place_url",
+            "reason",
+            "notes",
+            "created_at",
+        )
+
+
+class PhotoSerializer(serializers.ModelSerializer[ItemPhoto]):
+    class Meta:
+        model = ItemPhoto
+        fields = ("id", "image", "caption", "position", "created_at")
+
+
+class ItemSerializer(serializers.ModelSerializer[Item]):
+    tags = serializers.SerializerMethodField()
+    parts = ItemPartSerializer(many=True)
+    cover_photo = serializers.SerializerMethodField()
+    archived = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Item
+        fields: tuple[str, ...] = (
+            "id",
+            "kind",
+            "name",
+            "description",
+            "unit",
+            "status",
+            "visibility",
+            "shared_acquisition_fields",
+            "tags",
+            "parts",
+            "cover_photo",
+            "archived",
+            "created_at",
+            "updated_at",
+        )
+
+    def get_tags(self, item: Item) -> list[str]:
+        return [tag.name for tag in item.tags.all()]
+
+    @extend_schema_field(serializers.URLField(allow_null=True))
+    def get_cover_photo(self, item: Item) -> str | None:
+        photos = list(item.photos.all())
+        if not photos:
+            return None
+        request = self.context.get("request")
+        url = photos[0].image.url
+        return request.build_absolute_uri(url) if request else url
+
+    def get_archived(self, item: Item) -> bool:
+        return item.archived_at is not None
+
+
+class ItemDetailSerializer(ItemSerializer):
+    lots = LotSerializer(many=True)
+    photos = PhotoSerializer(many=True)
+    times_used = serializers.IntegerField(help_text="Usages in creations, not counting undone.")
+
+    class Meta(ItemSerializer.Meta):
+        fields = (*ItemSerializer.Meta.fields, "lots", "photos", "times_used")
+
+
+class LotQuantitySerializer(serializers.Serializer[Any]):
+    lot = serializers.UUIDField(source="lot_id", allow_null=True)
+    quantity = serializers.SerializerMethodField()
+
+    def get_quantity(self, movement: StockMovement) -> int:
+        return -movement.delta
+
+
+class UsageReversalSerializer(serializers.ModelSerializer[UsageReversal]):
+    class Meta:
+        model = UsageReversal
+        fields = ("id", "note", "occurred_at", "recorded_at")
+
+
+class UsageSerializer(serializers.ModelSerializer[Usage]):
+    creation = ItemRefSerializer()
+    material = ItemRefSerializer()
+    part = ItemPartSerializer(allow_null=True)
+    lots = serializers.SerializerMethodField(help_text="Which purchase the units came from.")
+    reversal = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Usage
+        fields = (
+            "id",
+            "creation",
+            "material",
+            "part",
+            "quantity",
+            "lots",
+            "note",
+            "occurred_at",
+            "recorded_at",
+            "reversal",
+        )
+
+    @extend_schema_field(LotQuantitySerializer(many=True))
+    def get_lots(self, usage: Usage) -> list[dict[str, Any]]:
+        used = [m for m in usage.movements.all() if m.reason == StockMovement.Reason.USED]
+        return LotQuantitySerializer(used, many=True).data  # type: ignore[return-value]
+
+    @extend_schema_field(UsageReversalSerializer(allow_null=True))
+    def get_reversal(self, usage: Usage) -> dict[str, Any] | None:
+        reversal = getattr(usage, "reversal", None)
+        return UsageReversalSerializer(reversal).data if reversal else None
+
+
+class ItemEventSerializer(serializers.ModelSerializer[ItemEvent]):
+    class Meta:
+        model = ItemEvent
+        fields = ("id", "type", "payload", "occurred_at", "recorded_at")
+
+
+class TagSerializer(serializers.Serializer[Any]):
+    name = serializers.CharField()
+    item_count = serializers.IntegerField()
+
+
+# ----------------------------------------------------------------------------- input ----
+
+
+class _ClientTimed(serializers.Serializer[Any]):
+    occurred_at = serializers.DateTimeField(
+        required=False, help_text="When it happened (device clock). Defaults to now."
+    )
+
+
+class ItemPartInputSerializer(serializers.Serializer[Any]):
+    name = serializers.CharField(max_length=120)
+    per_unit = serializers.IntegerField(min_value=1, default=1)
+
+
+class _ItemFields(_ClientTimed):
+    description = serializers.CharField(required=False, allow_blank=True)
+    unit = serializers.CharField(required=False, allow_blank=True, max_length=30)
+    visibility = serializers.ChoiceField(Item.Visibility.choices, required=False)
+    shared_acquisition_fields = serializers.ListField(
+        child=serializers.ChoiceField(Item.AcquisitionField.choices), required=False
+    )
+    tags = serializers.ListField(
+        child=serializers.CharField(max_length=50), required=False, help_text="Hashtags."
+    )
+
+
+class ItemCreateSerializer(_ItemFields):
+    id = serializers.UUIDField(required=False, help_text="Client-generated UUIDv7 (optional).")
+    kind = serializers.ChoiceField(Item.Kind.choices)
+    name = serializers.CharField(max_length=200)
+    parts = ItemPartInputSerializer(
+        many=True,
+        required=False,
+        help_text="What one unit contains (consumables only); omit for a single part.",
+    )
+
+
+class ItemUpdateSerializer(_ItemFields):
+    name = serializers.CharField(max_length=200, required=False)
+    status = serializers.ChoiceField(Item.Status.choices, required=False)
+    archived = serializers.BooleanField(required=False)
+
+
+class _LotFields(_ClientTimed):
+    acquired_on = serializers.DateField(required=False, allow_null=True)
+    unit_price = serializers.DecimalField(
+        max_digits=12, decimal_places=2, min_value=0, required=False, allow_null=True
+    )
+    currency = serializers.CharField(max_length=3, required=False, allow_blank=True)
+    place = serializers.CharField(max_length=200, required=False, allow_blank=True)
+    place_url = serializers.URLField(required=False, allow_blank=True)
+    reason = serializers.CharField(required=False, allow_blank=True)
+    notes = serializers.CharField(required=False, allow_blank=True)
+
+    def validate_currency(self, value: str) -> str:
+        return value.upper()
+
+
+class LotCreateSerializer(_LotFields):
+    id = serializers.UUIDField(required=False)
+    units = serializers.IntegerField(min_value=1, default=1, help_text="How many were bought.")
+
+
+class LotUpdateSerializer(_LotFields):
+    """Units can't change after purchase: correct stock with an adjustment instead."""
+
+
+class UsageCreateSerializer(_ClientTimed):
+    id = serializers.UUIDField(required=False)
+    creation = serializers.UUIDField()
+    material = serializers.UUIDField()
+    part = serializers.UUIDField(
+        required=False, allow_null=True, help_text="Required when the material has several."
+    )
+    quantity = serializers.IntegerField(
+        min_value=1, required=False, allow_null=True, help_text="Omit for durable materials."
+    )
+    note = serializers.CharField(required=False, allow_blank=True)
+
+
+class UsageReverseSerializer(_ClientTimed):
+    note = serializers.CharField(required=False, allow_blank=True)
+
+
+class AdjustmentSerializer(_ClientTimed):
+    part = serializers.UUIDField(required=False, help_text="Defaults to the only part.")
+    delta = serializers.IntegerField(help_text="Units to add (+) or remove (-).")
+    reason = serializers.ChoiceField(
+        [StockMovement.Reason.ADJUSTED, StockMovement.Reason.LOST],
+        default=StockMovement.Reason.ADJUSTED,
+    )
+    note = serializers.CharField(required=False, allow_blank=True)
+
+
+class PhotoCreateSerializer(serializers.Serializer[Any]):
+    image = serializers.ImageField()
+    caption = serializers.CharField(max_length=300, required=False, allow_blank=True)
+
+
+class PhotoUpdateSerializer(serializers.Serializer[Any]):
+    caption = serializers.CharField(max_length=300, required=False, allow_blank=True)
+    position = serializers.IntegerField(min_value=0, required=False)

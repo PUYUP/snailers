@@ -10,6 +10,7 @@ dan client Dart **di-generate** dari file itu, bukan ditulis tangan.
 │   ├── config/settings/         base · local · test · production
 │   ├── apps/core/               base models, pagination, health, email via Celery, export spec
 │   ├── apps/users/              custom User (email-only, UUIDv7), /api/v1/users/me/
+│   ├── apps/collection/         koleksi: item, stok, pemakaian, ledger (docs/collection.md)
 │   ├── deploy/                  ← SATU-SATUNYA yang dikirim ke server (compose, Caddy, deploy.sh)
 │   └── tests/
 ├── openapi/                     ← KONTRAK (di-generate, di-commit, di-review di PR)

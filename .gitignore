@@ -23,6 +23,7 @@ __pycache__/
 .venv/
 .coverage
 htmlcov/
+backend/media/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
