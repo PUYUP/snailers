@@ -304,6 +304,39 @@ Future<void> _collection(
   if ((await api.feed.feedCollectedList()).results.single.id != publicPage.id)
     fail('collected list');
 
+  step('live: start, status, note + photo, finish publishes to the feed');
+  final session = await api.live.liveCreate(
+    body: const StartRequest(
+      name: 'Smoke live page',
+      visibility: VisibilityEnum.public,
+      sensitive: false,
+    ),
+  );
+  if (!session.isLive || !session.mine) fail('session not live');
+  if ((await api.live.liveList()).every((s) => s.id != session.id))
+    fail('not listed under Live');
+  await api.live.livePartialUpdate(
+    id: session.id,
+    body: const PatchedStatusRequest(status: 'cutting'),
+  );
+  await api.live.liveUpdatesCreate(
+    id: session.id,
+    note: 'first layer',
+    image: MultipartFile.fromBytes(base64Decode(_png), filename: 'live.png'),
+  );
+  final draftFeed = await api.feed.feedList(author: handle);
+  if (draftFeed.results.any((i) => i.id == session.creationId))
+    fail('draft already in the feed');
+  final finished = await api.live.liveFinishCreate(id: session.id);
+  if (finished.isLive || !finished.finished) fail('not finished');
+  final published = await api.feed.feedList(author: handle);
+  final liveCard = published.results.firstWhere(
+    (i) => i.id == session.creationId,
+    orElse: () => fail('finished creation not in the feed'),
+  );
+  if (liveCard.photos.length != 1)
+    fail('timeline photo did not become the cover');
+
   step('account: wrong password refused, then everything erased');
   await _expectStatus(
     400,

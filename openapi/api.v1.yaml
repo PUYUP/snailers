@@ -896,6 +896,193 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedFeedItemList'
           description: ''
+  /api/v1/live/:
+    get:
+      operationId: live_list
+      summary: Who is making something now (or recently)
+      parameters:
+      - in: query
+        name: state
+        schema:
+          type: string
+          enum:
+          - now
+          - recent
+        description: 'now (default): still live. recent: ended in the last 24 hours.'
+      tags:
+      - live
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LiveSession'
+          description: ''
+    post:
+      operationId: live_create
+      summary: 'Start: a draft creation and a live session for it'
+      tags:
+      - live
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LiveSessionDetail'
+          description: ''
+  /api/v1/live/{id}/:
+    get:
+      operationId: live_retrieve
+      summary: A session and its timeline (poll it while live)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this live session.
+        required: true
+      tags:
+      - live
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LiveSessionDetail'
+          description: ''
+    patch:
+      operationId: live_partial_update
+      summary: Set what I'm doing right now
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this live session.
+        required: true
+      tags:
+      - live
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStatusRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LiveSessionDetail'
+          description: ''
+  /api/v1/live/{id}/cancel/:
+    post:
+      operationId: live_cancel_create
+      summary: 'Cancel: end without publishing (the creation stays a draft)'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this live session.
+        required: true
+      tags:
+      - live
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LiveSessionDetail'
+          description: ''
+  /api/v1/live/{id}/finish/:
+    post:
+      operationId: live_finish_create
+      summary: 'Finish: publish the creation'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this live session.
+        required: true
+      tags:
+      - live
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LiveSessionDetail'
+          description: ''
+  /api/v1/live/{id}/updates/:
+    post:
+      operationId: live_updates_create
+      summary: Add a timeline photo and/or note
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this live session.
+        required: true
+      tags:
+      - live
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LiveSessionDetail'
+          description: ''
+  /api/v1/live/mine/:
+    get:
+      operationId: live_mine_list
+      summary: My sessions, live first
+      tags:
+      - live
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LiveSession'
+          description: ''
   /api/v1/public/items/{id}/:
     get:
       operationId: public_items_retrieve
@@ -1554,6 +1741,116 @@ components:
         * `consumable` - Consumable
         * `durable` - Durable
         * `creation` - Creation
+    LiveSession:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        author:
+          $ref: '#/components/schemas/Author'
+        creation_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        sensitive:
+          type: boolean
+        status:
+          type: string
+        started_at:
+          type: string
+          format: date-time
+        ended_at:
+          type: string
+          format: date-time
+          nullable: true
+        finished:
+          type: boolean
+          description: Ended by publishing the creation.
+        is_live:
+          type: boolean
+        mine:
+          type: boolean
+        cover:
+          type: string
+          format: uri
+          nullable: true
+          description: Latest timeline photo, signed; or null.
+        materials_used:
+          type: integer
+      required:
+      - author
+      - cover
+      - creation_id
+      - ended_at
+      - finished
+      - id
+      - is_live
+      - materials_used
+      - mine
+      - name
+      - sensitive
+      - started_at
+      - status
+    LiveSessionDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        author:
+          $ref: '#/components/schemas/Author'
+        creation_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        sensitive:
+          type: boolean
+        status:
+          type: string
+        started_at:
+          type: string
+          format: date-time
+        ended_at:
+          type: string
+          format: date-time
+          nullable: true
+        finished:
+          type: boolean
+          description: Ended by publishing the creation.
+        is_live:
+          type: boolean
+        mine:
+          type: boolean
+        cover:
+          type: string
+          format: uri
+          nullable: true
+          description: Latest timeline photo, signed; or null.
+        materials_used:
+          type: integer
+        timeline:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimelineEntry'
+          description: Oldest first.
+      required:
+      - author
+      - cover
+      - creation_id
+      - ended_at
+      - finished
+      - id
+      - is_live
+      - materials_used
+      - mine
+      - name
+      - sensitive
+      - started_at
+      - status
+      - timeline
     Lot:
       type: object
       properties:
@@ -1878,6 +2175,12 @@ components:
         bio:
           type: string
           maxLength: 160
+    PatchedStatusRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          maxLength: 140
     PatchedUserRequest:
       type: object
       properties:
@@ -2132,6 +2435,35 @@ components:
         * `place` - Place
         * `date` - Date
         * `reason` - Reason
+    StartRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: What you're making.
+          maxLength: 200
+        visibility:
+          allOf:
+          - $ref: '#/components/schemas/VisibilityEnum'
+          default: public
+          description: |-
+            Public: listed under Live. Unlisted: only by link. Private: only you.
+
+            * `private` - Private
+            * `unlisted` - Unlisted
+            * `public` - Public
+        sensitive:
+          type: boolean
+          default: false
+        tags:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 50
+      required:
+      - name
     StatusEnum:
       enum:
       - active
@@ -2156,6 +2488,62 @@ components:
       required:
       - item_count
       - name
+    TimelineEntry:
+      type: object
+      description: |-
+        One moment of a session. `kind`: photo or note (added by the maker), or material
+        (used in the creation). Private materials show without a name to others.
+      properties:
+        id:
+          type: string
+        kind:
+          $ref: '#/components/schemas/TimelineKindEnum'
+        at:
+          type: string
+          format: date-time
+        note:
+          type: string
+        image:
+          type: string
+          format: uri
+          nullable: true
+        thumbnail:
+          type: string
+          format: uri
+          nullable: true
+        material_name:
+          type: string
+          nullable: true
+          description: Null if private.
+        material_kind:
+          type: string
+          nullable: true
+          description: consumable / durable / creation, for material entries.
+        part_name:
+          type: string
+          nullable: true
+        quantity:
+          type: integer
+          nullable: true
+      required:
+      - at
+      - id
+      - image
+      - kind
+      - material_kind
+      - material_name
+      - note
+      - part_name
+      - quantity
+      - thumbnail
+    TimelineKindEnum:
+      enum:
+      - update
+      - material
+      type: string
+      description: |-
+        * `update` - Update
+        * `material` - Material
     TypeEnum:
       enum:
       - created
@@ -2188,6 +2576,16 @@ components:
         * `part_added` - Part Added
         * `part_renamed` - Part Renamed
         * `taken_down` - Taken Down
+    UpdateRequest:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 500
+        image:
+          type: string
+          format: binary
+          description: Cropped to a square.
     Usage:
       type: object
       properties:

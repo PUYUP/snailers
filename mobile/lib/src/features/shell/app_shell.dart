@@ -1,7 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The four tabs. Each keeps its own navigation stack and scroll position.
+/// The five tabs. Each keeps its own navigation stack and scroll position.
 class AppShell extends StatelessWidget {
   const AppShell({required this.shell, super.key});
 
@@ -11,6 +11,7 @@ class AppShell extends StatelessWidget {
     (label: 'Feed', icon: Icons.auto_stories_outlined, selected: Icons.auto_stories),
     (label: 'Materials', icon: Icons.style_outlined, selected: Icons.style),
     (label: 'Tools', icon: Icons.edit_outlined, selected: Icons.edit),
+    (label: 'Live', icon: Icons.radio_button_unchecked, selected: Icons.radio_button_checked),
     (label: 'Me', icon: Icons.person_outline, selected: Icons.person),
   ];
 

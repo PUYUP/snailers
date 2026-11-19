@@ -1,0 +1,79 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:snailstamp_api/api_v1.dart';
+
+import '../../../core/network/api_providers.dart';
+import '../../collection/application/collection_providers.dart';
+import '../../feed/application/feed_providers.dart';
+
+final liveApiProvider = Provider<LiveClient>((ref) => ref.watch(snailstampApiProvider).live);
+
+/// Sessions under Live: still going (now) or ended in the last day (recent).
+final liveListProvider = FutureProvider.autoDispose.family<List<LiveSession>, LiveListState>(
+  (ref, state) => ref.watch(liveApiProvider).liveList(state: state),
+);
+
+/// My session that is still live, if any.
+final myLiveSessionProvider = FutureProvider.autoDispose<LiveSession?>((ref) async {
+  final mine = await ref.watch(liveApiProvider).liveMineList();
+  return mine.where((session) => session.isLive).firstOrNull;
+});
+
+final liveSessionProvider = FutureProvider.autoDispose.family<LiveSessionDetail, String>(
+  (ref, id) => ref.watch(liveApiProvider).liveRetrieve(id: id),
+);
+
+class LiveActions {
+  LiveActions(this._ref);
+
+  final Ref _ref;
+
+  LiveClient get _api => _ref.read(liveApiProvider);
+
+  Future<LiveSessionDetail> start(StartRequest request) async {
+    final session = await _api.liveCreate(body: request);
+    _refresh(session.id, creationId: session.creationId);
+    return session;
+  }
+
+  Future<void> setStatus(String id, String status) async {
+    await _api.livePartialUpdate(
+      id: id,
+      body: PatchedStatusRequest(status: status),
+    );
+    _refresh(id);
+  }
+
+  Future<void> addUpdate(String id, {String? note, XFile? photo}) async {
+    await _api.liveUpdatesCreate(
+      id: id,
+      note: note,
+      image: photo == null ? null : await MultipartFile.fromFile(photo.path, filename: photo.name),
+    );
+    _refresh(id);
+  }
+
+  Future<LiveSessionDetail> finish(String id) async {
+    final session = await _api.liveFinishCreate(id: id);
+    _refresh(id, creationId: session.creationId);
+    _ref.invalidate(feedProvider);
+    return session;
+  }
+
+  Future<void> cancel(String id) async {
+    final session = await _api.liveCancelCreate(id: id);
+    _refresh(id, creationId: session.creationId);
+  }
+
+  void _refresh(String id, {String? creationId}) {
+    _ref
+      ..invalidate(liveSessionProvider(id))
+      ..invalidate(liveListProvider)
+      ..invalidate(myLiveSessionProvider)
+      ..invalidate(itemsProvider);
+    if (creationId != null) _ref.invalidate(itemProvider(creationId));
+  }
+}
+
+final liveActionsProvider = Provider<LiveActions>(LiveActions.new);

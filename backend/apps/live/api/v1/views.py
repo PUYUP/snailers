@@ -1,0 +1,163 @@
+"""Live REST API v1: people making something right now, and the timelines of it."""
+
+from datetime import timedelta
+from typing import Any, cast
+
+from django.db.models import Prefetch, Q, QuerySet
+from django.utils import timezone
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
+from rest_framework import mixins, status, viewsets
+from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied
+from rest_framework.parsers import JSONParser, MultiPartParser
+from rest_framework.request import Request
+from rest_framework.response import Response
+
+from apps.collection.models import Item, Usage
+from apps.feed.models import Block
+from apps.live import services
+from apps.live.api.v1.serializers import (
+    LiveSessionDetailSerializer,
+    LiveSessionSerializer,
+    StartSerializer,
+    StatusSerializer,
+    UpdateSerializer,
+)
+from apps.live.models import LiveSession
+from apps.users.models import User
+
+RECENT = timedelta(hours=24)
+
+
+def _me(request: Request) -> User:
+    return cast(User, request.user)
+
+
+@extend_schema(tags=["live"])
+@extend_schema_view(
+    list=extend_schema(
+        summary="Who is making something now (or recently)",
+        parameters=[
+            OpenApiParameter(
+                "state",
+                str,
+                enum=["now", "recent"],
+                description="now (default): still live. recent: ended in the last 24 hours.",
+            )
+        ],
+    ),
+    retrieve=extend_schema(summary="A session and its timeline (poll it while live)"),
+)
+class LiveViewSet(
+    mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet[LiveSession]
+):
+    queryset = LiveSession.objects.none()  # for schema generation; see get_queryset
+    pagination_class = None
+    filter_backends = ()
+
+    def get_serializer_class(self) -> type:
+        return (
+            LiveSessionSerializer
+            if self.action in ("list", "mine")
+            else LiveSessionDetailSerializer
+        )
+
+    def _sessions(self) -> QuerySet[LiveSession]:
+        return LiveSession.objects.select_related(
+            "owner", "owner__profile", "creation"
+        ).prefetch_related(
+            "updates",
+            Prefetch(
+                "creation__materials_used",
+                queryset=Usage.objects.select_related("material", "part", "reversal"),
+            ),
+        )
+
+    def get_queryset(self) -> QuerySet[LiveSession]:
+        me = _me(self.request)
+        visible = (
+            self._sessions()
+            .filter(creation__archived_at__isnull=True, creation__taken_down_at__isnull=True)
+            .exclude(owner__in=Block.objects.filter(blocker=me).values("blocked"))
+            .exclude(owner__in=Block.objects.filter(blocked=me).values("blocker"))
+        )
+        if self.action == "list":
+            listed = visible.filter(creation__visibility=Item.Visibility.PUBLIC)
+            if self.request.query_params.get("state") == "recent":
+                return listed.filter(ended_at__gte=timezone.now() - RECENT).order_by("-ended_at")
+            return listed.filter(ended_at__isnull=True).order_by("-started_at")
+        # By id: public or unlisted, or my own (even private).
+        shared = visible.exclude(creation__visibility=Item.Visibility.PRIVATE)
+        return self._sessions().filter(Q(owner=me) | Q(pk__in=shared.values("pk")))
+
+    def _mine(self, pk: str) -> LiveSession:
+        session = self.get_object()
+        if session.owner_id != _me(self.request).pk:
+            raise PermissionDenied("Only the maker can change this session.")
+        return session
+
+    def _detail(self, session: LiveSession, code: int = status.HTTP_200_OK) -> Response:
+        fresh = self._sessions().get(pk=session.pk)
+        return Response(
+            LiveSessionDetailSerializer(fresh, context=self.get_serializer_context()).data, code
+        )
+
+    @extend_schema(summary="My sessions, live first", responses=LiveSessionSerializer(many=True))
+    @action(detail=False, methods=["get"])
+    def mine(self, request: Request) -> Response:
+        sessions = self._sessions().filter(owner=_me(request)).order_by("-ended_at", "-started_at")
+        live_first = sorted(sessions, key=lambda s: not s.is_live)
+        return Response(
+            LiveSessionSerializer(live_first, many=True, context=self.get_serializer_context()).data
+        )
+
+    @extend_schema(
+        summary="Start: a draft creation and a live session for it",
+        request=StartSerializer,
+        responses={201: LiveSessionDetailSerializer},
+    )
+    def create(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        serializer = StartSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        session = services.start(_me(request), **serializer.validated_data)
+        return self._detail(session, status.HTTP_201_CREATED)
+
+    @extend_schema(
+        summary="Set what I'm doing right now",
+        request=StatusSerializer,
+        responses=LiveSessionDetailSerializer,
+    )
+    def partial_update(self, request: Request, pk: str) -> Response:
+        serializer = StatusSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        services.set_status(self._mine(pk), serializer.validated_data["status"])
+        return self._detail(self._mine(pk))
+
+    @extend_schema(
+        summary="Add a timeline photo and/or note",
+        request={"multipart/form-data": UpdateSerializer},
+        responses={201: LiveSessionDetailSerializer},
+    )
+    @action(detail=True, methods=["post"], parser_classes=[MultiPartParser, JSONParser])
+    def updates(self, request: Request, pk: str) -> Response:
+        serializer = UpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        session = self._mine(pk)
+        services.add_update(session, **serializer.validated_data)
+        return self._detail(session, status.HTTP_201_CREATED)
+
+    @extend_schema(
+        summary="Finish: publish the creation", request=None, responses=LiveSessionDetailSerializer
+    )
+    @action(detail=True, methods=["post"])
+    def finish(self, request: Request, pk: str) -> Response:
+        return self._detail(services.finish(self._mine(pk), _me(request)))
+
+    @extend_schema(
+        summary="Cancel: end without publishing (the creation stays a draft)",
+        request=None,
+        responses=LiveSessionDetailSerializer,
+    )
+    @action(detail=True, methods=["post"])
+    def cancel(self, request: Request, pk: str) -> Response:
+        return self._detail(services.cancel(self._mine(pk)))

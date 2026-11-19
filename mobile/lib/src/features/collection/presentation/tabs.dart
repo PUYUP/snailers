@@ -131,6 +131,12 @@ class MeTab extends ConsumerWidget {
           emptyBody: 'Journal pages, cards, collages: record what you make and what went into it.',
         ),
         TabSegment(
+          'Drafts',
+          ItemQuery(kind: KindEnum.creation, draft: true),
+          emptyTitle: 'No drafts',
+          emptyBody: 'Creations you start live stay here until you finish them.',
+        ),
+        TabSegment(
           'Archive',
           ItemQuery(archived: true),
           emptyTitle: 'Archive is empty',

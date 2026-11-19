@@ -119,7 +119,7 @@ untuk menarik perubahan; foto diunggah dari antrean.
 ## App (Flutter)
 
 `mobile/lib/src/features/collection/`. Koleksi tampil di tab **Materials** (In stock · Used up ·
-Wishlist), **Tools** (In use · Retired) dan **Me** (Creations · Archive); tiap tab punya cari
+Wishlist), **Tools** (In use · Retired) dan **Me** (Creations · Drafts · Archive); tiap tab punya cari
 (`#hashtag` = filter tag) dan tombol + untuk jenisnya sendiri (`items_tab.dart`, `tabs.dart`).
 
 | Layar | Rute | Isi |

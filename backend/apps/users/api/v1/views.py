@@ -13,6 +13,7 @@ from rest_framework.views import APIView
 
 from apps.collection.services import erase_owner_data
 from apps.core.images import process_photo
+from apps.live.services import erase_owner_live
 from apps.users.api.v1.serializers import AvatarSerializer, ProfileSerializer, UserSerializer
 from apps.users.models import Profile, User
 
@@ -52,6 +53,7 @@ class DeleteAccountView(APIView):
             raise serializers.ValidationError({"password": ["That password isn't right."]})
         avatar = Profile.of(user).avatar.name
         with transaction.atomic():
+            erase_owner_live(user)
             erase_owner_data(user)
             user.delete()
             if avatar:

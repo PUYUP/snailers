@@ -1,6 +1,6 @@
-# Feed, profil
+# Feed, Live, profil
 
-App tab: **Feed · Materials · Tools · Me** (`mobile/lib/src/features/shell/app_shell.dart`,
+App tab: **Feed · Materials · Tools · Live · Me** (`mobile/lib/src/features/shell/app_shell.dart`,
 tiap tab menyimpan tumpukan halaman dan posisi scroll-nya sendiri). Semua foto **persegi 1:1**:
 server memotong bagian tengah saat unggah (`apps/core/images.py`).
 
@@ -9,7 +9,8 @@ server memotong bagian tengah saat unggah (`apps/core/images.py`).
 | Feed | Latest · Collected; cari `#hashtag` | — |
 | Materials | In stock · Used up · Wishlist | material baru (di Wishlist: item `wanted`) |
 | Tools | In use · Retired | tool baru |
-| Me | Creations · Archive; profil + Edit profile; ⚙︎ Settings | creation baru |
+| Live | Now · Recent | Start (atau "Your session" bila sedang live) |
+| Me | Creations · Drafts · Archive; profil + Edit profile; ⚙︎ Settings | creation baru |
 
 ## Profil publik (`apps/users`)
 
@@ -33,6 +34,21 @@ Yang tampil ke orang lain: nama, handle, avatar, bio. **Email tidak pernah tampi
   `feed/{id}/like|collect/` (POST/DELETE), `feed/{id}/hide|report/`,
   `feed/authors/{handle}/` (+ `block/`), `feed/authors/blocked/`.
 
+## Live (`apps/live`)
+
+Tanpa video: status + progres.
+
+- **Start** (`POST /api/v1/live/`): membuat creation **draft** (belum terbit, tidak di feed)
+  + sesi. Satu sesi aktif per orang.
+- Selama live: status singkat (`PATCH`), timeline foto/catatan opsional
+  (`POST live/{id}/updates/`), dan bahan yang dipakai di creation itu (alur biasa) muncul
+  di timeline; bahan privat tampil tanpa nama bagi orang lain.
+- **Finish**: sesi berakhir, creation terbit (masuk feed bila public); tanpa foto sendiri,
+  foto timeline terakhir jadi cover. **End without publishing**: creation tetap draft
+  (Me → Drafts).
+- Daftar: `GET /api/v1/live/?state=now|recent` (public saja; recent = 24 jam), `live/mine/`,
+  `live/{id}/` (public/unlisted, atau milik sendiri). App menyegarkan sesi tiap 15 detik.
+
 ## Wishlist
 
 Material/tool berstatus `wanted`: belum dimiliki, tidak bisa dipakai di karya. Mencatat
@@ -40,4 +56,4 @@ pembelian ("I bought it") otomatis menjadikannya `active` dan stoknya bertambah.
 
 ## Hapus akun
 
-Ikut menghapus profil & avatar, like/collect/hide/report/block.
+Ikut menghapus profil & avatar, like/collect/hide/report/block, sesi live & foto timeline.

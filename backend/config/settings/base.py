@@ -66,6 +66,7 @@ LOCAL_APPS = [
     "apps.users",
     "apps.collection",
     "apps.feed",
+    "apps.live",
 ]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
@@ -247,6 +248,7 @@ SPECTACULAR_SETTINGS = {
     # Stable enum names in the generated clients when several fields share a name.
     "ENUM_NAME_OVERRIDES": {
         "KindEnum": "apps.collection.models.Item.Kind",
+        "TimelineKindEnum": "apps.live.api.v1.serializers.TimelineKind",
     },
     "POSTPROCESSING_HOOKS": [
         "drf_spectacular.hooks.postprocess_schema_enums",
