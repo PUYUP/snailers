@@ -19,6 +19,8 @@ Item  kind: consumable | durable | creation
 Usage                bahan (item/part, qty) dipakai di karya; UsageReversal membatalkannya
 ```
 
+- Status `wanted` = wishlist (belum dimiliki); mencatat pembelian ("I bought it") menjadikannya
+  `active`. Semua foto dipotong **persegi 1:1** saat unggah (`apps/core/images.py`).
 - **Consumable** (stiker, washi): punya stok. **Durable** (pena, lem): tanpa stok; jumlah
   pemakaian = jumlah `Usage`, dan statusnya diubah manual (habis/rusak/hilang).
   **Creation** (halaman jurnal): dibuat dari bahan, punya stok 1, dan bisa dipakai lagi
@@ -116,17 +118,19 @@ untuk menarik perubahan; foto diunggah dari antrean.
 
 ## App (Flutter)
 
-`mobile/lib/src/features/collection/`: halaman utama setelah login adalah koleksi.
+`mobile/lib/src/features/collection/`. Koleksi tampil di tab **Materials** (In stock · Used up ·
+Wishlist), **Tools** (In use · Retired) dan **Me** (Creations · Archive); tiap tab punya cari
+(`#hashtag` = filter tag) dan tombol + untuk jenisnya sendiri (`items_tab.dart`, `tabs.dart`).
 
 | Layar | Rute | Isi |
 |---|---|---|
-| Koleksi | `/` | grid item, filter jenis (Materials/Tools/Creations) + hashtag, cari; tombol + menanyakan jenisnya (langsung ke jenis yang sedang difilter) |
-| Tambah material / tool / creation | `/items/new/material`, `/tool`, `/creation` | satu halaman per jenis; creation memilih bahan & alat yang dipakai (desain + jumlah untuk material, dibatasi sisa stok), disimpan bersama karyanya |
+| Tab | `/materials`, `/tools`, `/me` | grid item per segmen; segmen meminta irisannya ke server (`status`, `retired`, `archived`) |
+| Tambah material / tool / creation | `/items/new/material`, `/tool`, `/creation` (`?wishlist=1`: item `wanted`, tanpa pembelian) | satu halaman per jenis; creation memilih bahan & alat yang dipakai (desain + jumlah untuk material, dibatasi sisa stok), disimpan bersama karyanya |
 | Ubah item | `/items/:id/edit` | jenis, nama, catatan, satuan, hashtag, desain per satuan, pembelian pertama, berbagi (visibility + detail pembelian yang tampil); saat ubah: status + arsip |
-| Detail | `/items/:id` | foto (ketuk: caption, jadikan cover, hapus), "Copy link" bila dibagikan, stok per desain (+ desain, ganti nama, koreksi), "Made with" / "Used in" (bisa *take back*, "Show more"), pembelian (ketuk untuk ubah) |
+| Detail | `/items/:id` | wishlist: "I bought it" mencatat pembelian; foto (ketuk: caption, jadikan cover, hapus), "Copy link" bila dibagikan, stok per desain (+ desain, ganti nama, koreksi), "Made with" / "Used in" (bisa *take back*, "Show more"), pembelian (ketuk untuk ubah) |
 | Tambah bahan ke karya | `/items/:id/use` | pilih bahan yang masih ada stok/aktif, desain, jumlah |
 | Riwayat | `/items/:id/history` | ledger item sebagai kalimat, dikelompokkan per hari, memuat lanjutan saat di-scroll |
-| Profil | `/profile` | info akun, hapus akun (dengan password) |
+| Settings | `/profile` | info akun, keluar, hapus akun (dengan password) |
 
 Harga diketik seperti biasa: untuk mata uang tanpa sen (IDR, JPY, …) titik dan koma adalah
 pemisah ribuan ("15.000" = 15000); untuk yang lain, pemisah terakhir yang diikuti 1–2 digit
@@ -139,7 +143,9 @@ dari server yang belum dikenal app tampil apa adanya, tidak crash.
 **Kontrak API untuk client:** objek bersarang yang bisa `null` tidak dipakai di respons,
 karena client Dart hasil generate tidak bisa mem-parse `null` di sana. Hook skema
 (`apps/core/api/schema.py`) menggagalkan `make schema` kalau ada; pakai field skalar nullable
-(contoh: `Usage.reversed_at` + `reversal_note`, bukan objek `reversal`).
+(contoh: `Usage.reversed_at` + `reversal_note`, bukan objek `reversal`). Enum yang nullable
+juga kena aturan ini: pakai string biasa. Nama enum yang dipakai bersama dikunci di
+`SPECTACULAR_SETTINGS["ENUM_NAME_OVERRIDES"]` supaya tidak berganti nama di client.
 
 **Uji ujung ke ujung:** `make smoke` (butuh `make up` + `make dev`) menjalankan alur lengkap
 lewat client Dart hasil generate terhadap server yang hidup: daftar akun, item + desain,

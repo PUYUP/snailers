@@ -19,17 +19,20 @@ List<String> parseTags(String text) => {
 
 /// Add a material, a tool or a creation ([kind]), or edit an item ([itemId]).
 class ItemFormPage extends ConsumerWidget {
-  const ItemFormPage.create({required KindEnum this.kind, super.key}) : itemId = null;
+  /// [wishlist]: something not owned yet (no purchase until it's bought).
+  const ItemFormPage.create({required KindEnum this.kind, this.wishlist = false, super.key})
+    : itemId = null;
 
-  const ItemFormPage.edit({required String this.itemId, super.key}) : kind = null;
+  const ItemFormPage.edit({required String this.itemId, super.key}) : kind = null, wishlist = false;
 
   final String? itemId;
   final KindEnum? kind;
+  final bool wishlist;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final id = itemId;
-    if (id == null) return _ItemForm(kind: kind!);
+    if (id == null) return _ItemForm(kind: kind!, wishlist: wishlist);
     final item = ref.watch(itemProvider(id));
     return switch (item) {
       AsyncData(:final value) => _ItemForm(existing: value, kind: value.kind),
@@ -58,9 +61,10 @@ class _PartDraft {
 }
 
 class _ItemForm extends ConsumerStatefulWidget {
-  const _ItemForm({required this.kind, this.existing});
+  const _ItemForm({required this.kind, this.existing, this.wishlist = false});
 
   final KindEnum kind;
+  final bool wishlist;
   final ItemDetail? existing;
 
   @override
@@ -86,6 +90,7 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
   bool _busy = false;
 
   bool get _editing => widget.existing != null;
+  bool get _wishlist => widget.wishlist || widget.existing?.status == StatusEnum.wanted;
 
   @override
   void dispose() {
@@ -162,6 +167,7 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
         final item = await actions.createItem(
           ItemCreateRequest(
             kind: _kind,
+            status: widget.wishlist ? StatusEnum.wanted : null,
             name: name,
             description: description,
             unit: unit,
@@ -180,7 +186,9 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
                   ],
           ),
           firstPurchase:
-              _kind == KindEnum.creation || (_purchase.isEmpty && _kind == KindEnum.durable)
+              _wishlist ||
+                  _kind == KindEnum.creation ||
+                  (_purchase.isEmpty && _kind == KindEnum.durable)
               ? null
               : _purchase.toRequest(),
         );
@@ -261,13 +269,28 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
     final consumable = _kind == KindEnum.consumable;
 
     return Scaffold(
-      appBar: AppBar(title: Text('${_editing ? 'Edit' : 'New'} ${_kind.label.toLowerCase()}')),
+      appBar: AppBar(
+        title: Text(
+          widget.wishlist
+              ? 'Add to wishlist'
+              : '${_editing ? 'Edit' : 'New'} ${_kind.label.toLowerCase()}',
+        ),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 48),
           children: [
-            if (!_editing) ...[Text(_kind.explanation, style: muted), const SizedBox(height: 24)],
+            if (!_editing) ...[
+              Text(
+                widget.wishlist
+                    ? 'Something you want to get. Record the purchase when you do, and it '
+                          'moves to your stock.'
+                    : _kind.explanation,
+                style: muted,
+              ),
+              const SizedBox(height: 24),
+            ],
             TextFormField(
               key: const Key('name'),
               controller: _name,
@@ -285,7 +308,10 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
             const SizedBox(height: 20),
             TextFormField(
               controller: _description,
-              decoration: const InputDecoration(labelText: 'Notes (optional)'),
+              decoration: InputDecoration(
+                labelText: 'Notes (optional)',
+                hintText: _wishlist ? 'Where to find it, the price you saw…' : null,
+              ),
               textCapitalization: TextCapitalization.sentences,
               maxLines: null,
             ),
@@ -309,12 +335,12 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
             ),
             if (consumable && !_editing) ..._partsSection(muted),
             if (_kind == KindEnum.creation && !_editing) ..._madeWithSection(muted),
-            if (_kind != KindEnum.creation && !_editing) ...[
+            if (_kind != KindEnum.creation && !_editing && !_wishlist) ...[
               SectionHeader(consumable ? 'First purchase' : 'Purchase (optional)'),
               PurchaseFields(draft: _purchase, kind: _kind, unit: _unit.text.trim()),
             ],
             ..._sharingSection(muted),
-            if (_editing && _kind != KindEnum.creation) ...[
+            if (_editing && _kind != KindEnum.creation && !_wishlist) ...[
               const SectionHeader('Status'),
               SegmentedButton<StatusEnum>(
                 segments: [

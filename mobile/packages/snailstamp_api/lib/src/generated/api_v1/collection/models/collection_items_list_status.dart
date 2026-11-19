@@ -4,7 +4,8 @@ enum CollectionItemsListStatusValue {
   active("active"),
   broken("broken"),
   lost("lost"),
-  usedUp("used_up");
+  usedUp("used_up"),
+  wanted("wanted");
 
   const CollectionItemsListStatusValue(this.value);
   final String value;
@@ -16,6 +17,7 @@ sealed class CollectionItemsListStatus {
   static const broken = CollectionItemsListStatusKnown(CollectionItemsListStatusValue.broken);
   static const lost = CollectionItemsListStatusKnown(CollectionItemsListStatusValue.lost);
   static const usedUp = CollectionItemsListStatusKnown(CollectionItemsListStatusValue.usedUp);
+  static const wanted = CollectionItemsListStatusKnown(CollectionItemsListStatusValue.wanted);
   factory CollectionItemsListStatus.fromJson(Object? json) {
     if (!(json is String)) {
       throw ArgumentError.value(json, "CollectionItemsListStatus");

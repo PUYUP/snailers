@@ -180,7 +180,7 @@ void main() {
       verify(() => repository.requestPasswordReset('a@example.com')).called(1);
       verify(() => repository.confirmPasswordResetCode('BCDF-GHJK')).called(1);
       verify(() => repository.resetPassword('N3w-snail-pw!')).called(1);
-      expect(find.text('Your collection starts here'), findsOneWidget);
+      expect(find.byType(NavigationBar), findsOneWidget); // in the app, on the tabs
     });
 
     testWidgets('returns to sign in when the server wants a fresh sign-in', (tester) async {

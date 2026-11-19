@@ -264,6 +264,11 @@ class ItemCreateSerializer(_ItemFields):
     id = serializers.UUIDField(required=False, help_text="Client-generated UUIDv7 (optional).")
     kind = serializers.ChoiceField(Item.Kind.choices)
     name = serializers.CharField(max_length=200)
+    status = serializers.ChoiceField(
+        Item.Status.choices,  # the shared StatusEnum; only active/wanted are accepted
+        required=False,
+        help_text="`active` (default) or `wanted`: on the wishlist until a purchase is recorded.",
+    )
     parts = ItemPartInputSerializer(
         many=True,
         required=False,
@@ -274,6 +279,11 @@ class ItemCreateSerializer(_ItemFields):
         required=False,
         help_text="Creations only: what it was made with. All are used, or none (one transaction).",
     )
+
+    def validate_status(self, value: str) -> str:
+        if value not in (Item.Status.ACTIVE, Item.Status.WANTED):
+            raise serializers.ValidationError("New items are either owned (active) or wanted.")
+        return value
 
 
 class ItemUpdateSerializer(_ItemFields):

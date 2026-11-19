@@ -45,6 +45,11 @@ paths:
           type: string
         description: Search name and description
       - in: query
+        name: retired
+        schema:
+          type: boolean
+        description: Used up, broken or lost (true) / anything else (false)
+      - in: query
         name: status
         schema:
           type: string
@@ -53,11 +58,13 @@ paths:
           - broken
           - lost
           - used_up
+          - wanted
         description: |-
           * `active` - Active
           * `used_up` - Used Up
           * `broken` - Broken
           * `lost` - Lost
+          * `wanted` - Wanted
       - in: query
         name: tag
         schema:
@@ -800,6 +807,17 @@ components:
           type: string
           minLength: 1
           maxLength: 200
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusEnum'
+          description: |-
+            `active` (default) or `wanted`: on the wishlist until a purchase is recorded.
+
+            * `active` - Active
+            * `used_up` - Used Up
+            * `broken` - Broken
+            * `lost` - Lost
+            * `wanted` - Wanted
         parts:
           type: array
           items:
@@ -1461,12 +1479,14 @@ components:
       - used_up
       - broken
       - lost
+      - wanted
       type: string
       description: |-
         * `active` - Active
         * `used_up` - Used Up
         * `broken` - Broken
         * `lost` - Lost
+        * `wanted` - Wanted
     Tag:
       type: object
       properties:

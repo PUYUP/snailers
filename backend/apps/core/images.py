@@ -1,4 +1,5 @@
-"""Re-encode uploaded photos: upright, size-capped, no metadata, plus a thumbnail."""
+"""Re-encode uploaded photos: upright, square (1:1), size-capped, no metadata, plus a
+thumbnail."""
 
 import io
 from dataclasses import dataclass
@@ -18,8 +19,9 @@ class ProcessedPhoto:
 
 
 def process_photo(upload: io.IOBase | object) -> ProcessedPhoto:
-    """Rotate per EXIF, then drop all metadata (phone photos carry GPS location),
-    cap the size, and encode a full-size JPEG and a thumbnail."""
+    """Rotate per EXIF, then drop all metadata (phone photos carry GPS location), crop
+    to a centered square (every photo in the app is 1:1), cap the size, and encode a
+    full-size JPEG and a thumbnail."""
     with Image.open(upload) as source:  # type: ignore[arg-type]
         image = ImageOps.exif_transpose(source)
         image = _flatten(image)
@@ -40,9 +42,9 @@ def _flatten(image: Image.Image) -> Image.Image:
 
 
 def _fit(image: Image.Image, size: int) -> Image.Image:
-    copy = image.copy()
-    copy.thumbnail((size, size), Image.Resampling.LANCZOS)
-    return copy
+    """Centered square, at most `size` px (never upscaled)."""
+    side = min(*image.size, size)
+    return ImageOps.fit(image, (side, side), Image.Resampling.LANCZOS)
 
 
 def _jpeg(image: Image.Image, *, quality: int) -> ContentFile[bytes]:

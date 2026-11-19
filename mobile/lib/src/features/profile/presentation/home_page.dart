@@ -22,7 +22,7 @@ class HomePage extends ConsumerWidget {
     final me = ref.watch(meProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Profile'),
+        title: const Text('Settings'),
         actions: [
           IconButton(
             tooltip: 'Sign out',

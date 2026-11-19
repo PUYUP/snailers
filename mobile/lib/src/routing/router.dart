@@ -8,23 +8,28 @@ import '../features/auth/presentation/reset_password_page.dart';
 import '../features/auth/presentation/sign_in_page.dart';
 import '../features/auth/presentation/sign_up_page.dart';
 import '../features/auth/presentation/verify_email_page.dart';
-import '../features/collection/presentation/collection_page.dart';
 import '../features/collection/presentation/history_page.dart';
 import '../features/collection/presentation/item_detail_page.dart';
 import '../features/collection/presentation/item_form_page.dart';
 import '../features/collection/presentation/labels.dart';
+import '../features/collection/presentation/tabs.dart';
 import '../features/collection/presentation/use_material_page.dart';
 import '../features/profile/presentation/home_page.dart';
+import '../features/shell/app_shell.dart';
 
 abstract final class Routes {
   static const splash = '/splash';
-  static const home = '/';
+  static const materials = '/materials';
+  static const tools = '/tools';
+  static const me = '/me';
+  static const home = materials;
   static const signIn = '/sign-in';
   static const signUp = '/sign-up';
   static const verifyEmail = '/verify-email';
   static const resetPassword = '/reset-password';
   static const profile = '/profile';
-  static String newItem(KindEnum kind) => '/items/new/${kind.slug}';
+  static String newItem(KindEnum kind, {bool wishlist = false}) =>
+      '/items/new/${kind.slug}${wishlist ? '?wishlist=1' : ''}';
   static String item(String id) => '/items/$id';
   static String editItem(String id) => '/items/$id/edit';
   static String itemHistory(String id) => '/items/$id/history';
@@ -43,15 +48,31 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) => _redirect(auth.value, state.matchedLocation),
     routes: [
       GoRoute(path: Routes.splash, builder: (_, _) => const _SplashPage()),
-      GoRoute(path: Routes.home, builder: (_, _) => const CollectionPage()),
+      GoRoute(path: '/', redirect: (_, _) => Routes.home),
+      // The three tabs; everything else opens full screen above them.
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => AppShell(shell: shell),
+        branches: [
+          for (final (path, tab) in const [
+            (Routes.materials, MaterialsTab()),
+            (Routes.tools, ToolsTab()),
+            (Routes.me, MeTab()),
+          ])
+            StatefulShellBranch(
+              routes: [GoRoute(path: path, builder: (_, _) => tab)],
+            ),
+        ],
+      ),
       GoRoute(path: Routes.profile, builder: (_, _) => const HomePage()),
       // `new/…` before `:id`, so "new" isn't taken for an id.
       GoRoute(
         path: '/items/new/:kind',
         redirect: (_, state) =>
             KindLabels.fromSlug(state.pathParameters['kind']!) == null ? Routes.home : null,
-        builder: (_, state) =>
-            ItemFormPage.create(kind: KindLabels.fromSlug(state.pathParameters['kind']!)!),
+        builder: (_, state) => ItemFormPage.create(
+          kind: KindLabels.fromSlug(state.pathParameters['kind']!)!,
+          wishlist: state.uri.queryParameters['wishlist'] == '1',
+        ),
       ),
       GoRoute(
         path: '/items/:id',

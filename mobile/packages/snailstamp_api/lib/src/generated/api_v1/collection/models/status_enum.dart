@@ -4,7 +4,8 @@ enum StatusEnumValue {
   active("active"),
   usedUp("used_up"),
   broken("broken"),
-  lost("lost");
+  lost("lost"),
+  wanted("wanted");
 
   const StatusEnumValue(this.value);
   final String value;
@@ -16,6 +17,7 @@ sealed class StatusEnum {
   static const usedUp = StatusEnumKnown(StatusEnumValue.usedUp);
   static const broken = StatusEnumKnown(StatusEnumValue.broken);
   static const lost = StatusEnumKnown(StatusEnumValue.lost);
+  static const wanted = StatusEnumKnown(StatusEnumValue.wanted);
   factory StatusEnum.fromJson(Object? json) {
     if (!(json is String)) {
       throw ArgumentError.value(json, "StatusEnum");

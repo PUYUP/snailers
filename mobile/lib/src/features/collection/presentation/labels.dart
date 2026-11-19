@@ -59,6 +59,7 @@ extension StatusLabels on StatusEnum {
     StatusEnumKnown(value: StatusEnumValue.usedUp) => 'Used up',
     StatusEnumKnown(value: StatusEnumValue.broken) => 'Broken',
     StatusEnumKnown(value: StatusEnumValue.lost) => 'Lost',
+    StatusEnumKnown(value: StatusEnumValue.wanted) => 'Wishlist',
     StatusEnumUnknown(:final rawValue) => rawValue,
   };
 }

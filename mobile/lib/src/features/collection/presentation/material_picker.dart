@@ -29,7 +29,7 @@ class _MaterialPickerListState extends ConsumerState<MaterialPickerList> {
 
   @override
   Widget build(BuildContext context) {
-    final ItemQuery query = (kind: null, tag: null, search: _search);
+    final query = const ItemQuery(status: StatusEnum.active).searching(_search);
     final items = ref.watch(itemsProvider(query));
     final theme = Theme.of(context);
     return Column(

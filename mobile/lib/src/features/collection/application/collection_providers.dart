@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:snailstamp_api/api_v1.dart';
@@ -9,10 +10,51 @@ final collectionApiProvider = Provider<CollectionClient>(
   (ref) => ref.watch(snailstampApiProvider).collection,
 );
 
-/// Which items the collection screen shows. A record, so equal filters share a provider.
-typedef ItemQuery = ({KindEnum? kind, String? tag, String? search});
+/// Which items a list shows. Equal queries share one provider (and its cache).
+@immutable
+class ItemQuery {
+  const ItemQuery({this.kind, this.status, this.retired, this.archived, this.tag, this.search});
 
-const ItemQuery allItems = (kind: null, tag: null, search: null);
+  final KindEnum? kind;
+  final StatusEnum? status;
+
+  /// Used up, broken or lost.
+  final bool? retired;
+
+  /// null: only items that aren't archived (the server's default).
+  final bool? archived;
+  final String? tag;
+  final String? search;
+
+  /// Same filters, with typed text: "#washi" filters by hashtag, anything else searches.
+  ItemQuery searching(String? text) {
+    final trimmed = text?.trim() ?? '';
+    final isTag = trimmed.startsWith('#') && trimmed.length > 1;
+    return ItemQuery(
+      kind: kind,
+      status: status,
+      retired: retired,
+      archived: archived,
+      tag: isTag ? trimmed.substring(1) : null,
+      search: trimmed.isEmpty || isTag ? null : trimmed,
+    );
+  }
+
+  bool get isSearching => tag != null || search != null;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ItemQuery &&
+      other.kind == kind &&
+      other.status == status &&
+      other.retired == retired &&
+      other.archived == archived &&
+      other.tag == tag &&
+      other.search == search;
+
+  @override
+  int get hashCode => Object.hash(kind, status, retired, archived, tag, search);
+}
 
 class ItemList {
   const ItemList(this.items, {this.nextCursor, this.loadingMore = false});
@@ -51,6 +93,12 @@ class ItemsController extends AsyncNotifier<ItemList> {
             null => null,
             final kind => CollectionItemsListKind.fromJson(kind.toJson()),
           },
+          status: switch (query.status) {
+            null => null,
+            final status => CollectionItemsListStatus.fromJson(status.toJson()),
+          },
+          retired: query.retired,
+          archived: query.archived,
           tag: query.tag,
           q: query.search,
         );

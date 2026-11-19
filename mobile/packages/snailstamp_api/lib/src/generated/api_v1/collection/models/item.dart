@@ -24,6 +24,7 @@ class Item {
     /// * `used_up` - Used Up
     /// * `broken` - Broken
     /// * `lost` - Lost
+    /// * `wanted` - Wanted
     required this.status,
 
     /// * `private` - Private
@@ -99,6 +100,7 @@ class Item {
   /// * `used_up` - Used Up
   /// * `broken` - Broken
   /// * `lost` - Lost
+  /// * `wanted` - Wanted
   final StatusEnum status;
 
   /// * `private` - Private

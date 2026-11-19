@@ -67,10 +67,14 @@ class CollectionClient {
     /// Search name and description
     String? q,
 
+    /// Used up, broken or lost (true) / anything else (false)
+    bool? retired,
+
     /// * `active` - Active
     /// * `used_up` - Used Up
     /// * `broken` - Broken
     /// * `lost` - Lost
+    /// * `wanted` - Wanted
     models.CollectionItemsListStatus? status,
 
     /// Hashtag, with or without '#'
@@ -97,6 +101,7 @@ class CollectionClient {
         if (kind != null) "kind": kind.toJson(),
         if (pageSize != null) "page_size": pageSize,
         if (q != null) "q": q,
+        if (retired != null) "retired": retired,
         if (status != null) "status": status.toJson(),
         if (tag != null) "tag": tag,
         if (visibility != null) "visibility": visibility.toJson(),

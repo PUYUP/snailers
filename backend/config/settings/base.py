@@ -243,6 +243,10 @@ SPECTACULAR_SETTINGS = {
     "COMPONENT_NO_READ_ONLY_REQUIRED": False,
     "ENUM_ADD_EXPLICIT_BLANK_NULL_CHOICE": False,
     "SORT_OPERATIONS": True,
+    # Stable enum names in the generated clients when several fields share a name.
+    "ENUM_NAME_OVERRIDES": {
+        "KindEnum": "apps.collection.models.Item.Kind",
+    },
     "POSTPROCESSING_HOOKS": [
         "drf_spectacular.hooks.postprocess_schema_enums",
         "apps.core.api.schema.mark_response_fields_required",

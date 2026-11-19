@@ -342,16 +342,16 @@ def upload(client, item, file=None, caption="") -> dict[str, Any]:
 
 
 @pytest.mark.django_db
-def test_photos_are_stripped_resized_and_renamed(client, journal):
+def test_photos_are_stripped_squared_and_renamed(client, journal):
     upload(client, journal, jpeg_with_gps())
     photo = ItemPhoto.objects.get(item_id=journal["id"])
 
     assert "IMG_1234" not in (photo.image.name or "")  # random name, nothing from the phone
     with Image.open(photo.image) as full:
-        assert max(full.size) == 2400
+        assert full.size == (2000, 2000)  # centered square, never upscaled
         assert not full.getexif()  # GPS and everything else gone
     with Image.open(photo.thumbnail) as thumb:
-        assert max(thumb.size) == 640
+        assert thumb.size == (640, 640)
 
 
 @pytest.mark.django_db
@@ -592,3 +592,41 @@ def test_only_creations_take_materials_and_only_your_own(client, sheet):
     )
     assert response.status_code == 400
     assert response.json()["materials"] == ["One of the materials doesn't exist."]
+
+
+# ------------------------------------------------------------------- wishlist ----
+
+
+@pytest.mark.django_db
+def test_wishlist_items_become_owned_when_bought(client, journal):
+    wanted = post(
+        client, "/items/", {"kind": "consumable", "name": "Washi emas", "status": "wanted"}
+    )
+    assert wanted["status"] == "wanted"
+    use(client, journal, wanted, quantity=1, status=400)  # not owned yet
+
+    post(client, f"/items/{wanted['id']}/lots/", {"units": 2, "place": "Toko B"})
+    bought = get(client, f"/items/{wanted['id']}/")
+    assert bought["status"] == "active"
+    assert stock(client, wanted) == {"": 2}
+    change = next(e for e in history(client, wanted) if e["type"] == "updated")
+    assert change["payload"]["changes"]["status"] == {"old": "wanted", "new": "active"}
+
+
+@pytest.mark.django_db
+def test_list_filters_by_state(client, sheet):
+    pen = post(client, "/items/", {"kind": "durable", "name": "Pena"})
+    client.patch(f"{API}/items/{pen['id']}/", {"status": "broken"}, format="json")
+    post(client, "/items/", {"kind": "consumable", "name": "Ingin", "status": "wanted"})
+
+    def names(query: str) -> list[str]:
+        return sorted(i["name"] for i in get(client, f"/items/?{query}")["results"])
+
+    assert names("status=wanted") == ["Ingin"]
+    assert names("retired=true") == ["Pena"]
+    assert names("kind=consumable&status=active") == ["Kucing & Kawan"]
+
+
+@pytest.mark.django_db
+def test_creations_are_never_wanted(client):
+    post(client, "/items/", {"kind": "creation", "name": "x", "status": "wanted"}, 400)

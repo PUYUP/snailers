@@ -4,10 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:snailstamp/src/features/collection/application/collection_providers.dart';
-import 'package:snailstamp/src/features/collection/presentation/collection_page.dart';
+import 'package:snailstamp/src/features/collection/presentation/collection_widgets.dart';
 import 'package:snailstamp/src/features/collection/presentation/item_detail_page.dart';
 import 'package:snailstamp/src/features/collection/presentation/item_form_page.dart';
 import 'package:snailstamp/src/features/collection/presentation/labels.dart';
+import 'package:snailstamp/src/features/collection/presentation/tabs.dart';
 import 'package:snailstamp/src/theme/app_theme.dart';
 import 'package:snailstamp_api/api_v1.dart';
 
@@ -89,38 +90,64 @@ void main() {
           itemJson(id: journalId, kind: 'creation', name: 'Tuesday night'),
         ],
       );
-      await pump(tester, api, const CollectionPage());
+      await pump(tester, api, const MaterialsTab());
 
       expect(find.text('Cat 5 · Dog 10'), findsOneWidget);
-      expect(find.text('Used up'), findsOneWidget);
-      expect(find.text('Creation'), findsOneWidget);
+      Finder onCard(String text) =>
+          find.descendant(of: find.byType(ItemCard), matching: find.text(text));
+      expect(onCard('Used up'), findsOneWidget);
+      expect(onCard('Creation'), findsOneWidget);
     });
 
-    testWidgets('an empty collection invites you to start', (tester) async {
-      await pump(tester, emptyCollection(), const CollectionPage());
-      expect(find.text('Your collection starts here'), findsOneWidget);
+    testWidgets('an empty tab says what belongs in it', (tester) async {
+      await pump(tester, emptyCollection(), const MaterialsTab());
+      expect(find.text('No materials yet'), findsOneWidget);
+      await pump(tester, emptyCollection(), const ToolsTab());
+      expect(find.text('No tools yet'), findsOneWidget);
     });
 
-    testWidgets('kind chips filter on the server', (tester) async {
+    testWidgets('segments ask the server for their slice', (tester) async {
       final api = emptyCollection();
-      await pump(tester, api, const CollectionPage());
-
-      final creations = find.widgetWithText(ChoiceChip, 'Creations');
-      await tester.ensureVisible(creations);
-      await tester.pumpAndSettle();
-      await tester.tap(creations);
+      await pump(tester, api, const MaterialsTab());
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Wishlist'));
       await tester.pumpAndSettle();
 
       verify(
         () => api.collectionItemsList(
           cursor: any(named: 'cursor'),
           pageSize: any(named: 'pageSize'),
-          kind: CollectionItemsListKind.creation,
+          kind: CollectionItemsListKind.consumable,
+          status: CollectionItemsListStatus.wanted,
+          retired: any(named: 'retired'),
+          archived: any(named: 'archived'),
           tag: any(named: 'tag'),
           q: any(named: 'q'),
         ),
       ).called(1);
-      expect(find.text('Nothing matches'), findsOneWidget);
+      expect(find.text('Your wishlist is empty'), findsOneWidget);
+    });
+
+    testWidgets('a hashtag typed in search filters by tag', (tester) async {
+      final api = emptyCollection();
+      await pump(tester, api, const ToolsTab());
+      await tester.tap(find.byTooltip('Search'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('tab-search')), '#washi');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+
+      verify(
+        () => api.collectionItemsList(
+          cursor: any(named: 'cursor'),
+          pageSize: any(named: 'pageSize'),
+          kind: CollectionItemsListKind.durable,
+          status: CollectionItemsListStatus.active,
+          retired: any(named: 'retired'),
+          archived: any(named: 'archived'),
+          tag: 'washi',
+          q: null,
+        ),
+      ).called(1);
     });
   });
 
@@ -342,10 +369,7 @@ void main() {
       final router = GoRouter(
         routes: [
           GoRoute(path: '/', builder: (_, _) => home),
-          GoRoute(
-            path: '/items/new/:kind',
-            builder: (_, state) => Text('new ${state.pathParameters['kind']}'),
-          ),
+          GoRoute(path: '/items/new/:kind', builder: (_, state) => Text(state.uri.toString())),
           GoRoute(path: '/items/:id', builder: (_, _) => const Text('detail')),
         ],
       );
@@ -359,16 +383,25 @@ void main() {
       return router;
     }
 
-    testWidgets('the add button asks what kind of item', (tester) async {
-      await pumpRouter(tester, emptyCollection(), const CollectionPage());
-      await tester.tap(find.byTooltip('Add to collection'));
+    testWidgets('each tab adds its own kind; the wishlist adds wanted items', (tester) async {
+      await pumpRouter(tester, emptyCollection(), const MaterialsTab());
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Wishlist'));
       await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Add material'));
+      await tester.pumpAndSettle();
+      expect(find.text('/items/new/material?wishlist=1'), findsOneWidget);
+    });
 
-      expect(find.text('Material'), findsOneWidget);
-      expect(find.text('Tool'), findsOneWidget);
-      await tester.tap(find.text('Creation'));
+    testWidgets('a wishlist item offers to record its purchase', (tester) async {
+      final api = emptyCollection();
+      when(() => api.collectionItemsRetrieve(id: sheetId))
+          .thenAnswer((_) async => ItemDetail.fromJson(detailJson({...sheet, 'status': 'wanted'})));
+      await pump(tester, api, const ItemDetailPage(itemId: sheetId));
+      expect(find.text('MATERIAL · WISHLIST'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'I bought it'));
       await tester.pumpAndSettle();
-      expect(find.text('new creation'), findsOneWidget);
+      expect(find.text('Add purchase'), findsOneWidget);
+      expect(find.text('In stock'), findsNothing);
     });
 
     testWidgets('a creation is saved with the materials and tools it used', (tester) async {

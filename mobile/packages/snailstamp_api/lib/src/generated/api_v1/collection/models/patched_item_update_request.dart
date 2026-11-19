@@ -25,6 +25,7 @@ class PatchedItemUpdateRequest {
     /// * `used_up` - Used Up
     /// * `broken` - Broken
     /// * `lost` - Lost
+    /// * `wanted` - Wanted
     this.status,
     this.archived,
     this.additionalProperties = const {},
@@ -77,6 +78,7 @@ class PatchedItemUpdateRequest {
   /// * `used_up` - Used Up
   /// * `broken` - Broken
   /// * `lost` - Lost
+  /// * `wanted` - Wanted
   final StatusEnum? status;
 
   final bool? archived;

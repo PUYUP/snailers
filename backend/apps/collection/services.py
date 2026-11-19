@@ -73,6 +73,11 @@ def create_item(
     """`materials` (creations only): [{material, part?, quantity?, note?, id?}], used in
     the same transaction: if one can't be used (e.g. not enough left), nothing is saved."""
     parts, materials = list(parts), list(materials)
+    if (
+        kind == Item.Kind.CREATION
+        and fields.get("status", Item.Status.ACTIVE) != Item.Status.ACTIVE
+    ):
+        raise ValidationError({"status": ["A creation can't be on a wishlist."]})
     if kind != Item.Kind.CONSUMABLE and parts:
         raise ValidationError({"parts": ["Only consumable items can be broken down into parts."]})
     if kind != Item.Kind.CREATION and materials:
@@ -190,6 +195,9 @@ def add_lot(
 ) -> Lot:
     if item.kind == Item.Kind.CREATION:
         raise ValidationError("Creations are made, not bought.")
+    if item.status == Item.Status.WANTED:  # bought from the wishlist: now it's owned
+        update_item(item, actor, status=Item.Status.ACTIVE, occurred_at=occurred_at)
+        item.status = Item.Status.ACTIVE
     lot = Lot(item=item, units=units, **fields)
     if id is not None:
         lot.id = id

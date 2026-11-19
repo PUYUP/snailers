@@ -4,6 +4,7 @@ import 'item_part_input_request.dart';
 import 'kind_enum.dart';
 import 'material_input_request.dart';
 import 'shared_acquisition_fields_enum.dart';
+import 'status_enum.dart';
 import 'visibility_enum.dart';
 
 class ItemCreateRequest {
@@ -31,6 +32,15 @@ class ItemCreateRequest {
     required this.kind,
     required this.name,
 
+    /// `active` (default) or `wanted`: on the wishlist until a purchase is recorded.
+    ///
+    /// * `active` - Active
+    /// * `used_up` - Used Up
+    /// * `broken` - Broken
+    /// * `lost` - Lost
+    /// * `wanted` - Wanted
+    this.status,
+
     /// What one unit contains (consumables only); omit for a single part.
     this.parts,
 
@@ -57,6 +67,7 @@ class ItemCreateRequest {
     id: json.containsKey("id") ? json["id"] as String : null,
     kind: KindEnum.fromJson(json["kind"]),
     name: json["name"] as String,
+    status: json.containsKey("status") ? StatusEnum.fromJson(json["status"]) : null,
     parts: json.containsKey("parts")
         ? (json["parts"] as List<Object?>)
               .map((item) => ItemPartInputRequest.fromJson(item as Map<String, Object?>))
@@ -100,6 +111,15 @@ class ItemCreateRequest {
 
   final String name;
 
+  /// `active` (default) or `wanted`: on the wishlist until a purchase is recorded.
+  ///
+  /// * `active` - Active
+  /// * `used_up` - Used Up
+  /// * `broken` - Broken
+  /// * `lost` - Lost
+  /// * `wanted` - Wanted
+  final StatusEnum? status;
+
   /// What one unit contains (consumables only); omit for a single part.
   final List<ItemPartInputRequest>? parts;
 
@@ -116,6 +136,7 @@ class ItemCreateRequest {
     "id",
     "kind",
     "name",
+    "status",
     "parts",
     "materials",
   };
@@ -137,6 +158,7 @@ class ItemCreateRequest {
     if (this.id != null) "id": this.id,
     "kind": this.kind.toJson(),
     "name": this.name,
+    if (this.status != null) "status": this.status?.toJson(),
     if (this.parts != null) "parts": this.parts?.map((item) => item.toJson()).toList(),
     if (this.materials != null) "materials": this.materials?.map((item) => item.toJson()).toList(),
   };

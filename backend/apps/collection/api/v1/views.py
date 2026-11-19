@@ -86,6 +86,9 @@ class ItemFilter(django_filters.FilterSet):
     archived = django_filters.BooleanFilter(
         method="by_archived", label="Archived items (default: only unarchived)"
     )
+    retired = django_filters.BooleanFilter(
+        method="by_retired", label="Used up, broken or lost (true) / anything else (false)"
+    )
 
     class Meta:
         model = Item
@@ -99,6 +102,10 @@ class ItemFilter(django_filters.FilterSet):
 
     def by_archived(self, queryset: QuerySet[Item], name: str, value: bool) -> QuerySet[Item]:
         return queryset.filter(archived_at__isnull=not value)
+
+    def by_retired(self, queryset: QuerySet[Item], name: str, value: bool) -> QuerySet[Item]:
+        retired = Q(status__in=Item.RETIRED)
+        return queryset.filter(retired if value else ~retired)
 
     @property
     def qs(self) -> QuerySet[Item]:

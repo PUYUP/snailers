@@ -44,6 +44,9 @@ class Item(PublicModel):
         USED_UP = "used_up"
         BROKEN = "broken"
         LOST = "lost"
+        WANTED = "wanted"  # on the wishlist: not owned yet; recording a purchase makes it active
+
+    RETIRED = (Status.USED_UP, Status.BROKEN, Status.LOST)
 
     class Visibility(models.TextChoices):
         PRIVATE = "private"

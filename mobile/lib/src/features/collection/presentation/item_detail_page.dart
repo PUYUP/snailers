@@ -66,6 +66,7 @@ class _ItemBody extends ConsumerWidget {
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     final isCreation = item.kind == KindEnum.creation;
+    final wanted = item.status == StatusEnum.wanted;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 0, 24, 64),
@@ -91,7 +92,20 @@ class _ItemBody extends ConsumerWidget {
           Text(item.tags.map((t) => '#$t').join('  '), style: muted),
         ],
         if (item.shareUrl case final url?) _ShareRow(visibility: item.visibility, url: url),
-        if (item.kind == KindEnum.consumable) _Stock(item: item),
+        if (wanted) ...[
+          const SizedBox(height: 32),
+          PrimaryButton(
+            label: 'I bought it',
+            onPressed: () => _sheet(context, _PurchaseSheet(item: item)),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Record the purchase and it moves from your wishlist to your stock.',
+            textAlign: TextAlign.center,
+            style: muted,
+          ),
+        ],
+        if (item.kind == KindEnum.consumable && !wanted) _Stock(item: item),
         if (item.kind == KindEnum.durable) ...[
           const SectionHeader('Use'),
           Text(
@@ -100,8 +114,8 @@ class _ItemBody extends ConsumerWidget {
           ),
         ],
         if (isCreation) _Materials(item: item),
-        _UsedIn(item: item),
-        if (!isCreation) _Purchases(item: item),
+        if (!wanted) _UsedIn(item: item),
+        if (!isCreation && !wanted) _Purchases(item: item),
       ],
     );
   }

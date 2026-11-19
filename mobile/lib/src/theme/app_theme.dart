@@ -122,6 +122,23 @@ abstract final class AppTheme {
         elevation: 0,
       ),
       listTileTheme: const ListTileThemeData(contentPadding: EdgeInsets.zero),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: p.paper,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: Colors.transparent,
+        elevation: 0,
+        height: 64,
+        labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            size: 24,
+            color: states.contains(WidgetState.selected) ? p.ink : p.graphite,
+          ),
+        ),
+        labelTextStyle: WidgetStatePropertyAll(
+          TextStyle(fontSize: 11, letterSpacing: 0.6, color: p.ink, fontWeight: FontWeight.w500),
+        ),
+      ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: p.ink,
         foregroundColor: p.paper,
