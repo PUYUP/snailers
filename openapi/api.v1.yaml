@@ -1,0 +1,75 @@
+openapi: 3.0.3
+info:
+  title: snailstamp API
+  version: v1
+  description: Domain REST API. Authentication flows (signup, login, token refresh)
+    live in the separate allauth headless spec (`openapi/auth.yaml`).
+paths:
+  /api/v1/users/me/:
+    get:
+      operationId: users_me_retrieve
+      description: The authenticated user's own profile.
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    patch:
+      operationId: users_me_partial_update
+      description: The authenticated user's own profile.
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUserRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+components:
+  schemas:
+    PatchedUserRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 150
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        name:
+          type: string
+          maxLength: 150
+        date_joined:
+          type: string
+          format: date-time
+      required:
+      - date_joined
+      - email
+      - id
+      - name
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token issued by the allauth headless login/refresh endpoints.

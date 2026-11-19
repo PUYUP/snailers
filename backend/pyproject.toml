@@ -1,0 +1,82 @@
+[project]
+name = "snailstamp-backend"
+version = "0.1.0"
+description = "snailstamp REST API (Django + DRF + django-allauth headless)"
+requires-python = ">=3.14"
+dependencies = [
+    "celery[redis]>=5.7",
+    "cryptography>=50.0.2",
+    "django>=6.1.3,<6.2",
+    "django-allauth[socialaccount]>=65.22",
+    "django-cors-headers>=4.9",
+    "django-environ>=0.14",
+    "django-filter>=26.2",
+    "djangorestframework>=3.18",
+    "drf-spectacular>=0.30",
+    "gunicorn>=27",
+    "psycopg[binary,pool]>=3.3",
+    "pyjwt>=2.15.1",
+    "pyyaml>=6.0.3",
+    "sentry-sdk[django]>=2.75",
+    "whitenoise>=6.12",
+]
+
+[dependency-groups]
+dev = [
+    "django-stubs[compatible-mypy]>=6.1",
+    "djangorestframework-stubs>=3.18.2",
+    "factory-boy>=3.3.3",
+    "mypy>=2.4",
+    "pre-commit>=4.7.0",
+    "pytest>=8",
+    "pytest-cov>=7.1.0",
+    "pytest-django>=4.14",
+    "pytest-xdist>=3.8.0",
+    "ruff>=0.17",
+    "watchfiles>=1.3.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+extend-exclude = ["**/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "DJ", "S", "C4", "SIM", "RUF", "PT", "N"]
+ignore = ["RUF012"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]
+"config/settings/*" = ["F405", "F403"]
+"scripts/**" = ["S603"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["apps", "config"]
+
+[tool.mypy]
+python_version = "3.14"
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+strict_optional = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+check_untyped_defs = true
+ignore_missing_imports = true
+exclude = ["migrations/"]
+
+[tool.django-stubs]
+django_settings_module = "config.settings.test"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+addopts = "-ra --strict-markers --reuse-db"
+testpaths = ["tests"]
+filterwarnings = ["error::RuntimeWarning"]
+
+[tool.coverage.run]
+source = ["apps", "config"]
+omit = ["*/migrations/*", "config/wsgi.py", "config/asgi.py", "config/settings/local.py"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+skip_covered = true

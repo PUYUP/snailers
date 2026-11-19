@@ -1,0 +1,27 @@
+# Production
+
+**Cara deploy backend: lihat [deployment.md](deployment.md).** Ringkasnya, CI mem-build
+image dari `backend/` saja, push ke GHCR, lalu server cukup `pull`. Server tidak menyimpan kode sumber;
+isinya hanya `compose.yaml`, `Caddyfile`, `deploy.sh`, dan `.env`. Perubahan yang hanya menyentuh
+`mobile/` tidak memicu deploy backend.
+
+Image: `backend/Dockerfile` (multi-stage, non-root, gunicorn gthread, static via whitenoise).
+`DJANGO_SETTINGS_MODULE=config.settings.production` adalah default di image.
+
+| Topik | Yang sudah ada | Yang perlu disiapkan saat deploy |
+|---|---|---|
+| Secrets | Semua dari env var; production menolak start tanpa `DJANGO_ALLOWED_HOSTS` | `DJANGO_SECRET_KEY`, `JWT_PRIVATE_KEY` (`make jwt-key`) dari secret manager |
+| Database | `CONN_MAX_AGE` + health checks, opsi `DB_POOL`, `DB_PGBOUNCER=true` untuk PgBouncer transaction mode | PgBouncer di depan Postgres saat replika API banyak |
+| Migrasi | `deploy.sh` menjalankan `migrate` sekali sebelum rollout | Migrasi harus backward compatible (expand → contract) |
+| Probes | `/healthz` (liveness), `/readyz` (DB + cache); dijawab sebelum validasi `ALLOWED_HOSTS` dan redirect HTTPS | — |
+| Async | Celery (acks_late, prefetch 1); email production selalu lewat Celery dengan retry | Jalankan service `worker` (+ `beat` bila ada jadwal) |
+| Keamanan | HSTS, SSL redirect, secure cookies, admin di `DJANGO_ADMIN_URL` | TLS di load balancer yang meneruskan `X-Forwarded-Proto` |
+| Observability | Log JSON satu baris per event, Sentry (`SENTRY_DSN`) | Agregator log; atur sample rate tracing |
+| Rate limit | DRF throttle (anon/user, di Redis) + rate limit allauth | Sesuaikan `THROTTLE_*` |
+| Media upload | `FileSystemStorage` | Ganti ke S3/GCS (django-storages) sebelum ada upload user |
+
+## Sebelum rilis pertama mobile
+
+- Bundle/application ID saat ini `com.snailstamp.snailstamp`. Ganti sekarang kalau perlu, karena
+  setelah terbit di store ID ini tidak bisa diubah.
+- Isi `mobile/env/staging.json` dan `prod.json` (salin dari `*.example.json`) dengan URL HTTPS asli.

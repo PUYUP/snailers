@@ -1,0 +1,10 @@
+# Dokumentasi snailstamp
+
+| Dokumen | Isi |
+|---|---|
+| [getting-started.md](getting-started.md) | Prasyarat, quick start, tips dev lokal (Mailpit, Android, port) |
+| [project-structure.md](project-structure.md) | Struktur monorepo dan peran tiap folder |
+| [api-contract.md](api-contract.md) | Sinkronisasi backend ↔ mobile, aturan kontrak API, versioning, memakai client Dart |
+| [auth.md](auth.md) | django-allauth headless + JWT, dan alur token di Flutter |
+| [production.md](production.md) | Kesiapan production (secrets, DB, probes, async, keamanan, dll.) dan checklist rilis mobile |
+| [deployment.md](deployment.md) | Cara deploy backend: CI → GHCR → server, setup server, rollback, scaling |

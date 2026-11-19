@@ -1,0 +1,5 @@
+# Most of this package is generated (swagger_parser owns its style), so only the
+# analyzer's default errors/warnings apply here - not the app's lint rules.
+analyzer:
+  errors:
+    unused_import: error

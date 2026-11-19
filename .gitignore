@@ -1,0 +1,28 @@
+# OS / editors
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+*.swp
+
+# Env files (commit only the examples)
+.env
+.env.*
+!.env.example
+mobile/env/*.json
+!mobile/env/*.example.json
+
+# Server-side state written by backend/deploy/deploy.sh
+.release.env
+.previous.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.coverage
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

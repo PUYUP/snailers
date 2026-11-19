@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: "3.50.0"
+
+jobs:
+  backend:
+    uses: ./.github/workflows/backend-checks.yml
+
+  mobile:
+    name: Mobile (client drift, analyze, tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Generated Dart client matches openapi/
+        working-directory: mobile/packages/snailstamp_api
+        run: |
+          dart pub get
+          dart run swagger_parser --check
+          dart analyze
+          dart test
+      - name: App
+        working-directory: mobile
+        run: |
+          flutter pub get
+          dart format --line-length 100 --output=none --set-exit-if-changed lib test
+          flutter analyze
+          flutter test
+
+  api-breaking-changes:
+    # Old app versions stay installed for months: a breaking API change must be a
+    # conscious decision (new /api/v2 or a deprecation window), never an accident.
+    name: API breaking-change check
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # Each published API version (and the auth spec, which changes on allauth upgrades)
+      # is compared with the base branch. Adding a new version is fine; breaking or
+      # removing an existing one fails.
+      - name: Compare every published spec with the base branch
+        env:
+          BASE: origin/${{ github.base_ref }}
+          OASDIFF: docker run --rm -v ${{ github.workspace }}:/w -w /w tufin/oasdiff:v1.39.0
+        run: |
+          mkdir -p .oasdiff
+          status=0
+          for name in $(git ls-tree --name-only "$BASE" openapi/ | xargs -n1 basename); do
+            if [[ ! -f "openapi/$name" ]]; then
+              echo "::error file=openapi/$name::$name was removed. Installed app builds still call it; retire a version only after its apps are force-upgraded."
+              status=1; continue
+            fi
+            git show "$BASE:openapi/$name" > ".oasdiff/$name"
+            echo "::group::$name"
+            $OASDIFF breaking ".oasdiff/$name" "openapi/$name" --fail-on ERR --format githubactions || status=1
+            echo "::endgroup::"
+          done
+          exit $status

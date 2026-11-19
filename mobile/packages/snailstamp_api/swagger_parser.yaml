@@ -1,0 +1,29 @@
+# Generates lib/src/generated/{api,auth} from the specs exported by the backend.
+# Run from the repo root: `make client` (or `make sync` to also re-export the specs).
+output_directory: lib/src/generated
+generation:
+  http_client: dio          # plain Dio methods: no build_runner step
+  serializer: plain         # hand-rolled codecs: no build_runner step
+  # Forward compatibility: an older app build must not crash when the backend adds
+  # a new enum value / union variant. Unknown values are preserved, not rejected.
+  unknown_enum_values: preserve
+  unknown_discriminator_values: preserve
+  unmatched_union_values: preserve
+  generate_docs: true
+  page_width: 100
+inputs:
+  # One input per REST API version (backend: config/api_urls.py VERSIONS). A backend
+  # test fails if a version is missing here. New version: copy this block, then add
+  # lib/api_<version>.dart exporting it.
+  api_v1:
+    schema_path: ../../../openapi/api.v1.yaml
+    output_directory: lib/src/generated/api_v1
+    generation:
+      root_api_class_name: SnailstampApiV1
+  auth:
+    schema_path: ../../../openapi/auth.yaml
+    output_directory: lib/src/generated/auth
+    generation:
+      root_api_class_name: AuthApi
+      # allauth answers pending flows (e.g. verify email) with 401 + a typed body.
+      response_mode: all_statuses

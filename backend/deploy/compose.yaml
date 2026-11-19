@@ -1,0 +1,120 @@
+# Production stack for the snailstamp backend.
+#
+# This directory is ALL the server needs: compose.yaml, Caddyfile, deploy.sh, .env.
+# No source code, no build: images are built by CI and pulled from the registry.
+#
+#   ./deploy.sh deploy <image-tag>      pull, migrate, start (see deploy.sh)
+#
+# Datastores: point DATABASE_URL / REDIS_URL at managed services (recommended at scale),
+# or run them on this host with `COMPOSE_PROFILES=datastores` in .env.
+name: snailstamp-backend # distinct from the dev stack (root compose) on the same machine
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "20m", max-file: "5" } # never fill the disk with logs
+
+x-app: &app
+  image: ${IMAGE:?set IMAGE in .env}:${IMAGE_TAG:?run via deploy.sh or set IMAGE_TAG}
+  env_file: .env
+  restart: unless-stopped
+  logging: *logging
+  networks: [internal]
+  depends_on:
+    postgres: { condition: service_healthy, required: false }
+    redis: { condition: service_healthy, required: false }
+
+services:
+  api:
+    <<: *app
+    environment:
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-4}
+    # Not published: only reachable through Caddy on the internal network.
+    expose: ["8000"]
+    deploy:
+      replicas: ${API_REPLICAS:-2}
+
+  worker:
+    <<: *app
+    command: ["celery", "-A", "config", "worker", "-l", "info", "--concurrency", "${CELERY_CONCURRENCY:-4}"]
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping -d celery@$$HOSTNAME --timeout 5 || exit 1"]
+      interval: 60s
+      timeout: 15s
+      start_period: 30s
+
+  beat:
+    <<: *app
+    # Exactly ONE beat per deployment, or scheduled tasks run multiple times.
+    command: ["celery", "-A", "config", "beat", "-l", "info", "--schedule", "/tmp/celerybeat-schedule"]
+    healthcheck: { disable: true }
+    deploy:
+      replicas: 1
+
+  migrate:
+    <<: *app
+    command: ["python", "manage.py", "migrate", "--noinput"]
+    restart: "no"
+    healthcheck: { disable: true }
+    profiles: [tools] # only via `docker compose run --rm migrate`
+
+  caddy:
+    image: caddy:2.11-alpine
+    restart: unless-stopped
+    logging: *logging
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp" # HTTP/3
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN in .env}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env (certificate expiry notices)}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data # TLS certificates: must persist
+      - caddy_config:/config
+    networks: [internal]
+    depends_on: [api]
+
+  # ---- optional self-hosted datastores (COMPOSE_PROFILES=datastores) ----
+  postgres:
+    image: postgres:18-alpine
+    profiles: [datastores]
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-snailstamp}
+      POSTGRES_USER: ${POSTGRES_USER:-snailstamp}
+      # Not `:?` - compose would demand it even when this profile is off (managed DB).
+      # The postgres image itself refuses to initialise without a password.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    volumes: [pgdata:/var/lib/postgresql]
+    networks: [internal]
+    shm_size: 256mb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:8-alpine
+    profiles: [datastores]
+    restart: unless-stopped
+    logging: *logging
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes: [redisdata:/data]
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+networks:
+  internal:
+
+volumes:
+  caddy_data:
+  caddy_config:
+  pgdata:
+  redisdata:

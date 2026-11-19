@@ -1,0 +1,108 @@
+# snailstamp monorepo task runner. `make help` lists everything.
+SHELL := /bin/bash
+.DEFAULT_GOAL := help
+
+BACKEND  := backend
+MOBILE   := mobile
+API_PKG  := $(MOBILE)/packages/snailstamp_api
+OPENAPI  := openapi
+MANAGE   := cd $(BACKEND) && uv run python manage.py
+# Specs are always exported with the deterministic test settings (no DEBUG-only
+# auth classes etc.), so every machine and CI produce byte-identical files.
+SPEC_MANAGE := cd $(BACKEND) && DJANGO_SETTINGS_MODULE=config.settings.test uv run python manage.py
+FLUTTER_ENV ?= dev
+
+.PHONY: help
+help: ## Show this help
+	@grep -E '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
+
+# ---------------------------------------------------------------- setup ----
+.PHONY: setup
+setup: ## First-time setup: deps, .env files, git hooks
+	cd $(BACKEND) && uv sync
+	cd $(BACKEND) && uv run python scripts/bootstrap_env.py
+	@test -f $(MOBILE)/env/dev.json || cp $(MOBILE)/env/dev.example.json $(MOBILE)/env/dev.json
+	cd $(API_PKG) && dart pub get
+	cd $(MOBILE) && flutter pub get
+	cd $(BACKEND) && uv run pre-commit install --config ../.pre-commit-config.yaml
+
+.PHONY: jwt-key
+jwt-key: ## Print a new RS256 JWT_PRIVATE_KEY line for an .env file
+	@cd $(BACKEND) && uv run python scripts/gen_jwt_key.py
+
+# --------------------------------------------------------- infrastructure --
+.PHONY: up down logs
+up: ## Start postgres, redis, mailpit (docker compose)
+	docker compose up -d --wait postgres redis mailpit
+down: ## Stop local infrastructure
+	docker compose down
+logs: ## Tail infrastructure logs
+	docker compose logs -f
+
+# ---------------------------------------------------------------- backend --
+.PHONY: dev worker migrate migrations superuser shell
+dev: ## Run the API on 0.0.0.0:8000 (reachable from emulators/devices)
+	$(MANAGE) runserver 0.0.0.0:8000
+worker: ## Run a Celery worker
+	cd $(BACKEND) && uv run celery -A config worker -l info
+migrate: ## Apply database migrations
+	$(MANAGE) migrate
+migrations: ## Create new migrations
+	$(MANAGE) makemigrations
+superuser: ## Create an admin user
+	$(MANAGE) createsuperuser
+shell: ## Django shell
+	$(MANAGE) shell
+
+# ------------------------------------------------- backend <-> mobile sync --
+.PHONY: schema client sync watch check-sync smoke
+schema: ## Export specs into openapi/: api.<version>.yaml per API version + auth.yaml
+	$(SPEC_MANAGE) export_openapi --dir ../$(OPENAPI)
+
+client: ## Regenerate the Dart client from openapi/ (no build_runner needed)
+	cd $(API_PKG) && dart run swagger_parser
+
+sync: schema client ## Backend changed? Re-export specs + regenerate Dart client
+	@echo "✓ openapi/ and $(API_PKG) are in sync with the backend"
+
+watch: ## Auto-run `make sync` whenever backend Python code changes
+	$(BACKEND)/.venv/bin/watchfiles --filter python --target-type command \
+		"make sync" $(BACKEND)/apps $(BACKEND)/config
+
+check-sync: ## Fail if specs or the Dart client are stale (used in CI/hooks)
+	$(MAKE) schema
+	git diff --exit-code -- $(OPENAPI) || (echo "✗ openapi/ is stale: run 'make sync' and commit" && exit 1)
+	cd $(API_PKG) && dart run swagger_parser --check
+
+smoke: ## E2E: generated Dart client vs running backend (needs `make up` + `make dev`)
+	cd $(API_PKG) && dart run tool/smoke.dart
+
+# ----------------------------------------------------------------- mobile --
+.PHONY: run android-reverse
+run: ## flutter run with env/$(FLUTTER_ENV).json (FLUTTER_ENV=dev|staging|prod)
+	cd $(MOBILE) && flutter run --dart-define-from-file=env/$(FLUTTER_ENV).json
+android-reverse: ## Let an Android emulator/USB device reach localhost:8000
+	adb reverse tcp:8000 tcp:8000
+
+# ---------------------------------------------------------- quality gates --
+.PHONY: test test-backend test-mobile lint fmt check
+test: test-backend test-mobile ## Run all tests
+
+test-backend: ## Backend tests with coverage
+	cd $(BACKEND) && uv run pytest --cov --cov-report=term-missing
+
+test-mobile: ## Dart client + Flutter tests
+	cd $(API_PKG) && dart test
+	cd $(MOBILE) && flutter test
+
+lint: ## Static analysis for everything
+	cd $(BACKEND) && uv run ruff check . && uv run ruff format --check . && uv run mypy .
+	$(MANAGE) makemigrations --check --dry-run
+	cd $(API_PKG) && dart analyze
+	cd $(MOBILE) && dart format --line-length 100 --output=none --set-exit-if-changed lib test && flutter analyze
+
+fmt: ## Auto-format everything
+	cd $(BACKEND) && uv run ruff check --fix . && uv run ruff format .
+	cd $(MOBILE) && dart format --line-length 100 lib test
+
+check: lint test check-sync ## Everything CI runs
