@@ -49,7 +49,9 @@ class LiveActions {
     await _api.liveUpdatesCreate(
       id: id,
       note: note,
-      image: photo == null ? null : await MultipartFile.fromFile(photo.path, filename: photo.name),
+      image: photo == null
+          ? null
+          : MultipartFile.fromBytes(await photo.readAsBytes(), filename: photo.name),
     );
     _refresh(id);
   }

@@ -281,7 +281,7 @@ class CollectionActions {
   }
 
   Future<void> addPhoto(String itemId, XFile file, {String? caption}) async {
-    final image = await MultipartFile.fromFile(file.path, filename: file.name);
+    final image = MultipartFile.fromBytes(await file.readAsBytes(), filename: file.name);
     await _api.collectionItemsPhotosCreate(id: itemId, image: image, caption: caption);
     _refreshItem(itemId);
   }

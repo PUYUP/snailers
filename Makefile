@@ -81,6 +81,9 @@ smoke: ## E2E: generated Dart client vs running backend (needs `make up` + `make
 .PHONY: run android-reverse
 run: ## flutter run with env/$(FLUTTER_ENV).json (FLUTTER_ENV=dev|staging|prod)
 	cd $(MOBILE) && flutter run --dart-define-from-file=env/$(FLUTTER_ENV).json
+.PHONY: run-web
+run-web: ## Run the app in Chrome on :5000 for quick functional testing
+	cd $(MOBILE) && flutter run -d chrome --web-port 5000 --dart-define-from-file=env/$(FLUTTER_ENV).json
 android-reverse: ## Let an Android emulator/USB device reach localhost:8000
 	adb reverse tcp:8000 tcp:8000
 

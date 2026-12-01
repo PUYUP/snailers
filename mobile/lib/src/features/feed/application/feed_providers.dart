@@ -99,7 +99,7 @@ class FeedActions {
   }
 
   Future<void> setAvatar(XFile file) async {
-    final image = await MultipartFile.fromFile(file.path, filename: file.name);
+    final image = MultipartFile.fromBytes(await file.readAsBytes(), filename: file.name);
     await _ref.read(snailstampApiProvider).users.usersMeProfileAvatarCreate(image: image);
     _ref.invalidate(myProfileProvider);
   }
