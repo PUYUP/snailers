@@ -247,6 +247,102 @@ void main() {
   });
 
   group('sharing and editing', () {
+    Future<GoRouter> pumpNewMaterial(WidgetTester tester, MockCollectionClient api) async {
+      when(() => api.collectionItemsCreate(body: any(named: 'body')))
+          .thenAnswer((_) async => ItemDetail.fromJson(detailJson(itemJson(id: sheetId))));
+      when(
+        () => api.collectionItemsLotsCreate(
+          id: sheetId,
+          body: any(named: 'body'),
+        ),
+      ).thenAnswer((_) async => Lot.fromJson(lotJson()));
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => const ItemFormPage.create(kind: KindEnum.consumable),
+          ),
+          GoRoute(path: '/items/:id', builder: (_, _) => const Text('detail')),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [collectionApiProvider.overrideWithValue(api)],
+          child: MaterialApp.router(theme: AppTheme.light(), routerConfig: router),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return router;
+    }
+
+    Future<void> press(WidgetTester tester, String label) async {
+      await tester.tap(find.widgetWithText(TextButton, label).hitTestable().first);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> next(WidgetTester tester) async {
+      await tester.tap(find.widgetWithText(FilledButton, 'Next'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a new material goes step by step; its purchase can be skipped', (tester) async {
+      final api = emptyCollection();
+      await pumpNewMaterial(tester, api);
+      expect(find.text('Basic information'), findsOneWidget);
+
+      await next(tester); // a name is required
+      expect(find.text('Give it a name'), findsOneWidget);
+      await tester.enterText(find.byKey(const Key('name')), 'Cats & Friends');
+      await next(tester);
+      expect(find.text('Step 2 of 4'), findsOneWidget);
+
+      await press(tester, 'Skip');
+      expect(find.text('Photos'), findsOneWidget);
+      await press(tester, 'Back'); // back to the purchase, then forward again
+      expect(find.text('Step 2 of 4'), findsOneWidget);
+      await press(tester, 'Skip');
+      await next(tester);
+      expect(find.text('Sharing'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+      await tester.pumpAndSettle();
+      final body =
+          verify(() => api.collectionItemsCreate(body: captureAny(named: 'body'))).captured.single
+              as ItemCreateRequest;
+      expect(body.name, 'Cats & Friends');
+      verifyNever(
+        () => api.collectionItemsLotsCreate(
+          id: sheetId,
+          body: any(named: 'body'),
+        ),
+      );
+      expect(find.text('detail'), findsOneWidget);
+    });
+
+    testWidgets('a new material records its purchase when one is filled in', (tester) async {
+      final api = emptyCollection();
+      await pumpNewMaterial(tester, api);
+      await tester.enterText(find.byKey(const Key('name')), 'Cats & Friends');
+      await next(tester);
+      await tester.enterText(find.byKey(const Key('purchase-units')), '3');
+      await tester.enterText(find.byKey(const Key('purchase-price')), '15.000');
+      await next(tester);
+      await next(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+      await tester.pumpAndSettle();
+
+      final lot =
+          verify(
+                () => api.collectionItemsLotsCreate(
+                  id: sheetId,
+                  body: captureAny(named: 'body'),
+                ),
+              ).captured.single
+              as LotCreateRequest;
+      expect(lot.units, 3);
+      expect(lot.unitPrice, '15000');
+    });
+
     testWidgets('a new item can be shared with chosen purchase details', (tester) async {
       final api = emptyCollection();
       when(() => api.collectionItemsCreate(body: any(named: 'body')))
@@ -265,7 +361,7 @@ void main() {
         routes: [
           GoRoute(
             path: '/',
-            builder: (_, _) => const ItemFormPage.create(kind: KindEnum.consumable),
+            builder: (_, _) => const ItemFormPage.create(kind: KindEnum.durable),
           ),
           GoRoute(path: '/items/:id', builder: (_, _) => const Text('detail')),
         ],
@@ -279,13 +375,15 @@ void main() {
       await tester.pumpAndSettle();
 
       // The form's own scrollable (each text field has one too).
-      final form = find.byType(Scrollable).first;
+      final form = find
+          .descendant(of: find.byType(ListView), matching: find.byType(Scrollable))
+          .first;
       await tester.enterText(find.byKey(const Key('name')), 'Cats & Friends');
       final price = find.byKey(const Key('purchase-price'));
       await tester.scrollUntilVisible(price, 200, scrollable: form);
       await tester.enterText(price, '15.000');
       for (final label in ['Public', 'Price']) {
-        await tester.scrollUntilVisible(find.text(label).first, 200, scrollable: form);
+        await tester.scrollUntilVisible(find.text(label), 200, scrollable: form);
         await tester.pumpAndSettle();
         await tester.tap(find.text(label).first);
         await tester.pumpAndSettle();

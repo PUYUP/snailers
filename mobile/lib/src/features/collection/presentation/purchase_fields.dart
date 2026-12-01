@@ -74,11 +74,20 @@ class PurchaseDraft {
 }
 
 class PurchaseFields extends StatefulWidget {
-  const PurchaseFields({required this.draft, required this.kind, this.unit = '', super.key});
+  const PurchaseFields({
+    required this.draft,
+    required this.kind,
+    this.unit = '',
+    this.showReason = true,
+    super.key,
+  });
 
   final PurchaseDraft draft;
   final KindEnum kind;
   final String unit;
+
+  /// The "Why you bought it" field.
+  final bool showReason;
 
   @override
   State<PurchaseFields> createState() => _PurchaseFieldsState();
@@ -175,13 +184,15 @@ class _PurchaseFieldsState extends State<PurchaseFields> {
             ),
           ),
         ),
-        const SizedBox(height: 20),
-        TextFormField(
-          controller: draft.reason,
-          decoration: const InputDecoration(labelText: 'Why you bought it (optional)'),
-          textCapitalization: TextCapitalization.sentences,
-          maxLines: null,
-        ),
+        if (widget.showReason) ...[
+          const SizedBox(height: 20),
+          TextFormField(
+            controller: draft.reason,
+            decoration: const InputDecoration(labelText: 'Why you bought it (optional)'),
+            textCapitalization: TextCapitalization.sentences,
+            maxLines: null,
+          ),
+        ],
       ],
     );
   }

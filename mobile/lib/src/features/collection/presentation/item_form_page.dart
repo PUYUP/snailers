@@ -1,5 +1,8 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailstamp_api/api_v1.dart';
 
@@ -90,8 +93,18 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
   final _usages = <UsageDraft>[];
   bool _busy = false;
 
+  // New material is a step-by-step flow: basics, purchase (skippable), photos, sharing.
+  static const _steps = ['Basic information', 'Purchase', 'Photos', 'Sharing'];
+  int _step = 0;
+  bool _withPurchase = true;
+  final _photos = <({XFile file, Uint8List bytes})>[];
+
   bool get _editing => widget.existing != null;
   bool get _wishlist => widget.wishlist || widget.existing?.status == StatusEnum.wanted;
+
+  /// "New material" keeps to the essentials (no unit, intro, reason or sharing of purchases)
+  /// and goes step by step.
+  bool get _newMaterial => !_editing && !widget.wishlist && _kind == KindEnum.consumable;
 
   @override
   void dispose() {
@@ -191,6 +204,7 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
           firstPurchase:
               _wishlist ||
                   _kind == KindEnum.creation ||
+                  (_newMaterial && !_withPurchase) ||
                   (_purchase.isEmpty && _kind == KindEnum.durable)
               ? null
               : _purchase.toRequest(),
@@ -199,8 +213,17 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
       }
     });
     if (!mounted) return;
+    if (!ok) return setState(() => _busy = false);
+    // The item exists now: a failed upload is reported, and the photo can be added again there.
+    if (createdId case final id? when _photos.isNotEmpty) {
+      await runAction(context, () async {
+        for (final photo in _photos) {
+          await actions.addPhoto(id, photo.file);
+        }
+      });
+      if (!mounted) return;
+    }
     setState(() => _busy = false);
-    if (!ok) return;
     if (createdId case final id?) {
       context.pushReplacement(Routes.item(id));
     } else {
@@ -220,22 +243,27 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
     SharedAcquisitionFieldsEnum.reason,
   ];
 
-  List<Widget> _sharingSection(TextStyle? muted) => [
-    const SectionHeader('Sharing'),
-    SegmentedButton<VisibilityEnum>(
-      segments: [
-        for (final visibility in [
-          VisibilityEnum.private,
-          VisibilityEnum.unlisted,
-          VisibilityEnum.public,
-        ])
-          ButtonSegment(value: visibility, label: Text(visibility.label)),
-      ],
-      selected: {_visibility},
-      onSelectionChanged: (selection) => setState(() => _visibility = selection.first),
+  List<Widget> _sharingSection(TextStyle? muted, {bool header = true}) => [
+    if (header) const SectionHeader('Sharing'),
+    RadioGroup<VisibilityEnum>(
+      groupValue: _visibility,
+      onChanged: (value) => setState(() => _visibility = value ?? _visibility),
+      child: Column(
+        children: [
+          for (final visibility in [
+            VisibilityEnum.private,
+            VisibilityEnum.unlisted,
+            VisibilityEnum.public,
+          ])
+            RadioListTile<VisibilityEnum>(
+              value: visibility,
+              contentPadding: EdgeInsets.zero,
+              title: Text(visibility.label),
+              subtitle: Text(visibility.explanation, style: muted),
+            ),
+        ],
+      ),
     ),
-    const SizedBox(height: 8),
-    Text(_visibility.explanation, style: muted),
     if (_kind == KindEnum.creation) ...[
       const SizedBox(height: 16),
       SwitchListTile(
@@ -248,7 +276,7 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
         ),
       ),
     ],
-    if (_kind != KindEnum.creation) ...[
+    if (_kind != KindEnum.creation && !_newMaterial) ...[
       const SizedBox(height: 24),
       Text('Purchase details others may see', style: Theme.of(context).textTheme.bodyLarge),
       const SizedBox(height: 12),
@@ -282,6 +310,7 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     final consumable = _kind == KindEnum.consumable;
+    if (_newMaterial) return _stepByStep(theme, muted);
 
     return Scaffold(
       appBar: AppBar(
@@ -388,6 +417,187 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
         ),
       ),
     );
+  }
+
+  void _next({bool purchase = true}) {
+    final checks = _step == 0 || (_step == 1 && purchase);
+    if (checks && !(_formKey.currentState?.validate() ?? false)) return;
+    if (_step == 1) _withPurchase = purchase;
+    FocusScope.of(context).unfocus();
+    setState(() => _step++);
+  }
+
+  Future<void> _addPhoto() async {
+    final file = await pickItemPhoto(context);
+    if (file == null) return;
+    final bytes = await file.readAsBytes();
+    if (mounted) setState(() => _photos.add((file: file, bytes: bytes)));
+  }
+
+  Widget _stepByStep(ThemeData theme, TextStyle? muted) {
+    final last = _step == _steps.length - 1;
+    return PopScope(
+      canPop: _step == 0 && !_busy,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !_busy && _step > 0) setState(() => _step--);
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('New material'),
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(4),
+            child: LinearProgressIndicator(value: (_step + 1) / _steps.length),
+          ),
+        ),
+        body: Form(
+          key: _formKey,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+            children: [
+              Text('Step ${_step + 1} of ${_steps.length}', style: muted),
+              const SizedBox(height: 4),
+              Text(_steps[_step], style: theme.textTheme.titleLarge),
+              const SizedBox(height: 8),
+              Text(switch (_step) {
+                0 => 'What it is, so you can find it again.',
+                1 =>
+                  'Optional: how many you got, for how much and where. '
+                      'Skip it and record a purchase later.',
+                2 => 'Optional: the first photo is the cover. You can add more later.',
+                _ => 'Who can see this material.',
+              }, style: muted),
+              const SizedBox(height: 24),
+              ...switch (_step) {
+                0 => _basicFields(muted),
+                1 => [PurchaseFields(draft: _purchase, kind: _kind, showReason: false)],
+                2 => _photosStep(theme),
+                _ => _sharingSection(muted, header: false),
+              },
+            ],
+          ),
+        ),
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+            child: Row(
+              children: [
+                if (_step > 0)
+                  TextButton(
+                    onPressed: _busy ? null : () => setState(() => _step--),
+                    child: const Text('Back'),
+                  ),
+                if (_step == 1)
+                  TextButton(onPressed: () => _next(purchase: false), child: const Text('Skip')),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: PrimaryButton(
+                    label: last ? 'Add' : 'Next',
+                    busy: _busy,
+                    onPressed: last ? _save : _next,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _basicFields(TextStyle? muted) => [
+    TextFormField(
+      key: const Key('name'),
+      controller: _name,
+      decoration: const InputDecoration(
+        labelText: 'Name',
+        hintText: 'Sticker sheet “Cats & Friends”',
+      ),
+      textCapitalization: TextCapitalization.sentences,
+      validator: (v) => (v ?? '').trim().isEmpty ? 'Give it a name' : null,
+    ),
+    const SizedBox(height: 20),
+    TextFormField(
+      controller: _description,
+      decoration: const InputDecoration(labelText: 'Notes (optional)'),
+      textCapitalization: TextCapitalization.sentences,
+      maxLines: null,
+    ),
+    const SizedBox(height: 20),
+    TextFormField(
+      key: const Key('tags'),
+      controller: _tags,
+      decoration: const InputDecoration(labelText: 'Hashtags', hintText: '#washi #cat'),
+      autocorrect: false,
+    ),
+    ..._partsSection(muted),
+  ];
+
+  List<Widget> _photosStep(ThemeData theme) {
+    final colors = theme.colorScheme;
+    return [
+      GridView.count(
+        crossAxisCount: 3,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
+        children: [
+          for (final (index, photo) in _photos.indexed)
+            Stack(
+              fit: StackFit.expand,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.memory(photo.bytes, fit: BoxFit.cover),
+                ),
+                if (index == 0)
+                  Positioned(
+                    left: 6,
+                    bottom: 6,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: colors.surface.withValues(alpha: 0.9),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text('Cover', style: theme.textTheme.labelSmall),
+                    ),
+                  ),
+                Positioned(
+                  top: 2,
+                  right: 2,
+                  child: IconButton.filledTonal(
+                    tooltip: 'Remove photo',
+                    iconSize: 16,
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.close),
+                    onPressed: () => setState(() => _photos.removeAt(index)),
+                  ),
+                ),
+              ],
+            ),
+          InkWell(
+            key: const Key('add-photo'),
+            borderRadius: BorderRadius.circular(12),
+            onTap: _busy ? null : _addPhoto,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border.all(color: colors.outlineVariant),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.add_a_photo_outlined, color: colors.onSurfaceVariant),
+                  const SizedBox(height: 6),
+                  Text('Add photo', style: theme.textTheme.labelMedium),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    ];
   }
 
   List<Widget> _madeWithSection(TextStyle? muted) => [
