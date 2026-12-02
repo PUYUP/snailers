@@ -343,7 +343,7 @@ void main() {
       expect(lot.unitPrice, '15000');
     });
 
-    testWidgets('a new item can be shared with chosen purchase details', (tester) async {
+    testWidgets('a new item can be shared; its purchases stay private', (tester) async {
       final api = emptyCollection();
       when(() => api.collectionItemsCreate(body: any(named: 'body')))
           .thenAnswer((_) async => ItemDetail.fromJson(detailJson(itemJson(id: sheetId))));
@@ -382,17 +382,18 @@ void main() {
       final price = find.byKey(const Key('purchase-price'));
       await tester.scrollUntilVisible(price, 200, scrollable: form);
       await tester.enterText(price, '15.000');
-      for (final label in ['Public', 'Price']) {
-        await tester.scrollUntilVisible(find.text(label), 200, scrollable: form);
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(label).first);
-        await tester.pumpAndSettle();
-      }
+      expect(find.text('Purchase details others may see'), findsNothing);
+      await tester.scrollUntilVisible(find.text('Public'), 200, scrollable: form);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Public'));
+      await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.widgetWithText(FilledButton, 'Add'),
         200,
         scrollable: form,
       );
+      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Add'));
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Add'));
       await tester.pumpAndSettle();
 
@@ -400,7 +401,7 @@ void main() {
           verify(() => api.collectionItemsCreate(body: captureAny(named: 'body'))).captured.single
               as ItemCreateRequest;
       expect(body.visibility, VisibilityEnum.public);
-      expect(body.sharedAcquisitionFields, [SharedAcquisitionFieldsEnum.price]);
+      expect(body.sharedAcquisitionFields, isNull);
       final lot =
           verify(
                 () => api.collectionItemsLotsCreate(

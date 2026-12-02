@@ -85,9 +85,6 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
   late bool _archived = widget.existing?.archived ?? false;
   late VisibilityEnum _visibility = widget.existing?.visibility ?? VisibilityEnum.private;
   late bool _sensitive = widget.existing?.sensitive ?? false;
-  late final Set<SharedAcquisitionFieldsEnum> _shared = {
-    ...?widget.existing?.sharedAcquisitionFields,
-  };
   final _parts = <_PartDraft>[];
   final _purchase = PurchaseDraft();
   final _usages = <UsageDraft>[];
@@ -102,8 +99,7 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
   bool get _editing => widget.existing != null;
   bool get _wishlist => widget.wishlist || widget.existing?.status == StatusEnum.wanted;
 
-  /// "New material" keeps to the essentials (no unit, intro, reason or sharing of purchases)
-  /// and goes step by step.
+  /// "New material" keeps to the essentials (no unit, intro or reason) and goes step by step.
   bool get _newMaterial => !_editing && !widget.wishlist && _kind == KindEnum.consumable;
 
   @override
@@ -174,7 +170,6 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
             status: _status,
             archived: _archived,
             visibility: _visibility,
-            sharedAcquisitionFields: _sharedList,
             sensitive: _kind == KindEnum.creation ? _sensitive : null,
           ),
         );
@@ -188,7 +183,6 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
             unit: unit,
             tags: tags,
             visibility: _visibility,
-            sharedAcquisitionFields: _sharedList,
             sensitive: _kind == KindEnum.creation ? _sensitive : null,
             materials: _usages.isEmpty ? null : [for (final draft in _usages) draft.toRequest()],
             parts: _parts.isEmpty
@@ -231,18 +225,6 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
     }
   }
 
-  List<SharedAcquisitionFieldsEnum> get _sharedList => [
-    for (final field in _acquisitionFields)
-      if (_shared.contains(field) && _kind != KindEnum.creation) field,
-  ];
-
-  static const _acquisitionFields = [
-    SharedAcquisitionFieldsEnum.price,
-    SharedAcquisitionFieldsEnum.place,
-    SharedAcquisitionFieldsEnum.date,
-    SharedAcquisitionFieldsEnum.reason,
-  ];
-
   List<Widget> _sharingSection(TextStyle? muted, {bool header = true}) => [
     if (header) const SectionHeader('Sharing'),
     RadioGroup<VisibilityEnum>(
@@ -274,33 +256,6 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
           'Adult or otherwise sensitive: blurred in the feed until tapped.',
           style: muted,
         ),
-      ),
-    ],
-    if (_kind != KindEnum.creation && !_newMaterial) ...[
-      const SizedBox(height: 24),
-      Text('Purchase details others may see', style: Theme.of(context).textTheme.bodyLarge),
-      const SizedBox(height: 12),
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final field in _acquisitionFields)
-            FilterChip(
-              label: Text(field.label),
-              selected: _shared.contains(field),
-              onSelected: (selected) =>
-                  setState(() => selected ? _shared.add(field) : _shared.remove(field)),
-            ),
-        ],
-      ),
-      const SizedBox(height: 8),
-      Text(
-        _visibility == VisibilityEnum.private
-            ? 'Only used once the item is shared.'
-            : _shared.isEmpty
-            ? 'None: purchases stay private.'
-            : 'Everything else about your purchases stays private.',
-        style: muted,
       ),
     ],
   ];
