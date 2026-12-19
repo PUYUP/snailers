@@ -102,6 +102,7 @@ untuk menarik perubahan; foto diunggah dari antrean.
 | | |
 |---|---|
 | `items/` | GET daftar (`?kind=`, `inventory` = material + tool, `status`, `retired`, `draft`, `visibility`, `tag`, `q`, `archived`), POST tambah |
+| `items/count/` | GET jumlah item dengan filter yang sama |
 | `items/{id}/` | GET detail (part + stok, pembelian, foto, `times_used`), PATCH ubah |
 | `items/{id}/lots/` | GET pembelian, POST catat pembelian (stok bertambah) |
 | `items/{id}/adjustments/` | POST koreksi stok / hilang |
@@ -122,6 +123,10 @@ untuk menarik perubahan; foto diunggah dari antrean.
 tool: All · Materials · Tools, lalu Owned · Wishlist · Used up) dan **Me** (Creations · Drafts ·
 Archive); tiap tab punya cari (`#hashtag` = filter tag) dan tombol +. Di Inventory tombol + mengikuti
 jenis yang dipilih; di All app bertanya dulu material atau tool (`items_tab.dart`, `tabs.dart`).
+
+Tampilan: judul bertulisan tangan (Caveat), teks Grandstander, foto sebagai cetakan dengan rasio
+aslinya (dibatasi 3:4 sampai 4:3 di grid dan feed, `PhotoPrint`), dan siput (`lib/src/ui/snail.dart`)
+sebagai filter (`SnailFilter`), langkah form (`SnailSteps`) dan sisa stok (`SnailMeter`).
 
 | Layar | Rute | Isi |
 |---|---|---|

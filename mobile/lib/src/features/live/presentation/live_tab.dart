@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailstamp_api/api_v1.dart';
 
 import '../../../routing/router.dart';
+import '../../../ui/snail.dart';
+import '../../../ui/tab_header.dart';
 import '../../auth/presentation/auth_ui.dart';
 import '../../collection/presentation/collection_widgets.dart';
 import '../../collection/presentation/labels.dart';
@@ -34,9 +36,7 @@ class _LiveTabState extends ConsumerState<LiveTab> {
   Widget build(BuildContext context) {
     final sessions = ref.watch(liveListProvider(_state));
     final mine = ref.watch(myLiveSessionProvider).value;
-    final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(toolbarHeight: 64, titleSpacing: 24, title: const Wordmark()),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'live',
         onPressed: () => mine == null
@@ -49,77 +49,64 @@ class _LiveTabState extends ConsumerState<LiveTab> {
         icon: const Icon(Icons.radio_button_checked, size: 18),
         label: Text(mine == null ? 'Start' : 'Your session'),
       ),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          ref
-            ..invalidate(myLiveSessionProvider)
-            ..invalidate(liveListProvider(_state));
-          await ref.read(liveListProvider(_state).future);
-        },
-        child: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-                child: Text('Live', style: theme.textTheme.headlineMedium),
+      body: SafeArea(
+        bottom: false,
+        child: RefreshIndicator(
+          onRefresh: () async {
+            ref
+              ..invalidate(myLiveSessionProvider)
+              ..invalidate(liveListProvider(_state));
+            await ref.read(liveListProvider(_state).future);
+          },
+          child: CustomScrollView(
+            slivers: [
+              const SliverToBoxAdapter(
+                child: TabHeader(title: 'Live', note: 'pages in the making'),
               ),
-            ),
-            SliverToBoxAdapter(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.fromLTRB(24, 20, 24, 8),
-                child: Row(
-                  children: [
-                    for (final (state, label) in const [
-                      (LiveListState.now, 'Now'),
-                      (LiveListState.recent, 'Recent'),
-                    ]) ...[
-                      ChoiceChip(
-                        label: Text(label),
-                        selected: _state == state,
-                        onSelected: (_) => setState(() => _state = state),
-                      ),
-                      const SizedBox(width: 8),
-                    ],
-                  ],
+              SliverToBoxAdapter(
+                child: SnailFilter(
+                  labels: const ['Now', 'Recent'],
+                  selected: _state == LiveListState.now ? 0 : 1,
+                  onSelected: (index) => setState(
+                    () => _state = index == 0 ? LiveListState.now : LiveListState.recent,
+                  ),
                 ),
               ),
-            ),
-            ...switch (sessions) {
-              AsyncData(:final value) when value.isEmpty => [
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: QuietMessage(
-                    icon: Icons.radio_button_unchecked,
-                    title: _state == LiveListState.now ? 'Nobody is live' : 'Nothing recent',
-                    body:
-                        'Start a session and others can follow your page as it comes '
-                        'together: what you use, and photos if you like.',
+              ...switch (sessions) {
+                AsyncData(:final value) when value.isEmpty => [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: QuietMessage(
+                      title: _state == LiveListState.now ? 'Nobody is live' : 'Nothing recent',
+                      body:
+                          'Start a session and others can follow your page as it comes '
+                          'together: what you use, and photos if you like.',
+                    ),
                   ),
-                ),
-              ],
-              AsyncData(:final value) => [
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 96),
-                  sliver: SliverList.separated(
-                    itemCount: value.length,
-                    separatorBuilder: (_, _) => const Divider(),
-                    itemBuilder: (context, index) => LiveTile(session: value[index]),
+                ],
+                AsyncData(:final value) => [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 96),
+                    sliver: SliverList.separated(
+                      itemCount: value.length,
+                      separatorBuilder: (_, _) => const Divider(),
+                      itemBuilder: (context, index) => LiveTile(session: value[index]),
+                    ),
                   ),
-                ),
-              ],
-              _ => [
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: AsyncSection(
-                    value: sessions,
-                    onRetry: () => ref.invalidate(liveListProvider(_state)),
-                    builder: (_) => const SizedBox.shrink(),
+                ],
+                _ => [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: AsyncSection(
+                      value: sessions,
+                      onRetry: () => ref.invalidate(liveListProvider(_state)),
+                      builder: (_) => const SizedBox.shrink(),
+                    ),
                   ),
-                ),
-              ],
-            },
-          ],
+                ],
+              },
+            ],
+          ),
         ),
       ),
     );
@@ -144,12 +131,7 @@ class LiveDot extends StatelessWidget {
         const SizedBox(width: 6),
         Text(
           'LIVE',
-          style: TextStyle(
-            color: red,
-            fontSize: 11,
-            letterSpacing: 1.6,
-            fontWeight: FontWeight.w600,
-          ),
+          style: TextStyle(color: red, fontSize: 13, fontWeight: FontWeight.w800),
         ),
       ],
     );
@@ -214,7 +196,7 @@ class LiveTile extends StatelessWidget {
                       '“${session.status}”',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium?.copyWith(fontStyle: FontStyle.italic),
+                      style: theme.textTheme.titleLarge?.copyWith(fontSize: 20),
                     ),
                   ],
                 ],

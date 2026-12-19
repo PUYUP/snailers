@@ -282,6 +282,10 @@ class MaterialInputSerializer(serializers.Serializer[Any]):
     note = serializers.CharField(required=False, allow_blank=True)
 
 
+class ItemCountSerializer(serializers.Serializer[Any]):
+    count = serializers.IntegerField()
+
+
 class ItemCreateSerializer(_ItemFields):
     id = serializers.UUIDField(required=False, help_text="Client-generated UUIDv7 (optional).")
     kind = serializers.ChoiceField(Item.Kind.choices)

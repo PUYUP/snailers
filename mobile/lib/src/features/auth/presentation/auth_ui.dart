@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../ui/snail.dart';
+
 /// Quiet, top-aligned page for auth screens: wordmark, title, optional lead text,
 /// then the form. The AppBar stays empty (it only carries the back button).
 class AuthScaffold extends StatelessWidget {
@@ -55,61 +57,20 @@ class AuthScaffold extends StatelessWidget {
   }
 }
 
-/// A tiny perforated postage stamp next to the letter-spaced name.
+/// The snail next to the app's handwritten name.
 class Wordmark extends StatelessWidget {
   const Wordmark({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Row(
       children: [
-        CustomPaint(
-          size: const Size(18, 22),
-          painter: _StampPainter(theme.colorScheme.secondary, theme.colorScheme.surface),
-        ),
-        const SizedBox(width: 12),
-        Text('SNAILSTAMP', style: theme.textTheme.labelSmall),
+        const Snail(width: 48),
+        const SizedBox(width: 10),
+        Text('snailog', style: Theme.of(context).textTheme.titleLarge),
       ],
     );
   }
-}
-
-class _StampPainter extends CustomPainter {
-  const _StampPainter(this.color, this.paper);
-
-  final Color color;
-  final Color paper;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const r = 1.6; // perforation radius
-    const step = 4.4;
-    final body = Path()..addRect(Offset.zero & size);
-    final holes = Path();
-    for (var x = step / 2; x < size.width; x += step) {
-      holes
-        ..addOval(Rect.fromCircle(center: Offset(x, 0), radius: r))
-        ..addOval(Rect.fromCircle(center: Offset(x, size.height), radius: r));
-    }
-    for (var y = step / 2; y < size.height; y += step) {
-      holes
-        ..addOval(Rect.fromCircle(center: Offset(0, y), radius: r))
-        ..addOval(Rect.fromCircle(center: Offset(size.width, y), radius: r));
-    }
-    canvas
-      ..drawPath(Path.combine(PathOperation.difference, body, holes), Paint()..color = color)
-      ..drawRect(
-        Rect.fromLTWH(4, 4, size.width - 8, size.height - 8),
-        Paint()
-          ..color = paper
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.8,
-      );
-  }
-
-  @override
-  bool shouldRepaint(_StampPainter old) => old.color != color || old.paper != paper;
 }
 
 /// Password input with a show/hide toggle.

@@ -151,6 +151,29 @@ final itemProvider = FutureProvider.autoDispose.family<ItemDetail, String>(
   (ref, id) => ref.watch(collectionApiProvider).collectionItemsRetrieve(id: id),
 );
 
+/// How many items match, over all pages.
+final itemCountProvider = FutureProvider.autoDispose.family<int, ItemQuery>((ref, query) async {
+  final result = await ref
+      .watch(collectionApiProvider)
+      .collectionItemsCountRetrieve(
+        kind: switch (query.kind) {
+          null => null,
+          final kind => CollectionItemsCountRetrieveKind.fromJson(kind.toJson()),
+        },
+        inventory: query.inventory,
+        status: switch (query.status) {
+          null => null,
+          final status => CollectionItemsCountRetrieveStatus.fromJson(status.toJson()),
+        },
+        retired: query.retired,
+        archived: query.archived,
+        draft: query.draft,
+        tag: query.tag,
+        q: query.search,
+      );
+  return result.count;
+});
+
 /// A list read page by page (cursor pagination); [loadMore] appends the next page.
 class Paged<T> {
   const Paged(this.items, {this.nextCursor, this.loadingMore = false});
@@ -330,6 +353,7 @@ class CollectionActions {
   void _refreshItem(String id) {
     _ref
       ..invalidate(itemsProvider)
+      ..invalidate(itemCountProvider)
       ..invalidate(itemProvider(id))
       ..invalidate(usedInProvider(id))
       ..invalidate(materialsProvider(id))

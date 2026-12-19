@@ -4,41 +4,92 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailstamp_api/api_v1.dart';
 
 import '../../../core/network/api_errors.dart';
+import '../../../theme/app_theme.dart';
+import '../../../ui/snail.dart';
 import 'labels.dart';
 
-/// Photo (or a quiet placeholder with the kind's icon), with paper-like corners.
+/// Photos keep their own proportions, within reason: a panorama or a long screenshot is
+/// trimmed so it doesn't break up the page.
+double printRatio(double? aspectRatio) => (aspectRatio ?? 1).clamp(3 / 4, 4 / 3);
+
+/// A photo printed on paper with a white border, filling its box. Without a photo: the
+/// kind's icon on a card in the kind's colour.
 class ItemThumb extends StatelessWidget {
-  const ItemThumb({required this.photoUrl, required this.kind, this.iconSize = 28, super.key});
+  const ItemThumb({
+    required this.photoUrl,
+    required this.kind,
+    this.iconSize = 28,
+    this.border = 3,
+    super.key,
+  });
 
   final String? photoUrl;
   final KindEnum kind;
   final double iconSize;
+  final double border;
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final placeholder = DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
-        border: Border.all(color: colors.outlineVariant),
-        borderRadius: BorderRadius.circular(10),
-      ),
+    final placeholder = ColoredBox(
+      color: kind.tint,
       child: Center(
-        child: Icon(kind.icon, size: iconSize, color: colors.onSurfaceVariant),
+        child: Icon(kind.icon, size: iconSize, color: const Color(0xFF1F2A44)),
       ),
     );
     final url = photoUrl;
-    if (url == null) return placeholder;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(10),
-      child: Image.network(
-        url,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => placeholder,
-        frameBuilder: (_, child, frame, sync) => sync || frame != null ? child : placeholder,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppTheme.print,
+        borderRadius: BorderRadius.circular(3),
+        boxShadow: const [BoxShadow(color: Color(0x381F2A44), blurRadius: 6, offset: Offset(0, 2))],
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(border),
+        child: url == null
+            ? placeholder
+            : Image.network(
+                url,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => placeholder,
+                frameBuilder: (_, child, frame, sync) =>
+                    sync || frame != null ? child : ColoredBox(color: kind.tint),
+              ),
       ),
     );
   }
+}
+
+/// A print laid on the page by hand: in the photo's own shape, a little askew.
+class PhotoPrint extends StatelessWidget {
+  const PhotoPrint({
+    required this.photoUrl,
+    required this.kind,
+    required this.aspectRatio,
+    this.seed = 0,
+    this.border = 6,
+    super.key,
+  });
+
+  final String? photoUrl;
+  final KindEnum kind;
+
+  /// Width / height of the photo; null without one.
+  final double? aspectRatio;
+
+  /// Decides which way it leans, so a photo always lies the same way.
+  final int seed;
+  final double border;
+
+  static const _angles = [-0.02, 0.015, -0.012, 0.02];
+
+  @override
+  Widget build(BuildContext context) => Transform.rotate(
+    angle: _angles[seed % _angles.length],
+    child: AspectRatio(
+      aspectRatio: printRatio(aspectRatio),
+      child: ItemThumb(photoUrl: photoUrl, kind: kind, iconSize: 40, border: border),
+    ),
+  );
 }
 
 class ItemCard extends StatelessWidget {
@@ -54,23 +105,27 @@ class ItemCard extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(10),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          AspectRatio(
-            aspectRatio: 1,
-            child: ItemThumb(photoUrl: item.coverPhoto, kind: item.kind),
+          PhotoPrint(
+            photoUrl: item.coverPhoto,
+            kind: item.kind,
+            aspectRatio: item.coverAspectRatio?.toDouble(),
+            seed: item.id.hashCode,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Text(
             item.name,
-            maxLines: 1,
+            maxLines: 2,
+            textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w500),
+            style: theme.textTheme.titleMedium?.copyWith(fontSize: 16, height: 1.2),
           ),
           const SizedBox(height: 2),
           Text(
             stockSummary(item),
             maxLines: 1,
+            textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
@@ -80,7 +135,7 @@ class ItemCard extends StatelessWidget {
   }
 }
 
-/// Small letter-spaced heading above a group, with an optional action on the right.
+/// Handwritten heading above a group, with an optional action on the right.
 class SectionHeader extends StatelessWidget {
   const SectionHeader(this.title, {this.action, super.key});
 
@@ -90,10 +145,10 @@ class SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 40, bottom: 8),
+      padding: const EdgeInsets.only(top: 32, bottom: 6),
       child: Row(
         children: [
-          Expanded(child: Text(title.toUpperCase(), style: Theme.of(context).textTheme.labelSmall)),
+          Expanded(child: Text(title, style: Theme.of(context).textTheme.titleLarge)),
           ?action,
         ],
       ),
@@ -103,12 +158,11 @@ class SectionHeader extends StatelessWidget {
 
 /// A quiet, centered message for empty lists and errors.
 class QuietMessage extends StatelessWidget {
-  const QuietMessage({required this.title, this.body, this.action, this.icon, super.key});
+  const QuietMessage({required this.title, this.body, this.action, super.key});
 
   final String title;
   final String? body;
   final Widget? action;
-  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -118,11 +172,9 @@ class QuietMessage extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon case final icon?) ...[
-            Icon(icon, size: 32, color: theme.colorScheme.onSurfaceVariant),
-            const SizedBox(height: 20),
-          ],
-          Text(title, textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
+          const Snail(width: 72),
+          const SizedBox(height: 16),
+          Text(title, textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
           if (body case final body?) ...[
             const SizedBox(height: 8),
             Text(

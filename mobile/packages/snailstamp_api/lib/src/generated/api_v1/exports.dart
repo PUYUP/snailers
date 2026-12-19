@@ -3,10 +3,14 @@
 export 'collection/collection_client.dart';
 export 'collection/models/adjustment_reason_enum.dart';
 export 'collection/models/adjustment_request.dart';
+export 'collection/models/collection_items_count_retrieve_kind.dart';
+export 'collection/models/collection_items_count_retrieve_status.dart';
+export 'collection/models/collection_items_count_retrieve_visibility.dart';
 export 'collection/models/collection_items_list_kind.dart';
 export 'collection/models/collection_items_list_status.dart';
 export 'collection/models/collection_items_list_visibility.dart';
 export 'collection/models/item.dart';
+export 'collection/models/item_count.dart';
 export 'collection/models/item_create_request.dart';
 export 'collection/models/item_detail.dart';
 export 'collection/models/item_event.dart';

@@ -650,6 +650,8 @@ def test_inventory_is_materials_and_tools(client, sheet, journal):
     assert names("inventory=true") == ["Kucing & Kawan", "Pena"]
     assert names("inventory=false") == ["Jurnal Selasa malam"]
     assert names("inventory=true&status=active") == ["Kucing & Kawan", "Pena"]
+    assert get(client, "/items/count/?inventory=true") == {"count": 2}
+    assert get(client, "/items/count/?inventory=true&kind=durable") == {"count": 1}
 
 
 @pytest.mark.django_db

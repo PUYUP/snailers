@@ -46,6 +46,7 @@ Map<String, Object?> materialEntry({String? name, int? quantity = 1}) => {
   'note': '',
   'image': null,
   'thumbnail': null,
+  'aspect_ratio': null,
   'material_name': name,
   'material_kind': 'consumable',
   'part_name': null,

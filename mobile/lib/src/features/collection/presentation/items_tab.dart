@@ -1,20 +1,31 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailstamp_api/api_v1.dart' show KindEnum;
 
 import '../../../routing/router.dart';
-import '../../auth/presentation/auth_ui.dart';
+import '../../../ui/snail.dart';
+import '../../../ui/tab_header.dart';
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
 import 'labels.dart';
 
 /// One slice of a tab ("In stock", "Wishlist", …): its query and its empty state.
 class TabSegment {
-  const TabSegment(this.label, this.query, {required this.emptyTitle, this.emptyBody});
+  const TabSegment(
+    this.label,
+    this.query, {
+    required this.note,
+    required this.emptyTitle,
+    this.emptyBody,
+  });
 
   final String label;
   final ItemQuery query;
+
+  /// Beside the title, after how many there are: "47 and counting".
+  final String note;
   final String emptyTitle;
   final String? emptyBody;
 }
@@ -80,147 +91,162 @@ class _ItemsTabState extends ConsumerState<ItemsTab> {
   Widget build(BuildContext context) {
     final query = _query;
     final items = ref.watch(itemsProvider(query));
-    final theme = Theme.of(context);
+
+    final count = ref.watch(itemCountProvider(_current.query.ofKind(_kind))).value;
 
     return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: 64,
-        titleSpacing: 24,
-        title: _searching
-            ? TextField(
-                key: const Key('tab-search'),
-                controller: _searchField,
-                autofocus: true,
-                textInputAction: TextInputAction.search,
-                decoration: const InputDecoration(
-                  hintText: 'Search, or #hashtag',
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                ),
-                onSubmitted: (text) => setState(() => _search = text),
-              )
-            : const Wordmark(),
-        actions: [
-          IconButton(
-            tooltip: _searching ? 'Close search' : 'Search',
-            icon: Icon(_searching ? Icons.close : Icons.search),
-            onPressed: _toggleSearch,
-          ),
-          ...widget.actions,
-          const SizedBox(width: 12),
-        ],
-      ),
       floatingActionButton: FloatingActionButton(
         tooltip: widget.addTooltip,
         onPressed: () => widget.onAdd(context, _current, _kind),
         child: const Icon(Icons.add),
       ),
-      body: RefreshIndicator(
-        onRefresh: () => ref.refresh(itemsProvider(query).future),
-        child: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-                child: Text(widget.title, style: theme.textTheme.headlineMedium),
-              ),
-            ),
-            if (widget.header case final header?) SliverToBoxAdapter(child: header),
-            if (widget.kinds.isNotEmpty) SliverToBoxAdapter(child: _kindFilter()),
-            SliverToBoxAdapter(child: _segments()),
-            ...switch (items) {
-              AsyncData(:final value) when value.items.isEmpty => [
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: QuietMessage(
-                    icon: query.isSearching ? Icons.search_off_outlined : null,
-                    title: query.isSearching ? 'Nothing matches' : _current.emptyTitle,
-                    body: query.isSearching ? 'Try other words.' : _current.emptyBody,
-                  ),
-                ),
-              ],
-              AsyncData(:final value) => [
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-                  sliver: SliverGrid.builder(
-                    gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                      maxCrossAxisExtent: 220,
-                      mainAxisSpacing: 28,
-                      crossAxisSpacing: 20,
-                      childAspectRatio: 0.74,
+      body: SafeArea(
+        bottom: false,
+        child: RefreshIndicator(
+          onRefresh: () {
+            ref.invalidate(itemCountProvider);
+            return ref.refresh(itemsProvider(query).future);
+          },
+          child: CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(child: _header(count)),
+              if (widget.header case final header?) SliverToBoxAdapter(child: header),
+              SliverToBoxAdapter(child: _filter()),
+              ...switch (items) {
+                AsyncData(:final value) when value.items.isEmpty => [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: QuietMessage(
+                      title: query.isSearching ? 'Nothing matches' : _current.emptyTitle,
+                      body: query.isSearching ? 'Try other words.' : _current.emptyBody,
                     ),
-                    itemCount: value.items.length,
-                    itemBuilder: (context, index) {
-                      if (index == value.items.length - 1 && value.hasMore) {
-                        // Not during build: loading more changes the provider's state.
-                        final controller = ref.read(itemsProvider(query).notifier);
-                        WidgetsBinding.instance.addPostFrameCallback((_) => controller.loadMore());
-                      }
-                      final item = value.items[index];
-                      return ItemCard(item: item, onTap: () => context.push(Routes.item(item.id)));
-                    },
                   ),
-                ),
-                if (value.loadingMore)
-                  const SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.only(bottom: 32),
-                      child: Center(
-                        child: SizedBox.square(
-                          dimension: 20,
-                          child: CircularProgressIndicator(strokeWidth: 1.6),
+                ],
+                AsyncData(:final value) => [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                    sliver: SliverMasonryGrid(
+                      gridDelegate: const SliverSimpleGridDelegateWithMaxCrossAxisExtent(
+                        maxCrossAxisExtent: 220,
+                      ),
+                      mainAxisSpacing: 26,
+                      crossAxisSpacing: 18,
+                      delegate: SliverChildBuilderDelegate(childCount: value.items.length, (
+                        context,
+                        index,
+                      ) {
+                        if (index == value.items.length - 1 && value.hasMore) {
+                          // Not during build: loading more changes the provider's state.
+                          final controller = ref.read(itemsProvider(query).notifier);
+                          WidgetsBinding.instance.addPostFrameCallback(
+                            (_) => controller.loadMore(),
+                          );
+                        }
+                        final item = value.items[index];
+                        return ItemCard(
+                          item: item,
+                          onTap: () => context.push(Routes.item(item.id)),
+                        );
+                      }),
+                    ),
+                  ),
+                  if (value.loadingMore)
+                    const SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.only(bottom: 32),
+                        child: Center(
+                          child: SizedBox.square(
+                            dimension: 20,
+                            child: CircularProgressIndicator(strokeWidth: 1.6),
+                          ),
                         ),
                       ),
                     ),
+                  const SliverToBoxAdapter(child: SizedBox(height: 88)), // clear of the FAB
+                ],
+                _ => [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: AsyncSection(
+                      value: items,
+                      onRetry: () => ref.invalidate(itemsProvider(query)),
+                      builder: (_) => const SizedBox.shrink(),
+                    ),
                   ),
-                const SliverToBoxAdapter(child: SizedBox(height: 88)), // clear of the FAB
-              ],
-              _ => [
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: AsyncSection(
-                    value: items,
-                    onRetry: () => ref.invalidate(itemsProvider(query)),
-                    builder: (_) => const SizedBox.shrink(),
-                  ),
-                ),
-              ],
-            },
-          ],
+                ],
+              },
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _kindFilter() => Padding(
-    padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
-    child: SegmentedButton<KindEnum?>(
-      key: const Key('kind-filter'),
-      showSelectedIcon: false,
-      segments: [
-        const ButtonSegment(value: null, label: Text('All')),
-        for (final kind in widget.kinds) ButtonSegment(value: kind, label: Text(kind.plural)),
-      ],
-      selected: {_kind},
-      onSelectionChanged: (selection) => setState(() => _kind = selection.first),
-    ),
+  Widget _header(int? count) => TabHeader(
+    title: widget.title,
+    note: count == null || count == 0 ? null : '$count ${_current.note}',
+    searchField: !_searching
+        ? null
+        : TextField(
+            key: const Key('tab-search'),
+            controller: _searchField,
+            autofocus: true,
+            textInputAction: TextInputAction.search,
+            decoration: const InputDecoration(hintText: 'Search, or #hashtag'),
+            onSubmitted: (text) => setState(() => _search = text),
+          ),
+    actions: [
+      IconButton(
+        tooltip: _searching ? 'Close search' : 'Search',
+        icon: Icon(_searching ? Icons.close : Icons.search),
+        onPressed: _toggleSearch,
+      ),
+      ...widget.actions,
+    ],
   );
 
-  Widget _segments() => SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    padding: const EdgeInsets.fromLTRB(24, 20, 24, 12),
-    child: Row(
-      children: [
-        for (final (index, segment) in widget.segments.indexed) ...[
-          ChoiceChip(
-            label: Text(segment.label),
-            selected: index == _segment,
-            onSelected: (_) => setState(() => _segment = index),
-          ),
-          const SizedBox(width: 8),
-        ],
+  /// The snail picks the kind, with the segments in a menu beside it; without kinds it
+  /// picks the segment.
+  Widget _filter() {
+    if (widget.kinds.isEmpty) {
+      return SnailFilter(
+        labels: [for (final segment in widget.segments) segment.label],
+        selected: _segment,
+        onSelected: (index) => setState(() => _segment = index),
+      );
+    }
+    final kinds = [null, ...widget.kinds];
+    return SnailFilter(
+      labels: [for (final kind in kinds) kind?.plural ?? 'All'],
+      selected: kinds.indexOf(_kind),
+      onSelected: (index) => setState(() => _kind = kinds[index]),
+      trailing: _segmentMenu(),
+    );
+  }
+
+  Widget _segmentMenu() {
+    final theme = Theme.of(context);
+    final color = theme.colorScheme.onSurfaceVariant;
+    return PopupMenuButton<int>(
+      key: const Key('segment-menu'),
+      tooltip: 'Show',
+      initialValue: _segment,
+      onSelected: (index) => setState(() => _segment = index),
+      itemBuilder: (_) => [
+        for (final (index, segment) in widget.segments.indexed)
+          PopupMenuItem(value: index, child: Text(segment.label)),
       ],
-    ),
-  );
+      child: SizedBox(
+        height: 48,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(_current.label, style: theme.textTheme.bodyMedium?.copyWith(color: color)),
+            const SizedBox(width: 2),
+            Icon(Icons.expand_more, size: 18, color: color),
+          ],
+        ),
+      ),
+    );
+  }
 }

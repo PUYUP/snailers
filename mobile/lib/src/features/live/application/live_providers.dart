@@ -73,7 +73,8 @@ class LiveActions {
       ..invalidate(liveSessionProvider(id))
       ..invalidate(liveListProvider)
       ..invalidate(myLiveSessionProvider)
-      ..invalidate(itemsProvider);
+      ..invalidate(itemsProvider)
+      ..invalidate(itemCountProvider);
     if (creationId != null) _ref.invalidate(itemProvider(creationId));
   }
 }

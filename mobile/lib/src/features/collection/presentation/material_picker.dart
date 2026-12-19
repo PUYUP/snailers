@@ -58,7 +58,6 @@ class _MaterialPickerListState extends ConsumerState<MaterialPickerList> {
               ];
               if (usable.isEmpty) {
                 return const QuietMessage(
-                  icon: Icons.style_outlined,
                   title: 'Nothing to use',
                   body: 'Materials need stock and tools must be in use.',
                 );

@@ -6,6 +6,7 @@ import 'package:snailstamp_api/api_v1.dart';
 
 import '../../../routing/router.dart';
 import '../../auth/presentation/auth_ui.dart';
+import '../../../ui/snail.dart';
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
 import 'labels.dart';
@@ -68,7 +69,7 @@ class _ItemBody extends ConsumerWidget {
     final wanted = item.status == StatusEnum.wanted;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(24, 0, 24, 64),
+      padding: const EdgeInsets.fromLTRB(24, 12, 24, 64),
       children: [
         _Photos(item: item),
         const SizedBox(height: 28),
@@ -77,10 +78,10 @@ class _ItemBody extends ConsumerWidget {
             item.kind.label,
             if (item.status != StatusEnum.active) item.status.label,
             if (item.archived) 'Archived',
-          ].join(' · ').toUpperCase(),
-          style: theme.textTheme.labelSmall,
+          ].join(' · '),
+          style: theme.textTheme.labelSmall?.copyWith(fontSize: 15),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 4),
         Text(item.name, style: theme.textTheme.headlineMedium),
         if (item.description.isNotEmpty) ...[
           const SizedBox(height: 12),
@@ -194,6 +195,9 @@ class _PhotosState extends ConsumerState<_Photos> {
     if (mounted) setState(() => _page = 0);
   }
 
+  /// Wider than in a grid: here there's room for the whole photo.
+  static double _ratio(Photo photo) => photo.aspectRatio.toDouble().clamp(2 / 3, 16 / 9);
+
   @override
   Widget build(BuildContext context) {
     final photos = widget.item.photos;
@@ -212,7 +216,7 @@ class _PhotosState extends ConsumerState<_Photos> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            ItemThumb(photoUrl: null, kind: widget.item.kind, iconSize: 40),
+            ItemThumb(photoUrl: null, kind: widget.item.kind, iconSize: 48, border: 8),
             Align(alignment: Alignment.bottomCenter, child: addButton),
           ],
         ),
@@ -222,21 +226,35 @@ class _PhotosState extends ConsumerState<_Photos> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AspectRatio(
-          aspectRatio: 4 / 3,
+        // The page takes the shape of the photo it shows.
+        TweenAnimationBuilder<double>(
+          tween: Tween(end: _ratio(photos[_page.clamp(0, photos.length - 1)])),
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+          builder: (context, ratio, pages) => AspectRatio(aspectRatio: ratio, child: pages),
           child: PageView.builder(
             itemCount: photos.length,
+            clipBehavior: Clip.none,
             onPageChanged: (page) => setState(() => _page = page),
-            itemBuilder: (context, index) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: GestureDetector(
-                onTap: () => _edit(photos[index], index),
-                child: ItemThumb(photoUrl: photos[index].image, kind: widget.item.kind),
+            itemBuilder: (context, index) => Center(
+              child: Transform.rotate(
+                angle: index.isEven ? -0.014 : 0.012,
+                child: AspectRatio(
+                  aspectRatio: _ratio(photos[index]),
+                  child: GestureDetector(
+                    onTap: () => _edit(photos[index], index),
+                    child: ItemThumb(
+                      photoUrl: photos[index].image,
+                      kind: widget.item.kind,
+                      border: 8,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         Row(
           children: [
             for (var i = 0; i < photos.length; i++)
@@ -319,11 +337,17 @@ class _PhotoSheetState extends ConsumerState<_PhotoSheet> {
     return SheetBody(
       title: 'Photo',
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: AspectRatio(
-            aspectRatio: 4 / 3,
-            child: Image.network(widget.photo.thumbnail, fit: BoxFit.cover),
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 280),
+            child: AspectRatio(
+              aspectRatio: printRatio(widget.photo.aspectRatio.toDouble()),
+              child: ItemThumb(
+                photoUrl: widget.photo.thumbnail,
+                kind: KindEnum.creation,
+                border: 6,
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 24),
@@ -375,6 +399,21 @@ class _Stock extends ConsumerWidget {
 
   final ItemDetail item;
 
+  int get _remaining => item.parts.fold(0, (sum, part) => sum + part.quantity);
+
+  /// Everything the purchases brought in, counted like [_remaining].
+  int get _bought =>
+      item.lots.fold(0, (sum, lot) => sum + lot.units) *
+      item.parts.fold(0, (sum, part) => sum + part.perUnit);
+
+  /// "5 of 8 rolls left"; just "5 left" when corrections make the total meaningless.
+  String _left() {
+    final single = item.parts.length == 1 && item.parts.first.isDefault;
+    if (_bought == 0 || _remaining > _bought) return '$_remaining left';
+    final total = single && item.unit.isNotEmpty ? quantityLabel(_bought, item.unit) : '$_bought';
+    return '$_remaining of $total left';
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
@@ -383,7 +422,7 @@ class _Stock extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionHeader(
-          'In stock',
+          _left(),
           action: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -398,42 +437,35 @@ class _Stock extends ConsumerWidget {
             ],
           ),
         ),
-        for (final part in item.parts)
-          InkWell(
-            onTap: single ? null : () => _sheet(context, _DesignSheet(item: item, part: part)),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      single
-                          ? (item.unit.isEmpty ? 'Units' : quantityLabel(2, item.unit).substring(2))
-                          : part.name,
-                      style: theme.textTheme.bodyLarge,
-                    ),
-                  ),
-                  if (!single && part.perUnit > 1)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 16),
-                      child: Text(
-                        '${part.perUnit} per ${item.unit.isEmpty ? 'unit' : item.unit}',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+        if (_bought case final bought when bought > 0)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: SnailMeter(used: 1 - _remaining / bought),
+          ),
+        if (!single)
+          for (final part in item.parts)
+            InkWell(
+              onTap: () => _sheet(context, _DesignSheet(item: item, part: part)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Row(
+                  children: [
+                    Expanded(child: Text(part.name, style: theme.textTheme.bodyLarge)),
+                    if (part.perUnit > 1)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 16),
+                        child: Text(
+                          '${part.perUnit} per ${item.unit.isEmpty ? 'unit' : item.unit}',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
-                    ),
-                  Text(
-                    '${part.quantity}',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w300,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ],
+                    Text('${part.quantity}', style: theme.textTheme.titleMedium),
+                  ],
+                ),
               ),
             ),
-          ),
       ],
     );
   }
@@ -870,7 +902,7 @@ class _Purchases extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionHeader(
-          'Purchases',
+          'Bought',
           action: TextButton(
             onPressed: () => _sheet(context, _PurchaseSheet(item: item)),
             child: const Text('+ Add purchase'),

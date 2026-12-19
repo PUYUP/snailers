@@ -62,7 +62,7 @@ void main() {
     await pump(tester, fakeFeed(), FeedCard(item: item));
 
     expect(find.textContaining('@budi'), findsOneWidget);
-    expect(find.text('MADE WITH'), findsOneWidget);
+    expect(find.text('made with'), findsOneWidget);
     expect(find.text('Gold washi'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
     expect(find.text('Tool'), findsOneWidget);
@@ -70,13 +70,9 @@ void main() {
     expect(find.text('Tuesday night'), findsOneWidget);
 
     // Photos take 70% of the width beside the materials.
-    final photos = tester.getSize(
-      find.byWidgetPredicate(
-        (w) => w is SizedBox && w.width != null && w.width == w.height && w.width! > 150,
-      ),
-    );
+    final photos = tester.getSize(find.byKey(const Key('feed-photos')));
     final width = tester.getSize(find.byType(FeedCard)).width - 40; // card padding
-    expect(photos.width, closeTo((width - 12) * 0.7, 1));
+    expect(photos.width, closeTo((width - 14) * 0.7, 1));
   });
 
   testWidgets('sensitive creations stay blurred until tapped', (tester) async {
@@ -146,7 +142,7 @@ void main() {
     await pump(tester, api, const FeedTab());
     expect(find.byType(FeedCard), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Collected'));
+    await tester.tap(find.widgetWithText(TextButton, 'Collected'));
     await tester.pumpAndSettle();
     verify(
       () => api.feedCollectedList(

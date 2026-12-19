@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailstamp_api/api_v1.dart';
 
 import '../../../routing/router.dart';
+import '../../../theme/app_theme.dart';
+import '../../../ui/snail.dart';
 import '../../auth/presentation/auth_ui.dart';
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
@@ -91,7 +93,7 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
   bool _busy = false;
 
   // New material is a step-by-step flow: basics, purchase (skippable), photos, sharing.
-  static const _steps = ['Basic information', 'Purchase', 'Photos', 'Sharing'];
+  static const _steps = ['Basics', 'Purchase', 'Photos', 'Sharing'];
   int _step = 0;
   bool _withPurchase = true;
   final _photos = <({XFile file, Uint8List bytes})>[];
@@ -400,8 +402,8 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
         appBar: AppBar(
           title: const Text('New material'),
           bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(4),
-            child: LinearProgressIndicator(value: (_step + 1) / _steps.length),
+            preferredSize: const Size.fromHeight(80),
+            child: SnailSteps(steps: _steps, current: _step),
           ),
         ),
         body: Form(
@@ -409,17 +411,20 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
             children: [
-              Text('Step ${_step + 1} of ${_steps.length}', style: muted),
-              const SizedBox(height: 4),
-              Text(_steps[_step], style: theme.textTheme.titleLarge),
-              const SizedBox(height: 8),
               Text(switch (_step) {
-                0 => 'What it is, so you can find it again.',
+                0 => 'What is it?',
+                1 => 'Where is it from?',
+                2 => 'Show it off',
+                _ => 'Who can see it?',
+              }, style: theme.textTheme.headlineMedium),
+              const SizedBox(height: 6),
+              Text(switch (_step) {
+                0 => 'So you can find it again later.',
                 1 =>
                   'Optional: how many you got, for how much and where. '
                       'Skip it and record a purchase later.',
-                2 => 'Optional: the first photo is the cover. You can add more later.',
-                _ => 'Who can see this material.',
+                2 => 'Optional. Tall, square or wide: photos keep their shape.',
+                _ => 'You can change this any time.',
               }, style: muted),
               const SizedBox(height: 24),
               ...switch (_step) {
@@ -490,67 +495,82 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
   List<Widget> _photosStep(ThemeData theme) {
     final colors = theme.colorScheme;
     return [
-      GridView.count(
-        crossAxisCount: 3,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
+      Wrap(
+        spacing: 16,
+        runSpacing: 20,
         children: [
           for (final (index, photo) in _photos.indexed)
-            Stack(
-              fit: StackFit.expand,
+            Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.memory(photo.bytes, fit: BoxFit.cover),
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Transform.rotate(
+                      angle: index.isEven ? -0.02 : 0.018,
+                      child: DecoratedBox(
+                        decoration: const BoxDecoration(
+                          color: AppTheme.print,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Color(0x381F2A44),
+                              blurRadius: 6,
+                              offset: Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(6),
+                          child: Image.memory(photo.bytes, height: index == 0 ? 150 : 110),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      top: -10,
+                      right: -10,
+                      child: IconButton.filled(
+                        tooltip: 'Remove photo',
+                        iconSize: 16,
+                        visualDensity: VisualDensity.compact,
+                        icon: const Icon(Icons.close),
+                        onPressed: () => setState(() => _photos.removeAt(index)),
+                      ),
+                    ),
+                  ],
                 ),
                 if (index == 0)
-                  Positioned(
-                    left: 6,
-                    bottom: 6,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: colors.surface.withValues(alpha: 0.9),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text('Cover', style: theme.textTheme.labelSmall),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: Text(
+                      'the cover',
+                      style: theme.textTheme.titleLarge?.copyWith(fontSize: 22),
                     ),
                   ),
-                Positioned(
-                  top: 2,
-                  right: 2,
-                  child: IconButton.filledTonal(
-                    tooltip: 'Remove photo',
-                    iconSize: 16,
-                    visualDensity: VisualDensity.compact,
-                    icon: const Icon(Icons.close),
-                    onPressed: () => setState(() => _photos.removeAt(index)),
-                  ),
-                ),
               ],
             ),
-          InkWell(
-            key: const Key('add-photo'),
-            borderRadius: BorderRadius.circular(12),
-            onTap: _busy ? null : _addPhoto,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border.all(color: colors.outlineVariant),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.add_a_photo_outlined, color: colors.onSurfaceVariant),
-                  const SizedBox(height: 6),
-                  Text('Add photo', style: theme.textTheme.labelMedium),
-                ],
-              ),
-            ),
-          ),
         ],
+      ),
+      const SizedBox(height: 24),
+      InkWell(
+        key: const Key('add-photo'),
+        borderRadius: BorderRadius.circular(14),
+        onTap: _busy ? null : _addPhoto,
+        child: Ink(
+          height: 108,
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerLow,
+            border: Border.all(color: colors.outlineVariant, width: 2),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.add, size: 28),
+              const SizedBox(height: 4),
+              Text('Add a photo', style: theme.textTheme.titleMedium),
+            ],
+          ),
+        ),
       ),
     ];
   }

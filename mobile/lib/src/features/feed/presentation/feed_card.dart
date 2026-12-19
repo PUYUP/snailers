@@ -134,7 +134,7 @@ class _FeedCardState extends ConsumerState<FeedCard> {
                       children: [
                         TextSpan(
                           text: author.name,
-                          style: const TextStyle(fontWeight: FontWeight.w500),
+                          style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                         TextSpan(
                           text: [
@@ -156,13 +156,13 @@ class _FeedCardState extends ConsumerState<FeedCard> {
           const SizedBox(height: 12),
           LayoutBuilder(
             builder: (context, box) {
-              const gap = 12.0;
-              final side = (box.maxWidth - gap) * 0.7;
+              const gap = 14.0;
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox.square(
-                    dimension: side,
+                  SizedBox(
+                    key: const Key('feed-photos'),
+                    width: (box.maxWidth - gap) * 0.7,
                     child: _Photos(
                       item: _item,
                       blurred: _item.sensitive && !_revealed,
@@ -172,10 +172,7 @@ class _FeedCardState extends ConsumerState<FeedCard> {
                   ),
                   const SizedBox(width: gap),
                   Expanded(
-                    child: SizedBox(
-                      height: side,
-                      child: _MadeWith(item: _item),
-                    ),
+                    child: _MadeWith(item: _item, all: widget.expanded),
                   ),
                 ],
               );
@@ -262,7 +259,7 @@ class _Reaction extends StatelessWidget {
   }
 }
 
-/// Square photos, swipeable; blurred behind a "tap to view" for sensitive creations.
+/// Photo prints, swipeable, in the shape of the first one; blurred behind a "tap to view" for sensitive creations.
 class _Photos extends StatefulWidget {
   const _Photos({required this.item, required this.blurred, required this.onReveal, this.onTap});
 
@@ -283,15 +280,17 @@ class _PhotosState extends State<_Photos> {
     final photos = widget.item.photos;
     final colors = Theme.of(context).colorScheme;
     Widget content = photos.isEmpty
-        ? ItemThumb(photoUrl: null, kind: KindEnum.creation, iconSize: 36)
-        : ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: PageView.builder(
-              itemCount: photos.length,
-              onPageChanged: (page) => setState(() => _page = page),
-              itemBuilder: (_, index) => GestureDetector(
-                onTap: widget.onTap,
-                child: ItemThumb(photoUrl: photos[index].thumbnail, kind: KindEnum.creation),
+        ? const ItemThumb(photoUrl: null, kind: KindEnum.creation, iconSize: 40, border: 7)
+        : PageView.builder(
+            itemCount: photos.length,
+            onPageChanged: (page) => setState(() => _page = page),
+            clipBehavior: Clip.none,
+            itemBuilder: (_, index) => GestureDetector(
+              onTap: widget.onTap,
+              child: ItemThumb(
+                photoUrl: photos[index].thumbnail,
+                kind: KindEnum.creation,
+                border: 7,
               ),
             ),
           );
@@ -320,13 +319,13 @@ class _PhotosState extends State<_Photos> {
         ],
       );
     }
-    return Stack(
+    final stack = Stack(
       fit: StackFit.expand,
       children: [
         content,
         if (photos.length > 1 && !widget.blurred)
           Positioned(
-            bottom: 8,
+            bottom: 14,
             left: 0,
             right: 0,
             child: Row(
@@ -347,47 +346,57 @@ class _PhotosState extends State<_Photos> {
           ),
       ],
     );
-  }
-}
-
-/// The 30% column: what it was made with, as many as fit, then "+N more".
-class _MadeWith extends StatelessWidget {
-  const _MadeWith({required this.item});
-
-  final FeedItem item;
-
-  static const _rowHeight = 46.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final muted = theme.textTheme.labelSmall?.copyWith(letterSpacing: 0.2);
-    final materials = item.materials;
-    return LayoutBuilder(
-      builder: (context, box) {
-        final footer = item.hiddenMaterials > 0 ? 1 : 0;
-        final room = ((box.maxHeight - 22) / _rowHeight).floor() - footer;
-        final shown = materials.length <= room ? materials : materials.take(room - 1).toList();
-        final more = materials.length - shown.length;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('MADE WITH', style: theme.textTheme.labelSmall),
-            const SizedBox(height: 6),
-            if (materials.isEmpty && item.hiddenMaterials == 0)
-              Text('Nothing listed', style: muted),
-            for (final material in shown) _MaterialRow(material: material),
-            if (more > 0) Text('+$more more', style: muted),
-            if (item.hiddenMaterials > 0) Text('+${item.hiddenMaterials} private', style: muted),
-          ],
-        );
-      },
+    return Transform.rotate(
+      angle: widget.item.id.hashCode.isEven ? -0.014 : 0.012,
+      child: AspectRatio(
+        aspectRatio: printRatio(photos.firstOrNull?.aspectRatio.toDouble()),
+        child: stack,
+      ),
     );
   }
 }
 
-class _MaterialRow extends StatelessWidget {
-  const _MaterialRow({required this.material});
+/// The 30% column: small prints of what it was made with, then "+N more".
+class _MadeWith extends StatelessWidget {
+  const _MadeWith({required this.item, required this.all});
+
+  final FeedItem item;
+
+  /// Every material, not just the first few.
+  final bool all;
+
+  static const _few = 2;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.labelSmall;
+    final materials = item.materials;
+    final shown = all ? materials : materials.take(_few).toList();
+    final more = materials.length - shown.length;
+    return Column(
+      children: [
+        Text(
+          'made with',
+          textAlign: TextAlign.center,
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontSize: 21,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 8),
+        if (materials.isEmpty && item.hiddenMaterials == 0)
+          Text('Nothing listed', textAlign: TextAlign.center, style: muted),
+        for (final material in shown) _MaterialPrint(material: material),
+        if (more > 0) Text('+$more more', style: muted),
+        if (item.hiddenMaterials > 0) Text('+${item.hiddenMaterials} private', style: muted),
+      ],
+    );
+  }
+}
+
+class _MaterialPrint extends StatelessWidget {
+  const _MaterialPrint({required this.material});
 
   final FeedMaterial material;
 
@@ -398,34 +407,28 @@ class _MaterialRow extends StatelessWidget {
       null => material.kind.label,
       final quantity => ['$quantity', if (material.partName case final part?) '× $part'].join(' '),
     };
-    return SizedBox(
-      height: _MadeWith._rowHeight,
-      child: Row(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Column(
         children: [
           SizedBox.square(
-            dimension: 30,
-            child: ItemThumb(photoUrl: material.thumbnail, kind: material.kind, iconSize: 14),
+            dimension: 52,
+            child: ItemThumb(photoUrl: material.thumbnail, kind: material.kind, iconSize: 20),
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  material.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall,
-                ),
-                Text(
-                  amount,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelSmall?.copyWith(letterSpacing: 0.2),
-                ),
-              ],
-            ),
+          const SizedBox(height: 5),
+          Text(
+            material.name,
+            maxLines: 1,
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall,
+          ),
+          Text(
+            amount,
+            maxLines: 1,
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall,
           ),
         ],
       ),

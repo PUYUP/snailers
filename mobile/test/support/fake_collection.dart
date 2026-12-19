@@ -15,6 +15,7 @@ MockCollectionClient emptyCollection({List<Map<String, Object?>> items = const [
       status: any(named: 'status'),
       retired: any(named: 'retired'),
       archived: any(named: 'archived'),
+      draft: any(named: 'draft'),
       tag: any(named: 'tag'),
       q: any(named: 'q'),
     ),
@@ -26,6 +27,18 @@ MockCollectionClient emptyCollection({List<Map<String, Object?>> items = const [
     ),
   );
   when(api.collectionTagsList).thenAnswer((_) async => const []);
+  when(
+    () => api.collectionItemsCountRetrieve(
+      kind: any(named: 'kind'),
+      inventory: any(named: 'inventory'),
+      status: any(named: 'status'),
+      retired: any(named: 'retired'),
+      archived: any(named: 'archived'),
+      draft: any(named: 'draft'),
+      tag: any(named: 'tag'),
+      q: any(named: 'q'),
+    ),
+  ).thenAnswer((_) async => ItemCount(count: items.length));
   return api;
 }
 
@@ -51,6 +64,7 @@ Map<String, Object?> itemJson({
   'tags': tags,
   'parts': parts ?? [partJson(quantity: kind == 'creation' ? 1 : 0)],
   'cover_photo': null,
+  'cover_aspect_ratio': null,
   'archived': false,
   'share_url': null,
   'sensitive': false,

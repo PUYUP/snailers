@@ -21,6 +21,7 @@ from rest_framework.response import Response
 from apps.collection import services
 from apps.collection.api.v1.serializers import (
     AdjustmentSerializer,
+    ItemCountSerializer,
     ItemCreateSerializer,
     ItemDetailSerializer,
     ItemEventSerializer,
@@ -173,6 +174,13 @@ class ItemViewSet(
         if self.action in ("retrieve", "create", "partial_update"):
             return ItemDetailSerializer
         return super().get_serializer_class()  # an action's own serializer_class
+
+    @extend_schema(
+        summary="How many of my items match", filters=True, responses=ItemCountSerializer
+    )
+    @action(detail=False, methods=["get"], pagination_class=None)
+    def count(self, request: Request) -> Response:
+        return Response({"count": self.filter_queryset(self.get_queryset()).count()})
 
     def _detail(self, item: Item, status_code: int = status.HTTP_200_OK) -> Response:
         item = (

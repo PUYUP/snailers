@@ -10,6 +10,7 @@ import 'package:snailstamp/src/features/collection/presentation/item_form_page.d
 import 'package:snailstamp/src/features/collection/presentation/labels.dart';
 import 'package:snailstamp/src/features/collection/presentation/tabs.dart';
 import 'package:snailstamp/src/theme/app_theme.dart';
+import 'package:snailstamp/src/ui/snail.dart';
 import 'package:snailstamp_api/api_v1.dart';
 
 import 'support/fake_collection.dart';
@@ -69,6 +70,14 @@ Future<void> pump(WidgetTester tester, MockCollectionClient api, Widget page) as
   await tester.pumpAndSettle();
 }
 
+/// Picks "Owned", "Wishlist" or "Used up" from the menu beside the kinds.
+Future<void> chooseSegment(WidgetTester tester, String label) async {
+  await tester.tap(find.byKey(const Key('segment-menu')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.widgetWithText(PopupMenuItem<int>, label));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUpAll(() {
     registerFallbackValue(const UsageReverseRequest());
@@ -102,7 +111,7 @@ void main() {
     testWidgets('an empty tab says what belongs in it', (tester) async {
       await pump(tester, emptyCollection(), const InventoryTab());
       expect(find.text('Nothing here yet'), findsOneWidget);
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Used up'));
+      await chooseSegment(tester, 'Used up');
       await tester.pumpAndSettle();
       expect(find.text('Nothing used up'), findsOneWidget);
     });
@@ -110,7 +119,7 @@ void main() {
     testWidgets('inventory holds materials and tools; a kind narrows it', (tester) async {
       final api = emptyCollection();
       await pump(tester, api, const InventoryTab());
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Wishlist'));
+      await chooseSegment(tester, 'Wishlist');
       await tester.pumpAndSettle();
 
       verify(
@@ -128,9 +137,8 @@ void main() {
       ).called(1);
       expect(find.text('Your wishlist is empty'), findsOneWidget);
 
-      await tester.tap(
-        find.descendant(of: find.byKey(const Key('kind-filter')), matching: find.text('Tools')),
-      );
+      await tester.ensureVisible(find.widgetWithText(TextButton, 'Tools'));
+      await tester.tap(find.widgetWithText(TextButton, 'Tools'));
       await tester.pumpAndSettle();
       verify(
         () => api.collectionItemsList(
@@ -309,21 +317,21 @@ void main() {
     testWidgets('a new material goes step by step; its purchase can be skipped', (tester) async {
       final api = emptyCollection();
       await pumpNewMaterial(tester, api);
-      expect(find.text('Basic information'), findsOneWidget);
+      expect(find.text('What is it?'), findsOneWidget);
 
       await next(tester); // a name is required
       expect(find.text('Give it a name'), findsOneWidget);
       await tester.enterText(find.byKey(const Key('name')), 'Cats & Friends');
       await next(tester);
-      expect(find.text('Step 2 of 4'), findsOneWidget);
+      expect(find.text('Where is it from?'), findsOneWidget);
 
       await press(tester, 'Skip');
-      expect(find.text('Photos'), findsOneWidget);
+      expect(find.text('Show it off'), findsOneWidget);
       await press(tester, 'Back'); // back to the purchase, then forward again
-      expect(find.text('Step 2 of 4'), findsOneWidget);
+      expect(find.text('Where is it from?'), findsOneWidget);
       await press(tester, 'Skip');
       await next(tester);
-      expect(find.text('Sharing'), findsOneWidget);
+      expect(find.text('Who can see it?'), findsOneWidget);
 
       await tester.tap(find.widgetWithText(FilledButton, 'Add'));
       await tester.pumpAndSettle();
@@ -505,10 +513,8 @@ void main() {
 
     testWidgets('a kind filter adds that kind; the wishlist adds wanted items', (tester) async {
       await pumpRouter(tester, emptyCollection(), const InventoryTab());
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Wishlist'));
-      await tester.tap(
-        find.descendant(of: find.byKey(const Key('kind-filter')), matching: find.text('Materials')),
-      );
+      await chooseSegment(tester, 'Wishlist');
+      await tester.tap(find.widgetWithText(TextButton, 'Materials'));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Add to inventory'));
       await tester.pumpAndSettle();
@@ -530,11 +536,11 @@ void main() {
       when(() => api.collectionItemsRetrieve(id: sheetId))
           .thenAnswer((_) async => ItemDetail.fromJson(detailJson({...sheet, 'status': 'wanted'})));
       await pump(tester, api, const ItemDetailPage(itemId: sheetId));
-      expect(find.text('MATERIAL · WISHLIST'), findsOneWidget);
+      expect(find.text('Material · Wishlist'), findsOneWidget);
       await tester.tap(find.widgetWithText(FilledButton, 'I bought it'));
       await tester.pumpAndSettle();
       expect(find.text('Add purchase'), findsOneWidget);
-      expect(find.text('In stock'), findsNothing);
+      expect(find.byType(SnailMeter), findsNothing);
     });
 
     testWidgets('a creation is saved with the materials and tools it used', (tester) async {

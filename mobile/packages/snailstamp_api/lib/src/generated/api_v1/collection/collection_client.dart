@@ -5,9 +5,19 @@ import 'dart:convert' as convert;
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken, FormData, MultipartFile;
 
 import 'models/adjustment_request.dart' as models show AdjustmentRequest;
+import 'models/collection_items_count_retrieve_kind.dart'
+    as models
+    show CollectionItemsCountRetrieveKind;
+import 'models/collection_items_count_retrieve_status.dart'
+    as models
+    show CollectionItemsCountRetrieveStatus;
+import 'models/collection_items_count_retrieve_visibility.dart'
+    as models
+    show CollectionItemsCountRetrieveVisibility;
 import 'models/collection_items_list_kind.dart' as models show CollectionItemsListKind;
 import 'models/collection_items_list_status.dart' as models show CollectionItemsListStatus;
 import 'models/collection_items_list_visibility.dart' as models show CollectionItemsListVisibility;
+import 'models/item_count.dart' as models show ItemCount;
 import 'models/item_create_request.dart' as models show ItemCreateRequest;
 import 'models/item_detail.dart' as models show ItemDetail;
 import 'models/item_part.dart' as models show ItemPart;
@@ -622,6 +632,85 @@ class CollectionClient {
       cancelToken: cancelToken,
     );
     return models.PaginatedUsageList.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// How many of my items match
+  Future<models.ItemCount> collectionItemsCountRetrieve({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// Archived items (default: only unarchived)
+    bool? archived,
+
+    /// Creations still in the making (true) / finished (false)
+    bool? draft,
+
+    /// Materials and tools (true) / creations (false)
+    bool? inventory,
+
+    /// * `consumable` - Consumable
+    /// * `durable` - Durable
+    /// * `creation` - Creation
+    models.CollectionItemsCountRetrieveKind? kind,
+
+    /// Search name and description
+    String? q,
+
+    /// Used up, broken or lost (true) / anything else (false)
+    bool? retired,
+
+    /// * `active` - Active
+    /// * `used_up` - Used Up
+    /// * `broken` - Broken
+    /// * `lost` - Lost
+    /// * `wanted` - Wanted
+    models.CollectionItemsCountRetrieveStatus? status,
+
+    /// Hashtag, with or without '#'
+    String? tag,
+
+    /// * `private` - Private
+    /// * `unlisted` - Unlisted
+    /// * `public` - Public
+    models.CollectionItemsCountRetrieveVisibility? visibility,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/collection/items/count/",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (archived != null) "archived": archived,
+        if (draft != null) "draft": draft,
+        if (inventory != null) "inventory": inventory,
+        if (kind != null) "kind": kind.toJson(),
+        if (q != null) "q": q,
+        if (retired != null) "retired": retired,
+        if (status != null) "status": status.toJson(),
+        if (tag != null) "tag": tag,
+        if (visibility != null) "visibility": visibility.toJson(),
+      },
+      cancelToken: cancelToken,
+    );
+    return models.ItemCount.fromJson(response.data as Map<String, Object?>);
   }
 
   /// Change purchase details (not units)

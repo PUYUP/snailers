@@ -24,12 +24,14 @@ class InventoryTab extends StatelessWidget {
         TabSegment(
           'Owned',
           ItemQuery(inventory: true, status: StatusEnum.active),
+          note: 'and counting',
           emptyTitle: 'Nothing here yet',
           emptyBody: 'Stickers and washi tape, pens and scissors: add what you have.',
         ),
         TabSegment(
           'Wishlist',
           ItemQuery(inventory: true, status: StatusEnum.wanted),
+          note: 'to hunt down',
           emptyTitle: 'Your wishlist is empty',
           emptyBody:
               'Note what you want to buy next. Recording the purchase moves it to what you own.',
@@ -37,6 +39,7 @@ class InventoryTab extends StatelessWidget {
         TabSegment(
           'Used up',
           ItemQuery(inventory: true, retired: true),
+          note: 'well loved',
           emptyTitle: 'Nothing used up',
           emptyBody: 'Materials you finish and tools that break or get lost end up here.',
         ),
@@ -95,7 +98,7 @@ class MeTab extends ConsumerWidget {
       header: profile == null
           ? null
           : Padding(
-              padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+              padding: const EdgeInsets.fromLTRB(22, 0, 22, 8),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -128,18 +131,21 @@ class MeTab extends ConsumerWidget {
         TabSegment(
           'Creations',
           ItemQuery(kind: KindEnum.creation, draft: false),
+          note: 'made so far',
           emptyTitle: 'Nothing made yet',
           emptyBody: 'Journal pages, cards, collages: record what you make and what went into it.',
         ),
         TabSegment(
           'Drafts',
           ItemQuery(kind: KindEnum.creation, draft: true),
+          note: 'in progress',
           emptyTitle: 'No drafts',
           emptyBody: 'Creations you start live stay here until you finish them.',
         ),
         TabSegment(
           'Archive',
           ItemQuery(archived: true),
+          note: 'tucked away',
           emptyTitle: 'Archive is empty',
           emptyBody: 'Archived items are hidden everywhere else; their history is kept.',
         ),

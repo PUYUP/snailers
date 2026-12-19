@@ -35,6 +35,13 @@ extension KindLabels on KindEnum {
     KindEnumUnknown() => Icons.category_outlined,
   };
 
+  /// Paper colour behind items without a photo.
+  Color get tint => switch (this) {
+    KindEnumKnown(value: KindEnumValue.consumable) => const Color(0xFFD3E4D8),
+    KindEnumKnown(value: KindEnumValue.durable) => const Color(0xFFD5DFEC),
+    _ => const Color(0xFFF6DDD3),
+  };
+
   bool get tracksStock => this != KindEnum.durable;
 
   /// URL segment of the "new item" page: material, tool, creation.

@@ -4,7 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailstamp_api/api_v1.dart';
 
 import '../../../routing/router.dart';
-import '../../auth/presentation/auth_ui.dart';
+import '../../../ui/snail.dart';
+import '../../../ui/tab_header.dart';
 import '../../collection/application/collection_providers.dart' show Paged;
 import '../../collection/presentation/collection_widgets.dart';
 import '../application/feed_providers.dart';
@@ -27,78 +28,56 @@ class _FeedTabState extends ConsumerState<FeedTab> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final profile = ref.watch(myProfileProvider).value;
     return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: 64,
-        titleSpacing: 24,
-        title: _searching
-            ? TextField(
-                key: const Key('feed-search'),
-                autofocus: true,
-                textInputAction: TextInputAction.search,
-                decoration: const InputDecoration(
-                  hintText: '#hashtag',
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
+      body: SafeArea(
+        bottom: false,
+        child: FeedList(
+          query: _query,
+          myHandle: profile?.handle,
+          header: [
+            TabHeader(
+              title: _tag == null ? 'Feed' : '#$_tag',
+              note: _tag == null ? 'fresh from other desks' : null,
+              searchField: !_searching || _tag != null
+                  ? null
+                  : TextField(
+                      key: const Key('feed-search'),
+                      autofocus: true,
+                      textInputAction: TextInputAction.search,
+                      decoration: const InputDecoration(hintText: '#hashtag'),
+                      onSubmitted: (text) => setState(() {
+                        final tag = text.trim().replaceAll('#', '');
+                        _tag = tag.isEmpty ? null : tag;
+                      }),
+                    ),
+              actions: [
+                IconButton(
+                  tooltip: _searching ? 'Close search' : 'Search hashtags',
+                  icon: Icon(_searching ? Icons.close : Icons.search),
+                  onPressed: () => setState(() {
+                    _searching = !_searching;
+                    if (!_searching) _tag = null;
+                  }),
                 ),
-                onSubmitted: (text) => setState(() {
-                  final tag = text.trim().replaceAll('#', '');
-                  _tag = tag.isEmpty ? null : tag;
-                }),
-              )
-            : const Wordmark(),
-        actions: [
-          IconButton(
-            tooltip: _searching ? 'Close search' : 'Search hashtags',
-            icon: Icon(_searching ? Icons.close : Icons.tag),
-            onPressed: () => setState(() {
-              _searching = !_searching;
-              if (!_searching) _tag = null;
-            }),
-          ),
-          const SizedBox(width: 12),
-        ],
-      ),
-      body: FeedList(
-        query: _query,
-        myHandle: profile?.handle,
-        header: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-            child: Text(_tag == null ? 'Feed' : '#$_tag', style: theme.textTheme.headlineMedium),
-          ),
-          if (profile != null && profile.handle == null) const _HandleBanner(),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(24, 20, 24, 4),
-            child: Row(
-              children: [
-                for (final (segment, label) in const [
-                  (FeedSegment.latest, 'Latest'),
-                  (FeedSegment.collected, 'Collected'),
-                ]) ...[
-                  ChoiceChip(
-                    label: Text(label),
-                    selected: _segment == segment,
-                    onSelected: (_) => setState(() => _segment = segment),
-                  ),
-                  const SizedBox(width: 8),
-                ],
               ],
             ),
-          ),
-        ],
-        emptyTitle: switch (_segment) {
-          FeedSegment.latest => _tag == null ? 'Nothing shared yet' : 'Nothing with #$_tag',
-          FeedSegment.collected => 'Nothing collected',
-        },
-        emptyBody: switch (_segment) {
-          FeedSegment.latest => 'Public creations from everyone appear here.',
-          FeedSegment.collected => 'Tap the bookmark on a creation to keep it here.',
-        },
+            if (profile != null && profile.handle == null) const _HandleBanner(),
+            SnailFilter(
+              labels: const ['Latest', 'Collected'],
+              selected: _segment.index,
+              onSelected: (index) => setState(() => _segment = FeedSegment.values[index]),
+            ),
+          ],
+          emptyTitle: switch (_segment) {
+            FeedSegment.latest => _tag == null ? 'Nothing shared yet' : 'Nothing with #$_tag',
+            FeedSegment.collected => 'Nothing collected',
+          },
+          emptyBody: switch (_segment) {
+            FeedSegment.latest => 'Public creations from everyone appear here.',
+            FeedSegment.collected => 'Tap the bookmark on a creation to keep it here.',
+          },
+        ),
       ),
     );
   }
@@ -190,7 +169,7 @@ class FeedList extends ConsumerWidget {
 
   Widget _cards(WidgetRef ref, Paged<FeedItem> page) => SliverList.separated(
     itemCount: page.items.length + (page.hasMore ? 1 : 0),
-    separatorBuilder: (_, _) => const Divider(indent: 20, endIndent: 20),
+    separatorBuilder: (_, _) => const SizedBox(height: 8),
     itemBuilder: (context, index) {
       if (index == page.items.length) {
         final controller = ref.read(feedProvider(query).notifier);

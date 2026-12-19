@@ -197,8 +197,8 @@ class _BodyState extends ConsumerState<_Body> {
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: Text(
                 session.status.isEmpty ? 'Tap to say what you’re doing' : '“${session.status}”',
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontStyle: FontStyle.italic,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontSize: 24,
                   color: session.status.isEmpty ? theme.colorScheme.onSurfaceVariant : null,
                 ),
               ),
@@ -306,16 +306,16 @@ class _Entry extends StatelessWidget {
                   ),
                 if (entry.thumbnail case final url?) ...[
                   AspectRatio(
-                    aspectRatio: 1,
+                    aspectRatio: printRatio(entry.aspectRatio?.toDouble()),
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
+                          clipBehavior: blurred ? Clip.hardEdge : Clip.none,
                           child: ImageFiltered(
                             enabled: blurred,
                             imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-                            child: ItemThumb(photoUrl: url, kind: KindEnum.creation),
+                            child: ItemThumb(photoUrl: url, kind: KindEnum.creation, border: 6),
                           ),
                         ),
                         if (blurred)

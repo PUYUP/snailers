@@ -21,7 +21,11 @@ class AppShell extends StatelessWidget {
       body: shell,
       bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: colors.outlineVariant)),
+          color: colors.surfaceContainerLow,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          boxShadow: const [
+            BoxShadow(color: Color(0x141F2A44), blurRadius: 14, offset: Offset(0, -4)),
+          ],
         ),
         child: NavigationBar(
           selectedIndex: shell.currentIndex,
