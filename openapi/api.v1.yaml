@@ -27,6 +27,11 @@ paths:
           type: boolean
         description: Creations still in the making (true) / finished (false)
       - in: query
+        name: inventory
+        schema:
+          type: boolean
+        description: Materials and tools (true) / creations (false)
+      - in: query
         name: kind
         schema:
           type: string

@@ -26,8 +26,7 @@ import '../features/shell/app_shell.dart';
 abstract final class Routes {
   static const splash = '/splash';
   static const feed = '/feed';
-  static const materials = '/materials';
-  static const tools = '/tools';
+  static const inventory = '/inventory';
   static const live = '/live';
   static const me = '/me';
   static const home = feed;
@@ -61,14 +60,13 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: Routes.splash, builder: (_, _) => const _SplashPage()),
       GoRoute(path: '/', redirect: (_, _) => Routes.home),
-      // The five tabs; everything else opens full screen above them.
+      // The four tabs; everything else opens full screen above them.
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell: shell),
         branches: [
           for (final (path, tab) in const [
             (Routes.feed, FeedTab()),
-            (Routes.materials, MaterialsTab()),
-            (Routes.tools, ToolsTab()),
+            (Routes.inventory, InventoryTab()),
             (Routes.live, LiveTab()),
             (Routes.me, MeTab()),
           ])

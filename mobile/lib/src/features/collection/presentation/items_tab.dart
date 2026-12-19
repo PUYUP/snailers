@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:snailstamp_api/api_v1.dart' show KindEnum;
 
 import '../../../routing/router.dart';
 import '../../auth/presentation/auth_ui.dart';
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
+import 'labels.dart';
 
 /// One slice of a tab ("In stock", "Wishlist", …): its query and its empty state.
 class TabSegment {
@@ -17,13 +19,15 @@ class TabSegment {
   final String? emptyBody;
 }
 
-/// A tab of the user's own items: title, segments, search ("#tag" filters by hashtag),
-/// a grid, and an add button that knows which segment it's on.
+/// A tab of the user's own items: title, an optional kind filter ("All · Materials ·
+/// Tools"), segments, search ("#tag" filters by hashtag), a grid, and an add button that
+/// knows which segment and kind it's on.
 class ItemsTab extends ConsumerStatefulWidget {
   const ItemsTab({
     required this.title,
     required this.segments,
     required this.onAdd,
+    this.kinds = const [],
     this.addTooltip = 'Add',
     this.header,
     this.actions = const [],
@@ -32,7 +36,12 @@ class ItemsTab extends ConsumerStatefulWidget {
 
   final String title;
   final List<TabSegment> segments;
-  final void Function(BuildContext context, TabSegment segment) onAdd;
+
+  /// Kinds to filter by, after "All"; none: no kind filter.
+  final List<KindEnum> kinds;
+
+  /// [kind]: the kind filtered by, or null for "All" (or no kind filter).
+  final void Function(BuildContext context, TabSegment segment, KindEnum? kind) onAdd;
   final String addTooltip;
 
   /// Shown between the title and the segments (e.g. the profile on Me).
@@ -45,6 +54,7 @@ class ItemsTab extends ConsumerStatefulWidget {
 
 class _ItemsTabState extends ConsumerState<ItemsTab> {
   int _segment = 0;
+  KindEnum? _kind;
   bool _searching = false;
   String? _search;
   final _searchField = TextEditingController();
@@ -56,7 +66,7 @@ class _ItemsTabState extends ConsumerState<ItemsTab> {
   }
 
   TabSegment get _current => widget.segments[_segment];
-  ItemQuery get _query => _current.query.searching(_search);
+  ItemQuery get _query => _current.query.ofKind(_kind).searching(_search);
 
   void _toggleSearch() => setState(() {
     _searching = !_searching;
@@ -103,7 +113,7 @@ class _ItemsTabState extends ConsumerState<ItemsTab> {
       ),
       floatingActionButton: FloatingActionButton(
         tooltip: widget.addTooltip,
-        onPressed: () => widget.onAdd(context, _current),
+        onPressed: () => widget.onAdd(context, _current, _kind),
         child: const Icon(Icons.add),
       ),
       body: RefreshIndicator(
@@ -117,6 +127,7 @@ class _ItemsTabState extends ConsumerState<ItemsTab> {
               ),
             ),
             if (widget.header case final header?) SliverToBoxAdapter(child: header),
+            if (widget.kinds.isNotEmpty) SliverToBoxAdapter(child: _kindFilter()),
             SliverToBoxAdapter(child: _segments()),
             ...switch (items) {
               AsyncData(:final value) when value.items.isEmpty => [
@@ -181,6 +192,20 @@ class _ItemsTabState extends ConsumerState<ItemsTab> {
       ),
     );
   }
+
+  Widget _kindFilter() => Padding(
+    padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
+    child: SegmentedButton<KindEnum?>(
+      key: const Key('kind-filter'),
+      showSelectedIcon: false,
+      segments: [
+        const ButtonSegment(value: null, label: Text('All')),
+        for (final kind in widget.kinds) ButtonSegment(value: kind, label: Text(kind.plural)),
+      ],
+      selected: {_kind},
+      onSelectionChanged: (selection) => setState(() => _kind = selection.first),
+    ),
+  );
 
   Widget _segments() => SingleChildScrollView(
     scrollDirection: Axis.horizontal,

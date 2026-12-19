@@ -1,14 +1,13 @@
 # Feed, Live, profil
 
-App tab: **Feed · Materials · Tools · Live · Me** (`mobile/lib/src/features/shell/app_shell.dart`,
+App tab: **Feed · Inventory · Live · Me** (`mobile/lib/src/features/shell/app_shell.dart`,
 tiap tab menyimpan tumpukan halaman dan posisi scroll-nya sendiri). Semua foto **persegi 1:1**:
 server memotong bagian tengah saat unggah (`apps/core/images.py`).
 
 | Tab | Segmen | Tombol + |
 |---|---|---|
 | Feed | Latest · Collected; cari `#hashtag` | — |
-| Materials | In stock · Used up · Wishlist | material baru (di Wishlist: item `wanted`) |
-| Tools | In use · Retired | tool baru |
+| Inventory | All · Materials · Tools; Owned · Wishlist · Used up | material/tool baru (All: pilih dulu; di Wishlist: item `wanted`) |
 | Live | Now · Recent | Start (atau "Your session" bila sedang live) |
 | Me | Creations · Drafts · Archive; profil + Edit profile; ⚙︎ Settings | creation baru |
 

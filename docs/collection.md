@@ -101,7 +101,7 @@ untuk menarik perubahan; foto diunggah dari antrean.
 
 | | |
 |---|---|
-| `items/` | GET daftar (`?kind=`, `status`, `visibility`, `tag`, `q`, `archived`), POST tambah |
+| `items/` | GET daftar (`?kind=`, `inventory` = material + tool, `status`, `retired`, `draft`, `visibility`, `tag`, `q`, `archived`), POST tambah |
 | `items/{id}/` | GET detail (part + stok, pembelian, foto, `times_used`), PATCH ubah |
 | `items/{id}/lots/` | GET pembelian, POST catat pembelian (stok bertambah) |
 | `items/{id}/adjustments/` | POST koreksi stok / hilang |
@@ -118,13 +118,14 @@ untuk menarik perubahan; foto diunggah dari antrean.
 
 ## App (Flutter)
 
-`mobile/lib/src/features/collection/`. Koleksi tampil di tab **Materials** (In stock · Used up ·
-Wishlist), **Tools** (In use · Retired) dan **Me** (Creations · Drafts · Archive); tiap tab punya cari
-(`#hashtag` = filter tag) dan tombol + untuk jenisnya sendiri (`items_tab.dart`, `tabs.dart`).
+`mobile/lib/src/features/collection/`. Koleksi tampil di tab **Inventory** (material dan
+tool: All · Materials · Tools, lalu Owned · Wishlist · Used up) dan **Me** (Creations · Drafts ·
+Archive); tiap tab punya cari (`#hashtag` = filter tag) dan tombol +. Di Inventory tombol + mengikuti
+jenis yang dipilih; di All app bertanya dulu material atau tool (`items_tab.dart`, `tabs.dart`).
 
 | Layar | Rute | Isi |
 |---|---|---|
-| Tab | `/materials`, `/tools`, `/me` | grid item per segmen; segmen meminta irisannya ke server (`status`, `retired`, `archived`) |
+| Tab | `/inventory`, `/me` | grid item per segmen; segmen meminta irisannya ke server (`inventory`, `kind`, `status`, `retired`, `archived`) |
 | Tambah material / tool / creation | `/items/new/material`, `/tool`, `/creation` (`?wishlist=1`: item `wanted`, tanpa pembelian) | satu halaman per jenis; creation memilih bahan & alat yang dipakai (desain + jumlah untuk material, dibatasi sisa stok), disimpan bersama karyanya |
 | Ubah item | `/items/:id/edit` | jenis, nama, catatan, satuan, hashtag, desain per satuan, pembelian pertama, berbagi (visibility + detail pembelian yang tampil); saat ubah: status + arsip |
 | Detail | `/items/:id` | wishlist: "I bought it" mencatat pembelian; foto (ketuk: caption, jadikan cover, hapus), "Copy link" bila dibagikan, stok per desain (+ desain, ganti nama, koreksi), "Made with" / "Used in" (bisa *take back*, "Show more"), pembelian (ketuk untuk ubah) |

@@ -15,6 +15,7 @@ final collectionApiProvider = Provider<CollectionClient>(
 class ItemQuery {
   const ItemQuery({
     this.kind,
+    this.inventory,
     this.status,
     this.retired,
     this.archived,
@@ -24,6 +25,9 @@ class ItemQuery {
   });
 
   final KindEnum? kind;
+
+  /// Materials and tools (true), creations (false), or every kind (null).
+  final bool? inventory;
   final StatusEnum? status;
 
   /// Used up, broken or lost.
@@ -43,6 +47,7 @@ class ItemQuery {
     final isTag = trimmed.startsWith('#') && trimmed.length > 1;
     return ItemQuery(
       kind: kind,
+      inventory: inventory,
       status: status,
       retired: retired,
       archived: archived,
@@ -54,10 +59,25 @@ class ItemQuery {
 
   bool get isSearching => tag != null || search != null;
 
+  /// Same filters, narrowed to one kind (or left as they are for null).
+  ItemQuery ofKind(KindEnum? only) => only == null
+      ? this
+      : ItemQuery(
+          kind: only,
+          inventory: inventory,
+          status: status,
+          retired: retired,
+          archived: archived,
+          draft: draft,
+          tag: tag,
+          search: search,
+        );
+
   @override
   bool operator ==(Object other) =>
       other is ItemQuery &&
       other.kind == kind &&
+      other.inventory == inventory &&
       other.status == status &&
       other.retired == retired &&
       other.archived == archived &&
@@ -66,7 +86,7 @@ class ItemQuery {
       other.search == search;
 
   @override
-  int get hashCode => Object.hash(kind, status, retired, archived, draft, tag, search);
+  int get hashCode => Object.hash(kind, inventory, status, retired, archived, draft, tag, search);
 }
 
 class ItemList {
@@ -106,6 +126,7 @@ class ItemsController extends AsyncNotifier<ItemList> {
             null => null,
             final kind => CollectionItemsListKind.fromJson(kind.toJson()),
           },
+          inventory: query.inventory,
           status: switch (query.status) {
             null => null,
             final status => CollectionItemsListStatus.fromJson(status.toJson()),

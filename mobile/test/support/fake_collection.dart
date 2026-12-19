@@ -11,6 +11,7 @@ MockCollectionClient emptyCollection({List<Map<String, Object?>> items = const [
       cursor: any(named: 'cursor'),
       pageSize: any(named: 'pageSize'),
       kind: any(named: 'kind'),
+      inventory: any(named: 'inventory'),
       status: any(named: 'status'),
       retired: any(named: 'retired'),
       archived: any(named: 'archived'),

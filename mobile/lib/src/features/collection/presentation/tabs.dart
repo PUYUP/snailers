@@ -8,68 +8,69 @@ import '../../feed/application/feed_providers.dart' show myProfileProvider;
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar;
 import '../application/collection_providers.dart';
 import 'items_tab.dart';
+import 'labels.dart';
 
-class MaterialsTab extends StatelessWidget {
-  const MaterialsTab({super.key});
+/// Materials and tools together; "All · Materials · Tools" narrows to one kind.
+class InventoryTab extends StatelessWidget {
+  const InventoryTab({super.key});
 
   @override
   Widget build(BuildContext context) {
     return ItemsTab(
-      title: 'Materials',
-      addTooltip: 'Add material',
+      title: 'Inventory',
+      addTooltip: 'Add to inventory',
+      kinds: const [KindEnum.consumable, KindEnum.durable],
       segments: const [
         TabSegment(
-          'In stock',
-          ItemQuery(kind: KindEnum.consumable, status: StatusEnum.active),
-          emptyTitle: 'No materials yet',
-          emptyBody: 'Stickers, washi tape, paper: add what you have.',
-        ),
-        TabSegment(
-          'Used up',
-          ItemQuery(kind: KindEnum.consumable, retired: true),
-          emptyTitle: 'Nothing used up',
-          emptyBody: 'Materials you finish, lose or damage end up here.',
+          'Owned',
+          ItemQuery(inventory: true, status: StatusEnum.active),
+          emptyTitle: 'Nothing here yet',
+          emptyBody: 'Stickers and washi tape, pens and scissors: add what you have.',
         ),
         TabSegment(
           'Wishlist',
-          ItemQuery(kind: KindEnum.consumable, status: StatusEnum.wanted),
+          ItemQuery(inventory: true, status: StatusEnum.wanted),
           emptyTitle: 'Your wishlist is empty',
           emptyBody:
-              'Note what you want to buy next. Recording the purchase moves it to your stock.',
+              'Note what you want to buy next. Recording the purchase moves it to what you own.',
+        ),
+        TabSegment(
+          'Used up',
+          ItemQuery(inventory: true, retired: true),
+          emptyTitle: 'Nothing used up',
+          emptyBody: 'Materials you finish and tools that break or get lost end up here.',
         ),
       ],
-      onAdd: (context, segment) => context.push(
-        Routes.newItem(KindEnum.consumable, wishlist: segment.query.status == StatusEnum.wanted),
+      onAdd: (context, segment, kind) async {
+        final adding = kind ?? await _pickKind(context);
+        if (adding == null || !context.mounted) return;
+        await context.push(
+          Routes.newItem(adding, wishlist: segment.query.status == StatusEnum.wanted),
+        );
+      },
+    );
+  }
+
+  /// "All" is selected: ask whether it's a material or a tool (null when dismissed).
+  static Future<KindEnum?> _pickKind(BuildContext context) => showModalBottomSheet<KindEnum>(
+    context: context,
+    builder: (context) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final kind in const [KindEnum.consumable, KindEnum.durable])
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+              leading: Icon(kind.icon),
+              title: Text(kind.label),
+              subtitle: Text(kind.explanation),
+              onTap: () => Navigator.pop(context, kind),
+            ),
+          const SizedBox(height: 12),
+        ],
       ),
-    );
-  }
-}
-
-class ToolsTab extends StatelessWidget {
-  const ToolsTab({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ItemsTab(
-      title: 'Tools',
-      addTooltip: 'Add tool',
-      segments: const [
-        TabSegment(
-          'In use',
-          ItemQuery(kind: KindEnum.durable, status: StatusEnum.active),
-          emptyTitle: 'No tools yet',
-          emptyBody: 'Pens, glue, scissors, stamps: the things you use again and again.',
-        ),
-        TabSegment(
-          'Retired',
-          ItemQuery(kind: KindEnum.durable, retired: true),
-          emptyTitle: 'Nothing retired',
-          emptyBody: 'Tools that ran out, broke or got lost end up here.',
-        ),
-      ],
-      onAdd: (context, _) => context.push(Routes.newItem(KindEnum.durable)),
-    );
-  }
+    ),
+  );
 }
 
 /// Your own creations, your archive, your public profile, and the way to settings.
@@ -143,7 +144,7 @@ class MeTab extends ConsumerWidget {
           emptyBody: 'Archived items are hidden everywhere else; their history is kept.',
         ),
       ],
-      onAdd: (context, _) => context.push(Routes.newItem(KindEnum.creation)),
+      onAdd: (context, _, _) => context.push(Routes.newItem(KindEnum.creation)),
     );
   }
 }

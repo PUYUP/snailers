@@ -628,5 +628,17 @@ def test_list_filters_by_state(client, sheet):
 
 
 @pytest.mark.django_db
+def test_inventory_is_materials_and_tools(client, sheet, journal):
+    post(client, "/items/", {"kind": "durable", "name": "Pena"})
+
+    def names(query: str) -> list[str]:
+        return sorted(i["name"] for i in get(client, f"/items/?{query}")["results"])
+
+    assert names("inventory=true") == ["Kucing & Kawan", "Pena"]
+    assert names("inventory=false") == ["Jurnal Selasa malam"]
+    assert names("inventory=true&status=active") == ["Kucing & Kawan", "Pena"]
+
+
+@pytest.mark.django_db
 def test_creations_are_never_wanted(client):
     post(client, "/items/", {"kind": "creation", "name": "x", "status": "wanted"}, 400)
