@@ -24,4 +24,4 @@ HEADLESS_SERVE_SPECIFICATION = True
 # browser needs CORS for the API, auth and (signed) media URLs.
 CORS_ALLOWED_ORIGIN_REGEXES = [r"^http://(localhost|127\.0\.0\.1)(:\d+)?$"]
 CORS_URLS_REGEX = r"^/(api|_allauth|media)/.*$"
-CORS_ALLOW_HEADERS = (*default_headers, "x-session-token")
+CORS_ALLOW_HEADERS = (*default_headers, "x-session-token", "x-password-reset-key")
