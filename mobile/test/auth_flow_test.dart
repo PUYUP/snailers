@@ -2,12 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:snailstamp/src/app.dart';
-import 'package:snailstamp/src/features/auth/application/auth_controller.dart';
-import 'package:snailstamp/src/features/auth/data/auth_repository.dart';
-import 'package:snailstamp/src/features/auth/presentation/auth_ui.dart';
-import 'package:snailstamp/src/features/collection/application/collection_providers.dart';
-import 'package:snailstamp/src/features/feed/application/feed_providers.dart';
+import 'package:snailog/src/app.dart';
+import 'package:snailog/src/features/auth/application/auth_controller.dart';
+import 'package:snailog/src/features/auth/data/auth_repository.dart';
+import 'package:snailog/src/features/auth/presentation/auth_ui.dart';
+import 'package:snailog/src/features/collection/application/collection_providers.dart';
+import 'package:snailog/src/features/feed/application/feed_providers.dart';
 
 import 'support/fake_collection.dart';
 import 'support/fake_feed.dart';
@@ -33,7 +33,7 @@ void main() {
           feedApiProvider.overrideWithValue(fakeFeed()),
           myProfileProvider.overrideWith((ref) async => profile()),
         ],
-        child: const SnailstampApp(),
+        child: const SnailogApp(),
       ),
     );
     await tester.pumpAndSettle();

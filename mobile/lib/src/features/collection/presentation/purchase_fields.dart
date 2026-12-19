@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:snailstamp_api/api_v1.dart';
+import 'package:snailog_api/api_v1.dart';
 
 import 'labels.dart';
 

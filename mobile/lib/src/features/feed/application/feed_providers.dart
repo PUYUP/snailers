@@ -1,12 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:snailstamp_api/api_v1.dart';
+import 'package:snailog_api/api_v1.dart';
 
 import '../../../core/network/api_providers.dart';
 import '../../collection/application/collection_providers.dart';
 
-final feedApiProvider = Provider<FeedClient>((ref) => ref.watch(snailstampApiProvider).feed);
+final feedApiProvider = Provider<FeedClient>((ref) => ref.watch(snailogApiProvider).feed);
 
 enum FeedSegment { latest, collected }
 
@@ -43,7 +43,7 @@ final authorProvider = FutureProvider.autoDispose.family<AuthorProfile, String>(
 
 /// The signed-in user's public face (handle, name, bio, avatar).
 final myProfileProvider = FutureProvider.autoDispose<Profile>(
-  (ref) => ref.watch(snailstampApiProvider).users.usersMeProfileRetrieve(),
+  (ref) => ref.watch(snailogApiProvider).users.usersMeProfileRetrieve(),
 );
 
 /// Reactions and moderation. Like/collect return the new counts for the card to show;
@@ -92,7 +92,7 @@ class FeedActions {
   }
 
   Future<void> updateProfile(PatchedProfileRequest changes) async {
-    await _ref.read(snailstampApiProvider).users.usersMeProfilePartialUpdate(body: changes);
+    await _ref.read(snailogApiProvider).users.usersMeProfilePartialUpdate(body: changes);
     _ref
       ..invalidate(myProfileProvider)
       ..invalidate(feedProvider);
@@ -100,7 +100,7 @@ class FeedActions {
 
   Future<void> setAvatar(XFile file) async {
     final image = MultipartFile.fromBytes(await file.readAsBytes(), filename: file.name);
-    await _ref.read(snailstampApiProvider).users.usersMeProfileAvatarCreate(image: image);
+    await _ref.read(snailogApiProvider).users.usersMeProfileAvatarCreate(image: image);
     _ref.invalidate(myProfileProvider);
   }
 

@@ -602,10 +602,10 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
-  snailstamp_api:
+  snailog_api:
     dependency: "direct main"
     description:
-      path: "packages/snailstamp_api"
+      path: "packages/snailog_api"
       relative: true
     source: path
     version: "1.0.0"

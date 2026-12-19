@@ -8,9 +8,9 @@ import 'exports.dart'
 
 export 'exports.dart';
 
-final class SnailstampApiV1 {
+final class SnailogApiV1 {
   /// API title from info.title.
-  static const String title = "snailstamp API";
+  static const String title = "snailog API";
 
   /// API version from info.version.
   static const String apiVersion = "v1";
@@ -18,7 +18,7 @@ final class SnailstampApiV1 {
   /// Exact Swagger or OpenAPI version.
   static const String specVersion = "3.0.3";
 
-  SnailstampApiV1(this._client);
+  SnailogApiV1(this._client);
   final transport.Dio _client;
 
   late final clients.CollectionClient collection = clients.CollectionClient(_client);

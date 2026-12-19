@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:snailstamp_api/auth.dart' as auth;
+import 'package:snailog_api/auth.dart' as auth;
 
 import '../../../core/storage/token_storage.dart';
 

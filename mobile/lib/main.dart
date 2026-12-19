@@ -14,5 +14,5 @@ void main() {
       ], await rootBundle.loadString('assets/fonts/$font-OFL.txt'));
     }
   });
-  runApp(const ProviderScope(child: SnailstampApp()));
+  runApp(const ProviderScope(child: SnailogApp()));
 }

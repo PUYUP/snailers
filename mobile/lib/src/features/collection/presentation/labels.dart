@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:snailstamp_api/api_v1.dart';
+import 'package:snailog_api/api_v1.dart';
 
 /// Words for the API's enums and ledger events. Unknown values (from a newer server)
 /// fall back to their raw text instead of crashing.

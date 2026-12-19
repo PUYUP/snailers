@@ -1,4 +1,4 @@
 {
   "APP_ENV": "staging",
-  "API_BASE_URL": "https://api.staging.snailstamp.example"
+  "API_BASE_URL": "https://api.staging.snailog.example"
 }

@@ -1,6 +1,6 @@
-# snailstamp
+# snailog
 
-Monorepo untuk **snailstamp**: REST API (Django 6.1 + DRF + django-allauth headless, PostgreSQL)
+Monorepo untuk **snailog**: REST API (Django 6.1 + DRF + django-allauth headless, PostgreSQL)
 dan aplikasi mobile (Flutter 3.50). Kontrak antara keduanya adalah file OpenAPI di `openapi/`,
 dan client Dart **di-generate** dari file itu, bukan ditulis tangan.
 

@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:snailstamp_api/api_v1.dart';
+import 'package:snailog_api/api_v1.dart';
 
 import '../../collection/presentation/collection_widgets.dart';
 import '../../collection/presentation/labels.dart';

@@ -2,7 +2,7 @@
     <!-- Required in release builds to reach the API (the template only adds it for debug). -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="snailstamp"
+        android:label="snailog"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

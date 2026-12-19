@@ -1,4 +1,4 @@
-# Dokumentasi snailstamp
+# Dokumentasi snailog
 
 | Dokumen | Isi |
 |---|---|

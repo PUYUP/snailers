@@ -36,7 +36,19 @@ class User(AbstractBaseUser, PermissionsMixin):
 
 HANDLE_PATTERN = r"^[a-z0-9](?:[a-z0-9_.]{1,28}[a-z0-9])$"
 RESERVED_HANDLES = frozenset(
-    {"admin", "api", "feed", "help", "live", "me", "public", "settings", "snailstamp", "support"}
+    {
+        "admin",
+        "api",
+        "feed",
+        "help",
+        "live",
+        "me",
+        "public",
+        "settings",
+        "snailog",
+        "snailstamp",
+        "support",
+    }
 )
 
 

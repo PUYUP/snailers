@@ -19,7 +19,7 @@ inputs:
     schema_path: ../../../openapi/api.v1.yaml
     output_directory: lib/src/generated/api_v1
     generation:
-      root_api_class_name: SnailstampApiV1
+      root_api_class_name: SnailogApiV1
   auth:
     schema_path: ../../../openapi/auth.yaml
     output_directory: lib/src/generated/auth

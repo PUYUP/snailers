@@ -1,13 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:snailstamp_api/api_v1.dart';
+import 'package:snailog_api/api_v1.dart';
 
 import '../../../core/network/api_providers.dart';
 import '../../collection/application/collection_providers.dart';
 import '../../feed/application/feed_providers.dart';
 
-final liveApiProvider = Provider<LiveClient>((ref) => ref.watch(snailstampApiProvider).live);
+final liveApiProvider = Provider<LiveClient>((ref) => ref.watch(snailogApiProvider).live);
 
 /// Sessions under Live: still going (now) or ended in the last day (recent).
 final liveListProvider = FutureProvider.autoDispose.family<List<LiveSession>, LiveListState>(

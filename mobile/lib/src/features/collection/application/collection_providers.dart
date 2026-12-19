@@ -2,12 +2,12 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:snailstamp_api/api_v1.dart';
+import 'package:snailog_api/api_v1.dart';
 
 import '../../../core/network/api_providers.dart';
 
 final collectionApiProvider = Provider<CollectionClient>(
-  (ref) => ref.watch(snailstampApiProvider).collection,
+  (ref) => ref.watch(snailogApiProvider).collection,
 );
 
 /// Which items a list shows. Equal queries share one provider (and its cache).

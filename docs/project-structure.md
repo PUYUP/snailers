@@ -1,6 +1,6 @@
 # Struktur proyek
 
-Monorepo untuk **snailstamp**: REST API (Django 6.1 + DRF + django-allauth headless, PostgreSQL)
+Monorepo untuk **snailog**: REST API (Django 6.1 + DRF + django-allauth headless, PostgreSQL)
 dan aplikasi mobile (Flutter 3.50). Kontrak antara keduanya adalah file OpenAPI di `openapi/`,
 dan client Dart **di-generate** dari file itu, bukan ditulis tangan.
 
@@ -23,7 +23,7 @@ dan client Dart **di-generate** dari file itu, bukan ditulis tangan.
 │   └── auth.yaml                auth flows  (django-allauth headless, app client + JWT)
 ├── mobile/                      Flutter app (Riverpod, go_router, Dio)
 │   ├── env/*.example.json       config per environment (--dart-define-from-file)
-│   └── packages/snailstamp_api/ client Dart hasil generate (swagger_parser, tanpa build_runner)
+│   └── packages/snailog_api/ client Dart hasil generate (swagger_parser, tanpa build_runner)
 ├── docs/                        dokumentasi (kamu di sini)
 ├── docker-compose.yml           infrastruktur DEV saja (postgres, redis, mailpit); tidak pernah di-deploy
 ├── Makefile                     semua perintah: `make help`

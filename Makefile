@@ -1,10 +1,10 @@
-# snailstamp monorepo task runner. `make help` lists everything.
+# snailog monorepo task runner. `make help` lists everything.
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
 BACKEND  := backend
 MOBILE   := mobile
-API_PKG  := $(MOBILE)/packages/snailstamp_api
+API_PKG  := $(MOBILE)/packages/snailog_api
 OPENAPI  := openapi
 MANAGE   := cd $(BACKEND) && uv run python manage.py
 # Specs are always exported with the deterministic test settings (no DEBUG-only

@@ -1486,7 +1486,7 @@ wheels = [
 ]
 
 [[package]]
-name = "snailstamp-backend"
+name = "snailog-backend"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

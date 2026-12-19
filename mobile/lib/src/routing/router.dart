@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:snailstamp_api/api_v1.dart' show KindEnum;
+import 'package:snailog_api/api_v1.dart' show KindEnum;
 
 import '../features/auth/application/auth_controller.dart';
 import '../features/auth/presentation/reset_password_page.dart';

@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:snailstamp_api/api_v1.dart' show KindEnum;
+import 'package:snailog_api/api_v1.dart' show KindEnum;
 
 import '../../../routing/router.dart';
 import '../../../ui/snail.dart';

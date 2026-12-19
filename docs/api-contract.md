@@ -6,7 +6,7 @@
  serializer / view berubah
           │  make sync   (atau otomatis: make watch / pre-commit hook)
           ▼
- openapi/api.<versi>.yaml + auth.yaml ──► mobile/packages/snailstamp_api (Dart, typed)
+ openapi/api.<versi>.yaml + auth.yaml ──► mobile/packages/snailog_api (Dart, typed)
           │                                            │
           ▼                                            ▼
  pytest test_openapi_sync (CI)            swagger_parser --check (CI)
@@ -35,7 +35,7 @@ App versi lama tetap terpasang di HP user berbulan-bulan, jadi:
 2. **Enum/union toleran.** Client di-generate dengan `unknown_enum_values: preserve`, sehingga nilai
    enum baru dari server tidak membuat app lama crash. Selalu tangani kasus `...Unknown` di `switch`.
 3. Spec selalu di-export dengan `config.settings.test` (deterministik), jangan dari `local`.
-4. Jangan edit `mobile/packages/snailstamp_api/lib/src/generated/**` dengan tangan.
+4. Jangan edit `mobile/packages/snailog_api/lib/src/generated/**` dengan tangan.
 
 ## Versioning API
 
@@ -66,9 +66,9 @@ API dan tetap di luar `api/`.
 | Registry app | `api/urls.py`: `"v1": "apps.<app>.api.v1.urls"` | tambah `"v2"`; app yang tidak berubah menunjuk ke modul v1-nya |
 | Registry backend | `PUBLISHED = ("v1",)` | tambah `"v2"` + `ALLOWED_VERSIONS` |
 | Spec | `openapi/api.v1.yaml` | `openapi/api.v2.yaml` (otomatis via `make sync`) |
-| Client Dart | `package:snailstamp_api/api_v1.dart` → `SnailstampApiV1` | input `api_v2` di `swagger_parser.yaml` + `lib/api_v2.dart` |
+| Client Dart | `package:snailog_api/api_v1.dart` → `SnailogApiV1` | input `api_v2` di `swagger_parser.yaml` + `lib/api_v2.dart` |
 
-- Satu build app memakai satu versi (lihat `snailstampApiProvider`). Versi lama tetap dilayani
+- Satu build app memakai satu versi (lihat `snailogApiProvider`). Versi lama tetap dilayani
   sampai app yang memakainya sudah dipaksa update.
 - Perbedaan antarversi bisa berupa modul URL yang berbeda per versi, atau percabangan di view
   dengan `self.request.version` (misalnya di `get_serializer_class`).
@@ -81,10 +81,10 @@ API dan tetap di luar `api/`.
 ## Memakai client di Flutter
 
 ```dart
-import 'package:snailstamp_api/api_v1.dart';              // domain API v1
-import 'package:snailstamp_api/auth.dart' as auth;        // allauth (pakai prefix: nama bentrok)
+import 'package:snailog_api/api_v1.dart';              // domain API v1
+import 'package:snailog_api/auth.dart' as auth;        // allauth (pakai prefix: nama bentrok)
 
-final me = await ref.read(snailstampApiProvider).users.usersMeRetrieve();   // -> User
+final me = await ref.read(snailogApiProvider).users.usersMeRetrieve();   // -> User
 ```
 
-Endpoint baru di backend otomatis muncul sebagai method baru di `SnailstampApiV1` setelah `make sync`.
+Endpoint baru di backend otomatis muncul sebagai method baru di `SnailogApiV1` setelah `make sync`.

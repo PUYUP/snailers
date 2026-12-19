@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: snailstamp API
+  title: snailog API
   version: v1
   description: Domain REST API. Authentication flows (signup, login, token refresh)
     live in the separate allauth headless spec (`openapi/auth.yaml`).

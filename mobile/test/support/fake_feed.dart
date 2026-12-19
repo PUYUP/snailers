@@ -1,5 +1,5 @@
 import 'package:mocktail/mocktail.dart';
-import 'package:snailstamp_api/api_v1.dart';
+import 'package:snailog_api/api_v1.dart';
 
 class MockFeedClient extends Mock implements FeedClient {}
 

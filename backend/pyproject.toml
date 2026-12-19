@@ -1,7 +1,7 @@
 [project]
-name = "snailstamp-backend"
+name = "snailog-backend"
 version = "0.1.0"
-description = "snailstamp REST API (Django + DRF + django-allauth headless)"
+description = "snailog REST API (Django + DRF + django-allauth headless)"
 requires-python = ">=3.14"
 dependencies = [
     "celery[redis]>=5.7",

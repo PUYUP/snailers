@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:snailstamp/src/features/collection/presentation/collection_widgets.dart';
-import 'package:snailstamp/src/theme/app_theme.dart';
-import 'package:snailstamp/src/ui/snail.dart';
+import 'package:snailog/src/features/collection/presentation/collection_widgets.dart';
+import 'package:snailog/src/theme/app_theme.dart';
+import 'package:snailog/src/ui/snail.dart';
 
 void main() {
   test('photos keep their shape, except very long ones', () {

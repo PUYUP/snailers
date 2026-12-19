@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:snailstamp_api/api_v1.dart';
-import 'package:snailstamp_api/auth.dart' as auth;
+import 'package:snailog_api/api_v1.dart';
+import 'package:snailog_api/auth.dart' as auth;
 
 import '../../config/app_config.dart';
 import '../../features/auth/application/auth_controller.dart';
@@ -49,10 +49,8 @@ final apiDioProvider = Provider<Dio>((ref) {
 /// Generated domain API client, pinned to REST API v1 (`openapi/api.v1.yaml`).
 ///
 /// An app build targets exactly one API version. Moving to v2 = change this provider
-/// to `SnailstampApiV2` and fix the compile errors; nothing else in the app depends on it.
-final snailstampApiProvider = Provider<SnailstampApiV1>(
-  (ref) => SnailstampApiV1(ref.watch(apiDioProvider)),
-);
+/// to `SnailogApiV2` and fix the compile errors; nothing else in the app depends on it.
+final snailogApiProvider = Provider<SnailogApiV1>((ref) => SnailogApiV1(ref.watch(apiDioProvider)));
 
 Future<AuthTokens?> refreshTokens(auth.AuthApi api, String refreshToken) async {
   final result = await api.tokens.postTokensRefresh(

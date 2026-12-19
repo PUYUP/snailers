@@ -3,8 +3,8 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:snailstamp/src/core/network/auth_interceptor.dart';
-import 'package:snailstamp/src/core/storage/token_storage.dart';
+import 'package:snailog/src/core/network/auth_interceptor.dart';
+import 'package:snailog/src/core/storage/token_storage.dart';
 
 class _MemoryTokenStorage implements TokenStorage {
   _MemoryTokenStorage(this._tokens);

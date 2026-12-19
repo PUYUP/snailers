@@ -1,6 +1,6 @@
 // Sanity checks that generated models round-trip real backend payloads.
-import 'package:snailstamp_api/api_v1.dart';
-import 'package:snailstamp_api/auth.dart' as auth;
+import 'package:snailog_api/api_v1.dart';
+import 'package:snailog_api/auth.dart' as auth;
 import 'package:test/test.dart';
 
 void main() {

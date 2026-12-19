@@ -1,6 +1,6 @@
 {
-    "name": "snailstamp",
-    "short_name": "snailstamp",
+    "name": "snailog",
+    "short_name": "snailog",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

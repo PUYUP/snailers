@@ -10,8 +10,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:snailstamp_api/api_v1.dart';
-import 'package:snailstamp_api/auth.dart' as auth;
+import 'package:snailog_api/api_v1.dart';
+import 'package:snailog_api/auth.dart' as auth;
 
 Future<void> main() async {
   final baseUrl =
@@ -48,7 +48,7 @@ Future<void> main() async {
   };
 
   step('GET /api/v1/users/me/ with the access token');
-  final api = SnailstampApiV1(
+  final api = SnailogApiV1(
     Dio(
       BaseOptions(
         baseUrl: baseUrl,
@@ -89,7 +89,7 @@ Future<void> main() async {
 }
 
 Future<void> _collection(
-  SnailstampApiV1 api,
+  SnailogApiV1 api,
   auth.AuthApi authApi,
   String baseUrl,
   String email,

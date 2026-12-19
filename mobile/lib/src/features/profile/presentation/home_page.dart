@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:snailstamp_api/api_v1.dart';
+import 'package:snailog_api/api_v1.dart';
 
 import '../../../core/network/api_providers.dart';
 import '../../../core/network/api_errors.dart';
@@ -11,7 +11,7 @@ import '../../collection/presentation/collection_widgets.dart';
 
 /// The signed-in user, from the generated client (`GET /api/v1/users/me/`).
 final meProvider = FutureProvider.autoDispose<User>(
-  (ref) => ref.watch(snailstampApiProvider).users.usersMeRetrieve(),
+  (ref) => ref.watch(snailogApiProvider).users.usersMeRetrieve(),
 );
 
 class HomePage extends ConsumerWidget {
@@ -102,7 +102,7 @@ class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog> {
     });
     try {
       await ref
-          .read(snailstampApiProvider)
+          .read(snailogApiProvider)
           .users
           .usersMeDeleteCreate(body: DeleteAccountRequest(password: _password.text));
       if (mounted) Navigator.pop(context, true);

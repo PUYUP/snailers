@@ -3,15 +3,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:snailstamp/src/features/collection/application/collection_providers.dart';
-import 'package:snailstamp/src/features/collection/presentation/collection_widgets.dart';
-import 'package:snailstamp/src/features/collection/presentation/item_detail_page.dart';
-import 'package:snailstamp/src/features/collection/presentation/item_form_page.dart';
-import 'package:snailstamp/src/features/collection/presentation/labels.dart';
-import 'package:snailstamp/src/features/collection/presentation/tabs.dart';
-import 'package:snailstamp/src/theme/app_theme.dart';
-import 'package:snailstamp/src/ui/snail.dart';
-import 'package:snailstamp_api/api_v1.dart';
+import 'package:snailog/src/features/collection/application/collection_providers.dart';
+import 'package:snailog/src/features/collection/presentation/collection_widgets.dart';
+import 'package:snailog/src/features/collection/presentation/item_detail_page.dart';
+import 'package:snailog/src/features/collection/presentation/item_form_page.dart';
+import 'package:snailog/src/features/collection/presentation/labels.dart';
+import 'package:snailog/src/features/collection/presentation/tabs.dart';
+import 'package:snailog/src/theme/app_theme.dart';
+import 'package:snailog/src/ui/snail.dart';
+import 'package:snailog_api/api_v1.dart';
 
 import 'support/fake_collection.dart';
 

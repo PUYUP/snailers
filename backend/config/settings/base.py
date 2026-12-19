@@ -128,7 +128,7 @@ CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.redis.RedisCache",
         "LOCATION": REDIS_URL,
-        "KEY_PREFIX": "snailstamp",
+        "KEY_PREFIX": "snailog",
         "TIMEOUT": 300,
     }
 }
@@ -166,7 +166,7 @@ ACCOUNT_RATE_LIMITS: dict[str, str] | bool = {
     "reset_password": "20/m/ip,5/m/key",
 }
 ACCOUNT_ADAPTER = "apps.users.adapters.AccountAdapter"
-ACCOUNT_EMAIL_SUBJECT_PREFIX = "[snailstamp] "
+ACCOUNT_EMAIL_SUBJECT_PREFIX = "[snailog] "
 
 # django-allauth headless: API-only, mobile ("app") client, stateless JWT access tokens.
 HEADLESS_ONLY = True
@@ -187,12 +187,12 @@ HEADLESS_SERVE_SPECIFICATION = DEBUG
 # Required by allauth even with code-based flows; points at the app's deep-link handler.
 HEADLESS_FRONTEND_URLS = {
     "account_confirm_email": env.str(
-        "FRONTEND_URL_CONFIRM_EMAIL", default="snailstamp://account/verify-email/{key}"
+        "FRONTEND_URL_CONFIRM_EMAIL", default="snailog://account/verify-email/{key}"
     ),
     "account_reset_password_from_key": env.str(
-        "FRONTEND_URL_RESET_PASSWORD", default="snailstamp://account/password/reset/{key}"
+        "FRONTEND_URL_RESET_PASSWORD", default="snailog://account/password/reset/{key}"
     ),
-    "account_signup": env.str("FRONTEND_URL_SIGNUP", default="snailstamp://account/signup"),
+    "account_signup": env.str("FRONTEND_URL_SIGNUP", default="snailog://account/signup"),
 }
 
 # --------------------------------------------------------------------------------------
@@ -231,7 +231,7 @@ REST_FRAMEWORK: dict[str, Any] = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "snailstamp API",
+    "TITLE": "snailog API",
     "DESCRIPTION": (
         "Domain REST API. Authentication flows (signup, login, token refresh) live in the "
         "separate allauth headless spec (`openapi/auth.yaml`)."
@@ -325,7 +325,7 @@ if _email["EMAIL_BACKEND"].endswith("smtp.EmailBackend"):
         if value is not None
     }
 MAILERS = {"default": SMTP_MAILER}
-DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL", default="snailstamp <no-reply@localhost>")
+DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL", default="snailog <no-reply@localhost>")
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 
 # --------------------------------------------------------------------------------------

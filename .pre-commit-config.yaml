@@ -1,5 +1,5 @@
 # Installed by `make setup`. Run on everything: `cd backend && uv run pre-commit run -a -c ../.pre-commit-config.yaml`
-exclude: ^mobile/packages/snailstamp_api/lib/src/generated/
+exclude: ^mobile/packages/snailog_api/lib/src/generated/
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks

@@ -9,7 +9,7 @@ from config.api_urls import API_APPS, VERSIONS, app_versions
 from tests.test_users import _bearer
 
 SWAGGER_PARSER = (
-    Path(__file__).resolve().parents[2] / "mobile/packages/snailstamp_api/swagger_parser.yaml"
+    Path(__file__).resolve().parents[2] / "mobile/packages/snailog_api/swagger_parser.yaml"
 )
 
 

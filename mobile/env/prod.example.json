@@ -1,4 +1,4 @@
 {
   "APP_ENV": "prod",
-  "API_BASE_URL": "https://api.snailstamp.example"
+  "API_BASE_URL": "https://api.snailog.example"
 }

@@ -2,11 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:snailstamp/src/features/feed/application/feed_providers.dart';
-import 'package:snailstamp/src/features/feed/presentation/feed_card.dart';
-import 'package:snailstamp/src/features/feed/presentation/feed_tab.dart';
-import 'package:snailstamp/src/theme/app_theme.dart';
-import 'package:snailstamp_api/api_v1.dart';
+import 'package:snailog/src/features/feed/application/feed_providers.dart';
+import 'package:snailog/src/features/feed/presentation/feed_card.dart';
+import 'package:snailog/src/features/feed/presentation/feed_tab.dart';
+import 'package:snailog/src/theme/app_theme.dart';
+import 'package:snailog_api/api_v1.dart';
 
 import 'support/fake_feed.dart';
 

@@ -27,7 +27,7 @@ jobs:
           channel: stable
           cache: true
       - name: Generated Dart client matches openapi/
-        working-directory: mobile/packages/snailstamp_api
+        working-directory: mobile/packages/snailog_api
         run: |
           dart pub get
           dart run swagger_parser --check

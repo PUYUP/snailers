@@ -5,13 +5,13 @@ import 'config/app_config.dart';
 import 'routing/router.dart';
 import 'theme/app_theme.dart';
 
-class SnailstampApp extends ConsumerWidget {
-  const SnailstampApp({super.key});
+class SnailogApp extends ConsumerWidget {
+  const SnailogApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
-      title: 'snailstamp',
+      title: 'snailog',
       debugShowCheckedModeBanner: !AppConfig.isProduction,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
