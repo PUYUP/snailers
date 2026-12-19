@@ -4,7 +4,7 @@ class UpdateRequest {
   const UpdateRequest({
     this.note,
 
-    /// Cropped to a square.
+    /// Keeps its proportions.
     this.image,
     this.additionalProperties = const {},
   });
@@ -20,7 +20,7 @@ class UpdateRequest {
 
   final String? note;
 
-  /// Cropped to a square.
+  /// Keeps its proportions.
   final String? image;
 
   static const _knownKeys = <String>{"note", "image"};

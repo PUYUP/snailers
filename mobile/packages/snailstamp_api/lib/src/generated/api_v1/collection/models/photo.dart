@@ -9,6 +9,9 @@ class Photo {
 
     /// Signed URL of a small version.
     required this.thumbnail,
+
+    /// Width / height.
+    required this.aspectRatio,
     required this.caption,
     required this.position,
     required this.createdAt,
@@ -19,6 +22,7 @@ class Photo {
     id: json["id"] as String,
     image: json["image"] as String,
     thumbnail: json["thumbnail"] as String,
+    aspectRatio: json["aspect_ratio"] as num,
     caption: json["caption"] as String,
     position: json["position"] as int,
     createdAt: DateTime.parse(json["created_at"] as String).toUtc(),
@@ -36,6 +40,9 @@ class Photo {
   /// Signed URL of a small version.
   final String thumbnail;
 
+  /// Width / height.
+  final num aspectRatio;
+
   final String caption;
 
   final int position;
@@ -46,6 +53,7 @@ class Photo {
     "id",
     "image",
     "thumbnail",
+    "aspect_ratio",
     "caption",
     "position",
     "created_at",
@@ -59,6 +67,7 @@ class Photo {
     "id": this.id,
     "image": this.image,
     "thumbnail": this.thumbnail,
+    "aspect_ratio": this.aspectRatio,
     "caption": this.caption,
     "position": this.position,
     "created_at": this.createdAt.toUtc().toIso8601String(),

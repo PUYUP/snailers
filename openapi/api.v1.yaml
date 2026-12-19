@@ -1421,11 +1421,16 @@ components:
         image:
           type: string
           format: uri
-          description: Square, signed.
+          description: Signed.
         thumbnail:
           type: string
           format: uri
+        aspect_ratio:
+          type: number
+          format: double
+          description: Width / height.
       required:
+      - aspect_ratio
       - image
       - thumbnail
     Item:
@@ -1467,6 +1472,11 @@ components:
           format: uri
           nullable: true
           description: Signed thumbnail URL.
+        cover_aspect_ratio:
+          type: number
+          format: double
+          nullable: true
+          description: Width / height of the cover photo; null without one.
         archived:
           type: boolean
         sensitive:
@@ -1490,6 +1500,7 @@ components:
           format: date-time
       required:
       - archived
+      - cover_aspect_ratio
       - cover_photo
       - created_at
       - description
@@ -1609,6 +1620,11 @@ components:
           format: uri
           nullable: true
           description: Signed thumbnail URL.
+        cover_aspect_ratio:
+          type: number
+          format: double
+          nullable: true
+          description: Width / height of the cover photo; null without one.
         archived:
           type: boolean
         sensitive:
@@ -1643,6 +1659,7 @@ components:
           description: Usages in creations, not counting undone.
       required:
       - archived
+      - cover_aspect_ratio
       - cover_photo
       - created_at
       - description
@@ -2204,6 +2221,10 @@ components:
         thumbnail:
           type: string
           description: Signed URL of a small version.
+        aspect_ratio:
+          type: number
+          format: double
+          description: Width / height.
         caption:
           type: string
           maxLength: 300
@@ -2215,6 +2236,7 @@ components:
           type: string
           format: date-time
       required:
+      - aspect_ratio
       - caption
       - created_at
       - id
@@ -2516,6 +2538,11 @@ components:
           type: string
           format: uri
           nullable: true
+        aspect_ratio:
+          type: number
+          format: double
+          nullable: true
+          description: Width / height of the photo; null without one.
         material_name:
           type: string
           nullable: true
@@ -2531,6 +2558,7 @@ components:
           type: integer
           nullable: true
       required:
+      - aspect_ratio
       - at
       - id
       - image
@@ -2590,7 +2618,7 @@ components:
         image:
           type: string
           format: binary
-          description: Cropped to a square.
+          description: Keeps its proportions.
     Usage:
       type: object
       properties:

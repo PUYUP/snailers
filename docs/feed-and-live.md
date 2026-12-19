@@ -1,8 +1,9 @@
 # Feed, Live, profil
 
 App tab: **Feed · Inventory · Live · Me** (`mobile/lib/src/features/shell/app_shell.dart`,
-tiap tab menyimpan tumpukan halaman dan posisi scroll-nya sendiri). Semua foto **persegi 1:1**:
-server memotong bagian tengah saat unggah (`apps/core/images.py`).
+tiap tab menyimpan tumpukan halaman dan posisi scroll-nya sendiri). Foto memakai **rasio
+aslinya**, dikirim API sebagai `aspect_ratio`; hanya avatar yang dipotong persegi
+(`apps/core/images.py`).
 
 | Tab | Segmen | Tombol + |
 |---|---|---|

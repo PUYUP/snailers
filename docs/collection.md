@@ -20,7 +20,7 @@ Usage                bahan (item/part, qty) dipakai di karya; UsageReversal memb
 ```
 
 - Status `wanted` = wishlist (belum dimiliki); mencatat pembelian ("I bought it") menjadikannya
-  `active`. Semua foto dipotong **persegi 1:1** saat unggah (`apps/core/images.py`).
+  `active`. Foto disimpan dengan **rasio aslinya** (`apps/core/images.py`); API mengirim `aspect_ratio`.
 - **Consumable** (stiker, washi): punya stok. **Durable** (pena, lem): tanpa stok; jumlah
   pemakaian = jumlah `Usage`, dan statusnya diubah manual (habis/rusak/hilang).
   **Creation** (halaman jurnal): dibuat dari bahan, punya stok 1, dan bisa dipakai lagi

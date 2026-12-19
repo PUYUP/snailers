@@ -342,16 +342,29 @@ def upload(client, item, file=None, caption="") -> dict[str, Any]:
 
 
 @pytest.mark.django_db
-def test_photos_are_stripped_squared_and_renamed(client, journal):
+def test_photos_keep_their_shape_but_lose_name_and_metadata(client, journal):
     upload(client, journal, jpeg_with_gps())
     photo = ItemPhoto.objects.get(item_id=journal["id"])
 
     assert "IMG_1234" not in (photo.image.name or "")  # random name, nothing from the phone
     with Image.open(photo.image) as full:
-        assert full.size == (2000, 2000)  # centered square, never upscaled
+        assert full.size == (2400, 1600)  # 3000x2000: capped, not cropped
         assert not full.getexif()  # GPS and everything else gone
     with Image.open(photo.thumbnail) as thumb:
-        assert thumb.size == (640, 640)
+        assert thumb.size == (640, 427)
+    assert get(client, f"/items/{journal['id']}/")["photos"][0]["aspect_ratio"] == 1.5
+    assert get(client, "/items/?kind=creation")["results"][0]["cover_aspect_ratio"] == 1.5
+
+
+@pytest.mark.django_db
+def test_sideways_phone_photos_report_their_upright_shape(client, journal):
+    image = Image.new("RGB", (400, 300), "white")
+    exif = Image.Exif()
+    exif[0x0112] = 6  # stored sideways, shown upright: 300x400
+    buffer = io.BytesIO()
+    image.save(buffer, "JPEG", exif=exif)
+    file = SimpleUploadedFile("x.jpg", buffer.getvalue(), content_type="image/jpeg")
+    assert upload(client, journal, file)["aspect_ratio"] == 0.75
 
 
 @pytest.mark.django_db

@@ -64,6 +64,9 @@ class TimelineEntrySerializer(serializers.Serializer[Any]):
     note = serializers.CharField(allow_blank=True)
     image = serializers.URLField(allow_null=True)
     thumbnail = serializers.URLField(allow_null=True)
+    aspect_ratio = serializers.FloatField(
+        allow_null=True, help_text="Width / height of the photo; null without one."
+    )
     material_name = serializers.CharField(allow_null=True, help_text="Null if private.")
     material_kind = serializers.CharField(
         allow_null=True, help_text="consumable / durable / creation, for material entries."
@@ -87,6 +90,7 @@ class LiveSessionDetailSerializer(LiveSessionSerializer):
                 "note": update.note,
                 "image": signed_url(update.image, request),
                 "thumbnail": signed_url(update.thumbnail or update.image, request),
+                "aspect_ratio": update.aspect_ratio if update.image else None,
                 "material_name": None,
                 "material_kind": None,
                 "part_name": None,
@@ -104,6 +108,7 @@ class LiveSessionDetailSerializer(LiveSessionSerializer):
                     "note": usage.note if visible else "",
                     "image": None,
                     "thumbnail": None,
+                    "aspect_ratio": None,
                     "material_name": usage.material.name if visible else None,
                     "material_kind": usage.material.kind,
                     "part_name": (usage.part.name or None) if visible and usage.part else None,
@@ -131,4 +136,4 @@ class StatusSerializer(serializers.Serializer[Any]):
 
 class UpdateSerializer(serializers.Serializer[Any]):
     note = serializers.CharField(max_length=500, required=False, allow_blank=True)
-    image = serializers.ImageField(required=False, help_text="Cropped to a square.")
+    image = serializers.ImageField(required=False, help_text="Keeps its proportions.")

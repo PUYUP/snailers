@@ -519,6 +519,7 @@ def add_photo(item: Item, actor: User, *, image: Any, caption: str = "") -> Item
     photo = ItemPhoto(item=item, caption=caption, position=item.photos.count())
     photo.image.save(name, processed.full, save=False)
     photo.thumbnail.save(name.replace(".jpg", "_thumb.jpg"), processed.thumbnail, save=False)
+    photo.aspect_ratio = processed.aspect_ratio
     photo.save()
     _event(
         item,

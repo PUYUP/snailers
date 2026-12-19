@@ -85,7 +85,7 @@ class AvatarView(APIView):
         serializer = AvatarSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         try:
-            processed = process_photo(serializer.validated_data["image"])
+            processed = process_photo(serializer.validated_data["image"], square=True)
         except (OSError, ValueError, Image.DecompressionBombError) as error:
             raise serializers.ValidationError(
                 {"image": ["This file isn't a photo we can read."]}

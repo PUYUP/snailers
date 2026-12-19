@@ -66,7 +66,15 @@ class PhotoSerializer(serializers.ModelSerializer[ItemPhoto]):
 
     class Meta:
         model = ItemPhoto
-        fields = ("id", "image", "thumbnail", "caption", "position", "created_at")
+        fields = (
+            "id",
+            "image",
+            "thumbnail",
+            "aspect_ratio",
+            "caption",
+            "position",
+            "created_at",
+        )
 
     def get_image(self, photo: ItemPhoto) -> str:
         return signed_url(photo.image, self.context.get("request")) or ""
@@ -79,6 +87,9 @@ class ItemSerializer(serializers.ModelSerializer[Item]):
     tags = serializers.SerializerMethodField()
     parts = ItemPartSerializer(many=True)
     cover_photo = serializers.SerializerMethodField(help_text="Signed thumbnail URL.")
+    cover_aspect_ratio = serializers.SerializerMethodField(
+        help_text="Width / height of the cover photo; null without one."
+    )
     archived = serializers.SerializerMethodField()
     share_url = serializers.SerializerMethodField(
         help_text="Public page for unlisted/public items; null while private."
@@ -98,6 +109,7 @@ class ItemSerializer(serializers.ModelSerializer[Item]):
             "tags",
             "parts",
             "cover_photo",
+            "cover_aspect_ratio",
             "archived",
             "sensitive",
             "published_at",
@@ -115,6 +127,11 @@ class ItemSerializer(serializers.ModelSerializer[Item]):
         if not photos:
             return None
         return signed_url(photos[0].thumbnail or photos[0].image, self.context.get("request"))
+
+    @extend_schema_field(serializers.FloatField(allow_null=True))
+    def get_cover_aspect_ratio(self, item: Item) -> float | None:
+        photos = list(item.photos.all())
+        return photos[0].aspect_ratio if photos else None
 
     @extend_schema_field(serializers.URLField(allow_null=True))
     def get_share_url(self, item: Item) -> str | None:

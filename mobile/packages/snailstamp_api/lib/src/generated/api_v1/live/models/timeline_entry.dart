@@ -16,6 +16,9 @@ class TimelineEntry {
     required this.image,
     required this.thumbnail,
 
+    /// Width / height of the photo; null without one.
+    required this.aspectRatio,
+
     /// Null if private.
     required this.materialName,
 
@@ -32,6 +35,9 @@ class TimelineEntry {
     }
     if (!json.containsKey("thumbnail")) {
       throw ArgumentError("Missing required property: thumbnail");
+    }
+    if (!json.containsKey("aspect_ratio")) {
+      throw ArgumentError("Missing required property: aspect_ratio");
     }
     if (!json.containsKey("material_name")) {
       throw ArgumentError("Missing required property: material_name");
@@ -52,6 +58,7 @@ class TimelineEntry {
       note: json["note"] as String,
       image: json["image"] as String?,
       thumbnail: json["thumbnail"] as String?,
+      aspectRatio: json["aspect_ratio"] as num?,
       materialName: json["material_name"] as String?,
       materialKind: json["material_kind"] as String?,
       partName: json["part_name"] as String?,
@@ -77,6 +84,9 @@ class TimelineEntry {
 
   final String? thumbnail;
 
+  /// Width / height of the photo; null without one.
+  final num? aspectRatio;
+
   /// Null if private.
   final String? materialName;
 
@@ -94,6 +104,7 @@ class TimelineEntry {
     "note",
     "image",
     "thumbnail",
+    "aspect_ratio",
     "material_name",
     "material_kind",
     "part_name",
@@ -111,6 +122,7 @@ class TimelineEntry {
     "note": this.note,
     "image": this.image,
     "thumbnail": this.thumbnail,
+    "aspect_ratio": this.aspectRatio,
     "material_name": this.materialName,
     "material_kind": this.materialKind,
     "part_name": this.partName,

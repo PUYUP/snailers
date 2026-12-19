@@ -41,6 +41,9 @@ class ItemDetail {
 
     /// Signed thumbnail URL.
     required this.coverPhoto,
+
+    /// Width / height of the cover photo; null without one.
+    required this.coverAspectRatio,
     required this.archived,
 
     /// Adult or otherwise sensitive: blurred until tapped in the feed.
@@ -62,6 +65,9 @@ class ItemDetail {
   factory ItemDetail.fromJson(Map<String, Object?> json) {
     if (!json.containsKey("cover_photo")) {
       throw ArgumentError("Missing required property: cover_photo");
+    }
+    if (!json.containsKey("cover_aspect_ratio")) {
+      throw ArgumentError("Missing required property: cover_aspect_ratio");
     }
     if (!json.containsKey("published_at")) {
       throw ArgumentError("Missing required property: published_at");
@@ -85,6 +91,7 @@ class ItemDetail {
           .map((item) => ItemPart.fromJson(item as Map<String, Object?>))
           .toList(),
       coverPhoto: json["cover_photo"] as String?,
+      coverAspectRatio: json["cover_aspect_ratio"] as num?,
       archived: json["archived"] as bool,
       sensitive: json["sensitive"] as bool,
       publishedAt: json["published_at"] == null
@@ -143,6 +150,9 @@ class ItemDetail {
   /// Signed thumbnail URL.
   final String? coverPhoto;
 
+  /// Width / height of the cover photo; null without one.
+  final num? coverAspectRatio;
+
   final bool archived;
 
   /// Adult or otherwise sensitive: blurred until tapped in the feed.
@@ -176,6 +186,7 @@ class ItemDetail {
     "tags",
     "parts",
     "cover_photo",
+    "cover_aspect_ratio",
     "archived",
     "sensitive",
     "published_at",
@@ -203,6 +214,7 @@ class ItemDetail {
     "tags": this.tags.map((item) => item).toList(),
     "parts": this.parts.map((item) => item.toJson()).toList(),
     "cover_photo": this.coverPhoto,
+    "cover_aspect_ratio": this.coverAspectRatio,
     "archived": this.archived,
     "sensitive": this.sensitive,
     "published_at": this.publishedAt?.toUtc().toIso8601String(),

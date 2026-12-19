@@ -2,27 +2,34 @@
 
 class FeedPhoto {
   const FeedPhoto({
-    /// Square, signed.
+    /// Signed.
     required this.image,
     required this.thumbnail,
+
+    /// Width / height.
+    required this.aspectRatio,
     this.additionalProperties = const {},
   });
 
   factory FeedPhoto.fromJson(Map<String, Object?> json) => FeedPhoto(
     image: json["image"] as String,
     thumbnail: json["thumbnail"] as String,
+    aspectRatio: json["aspect_ratio"] as num,
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     },
   );
 
-  /// Square, signed.
+  /// Signed.
   final String image;
 
   final String thumbnail;
 
-  static const _knownKeys = <String>{"image", "thumbnail"};
+  /// Width / height.
+  final num aspectRatio;
+
+  static const _knownKeys = <String>{"image", "thumbnail", "aspect_ratio"};
 
   final Map<String, Object?> additionalProperties;
 
@@ -31,5 +38,6 @@ class FeedPhoto {
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "image": this.image,
     "thumbnail": this.thumbnail,
+    "aspect_ratio": this.aspectRatio,
   };
 }

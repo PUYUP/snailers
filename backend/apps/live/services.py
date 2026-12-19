@@ -44,7 +44,7 @@ def set_status(session: LiveSession, status: str) -> LiveSession:
 
 @transaction.atomic
 def add_update(session: LiveSession, *, note: str = "", image: Any = None) -> LiveUpdate:
-    """A timeline entry: a note, a photo (square, no metadata), or both."""
+    """A timeline entry: a note, a photo (no metadata), or both."""
     _require_live(session)
     if not note and image is None:
         raise ValidationError("Add a photo or a note.")
@@ -57,6 +57,7 @@ def add_update(session: LiveSession, *, note: str = "", image: Any = None) -> Li
         name = f"{update.id.hex}.jpg"
         update.image.save(name, processed.full, save=False)
         update.thumbnail.save(name.replace(".jpg", "_thumb.jpg"), processed.thumbnail, save=False)
+        update.aspect_ratio = processed.aspect_ratio
     update.save()
     session.save(update_fields=["updated_at"])
     return update

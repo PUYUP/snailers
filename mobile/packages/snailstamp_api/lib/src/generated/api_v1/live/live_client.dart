@@ -279,7 +279,7 @@ class LiveClient {
     required String id,
     String? note,
 
-    /// Cropped to a square.
+    /// Keeps its proportions.
     MultipartFile? image,
   }) async {
     if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {

@@ -69,8 +69,9 @@ def test_status_photos_and_notes_build_the_timeline(ana, budi):
         ("update", "drying"),
     ]
     with Image.open(LiveUpdate.objects.exclude(image="").get().image) as image:
-        assert image.size == (300, 300)  # square
+        assert image.size == (400, 300)  # not cropped
     assert APIClient().get(timeline[0]["thumbnail"]).status_code == 200
+    assert [e["aspect_ratio"] for e in timeline] == [pytest.approx(4 / 3), None]
 
     call(budi, "patch", f"{url}/", {"status": "hijack"}, 403)
     call(budi, "post", f"{url}/finish/", status=403)

@@ -44,13 +44,14 @@ class LiveSession(models.Model):
 
 
 class LiveUpdate(models.Model):
-    """A timeline entry the maker added: a photo (square) and/or a note."""
+    """A timeline entry the maker added: a photo and/or a note."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
     session = models.ForeignKey(LiveSession, on_delete=models.CASCADE, related_name="updates")
     note = models.CharField(max_length=500, blank=True)
     image = models.ImageField(upload_to="live/", blank=True)
     thumbnail = models.ImageField(upload_to="live/", blank=True)
+    aspect_ratio = models.FloatField(default=1.0, help_text="Width / height.")
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
     class Meta:

@@ -160,6 +160,7 @@ class ItemPhoto(PublicModel):
     # Re-encoded on upload (no EXIF/GPS) under random names; served via signed URLs only.
     image = models.ImageField(upload_to="collection/")
     thumbnail = models.ImageField(upload_to="collection/", blank=True)
+    aspect_ratio = models.FloatField(default=1.0, help_text="Width / height.")
     caption = models.CharField(max_length=300, blank=True)
     position = models.PositiveSmallIntegerField(default=0)
 
