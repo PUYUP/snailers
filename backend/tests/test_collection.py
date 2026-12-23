@@ -1,6 +1,7 @@
 """Collection API: stock per part and lot, usage tracing, reversal, and the ledger."""
 
 import contextlib
+import importlib
 import io
 import time
 import uuid
@@ -760,3 +761,25 @@ def test_a_creations_stock_cannot_be_corrected(client, journal):
     )
     assert "exactly once" in str(error)
     assert stock(client, journal) == {"": 1}
+
+
+@pytest.mark.django_db
+def test_consumables_that_already_ran_out_are_marked_used_up_once(client, sheet, journal):
+    from django.apps import apps as registry
+
+    migration = importlib.import_module(
+        "apps.collection.migrations.0010_mark_empty_consumables_used_up"
+    )
+    use(client, journal, sheet, "Kucing", 5)
+    use(client, journal, sheet, "Anjing", 10)
+    Item.objects.filter(pk=sheet["id"]).update(status="active")  # as before b9701dd
+    half = post(client, "/items/", {"kind": "consumable", "name": "Washi"})
+    post(client, f"/items/{half['id']}/lots/", {"units": 1})
+    uncounted = post(client, "/items/", {"kind": "consumable", "name": "Kertas"})
+
+    migration.mark_used_up(registry, None)
+    migration.mark_used_up(registry, None)  # running again changes nothing
+
+    assert [status_of(i) for i in (sheet, half, uncounted)] == ["used_up", "active", "active"]
+    automatic = [e for e in history(client, sheet) if e["payload"].get("automatic")]
+    assert len(automatic) == 2  # the service's, then the migration's
