@@ -6,9 +6,12 @@ import pytest
 from django.core.files.storage import default_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from PIL import Image
+from rest_framework.exceptions import ValidationError
 from rest_framework.test import APIClient
 
-from apps.live.models import LiveUpdate
+from apps.collection.models import Item
+from apps.live import services
+from apps.live.models import LiveSession, LiveUpdate
 from tests.test_auth_flow import PASSWORD
 from tests.test_feed import COLLECTION, FEED, call, client_for, feed_names
 
@@ -164,3 +167,49 @@ def test_account_erasure_takes_timeline_photos(ana, django_capture_on_commit_cal
         call(ana, "post", "/api/v1/users/me/delete/", {"password": PASSWORD}, 204)
     assert not LiveUpdate.objects.exists()
     assert not default_storage.exists(name)
+
+
+@pytest.mark.django_db
+def test_a_session_read_before_it_ended_cannot_end_it_again(ana):
+    session = start(ana)
+    stale = LiveSession.objects.get(pk=session["id"])  # as a second request would hold it
+    call(ana, "post", f"{LIVE}/{session['id']}/finish/")
+    with pytest.raises(ValidationError):
+        services.finish(stale, stale.owner)
+    with pytest.raises(ValidationError):
+        services.cancel(stale)
+    with pytest.raises(ValidationError):
+        services.add_update(stale, note="too late")
+    assert Item.objects.get(pk=session["creation_id"]).photos.count() == 0
+
+
+@pytest.mark.django_db
+def test_photo_files_go_when_the_timeline_entry_is_not_saved(ana, monkeypatch):
+    session = LiveSession.objects.get(pk=start(ana)["id"])
+    written: list[str] = []
+    original = default_storage.save
+
+    def save(name, content, **kwargs):
+        written.append(original(name, content, **kwargs))
+        return written[-1]
+
+    def fail(*args, **kwargs):
+        raise RuntimeError("database went away")
+
+    monkeypatch.setattr(default_storage, "save", save)
+    monkeypatch.setattr(LiveUpdate, "save", fail)
+    with pytest.raises(RuntimeError):
+        services.add_update(session, image=photo())
+    assert len(written) == 2
+    assert not any(default_storage.exists(name) for name in written)
+
+
+@pytest.mark.django_db
+def test_a_missing_timeline_file_does_not_stop_finishing(ana, budi):
+    session = start(ana, "Thursday page")
+    ana.post(f"{LIVE}/{session['id']}/updates/", {"image": photo()}, format="multipart")
+    default_storage.delete(LiveUpdate.objects.get().image.name or "")
+    finished = call(ana, "post", f"{LIVE}/{session['id']}/finish/")
+    assert finished["finished"] is True
+    card = call(budi, "get", f"{FEED}/")["results"][0]
+    assert (card["name"], card["photos"]) == ("Thursday page", [])
