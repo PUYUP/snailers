@@ -4,6 +4,12 @@ its ledger events in one transaction, so the history can never disagree with the
 
 Stock rules (online mode): a part's stock never goes below zero; usage and losses take
 from the oldest lot first (FIFO); a reversal puts units back into the lots they came from.
+
+Consumables keep their status in step with their stock: when the last unit goes they are
+marked used up, and stock coming back (a purchase, a reversal, a correction) makes them
+active again. Broken, lost and wanted are never changed that way.
+
+Lock order, to stay clear of deadlocks: the item first, then its parts.
 """
 
 import datetime as dt
@@ -17,6 +23,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.core.files.storage import default_storage
 from django.db import connection, transaction
 from django.db.models import Sum
+from django.db.models.functions import Coalesce, TruncDate
 from django.utils import timezone
 from PIL import Image
 from rest_framework.exceptions import ValidationError
@@ -151,6 +158,11 @@ def update_item(
     **changes: Any,
 ) -> Item:
     item = Item.objects.select_for_update().get(pk=item.pk)
+    if changes.get("status") == Item.Status.WANTED and item.status != Item.Status.WANTED:
+        if item.kind == Item.Kind.CREATION:
+            raise ValidationError({"status": ["A creation can't be on a wishlist."]})
+        if item.lots.exists():
+            raise ValidationError({"status": ["You already bought this, so it's not wanted."]})
     diff: dict[str, dict[str, Any]] = {}
 
     for field in ITEM_FIELDS:
@@ -199,9 +211,9 @@ def add_lot(
 ) -> Lot:
     if item.kind == Item.Kind.CREATION:
         raise ValidationError("Creations are made, not bought.")
+    item = Item.objects.select_for_update().get(pk=item.pk)
     if item.status == Item.Status.WANTED:  # bought from the wishlist: now it's owned
-        update_item(item, actor, status=Item.Status.ACTIVE, occurred_at=occurred_at)
-        item.status = Item.Status.ACTIVE
+        item = update_item(item, actor, status=Item.Status.ACTIVE, occurred_at=occurred_at)
     lot = Lot(item=item, units=units, **fields)
     if id is not None:
         lot.id = id
@@ -226,6 +238,7 @@ def add_lot(
         {"lot": str(lot.id), "units": units, "added": added, **_lot_snapshot(lot)},
         occurred_at,
     )
+    _sync_status(item, actor, stock_added=True, occurred_at=occurred_at)
     return lot
 
 
@@ -278,6 +291,7 @@ def use_material(
         raise ValidationError({"creation": ["Materials can only be used in a creation."]})
     if material.pk == creation.pk:
         raise ValidationError({"material": ["A creation can't be made from itself."]})
+    material = Item.objects.select_for_update().get(pk=material.pk)
     if material.status != Item.Status.ACTIVE:
         raise ValidationError({"material": [f"This item is {material.get_status_display()}."]})
     if _is_made_from(material, creation):
@@ -331,6 +345,7 @@ def use_material(
         {**detail, "material": _ref(material)},
         usage.occurred_at,
     )
+    _sync_status(material, actor, occurred_at=usage.occurred_at)
     return usage
 
 
@@ -349,6 +364,7 @@ def reverse_usage(
         usage=usage, note=note, actor=actor, occurred_at=occurred_at or timezone.now()
     )
 
+    material = Item.objects.select_for_update().get(pk=usage.material_id)
     if usage.part_id is not None:
         part = ItemPart.objects.select_for_update().get(pk=usage.part_id)
         for movement in usage.movements.filter(reason=StockMovement.Reason.USED):
@@ -381,6 +397,7 @@ def reverse_usage(
         {**detail, "material": _ref(usage.material)},
         reversal.occurred_at,
     )
+    _sync_status(material, actor, stock_added=True, occurred_at=reversal.occurred_at)
     return reversal
 
 
@@ -427,13 +444,16 @@ def adjust_stock(
     occurred_at: dt.datetime | None = None,
 ) -> list[StockMovement]:
     """Manual correction (+/-) or loss (-). Removals take from the oldest lot first."""
-    if not part.item.tracks_stock:
+    if part.item.kind == Item.Kind.DURABLE:
         raise ValidationError("Durable items have no stock; set their status instead.")
+    if part.item.kind == Item.Kind.CREATION:
+        raise ValidationError("A creation always exists exactly once; its stock can't change.")
     if reason not in (StockMovement.Reason.ADJUSTED, StockMovement.Reason.LOST):
         raise ValidationError({"reason": ["Use 'adjusted' or 'lost'."]})
     if delta == 0 or (reason == StockMovement.Reason.LOST and delta > 0):
         raise ValidationError({"delta": ["Enter how many to add (+) or remove (-)."]})
 
+    item = Item.objects.select_for_update().get(pk=part.item_id)
     part = ItemPart.objects.select_for_update().get(pk=part.pk)
     allocation: list[tuple[uuid.UUID | None, int]]
     if delta > 0:
@@ -451,6 +471,7 @@ def adjust_stock(
         {"part": part.name, "delta": delta, "reason": reason, "note": note},
         occurred_at,
     )
+    _sync_status(item, actor, stock_added=delta > 0, occurred_at=occurred_at)
     return movements
 
 
@@ -464,8 +485,11 @@ def _take_fifo(part: ItemPart, quantity: int) -> list[tuple[uuid.UUID | None, in
     remaining: dict[uuid.UUID | None, int] = defaultdict(int)
     for row in part.movements.values("lot_id").annotate(total=Sum("delta")):
         remaining[row["lot_id"]] = row["total"]
+    # Oldest purchase first; one without a date counts from when it was recorded.
     lot_order = list(
-        Lot.objects.filter(pk__in=[k for k in remaining if k]).values_list("pk", flat=True)
+        Lot.objects.filter(pk__in=[k for k in remaining if k])
+        .order_by(Coalesce("acquired_on", TruncDate("created_at")), "created_at")
+        .values_list("pk", flat=True)
     )
 
     allocation, needed = [], quantity
@@ -502,6 +526,32 @@ def _move(
     part.quantity += delta
     part.save(update_fields=["quantity", "updated_at"])
     return movement
+
+
+def _sync_status(
+    item: Item,
+    actor: User,
+    *,
+    stock_added: bool = False,
+    occurred_at: dt.datetime | None = None,
+) -> None:
+    """A consumable whose last unit just went is used up; one that got stock back is
+    active again. `stock_added` says whether this change added stock: taking units from
+    an item the owner marked used up by hand doesn't bring it back. The caller must hold
+    a lock on `item`."""
+    if item.kind != Item.Kind.CONSUMABLE:
+        return
+    in_stock = item.parts.filter(quantity__gt=0).exists()
+    if item.status == Item.Status.ACTIVE and not in_stock:
+        new = Item.Status.USED_UP
+    elif item.status == Item.Status.USED_UP and in_stock and stock_added:
+        new = Item.Status.ACTIVE
+    else:
+        return
+    diff = {"status": {"old": item.status, "new": new}}
+    item.status = new
+    item.save(update_fields=["status", "updated_at"])
+    _event(item, actor, ItemEvent.Type.UPDATED, {"changes": diff, "automatic": True}, occurred_at)
 
 
 # --------------------------------------------------------------------------- photos ----
@@ -603,6 +653,7 @@ def add_part(
     be broken down before anything happened to its stock."""
     if item.kind != Item.Kind.CONSUMABLE:
         raise ValidationError({"name": ["Only consumable items have designs."]})
+    item = Item.objects.select_for_update().get(pk=item.pk)
     parts = list(ItemPart.objects.select_for_update().filter(item=item))
 
     if len(parts) == 1 and parts[0].is_default:
@@ -634,6 +685,7 @@ def add_part(
         {"part": name, "per_unit": per_unit, "quantity": part.quantity},
         occurred_at,
     )
+    _sync_status(item, actor, stock_added=part.quantity > 0, occurred_at=occurred_at)
     return part
 
 
@@ -695,8 +747,19 @@ def check_stock(*, fix: bool = False) -> list[dict[str, Any]]:
         if part.quantity != expected:
             mismatches.append({"part": str(part.pk), "cached": part.quantity, "ledger": expected})
             if fix:
-                ItemPart.objects.filter(pk=part.pk).update(quantity=expected)
+                _fix_stock_cache(part.pk)
     return mismatches
+
+
+@transaction.atomic
+def _fix_stock_cache(part_id: uuid.UUID) -> None:
+    """Re-reads the ledger under the part's lock, so stock written since the overall
+    comparison (a usage that just committed) isn't overwritten with a stale sum."""
+    part = ItemPart.objects.select_for_update().get(pk=part_id)
+    total = part.movements.aggregate(total=Sum("delta"))["total"] or 0
+    if part.quantity != total:
+        part.quantity = total
+        part.save(update_fields=["quantity", "updated_at"])
 
 
 @transaction.atomic

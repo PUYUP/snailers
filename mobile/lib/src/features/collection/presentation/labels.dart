@@ -179,6 +179,12 @@ String describeEvent(ItemEvent event) {
 
   return switch (event.type) {
     TypeEnumKnown(value: TypeEnumValue.created) => 'Added to the collection',
+    TypeEnumKnown(value: TypeEnumValue.updated) when p['automatic'] == true =>
+      switch (p['changes']) {
+        {'status': {'new': 'used_up'}} => 'All used up',
+        {'status': {'new': 'active'}} => 'Back in stock',
+        final changes => _describeChanges(changes),
+      },
     TypeEnumKnown(value: TypeEnumValue.updated) => _describeChanges(p['changes']),
     TypeEnumKnown(value: TypeEnumValue.acquired) => [
       'Bought ${p['units'] ?? ''}',

@@ -10,6 +10,7 @@ from unittest import mock
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError, transaction
+from django.utils import timezone
 from PIL import Image
 from rest_framework.test import APIClient
 
@@ -657,3 +658,105 @@ def test_inventory_is_materials_and_tools(client, sheet, journal):
 @pytest.mark.django_db
 def test_creations_are_never_wanted(client):
     post(client, "/items/", {"kind": "creation", "name": "x", "status": "wanted"}, 400)
+
+
+# -------------------------------------------------- status follows the stock ----
+
+
+def patch(client: APIClient, url: str, data: dict[str, Any], status: int = 200) -> dict[str, Any]:
+    response = client.patch(f"{API}{url}", data, format="json")
+    assert response.status_code == status, response.json()
+    return response.json()
+
+
+def status_of(item: dict[str, Any]) -> str:
+    return Item.objects.get(pk=item["id"]).status
+
+
+@pytest.mark.django_db
+def test_a_consumable_is_used_up_when_its_last_unit_goes_and_back_when_restocked(
+    client, sheet, journal
+):
+    use(client, journal, sheet, "Kucing", 5)
+    assert status_of(sheet) == "active"  # the dogs are still there
+    last = use(client, journal, sheet, "Anjing", 10)
+    assert status_of(sheet) == "used_up"
+    event = history(client, sheet)[0]
+    assert (event["type"], event["payload"]) == (
+        "updated",
+        {"automatic": True, "changes": {"status": {"old": "active", "new": "used_up"}}},
+    )
+
+    post(client, f"/usages/{last['id']}/reverse/", {}, 200)  # peeled off again
+    assert status_of(sheet) == "active"
+    use(client, journal, sheet, "Anjing", 10)
+    assert status_of(sheet) == "used_up"
+    post(client, f"/items/{sheet['id']}/lots/", {"units": 1})  # bought again
+    assert status_of(sheet) == "active"
+    use(client, journal, sheet, "Kucing", 1)  # and usable again
+
+
+@pytest.mark.django_db
+def test_status_set_by_hand_is_not_undone_by_taking_stock(client, sheet):
+    patch(client, f"/items/{sheet['id']}/", {"status": "used_up"})  # threw the rest away
+    kucing = part_id(sheet, "Kucing")
+    post(client, f"/items/{sheet['id']}/adjustments/", {"part": kucing, "delta": -1}, 200)
+    assert status_of(sheet) == "used_up"
+
+    patch(client, f"/items/{sheet['id']}/", {"status": "lost"})
+    post(client, f"/items/{sheet['id']}/lots/", {"units": 1})
+    assert status_of(sheet) == "lost"  # only used up comes back by itself
+
+
+@pytest.mark.django_db
+def test_correcting_stock_to_zero_and_back_moves_the_status(client, sheet):
+    for name, quantity in (("Kucing", 5), ("Anjing", 10)):
+        post(
+            client,
+            f"/items/{sheet['id']}/adjustments/",
+            {"part": part_id(sheet, name), "delta": -quantity, "reason": "lost"},
+            200,
+        )
+    assert status_of(sheet) == "used_up"
+    post(
+        client,
+        f"/items/{sheet['id']}/adjustments/",
+        {"part": part_id(sheet, "Kucing"), "delta": 2},
+        200,
+    )
+    assert status_of(sheet) == "active"
+
+
+@pytest.mark.django_db
+def test_only_items_never_bought_can_go_on_the_wishlist(client, sheet, journal):
+    error = patch(client, f"/items/{journal['id']}/", {"status": "wanted"}, 400)
+    assert "wishlist" in error["status"][0]
+    error = patch(client, f"/items/{sheet['id']}/", {"status": "wanted"}, 400)
+    assert "already bought" in error["status"][0]
+
+    pen = post(client, "/items/", {"kind": "durable", "name": "Pena emas"})
+    assert patch(client, f"/items/{pen['id']}/", {"status": "wanted"})["status"] == "wanted"
+
+
+@pytest.mark.django_db
+def test_a_purchase_without_a_date_counts_from_when_it_was_recorded(client, journal):
+    washi = post(client, "/items/", {"kind": "consumable", "name": "Washi"})
+    undated = post(client, f"/items/{washi['id']}/lots/", {"units": 1})
+    today = timezone.localdate().isoformat()
+    post(client, f"/items/{washi['id']}/lots/", {"units": 1, "acquired_on": today})
+    washi = get(client, f"/items/{washi['id']}/")
+    usage = use(client, journal, washi, quantity=1)
+    assert usage["lots"] == [{"lot": undated["id"], "quantity": 1}]
+
+
+@pytest.mark.django_db
+def test_a_creations_stock_cannot_be_corrected(client, journal):
+    detail = get(client, f"/items/{journal['id']}/")
+    error = post(
+        client,
+        f"/items/{journal['id']}/adjustments/",
+        {"part": detail["parts"][0]["id"], "delta": 2},
+        400,
+    )
+    assert "exactly once" in str(error)
+    assert stock(client, journal) == {"": 1}

@@ -20,8 +20,14 @@ Usage                bahan (item/part, qty) dipakai di karya; UsageReversal memb
 ```
 
 - Status `wanted` = wishlist (belum dimiliki); mencatat pembelian ("I bought it") menjadikannya
-  `active`. Foto disimpan dengan **rasio aslinya** (`apps/core/images.py`); API mengirim `aspect_ratio`.
-- **Consumable** (stiker, washi): punya stok. **Durable** (pena, lem): tanpa stok; jumlah
+  `active`. Hanya material/tool yang belum pernah dibeli yang bisa dijadikan `wanted`; karya tidak
+  pernah. Foto disimpan dengan **rasio aslinya** (`apps/core/images.py`); API mengirim `aspect_ratio`.
+- **Consumable** (stiker, washi): punya stok, dan **statusnya mengikuti stok**: begitu unit
+  terakhir (semua desain) habis, otomatis `used_up`; stok yang bertambah lagi (pembelian,
+  pembatalan pemakaian, koreksi +) otomatis mengembalikannya ke `active`. Mengambil stok dari
+  item yang ditandai habis secara manual tidak menghidupkannya lagi, dan `broken`/`lost`/`wanted`
+  tidak pernah diubah otomatis. Perubahan otomatis tercatat di riwayat (`"automatic": true`;
+  app: "All used up" / "Back in stock"). **Durable** (pena, lem): tanpa stok; jumlah
   pemakaian = jumlah `Usage`, dan statusnya diubah manual (habis/rusak/hilang).
   **Creation** (halaman jurnal): dibuat dari bahan, punya stok 1, dan bisa dipakai lagi
   sebagai bahan karya lain (halaman → buku).
@@ -40,12 +46,15 @@ Usage                bahan (item/part, qty) dipakai di karya; UsageReversal memb
   `materials` ([{material, part?, quantity?}]); karya dan semua pemakaiannya disimpan dalam
   satu transaksi. Satu bahan gagal (mis. stok kurang) = tidak ada yang tersimpan, dan
   errornya menyebut bahan mana (`"Kucing & Kawan: Only 5 left…"`).
-- **Pemakaian** mengambil stok dari pembelian terlama dulu (FIFO). Stok tidak boleh minus
+- **Pemakaian** mengambil stok dari pembelian terlama dulu (FIFO); pembelian tanpa tanggal
+  dihitung dari tanggal dicatat. Stok tidak boleh minus
   (mode online). Karya tidak boleh dibuat dari dirinya sendiri, langsung maupun berantai.
   Bahan berstatus selain `active` tidak bisa dipakai.
 - **Pembatalan** (`POST /usages/{id}/reverse/`) mengembalikan stok ke pembelian asalnya.
   Catatan pemakaian aslinya tetap ada; satu pemakaian hanya bisa dibatalkan sekali.
-- **Koreksi stok / hilang** (`POST /items/{id}/adjustments/`): pengurangan juga FIFO.
+- **Koreksi stok / hilang** (`POST /items/{id}/adjustments/`): pengurangan juga FIFO. Stok
+  karya tidak bisa dikoreksi (selalu tepat 1 sampai dipakai di karya lain).
+- **Urutan kunci:** item dulu, baru part-nya, di semua fungsi yang mengubah stok (mencegah deadlock).
 - **Jumlah unit pembelian tidak bisa diubah**; koreksi lewat adjustment. Detail lain
   (harga, tempat, alasan) bisa, dan perubahannya tercatat.
 - **Ledger tidak bisa diubah/dihapus:** trigger PostgreSQL (migrasi `0003`) menolak setiap
@@ -55,7 +64,8 @@ Usage                bahan (item/part, qty) dipakai di karya; UsageReversal memb
 - Semua data milik user; objek user lain dijawab 404.
 - **Cek stok:** `ItemPart.quantity` adalah cache dari ledger. `manage.py check_stock [--fix]`
   membandingkan keduanya; Celery beat menjalankannya tiap hari 03:17 dan memperbaiki cache
-  sambil mencatat error (selisih berarti ada yang menulis ke DB di luar `services`).
+  sambil mencatat error (selisih berarti ada yang menulis ke DB di luar `services`). Perbaikan
+  membaca ulang ledger sambil mengunci part, jadi tidak menimpa stok yang baru saja berubah.
 
 ## Foto
 

@@ -643,6 +643,14 @@ void main() {
         ),
         'Renamed from “Cats” to “Cats vol.1”\nMarked as used up',
       );
+      Map<String, Object?> automatic(String old, String now) => {
+        'automatic': true,
+        'changes': {
+          'status': {'old': old, 'new': now},
+        },
+      };
+      expect(describeEvent(event('updated', automatic('active', 'used_up'))), 'All used up');
+      expect(describeEvent(event('updated', automatic('used_up', 'active'))), 'Back in stock');
       expect(
         describeEvent(
           event('used', {
