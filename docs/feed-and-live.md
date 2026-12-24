@@ -84,8 +84,14 @@ horizontal** (`live_timeline.dart`: tick per menit, jam tiap 5 menit, jarum di t
 - **Pembuat**: panggung jadi kanvas dengan mode melayang di dalam bingkai (`live_maker.dart`):
   **Camera** (foto otomatis tiap 30 s/1/2/5 menit, langsung terkirim, Pause, ambil sekarang,
   layar tetap menyala; tanpa kamera: pilih foto), **Text** (catatan besar, tidak sampai ke tepi
-  kanan), **Material** (bahan/alat hobi ini yang bisa dipakai: "Use 1" langsung tercatat, dengan
-  Undo). Di bawah: "Last photo sent at … · Remove it", status yang bisa diubah, garis waktu.
+  kanan), **Material** (bahan/alat hobi ini yang bisa dipakai: "Use 1" langsung tercatat).
+  Tombol mode ada di kolom kiri, sejajar dengan Home; isi tiap mode (preview kamera dalam kotak
+  bersudut, catatan, daftar bahan) dimulai setelah kolom itu (`makerRail`).
+  Di bawah panggung: **bar aksi terakhir** (`live_moments.dart`; foto, catatan, atau bahan yang
+  terakhir ditambahkan, dengan Remove/Undo, tanpa toast yang menutupi garis waktu) dan ikon daftar
+  yang membuka **This session**: Photos · Notes · Materials untuk meninjau dan menarik kembali
+  apa saja (terbuka di tab yang sesuai mode kanvas: Camera → Photos, Text → Notes, Material →
+  Materials). Lalu kartu **Your status** (status yang dilihat penonton, bisa diubah) dan garis waktu.
   **Finish** membuka pilihan terbitkan atau akhiri tanpa terbit.
 
 ## Wishlist

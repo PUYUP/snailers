@@ -19,12 +19,16 @@ import 'live_stage.dart';
 /// What the maker's stage is for right now.
 enum MakerMode { text, camera, material }
 
+/// Room down the left of the maker's stage for the mode buttons (in line with Home);
+/// every mode's content starts after it.
+const makerRail = 72.0;
+
 /// The device's cameras (a seam for tests, which have none).
 final camerasProvider = Provider<Future<List<CameraDescription>> Function()>(
   (ref) => availableCameras,
 );
 
-/// The three modes, floating down the right of the stage.
+/// The three modes, floating down the left of the stage.
 class MakerModes extends StatelessWidget {
   const MakerModes({required this.mode, required this.onChanged, super.key});
 
@@ -53,8 +57,8 @@ class MakerModes extends StatelessWidget {
   );
 }
 
-/// The camera fills the stage and takes a photo on its own every [interval] (30 s to
-/// 5 min), each one sent to the watchers at once. Pause, take one now, and the screen
+/// The camera, in a rounded box beside the mode buttons, takes a photo on its own every
+/// [interval] (30 s to 5 min), each one sent to the watchers at once. Pause, take one now, and the screen
 /// stays on while it runs. Where there is no camera (a browser without one, a refused
 /// permission) a photo can be picked instead.
 class CameraPanel extends ConsumerStatefulWidget {
@@ -166,162 +170,171 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
     final camera = _camera;
     const white = TextStyle(color: Colors.white);
     return ColoredBox(
-      color: const Color(0xFF20262F),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          if (camera != null)
-            FittedBox(
-              fit: BoxFit.cover,
-              clipBehavior: Clip.hardEdge,
-              child: SizedBox(
-                width: camera.value.previewSize?.height ?? 1080,
-                height: camera.value.previewSize?.width ?? 1440,
-                child: CameraPreview(camera),
-              ),
-            ),
-          // The frame: corners inside the edges, the mode buttons within it.
-          for (final (alignment, edges) in const [
-            (Alignment.topLeft, (true, true)),
-            (Alignment.topRight, (true, false)),
-            (Alignment.bottomLeft, (false, true)),
-            (Alignment.bottomRight, (false, false)),
-          ])
-            Positioned(
-              left: 20,
-              right: 20,
-              top: widget.top + 12,
-              bottom: 170,
-              child: Align(
-                alignment: alignment,
-                child: _Corner(top: edges.$1, left: edges.$2),
-              ),
-            ),
-          Center(
-            child: _problem == null
-                ? Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        _paused ? 'Auto photos are off' : 'Next photo in',
-                        style: white.copyWith(fontSize: 15),
-                      ),
-                      Text(
-                        _paused ? 'Paused' : (camera == null ? '…' : _countdown),
-                        style: white.copyWith(fontSize: 44, fontWeight: FontWeight.w700),
-                      ),
-                    ],
-                  )
-                : Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 72),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          _problem!,
-                          textAlign: TextAlign.center,
-                          style: white.copyWith(fontSize: 17),
+      color: theme.colorScheme.surface,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(makerRail, widget.top + 12, 12, 12),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: ColoredBox(
+            color: const Color(0xFF20262F),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (camera != null)
+                  FittedBox(
+                    fit: BoxFit.cover,
+                    clipBehavior: Clip.hardEdge,
+                    child: SizedBox(
+                      width: camera.value.previewSize?.height ?? 1080,
+                      height: camera.value.previewSize?.width ?? 1440,
+                      child: CameraPreview(camera),
+                    ),
+                  ),
+                // The frame's corners, inside the box.
+                for (final (alignment, edges) in const [
+                  (Alignment.topLeft, (true, true)),
+                  (Alignment.topRight, (true, false)),
+                  (Alignment.bottomLeft, (false, true)),
+                  (Alignment.bottomRight, (false, false)),
+                ])
+                  Positioned(
+                    left: 16,
+                    right: 16,
+                    top: 16,
+                    bottom: 150,
+                    child: Align(
+                      alignment: alignment,
+                      child: _Corner(top: edges.$1, left: edges.$2),
+                    ),
+                  ),
+                Center(
+                  child: _problem == null
+                      ? Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              _paused ? 'Auto photos are off' : 'Next photo in',
+                              style: white.copyWith(fontSize: 15),
+                            ),
+                            Text(
+                              _paused ? 'Paused' : (camera == null ? '…' : _countdown),
+                              style: white.copyWith(fontSize: 44, fontWeight: FontWeight.w700),
+                            ),
+                          ],
+                        )
+                      : Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                _problem!,
+                                textAlign: TextAlign.center,
+                                style: white.copyWith(fontSize: 17),
+                              ),
+                              const SizedBox(height: 12),
+                              FilledButton.tonal(
+                                style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+                                onPressed: _pick,
+                                child: const Text('Choose a photo'),
+                              ),
+                            ],
+                          ),
                         ),
-                        const SizedBox(height: 12),
-                        FilledButton.tonal(
-                          style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-                          onPressed: _pick,
-                          child: const Text('Choose a photo'),
+                ),
+                if (camera != null) ...[
+                  Positioned(
+                    left: 12,
+                    right: 12,
+                    bottom: 104,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        for (final seconds in _intervals) ...[
+                          _IntervalChip(
+                            seconds: seconds,
+                            selected: seconds == _interval,
+                            onTap: () => setState(() {
+                              _interval = seconds;
+                              _remaining = seconds;
+                            }),
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                      ],
+                    ),
+                  ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 18,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        StageButton(
+                          icon: _paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+                          tooltip: _paused ? 'Resume auto photos' : 'Pause auto photos',
+                          size: 52,
+                          onPressed: () => setState(() => _paused = !_paused),
+                        ),
+                        const SizedBox(width: 40),
+                        Semantics(
+                          button: true,
+                          label: 'Take one now',
+                          excludeSemantics: true,
+                          child: GestureDetector(
+                            onTap: _taking ? null : _take,
+                            child: Container(
+                              width: 74,
+                              height: 74,
+                              padding: const EdgeInsets.all(4),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(color: Colors.white, width: 4),
+                              ),
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: _taking ? Colors.white54 : Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 40),
+                        SizedBox.square(
+                          dimension: 52,
+                          child: widget.lastPhoto == null
+                              ? null
+                              : DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    border: Border.all(color: Colors.white, width: 2),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: ItemThumb(
+                                    photoUrl: widget.lastPhoto,
+                                    kind: KindEnum.creation,
+                                    radius: 6,
+                                  ),
+                                ),
                         ),
                       ],
                     ),
                   ),
+                ],
+                if (_taking)
+                  Positioned(
+                    top: 16,
+                    left: 0,
+                    right: 0,
+                    child: Center(
+                      child: StagePill(child: Text('Sending…', style: theme.textTheme.labelLarge)),
+                    ),
+                  ),
+              ],
+            ),
           ),
-          if (camera != null) ...[
-            Positioned(
-              left: 12,
-              right: 12,
-              bottom: 104,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (final seconds in _intervals) ...[
-                    _IntervalChip(
-                      seconds: seconds,
-                      selected: seconds == _interval,
-                      onTap: () => setState(() {
-                        _interval = seconds;
-                        _remaining = seconds;
-                      }),
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                ],
-              ),
-            ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 18,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  StageButton(
-                    icon: _paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
-                    tooltip: _paused ? 'Resume auto photos' : 'Pause auto photos',
-                    size: 52,
-                    onPressed: () => setState(() => _paused = !_paused),
-                  ),
-                  const SizedBox(width: 40),
-                  Semantics(
-                    button: true,
-                    label: 'Take one now',
-                    excludeSemantics: true,
-                    child: GestureDetector(
-                      onTap: _taking ? null : _take,
-                      child: Container(
-                        width: 74,
-                        height: 74,
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 4),
-                        ),
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: _taking ? Colors.white54 : Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 40),
-                  SizedBox.square(
-                    dimension: 52,
-                    child: widget.lastPhoto == null
-                        ? null
-                        : DecoratedBox(
-                            decoration: BoxDecoration(
-                              border: Border.all(color: Colors.white, width: 2),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: ItemThumb(
-                              photoUrl: widget.lastPhoto,
-                              kind: KindEnum.creation,
-                              radius: 6,
-                            ),
-                          ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-          if (_taking)
-            Positioned(
-              top: widget.top + 24,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: StagePill(child: Text('Sending…', style: theme.textTheme.labelLarge)),
-              ),
-            ),
-        ],
+        ),
       ),
     );
   }
@@ -393,7 +406,8 @@ class _IntervalChip extends StatelessWidget {
   }
 }
 
-/// A note, typed right on the stage in large type, kept clear of the mode buttons.
+/// A note, typed right on the stage in large type, kept clear of the mode buttons on the
+/// left and of the right edge.
 class TextPanel extends ConsumerStatefulWidget {
   const TextPanel({required this.sessionId, required this.top, super.key});
 
@@ -436,11 +450,13 @@ class _TextPanelState extends ConsumerState<TextPanel> {
         fit: StackFit.expand,
         children: [
           Padding(
-            // Clear of the mode buttons on the right.
-            padding: EdgeInsets.fromLTRB(24, widget.top + 16, 104, 88),
+            // Clear of the mode buttons on the left, and off the right edge.
+            padding: EdgeInsets.fromLTRB(makerRail + 4, widget.top + 16, 24, 88),
             child: TextField(
               key: const Key('live-note'),
               controller: _note,
+              // Choosing Text means writing: the keyboard comes up at once.
+              autofocus: true,
               maxLines: null,
               expands: true,
               maxLength: 500,
@@ -478,10 +494,16 @@ class _TextPanelState extends ConsumerState<TextPanel> {
 }
 
 /// This hobby's materials and tools that can be used now: "Use 1" records it in the
-/// creation at once (stock goes down), with Undo.
+/// creation at once (stock goes down); the bar under the stage offers Undo.
 class MaterialPanel extends ConsumerWidget {
-  const MaterialPanel({required this.creationId, required this.top, super.key});
+  const MaterialPanel({
+    required this.sessionId,
+    required this.creationId,
+    required this.top,
+    super.key,
+  });
 
+  final String sessionId;
   final String creationId;
   final double top;
 
@@ -496,9 +518,8 @@ class MaterialPanel extends ConsumerWidget {
       if (part == null) return;
     }
     if (!context.mounted) return;
-    Usage? usage;
-    final ok = await runAction(context, () async {
-      usage = await ref
+    await runAction(context, () async {
+      await ref
           .read(collectionActionsProvider)
           .useMaterial(
             UsageCreateRequest(
@@ -508,22 +529,9 @@ class MaterialPanel extends ConsumerWidget {
               quantity: item.kind.tracksStock ? 1 : null,
             ),
           );
+      // The maker sees it at once in the bar and timeline, socket or not.
+      ref.invalidate(liveSessionProvider(sessionId));
     });
-    if (!ok || !context.mounted) return;
-    final used = usage!;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            'Used 1 × ${part?.name.isNotEmpty ?? false ? '${part!.name} · ' : ''}${item.name}',
-          ),
-          action: SnackBarAction(
-            label: 'Undo',
-            onPressed: () => ref.read(collectionActionsProvider).reverseUsage(used),
-          ),
-        ),
-      );
   }
 
   Future<ItemPart?> _chooseDesign(BuildContext context, Item item, List<ItemPart> parts) =>
@@ -562,7 +570,7 @@ class MaterialPanel extends ConsumerWidget {
     return ColoredBox(
       color: theme.colorScheme.surface,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(12, top + 12, 100, 84),
+        padding: EdgeInsets.fromLTRB(makerRail, top + 12, 12, 84),
         child: Align(
           alignment: Alignment.topCenter,
           child: Card(

@@ -10,6 +10,7 @@ import '../../collection/presentation/collection_widgets.dart';
 import '../application/live_providers.dart';
 import '../application/live_socket.dart';
 import 'live_maker.dart';
+import 'live_moments.dart';
 import 'live_stage.dart';
 import 'live_timeline.dart';
 
@@ -484,7 +485,11 @@ class _MakerViewState extends ConsumerState<_MakerView> {
               lastPhoto: lastPhoto?.thumbnail,
             ),
             MakerMode.text => TextPanel(sessionId: session.id, top: panelTop),
-            MakerMode.material => MaterialPanel(creationId: session.creationId, top: panelTop),
+            MakerMode.material => MaterialPanel(
+              sessionId: session.id,
+              creationId: session.creationId,
+              top: panelTop,
+            ),
           },
           Positioned(
             left: 12,
@@ -506,40 +511,30 @@ class _MakerViewState extends ConsumerState<_MakerView> {
               ),
             ),
           ),
+          // In line with Home above them.
           Positioned(
-            right: 28,
-            top: panelTop + 24,
+            left: 12,
+            top: panelTop + 12,
             child: MakerModes(mode: _mode, onChanged: (mode) => setState(() => _mode = mode)),
           ),
         ],
       ),
       below: [
-        if (lastPhoto != null) ...[
-          Row(
-            children: [
-              SizedBox.square(
-                dimension: 36,
-                child: ItemThumb(photoUrl: lastPhoto.thumbnail, kind: KindEnum.creation, radius: 6),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'Last photo sent at ${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(lastPhoto.at.toLocal()))}',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
-              TextButton(
-                style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
-                onPressed: _busy
-                    ? null
-                    : () => _do((a) => a.removeUpdate(session.id, lastPhoto.id)),
-                child: const Text('Remove it'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-        ],
-        NowCard(status: session.status, heading: 'Watchers see', onEdit: _status),
+        LastActionBar(
+          session: session,
+          // The list opens on what the stage is making now.
+          tab: switch (_mode) {
+            MakerMode.camera => MomentKind.photo,
+            MakerMode.text => MomentKind.note,
+            MakerMode.material => MomentKind.material,
+          },
+        ),
+        const SizedBox(height: 10),
+        NowCard(
+          status: session.status,
+          heading: 'Your status · shown to everyone watching',
+          onEdit: _status,
+        ),
         const SizedBox(height: 10),
         _TimelineCard(
           session: session,

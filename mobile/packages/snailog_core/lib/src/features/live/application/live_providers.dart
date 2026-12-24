@@ -73,6 +73,15 @@ class LiveActions {
     _refresh(id);
   }
 
+  /// Take back a material used in the session (its timeline entry id is the usage's);
+  /// the stock goes back.
+  Future<void> undoUsage(String id, String usageId) async {
+    await _ref
+        .read(collectionApiProvider)
+        .collectionUsagesReverseCreate(id: usageId, body: const UsageReverseRequest());
+    _refresh(id);
+  }
+
   Future<LiveSessionDetail> finish(String id) async {
     final session = await _api.liveFinishCreate(id: id);
     _refresh(id, creationId: session.creationId);

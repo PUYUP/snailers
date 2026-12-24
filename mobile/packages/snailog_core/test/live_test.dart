@@ -225,10 +225,19 @@ void main() {
     await pump(tester, api, const LiveSessionPage(sessionId: sessionId));
     await tester.pumpAndSettle();
     expect(find.text('The camera isn’t available here.'), findsOneWidget); // no camera in tests
-    expect(find.text('Watchers see'), findsOneWidget);
+    // The mode buttons line up with Home; the camera's box starts to their right.
+    final home = tester.getRect(find.byTooltip('Home'));
+    final modes = tester.getRect(find.byTooltip('Camera'));
+    expect(modes.left, home.left);
+    expect(tester.getRect(find.text('Choose a photo')).left, greaterThan(modes.right));
+    expect(find.text('Your status · shown to everyone watching'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Text'));
     await tester.pumpAndSettle();
+    final field = tester.widget<EditableText>(
+      find.descendant(of: find.byKey(const Key('live-note')), matching: find.byType(EditableText)),
+    );
+    expect(field.focusNode.hasFocus, isTrue); // ready to type
     await tester.enterText(find.byKey(const Key('live-note')), 'Base layer done');
     await tester.tap(find.text('Post note'));
     await tester.pumpAndSettle();
@@ -236,18 +245,26 @@ void main() {
         .called(1);
   });
 
-  testWidgets('the maker uses a material in one tap, and can undo it', (tester) async {
+  testWidgets('the maker uses a material in one tap and undoes it from the bar', (tester) async {
     final api = fakeLive();
-    when(() => api.liveRetrieve(id: sessionId))
-        .thenAnswer((_) async => LiveSessionDetail.fromJson(sessionJson(mine: true)));
+    var used = false;
+    when(() => api.liveRetrieve(id: sessionId)).thenAnswer(
+      (_) async => LiveSessionDetail.fromJson(
+        sessionJson(
+          mine: true,
+          timeline: [if (used) materialEntry(name: 'Gold washi', quantity: 1)],
+        ),
+      ),
+    );
     final collection = emptyCollection(
       items: [
         itemJson(name: 'Gold washi', parts: [partJson(quantity: 4)]),
       ],
     );
-    when(() => collection.collectionUsagesCreate(body: any(named: 'body'))).thenAnswer(
-      (_) async => Usage.fromJson({
-        'id': '01900000-0000-7000-8000-0000000000e1',
+    when(() => collection.collectionUsagesCreate(body: any(named: 'body'))).thenAnswer((_) async {
+      used = true;
+      return Usage.fromJson({
+        'id': 'm-Gold washi',
         'creation': {'id': creationId, 'name': 'Tuesday page', 'kind': 'creation'},
         'material': {
           'id': '01900000-0000-7000-8000-000000000001',
@@ -263,16 +280,37 @@ void main() {
         'recorded_at': '2026-11-19T20:00:00Z',
         'reversed_at': null,
         'reversal_note': null,
-      }),
-    );
+      });
+    });
     when(
       () => collection.collectionUsagesReverseCreate(
         id: any(named: 'id'),
         body: any(named: 'body'),
       ),
-    ).thenAnswer((invocation) async => throw UnimplementedError());
+    ).thenAnswer((invocation) async {
+      used = false;
+      return Usage.fromJson({
+        'id': 'm-Gold washi',
+        'creation': {'id': creationId, 'name': 'Tuesday page', 'kind': 'creation'},
+        'material': {
+          'id': '01900000-0000-7000-8000-000000000001',
+          'name': 'Gold washi',
+          'kind': 'consumable',
+        },
+        'part_id': null,
+        'part_name': null,
+        'quantity': 1,
+        'lots': <Object>[],
+        'note': '',
+        'occurred_at': '2026-11-19T20:00:00Z',
+        'recorded_at': '2026-11-19T20:00:00Z',
+        'reversed_at': '2026-11-19T20:05:00Z',
+        'reversal_note': '',
+      });
+    });
     await pump(tester, api, const LiveSessionPage(sessionId: sessionId), collection: collection);
     await tester.pumpAndSettle();
+    expect(find.text('Nothing added yet'), findsOneWidget);
     await tester.tap(find.byTooltip('Material'));
     await tester.pumpAndSettle();
     expect(find.text('4 left'), findsOneWidget);
@@ -285,8 +323,55 @@ void main() {
                 .single
             as UsageCreateRequest;
     expect((sent.creation, sent.quantity), (creationId, 1));
-    expect(find.text('Used 1 × Gold washi'), findsOneWidget);
-    expect(find.text('Undo'), findsOneWidget);
+    expect(find.text('Gold washi × 1'), findsWidgets); // the bar (and the stage list)
+    expect(find.byType(SnackBar), findsNothing); // nothing covers the timeline
+
+    await tester.tap(find.widgetWithText(TextButton, 'Undo'));
+    await tester.pumpAndSettle();
+    verify(
+      () => collection.collectionUsagesReverseCreate(
+        id: 'm-Gold washi',
+        body: any(named: 'body'),
+      ),
+    ).called(1);
+    expect(find.text('Nothing added yet'), findsOneWidget);
+  });
+
+  testWidgets('the maker reviews every note and removes one', (tester) async {
+    final api = fakeLive();
+    when(() => api.liveRetrieve(id: sessionId)).thenAnswer(
+      (_) async => LiveSessionDetail.fromJson(
+        sessionJson(
+          mine: true,
+          timeline: [noteEntry('Base layer done', minutesAgo: 5), noteEntry('Glue drying')],
+        ),
+      ),
+    );
+    when(
+      () => api.liveUpdatesDestroy(
+        id: sessionId,
+        updateId: any(named: 'updateId'),
+      ),
+    ).thenAnswer((_) async {});
+    await pump(tester, api, const LiveSessionPage(sessionId: sessionId));
+    await tester.pumpAndSettle();
+    expect(find.text('“Glue drying”'), findsOneWidget); // the last thing added
+
+    // On the camera, the list opens on photos; on text, on notes.
+    await tester.tap(find.byTooltip('Everything in this session'));
+    await tester.pumpAndSettle();
+    expect(find.text('No photos yet.'), findsOneWidget);
+    Navigator.of(tester.element(find.text('This session'))).pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Text'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Everything in this session'));
+    await tester.pumpAndSettle();
+    expect(find.text('No photos yet.'), findsNothing);
+    expect(find.text('Base layer done'), findsWidgets);
+    await tester.tap(find.widgetWithText(TextButton, 'Remove').last);
+    await tester.pumpAndSettle();
+    verify(() => api.liveUpdatesDestroy(id: sessionId, updateId: 'n-Base layer done')).called(1);
   });
 
   testWidgets('the maker finishes and lands on the published creation', (tester) async {

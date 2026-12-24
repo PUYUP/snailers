@@ -275,7 +275,7 @@ class NowCard extends StatelessWidget {
               children: [
                 if (heading case final heading?) Text(heading, style: theme.textTheme.bodySmall),
                 Text(
-                  status.isEmpty ? 'Say what you’re doing now' : 'Now: $status',
+                  status.isEmpty ? 'Tap ✎ to say what you’re doing' : 'Now: $status',
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: status.isEmpty ? colors.onSurfaceVariant : colors.onSurface,
                   ),
