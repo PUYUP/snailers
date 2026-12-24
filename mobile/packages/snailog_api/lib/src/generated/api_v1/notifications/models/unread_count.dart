@@ -4,7 +4,7 @@ import 'module_count.dart';
 
 class UnreadCount {
   const UnreadCount({
-    /// All unread (the inbox on home).
+    /// Unread in this app's inbox (X-Snailog-App), or all without the header.
     required this.count,
 
     /// Unread per hobby (non-zero only).
@@ -23,7 +23,7 @@ class UnreadCount {
     },
   );
 
-  /// All unread (the inbox on home).
+  /// Unread in this app's inbox (X-Snailog-App), or all without the header.
   final int count;
 
   /// Unread per hobby (non-zero only).

@@ -1,7 +1,5 @@
 """Local development settings."""
 
-from corsheaders.defaults import default_headers
-
 from .base import *
 
 DEBUG = True
@@ -24,4 +22,4 @@ HEADLESS_SERVE_SPECIFICATION = True
 # browser needs CORS for the API, auth and (signed) media URLs.
 CORS_ALLOWED_ORIGIN_REGEXES = [r"^http://(localhost|127\.0\.0\.1)(:\d+)?$"]
 CORS_URLS_REGEX = r"^/(api|_allauth|media)/.*$"
-CORS_ALLOW_HEADERS = (*default_headers, "x-session-token", "x-password-reset-key")
+CORS_ALLOW_HEADERS = (*CORS_ALLOW_HEADERS, "x-session-token", "x-password-reset-key")

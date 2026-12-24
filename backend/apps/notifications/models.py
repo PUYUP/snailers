@@ -71,6 +71,8 @@ class Device(models.Model):
     )
     token = models.CharField(max_length=512, unique=True)
     platform = models.CharField(max_length=16, choices=Platform.choices)
+    # Which hobby's app it is (each app has its own token); pushes go to the matching app.
+    app = models.CharField(max_length=32, choices=Module.choices, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     last_seen_at = models.DateTimeField(auto_now=True)
 

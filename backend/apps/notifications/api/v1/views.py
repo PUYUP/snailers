@@ -8,6 +8,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from apps.core.api.pagination import CursorPagination
+from apps.modules.clients import client_app
 from apps.modules.filters import MODULE_PARAMETER
 from apps.modules.registry import Module
 from apps.notifications import services
@@ -38,7 +39,8 @@ def _module(request: Request) -> str | None:
 @extend_schema(tags=["notifications"])
 @extend_schema_view(
     list=extend_schema(
-        summary="My notifications, newest first: all (home) or one hobby's (?module=)",
+        summary="My notifications, newest first: this app's inbox (its hobby's and general"
+        " ones; X-Snailog-App), one hobby's (?module=), or all",
         parameters=[
             MODULE_PARAMETER,
             OpenApiParameter("unread", bool, description="Only unread ones."),
@@ -52,7 +54,9 @@ class NotificationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet[Notific
     filter_backends = ()
 
     def get_queryset(self) -> QuerySet[Notification]:
-        notifications = services.inbox(_me(self.request), _module(self.request))
+        notifications = services.inbox(
+            _me(self.request), _module(self.request), app=client_app(self.request)
+        )
         if self.request.query_params.get("unread") in ("true", "1"):
             notifications = notifications.filter(read_at__isnull=True)
         return notifications
@@ -62,7 +66,7 @@ class NotificationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet[Notific
     )
     @action(detail=False, methods=["get"], url_path="unread-count", pagination_class=None)
     def unread_count(self, request: Request) -> Response:
-        total, per_module = services.unread_counts(_me(request))
+        total, per_module = services.unread_counts(_me(request), app=client_app(request))
         modules = [{"module": m, "count": n} for m, n in sorted(per_module.items())]
         return Response(UnreadCountSerializer({"count": total, "modules": modules}).data)
 
@@ -80,6 +84,7 @@ class NotificationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet[Notific
             _me(request),
             ids=[str(i) for i in ids] if ids is not None else None,
             module=serializer.validated_data.get("module"),
+            app=client_app(request),
         )
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -92,7 +97,7 @@ class NotificationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet[Notific
     def devices(self, request: Request) -> Response:
         serializer = DeviceSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        services.register_device(_me(request), **serializer.validated_data)
+        services.register_device(_me(request), **serializer.validated_data, app=client_app(request))
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     @extend_schema(

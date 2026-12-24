@@ -96,43 +96,64 @@ def notify_followers(actor: User, type: str, item: Item, **extra: Any) -> None:
 # ------------------------------------------------------------------------- reading ----
 
 
-def inbox(user: User, module: str | None = None) -> QuerySet[Notification]:
+def inbox(
+    user: User, module: str | None = None, *, app: str | None = None
+) -> QuerySet[Notification]:
+    """Every notification; one hobby's (`module`); or an app's inbox (`app`): its hobby's
+    plus those about no hobby in particular."""
     notifications = Notification.objects.filter(recipient=user)
     if module is not None:
         notifications = notifications.filter(module=module)
+    elif app is not None:
+        notifications = notifications.filter(module__in=[app, ""])
     return notifications.select_related("actor", "actor__profile", "item")
 
 
-def unread_counts(user: User) -> tuple[int, dict[str, int]]:
-    """All unread, and unread per hobby."""
+def unread_counts(user: User, *, app: str | None = None) -> tuple[int, dict[str, int]]:
+    """Unread in all (or in an app's inbox), and unread per hobby."""
     rows = (
-        Notification.objects.filter(recipient=user, read_at__isnull=True)
-        .values("module")
-        .annotate(n=Count("pk"))
+        inbox(user, app=app).filter(read_at__isnull=True).values("module").annotate(n=Count("pk"))
     )
     per_module = {row["module"]: row["n"] for row in rows if row["module"]}
     return sum(row["n"] for row in rows), per_module
 
 
-def mark_read(user: User, ids: Iterable[str] | None = None, module: str | None = None) -> int:
-    """Mark these (or all, or a hobby's) unread notifications read."""
+def mark_read(
+    user: User,
+    ids: Iterable[str] | None = None,
+    module: str | None = None,
+    *,
+    app: str | None = None,
+) -> int:
+    """Mark these, or all in the given inbox (see `inbox`), read."""
     unread = Notification.objects.filter(recipient=user, read_at__isnull=True)
     if ids is not None:
         unread = unread.filter(pk__in=list(ids))
-    if module is not None:
+    elif module is not None:
         unread = unread.filter(module=module)
+    elif app is not None:
+        unread = unread.filter(module__in=[app, ""])
     return unread.update(read_at=timezone.now())
 
 
 # ------------------------------------------------------------------------- devices ----
 
 
-def register_device(user: User, token: str, platform: str) -> Device:
-    """A token belongs to whoever signed in on that phone last."""
+def register_device(user: User, token: str, platform: str, app: str | None = None) -> Device:
+    """A token belongs to whoever signed in on that phone last, in that app."""
     device, _ = Device.objects.update_or_create(
-        token=token, defaults={"user": user, "platform": platform}
+        token=token, defaults={"user": user, "platform": platform, "app": app or ""}
     )
     return device
+
+
+def devices_for(notification: Notification) -> QuerySet[Device]:
+    """A hobby's notification goes to that hobby's app; one about no hobby (a new
+    follower) to every app the person uses."""
+    devices = Device.objects.filter(user_id=notification.recipient_id)
+    if notification.module:
+        devices = devices.filter(app__in=[notification.module, ""])
+    return devices
 
 
 def unregister_device(user: User, token: str) -> None:

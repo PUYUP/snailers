@@ -11,6 +11,7 @@ from typing import Any
 
 import environ
 from celery.schedules import crontab
+from corsheaders.defaults import default_headers
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -269,6 +270,8 @@ SPECTACULAR_SETTINGS = {
 # CORS (the mobile app does not need CORS; this is for future web clients)
 # --------------------------------------------------------------------------------------
 CORS_ALLOWED_ORIGINS: list[str] = env.list("CORS_ALLOWED_ORIGINS", default=[])
+# Each hobby's app says which it is (apps/modules/clients.py).
+CORS_ALLOW_HEADERS: tuple[str, ...] = (*default_headers, "x-snailog-app")
 CORS_URLS_REGEX = r"^/(api|_allauth)/.*$"
 CSRF_TRUSTED_ORIGINS: list[str] = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 

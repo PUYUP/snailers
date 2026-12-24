@@ -1,51 +1,67 @@
-# Modul hobi
+# Modul hobi dan app per hobi
 
 snailog terdiri dari beberapa **modul**, satu per hobi analog: Journaling, Stop motion,
 Spot post (pesan yang hanya bisa dikirim dan dibaca di satu tempat), Bonsai, Fishing, dan
-seterusnya. Home menampilkan satu tile per modul; tiap modul punya halaman utama dengan
-**tab bar-nya sendiri**. Di bawahnya, semua modul memakai satu sistem yang sama
-(inventory, feed, live, nanti notifikasi dan aktivitas), dan setiap data ditandai modulnya.
+seterusnya. **Tiap hobi dirilis sebagai app sendiri** (*snailog journal*, *snailog catch*,
+*snailog bonsai*, ...) di atas **satu backend**. Semua app memakai akun yang sama (sekali
+daftar, masuk di app mana pun), dan satu sistem bersama (inventory, feed, live, aktivitas,
+notifikasi) yang setiap datanya ditandai modulnya.
 
 ## Backend (`apps/modules`)
 
 - **Registry di kode** (`registry.py`): `Module` (slug + nama) dan status `available` /
-  `coming_soon`. Urutan di sana = urutan di home. Modul baru = rilis (kode di backend dan app),
-  bukan pengaturan.
-- **Disembunyikan per user**: `HiddenModule(user, module)`. Default semua tampil; datanya
-  tetap ada. Ikut terhapus bersama akun.
+  `coming_soon`. Modul baru = rilis (kode di backend dan app), bukan pengaturan.
+- **Identitas app**: tiap app mengirim header **`X-Snailog-App: <slug modul>`**
+  (`apps/modules/clients.py`, diizinkan di CORS). Dipakai untuk kotak masuk dan perangkat push
+  app itu (lihat Notifikasi). Tanpa header: klien umum (semua modul).
 - **`Item.module`** (default `journaling`, migrasi `collection.0011`): inventory, karya, feed dan
   live session (lewat karyanya) milik satu modul. Item baru hanya bisa dibuat di modul yang
   `available`; bahan dan karya harus dari modul yang sama.
 - **Filter `?module=`** (`apps/modules/filters.py`) di `collection/items/`, `items/count/`,
-  `tags/`, `feed/` dan `live/`. Tanpa filter: semua modul. Nilai yang tidak dikenal: 400.
-  `feed/collected/` dan halaman author tetap lintas modul.
+  `tags/`, `feed/`, `live/` dan `activity/`. Tanpa filter: semua modul. Nilai yang tidak
+  dikenal: 400. `feed/collected/` dan halaman author tetap lintas modul.
 
 | | |
 |---|---|
-| `GET /api/v1/modules/` | semua modul (urutan home) + `status` + `hidden` milik saya |
-| `PATCH /api/v1/modules/{slug}/` | `{"hidden": true|false}`: sembunyikan / tampilkan lagi |
+| `GET /api/v1/modules/` | semua modul + `status` |
 
-## App (`mobile/lib/src/features/modules/`)
+## Mobile: satu workspace, satu app per hobi (`mobile/`)
 
-- **`hobbies.dart`**: tampilan tiap modul (`Hobby`): label, ikon, warna tile, halaman utama
-  (`home`, null = belum ada di app) dan nama tab inventory-nya (`inventoryLabel`: Fishing
-  memakai **"Tackle"**, yang lain "Inventory"). Server menentukan modul mana yang ada, urutannya
-  dan mana yang buka; app menentukan sisanya. Modul yang belum dikenal app dilewati.
-- **Home** (`/`, `HobbyHomePage`): grid tile, tanpa tab bar; ⚙︎ ke Settings. Tile `coming_soon`
-  bertanda "soon" dan hanya memberi tahu bahwa ia segera hadir.
-- **Settings › Hobbies on home** (`/settings/hobbies`): satu switch per modul.
-- **Halaman modul**: `AppShell` dibungkus `ModuleScope`. Tab (`ItemsTab`, Feed, Live) membaca
-  modulnya dari situ untuk memfilter data, menamai inventory, dan mengisi `module` saat membuat
-  item atau memulai live. Tombol ⊞ di header tab (`AllHobbiesButton`) dan tombol back kembali ke home.
-- Journaling ada di `/m/journaling/{feed,inventory,live,me}`. Halaman item, feed item, live
-  session dan author tetap di rute penuh di atasnya.
+```
+mobile/
+  pubspec.yaml               workspace (pub workspaces): satu lockfile untuk semua
+  packages/snailog_api/      client hasil generate (`make sync`)
+  packages/snailog_core/     semua yang dipakai bersama: masuk, jaringan, tema, UI,
+                             inventory, feed, live, profil, notifikasi + push, home grid
+  apps/journal/              snailog journal (com.snailog.journal): main.dart, android/,
+                             ios/, web/, env/, ikon; Firebase dan listing store sendiri
+```
 
-## Menambah modul (garis besar)
+- **Satu app = satu `Hobby`** (`snailog_core`, `features/modules/hobbies.dart`): modul, nama app,
+  nama hobi, ikon, warna, dan nama inventory-nya (`inventoryLabel`: catch memakai "Tackle").
+  `main.dart` app mengisi `hobbyProvider` lalu menjalankan `SnailogApp`. Itu saja isinya.
+- `SnailogApp` membungkus semua halaman dengan `ModuleScope`, jadi daftar item, feed, live dan
+  item baru otomatis milik hobi app itu. Dio mengirim `X-Snailog-App` di setiap request.
+- **Home** (`/`, `features/home/app_home_page.dart`): grid kotak berisi bagian app, bukan modul:
+  Feed, Inventory/Tackle, Live, My creations, Notifications (badge belum dibaca), Account.
+  Tidak ada tab bar; tiap bagian terbuka penuh (`/feed`, `/inventory`, `/live`, `/me`,
+  `/notifications`, `/profile`) dan tombol ⊞ Home (`HomeButton`) kembali ke grid.
+- Fitur khusus satu hobi (peta untuk catch, kamera untuk stop motion) tinggal di app-nya, supaya
+  app lain tidak membawa dependensi native yang tidak dipakai.
+- Perintah: `make run APP=journal`, `make run-web APP=journal`; `make test-mobile` menguji client,
+  core dan semua app.
 
-1. Backend: status `available` di `registry.py`; model/API khusus hobinya di app sendiri bila perlu.
-2. App: isi `home` di `hobbies.dart`, lalu rute `/m/<slug>/…` dengan `AppShell` + `ModuleScope`
-   dan tab-tabnya (tab bersama seperti inventory cukup dipakai ulang).
-3. `make sync`, lalu test.
+## Menambah app hobi baru
+
+1. Backend: status `available` untuk modulnya di `registry.py`; model/API khusus hobinya di app
+   Django sendiri bila perlu.
+2. `cp -r mobile/apps/journal mobile/apps/<hobi>` lalu ganti: nama paket di `pubspec.yaml`, isi
+   `Hobby` di `lib/main.dart`, bundle ID (`com.snailog.<hobi>`) di
+   `android/app/build.gradle.kts` + folder Kotlin `MainActivity` + `ios/Runner.xcodeproj`, nama
+   tampilan (`AndroidManifest.xml`, `Info.plist`, `web/`), ikon, dan `env/`.
+3. Tambahkan `apps/<hobi>` ke `workspace:` di `mobile/pubspec.yaml`, lalu `flutter pub get`.
+4. Firebase: tambahkan app Android/iOS-nya di project Firebase yang sama dan isi `FIREBASE_*` di
+   `env/` app itu.
 
 ## Aliran aktivitas (`apps/activity`)
 
@@ -120,17 +136,24 @@ Satu kotak masuk per orang: **home** menampilkan semuanya, **tiap modul** hanya 
   sekaligus bila mau pindah.
 
 **Menyalakan push:**
-1. Firebase console: buat project, tambahkan app Android (`com.snailog.app`) dan iOS.
+1. Firebase console: satu project, lalu tambahkan app Android dan iOS untuk tiap app hobi
+   (`com.snailog.journal`, `com.snailog.catch`, ...).
 2. Backend: Project settings › Service accounts › *Generate new private key*; isi
    `FCM_SERVICE_ACCOUNT_JSON` dengan isi file JSON itu (satu nilai env).
-3. App: isi `env/<env>.json`: `FIREBASE_PROJECT_ID`, `FIREBASE_MESSAGING_SENDER_ID`,
+3. Tiap app: isi `mobile/apps/<hobi>/env/<env>.json`: `FIREBASE_PROJECT_ID`, `FIREBASE_MESSAGING_SENDER_ID`,
    `FIREBASE_ANDROID_API_KEY`, `FIREBASE_ANDROID_APP_ID`, `FIREBASE_IOS_API_KEY`,
    `FIREBASE_IOS_APP_ID` (dari pengaturan tiap app di Firebase). Tidak perlu
    `google-services.json` / `GoogleService-Info.plist`.
 4. iOS: unggah APNs auth key ke Firebase (Cloud Messaging), lalu di Xcode aktifkan capability
    *Push Notifications* dan *Background Modes › Remote notifications*.
 
-App: lonceng di home (semua) dan di header tiap tab modul (hobi itu), halaman `/notifications?module=`.
+**Per app:** dengan header `X-Snailog-App`, kotak masuk dan jumlah belum dibaca suatu app berisi
+notifikasi hobinya **ditambah yang umum** (pengikut baru); "tandai semua dibaca" juga hanya untuk
+kotak masuk itu. `Device.app` mencatat app pemilik token; push notifikasi suatu hobi hanya ke app
+hobi itu, yang umum ke semua app orang itu.
+
+App: kotak Notifications di home (dengan badge) dan lonceng di header tiap bagian membuka
+`/notifications` (kotak masuk app ini).
 
 ## Berikutnya
 

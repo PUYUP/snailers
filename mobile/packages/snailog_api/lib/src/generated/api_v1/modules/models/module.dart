@@ -13,14 +13,11 @@ class Module {
     required this.slug,
     required this.name,
 
-    /// available: open. coming_soon: shown on home, nothing to make in it yet.
+    /// available: open. coming_soon: its app isn't out yet.
     ///
     /// * `available` - Available
     /// * `coming_soon` - Coming Soon
     required this.status,
-
-    /// Taken off home by this user (Settings).
-    required this.hidden,
     this.additionalProperties = const {},
   });
 
@@ -28,7 +25,6 @@ class Module {
     slug: ModuleEnum.fromJson(json["slug"]),
     name: json["name"] as String,
     status: ModuleStatusEnum.fromJson(json["status"]),
-    hidden: json["hidden"] as bool,
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -44,16 +40,13 @@ class Module {
 
   final String name;
 
-  /// available: open. coming_soon: shown on home, nothing to make in it yet.
+  /// available: open. coming_soon: its app isn't out yet.
   ///
   /// * `available` - Available
   /// * `coming_soon` - Coming Soon
   final ModuleStatusEnum status;
 
-  /// Taken off home by this user (Settings).
-  final bool hidden;
-
-  static const _knownKeys = <String>{"slug", "name", "status", "hidden"};
+  static const _knownKeys = <String>{"slug", "name", "status"};
 
   final Map<String, Object?> additionalProperties;
 
@@ -63,6 +56,5 @@ class Module {
     "slug": this.slug.toJson(),
     "name": this.name,
     "status": this.status.toJson(),
-    "hidden": this.hidden,
   };
 }

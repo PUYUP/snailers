@@ -16,7 +16,7 @@ class NotificationsClient {
 
   final Dio _transport;
 
-  /// My notifications, newest first: all (home) or one hobby's (?module=)
+  /// My notifications, newest first: this app's inbox (its hobby's and general ones; X-Snailog-App), one hobby's (?module=), or all
   Future<models.PaginatedNotificationList> notificationsList({
     Map<String, Object?> extra = const {
       "openapi.security": [

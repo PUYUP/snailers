@@ -1,0 +1,26 @@
+name: snailog_journal
+description: "snailog journal: journaling, stickers, washi and the pages you make."
+publish_to: none
+version: 0.1.0+1
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^3.5.0
+  material_ui: ^1.1.0
+  snailog_api:
+    path: ../../packages/snailog_api
+  snailog_core:
+    path: ../../packages/snailog_core
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

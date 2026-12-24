@@ -5,6 +5,11 @@ SHELL := /bin/bash
 BACKEND  := backend
 MOBILE   := mobile
 API_PKG  := $(MOBILE)/packages/snailog_api
+CORE     := $(MOBILE)/packages/snailog_core
+# One app per hobby on one backend: `make run APP=journal` (apps live in mobile/apps/).
+APP      ?= journal
+APP_DIR  := $(MOBILE)/apps/$(APP)
+APPS     := $(wildcard $(MOBILE)/apps/*)
 OPENAPI  := openapi
 MANAGE   := cd $(BACKEND) && uv run python manage.py
 # Specs are always exported with the deterministic test settings (no DEBUG-only
@@ -21,8 +26,7 @@ help: ## Show this help
 setup: ## First-time setup: deps, .env files, git hooks
 	cd $(BACKEND) && uv sync
 	cd $(BACKEND) && uv run python scripts/bootstrap_env.py
-	@test -f $(MOBILE)/env/dev.json || cp $(MOBILE)/env/dev.example.json $(MOBILE)/env/dev.json
-	cd $(API_PKG) && dart pub get
+	@for app in $(APPS); do test -f $$app/env/dev.json || cp $$app/env/dev.example.json $$app/env/dev.json; done
 	cd $(MOBILE) && flutter pub get
 	cd $(BACKEND) && uv run pre-commit install --config ../.pre-commit-config.yaml
 
@@ -79,11 +83,11 @@ smoke: ## E2E: generated Dart client vs running backend (needs `make up` + `make
 
 # ----------------------------------------------------------------- mobile --
 .PHONY: run android-reverse
-run: ## flutter run with env/$(FLUTTER_ENV).json (FLUTTER_ENV=dev|staging|prod)
-	cd $(MOBILE) && flutter run --dart-define-from-file=env/$(FLUTTER_ENV).json
+run: ## flutter run an app (APP=journal) with its env/$(FLUTTER_ENV).json (dev|staging|prod)
+	cd $(APP_DIR) && flutter run --dart-define-from-file=env/$(FLUTTER_ENV).json
 .PHONY: run-web
-run-web: ## Run the app in Chrome on :5000 for quick functional testing
-	cd $(MOBILE) && flutter run -d chrome --web-port 5000 --dart-define-from-file=env/$(FLUTTER_ENV).json
+run-web: ## Run an app (APP=journal) in Chrome on :5000 for quick functional testing
+	cd $(APP_DIR) && flutter run -d chrome --web-port 5000 --dart-define-from-file=env/$(FLUTTER_ENV).json
 android-reverse: ## Let an Android emulator/USB device reach localhost:8000
 	adb reverse tcp:8000 tcp:8000
 
@@ -94,18 +98,20 @@ test: test-backend test-mobile ## Run all tests
 test-backend: ## Backend tests with coverage
 	cd $(BACKEND) && uv run pytest --cov --cov-report=term-missing
 
-test-mobile: ## Dart client + Flutter tests
+test-mobile: ## Dart client, shared core and every app's tests
 	cd $(API_PKG) && dart test
-	cd $(MOBILE) && flutter test
+	cd $(CORE) && flutter test
+	@for app in $(APPS); do (cd $$app && flutter test) || exit 1; done
 
 lint: ## Static analysis for everything
 	cd $(BACKEND) && uv run ruff check . && uv run ruff format --check . && uv run mypy .
 	$(MANAGE) makemigrations --check --dry-run
 	cd $(API_PKG) && dart analyze
-	cd $(MOBILE) && dart format --line-length 100 --output=none --set-exit-if-changed lib test && flutter analyze
+	cd $(MOBILE) && dart format --line-length 100 --output=none --set-exit-if-changed packages/snailog_core apps
+	cd $(MOBILE) && flutter analyze packages/snailog_core apps
 
 fmt: ## Auto-format everything
 	cd $(BACKEND) && uv run ruff check --fix . && uv run ruff format .
-	cd $(MOBILE) && dart format --line-length 100 lib test
+	cd $(MOBILE) && dart format --line-length 100 packages/snailog_core apps
 
 check: lint test check-sync ## Everything CI runs

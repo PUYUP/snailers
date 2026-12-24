@@ -10,10 +10,5 @@ class ModuleSerializer(serializers.Serializer[Any]):
     name = serializers.CharField()
     status = serializers.ChoiceField(
         Status.choices,
-        help_text="available: open. coming_soon: shown on home, nothing to make in it yet.",
+        help_text="available: open. coming_soon: its app isn't out yet.",
     )
-    hidden = serializers.BooleanField(help_text="Taken off home by this user (Settings).")
-
-
-class ModuleUpdateSerializer(serializers.Serializer[Any]):
-    hidden = serializers.BooleanField()

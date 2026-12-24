@@ -1,0 +1,71 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:snailog_api/api_v1.dart';
+import 'package:snailog_api/auth.dart' as auth;
+
+import '../../config/app_config.dart';
+import '../../features/auth/application/auth_controller.dart';
+import '../storage/token_storage.dart';
+import 'auth_interceptor.dart';
+import '../../features/modules/hobbies.dart';
+
+final tokenStorageProvider = Provider<TokenStorage>((ref) => TokenStorage());
+
+Dio createDio() {
+  final dio = Dio(
+    BaseOptions(
+      baseUrl: AppConfig.apiBaseUrl,
+      connectTimeout: AppConfig.connectTimeout,
+      receiveTimeout: AppConfig.receiveTimeout,
+    ),
+  );
+  if (kDebugMode) {
+    dio.interceptors.add(LogInterceptor(responseBody: true, logPrint: (o) => debugPrint('$o')));
+  }
+  return dio;
+}
+
+/// Unauthenticated transport for allauth flows (login, signup, refresh, ...).
+final authDioProvider = Provider<Dio>((ref) => createDio());
+
+/// Generated django-allauth headless client (`openapi/auth.yaml`).
+final authApiProvider = Provider<auth.AuthApi>((ref) => auth.AuthApi(ref.watch(authDioProvider)));
+
+/// Authenticated transport for the domain API: bearer token + silent refresh.
+final apiDioProvider = Provider<Dio>((ref) {
+  final authApi = ref.watch(authApiProvider);
+  final dio = createDio();
+  // Which hobby's app this is: the server scopes the inbox and push devices by it.
+  dio.options.headers['X-Snailog-App'] = ref.watch(hobbyProvider).module.toJson();
+  return dio
+    ..interceptors.insert(
+      0,
+      AuthInterceptor(
+        storage: ref.watch(tokenStorageProvider),
+        retryClient: createDio(),
+        refresh: (refreshToken) => refreshTokens(authApi, refreshToken),
+        onSessionExpired: () => ref.read(authControllerProvider.notifier).sessionExpired(),
+      ),
+    );
+});
+
+/// Generated domain API client, pinned to REST API v1 (`openapi/api.v1.yaml`).
+///
+/// An app build targets exactly one API version. Moving to v2 = change this provider
+/// to `SnailogApiV2` and fix the compile errors; nothing else in the app depends on it.
+final snailogApiProvider = Provider<SnailogApiV1>((ref) => SnailogApiV1(ref.watch(apiDioProvider)));
+
+Future<AuthTokens?> refreshTokens(auth.AuthApi api, String refreshToken) async {
+  final result = await api.tokens.postTokensRefresh(
+    body: auth.PostTokensRefreshRequest(refreshToken: auth.RefreshToken(refreshToken)),
+  );
+  return switch (result) {
+    auth.PostTokensRefresh200(:final value) => AuthTokens(
+      access: value.data.accessToken.value,
+      // Rotation is on server-side; fall back to the old one if it is ever disabled.
+      refresh: value.data.refreshToken?.value ?? refreshToken,
+    ),
+    auth.PostTokensRefresh400() => null,
+  };
+}

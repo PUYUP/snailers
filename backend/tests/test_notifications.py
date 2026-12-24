@@ -244,3 +244,53 @@ def test_notifications_and_devices_go_with_the_account(ana, budi):
     call(budi, "post", "/api/v1/users/me/delete/", {"password": PASSWORD}, 204)
     assert not Notification.objects.exists()
     assert not Device.objects.exists()
+
+
+# ------------------------------------------------------------------ one app per hobby ----
+
+
+@pytest.mark.django_db
+def test_each_app_has_its_inbox_its_hobby_and_general_notices(ana, budi):
+    page = creation(ana, "Tuesday page")
+    catch = creation(ana, "Morning tilapia")
+    Item.objects.filter(pk=catch["id"]).update(module="fishing")
+    call(budi, "post", f"{FEED}/authors/ana/follow/")  # general: no hobby
+    call(budi, "post", f"{FEED}/{page['id']}/like/")
+    call(budi, "post", f"{FEED}/{catch['id']}/like/")
+
+    ana.credentials(HTTP_X_SNAILOG_APP="fishing")
+    assert inbox(ana) == ["Budi liked “Morning tilapia”", "Budi started following you"]
+    assert unread(ana)["count"] == 2
+    call(ana, "post", f"{NOTIFICATIONS}/read/", {}, 204)  # "all" means this app's inbox
+    ana.credentials()
+    assert unread(ana)["count"] == 1  # the journaling like is still unread
+    assert len(inbox(ana)) == 3  # without the header: everything
+
+
+@pytest.mark.django_db
+def test_pushes_go_to_the_app_of_their_hobby(ana, budi, fcm, django_capture_on_commit_callbacks):
+    for app, token in (("journaling", "journal-phone"), ("fishing", "catch-phone")):
+        ana.credentials(HTTP_X_SNAILOG_APP=app)
+        call(ana, "post", f"{NOTIFICATIONS}/devices/", {"token": token, "platform": "ios"}, 204)
+    ana.credentials()
+    assert dict(Device.objects.values_list("token", "app")) == {
+        "journal-phone": "journaling",
+        "catch-phone": "fishing",
+    }
+    page = creation(ana, "Tuesday page")
+    sent: list[str] = []
+
+    def fake_post(url: str, data: bytes, headers: dict[str, str]) -> dict[str, Any]:
+        if "oauth2" in url:
+            return {"access_token": "tok", "expires_in": 3600}
+        message = json.loads(data)["message"]
+        sent.append(message["token"])
+        return {}
+
+    with (
+        mock.patch("apps.notifications.push._post", side_effect=fake_post),
+        django_capture_on_commit_callbacks(execute=True),
+    ):
+        call(budi, "post", f"{FEED}/{page['id']}/like/")  # a journaling notice
+        call(budi, "post", f"{FEED}/authors/ana/follow/")  # a general one
+    assert sorted(sent) == ["catch-phone", "journal-phone", "journal-phone"]

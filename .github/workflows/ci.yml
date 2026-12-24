@@ -29,17 +29,18 @@ jobs:
       - name: Generated Dart client matches openapi/
         working-directory: mobile/packages/snailog_api
         run: |
-          dart pub get
+          flutter pub get
           dart run swagger_parser --check
           dart analyze
           dart test
-      - name: App
+      - name: Shared core and every app
         working-directory: mobile
         run: |
           flutter pub get
-          dart format --line-length 100 --output=none --set-exit-if-changed lib test
-          flutter analyze
-          flutter test
+          dart format --line-length 100 --output=none --set-exit-if-changed packages/snailog_core apps
+          flutter analyze packages/snailog_core apps
+          (cd packages/snailog_core && flutter test)
+          for app in apps/*; do (cd "$app" && flutter test) || exit 1; done
 
   api-breaking-changes:
     # Old app versions stay installed for months: a breaking API change must be a

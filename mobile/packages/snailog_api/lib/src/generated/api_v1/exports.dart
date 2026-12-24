@@ -72,7 +72,6 @@ export 'live/models/timeline_kind_enum.dart';
 export 'live/models/update_request.dart';
 export 'modules/models/module.dart';
 export 'modules/models/module_status_enum.dart';
-export 'modules/models/patched_module_update_request.dart';
 export 'modules/modules_client.dart';
 export 'notifications/models/device_request.dart';
 export 'notifications/models/device_token_request.dart';

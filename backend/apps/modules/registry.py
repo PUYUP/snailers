@@ -1,11 +1,11 @@
 """
-The hobbies snailog is made of. Each is a module with its own main page in the app;
-underneath they share one inventory, one activity stream and one set of notifications,
-each record tagged with the module it belongs to (`Item.module`, ...).
+The hobbies snailog is made of. Each ships as its own app (snailog journal, snailog
+catch, ...) on this one backend; underneath they share accounts, one inventory, one
+activity stream and one set of notifications, each record tagged with the module it
+belongs to (`Item.module`, ...).
 
 The list lives in code: a module is code on both ends, so adding one is a release, not
-a setting. Its order here is its order on the home screen. Visuals (icon, colors, tab
-names) belong to the app; the server says which modules exist and which are open.
+a setting. Visuals (icon, colours, section names) belong to each app.
 """
 
 from dataclasses import dataclass

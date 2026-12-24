@@ -21,9 +21,10 @@ dan client Dart **di-generate** dari file itu, bukan ditulis tangan.
 ├── openapi/                     ← KONTRAK (di-generate, di-commit, di-review di PR)
 │   ├── api.v1.yaml              domain API per versi (drf-spectacular; nanti api.v2.yaml, ...)
 │   └── auth.yaml                auth flows  (django-allauth headless, app client + JWT)
-├── mobile/                      Flutter app (Riverpod, go_router, Dio)
-│   ├── env/*.example.json       config per environment (--dart-define-from-file)
-│   └── packages/snailog_api/ client Dart hasil generate (swagger_parser, tanpa build_runner)
+├── mobile/                      Flutter workspace: satu app per hobi (Riverpod, go_router, Dio)
+│   ├── packages/snailog_api/    client Dart hasil generate (swagger_parser, tanpa build_runner)
+│   ├── packages/snailog_core/   semua yang dipakai bersama oleh app-app hobi
+│   └── apps/journal/            snailog journal (env/*.example.json: config per environment)
 ├── docs/                        dokumentasi (kamu di sini)
 ├── docker-compose.yml           infrastruktur DEV saja (postgres, redis, mailpit); tidak pernah di-deploy
 ├── Makefile                     semua perintah: `make help`

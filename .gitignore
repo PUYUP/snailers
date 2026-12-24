@@ -10,8 +10,8 @@
 .env
 .env.*
 !.env.example
-mobile/env/*.json
-!mobile/env/*.example.json
+mobile/apps/*/env/*.json
+!mobile/apps/*/env/*.example.json
 
 # Server-side state written by backend/deploy/deploy.sh
 .release.env

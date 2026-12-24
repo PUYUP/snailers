@@ -133,18 +133,24 @@ untuk menarik perubahan; foto diunggah dari antrean.
 
 ## App (Flutter)
 
-`mobile/lib/src/features/collection/`. Koleksi tampil di tab **Inventory** (material dan
+`mobile/packages/snailog_core/lib/src/features/collection/`. Koleksi tampil di bagian **Inventory** (material dan
 tool: All · Materials · Tools, lalu Owned · Wishlist · Used up) dan **Me** (Creations · Drafts ·
 Archive); tiap tab punya cari (`#hashtag` = filter tag) dan tombol +. Di Inventory tombol + mengikuti
 jenis yang dipilih; di All app bertanya dulu material atau tool (`items_tab.dart`, `tabs.dart`).
 
-Tampilan: judul bertulisan tangan (Caveat), teks Grandstander, foto sebagai cetakan dengan rasio
-aslinya (dibatasi 3:4 sampai 4:3 di grid dan feed, `PhotoPrint`), dan siput (`lib/src/ui/snail.dart`)
-sebagai filter (`SnailFilter`), langkah form (`SnailSteps`) dan sisa stok (`SnailMeter`).
+Tampilan: polos dan netral untuk semua usia (`theme/app_theme.dart`): font sistem dengan ukuran
+besar, bar atas biru (`ui/tab_header.dart` di tiap tab), halaman abu-abu terang dengan kartu putih.
+Foto memakai rasio aslinya dengan sudut membulat (dibatasi 3:4 sampai 4:3 di grid dan feed,
+`PhotoPrint`). Kontrol di `ui/controls.dart`: tab filter bergaris bawah (`FilterTabs`), langkah form
+(`StepProgress`) dan sisa stok (`StockMeter`). Siput tinggal sebagai logo di layar masuk.
+
+Tablet (`ui/responsive.dart`): form, detail, feed, notifikasi dan pengaturan dibatasi lebar baca
+720 px di tengah (`readable()`, `ReadableWidth`; margin tetap bisa di-scroll); grid home 3–6 kolom
+sesuai lebar; grid item sudah menyesuaikan sendiri (maks. 220 px per kolom).
 
 | Layar | Rute | Isi |
 |---|---|---|
-| Tab | `/m/journaling/inventory`, `/m/journaling/me` | grid item per segmen; segmen meminta irisannya ke server (`module`, `inventory`, `kind`, `status`, `retired`, `archived`) |
+| Bagian | `/inventory`, `/me` (dibuka dari grid home) | grid item per segmen; segmen meminta irisannya ke server (`module`, `inventory`, `kind`, `status`, `retired`, `archived`) |
 | Tambah material / tool / creation | `/items/new/material`, `/tool`, `/creation` (`?wishlist=1`: item `wanted`, tanpa pembelian) | satu halaman per jenis; creation memilih bahan & alat yang dipakai (desain + jumlah untuk material, dibatasi sisa stok), disimpan bersama karyanya |
 | Ubah item | `/items/:id/edit` | jenis, nama, catatan, satuan, hashtag, desain per satuan, pembelian pertama, berbagi (visibility + detail pembelian yang tampil); saat ubah: status + arsip |
 | Detail | `/items/:id` | wishlist: "I bought it" mencatat pembelian; foto (ketuk: caption, jadikan cover, hapus), "Copy link" bila dibagikan, stok per desain (+ desain, ganti nama, koreksi), "Made with" / "Used in" (bisa *take back*, "Show more"), pembelian (ketuk untuk ubah) |

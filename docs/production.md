@@ -24,8 +24,8 @@ Image: `backend/Dockerfile` (multi-stage, non-root, gunicorn gthread, static via
 
 ## Sebelum rilis pertama mobile
 
-- Bundle/application ID saat ini `com.snailog.app`. Ganti sekarang kalau perlu, karena
-  setelah terbit di store ID ini tidak bisa diubah.
+- Tiap app hobi punya bundle/application ID sendiri (`com.snailog.journal`, nanti
+  `com.snailog.catch`, ...). Pastikan sebelum terbit, karena setelah ada di store ID tidak bisa diubah.
 - App dulu bernama snailstamp. Nama database, `/opt/snailstamp`, image `snailstamp-api` dan nama
   proyek compose sengaja dibiarkan supaya data dan server yang sudah ada tetap terhubung.
-- Isi `mobile/env/staging.json` dan `prod.json` (salin dari `*.example.json`) dengan URL HTTPS asli.
+- Isi `mobile/apps/<hobi>/env/staging.json` dan `prod.json` (salin dari `*.example.json`) dengan URL HTTPS asli.

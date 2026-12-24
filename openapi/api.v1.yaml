@@ -1324,7 +1324,7 @@ paths:
   /api/v1/modules/:
     get:
       operationId: modules_list
-      summary: The hobbies, in home-screen order, with the ones I hid
+      summary: The hobbies and which are open
       tags:
       - modules
       security:
@@ -1338,37 +1338,11 @@ paths:
                 items:
                   $ref: '#/components/schemas/Module'
           description: ''
-  /api/v1/modules/{slug}/:
-    patch:
-      operationId: modules_partial_update
-      summary: Hide a hobby from home, or show it again
-      parameters:
-      - in: path
-        name: slug
-        schema:
-          type: string
-          pattern: ^[a-z_]+$
-        required: true
-      tags:
-      - modules
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchedModuleUpdateRequest'
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Module'
-          description: ''
   /api/v1/notifications/:
     get:
       operationId: notifications_list
-      summary: 'My notifications, newest first: all (home) or one hobby''s (?module=)'
+      summary: 'My notifications, newest first: this app''s inbox (its hobby''s and
+        general ones; X-Snailog-App), one hobby''s (?module=), or all'
       parameters:
       - name: cursor
         required: false
@@ -2535,15 +2509,11 @@ components:
           allOf:
           - $ref: '#/components/schemas/ModuleStatusEnum'
           description: |-
-            available: open. coming_soon: shown on home, nothing to make in it yet.
+            available: open. coming_soon: its app isn't out yet.
 
             * `available` - Available
             * `coming_soon` - Coming Soon
-        hidden:
-          type: boolean
-          description: Taken off home by this user (Settings).
       required:
-      - hidden
       - name
       - slug
       - status
@@ -2865,11 +2835,6 @@ components:
           type: string
         notes:
           type: string
-    PatchedModuleUpdateRequest:
-      type: object
-      properties:
-        hidden:
-          type: boolean
     PatchedPartUpdateRequest:
       type: object
       properties:
@@ -3343,7 +3308,8 @@ components:
       properties:
         count:
           type: integer
-          description: All unread (the inbox on home).
+          description: Unread in this app's inbox (X-Snailog-App), or all without
+            the header.
         modules:
           type: array
           items:

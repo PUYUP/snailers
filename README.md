@@ -9,7 +9,7 @@ dan client Dart **di-generate** dari file itu, bukan ditulis tangan.
 Prasyarat: Docker, [uv](https://docs.astral.sh/uv/), Flutter 3.50 (Dart 3.14).
 
 ```bash
-make setup          # deps, backend/.env (secret + JWT key baru), mobile/env/dev.json, git hooks
+make setup          # deps, backend/.env (secret + JWT key baru), mobile/apps/*/env/dev.json, git hooks
 make up             # postgres, redis, mailpit
 make migrate
 make dev            # API di http://localhost:8000  (docs: /api/v1/docs/, auth spec: /_allauth/openapi.html)

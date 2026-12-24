@@ -29,7 +29,7 @@ repos:
         name: dart format
         entry: dart format --line-length 100
         language: system
-        files: ^mobile/(lib|test)/.*\.dart$
+        files: ^mobile/(packages/snailog_core|apps/[^/]+)/(lib|test)/.*\.dart$
 
       # The contract hook: touching backend code re-exports the specs and regenerates the
       # Dart client. If anything changed, the commit stops so the regenerated files can be

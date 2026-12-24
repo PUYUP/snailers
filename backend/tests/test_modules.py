@@ -4,8 +4,6 @@ import pytest
 from rest_framework.test import APIClient
 
 from apps.collection.models import Item
-from apps.modules.models import HiddenModule
-from tests.test_auth_flow import PASSWORD
 from tests.test_feed import COLLECTION, FEED, call, client_for, creation, feed_names
 
 MODULES = "/api/v1/modules"
@@ -28,36 +26,17 @@ def move_to(item: dict, module: str) -> None:
 
 
 @pytest.mark.django_db
-def test_every_hobby_is_listed_in_home_order_and_only_journaling_is_open(ana):
+def test_every_hobby_is_listed_and_only_journaling_is_open(ana):
     modules = call(ana, "get", f"{MODULES}/")
-    assert [(m["slug"], m["status"], m["hidden"]) for m in modules] == [
-        ("journaling", "available", False),
-        ("stop_motion", "coming_soon", False),
-        ("spot_post", "coming_soon", False),
-        ("bonsai", "coming_soon", False),
-        ("fishing", "coming_soon", False),
+    assert [(m["slug"], m["status"]) for m in modules] == [
+        ("journaling", "available"),
+        ("stop_motion", "coming_soon"),
+        ("spot_post", "coming_soon"),
+        ("bonsai", "coming_soon"),
+        ("fishing", "coming_soon"),
     ]
     assert modules[4]["name"] == "Fishing"
-
-
-@pytest.mark.django_db
-def test_hiding_a_hobby_is_mine_alone_and_can_be_undone(ana, budi):
-    hidden = call(ana, "patch", f"{MODULES}/bonsai/", {"hidden": True})
-    assert (hidden["slug"], hidden["hidden"]) == ("bonsai", True)
-    call(ana, "patch", f"{MODULES}/bonsai/", {"hidden": True})  # twice is fine
-    assert [m["slug"] for m in call(ana, "get", f"{MODULES}/") if m["hidden"]] == ["bonsai"]
-    assert not any(m["hidden"] for m in call(budi, "get", f"{MODULES}/"))
-
-    call(ana, "patch", f"{MODULES}/bonsai/", {"hidden": False})
-    assert not any(m["hidden"] for m in call(ana, "get", f"{MODULES}/"))
-    call(ana, "patch", f"{MODULES}/knitting/", {"hidden": True}, 404)
-
-
-@pytest.mark.django_db
-def test_hidden_hobbies_go_with_the_account(ana):
-    call(ana, "patch", f"{MODULES}/fishing/", {"hidden": True})
-    call(ana, "post", "/api/v1/users/me/delete/", {"password": PASSWORD}, 204)
-    assert not HiddenModule.objects.exists()
+    assert "hidden" not in modules[0]
 
 
 @pytest.mark.django_db

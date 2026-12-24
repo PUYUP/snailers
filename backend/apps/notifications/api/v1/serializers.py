@@ -62,7 +62,9 @@ class ModuleCountSerializer(serializers.Serializer[Any]):
 
 
 class UnreadCountSerializer(serializers.Serializer[Any]):
-    count = serializers.IntegerField(help_text="All unread (the inbox on home).")
+    count = serializers.IntegerField(
+        help_text="Unread in this app's inbox (X-Snailog-App), or all without the header."
+    )
     modules = ModuleCountSerializer(many=True, help_text="Unread per hobby (non-zero only).")
 
 

@@ -2,8 +2,8 @@ import logging
 
 from celery import shared_task
 
-from apps.notifications import push, texts
-from apps.notifications.models import Device, Notification
+from apps.notifications import push, services, texts
+from apps.notifications.models import Notification
 
 logger = logging.getLogger(__name__)
 
@@ -31,7 +31,7 @@ def send_push(notification_ids: list[str]) -> int:
             "live_session_id": str(notification.live_session_id or ""),
             "actor_handle": _handle(notification),
         }
-        for device in Device.objects.filter(user_id=notification.recipient_id):
+        for device in services.devices_for(notification):
             try:
                 push.send(
                     device.token, title="snailog", body=texts.sentence(notification), data=data
