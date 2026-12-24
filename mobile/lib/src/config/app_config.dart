@@ -17,4 +17,13 @@ abstract final class AppConfig {
   static const receiveTimeout = Duration(seconds: 30);
 
   static bool get isProduction => environment == 'prod';
+
+  // Push notifications (Firebase Cloud Messaging). Empty: push is off and notifications
+  // only show in the app. Values come from the Firebase console (Project settings).
+  static const firebaseProjectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
+  static const firebaseSenderId = String.fromEnvironment('FIREBASE_MESSAGING_SENDER_ID');
+  static const firebaseAndroidApiKey = String.fromEnvironment('FIREBASE_ANDROID_API_KEY');
+  static const firebaseAndroidAppId = String.fromEnvironment('FIREBASE_ANDROID_APP_ID');
+  static const firebaseIosApiKey = String.fromEnvironment('FIREBASE_IOS_API_KEY');
+  static const firebaseIosAppId = String.fromEnvironment('FIREBASE_IOS_APP_ID');
 }

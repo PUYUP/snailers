@@ -11,6 +11,7 @@ import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
 import 'labels.dart';
 import '../../modules/presentation/module_scope.dart';
+import '../../notifications/presentation/notifications_page.dart' show NotificationsBell;
 
 /// One slice of a tab ("In stock", "Wishlist", …): its query and its empty state.
 class TabSegment {
@@ -201,6 +202,7 @@ class _ItemsTabState extends ConsumerState<ItemsTab> {
             onSubmitted: (text) => setState(() => _search = text),
           ),
     actions: [
+      const NotificationsBell(),
       IconButton(
         tooltip: _searching ? 'Close search' : 'Search',
         icon: Icon(_searching ? Icons.close : Icons.search),

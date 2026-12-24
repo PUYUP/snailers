@@ -1034,6 +1034,43 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/feed/authors/{handle}/follow/:
+    post:
+      operationId: feed_authors_follow_create
+      summary: 'Follow (POST) or unfollow (DELETE): hear when they publish or go live'
+      parameters:
+      - in: path
+        name: handle
+        schema:
+          type: string
+        required: true
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthorProfile'
+          description: ''
+    delete:
+      operationId: feed_authors_follow_destroy
+      summary: 'Follow (POST) or unfollow (DELETE): hear when they publish or go live'
+      parameters:
+      - in: path
+        name: handle
+        schema:
+          type: string
+        required: true
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/feed/authors/blocked/:
     get:
       operationId: feed_authors_blocked_list
@@ -1328,6 +1365,115 @@ paths:
               schema:
                 $ref: '#/components/schemas/Module'
           description: ''
+  /api/v1/notifications/:
+    get:
+      operationId: notifications_list
+      summary: 'My notifications, newest first: all (home) or one hobby''s (?module=)'
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: query
+        name: module
+        schema:
+          type: string
+          enum:
+          - bonsai
+          - fishing
+          - journaling
+          - spot_post
+          - stop_motion
+        description: 'Only this hobby''s. Without it: every hobby''s.'
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: unread
+        schema:
+          type: boolean
+        description: Only unread ones.
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNotificationList'
+          description: ''
+  /api/v1/notifications/devices/:
+    post:
+      operationId: notifications_devices_create
+      summary: Receive push notifications on this phone (FCM token)
+      tags:
+      - notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/notifications/devices/unregister/:
+    post:
+      operationId: notifications_devices_unregister_create
+      summary: Stop push notifications on this phone (on sign-out)
+      tags:
+      - notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceTokenRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/notifications/read/:
+    post:
+      operationId: notifications_read_create
+      summary: 'Mark read: these (ids), one hobby''s (module), or all'
+      tags:
+      - notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarkReadRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/notifications/unread-count/:
+    get:
+      operationId: notifications_unread_count_retrieve
+      summary: How many are unread, in all and per hobby
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnreadCount'
+          description: ''
   /api/v1/public/items/{id}/:
     get:
       operationId: public_items_retrieve
@@ -1591,11 +1737,21 @@ components:
         creations:
           type: integer
           description: Public creations.
+        follower_count:
+          type: integer
+        following_count:
+          type: integer
+        is_following:
+          type: boolean
+          description: I follow them.
       required:
       - avatar
       - bio
       - creations
+      - follower_count
+      - following_count
       - handle
+      - is_following
       - name
     AvatarRequest:
       type: object
@@ -1615,6 +1771,28 @@ components:
           description: The current password, to confirm.
       required:
       - password
+    DeviceRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 1
+          description: The FCM registration token.
+          maxLength: 512
+        platform:
+          $ref: '#/components/schemas/PlatformEnum'
+      required:
+      - platform
+      - token
+    DeviceTokenRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 512
+      required:
+      - token
     FeedItem:
       type: object
       properties:
@@ -2301,6 +2479,26 @@ components:
       required:
       - lot
       - quantity
+    MarkReadRequest:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: These; omit for all.
+        module:
+          allOf:
+          - $ref: '#/components/schemas/ModuleEnum'
+          description: |-
+            Only this hobby's (with no ids).
+
+            * `journaling` - Journaling
+            * `stop_motion` - Stop motion
+            * `spot_post` - Spot post
+            * `bonsai` - Bonsai
+            * `fishing` - Fishing
     MaterialInputRequest:
       type: object
       description: A material or tool used in a new creation.
@@ -2349,6 +2547,16 @@ components:
       - name
       - slug
       - status
+    ModuleCount:
+      type: object
+      properties:
+        module:
+          $ref: '#/components/schemas/ModuleEnum'
+        count:
+          type: integer
+      required:
+      - count
+      - module
     ModuleEnum:
       enum:
       - journaling
@@ -2371,6 +2579,81 @@ components:
       description: |-
         * `available` - Available
         * `coming_soon` - Coming Soon
+    Notification:
+      type: object
+      description: 'Flat on purpose: who did it and what it''s about may both be missing.'
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          $ref: '#/components/schemas/NotificationTypeEnum'
+        module:
+          type: string
+          nullable: true
+          description: The hobby (journaling, stop_motion, spot_post, bonsai, fishing),
+            or null when about none.
+        text:
+          type: string
+          description: The sentence to show (also pushed).
+        actor_name:
+          type: string
+          nullable: true
+        actor_handle:
+          type: string
+          nullable: true
+        actor_avatar:
+          type: string
+          nullable: true
+        item_id:
+          type: string
+          format: uuid
+          nullable: true
+        item_name:
+          type: string
+          nullable: true
+        item_mine:
+          type: boolean
+          description: The item is the reader's own.
+        live_session_id:
+          type: string
+          format: uuid
+          nullable: true
+        read:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - actor_avatar
+      - actor_handle
+      - actor_name
+      - created_at
+      - id
+      - item_id
+      - item_mine
+      - item_name
+      - live_session_id
+      - module
+      - read
+      - text
+      - type
+    NotificationTypeEnum:
+      enum:
+      - liked
+      - collected
+      - followed
+      - taken_down
+      - following_published
+      - following_went_live
+      type: string
+      description: |-
+        * `liked` - Liked
+        * `collected` - Collected
+        * `followed` - Followed
+        * `taken_down` - Taken Down
+        * `following_published` - Following Published
+        * `following_went_live` - Following Went Live
     PaginatedActivityList:
       type: object
       required:
@@ -2455,6 +2738,27 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Item'
+    PaginatedNotificationList:
+      type: object
+      required:
+      - next
+      - previous
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
     PaginatedUsageList:
       type: object
       required:
@@ -2658,6 +2962,16 @@ components:
           maxLength: 300
       required:
       - image
+    PlatformEnum:
+      enum:
+      - android
+      - ios
+      - web
+      type: string
+      description: |-
+        * `android` - Android
+        * `ios` - Ios
+        * `web` - Web
     Profile:
       type: object
       description: The public face of the signed-in user (`name` is the user's; the
@@ -3024,6 +3338,20 @@ components:
         * `part_added` - Part Added
         * `part_renamed` - Part Renamed
         * `taken_down` - Taken Down
+    UnreadCount:
+      type: object
+      properties:
+        count:
+          type: integer
+          description: All unread (the inbox on home).
+        modules:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModuleCount'
+          description: Unread per hobby (non-zero only).
+      required:
+      - count
+      - modules
     UpdateRequest:
       type: object
       properties:

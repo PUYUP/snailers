@@ -457,6 +457,79 @@ class FeedClient {
     );
   }
 
+  /// Follow (POST) or unfollow (DELETE): hear when they publish or go live
+  Future<models.AuthorProfile> feedAuthorsFollowCreate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String handle,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(handle))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/feed/authors/" + Uri.encodeComponent(handle) + "/follow/",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.AuthorProfile.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Follow (POST) or unfollow (DELETE): hear when they publish or go live
+  Future<void> feedAuthorsFollowDestroy({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String handle,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(handle))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "DELETE",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 204),
+    );
+    await _transport.request<dynamic>(
+      "/api/v1/feed/authors/" + Uri.encodeComponent(handle) + "/follow/",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+  }
+
   /// People I blocked
   Future<List<models.Author>> feedAuthorsBlockedList({
     Map<String, Object?> extra = const {

@@ -14,6 +14,7 @@ import '../../collection/presentation/labels.dart';
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar, timeAgo;
 import '../application/live_providers.dart';
 import '../../modules/presentation/module_scope.dart';
+import '../../notifications/presentation/notifications_page.dart' show NotificationsBell;
 
 /// "4 min", "1 h 12 min".
 String duration(Duration elapsed) {
@@ -68,6 +69,7 @@ class _LiveTabState extends ConsumerState<LiveTab> {
                   leading: AllHobbiesButton(),
                   title: 'Live',
                   note: 'pages in the making',
+                  actions: [NotificationsBell()],
                 ),
               ),
               SliverToBoxAdapter(

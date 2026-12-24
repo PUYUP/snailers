@@ -43,6 +43,8 @@ from apps.collection.models import (
 from apps.core.images import process_photo
 from apps.core.models import UUIDTaggedItem
 from apps.modules import registry as modules
+from apps.notifications import services as notifications
+from apps.notifications.models import Notification
 from apps.users.models import User
 
 ITEM_FIELDS = (
@@ -751,6 +753,10 @@ def take_down(item: Item, moderator: User, *, reason: str = "") -> None:
     item.taken_down_at = timezone.now()
     item.save(update_fields=["taken_down_at", "updated_at"])
     _event(item, moderator, ItemEvent.Type.TAKEN_DOWN, {"reason": reason})
+    # No actor: the owner learns that and why, not which moderator.
+    notifications.notify(
+        item.owner, Notification.Type.TAKEN_DOWN, item=item, payload={"reason": reason}
+    )
 
 
 # ---------------------------------------------------------------------- maintenance ----

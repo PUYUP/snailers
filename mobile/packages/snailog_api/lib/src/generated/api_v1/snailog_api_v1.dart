@@ -10,6 +10,7 @@ import 'exports.dart'
         FeedClient,
         LiveClient,
         ModulesClient,
+        NotificationsClient,
         PublicClient,
         UsersClient;
 
@@ -33,6 +34,7 @@ final class SnailogApiV1 {
   late final clients.FeedClient feed = clients.FeedClient(_client);
   late final clients.LiveClient live = clients.LiveClient(_client);
   late final clients.ModulesClient modules = clients.ModulesClient(_client);
+  late final clients.NotificationsClient notifications = clients.NotificationsClient(_client);
   late final clients.PublicClient public = clients.PublicClient(_client);
   late final clients.UsersClient users = clients.UsersClient(_client);
 }

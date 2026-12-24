@@ -69,6 +69,7 @@ LOCAL_APPS = [
     "apps.live",
     "apps.modules",
     "apps.activity",
+    "apps.notifications",
 ]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
@@ -253,6 +254,7 @@ SPECTACULAR_SETTINGS = {
         "TimelineKindEnum": "apps.live.api.v1.serializers.TimelineKind",
         "ModuleEnum": "apps.modules.registry.Module",
         "ActivityTypeEnum": "apps.activity.models.Activity.Type",
+        "NotificationTypeEnum": "apps.notifications.models.Notification.Type",
         "TypeEnum": "apps.collection.models.ItemEvent.Type",
         "ModuleStatusEnum": "apps.modules.registry.Status",
         "StatusEnum": "apps.collection.models.Item.Status",
@@ -310,6 +312,11 @@ STORAGES = {
     "default": _media_storage,
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
+
+
+# Push notifications (apps/notifications/push.py): the Firebase service-account key file,
+# whole, as one value. Empty: no push; notifications still show in the app.
+FCM_SERVICE_ACCOUNT_JSON = env.str("FCM_SERVICE_ACCOUNT_JSON", default="")
 
 # --------------------------------------------------------------------------------------
 # Email

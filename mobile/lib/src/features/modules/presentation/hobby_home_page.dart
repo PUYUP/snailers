@@ -9,6 +9,7 @@ import '../../../ui/snail.dart';
 import '../../collection/presentation/collection_widgets.dart' show AsyncSection;
 import '../application/modules_providers.dart';
 import '../hobbies.dart';
+import '../../notifications/presentation/notifications_page.dart' show NotificationsBell;
 
 /// Home: one tile per hobby, no tab bar. Each hobby's own page has its own tabs.
 class HobbyHomePage extends ConsumerWidget {
@@ -38,6 +39,7 @@ class HobbyHomePage extends ConsumerWidget {
                       ),
                     ),
                   ),
+                  const NotificationsBell(home: true),
                   IconButton(
                     tooltip: 'Settings',
                     icon: const Icon(Icons.settings_outlined),

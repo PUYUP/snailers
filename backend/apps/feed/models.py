@@ -1,6 +1,7 @@
 """
 The public feed of creations and what people do with it: like, collect (save), hide,
-report, block. Reactions point at items; everything goes when either side is deleted.
+report, follow, block. Reactions point at items; everything goes when either side is
+deleted.
 """
 
 from django.conf import settings
@@ -91,3 +92,26 @@ class Block(models.Model):
 
     def __str__(self) -> str:
         return f"{self.blocker_id} blocked {self.blocked_id}"
+
+
+class Follow(models.Model):
+    """`follower` hears when `followed` publishes or goes live. Blocking ends it both ways."""
+
+    follower = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="following"
+    )
+    followed = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="followers"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["follower", "followed"], name="feed_follow_once"),
+            models.CheckConstraint(
+                condition=~models.Q(follower=models.F("followed")), name="feed_follow_not_self"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.follower_id} follows {self.followed_id}"

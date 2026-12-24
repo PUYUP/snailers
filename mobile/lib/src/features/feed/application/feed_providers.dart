@@ -132,6 +132,16 @@ class FeedActions {
       ..invalidate(activityProvider);
   }
 
+  /// Follow (`on`) or unfollow: hear when they publish or go live.
+  Future<void> follow(String handle, {required bool on}) async {
+    if (on) {
+      await _api.feedAuthorsFollowCreate(handle: handle);
+    } else {
+      await _api.feedAuthorsFollowDestroy(handle: handle);
+    }
+    _ref.invalidate(authorProvider(handle));
+  }
+
   Future<void> block(String handle) async {
     await _api.feedAuthorsBlockCreate(handle: handle);
     _ref

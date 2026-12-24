@@ -74,8 +74,66 @@ ini yang difilter ke modulnya.
   `LiveActivityCard`; jenis yang belum dikenal app dilewati. Collected dan pencarian #hashtag
   tetap daftar karya (`/feed/`).
 
+## Follow (`apps/feed`)
+
+- `Follow(follower, followed)`; `POST/DELETE /feed/authors/{handle}/follow/` (mengembalikan profil).
+  Profil author memuat `follower_count`, `following_count`, `is_following`.
+- Tidak bisa follow diri sendiri atau orang yang memblokir/diblokir; **blokir memutus follow dua arah**.
+- Like, collect, follow dan blokir ditulis lewat `apps/feed/services.py` (beserta notifikasinya).
+
+## Notifikasi (`apps/notifications`)
+
+Satu kotak masuk per orang: **home** menampilkan semuanya, **tiap modul** hanya miliknya
+(`module`; kosong untuk yang bukan soal satu hobi, mis. pengikut baru).
+
+| Jenis | Kapan | Modul |
+|---|---|---|
+| `liked`, `collected` | orang lain me-like / collect karyaku | modul karya |
+| `followed` | seseorang mulai mengikutiku | — |
+| `taken_down` | moderator menurunkan itemku (alasan tampil, moderatornya tidak) | modul item |
+| `following_published` | orang yang kuikuti menerbitkan karya publik (juga lewat live) | modul karya |
+| `following_went_live` | orang yang kuikuti mulai live publik | modul karya |
+
+- Ditulis service dalam transaksi perubahannya (`notifications.notify` / `notify_followers`,
+  dipanggil dari `feed.services`, `activity.record`, `collection.take_down`). Tidak ada notifikasi
+  untuk aksi ke milik sendiri. Unlike/uncollect/unfollow menarik kembali notifikasi yang **belum dibaca**.
+- Teksnya dibuat server (`texts.py`), sama untuk kotak masuk dan push.
+
+| | |
+|---|---|
+| `GET /notifications/?module=&unread=` | kotak masuk, terbaru dulu (cursor) |
+| `GET /notifications/unread-count/` | `{count, modules: [{module, count}]}` |
+| `POST /notifications/read/` | `{ids?}` / `{module?}` / `{}` (semua) |
+| `POST /notifications/devices/` · `devices/unregister/` | daftarkan / lepas token FCM perangkat ini |
+
+### Push (FCM)
+
+- Setelah commit, task Celery `send_push` mengirim ke semua perangkat penerima lewat **FCM HTTP v1**
+  (`push.py`, tanpa dependensi tambahan: JWT akun layanan → token OAuth, di-cache). Token yang
+  ditolak FCM (`UNREGISTERED`/404) dihapus. Tanpa kredensial: push mati, kotak masuk tetap jalan.
+- App (`features/notifications/application/push_service.dart`): setelah masuk, minta izin, kirim
+  token, dengarkan pesan (foreground: muat ulang lonceng) dan ketukan (buka halaman terkait,
+  tandai dibaca). Saat keluar: lepas token **sebelum** sesi dicabut. Mati di web dan bila nilai
+  `FIREBASE_*` kosong.
+- App memakai token registrasi FCM (`getToken`/`onTokenRefresh`), bukan API `register()` yang baru
+  (berbasis Firebase Installation ID, mati secara default di Android/iOS). Ganti di kedua sisi
+  sekaligus bila mau pindah.
+
+**Menyalakan push:**
+1. Firebase console: buat project, tambahkan app Android (`com.snailog.app`) dan iOS.
+2. Backend: Project settings › Service accounts › *Generate new private key*; isi
+   `FCM_SERVICE_ACCOUNT_JSON` dengan isi file JSON itu (satu nilai env).
+3. App: isi `env/<env>.json`: `FIREBASE_PROJECT_ID`, `FIREBASE_MESSAGING_SENDER_ID`,
+   `FIREBASE_ANDROID_API_KEY`, `FIREBASE_ANDROID_APP_ID`, `FIREBASE_IOS_API_KEY`,
+   `FIREBASE_IOS_APP_ID` (dari pengaturan tiap app di Firebase). Tidak perlu
+   `google-services.json` / `GoogleService-Info.plist`.
+4. iOS: unggah APNs auth key ke Firebase (Cloud Messaging), lalu di Xcode aktifkan capability
+   *Push Notifications* dan *Background Modes › Remote notifications*.
+
+App: lonceng di home (semua) dan di header tiap tab modul (hobi itu), halaman `/notifications?module=`.
+
 ## Berikutnya
 
-- **Notifikasi** bersama, bertanda modul.
 - Komentar pada aktivitas.
+- Pengaturan notifikasi per jenis.
 - Ikon tile digambar sendiri (sekarang ikon Material).

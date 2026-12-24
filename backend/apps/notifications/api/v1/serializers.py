@@ -1,0 +1,84 @@
+from typing import Any
+
+from drf_spectacular.utils import extend_schema_field
+from rest_framework import serializers
+
+from apps.core.media import signed_url
+from apps.feed.api.v1.serializers import profile_of
+from apps.modules.registry import Module
+from apps.notifications import texts
+from apps.notifications.models import Device, Notification
+
+
+class NotificationSerializer(serializers.Serializer[Any]):
+    """Flat on purpose: who did it and what it's about may both be missing."""
+
+    id = serializers.UUIDField()
+    type = serializers.ChoiceField(Notification.Type.choices)
+    module = serializers.SerializerMethodField(
+        help_text=f"The hobby ({', '.join(Module.values)}), or null when about none."
+    )
+    text = serializers.SerializerMethodField(help_text="The sentence to show (also pushed).")
+    actor_name = serializers.SerializerMethodField(allow_null=True)
+    actor_handle = serializers.SerializerMethodField(allow_null=True)
+    actor_avatar = serializers.SerializerMethodField(allow_null=True)
+    item_id = serializers.UUIDField(allow_null=True)
+    item_name = serializers.CharField(source="item.name", allow_null=True, default=None)
+    item_mine = serializers.SerializerMethodField(help_text="The item is the reader's own.")
+    live_session_id = serializers.UUIDField(allow_null=True)
+    read = serializers.SerializerMethodField()
+    created_at = serializers.DateTimeField()
+
+    @extend_schema_field(serializers.CharField(allow_null=True))
+    def get_module(self, notification: Notification) -> str | None:
+        return notification.module or None
+
+    def get_text(self, notification: Notification) -> str:
+        return texts.sentence(notification)
+
+    def get_actor_name(self, notification: Notification) -> str | None:
+        return texts.actor_name(notification) if notification.actor else None
+
+    def get_actor_handle(self, notification: Notification) -> str | None:
+        profile = profile_of(notification.actor) if notification.actor else None
+        return profile.handle if profile else None
+
+    def get_actor_avatar(self, notification: Notification) -> str | None:
+        profile = profile_of(notification.actor) if notification.actor else None
+        return signed_url(profile.avatar, self.context.get("request")) if profile else None
+
+    def get_item_mine(self, notification: Notification) -> bool:
+        return notification.item is not None and (
+            notification.item.owner_id == notification.recipient_id
+        )
+
+    def get_read(self, notification: Notification) -> bool:
+        return notification.read_at is not None
+
+
+class ModuleCountSerializer(serializers.Serializer[Any]):
+    module = serializers.ChoiceField(Module.choices)
+    count = serializers.IntegerField()
+
+
+class UnreadCountSerializer(serializers.Serializer[Any]):
+    count = serializers.IntegerField(help_text="All unread (the inbox on home).")
+    modules = ModuleCountSerializer(many=True, help_text="Unread per hobby (non-zero only).")
+
+
+class MarkReadSerializer(serializers.Serializer[Any]):
+    ids = serializers.ListField(
+        child=serializers.UUIDField(), required=False, help_text="These; omit for all."
+    )
+    module = serializers.ChoiceField(
+        Module.choices, required=False, help_text="Only this hobby's (with no ids)."
+    )
+
+
+class DeviceSerializer(serializers.Serializer[Any]):
+    token = serializers.CharField(max_length=512, help_text="The FCM registration token.")
+    platform = serializers.ChoiceField(Device.Platform.choices)
+
+
+class DeviceTokenSerializer(serializers.Serializer[Any]):
+    token = serializers.CharField(max_length=512)

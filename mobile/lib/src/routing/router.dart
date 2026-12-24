@@ -25,6 +25,7 @@ import '../features/modules/presentation/hobby_home_page.dart';
 import '../features/profile/presentation/home_page.dart';
 import '../features/profile/presentation/profile_edit_page.dart';
 import '../features/shell/app_shell.dart';
+import '../features/notifications/presentation/notifications_page.dart';
 
 abstract final class Routes {
   static const splash = '/splash';
@@ -42,6 +43,10 @@ abstract final class Routes {
   static const profile = '/profile';
   static const editProfile = '/profile/edit';
   static const hobbies = '/settings/hobbies';
+
+  /// An inbox: home's (every hobby) or one hobby's.
+  static String notifications([ModuleEnum? module]) =>
+      module == null ? '/notifications' : '/notifications?module=${module.toJson()}';
   static String feedItem(String id) => '/feed/items/$id';
   static String author(String handle) => '/authors/$handle';
   static String liveSession(String id) => '/live/sessions/$id';
@@ -71,6 +76,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.splash, builder: (_, _) => const _SplashPage()),
       GoRoute(path: Routes.home, builder: (_, _) => const HobbyHomePage()),
       GoRoute(path: Routes.hobbies, builder: (_, _) => const HobbiesSettingsPage()),
+      GoRoute(
+        path: '/notifications',
+        builder: (_, state) => NotificationsPage(
+          module: switch (state.uri.queryParameters['module']) {
+            null => null,
+            final slug => ModuleEnum.fromJson(slug),
+          },
+        ),
+      ),
       // Journaling's four tabs; everything else opens full screen above them.
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) =>

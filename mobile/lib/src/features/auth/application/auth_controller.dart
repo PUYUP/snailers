@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_providers.dart';
 import '../data/auth_repository.dart';
+import '../../notifications/application/push_service.dart';
 
 enum AuthStatus { signedOut, verifyingEmail, signedIn }
 
@@ -51,6 +52,7 @@ class AuthController extends AsyncNotifier<AuthStatus> {
   }
 
   Future<void> signOut() async {
+    await ref.read(pushServiceProvider).stop(); // while the session still works
     await _repository.signOut();
     state = const AsyncData(AuthStatus.signedOut);
   }

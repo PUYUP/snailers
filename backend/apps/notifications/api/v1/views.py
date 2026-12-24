@@ -1,0 +1,113 @@
+from typing import cast
+
+from django.db.models import QuerySet
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
+from rest_framework import mixins, status, viewsets
+from rest_framework.decorators import action
+from rest_framework.request import Request
+from rest_framework.response import Response
+
+from apps.core.api.pagination import CursorPagination
+from apps.modules.filters import MODULE_PARAMETER
+from apps.modules.registry import Module
+from apps.notifications import services
+from apps.notifications.api.v1.serializers import (
+    DeviceSerializer,
+    DeviceTokenSerializer,
+    MarkReadSerializer,
+    NotificationSerializer,
+    UnreadCountSerializer,
+)
+from apps.notifications.models import Notification
+from apps.users.models import User
+
+
+def _me(request: Request) -> User:
+    return cast(User, request.user)
+
+
+def _module(request: Request) -> str | None:
+    value = request.query_params.get("module") or None
+    if value is not None and value not in Module.values:
+        from rest_framework.exceptions import ValidationError
+
+        raise ValidationError({"module": [f"No hobby called {value!r}."]})
+    return value
+
+
+@extend_schema(tags=["notifications"])
+@extend_schema_view(
+    list=extend_schema(
+        summary="My notifications, newest first: all (home) or one hobby's (?module=)",
+        parameters=[
+            MODULE_PARAMETER,
+            OpenApiParameter("unread", bool, description="Only unread ones."),
+        ],
+    ),
+)
+class NotificationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet[Notification]):
+    queryset = Notification.objects.none()  # for schema generation; see get_queryset
+    serializer_class = NotificationSerializer
+    pagination_class = CursorPagination
+    filter_backends = ()
+
+    def get_queryset(self) -> QuerySet[Notification]:
+        notifications = services.inbox(_me(self.request), _module(self.request))
+        if self.request.query_params.get("unread") in ("true", "1"):
+            notifications = notifications.filter(read_at__isnull=True)
+        return notifications
+
+    @extend_schema(
+        summary="How many are unread, in all and per hobby", responses=UnreadCountSerializer
+    )
+    @action(detail=False, methods=["get"], url_path="unread-count", pagination_class=None)
+    def unread_count(self, request: Request) -> Response:
+        total, per_module = services.unread_counts(_me(request))
+        modules = [{"module": m, "count": n} for m, n in sorted(per_module.items())]
+        return Response(UnreadCountSerializer({"count": total, "modules": modules}).data)
+
+    @extend_schema(
+        summary="Mark read: these (ids), one hobby's (module), or all",
+        request=MarkReadSerializer,
+        responses={204: None},
+    )
+    @action(detail=False, methods=["post"], url_path="read", pagination_class=None)
+    def mark_read(self, request: Request) -> Response:
+        serializer = MarkReadSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        ids = serializer.validated_data.get("ids")
+        services.mark_read(
+            _me(request),
+            ids=[str(i) for i in ids] if ids is not None else None,
+            module=serializer.validated_data.get("module"),
+        )
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @extend_schema(
+        summary="Receive push notifications on this phone (FCM token)",
+        request=DeviceSerializer,
+        responses={204: None},
+    )
+    @action(detail=False, methods=["post"], pagination_class=None)
+    def devices(self, request: Request) -> Response:
+        serializer = DeviceSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        services.register_device(_me(request), **serializer.validated_data)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @extend_schema(
+        summary="Stop push notifications on this phone (on sign-out)",
+        request=DeviceTokenSerializer,
+        responses={204: None},
+    )
+    @action(
+        detail=False,
+        methods=["post"],
+        url_path="devices/unregister",
+        pagination_class=None,
+    )
+    def unregister_device(self, request: Request) -> Response:
+        serializer = DeviceTokenSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        services.unregister_device(_me(request), serializer.validated_data["token"])
+        return Response(status=status.HTTP_204_NO_CONTENT)

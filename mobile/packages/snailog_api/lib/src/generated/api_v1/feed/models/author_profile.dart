@@ -13,6 +13,11 @@ class AuthorProfile {
 
     /// Public creations.
     required this.creations,
+    required this.followerCount,
+    required this.followingCount,
+
+    /// I follow them.
+    required this.isFollowing,
     this.additionalProperties = const {},
   });
 
@@ -29,6 +34,9 @@ class AuthorProfile {
       avatar: json["avatar"] as String?,
       bio: json["bio"] as String,
       creations: json["creations"] as int,
+      followerCount: json["follower_count"] as int,
+      followingCount: json["following_count"] as int,
+      isFollowing: json["is_following"] as bool,
       additionalProperties: {
         for (final entry in json.entries)
           if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -49,7 +57,23 @@ class AuthorProfile {
   /// Public creations.
   final int creations;
 
-  static const _knownKeys = <String>{"handle", "name", "avatar", "bio", "creations"};
+  final int followerCount;
+
+  final int followingCount;
+
+  /// I follow them.
+  final bool isFollowing;
+
+  static const _knownKeys = <String>{
+    "handle",
+    "name",
+    "avatar",
+    "bio",
+    "creations",
+    "follower_count",
+    "following_count",
+    "is_following",
+  };
 
   final Map<String, Object?> additionalProperties;
 
@@ -61,5 +85,8 @@ class AuthorProfile {
     "avatar": this.avatar,
     "bio": this.bio,
     "creations": this.creations,
+    "follower_count": this.followerCount,
+    "following_count": this.followingCount,
+    "is_following": this.isFollowing,
   };
 }

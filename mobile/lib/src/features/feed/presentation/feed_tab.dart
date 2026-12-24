@@ -10,6 +10,7 @@ import '../application/feed_providers.dart';
 import 'activity_list.dart';
 import 'feed_card.dart';
 import '../../modules/presentation/module_scope.dart';
+import '../../notifications/presentation/notifications_page.dart' show NotificationsBell;
 
 /// The stream of creations from everyone (Latest), and the ones I collected.
 class FeedTab extends ConsumerStatefulWidget {
@@ -58,6 +59,7 @@ class _FeedTabState extends ConsumerState<FeedTab> {
                       }),
                     ),
               actions: [
+                const NotificationsBell(),
                 IconButton(
                   tooltip: _searching ? 'Close search' : 'Search hashtags',
                   icon: Icon(_searching ? Icons.close : Icons.search),

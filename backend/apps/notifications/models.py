@@ -1,0 +1,78 @@
+"""
+Notifications shared by every hobby: one inbox per person, read on home (all of them) and
+in each hobby (its own, `module`). Modules write them from their services, in the same
+transaction as the change; push delivery to the person's devices follows the commit.
+"""
+
+import uuid
+
+from django.conf import settings
+from django.db import models
+
+from apps.collection.models import Item
+from apps.live.models import LiveSession
+from apps.modules.registry import Module
+
+
+class Notification(models.Model):
+    class Type(models.TextChoices):
+        LIKED = "liked"  # someone liked my creation
+        COLLECTED = "collected"  # someone collected my creation
+        FOLLOWED = "followed"  # someone started following me (no module)
+        TAKEN_DOWN = "taken_down"  # a moderator removed my item from public view
+        FOLLOWING_PUBLISHED = "following_published"  # someone I follow published
+        FOLLOWING_WENT_LIVE = "following_went_live"  # someone I follow went live
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
+    recipient = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notifications"
+    )
+    # Who did it; null when it's no one in particular (a moderator).
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True, related_name="+"
+    )
+    # The hobby it belongs to; empty for what isn't about one (a new follower).
+    module = models.CharField(max_length=32, choices=Module.choices, blank=True)
+    type = models.CharField(max_length=24, choices=Type.choices)
+    item = models.ForeignKey(
+        Item, on_delete=models.CASCADE, null=True, blank=True, related_name="notifications"
+    )
+    live_session = models.ForeignKey(
+        LiveSession, on_delete=models.CASCADE, null=True, blank=True, related_name="+"
+    )
+    payload = models.JSONField(default=dict, blank=True)
+    read_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["recipient", "-created_at"]),
+            models.Index(
+                fields=["recipient", "module"],
+                condition=models.Q(read_at__isnull=True),
+                name="notifications_unread_idx",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.type} for {self.recipient_id}"
+
+
+class Device(models.Model):
+    """A phone that receives push notifications (an FCM registration token)."""
+
+    class Platform(models.TextChoices):
+        ANDROID = "android"
+        IOS = "ios"
+        WEB = "web"
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="devices"
+    )
+    token = models.CharField(max_length=512, unique=True)
+    platform = models.CharField(max_length=16, choices=Platform.choices)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_seen_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self) -> str:
+        return f"{self.platform} device of {self.user_id}"

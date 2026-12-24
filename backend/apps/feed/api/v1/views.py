@@ -2,8 +2,8 @@
 
 from typing import cast
 
-from django.db import IntegrityError, transaction
-from django.db.models import Count, OuterRef, Q, QuerySet, Subquery
+from django.db import transaction
+from django.db.models import Count, Exists, OuterRef, Q, QuerySet, Subquery
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import mixins, status, viewsets
@@ -15,7 +15,7 @@ from rest_framework.response import Response
 from apps.collection.models import Item
 from apps.collection.services import normalize_tag
 from apps.core.api.pagination import CursorPagination
-from apps.feed import queries
+from apps.feed import queries, services
 from apps.feed.api.v1.serializers import (
     AuthorProfileSerializer,
     AuthorSerializer,
@@ -23,7 +23,7 @@ from apps.feed.api.v1.serializers import (
     ReactionsSerializer,
     ReportSerializer,
 )
-from apps.feed.models import Block, Collect, Hide, Like, Report
+from apps.feed.models import Block, Collect, Follow, Hide, Like, Report
 from apps.modules.filters import MODULE_PARAMETER, by_module
 from apps.users.models import User
 
@@ -95,15 +95,7 @@ class FeedViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
 
     def _toggle(self, request: Request, pk: str, model: type[Like] | type[Collect]) -> Response:
         item = self.get_object()  # 404 unless reachable
-        me = _me(request)
-        if request.method == "POST":
-            try:
-                with transaction.atomic():
-                    model.objects.create(user=me, item=item)
-            except IntegrityError:
-                pass  # already done: idempotent
-        else:
-            model.objects.filter(user=me, item=item).delete()
+        services.react(_me(request), item, model, on=request.method == "POST")
         return self._reactions(pk)
 
     @extend_schema(
@@ -165,7 +157,11 @@ class AuthorViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet[User]):
                 creations=Count(
                     "collection_items",
                     filter=Q(collection_items__in=queries.feed(me)),
-                )
+                    distinct=True,
+                ),
+                follower_count=Count("followers", distinct=True),
+                following_count=Count("following", distinct=True),
+                is_following=Exists(Follow.objects.filter(follower=me, followed=OuterRef("pk"))),
             )
         )
 
@@ -180,13 +176,27 @@ class AuthorViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet[User]):
         target = get_object_or_404(
             User, profile__handle=handle.lstrip("@").lower()
         )  # also reachable once blocked, to unblock
-        if target.pk == me.pk:
-            raise ValidationError("You can't block yourself.")
         if request.method == "POST":
-            Block.objects.get_or_create(blocker=me, blocked=target)
+            services.block(me, target)
         else:
-            Block.objects.filter(blocker=me, blocked=target).delete()
+            services.unblock(me, target)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @extend_schema(
+        summary="Follow (POST) or unfollow (DELETE): hear when they publish or go live",
+        request=None,
+        responses=AuthorProfileSerializer,
+    )
+    @action(detail=True, methods=["post", "delete"])
+    def follow(self, request: Request, handle: str) -> Response:
+        me, target = _me(request), self.get_object()
+        if request.method == "POST":
+            services.follow(me, target)
+        else:
+            services.unfollow(me, target)
+        return Response(
+            AuthorProfileSerializer(self.get_object(), context=self.get_serializer_context()).data
+        )
 
     @extend_schema(summary="People I blocked", responses=AuthorSerializer(many=True))
     @action(detail=False, methods=["get"])

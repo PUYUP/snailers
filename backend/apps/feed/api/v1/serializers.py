@@ -40,6 +40,9 @@ class AuthorSerializer(serializers.Serializer[Any]):
 class AuthorProfileSerializer(AuthorSerializer):
     bio = serializers.SerializerMethodField()
     creations = serializers.IntegerField(help_text="Public creations.")
+    follower_count = serializers.IntegerField()
+    following_count = serializers.IntegerField()
+    is_following = serializers.BooleanField(help_text="I follow them.")
 
     def get_bio(self, user: User) -> str:
         profile = profile_of(user)

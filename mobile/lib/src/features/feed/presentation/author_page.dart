@@ -58,12 +58,17 @@ class AuthorPage extends ConsumerWidget {
                       children: [
                         Text(author.name, style: theme.textTheme.titleLarge),
                         Text(
-                          '${author.creations} ${author.creations == 1 ? 'creation' : 'creations'}',
+                          [
+                            '${author.creations} ${author.creations == 1 ? 'creation' : 'creations'}',
+                            '${author.followerCount} ${author.followerCount == 1 ? 'follower' : 'followers'}',
+                          ].join('  ·  '),
                           style: muted,
                         ),
                       ],
                     ),
                   ),
+                  if (handle != myHandle)
+                    _FollowButton(handle: handle, following: author.isFollowing),
                 ],
               ),
             ),
@@ -77,5 +82,46 @@ class AuthorPage extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+class _FollowButton extends ConsumerStatefulWidget {
+  const _FollowButton({required this.handle, required this.following});
+
+  final String handle;
+  final bool following;
+
+  @override
+  ConsumerState<_FollowButton> createState() => _FollowButtonState();
+}
+
+class _FollowButtonState extends ConsumerState<_FollowButton> {
+  bool _busy = false;
+
+  Future<void> _toggle() async {
+    setState(() => _busy = true);
+    await runAction(
+      context,
+      () => ref.read(feedActionsProvider).follow(widget.handle, on: !widget.following),
+    );
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final onPressed = _busy ? null : _toggle;
+    // The theme's buttons are full width; this one sits beside the name.
+    const size = Size(96, 44);
+    return widget.following
+        ? OutlinedButton(
+            style: OutlinedButton.styleFrom(minimumSize: size),
+            onPressed: onPressed,
+            child: const Text('Following'),
+          )
+        : FilledButton(
+            style: FilledButton.styleFrom(minimumSize: size),
+            onPressed: onPressed,
+            child: const Text('Follow'),
+          );
   }
 }
