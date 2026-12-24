@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:snailog_api/api_v1.dart' show KindEnum;
+import 'package:snailog_api/api_v1.dart' show KindEnum, ModuleEnum, ModuleEnumValue;
 
 import '../features/auth/application/auth_controller.dart';
 import '../features/auth/presentation/reset_password_page.dart';
@@ -19,28 +19,38 @@ import '../features/feed/presentation/feed_item_page.dart';
 import '../features/feed/presentation/feed_tab.dart';
 import '../features/live/presentation/live_session_page.dart';
 import '../features/live/presentation/live_tab.dart';
+import '../features/modules/hobbies.dart';
+import '../features/modules/presentation/hobbies_settings_page.dart';
+import '../features/modules/presentation/hobby_home_page.dart';
 import '../features/profile/presentation/home_page.dart';
 import '../features/profile/presentation/profile_edit_page.dart';
 import '../features/shell/app_shell.dart';
 
 abstract final class Routes {
   static const splash = '/splash';
-  static const feed = '/feed';
-  static const inventory = '/inventory';
-  static const live = '/live';
-  static const me = '/me';
-  static const home = feed;
+
+  /// The hobby grid. Each hobby's main page lives under `/m/<module>/`.
+  static const home = '/';
+  static const feed = '/m/journaling/feed';
+  static const inventory = '/m/journaling/inventory';
+  static const live = '/m/journaling/live';
+  static const me = '/m/journaling/me';
   static const signIn = '/sign-in';
   static const signUp = '/sign-up';
   static const verifyEmail = '/verify-email';
   static const resetPassword = '/reset-password';
   static const profile = '/profile';
   static const editProfile = '/profile/edit';
+  static const hobbies = '/settings/hobbies';
   static String feedItem(String id) => '/feed/items/$id';
   static String author(String handle) => '/authors/$handle';
   static String liveSession(String id) => '/live/sessions/$id';
-  static String newItem(KindEnum kind, {bool wishlist = false}) =>
-      '/items/new/${kind.slug}${wishlist ? '?wishlist=1' : ''}';
+  static String newItem(KindEnum kind, {ModuleEnum? module, bool wishlist = false}) {
+    final query = {if (module != null) 'module': module.toJson(), if (wishlist) 'wishlist': '1'};
+    final path = '/items/new/${kind.slug}';
+    return query.isEmpty ? path : Uri(path: path, queryParameters: query).toString();
+  }
+
   static String item(String id) => '/items/$id';
   static String editItem(String id) => '/items/$id/edit';
   static String itemHistory(String id) => '/items/$id/history';
@@ -59,10 +69,12 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) => _redirect(auth.value, state.matchedLocation),
     routes: [
       GoRoute(path: Routes.splash, builder: (_, _) => const _SplashPage()),
-      GoRoute(path: '/', redirect: (_, _) => Routes.home),
-      // The four tabs; everything else opens full screen above them.
+      GoRoute(path: Routes.home, builder: (_, _) => const HobbyHomePage()),
+      GoRoute(path: Routes.hobbies, builder: (_, _) => const HobbiesSettingsPage()),
+      // Journaling's four tabs; everything else opens full screen above them.
       StatefulShellRoute.indexedStack(
-        builder: (_, _, shell) => AppShell(shell: shell),
+        builder: (_, _, shell) =>
+            AppShell(shell: shell, hobby: hobbies[ModuleEnumValue.journaling]!),
         branches: [
           for (final (path, tab) in const [
             (Routes.feed, FeedTab()),
@@ -96,6 +108,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             KindLabels.fromSlug(state.pathParameters['kind']!) == null ? Routes.home : null,
         builder: (_, state) => ItemFormPage.create(
           kind: KindLabels.fromSlug(state.pathParameters['kind']!)!,
+          module: ModuleEnum.fromJson(state.uri.queryParameters['module'] ?? 'journaling'),
           wishlist: state.uri.queryParameters['wishlist'] == '1',
         ),
       ),

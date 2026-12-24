@@ -13,6 +13,7 @@ import '../../collection/presentation/collection_widgets.dart';
 import '../../collection/presentation/labels.dart';
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar, timeAgo;
 import '../application/live_providers.dart';
+import '../../modules/presentation/module_scope.dart';
 
 /// "4 min", "1 h 12 min".
 String duration(Duration elapsed) {
@@ -32,9 +33,11 @@ class LiveTab extends ConsumerStatefulWidget {
 class _LiveTabState extends ConsumerState<LiveTab> {
   LiveListState _state = LiveListState.now;
 
+  LiveQuery get _query => (state: _state, module: ModuleScope.moduleOf(context));
+
   @override
   Widget build(BuildContext context) {
-    final sessions = ref.watch(liveListProvider(_state));
+    final sessions = ref.watch(liveListProvider(_query));
     final mine = ref.watch(myLiveSessionProvider).value;
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
@@ -55,13 +58,17 @@ class _LiveTabState extends ConsumerState<LiveTab> {
           onRefresh: () async {
             ref
               ..invalidate(myLiveSessionProvider)
-              ..invalidate(liveListProvider(_state));
-            await ref.read(liveListProvider(_state).future);
+              ..invalidate(liveListProvider(_query));
+            await ref.read(liveListProvider(_query).future);
           },
           child: CustomScrollView(
             slivers: [
               const SliverToBoxAdapter(
-                child: TabHeader(title: 'Live', note: 'pages in the making'),
+                child: TabHeader(
+                  leading: AllHobbiesButton(),
+                  title: 'Live',
+                  note: 'pages in the making',
+                ),
               ),
               SliverToBoxAdapter(
                 child: SnailFilter(
@@ -99,7 +106,7 @@ class _LiveTabState extends ConsumerState<LiveTab> {
                     hasScrollBody: false,
                     child: AsyncSection(
                       value: sessions,
-                      onRetry: () => ref.invalidate(liveListProvider(_state)),
+                      onRetry: () => ref.invalidate(liveListProvider(_query)),
                       builder: (_) => const SizedBox.shrink(),
                     ),
                   ),
@@ -238,7 +245,14 @@ class _StartLiveSheetState extends ConsumerState<StartLiveSheet> {
     await runAction(context, () async {
       session = await ref
           .read(liveActionsProvider)
-          .start(StartRequest(name: name, visibility: _visibility, sensitive: _sensitive));
+          .start(
+            StartRequest(
+              module: ModuleScope.moduleOf(context) ?? ModuleEnum.journaling,
+              name: name,
+              visibility: _visibility,
+              sensitive: _sensitive,
+            ),
+          );
     });
     if (!mounted) return;
     setState(() => _busy = false);

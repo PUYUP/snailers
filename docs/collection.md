@@ -7,7 +7,8 @@ perubahan, pergerakan stok, dan catatan ledger dalam **satu transaksi**.
 ## Model
 
 ```
-Item  kind: consumable | durable | creation
+Item  module: journaling | fishing | …  (lihat modules.md)
+      kind: consumable | durable | creation
       status: active | used_up | broken | lost
       visibility: private | unlisted | public  (+ shared_acquisition_fields)
  ├─< ItemPart        isi per satuan (lembar stiker: Kucing ×1, Anjing ×2); minimal 1 part
@@ -111,7 +112,7 @@ untuk menarik perubahan; foto diunggah dari antrean.
 
 | | |
 |---|---|
-| `items/` | GET daftar (`?kind=`, `inventory` = material + tool, `status`, `retired`, `draft`, `visibility`, `tag`, `q`, `archived`), POST tambah |
+| `items/` | GET daftar (`?module=`, `kind`, `inventory` = material + tool, `status`, `retired`, `draft`, `visibility`, `tag`, `q`, `archived`), POST tambah |
 | `items/count/` | GET jumlah item dengan filter yang sama |
 | `items/{id}/` | GET detail (part + stok, pembelian, foto, `times_used`), PATCH ubah |
 | `items/{id}/lots/` | GET pembelian, POST catat pembelian (stok bertambah) |
@@ -140,7 +141,7 @@ sebagai filter (`SnailFilter`), langkah form (`SnailSteps`) dan sisa stok (`Snai
 
 | Layar | Rute | Isi |
 |---|---|---|
-| Tab | `/inventory`, `/me` | grid item per segmen; segmen meminta irisannya ke server (`inventory`, `kind`, `status`, `retired`, `archived`) |
+| Tab | `/m/journaling/inventory`, `/m/journaling/me` | grid item per segmen; segmen meminta irisannya ke server (`module`, `inventory`, `kind`, `status`, `retired`, `archived`) |
 | Tambah material / tool / creation | `/items/new/material`, `/tool`, `/creation` (`?wishlist=1`: item `wanted`, tanpa pembelian) | satu halaman per jenis; creation memilih bahan & alat yang dipakai (desain + jumlah untuk material, dibatasi sisa stok), disimpan bersama karyanya |
 | Ubah item | `/items/:id/edit` | jenis, nama, catatan, satuan, hashtag, desain per satuan, pembelian pertama, berbagi (visibility + detail pembelian yang tampil); saat ubah: status + arsip |
 | Detail | `/items/:id` | wishlist: "I bought it" mencatat pembelian; foto (ketuk: caption, jadikan cover, hapus), "Copy link" bila dibagikan, stok per desain (+ desain, ganti nama, koreksi), "Made with" / "Used in" (bisa *take back*, "Show more"), pembelian (ketuk untuk ubah) |

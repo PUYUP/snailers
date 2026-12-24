@@ -43,6 +43,22 @@ paths:
           * `consumable` - Consumable
           * `durable` - Durable
           * `creation` - Creation
+      - in: query
+        name: module
+        schema:
+          type: string
+          enum:
+          - bonsai
+          - fishing
+          - journaling
+          - spot_post
+          - stop_motion
+        description: |-
+          * `journaling` - Journaling
+          * `stop_motion` - Stop motion
+          * `spot_post` - Spot post
+          * `bonsai` - Bonsai
+          * `fishing` - Fishing
       - name: page_size
         required: false
         in: query
@@ -450,6 +466,22 @@ paths:
           * `durable` - Durable
           * `creation` - Creation
       - in: query
+        name: module
+        schema:
+          type: string
+          enum:
+          - bonsai
+          - fishing
+          - journaling
+          - spot_post
+          - stop_motion
+        description: |-
+          * `journaling` - Journaling
+          * `stop_motion` - Stop motion
+          * `spot_post` - Spot post
+          * `bonsai` - Bonsai
+          * `fishing` - Fishing
+      - in: query
         name: q
         schema:
           type: string
@@ -609,6 +641,18 @@ paths:
     get:
       operationId: collection_tags_list
       summary: My hashtags, with how many (unarchived) items use each
+      parameters:
+      - in: query
+        name: module
+        schema:
+          type: string
+          enum:
+          - bonsai
+          - fishing
+          - journaling
+          - spot_post
+          - stop_motion
+        description: 'Only this hobby''s. Without it: every hobby''s.'
       tags:
       - collection
       security:
@@ -710,6 +754,17 @@ paths:
         description: The pagination cursor value.
         schema:
           type: string
+      - in: query
+        name: module
+        schema:
+          type: string
+          enum:
+          - bonsai
+          - fishing
+          - journaling
+          - spot_post
+          - stop_motion
+        description: 'Only this hobby''s. Without it: every hobby''s.'
       - name: page_size
         required: false
         in: query
@@ -993,6 +1048,17 @@ paths:
       summary: Who is making something now (or recently)
       parameters:
       - in: query
+        name: module
+        schema:
+          type: string
+          enum:
+          - bonsai
+          - fishing
+          - journaling
+          - spot_post
+          - stop_motion
+        description: 'Only this hobby''s. Without it: every hobby''s.'
+      - in: query
         name: state
         schema:
           type: string
@@ -1173,6 +1239,50 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/LiveSession'
+          description: ''
+  /api/v1/modules/:
+    get:
+      operationId: modules_list
+      summary: The hobbies, in home-screen order, with the ones I hid
+      tags:
+      - modules
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Module'
+          description: ''
+  /api/v1/modules/{slug}/:
+    patch:
+      operationId: modules_partial_update
+      summary: Hide a hobby from home, or show it again
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+          pattern: ^[a-z_]+$
+        required: true
+      tags:
+      - modules
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedModuleUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Module'
           description: ''
   /api/v1/public/items/{id}/:
     get:
@@ -1411,6 +1521,8 @@ components:
         id:
           type: string
           format: uuid
+        module:
+          $ref: '#/components/schemas/ModuleEnum'
         name:
           type: string
         description:
@@ -1463,6 +1575,7 @@ components:
       - like_count
       - liked
       - materials
+      - module
       - name
       - photos
       - published_at
@@ -1525,6 +1638,8 @@ components:
         id:
           type: string
           format: uuid
+        module:
+          $ref: '#/components/schemas/ModuleEnum'
         kind:
           $ref: '#/components/schemas/KindEnum'
         name:
@@ -1592,6 +1707,7 @@ components:
       - description
       - id
       - kind
+      - module
       - name
       - parts
       - published_at
@@ -1642,6 +1758,18 @@ components:
           type: string
           format: uuid
           description: Client-generated UUIDv7 (optional).
+        module:
+          allOf:
+          - $ref: '#/components/schemas/ModuleEnum'
+          default: journaling
+          description: |-
+            The hobby it belongs to.
+
+            * `journaling` - Journaling
+            * `stop_motion` - Stop motion
+            * `spot_post` - Spot post
+            * `bonsai` - Bonsai
+            * `fishing` - Fishing
         kind:
           $ref: '#/components/schemas/KindEnum'
         name:
@@ -1680,6 +1808,8 @@ components:
         id:
           type: string
           format: uuid
+        module:
+          $ref: '#/components/schemas/ModuleEnum'
         kind:
           $ref: '#/components/schemas/KindEnum'
         name:
@@ -1759,6 +1889,7 @@ components:
       - id
       - kind
       - lots
+      - module
       - name
       - parts
       - photos
@@ -1867,6 +1998,8 @@ components:
         creation_id:
           type: string
           format: uuid
+        module:
+          $ref: '#/components/schemas/ModuleEnum'
         name:
           type: string
         sensitive:
@@ -1904,6 +2037,7 @@ components:
       - is_live
       - materials_used
       - mine
+      - module
       - name
       - sensitive
       - started_at
@@ -1919,6 +2053,8 @@ components:
         creation_id:
           type: string
           format: uuid
+        module:
+          $ref: '#/components/schemas/ModuleEnum'
         name:
           type: string
         sensitive:
@@ -1961,6 +2097,7 @@ components:
       - is_live
       - materials_used
       - mine
+      - module
       - name
       - sensitive
       - started_at
@@ -2087,6 +2224,51 @@ components:
           type: string
       required:
       - material
+    Module:
+      type: object
+      properties:
+        slug:
+          $ref: '#/components/schemas/ModuleEnum'
+        name:
+          type: string
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ModuleStatusEnum'
+          description: |-
+            available: open. coming_soon: shown on home, nothing to make in it yet.
+
+            * `available` - Available
+            * `coming_soon` - Coming Soon
+        hidden:
+          type: boolean
+          description: Taken off home by this user (Settings).
+      required:
+      - hidden
+      - name
+      - slug
+      - status
+    ModuleEnum:
+      enum:
+      - journaling
+      - stop_motion
+      - spot_post
+      - bonsai
+      - fishing
+      type: string
+      description: |-
+        * `journaling` - Journaling
+        * `stop_motion` - Stop motion
+        * `spot_post` - Spot post
+        * `bonsai` - Bonsai
+        * `fishing` - Fishing
+    ModuleStatusEnum:
+      enum:
+      - available
+      - coming_soon
+      type: string
+      description: |-
+        * `available` - Available
+        * `coming_soon` - Coming Soon
     PaginatedFeedItemList:
       type: object
       required:
@@ -2256,6 +2438,11 @@ components:
           type: string
         notes:
           type: string
+    PatchedModuleUpdateRequest:
+      type: object
+      properties:
+        hidden:
+          type: boolean
     PatchedPartUpdateRequest:
       type: object
       properties:
@@ -2558,6 +2745,18 @@ components:
     StartRequest:
       type: object
       properties:
+        module:
+          allOf:
+          - $ref: '#/components/schemas/ModuleEnum'
+          default: journaling
+          description: |-
+            The hobby it belongs to.
+
+            * `journaling` - Journaling
+            * `stop_motion` - Stop motion
+            * `spot_post` - Spot post
+            * `bonsai` - Bonsai
+            * `fishing` - Fishing
         name:
           type: string
           minLength: 1

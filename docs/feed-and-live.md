@@ -1,7 +1,9 @@
 # Feed, Live, profil
 
-App tab: **Feed · Inventory · Live · Me** (`mobile/lib/src/features/shell/app_shell.dart`,
-tiap tab menyimpan tumpukan halaman dan posisi scroll-nya sendiri). Foto memakai **rasio
+Home adalah grid modul hobi (lihat [modules.md](modules.md)). Tab modul Journaling:
+**Feed · Inventory · Live · Me** (`mobile/lib/src/features/shell/app_shell.dart`, di
+`/m/journaling/…`; tiap tab menyimpan tumpukan halaman dan posisi scroll-nya sendiri). Feed
+dan Live hanya menampilkan modulnya (`?module=`). Foto memakai **rasio
 aslinya**, dikirim API sebagai `aspect_ratio`; hanya avatar yang dipotong persegi
 (`apps/core/images.py`).
 

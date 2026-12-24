@@ -83,7 +83,11 @@ class _UseMaterialPageState extends ConsumerState<UseMaterialPage> {
     );
   }
 
-  Widget _picker() => MaterialPickerList(excludeId: widget.creationId, onPicked: _select);
+  Widget _picker() => MaterialPickerList(
+    excludeId: widget.creationId,
+    module: ref.watch(itemProvider(widget.creationId)).value?.module,
+    onPicked: _select,
+  );
 
   Widget _amount(Item material) {
     final theme = Theme.of(context);

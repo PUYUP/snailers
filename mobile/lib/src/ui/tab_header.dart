@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 class TabHeader extends StatelessWidget {
   const TabHeader({
     required this.title,
+    this.leading,
     this.note,
     this.actions = const [],
     this.searchField,
@@ -12,6 +13,9 @@ class TabHeader extends StatelessWidget {
   });
 
   final String title;
+
+  /// Before the title, such as the way back to the hobby grid.
+  final Widget? leading;
   final String? note;
   final List<Widget> actions;
   final Widget? searchField;
@@ -20,11 +24,12 @@ class TabHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(22, 14, 10, 10),
+      padding: EdgeInsets.fromLTRB(leading == null ? 22 : 8, 14, 10, 10),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 64),
         child: Row(
           children: [
+            ?leading,
             Expanded(
               child:
                   searchField ??

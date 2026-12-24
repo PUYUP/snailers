@@ -4,7 +4,7 @@ import 'package:dio/dio.dart' as transport;
 
 import 'exports.dart'
     as clients
-    show CollectionClient, FeedClient, LiveClient, PublicClient, UsersClient;
+    show CollectionClient, FeedClient, LiveClient, ModulesClient, PublicClient, UsersClient;
 
 export 'exports.dart';
 
@@ -24,6 +24,7 @@ final class SnailogApiV1 {
   late final clients.CollectionClient collection = clients.CollectionClient(_client);
   late final clients.FeedClient feed = clients.FeedClient(_client);
   late final clients.LiveClient live = clients.LiveClient(_client);
+  late final clients.ModulesClient modules = clients.ModulesClient(_client);
   late final clients.PublicClient public = clients.PublicClient(_client);
   late final clients.UsersClient users = clients.UsersClient(_client);
 }

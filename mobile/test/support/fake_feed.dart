@@ -17,6 +17,7 @@ MockFeedClient fakeFeed({List<Map<String, Object?>> items = const []}) {
       pageSize: any(named: 'pageSize'),
       author: any(named: 'author'),
       tag: any(named: 'tag'),
+      module: any(named: 'module'),
     ),
   ).thenAnswer((_) async => page());
   when(
@@ -43,6 +44,7 @@ Map<String, Object?> feedItemJson({
   bool liked = false,
 }) => {
   'id': id,
+  'module': 'journaling',
   'name': name,
   'description': 'Cats everywhere',
   'tags': ['kucing'],

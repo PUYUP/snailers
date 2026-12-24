@@ -41,8 +41,8 @@ class EventInline(ReadOnlyAdminMixin, admin.TabularInline):
 
 @admin.register(Item)
 class ItemAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
-    list_display = ("name", "kind", "status", "visibility", "owner", "created_at")
-    list_filter = ("kind", "status", "visibility")
+    list_display = ("name", "module", "kind", "status", "visibility", "owner", "created_at")
+    list_filter = ("module", "kind", "status", "visibility")
     search_fields = ("name", "owner__email")
     inlines = (PartInline, LotInline, EventInline)
 

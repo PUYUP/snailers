@@ -7,6 +7,7 @@ from apps.collection.models import Item, Usage
 from apps.collection.sharing import is_shared, share_url
 from apps.core.media import signed_url
 from apps.feed.models import Report
+from apps.modules.registry import Module
 from apps.users.models import Profile, User
 
 
@@ -64,6 +65,7 @@ class FeedMaterialSerializer(serializers.Serializer[Any]):
 
 class FeedItemSerializer(serializers.Serializer[Any]):
     id = serializers.UUIDField()
+    module = serializers.ChoiceField(Module.choices)
     name = serializers.CharField()
     description = serializers.CharField()
     tags = serializers.SerializerMethodField()

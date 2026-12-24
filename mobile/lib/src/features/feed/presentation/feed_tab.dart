@@ -10,6 +10,7 @@ import '../../collection/application/collection_providers.dart' show Paged;
 import '../../collection/presentation/collection_widgets.dart';
 import '../application/feed_providers.dart';
 import 'feed_card.dart';
+import '../../modules/presentation/module_scope.dart';
 
 /// The stream of creations from everyone (Latest), and the ones I collected.
 class FeedTab extends ConsumerStatefulWidget {
@@ -24,7 +25,13 @@ class _FeedTabState extends ConsumerState<FeedTab> {
   String? _tag;
   bool _searching = false;
 
-  FeedQuery get _query => (segment: _segment, author: null, tag: _tag);
+  /// Latest: this hobby's only. Collected spans every hobby.
+  FeedQuery get _query => (
+    segment: _segment,
+    author: null,
+    tag: _tag,
+    module: _segment == FeedSegment.latest ? ModuleScope.moduleOf(context) : null,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +44,7 @@ class _FeedTabState extends ConsumerState<FeedTab> {
           myHandle: profile?.handle,
           header: [
             TabHeader(
+              leading: const AllHobbiesButton(),
               title: _tag == null ? 'Feed' : '#$_tag',
               note: _tag == null ? 'fresh from other desks' : null,
               searchField: !_searching || _tag != null

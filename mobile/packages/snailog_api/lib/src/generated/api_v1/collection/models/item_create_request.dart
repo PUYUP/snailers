@@ -3,6 +3,7 @@
 import 'item_part_input_request.dart';
 import 'kind_enum.dart';
 import 'material_input_request.dart';
+import 'module_enum.dart';
 import 'shared_acquisition_fields_enum.dart';
 import 'status_enum.dart';
 import 'visibility_enum.dart';
@@ -28,6 +29,15 @@ class ItemCreateRequest {
 
     /// Client-generated UUIDv7 (optional).
     this.id,
+
+    /// The hobby it belongs to.
+    ///
+    /// * `journaling` - Journaling
+    /// * `stop_motion` - Stop motion
+    /// * `spot_post` - Spot post
+    /// * `bonsai` - Bonsai
+    /// * `fishing` - Fishing
+    this.module = ModuleEnum.journaling,
 
     /// * `consumable` - Consumable
     /// * `durable` - Durable
@@ -69,6 +79,9 @@ class ItemCreateRequest {
         : null,
     sensitive: json.containsKey("sensitive") ? json["sensitive"] as bool : null,
     id: json.containsKey("id") ? json["id"] as String : null,
+    module: json.containsKey("module")
+        ? ModuleEnum.fromJson(json["module"])
+        : ModuleEnum.journaling,
     kind: KindEnum.fromJson(json["kind"]),
     name: json["name"] as String,
     status: json.containsKey("status") ? StatusEnum.fromJson(json["status"]) : null,
@@ -111,6 +124,15 @@ class ItemCreateRequest {
   /// Client-generated UUIDv7 (optional).
   final String? id;
 
+  /// The hobby it belongs to.
+  ///
+  /// * `journaling` - Journaling
+  /// * `stop_motion` - Stop motion
+  /// * `spot_post` - Spot post
+  /// * `bonsai` - Bonsai
+  /// * `fishing` - Fishing
+  final ModuleEnum module;
+
   /// * `consumable` - Consumable
   /// * `durable` - Durable
   /// * `creation` - Creation
@@ -142,6 +164,7 @@ class ItemCreateRequest {
     "tags",
     "sensitive",
     "id",
+    "module",
     "kind",
     "name",
     "status",
@@ -165,6 +188,7 @@ class ItemCreateRequest {
     if (this.tags != null) "tags": this.tags?.map((item) => item).toList(),
     if (this.sensitive != null) "sensitive": this.sensitive,
     if (this.id != null) "id": this.id,
+    "module": this.module.toJson(),
     "kind": this.kind.toJson(),
     "name": this.name,
     if (this.status != null) "status": this.status?.toJson(),

@@ -8,9 +8,11 @@ import 'package:snailog/src/features/auth/data/auth_repository.dart';
 import 'package:snailog/src/features/auth/presentation/auth_ui.dart';
 import 'package:snailog/src/features/collection/application/collection_providers.dart';
 import 'package:snailog/src/features/feed/application/feed_providers.dart';
+import 'package:snailog/src/features/modules/application/modules_providers.dart';
 
 import 'support/fake_collection.dart';
 import 'support/fake_feed.dart';
+import 'support/fake_modules.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -27,9 +29,10 @@ void main() {
       ProviderScope(
         overrides: [
           authRepositoryProvider.overrideWithValue(repository),
-          // Signed-in users land on the collection: give it an empty one.
+          // Signed-in users land on the hobby grid…
+          modulesApiProvider.overrideWithValue(fakeModules()),
+          // …and journaling's tabs need an empty collection and feed.
           collectionApiProvider.overrideWithValue(emptyCollection()),
-          // …and the feed (the first tab) an empty one.
           feedApiProvider.overrideWithValue(fakeFeed()),
           myProfileProvider.overrideWith((ref) async => profile()),
         ],
@@ -185,7 +188,7 @@ void main() {
       verify(() => repository.requestPasswordReset('a@example.com')).called(1);
       verify(() => repository.confirmPasswordResetCode('BCDF-GHJK')).called(1);
       verify(() => repository.resetPassword('N3w-snail-pw!')).called(1);
-      expect(find.byType(NavigationBar), findsOneWidget); // in the app, on the tabs
+      expect(find.text('What are we making today?'), findsOneWidget); // in the app, home
     });
 
     testWidgets('returns to sign in when the server wants a fresh sign-in', (tester) async {

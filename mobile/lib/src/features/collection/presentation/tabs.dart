@@ -9,6 +9,7 @@ import '../../feed/presentation/feed_card.dart' show AuthorAvatar;
 import '../application/collection_providers.dart';
 import 'items_tab.dart';
 import 'labels.dart';
+import '../../modules/presentation/module_scope.dart';
 
 /// Materials and tools together; "All · Materials · Tools" narrows to one kind.
 class InventoryTab extends StatelessWidget {
@@ -16,9 +17,11 @@ class InventoryTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hobby = ModuleScope.maybeOf(context);
+    final label = hobby?.inventoryLabel ?? 'Inventory';
     return ItemsTab(
-      title: 'Inventory',
-      addTooltip: 'Add to inventory',
+      title: label,
+      addTooltip: 'Add to ${label.toLowerCase()}',
       kinds: const [KindEnum.consumable, KindEnum.durable],
       segments: const [
         TabSegment(
@@ -48,7 +51,11 @@ class InventoryTab extends StatelessWidget {
         final adding = kind ?? await _pickKind(context);
         if (adding == null || !context.mounted) return;
         await context.push(
-          Routes.newItem(adding, wishlist: segment.query.status == StatusEnum.wanted),
+          Routes.newItem(
+            adding,
+            module: hobby?.module,
+            wishlist: segment.query.status == StatusEnum.wanted,
+          ),
         );
       },
     );
@@ -150,7 +157,8 @@ class MeTab extends ConsumerWidget {
           emptyBody: 'Archived items are hidden everywhere else; their history is kept.',
         ),
       ],
-      onAdd: (context, _, _) => context.push(Routes.newItem(KindEnum.creation)),
+      onAdd: (context, _, _) =>
+          context.push(Routes.newItem(KindEnum.creation, module: ModuleScope.moduleOf(context))),
     );
   }
 }

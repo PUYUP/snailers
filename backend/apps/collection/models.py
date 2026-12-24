@@ -31,6 +31,8 @@ from django.utils import timezone
 from taggit.managers import TaggableManager
 
 from apps.core.models import PublicModel, UUIDTaggedItem
+from apps.modules.registry import DEFAULT as DEFAULT_MODULE
+from apps.modules.registry import Module
 
 
 class Item(PublicModel):
@@ -64,6 +66,8 @@ class Item(PublicModel):
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="collection_items"
     )
+    # The hobby it belongs to: its inventory, feed and live sessions show only there.
+    module = models.CharField(max_length=32, choices=Module.choices, default=DEFAULT_MODULE)
     kind = models.CharField(max_length=16, choices=Kind.choices)
     name = models.CharField(max_length=200)
     description = models.TextField(blank=True)
@@ -91,8 +95,10 @@ class Item(PublicModel):
     class Meta:
         indexes = [
             models.Index(fields=["owner", "kind", "-created_at"]),
+            models.Index(fields=["owner", "module", "-created_at"]),
             models.Index(
-                fields=["kind", "visibility", "-published_at"], name="collection_feed_idx"
+                fields=["module", "kind", "visibility", "-published_at"],
+                name="collection_feed_idx",
             ),
         ]
 

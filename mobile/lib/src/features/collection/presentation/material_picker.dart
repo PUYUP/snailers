@@ -13,9 +13,12 @@ bool isUsable(Item item) =>
 
 /// Searchable list of the items that can be used in a creation.
 class MaterialPickerList extends ConsumerStatefulWidget {
-  const MaterialPickerList({required this.onPicked, this.excludeId, super.key});
+  const MaterialPickerList({required this.onPicked, this.excludeId, this.module, super.key});
 
   final ValueChanged<Item> onPicked;
+
+  /// The creation's hobby: materials come from the same one.
+  final ModuleEnum? module;
 
   /// The creation itself, which can't be one of its own materials.
   final String? excludeId;
@@ -29,7 +32,7 @@ class _MaterialPickerListState extends ConsumerState<MaterialPickerList> {
 
   @override
   Widget build(BuildContext context) {
-    final query = const ItemQuery(status: StatusEnum.active).searching(_search);
+    final query = ItemQuery(module: widget.module, status: StatusEnum.active).searching(_search);
     final items = ref.watch(itemsProvider(query));
     final theme = Theme.of(context);
     return Column(
@@ -113,9 +116,10 @@ class _MaterialPickerListState extends ConsumerState<MaterialPickerList> {
 
 /// Full screen picker; pops with the chosen [Item].
 class PickMaterialPage extends StatelessWidget {
-  const PickMaterialPage({this.excludeId, super.key});
+  const PickMaterialPage({this.excludeId, this.module, super.key});
 
   final String? excludeId;
+  final ModuleEnum? module;
 
   @override
   Widget build(BuildContext context) {
@@ -123,6 +127,7 @@ class PickMaterialPage extends StatelessWidget {
       appBar: AppBar(title: const Text('Add material or tool')),
       body: MaterialPickerList(
         excludeId: excludeId,
+        module: module,
         onPicked: (item) => Navigator.of(context).pop(item),
       ),
     );

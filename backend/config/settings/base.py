@@ -67,6 +67,7 @@ LOCAL_APPS = [
     "apps.collection",
     "apps.feed",
     "apps.live",
+    "apps.modules",
 ]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
@@ -249,6 +250,9 @@ SPECTACULAR_SETTINGS = {
     "ENUM_NAME_OVERRIDES": {
         "KindEnum": "apps.collection.models.Item.Kind",
         "TimelineKindEnum": "apps.live.api.v1.serializers.TimelineKind",
+        "ModuleEnum": "apps.modules.registry.Module",
+        "ModuleStatusEnum": "apps.modules.registry.Status",
+        "StatusEnum": "apps.collection.models.Item.Status",
     },
     "POSTPROCESSING_HOOKS": [
         "drf_spectacular.hooks.postprocess_schema_enums",

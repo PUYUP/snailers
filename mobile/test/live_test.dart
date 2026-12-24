@@ -26,6 +26,7 @@ Map<String, Object?> sessionJson({
   'id': sessionId,
   'author': {'handle': 'budi', 'name': 'Budi', 'avatar': null},
   'creation_id': creationId,
+  'module': 'journaling',
   'name': 'Tuesday page',
   'sensitive': false,
   'status': status,
@@ -55,7 +56,12 @@ Map<String, Object?> materialEntry({String? name, int? quantity = 1}) => {
 
 MockLiveClient fakeLive({List<Map<String, Object?>> now = const [], LiveSession? mine}) {
   final api = MockLiveClient();
-  when(() => api.liveList(state: any(named: 'state'))).thenAnswer(
+  when(
+    () => api.liveList(
+      state: any(named: 'state'),
+      module: any(named: 'module'),
+    ),
+  ).thenAnswer(
     (invocation) async => invocation.namedArguments[#state] == LiveListState.recent
         ? []
         : [for (final json in now) LiveSession.fromJson(json)],

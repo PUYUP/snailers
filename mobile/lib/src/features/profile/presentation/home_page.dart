@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
@@ -7,6 +8,7 @@ import '../../../core/network/api_providers.dart';
 import '../../../core/network/api_errors.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../auth/presentation/auth_ui.dart';
+import '../../../routing/router.dart';
 import '../../collection/presentation/collection_widgets.dart';
 
 /// The signed-in user, from the generated client (`GET /api/v1/users/me/`).
@@ -51,6 +53,15 @@ class HomePage extends ConsumerWidget {
               ),
               _ => const Center(child: CircularProgressIndicator()),
             },
+            const SectionHeader('Home'),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.apps_rounded),
+              title: const Text('Hobbies on home'),
+              subtitle: const Text('Choose which hobbies show on the home screen'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(Routes.hobbies),
+            ),
             const SectionHeader('Account'),
             Align(
               alignment: Alignment.centerLeft,

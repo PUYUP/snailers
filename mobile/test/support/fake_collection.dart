@@ -10,6 +10,7 @@ MockCollectionClient emptyCollection({List<Map<String, Object?>> items = const [
     () => api.collectionItemsList(
       cursor: any(named: 'cursor'),
       pageSize: any(named: 'pageSize'),
+      module: any(named: 'module'),
       kind: any(named: 'kind'),
       inventory: any(named: 'inventory'),
       status: any(named: 'status'),
@@ -29,6 +30,7 @@ MockCollectionClient emptyCollection({List<Map<String, Object?>> items = const [
   when(api.collectionTagsList).thenAnswer((_) async => const []);
   when(
     () => api.collectionItemsCountRetrieve(
+      module: any(named: 'module'),
       kind: any(named: 'kind'),
       inventory: any(named: 'inventory'),
       status: any(named: 'status'),
@@ -54,6 +56,7 @@ Map<String, Object?> itemJson({
   Map<String, Object?> extra = const {},
 }) => {
   'id': id,
+  'module': 'journaling',
   'kind': kind,
   'name': name,
   'description': '',

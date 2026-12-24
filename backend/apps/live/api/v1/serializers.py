@@ -9,12 +9,15 @@ from apps.collection.sharing import is_shared
 from apps.core.media import signed_url
 from apps.feed.api.v1.serializers import AuthorSerializer
 from apps.live.models import LiveSession
+from apps.modules.registry import DEFAULT as DEFAULT_MODULE
+from apps.modules.registry import Module
 
 
 class LiveSessionSerializer(serializers.Serializer[Any]):
     id = serializers.UUIDField()
     author = AuthorSerializer(source="owner")
     creation_id = serializers.UUIDField()
+    module = serializers.ChoiceField(Module.choices, source="creation.module")
     name = serializers.CharField(source="creation.name")
     sensitive = serializers.BooleanField(source="creation.sensitive")
     status = serializers.CharField()
@@ -120,6 +123,9 @@ class LiveSessionDetailSerializer(LiveSessionSerializer):
 
 
 class StartSerializer(serializers.Serializer[Any]):
+    module = serializers.ChoiceField(
+        Module.choices, default=DEFAULT_MODULE, help_text="The hobby it belongs to."
+    )
     name = serializers.CharField(max_length=200, help_text="What you're making.")
     visibility = serializers.ChoiceField(
         Item.Visibility.choices,

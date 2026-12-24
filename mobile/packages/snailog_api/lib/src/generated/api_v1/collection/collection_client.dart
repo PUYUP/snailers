@@ -8,6 +8,9 @@ import 'models/adjustment_request.dart' as models show AdjustmentRequest;
 import 'models/collection_items_count_retrieve_kind.dart'
     as models
     show CollectionItemsCountRetrieveKind;
+import 'models/collection_items_count_retrieve_module.dart'
+    as models
+    show CollectionItemsCountRetrieveModule;
 import 'models/collection_items_count_retrieve_status.dart'
     as models
     show CollectionItemsCountRetrieveStatus;
@@ -15,8 +18,10 @@ import 'models/collection_items_count_retrieve_visibility.dart'
     as models
     show CollectionItemsCountRetrieveVisibility;
 import 'models/collection_items_list_kind.dart' as models show CollectionItemsListKind;
+import 'models/collection_items_list_module.dart' as models show CollectionItemsListModule;
 import 'models/collection_items_list_status.dart' as models show CollectionItemsListStatus;
 import 'models/collection_items_list_visibility.dart' as models show CollectionItemsListVisibility;
+import 'models/collection_tags_list_module.dart' as models show CollectionTagsListModule;
 import 'models/item_count.dart' as models show ItemCount;
 import 'models/item_create_request.dart' as models show ItemCreateRequest;
 import 'models/item_detail.dart' as models show ItemDetail;
@@ -77,6 +82,13 @@ class CollectionClient {
     /// * `creation` - Creation
     models.CollectionItemsListKind? kind,
 
+    /// * `journaling` - Journaling
+    /// * `stop_motion` - Stop motion
+    /// * `spot_post` - Spot post
+    /// * `bonsai` - Bonsai
+    /// * `fishing` - Fishing
+    models.CollectionItemsListModule? module,
+
     /// Number of results to return per page.
     int? pageSize,
 
@@ -117,6 +129,7 @@ class CollectionClient {
         if (draft != null) "draft": draft,
         if (inventory != null) "inventory": inventory,
         if (kind != null) "kind": kind.toJson(),
+        if (module != null) "module": module.toJson(),
         if (pageSize != null) "page_size": pageSize,
         if (q != null) "q": q,
         if (retired != null) "retired": retired,
@@ -666,6 +679,13 @@ class CollectionClient {
     /// * `creation` - Creation
     models.CollectionItemsCountRetrieveKind? kind,
 
+    /// * `journaling` - Journaling
+    /// * `stop_motion` - Stop motion
+    /// * `spot_post` - Spot post
+    /// * `bonsai` - Bonsai
+    /// * `fishing` - Fishing
+    models.CollectionItemsCountRetrieveModule? module,
+
     /// Search name and description
     String? q,
 
@@ -702,6 +722,7 @@ class CollectionClient {
         if (draft != null) "draft": draft,
         if (inventory != null) "inventory": inventory,
         if (kind != null) "kind": kind.toJson(),
+        if (module != null) "module": module.toJson(),
         if (q != null) "q": q,
         if (retired != null) "retired": retired,
         if (status != null) "status": status.toJson(),
@@ -906,6 +927,9 @@ class CollectionClient {
     },
     CancelToken? cancelToken,
     Options? options,
+
+    /// Only this hobby's. Without it: every hobby's.
+    models.CollectionTagsListModule? module,
   }) async {
     final _options = (options ?? Options()).copyWith(
       method: "GET",
@@ -917,6 +941,7 @@ class CollectionClient {
     final response = await _transport.request<dynamic>(
       "/api/v1/collection/tags/",
       options: _options,
+      queryParameters: <String, Object?>{if (module != null) "module": module.toJson()},
       cancelToken: cancelToken,
     );
     return (response.data as List<Object?>)

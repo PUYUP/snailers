@@ -2,6 +2,7 @@
 
 import 'item_part.dart';
 import 'kind_enum.dart';
+import 'module_enum.dart';
 import 'shared_acquisition_fields_enum.dart';
 import 'status_enum.dart';
 import 'visibility_enum.dart';
@@ -9,6 +10,13 @@ import 'visibility_enum.dart';
 class Item {
   const Item({
     required this.id,
+
+    /// * `journaling` - Journaling
+    /// * `stop_motion` - Stop motion
+    /// * `spot_post` - Spot post
+    /// * `bonsai` - Bonsai
+    /// * `fishing` - Fishing
+    required this.module,
 
     /// * `consumable` - Consumable
     /// * `durable` - Durable
@@ -70,6 +78,7 @@ class Item {
     }
     return Item(
       id: json["id"] as String,
+      module: ModuleEnum.fromJson(json["module"]),
       kind: KindEnum.fromJson(json["kind"]),
       name: json["name"] as String,
       description: json["description"] as String,
@@ -101,6 +110,13 @@ class Item {
   }
 
   final String id;
+
+  /// * `journaling` - Journaling
+  /// * `stop_motion` - Stop motion
+  /// * `spot_post` - Spot post
+  /// * `bonsai` - Bonsai
+  /// * `fishing` - Fishing
+  final ModuleEnum module;
 
   /// * `consumable` - Consumable
   /// * `durable` - Durable
@@ -155,6 +171,7 @@ class Item {
 
   static const _knownKeys = <String>{
     "id",
+    "module",
     "kind",
     "name",
     "description",
@@ -180,6 +197,7 @@ class Item {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "id": this.id,
+    "module": this.module.toJson(),
     "kind": this.kind.toJson(),
     "name": this.name,
     "description": this.description,

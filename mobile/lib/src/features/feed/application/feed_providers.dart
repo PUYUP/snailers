@@ -11,9 +11,10 @@ final feedApiProvider = Provider<FeedClient>((ref) => ref.watch(snailogApiProvid
 enum FeedSegment { latest, collected }
 
 /// Which cards a feed list shows. A record, so equal queries share a provider.
-typedef FeedQuery = ({FeedSegment segment, String? author, String? tag});
+/// [module]: one hobby's feed (latest only; what I collected spans every hobby).
+typedef FeedQuery = ({FeedSegment segment, String? author, String? tag, ModuleEnum? module});
 
-const FeedQuery latestFeed = (segment: FeedSegment.latest, author: null, tag: null);
+const FeedQuery latestFeed = (segment: FeedSegment.latest, author: null, tag: null, module: null);
 
 class FeedController extends PagedController<FeedItem> {
   FeedController(this.query);
@@ -25,7 +26,16 @@ class FeedController extends PagedController<FeedItem> {
     final api = ref.read(feedApiProvider);
     final page = query.segment == FeedSegment.collected
         ? await api.feedCollectedList(cursor: cursor, pageSize: 12)
-        : await api.feedList(cursor: cursor, pageSize: 12, author: query.author, tag: query.tag);
+        : await api.feedList(
+            cursor: cursor,
+            pageSize: 12,
+            author: query.author,
+            tag: query.tag,
+            module: switch (query.module) {
+              null => null,
+              final module => FeedListModule.fromJson(module.toJson()),
+            },
+          );
     return (page.results, page.next);
   }
 }
@@ -67,7 +77,9 @@ class FeedActions {
         : await _api
               .feedCollectDestroy(id: item.id)
               .then((_) => _api.feedRetrieve(id: item.id).then(_reactionsOf));
-    _ref.invalidate(feedProvider((segment: FeedSegment.collected, author: null, tag: null)));
+    _ref.invalidate(
+      feedProvider((segment: FeedSegment.collected, author: null, tag: null, module: null)),
+    );
     return reactions;
   }
 

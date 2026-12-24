@@ -40,6 +40,7 @@ from apps.collection.models import (
 )
 from apps.core.images import process_photo
 from apps.core.models import UUIDTaggedItem
+from apps.modules import registry as modules
 from apps.users.models import User
 
 ITEM_FIELDS = (
@@ -71,6 +72,7 @@ def create_item(
     *,
     kind: str,
     name: str,
+    module: str = modules.DEFAULT,
     parts: Iterable[dict[str, Any]] = (),
     tags: Iterable[str] = (),
     materials: Iterable[dict[str, Any]] = (),
@@ -82,6 +84,9 @@ def create_item(
     """`materials` (creations only): [{material, part?, quantity?, note?, id?}], used in
     the same transaction: if one can't be used (e.g. not enough left), nothing is saved."""
     parts, materials = list(parts), list(materials)
+    info = modules.get(module)
+    if info is None or not info.is_available:
+        raise ValidationError({"module": [f"{info.name if info else module} isn't open yet."]})
     if (
         kind == Item.Kind.CREATION
         and fields.get("status", Item.Status.ACTIVE) != Item.Status.ACTIVE
@@ -92,7 +97,7 @@ def create_item(
     if kind != Item.Kind.CREATION and materials:
         raise ValidationError({"materials": ["Only creations are made from materials."]})
 
-    item = Item(owner=owner, kind=kind, name=name, **fields)
+    item = Item(owner=owner, module=module, kind=kind, name=name, **fields)
     if kind == Item.Kind.CREATION and not draft:  # a draft is published later
         item.published_at = occurred_at or timezone.now()
     if id is not None:
@@ -115,6 +120,7 @@ def create_item(
         owner,
         ItemEvent.Type.CREATED,
         {
+            "module": module,
             "kind": kind,
             "name": name,
             "parts": [{"name": p["name"], "per_unit": p.get("per_unit", 1)} for p in parts],
@@ -291,6 +297,10 @@ def use_material(
         raise ValidationError({"creation": ["Materials can only be used in a creation."]})
     if material.pk == creation.pk:
         raise ValidationError({"material": ["A creation can't be made from itself."]})
+    if material.module != creation.module:
+        raise ValidationError(
+            {"material": [f"{material} belongs to another hobby than {creation}."]}
+        )
     material = Item.objects.select_for_update().get(pk=material.pk)
     if material.status != Item.Status.ACTIVE:
         raise ValidationError({"material": [f"This item is {material.get_status_display()}."]})

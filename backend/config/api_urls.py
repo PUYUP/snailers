@@ -27,7 +27,7 @@ from django.urls import URLPattern, URLResolver, include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 # Apps with a REST API (`apps/<app>/api/urls.py`), and the versions this deployment serves.
-API_APPS = ("apps.users", "apps.collection", "apps.feed", "apps.live")
+API_APPS = ("apps.users", "apps.collection", "apps.feed", "apps.live", "apps.modules")
 PUBLISHED = ("v1",)
 
 

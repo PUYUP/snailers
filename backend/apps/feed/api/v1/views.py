@@ -24,6 +24,7 @@ from apps.feed.api.v1.serializers import (
     ReportSerializer,
 )
 from apps.feed.models import Block, Collect, Hide, Like, Report
+from apps.modules.filters import MODULE_PARAMETER, by_module
 from apps.users.models import User
 
 
@@ -46,6 +47,7 @@ class CollectedPagination(CursorPagination):
         parameters=[
             OpenApiParameter("author", str, description="Only this maker's (@handle)."),
             OpenApiParameter("tag", str, description="Only with this hashtag."),
+            MODULE_PARAMETER,
         ],
     ),
     retrieve=extend_schema(summary="One shared creation, as a feed card"),
@@ -59,7 +61,7 @@ class FeedViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
     def get_queryset(self) -> QuerySet[Item]:
         me = _me(self.request)
         if self.action == "list":
-            items = queries.feed(me)
+            items = by_module(queries.feed(me), self.request)
             if handle := self.request.query_params.get("author"):
                 items = items.filter(owner__profile__handle=handle.lstrip("@").lower())
             if tag := self.request.query_params.get("tag"):

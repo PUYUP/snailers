@@ -24,6 +24,7 @@ from apps.live.api.v1.serializers import (
     UpdateSerializer,
 )
 from apps.live.models import LiveSession
+from apps.modules.filters import MODULE_PARAMETER, by_module
 from apps.users.models import User
 
 RECENT = timedelta(hours=24)
@@ -43,7 +44,8 @@ def _me(request: Request) -> User:
                 str,
                 enum=["now", "recent"],
                 description="now (default): still live. recent: ended in the last 24 hours.",
-            )
+            ),
+            MODULE_PARAMETER,
         ],
     ),
     retrieve=extend_schema(summary="A session and its timeline (poll it while live)"),
@@ -82,7 +84,11 @@ class LiveViewSet(
             .exclude(owner__in=Block.objects.filter(blocked=me).values("blocker"))
         )
         if self.action == "list":
-            listed = visible.filter(creation__visibility=Item.Visibility.PUBLIC)
+            listed = by_module(
+                visible.filter(creation__visibility=Item.Visibility.PUBLIC),
+                self.request,
+                "creation__module",
+            )
             if self.request.query_params.get("state") == "recent":
                 return listed.filter(ended_at__gte=timezone.now() - RECENT).order_by("-ended_at")
             return listed.filter(ended_at__isnull=True).order_by("-started_at")

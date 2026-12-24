@@ -9,9 +9,20 @@ import '../../feed/application/feed_providers.dart';
 
 final liveApiProvider = Provider<LiveClient>((ref) => ref.watch(snailogApiProvider).live);
 
-/// Sessions under Live: still going (now) or ended in the last day (recent).
-final liveListProvider = FutureProvider.autoDispose.family<List<LiveSession>, LiveListState>(
-  (ref, state) => ref.watch(liveApiProvider).liveList(state: state),
+/// Which sessions Live lists: still going (now) or ended in the last day (recent),
+/// of one hobby (or every hobby, for null).
+typedef LiveQuery = ({LiveListState state, ModuleEnum? module});
+
+final liveListProvider = FutureProvider.autoDispose.family<List<LiveSession>, LiveQuery>(
+  (ref, query) => ref
+      .watch(liveApiProvider)
+      .liveList(
+        state: query.state,
+        module: switch (query.module) {
+          null => null,
+          final module => LiveListModule.fromJson(module.toJson()),
+        },
+      ),
 );
 
 /// My session that is still live, if any.

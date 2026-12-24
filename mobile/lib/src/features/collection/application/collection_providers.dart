@@ -14,6 +14,7 @@ final collectionApiProvider = Provider<CollectionClient>(
 @immutable
 class ItemQuery {
   const ItemQuery({
+    this.module,
     this.kind,
     this.inventory,
     this.status,
@@ -24,6 +25,8 @@ class ItemQuery {
     this.search,
   });
 
+  /// The hobby's items only, or every hobby's (null).
+  final ModuleEnum? module;
   final KindEnum? kind;
 
   /// Materials and tools (true), creations (false), or every kind (null).
@@ -46,6 +49,7 @@ class ItemQuery {
     final trimmed = text?.trim() ?? '';
     final isTag = trimmed.startsWith('#') && trimmed.length > 1;
     return ItemQuery(
+      module: module,
       kind: kind,
       inventory: inventory,
       status: status,
@@ -63,6 +67,7 @@ class ItemQuery {
   ItemQuery ofKind(KindEnum? only) => only == null
       ? this
       : ItemQuery(
+          module: module,
           kind: only,
           inventory: inventory,
           status: status,
@@ -73,9 +78,23 @@ class ItemQuery {
           search: search,
         );
 
+  /// Same filters, within one hobby.
+  ItemQuery inModule(ModuleEnum? hobby) => ItemQuery(
+    module: hobby,
+    kind: kind,
+    inventory: inventory,
+    status: status,
+    retired: retired,
+    archived: archived,
+    draft: draft,
+    tag: tag,
+    search: search,
+  );
+
   @override
   bool operator ==(Object other) =>
       other is ItemQuery &&
+      other.module == module &&
       other.kind == kind &&
       other.inventory == inventory &&
       other.status == status &&
@@ -86,7 +105,8 @@ class ItemQuery {
       other.search == search;
 
   @override
-  int get hashCode => Object.hash(kind, inventory, status, retired, archived, draft, tag, search);
+  int get hashCode =>
+      Object.hash(module, kind, inventory, status, retired, archived, draft, tag, search);
 }
 
 class ItemList {
@@ -122,6 +142,10 @@ class ItemsController extends AsyncNotifier<ItemList> {
         .collectionItemsList(
           cursor: cursor,
           pageSize: _pageSize,
+          module: switch (query.module) {
+            null => null,
+            final module => CollectionItemsListModule.fromJson(module.toJson()),
+          },
           kind: switch (query.kind) {
             null => null,
             final kind => CollectionItemsListKind.fromJson(kind.toJson()),
@@ -156,6 +180,10 @@ final itemCountProvider = FutureProvider.autoDispose.family<int, ItemQuery>((ref
   final result = await ref
       .watch(collectionApiProvider)
       .collectionItemsCountRetrieve(
+        module: switch (query.module) {
+          null => null,
+          final module => CollectionItemsCountRetrieveModule.fromJson(module.toJson()),
+        },
         kind: switch (query.kind) {
           null => null,
           final kind => CollectionItemsCountRetrieveKind.fromJson(kind.toJson()),

@@ -25,6 +25,8 @@ from apps.collection.models import (
 from apps.collection.sharing import share_url
 from apps.core.images import MAX_UPLOAD_BYTES
 from apps.core.media import signed_url
+from apps.modules.registry import DEFAULT as DEFAULT_MODULE
+from apps.modules.registry import Module
 
 # ------------------------------------------------------------------------------ read ----
 
@@ -99,6 +101,7 @@ class ItemSerializer(serializers.ModelSerializer[Item]):
         model = Item
         fields: tuple[str, ...] = (
             "id",
+            "module",
             "kind",
             "name",
             "description",
@@ -288,6 +291,9 @@ class ItemCountSerializer(serializers.Serializer[Any]):
 
 class ItemCreateSerializer(_ItemFields):
     id = serializers.UUIDField(required=False, help_text="Client-generated UUIDv7 (optional).")
+    module = serializers.ChoiceField(
+        Module.choices, default=DEFAULT_MODULE, help_text="The hobby it belongs to."
+    )
     kind = serializers.ChoiceField(Item.Kind.choices)
     name = serializers.CharField(max_length=200)
     status = serializers.ChoiceField(

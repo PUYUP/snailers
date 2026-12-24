@@ -7,6 +7,7 @@ import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 import 'models/author.dart' as models show Author;
 import 'models/author_profile.dart' as models show AuthorProfile;
 import 'models/feed_item.dart' as models show FeedItem;
+import 'models/feed_list_module.dart' as models show FeedListModule;
 import 'models/paginated_feed_item_list.dart' as models show PaginatedFeedItemList;
 import 'models/reactions.dart' as models show Reactions;
 import 'models/report_request.dart' as models show ReportRequest;
@@ -40,6 +41,9 @@ class FeedClient {
     /// The pagination cursor value.
     String? cursor,
 
+    /// Only this hobby's. Without it: every hobby's.
+    models.FeedListModule? module,
+
     /// Number of results to return per page.
     int? pageSize,
 
@@ -59,6 +63,7 @@ class FeedClient {
       queryParameters: <String, Object?>{
         if (author != null) "author": author,
         if (cursor != null) "cursor": cursor,
+        if (module != null) "module": module.toJson(),
         if (pageSize != null) "page_size": pageSize,
         if (tag != null) "tag": tag,
       },

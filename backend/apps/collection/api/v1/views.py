@@ -51,6 +51,7 @@ from apps.collection.models import (
 )
 from apps.core.api.pagination import CursorPagination
 from apps.core.models import UUIDTaggedItem
+from apps.modules.filters import MODULE_PARAMETER, by_module
 from apps.users.models import User
 
 
@@ -99,7 +100,7 @@ class ItemFilter(django_filters.FilterSet):
 
     class Meta:
         model = Item
-        fields = ("kind", "status", "visibility")
+        fields = ("module", "kind", "status", "visibility")
 
     def search(self, queryset: QuerySet[Item], name: str, value: str) -> QuerySet[Item]:
         return queryset.filter(Q(name__icontains=value) | Q(description__icontains=value))
@@ -446,10 +447,11 @@ class UsageViewSet(
 class TagViewSet(viewsets.ViewSet):
     @extend_schema(
         summary="My hashtags, with how many (unarchived) items use each",
+        parameters=[MODULE_PARAMETER],
         responses=TagSerializer(many=True),
     )
     def list(self, request: Request) -> Response:
-        mine = Item.objects.filter(owner=_me(request), archived_at__isnull=True)
+        mine = by_module(Item.objects.filter(owner=_me(request), archived_at__isnull=True), request)
         rows = (
             UUIDTaggedItem.objects.filter(
                 content_type=ContentType.objects.get_for_model(Item),

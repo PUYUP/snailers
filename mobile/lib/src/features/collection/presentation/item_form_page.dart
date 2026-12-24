@@ -25,22 +25,31 @@ List<String> parseTags(String text) => {
 /// Add a material, a tool or a creation ([kind]), or edit an item ([itemId]).
 class ItemFormPage extends ConsumerWidget {
   /// [wishlist]: something not owned yet (no purchase until it's bought).
-  const ItemFormPage.create({required KindEnum this.kind, this.wishlist = false, super.key})
-    : itemId = null;
+  /// [module]: the hobby it's added to.
+  const ItemFormPage.create({
+    required KindEnum this.kind,
+    this.module = ModuleEnum.journaling,
+    this.wishlist = false,
+    super.key,
+  }) : itemId = null;
 
-  const ItemFormPage.edit({required String this.itemId, super.key}) : kind = null, wishlist = false;
+  const ItemFormPage.edit({required String this.itemId, super.key})
+    : kind = null,
+      module = ModuleEnum.journaling,
+      wishlist = false;
 
   final String? itemId;
   final KindEnum? kind;
+  final ModuleEnum module;
   final bool wishlist;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final id = itemId;
-    if (id == null) return _ItemForm(kind: kind!, wishlist: wishlist);
+    if (id == null) return _ItemForm(kind: kind!, module: module, wishlist: wishlist);
     final item = ref.watch(itemProvider(id));
     return switch (item) {
-      AsyncData(:final value) => _ItemForm(existing: value, kind: value.kind),
+      AsyncData(:final value) => _ItemForm(existing: value, kind: value.kind, module: value.module),
       _ => Scaffold(
         appBar: AppBar(),
         body: AsyncSection(
@@ -66,9 +75,10 @@ class _PartDraft {
 }
 
 class _ItemForm extends ConsumerStatefulWidget {
-  const _ItemForm({required this.kind, this.existing, this.wishlist = false});
+  const _ItemForm({required this.kind, required this.module, this.existing, this.wishlist = false});
 
   final KindEnum kind;
+  final ModuleEnum module;
   final bool wishlist;
   final ItemDetail? existing;
 
@@ -118,7 +128,7 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
 
   Future<void> _addMaterial() async {
     final item = await Navigator.of(context)
-        .push<Item>(MaterialPageRoute(builder: (_) => const PickMaterialPage()));
+        .push<Item>(MaterialPageRoute(builder: (_) => PickMaterialPage(module: widget.module)));
     if (item == null || !mounted) return;
     final draft = UsageDraft(item);
     if (draft.tracksStock) {
@@ -178,6 +188,7 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
       } else {
         final item = await actions.createItem(
           ItemCreateRequest(
+            module: widget.module,
             kind: _kind,
             status: widget.wishlist ? StatusEnum.wanted : null,
             name: name,

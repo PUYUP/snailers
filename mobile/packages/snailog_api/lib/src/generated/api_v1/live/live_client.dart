@@ -4,6 +4,7 @@ import 'dart:convert' as convert;
 
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken, FormData, MultipartFile;
 
+import 'models/live_list_module.dart' as models show LiveListModule;
 import 'models/live_list_state.dart' as models show LiveListState;
 import 'models/live_session.dart' as models show LiveSession;
 import 'models/live_session_detail.dart' as models show LiveSessionDetail;
@@ -33,6 +34,9 @@ class LiveClient {
     CancelToken? cancelToken,
     Options? options,
 
+    /// Only this hobby's. Without it: every hobby's.
+    models.LiveListModule? module,
+
     /// now (default): still live. recent: ended in the last 24 hours.
     models.LiveListState? state,
   }) async {
@@ -46,7 +50,10 @@ class LiveClient {
     final response = await _transport.request<dynamic>(
       "/api/v1/live/",
       options: _options,
-      queryParameters: <String, Object?>{if (state != null) "state": state.toJson()},
+      queryParameters: <String, Object?>{
+        if (module != null) "module": module.toJson(),
+        if (state != null) "state": state.toJson(),
+      },
       cancelToken: cancelToken,
     );
     return (response.data as List<Object?>)

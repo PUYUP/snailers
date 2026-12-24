@@ -10,6 +10,7 @@ import '../../../ui/tab_header.dart';
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
 import 'labels.dart';
+import '../../modules/presentation/module_scope.dart';
 
 /// One slice of a tab ("In stock", "Wishlist", …): its query and its empty state.
 class TabSegment {
@@ -77,7 +78,10 @@ class _ItemsTabState extends ConsumerState<ItemsTab> {
   }
 
   TabSegment get _current => widget.segments[_segment];
-  ItemQuery get _query => _current.query.ofKind(_kind).searching(_search);
+
+  /// The segment's items, within the hobby whose page this is.
+  ItemQuery get _base => _current.query.inModule(ModuleScope.moduleOf(context)).ofKind(_kind);
+  ItemQuery get _query => _base.searching(_search);
 
   void _toggleSearch() => setState(() {
     _searching = !_searching;
@@ -92,7 +96,7 @@ class _ItemsTabState extends ConsumerState<ItemsTab> {
     final query = _query;
     final items = ref.watch(itemsProvider(query));
 
-    final count = ref.watch(itemCountProvider(_current.query.ofKind(_kind))).value;
+    final count = ref.watch(itemCountProvider(_base)).value;
 
     return Scaffold(
       floatingActionButton: FloatingActionButton(
@@ -183,6 +187,7 @@ class _ItemsTabState extends ConsumerState<ItemsTab> {
   }
 
   Widget _header(int? count) => TabHeader(
+    leading: const AllHobbiesButton(),
     title: widget.title,
     note: count == null || count == 0 ? null : '$count ${_current.note}',
     searchField: !_searching

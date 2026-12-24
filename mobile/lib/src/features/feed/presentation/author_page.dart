@@ -42,7 +42,7 @@ class AuthorPage extends ConsumerWidget {
         value: author,
         onRetry: () => ref.invalidate(authorProvider(handle)),
         builder: (author) => FeedList(
-          query: (segment: FeedSegment.latest, author: handle, tag: null),
+          query: (segment: FeedSegment.latest, author: handle, tag: null, module: null),
           myHandle: myHandle,
           emptyTitle: 'Nothing shared yet',
           header: [
