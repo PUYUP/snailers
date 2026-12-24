@@ -70,7 +70,9 @@ class LiveActions {
   Future<LiveSessionDetail> finish(String id) async {
     final session = await _api.liveFinishCreate(id: id);
     _refresh(id, creationId: session.creationId);
-    _ref.invalidate(feedProvider);
+    _ref
+      ..invalidate(feedProvider)
+      ..invalidate(activityProvider);
     return session;
   }
 
@@ -83,6 +85,7 @@ class LiveActions {
     _ref
       ..invalidate(liveSessionProvider(id))
       ..invalidate(liveListProvider)
+      ..invalidate(activityProvider)
       ..invalidate(myLiveSessionProvider)
       ..invalidate(itemsProvider)
       ..invalidate(itemCountProvider);

@@ -9,6 +9,8 @@ from django.utils import timezone
 from PIL import Image
 from rest_framework.exceptions import ValidationError
 
+from apps.activity import services as activity
+from apps.activity.models import Activity
 from apps.collection import services as collection
 from apps.collection.models import Item
 from apps.core.images import process_photo
@@ -28,9 +30,17 @@ def start(owner: User, *, name: str, **fields: Any) -> LiveSession:
     )
     try:
         with transaction.atomic():
-            return LiveSession.objects.create(owner=owner, creation=creation)
+            session = LiveSession.objects.create(owner=owner, creation=creation)
     except IntegrityError as error:  # a concurrent start won the race
         raise ValidationError("You're already live.") from error
+    activity.record(
+        owner,
+        Activity.Type.WENT_LIVE,
+        creation,
+        live_session=session,
+        occurred_at=session.started_at,
+    )
+    return session
 
 
 def _lock_live(session: LiveSession) -> LiveSession:
@@ -100,7 +110,14 @@ def finish(session: LiveSession, actor: User) -> LiveSession:
     last_photo = session.updates.exclude(image="").order_by("-created_at").first()
     if last_photo is not None and not creation.photos.exists():
         _add_cover(creation, actor, last_photo)
-    collection.publish(creation, actor, occurred_at=session.ended_at)
+    collection.publish(creation, actor, occurred_at=session.ended_at, announce=False)
+    activity.record(
+        actor,
+        Activity.Type.FINISHED_LIVE,
+        creation,
+        live_session=session,
+        occurred_at=session.ended_at,
+    )
     return session
 
 

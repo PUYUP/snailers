@@ -28,6 +28,8 @@ from django.utils import timezone
 from PIL import Image
 from rest_framework.exceptions import ValidationError
 
+from apps.activity import services as activity
+from apps.activity.models import Activity
 from apps.collection.models import (
     Item,
     ItemEvent,
@@ -128,6 +130,8 @@ def create_item(
         },
         occurred_at,
     )
+    if item.published_at is not None:
+        activity.record(owner, Activity.Type.PUBLISHED, item, occurred_at=item.published_at)
     for entry in materials:
         material: Item = entry["material"]
         try:
@@ -711,8 +715,15 @@ def rename_part(part: ItemPart, actor: User, *, name: str) -> ItemPart:
 
 
 @transaction.atomic
-def publish(item: Item, actor: User, *, occurred_at: dt.datetime | None = None) -> Item:
-    """Finish a draft creation: it shows in the feed (if public) from now on."""
+def publish(
+    item: Item,
+    actor: User,
+    *,
+    occurred_at: dt.datetime | None = None,
+    announce: bool = True,
+) -> Item:
+    """Finish a draft creation: it shows in the feed (if public) from now on.
+    `announce=False` when the caller records its own activity (finishing a live session)."""
     item = Item.objects.select_for_update().get(pk=item.pk)
     if item.kind == Item.Kind.CREATION and item.published_at is None:
         item.published_at = occurred_at or timezone.now()
@@ -724,6 +735,8 @@ def publish(item: Item, actor: User, *, occurred_at: dt.datetime | None = None) 
             {"changes": {"published": {"old": False, "new": True}}},
             occurred_at,
         )
+        if announce:
+            activity.record(actor, Activity.Type.PUBLISHED, item, occurred_at=item.published_at)
     return item
 
 

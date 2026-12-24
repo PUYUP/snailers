@@ -4,9 +4,9 @@ import 'dart:convert' as convert;
 
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
-import 'models/author.dart' as models show Author;
+import '../activity/models/author.dart' as models show Author;
+import '../activity/models/feed_item.dart' as models show FeedItem;
 import 'models/author_profile.dart' as models show AuthorProfile;
-import 'models/feed_item.dart' as models show FeedItem;
 import 'models/feed_list_module.dart' as models show FeedListModule;
 import 'models/paginated_feed_item_list.dart' as models show PaginatedFeedItemList;
 import 'models/reactions.dart' as models show Reactions;

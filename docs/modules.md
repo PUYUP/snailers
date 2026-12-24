@@ -47,9 +47,35 @@ seterusnya. Home menampilkan satu tile per modul; tiap modul punya halaman utama
    dan tab-tabnya (tab bersama seperti inventory cukup dipakai ulang).
 3. `make sync`, lalu test.
 
+## Aliran aktivitas (`apps/activity`)
+
+Satu aliran untuk semua hobi, seperti activity di BuddyPress. Feed tiap modul adalah aliran
+ini yang difilter ke modulnya.
+
+- **`Activity`**: `actor`, `module`, `type`, `item` (selalu ada: karya, pohon, tangkapan…),
+  `live_session` (opsional), `payload`, `occurred_at`.
+- **Jenis sekarang**: `published` (karya terbit), `went_live` (mulai live), `finished_live`
+  (live selesai **dan** karyanya terbit: satu aktivitas, bukan dua). Live yang dibatalkan hanya
+  menyisakan `went_live`.
+- **Ditulis oleh service modul** lewat `activity.record(...)`, dalam transaksi perubahannya:
+  `collection.create_item` / `collection.publish` (`announce=False` bila pemanggil mencatat
+  aktivitasnya sendiri) dan `live.start` / `live.finish`. Modul baru menambah jenisnya di
+  `Activity.Type` lalu memanggil `record`.
+- **Siapa yang melihat tidak disalin**: dibaca dari item saat aliran dibaca (`queries.stream`):
+  public, tidak diarsipkan/di-takedown, bukan dari/ke orang yang diblokir, bukan item yang
+  disembunyikan; karya harus sudah terbit, kecuali `went_live`. Item jadi private = semua
+  aktivitasnya hilang dari feed.
+- `GET /api/v1/activity/?module=&author=`: terbaru dulu, cursor. Tiap entri membawa `creation`
+  (kartu feed lengkap; `published_at` null selama masih dibuat live) dan data live datar
+  (`live_session_id`, `is_live`, `live_status`, `live_cover`).
+- Migrasi `activity.0002` mengisi aliran dari data lama.
+- App: tab Feed › Latest = `ActivityList` (`feed/presentation/activity_list.dart`): `published`
+  memakai `FeedCard`, `finished_live` sama dengan tautan "Made live", `went_live` memakai
+  `LiveActivityCard`; jenis yang belum dikenal app dilewati. Collected dan pencarian #hashtag
+  tetap daftar karya (`/feed/`).
+
 ## Berikutnya
 
-- **Aliran aktivitas bersama** (seperti BuddyPress activity): satu tabel aktivitas bertanda
-  modul, sumber feed tiap modul.
 - **Notifikasi** bersama, bertanda modul.
+- Komentar pada aktivitas.
 - Ikon tile digambar sendiri (sekarang ikon Material).

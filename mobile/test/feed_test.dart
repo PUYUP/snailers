@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:snailog/src/features/feed/application/feed_providers.dart';
+import 'package:snailog/src/features/feed/presentation/activity_list.dart';
 import 'package:snailog/src/features/feed/presentation/feed_card.dart';
 import 'package:snailog/src/features/feed/presentation/feed_tab.dart';
 import 'package:snailog/src/theme/app_theme.dart';
@@ -10,7 +11,13 @@ import 'package:snailog_api/api_v1.dart';
 
 import 'support/fake_feed.dart';
 
-Future<void> pump(WidgetTester tester, MockFeedClient api, Widget child, {Profile? me}) async {
+Future<void> pump(
+  WidgetTester tester,
+  MockFeedClient api,
+  Widget child, {
+  Profile? me,
+  MockActivityClient? activity,
+}) async {
   tester.view
     ..physicalSize = const Size(1206, 2622)
     ..devicePixelRatio = 3;
@@ -19,6 +26,7 @@ Future<void> pump(WidgetTester tester, MockFeedClient api, Widget child, {Profil
     ProviderScope(
       overrides: [
         feedApiProvider.overrideWithValue(api),
+        activityApiProvider.overrideWithValue(activity ?? fakeActivity()),
         myProfileProvider.overrideWith((ref) async => me ?? profile()),
       ],
       child: MaterialApp(
@@ -137,10 +145,27 @@ void main() {
     expect(find.byTooltip('More'), findsNothing);
   });
 
-  testWidgets('the feed shows cards, and Collected asks for my collection', (tester) async {
+  testWidgets('Latest is the activity stream; Collected asks for my collection', (tester) async {
     final api = fakeFeed(items: [feedItemJson()]);
-    await pump(tester, api, const FeedTab());
-    expect(find.byType(FeedCard), findsOneWidget);
+    final activity = fakeActivity(
+      activities: [
+        activityJson(
+          id: '01900000-0000-7000-8000-0000000000c2',
+          type: 'went_live',
+          creation: feedItemJson(id: '01900000-0000-7000-8000-0000000000b2', name: 'Wednesday'),
+          liveSessionId: '01900000-0000-7000-8000-0000000000d1',
+          isLive: true,
+          liveStatus: 'gluing washi',
+        ),
+        activityJson(),
+        activityJson(id: '01900000-0000-7000-8000-0000000000c3', type: 'someday_new'),
+      ],
+    );
+    await pump(tester, api, const FeedTab(), activity: activity);
+    expect(find.byType(LiveActivityCard), findsOneWidget);
+    expect(find.text('Budi is live'), findsOneWidget);
+    expect(find.textContaining('gluing washi'), findsOneWidget);
+    expect(find.byType(FeedCard), findsOneWidget); // the unknown kind is left out
 
     await tester.tap(find.widgetWithText(TextButton, 'Collected'));
     await tester.pumpAndSettle();

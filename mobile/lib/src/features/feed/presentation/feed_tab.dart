@@ -6,9 +6,8 @@ import 'package:snailog_api/api_v1.dart';
 import '../../../routing/router.dart';
 import '../../../ui/snail.dart';
 import '../../../ui/tab_header.dart';
-import '../../collection/application/collection_providers.dart' show Paged;
-import '../../collection/presentation/collection_widgets.dart';
 import '../application/feed_providers.dart';
+import 'activity_list.dart';
 import 'feed_card.dart';
 import '../../modules/presentation/module_scope.dart';
 
@@ -39,8 +38,7 @@ class _FeedTabState extends ConsumerState<FeedTab> {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: FeedList(
-          query: _query,
+        child: _list(
           myHandle: profile?.handle,
           header: [
             TabHeader(
@@ -82,13 +80,35 @@ class _FeedTabState extends ConsumerState<FeedTab> {
             FeedSegment.collected => 'Nothing collected',
           },
           emptyBody: switch (_segment) {
-            FeedSegment.latest => 'Public creations from everyone appear here.',
+            FeedSegment.latest => 'What people make and share, and when they go live, shows here.',
             FeedSegment.collected => 'Tap the bookmark on a creation to keep it here.',
           },
         ),
       ),
     );
   }
+
+  /// Latest is this hobby's activity stream; Collected and a #hashtag list creations.
+  Widget _list({
+    required String? myHandle,
+    required List<Widget> header,
+    required String emptyTitle,
+    required String emptyBody,
+  }) => _segment == FeedSegment.latest && _tag == null
+      ? ActivityList(
+          query: (module: ModuleScope.moduleOf(context), author: null),
+          myHandle: myHandle,
+          header: header,
+          emptyTitle: emptyTitle,
+          emptyBody: emptyBody,
+        )
+      : FeedList(
+          query: _query,
+          myHandle: myHandle,
+          header: header,
+          emptyTitle: emptyTitle,
+          emptyBody: emptyBody,
+        );
 }
 
 class _HandleBanner extends StatelessWidget {
@@ -126,7 +146,7 @@ class _HandleBanner extends StatelessWidget {
   }
 }
 
-/// Paged feed cards under some header widgets; also used by author pages.
+/// Paged creations under some header widgets: collected, #hashtag, an author's page.
 class FeedList extends ConsumerWidget {
   const FeedList({
     required this.query,
@@ -145,55 +165,15 @@ class FeedList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final page = ref.watch(feedProvider(query));
-    return RefreshIndicator(
+    return PagedCards<FeedItem>(
+      page: ref.watch(feedProvider(query)),
+      header: header,
+      emptyTitle: emptyTitle,
+      emptyBody: emptyBody,
       onRefresh: () => ref.refresh(feedProvider(query).future),
-      child: CustomScrollView(
-        slivers: [
-          SliverList.list(children: header),
-          ...switch (page) {
-            AsyncData(:final value) when value.items.isEmpty => [
-              SliverFillRemaining(
-                hasScrollBody: false,
-                child: QuietMessage(title: emptyTitle, body: emptyBody),
-              ),
-            ],
-            AsyncData(:final value) => [_cards(ref, value)],
-            _ => [
-              SliverFillRemaining(
-                hasScrollBody: false,
-                child: AsyncSection(
-                  value: page,
-                  onRetry: () => ref.invalidate(feedProvider(query)),
-                  builder: (_) => const SizedBox.shrink(),
-                ),
-              ),
-            ],
-          },
-        ],
-      ),
+      onRetry: () => ref.invalidate(feedProvider(query)),
+      onLoadMore: () => ref.read(feedProvider(query).notifier).loadMore(),
+      card: (context, item) => FeedCard(key: ValueKey(item.id), item: item, myHandle: myHandle),
     );
   }
-
-  Widget _cards(WidgetRef ref, Paged<FeedItem> page) => SliverList.separated(
-    itemCount: page.items.length + (page.hasMore ? 1 : 0),
-    separatorBuilder: (_, _) => const SizedBox(height: 8),
-    itemBuilder: (context, index) {
-      if (index == page.items.length) {
-        final controller = ref.read(feedProvider(query).notifier);
-        WidgetsBinding.instance.addPostFrameCallback((_) => controller.loadMore());
-        return const Padding(
-          padding: EdgeInsets.all(32),
-          child: Center(
-            child: SizedBox.square(
-              dimension: 20,
-              child: CircularProgressIndicator(strokeWidth: 1.6),
-            ),
-          ),
-        );
-      }
-      final item = page.items[index];
-      return FeedCard(key: ValueKey(item.id), item: item, myHandle: myHandle);
-    },
-  );
 }

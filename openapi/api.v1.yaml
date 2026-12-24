@@ -5,6 +5,50 @@ info:
   description: Domain REST API. Authentication flows (signup, login, token refresh)
     live in the separate allauth headless spec (`openapi/auth.yaml`).
 paths:
+  /api/v1/activity/:
+    get:
+      operationId: activity_list
+      summary: 'The activity stream, newest first: a hobby''s feed with ?module='
+      parameters:
+      - in: query
+        name: author
+        schema:
+          type: string
+        description: Only this person's (@handle).
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: query
+        name: module
+        schema:
+          type: string
+          enum:
+          - bonsai
+          - fishing
+          - journaling
+          - spot_post
+          - stop_motion
+        description: 'Only this hobby''s. Without it: every hobby''s.'
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - activity
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedActivityList'
+          description: ''
   /api/v1/collection/items/:
     get:
       operationId: collection_items_list
@@ -1424,6 +1468,62 @@ paths:
           description: No response body
 components:
   schemas:
+    Activity:
+      type: object
+      description: |-
+        One entry of a hobby's feed. `creation` is always there; for `went_live` it is
+        still unpublished (no reactions yet) and the `live_*` fields describe the session.
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          $ref: '#/components/schemas/ActivityTypeEnum'
+        module:
+          $ref: '#/components/schemas/ModuleEnum'
+        actor:
+          $ref: '#/components/schemas/Author'
+        occurred_at:
+          type: string
+          format: date-time
+        creation:
+          $ref: '#/components/schemas/FeedItem'
+        live_session_id:
+          type: string
+          format: uuid
+          nullable: true
+        is_live:
+          type: boolean
+          description: The session is still going.
+        live_status:
+          type: string
+          description: What they're doing right now.
+        live_cover:
+          type: string
+          format: uri
+          nullable: true
+          description: Latest timeline photo, signed.
+      required:
+      - actor
+      - creation
+      - id
+      - is_live
+      - live_cover
+      - live_session_id
+      - live_status
+      - module
+      - occurred_at
+      - type
+    ActivityTypeEnum:
+      enum:
+      - published
+      - went_live
+      - finished_live
+      type: string
+      description: |-
+        * `published` - Published
+        * `went_live` - Went Live
+        * `finished_live` - Finished Live
     AdjustmentReasonEnum:
       enum:
       - adjusted
@@ -1537,6 +1637,8 @@ components:
         published_at:
           type: string
           format: date-time
+          nullable: true
+          description: Null while still being made (a live session's draft).
         author:
           $ref: '#/components/schemas/Author'
         photos:
@@ -2269,6 +2371,27 @@ components:
       description: |-
         * `available` - Available
         * `coming_soon` - Coming Soon
+    PaginatedActivityList:
+      type: object
+      required:
+      - next
+      - previous
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Activity'
     PaginatedFeedItemList:
       type: object
       required:

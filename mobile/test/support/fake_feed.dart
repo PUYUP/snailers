@@ -3,6 +3,8 @@ import 'package:snailog_api/api_v1.dart';
 
 class MockFeedClient extends Mock implements FeedClient {}
 
+class MockActivityClient extends Mock implements ActivityClient {}
+
 /// A feed API answering with [items] (default: none) for both segments.
 MockFeedClient fakeFeed({List<Map<String, Object?>> items = const []}) {
   final api = MockFeedClient();
@@ -59,4 +61,45 @@ Map<String, Object?> feedItemJson({
   'liked': liked,
   'collected': false,
   'share_url': 'https://snail.example/s/1/',
+};
+
+/// An activity stream answering with [activities] (default: none).
+MockActivityClient fakeActivity({List<Map<String, Object?>> activities = const []}) {
+  final api = MockActivityClient();
+  when(
+    () => api.activityList(
+      cursor: any(named: 'cursor'),
+      pageSize: any(named: 'pageSize'),
+      author: any(named: 'author'),
+      module: any(named: 'module'),
+    ),
+  ).thenAnswer(
+    (_) async => PaginatedActivityList(
+      next: null,
+      previous: null,
+      results: [for (final json in activities) Activity.fromJson(json)],
+    ),
+  );
+  return api;
+}
+
+/// JSON for one activity as the API returns it.
+Map<String, Object?> activityJson({
+  String id = '01900000-0000-7000-8000-0000000000c1',
+  String type = 'published',
+  Map<String, Object?>? creation,
+  String? liveSessionId,
+  bool isLive = false,
+  String liveStatus = '',
+}) => {
+  'id': id,
+  'type': type,
+  'module': 'journaling',
+  'actor': {'handle': 'budi', 'name': 'Budi', 'avatar': null},
+  'occurred_at': DateTime.now().subtract(const Duration(minutes: 5)).toIso8601String(),
+  'creation': creation ?? feedItemJson(),
+  'live_session_id': liveSessionId,
+  'is_live': isLive,
+  'live_status': liveStatus,
+  'live_cover': null,
 };

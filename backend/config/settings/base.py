@@ -68,6 +68,7 @@ LOCAL_APPS = [
     "apps.feed",
     "apps.live",
     "apps.modules",
+    "apps.activity",
 ]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
@@ -251,6 +252,8 @@ SPECTACULAR_SETTINGS = {
         "KindEnum": "apps.collection.models.Item.Kind",
         "TimelineKindEnum": "apps.live.api.v1.serializers.TimelineKind",
         "ModuleEnum": "apps.modules.registry.Module",
+        "ActivityTypeEnum": "apps.activity.models.Activity.Type",
+        "TypeEnum": "apps.collection.models.ItemEvent.Type",
         "ModuleStatusEnum": "apps.modules.registry.Status",
         "StatusEnum": "apps.collection.models.Item.Status",
     },

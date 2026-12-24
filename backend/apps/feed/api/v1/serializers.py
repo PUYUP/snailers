@@ -70,7 +70,9 @@ class FeedItemSerializer(serializers.Serializer[Any]):
     description = serializers.CharField()
     tags = serializers.SerializerMethodField()
     sensitive = serializers.BooleanField(help_text="Blur until the viewer chooses to see it.")
-    published_at = serializers.DateTimeField()
+    published_at = serializers.DateTimeField(
+        allow_null=True, help_text="Null while still being made (a live session's draft)."
+    )
     author = AuthorSerializer(source="owner")
     photos = serializers.SerializerMethodField()
     materials = serializers.SerializerMethodField(help_text="Materials first, then tools.")

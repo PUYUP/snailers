@@ -3,7 +3,8 @@
 Home adalah grid modul hobi (lihat [modules.md](modules.md)). Tab modul Journaling:
 **Feed · Inventory · Live · Me** (`mobile/lib/src/features/shell/app_shell.dart`, di
 `/m/journaling/…`; tiap tab menyimpan tumpukan halaman dan posisi scroll-nya sendiri). Feed
-dan Live hanya menampilkan modulnya (`?module=`). Foto memakai **rasio
+dan Live hanya menampilkan modulnya (`?module=`). Feed › Latest dibaca dari aliran aktivitas
+bersama (`/api/v1/activity/`, lihat [modules.md](modules.md#aliran-aktivitas-appsactivity)). Foto memakai **rasio
 aslinya**, dikirim API sebagai `aspect_ratio`; hanya avatar yang dipotong persegi
 (`apps/core/images.py`).
 

@@ -8,6 +8,10 @@ import '../../collection/application/collection_providers.dart';
 
 final feedApiProvider = Provider<FeedClient>((ref) => ref.watch(snailogApiProvider).feed);
 
+final activityApiProvider = Provider<ActivityClient>(
+  (ref) => ref.watch(snailogApiProvider).activity,
+);
+
 enum FeedSegment { latest, collected }
 
 /// Which cards a feed list shows. A record, so equal queries share a provider.
@@ -42,6 +46,34 @@ class FeedController extends PagedController<FeedItem> {
 
 final feedProvider = AsyncNotifierProvider.autoDispose
     .family<FeedController, Paged<FeedItem>, FeedQuery>(FeedController.new);
+
+/// Which part of the shared activity stream: one hobby's (its feed), one person's.
+typedef ActivityQuery = ({ModuleEnum? module, String? author});
+
+class ActivityController extends PagedController<Activity> {
+  ActivityController(this.query);
+
+  final ActivityQuery query;
+
+  @override
+  Future<(List<Activity>, String?)> fetchPage(String? cursor) async {
+    final page = await ref
+        .read(activityApiProvider)
+        .activityList(
+          cursor: cursor,
+          pageSize: 12,
+          author: query.author,
+          module: switch (query.module) {
+            null => null,
+            final module => ActivityListModule.fromJson(module.toJson()),
+          },
+        );
+    return (page.results, page.next);
+  }
+}
+
+final activityProvider = AsyncNotifierProvider.autoDispose
+    .family<ActivityController, Paged<Activity>, ActivityQuery>(ActivityController.new);
 
 final feedItemProvider = FutureProvider.autoDispose.family<FeedItem, String>(
   (ref, id) => ref.watch(feedApiProvider).feedRetrieve(id: id),
@@ -85,7 +117,9 @@ class FeedActions {
 
   Future<void> hide(FeedItem item) async {
     await _api.feedHideCreate(id: item.id);
-    _ref.invalidate(feedProvider);
+    _ref
+      ..invalidate(feedProvider)
+      ..invalidate(activityProvider);
   }
 
   Future<void> report(FeedItem item, ReportReasonEnum reason, String note) async {
@@ -93,13 +127,16 @@ class FeedActions {
       id: item.id,
       body: ReportRequest(reason: reason, note: note.isEmpty ? null : note),
     );
-    _ref.invalidate(feedProvider);
+    _ref
+      ..invalidate(feedProvider)
+      ..invalidate(activityProvider);
   }
 
   Future<void> block(String handle) async {
     await _api.feedAuthorsBlockCreate(handle: handle);
     _ref
       ..invalidate(feedProvider)
+      ..invalidate(activityProvider)
       ..invalidate(authorProvider(handle));
   }
 
@@ -107,7 +144,8 @@ class FeedActions {
     await _ref.read(snailogApiProvider).users.usersMeProfilePartialUpdate(body: changes);
     _ref
       ..invalidate(myProfileProvider)
-      ..invalidate(feedProvider);
+      ..invalidate(feedProvider)
+      ..invalidate(activityProvider);
   }
 
   Future<void> setAvatar(XFile file) async {

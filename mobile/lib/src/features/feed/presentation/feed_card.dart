@@ -139,7 +139,7 @@ class _FeedCardState extends ConsumerState<FeedCard> {
                         TextSpan(
                           text: [
                             if (author.handle case final handle?) '  @$handle',
-                            '  ·  ${timeAgo(context, _item.publishedAt)}',
+                            if (_item.publishedAt case final at?) '  ·  ${timeAgo(context, at)}',
                           ].join(),
                           style: muted,
                         ),
