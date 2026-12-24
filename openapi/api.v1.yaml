@@ -1304,6 +1304,31 @@ paths:
               schema:
                 $ref: '#/components/schemas/LiveSessionDetail'
           description: ''
+  /api/v1/live/{id}/updates/{update_id}/:
+    delete:
+      operationId: live_updates_destroy
+      summary: Take back a timeline photo or note (e.g. a photo taken automatically)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this live session.
+        required: true
+      - in: path
+        name: update_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - live
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/live/mine/:
     get:
       operationId: live_mine_list
@@ -2272,6 +2297,10 @@ components:
           description: Ended by publishing the creation.
         is_live:
           type: boolean
+        watching:
+          type: integer
+          description: 'People other than the maker with it open now (live updates:
+            /ws/live/<id>/).'
         mine:
           type: boolean
         cover:
@@ -2296,6 +2325,7 @@ components:
       - sensitive
       - started_at
       - status
+      - watching
     LiveSessionDetail:
       type: object
       properties:
@@ -2327,6 +2357,10 @@ components:
           description: Ended by publishing the creation.
         is_live:
           type: boolean
+        watching:
+          type: integer
+          description: 'People other than the maker with it open now (live updates:
+            /ws/live/<id>/).'
         mine:
           type: boolean
         cover:
@@ -2357,6 +2391,7 @@ components:
       - started_at
       - status
       - timeline
+      - watching
     Lot:
       type: object
       properties:

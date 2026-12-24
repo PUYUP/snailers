@@ -363,10 +363,12 @@ class CollectionActions {
     _refreshItem(itemId);
   }
 
-  Future<void> useMaterial(UsageCreateRequest usage) async {
-    await _api.collectionUsagesCreate(body: usage);
+  /// Returns the usage, so it can be taken back (Undo).
+  Future<Usage> useMaterial(UsageCreateRequest usage) async {
+    final used = await _api.collectionUsagesCreate(body: usage);
     _refreshItem(usage.creation);
     _refreshItem(usage.material);
+    return used;
   }
 
   Future<void> reverseUsage(Usage usage, {String? note}) async {

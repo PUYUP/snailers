@@ -7,13 +7,14 @@ from django.core.files.storage import default_storage
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 from PIL import Image
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import NotFound, ValidationError
 
 from apps.activity import services as activity
 from apps.activity.models import Activity
 from apps.collection import services as collection
 from apps.collection.models import Item
 from apps.core.images import process_photo
+from apps.live import realtime
 from apps.live.models import LiveSession, LiveUpdate
 from apps.users.models import User
 
@@ -63,6 +64,7 @@ def set_status(session: LiveSession, status: str) -> LiveSession:
     session = _lock_live(session)
     session.status = status
     session.save(update_fields=["status", "updated_at"])
+    realtime.announce(session.pk)
     return session
 
 
@@ -93,6 +95,7 @@ def add_update(session: LiveSession, *, note: str = "", image: Any = None) -> Li
             update.session = _lock_live(session)
             update.save()
             update.session.save(update_fields=["updated_at"])
+            realtime.announce(update.session.pk)
     except BaseException:
         _delete_files(written)
         raise
@@ -111,6 +114,7 @@ def finish(session: LiveSession, actor: User) -> LiveSession:
     if last_photo is not None and not creation.photos.exists():
         _add_cover(creation, actor, last_photo)
     collection.publish(creation, actor, occurred_at=session.ended_at, announce=False)
+    realtime.announce(session.pk, "ended")
     activity.record(
         actor,
         Activity.Type.FINISHED_LIVE,
@@ -137,7 +141,23 @@ def cancel(session: LiveSession) -> LiveSession:
     session = _lock_live(session)
     session.ended_at = timezone.now()
     session.save(update_fields=["ended_at", "updated_at"])
+    realtime.announce(session.pk, "ended")
     return session
+
+
+@transaction.atomic
+def remove_update(session: LiveSession, update_id: str) -> None:
+    """Take a timeline entry back while live (an automatic photo that came out wrong).
+    Its files go once the transaction commits."""
+    session = _lock_live(session)
+    update = LiveUpdate.objects.filter(session=session, pk=update_id).first()
+    if update is None:
+        raise NotFound("No such moment in this session.")
+    names = [name for name in (update.image.name, update.thumbnail.name) if name]
+    update.delete()
+    session.save(update_fields=["updated_at"])
+    transaction.on_commit(lambda: _delete_files(names))
+    realtime.announce(session.pk)
 
 
 def erase_owner_live(owner: User) -> None:

@@ -50,7 +50,43 @@ Tanpa video: status + progres.
   foto timeline terakhir jadi cover. **End without publishing**: creation tetap draft
   (Me → Drafts).
 - Daftar: `GET /api/v1/live/?state=now|recent` (public saja; recent = 24 jam), `live/mine/`,
-  `live/{id}/` (public/unlisted, atau milik sendiri). App menyegarkan sesi tiap 15 detik.
+  `live/{id}/` (public/unlisted, atau milik sendiri; `watching` = jumlah penonton sekarang).
+- Pembuat bisa menarik kembali satu foto/catatan selama live:
+  `DELETE live/{id}/updates/{update_id}/` (filenya ikut dihapus).
+
+### Real time (WebSocket)
+
+- `wss://<api>/ws/live/<id>/?token=<JWT access>` (`apps/live/consumers.py`): siapa yang boleh
+  membuka sama dengan `GET live/{id}/`. Pesan hanya dari server, kecil:
+  `{"type": "watchers" | "changed" | "ended", "watchers": N}`. Pada `changed`/`ended` app memuat
+  ulang sesi lewat REST, jadi aturan siapa melihat apa tetap satu tempat. Tulis tetap lewat REST;
+  service live (dan sinyal pemakaian bahan, `apps/live/signals.py`) menyiarkan setelah commit
+  (`apps/live/realtime.py`). Penolakan dikirim sebagai kode tutup: **4401** token salah/kedaluwarsa
+  (app memperbarui token lalu menyambung lagi), **4404** sesi tidak bisa dibuka.
+- Penonton = koneksi selain pembuat, dihitung di cache Redis (`live:watchers:<id>`).
+- Grup socket lewat Redis (`CHANNEL_LAYERS`, channels-redis), jadi beberapa replika `realtime`
+  saling dengar. Produksi: layanan `realtime` (uvicorn, ASGI, port 8001) terpisah dari `api`
+  (gunicorn, WSGI), Caddy meneruskan `/ws/*` ke sana (`backend/deploy/`). Dev: `make dev` menjalankan
+  ASGI (uvicorn) untuk HTTP dan WebSocket sekaligus.
+- App menyambung ulang dengan jeda yang makin panjang (maks. 30 detik) dan tetap memuat ulang
+  tiap 30 detik sebagai cadangan.
+
+### Layar live (app)
+
+Satu layar tanpa scroll (`features/live/presentation/`): **panggung** penuh di atas dengan kontrol
+melayang (Home, judul, LIVE + durasi, jumlah penonton), kartu **Now** (status), dan **garis waktu
+horizontal** (`live_timeline.dart`: tick per menit, jam tiap 5 menit, jarum di tengah).
+
+- **Penonton**: panggung menampilkan satu momen (foto utuh, catatan berhuruf besar, atau bahan
+  yang dipakai); geser atau ‹ › untuk pindah, ketuk penanda di garis waktu. Momen baru masuk
+  sendiri bila sedang di momen terbaru; bila sedang melihat yang lama, muncul **Back to live · N
+  newer**.
+- **Pembuat**: panggung jadi kanvas dengan mode melayang di dalam bingkai (`live_maker.dart`):
+  **Camera** (foto otomatis tiap 30 s/1/2/5 menit, langsung terkirim, Pause, ambil sekarang,
+  layar tetap menyala; tanpa kamera: pilih foto), **Text** (catatan besar, tidak sampai ke tepi
+  kanan), **Material** (bahan/alat hobi ini yang bisa dipakai: "Use 1" langsung tercatat, dengan
+  Undo). Di bawah: "Last photo sent at … · Remove it", status yang bisa diubah, garis waktu.
+  **Finish** membuka pilihan terbitkan atau akhiri tanpa terbit.
 
 ## Wishlist
 

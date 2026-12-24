@@ -8,6 +8,7 @@ from apps.collection.models import Item, Usage
 from apps.collection.sharing import is_shared
 from apps.core.media import signed_url
 from apps.feed.api.v1.serializers import AuthorSerializer
+from apps.live import realtime
 from apps.live.models import LiveSession
 from apps.modules.registry import DEFAULT as DEFAULT_MODULE
 from apps.modules.registry import Module
@@ -25,9 +26,15 @@ class LiveSessionSerializer(serializers.Serializer[Any]):
     ended_at = serializers.DateTimeField(allow_null=True)
     finished = serializers.BooleanField(help_text="Ended by publishing the creation.")
     is_live = serializers.BooleanField()
+    watching = serializers.SerializerMethodField(
+        help_text="People other than the maker with it open now (live updates: /ws/live/<id>/)."
+    )
     mine = serializers.SerializerMethodField()
     cover = serializers.SerializerMethodField(help_text="Latest timeline photo, signed; or null.")
     materials_used = serializers.SerializerMethodField()
+
+    def get_watching(self, session: LiveSession) -> int:
+        return realtime.watchers(session.pk) if session.is_live else 0
 
     def get_mine(self, session: LiveSession) -> bool:
         request = self.context.get("request")

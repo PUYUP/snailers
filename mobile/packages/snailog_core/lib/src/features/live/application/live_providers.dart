@@ -67,6 +67,12 @@ class LiveActions {
     _refresh(id);
   }
 
+  /// Take a timeline photo or note back (an automatic photo that came out wrong).
+  Future<void> removeUpdate(String id, String updateId) async {
+    await _api.liveUpdatesDestroy(id: id, updateId: updateId);
+    _refresh(id);
+  }
+
   Future<LiveSessionDetail> finish(String id) async {
     final session = await _api.liveFinishCreate(id: id);
     _refresh(id, creationId: session.creationId);

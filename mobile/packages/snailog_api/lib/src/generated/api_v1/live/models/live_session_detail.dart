@@ -27,6 +27,9 @@ class LiveSessionDetail {
     /// Ended by publishing the creation.
     required this.finished,
     required this.isLive,
+
+    /// People other than the maker with it open now (live updates: /ws/live/<id>/).
+    required this.watching,
     required this.mine,
 
     /// Latest timeline photo, signed; or null.
@@ -57,6 +60,7 @@ class LiveSessionDetail {
       endedAt: json["ended_at"] == null ? null : DateTime.parse(json["ended_at"] as String).toUtc(),
       finished: json["finished"] as bool,
       isLive: json["is_live"] as bool,
+      watching: json["watching"] as int,
       mine: json["mine"] as bool,
       cover: json["cover"] as String?,
       materialsUsed: json["materials_used"] as int,
@@ -99,6 +103,9 @@ class LiveSessionDetail {
 
   final bool isLive;
 
+  /// People other than the maker with it open now (live updates: /ws/live/<id>/).
+  final int watching;
+
   final bool mine;
 
   /// Latest timeline photo, signed; or null.
@@ -121,6 +128,7 @@ class LiveSessionDetail {
     "ended_at",
     "finished",
     "is_live",
+    "watching",
     "mine",
     "cover",
     "materials_used",
@@ -143,6 +151,7 @@ class LiveSessionDetail {
     "ended_at": this.endedAt?.toUtc().toIso8601String(),
     "finished": this.finished,
     "is_live": this.isLive,
+    "watching": this.watching,
     "mine": this.mine,
     "cover": this.cover,
     "materials_used": this.materialsUsed,

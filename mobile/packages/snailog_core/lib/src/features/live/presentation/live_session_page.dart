@@ -1,23 +1,22 @@
 import 'dart:async';
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../routing/router.dart';
-import '../../auth/presentation/auth_ui.dart';
 import '../../collection/presentation/collection_widgets.dart';
-import '../../collection/presentation/labels.dart';
-import '../../feed/presentation/feed_card.dart' show AuthorAvatar;
 import '../application/live_providers.dart';
-import 'live_tab.dart' show LiveDot, duration;
-import '../../../ui/responsive.dart';
+import '../application/live_socket.dart';
+import 'live_maker.dart';
+import 'live_stage.dart';
+import 'live_timeline.dart';
 
-/// A live session: the maker's controls (status, material, photo, note, finish), or a
-/// follower's view, refreshed every few seconds while it's live.
+/// A live session on one screen, without scrolling: a stage filling the top with
+/// controls floating on it, what the maker is doing now, and a timeline that slides
+/// sideways. Watchers follow along over a WebSocket; the maker's stage is a canvas
+/// (text, an interval camera, materials).
 class LiveSessionPage extends ConsumerStatefulWidget {
   const LiveSessionPage({required this.sessionId, super.key});
 
@@ -28,19 +27,19 @@ class LiveSessionPage extends ConsumerStatefulWidget {
 }
 
 class _LiveSessionPageState extends ConsumerState<LiveSessionPage> {
-  static const _refreshEvery = Duration(seconds: 15);
+  /// The socket brings changes at once; this only catches what a dropped one missed.
+  static const _fallbackEvery = Duration(seconds: 30);
   Timer? _poll;
   Timer? _clock;
 
   @override
   void initState() {
     super.initState();
-    _poll = Timer.periodic(_refreshEvery, (_) {
+    _poll = Timer.periodic(_fallbackEvery, (_) {
       if (ref.read(liveSessionProvider(widget.sessionId)).value?.isLive ?? false) {
         ref.invalidate(liveSessionProvider(widget.sessionId));
       }
     });
-    // The elapsed time ticks every minute.
     _clock = Timer.periodic(const Duration(seconds: 30), (_) => setState(() {}));
   }
 
@@ -54,35 +53,356 @@ class _LiveSessionPageState extends ConsumerState<LiveSessionPage> {
   @override
   Widget build(BuildContext context) {
     final session = ref.watch(liveSessionProvider(widget.sessionId));
-    return Scaffold(
-      appBar: AppBar(),
-      body: RefreshIndicator(
-        onRefresh: () => ref.refresh(liveSessionProvider(widget.sessionId).future),
-        child: AsyncSection(
+    final live = session.value?.isLive ?? false;
+    // Open the socket only while it's live; the count comes from it, or the last load.
+    final watching = live ? ref.watch(liveSocketProvider(widget.sessionId)) : null;
+    return switch (session) {
+      AsyncData(:final value) => Scaffold(
+        body: value.mine && value.isLive
+            ? _MakerView(session: value, watching: watching ?? value.watching)
+            : _WatcherView(session: value, watching: watching ?? value.watching),
+      ),
+      _ => Scaffold(
+        appBar: AppBar(),
+        body: AsyncSection(
           value: session,
           onRetry: () => ref.invalidate(liveSessionProvider(widget.sessionId)),
-          builder: (session) => _Body(session: session),
+          builder: (_) => const SizedBox.shrink(),
+        ),
+      ),
+    };
+  }
+}
+
+/// The stage on top, then [below] (the now card, the timeline…) in a column.
+class _Layout extends StatelessWidget {
+  const _Layout({required this.stage, required this.below});
+
+  final Widget stage;
+  final List<Widget> below;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      Expanded(child: ClipRect(child: stage)),
+      SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+          child: Column(mainAxisSize: MainAxisSize.min, children: below),
+        ),
+      ),
+    ],
+  );
+}
+
+class _TimelineCard extends StatelessWidget {
+  const _TimelineCard({required this.session, required this.selected, this.onSelect});
+
+  final LiveSessionDetail session;
+  final int? selected;
+  final ValueChanged<int>? onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final count = session.timeline.length;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.only(top: 10, bottom: 6),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  Text('Timeline', style: theme.textTheme.titleSmall),
+                  const Spacer(),
+                  Text(
+                    count == 1 ? '1 moment' : '$count moments',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(
+              height: 84,
+              child: LiveTimeline(
+                start: session.startedAt,
+                entries: session.timeline,
+                selected: selected,
+                onSelect: onSelect,
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _Body extends ConsumerStatefulWidget {
-  const _Body({required this.session});
+// ------------------------------------------------------------------------ watching ----
+
+class _WatcherView extends StatefulWidget {
+  const _WatcherView({required this.session, required this.watching});
 
   final LiveSessionDetail session;
+  final int watching;
 
   @override
-  ConsumerState<_Body> createState() => _BodyState();
+  State<_WatcherView> createState() => _WatcherViewState();
 }
 
-class _BodyState extends ConsumerState<_Body> {
-  bool _busy = false;
+class _WatcherViewState extends State<_WatcherView> {
+  late int _selected = _last;
+  late final _pages = PageController(initialPage: _selected);
+
+  /// Following the newest moment: new ones slide in on their own.
+  bool _following = true;
   bool _revealed = false;
 
+  List<TimelineEntry> get _moments => widget.session.timeline;
+  int get _last => _moments.isEmpty ? 0 : _moments.length - 1;
+
+  @override
+  void didUpdateWidget(_WatcherView old) {
+    super.didUpdateWidget(old);
+    if (_moments.isEmpty) return;
+    final target = _following ? _last : _selected.clamp(0, _last);
+    if (target != _selected || old.session.timeline.length != _moments.length) {
+      _selected = target;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _show(target));
+    }
+  }
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
+
+  void _show(int index) {
+    if (!_pages.hasClients) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _pages.jumpToPage(index);
+    } else {
+      unawaited(
+        _pages.animateToPage(
+          index,
+          duration: const Duration(milliseconds: 350),
+          curve: Curves.easeOutCubic,
+        ),
+      );
+    }
+  }
+
+  void _go(int index) {
+    setState(() {
+      _selected = index;
+      _following = index == _last;
+    });
+    _show(index);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final session = widget.session;
+    final top = MediaQuery.paddingOf(context).top + 8;
+    final blurred = session.sensitive && !session.mine && !_revealed;
+    final newer = _last - _selected;
+    final current = _moments.isEmpty ? null : _moments[_selected.clamp(0, _last)];
+    final theme = Theme.of(context);
+    return _Layout(
+      stage: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (_moments.isEmpty)
+            ColoredBox(
+              color: theme.colorScheme.surfaceContainerLow,
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(48),
+                  child: Text(
+                    'Nothing yet. The first photo or note shows here.',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+              ),
+            )
+          else
+            PageView.builder(
+              controller: _pages,
+              itemCount: _moments.length,
+              onPageChanged: (index) => setState(() {
+                _selected = index;
+                _following = index == _last;
+              }),
+              itemBuilder: (context, index) => LiveMoment(
+                entry: _moments[index],
+                blurred: blurred,
+                onReveal: () => setState(() => _revealed = true),
+              ),
+            ),
+          Positioned(
+            left: 12,
+            right: 12,
+            top: top,
+            child: StageTopBar(
+              session: session,
+              watching: widget.watching,
+              leading: StagePill(
+                height: 44,
+                child: Flexible(
+                  child: Text(
+                    '${session.name} · ${session.author.name}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (session.isLive && newer > 0)
+            Positioned(
+              top: top + 58,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFFC62828),
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size(0, 44),
+                    shape: const StadiumBorder(),
+                  ),
+                  onPressed: () => _go(_last),
+                  icon: const Icon(Icons.fiber_manual_record, size: 12),
+                  label: Text('Back to live · $newer newer'),
+                ),
+              ),
+            ),
+          if (_moments.length > 1) ...[
+            Positioned(
+              left: 10,
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: StageButton(
+                  icon: Icons.chevron_left,
+                  tooltip: 'Earlier moment',
+                  onPressed: _selected > 0 ? () => _go(_selected - 1) : null,
+                ),
+              ),
+            ),
+            Positioned(
+              right: 10,
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: StageButton(
+                  icon: Icons.chevron_right,
+                  tooltip: 'Later moment',
+                  onPressed: _selected < _last ? () => _go(_selected + 1) : null,
+                ),
+              ),
+            ),
+          ],
+          if (current != null)
+            Positioned(
+              left: 12,
+              right: 12,
+              bottom: 12,
+              child: _Caption(entry: current, position: '${_selected + 1} of ${_moments.length}'),
+            ),
+        ],
+      ),
+      below: [
+        if (session.status.isNotEmpty) ...[
+          NowCard(status: session.status),
+          const SizedBox(height: 10),
+        ],
+        if (session.mine && !session.isLive) ...[
+          OutlinedButton(
+            onPressed: () => context.push(Routes.item(session.creationId)),
+            child: Text(session.finished ? 'Open the creation' : 'Open the draft'),
+          ),
+          const SizedBox(height: 10),
+        ],
+        _TimelineCard(
+          session: session,
+          selected: _moments.isEmpty ? null : _selected,
+          onSelect: _go,
+        ),
+      ],
+    );
+  }
+}
+
+class _Caption extends StatelessWidget {
+  const _Caption({required this.entry, required this.position});
+
+  final TimelineEntry entry;
+  final String position;
+
+  @override
+  Widget build(BuildContext context) {
+    final time = MaterialLocalizations.of(context)
+        .formatTimeOfDay(TimeOfDay.fromDateTime(entry.at.toLocal()));
+    final kind = switch (entry) {
+      TimelineEntry(kind: TimelineKindEnumKnown(value: TimelineKindEnumValue.material)) =>
+        'Material used',
+      TimelineEntry(image: _?) => 'Photo',
+      _ => 'Note',
+    };
+    final text = entry.image == null && kind == 'Note' ? null : entry.note;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+      decoration: BoxDecoration(color: stageGlass, borderRadius: BorderRadius.circular(12)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            '$kind · $time · $position',
+            style: const TextStyle(color: Colors.white, fontSize: 13),
+          ),
+          if (text case final note? when note.isNotEmpty)
+            Text(
+              note,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                height: 1.35,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+// -------------------------------------------------------------------------- making ----
+
+class _MakerView extends ConsumerStatefulWidget {
+  const _MakerView({required this.session, required this.watching});
+
+  final LiveSessionDetail session;
+  final int watching;
+
+  @override
+  ConsumerState<_MakerView> createState() => _MakerViewState();
+}
+
+class _MakerViewState extends ConsumerState<_MakerView> {
+  MakerMode _mode = MakerMode.camera;
+  bool _busy = false;
+
   LiveSessionDetail get _session => widget.session;
-  bool get _controls => _session.mine && _session.isLive;
 
   Future<void> _do(Future<void> Function(LiveActions actions) action) async {
     if (_busy) return;
@@ -91,256 +411,141 @@ class _BodyState extends ConsumerState<_Body> {
     if (mounted) setState(() => _busy = false);
   }
 
-  Future<String?> _ask(String title, {String initial = '', String hint = ''}) => showDialog<String>(
-    context: context,
-    builder: (_) => _TextDialog(title: title, initial: initial, hint: hint),
-  );
-
   Future<void> _status() async {
-    final text = await _ask('What are you doing?', initial: _session.status, hint: 'Gluing washi');
+    final text = await showDialog<String>(
+      context: context,
+      builder: (_) =>
+          _TextDialog(title: 'What are you doing?', initial: _session.status, hint: 'Gluing washi'),
+    );
     if (text != null) await _do((a) => a.setStatus(_session.id, text));
   }
 
-  Future<void> _note() async {
-    final text = await _ask('Add a note', hint: 'Base layer done');
-    if (text != null && text.isNotEmpty) await _do((a) => a.addUpdate(_session.id, note: text));
-  }
-
-  Future<void> _photo() async {
-    final file = await ImagePicker().pickImage(
-      source: ImageSource.camera,
-      maxWidth: 2400,
-      imageQuality: 88,
-    );
-    if (file != null) await _do((a) => a.addUpdate(_session.id, photo: file));
-  }
-
-  Future<void> _finish() async {
-    final confirmed = await showDialog<bool>(
+  Future<void> _end() async {
+    final choice = await showModalBottomSheet<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Finish and publish?'),
-        content: const Text(
-          'The session ends and your creation is published. Without photos of its own, '
-          'the last timeline photo becomes its cover.',
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Finish the session?', style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 8),
+              const Text(
+                'Publishing ends it and shows your creation. Without photos of its own, '
+                'the last timeline photo becomes its cover.',
+              ),
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Finish & publish'),
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('End without publishing (keep it as a draft)'),
+              ),
+            ],
+          ),
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Not yet')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Publish')),
-        ],
       ),
     );
-    if (confirmed != true || !mounted) return;
-    LiveSessionDetail? finished;
-    await _do((a) async => finished = await a.finish(_session.id));
-    if (finished case final done? when mounted) {
-      context.pushReplacement(Routes.item(done.creationId));
+    if (choice == null || !mounted) return;
+    if (choice) {
+      LiveSessionDetail? finished;
+      await _do((a) async => finished = await a.finish(_session.id));
+      if (finished case final done? when mounted) {
+        context.pushReplacement(Routes.item(done.creationId));
+      }
+    } else {
+      await _do((a) => a.cancel(_session.id));
     }
   }
 
-  Future<void> _cancel() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('End without publishing?'),
-        content: const Text('The creation stays in your drafts (Me → Drafts).'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Keep going'),
-          ),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('End')),
-        ],
-      ),
-    );
-    if (confirmed == true && mounted) await _do((a) => a.cancel(_session.id));
-  }
-
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final muted = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     final session = _session;
-    final elapsed = (session.endedAt ?? DateTime.now()).difference(session.startedAt);
-    final timeline = session.timeline.reversed.toList(); // newest first
-    final blurred = session.sensitive && !session.mine && !_revealed;
-
-    return ListView(
-      padding: readable(context, const EdgeInsets.fromLTRB(24, 0, 24, 48)),
-      children: [
-        Row(
-          children: [
-            AuthorAvatar(name: session.author.name, url: session.author.avatar, size: 28),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                session.author.handle == null ? session.author.name : '@${session.author.handle}',
-                style: muted,
-              ),
+    final top = MediaQuery.paddingOf(context).top + 8;
+    final photos = [
+      for (final entry in session.timeline)
+        if (entry.image != null) entry,
+    ];
+    final lastPhoto = photos.lastOrNull;
+    final panelTop = top + 52;
+    return _Layout(
+      stage: Stack(
+        fit: StackFit.expand,
+        children: [
+          switch (_mode) {
+            MakerMode.camera => CameraPanel(
+              sessionId: session.id,
+              top: panelTop,
+              lastPhoto: lastPhoto?.thumbnail,
             ),
-            if (session.isLive) const LiveDot(),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Text(session.name, style: theme.textTheme.headlineMedium),
-        const SizedBox(height: 6),
-        Text(
-          session.isLive
-              ? '${duration(elapsed)} so far'
-              : '${session.finished ? 'Finished' : 'Ended'} after ${duration(elapsed)}',
-          style: muted,
-        ),
-        if (session.status.isNotEmpty || _controls) ...[
-          const SizedBox(height: 16),
-          InkWell(
-            onTap: _controls ? _status : null,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Text(
-                session.status.isEmpty ? 'Tap to say what you’re doing' : '“${session.status}”',
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontSize: 24,
-                  color: session.status.isEmpty ? theme.colorScheme.onSurfaceVariant : null,
+            MakerMode.text => TextPanel(sessionId: session.id, top: panelTop),
+            MakerMode.material => MaterialPanel(creationId: session.creationId, top: panelTop),
+          },
+          Positioned(
+            left: 12,
+            right: 12,
+            top: top,
+            child: StageTopBar(
+              session: session,
+              watching: widget.watching,
+              trailing: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: const Color(0xFF1C2230),
+                  minimumSize: const Size(0, 44),
+                  shape: const StadiumBorder(),
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
                 ),
+                onPressed: _busy ? null : _end,
+                child: const Text('Finish'),
               ),
             ),
           ),
+          Positioned(
+            right: 28,
+            top: panelTop + 24,
+            child: MakerModes(mode: _mode, onChanged: (mode) => setState(() => _mode = mode)),
+          ),
         ],
-        if (_controls) ...[
-          const SizedBox(height: 16),
+      ),
+      below: [
+        if (lastPhoto != null) ...[
           Row(
             children: [
-              for (final (icon, label, onTap) in [
-                (
-                  Icons.style_outlined,
-                  'Material',
-                  () => context.push(Routes.useMaterial(session.creationId)),
+              SizedBox.square(
+                dimension: 36,
+                child: ItemThumb(photoUrl: lastPhoto.thumbnail, kind: KindEnum.creation, radius: 6),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Last photo sent at ${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(lastPhoto.at.toLocal()))}',
+                  style: Theme.of(context).textTheme.bodySmall,
                 ),
-                (Icons.photo_camera_outlined, 'Photo', _photo),
-                (Icons.notes_outlined, 'Note', _note),
-              ])
-                Expanded(
-                  child: TextButton.icon(
-                    onPressed: _busy ? null : onTap,
-                    icon: Icon(icon, size: 18),
-                    label: Text(label),
-                  ),
-                ),
+              ),
+              TextButton(
+                style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+                onPressed: _busy
+                    ? null
+                    : () => _do((a) => a.removeUpdate(session.id, lastPhoto.id)),
+                child: const Text('Remove it'),
+              ),
             ],
           ),
+          const SizedBox(height: 6),
         ],
-        const SectionHeader('Timeline'),
-        if (timeline.isEmpty) Text('Nothing yet.', style: muted),
-        for (final entry in timeline)
-          _Entry(entry: entry, blurred: blurred, onReveal: () => setState(() => _revealed = true)),
-        if (_controls) ...[
-          const SizedBox(height: 32),
-          PrimaryButton(label: 'Finish & publish', busy: _busy, onPressed: _finish),
-          const SizedBox(height: 8),
-          TextButton(
-            onPressed: _busy ? null : _cancel,
-            child: const Text('End without publishing'),
-          ),
-        ],
-        if (session.mine && !session.isLive) ...[
-          const SizedBox(height: 32),
-          OutlinedButton(
-            onPressed: () => context.push(Routes.item(session.creationId)),
-            child: Text(session.finished ? 'Open the creation' : 'Open the draft'),
-          ),
-        ],
+        NowCard(status: session.status, heading: 'Watchers see', onEdit: _status),
+        const SizedBox(height: 10),
+        _TimelineCard(
+          session: session,
+          selected: session.timeline.isEmpty ? null : session.timeline.length - 1,
+        ),
       ],
-    );
-  }
-}
-
-class _Entry extends StatelessWidget {
-  const _Entry({required this.entry, required this.blurred, required this.onReveal});
-
-  final TimelineEntry entry;
-  final bool blurred;
-  final VoidCallback onReveal;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
-    final time = MaterialLocalizations.of(context)
-        .formatTimeOfDay(TimeOfDay.fromDateTime(entry.at.toLocal()));
-    final isMaterial = entry.kind == TimelineKindEnum.material;
-    final kind = KindEnum.fromJson(entry.materialKind ?? 'consumable');
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 52,
-            child: Text(
-              time,
-              style: muted?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-            ),
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (isMaterial)
-                  Row(
-                    children: [
-                      Icon(kind.icon, size: 16, color: theme.colorScheme.onSurfaceVariant),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(switch (entry.materialName) {
-                          null => 'Used a private ${kind.label.toLowerCase()}',
-                          final name => [
-                            'Used',
-                            if (entry.quantity case final quantity?)
-                              entry.partName == null
-                                  ? '$quantity ×'
-                                  : '$quantity × ${entry.partName} from',
-                            name,
-                          ].join(' '),
-                        }, style: theme.textTheme.bodyMedium),
-                      ),
-                    ],
-                  ),
-                if (entry.thumbnail case final url?) ...[
-                  AspectRatio(
-                    aspectRatio: printRatio(entry.aspectRatio?.toDouble()),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        ClipRRect(
-                          clipBehavior: blurred ? Clip.hardEdge : Clip.none,
-                          child: ImageFiltered(
-                            enabled: blurred,
-                            imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-                            child: ItemThumb(photoUrl: url, kind: KindEnum.creation),
-                          ),
-                        ),
-                        if (blurred)
-                          Center(
-                            child: TextButton(
-                              onPressed: onReveal,
-                              child: const Text('Sensitive · Tap to view'),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  if (entry.note.isNotEmpty) const SizedBox(height: 6),
-                ],
-                if (entry.note.isNotEmpty)
-                  Text(
-                    isMaterial ? '“${entry.note}”' : entry.note,
-                    style: isMaterial ? muted : theme.textTheme.bodyMedium,
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

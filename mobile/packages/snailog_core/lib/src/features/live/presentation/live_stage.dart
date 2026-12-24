@@ -1,0 +1,296 @@
+import 'dart:ui' show ImageFilter;
+
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:snailog_api/api_v1.dart';
+
+import '../../../routing/router.dart';
+import '../../collection/presentation/labels.dart';
+import 'live_tab.dart' show duration;
+
+/// Dark glass behind controls floating on the stage, readable on any photo.
+const stageGlass = Color(0xB3141820);
+
+/// A round control floating on the stage.
+class StageButton extends StatelessWidget {
+  const StageButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    this.selected = false,
+    this.size = 44,
+    super.key,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+  final bool selected;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: selected ? Colors.white : stageGlass,
+      shape: const CircleBorder(),
+      elevation: selected ? 2 : 0,
+      child: SizedBox.square(
+        dimension: size,
+        child: IconButton(
+          tooltip: tooltip,
+          isSelected: selected,
+          onPressed: onPressed,
+          icon: Icon(icon, size: size * 0.48, color: selected ? colors.primary : Colors.white),
+        ),
+      ),
+    );
+  }
+}
+
+/// A rounded label floating on the stage.
+class StagePill extends StatelessWidget {
+  const StagePill({required this.child, this.color = stageGlass, this.height = 32, super.key});
+
+  final Widget child;
+  final Color color;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: height,
+    padding: const EdgeInsets.symmetric(horizontal: 12),
+    decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(height / 2)),
+    child: DefaultTextStyle.merge(
+      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [child]),
+    ),
+  );
+}
+
+/// The top of the stage: Home, then what's needed ([leading]), LIVE with how long, how
+/// many are watching, and [trailing] (the maker's Finish).
+class StageTopBar extends StatelessWidget {
+  const StageTopBar({
+    required this.session,
+    required this.watching,
+    this.leading,
+    this.trailing,
+    super.key,
+  });
+
+  final LiveSessionDetail session;
+  final int watching;
+  final Widget? leading;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final elapsed = (session.endedAt ?? DateTime.now()).difference(session.startedAt);
+    final status = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        StagePill(
+          color: session.isLive ? const Color(0xFFC62828) : stageGlass,
+          child: Text(session.isLive ? 'LIVE · ${duration(elapsed)}' : 'Ended'),
+        ),
+        if (session.isLive) ...[
+          const SizedBox(width: 6),
+          Semantics(
+            label: '$watching watching',
+            excludeSemantics: true,
+            child: StagePill(
+              child: Row(
+                children: [
+                  const Icon(Icons.visibility_outlined, size: 16, color: Colors.white),
+                  const SizedBox(width: 5),
+                  Text('$watching'),
+                ],
+              ),
+            ),
+          ),
+        ],
+        if (trailing case final trailing?) ...[const SizedBox(width: 8), trailing],
+      ],
+    );
+    return Row(
+      children: [
+        StageButton(
+          icon: Icons.apps_rounded,
+          tooltip: 'Home',
+          onPressed: () => context.canPop() ? context.pop() : context.go(Routes.home),
+        ),
+        const SizedBox(width: 8),
+        // The title takes what's left and shortens with "…"; without one, the status
+        // group shrinks to fit a narrow phone.
+        if (leading case final leading?) ...[
+          Expanded(
+            child: Align(alignment: Alignment.centerLeft, child: leading),
+          ),
+          const SizedBox(width: 8),
+          status,
+        ] else
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: FittedBox(fit: BoxFit.scaleDown, child: status),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// One moment on the stage, filling it: a photo (whole, on dark), a note in large
+/// type, or the material that was used.
+class LiveMoment extends StatelessWidget {
+  const LiveMoment({required this.entry, this.blurred = false, this.onReveal, super.key});
+
+  final TimelineEntry entry;
+  final bool blurred;
+  final VoidCallback? onReveal;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    if (entry.image case final url?) {
+      return ColoredBox(
+        color: const Color(0xFF1C2230),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ImageFiltered(
+              enabled: blurred,
+              imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+              child: Image.network(
+                url,
+                fit: BoxFit.contain,
+                errorBuilder: (_, _, _) =>
+                    const Icon(Icons.broken_image_outlined, color: Colors.white54, size: 48),
+              ),
+            ),
+            if (blurred)
+              Center(
+                child: FilledButton.tonal(
+                  style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+                  onPressed: onReveal,
+                  child: const Text('Sensitive · Tap to view'),
+                ),
+              ),
+          ],
+        ),
+      );
+    }
+    final light = ColoredBox(color: theme.colorScheme.surfaceContainerLow);
+    if (entry.kind == TimelineKindEnum.material) {
+      final kind = KindEnum.fromJson(entry.materialKind ?? 'consumable');
+      final what = switch (entry.materialName) {
+        null => 'A private ${kind.label.toLowerCase()}',
+        final name => [
+          if (entry.quantity case final quantity?) '$quantity ×',
+          if (entry.partName case final part?) '$part from',
+          name,
+        ].join(' '),
+      };
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          light,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(48, 96, 48, 120),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 120,
+                  height: 120,
+                  decoration: BoxDecoration(
+                    color: kind.tint,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Icon(kind.icon, size: 56, color: const Color(0xFF1F2A44)),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Used in this ${entry.materialKind == 'durable' ? 'piece' : 'page'}',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(what, textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        light,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(48, 96, 48, 120),
+          child: Center(
+            child: Text(
+              entry.note,
+              style: theme.textTheme.headlineMedium?.copyWith(height: 1.3, fontSize: 26),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// What the maker says they're doing now; the maker can change it.
+class NowCard extends StatelessWidget {
+  const NowCard({required this.status, this.onEdit, this.heading, super.key});
+
+  final String status;
+  final VoidCallback? onEdit;
+  final String? heading;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Container(
+      constraints: const BoxConstraints(minHeight: 56),
+      padding: EdgeInsets.fromLTRB(16, 8, onEdit == null ? 16 : 8, 8),
+      decoration: BoxDecoration(
+        color: colors.secondaryContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          if (onEdit == null) ...[
+            Icon(Icons.auto_awesome_outlined, color: colors.primary, size: 22),
+            const SizedBox(width: 12),
+          ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (heading case final heading?) Text(heading, style: theme.textTheme.bodySmall),
+                Text(
+                  status.isEmpty ? 'Say what you’re doing now' : 'Now: $status',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: status.isEmpty ? colors.onSurfaceVariant : colors.onSurface,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (onEdit case final edit?)
+            IconButton.filledTonal(
+              tooltip: 'Change what you’re doing now',
+              onPressed: edit,
+              icon: const Icon(Icons.edit_outlined),
+            ),
+        ],
+      ),
+    );
+  }
+}

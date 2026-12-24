@@ -320,6 +320,48 @@ class LiveClient {
     return models.LiveSessionDetail.fromJson(response.data as Map<String, Object?>);
   }
 
+  /// Take back a timeline photo or note (e.g. a photo taken automatically)
+  Future<void> liveUpdatesDestroy({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// A UUID string identifying this live session.
+    required String id,
+    required String updateId,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(updateId))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "DELETE",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 204),
+    );
+    await _transport.request<dynamic>(
+      "/api/v1/live/" + Uri.encodeComponent(id) + "/updates/" + Uri.encodeComponent(updateId) + "/",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+  }
+
   /// My sessions, live first
   Future<List<models.LiveSession>> liveMineList({
     Map<String, Object?> extra = const {

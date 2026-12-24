@@ -23,3 +23,8 @@ HEADLESS_SERVE_SPECIFICATION = True
 CORS_ALLOWED_ORIGIN_REGEXES = [r"^http://(localhost|127\.0\.0\.1)(:\d+)?$"]
 CORS_URLS_REGEX = r"^/(api|_allauth|media)/.*$"
 CORS_ALLOW_HEADERS = (*CORS_ALLOW_HEADERS, "x-session-token", "x-password-reset-key")
+
+# `make dev` runs ASGI (uvicorn) for live WebSockets, which doesn't serve static files the
+# way runserver does: let WhiteNoise find them in the apps.
+WHITENOISE_USE_FINDERS = True
+WHITENOISE_AUTOREFRESH = True

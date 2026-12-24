@@ -138,6 +138,16 @@ CACHES = {
 }
 SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
 
+
+# Live sessions in real time (apps/live/realtime.py): groups of WebSockets, across
+# every `realtime` replica, through Redis.
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {"hosts": [REDIS_URL]},
+    }
+}
+
 # --------------------------------------------------------------------------------------
 # Auth
 # --------------------------------------------------------------------------------------

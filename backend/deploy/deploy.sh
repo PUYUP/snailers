@@ -28,7 +28,7 @@ deploy() {
   echo "IMAGE_TAG=${tag}" > .release.env
 
   echo "→ pulling ${tag}"
-  if ! compose pull --quiet api worker beat migrate caddy; then
+  if ! compose pull --quiet api realtime worker beat migrate caddy; then
     restore "$previous"; exit 1
   fi
 
@@ -57,7 +57,7 @@ case "${1:-}" in
     [[ -n "$previous" ]] || { echo "no previous release recorded" >&2; exit 1; }
     echo "→ rolling back to ${previous}"
     echo "IMAGE_TAG=${previous}" > .release.env
-    compose pull --quiet api worker beat
+    compose pull --quiet api realtime worker beat
     compose up -d --remove-orphans --wait --wait-timeout 180
     echo "✓ rolled back to ${previous} (run deploy again to roll forward)" ;;
   status) echo "deployed: $(current_tag)"; compose ps ;;

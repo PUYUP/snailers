@@ -1,11 +1,18 @@
+import 'package:camera/camera.dart' show CameraDescription;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:snailog_core/src/core/network/api_providers.dart';
+import 'package:snailog_core/src/core/storage/token_storage.dart';
 import 'package:snailog_core/src/features/collection/application/collection_providers.dart';
 import 'package:snailog_core/src/features/live/application/live_providers.dart';
+import 'package:snailog_core/src/features/live/presentation/live_maker.dart' show camerasProvider;
+import 'package:snailog_core/src/config/app_config.dart';
+import 'package:snailog_core/src/features/live/application/live_socket.dart';
 import 'package:snailog_core/src/features/live/presentation/live_session_page.dart';
+import 'package:snailog_core/src/features/live/presentation/live_timeline.dart';
 import 'package:snailog_core/src/features/live/presentation/live_tab.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
 import 'package:snailog_api/api_v1.dart';
@@ -34,16 +41,17 @@ Map<String, Object?> sessionJson({
   'ended_at': live ? null : DateTime.now().toIso8601String(),
   'finished': !live,
   'is_live': live,
+  'watching': 3,
   'mine': mine,
   'cover': null,
   'materials_used': timeline.where((e) => e['kind'] == 'material').length,
   'timeline': timeline,
 };
 
-Map<String, Object?> materialEntry({String? name, int? quantity = 1}) => {
+Map<String, Object?> materialEntry({String? name, int? quantity = 1, int minutesAgo = 0}) => {
   'id': 'm-${name ?? 'private'}',
   'kind': 'material',
-  'at': DateTime.now().toIso8601String(),
+  'at': DateTime.now().subtract(Duration(minutes: minutesAgo)).toIso8601String(),
   'note': '',
   'image': null,
   'thumbnail': null,
@@ -53,6 +61,26 @@ Map<String, Object?> materialEntry({String? name, int? quantity = 1}) => {
   'part_name': null,
   'quantity': quantity,
 };
+
+Map<String, Object?> noteEntry(String note, {int minutesAgo = 0}) => {
+  'id': 'n-$note',
+  'kind': 'update',
+  'at': DateTime.now().subtract(Duration(minutes: minutesAgo)).toIso8601String(),
+  'note': note,
+  'image': null,
+  'thumbnail': null,
+  'aspect_ratio': null,
+  'material_name': null,
+  'material_kind': null,
+  'part_name': null,
+  'quantity': null,
+};
+
+/// No saved sign-in: the live socket stays closed in tests.
+class _NoTokens extends TokenStorage {
+  @override
+  Future<AuthTokens?> read() async => null;
+}
 
 MockLiveClient fakeLive({List<Map<String, Object?>> now = const [], LiveSession? mine}) {
   final api = MockLiveClient();
@@ -70,7 +98,12 @@ MockLiveClient fakeLive({List<Map<String, Object?>> now = const [], LiveSession?
   return api;
 }
 
-Future<void> pump(WidgetTester tester, MockLiveClient api, Widget home) async {
+Future<void> pump(
+  WidgetTester tester,
+  MockLiveClient api,
+  Widget home, {
+  MockCollectionClient? collection,
+}) async {
   tester.view
     ..physicalSize = const Size(1206, 2622)
     ..devicePixelRatio = 3;
@@ -92,7 +125,9 @@ Future<void> pump(WidgetTester tester, MockLiveClient api, Widget home) async {
     ProviderScope(
       overrides: [
         liveApiProvider.overrideWithValue(api),
-        collectionApiProvider.overrideWithValue(emptyCollection()),
+        collectionApiProvider.overrideWithValue(collection ?? emptyCollection()),
+        tokenStorageProvider.overrideWithValue(_NoTokens()),
+        camerasProvider.overrideWithValue(() async => <CameraDescription>[]),
       ],
       child: MaterialApp.router(theme: AppTheme.light(), routerConfig: router),
     ),
@@ -106,6 +141,8 @@ void main() {
     registerFallbackValue(
       const StartRequest(name: '', visibility: VisibilityEnum.public, sensitive: false),
     );
+    registerFallbackValue(const UsageCreateRequest(creation: '', material: ''));
+    registerFallbackValue(const UsageReverseRequest());
   });
 
   testWidgets('Live lists who is making something, with their status', (tester) async {
@@ -138,22 +175,118 @@ void main() {
     expect(find.text('session $sessionId'), findsOneWidget);
   });
 
-  testWidgets('followers see private materials without their names', (tester) async {
+  testWidgets('watchers see one moment at a time, named only when shared', (tester) async {
     final api = fakeLive();
     when(() => api.liveRetrieve(id: sessionId)).thenAnswer(
       (_) async => LiveSessionDetail.fromJson(
         sessionJson(
           timeline: [
-            materialEntry(name: 'Gold washi', quantity: 2),
-            materialEntry(),
+            materialEntry(name: 'Gold washi', quantity: 2, minutesAgo: 6),
+            materialEntry(minutesAgo: 3),
+            noteEntry('Next: lettering the date'),
           ],
         ),
       ),
     );
     await pump(tester, api, const LiveSessionPage(sessionId: sessionId));
-    expect(find.text('Used 2 × Gold washi'), findsOneWidget);
-    expect(find.text('Used a private material'), findsOneWidget);
-    expect(find.text('Finish & publish'), findsNothing); // not mine
+    await tester.pumpAndSettle();
+    expect(find.textContaining('LIVE'), findsOneWidget);
+    expect(find.bySemanticsLabel('3 watching'), findsOneWidget);
+    expect(find.text('Next: lettering the date'), findsOneWidget); // the newest
+    expect(find.text('3 moments'), findsOneWidget);
+    expect(find.text('Now: gluing washi'), findsOneWidget);
+    expect(find.text('Finish'), findsNothing); // not mine
+
+    await tester.tap(find.byTooltip('Earlier moment'));
+    await tester.pumpAndSettle();
+    expect(find.text('A private material'), findsOneWidget);
+    expect(find.text('Back to live · 1 newer'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Earlier moment'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 × Gold washi'), findsOneWidget);
+    await tester.tap(find.text('Back to live · 2 newer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Next: lettering the date'), findsOneWidget);
+    expect(find.textContaining('Back to live'), findsNothing);
+  });
+
+  testWidgets("the maker's stage posts a note", (tester) async {
+    final api = fakeLive();
+    when(() => api.liveRetrieve(id: sessionId))
+        .thenAnswer((_) async => LiveSessionDetail.fromJson(sessionJson(mine: true)));
+    when(
+      () => api.liveUpdatesCreate(
+        id: sessionId,
+        note: any(named: 'note'),
+        image: any(named: 'image'),
+      ),
+    ).thenAnswer((_) async => LiveSessionDetail.fromJson(sessionJson(mine: true)));
+    await pump(tester, api, const LiveSessionPage(sessionId: sessionId));
+    await tester.pumpAndSettle();
+    expect(find.text('The camera isn’t available here.'), findsOneWidget); // no camera in tests
+    expect(find.text('Watchers see'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Text'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('live-note')), 'Base layer done');
+    await tester.tap(find.text('Post note'));
+    await tester.pumpAndSettle();
+    verify(() => api.liveUpdatesCreate(id: sessionId, note: 'Base layer done', image: null))
+        .called(1);
+  });
+
+  testWidgets('the maker uses a material in one tap, and can undo it', (tester) async {
+    final api = fakeLive();
+    when(() => api.liveRetrieve(id: sessionId))
+        .thenAnswer((_) async => LiveSessionDetail.fromJson(sessionJson(mine: true)));
+    final collection = emptyCollection(
+      items: [
+        itemJson(name: 'Gold washi', parts: [partJson(quantity: 4)]),
+      ],
+    );
+    when(() => collection.collectionUsagesCreate(body: any(named: 'body'))).thenAnswer(
+      (_) async => Usage.fromJson({
+        'id': '01900000-0000-7000-8000-0000000000e1',
+        'creation': {'id': creationId, 'name': 'Tuesday page', 'kind': 'creation'},
+        'material': {
+          'id': '01900000-0000-7000-8000-000000000001',
+          'name': 'Gold washi',
+          'kind': 'consumable',
+        },
+        'part_id': '01900000-0000-7000-8000-0000000000a1',
+        'part_name': '',
+        'quantity': 1,
+        'lots': <Object>[],
+        'note': '',
+        'occurred_at': '2026-11-19T20:00:00Z',
+        'recorded_at': '2026-11-19T20:00:00Z',
+        'reversed_at': null,
+        'reversal_note': null,
+      }),
+    );
+    when(
+      () => collection.collectionUsagesReverseCreate(
+        id: any(named: 'id'),
+        body: any(named: 'body'),
+      ),
+    ).thenAnswer((invocation) async => throw UnimplementedError());
+    await pump(tester, api, const LiveSessionPage(sessionId: sessionId), collection: collection);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Material'));
+    await tester.pumpAndSettle();
+    expect(find.text('4 left'), findsOneWidget);
+
+    await tester.tap(find.text('Use 1'));
+    await tester.pumpAndSettle();
+    final sent =
+        verify(() => collection.collectionUsagesCreate(body: captureAny(named: 'body')))
+                .captured
+                .single
+            as UsageCreateRequest;
+    expect((sent.creation, sent.quantity), (creationId, 1));
+    expect(find.text('Used 1 × Gold washi'), findsOneWidget);
+    expect(find.text('Undo'), findsOneWidget);
   });
 
   testWidgets('the maker finishes and lands on the published creation', (tester) async {
@@ -163,15 +296,50 @@ void main() {
     when(() => api.liveFinishCreate(id: sessionId))
         .thenAnswer((_) async => LiveSessionDetail.fromJson(sessionJson(mine: true, live: false)));
     await pump(tester, api, const LiveSessionPage(sessionId: sessionId));
-
-    final finish = find.widgetWithText(FilledButton, 'Finish & publish');
-    await tester.scrollUntilVisible(finish, 200);
-    await tester.tap(finish);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Publish'));
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Finish'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Finish & publish'));
     await tester.pumpAndSettle();
 
     verify(() => api.liveFinishCreate(id: sessionId)).called(1);
     expect(find.text('item $creationId'), findsOneWidget);
+  });
+
+  test('the socket address follows the API, with the token', () {
+    final uri = liveSocketUri(sessionId, 'abc');
+    expect(uri.scheme, AppConfig.apiBaseUrl.startsWith('https') ? 'wss' : 'ws');
+    expect(uri.path, '/ws/live/$sessionId/');
+    expect(uri.queryParameters['token'], 'abc');
+  });
+
+  testWidgets('tapping a moment on the timeline picks it', (tester) async {
+    final start = DateTime.now().subtract(const Duration(minutes: 10));
+    int? picked;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Scaffold(
+          body: SizedBox(
+            height: 84,
+            child: LiveTimeline(
+              start: start,
+              entries: [
+                TimelineEntry.fromJson(noteEntry('first', minutesAgo: 8)),
+                TimelineEntry.fromJson(noteEntry('second', minutesAgo: 2)),
+              ],
+              selected: 1,
+              onSelect: (index) => picked = index,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final notes = find.bySemanticsLabel(RegExp(r'^Note at'));
+    expect(notes, findsNWidgets(2));
+    await tester.tap(notes.first);
+    expect(picked, 0);
   });
 }

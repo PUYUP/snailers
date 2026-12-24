@@ -3,7 +3,7 @@
 from datetime import timedelta
 from typing import Any, cast
 
-from django.db.models import Prefetch, Q, QuerySet
+from django.db.models import Prefetch, QuerySet
 from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import mixins, status, viewsets
@@ -14,8 +14,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from apps.collection.models import Item, Usage
-from apps.feed.models import Block
-from apps.live import services
+from apps.live import queries, services
 from apps.live.api.v1.serializers import (
     LiveSessionDetailSerializer,
     LiveSessionSerializer,
@@ -77,12 +76,7 @@ class LiveViewSet(
 
     def get_queryset(self) -> QuerySet[LiveSession]:
         me = _me(self.request)
-        visible = (
-            self._sessions()
-            .filter(creation__archived_at__isnull=True, creation__taken_down_at__isnull=True)
-            .exclude(owner__in=Block.objects.filter(blocker=me).values("blocked"))
-            .exclude(owner__in=Block.objects.filter(blocked=me).values("blocker"))
-        )
+        visible = self._sessions().filter(pk__in=queries.visible(me).values("pk"))
         if self.action == "list":
             listed = by_module(
                 visible.filter(creation__visibility=Item.Visibility.PUBLIC),
@@ -93,8 +87,7 @@ class LiveViewSet(
                 return listed.filter(ended_at__gte=timezone.now() - RECENT).order_by("-ended_at")
             return listed.filter(ended_at__isnull=True).order_by("-started_at")
         # By id: public or unlisted, or my own (even private).
-        shared = visible.exclude(creation__visibility=Item.Visibility.PRIVATE)
-        return self._sessions().filter(Q(owner=me) | Q(pk__in=shared.values("pk")))
+        return self._sessions().filter(pk__in=queries.reachable(me).values("pk"))
 
     def _mine(self, pk: str) -> LiveSession:
         session = self.get_object()
@@ -158,6 +151,22 @@ class LiveViewSet(
     @action(detail=True, methods=["post"])
     def finish(self, request: Request, pk: str) -> Response:
         return self._detail(services.finish(self._mine(pk), _me(request)))
+
+    @extend_schema(
+        summary="Take back a timeline photo or note (e.g. a photo taken automatically)",
+        request=None,
+        responses=LiveSessionDetailSerializer,
+    )
+    @action(
+        detail=True,
+        methods=["delete"],
+        url_path=r"updates/(?P<update_id>[0-9a-f-]{36})",
+        url_name="remove-update",
+    )
+    def remove_update(self, request: Request, pk: str, update_id: str) -> Response:
+        session = self._mine(pk)
+        services.remove_update(session, update_id)
+        return self._detail(session)
 
     @extend_schema(
         summary="Cancel: end without publishing (the creation stays a draft)",
