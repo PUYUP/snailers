@@ -74,9 +74,12 @@ Usage                bahan (item/part, qty) dipakai di karya; UsageReversal memb
   dibuang** (termasuk lokasi GPS dari HP), ukuran maks 2400 px, plus thumbnail 640 px.
   Nama file acak; nama asli dari HP tidak disimpan.
 - File **tidak pernah publik**: hanya bisa diakses lewat URL bertanda tangan yang kedaluwarsa
-  (berlaku sampai akhir jendela 6 jam berikutnya, jadi URL stabil dan bisa di-cache app).
-  Lokal: disajikan `apps/core/media.py` (`/media/<token>/`). Produksi: set `MEDIA_S3_*`
-  (S3, R2, MinIO), bucket privat, URL ditandatangani oleh storage.
+  (berlaku sampai akhir jendela 6 jam berikutnya). Tokennya tidak memuat waktu penandatanganan,
+  jadi URL-nya **identik selama jendela itu** dan app bisa men-cache gambar per URL.
+  Semua URL berbentuk `/media/<token>/` (`apps/core/media.py`). Lokal: view itu menyajikan
+  filenya. Produksi: set `MEDIA_S3_*` (S3, R2, MinIO), bucket privat; view itu me-redirect
+  ke URL presigned storage yang dibuat saat itu (URL presigned sendiri berubah tiap detik,
+  jadi tidak pernah dikirim langsung ke app).
 - Grid memakai thumbnail; ganti caption, jadikan cover (urutan 0), hapus (file ikut dihapus).
 
 ## Berbagi (privasi)

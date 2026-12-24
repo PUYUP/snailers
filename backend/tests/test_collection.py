@@ -17,7 +17,7 @@ from rest_framework.test import APIClient
 
 from apps.collection import services
 from apps.collection.models import Item, ItemEvent, ItemPart, ItemPhoto, StockMovement, Usage
-from apps.core.media import signed_url
+from apps.core.media import SIGNED_URL_WINDOW, signed_url
 from apps.users.models import User
 from tests.test_auth_flow import PASSWORD
 
@@ -380,6 +380,39 @@ def test_photo_urls_are_signed_and_tamper_proof(client, journal):
     with time_machine(hours=13):  # past the signature window
         assert anonymous.get(photo["thumbnail"]).status_code == 404
     assert signed_url(stored.thumbnail) == signed_url(stored.thumbnail)  # stable: cacheable
+
+
+@pytest.mark.django_db
+def test_photo_urls_stay_the_same_for_hours_so_the_app_can_cache_them(client, journal):
+    stored = ItemPhoto.objects.get(pk=upload(client, journal)["id"])
+    now = time.time()
+    window = SIGNED_URL_WINDOW
+
+    def url_at(moment: float) -> str | None:
+        with (
+            mock.patch("apps.core.media.time.time", return_value=moment),
+            mock.patch("django.core.signing.time.time", return_value=moment),
+        ):
+            return signed_url(stored.thumbnail)
+
+    start = now - now % window  # the start of the current window
+    assert url_at(start + 1) == url_at(start + 61) == url_at(start + window - 1)
+    assert url_at(start + window) != url_at(start + 1)  # a new window, a new URL
+
+
+@pytest.mark.django_db
+def test_with_object_storage_the_stable_url_redirects_to_a_fresh_presigned_one(
+    client, journal, settings
+):
+    photo = upload(client, journal)
+    settings.MEDIA_SIGNED_BY_STORAGE = True
+    with mock.patch(
+        "apps.core.media.default_storage.url", return_value="https://bucket.example/x?sig=1"
+    ):
+        response = APIClient().get(photo["thumbnail"])
+    assert response.status_code == 302
+    assert response["Location"] == "https://bucket.example/x?sig=1"
+    assert response["Cache-Control"] == "private, no-store"
 
 
 @pytest.mark.django_db
