@@ -85,8 +85,13 @@ horizontal** (`live_timeline.dart`: tick per menit, jam tiap 5 menit, jarum di t
   **Camera** (foto otomatis tiap 30 s/1/2/5 menit, langsung terkirim, Pause, ambil sekarang,
   layar tetap menyala; tanpa kamera: pilih foto), **Text** (catatan besar, tidak sampai ke tepi
   kanan), **Material** (bahan/alat hobi ini yang bisa dipakai: "Use 1" langsung tercatat).
-  Tombol mode ada di kolom kiri, sejajar dengan Home; isi tiap mode (preview kamera dalam kotak
-  bersudut, catatan, daftar bahan) dimulai setelah kolom itu (`makerRail`).
+  Tombol mode ada di kolom kiri, sejajar dan seukuran dengan Home; isi tiap mode dimulai setelah
+  kolom itu (`makerRail`). Kamera: jendela bidik selebar kartu material, 3:4 tegak (bentuk foto
+  potret) bila muat; pilihan jeda dan tombol Pause, rana, foto terakhir ada di bawahnya bila ada
+  ruang (di HP pendek: melayang di bawah preview). Panggung pembuat setinggi kamera di semua mode
+  (`makerStageHeight`): bar, status dan garis waktu menempel di bawahnya dan tidak bergeser saat
+  pindah mode; garis waktu mengisi sisa layar (tick ikut memanjang), jadi layar selalu penuh.
+  Mode Material punya kolom cari (nama, catatan, `#hashtag`; dicari di server) untuk koleksi besar.
   Di bawah panggung: **bar aksi terakhir** (`live_moments.dart`; foto, catatan, atau bahan yang
   terakhir ditambahkan, dengan Remove/Undo, tanpa toast yang menutupi garis waktu) dan ikon daftar
   yang membuka **This session**: Photos · Notes · Materials untuk meninjau dan menarik kembali

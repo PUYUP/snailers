@@ -230,10 +230,36 @@ void main() {
     final modes = tester.getRect(find.byTooltip('Camera'));
     expect(modes.left, home.left);
     expect(tester.getRect(find.text('Choose a photo')).left, greaterThan(modes.right));
+    expect(modes.size, home.size); // the same size as Home
+    final viewfinder = tester.getSize(
+      find.ancestor(of: find.text('Choose a photo'), matching: find.byType(ClipRRect)).first,
+    );
+    // As wide as the materials card (after the buttons, 12 from the edge), 3:4 where it fits.
+    expect(
+      viewfinder.width,
+      tester.view.physicalSize.width / tester.view.devicePixelRatio - 72 - 12,
+    );
+    expect(viewfinder.height, lessThanOrEqualTo(viewfinder.width * 4 / 3 + 0.5));
+    // What's under the stage moves up to meet the viewfinder: no empty band between.
+    final frame = tester.getRect(
+      find.ancestor(of: find.text('Choose a photo'), matching: find.byType(ClipRRect)).first,
+    );
+    final bar = tester.getRect(find.text('Nothing added yet'));
+    expect(bar.top - frame.bottom, lessThan(48));
+    // The timeline takes the rest of the screen: nothing left empty at the bottom.
+    final timeline = tester.getRect(
+      find.ancestor(of: find.text('Timeline'), matching: find.byType(Card)).first,
+    );
+    final screen = tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    expect(screen - timeline.bottom, lessThan(20));
+    expect(timeline.height, greaterThan(120));
     expect(find.text('Your status · shown to everyone watching'), findsOneWidget);
 
+    final barOnCamera = tester.getTopLeft(find.text('Nothing added yet')).dy;
     await tester.tap(find.byTooltip('Text'));
     await tester.pumpAndSettle();
+    // Every mode has the camera's stage height: what's below doesn't move.
+    expect(tester.getTopLeft(find.text('Nothing added yet')).dy, barOnCamera);
     final field = tester.widget<EditableText>(
       find.descendant(of: find.byKey(const Key('live-note')), matching: find.byType(EditableText)),
     );
@@ -314,6 +340,26 @@ void main() {
     await tester.tap(find.byTooltip('Material'));
     await tester.pumpAndSettle();
     expect(find.text('4 left'), findsOneWidget);
+
+    // Hundreds of pens: the list is searched on the server.
+    await tester.enterText(find.byKey(const Key('material-search')), 'gold');
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+    verify(
+      () => collection.collectionItemsList(
+        cursor: any(named: 'cursor'),
+        pageSize: any(named: 'pageSize'),
+        module: any(named: 'module'),
+        kind: any(named: 'kind'),
+        inventory: true,
+        status: any(named: 'status'),
+        retired: any(named: 'retired'),
+        archived: any(named: 'archived'),
+        draft: any(named: 'draft'),
+        tag: any(named: 'tag'),
+        q: 'gold',
+      ),
+    ).called(1);
 
     await tester.tap(find.text('Use 1'));
     await tester.pumpAndSettle();

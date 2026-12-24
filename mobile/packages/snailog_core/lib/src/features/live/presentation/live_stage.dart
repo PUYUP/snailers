@@ -61,9 +61,15 @@ class StagePill extends StatelessWidget {
     height: height,
     padding: const EdgeInsets.symmetric(horizontal: 12),
     decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(height / 2)),
+    // One line; shortened with "…" where a narrow box has less room.
     child: DefaultTextStyle.merge(
       style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [child]),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [Flexible(child: child)],
+      ),
     ),
   );
 }

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
@@ -111,6 +113,11 @@ class _Ticks extends CustomPainter {
       ..strokeWidth = 1;
     final half = LiveTimeline.span / 2 + 1;
     final base = size.height - 20;
+    // Ticks grow with the ruler's height (a tall timeline on a tall screen), clear of
+    // the markers along the top.
+    final room = math.max(0.0, base - 46);
+    final majorTick = math.max(22.0, room * 0.7);
+    final minorTick = math.max(11.0, room * 0.35);
     // Ticks on whole clock minutes, wherever the session started.
     final offset = start.toLocal().second / 60;
     for (var m = (center - half).floor(); m <= (center + half).ceil(); m++) {
@@ -118,7 +125,7 @@ class _Ticks extends CustomPainter {
       final x = size.width / 2 + (minute - center) * perMinute;
       final clock = start.toLocal().add(Duration(seconds: (minute * 60).round()));
       final major = clock.minute % 5 == 0;
-      canvas.drawLine(Offset(x, base), Offset(x, base - (major ? 22 : 11)), paint);
+      canvas.drawLine(Offset(x, base), Offset(x, base - (major ? majorTick : minorTick)), paint);
       if (major) {
         final text = TextPainter(
           text: TextSpan(

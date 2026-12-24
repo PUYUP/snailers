@@ -77,15 +77,45 @@ class _LiveSessionPageState extends ConsumerState<LiveSessionPage> {
 
 /// The stage on top, then [below] (the now card, the timeline…) in a column.
 class _Layout extends StatelessWidget {
-  const _Layout({required this.stage, required this.below});
+  const _Layout({required this.stage, required this.below, this.stageHeight});
 
   final Widget stage;
   final List<Widget> below;
 
+  /// The stage's height from the screen's width and height. With it, what's below fills
+  /// the rest of the screen (its last child, the timeline, takes what's left).
+  final double Function(double width, double height)? stageHeight;
+
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context) {
+    final height = stageHeight;
+    if (height == null) return _flowing();
+    return LayoutBuilder(
+      builder: (context, box) => Column(
+        children: [
+          SizedBox(
+            height: height(box.maxWidth, box.maxHeight),
+            child: ClipRect(child: stage),
+          ),
+          Expanded(
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+                child: Column(children: below),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _flowing() => Column(
     children: [
-      Expanded(child: ClipRect(child: stage)),
+      // Loose: a stage shorter than the room (the camera's viewfinder) lets what's below
+      // move up to it; the others fill the room.
+      Flexible(child: ClipRect(child: stage)),
       SafeArea(
         top: false,
         child: Padding(
@@ -98,11 +128,26 @@ class _Layout extends StatelessWidget {
 }
 
 class _TimelineCard extends StatelessWidget {
-  const _TimelineCard({required this.session, required this.selected, this.onSelect});
+  const _TimelineCard({
+    required this.session,
+    required this.selected,
+    this.onSelect,
+    this.fill = false,
+  });
 
   final LiveSessionDetail session;
   final int? selected;
   final ValueChanged<int>? onSelect;
+
+  /// Taking all the height it's given (the rest of the screen), its ruler longer.
+  final bool fill;
+
+  Widget _ruler() => LiveTimeline(
+    start: session.startedAt,
+    entries: session.timeline,
+    selected: selected,
+    onSelect: onSelect,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -127,15 +172,7 @@ class _TimelineCard extends StatelessWidget {
                 ],
               ),
             ),
-            SizedBox(
-              height: 84,
-              child: LiveTimeline(
-                start: session.startedAt,
-                entries: session.timeline,
-                selected: selected,
-                onSelect: onSelect,
-              ),
-            ),
+            if (fill) Expanded(child: _ruler()) else SizedBox(height: 84, child: _ruler()),
           ],
         ),
       ),
@@ -255,13 +292,7 @@ class _WatcherViewState extends State<_WatcherView> {
               watching: widget.watching,
               leading: StagePill(
                 height: 44,
-                child: Flexible(
-                  child: Text(
-                    '${session.name} · ${session.author.name}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
+                child: Text('${session.name} · ${session.author.name}'),
               ),
             ),
           ),
@@ -400,6 +431,10 @@ class _MakerView extends ConsumerStatefulWidget {
 }
 
 class _MakerViewState extends ConsumerState<_MakerView> {
+  /// The least room left under the stage: the last-action bar, the status, a short
+  /// timeline, and the gaps between.
+  static const _belowAtLeast = 52.0 + 10 + 60 + 10 + 128 + 22;
+
   MakerMode _mode = MakerMode.camera;
   bool _busy = false;
 
@@ -475,6 +510,13 @@ class _MakerViewState extends ConsumerState<_MakerView> {
     final lastPhoto = photos.lastOrNull;
     final panelTop = top + 52;
     return _Layout(
+      // One height for every mode (the camera's), so switching never moves what's below;
+      // the timeline under it takes the rest of the screen.
+      stageHeight: (width, height) => makerStageHeight(
+        width: width,
+        maxHeight: height - _belowAtLeast - MediaQuery.paddingOf(context).bottom,
+        top: panelTop,
+      ),
       stage: Stack(
         fit: StackFit.expand,
         children: [
@@ -536,9 +578,12 @@ class _MakerViewState extends ConsumerState<_MakerView> {
           onEdit: _status,
         ),
         const SizedBox(height: 10),
-        _TimelineCard(
-          session: session,
-          selected: session.timeline.isEmpty ? null : session.timeline.length - 1,
+        Expanded(
+          child: _TimelineCard(
+            session: session,
+            selected: session.timeline.isEmpty ? null : session.timeline.length - 1,
+            fill: true,
+          ),
         ),
       ],
     );
