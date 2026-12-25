@@ -13,6 +13,8 @@ import 'package:snailog_core/src/features/collection/presentation/collection_wid
 import 'package:snailog_core/src/features/collection/presentation/item_detail_page.dart';
 import 'package:snailog_core/src/features/collection/presentation/item_form_page.dart';
 import 'package:snailog_core/src/features/collection/presentation/item_photos.dart';
+import 'package:snailog_core/src/features/collection/presentation/item_steps.dart';
+import 'package:snailog_core/src/ui/snail_trail.dart';
 import 'package:snailog_core/src/features/collection/presentation/labels.dart';
 import 'package:snailog_core/src/features/collection/presentation/paper_fields.dart';
 import 'package:snailog_core/src/features/collection/presentation/tabs.dart';
@@ -108,6 +110,11 @@ Future<void> chooseSegment(WidgetTester tester, String label) async {
   await tester.tap(pill);
   await tester.pumpAndSettle();
 }
+
+/// The snail is at the stop called [name].
+Finder onStep(String name) => find.byWidgetPredicate(
+  (widget) => widget is SnailTrail && widget.steps[widget.current].name == name,
+);
 
 void main() {
   setUpAll(() {
@@ -340,7 +347,7 @@ void main() {
       expect(find.text('Cats & Friends'), findsOneWidget);
       expect(find.text('×5'), findsOneWidget);
       expect(find.text('5 × Cat'), findsOneWidget);
-      expect(find.text('1 material'), findsNWidgets(2)); // on the label too
+      expect(find.text('1 material'), findsOneWidget); // on the label
 
       await tester.ensureVisible(find.text('Cats & Friends'));
       await tester.pumpAndSettle();
@@ -491,6 +498,13 @@ void main() {
       await open(tester, 'Photos');
       expect(find.text('First light'), findsOneWidget);
       expect(find.text('Cover'), findsOneWidget);
+      // The small ones and "Add photo" come first, next to each other; then the big one, 4:3.
+      final big = tester.getRect(find.bySemanticsLabel('Photo 1 of 3'));
+      final last = tester.getRect(find.bySemanticsLabel('Show photo 3'));
+      final add = tester.getRect(find.byKey(const Key('add-photo')));
+      expect(add.bottom, lessThan(big.top));
+      expect(add.left - last.right, inInclusiveRange(0, 24));
+      expect(big.width / big.height, closeTo(4 / 3, 0.1));
 
       await tester.ensureVisible(find.bySemanticsLabel('Show photo 2'));
       await tester.pumpAndSettle();
@@ -699,29 +713,67 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    testWidgets('photos of a new material: small ones and Add on top, the new one picked', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        emptyCollection(),
+        const ItemFormPage.create(kind: KindEnum.consumable),
+        picked: XFile.fromData(Uint8List.fromList([1, 2, 3]), name: 'new.jpg'),
+      );
+      await tester.enterText(find.byKey(const Key('name')), 'Cats & Friends');
+      await next(tester);
+      await press(tester, 'Skip');
+      await tester.ensureVisible(find.text('Add photo'));
+      await tester.tap(find.text('Add photo'));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Photo 1 of 1'), findsOneWidget);
+      expect(find.text('Cover'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('add-photo')));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Photo 2 of 2'), findsOneWidget);
+      expect(
+        tester.getBottomLeft(find.byKey(const Key('add-photo'))).dy,
+        lessThan(tester.getTopLeft(find.bySemanticsLabel('Photo 2 of 2')).dy),
+      );
+
+      await tester.ensureVisible(find.byTooltip('Edit photo'));
+      await tester.tap(find.byTooltip('Edit photo'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Make it the cover'));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Photo 1 of 2'), findsOneWidget);
+      await tester.tap(find.byTooltip('Edit photo'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Remove photo'));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Photo 1 of 1'), findsOneWidget);
+    });
+
     testWidgets('a new material goes step by step; its purchase can be skipped', (tester) async {
       final api = emptyCollection();
       await pumpNewMaterial(tester, api);
-      expect(find.text('What is it?'), findsOneWidget);
+      expect(onStep('Basics'), findsOneWidget);
 
-      await tester.fling(find.text('What is it?'), const Offset(-200, 0), 800);
+      await tester.fling(find.byType(HangingLabel), const Offset(-200, 0), 800);
       await tester.pumpAndSettle(); // a name is required, swiping too
       expect(find.text('Give it a name'), findsOneWidget);
       await tester.enterText(find.byKey(const Key('name')), 'Cats & Friends');
       await next(tester);
-      expect(find.text('Where is it from?'), findsOneWidget);
+      expect(onStep('Purchase'), findsOneWidget);
 
       await press(tester, 'Skip');
-      expect(find.text('Add photos'), findsOneWidget);
-      await tester.fling(find.text('Add photos'), const Offset(200, 0), 800); // swiped back
+      expect(onStep('Photos'), findsOneWidget);
+      await tester.fling(find.byType(HangingLabel), const Offset(200, 0), 800); // swiped back
       await tester.pumpAndSettle();
-      expect(find.text('Where is it from?'), findsOneWidget);
+      expect(onStep('Purchase'), findsOneWidget);
       await press(tester, 'Skip');
       await press(tester, 'Back'); // back to the purchase, then forward again
-      expect(find.text('Where is it from?'), findsOneWidget);
+      expect(onStep('Purchase'), findsOneWidget);
       await press(tester, 'Skip');
       await next(tester);
-      expect(find.text('Who can see it?'), findsOneWidget);
+      expect(onStep('Sharing'), findsOneWidget);
 
       await tester.tap(find.widgetWithText(FilledButton, 'Add'));
       await tester.pumpAndSettle();
@@ -800,17 +852,17 @@ void main() {
 
       // A new tool goes step by step too: basics, purchase, photos, sharing.
       expect(find.text('New tool'), findsOneWidget);
-      expect(find.text('What is it?'), findsOneWidget);
+      expect(onStep('Basics'), findsOneWidget);
       expect(find.text('Designs'), findsNothing); // a tool is one thing
       await tester.enterText(find.byKey(const Key('name')), 'Black pen');
       await next(tester);
-      expect(find.text('Where is it from?'), findsOneWidget);
+      expect(onStep('Purchase'), findsOneWidget);
       await tester.enterText(find.byKey(const Key('purchase-price')), '15.000');
       expect(find.text('Purchase details others may see'), findsNothing);
       await next(tester);
-      expect(find.text('Add photos'), findsOneWidget);
+      expect(onStep('Photos'), findsOneWidget);
       await next(tester);
-      expect(find.text('Who can see it?'), findsOneWidget);
+      expect(onStep('Sharing'), findsOneWidget);
       await tester.tap(find.text('Public'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Add'));
@@ -841,7 +893,7 @@ void main() {
       await next(tester);
       await tester.binding.handlePopRoute(); // a step back, not out
       await tester.pumpAndSettle();
-      expect(find.text('What is it?'), findsOneWidget);
+      expect(onStep('Basics'), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
@@ -873,16 +925,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('PRIVATE'), findsOneWidget); // stamped on every step
       expect(find.text('swipe'), findsOneWidget);
-      await tester.fling(find.text('Where is it from?'), const Offset(-200, 0), 800);
+      await tester.fling(find.byType(HangingLabel), const Offset(-200, 0), 800);
       await tester.pumpAndSettle();
-      expect(find.text('Its photos'), findsOneWidget);
+      expect(find.text('Add photo'), findsOneWidget);
       await tester.timedDrag(
-        find.text('Its photos'),
+        find.byType(HangingLabel),
         const Offset(120, 0),
         const Duration(seconds: 2), // slowly
       );
       await tester.pumpAndSettle();
-      expect(find.text('Where is it from?'), findsOneWidget);
+      expect(onStep('Purchase'), findsOneWidget);
       await tester.tap(find.byTooltip('Basics'));
       await tester.pumpAndSettle();
 
@@ -1003,7 +1055,7 @@ void main() {
       when(() => api.collectionItemsRetrieve(id: sheetId))
           .thenAnswer((_) async => ItemDetail.fromJson(detailJson({...sheet, 'status': 'wanted'})));
       await pump(tester, api, const ItemDetailPage(itemId: sheetId));
-      expect(find.text('Material · Wishlist'), findsOneWidget);
+      expect(find.text('On the wishlist'), findsOneWidget);
       await tester.tap(find.widgetWithText(FilledButton, 'I bought it'));
       await tester.pumpAndSettle();
       expect(find.text('Add purchase'), findsOneWidget);
@@ -1044,7 +1096,7 @@ void main() {
       }
 
       await next();
-      expect(find.text('What went into it?'), findsOneWidget);
+      expect(onStep('Materials'), findsOneWidget);
       Future<void> addMaterial(String name) async {
         final add = find.text('Add material or tool');
         await tester.ensureVisible(add);
@@ -1073,7 +1125,7 @@ void main() {
       );
       expect(find.text('Choose a design'), findsOneWidget);
       await next(); // not before a design is chosen
-      expect(find.text('What went into it?'), findsOneWidget);
+      expect(onStep('Materials'), findsOneWidget);
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Cat · 5'));
@@ -1090,7 +1142,7 @@ void main() {
 
       expect(find.text('1 material, 1 tool'), findsOneWidget); // on the label
       await next();
-      expect(find.text('Add photos'), findsOneWidget);
+      expect(onStep('Photos'), findsOneWidget);
       await next();
       expect(find.text('Sensitive content'), findsOneWidget);
       await tester.tap(find.widgetWithText(FilledButton, 'Add'));

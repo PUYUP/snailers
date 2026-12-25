@@ -84,7 +84,7 @@ Widget _print(String? thumbnail, KindEnum kind, int index, {double iconSize = 36
       : ItemThumb(photoUrl: thumbnail, kind: kind, iconSize: iconSize, radius: 0),
 );
 
-/// "Made with": materials as sticker cards, tools in a short list, each once however often
+/// What a creation was made with: materials as sticker cards, tools in a short list, each once however often
 /// it was used. Tap one for its uses, to take some back or use more.
 class MadeWith extends ConsumerWidget {
   const MadeWith({required this.creationId, super.key});
@@ -132,7 +132,6 @@ class MadeWith extends ConsumerWidget {
     final tools = kept.where((used) => used.ref.kind == KindEnum.durable).toList();
     final materials = kept.where((used) => used.ref.kind != KindEnum.durable).toList();
     final takenBack = all.where((used) => used.takenBack).toList();
-    String count(int n, String one) => '$n $one${n == 1 ? '' : 's'}';
     void open(UsedMaterial used) => unawaited(
       showModalBottomSheet<void>(
         context: context,
@@ -144,23 +143,9 @@ class MadeWith extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Expanded(child: Text('Made with', style: theme.textTheme.titleLarge)),
-            Text(
-              [
-                if (materials.isNotEmpty) count(materials.length, 'material'),
-                if (tools.isNotEmpty) count(tools.length, 'tool'),
-              ].join(', '),
-              style: theme.textTheme.bodySmall,
-            ),
-          ],
-        ),
         if (kept.isEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: 10),
+            padding: const EdgeInsets.only(bottom: 4),
             child: Text(
               'Nothing yet. Add the stickers, pens and paper you used.',
               style: theme.textTheme.bodyMedium?.copyWith(
@@ -169,7 +154,6 @@ class MadeWith extends ConsumerWidget {
             ),
           ),
         if (materials.isNotEmpty) ...[
-          const SizedBox(height: 18),
           StickerGrid(
             cards: [
               for (final (index, used) in materials.indexed)
@@ -187,7 +171,7 @@ class MadeWith extends ConsumerWidget {
         ],
         for (final (title, rows) in [('', tools), ('Taken back', takenBack)])
           if (rows.isNotEmpty) ...[
-            SizedBox(height: title.isEmpty ? 20 : 24),
+            SizedBox(height: title.isNotEmpty ? 24 : (materials.isEmpty ? 0 : 20)),
             if (title.isNotEmpty) ...[
               Text(title, style: theme.textTheme.bodySmall),
               const SizedBox(height: 8),

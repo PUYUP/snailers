@@ -73,6 +73,7 @@ PreferredSizeWidget itemBar(
 /// What the label of a material or tool says: how it's doing when that's news, or else how
 /// much there is of it.
 String stockNote(ItemDetail item, StatusEnum status) {
+  if (item.archived) return 'Archived';
   if (status == StatusEnum.wanted) return 'On the wishlist';
   if (status != StatusEnum.active) return status.label;
   if (item.kind == KindEnum.durable) {
@@ -88,7 +89,7 @@ Widget? coverOf(ItemDetail item) => switch (item.photos.firstOrNull) {
 };
 
 /// The trail, the hanging [label] and the page of the [current] step, which slides in from
-/// the side it lies on.
+/// the side it lies on. The step is named on the trail; the page doesn't say it again.
 class StepBody extends StatelessWidget {
   const StepBody({
     required this.steps,
@@ -98,8 +99,6 @@ class StepBody extends StatelessWidget {
     required this.onNext,
     required this.label,
     required this.children,
-    this.title,
-    this.body = '',
     this.anyOrder = false,
     this.controller,
     this.bottom = 32,
@@ -116,10 +115,6 @@ class StepBody extends StatelessWidget {
   /// Null on the last step.
   final VoidCallback? onNext;
   final Widget label;
-
-  /// Null when what's shown speaks for itself.
-  final String? title;
-  final String body;
   final List<Widget> children;
 
   /// Any step can be opened at any time.
@@ -134,7 +129,6 @@ class StepBody extends StatelessWidget {
       _Swipes(onBack: _back, onNext: onNext, child: _page(context));
 
   Widget _page(BuildContext context) {
-    final theme = Theme.of(context);
     return SingleChildScrollView(
       controller: controller,
       physics: const AlwaysScrollableScrollPhysics(),
@@ -154,7 +148,7 @@ class StepBody extends StatelessWidget {
             ),
           ),
           label,
-          const SizedBox(height: 26),
+          const SizedBox(height: 34),
           AnimatedSwitcher(
             duration: MediaQuery.disableAnimationsOf(context)
                 ? Duration.zero
@@ -180,20 +174,7 @@ class StepBody extends StatelessWidget {
             child: Column(
               key: ValueKey(current),
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (title case final title?) ...[
-                  Text(title, style: theme.textTheme.headlineMedium),
-                  const SizedBox(height: 4),
-                  Text(
-                    body,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: 32),
-                ],
-                ...children,
-              ],
+              children: [...children],
             ),
           ),
         ],

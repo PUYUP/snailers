@@ -65,7 +65,6 @@ class _Upload {
   _Upload(this.bytes);
 
   final Uint8List bytes;
-  double aspectRatio = 1;
 
   /// Known once the server has it.
   String? id;
@@ -73,8 +72,8 @@ class _Upload {
   String get key => id ?? 'upload';
 }
 
-/// An item's photos as a taped polaroid, over a strip of small ones to pick, reorder
-/// (hold and drag) or add to. These are saved right away; captions wait for Save.
+/// An item's photos: a strip of small ones to pick, reorder (hold and drag) or add to, then
+/// the picked one as a taped polaroid. These are saved right away; captions wait for Save.
 class ItemPhotos extends ConsumerStatefulWidget {
   const ItemPhotos({required this.item, required this.captions, super.key});
 
@@ -208,7 +207,6 @@ class _ItemPhotosState extends ConsumerState<ItemPhotos> {
       _upload = upload;
       _slideTo(_photos.length);
     });
-    unawaited(_measure(upload));
     final itemId = widget.item.id;
     final captions = widget.captions;
     final ok = await runAction(context, () async {
@@ -231,25 +229,15 @@ class _ItemPhotosState extends ConsumerState<ItemPhotos> {
     });
   }
 
-  Future<void> _measure(_Upload upload) async {
-    try {
-      final image = await decodeImageFromList(upload.bytes);
-      final ratio = image.width / image.height;
-      image.dispose();
-      if (mounted) setState(() => upload.aspectRatio = ratio);
-    } on Object {
-      // Not an image this device can read: the server has the last word.
-    }
-  }
-
   /// A photo as it's stored, or straight from the phone while it's new.
-  Widget _image(int index, {bool small = false}) {
+  Widget _image(int index, {bool small = false, BoxFit fit = BoxFit.cover}) {
     final photo = _photos.elementAtOrNull(index);
     final stored = ItemThumb(
       photoUrl: small ? photo?.thumbnail : photo?.image,
       kind: widget.item.kind,
       iconSize: small ? 18 : 48,
       radius: small ? 3 : 0,
+      fit: fit,
     );
     final bytes = photo == null ? _upload?.bytes : _local[photo.id];
     if (bytes == null) return stored;
@@ -257,7 +245,7 @@ class _ItemPhotosState extends ConsumerState<ItemPhotos> {
       borderRadius: BorderRadius.circular(small ? 3 : 0),
       child: Image.memory(
         bytes,
-        fit: BoxFit.cover,
+        fit: fit,
         width: double.infinity,
         height: double.infinity,
         cacheWidth: small ? 200 : null,
@@ -326,37 +314,103 @@ class _ItemPhotosState extends ConsumerState<ItemPhotos> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // First of all: how many there are, and where to add one.
+        if (_count > 0) ...[
+          _Strip(adding: _uploading, onAdd: _add, prints: _prints(page)),
+          const SizedBox(height: 34),
+        ],
         Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 440),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: _count == 0 ? _empty() : _polaroid(page),
+              child: _count == 0 ? _FirstPhoto(onAdd: _add) : _polaroid(page),
             ),
           ),
         ),
-        if (_count > 0) ...[
-          const SizedBox(height: 26),
-          Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520),
-              child: SizedBox(height: 84, child: _strip(page)),
-            ),
+        if (_count > 1) ...[
+          const SizedBox(height: 22),
+          Text(
+            'Hold and drag a small one to reorder.',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall,
           ),
-          if (_count > 1) ...[
-            const SizedBox(height: 8),
-            Text(
-              'Hold and drag to reorder. The first one is the cover.',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall,
-            ),
-          ],
         ],
       ],
     );
   }
 
-  Widget _empty() => _Polaroid(
+  Widget _polaroid(int page) {
+    final photo = _photos.elementAtOrNull(page);
+    return _Polaroid(
+      caption: _CaptionField(controller: _caption, onChanged: _writeCaption),
+      menu: photo == null
+          ? const _UploadingPill()
+          : _PhotoMenu(
+              onCover: page == 0 ? null : () => _makeCover(page),
+              onRemove: () => _remove(page),
+            ),
+      piled: _count > 1,
+      sticker: page == 0 ? const _CoverSticker() : null,
+      child: AspectRatio(
+        aspectRatio: _printRatio,
+        child: PhotoPages(
+          controller: _pages,
+          count: _count,
+          onChanged: (page) {
+            if (!_sliding) setState(() => _show(page));
+          },
+          builder: (_, index) => Semantics(
+            image: true,
+            label: 'Photo ${index + 1} of $_count',
+            child: _Whole(
+              photo: _image(index, fit: BoxFit.contain),
+              behind: _image(index, small: true),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _prints(int page) => ReorderableListView.builder(
+    scrollController: _thumbs,
+    scrollDirection: Axis.horizontal,
+    shrinkWrap: true,
+    buildDefaultDragHandles: false,
+    clipBehavior: Clip.none,
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    itemCount: _count,
+    onReorderItem: _move,
+    proxyDecorator: (child, _, _) => Material(type: MaterialType.transparency, child: child),
+    itemBuilder: (_, index) => ReorderableDelayedDragStartListener(
+      key: ValueKey(_keyOf(index)),
+      enabled: index < _photos.length,
+      index: index,
+      child: Padding(
+        padding: const EdgeInsets.only(right: 14),
+        child: _SmallPrint(
+          image: _image(index, small: true),
+          busy: index >= _photos.length,
+          label: 'Show photo ${index + 1}',
+          tilt: _tilts[index % 3],
+          chosen: index == page,
+          cover: index == 0,
+          onTap: () => setState(() => _show(index)),
+        ),
+      ),
+    ),
+  );
+}
+
+/// An empty print to put the first photo on.
+class _FirstPhoto extends StatelessWidget {
+  const _FirstPhoto({required this.onAdd});
+
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) => _Polaroid(
     caption: Padding(
       padding: const EdgeInsets.symmetric(vertical: 14),
       child: Text(
@@ -366,11 +420,11 @@ class _ItemPhotosState extends ConsumerState<ItemPhotos> {
       ),
     ),
     child: AspectRatio(
-      aspectRatio: 5 / 4,
+      aspectRatio: _printRatio,
       child: Material(
         color: AppTheme.butter,
         child: InkWell(
-          onTap: _add,
+          onTap: onAdd,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -387,105 +441,232 @@ class _ItemPhotosState extends ConsumerState<ItemPhotos> {
       ),
     ),
   );
+}
 
-  Widget _polaroid(int page) {
-    final photo = _photos.elementAtOrNull(page);
-    final ratio = photo?.aspectRatio.toDouble() ?? _upload?.aspectRatio ?? 1;
-    return _Polaroid(
-      caption: _CaptionField(controller: _caption, onChanged: _writeCaption),
-      menu: photo == null
-          ? const _UploadingPill()
-          : _PhotoMenu(
-              onCover: page == 0 ? null : () => _makeCover(page),
-              onRemove: () => _remove(page),
-            ),
-      piled: _count > 1,
-      sticker: page == 0 ? const _CoverSticker() : null,
-      // The print takes the shape of the photo it shows.
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(end: ratio.clamp(4 / 5, 4 / 3)),
-        duration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : const Duration(milliseconds: 250),
-        curve: Curves.easeOut,
-        builder: (_, ratio, pages) => AspectRatio(aspectRatio: ratio, child: pages),
-        child: PhotoPages(
-          controller: _pages,
-          count: _count,
-          onChanged: (page) {
-            if (!_sliding) setState(() => _show(page));
-          },
-          builder: (_, index) =>
-              Semantics(image: true, label: 'Photo ${index + 1} of $_count', child: _image(index)),
+/// The shape of the big print while photos are put in order.
+const _printRatio = 4 / 3;
+
+/// Small prints lie a little askew.
+const _tilts = [-2.0, 1.5, -1.0];
+
+/// All of a photo, whatever its shape; what's left of the print is filled with a blur of it.
+class _Whole extends StatelessWidget {
+  const _Whole({required this.photo, required this.behind});
+
+  final Widget photo;
+  final Widget behind;
+
+  @override
+  Widget build(BuildContext context) => ClipRect(
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        RepaintBoundary(
+          child: ImageFiltered(
+            imageFilter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+            // Larger than the print: the blur fades out past its edges.
+            child: Transform.scale(scale: 1.35, child: ExcludeSemantics(child: behind)),
+          ),
         ),
-      ),
-    );
+        photo,
+      ],
+    ),
+  );
+}
+
+/// The small prints, then "Add photo": right after the last one, and always in view however
+/// many there are.
+class _Strip extends StatelessWidget {
+  const _Strip({required this.prints, required this.onAdd, this.adding = false});
+
+  /// A list that scrolls sideways, as wide as what's in it.
+  final Widget prints;
+  final VoidCallback onAdd;
+  final bool adding;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 84,
+    child: Row(
+      children: [
+        Flexible(
+          child: ClipRect(clipper: const _StripClip(), child: prints),
+        ),
+        SizedBox(
+          // Three small ones and this fit side by side on a common phone.
+          width: 80,
+          height: 76,
+          child: DashedButton(
+            key: const Key('add-photo'),
+            radius: 14,
+            onTap: adding ? null : onAdd,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (adding)
+                  const SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                else
+                  const Icon(Icons.add_a_photo_outlined),
+                const SizedBox(height: 4),
+                Text(
+                  adding ? 'Uploading…' : 'Add photo',
+                  maxLines: 1,
+                  style: const TextStyle(fontSize: 13),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// The photos of an item that's still being added, in the same places: the small ones and
+/// "Add photo" on top, the picked one big. Only on the phone until the item is saved.
+class NewPhotos extends StatefulWidget {
+  const NewPhotos({
+    required this.photos,
+    required this.onAdd,
+    required this.onCover,
+    required this.onRemove,
+    super.key,
+  });
+
+  final List<Uint8List> photos;
+  final VoidCallback onAdd;
+  final ValueChanged<int> onCover;
+  final ValueChanged<int> onRemove;
+
+  @override
+  State<NewPhotos> createState() => _NewPhotosState();
+}
+
+class _NewPhotosState extends State<NewPhotos> {
+  final _pages = PageController();
+  final _thumbs = ScrollController();
+  late int _count = widget.photos.length;
+  int _page = 0;
+
+  @override
+  void didUpdateWidget(NewPhotos old) {
+    super.didUpdateWidget(old);
+    final count = widget.photos.length;
+    // The one just added is picked.
+    if (count > _count) _show(count - 1);
+    if (count < _count) _show(math.max(0, math.min(_page, count - 1)));
+    _count = count;
   }
 
-  Widget _strip(int page) => Row(
-    children: [
-      Expanded(
-        child: ClipRect(
-          clipper: const _StripClip(),
-          child: ReorderableListView.builder(
-            scrollController: _thumbs,
+  @override
+  void dispose() {
+    _pages.dispose();
+    _thumbs.dispose();
+    super.dispose();
+  }
+
+  void _show(int page) {
+    _page = page;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_pages.hasClients && _pages.page?.round() != page) _pages.jumpToPage(page);
+      if (!_thumbs.hasClients) return;
+      final strip = _thumbs.position;
+      _thumbs.jumpTo(
+        ((page + 0.5) * _SmallPrint.extent - strip.viewportDimension / 2).clamp(
+          0.0,
+          strip.maxScrollExtent,
+        ),
+      );
+    });
+  }
+
+  Widget _image(int index, {bool small = false, BoxFit fit = BoxFit.cover}) => Image.memory(
+    widget.photos[index],
+    fit: fit,
+    width: double.infinity,
+    height: double.infinity,
+    cacheWidth: small ? 200 : 1200,
+    gaplessPlayback: true,
+    errorBuilder: (_, _, _) => const ColoredBox(color: AppTheme.sand),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final count = widget.photos.length;
+    if (count == 0) return _FirstPhoto(onAdd: widget.onAdd);
+    final page = math.min(_page, count - 1);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Strip(
+          onAdd: widget.onAdd,
+          prints: ListView.builder(
+            controller: _thumbs,
             scrollDirection: Axis.horizontal,
-            buildDefaultDragHandles: false,
+            shrinkWrap: true,
             clipBehavior: Clip.none,
             padding: const EdgeInsets.symmetric(vertical: 4),
-            itemCount: _count,
-            onReorderItem: _move,
-            proxyDecorator: (child, _, _) =>
-                Material(type: MaterialType.transparency, child: child),
-            itemBuilder: (_, index) => ReorderableDelayedDragStartListener(
-              key: ValueKey(_keyOf(index)),
-              enabled: index < _photos.length,
-              index: index,
-              child: Padding(
-                padding: const EdgeInsets.only(right: 14),
-                child: _SmallPrint(
-                  image: _image(index, small: true),
-                  busy: index >= _photos.length,
-                  label: 'Show photo ${index + 1}',
-                  tilt: const [-2.0, 1.5, -1.0][index % 3],
-                  chosen: index == page,
-                  cover: index == 0,
-                  onTap: () => setState(() => _show(index)),
+            itemCount: count,
+            itemBuilder: (_, index) => Padding(
+              padding: const EdgeInsets.only(right: 14),
+              child: _SmallPrint(
+                image: _image(index, small: true),
+                busy: false,
+                label: 'Show photo ${index + 1}',
+                tilt: _tilts[index % 3],
+                chosen: index == page,
+                cover: index == 0,
+                onTap: () => setState(() => _show(index)),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 34),
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: _Polaroid(
+                piled: count > 1,
+                caption: const SizedBox(height: 30),
+                sticker: page == 0 ? const _CoverSticker() : null,
+                menu: _PhotoMenu(
+                  onCover: page == 0
+                      ? null
+                      : () {
+                          setState(() => _show(0)); // it goes to the front
+                          widget.onCover(page);
+                        },
+                  onRemove: () => widget.onRemove(page),
+                ),
+                child: AspectRatio(
+                  aspectRatio: _printRatio,
+                  child: PhotoPages(
+                    controller: _pages,
+                    count: count,
+                    onChanged: (page) => setState(() => _show(page)),
+                    builder: (_, index) => Semantics(
+                      image: true,
+                      label: 'Photo ${index + 1} of $count',
+                      child: _Whole(
+                        photo: _image(index, fit: BoxFit.contain),
+                        behind: _image(index, small: true),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      ),
-      const SizedBox(width: 10),
-      SizedBox(
-        width: 92,
-        height: 76,
-        child: DashedButton(
-          radius: 14,
-          onTap: _uploading ? null : _add,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (_uploading)
-                const SizedBox.square(
-                  dimension: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              else
-                const Icon(Icons.add_a_photo_outlined),
-              const SizedBox(height: 4),
-              Text(
-                _uploading ? 'Uploading…' : 'Add photo',
-                maxLines: 1,
-                style: const TextStyle(fontSize: 13),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }
 
 /// Photos to look at, as the same prints: a strip of small ones, so it's clear at once how
@@ -642,7 +823,7 @@ class _PhotoPrintsState extends State<PhotoPrints> {
                   ),
                   busy: false,
                   label: 'Show photo ${index + 1}',
-                  tilt: const [-2.0, 1.5, -1.0][index % 3],
+                  tilt: _tilts[index % 3],
                   chosen: index == page,
                   cover: index == 0,
                   onTap: () => _show(index),

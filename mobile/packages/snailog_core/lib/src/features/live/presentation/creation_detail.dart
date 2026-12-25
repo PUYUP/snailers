@@ -85,22 +85,6 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
       ])
         if (count > 0) '$count $one${count == 1 || one == 'private' ? '' : 's'}',
     ].join(', ');
-    final (title, body) = switch (_steps[_at]) {
-      // The small prints on top say it: there are photos, and this many.
-      ItemStep.photos => (null, ''),
-      ItemStep.materials => (
-        'What went into it?',
-        madeOf.isEmpty ? 'No materials listed.' : madeOf,
-      ),
-      _ => (
-        'About it',
-        switch (item.publishedAt) {
-          null => 'Not published yet.',
-          final at =>
-            'Shared on ${MaterialLocalizations.of(context).formatShortDate(at.toLocal())}',
-        },
-      ),
-    };
     return Scaffold(
       appBar: itemBar(
         context,
@@ -141,8 +125,6 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
                 photoLabel: 'Photos',
                 onPhoto: () => _goTo(0),
               ),
-              title: title,
-              body: body,
               children: switch (_steps[_at]) {
                 ItemStep.photos => [
                   PhotoPrints(
@@ -192,6 +174,12 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
     final theme = Theme.of(context);
     final hidden = _item.hiddenMaterials;
     return [
+      if (used.isEmpty && hidden == 0)
+        Text(
+          'No materials listed.',
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+        ),
       if (used.isNotEmpty)
         StickerGrid(
           cards: [
@@ -229,6 +217,11 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
   List<Widget> _about(BuildContext context) {
     final theme = Theme.of(context);
     final author = _item.author;
+    final shared = [
+      if (author.handle case final handle?) '@$handle',
+      if (_item.publishedAt case final at?)
+        MaterialLocalizations.of(context).formatShortDate(at.toLocal()),
+    ].join(' · ');
     return [
       TapedSheet(
         tape: const Color(0xFFA08BE0),
@@ -295,8 +288,7 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(author.name, style: theme.textTheme.titleMedium),
-                    if (author.handle case final handle?)
-                      Text('@$handle', style: theme.textTheme.bodySmall),
+                    if (shared.isNotEmpty) Text(shared, style: theme.textTheme.bodySmall),
                   ],
                 ),
               ),

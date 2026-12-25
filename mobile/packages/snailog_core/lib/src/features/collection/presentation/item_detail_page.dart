@@ -118,28 +118,6 @@ class _ItemViewState extends ConsumerState<_ItemView> {
     // Once bought it has more steps than it had on the wishlist.
     final at = math.min(_at, steps.length - 1);
     final tool = item.kind == KindEnum.durable;
-    final (title, body) = switch (steps[at]) {
-      ItemStep.usedIn => ('What did it go into?', 'Tap a creation to open it.'),
-      ItemStep.purchase => (
-        'Where is it from?',
-        item.lots.isEmpty ? 'No purchases recorded yet.' : 'Tap a receipt to change it.',
-      ),
-      ItemStep.photos => ('Its photos', 'The first one is the cover.'),
-      _ => (
-        wanted
-            ? 'Got it yet?'
-            : tool
-            ? 'How often is it used?'
-            : 'How much is left?',
-        item.status == StatusEnum.active && !item.archived
-            ? (tool ? 'Counted from your creations.' : 'Counted from what you bought and used.')
-            : [
-                item.kind.label,
-                if (item.status != StatusEnum.active) item.status.label,
-                if (item.archived) 'Archived',
-              ].join(' · '),
-      ),
-    };
     return SavablePage(
       appBar: itemBar(
         context,
@@ -185,8 +163,6 @@ class _ItemViewState extends ConsumerState<_ItemView> {
             photoLabel: 'Photos',
             onPhoto: () => _goTo(steps.indexOf(ItemStep.photos)),
           ),
-          title: title,
-          body: body,
           children: switch (steps[at]) {
             ItemStep.usedIn => [UsedInSection(item: item, titled: false)],
             ItemStep.purchase => [Receipts(item: item)],
@@ -239,7 +215,7 @@ class _ItemViewState extends ConsumerState<_ItemView> {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  item.timesUsed == 1 ? 'time so far' : 'times so far',
+                  item.timesUsed == 1 ? 'time used' : 'times used',
                   style: theme.textTheme.titleMedium,
                 ),
               ),

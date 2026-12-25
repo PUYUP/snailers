@@ -209,19 +209,6 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     final item = widget.item;
     final step = _steps[_at];
     final note = _creation ? _madeOf() : stockNote(item, _status);
-    final (title, body) = switch (step) {
-      ItemStep.basics => (
-        _creation ? 'What did you make?' : 'What is it?',
-        'Change what you like, then save.',
-      ),
-      ItemStep.materials => ('What went into it?', 'Materials are taken from your stock.'),
-      ItemStep.photos => ('Its photos', 'The first one is the cover.'),
-      ItemStep.sharing => ('Who can see it?', 'You can change this any time.'),
-      _ => (
-        'Where is it from?',
-        item.lots.isEmpty ? 'No purchases recorded yet.' : 'Tap a receipt to change it.',
-      ),
-    };
     return StepBody(
       steps: _steps,
       current: _at,
@@ -246,8 +233,6 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
           onPhoto: () => _goTo(_steps.indexOf(ItemStep.photos)),
         ),
       ),
-      title: title,
-      body: body,
       children: switch (step) {
         ItemStep.basics => [
           _words(),

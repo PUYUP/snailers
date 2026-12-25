@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:snailog_core/src/features/collection/presentation/item_steps.dart';
 import 'package:snailog_core/src/features/feed/application/feed_providers.dart';
 import 'package:snailog_core/src/features/feed/presentation/activity_list.dart';
 import 'package:snailog_core/src/features/feed/presentation/feed_card.dart';
@@ -158,17 +159,16 @@ void main() {
 
     await tester.tap(find.byTooltip('Materials'));
     await tester.pumpAndSettle();
-    expect(find.text('1 material, 2 tools, 1 private'), findsOneWidget);
     expect(find.text('Gold washi'), findsOneWidget); // used twice, one card
     expect(find.text('2 × Stars, 1 × Moons'), findsOneWidget);
     expect(find.text('×3'), findsOneWidget);
     expect(find.text('Gel pen'), findsOneWidget);
     expect(find.text('One more is kept private by the maker.'), findsOneWidget);
 
-    await tester.fling(find.text('What went into it?'), const Offset(-200, 0), 800);
+    await tester.fling(find.byType(HangingLabel), const Offset(-200, 0), 800);
     await tester.pumpAndSettle();
     expect(find.text('Cats everywhere'), findsOneWidget);
-    expect(find.text('@budi'), findsOneWidget);
+    expect(find.textContaining('@budi · '), findsOneWidget); // and when it was shared
     expect(find.byIcon(Icons.favorite_border), findsOneWidget); // on every step
   });
 

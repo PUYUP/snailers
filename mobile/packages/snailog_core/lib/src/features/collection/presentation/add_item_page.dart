@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,15 +16,13 @@ import '../../../ui/washi.dart';
 import '../../auth/presentation/auth_ui.dart';
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
-import 'item_photos.dart' show photoPickerProvider;
+import 'item_photos.dart' show NewPhotos, photoPickerProvider;
 import 'item_steps.dart';
 import 'labels.dart';
 import 'material_picker.dart';
 import 'paper_fields.dart';
 import 'purchase_fields.dart';
 import 'savable_page.dart';
-
-double _turn(double degrees) => degrees * math.pi / 180;
 
 typedef _NewPhoto = ({XFile file, Uint8List bytes});
 
@@ -319,25 +316,6 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
 
   Widget _body(BuildContext context) {
     final theme = Theme.of(context);
-    final (title, body) = switch (_step) {
-      ItemStep.basics when _creation => (
-        'What did you make?',
-        'Give it a name; the rest can wait.',
-      ),
-      ItemStep.basics => (
-        'What is it?',
-        widget.wishlist
-            ? 'Something you want to get. Record the purchase when you do.'
-            : 'So you can find it again later.',
-      ),
-      ItemStep.purchase => ('Where is it from?', 'Optional: skip it and record a purchase later.'),
-      ItemStep.materials => (
-        'What went into it?',
-        'Optional. Materials are taken from your stock.',
-      ),
-      ItemStep.photos => ('Add photos', 'Optional. The first one becomes the cover.'),
-      _ => ('Who can see it?', 'You can change this any time.'),
-    };
     return StepBody(
       steps: _steps,
       current: _at,
@@ -367,8 +345,6 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
         photoLabel: _photos.isEmpty ? 'Add a photo' : 'Add another photo',
         onPhoto: _addPhoto,
       ),
-      title: title,
-      body: body,
       children: switch (_step) {
         ItemStep.basics => _basics(theme),
         ItemStep.purchase => [
@@ -377,7 +353,14 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
           ),
         ],
         ItemStep.materials => _madeWith(theme),
-        ItemStep.photos => [_prints()],
+        ItemStep.photos => [
+          NewPhotos(
+            photos: [for (final photo in _photos) photo.bytes],
+            onAdd: _addPhoto,
+            onCover: _makeCover,
+            onRemove: (index) => setState(() => _photos.removeAt(index)),
+          ),
+        ],
         _ => [
           TapedSheet(
             tape: const Color(0xFF8DB36B),
@@ -577,172 +560,4 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
       ],
     ),
   );
-
-  static const _tapes = [
-    (Color(0xFFF2937E), WashiPattern.stripes),
-    (Color(0xFF6FAFB8), WashiPattern.gingham),
-    (Color(0xFFF5B63F), WashiPattern.zigzag),
-    (Color(0xFFE5766F), WashiPattern.hearts),
-  ];
-
-  Widget _prints() => LayoutBuilder(
-    builder: (context, box) {
-      final width = (box.maxWidth - 20) / 2;
-      return Wrap(
-        spacing: 20,
-        runSpacing: 30,
-        children: [
-          for (final (index, photo) in _photos.indexed)
-            _DroppedPrint(
-              key: ObjectKey(photo.bytes),
-              width: width,
-              bytes: photo.bytes,
-              tilt: const [-2.5, 2.0, 1.5, -1.5][index % 4],
-              tape: _tapes[index % _tapes.length],
-              cover: index == 0,
-              onCover: () => _makeCover(index),
-              onRemove: () => setState(() => _photos.removeAt(index)),
-            ),
-          SizedBox(
-            width: _photos.isEmpty ? box.maxWidth : width,
-            height: _photos.isEmpty ? 200 : width * 1.2,
-            child: DashedButton(
-              key: const Key('add-photo'),
-              onTap: _addPhoto,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.add_a_photo_outlined, size: _photos.isEmpty ? 44 : 30),
-                  const SizedBox(height: 10),
-                  Text(_photos.isEmpty ? 'Add a photo' : 'Another one'),
-                ],
-              ),
-            ),
-          ),
-        ],
-      );
-    },
-  );
-}
-
-/// A photo that has just been dropped on the page and taped down.
-class _DroppedPrint extends StatelessWidget {
-  const _DroppedPrint({
-    required this.width,
-    required this.bytes,
-    required this.tilt,
-    required this.tape,
-    required this.cover,
-    required this.onCover,
-    required this.onRemove,
-    super.key,
-  });
-
-  final double width;
-  final Uint8List bytes;
-  final double tilt;
-  final (Color, WashiPattern) tape;
-  final bool cover;
-  final VoidCallback onCover;
-  final VoidCallback onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: MediaQuery.disableAnimationsOf(context)
-          ? Duration.zero
-          : const Duration(milliseconds: 420),
-      curve: Curves.easeOutBack,
-      builder: (_, t, print) => Opacity(
-        opacity: t.clamp(0, 1),
-        child: Transform.rotate(
-          angle: _turn(tilt + (1 - t) * 12),
-          child: Transform.scale(scale: 1.35 - 0.35 * t, child: print),
-        ),
-      ),
-      child: SizedBox(
-        width: width,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
-              decoration: BoxDecoration(
-                color: colors.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(6),
-                boxShadow: paperShadow,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AspectRatio(
-                    aspectRatio: 1,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(3),
-                      child: Image.memory(
-                        bytes,
-                        fit: BoxFit.cover,
-                        cacheWidth: 500,
-                        errorBuilder: (_, _, _) => const ColoredBox(color: AppTheme.sand),
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    height: 40,
-                    child: cover
-                        ? Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.star_rounded, size: 18, color: colors.primary),
-                              const SizedBox(width: 4),
-                              Text('Cover', style: theme.textTheme.titleSmall),
-                            ],
-                          )
-                        : TextButton(
-                            onPressed: onCover,
-                            style: TextButton.styleFrom(
-                              padding: EdgeInsets.zero,
-                              textStyle: theme.textTheme.labelSmall?.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            child: const FittedBox(child: Text('Make it the cover')),
-                          ),
-                  ),
-                ],
-              ),
-            ),
-            Positioned(
-              top: -10,
-              left: 0,
-              right: 0,
-              child: IgnorePointer(
-                child: Center(
-                  child: WashiTape(color: tape.$1, pattern: tape.$2, width: 70, height: 20),
-                ),
-              ),
-            ),
-            Positioned(
-              top: -12,
-              right: -12,
-              child: IconButton(
-                tooltip: 'Remove photo',
-                style: IconButton.styleFrom(
-                  backgroundColor: colors.onSurface,
-                  foregroundColor: colors.surface,
-                  minimumSize: const Size.square(34),
-                  padding: EdgeInsets.zero,
-                ),
-                icon: const Icon(Icons.close_rounded, size: 18),
-                onPressed: onRemove,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

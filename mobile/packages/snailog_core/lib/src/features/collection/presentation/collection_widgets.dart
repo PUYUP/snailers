@@ -20,6 +20,7 @@ class ItemThumb extends StatelessWidget {
     required this.kind,
     this.iconSize = 28,
     this.radius = 14,
+    this.fit = BoxFit.cover,
     super.key,
   });
 
@@ -27,6 +28,7 @@ class ItemThumb extends StatelessWidget {
   final KindEnum kind;
   final double iconSize;
   final double radius;
+  final BoxFit fit;
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +45,7 @@ class ItemThumb extends StatelessWidget {
           ? placeholder
           : Image.network(
               url,
-              fit: BoxFit.cover,
+              fit: fit,
               errorBuilder: (_, _, _) => placeholder,
               frameBuilder: (_, child, frame, sync) =>
                   sync || frame != null ? child : ColoredBox(color: kind.tint),
