@@ -88,7 +88,7 @@ putus-putus di momen lain).
   kotak membuka daftarnya, memilih satu membawanya ke panggung. Pembuat punya ikon pensil ke halaman
   kelola, orang lain menu ⋯.
 - **Halaman karya yang tidak dibuat live** (`creation_detail.dart`): gaya langkah seperti detail
-  material dan tool: **Photos** (cetakan foto + caption), **Materials** (kartu stiker per bahan/alat),
+  material dan tool: **Photos** (deretan foto kecil di atas, lalu cetakan besar + caption), **Materials** (kartu stiker per bahan/alat),
   **About** (catatan, hashtag, pembuat). Like/collect/link ada di bawah pada semua langkah. Cap
   Public/Private dan tombol Edit hanya untuk pembuatnya; foto sensitif buram sampai diketuk.
   `creation_page.dart` memilih satu dari dua gaya ini.
@@ -99,6 +99,8 @@ putus-putus di momen lain).
   yang dipakai); geser atau ‹ › untuk pindah, ketuk penanda di garis waktu. Momen baru masuk
   sendiri bila sedang di momen terbaru; bila sedang melihat yang lama, muncul **Back to live · N
   newer**.
+- **Keyboard terbuka** (Text, cari Material): panggung memakai semua ruang di atas keyboard; status dan
+  garis waktu kembali setelah keyboard ditutup atau catatan terkirim.
 - **Pembuat**: panggung jadi kanvas dengan mode melayang di dalam bingkai (`live_maker.dart`):
   **Camera** (foto otomatis tiap 30 s/1/2/5 menit, langsung terkirim, Pause, ambil sekarang,
   layar tetap menyala; tanpa kamera: pilih foto), **Text** (catatan besar, tidak sampai ke tepi

@@ -85,16 +85,9 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
       ])
         if (count > 0) '$count $one${count == 1 || one == 'private' ? '' : 's'}',
     ].join(', ');
-    final photos = item.photos.length;
     final (title, body) = switch (_steps[_at]) {
-      ItemStep.photos => (
-        'How it turned out',
-        switch (photos) {
-          0 => 'No photos yet.',
-          1 => '1 photo',
-          _ => '$photos photos',
-        },
-      ),
+      // The small prints on top say it: there are photos, and this many.
+      ItemStep.photos => (null, ''),
       ItemStep.materials => (
         'What went into it?',
         madeOf.isEmpty ? 'No materials listed.' : madeOf,

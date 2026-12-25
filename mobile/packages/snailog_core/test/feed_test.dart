@@ -125,12 +125,27 @@ void main() {
           'aspect_ratio': 1,
           'caption': 'Finished at last',
         },
+        {
+          'image': 'https://x.test/2.jpg',
+          'thumbnail': 'https://x.test/2.t',
+          'aspect_ratio': 1,
+          'caption': 'The back',
+        },
       ],
     });
     when(() => api.feedRetrieve(id: item.id)).thenAnswer((_) async => item);
     await pump(tester, api, CreationPage(creationId: item.id));
 
     expect(find.text('Finished at last'), findsOneWidget);
+    // The small prints come first: how many there are is clear at once.
+    final small = find.bySemanticsLabel('Show photo 2');
+    expect(
+      tester.getBottomLeft(small).dy,
+      lessThan(tester.getTopLeft(find.bySemanticsLabel('Photo 1 of 2')).dy),
+    );
+    await tester.tap(small);
+    await tester.pumpAndSettle();
+    expect(find.text('The back'), findsOneWidget);
     expect(find.text('Timeline'), findsNothing); // it wasn't made live
     expect(find.byTooltip('Edit'), findsNothing); // not mine
     expect(find.text('by Budi'), findsOneWidget);

@@ -97,9 +97,9 @@ class StepBody extends StatelessWidget {
     required this.onGoTo,
     required this.onNext,
     required this.label,
-    required this.title,
-    required this.body,
     required this.children,
+    this.title,
+    this.body = '',
     this.anyOrder = false,
     this.controller,
     this.bottom = 32,
@@ -116,7 +116,9 @@ class StepBody extends StatelessWidget {
   /// Null on the last step.
   final VoidCallback? onNext;
   final Widget label;
-  final String title;
+
+  /// Null when what's shown speaks for itself.
+  final String? title;
   final String body;
   final List<Widget> children;
 
@@ -179,15 +181,17 @@ class StepBody extends StatelessWidget {
               key: ValueKey(current),
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(title, style: theme.textTheme.headlineMedium),
-                const SizedBox(height: 4),
-                Text(
-                  body,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+                if (title case final title?) ...[
+                  Text(title, style: theme.textTheme.headlineMedium),
+                  const SizedBox(height: 4),
+                  Text(
+                    body,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 32),
+                  const SizedBox(height: 32),
+                ],
                 ...children,
               ],
             ),

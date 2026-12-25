@@ -64,15 +64,17 @@ class _LiveSessionPageState extends ConsumerState<LiveSessionPage> {
     final finished = session.value?.finished ?? false;
     final card = finished ? ref.watch(feedItemProvider(session.value!.creationId)).value : null;
     return switch (session) {
+      AsyncData(:final value) when value.mine && value.isLive => _MakerView(
+        session: value,
+        watching: watching ?? value.watching,
+      ),
       AsyncData(:final value) => Scaffold(
-        body: value.mine && value.isLive
-            ? _MakerView(session: value, watching: watching ?? value.watching)
-            : CreationViewer(
-                session: value,
-                watching: watching ?? value.watching,
-                momentId: widget.momentId,
-                card: card,
-              ),
+        body: CreationViewer(
+          session: value,
+          watching: watching ?? value.watching,
+          momentId: widget.momentId,
+          card: card,
+        ),
       ),
       _ => Scaffold(
         appBar: AppBar(),
@@ -173,14 +175,20 @@ class _MakerViewState extends ConsumerState<_MakerView> {
     ];
     final lastPhoto = photos.lastOrNull;
     final panelTop = top + 52;
-    return StageLayout(
+    // The camera has nothing to type in: a keyboard is the status dialog's, over the page.
+    final types = _mode != MakerMode.camera;
+    // Writing takes all the room above the keyboard; what's below the stage waits.
+    final typing = types && MediaQuery.viewInsetsOf(context).bottom > 0;
+    final layout = StageLayout(
       // One height for every mode (the camera's), so switching never moves what's below;
       // the timeline under it takes the rest of the screen.
-      stageHeight: (width, height) => makerStageHeight(
-        width: width,
-        maxHeight: height - _belowAtLeast - MediaQuery.paddingOf(context).bottom,
-        top: panelTop,
-      ),
+      stageHeight: (width, height) => typing
+          ? height
+          : makerStageHeight(
+              width: width,
+              maxHeight: height - _belowAtLeast - MediaQuery.paddingOf(context).bottom,
+              top: panelTop,
+            ),
       stage: Stack(
         fit: StackFit.expand,
         children: [
@@ -223,31 +231,34 @@ class _MakerViewState extends ConsumerState<_MakerView> {
         ],
       ),
       below: [
-        LastActionBar(
-          session: session,
-          // The list opens on what the stage is making now.
-          tab: switch (_mode) {
-            MakerMode.camera => MomentKind.photo,
-            MakerMode.text => MomentKind.note,
-            MakerMode.material => MomentKind.material,
-          },
-        ),
-        const SizedBox(height: 10),
-        NowCard(
-          status: session.status,
-          heading: 'Your status · shown to everyone watching',
-          onEdit: _status,
-        ),
-        const SizedBox(height: 10),
-        Expanded(
-          child: TimelineCard(
+        if (!typing) ...[
+          LastActionBar(
             session: session,
-            selected: session.timeline.isEmpty ? null : session.timeline.length - 1,
-            fill: true,
+            // The list opens on what the stage is making now.
+            tab: switch (_mode) {
+              MakerMode.camera => MomentKind.photo,
+              MakerMode.text => MomentKind.note,
+              MakerMode.material => MomentKind.material,
+            },
           ),
-        ),
+          const SizedBox(height: 10),
+          NowCard(
+            status: session.status,
+            heading: 'Your status · shown to everyone watching',
+            onEdit: _status,
+          ),
+          const SizedBox(height: 10),
+          Expanded(
+            child: TimelineCard(
+              session: session,
+              selected: session.timeline.isEmpty ? null : session.timeline.length - 1,
+              fill: true,
+            ),
+          ),
+        ],
       ],
     );
+    return Scaffold(resizeToAvoidBottomInset: types, body: layout);
   }
 }
 

@@ -554,6 +554,7 @@ class _TextPanelState extends ConsumerState<TextPanel> {
     setState(() => _busy = false);
     if (ok) {
       _note.clear();
+      _focus.unfocus(); // the timeline is back, the note on it
       setState(() => _spoken = false);
     }
   }

@@ -318,6 +318,33 @@ void main() {
         .called(1);
   });
 
+  testWidgets('the keyboard leaves all the room above it to the note', (tester) async {
+    final api = fakeLive();
+    when(() => api.liveRetrieve(id: sessionId))
+        .thenAnswer((_) async => LiveSessionDetail.fromJson(sessionJson(mine: true)));
+    await pump(tester, api, const LiveSessionPage(sessionId: sessionId));
+    await tester.pumpAndSettle();
+    // An 800 high phone, its keyboard taking 300.
+    tester.view
+      ..physicalSize = const Size(360 * 3, 800 * 3)
+      ..viewInsets = const FakeViewPadding(bottom: 300 * 3);
+    await tester.pumpAndSettle();
+    expect(find.text('Timeline'), findsOneWidget); // nothing to type in with the camera
+
+    await tester.tap(find.byTooltip('Text'));
+    await tester.pumpAndSettle();
+    final note = find.byKey(const Key('live-note'));
+    expect(find.text('Timeline'), findsNothing);
+    expect(tester.getSize(note).height, greaterThan(250));
+    expect(tester.getBottomLeft(find.text('Post note')).dy, lessThan(500));
+
+    await tester.enterText(note, 'Cutting paper');
+    tester.view.resetViewInsets(); // put away
+    await tester.pumpAndSettle();
+    expect(find.text('Timeline'), findsOneWidget);
+    expect(find.text('Cutting paper'), findsOneWidget); // still there
+  });
+
   testWidgets('a note can be spoken, corrected, then posted', (tester) async {
     final api = fakeLive();
     when(() => api.liveRetrieve(id: sessionId))

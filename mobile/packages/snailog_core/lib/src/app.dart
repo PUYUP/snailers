@@ -39,13 +39,19 @@ class _SnailogAppState extends ConsumerState<SnailogApp> {
       darkTheme: AppTheme.dark(),
       routerConfig: ref.watch(routerProvider),
       // Every page knows the app's hobby: lists, names and new items follow it.
-      // Pages without a top bar still get status bar icons that show on the page.
-      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-        value: Theme.of(context).brightness == Brightness.dark
-            ? SystemUiOverlayStyle.light
-            : SystemUiOverlayStyle.dark,
-        child: ModuleScope(hobby: hobby, child: child!),
-      ),
+      // The phone's own bars take the colour of the page, also where there's no top bar.
+      builder: (context, child) {
+        final theme = Theme.of(context);
+        final dark = theme.brightness == Brightness.dark;
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(
+            statusBarColor: Colors.transparent,
+            systemNavigationBarColor: theme.scaffoldBackgroundColor,
+            systemNavigationBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+          ),
+          child: ModuleScope(hobby: hobby, child: child!),
+        );
+      },
     );
   }
 }

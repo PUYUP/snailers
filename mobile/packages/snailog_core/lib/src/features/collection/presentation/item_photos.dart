@@ -488,8 +488,8 @@ class _ItemPhotosState extends ConsumerState<ItemPhotos> {
   );
 }
 
-/// Photos to look at, as the same prints: a taped polaroid with its caption, over a strip
-/// of small ones.
+/// Photos to look at, as the same prints: a strip of small ones, so it's clear at once how
+/// many there are, over a taped polaroid with its caption.
 class PhotoPrints extends StatefulWidget {
   const PhotoPrints({
     required this.photos,
@@ -512,11 +512,13 @@ class PhotoPrints extends StatefulWidget {
 
 class _PhotoPrintsState extends State<PhotoPrints> {
   final _pages = PageController();
+  final _strip = ScrollController();
   int _page = 0;
 
   @override
   void dispose() {
     _pages.dispose();
+    _strip.dispose();
     super.dispose();
   }
 
@@ -524,6 +526,21 @@ class _PhotoPrintsState extends State<PhotoPrints> {
     setState(() => _page = page);
     // Straight there: the ones in between aren't picked.
     _pages.jumpToPage(page);
+  }
+
+  /// Swiped to: its small print comes into view.
+  void _onPage(int page) {
+    setState(() => _page = page);
+    if (!_strip.hasClients) return;
+    final strip = _strip.position;
+    final to = ((page + 0.5) * _SmallPrint.extent - strip.viewportDimension / 2).clamp(
+      0.0,
+      strip.maxScrollExtent,
+    );
+    if (MediaQuery.disableAnimationsOf(context)) return _strip.jumpTo(to);
+    unawaited(
+      _strip.animateTo(to, duration: const Duration(milliseconds: 250), curve: Curves.easeOut),
+    );
   }
 
   Widget _blur(Widget child) => ImageFiltered(
@@ -572,7 +589,7 @@ class _PhotoPrintsState extends State<PhotoPrints> {
                 : PhotoPages(
                     controller: _pages,
                     count: photos.length,
-                    onChanged: (page) => setState(() => _page = page),
+                    onChanged: _onPage,
                     builder: (_, index) => Semantics(
                       image: true,
                       label: 'Photo ${index + 1} of ${photos.length}',
@@ -603,17 +620,11 @@ class _PhotoPrintsState extends State<PhotoPrints> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 440),
-            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: print),
-          ),
-        ),
         if (photos.length > 1) ...[
-          const SizedBox(height: 26),
           SizedBox(
             height: 84,
             child: ListView.builder(
+              controller: _strip,
               scrollDirection: Axis.horizontal,
               clipBehavior: Clip.none,
               padding: const EdgeInsets.symmetric(vertical: 4),
@@ -639,7 +650,14 @@ class _PhotoPrintsState extends State<PhotoPrints> {
               ),
             ),
           ),
+          const SizedBox(height: 34),
         ],
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: print),
+          ),
+        ),
       ],
     );
   }
