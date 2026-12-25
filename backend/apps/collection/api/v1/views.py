@@ -26,6 +26,7 @@ from apps.collection.api.v1.serializers import (
     ItemDetailSerializer,
     ItemEventSerializer,
     ItemPartSerializer,
+    ItemRefSerializer,
     ItemSerializer,
     ItemUpdateSerializer,
     LotCreateSerializer,
@@ -290,8 +291,16 @@ class ItemViewSet(
         serializer_class=ItemEventSerializer,
     )
     def history(self, request: Request, pk: str) -> Response:
-        return self._paginated(
-            ItemEvent.objects.filter(item=self.get_object()), ItemEventSerializer
+        events: QuerySet[Any] = ItemEvent.objects.filter(item=self.get_object())
+        page: list[Any] = self.paginate_queryset(events) or []
+        context = self.get_serializer_context()
+        others = Item.objects.filter(
+            owner=_me(request), id__in={e.other_item_id for e in page if e.other_item_id}
+        ).prefetch_related("photos")
+        refs = ItemRefSerializer(others, many=True, context=context).data
+        covers = {ref["id"]: ref["thumbnail"] for ref in refs}
+        return self.get_paginated_response(
+            ItemEventSerializer(page, many=True, context={**context, "covers": covers}).data
         )
 
     @extend_schema(summary="Where this item was used", responses=UsageSerializer(many=True))

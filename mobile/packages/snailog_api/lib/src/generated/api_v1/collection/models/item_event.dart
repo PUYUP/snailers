@@ -22,6 +22,9 @@ class ItemEvent {
     /// * `taken_down` - Taken Down
     required this.type,
     required this.payload,
+
+    /// Signed URL of the cover, as it is now, of the creation or material the event mentions; null without one.
+    required this.thumbnail,
     required this.occurredAt,
     required this.recordedAt,
     this.additionalProperties = const {},
@@ -31,10 +34,14 @@ class ItemEvent {
     if (!json.containsKey("payload")) {
       throw ArgumentError("Missing required property: payload");
     }
+    if (!json.containsKey("thumbnail")) {
+      throw ArgumentError("Missing required property: thumbnail");
+    }
     return ItemEvent(
       id: json["id"] as String,
       type: TypeEnum.fromJson(json["type"]),
       payload: json["payload"],
+      thumbnail: json["thumbnail"] as String?,
       occurredAt: DateTime.parse(json["occurred_at"] as String).toUtc(),
       recordedAt: DateTime.parse(json["recorded_at"] as String).toUtc(),
       additionalProperties: {
@@ -64,11 +71,21 @@ class ItemEvent {
 
   final Object? payload;
 
+  /// Signed URL of the cover, as it is now, of the creation or material the event mentions; null without one.
+  final String? thumbnail;
+
   final DateTime occurredAt;
 
   final DateTime recordedAt;
 
-  static const _knownKeys = <String>{"id", "type", "payload", "occurred_at", "recorded_at"};
+  static const _knownKeys = <String>{
+    "id",
+    "type",
+    "payload",
+    "thumbnail",
+    "occurred_at",
+    "recorded_at",
+  };
 
   final Map<String, Object?> additionalProperties;
 
@@ -78,6 +95,7 @@ class ItemEvent {
     "id": this.id,
     "type": this.type.toJson(),
     "payload": this.payload,
+    "thumbnail": this.thumbnail,
     "occurred_at": this.occurredAt.toUtc().toIso8601String(),
     "recorded_at": this.recordedAt.toUtc().toIso8601String(),
   };

@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:snailog_core/src/features/collection/application/collection_providers.dart';
 import 'package:snailog_core/src/features/collection/presentation/collection_widgets.dart';
+import 'package:snailog_core/src/features/collection/presentation/history_page.dart';
 import 'package:snailog_core/src/features/collection/presentation/item_detail_page.dart';
 import 'package:snailog_core/src/features/collection/presentation/item_form_page.dart';
 import 'package:snailog_core/src/features/collection/presentation/item_photos.dart';
@@ -1163,6 +1164,145 @@ void main() {
     });
   });
 
+  group('history', () {
+    var made = 0;
+    Map<String, Object?> eventJson(String type, Map<String, Object?> payload, String at) => {
+      'id': '01900000-0000-7000-8000-${(++made).toString().padLeft(12, '0')}',
+      'type': type,
+      'payload': payload,
+      'thumbnail': null,
+      'occurred_at': at,
+      'recorded_at': at,
+    };
+    Map<String, Object?> used(String id, String name, String at) => eventJson('used', {
+      'part': 'Cat',
+      'quantity': 2,
+      'creation': {'id': id, 'name': name},
+    }, at);
+
+    Future<GoRouter> open(WidgetTester tester, List<Map<String, Object?>> events) async {
+      final api = emptyCollection();
+      when(() => api.collectionItemsRetrieve(id: sheetId)).thenAnswer(
+        (_) async => ItemDetail.fromJson({
+          ...sheet,
+          'lots': <Object>[],
+          'photos': <Object>[],
+          'times_used': 3,
+          'live_session_id': null,
+        }),
+      );
+      when(
+        () => api.collectionItemsHistoryList(
+          id: sheetId,
+          cursor: any(named: 'cursor'),
+          pageSize: any(named: 'pageSize'),
+        ),
+      ).thenAnswer(
+        (_) async => PaginatedItemEventList(
+          next: null,
+          previous: null,
+          results: events.map(ItemEvent.fromJson).toList(),
+        ),
+      );
+      tester.view
+        ..physicalSize = const Size(1206, 2622)
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => const HistoryPage(itemId: sheetId),
+          ),
+          GoRoute(path: '/items/:id', builder: (_, state) => Text('at ${state.uri.path}')),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [collectionApiProvider.overrideWithValue(api)],
+          child: MaterialApp.router(theme: AppTheme.light(), routerConfig: router),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return router;
+    }
+
+    List<Map<String, Object?>> story() => [
+      used(journalId, 'Tuesday night', '2024-11-20T08:00:00Z'),
+      used('01900000-0000-7000-8000-000000000003', 'Birthday card', '2024-11-20T07:00:00Z'),
+      eventJson('updated', {
+        'changes': {
+          'name': {'old': 'Cats', 'new': 'Cats & Friends'},
+        },
+      }, '2024-11-18T07:00:00Z'),
+      eventJson('acquired', {
+        'units': 3,
+        'place': 'Toko A',
+        'unit_price': 15000,
+        'currency': 'IDR',
+        'reason': 'cute',
+        'added': [
+          {'part': 'Cat', 'quantity': 3},
+        ],
+      }, '2024-11-16T07:00:00Z'),
+      eventJson('created', {'name': 'Cats'}, '2024-11-16T06:00:00Z'),
+    ];
+
+    testWidgets('uses of one day unfold, and each opens what it was used in', (tester) async {
+      await open(tester, story());
+      expect(find.text('Used in 2 creations'), findsOneWidget);
+      expect(find.text('Birthday card'), findsNothing);
+      await tester.tap(find.text('Used in 2 creations'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Birthday card'));
+      await tester.pumpAndSettle();
+      expect(find.text('at /items/01900000-0000-7000-8000-000000000003'), findsOneWidget);
+    });
+
+    testWidgets('a sticker leaves only its kind, and where it began', (tester) async {
+      await open(tester, story());
+      await tester.tap(find.text('Bought'));
+      await tester.pumpAndSettle();
+      expect(find.text('Used in 2 creations'), findsNothing);
+      expect(find.text('Added to the collection'), findsOneWidget);
+      expect(find.text('IDR 45,000'), findsOneWidget);
+      expect(find.text('cute'), findsNothing);
+      await tester.tap(find.text('Toko A'));
+      await tester.pumpAndSettle();
+      expect(find.text('cute'), findsOneWidget);
+
+      await tester.tap(find.text('Bought'));
+      await tester.pumpAndSettle();
+      expect(find.text('Used in 2 creations'), findsOneWidget);
+    });
+
+    testWidgets('dragging the snail goes back in time', (tester) async {
+      await open(tester, [
+        for (var day = 28; day > 0; day--)
+          used(journalId, 'Page $day', '2024-10-${day.toString().padLeft(2, '0')}T07:00:00Z'),
+        eventJson('created', {'name': 'Cats'}, '2024-09-16T06:00:00Z'),
+      ]);
+      final snail = find.byKey(const ValueKey('trail-snail'));
+      final start = tester.getTopLeft(snail).dy;
+      final drag = await tester.startGesture(tester.getCenter(snail));
+      await drag.moveBy(const Offset(0, 30));
+      await drag.moveBy(const Offset(0, 200));
+      await tester.pump();
+      // The day it's passing is on the tape and next to the snail.
+      final names = [
+        for (final text in tester.widgetList<Text>(find.textContaining('Oct '))) text.data,
+      ];
+      expect(names.toSet().length, names.length - 1);
+      // It stays under the finger.
+      expect(tester.getTopLeft(snail).dy - start, closeTo(215, 35));
+
+      await drag.moveBy(const Offset(0, 900));
+      await drag.up();
+      await tester.pumpAndSettle();
+      expect(find.text('where it all began').hitTestable(), findsOneWidget);
+    });
+  });
+
   group('wording', () {
     test('prices are read the way people type them', () {
       expect(parsePrice('15.000', 'IDR'), '15000');
@@ -1190,6 +1330,7 @@ void main() {
         'id': '01900000-0000-7000-8000-000000000099',
         'type': type,
         'payload': payload,
+        'thumbnail': null,
         'occurred_at': '2026-11-19T20:00:00Z',
         'recorded_at': '2026-11-19T20:00:00Z',
       });

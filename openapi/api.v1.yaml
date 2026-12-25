@@ -2291,6 +2291,12 @@ components:
         type:
           $ref: '#/components/schemas/TypeEnum'
         payload: {}
+        thumbnail:
+          type: string
+          format: uri
+          nullable: true
+          description: Signed URL of the cover, as it is now, of the creation or material
+            the event mentions; null without one.
         occurred_at:
           type: string
           format: date-time
@@ -2302,6 +2308,7 @@ components:
       - occurred_at
       - payload
       - recorded_at
+      - thumbnail
       - type
     ItemPart:
       type: object

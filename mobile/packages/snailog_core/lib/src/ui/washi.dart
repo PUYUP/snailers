@@ -26,6 +26,52 @@ class WashiTape extends StatelessWidget {
   );
 }
 
+/// A strip of tape as long as the words on it.
+class WashiLabel extends StatelessWidget {
+  const WashiLabel(this.text, {required this.color, required this.pattern, super.key});
+
+  final String text;
+  final Color color;
+  final WashiPattern pattern;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: _WashiPainter(color, pattern),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.titleSmall
+            ?.copyWith(color: const Color(0xFF2B211B), fontWeight: FontWeight.w800),
+      ),
+    ),
+  );
+}
+
+/// Words stamped on paper: "PUBLIC".
+class InkStamp extends StatelessWidget {
+  const InkStamp(this.text, {required this.ink, super.key});
+
+  final String text;
+  final Color ink;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: 0.55),
+      border: Border.all(color: ink, width: 2.4),
+      borderRadius: BorderRadius.circular(7),
+    ),
+    child: Text(
+      text.toUpperCase(),
+      semanticsLabel: text,
+      style: Theme.of(context).textTheme.labelSmall
+          ?.copyWith(color: ink, fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: 1.4),
+    ),
+  );
+}
+
 class _WashiPainter extends CustomPainter {
   const _WashiPainter(this.color, this.pattern);
 
@@ -398,9 +444,15 @@ class _RulePainter extends CustomPainter {
 
 /// A till receipt: straight sides, torn off at the top and bottom.
 class ReceiptPaper extends StatelessWidget {
-  const ReceiptPaper({required this.child, this.onTap, super.key});
+  const ReceiptPaper({
+    required this.child,
+    this.onTap,
+    this.padding = const EdgeInsets.fromLTRB(22, 32, 22, 34),
+    super.key,
+  });
 
   final Widget child;
+  final EdgeInsets padding;
   final VoidCallback? onTap;
 
   @override
@@ -413,7 +465,7 @@ class ReceiptPaper extends StatelessWidget {
       type: MaterialType.transparency,
       child: InkWell(
         onTap: onTap,
-        child: Padding(padding: const EdgeInsets.fromLTRB(22, 32, 22, 34), child: child),
+        child: Padding(padding: padding, child: child),
       ),
     ),
   );

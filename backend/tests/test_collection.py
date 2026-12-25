@@ -370,6 +370,16 @@ def test_sideways_phone_photos_report_their_upright_shape(client, journal):
 
 
 @pytest.mark.django_db
+def test_history_shows_the_cover_of_what_was_used(client, sheet, journal):
+    use(client, journal, sheet, "Anjing", 2)
+    assert history(client, journal)[0]["thumbnail"] is None
+    photo = upload(client, sheet)
+
+    assert history(client, journal)[0]["thumbnail"] == photo["thumbnail"]
+    assert [e["thumbnail"] for e in history(client, sheet)] == [None] * 5
+
+
+@pytest.mark.django_db
 def test_photo_urls_are_signed_and_tamper_proof(client, journal):
     photo = upload(client, journal)
     anonymous = APIClient()

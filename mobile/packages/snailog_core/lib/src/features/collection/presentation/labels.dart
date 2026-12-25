@@ -191,8 +191,8 @@ String describeEvent(ItemEvent event) {
     TypeEnumKnown(value: TypeEnumValue.acquired) => [
       'Bought ${p['units'] ?? ''}',
       if (p['place'] case final String place when place.isNotEmpty) 'at $place',
-      if (p['unit_price'] case final String price)
-        'for ${formatPrice(price, (p['currency'] as String?) ?? '')} each',
+      if (p['unit_price'] case final price?)
+        'for ${formatPrice('$price', (p['currency'] as String?) ?? '')} each',
     ].join(' '),
     TypeEnumKnown(value: TypeEnumValue.lotUpdated) =>
       'Purchase details changed: ${_fieldList(p['changes'])}',

@@ -449,25 +449,7 @@ class _Stamp extends StatelessWidget {
       child: Transform.rotate(
         key: ValueKey(visibility.label),
         angle: _turn(-5),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.55),
-            border: Border.all(color: ink, width: 2.4),
-            borderRadius: BorderRadius.circular(7),
-          ),
-          child: ExcludeSemantics(
-            child: Text(
-              visibility.label.toUpperCase(),
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: ink,
-                fontSize: 14,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.4,
-              ),
-            ),
-          ),
-        ),
+        child: ExcludeSemantics(child: InkStamp(visibility.label, ink: ink)),
       ),
     );
   }

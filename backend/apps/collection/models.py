@@ -277,3 +277,9 @@ class ItemEvent(LedgerModel):
 
     def __str__(self) -> str:
         return f"{self.type} on {self.item_id}"
+
+    @property
+    def other_item_id(self) -> str | None:
+        """The creation or material this event mentions."""
+        ref = self.payload.get("creation") or self.payload.get("material")
+        return ref["id"] if ref else None

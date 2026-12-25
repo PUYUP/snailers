@@ -233,9 +233,20 @@ class UsageSerializer(serializers.ModelSerializer[Usage]):
 
 
 class ItemEventSerializer(serializers.ModelSerializer[ItemEvent]):
+    # From the context's `covers`: signed cover URL per item id, for a page at a time.
+    thumbnail = serializers.SerializerMethodField(
+        help_text="Signed URL of the cover, as it is now, of the creation or material the "
+        "event mentions; null without one."
+    )
+
     class Meta:
         model = ItemEvent
-        fields = ("id", "type", "payload", "occurred_at", "recorded_at")
+        fields = ("id", "type", "payload", "thumbnail", "occurred_at", "recorded_at")
+
+    @extend_schema_field(serializers.URLField(allow_null=True))
+    def get_thumbnail(self, event: ItemEvent) -> str | None:
+        covers: dict[str, str | None] = self.context.get("covers", {})
+        return covers.get(event.other_item_id or "")
 
 
 class TagSerializer(serializers.Serializer[Any]):
