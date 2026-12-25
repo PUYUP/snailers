@@ -6,6 +6,7 @@ import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
 import 'labels.dart';
 import '../../../ui/responsive.dart';
+import '../../../ui/washi.dart';
 
 /// Whether [item] can go into a creation right now: in use, and with something left.
 bool isUsable(Item item) =>
@@ -71,37 +72,59 @@ class _MaterialPickerListState extends ConsumerState<MaterialPickerList> {
                 itemCount: usable.length,
                 itemBuilder: (context, index) {
                   final item = usable[index];
-                  return InkWell(
-                    onTap: () => widget.onPicked(item),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      child: Row(
-                        children: [
-                          SizedBox.square(
-                            dimension: 52,
-                            child: ItemThumb(
-                              photoUrl: item.coverPhoto,
-                              kind: item.kind,
-                              iconSize: 20,
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(18),
+                        boxShadow: paperShadow,
+                      ),
+                      child: Material(
+                        color: theme.colorScheme.surfaceContainerLow,
+                        borderRadius: BorderRadius.circular(18),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: () => widget.onPicked(item),
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(12, 12, 16, 12),
+                            child: Row(
                               children: [
-                                Text(item.name, style: theme.textTheme.bodyLarge),
-                                const SizedBox(height: 2),
-                                Text(
-                                  '${item.kind.label} · ${stockSummary(item)}',
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant,
+                                Transform.rotate(
+                                  angle: index.isEven ? -0.04 : 0.04,
+                                  child: SizedBox.square(
+                                    dimension: 60,
+                                    child: ItemThumb(
+                                      photoUrl: item.coverPhoto,
+                                      kind: item.kind,
+                                      iconSize: 24,
+                                    ),
                                   ),
                                 ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        item.name,
+                                        style: theme.textTheme.titleSmall?.copyWith(
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        // Without stock the summary is the kind already.
+                                        {item.kind.label, stockSummary(item)}.join(' · '),
+                                        style: theme.textTheme.bodySmall,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const Icon(Icons.add_rounded, size: 22),
                               ],
                             ),
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   );
@@ -126,10 +149,13 @@ class PickMaterialPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Add material or tool')),
-      body: MaterialPickerList(
-        excludeId: excludeId,
-        module: module,
-        onPicked: (item) => Navigator.of(context).pop(item),
+      body: CustomPaint(
+        painter: const PaperPrintPainter(PaperPrint.dots),
+        child: MaterialPickerList(
+          excludeId: excludeId,
+          module: module,
+          onPicked: (item) => Navigator.of(context).pop(item),
+        ),
       ),
     );
   }
@@ -168,10 +194,11 @@ int available(ItemPart part, Iterable<UsageDraft> drafts, UsageDraft self) =>
         .where((d) => !identical(d, self) && d.part?.id == part.id)
         .fold(0, (sum, d) => sum + d.quantity);
 
-/// A planned material: name, design (when it has several), quantity, remove.
-class UsageDraftRow extends StatelessWidget {
-  const UsageDraftRow({
+/// A planned material on its own piece of paper: design (when it has several) and how many.
+class UsageDraftCard extends StatelessWidget {
+  const UsageDraftCard({
     required this.draft,
+    required this.index,
     required this.maxQuantity,
     required this.onChanged,
     required this.onRemove,
@@ -179,125 +206,147 @@ class UsageDraftRow extends StatelessWidget {
   });
 
   final UsageDraft draft;
+
+  /// Its place in the list: neighbours are taped differently.
+  final int index;
   final int maxQuantity;
   final VoidCallback onChanged;
   final VoidCallback onRemove;
 
+  static const _tapes = [
+    (Color(0xFFF2937E), WashiPattern.stripes),
+    (Color(0xFF6FAFB8), WashiPattern.gingham),
+    (Color(0xFFA08BE0), WashiPattern.dots),
+    (Color(0xFFF5B63F), WashiPattern.zigzag),
+  ];
+
+  void _set(int quantity) {
+    draft.quantity = quantity;
+    onChanged();
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final colors = theme.colorScheme;
     final designs = draft.designs;
     final named = designs.length > 1 || (designs.length == 1 && !designs.first.isDefault);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+    final (tape, pattern) = _tapes[index % _tapes.length];
+    Widget step(IconData icon, String tooltip, Color fill, Color ink, VoidCallback? onTap) =>
+        IconButton(
+          tooltip: tooltip,
+          onPressed: onTap,
+          style: IconButton.styleFrom(
+            backgroundColor: fill,
+            foregroundColor: ink,
+            fixedSize: const Size.square(44),
+            minimumSize: const Size.square(44),
+            padding: EdgeInsets.zero,
+          ),
+          icon: Icon(icon, size: 22),
+        );
+    return TapedSheet(
+      tape: tape,
+      pattern: pattern,
+      tapeAt: index.isEven ? Alignment.topLeft : Alignment.topRight,
+      padding: const EdgeInsets.fromLTRB(16, 26, 12, 16),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              SizedBox.square(
-                dimension: 44,
-                child: ItemThumb(
-                  photoUrl: draft.material.coverPhoto,
-                  kind: draft.material.kind,
-                  iconSize: 18,
+              Transform.rotate(
+                angle: index.isEven ? -0.05 : 0.05,
+                child: SizedBox.square(
+                  dimension: 68,
+                  child: ItemThumb(
+                    photoUrl: draft.material.coverPhoto,
+                    kind: draft.material.kind,
+                    iconSize: 26,
+                  ),
                 ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(draft.material.name, style: theme.textTheme.bodyLarge),
+                    Text(
+                      draft.material.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                    const SizedBox(height: 2),
                     Text(
                       draft.tracksStock
                           ? (draft.part == null
                                 ? 'Choose a design'
                                 : '${maxQuantity - draft.quantity} left afterwards')
                           : draft.material.kind.label,
-                      style: muted,
+                      style: theme.textTheme.bodySmall,
                     ),
                   ],
                 ),
               ),
-              if (draft.tracksStock && draft.part != null)
-                _CompactStepper(
-                  value: draft.quantity,
-                  max: maxQuantity,
-                  onChanged: (value) {
-                    draft.quantity = value;
-                    onChanged();
-                  },
-                ),
               IconButton(
                 tooltip: 'Remove ${draft.material.name}',
-                icon: const Icon(Icons.close, size: 18),
+                icon: const Icon(Icons.close_rounded, size: 20),
                 onPressed: onRemove,
               ),
             ],
           ),
-          if (draft.tracksStock && named)
-            Padding(
-              padding: const EdgeInsets.only(left: 58, top: 8),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final part in designs)
-                    ChoiceChip(
-                      label: Text('${part.name} · ${part.quantity}'),
-                      selected: draft.part?.id == part.id,
-                      onSelected: (_) {
-                        draft
-                          ..part = part
-                          ..quantity = 1;
-                        onChanged();
-                      },
-                    ),
-                ],
-              ),
+          if (draft.tracksStock && named) ...[
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final part in designs)
+                  ChoiceChip(
+                    label: Text('${part.name} · ${part.quantity}'),
+                    selected: draft.part?.id == part.id,
+                    onSelected: (_) {
+                      draft.part = part;
+                      _set(1);
+                    },
+                  ),
+              ],
             ),
+          ],
+          if (draft.tracksStock && draft.part != null) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(child: Text('How many', style: theme.textTheme.bodySmall)),
+                step(
+                  Icons.remove_rounded,
+                  'Less',
+                  colors.surface,
+                  colors.onSurface,
+                  draft.quantity > 1 ? () => _set(draft.quantity - 1) : null,
+                ),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 48),
+                  child: Text(
+                    '${draft.quantity}',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                ),
+                step(
+                  Icons.add_rounded,
+                  'More',
+                  colors.tertiary,
+                  colors.onTertiary,
+                  draft.quantity < maxQuantity ? () => _set(draft.quantity + 1) : null,
+                ),
+                const SizedBox(width: 4),
+              ],
+            ),
+          ],
         ],
       ),
-    );
-  }
-}
-
-class _CompactStepper extends StatelessWidget {
-  const _CompactStepper({required this.value, required this.max, required this.onChanged});
-
-  final int value;
-  final int max;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        IconButton(
-          tooltip: 'Less',
-          visualDensity: VisualDensity.compact,
-          onPressed: value > 1 ? () => onChanged(value - 1) : null,
-          icon: const Icon(Icons.remove, size: 18),
-        ),
-        SizedBox(
-          width: 28,
-          child: Text(
-            '$value',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-          ),
-        ),
-        IconButton(
-          tooltip: 'More',
-          visualDensity: VisualDensity.compact,
-          onPressed: value < max ? () => onChanged(value + 1) : null,
-          icon: const Icon(Icons.add, size: 18),
-        ),
-      ],
     );
   }
 }

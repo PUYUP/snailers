@@ -14,14 +14,16 @@ import '../../../ui/washi.dart';
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
 import 'edit_creation_materials.dart';
-import 'item_detail_page.dart' show UsedInSection;
+import 'item_detail_page.dart' show UsedInSection, showDesignSheet, showPurchaseSheet;
 import 'item_photos.dart';
+import 'item_steps.dart';
 import 'labels.dart';
 import 'paper_fields.dart';
 import 'savable_page.dart';
 
-/// Where an item is changed: a page of a scrapbook, written on directly. Photos and a
-/// creation's materials are saved as they change; words (captions too), sharing and the
+/// Where an item is changed: a creation on one page of a scrapbook, a material or tool in
+/// the steps it was added in. Photos, purchases, designs and a creation's materials are
+/// saved as they change; words (captions too), sharing and the
 /// switches wait for Save.
 class EditItemPage extends ConsumerStatefulWidget {
   const EditItemPage({required this.item, super.key});
@@ -43,6 +45,29 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
   late StatusEnum _status = widget.item.status;
   final _captions = CaptionDrafts();
   bool _busy = false;
+
+  final _scroll = ScrollController();
+  int _at = 0;
+  bool _forward = true;
+  bool _nameMissing = false;
+
+  /// The steps of a material or tool; one still on the wishlist has no purchases.
+  List<ItemStep> get _steps => [
+    ItemStep.basics,
+    if (widget.item.status != StatusEnum.wanted) ItemStep.purchase,
+    ItemStep.photos,
+    ItemStep.sharing,
+  ];
+
+  void _goTo(int step) {
+    if (step == _at) return;
+    FocusScope.of(context).unfocus();
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+    setState(() {
+      _forward = step > _at;
+      _at = step;
+    });
+  }
 
   bool get _creation => widget.item.kind == KindEnum.creation;
 
@@ -86,6 +111,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     _notes.dispose();
     _unit.dispose();
     _captions.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -107,8 +133,8 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     final item = widget.item;
     final messenger = ScaffoldMessenger.of(context);
     if (_name.text.trim().isEmpty) {
-      messenger.showSnackBar(const SnackBar(content: Text('Give it a name')));
-      return;
+      if (!_creation) _goTo(0);
+      return setState(() => _nameMissing = true);
     }
     FocusScope.of(context).unfocus();
     // A hashtag still being typed joins the others as its field loses focus.
@@ -154,7 +180,6 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final item = widget.item;
     return SavablePage(
       appBar: _bar(context),
       edits: Listenable.merge([_name, _notes, _unit, _captions]),
@@ -164,47 +189,222 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
       onDiscard: _discard,
       child: RefreshIndicator(
         onRefresh: _refresh,
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: readable(context, const EdgeInsets.fromLTRB(20, 26, 20, saveBarRoom)),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ItemPhotos(item: item, captions: _captions),
-              const SizedBox(height: 44),
-              _words(),
-              const SizedBox(height: 44),
-              if (_creation) ...[
-                MadeWith(creationId: item.id),
-                UsedInSection(item: item),
-              ] else if (item.status != StatusEnum.wanted)
-                _condition(theme),
-              const SizedBox(height: 48),
-              _sharing(theme),
-              const SizedBox(height: 20),
-              if (_creation)
-                _toggle(
-                  theme,
-                  icon: Icons.visibility_off_outlined,
-                  title: 'Sensitive content',
-                  body: 'Blurred in the feed until tapped.',
-                  value: _sensitive,
-                  onChanged: (value) => setState(() => _sensitive = value),
-                ),
-              _toggle(
-                theme,
-                icon: Icons.inventory_2_outlined,
-                title: 'Archived',
-                body: 'Hidden from the collection; its history is kept.',
-                value: _archived,
-                onChanged: (value) => setState(() => _archived = value),
-              ),
-            ],
-          ),
-        ),
+        child: _creation ? _scrapbook(theme) : _stepped(theme),
       ),
     );
   }
+
+  /// A creation: everything on one page.
+  Widget _scrapbook(ThemeData theme) {
+    final item = widget.item;
+    return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: readable(context, const EdgeInsets.fromLTRB(20, 26, 20, saveBarRoom)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ItemPhotos(item: item, captions: _captions),
+          const SizedBox(height: 44),
+          _words(),
+          const SizedBox(height: 44),
+          MadeWith(creationId: item.id),
+          UsedInSection(item: item),
+          const SizedBox(height: 48),
+          _sharing(theme),
+          const SizedBox(height: 20),
+          _toggle(
+            theme,
+            icon: Icons.visibility_off_outlined,
+            title: 'Sensitive content',
+            body: 'Blurred in the feed until tapped.',
+            value: _sensitive,
+            onChanged: (value) => setState(() => _sensitive = value),
+          ),
+          _archivedToggle(theme),
+        ],
+      ),
+    );
+  }
+
+  /// A material or tool: the same steps it was added in, in any order.
+  Widget _stepped(ThemeData theme) {
+    final item = widget.item;
+    final step = _steps[_at];
+    final (title, body) = switch (step) {
+      ItemStep.basics => ('What is it?', 'Change what you like, then save.'),
+      ItemStep.photos => ('Its photos', 'The first one is the cover.'),
+      ItemStep.sharing => ('Who can see it?', 'You can change this any time.'),
+      _ => (
+        'Where is it from?',
+        item.lots.isEmpty ? 'No purchases recorded yet.' : 'Tap a receipt to change it.',
+      ),
+    };
+    return StepBody(
+      steps: _steps,
+      current: _at,
+      forward: _forward,
+      anyOrder: true,
+      onGoTo: _goTo,
+      controller: _scroll,
+      bottom: saveBarRoom,
+      label: ListenableBuilder(
+        listenable: _name,
+        builder: (_, _) => HangingLabel(
+          kind: item.kind,
+          string: _steps.length.isEven ? 20 : 0,
+          name: _name.text.trim(),
+          photo: switch (item.photos.firstOrNull) {
+            null => null,
+            final photo => ItemThumb(
+              photoUrl: photo.thumbnail,
+              kind: item.kind,
+              iconSize: 28,
+              radius: 0,
+            ),
+          },
+          tags: _tags,
+          note: _labelNote(),
+          stamp: step == ItemStep.sharing ? _visibility : null,
+          kick: Object.hash(_at, _status, _tags.length, item.photos.length, item.lots.length),
+          photoLabel: 'Photos',
+          onPhoto: () => _goTo(_steps.indexOf(ItemStep.photos)),
+        ),
+      ),
+      title: title,
+      body: body,
+      children: switch (step) {
+        ItemStep.basics => [
+          _words(),
+          if (item.kind == KindEnum.consumable) ...[const SizedBox(height: 40), _designs(theme)],
+          if (item.status != StatusEnum.wanted) ...[const SizedBox(height: 40), _condition(theme)],
+          const SizedBox(height: 20),
+          _archivedToggle(theme),
+        ],
+        ItemStep.photos => [ItemPhotos(item: item, captions: _captions)],
+        ItemStep.sharing => [_sharing(theme)],
+        _ => _receipts(theme),
+      },
+    );
+  }
+
+  /// How it's doing when that's news, or else how much there is of it.
+  String _labelNote() {
+    final item = widget.item;
+    if (_status == StatusEnum.wanted) return 'On the wishlist';
+    if (_status != StatusEnum.active) return _status.label;
+    if (item.kind == KindEnum.durable) {
+      return item.timesUsed == 0 ? '' : UsedMaterial.times(item.timesUsed);
+    }
+    return '${item.parts.fold(0, (sum, part) => sum + part.quantity)} left';
+  }
+
+  List<Widget> _receipts(ThemeData theme) => [
+    for (final lot in widget.item.lots.reversed) ...[
+      _Receipt(
+        lot: lot,
+        item: widget.item,
+        onTap: () => showPurchaseSheet(context, widget.item, lot),
+      ),
+      const SizedBox(height: 24),
+    ],
+    DashedButton(
+      onTap: () => showPurchaseSheet(context, widget.item),
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: widget.item.lots.isEmpty ? 44 : 18),
+        child: const Column(
+          children: [
+            Icon(Icons.receipt_long_outlined, size: 28),
+            SizedBox(height: 8),
+            Text('Add purchase'),
+          ],
+        ),
+      ),
+    ),
+  ];
+
+  static const _dots = [AppTheme.butter, AppTheme.lilac, AppTheme.rose, AppTheme.sage];
+
+  /// Designs are saved as they're added or renamed: they carry stock.
+  Widget _designs(ThemeData theme) {
+    final item = widget.item;
+    final named = [
+      for (final part in item.parts)
+        if (!part.isDefault) part,
+    ];
+    return TapedSheet(
+      tape: const Color(0xFFF2937E),
+      pattern: WashiPattern.stripes,
+      tapeAt: Alignment.topRight,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Designs', style: theme.textTheme.titleLarge?.copyWith(fontSize: 20)),
+          const SizedBox(height: 4),
+          Text(
+            named.isEmpty
+                ? 'Does one hold different designs, like a cat and two dogs? '
+                      'Add them to track each one.'
+                : 'Tap one to rename it.',
+            style: theme.textTheme.bodySmall,
+          ),
+          const SizedBox(height: 8),
+          for (final (index, part) in named.indexed)
+            InkWell(
+              onTap: () => showDesignSheet(context, item, part),
+              borderRadius: BorderRadius.circular(12),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 34,
+                      height: 34,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: _dots[index % _dots.length],
+                        shape: BoxShape.circle,
+                      ),
+                      child: Text(
+                        '${index + 1}',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: AppTheme.ink,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(part.name, style: theme.textTheme.titleMedium)),
+                    const SizedBox(width: 12),
+                    Text('${part.quantity} left', style: theme.textTheme.bodySmall),
+                  ],
+                ),
+              ),
+            ),
+          const SizedBox(height: 8),
+          DashedButton(
+            radius: 14,
+            onTap: () => showDesignSheet(context, item),
+            child: const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [Icon(Icons.add_rounded), SizedBox(width: 6), Text('Add design')],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _archivedToggle(ThemeData theme) => _toggle(
+    theme,
+    icon: Icons.inventory_2_outlined,
+    title: 'Archived',
+    body: 'Hidden from the collection; its history is kept.',
+    value: _archived,
+    onChanged: (value) => setState(() => _archived = value),
+  );
 
   PreferredSizeWidget _bar(BuildContext context) {
     final round = IconButton.styleFrom(
@@ -241,7 +441,13 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        NameField(controller: _name),
+        ListenableBuilder(
+          listenable: _name,
+          builder: (_, _) => NameField(
+            controller: _name,
+            error: _nameMissing && _name.text.trim().isEmpty ? 'Give it a name' : null,
+          ),
+        ),
         const SizedBox(height: 18),
         NotesField(
           controller: _notes,
@@ -309,7 +515,8 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Who can see it', style: theme.textTheme.titleLarge?.copyWith(fontSize: 20)),
+          if (_creation)
+            Text('Who can see it', style: theme.textTheme.titleLarge?.copyWith(fontSize: 20)),
           const SizedBox(height: 14),
           VisibilityPicker(
             value: _visibility,
@@ -356,4 +563,79 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     title: Text(title, style: theme.textTheme.titleMedium?.copyWith(fontSize: 16)),
     subtitle: Text(body, style: theme.textTheme.bodySmall),
   );
+}
+
+/// One purchase, as the receipt it came with.
+class _Receipt extends StatelessWidget {
+  const _Receipt({required this.lot, required this.item, required this.onTap});
+
+  final Lot lot;
+  final ItemDetail item;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final price = double.tryParse(lot.unitPrice ?? '');
+    String money(double amount) => formatPrice(amount.toStringAsFixed(2), lot.currency);
+    final units = item.kind.tracksStock
+        ? (item.unit.isEmpty ? '×${lot.units}' : quantityLabel(lot.units, item.unit))
+        : '';
+    Widget row(String left, String right, TextStyle? style) => Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Expanded(child: Text(left, style: style)),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(right, textAlign: TextAlign.right, style: style),
+        ),
+      ],
+    );
+    return ReceiptPaper(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            lot.place.isEmpty ? 'Purchase' : lot.place,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          if (lot.acquiredOn case final date?)
+            Text(
+              MaterialLocalizations.of(context).formatShortDate(DateTime.parse(date)),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall,
+            ),
+          if (lot.reason.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              lot.reason,
+              textAlign: TextAlign.center,
+              style: AppTheme.handwriting.copyWith(
+                fontSize: 22,
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
+          ],
+          const SizedBox(height: 14),
+          const DashedRule(),
+          const SizedBox(height: 12),
+          if (units.isNotEmpty)
+            row(units, price == null ? '' : '${money(price)} each', theme.textTheme.bodyMedium),
+          if (price == null)
+            Text('No price written down', style: theme.textTheme.bodySmall)
+          else ...[
+            const SizedBox(height: 6),
+            row(
+              'Total',
+              money(price * lot.units),
+              theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }

@@ -294,6 +294,14 @@ class _Stock extends ConsumerWidget {
 Future<void> _sheet(BuildContext context, Widget sheet) =>
     showModalBottomSheet<void>(context: context, isScrollControlled: true, builder: (_) => sheet);
 
+/// Adds a design, or renames [part].
+Future<void> showDesignSheet(BuildContext context, ItemDetail item, [ItemPart? part]) =>
+    _sheet(context, _DesignSheet(item: item, part: part));
+
+/// Records a purchase, or changes [lot].
+Future<void> showPurchaseSheet(BuildContext context, ItemDetail item, [Lot? lot]) =>
+    _sheet(context, _PurchaseSheet(item: item, lot: lot));
+
 /// Add a design (when [part] is null) or rename one.
 class _DesignSheet extends ConsumerStatefulWidget {
   const _DesignSheet({required this.item, this.part});

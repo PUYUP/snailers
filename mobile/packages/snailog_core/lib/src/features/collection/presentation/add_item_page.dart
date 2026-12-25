@@ -12,13 +12,14 @@ import '../../../routing/router.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/confetti.dart';
 import '../../../ui/responsive.dart';
-import '../../../ui/snail_trail.dart';
 import '../../../ui/washi.dart';
 import '../../auth/presentation/auth_ui.dart';
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
 import 'item_photos.dart' show photoPickerProvider;
+import 'item_steps.dart';
 import 'labels.dart';
+import 'material_picker.dart';
 import 'paper_fields.dart';
 import 'purchase_fields.dart';
 import 'savable_page.dart';
@@ -38,19 +39,7 @@ class _Design {
   }
 }
 
-enum _Step {
-  basics('Basics', Icons.edit_outlined),
-  purchase('Purchase', Icons.shopping_bag_outlined),
-  photos('Photos', Icons.photo_camera_outlined),
-  sharing('Sharing', Icons.visibility_outlined);
-
-  const _Step(this.label, this.icon);
-
-  final String label;
-  final IconData icon;
-}
-
-/// A new material or tool, a step at a time. The label it will hang under in the
+/// A new material, tool or creation, a step at a time. The label it will hang under in the
 /// collection takes shape at the top while it's filled in.
 class AddItemPage extends ConsumerStatefulWidget {
   const AddItemPage({required this.kind, required this.module, this.wishlist = false, super.key});
@@ -73,26 +62,37 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
   final _purchase = PurchaseDraft();
   final _designs = <_Design>[];
   final _photos = <_NewPhoto>[];
+  final _usages = <UsageDraft>[];
   List<String> _tags = const [];
   VisibilityEnum _visibility = VisibilityEnum.private;
 
   late final _steps = [
-    for (final step in _Step.values)
-      if (step != _Step.purchase || !widget.wishlist) step,
+    for (final step in ItemStep.values)
+      if (switch (step) {
+        ItemStep.purchase => !_creation && !widget.wishlist,
+        ItemStep.materials => _creation,
+        _ => true,
+      })
+        step,
   ];
   int _at = 0;
 
   /// Which way the last step went, so the page slides the right way.
   bool _forward = true;
   bool _withPurchase = true;
+  bool _sensitive = false;
   bool _nameMissing = false;
   bool _busy = false;
 
-  _Step get _step => _steps[_at];
+  ItemStep get _step => _steps[_at];
   bool get _tool => widget.kind == KindEnum.durable;
+  bool get _creation => widget.kind == KindEnum.creation;
 
   bool get _started =>
-      _name.text.trim().isNotEmpty || _notes.text.trim().isNotEmpty || _photos.isNotEmpty;
+      _name.text.trim().isNotEmpty ||
+      _notes.text.trim().isNotEmpty ||
+      _photos.isNotEmpty ||
+      _usages.isNotEmpty;
 
   @override
   void dispose() {
@@ -116,14 +116,46 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
   }
 
   void _next({bool purchase = true}) {
-    if (_step == _Step.basics && _name.text.trim().isEmpty) {
+    if (_step == ItemStep.basics && _name.text.trim().isEmpty) {
       return setState(() => _nameMissing = true);
     }
-    final skipped = _step == _Step.purchase && !purchase;
+    if (_step == ItemStep.materials && _usages.any((draft) => !draft.isComplete)) {
+      return _say('Choose which design of each material you used.');
+    }
+    final skipped = _step == ItemStep.purchase && !purchase;
     if (!skipped && !(_formKey.currentState?.validate() ?? false)) return;
-    if (_step == _Step.purchase) _withPurchase = purchase;
+    if (_step == ItemStep.purchase) _withPurchase = purchase;
     _goTo(_at + 1);
   }
+
+  Future<void> _addMaterial() async {
+    final item = await Navigator.of(context)
+        .push<Item>(MaterialPageRoute(builder: (_) => PickMaterialPage(module: widget.module)));
+    if (item == null || !mounted) return;
+    final draft = UsageDraft(item);
+    if (draft.tracksStock) {
+      final designs = draft.designs;
+      if (designs.length == 1) draft.part = designs.single;
+      // Same item and design again: one more of it, if there is one.
+      final same = _usages.where((d) => d.material.id == item.id && d.part?.id == draft.part?.id);
+      if (draft.part != null && same.isNotEmpty) {
+        final existing = same.first;
+        if (available(existing.part!, _usages, existing) > existing.quantity) {
+          setState(() => existing.quantity++);
+        } else {
+          _say('No more ${existing.part!.isDefault ? item.name : existing.part!.name} left.');
+        }
+        return;
+      }
+    } else if (_usages.any((d) => d.material.id == item.id)) {
+      _say('${item.name} is already in the list.');
+      return;
+    }
+    setState(() => _usages.add(draft));
+  }
+
+  void _say(String message) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
 
   Future<void> _addPhoto() async {
     if (_busy) return;
@@ -150,6 +182,8 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
           description: _notes.text.trim(),
           tags: _tags,
           visibility: _visibility,
+          sensitive: _creation ? _sensitive : null,
+          materials: _usages.isEmpty ? null : [for (final draft in _usages) draft.toRequest()],
           parts: _designs.isEmpty
               ? null
               : [
@@ -160,7 +194,8 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
                     ),
                 ],
         ),
-        firstPurchase: widget.wishlist || !_withPurchase || (_tool && _purchase.isEmpty)
+        firstPurchase:
+            _creation || widget.wishlist || !_withPurchase || (_tool && _purchase.isEmpty)
             ? null
             : _purchase.toRequest(),
       );
@@ -179,7 +214,10 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
     setState(() => _busy = false);
     if (createdId case final id? when ok) {
       celebrate(context);
-      context.pushReplacement(Routes.item(id));
+      // A creation without photos opens where they can still be added.
+      context.pushReplacement(
+        _creation && _photos.isEmpty ? Routes.manageItem(id) : Routes.item(id),
+      );
     }
   }
 
@@ -216,51 +254,7 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
           body: CustomPaint(
             painter: const PaperPrintPainter(PaperPrint.dots),
             child: SizedBox.expand(
-              child: Form(
-                key: _formKey,
-                child: SingleChildScrollView(
-                  controller: _scroll,
-                  padding: readable(context, const EdgeInsets.fromLTRB(20, 0, 20, 32), max: 560),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: SnailTrail(
-                          steps: [for (final step in _steps) (name: step.label, icon: step.icon)],
-                          current: _at,
-                          onBackTo: _busy ? null : _goTo,
-                        ),
-                      ),
-                      _HangingLabel(
-                        kind: widget.kind,
-                        // Up to the trail, unless a stop sits right above.
-                        string: _steps.length.isEven ? 20 : 0,
-                        name: _name.text.trim(),
-                        photo: _photos.firstOrNull?.bytes,
-                        tags: _tags,
-                        note: _labelNote(),
-                        stamp: _step == _Step.sharing ? _visibility : null,
-                        kick: Object.hash(_at, _purchase.units.text, _photos.length, _tags.length),
-                        onPhoto: _addPhoto,
-                      ),
-                      const SizedBox(height: 26),
-                      AnimatedSwitcher(
-                        duration: MediaQuery.disableAnimationsOf(context)
-                            ? Duration.zero
-                            : const Duration(milliseconds: 320),
-                        layoutBuilder: (current, previous) => Stack(
-                          alignment: Alignment.topCenter,
-                          clipBehavior: Clip.none,
-                          children: [...previous, ?current],
-                        ),
-                        transitionBuilder: _slide,
-                        child: KeyedSubtree(key: ValueKey(_at), child: _page(context)),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              child: Form(key: _formKey, child: _body(context)),
             ),
           ),
           bottomNavigationBar: _buttons(context, last),
@@ -272,6 +266,13 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
   /// "3 × IDR 15,000", then the shop: what a price tag says.
   String _labelNote() {
     if (widget.wishlist) return 'On the wishlist';
+    if (_creation) {
+      final tools = _usages.where((draft) => !draft.tracksStock).length;
+      return [
+        for (final (count, one) in [(_usages.length - tools, 'material'), (tools, 'tool')])
+          if (count > 0) '$count $one${count == 1 ? '' : 's'}',
+      ].join(', ');
+    }
     if (_at == 0 || !_withPurchase) return '';
     final units = int.tryParse(_purchase.units.text) ?? 0;
     final price = formatPrice(
@@ -282,22 +283,6 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
       if (!_tool && units > 0) price.isEmpty ? '×$units' : '$units × $price' else price,
       _purchase.place.text.trim(),
     ].where((part) => part.isNotEmpty).join('\n');
-  }
-
-  /// The step's page slides in from the side it comes from, fading as it goes.
-  Widget _slide(Widget child, Animation<double> animation) {
-    final incoming = child.key == ValueKey(_at);
-    final from = incoming == _forward ? 1.0 : -1.0;
-    return FadeTransition(
-      opacity: animation,
-      child: SlideTransition(
-        position: Tween(
-          begin: Offset(0.2 * from, 0),
-          end: Offset.zero,
-        ).chain(CurveTween(curve: Curves.easeOutCubic)).animate(animation),
-        child: child,
-      ),
-    );
   }
 
   Widget _buttons(BuildContext context, bool last) {
@@ -316,7 +301,7 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
                 ),
                 const SizedBox(width: 8),
               ],
-              if (_step == _Step.purchase) ...[
+              if (_step == ItemStep.purchase) ...[
                 TextButton(onPressed: () => _next(purchase: false), child: const Text('Skip')),
                 const SizedBox(width: 8),
               ],
@@ -334,53 +319,133 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
     );
   }
 
-  Widget _page(BuildContext context) {
+  Widget _body(BuildContext context) {
     final theme = Theme.of(context);
     final (title, body) = switch (_step) {
-      _Step.basics => (
+      ItemStep.basics when _creation => (
+        'What did you make?',
+        'Give it a name; the rest can wait.',
+      ),
+      ItemStep.basics => (
         'What is it?',
         widget.wishlist
             ? 'Something you want to get. Record the purchase when you do.'
             : 'So you can find it again later.',
       ),
-      _Step.purchase => ('Where is it from?', 'Optional: skip it and record a purchase later.'),
-      _Step.photos => ('Add photos', 'Optional. The first one becomes the cover.'),
-      _Step.sharing => ('Who can see it?', 'You can change this any time.'),
+      ItemStep.purchase => ('Where is it from?', 'Optional: skip it and record a purchase later.'),
+      ItemStep.materials => (
+        'What went into it?',
+        'Optional. Materials are taken from your stock.',
+      ),
+      ItemStep.photos => ('Add photos', 'Optional. The first one becomes the cover.'),
+      ItemStep.sharing => ('Who can see it?', 'You can change this any time.'),
     };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(title, style: theme.textTheme.headlineMedium),
-        const SizedBox(height: 4),
-        Text(
-          body,
-          style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-        ),
-        const SizedBox(height: 32),
-        ...switch (_step) {
-          _Step.basics => _basics(theme),
-          _Step.purchase => [
-            ReceiptPaper(
-              child: PurchaseFields(draft: _purchase, kind: widget.kind, showReason: false),
-            ),
-          ],
-          _Step.photos => [_prints()],
-          _Step.sharing => [
-            TapedSheet(
-              tape: const Color(0xFF8DB36B),
-              pattern: WashiPattern.gingham,
-              tapeAt: Alignment.topRight,
-              padding: const EdgeInsets.fromLTRB(16, 30, 16, 18),
-              child: VisibilityPicker(
-                value: _visibility,
-                onChanged: (value) => setState(() => _visibility = value),
-              ),
-            ),
-          ],
+    return StepBody(
+      steps: _steps,
+      current: _at,
+      forward: _forward,
+      onGoTo: _busy ? null : _goTo,
+      controller: _scroll,
+      label: HangingLabel(
+        kind: widget.kind,
+        // Up to the trail, unless a stop sits right above.
+        string: _steps.length.isEven ? 20 : 0,
+        name: _name.text.trim(),
+        photo: switch (_photos.firstOrNull) {
+          null => null,
+          final photo => Image.memory(
+            photo.bytes,
+            fit: BoxFit.cover,
+            cacheWidth: 260,
+            gaplessPlayback: true,
+            errorBuilder: (_, _, _) => Icon(widget.kind.icon, color: AppTheme.ink),
+          ),
         },
-      ],
+        tags: _tags,
+        note: _labelNote(),
+        stamp: _step == ItemStep.sharing ? _visibility : null,
+        kick: Object.hash(_at, _purchase.units.text, _photos.length, _tags.length, _usages.length),
+        photoLabel: _photos.isEmpty ? 'Add a photo' : 'Add another photo',
+        onPhoto: _addPhoto,
+      ),
+      title: title,
+      body: body,
+      children: switch (_step) {
+        ItemStep.basics => _basics(theme),
+        ItemStep.purchase => [
+          ReceiptPaper(
+            child: PurchaseFields(draft: _purchase, kind: widget.kind, showReason: false),
+          ),
+        ],
+        ItemStep.materials => _madeWith(theme),
+        ItemStep.photos => [_prints()],
+        ItemStep.sharing => [
+          TapedSheet(
+            tape: const Color(0xFF8DB36B),
+            pattern: WashiPattern.gingham,
+            tapeAt: Alignment.topRight,
+            padding: const EdgeInsets.fromLTRB(16, 30, 16, 18),
+            child: VisibilityPicker(
+              value: _visibility,
+              onChanged: (value) => setState(() => _visibility = value),
+            ),
+          ),
+          if (_creation) ...[
+            const SizedBox(height: 20),
+            SwitchListTile(
+              value: _sensitive,
+              onChanged: (value) => setState(() => _sensitive = value),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+              secondary: Icon(Icons.visibility_off_outlined, color: theme.colorScheme.primary),
+              title: Text(
+                'Sensitive content',
+                style: theme.textTheme.titleMedium?.copyWith(fontSize: 16),
+              ),
+              subtitle: Text('Blurred in the feed until tapped.', style: theme.textTheme.bodySmall),
+            ),
+          ],
+        ],
+      },
     );
   }
+
+  List<Widget> _madeWith(ThemeData theme) => [
+    for (final (index, draft) in _usages.indexed) ...[
+      UsageDraftCard(
+        key: ObjectKey(draft),
+        draft: draft,
+        index: index,
+        maxQuantity: draft.part == null ? 1 : available(draft.part!, _usages, draft),
+        onChanged: () => setState(() {}),
+        onRemove: () => setState(() => _usages.remove(draft)),
+      ),
+      const SizedBox(height: 22),
+    ],
+    DashedButton(
+      onTap: _addMaterial,
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: _usages.isEmpty ? 44 : 18, horizontal: 20),
+        child: Column(
+          children: [
+            Icon(
+              _usages.isEmpty ? Icons.interests_outlined : Icons.add_rounded,
+              size: _usages.isEmpty ? 44 : 24,
+            ),
+            const SizedBox(height: 8),
+            const Text('Add material or tool'),
+            if (_usages.isEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                'The stickers, paper and pens you used',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
+          ],
+        ),
+      ),
+    ),
+  ];
 
   List<Widget> _basics(ThemeData theme) => [
     TapedSheet(
@@ -391,13 +456,19 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
         children: [
           NameField(
             controller: _name,
-            hint: _tool ? 'Black gel pen 0.5' : 'Cats & Friends stickers',
+            hint: switch (widget.kind) {
+              KindEnum.creation => 'Tuesday night journal',
+              KindEnum.durable => 'Black gel pen 0.5',
+              _ => 'Cats & Friends stickers',
+            },
             error: _nameMissing && _name.text.trim().isEmpty ? 'Give it a name' : null,
           ),
           const SizedBox(height: 18),
           NotesField(
             controller: _notes,
-            hint: widget.wishlist
+            hint: _creation
+                ? 'How did it go? (optional)'
+                : widget.wishlist
                 ? 'Where to find it, the price you saw…'
                 : 'What is it good for? (optional)',
           ),
@@ -407,7 +478,7 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
       ),
     ),
     // Only materials come in designs (a sheet of several stickers); a tool is one thing.
-    if (!_tool) ...[const SizedBox(height: 40), _designSheet(theme)],
+    if (!_tool && !_creation) ...[const SizedBox(height: 40), _designSheet(theme)],
   ];
 
   static const _dots = [AppTheme.butter, AppTheme.lilac, AppTheme.rose, AppTheme.sage];
@@ -675,350 +746,4 @@ class _DroppedPrint extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The label of what's being added: hanging from a string, it shows what's known so far
-/// and swings when something is added to it.
-class _HangingLabel extends StatefulWidget {
-  const _HangingLabel({
-    required this.kind,
-    required this.name,
-    required this.photo,
-    required this.tags,
-    required this.note,
-    required this.stamp,
-    required this.kick,
-    required this.onPhoto,
-    required this.string,
-  });
-
-  final KindEnum kind;
-
-  /// How far the string goes on above it.
-  final double string;
-  final String name;
-  final Uint8List? photo;
-  final List<String> tags;
-
-  /// Written by hand: the price, the shop.
-  final String note;
-  final VisibilityEnum? stamp;
-
-  /// Another value: another swing.
-  final Object kick;
-  final VoidCallback onPhoto;
-
-  @override
-  State<_HangingLabel> createState() => _HangingLabelState();
-}
-
-class _HangingLabelState extends State<_HangingLabel> with SingleTickerProviderStateMixin {
-  late final _swing = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1500),
-  );
-  bool _greeted = false;
-
-  void _push() {
-    if (!MediaQuery.disableAnimationsOf(context)) unawaited(_swing.forward(from: 0));
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!_greeted) {
-      _greeted = true;
-      _push();
-    }
-  }
-
-  @override
-  void didUpdateWidget(_HangingLabel old) {
-    super.didUpdateWidget(old);
-    if (old.kick != widget.kick || old.stamp != widget.stamp) _push();
-  }
-
-  @override
-  void dispose() {
-    _swing.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final faint = AppTheme.ink.withValues(alpha: 0.62);
-    final photo = widget.photo;
-    final label = DecoratedBox(
-      decoration: const BoxDecoration(boxShadow: paperShadow),
-      child: ClipPath(
-        clipper: const _LabelClipper(),
-        child: CustomPaint(
-          foregroundPainter: const _LabelEdge(),
-          child: ColoredBox(
-            color: widget.kind.tint,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 34, 16, 16),
-              child: Row(
-                children: [
-                  Semantics(
-                    button: true,
-                    label: photo == null ? 'Add a photo' : 'Add another photo',
-                    child: GestureDetector(
-                      onTap: widget.onPhoto,
-                      child: Transform.rotate(
-                        angle: _turn(-3),
-                        child: Container(
-                          width: 86,
-                          height: 86,
-                          padding: const EdgeInsets.all(5),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(8),
-                            boxShadow: paperShadow,
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
-                            child: photo == null
-                                ? const ColoredBox(
-                                    color: AppTheme.butter,
-                                    child: Icon(
-                                      Icons.add_a_photo_outlined,
-                                      size: 28,
-                                      color: AppTheme.ink,
-                                    ),
-                                  )
-                                : Image.memory(
-                                    photo,
-                                    fit: BoxFit.cover,
-                                    cacheWidth: 260,
-                                    gaplessPlayback: true,
-                                    errorBuilder: (_, _, _) =>
-                                        Icon(widget.kind.icon, color: AppTheme.ink),
-                                  ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: ExcludeSemantics(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            widget.name.isEmpty
-                                ? 'Your ${widget.kind.label.toLowerCase()}'
-                                : widget.name,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w800,
-                              color: widget.name.isEmpty ? faint : AppTheme.ink,
-                            ),
-                          ),
-                          if (widget.note.isNotEmpty)
-                            Text(
-                              widget.note,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTheme.handwriting.copyWith(
-                                fontSize: 23,
-                                height: 1.05,
-                                color: AppTheme.ink,
-                              ),
-                            ),
-                          if (widget.tags.isNotEmpty)
-                            Text(
-                              widget.tags.map((tag) => '#$tag').join(' '),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: AppTheme.ink.withValues(alpha: 0.75),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      child: AnimatedBuilder(
-        animation: _swing,
-        builder: (_, hanging) {
-          final t = _swing.value;
-          final fade = math.pow(1 - t, 2).toDouble();
-          return Transform.rotate(
-            angle: _swing.isAnimating ? _turn(3.4 * fade * math.sin(t * math.pi * 6)) : 0,
-            alignment: Alignment.topCenter,
-            child: hanging,
-          );
-        },
-        child: CustomPaint(
-          painter: _StringPainter(theme.colorScheme.primary, widget.string),
-          child: Padding(
-            padding: const EdgeInsets.only(top: 22),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                label,
-                Positioned(
-                  right: 12,
-                  bottom: 10,
-                  child: IgnorePointer(child: _Stamp(visibility: widget.stamp)),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// "PUBLIC", pressed on the label.
-class _Stamp extends StatelessWidget {
-  const _Stamp({required this.visibility});
-
-  final VisibilityEnum? visibility;
-
-  @override
-  Widget build(BuildContext context) {
-    final visibility = this.visibility;
-    final ink = switch (visibility) {
-      VisibilityEnum.public => const Color(0xFF2F6B3A),
-      VisibilityEnum.unlisted => const Color(0xFF5B43A8),
-      _ => const Color(0xFFA33A2C),
-    };
-    return AnimatedSwitcher(
-      duration: MediaQuery.disableAnimationsOf(context)
-          ? Duration.zero
-          : const Duration(milliseconds: 260),
-      reverseDuration: Duration.zero,
-      switchInCurve: Curves.easeInCubic,
-      transitionBuilder: (child, animation) => FadeTransition(
-        opacity: animation,
-        child: ScaleTransition(scale: Tween(begin: 2.4, end: 1.0).animate(animation), child: child),
-      ),
-      child: visibility == null
-          ? const SizedBox.shrink()
-          : Transform.rotate(
-              key: ValueKey(visibility.label),
-              angle: _turn(-9),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.55),
-                  border: Border.all(color: ink, width: 2.4),
-                  borderRadius: BorderRadius.circular(7),
-                ),
-                child: ExcludeSemantics(
-                  child: Text(
-                    visibility.label.toUpperCase(),
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: ink,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.4,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-    );
-  }
-}
-
-/// The two halves of the string, from the top to the hole.
-class _StringPainter extends CustomPainter {
-  const _StringPainter(this.color, this.reach);
-
-  final Color color;
-  final double reach;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final x = size.width / 2;
-    final line = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2;
-    canvas.drawPath(
-      Path()
-        ..moveTo(x - 9, -reach)
-        ..quadraticBezierTo(x - 8, 20, x, 38)
-        ..quadraticBezierTo(x + 8, 20, x + 9, -reach),
-      line,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_StringPainter old) => old.color != color || old.reach != reach;
-}
-
-const _hole = 7.0;
-const _holeAt = 17.0;
-
-/// A label with its top corners cut off and a hole for the string.
-class _LabelClipper extends CustomClipper<Path> {
-  const _LabelClipper();
-
-  @override
-  Path getClip(Size size) {
-    const cut = 20.0;
-    final shape = Path()
-      ..addPolygon([
-        const Offset(cut, 0),
-        Offset(size.width - cut, 0),
-        Offset(size.width, cut),
-        Offset(size.width, size.height),
-        Offset(0, size.height),
-        const Offset(0, cut),
-      ], true);
-    return Path.combine(
-      PathOperation.difference,
-      shape,
-      Path()..addOval(Rect.fromCircle(center: Offset(size.width / 2, _holeAt), radius: _hole)),
-    );
-  }
-
-  @override
-  bool shouldReclip(_LabelClipper old) => false;
-}
-
-/// The ring around the hole, and a stitched edge.
-class _LabelEdge extends CustomPainter {
-  const _LabelEdge();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawCircle(
-      Offset(size.width / 2, _holeAt),
-      _hole + 2.5,
-      Paint()
-        ..color = Colors.white.withValues(alpha: 0.9)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 4,
-    );
-    final stitch = Paint()
-      ..color = AppTheme.ink.withValues(alpha: 0.22)
-      ..strokeWidth = 1.4
-      ..strokeCap = StrokeCap.round;
-    for (var x = 10.0; x < size.width - 10; x += 9) {
-      canvas.drawLine(Offset(x, size.height - 7), Offset(x + 4.5, size.height - 7), stitch);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_LabelEdge old) => false;
 }

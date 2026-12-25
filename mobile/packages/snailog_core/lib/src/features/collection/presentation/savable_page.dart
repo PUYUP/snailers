@@ -95,7 +95,10 @@ class SavablePage extends StatelessWidget {
         ),
       );
     },
-    child: CustomPaint(painter: const PaperPrintPainter(PaperPrint.dots), child: child),
+    child: CustomPaint(
+      painter: const PaperPrintPainter(PaperPrint.dots),
+      child: SizedBox.expand(child: child),
+    ),
   );
 }
 

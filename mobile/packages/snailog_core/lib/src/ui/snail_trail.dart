@@ -7,11 +7,20 @@ import 'snail.dart';
 /// Named steps along a dashed trail, and a snail that walks to the current one. A step
 /// already passed can be tapped to go back to it.
 class SnailTrail extends StatelessWidget {
-  const SnailTrail({required this.steps, required this.current, required this.onBackTo, super.key});
+  const SnailTrail({
+    required this.steps,
+    required this.current,
+    required this.onGoTo,
+    this.anyOrder = false,
+    super.key,
+  });
 
   final List<({String name, IconData icon})> steps;
   final int current;
-  final ValueChanged<int>? onBackTo;
+  final ValueChanged<int>? onGoTo;
+
+  /// Every step is filled in already: none has to come first, and any can be tapped.
+  final bool anyOrder;
 
   static const _stop = 40.0;
   static const _snail = 46.0;
@@ -45,7 +54,7 @@ class SnailTrail extends StatelessWidget {
                         painter: _TrailPainter(
                           from: at(0),
                           to: at(steps.length - 1),
-                          walked: at(step),
+                          walked: at(anyOrder ? 0 : step),
                           y: 84 - _stop / 2,
                           done: colors.tertiary,
                           ahead: colors.outline,
@@ -71,11 +80,13 @@ class SnailTrail extends StatelessWidget {
                       left: at(index) - _stop / 2,
                       bottom: 0,
                       child: _Stop(
-                        name: step.name,
                         icon: step.icon,
-                        passed: index < current,
+                        passed: !anyOrder && index < current,
                         here: index == current,
-                        onTap: index < current && onBackTo != null ? () => onBackTo!(index) : null,
+                        tip: anyOrder ? step.name : 'Back to ${step.name.toLowerCase()}',
+                        onTap: (anyOrder ? index != current : index < current) && onGoTo != null
+                            ? () => onGoTo!(index)
+                            : null,
                       ),
                     ),
                 ],
@@ -90,14 +101,14 @@ class SnailTrail extends StatelessWidget {
 
 class _Stop extends StatelessWidget {
   const _Stop({
-    required this.name,
+    required this.tip,
     required this.icon,
     required this.passed,
     required this.here,
     required this.onTap,
   });
 
-  final String name;
+  final String tip;
   final IconData icon;
   final bool passed;
   final bool here;
@@ -124,7 +135,7 @@ class _Stop extends StatelessWidget {
     );
     if (onTap == null) return ExcludeSemantics(child: stop);
     return Tooltip(
-      message: 'Back to ${name.toLowerCase()}',
+      message: tip,
       child: InkWell(onTap: onTap, customBorder: const CircleBorder(), child: stop),
     );
   }

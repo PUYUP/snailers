@@ -824,7 +824,9 @@ void main() {
       expect(find.byType(AlertDialog), findsOneWidget);
     });
 
-    testWidgets('a material is edited on one page; Save sends only what changed', (tester) async {
+    testWidgets('a material is edited in the steps it was added in; Save sends only what changed', (
+      tester,
+    ) async {
       final api = emptyCollection();
       final detail = ItemDetail.fromJson(detailJson(sheet, lots: [lotJson()]));
       when(() => api.collectionItemsRetrieve(id: sheetId)).thenAnswer((_) async => detail);
@@ -836,6 +838,18 @@ void main() {
       ).thenAnswer((_) async => detail);
       await pump(tester, api, const ItemFormPage.edit(itemId: sheetId));
       expect(find.text('Edit material'), findsOneWidget);
+      // The steps it was added in, in any order; its purchase is a receipt.
+      await tester.tap(find.byTooltip('Purchase'));
+      await tester.pumpAndSettle();
+      expect(find.text('Toko A'), findsOneWidget);
+      expect(find.text('IDR 45,000'), findsOneWidget);
+      await tester.tap(find.text('Toko A'));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit purchase'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Basics'));
+      await tester.pumpAndSettle();
 
       final page = find.byType(Scrollable).first;
       await tester.scrollUntilVisible(find.text('Broken'), 200, scrollable: page);
@@ -975,10 +989,17 @@ void main() {
       expect(find.text('New creation'), findsOneWidget);
       await tester.enterText(find.byKey(const Key('name')), 'Tuesday night');
 
-      final form = find.byType(Scrollable).first;
+      Future<void> next() async {
+        await tester.tap(find.widgetWithText(FilledButton, 'Next'));
+        await tester.pumpAndSettle();
+      }
+
+      await next();
+      expect(find.text('What went into it?'), findsOneWidget);
       Future<void> addMaterial(String name) async {
-        final add = find.widgetWithText(TextButton, '+ Add');
-        await tester.scrollUntilVisible(add, 200, scrollable: form);
+        final add = find.text('Add material or tool');
+        await tester.ensureVisible(add);
+        await tester.pumpAndSettle();
         await tester.tap(add);
         await tester.pumpAndSettle();
         await tester.tap(find.text(name));
@@ -987,6 +1008,10 @@ void main() {
 
       await addMaterial('Cats & Friends');
       expect(find.text('Choose a design'), findsOneWidget);
+      await next(); // not before a design is chosen
+      expect(find.text('What went into it?'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Cat · 5'));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('More'));
@@ -999,11 +1024,12 @@ void main() {
       await tester.pump(const Duration(seconds: 5)); // let the snackbar go
       await tester.pumpAndSettle();
 
-      final save = find.widgetWithText(FilledButton, 'Add');
-      await tester.scrollUntilVisible(save, 200, scrollable: form);
-      await tester.ensureVisible(save); // built at the edge isn't on screen yet
-      await tester.pumpAndSettle();
-      await tester.tap(save);
+      expect(find.text('1 material, 1 tool'), findsOneWidget); // on the label
+      await next();
+      expect(find.text('Add photos'), findsOneWidget);
+      await next();
+      expect(find.text('Sensitive content'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Add'));
       await tester.pumpAndSettle();
 
       final body =

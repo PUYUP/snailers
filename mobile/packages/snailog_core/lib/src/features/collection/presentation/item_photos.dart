@@ -21,6 +21,15 @@ double _turn(double degrees) => degrees * math.pi / 180;
 class CaptionDrafts extends ValueNotifier<Map<String, String>> {
   CaptionDrafts() : super(const {});
 
+  /// An upload can finish after its page was left.
+  bool _gone = false;
+
+  @override
+  void dispose() {
+    _gone = true;
+    super.dispose();
+  }
+
   /// The ones that differ from what's saved.
   Map<String, String> changed(ItemDetail item) => {
     for (final photo in item.photos)
@@ -32,7 +41,7 @@ class CaptionDrafts extends ValueNotifier<Map<String, String>> {
 
   /// What was written under [from] belongs to [to] (null: to nothing any more).
   void move(String from, String? to) {
-    if (!value.containsKey(from)) return;
+    if (_gone || !value.containsKey(from)) return;
     final text = value[from]!;
     value = {
       for (final MapEntry(:key, value: draft) in value.entries)
@@ -203,15 +212,17 @@ class _ItemPhotosState extends ConsumerState<ItemPhotos> {
     final captions = widget.captions;
     final ok = await runAction(context, () async {
       final photo = await ref.read(collectionActionsProvider).addPhoto(itemId, file);
-      if (!mounted) return;
-      _local[photo.id] = bytes;
+      // Its caption follows it, also when another step is open by now.
       upload.id = photo.id;
       captions.move('upload', photo.id);
+      if (!mounted) return;
+      _local[photo.id] = bytes;
       await ref.read(itemProvider(itemId).future);
     });
     // Once uploaded, it's swapped for the real one when the item comes in again.
-    if (ok || !mounted) return;
+    if (ok) return;
     captions.move('upload', null);
+    if (!mounted) return;
     setState(() {
       final showing = _page >= _photos.length;
       if (_upload == upload) _upload = null;

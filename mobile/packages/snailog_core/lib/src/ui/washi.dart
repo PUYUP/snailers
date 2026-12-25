@@ -398,9 +398,10 @@ class _RulePainter extends CustomPainter {
 
 /// A till receipt: straight sides, torn off at the top and bottom.
 class ReceiptPaper extends StatelessWidget {
-  const ReceiptPaper({required this.child, super.key});
+  const ReceiptPaper({required this.child, this.onTap, super.key});
 
   final Widget child;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => PhysicalShape(
@@ -408,7 +409,13 @@ class ReceiptPaper extends StatelessWidget {
     color: Theme.of(context).colorScheme.surfaceContainerLow,
     elevation: 5,
     shadowColor: const Color(0x664A3420),
-    child: Padding(padding: const EdgeInsets.fromLTRB(22, 32, 22, 34), child: child),
+    child: Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(padding: const EdgeInsets.fromLTRB(22, 32, 22, 34), child: child),
+      ),
+    ),
   );
 }
 
