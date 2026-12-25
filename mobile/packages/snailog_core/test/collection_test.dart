@@ -306,6 +306,13 @@ void main() {
       ...extra,
     };
 
+    Future<void> open(WidgetTester tester, String step) async {
+      await tester.ensureVisible(find.byTooltip(step));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(step));
+      await tester.pumpAndSettle();
+    }
+
     testWidgets('a material used twice is one card; one use can be taken back', (tester) async {
       final api = creationApi(
         tuesday,
@@ -327,10 +334,11 @@ void main() {
 
       await pump(tester, api, const ItemDetailPage(itemId: journalId));
       expect(find.text('Edit creation'), findsOneWidget);
+      await open(tester, 'Materials');
       expect(find.text('Cats & Friends'), findsOneWidget);
       expect(find.text('×5'), findsOneWidget);
       expect(find.text('5 × Cat'), findsOneWidget);
-      expect(find.text('1 material'), findsOneWidget);
+      expect(find.text('1 material'), findsNWidgets(2)); // on the label too
 
       await tester.ensureVisible(find.text('Cats & Friends'));
       await tester.pumpAndSettle();
@@ -383,6 +391,7 @@ void main() {
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
       expect(find.text('#moon'), findsOneWidget);
+      await open(tester, 'Sharing');
       await tester.ensureVisible(find.text('Public'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Public'));
@@ -477,9 +486,12 @@ void main() {
               as PatchedPhotoUpdateRequest;
 
       await pump(tester, api, const ItemDetailPage(itemId: journalId));
+      await open(tester, 'Photos');
       expect(find.text('First light'), findsOneWidget);
       expect(find.text('Cover'), findsOneWidget);
 
+      await tester.ensureVisible(find.bySemanticsLabel('Show photo 2'));
+      await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('Show photo 2'));
       await tester.pumpAndSettle();
       expect(find.text('Cover'), findsNothing);
@@ -570,6 +582,9 @@ void main() {
           final semantics = tester.ensureSemantics();
           Matcher picked() => isSemantics(isSelected: true);
 
+          await open(tester, 'Photos');
+          await tester.ensureVisible(find.text('Add photo'));
+          await tester.pumpAndSettle();
           await tester.tap(find.text('Add photo'));
           for (var i = 0; i < 10; i++) {
             await tester.pump(const Duration(milliseconds: 100));
@@ -686,7 +701,8 @@ void main() {
       await pumpNewMaterial(tester, api);
       expect(find.text('What is it?'), findsOneWidget);
 
-      await next(tester); // a name is required
+      await tester.fling(find.text('What is it?'), const Offset(-200, 0), 800);
+      await tester.pumpAndSettle(); // a name is required, swiping too
       expect(find.text('Give it a name'), findsOneWidget);
       await tester.enterText(find.byKey(const Key('name')), 'Cats & Friends');
       await next(tester);
@@ -694,6 +710,10 @@ void main() {
 
       await press(tester, 'Skip');
       expect(find.text('Add photos'), findsOneWidget);
+      await tester.fling(find.text('Add photos'), const Offset(200, 0), 800); // swiped back
+      await tester.pumpAndSettle();
+      expect(find.text('Where is it from?'), findsOneWidget);
+      await press(tester, 'Skip');
       await press(tester, 'Back'); // back to the purchase, then forward again
       expect(find.text('Where is it from?'), findsOneWidget);
       await press(tester, 'Skip');
@@ -853,7 +873,11 @@ void main() {
       await tester.fling(find.text('Where is it from?'), const Offset(-200, 0), 800);
       await tester.pumpAndSettle();
       expect(find.text('Its photos'), findsOneWidget);
-      await tester.fling(find.text('Its photos'), const Offset(200, 0), 800);
+      await tester.timedDrag(
+        find.text('Its photos'),
+        const Offset(120, 0),
+        const Duration(seconds: 2), // slowly
+      );
       await tester.pumpAndSettle();
       expect(find.text('Where is it from?'), findsOneWidget);
       await tester.tap(find.byTooltip('Basics'));

@@ -346,6 +346,7 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
       current: _at,
       forward: _forward,
       onGoTo: _busy ? null : _goTo,
+      onNext: _busy || _at == _steps.length - 1 ? null : _next,
       controller: _scroll,
       label: HangingLabel(
         kind: widget.kind,

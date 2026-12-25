@@ -34,6 +34,7 @@ class StepBody extends StatelessWidget {
     required this.current,
     required this.forward,
     required this.onGoTo,
+    required this.onNext,
     required this.label,
     required this.title,
     required this.body,
@@ -50,34 +51,24 @@ class StepBody extends StatelessWidget {
   /// Which way the last step went.
   final bool forward;
   final ValueChanged<int>? onGoTo;
+
+  /// Null on the last step.
+  final VoidCallback? onNext;
   final Widget label;
   final String title;
   final String body;
   final List<Widget> children;
 
-  /// Any step can be opened at any time, also by swiping.
+  /// Any step can be opened at any time.
   final bool anyOrder;
   final ScrollController? controller;
   final double bottom;
 
-  /// A flick to the side opens the step that lies there.
-  void _swiped(DragEndDetails drag) {
-    final speed = drag.primaryVelocity ?? 0;
-    if (speed.abs() < 200) return;
-    final next = current + (speed < 0 ? 1 : -1);
-    if (next >= 0 && next < steps.length) onGoTo?.call(next);
-  }
+  VoidCallback? get _back => current > 0 && onGoTo != null ? () => onGoTo!(current - 1) : null;
 
   @override
-  Widget build(BuildContext context) {
-    final page = _page(context);
-    if (!anyOrder) return page;
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onHorizontalDragEnd: _swiped,
-      child: page,
-    );
-  }
+  Widget build(BuildContext context) =>
+      _Swipes(onBack: _back, onNext: onNext, child: _page(context));
 
   Widget _page(BuildContext context) {
     final theme = Theme.of(context);
@@ -95,6 +86,8 @@ class StepBody extends StatelessWidget {
               current: current,
               onGoTo: onGoTo,
               anyOrder: anyOrder,
+              onBack: _back,
+              onNext: onNext,
             ),
           ),
           label,
@@ -142,6 +135,38 @@ class StepBody extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A flick to the side, or a slow drag far enough, opens what lies there.
+class _Swipes extends StatefulWidget {
+  const _Swipes({required this.onBack, required this.onNext, required this.child});
+
+  final VoidCallback? onBack;
+  final VoidCallback? onNext;
+  final Widget child;
+
+  @override
+  State<_Swipes> createState() => _SwipesState();
+}
+
+class _SwipesState extends State<_Swipes> {
+  double _moved = 0;
+
+  void _end(DragEndDetails drag) {
+    final speed = drag.primaryVelocity ?? 0;
+    // Flicked back at the end: changed their mind.
+    final way = speed.abs() > 200 ? speed : (_moved.abs() > 80 ? _moved : 0);
+    if (way != 0) (way < 0 ? widget.onNext : widget.onBack)?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.translucent,
+    onHorizontalDragStart: (_) => _moved = 0,
+    onHorizontalDragUpdate: (drag) => _moved += drag.primaryDelta ?? 0,
+    onHorizontalDragEnd: _end,
+    child: widget.child,
+  );
 }
 
 /// The label of an item: hanging from a string, it shows what's known so far
@@ -228,7 +253,7 @@ class _HangingLabelState extends State<HangingLabel> with SingleTickerProviderSt
           child: ColoredBox(
             color: widget.kind.tint,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 34, 16, 16),
+              padding: const EdgeInsets.fromLTRB(16, 42, 16, 16),
               child: Row(
                 children: [
                   Semantics(
@@ -337,7 +362,7 @@ class _HangingLabelState extends State<HangingLabel> with SingleTickerProviderSt
                 label,
                 Positioned(
                   right: 14,
-                  top: 7,
+                  top: 4,
                   child: IgnorePointer(child: _Stamp(visibility: widget.stamp)),
                 ),
               ],

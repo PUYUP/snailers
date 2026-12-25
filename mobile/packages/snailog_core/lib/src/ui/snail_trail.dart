@@ -13,6 +13,8 @@ class SnailTrail extends StatelessWidget {
     required this.current,
     required this.onGoTo,
     this.anyOrder = false,
+    this.onBack,
+    this.onNext,
     super.key,
   });
 
@@ -22,6 +24,10 @@ class SnailTrail extends StatelessWidget {
 
   /// Every step is filled in already: none has to come first, and any can be tapped.
   final bool anyOrder;
+
+  /// The steps a swipe leads to, pointed out next to the snail.
+  final VoidCallback? onBack;
+  final VoidCallback? onNext;
 
   static const _stop = 40.0;
   static const _names = 22.0;
@@ -67,31 +73,29 @@ class SnailTrail extends StatelessWidget {
                       ),
                     ),
                     stops!,
-                    if (anyOrder && onGoTo != null) ...[
-                      if (current > 0)
-                        Positioned(
-                          right: box.maxWidth - at(step) + _snail / 2,
-                          bottom: _names + _stop,
-                          child: _SwipeHint(
-                            key: ValueKey('back $current'),
-                            back: true,
-                            // Said once: on the side there is always room for it.
-                            words: current == steps.length - 1,
-                            onTap: () => onGoTo!(current - 1),
-                          ),
+                    if (onBack case final back?)
+                      Positioned(
+                        right: box.maxWidth - at(step) + _snail / 2,
+                        bottom: _names + _stop,
+                        child: _SwipeHint(
+                          key: ValueKey('back $current'),
+                          back: true,
+                          // Said once, on the side where there's always room for it.
+                          words: onNext == null,
+                          onTap: back,
                         ),
-                      if (current < steps.length - 1)
-                        Positioned(
-                          left: at(step) + _snail / 2,
-                          bottom: _names + _stop,
-                          child: _SwipeHint(
-                            key: ValueKey('on $current'),
-                            back: false,
-                            words: true,
-                            onTap: () => onGoTo!(current + 1),
-                          ),
+                      ),
+                    if (onNext case final next?)
+                      Positioned(
+                        left: at(step) + _snail / 2,
+                        bottom: _names + _stop,
+                        child: _SwipeHint(
+                          key: ValueKey('on $current'),
+                          back: false,
+                          words: true,
+                          onTap: next,
                         ),
-                    ],
+                      ),
                     Positioned(
                       left: at(step) - _snail / 2,
                       bottom: _names + _stop + 1 + bob,

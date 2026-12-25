@@ -9,7 +9,6 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../../../routing/router.dart';
 import '../../../theme/app_theme.dart';
-import '../../../ui/responsive.dart';
 import '../../../ui/snail_trail.dart';
 import '../../../ui/washi.dart';
 import '../application/collection_providers.dart';
@@ -22,8 +21,7 @@ import 'labels.dart';
 import 'paper_fields.dart';
 import 'savable_page.dart';
 
-/// Where an item is changed: a creation on one page of a scrapbook, a material or tool in
-/// the steps it was added in. Photos, purchases, designs and a creation's materials are
+/// Where an item is changed, in the steps it was added in. Photos, purchases, designs and a creation's materials are
 /// saved as they change; words (captions too), sharing and the
 /// switches wait for Save.
 class EditItemPage extends ConsumerStatefulWidget {
@@ -52,10 +50,13 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
   bool _forward = true;
   bool _nameMissing = false;
 
-  /// The steps of a material or tool; one still on the wishlist has no purchases.
+  /// Something still on the wishlist has no purchases.
   List<ItemStep> get _steps => [
     ItemStep.basics,
-    if (widget.item.status != StatusEnum.wanted) ItemStep.purchase,
+    if (_creation)
+      ItemStep.materials
+    else if (widget.item.status != StatusEnum.wanted)
+      ItemStep.purchase,
     ItemStep.photos,
     ItemStep.sharing,
   ];
@@ -134,7 +135,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     final item = widget.item;
     final messenger = ScaffoldMessenger.of(context);
     if (_name.text.trim().isEmpty) {
-      if (!_creation) _goTo(0);
+      _goTo(0);
       return setState(() => _nameMissing = true);
     }
     FocusScope.of(context).unfocus();
@@ -188,51 +189,21 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
       busy: _busy,
       onSave: _save,
       onDiscard: _discard,
-      child: RefreshIndicator(
-        onRefresh: _refresh,
-        child: _creation ? _scrapbook(theme) : _stepped(theme),
-      ),
+      child: RefreshIndicator(onRefresh: _refresh, child: _stepped(theme)),
     );
   }
 
-  /// A creation: everything on one page.
-  Widget _scrapbook(ThemeData theme) {
-    final item = widget.item;
-    return SingleChildScrollView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: readable(context, const EdgeInsets.fromLTRB(20, 26, 20, saveBarRoom)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ItemPhotos(item: item, captions: _captions),
-          const SizedBox(height: 44),
-          _words(),
-          const SizedBox(height: 44),
-          MadeWith(creationId: item.id),
-          UsedInSection(item: item),
-          const SizedBox(height: 48),
-          _sharing(theme),
-          const SizedBox(height: 20),
-          _toggle(
-            theme,
-            icon: Icons.visibility_off_outlined,
-            title: 'Sensitive content',
-            body: 'Blurred in the feed until tapped.',
-            value: _sensitive,
-            onChanged: (value) => setState(() => _sensitive = value),
-          ),
-          _archivedToggle(theme),
-        ],
-      ),
-    );
-  }
-
-  /// A material or tool: the same steps it was added in, in any order.
+  /// The same steps it was added in, in any order.
   Widget _stepped(ThemeData theme) {
     final item = widget.item;
     final step = _steps[_at];
+    final note = _labelNote();
     final (title, body) = switch (step) {
-      ItemStep.basics => ('What is it?', 'Change what you like, then save.'),
+      ItemStep.basics => (
+        _creation ? 'What did you make?' : 'What is it?',
+        'Change what you like, then save.',
+      ),
+      ItemStep.materials => ('What went into it?', 'Materials are taken from your stock.'),
       ItemStep.photos => ('Its photos', 'The first one is the cover.'),
       ItemStep.sharing => ('Who can see it?', 'You can change this any time.'),
       _ => (
@@ -246,6 +217,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
       forward: _forward,
       anyOrder: true,
       onGoTo: _goTo,
+      onNext: _at == _steps.length - 1 ? null : () => _goTo(_at + 1),
       controller: _scroll,
       bottom: saveBarRoom,
       label: ListenableBuilder(
@@ -264,7 +236,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
             ),
           },
           tags: _tags,
-          note: _labelNote(),
+          note: note,
           stamp: _visibility,
           kick: Object.hash(_at, _status, _tags.length, item.photos.length, item.lots.length),
           photoLabel: 'Photos',
@@ -277,12 +249,29 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
         ItemStep.basics => [
           _words(),
           if (item.kind == KindEnum.consumable) ...[const SizedBox(height: 40), _designs(theme)],
-          if (item.status != StatusEnum.wanted) ...[const SizedBox(height: 40), _condition(theme)],
+          if (!_creation && item.status != StatusEnum.wanted) ...[
+            const SizedBox(height: 40),
+            _condition(theme),
+          ],
           const SizedBox(height: 20),
           _archivedToggle(theme),
         ],
         ItemStep.photos => [ItemPhotos(item: item, captions: _captions)],
-        ItemStep.sharing => [_sharing(theme)],
+        ItemStep.materials => [MadeWith(creationId: item.id), UsedInSection(item: item)],
+        ItemStep.sharing => [
+          _sharing(theme),
+          if (_creation) ...[
+            const SizedBox(height: 20),
+            _toggle(
+              theme,
+              icon: Icons.visibility_off_outlined,
+              title: 'Sensitive content',
+              body: 'Blurred in the feed until tapped.',
+              value: _sensitive,
+              onChanged: (value) => setState(() => _sensitive = value),
+            ),
+          ],
+        ],
         _ => _receipts(theme),
       },
     );
@@ -291,12 +280,32 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
   /// How it's doing when that's news, or else how much there is of it.
   String _labelNote() {
     final item = widget.item;
+    if (_creation) return _madeOf();
     if (_status == StatusEnum.wanted) return 'On the wishlist';
     if (_status != StatusEnum.active) return _status.label;
     if (item.kind == KindEnum.durable) {
       return item.timesUsed == 0 ? '' : UsedMaterial.times(item.timesUsed);
     }
     return '${item.parts.fold(0, (sum, part) => sum + part.quantity)} left';
+  }
+
+  /// "3 materials, 1 tool", once all of them are here to be counted.
+  String _madeOf() {
+    final provider = materialsProvider(widget.item.id);
+    final page = ref.watch(provider).value;
+    if (page == null) return '';
+    if (page.hasMore) {
+      if (!page.loadingMore) {
+        unawaited(Future.microtask(() => ref.read(provider.notifier).loadMore()));
+      }
+      return '';
+    }
+    final kept = UsedMaterial.group(page.items).where((used) => !used.takenBack);
+    final tools = kept.where((used) => used.ref.kind == KindEnum.durable).length;
+    return [
+      for (final (count, one) in [(kept.length - tools, 'material'), (tools, 'tool')])
+        if (count > 0) '$count $one${count == 1 ? '' : 's'}',
+    ].join(', ');
   }
 
   List<Widget> _receipts(ThemeData theme) => [
@@ -516,8 +525,6 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_creation)
-            Text('Who can see it', style: theme.textTheme.titleLarge?.copyWith(fontSize: 20)),
           const SizedBox(height: 14),
           VisibilityPicker(
             value: _visibility,
