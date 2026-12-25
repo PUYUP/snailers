@@ -113,6 +113,13 @@ String stockSummary(Item item) {
   return parts.map((p) => '${p.name} ${p.quantity}').join(' · ');
 }
 
+/// "about 5 days", "about 3 weeks".
+String aboutDays(num days) => switch (days.round()) {
+  <= 1 => 'about a day',
+  < 14 && final few => 'about $few days',
+  final many => 'about ${(many / 7).round()} weeks',
+};
+
 /// "1 sheet", "3 sheets", "3 left" (no unit).
 String quantityLabel(int quantity, String unit) {
   if (unit.isEmpty) return '$quantity left';
@@ -246,6 +253,7 @@ String _describeChanges(Object? changes) {
       'description' => 'Description changed',
       'minutes_spent' =>
         value == 0 ? 'Time taken cleared' : 'Took ${spentTime((value as num).toInt())}',
+      'buy_again' => value == true ? 'On the wishlist to buy again' : 'Off the wishlist',
       'unit' => 'Unit changed to “$value”',
       _ => '${'$field'.replaceAll('_', ' ')} changed',
     });

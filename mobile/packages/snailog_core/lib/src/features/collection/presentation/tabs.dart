@@ -7,6 +7,7 @@ import '../application/collection_providers.dart';
 import 'gear_intro.dart';
 import 'items_tab.dart';
 import 'labels.dart';
+import 'running_low.dart';
 import '../../modules/presentation/module_scope.dart';
 
 /// The materials, or the tools: each its own part of the app.
@@ -28,6 +29,7 @@ class GearTab extends StatelessWidget {
           'Owned',
           ItemQuery(kind: kind, status: StatusEnum.active),
           emptyTitle: 'Nothing here yet',
+          above: tools ? null : const RunningLow(),
           empty: hobby == null
               ? null
               : GearIntro(
@@ -41,7 +43,7 @@ class GearTab extends StatelessWidget {
         ),
         TabSegment(
           'Wishlist',
-          ItemQuery(kind: kind, status: StatusEnum.wanted),
+          ItemQuery(kind: kind, wishlist: true),
           emptyTitle: 'Your wishlist is empty',
           emptyBody:
               'Note what you want to buy next. Recording the purchase moves it to what you own.',
@@ -56,11 +58,7 @@ class GearTab extends StatelessWidget {
         ),
       ],
       onAdd: (context, segment) => context.push(
-        Routes.newItem(
-          kind,
-          module: hobby?.module,
-          wishlist: segment.query.status == StatusEnum.wanted,
-        ),
+        Routes.newItem(kind, module: hobby?.module, wishlist: segment.query.wishlist ?? false),
       ),
     );
   }

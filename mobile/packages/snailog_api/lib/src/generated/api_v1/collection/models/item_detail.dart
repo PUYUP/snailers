@@ -58,6 +58,12 @@ class ItemDetail {
     required this.sensitive,
     required this.publishedAt,
 
+    /// Owned (or used up) and on the wishlist all the same, until it's bought.
+    required this.buyAgain,
+
+    /// Materials that run out soon at the pace they're used: in about how many days. Null for all others.
+    required this.daysLeft,
+
     /// Public page for unlisted/public items; null while private.
     required this.shareUrl,
     required this.createdAt,
@@ -89,6 +95,9 @@ class ItemDetail {
     if (!json.containsKey("published_at")) {
       throw ArgumentError("Missing required property: published_at");
     }
+    if (!json.containsKey("days_left")) {
+      throw ArgumentError("Missing required property: days_left");
+    }
     if (!json.containsKey("share_url")) {
       throw ArgumentError("Missing required property: share_url");
     }
@@ -118,6 +127,8 @@ class ItemDetail {
       publishedAt: json["published_at"] == null
           ? null
           : DateTime.parse(json["published_at"] as String).toUtc(),
+      buyAgain: json["buy_again"] as bool,
+      daysLeft: json["days_left"] as int?,
       shareUrl: json["share_url"] as String?,
       createdAt: DateTime.parse(json["created_at"] as String).toUtc(),
       updatedAt: DateTime.parse(json["updated_at"] as String).toUtc(),
@@ -191,6 +202,12 @@ class ItemDetail {
 
   final DateTime? publishedAt;
 
+  /// Owned (or used up) and on the wishlist all the same, until it's bought.
+  final bool buyAgain;
+
+  /// Materials that run out soon at the pace they're used: in about how many days. Null for all others.
+  final int? daysLeft;
+
   /// Public page for unlisted/public items; null while private.
   final String? shareUrl;
 
@@ -231,6 +248,8 @@ class ItemDetail {
     "archived",
     "sensitive",
     "published_at",
+    "buy_again",
+    "days_left",
     "share_url",
     "created_at",
     "updated_at",
@@ -263,6 +282,8 @@ class ItemDetail {
     "archived": this.archived,
     "sensitive": this.sensitive,
     "published_at": this.publishedAt?.toUtc().toIso8601String(),
+    "buy_again": this.buyAgain,
+    "days_left": this.daysLeft,
     "share_url": this.shareUrl,
     "created_at": this.createdAt.toUtc().toIso8601String(),
     "updated_at": this.updatedAt.toUtc().toIso8601String(),

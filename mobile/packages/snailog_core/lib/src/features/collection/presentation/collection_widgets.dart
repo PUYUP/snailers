@@ -163,7 +163,7 @@ class ItemCard extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            stockSummary(item),
+            [stockSummary(item), if (item.daysLeft case final days?) aboutDays(days)].join(' · '),
             maxLines: 1,
             textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,

@@ -14,6 +14,8 @@ MockCollectionClient emptyCollection({List<Map<String, Object?>> items = const [
       kind: any(named: 'kind'),
       inventory: any(named: 'inventory'),
       status: any(named: 'status'),
+      wishlist: any(named: 'wishlist'),
+      low: any(named: 'low'),
       retired: any(named: 'retired'),
       archived: any(named: 'archived'),
       draft: any(named: 'draft'),
@@ -21,10 +23,13 @@ MockCollectionClient emptyCollection({List<Map<String, Object?>> items = const [
       q: any(named: 'q'),
     ),
   ).thenAnswer(
-    (_) async => PaginatedItemList(
+    (call) async => PaginatedItemList(
       next: null,
       previous: null,
-      results: [for (final json in items) Item.fromJson(json)],
+      results: [
+        for (final json in items)
+          if (call.namedArguments[#low] != true || json['days_left'] != null) Item.fromJson(json),
+      ],
     ),
   );
   when(
@@ -40,6 +45,8 @@ MockCollectionClient emptyCollection({List<Map<String, Object?>> items = const [
       kind: any(named: 'kind'),
       inventory: any(named: 'inventory'),
       status: any(named: 'status'),
+      wishlist: any(named: 'wishlist'),
+      low: any(named: 'low'),
       retired: any(named: 'retired'),
       archived: any(named: 'archived'),
       draft: any(named: 'draft'),
@@ -77,6 +84,8 @@ Map<String, Object?> itemJson({
   'archived': false,
   'share_url': null,
   'sensitive': false,
+  'buy_again': false,
+  'days_left': null,
   'published_at': kind == 'creation' ? '2026-11-19T10:00:00Z' : null,
   'created_at': '2026-11-19T10:00:00Z',
   'updated_at': '2026-11-19T10:00:00Z',

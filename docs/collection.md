@@ -23,6 +23,13 @@ Usage                bahan (item/part, qty) dipakai di karya; UsageReversal memb
 - Status `wanted` = wishlist (belum dimiliki); mencatat pembelian ("I bought it") menjadikannya
   `active`. Hanya material/tool yang belum pernah dibeli yang bisa dijadikan `wanted`; karya tidak
   pernah. Foto disimpan dengan **rasio aslinya** (`apps/core/images.py`); API mengirim `aspect_ratio`.
+- **Hampir habis:** `days_left` (daftar & detail; `queries.running_low`) = sisa stok ÷ laju pakai 90
+  hari terakhir, hanya bila perkiraannya ≤ 45 hari dan sudah dipakai ≥ 2 kali; pemakaian dianggap
+  tersebar minimal 30 hari supaya satu hari sibuk tidak menipu. `?low=true` menyaringnya; di app:
+  strip **Running low** di atas daftar material.
+- **Beli lagi:** `buy_again` menaruh item yang masih dimiliki (atau sudah habis) di wishlist tanpa
+  mengubah statusnya; mencatat pembelian menghapus tandanya. `?wishlist=true` = `wanted` atau
+  `buy_again`.
 - **Consumable** (stiker, washi): punya stok, dan **statusnya mengikuti stok**: begitu unit
   terakhir (semua desain) habis, otomatis `used_up`; stok yang bertambah lagi (pembelian,
   pembatalan pemakaian, koreksi +) otomatis mengembalikannya ke `active`. Mengambil stok dari

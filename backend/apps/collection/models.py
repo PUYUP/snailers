@@ -90,6 +90,10 @@ class Item(PublicModel):
     minutes_spent = models.PositiveIntegerField(
         default=0, help_text="Creations: how long it took, as written down; 0 when it isn't."
     )
+    buy_again = models.BooleanField(
+        default=False,
+        help_text="Owned (or used up) and on the wishlist all the same, until it's bought.",
+    )
     # Creations: when it was finished and shown (feed order); null while still a draft.
     published_at = models.DateTimeField(null=True, blank=True)
     # Removed from everything public by a moderator (after reports); the owner keeps it.

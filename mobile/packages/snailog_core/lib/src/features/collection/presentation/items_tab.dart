@@ -13,7 +13,14 @@ import '../../notifications/presentation/notifications_page.dart' show Notificat
 
 /// One slice of a tab ("In stock", "Wishlist", …): its query and its empty state.
 class TabSegment {
-  const TabSegment(this.label, this.query, {required this.emptyTitle, this.emptyBody, this.empty});
+  const TabSegment(
+    this.label,
+    this.query, {
+    required this.emptyTitle,
+    this.emptyBody,
+    this.empty,
+    this.above,
+  });
 
   final String label;
   final ItemQuery query;
@@ -23,6 +30,9 @@ class TabSegment {
 
   /// In place of the empty title and body.
   final Widget? empty;
+
+  /// Between the segments and the items, unless searching.
+  final Widget? above;
 }
 
 /// A tab of the user's own items: title, segments, search ("#tag" filters by hashtag), a
@@ -112,6 +122,8 @@ class _ItemsTabState extends ConsumerState<ItemsTab> {
                       ),
                   ],
                   AsyncData(:final value) => [
+                    if (_current.above case final above? when !query.isSearching)
+                      SliverToBoxAdapter(child: above),
                     SliverPadding(
                       padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
                       sliver: SliverMasonryGrid(

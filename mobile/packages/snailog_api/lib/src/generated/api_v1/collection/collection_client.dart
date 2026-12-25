@@ -83,6 +83,9 @@ class CollectionClient {
     /// * `creation` - Creation
     models.CollectionItemsListKind? kind,
 
+    /// Materials that run out soon
+    bool? low,
+
     /// * `journaling` - Journaling
     /// * `stop_motion` - Stop motion
     /// * `spot_post` - Spot post
@@ -113,6 +116,9 @@ class CollectionClient {
     /// * `unlisted` - Unlisted
     /// * `public` - Public
     models.CollectionItemsListVisibility? visibility,
+
+    /// On the wishlist: wanted, or to buy again
+    bool? wishlist,
   }) async {
     final _options = (options ?? Options()).copyWith(
       method: "GET",
@@ -130,6 +136,7 @@ class CollectionClient {
         if (draft != null) "draft": draft,
         if (inventory != null) "inventory": inventory,
         if (kind != null) "kind": kind.toJson(),
+        if (low != null) "low": low,
         if (module != null) "module": module.toJson(),
         if (pageSize != null) "page_size": pageSize,
         if (q != null) "q": q,
@@ -137,6 +144,7 @@ class CollectionClient {
         if (status != null) "status": status.toJson(),
         if (tag != null) "tag": tag,
         if (visibility != null) "visibility": visibility.toJson(),
+        if (wishlist != null) "wishlist": wishlist,
       },
       cancelToken: cancelToken,
     );
@@ -727,6 +735,9 @@ class CollectionClient {
     /// * `creation` - Creation
     models.CollectionItemsCountRetrieveKind? kind,
 
+    /// Materials that run out soon
+    bool? low,
+
     /// * `journaling` - Journaling
     /// * `stop_motion` - Stop motion
     /// * `spot_post` - Spot post
@@ -754,6 +765,9 @@ class CollectionClient {
     /// * `unlisted` - Unlisted
     /// * `public` - Public
     models.CollectionItemsCountRetrieveVisibility? visibility,
+
+    /// On the wishlist: wanted, or to buy again
+    bool? wishlist,
   }) async {
     final _options = (options ?? Options()).copyWith(
       method: "GET",
@@ -770,12 +784,14 @@ class CollectionClient {
         if (draft != null) "draft": draft,
         if (inventory != null) "inventory": inventory,
         if (kind != null) "kind": kind.toJson(),
+        if (low != null) "low": low,
         if (module != null) "module": module.toJson(),
         if (q != null) "q": q,
         if (retired != null) "retired": retired,
         if (status != null) "status": status.toJson(),
         if (tag != null) "tag": tag,
         if (visibility != null) "visibility": visibility.toJson(),
+        if (wishlist != null) "wishlist": wishlist,
       },
       cancelToken: cancelToken,
     );

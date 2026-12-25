@@ -247,7 +247,7 @@ class _LiveVideoPageState extends ConsumerState<LiveVideoPage> {
     final (title, words) = switch ((_failed, _url)) {
       (true, _) => ('That didn’t work', 'The video couldn’t be made just now.'),
       (_, _?) => ('It’s ready!', 'Share it, or save it to your phone.'),
-      _ => ('Gluing it together…', 'Your photos become a 15-second video. This takes a minute.'),
+      _ => ('Gluing it together…', 'Your photos become a short video. It takes about a minute.'),
     };
     return Center(
       child: SingleChildScrollView(
@@ -263,7 +263,11 @@ class _LiveVideoPageState extends ConsumerState<LiveVideoPage> {
               style: AppTheme.handwriting.copyWith(fontSize: 32, height: 1, color: AppTheme.ink),
             ),
             const SizedBox(height: 8),
-            Text(words, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium),
+            Text(
+              words,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppTheme.ink),
+            ),
           ],
         ),
       ),

@@ -57,6 +57,7 @@ ITEM_FIELDS = (
     "shared_acquisition_fields",
     "sensitive",
     "minutes_spent",
+    "buy_again",
 )
 ONLY_CREATIONS_TAKE_TIME = "Only creations take time to make."
 LOT_FIELDS = (
@@ -182,6 +183,8 @@ def update_item(
             raise ValidationError({"status": ["You already bought this, so it's not wanted."]})
     if changes.get("minutes_spent") and item.kind != Item.Kind.CREATION:
         raise ValidationError({"minutes_spent": [ONLY_CREATIONS_TAKE_TIME]})
+    if changes.get("buy_again") and item.kind == Item.Kind.CREATION:
+        raise ValidationError({"buy_again": ["A creation can't be on a wishlist."]})
     diff: dict[str, dict[str, Any]] = {}
 
     for field in ITEM_FIELDS:
@@ -233,6 +236,8 @@ def add_lot(
     item = Item.objects.select_for_update().get(pk=item.pk)
     if item.status == Item.Status.WANTED:  # bought from the wishlist: now it's owned
         item = update_item(item, actor, status=Item.Status.ACTIVE, occurred_at=occurred_at)
+    if item.buy_again:
+        item = update_item(item, actor, buy_again=False, occurred_at=occurred_at)
     lot = Lot(item=item, units=units, **fields)
     if id is not None:
         lot.id = id

@@ -23,6 +23,8 @@ class ItemQuery {
     this.draft,
     this.tag,
     this.search,
+    this.wishlist,
+    this.low,
   });
 
   /// The hobby's items only, or every hobby's (null).
@@ -44,6 +46,12 @@ class ItemQuery {
   final String? tag;
   final String? search;
 
+  /// Wanted, or owned and to be bought again.
+  final bool? wishlist;
+
+  /// Materials that run out soon.
+  final bool? low;
+
   /// Same filters, with typed text: "#washi" filters by hashtag, anything else searches.
   ItemQuery searching(String? text) {
     final trimmed = text?.trim() ?? '';
@@ -58,6 +66,8 @@ class ItemQuery {
       draft: draft,
       tag: isTag ? trimmed.substring(1) : null,
       search: trimmed.isEmpty || isTag ? null : trimmed,
+      wishlist: wishlist,
+      low: low,
     );
   }
 
@@ -74,6 +84,8 @@ class ItemQuery {
     draft: draft,
     tag: tag,
     search: search,
+    wishlist: wishlist,
+    low: low,
   );
 
   @override
@@ -87,11 +99,24 @@ class ItemQuery {
       other.archived == archived &&
       other.draft == draft &&
       other.tag == tag &&
-      other.search == search;
+      other.search == search &&
+      other.wishlist == wishlist &&
+      other.low == low;
 
   @override
-  int get hashCode =>
-      Object.hash(module, kind, inventory, status, retired, archived, draft, tag, search);
+  int get hashCode => Object.hash(
+    module,
+    kind,
+    inventory,
+    status,
+    retired,
+    archived,
+    draft,
+    tag,
+    search,
+    wishlist,
+    low,
+  );
 }
 
 class ItemList {
@@ -145,6 +170,8 @@ class ItemsController extends AsyncNotifier<ItemList> {
           draft: query.draft,
           tag: query.tag,
           q: query.search,
+          wishlist: query.wishlist,
+          low: query.low,
         );
     return ItemList([...before, ...page.results], nextCursor: _cursorOf(page.next));
   }
@@ -183,6 +210,8 @@ final itemCountProvider = FutureProvider.autoDispose.family<int, ItemQuery>((ref
         draft: query.draft,
         tag: query.tag,
         q: query.search,
+        wishlist: query.wishlist,
+        low: query.low,
       );
   return result.count;
 });

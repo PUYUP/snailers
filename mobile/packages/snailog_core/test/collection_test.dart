@@ -230,7 +230,8 @@ void main() {
             pageSize: any(named: 'pageSize'),
             kind: kind,
             inventory: null,
-            status: CollectionItemsListStatus.wanted,
+            status: null,
+            wishlist: true,
             retired: any(named: 'retired'),
             archived: any(named: 'archived'),
             tag: any(named: 'tag'),
@@ -1129,6 +1130,54 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Add purchase'), findsOneWidget);
       expect(find.byType(StockMeter), findsNothing);
+    });
+
+    testWidgets('what runs low says for how long, and goes on the wishlist', (tester) async {
+      final low = itemJson(
+        id: sheetId,
+        name: 'Gold washi',
+        parts: [partJson(quantity: 5)],
+        extra: {'days_left': 20},
+      );
+      final api = emptyCollection(
+        items: [
+          low,
+          itemJson(id: 'x2', name: 'Paper'),
+        ],
+      );
+      when(
+        () => api.collectionItemsPartialUpdate(
+          id: sheetId,
+          body: any(named: 'body'),
+        ),
+      ).thenAnswer((_) async => ItemDetail.fromJson(detailJson(low)));
+      await pump(tester, api, materials);
+      await tester.pumpAndSettle();
+      expect(find.text('Running low'), findsOneWidget);
+      expect(find.text('Lasts about 3 weeks'), findsOneWidget);
+      expect(find.text('5 left · about 3 weeks'), findsOneWidget);
+      await tester.tap(find.byTooltip('Add to wishlist'));
+      await tester.pumpAndSettle();
+      final change =
+          verify(
+                () => api.collectionItemsPartialUpdate(
+                  id: sheetId,
+                  body: captureAny(named: 'body'),
+                ),
+              ).captured.single
+              as PatchedItemUpdateRequest;
+      expect(change.toJson(), {'buy_again': true});
+
+      when(() => api.collectionItemsRetrieve(id: sheetId))
+          .thenAnswer((_) async => ItemDetail.fromJson(detailJson({...low, 'buy_again': true})));
+      await tester.pumpWidget(const SizedBox());
+      await pump(tester, api, const ItemDetailPage(itemId: sheetId));
+      await tester.pumpAndSettle();
+      expect(find.text('Lasts about 3 weeks at the pace you use it.'), findsOneWidget);
+      expect(find.text('Take off the wishlist'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'I bought it'));
+      await tester.pumpAndSettle();
+      expect(find.text('Add purchase'), findsOneWidget);
     });
 
     testWidgets('another kind starts its own form', (tester) async {

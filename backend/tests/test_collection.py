@@ -1,6 +1,7 @@
 """Collection API: stock per part and lot, usage tracing, reversal, and the ledger."""
 
 import contextlib
+import datetime as dt
 import importlib
 import io
 import time
@@ -669,6 +670,50 @@ def test_wishlist_items_become_owned_when_bought(client, journal):
     assert stock(client, wanted) == {"": 2}
     change = next(e for e in history(client, wanted) if e["type"] == "updated")
     assert change["payload"]["changes"]["status"] == {"old": "wanted", "new": "active"}
+
+
+@pytest.mark.django_db
+def test_something_owned_can_be_bought_again(client, sheet, journal):
+    def wishlist() -> list[str]:
+        return [i["name"] for i in get(client, "/items/?wishlist=true")["results"]]
+
+    post(client, "/items/", {"kind": "durable", "name": "Pena", "status": "wanted"})
+    assert patch(client, f"/items/{sheet['id']}/", {"buy_again": True})["status"] == "active"
+    assert sorted(wishlist()) == ["Kucing & Kawan", "Pena"]
+    post(client, f"/items/{sheet['id']}/lots/", {"units": 1})
+    assert get(client, f"/items/{sheet['id']}/")["buy_again"] is False
+    assert wishlist() == ["Pena"]
+    patch(client, f"/items/{journal['id']}/", {"buy_again": True}, 400)
+
+
+@pytest.mark.django_db
+def test_materials_say_when_they_run_out_at_the_pace_they_are_used(client, journal):
+    def washi(name: str, units: int, *used: tuple[int, int]) -> dict:
+        """`used`: how many days ago, how much."""
+        item = post(client, "/items/", {"kind": "consumable", "name": name})
+        post(client, f"/items/{item['id']}/lots/", {"units": units})
+        for days, quantity in used:
+            at = (timezone.now() - dt.timedelta(days=days)).isoformat()
+            use(client, journal, item, quantity=quantity, occurred_at=at)
+        return item
+
+    low = washi("Emas", 40, (60, 15), (30, 10), (1, 5))  # half a unit a day, 10 left
+    washi("Banyak", 400, (60, 15), (30, 15))
+    washi("Sekali", 10, (3, 9))
+    washi("Dulu", 10, (200, 5), (180, 4))
+    listed = {i["name"]: i["days_left"] for i in get(client, "/items/")["results"]}
+    assert listed == {
+        "Emas": 20,
+        "Banyak": None,
+        "Sekali": None,
+        "Dulu": None,
+        "Jurnal Selasa malam": None,
+    }
+    assert [i["name"] for i in get(client, "/items/?low=true")["results"]] == ["Emas"]
+    # A busy day or two counts as a month's worth.
+    assert get(client, f"/items/{washi('Baru', 40, (1, 10), (0, 10))['id']}/")["days_left"] == 30
+    post(client, f"/items/{low['id']}/lots/", {"units": 100})
+    assert get(client, f"/items/{low['id']}/")["days_left"] is None
 
 
 @pytest.mark.django_db

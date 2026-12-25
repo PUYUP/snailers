@@ -88,6 +88,11 @@ paths:
           * `durable` - Durable
           * `creation` - Creation
       - in: query
+        name: low
+        schema:
+          type: boolean
+        description: Materials that run out soon
+      - in: query
         name: module
         schema:
           type: string
@@ -152,6 +157,11 @@ paths:
           * `private` - Private
           * `unlisted` - Unlisted
           * `public` - Public
+      - in: query
+        name: wishlist
+        schema:
+          type: boolean
+        description: 'On the wishlist: wanted, or to buy again'
       tags:
       - collection
       security:
@@ -545,6 +555,11 @@ paths:
           * `durable` - Durable
           * `creation` - Creation
       - in: query
+        name: low
+        schema:
+          type: boolean
+        description: Materials that run out soon
+      - in: query
         name: module
         schema:
           type: string
@@ -603,6 +618,11 @@ paths:
           * `private` - Private
           * `unlisted` - Unlisted
           * `public` - Public
+      - in: query
+        name: wishlist
+        schema:
+          type: boolean
+        description: 'On the wishlist: wanted, or to buy again'
       tags:
       - collection
       security:
@@ -2351,6 +2371,15 @@ components:
           type: string
           format: date-time
           nullable: true
+        buy_again:
+          type: boolean
+          description: Owned (or used up) and on the wishlist all the same, until
+            it's bought.
+        days_left:
+          type: integer
+          nullable: true
+          description: 'Materials that run out soon at the pace they''re used: in
+            about how many days. Null for all others.'
         share_url:
           type: string
           format: uri
@@ -2364,9 +2393,11 @@ components:
           format: date-time
       required:
       - archived
+      - buy_again
       - cover_aspect_ratio
       - cover_photo
       - created_at
+      - days_left
       - description
       - id
       - kind
@@ -2526,6 +2557,15 @@ components:
           type: string
           format: date-time
           nullable: true
+        buy_again:
+          type: boolean
+          description: Owned (or used up) and on the wishlist all the same, until
+            it's bought.
+        days_left:
+          type: integer
+          nullable: true
+          description: 'Materials that run out soon at the pace they''re used: in
+            about how many days. Null for all others.'
         share_url:
           type: string
           format: uri
@@ -2564,9 +2604,11 @@ components:
           description: The live session this creation was made in; null if it wasn't.
       required:
       - archived
+      - buy_again
       - cover_aspect_ratio
       - cover_photo
       - created_at
+      - days_left
       - description
       - id
       - kind
@@ -3316,6 +3358,10 @@ components:
           $ref: '#/components/schemas/StatusEnum'
         archived:
           type: boolean
+        buy_again:
+          type: boolean
+          description: Put something owned on the wishlist too; recording a purchase
+            takes it off.
     PatchedLotUpdateRequest:
       type: object
       description: 'Units can''t change after purchase: correct stock with an adjustment

@@ -6,13 +6,14 @@ Create inputs accept an optional client-generated `id` (UUIDv7) and `occurred_at
 the offline mode can later replay queued actions without duplicating them.
 """
 
-from typing import Any
+from typing import Any, cast
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.validators import URLValidator
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from apps.collection import queries
 from apps.collection.models import (
     Item,
     ItemEvent,
@@ -108,6 +109,11 @@ class ItemSerializer(serializers.ModelSerializer[Item]):
         help_text="Public page for unlisted/public items; null while private."
     )
 
+    days_left = serializers.SerializerMethodField(
+        help_text="Materials that run out soon at the pace they're used: in about how many "
+        "days. Null for all others."
+    )
+
     class Meta:
         model = Item
         fields: tuple[str, ...] = (
@@ -127,6 +133,8 @@ class ItemSerializer(serializers.ModelSerializer[Item]):
             "archived",
             "sensitive",
             "published_at",
+            "buy_again",
+            "days_left",
             "share_url",
             "created_at",
             "updated_at",
@@ -150,6 +158,14 @@ class ItemSerializer(serializers.ModelSerializer[Item]):
     @extend_schema_field(serializers.URLField(allow_null=True))
     def get_share_url(self, item: Item) -> str | None:
         return share_url(item, self.context.get("request"))
+
+    def get_days_left(self, item: Item) -> int | None:
+        # Worked out for all of the owner's items at once, and once per answer.
+        context = cast(dict[str, Any], self.context)
+        if "running_low" not in context:
+            context["running_low"] = queries.running_low(item.owner)
+        low: dict[Any, int] = context["running_low"]
+        return low.get(item.pk)
 
     def get_archived(self, item: Item) -> bool:
         return item.archived_at is not None
@@ -389,6 +405,10 @@ class ItemUpdateSerializer(_ItemFields):
     name = serializers.CharField(max_length=200, required=False)
     status = serializers.ChoiceField(Item.Status.choices, required=False)
     archived = serializers.BooleanField(required=False)
+    buy_again = serializers.BooleanField(
+        required=False,
+        help_text="Put something owned on the wishlist too; recording a purchase takes it off.",
+    )
 
 
 class _LotFields(_ClientTimed):

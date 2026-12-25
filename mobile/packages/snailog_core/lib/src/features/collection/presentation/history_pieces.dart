@@ -880,6 +880,8 @@ class _ChangedState extends State<_Changed> {
     ('visibility', 'private') => ('Private', const Color(0xFFA33A2C)),
     ('archived', true) => ('Archived', const Color(0xFF6A5F56)),
     ('archived', false) => ('Out of the archive', const Color(0xFF6A5F56)),
+    ('buy_again', true) => ('On the wishlist', const Color(0xFF7A4A08)),
+    ('buy_again', false) => ('Off the wishlist', const Color(0xFF6A5F56)),
     ('sensitive', true) => ('Sensitive', const Color(0xFFA33A2C)),
     ('sensitive', false) => ('Not sensitive', const Color(0xFF6A5F56)),
     _ => null,

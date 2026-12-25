@@ -19,6 +19,7 @@ import 'edit_item_page.dart';
 import 'item_photos.dart';
 import 'item_steps.dart';
 import 'labels.dart';
+import 'running_low.dart';
 import 'paper_fields.dart';
 import 'purchase_fields.dart';
 import 'receipts.dart';
@@ -226,7 +227,7 @@ class _ItemViewState extends ConsumerState<_ItemView> {
         )
       else
         _Stock(item: item),
-      if (!wanted) UseByMonth(itemId: item.id),
+      if (!wanted) ...[BuyAgain(item: item), UseByMonth(itemId: item.id)],
       if (item.description.isNotEmpty) ...[
         const SizedBox(height: 40),
         TapedSheet(

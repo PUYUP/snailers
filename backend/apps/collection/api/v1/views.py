@@ -102,6 +102,11 @@ class ItemFilter(django_filters.FilterSet):
         method="by_draft", label="Creations still in the making (true) / finished (false)"
     )
 
+    wishlist = django_filters.BooleanFilter(
+        method="by_wishlist", label="On the wishlist: wanted, or to buy again"
+    )
+    low = django_filters.BooleanFilter(method="by_low", label="Materials that run out soon")
+
     class Meta:
         model = Item
         fields = ("module", "kind", "status", "visibility")
@@ -125,6 +130,14 @@ class ItemFilter(django_filters.FilterSet):
     def by_retired(self, queryset: QuerySet[Item], name: str, value: bool) -> QuerySet[Item]:
         retired = Q(status__in=Item.RETIRED)
         return queryset.filter(retired if value else ~retired)
+
+    def by_wishlist(self, queryset: QuerySet[Item], name: str, value: bool) -> QuerySet[Item]:
+        listed = Q(status=Item.Status.WANTED) | Q(buy_again=True)
+        return queryset.filter(listed if value else ~listed)
+
+    def by_low(self, queryset: QuerySet[Item], name: str, value: bool) -> QuerySet[Item]:
+        low = Q(pk__in=queries.running_low(_me(self.request)))
+        return queryset.filter(low if value else ~low)
 
     @property
     def qs(self) -> QuerySet[Item]:

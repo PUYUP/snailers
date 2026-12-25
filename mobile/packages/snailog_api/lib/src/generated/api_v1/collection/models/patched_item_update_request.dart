@@ -34,6 +34,9 @@ class PatchedItemUpdateRequest {
     /// * `wanted` - Wanted
     this.status,
     this.archived,
+
+    /// Put something owned on the wishlist too; recording a purchase takes it off.
+    this.buyAgain,
     this.additionalProperties = const {},
   });
 
@@ -57,6 +60,7 @@ class PatchedItemUpdateRequest {
     name: json.containsKey("name") ? json["name"] as String : null,
     status: json.containsKey("status") ? StatusEnum.fromJson(json["status"]) : null,
     archived: json.containsKey("archived") ? json["archived"] as bool : null,
+    buyAgain: json.containsKey("buy_again") ? json["buy_again"] as bool : null,
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -97,6 +101,9 @@ class PatchedItemUpdateRequest {
 
   final bool? archived;
 
+  /// Put something owned on the wishlist too; recording a purchase takes it off.
+  final bool? buyAgain;
+
   static const _knownKeys = <String>{
     "occurred_at",
     "description",
@@ -109,6 +116,7 @@ class PatchedItemUpdateRequest {
     "name",
     "status",
     "archived",
+    "buy_again",
   };
 
   final Map<String, Object?> additionalProperties;
@@ -130,5 +138,6 @@ class PatchedItemUpdateRequest {
     if (this.name != null) "name": this.name,
     if (this.status != null) "status": this.status?.toJson(),
     if (this.archived != null) "archived": this.archived,
+    if (this.buyAgain != null) "buy_again": this.buyAgain,
   };
 }
