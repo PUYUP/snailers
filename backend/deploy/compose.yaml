@@ -63,6 +63,16 @@ services:
       timeout: 15s
       start_period: 30s
 
+  # Draws the videos of live sessions, one at a time (a queue of their own).
+  videos:
+    <<: *app
+    command: ["celery", "-A", "config", "worker", "-Q", "videos", "-l", "info", "--concurrency", "1"]
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping -d celery@$$HOSTNAME --timeout 5 || exit 1"]
+      interval: 60s
+      timeout: 15s
+      start_period: 30s
+
   beat:
     <<: *app
     # Exactly ONE beat per deployment, or scheduled tasks run multiple times.

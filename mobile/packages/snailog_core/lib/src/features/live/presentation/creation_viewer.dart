@@ -144,37 +144,27 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
   }
 
   /// A button above the caption; open, every sticker is one tap away, again and again.
-  Widget _stickerTray() => Positioned(
-    left: 12,
-    right: 12,
-    bottom: 84,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (_sticking)
-          Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-            decoration: BoxDecoration(color: stageGlass, borderRadius: BorderRadius.circular(22)),
-            child: Center(
-              heightFactor: 1,
-              child: StickerSheetPaper(
-                onPick: (sticker) => runAction(
-                  context,
-                  () => ref.read(liveActionsProvider).stick(widget.session.id, sticker),
-                ),
-              ),
+  List<Widget> _stickerTray() => [
+    if (_sticking)
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+        decoration: BoxDecoration(color: stageGlass, borderRadius: BorderRadius.circular(22)),
+        child: Center(
+          heightFactor: 1,
+          child: StickerSheetPaper(
+            onPick: (sticker) => runAction(
+              context,
+              () => ref.read(liveActionsProvider).stick(widget.session.id, sticker),
             ),
           ),
-        StageButton(
-          icon: _sticking ? Icons.close_rounded : Icons.add_reaction_outlined,
-          tooltip: _sticking ? 'Close stickers' : 'Send a sticker',
-          onPressed: () => setState(() => _sticking = !_sticking),
         ),
-      ],
+      ),
+    StageButton(
+      icon: _sticking ? Icons.close_rounded : Icons.add_reaction_outlined,
+      tooltip: _sticking ? 'Close stickers' : 'Send a sticker',
+      onPressed: () => setState(() => _sticking = !_sticking),
     ),
-  );
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -290,21 +280,37 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
               ),
             ),
           ],
-          if (current != null)
-            Positioned(
-              left: 12,
-              right: 12,
-              bottom: 12,
-              child: _Caption(entry: current, position: '${_selected + 1} of ${_moments.length}'),
-            ),
-          if (session.isLive) ...[
+          if (session.isLive)
             Positioned.fill(
               child: FlyingStickers(
                 flying: ref.watch(liveSocketProvider(session.id).notifier).stickers,
               ),
             ),
-            if (!session.mine) _stickerTray(),
-          ],
+          Positioned(
+            left: 12,
+            right: 12,
+            bottom: 12,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              spacing: 10,
+              children: [
+                if (session.isLive && !session.mine) ..._stickerTray(),
+                if (!session.isLive && session.mine && _moments.any((m) => m.image != null))
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                    ),
+                    onPressed: () => context.push(Routes.liveVideo(session.id)),
+                    icon: const Icon(Icons.movie_creation_outlined, size: 20),
+                    label: const Text('Make a video'),
+                  ),
+                if (current != null)
+                  _Caption(entry: current, position: '${_selected + 1} of ${_moments.length}'),
+              ],
+            ),
+          ),
         ],
       ),
       below: [
@@ -350,6 +356,7 @@ class _Caption extends StatelessWidget {
     };
     final text = entry.image == null && kind == 'Note' ? null : entry.note;
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
       decoration: BoxDecoration(color: stageGlass, borderRadius: BorderRadius.circular(18)),
       child: Column(

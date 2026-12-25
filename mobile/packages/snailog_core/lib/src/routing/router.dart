@@ -20,6 +20,7 @@ import '../features/live/presentation/creation_page.dart';
 import '../features/feed/presentation/feed_tab.dart';
 import '../features/live/presentation/live_session_page.dart';
 import '../features/live/presentation/live_tab.dart';
+import '../features/live/presentation/live_video_page.dart';
 import '../features/profile/presentation/home_page.dart';
 import '../features/profile/presentation/profile_edit_page.dart';
 import '../features/notifications/presentation/notifications_page.dart';
@@ -48,6 +49,9 @@ abstract final class Routes {
       module == null ? '/notifications' : '/notifications?module=${module.toJson()}';
   static String feedItem(String id) => '/feed/items/$id';
   static String author(String handle) => '/authors/$handle';
+
+  /// The short video of a finished one.
+  static String liveVideo(String id) => '/live/sessions/$id/video';
 
   /// A live session, opened at one [moment] of it (default: the newest).
   static String liveSession(String id, {String? moment}) =>
@@ -111,6 +115,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/feed/items/:id',
         builder: (_, state) => CreationPage(creationId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/live/sessions/:id/video',
+        builder: (_, state) => LiveVideoPage(sessionId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/live/sessions/:id',

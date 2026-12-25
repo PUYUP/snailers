@@ -1481,6 +1481,51 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/live/{id}/video/:
+    get:
+      operationId: live_video_retrieve
+      summary: My short video of a finished session (poll it while it is being made)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this live session.
+        required: true
+      tags:
+      - live
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LiveVideo'
+          description: ''
+    post:
+      operationId: live_video_create
+      summary: Make a short, upright video of a finished session's photos
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this live session.
+        required: true
+      tags:
+      - live
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LiveVideo'
+          description: ''
   /api/v1/live/mine/:
     get:
       operationId: live_mine_list
@@ -2779,6 +2824,19 @@ components:
           $ref: '#/components/schemas/StickerEnum'
       required:
       - sticker
+    LiveVideo:
+      type: object
+      properties:
+        state:
+          $ref: '#/components/schemas/VideoStateEnum'
+        url:
+          type: string
+          format: uri
+          nullable: true
+          description: Signed; null until it is ready.
+      required:
+      - state
+      - url
     Lot:
       type: object
       properties:
@@ -4134,6 +4192,18 @@ components:
       - email
       - id
       - name
+    VideoStateEnum:
+      enum:
+      - none
+      - making
+      - ready
+      - failed
+      type: string
+      description: |-
+        * `none` - None
+        * `making` - Making
+        * `ready` - Ready
+        * `failed` - Failed
     VisibilityEnum:
       enum:
       - private

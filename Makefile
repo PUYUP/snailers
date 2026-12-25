@@ -48,7 +48,7 @@ logs: ## Tail infrastructure logs
 dev: ## Run the API and live WebSockets (ASGI, auto-reload) on 0.0.0.0:8000
 	cd $(BACKEND) && DJANGO_SETTINGS_MODULE=config.settings.local uv run uvicorn config.asgi:application --host 0.0.0.0 --port 8000 --reload
 worker: ## Run a Celery worker
-	cd $(BACKEND) && uv run celery -A config worker -l info
+	cd $(BACKEND) && uv run celery -A config worker -Q celery,videos -l info
 migrate: ## Apply database migrations
 	$(MANAGE) migrate
 migrations: ## Create new migrations

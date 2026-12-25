@@ -69,6 +69,11 @@ class LiveActions {
     if (left() case final count when count > 0) throw StillWaiting(count);
   }
 
+  /// Have the short video of my finished session made; it's there already, or on its way.
+  Future<LiveVideo> makeVideo(String id) => _api.liveVideoCreate(id: id);
+
+  Future<LiveVideo> video(String id) => _api.liveVideoRetrieve(id: id);
+
   /// Over the stage of everyone watching; it comes back through the socket.
   Future<void> stick(String id, StickerEnumValue sticker) => _api.liveStickersCreate(
     id: id,

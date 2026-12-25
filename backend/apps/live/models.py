@@ -67,6 +67,25 @@ class LiveSession(models.Model):
         return active_minutes(self.started_at, self.ended_at, moments)
 
 
+class LiveVideo(models.Model):
+    """The short video of a session (`film`), made when the maker asks for it."""
+
+    class State(models.TextChoices):
+        MAKING = "making"
+        READY = "ready"
+        FAILED = "failed"
+
+    session = models.OneToOneField(LiveSession, on_delete=models.CASCADE, related_name="video")
+    state = models.CharField(max_length=10, choices=State.choices, default=State.MAKING)
+    file = models.FileField(upload_to="live/videos/", blank=True)
+    # What it shows: another caption or photo since then means another video.
+    made_from = models.CharField(max_length=64)
+    asked_at = models.DateTimeField(default=timezone.now)
+
+    def __str__(self) -> str:
+        return f"{self.session}: {self.state}"
+
+
 class LiveUpdate(models.Model):
     """A timeline entry the maker added: a photo and/or a note."""
 

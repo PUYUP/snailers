@@ -10,7 +10,7 @@ from apps.core.media import signed_url
 from apps.feed.api.v1.serializers import AuthorSerializer
 from apps.feed.models import Sticker
 from apps.live import realtime
-from apps.live.models import LiveSession, LiveUpdate
+from apps.live.models import LiveSession, LiveUpdate, LiveVideo
 from apps.modules.registry import DEFAULT as DEFAULT_MODULE
 from apps.modules.registry import Module
 
@@ -184,6 +184,24 @@ class StatusSerializer(serializers.Serializer[Any]):
 
 class LiveStickerSerializer(serializers.Serializer[Any]):
     sticker = serializers.ChoiceField(Sticker.Kind.choices)
+
+
+class VideoState(models.TextChoices):
+    NONE = "none"  # never asked for, or the creation has changed since
+    MAKING = "making"
+    READY = "ready"
+    FAILED = "failed"
+
+
+class LiveVideoSerializer(serializers.Serializer[Any]):
+    state = serializers.ChoiceField(VideoState.choices)
+    url = serializers.SerializerMethodField(help_text="Signed; null until it is ready.")
+
+    @extend_schema_field(serializers.URLField(allow_null=True))
+    def get_url(self, video: LiveVideo) -> str | None:
+        if video.state != LiveVideo.State.READY:
+            return None
+        return signed_url(video.file, self.context.get("request"))
 
 
 class UpdateSerializer(serializers.Serializer[Any]):

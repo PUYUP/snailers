@@ -54,6 +54,12 @@ Tanpa video: status + progres.
 - Selama live: status singkat (`PATCH`), timeline foto/catatan opsional
   (`POST live/{id}/updates/`), dan bahan yang dipakai di creation itu (alur biasa) muncul
   di timeline; bahan privat tampil tanpa nama bagi orang lain.
+- **Video singkat** (pembuat, setelah selesai, bila ada foto): `POST /live/{id}/video/` meminta,
+  `GET` menanyakan (`none | making | ready | failed`, `url`). Worker (antrean `videos`) menggambar
+  ±15 detik 1080×1920 tanpa suara: foto jatuh satu per satu ke tumpukan, siput di garis waktu, ditutup
+  hasil jadinya (`live/film.py` menggambar, `live/videos.py` mengatur). Paling banyak 8 foto, tersebar
+  merata. Dibuat ulang hanya bila isinya berubah. Di app: tombol **Make a video** di panggung →
+  `live_video_page.dart` (putar, lalu Share). Di dev perlu `make worker`.
 - **Finish**: sesi berakhir, creation terbit (masuk feed bila public) dengan **semua**
   foto timeline: yang terakhir (hasil) dulu, lalu urut dari awal, sesudah foto creation itu sendiri.
   Filenya dipakai bersama timeline, tidak disalin. Daftar feed memuat 8 foto pertama. **End without publishing**: creation tetap draft

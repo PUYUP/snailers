@@ -245,6 +245,7 @@ REST_FRAMEWORK: dict[str, Any] = {
         "user": env.str("THROTTLE_USER", default="600/min"),
         "delete_account": "5/hour",
         "live_stickers": "90/min",
+        "live_videos": "20/hour",
     },
     "TEST_REQUEST_DEFAULT_FORMAT": "json",
 }
@@ -274,6 +275,7 @@ SPECTACULAR_SETTINGS = {
         "TypeEnum": "apps.collection.models.ItemEvent.Type",
         "ModuleStatusEnum": "apps.modules.registry.Status",
         "StickerEnum": "apps.feed.models.Sticker.Kind",
+        "VideoStateEnum": "apps.live.api.v1.serializers.VideoState",
         "StatusEnum": "apps.collection.models.Item.Status",
     },
     "POSTPROCESSING_HOOKS": [

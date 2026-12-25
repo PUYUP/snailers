@@ -14,7 +14,7 @@ The server holds **no source code** and never builds anything. Its whole footpri
 
 ```
 /opt/snailstamp/
-├── compose.yaml     api (N replicas) · worker · beat · caddy (TLS) [· postgres · redis]
+├── compose.yaml     api (N replicas) · worker · videos · beat · caddy (TLS) [· postgres · redis]
 ├── Caddyfile        HTTPS (automatic certificates) + load balancing over api replicas
 ├── deploy.sh        deploy / rollback / status / logs
 ├── .env             secrets + config (the only file you create by hand)
@@ -71,5 +71,5 @@ backups (`pg_dump` to off-host storage) are your responsibility.
 ## Beyond one server
 
 The same image runs unchanged on Kubernetes, ECS, Cloud Run, Fly, etc.:
-`gunicorn` web (`/healthz` liveness, `/readyz` readiness), `celery worker`, exactly one
+`gunicorn` web (`/healthz` liveness, `/readyz` readiness), `celery worker`, `celery worker -Q videos` (live videos, concurrency 1), exactly one
 `celery beat`, and `python manage.py migrate` as a pre-deploy job.

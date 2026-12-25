@@ -9,6 +9,7 @@ import 'models/live_list_state.dart' as models show LiveListState;
 import 'models/live_session.dart' as models show LiveSession;
 import 'models/live_session_detail.dart' as models show LiveSessionDetail;
 import 'models/live_sticker_request.dart' as models show LiveStickerRequest;
+import 'models/live_video.dart' as models show LiveVideo;
 import 'models/patched_status_request.dart' as models show PatchedStatusRequest;
 import 'models/start_request.dart' as models show StartRequest;
 
@@ -418,6 +419,84 @@ class LiveClient {
       options: _options,
       cancelToken: cancelToken,
     );
+  }
+
+  /// My short video of a finished session (poll it while it is being made)
+  Future<models.LiveVideo> liveVideoRetrieve({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// A UUID string identifying this live session.
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/live/" + Uri.encodeComponent(id) + "/video/",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.LiveVideo.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Make a short, upright video of a finished session's photos
+  Future<models.LiveVideo> liveVideoCreate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// A UUID string identifying this live session.
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/live/" + Uri.encodeComponent(id) + "/video/",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.LiveVideo.fromJson(response.data as Map<String, Object?>);
   }
 
   /// My sessions, live first

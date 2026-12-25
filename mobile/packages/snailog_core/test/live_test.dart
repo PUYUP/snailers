@@ -27,6 +27,7 @@ import 'package:snailog_core/src/features/live/presentation/live_stage.dart';
 import 'package:snailog_core/src/features/live/presentation/live_timeline.dart';
 import 'package:snailog_core/src/features/live/presentation/stage_layout.dart';
 import 'package:snailog_core/src/features/live/presentation/live_tab.dart';
+import 'package:snailog_core/src/features/live/presentation/live_video_page.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
 import 'package:snailog_core/src/ui/skeleton.dart';
 import 'package:snailog_core/src/ui/stickers.dart';
@@ -1023,6 +1024,73 @@ void main() {
     expect(tester.getCenter(find.text('So neat!')).dy, lessThan(low));
     await tester.pumpAndSettle();
     expect(find.text('So neat!'), findsNothing);
+  });
+
+  group('the video', () {
+    LiveVideo video(String state, {String? url}) =>
+        LiveVideo.fromJson({'state': state, 'url': url});
+
+    testWidgets('only the maker of a finished session can have one made', (tester) async {
+      final api = fakeLive();
+      Future<void> open({required bool mine, required bool live}) async {
+        when(() => api.liveRetrieve(id: sessionId)).thenAnswer(
+          (_) async => LiveSessionDetail.fromJson(
+            sessionJson(
+              mine: mine,
+              live: live,
+              timeline: [
+                {...noteEntry('Done'), 'image': 'https://x.test/1.jpg', 'aspect_ratio': 1},
+              ],
+            ),
+          ),
+        );
+        await tester.pumpWidget(const SizedBox());
+        await pump(tester, api, const LiveSessionPage(sessionId: sessionId));
+        await tester.pumpAndSettle();
+      }
+
+      await open(mine: false, live: false);
+      expect(find.text('Make a video'), findsNothing);
+      await open(mine: true, live: false);
+      expect(find.text('Make a video'), findsOneWidget);
+    });
+
+    testWidgets('is waited for, then shared', (tester) async {
+      final api = fakeLive();
+      final answers = [video('making'), video('ready', url: 'https://x.test/v.mp4')];
+      when(() => api.liveVideoCreate(id: sessionId)).thenAnswer((_) async => video('making'));
+      when(() => api.liveVideoRetrieve(id: sessionId)).thenAnswer((_) async => answers.removeAt(0));
+      final shared = <String>[];
+      await pump(
+        tester,
+        api,
+        ProviderScope(
+          overrides: [shareVideoProvider.overrideWithValue((url, _) async => shared.add(url))],
+          child: const LiveVideoPage(sessionId: sessionId),
+        ),
+      );
+      expect(find.text('Gluing it together…'), findsOneWidget);
+      await tester.tap(find.text('Share')); // not yet
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      // Nothing here can play it, and it can be shared all the same.
+      expect(find.text('It’s ready!'), findsOneWidget);
+      expect(shared, isEmpty);
+      await tester.tap(find.text('Share'));
+      await tester.pumpAndSettle();
+      expect(shared, ['https://x.test/v.mp4']);
+    });
+
+    testWidgets('can be asked for again when it went wrong', (tester) async {
+      final api = fakeLive();
+      final answers = [video('failed'), video('ready', url: 'https://x.test/v.mp4')];
+      when(() => api.liveVideoCreate(id: sessionId)).thenAnswer((_) async => answers.removeAt(0));
+      await pump(tester, api, const LiveVideoPage(sessionId: sessionId));
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(find.text('It’s ready!'), findsOneWidget);
+    });
   });
 
   group('without a connection', () {

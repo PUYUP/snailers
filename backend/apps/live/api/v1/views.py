@@ -13,18 +13,20 @@ from rest_framework.parsers import JSONParser, MultiPartParser
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.throttling import UserRateThrottle
+from rest_framework.views import APIView
 
 from apps.collection.models import Item, Usage
-from apps.live import queries, services
+from apps.live import queries, services, videos
 from apps.live.api.v1.serializers import (
     LiveSessionDetailSerializer,
     LiveSessionSerializer,
     LiveStickerSerializer,
+    LiveVideoSerializer,
     StartSerializer,
     StatusSerializer,
     UpdateSerializer,
 )
-from apps.live.models import LiveSession
+from apps.live.models import LiveSession, LiveVideo
 from apps.modules.filters import MODULE_PARAMETER, by_module
 from apps.users.models import User
 
@@ -35,6 +37,15 @@ class LiveStickerThrottle(UserRateThrottle):
     """Tapping away is the fun of it; a script isn't."""
 
     scope = "live_stickers"
+
+
+class LiveVideoThrottle(UserRateThrottle):
+    """Making one keeps a worker busy for a while; asking whether it's ready doesn't."""
+
+    scope = "live_videos"
+
+    def allow_request(self, request: Request, view: APIView) -> bool:
+        return request.method != "POST" or super().allow_request(request, view)
 
 
 def _me(request: Request) -> User:
@@ -190,6 +201,27 @@ class LiveViewSet(
         serializer.is_valid(raise_exception=True)
         services.stick(self.get_object(), _me(request), serializer.validated_data["sticker"])
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @extend_schema(
+        methods=["GET"],
+        summary="My short video of a finished session (poll it while it is being made)",
+        responses=LiveVideoSerializer,
+    )
+    @extend_schema(
+        methods=["POST"],
+        summary="Make a short, upright video of a finished session's photos",
+        request=None,
+        responses=LiveVideoSerializer,
+    )
+    @action(detail=True, methods=["get", "post"], throttle_classes=[LiveVideoThrottle])
+    def video(self, request: Request, pk: str) -> Response:
+        session = self._mine(pk)
+        video = (
+            videos.ask(session)
+            if request.method == "POST"
+            else videos.current(session) or LiveVideo(state="none")
+        )
+        return Response(LiveVideoSerializer(video, context=self.get_serializer_context()).data)
 
     @extend_schema(
         summary="Cancel: end without publishing (the creation stays a draft)",
