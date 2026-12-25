@@ -10,9 +10,10 @@ import '../../../ui/snail.dart';
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
 import 'edit_creation_page.dart';
-import 'edit_creation_photos.dart';
+import 'item_photos.dart';
 import 'labels.dart';
 import 'purchase_fields.dart';
+import 'savable_page.dart';
 import '../../../ui/responsive.dart';
 
 /// Everything about an item of mine, to look at and change. A creation's readers, its
@@ -28,101 +29,146 @@ class ItemDetailPage extends ConsumerWidget {
     if (item.value case final creation? when creation.kind == KindEnum.creation) {
       return EditCreationPage(key: ValueKey(creation.id), item: creation);
     }
+    if (item.value case final item?) return _ItemView(key: ValueKey(item.id), item: item);
     return Scaffold(
-      appBar: AppBar(
-        actions: [
-          if (item.value != null) ...[
-            IconButton(
-              tooltip: 'History',
-              icon: const Icon(Icons.history),
-              onPressed: () => context.push(Routes.itemHistory(itemId)),
-            ),
-            IconButton(
-              tooltip: 'Edit details',
-              icon: const Icon(Icons.edit_outlined),
-              onPressed: () => context.push(Routes.editItem(itemId)),
-            ),
-          ],
-          const SizedBox(width: 12),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          ref
-            ..invalidate(usedInProvider(itemId))
-            ..invalidate(materialsProvider(itemId))
-            ..invalidate(itemProvider(itemId));
-          await ref.read(itemProvider(itemId).future);
-        },
-        child: AsyncSection(
-          value: item,
-          onRetry: () => ref.invalidate(itemProvider(itemId)),
-          builder: (item) => _ItemBody(item: item),
-        ),
+      appBar: AppBar(),
+      body: AsyncSection(
+        value: item,
+        onRetry: () => ref.invalidate(itemProvider(itemId)),
+        builder: (_) => const SizedBox.shrink(),
       ),
     );
   }
 }
 
-class _ItemBody extends ConsumerWidget {
-  const _ItemBody({required this.item});
+/// A material or a tool.
+class _ItemView extends ConsumerStatefulWidget {
+  const _ItemView({required this.item, super.key});
 
   final ItemDetail item;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_ItemView> createState() => _ItemViewState();
+}
+
+class _ItemViewState extends ConsumerState<_ItemView> {
+  final _captions = CaptionDrafts();
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _captions.dispose();
+    super.dispose();
+  }
+
+  Future<void> _refresh() async {
+    final id = widget.item.id;
+    ref
+      ..invalidate(usedInProvider(id))
+      ..invalidate(itemProvider(id));
+    await ref.read(itemProvider(id).future);
+  }
+
+  Future<void> _save() async {
+    if (_busy) return;
+    final item = widget.item;
+    final messenger = ScaffoldMessenger.of(context);
+    FocusScope.of(context).unfocus();
+    setState(() => _busy = true);
+    final ok = await runAction(context, () async {
+      await _captions.save(ref.read(collectionActionsProvider), item);
+      // Until the new version is here, the page would still count changes.
+      await ref.read(itemProvider(item.id).future);
+    });
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (ok) messenger.showSnackBar(const SnackBar(content: Text('Saved')));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final item = widget.item;
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     final wanted = item.status == StatusEnum.wanted;
 
-    return ListView(
-      padding: readable(context, const EdgeInsets.fromLTRB(24, 12, 24, 64)),
-      children: [
-        _Photos(item: item),
-        const SizedBox(height: 28),
-        Text(
-          [
-            item.kind.label,
-            if (item.status != StatusEnum.active) item.status.label,
-            if (item.archived) 'Archived',
-          ].join(' · '),
-          style: theme.textTheme.labelSmall?.copyWith(fontSize: 15),
+    return SavablePage(
+      appBar: AppBar(
+        actions: [
+          IconButton(
+            tooltip: 'History',
+            icon: const Icon(Icons.history),
+            onPressed: () => context.push(Routes.itemHistory(item.id)),
+          ),
+          IconButton(
+            tooltip: 'Edit details',
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: () => context.push(Routes.editItem(item.id)),
+          ),
+          const SizedBox(width: 12),
+        ],
+      ),
+      edits: _captions,
+      changes: () => _captions.changed(item).length,
+      busy: _busy,
+      onSave: _save,
+      onDiscard: _captions.discard,
+      child: RefreshIndicator(
+        onRefresh: _refresh,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: readable(context, const EdgeInsets.fromLTRB(24, 26, 24, saveBarRoom)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ItemPhotos(item: item, captions: _captions),
+              const SizedBox(height: 28),
+              Text(
+                [
+                  item.kind.label,
+                  if (item.status != StatusEnum.active) item.status.label,
+                  if (item.archived) 'Archived',
+                ].join(' · '),
+                style: theme.textTheme.labelSmall?.copyWith(fontSize: 15),
+              ),
+              const SizedBox(height: 4),
+              Text(item.name, style: theme.textTheme.headlineMedium),
+              if (item.description.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(item.description, style: theme.textTheme.bodyLarge),
+              ],
+              if (item.tags.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(item.tags.map((t) => '#$t').join('  '), style: muted),
+              ],
+              if (item.shareUrl case final url?) _ShareRow(visibility: item.visibility, url: url),
+              if (wanted) ...[
+                const SizedBox(height: 32),
+                PrimaryButton(
+                  label: 'I bought it',
+                  onPressed: () => _sheet(context, _PurchaseSheet(item: item)),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Record the purchase and it moves from your wishlist to your stock.',
+                  textAlign: TextAlign.center,
+                  style: muted,
+                ),
+              ],
+              if (item.kind == KindEnum.consumable && !wanted) _Stock(item: item),
+              if (item.kind == KindEnum.durable) ...[
+                const SectionHeader('Use'),
+                Text(
+                  item.timesUsed == 1 ? 'Used once' : 'Used ${item.timesUsed} times',
+                  style: theme.textTheme.titleMedium,
+                ),
+              ],
+              if (!wanted) UsedInSection(item: item),
+              if (!wanted) _Purchases(item: item),
+            ],
+          ),
         ),
-        const SizedBox(height: 4),
-        Text(item.name, style: theme.textTheme.headlineMedium),
-        if (item.description.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          Text(item.description, style: theme.textTheme.bodyLarge),
-        ],
-        if (item.tags.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          Text(item.tags.map((t) => '#$t').join('  '), style: muted),
-        ],
-        if (item.shareUrl case final url?) _ShareRow(visibility: item.visibility, url: url),
-        if (wanted) ...[
-          const SizedBox(height: 32),
-          PrimaryButton(
-            label: 'I bought it',
-            onPressed: () => _sheet(context, _PurchaseSheet(item: item)),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Record the purchase and it moves from your wishlist to your stock.',
-            textAlign: TextAlign.center,
-            style: muted,
-          ),
-        ],
-        if (item.kind == KindEnum.consumable && !wanted) _Stock(item: item),
-        if (item.kind == KindEnum.durable) ...[
-          const SectionHeader('Use'),
-          Text(
-            item.timesUsed == 1 ? 'Used once' : 'Used ${item.timesUsed} times',
-            style: theme.textTheme.titleMedium,
-          ),
-        ],
-        if (!wanted) UsedInSection(item: item),
-        if (!wanted) _Purchases(item: item),
-      ],
+      ),
     );
   }
 }
@@ -162,119 +208,6 @@ class _ShareRow extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-// ---------------------------------------------------------------------------- photos ----
-
-class _Photos extends ConsumerStatefulWidget {
-  const _Photos({required this.item});
-
-  final ItemDetail item;
-
-  @override
-  ConsumerState<_Photos> createState() => _PhotosState();
-}
-
-class _PhotosState extends ConsumerState<_Photos> {
-  int _page = 0;
-  bool _uploading = false;
-
-  Future<void> _add() async {
-    final file = await pickItemPhoto(context);
-    if (file == null || !mounted) return;
-    setState(() => _uploading = true);
-    await runAction(
-      context,
-      () => ref.read(collectionActionsProvider).addPhoto(widget.item.id, file),
-    );
-    if (mounted) setState(() => _uploading = false);
-  }
-
-  Future<void> _edit(Photo photo, int index) async {
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => PhotoSheet(itemId: widget.item.id, photo: photo, isCover: index == 0),
-    );
-    if (mounted) setState(() => _page = 0);
-  }
-
-  /// Wider than in a grid: here there's room for the whole photo.
-  static double _ratio(Photo photo) => photo.aspectRatio.toDouble().clamp(2 / 3, 16 / 9);
-
-  @override
-  Widget build(BuildContext context) {
-    final photos = widget.item.photos;
-    final colors = Theme.of(context).colorScheme;
-    final addButton = TextButton.icon(
-      onPressed: _uploading ? null : _add,
-      icon: _uploading
-          ? const SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 1.4))
-          : const Icon(Icons.add_a_photo_outlined, size: 18),
-      label: Text(_uploading ? 'Uploading…' : 'Add photo'),
-    );
-
-    if (photos.isEmpty) {
-      return AspectRatio(
-        aspectRatio: 4 / 3,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            ItemThumb(photoUrl: null, kind: widget.item.kind, iconSize: 48),
-            Align(alignment: Alignment.bottomCenter, child: addButton),
-          ],
-        ),
-      );
-    }
-    final caption = photos[_page.clamp(0, photos.length - 1)].caption;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // The page takes the shape of the photo it shows.
-        TweenAnimationBuilder<double>(
-          tween: Tween(end: _ratio(photos[_page.clamp(0, photos.length - 1)])),
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeOut,
-          builder: (context, ratio, pages) => AspectRatio(aspectRatio: ratio, child: pages),
-          child: PhotoPages(
-            count: photos.length,
-            onChanged: (page) => setState(() => _page = page),
-            builder: (context, index) => Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: AspectRatio(
-                  aspectRatio: _ratio(photos[index]),
-                  child: GestureDetector(
-                    onTap: () => _edit(photos[index], index),
-                    child: ItemThumb(photoUrl: photos[index].image, kind: widget.item.kind),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            if (photos.length > 1) ...[
-              PhotoCount(page: _page.clamp(0, photos.length - 1), count: photos.length),
-              const SizedBox(width: 10),
-            ],
-            Expanded(
-              child: Text(
-                caption,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: colors.onSurfaceVariant),
-              ),
-            ),
-            addButton,
-          ],
-        ),
-      ],
     );
   }
 }

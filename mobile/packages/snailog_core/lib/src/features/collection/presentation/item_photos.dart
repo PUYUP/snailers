@@ -1,38 +1,98 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../theme/app_theme.dart';
 import '../../../ui/washi.dart';
-import '../../auth/presentation/auth_ui.dart';
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
 
+/// Asks for a photo to add; tests hand one over instead.
+final photoPickerProvider = Provider<Future<XFile?> Function(BuildContext)>((_) => pickItemPhoto);
+
 double _turn(double degrees) => degrees * math.pi / 180;
 
-/// A creation's photos as a taped polaroid, over a strip of small ones to pick, reorder
-/// (hold and drag) or add to. These are saved right away; captions wait for Save.
-class CreationPhotos extends ConsumerStatefulWidget {
-  const CreationPhotos({required this.item, required this.captions, super.key});
+/// Captions written under photos (by id) that aren't saved yet.
+class CaptionDrafts extends ValueNotifier<Map<String, String>> {
+  CaptionDrafts() : super(const {});
 
-  final ItemDetail item;
+  /// The ones that differ from what's saved.
+  Map<String, String> changed(ItemDetail item) => {
+    for (final photo in item.photos)
+      if (value[photo.id]?.trim() case final caption? when caption != photo.caption)
+        photo.id: caption,
+  };
 
-  /// What's been written under photos (by id) and isn't saved yet.
-  final ValueNotifier<Map<String, String>> captions;
+  void write(String photo, String text) => value = {...value, photo: text};
 
-  @override
-  ConsumerState<CreationPhotos> createState() => _CreationPhotosState();
+  /// What was written under [from] belongs to [to] (null: to nothing any more).
+  void move(String from, String? to) {
+    if (!value.containsKey(from)) return;
+    final text = value[from]!;
+    value = {
+      for (final MapEntry(:key, value: draft) in value.entries)
+        if (key != from) key: draft,
+      ?to: text,
+    };
+  }
+
+  void discard() => value = const {};
+
+  Future<void> save(CollectionActions actions, ItemDetail item) async {
+    for (final MapEntry(key: photo, value: caption) in changed(item).entries) {
+      await actions.updatePhoto(item.id, photo, PatchedPhotoUpdateRequest(caption: caption));
+    }
+  }
 }
 
-class _CreationPhotosState extends ConsumerState<CreationPhotos> {
+/// A photo on its way to the server, shown from the phone meanwhile.
+class _Upload {
+  _Upload(this.bytes);
+
+  final Uint8List bytes;
+  double aspectRatio = 1;
+
+  /// Known once the server has it.
+  String? id;
+
+  String get key => id ?? 'upload';
+}
+
+/// An item's photos as a taped polaroid, over a strip of small ones to pick, reorder
+/// (hold and drag) or add to. These are saved right away; captions wait for Save.
+class ItemPhotos extends ConsumerStatefulWidget {
+  const ItemPhotos({required this.item, required this.captions, super.key});
+
+  final ItemDetail item;
+  final CaptionDrafts captions;
+
+  @override
+  ConsumerState<ItemPhotos> createState() => _ItemPhotosState();
+}
+
+class _ItemPhotosState extends ConsumerState<ItemPhotos> {
   final _pages = PageController();
+  final _thumbs = ScrollController();
+  final _caption = TextEditingController();
   late List<Photo> _photos = widget.item.photos;
   int _page = 0;
-  bool _uploading = false;
-  final _caption = TextEditingController();
+
+  /// The pages are on their way to [_page]: the ones passed on the way aren't picked.
+  bool _sliding = false;
+
+  /// Comes after [_photos] until it is one of them.
+  _Upload? _upload;
+
+  /// Photos added here, by id, so they don't blink while the server's copy loads.
+  final _local = <String, Uint8List>{};
+
+  int get _count => _photos.length + (_upload == null ? 0 : 1);
+  bool get _uploading => _upload != null;
 
   @override
   void initState() {
@@ -41,24 +101,29 @@ class _CreationPhotosState extends ConsumerState<CreationPhotos> {
     widget.captions.addListener(_readCaption);
   }
 
+  String? _keyOf(int index) => _photos.elementAtOrNull(index)?.id ?? _upload?.key;
+
   /// Shows what's written under the current photo: the draft, or what was saved.
   void _readCaption() {
-    final photo = _photos.elementAtOrNull(_page);
-    final text = photo == null ? '' : widget.captions.value[photo.id] ?? photo.caption;
+    final text =
+        widget.captions.value[_keyOf(_page)] ?? _photos.elementAtOrNull(_page)?.caption ?? '';
     if (_caption.text != text) _caption.text = text;
   }
 
-  void _writeCaption(String text) =>
-      widget.captions.value = {...widget.captions.value, _photos[_page].id: text};
+  void _writeCaption(String text) {
+    if (_keyOf(_page) case final key?) widget.captions.write(key, text);
+  }
 
   @override
-  void didUpdateWidget(CreationPhotos old) {
+  void didUpdateWidget(ItemPhotos old) {
     super.didUpdateWidget(old);
     if (identical(old.item, widget.item)) return;
-    final showing = _photos.elementAtOrNull(_page)?.id;
-    _photos = widget.item.photos;
     // Stay on the same photo, wherever it moved to.
-    final now = _photos.indexWhere((photo) => photo.id == showing);
+    final showing = _keyOf(_page);
+    _photos = widget.item.photos;
+    if (_photos.any((photo) => photo.id == _upload?.id)) _upload = null;
+    var now = _photos.indexWhere((photo) => photo.id == showing);
+    if (now < 0 && _upload != null && _upload?.key == showing) now = _photos.length;
     _show(now < 0 ? 0 : now);
   }
 
@@ -66,6 +131,7 @@ class _CreationPhotosState extends ConsumerState<CreationPhotos> {
   void dispose() {
     widget.captions.removeListener(_readCaption);
     _caption.dispose();
+    _thumbs.dispose();
     _pages.dispose();
     super.dispose();
   }
@@ -74,22 +140,124 @@ class _CreationPhotosState extends ConsumerState<CreationPhotos> {
     _page = page;
     _readCaption();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _pages.hasClients && _pages.page?.round() != _page) _pages.jumpToPage(_page);
+      if (!mounted) return;
+      if (_pages.hasClients && !_sliding && _pages.page?.round() != _page) {
+        _pages.jumpToPage(_page);
+      }
+      _revealThumb();
     });
   }
 
-  Future<void> _add() async {
-    final file = await pickItemPhoto(context);
-    if (file == null || !mounted) return;
-    setState(() => _uploading = true);
-    await runAction(
-      context,
-      () => ref.read(collectionActionsProvider).addPhoto(widget.item.id, file),
+  bool get _still => MediaQuery.disableAnimationsOf(context);
+
+  void _slideTo(int page) {
+    if (_still) return _show(page);
+    _page = page;
+    _readCaption();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      _revealThumb();
+      if (!_pages.hasClients) return;
+      _sliding = true;
+      // From far away, only the last bit is a slide.
+      if ((_pages.page ?? 0) < page - 1) _pages.jumpToPage(page - 1);
+      await _pages.animateToPage(
+        page,
+        duration: const Duration(milliseconds: 380),
+        curve: Curves.easeInOutCubic,
+      );
+      _sliding = false;
+      // Swiped elsewhere meanwhile.
+      if (mounted && _pages.hasClients) setState(() => _show(_pages.page!.round()));
+    });
+  }
+
+  /// Brings the small print of the current photo into view, in the middle if it can be.
+  void _revealThumb() {
+    if (!_thumbs.hasClients) return;
+    final position = _thumbs.position;
+    final offset = (_page * _SmallPrint.extent - (position.viewportDimension - 66) / 2).clamp(
+      0.0,
+      position.maxScrollExtent,
     );
-    if (mounted) setState(() => _uploading = false);
+    if (_still) return _thumbs.jumpTo(offset);
+    unawaited(
+      _thumbs.animateTo(offset, duration: const Duration(milliseconds: 300), curve: Curves.easeOut),
+    );
+  }
+
+  /// The new photo is there, picked, as soon as it's chosen; it uploads meanwhile.
+  Future<void> _add() async {
+    final file = await ref.read(photoPickerProvider)(context);
+    if (file == null) return;
+    final bytes = await file.readAsBytes();
+    if (!mounted) return;
+    final before = _page;
+    final upload = _Upload(bytes);
+    setState(() {
+      _upload = upload;
+      _slideTo(_photos.length);
+    });
+    unawaited(_measure(upload));
+    final itemId = widget.item.id;
+    final captions = widget.captions;
+    final ok = await runAction(context, () async {
+      final photo = await ref.read(collectionActionsProvider).addPhoto(itemId, file);
+      if (!mounted) return;
+      _local[photo.id] = bytes;
+      upload.id = photo.id;
+      captions.move('upload', photo.id);
+      await ref.read(itemProvider(itemId).future);
+    });
+    // Once uploaded, it's swapped for the real one when the item comes in again.
+    if (ok || !mounted) return;
+    captions.move('upload', null);
+    setState(() {
+      final showing = _page >= _photos.length;
+      if (_upload == upload) _upload = null;
+      if (showing) _show(before < _photos.length ? before : 0);
+    });
+  }
+
+  Future<void> _measure(_Upload upload) async {
+    try {
+      final image = await decodeImageFromList(upload.bytes);
+      final ratio = image.width / image.height;
+      image.dispose();
+      if (mounted) setState(() => upload.aspectRatio = ratio);
+    } on Object {
+      // Not an image this device can read: the server has the last word.
+    }
+  }
+
+  /// A photo as it's stored, or straight from the phone while it's new.
+  Widget _image(int index, {bool small = false}) {
+    final photo = _photos.elementAtOrNull(index);
+    final stored = ItemThumb(
+      photoUrl: small ? photo?.thumbnail : photo?.image,
+      kind: widget.item.kind,
+      iconSize: small ? 18 : 48,
+      radius: small ? 3 : 0,
+    );
+    final bytes = photo == null ? _upload?.bytes : _local[photo.id];
+    if (bytes == null) return stored;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(small ? 3 : 0),
+      child: Image.memory(
+        bytes,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+        cacheWidth: small ? 200 : null,
+        gaplessPlayback: true,
+        errorBuilder: (_, _, _) => stored,
+      ),
+    );
   }
 
   Future<void> _move(int from, int to) async {
+    // Not past the one still uploading.
+    if (to >= _photos.length) to = _photos.length - 1;
     if (from == to) return;
     final before = _photos;
     final moved = [..._photos];
@@ -129,7 +297,7 @@ class _CreationPhotosState extends ConsumerState<CreationPhotos> {
 
   Future<void> _remove(int index) async {
     final photo = _photos[index];
-    if (!await confirmRemovePhoto(context) || !mounted) return;
+    if (!await _confirmRemove(context) || !mounted) return;
     await runAction(
       context,
       () => ref.read(collectionActionsProvider).removePhoto(widget.item.id, photo.id),
@@ -142,7 +310,7 @@ class _CreationPhotosState extends ConsumerState<CreationPhotos> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final page = _page < _photos.length ? _page : 0;
+    final page = _page < _count ? _page : 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -151,11 +319,11 @@ class _CreationPhotosState extends ConsumerState<CreationPhotos> {
             constraints: const BoxConstraints(maxWidth: 440),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: _photos.isEmpty ? _empty() : _polaroid(page),
+              child: _count == 0 ? _empty() : _polaroid(page),
             ),
           ),
         ),
-        if (_photos.isNotEmpty) ...[
+        if (_count > 0) ...[
           const SizedBox(height: 26),
           Center(
             child: ConstrainedBox(
@@ -163,7 +331,7 @@ class _CreationPhotosState extends ConsumerState<CreationPhotos> {
               child: SizedBox(height: 84, child: _strip(page)),
             ),
           ),
-          if (_photos.length > 1) ...[
+          if (_count > 1) ...[
             const SizedBox(height: 8),
             Text(
               'Hold and drag to reorder. The first one is the cover.',
@@ -190,17 +358,14 @@ class _CreationPhotosState extends ConsumerState<CreationPhotos> {
       child: Material(
         color: AppTheme.butter,
         child: InkWell(
-          onTap: _uploading ? null : _add,
+          onTap: _add,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (_uploading)
-                const CircularProgressIndicator(strokeWidth: 2.4)
-              else
-                const Icon(Icons.add_a_photo_outlined, size: 44, color: AppTheme.ink),
+              const Icon(Icons.add_a_photo_outlined, size: 44, color: AppTheme.ink),
               const SizedBox(height: 12),
               Text(
-                _uploading ? 'Uploading…' : 'Add photo',
+                'Add photo',
                 style: Theme.of(context).textTheme.titleMedium
                     ?.copyWith(color: AppTheme.ink, fontWeight: FontWeight.w700),
               ),
@@ -212,18 +377,21 @@ class _CreationPhotosState extends ConsumerState<CreationPhotos> {
   );
 
   Widget _polaroid(int page) {
-    final photo = _photos[page];
+    final photo = _photos.elementAtOrNull(page);
+    final ratio = photo?.aspectRatio.toDouble() ?? _upload?.aspectRatio ?? 1;
     return _Polaroid(
       caption: _CaptionField(controller: _caption, onChanged: _writeCaption),
-      menu: _PhotoMenu(
-        onCover: page == 0 ? null : () => _makeCover(page),
-        onRemove: () => _remove(page),
-      ),
-      piled: _photos.length > 1,
+      menu: photo == null
+          ? const _UploadingPill()
+          : _PhotoMenu(
+              onCover: page == 0 ? null : () => _makeCover(page),
+              onRemove: () => _remove(page),
+            ),
+      piled: _count > 1,
       sticker: page == 0 ? const _CoverSticker() : null,
       // The print takes the shape of the photo it shows.
       child: TweenAnimationBuilder<double>(
-        tween: Tween(end: photo.aspectRatio.toDouble().clamp(4 / 5, 4 / 3)),
+        tween: Tween(end: ratio.clamp(4 / 5, 4 / 3)),
         duration: MediaQuery.disableAnimationsOf(context)
             ? Duration.zero
             : const Duration(milliseconds: 250),
@@ -231,16 +399,12 @@ class _CreationPhotosState extends ConsumerState<CreationPhotos> {
         builder: (_, ratio, pages) => AspectRatio(aspectRatio: ratio, child: pages),
         child: PhotoPages(
           controller: _pages,
-          count: _photos.length,
-          onChanged: (page) => setState(() {
-            _page = page;
-            _readCaption();
-          }),
-          builder: (_, index) => Semantics(
-            image: true,
-            label: 'Photo ${index + 1} of ${_photos.length}',
-            child: ItemThumb(photoUrl: _photos[index].image, kind: widget.item.kind, radius: 0),
-          ),
+          count: _count,
+          onChanged: (page) {
+            if (!_sliding) setState(() => _show(page));
+          },
+          builder: (_, index) =>
+              Semantics(image: true, label: 'Photo ${index + 1} of $_count', child: _image(index)),
         ),
       ),
     );
@@ -252,21 +416,24 @@ class _CreationPhotosState extends ConsumerState<CreationPhotos> {
         child: ClipRect(
           clipper: const _StripClip(),
           child: ReorderableListView.builder(
+            scrollController: _thumbs,
             scrollDirection: Axis.horizontal,
             buildDefaultDragHandles: false,
             clipBehavior: Clip.none,
             padding: const EdgeInsets.symmetric(vertical: 4),
-            itemCount: _photos.length,
+            itemCount: _count,
             onReorderItem: _move,
             proxyDecorator: (child, _, _) =>
                 Material(type: MaterialType.transparency, child: child),
             itemBuilder: (_, index) => ReorderableDelayedDragStartListener(
-              key: ValueKey(_photos[index].id),
+              key: ValueKey(_keyOf(index)),
+              enabled: index < _photos.length,
               index: index,
               child: Padding(
                 padding: const EdgeInsets.only(right: 14),
                 child: _SmallPrint(
-                  photo: _photos[index],
+                  image: _image(index, small: true),
+                  busy: index >= _photos.length,
                   label: 'Show photo ${index + 1}',
                   tilt: const [-2.0, 1.5, -1.0][index % 3],
                   chosen: index == page,
@@ -439,6 +606,36 @@ class _CaptionField extends StatelessWidget {
   }
 }
 
+/// In place of "Edit" until the server has the photo.
+class _UploadingPill extends StatelessWidget {
+  const _UploadingPill();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      height: 44,
+      padding: const EdgeInsets.fromLTRB(14, 0, 16, 0),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: paperShadow,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2.2)),
+          const SizedBox(width: 8),
+          Text(
+            'Uploading…',
+            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// "Edit" on a photo: what can be done with the picture itself.
 class _PhotoMenu extends StatelessWidget {
   const _PhotoMenu({required this.onCover, required this.onRemove});
@@ -498,7 +695,7 @@ class _PhotoMenu extends StatelessWidget {
 }
 
 /// Whether the photo may really go.
-Future<bool> confirmRemovePhoto(BuildContext context) async =>
+Future<bool> _confirmRemove(BuildContext context) async =>
     await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -560,7 +757,8 @@ class _StripClip extends CustomClipper<Rect> {
 
 class _SmallPrint extends StatelessWidget {
   const _SmallPrint({
-    required this.photo,
+    required this.image,
+    required this.busy,
     required this.label,
     required this.tilt,
     required this.chosen,
@@ -568,7 +766,13 @@ class _SmallPrint extends StatelessWidget {
     required this.onTap,
   });
 
-  final Photo photo;
+  /// How much of the strip one takes, the space after it included.
+  static const extent = 80.0;
+
+  final Widget image;
+
+  /// Still uploading.
+  final bool busy;
   final String label;
   final double tilt;
   final bool chosen;
@@ -601,11 +805,18 @@ class _SmallPrint extends StatelessWidget {
                       ? [BoxShadow(color: colors.tertiary, spreadRadius: 3)]
                       : paperShadow,
                 ),
-                child: ItemThumb(
-                  photoUrl: photo.thumbnail,
-                  kind: KindEnum.creation,
-                  iconSize: 18,
-                  radius: 3,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    image,
+                    if (busy)
+                      const Center(
+                        child: SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2.4),
+                        ),
+                      ),
+                  ],
                 ),
               ),
               if (cover)
@@ -629,218 +840,4 @@ class _SmallPrint extends StatelessWidget {
       ),
     );
   }
-}
-
-/// One photo of a material or tool up close: write its caption, make it the cover, remove it.
-class PhotoSheet extends ConsumerStatefulWidget {
-  const PhotoSheet({required this.itemId, required this.photo, required this.isCover, super.key});
-
-  final String itemId;
-  final Photo photo;
-  final bool isCover;
-
-  @override
-  ConsumerState<PhotoSheet> createState() => _PhotoSheetState();
-}
-
-class _PhotoSheetState extends ConsumerState<PhotoSheet> {
-  late final _caption = TextEditingController(text: widget.photo.caption);
-  bool _busy = false;
-
-  @override
-  void dispose() {
-    _caption.dispose();
-    super.dispose();
-  }
-
-  Future<void> _do(Future<void> Function(CollectionActions actions) action) async {
-    if (_busy) return;
-    setState(() => _busy = true);
-    final ok = await runAction(context, () => action(ref.read(collectionActionsProvider)));
-    if (!mounted) return;
-    setState(() => _busy = false);
-    if (ok) Navigator.pop(context);
-  }
-
-  Future<void> _save() => _do(
-    (actions) => actions.updatePhoto(
-      widget.itemId,
-      widget.photo.id,
-      PatchedPhotoUpdateRequest(caption: _caption.text.trim()),
-    ),
-  );
-
-  Future<void> _remove() async {
-    if (await confirmRemovePhoto(context) && mounted) {
-      await _do((actions) => actions.removePhoto(widget.itemId, widget.photo.id));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(24, 14, 24, 24 + MediaQuery.viewInsetsOf(context).bottom),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Transform.rotate(
-                angle: _turn(-1),
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Container(
-                      width: 320,
-                      padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
-                      decoration: BoxDecoration(
-                        color: colors.surfaceContainerLow,
-                        borderRadius: BorderRadius.circular(8),
-                        boxShadow: const [
-                          BoxShadow(color: Color(0x2E4A3420), blurRadius: 22, offset: Offset(0, 7)),
-                        ],
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          AspectRatio(
-                            aspectRatio: widget.photo.aspectRatio.toDouble().clamp(1.0, 4 / 3),
-                            child: ItemThumb(
-                              photoUrl: widget.photo.image,
-                              kind: KindEnum.creation,
-                              radius: 4,
-                            ),
-                          ),
-                          TextField(
-                            key: const Key('caption'),
-                            controller: _caption,
-                            textAlign: TextAlign.center,
-                            style: AppTheme.handwriting.copyWith(color: colors.onSurface),
-                            textCapitalization: TextCapitalization.sentences,
-                            textInputAction: TextInputAction.done,
-                            minLines: 1,
-                            maxLines: 2,
-                            onSubmitted: (_) => _save(),
-                            decoration: InputDecoration(
-                              hintText: 'Write a caption',
-                              hintStyle: AppTheme.handwriting.copyWith(
-                                color: colors.onSurfaceVariant,
-                              ),
-                              filled: false,
-                              border: InputBorder.none,
-                              enabledBorder: InputBorder.none,
-                              focusedBorder: InputBorder.none,
-                              contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Positioned(
-                      top: -14,
-                      left: 0,
-                      right: 0,
-                      child: IgnorePointer(
-                        child: Center(
-                          child: WashiTape(
-                            color: Color(0xFF6FAFB8),
-                            pattern: WashiPattern.stripes,
-                            width: 104,
-                            height: 28,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Tap the words to change the caption.',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall,
-            ),
-            const SizedBox(height: 18),
-            Row(
-              children: [
-                if (!widget.isCover) ...[
-                  Expanded(
-                    child: _BigChoice(
-                      icon: Icons.star_outline_rounded,
-                      label: 'Make it the cover',
-                      color: AppTheme.butter,
-                      onTap: () => _do(
-                        (actions) => actions.updatePhoto(
-                          widget.itemId,
-                          widget.photo.id,
-                          const PatchedPhotoUpdateRequest(position: 0),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                ],
-                Expanded(
-                  child: _BigChoice(
-                    icon: Icons.delete_outline_rounded,
-                    label: 'Remove photo',
-                    color: AppTheme.rose,
-                    onTap: _remove,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            PrimaryButton(label: 'Save caption', busy: _busy, onPressed: _save),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _BigChoice extends StatelessWidget {
-  const _BigChoice({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    child: Material(
-      color: color,
-      borderRadius: BorderRadius.circular(18),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-          child: Column(
-            children: [
-              Icon(icon, size: 26, color: AppTheme.ink),
-              const SizedBox(height: 6),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleSmall
-                    ?.copyWith(color: AppTheme.ink, fontWeight: FontWeight.w700),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
 }

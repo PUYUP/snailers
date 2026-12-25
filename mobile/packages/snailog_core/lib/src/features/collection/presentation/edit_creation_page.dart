@@ -10,15 +10,15 @@ import 'package:snailog_api/api_v1.dart';
 import '../../../routing/router.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/responsive.dart';
-import '../../../ui/snail.dart';
 import '../../../ui/washi.dart';
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
 import 'edit_creation_materials.dart';
-import 'edit_creation_photos.dart';
 import 'item_detail_page.dart' show UsedInSection;
 import 'item_form_page.dart' show parseTags;
+import 'item_photos.dart';
 import 'labels.dart';
+import 'savable_page.dart';
 
 /// Where a maker changes a creation: a page of a scrapbook, written on directly. Photos
 /// and materials are saved as they change; words (captions too), sharing and the switches
@@ -39,15 +39,8 @@ class _EditCreationPageState extends ConsumerState<EditCreationPage> {
   late VisibilityEnum _visibility = widget.item.visibility;
   late bool _sensitive = widget.item.sensitive;
   late bool _archived = widget.item.archived;
-  final _captions = ValueNotifier<Map<String, String>>(const {});
+  final _captions = CaptionDrafts();
   bool _busy = false;
-
-  /// Photos with another caption than the saved one.
-  Map<String, String> _newCaptions(ItemDetail item) => {
-    for (final photo in item.photos)
-      if (_captions.value[photo.id]?.trim() case final caption? when caption != photo.caption)
-        photo.id: caption,
-  };
 
   bool _nameChanged(ItemDetail item) => _name.text.trim() != item.name;
   bool _notesChanged(ItemDetail item) => _notes.text.trim() != item.description.trim();
@@ -62,7 +55,7 @@ class _EditCreationPageState extends ConsumerState<EditCreationPage> {
     _archived != widget.item.archived,
   ].where((changed) => changed).length;
 
-  int get _changes => _detailChanges + _newCaptions(widget.item).length;
+  int get _changes => _detailChanges + _captions.changed(widget.item).length;
 
   /// Read again (a photo added, a save): what isn't being changed here follows.
   @override
@@ -90,7 +83,7 @@ class _EditCreationPageState extends ConsumerState<EditCreationPage> {
     final item = widget.item;
     _name.text = item.name;
     _notes.text = item.description;
-    _captions.value = const {};
+    _captions.discard();
     _tags = item.tags;
     _visibility = item.visibility;
     _sensitive = item.sensitive;
@@ -108,12 +101,9 @@ class _EditCreationPageState extends ConsumerState<EditCreationPage> {
     FocusScope.of(context).unfocus();
     setState(() => _busy = true);
     final actions = ref.read(collectionActionsProvider);
-    final captions = _newCaptions(item);
     final details = _detailChanges > 0;
     final ok = await runAction(context, () async {
-      for (final MapEntry(key: photo, value: caption) in captions.entries) {
-        await actions.updatePhoto(item.id, photo, PatchedPhotoUpdateRequest(caption: caption));
-      }
+      await _captions.save(actions, item);
       if (details) {
         await actions.updateItem(
           item.id,
@@ -135,28 +125,6 @@ class _EditCreationPageState extends ConsumerState<EditCreationPage> {
     if (ok) messenger.showSnackBar(const SnackBar(content: Text('Saved')));
   }
 
-  Future<void> _confirmLeave() async {
-    final leave = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Leave without saving?'),
-        content: const Text('Your changes on this page will be lost.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Keep editing'),
-          ),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Leave')),
-        ],
-      ),
-    );
-    if (leave != true || !mounted) return;
-    _discard();
-    // Popping is allowed once the page has rebuilt without changes.
-    await WidgetsBinding.instance.endOfFrame;
-    if (mounted) unawaited(Navigator.of(context).maybePop());
-  }
-
   Future<void> _refresh() async {
     final id = widget.item.id;
     ref
@@ -170,79 +138,47 @@ class _EditCreationPageState extends ConsumerState<EditCreationPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final item = widget.item;
-    // Typing only rebuilds what counts the changes.
-    return ListenableBuilder(
-      listenable: Listenable.merge([_name, _notes, _captions]),
-      builder: (context, page) {
-        final changes = _changes;
-        return PopScope(
-          canPop: changes == 0,
-          onPopInvokedWithResult: (popped, _) {
-            if (!popped && !_busy) unawaited(_confirmLeave());
-          },
-          child: Scaffold(
-            appBar: _bar(context),
-            body: Stack(
-              children: [
-                page!,
-                Positioned(
-                  left: 12,
-                  right: 12,
-                  bottom: 12,
-                  child: SafeArea(
-                    top: false,
-                    child: ReadableWidth(
-                      child: _SaveBar(
-                        changes: changes,
-                        busy: _busy,
-                        onSave: _save,
-                        onDiscard: _discard,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-      child: CustomPaint(
-        painter: const PaperPrintPainter(PaperPrint.dots),
-        child: RefreshIndicator(
-          onRefresh: _refresh,
-          child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: readable(context, const EdgeInsets.fromLTRB(20, 26, 20, 150)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                CreationPhotos(item: item, captions: _captions),
-                const SizedBox(height: 44),
-                _words(theme),
-                const SizedBox(height: 44),
-                MadeWith(creationId: item.id),
-                UsedInSection(item: item),
-                const SizedBox(height: 48),
-                _sharing(theme),
-                const SizedBox(height: 20),
-                _toggle(
-                  theme,
-                  icon: Icons.visibility_off_outlined,
-                  title: 'Sensitive content',
-                  body: 'Blurred in the feed until tapped.',
-                  value: _sensitive,
-                  onChanged: (value) => setState(() => _sensitive = value),
-                ),
-                _toggle(
-                  theme,
-                  icon: Icons.inventory_2_outlined,
-                  title: 'Archived',
-                  body: 'Hidden from the collection; its history is kept.',
-                  value: _archived,
-                  onChanged: (value) => setState(() => _archived = value),
-                ),
-              ],
-            ),
+    return SavablePage(
+      appBar: _bar(context),
+      edits: Listenable.merge([_name, _notes, _captions]),
+      changes: () => _changes,
+      busy: _busy,
+      onSave: _save,
+      onDiscard: _discard,
+      child: RefreshIndicator(
+        onRefresh: _refresh,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: readable(context, const EdgeInsets.fromLTRB(20, 26, 20, saveBarRoom)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ItemPhotos(item: item, captions: _captions),
+              const SizedBox(height: 44),
+              _words(theme),
+              const SizedBox(height: 44),
+              MadeWith(creationId: item.id),
+              UsedInSection(item: item),
+              const SizedBox(height: 48),
+              _sharing(theme),
+              const SizedBox(height: 20),
+              _toggle(
+                theme,
+                icon: Icons.visibility_off_outlined,
+                title: 'Sensitive content',
+                body: 'Blurred in the feed until tapped.',
+                value: _sensitive,
+                onChanged: (value) => setState(() => _sensitive = value),
+              ),
+              _toggle(
+                theme,
+                icon: Icons.inventory_2_outlined,
+                title: 'Archived',
+                body: 'Hidden from the collection; its history is kept.',
+                value: _archived,
+                onChanged: (value) => setState(() => _archived = value),
+              ),
+            ],
           ),
         ),
       ),
@@ -633,90 +569,6 @@ class _VisibilityTile extends StatelessWidget {
                 ],
               ),
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Slides up once something changed. The snail on it gets further with every change.
-class _SaveBar extends StatelessWidget {
-  const _SaveBar({
-    required this.changes,
-    required this.busy,
-    required this.onSave,
-    required this.onDiscard,
-  });
-
-  final int changes;
-  final bool busy;
-  final VoidCallback onSave;
-  final VoidCallback onDiscard;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final still = MediaQuery.disableAnimationsOf(context);
-    final shown = changes > 0 || busy;
-    return IgnorePointer(
-      ignoring: !shown,
-      child: ExcludeSemantics(
-        excluding: !shown,
-        child: AnimatedSlide(
-          offset: Offset(0, shown ? 0 : 1.4),
-          duration: still ? Duration.zero : const Duration(milliseconds: 260),
-          curve: Curves.easeOutCubic,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 26),
-                child: AnimatedAlign(
-                  alignment: Alignment(-1 + 2 * (changes - 1).clamp(0, 5) / 5, 1),
-                  duration: still ? Duration.zero : const Duration(milliseconds: 900),
-                  curve: Curves.easeInOut,
-                  heightFactor: 1,
-                  child: const ExcludeSemantics(child: Snail(width: 48)),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.fromLTRB(20, 8, 8, 8),
-                decoration: BoxDecoration(
-                  color: colors.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(32),
-                  boxShadow: const [
-                    BoxShadow(color: Color(0x334A3420), blurRadius: 28, offset: Offset(0, 9)),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        changes == 1 ? '1 change' : '$changes changes',
-                        style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: busy ? null : onDiscard,
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                      ),
-                      child: const Text('Discard'),
-                    ),
-                    FilledButton(
-                      onPressed: busy ? null : onSave,
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(92, 48),
-                        padding: const EdgeInsets.symmetric(horizontal: 22),
-                      ),
-                      child: Text(busy ? 'Saving…' : 'Save'),
-                    ),
-                  ],
-                ),
-              ),
-            ],
           ),
         ),
       ),

@@ -337,10 +337,15 @@ class CollectionActions {
     _refreshItem(itemId);
   }
 
-  Future<void> addPhoto(String itemId, XFile file, {String? caption}) async {
+  Future<Photo> addPhoto(String itemId, XFile file, {String? caption}) async {
     final image = MultipartFile.fromBytes(await file.readAsBytes(), filename: file.name);
-    await _api.collectionItemsPhotosCreate(id: itemId, image: image, caption: caption);
+    final photo = await _api.collectionItemsPhotosCreate(
+      id: itemId,
+      image: image,
+      caption: caption,
+    );
     _refreshItem(itemId);
+    return photo;
   }
 
   Future<void> removePhoto(String itemId, String photoId) async {

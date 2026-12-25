@@ -1,12 +1,18 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart' show MultipartFile;
+import 'package:flutter/foundation.dart' show Uint8List;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:snailog_core/src/features/collection/application/collection_providers.dart';
 import 'package:snailog_core/src/features/collection/presentation/collection_widgets.dart';
 import 'package:snailog_core/src/features/collection/presentation/item_detail_page.dart';
 import 'package:snailog_core/src/features/collection/presentation/item_form_page.dart';
+import 'package:snailog_core/src/features/collection/presentation/item_photos.dart';
 import 'package:snailog_core/src/features/collection/presentation/labels.dart';
 import 'package:snailog_core/src/features/collection/presentation/tabs.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
@@ -68,14 +74,22 @@ Map<String, Object?> lotJson() => {
   'created_at': '2026-11-12T10:00:00Z',
 };
 
-Future<void> pump(WidgetTester tester, MockCollectionClient api, Widget page) async {
+Future<void> pump(
+  WidgetTester tester,
+  MockCollectionClient api,
+  Widget page, {
+  XFile? picked,
+}) async {
   tester.view
     ..physicalSize = const Size(1206, 2622)
     ..devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [collectionApiProvider.overrideWithValue(api)],
+      overrides: [
+        collectionApiProvider.overrideWithValue(api),
+        photoPickerProvider.overrideWithValue((_) async => picked),
+      ],
       child: MaterialApp(theme: AppTheme.light(), home: page),
     ),
   );
@@ -97,6 +111,7 @@ Future<void> chooseSegment(WidgetTester tester, String label) async {
 void main() {
   setUpAll(() {
     registerFallbackValue(const UsageReverseRequest());
+    registerFallbackValue(MultipartFile.fromBytes(const []));
     registerFallbackValue(const PatchedItemUpdateRequest());
     registerFallbackValue(const PatchedPhotoUpdateRequest());
     registerFallbackValue(const ItemCreateRequest(kind: KindEnum.consumable, name: ''));
@@ -517,6 +532,112 @@ void main() {
       await drag.up();
       await tester.pumpAndSettle();
       expect(sent('photo-0').position, 2);
+    });
+
+    Map<String, Object?> photoJson(int n, {String caption = ''}) => {
+      'id': 'photo-$n',
+      'image': 'https://snail.example/$n.jpg',
+      'thumbnail': 'https://snail.example/$n-t.jpg',
+      'aspect_ratio': 1,
+      'caption': caption,
+      'position': n,
+      'created_at': '2026-11-19T10:00:00Z',
+    };
+
+    for (final fails in [false, true]) {
+      testWidgets(
+        fails
+            ? 'a photo that fails to upload goes away again'
+            : 'a new photo is shown and picked while it uploads',
+        (tester) async {
+          var photos = [photoJson(0, caption: 'First light'), photoJson(1), photoJson(2)];
+          final api = creationApi(() => tuesday({'photos': photos}));
+          final sent = Completer<Photo>();
+          when(
+            () => api.collectionItemsPhotosCreate(
+              id: journalId,
+              image: any(named: 'image'),
+              caption: any(named: 'caption'),
+            ),
+          ).thenAnswer((_) => sent.future);
+          await pump(
+            tester,
+            api,
+            const ItemDetailPage(itemId: journalId),
+            picked: XFile.fromData(Uint8List.fromList([1, 2, 3]), name: 'new.jpg'),
+          );
+          final semantics = tester.ensureSemantics();
+          Matcher picked() => isSemantics(isSelected: true);
+
+          await tester.tap(find.text('Add photo'));
+          for (var i = 0; i < 10; i++) {
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+          expect(find.text('Uploading…'), findsWidgets);
+          expect(find.bySemanticsLabel('Photo 4 of 4'), findsOneWidget);
+          expect(tester.getSemantics(find.bySemanticsLabel('Show photo 4')), picked());
+          await tester.enterText(find.byKey(const Key('caption')), 'Just now');
+          await tester.pump();
+
+          if (fails) {
+            sent.completeError(Exception('offline'));
+          } else {
+            photos = [...photos, photoJson(3)];
+            sent.complete(Photo.fromJson(photoJson(3)));
+          }
+          await tester.pumpAndSettle();
+          expect(find.text('Uploading…'), findsNothing);
+          if (fails) {
+            expect(find.text('First light'), findsOneWidget);
+            expect(find.bySemanticsLabel('Show photo 4'), findsNothing);
+          } else {
+            // Still the one showing, with what was written meanwhile, now to be saved.
+            expect(find.bySemanticsLabel('Photo 4 of 4'), findsOneWidget);
+            expect(tester.getSemantics(find.bySemanticsLabel('Show photo 4')), picked());
+            expect(find.text('Just now'), findsOneWidget);
+            expect(find.text('1 change'), findsOneWidget);
+            expect(find.byTooltip('Edit photo'), findsOneWidget);
+          }
+          semantics.dispose();
+        },
+      );
+    }
+
+    testWidgets("a material's photos are captioned the same way", (tester) async {
+      final api = emptyCollection();
+      when(() => api.collectionItemsRetrieve(id: sheetId)).thenAnswer(
+        (_) async => ItemDetail.fromJson({
+          ...detailJson(sheet),
+          'photos': [photoJson(0)],
+        }),
+      );
+      when(
+        () => api.collectionItemsUsedInList(
+          id: sheetId,
+          pageSize: any(named: 'pageSize'),
+        ),
+      ).thenAnswer((_) async => const PaginatedUsageList(next: null, previous: null, results: []));
+      when(
+        () => api.collectionPhotosPartialUpdate(
+          id: 'photo-0',
+          body: any(named: 'body'),
+        ),
+      ).thenAnswer((_) async => Photo.fromJson(photoJson(0, caption: 'Shiny')));
+
+      await pump(tester, api, const ItemDetailPage(itemId: sheetId));
+      expect(find.text('Add caption (tap here)'), findsOneWidget);
+      expect(find.byTooltip('Edit photo'), findsOneWidget);
+      await tester.enterText(find.byKey(const Key('caption')), 'Shiny');
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await tester.pumpAndSettle();
+      final body = verify(
+        () => api.collectionPhotosPartialUpdate(
+          id: 'photo-0',
+          body: captureAny(named: 'body'),
+        ),
+      ).captured.single;
+      expect((body as PatchedPhotoUpdateRequest).caption, 'Shiny');
     });
   });
 
