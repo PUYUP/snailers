@@ -58,9 +58,11 @@ class PhotoPages extends StatelessWidget {
     required this.count,
     required this.onChanged,
     required this.builder,
+    this.controller,
     super.key,
   });
 
+  final PageController? controller;
   final int count;
   final ValueChanged<int> onChanged;
   final IndexedWidgetBuilder builder;
@@ -70,6 +72,7 @@ class PhotoPages extends StatelessWidget {
     behavior: ScrollConfiguration.of(context)
         .copyWith(dragDevices: PointerDeviceKind.values.toSet()),
     child: PageView.builder(
+      controller: controller,
       itemCount: count,
       clipBehavior: Clip.none,
       onPageChanged: onChanged,

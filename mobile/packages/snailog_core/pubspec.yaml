@@ -38,3 +38,6 @@ flutter:
     - family: PlusJakartaSans
       fonts:
         - asset: assets/fonts/PlusJakartaSans.ttf
+    - family: Caveat
+      fonts:
+        - asset: assets/fonts/Caveat.ttf

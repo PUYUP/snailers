@@ -62,7 +62,10 @@ abstract final class Routes {
   static String manageItem(String id) => '/items/$id/manage';
   static String editItem(String id) => '/items/$id/edit';
   static String itemHistory(String id) => '/items/$id/history';
-  static String useMaterial(String id) => '/items/$id/use';
+
+  /// [material]: the one to use, already chosen.
+  static String useMaterial(String id, {String? material}) =>
+      '/items/$id/use${material == null ? '' : '?material=$material'}';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -146,7 +149,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: 'use',
-            builder: (_, state) => UseMaterialPage(creationId: state.pathParameters['id']!),
+            builder: (_, state) => UseMaterialPage(
+              creationId: state.pathParameters['id']!,
+              materialId: state.uri.queryParameters['material'],
+            ),
           ),
         ],
       ),

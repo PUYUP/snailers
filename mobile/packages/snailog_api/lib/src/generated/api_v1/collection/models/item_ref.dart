@@ -11,18 +11,31 @@ class ItemRef {
     /// * `durable` - Durable
     /// * `creation` - Creation
     required this.kind,
+
+    /// What one unit is, e.g. 'sheet'.
+    required this.unit,
+
+    /// Signed URL of the cover photo's small version; null without one.
+    required this.thumbnail,
     this.additionalProperties = const {},
   });
 
-  factory ItemRef.fromJson(Map<String, Object?> json) => ItemRef(
-    id: json["id"] as String,
-    name: json["name"] as String,
-    kind: KindEnum.fromJson(json["kind"]),
-    additionalProperties: {
-      for (final entry in json.entries)
-        if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
-    },
-  );
+  factory ItemRef.fromJson(Map<String, Object?> json) {
+    if (!json.containsKey("thumbnail")) {
+      throw ArgumentError("Missing required property: thumbnail");
+    }
+    return ItemRef(
+      id: json["id"] as String,
+      name: json["name"] as String,
+      kind: KindEnum.fromJson(json["kind"]),
+      unit: json["unit"] as String,
+      thumbnail: json["thumbnail"] as String?,
+      additionalProperties: {
+        for (final entry in json.entries)
+          if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
+      },
+    );
+  }
 
   final String id;
 
@@ -33,7 +46,13 @@ class ItemRef {
   /// * `creation` - Creation
   final KindEnum kind;
 
-  static const _knownKeys = <String>{"id", "name", "kind"};
+  /// What one unit is, e.g. 'sheet'.
+  final String unit;
+
+  /// Signed URL of the cover photo's small version; null without one.
+  final String? thumbnail;
+
+  static const _knownKeys = <String>{"id", "name", "kind", "unit", "thumbnail"};
 
   final Map<String, Object?> additionalProperties;
 
@@ -43,5 +62,7 @@ class ItemRef {
     "id": this.id,
     "name": this.name,
     "kind": this.kind.toJson(),
+    "unit": this.unit,
+    "thumbnail": this.thumbnail,
   };
 }

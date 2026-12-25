@@ -816,3 +816,15 @@ def test_consumables_that_already_ran_out_are_marked_used_up_once(client, sheet,
     assert [status_of(i) for i in (sheet, half, uncounted)] == ["used_up", "active", "active"]
     automatic = [e for e in history(client, sheet) if e["payload"].get("automatic")]
     assert len(automatic) == 2  # the service's, then the migration's
+
+
+@pytest.mark.django_db
+def test_a_usage_shows_the_materials_picture(client, sheet, journal):
+    used = use(client, journal, sheet, "Kucing", 1)
+    assert (used["material"]["unit"], used["material"]["thumbnail"]) == (sheet["unit"], None)
+
+    photo = upload(client, sheet)
+    listed = get(client, f"/items/{journal['id']}/materials/")["results"][0]
+    assert listed["material"]["thumbnail"] == photo["thumbnail"]
+    assert listed["material"]["thumbnail"].startswith("http")
+    assert listed["creation"]["thumbnail"] is None

@@ -78,7 +78,7 @@ def _usages(request: Request) -> QuerySet[Usage]:
     return (
         Usage.objects.filter(creation__owner=_me(request))
         .select_related("creation", "material", "part", "reversal")
-        .prefetch_related("movements")
+        .prefetch_related("movements", "creation__photos", "material__photos")
     )
 
 
@@ -319,7 +319,9 @@ class ItemViewSet(
 
     def _paginated(self, queryset: QuerySet[Any], serializer_class: type) -> Response:
         page = self.paginate_queryset(queryset)
-        return self.get_paginated_response(serializer_class(page, many=True).data)
+        return self.get_paginated_response(
+            serializer_class(page, many=True, context=self.get_serializer_context()).data
+        )
 
 
 @extend_schema(tags=["collection"])
@@ -430,7 +432,10 @@ class UsageViewSet(
             **data,
         )
         return Response(
-            UsageSerializer(self.get_queryset().get(pk=usage.pk)).data, status.HTTP_201_CREATED
+            UsageSerializer(
+                self.get_queryset().get(pk=usage.pk), context=self.get_serializer_context()
+            ).data,
+            status.HTTP_201_CREATED,
         )
 
     @extend_schema(
@@ -442,7 +447,7 @@ class UsageViewSet(
     def reverse(self, request: Request, pk: str) -> Response:
         data = _validated(UsageReverseSerializer, request)
         services.reverse_usage(self.get_object(), _me(request), **data)
-        return Response(UsageSerializer(self.get_queryset().get(pk=pk)).data)
+        return Response(self.get_serializer(self.get_queryset().get(pk=pk)).data)
 
 
 @extend_schema(tags=["collection"])

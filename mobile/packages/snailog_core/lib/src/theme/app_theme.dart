@@ -25,6 +25,16 @@ abstract final class AppTheme {
   /// The card behind an item without a photo.
   static const print = Color(0xFFFFFFFF);
 
+  /// Handwriting, for what's written on a photo.
+  static const handwriting = TextStyle(
+    fontFamily: 'Caveat',
+    package: 'snailog_core',
+    fontSize: 26,
+    height: 1.15,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0,
+  );
+
   static ThemeData light() => _build(
     const _Palette(
       brightness: Brightness.light,

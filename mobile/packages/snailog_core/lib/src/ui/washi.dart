@@ -184,7 +184,7 @@ class _TapedPaperState extends State<TapedPaper> {
                       onTap: widget.onTap,
                       onHighlightChanged: (pressed) => setState(() => _pressed = pressed),
                       child: CustomPaint(
-                        painter: _PrintPainter(widget.print),
+                        painter: PaperPrintPainter(widget.print),
                         child: SizedBox(width: double.infinity, child: widget.child),
                       ),
                     ),
@@ -213,8 +213,9 @@ class _TapedPaperState extends State<TapedPaper> {
   }
 }
 
-class _PrintPainter extends CustomPainter {
-  const _PrintPainter(this.print);
+/// Draws a [PaperPrint], on a sheet of paper or behind a whole page.
+class PaperPrintPainter extends CustomPainter {
+  const PaperPrintPainter(this.print);
 
   final PaperPrint print;
 
@@ -245,5 +246,121 @@ class _PrintPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PrintPainter old) => old.print != print;
+  bool shouldRepaint(PaperPrintPainter old) => old.print != print;
+}
+
+/// A sheet of paper that's written on rather than pressed: straight, with a strip of tape.
+class TapedSheet extends StatelessWidget {
+  const TapedSheet({
+    required this.tape,
+    required this.pattern,
+    required this.child,
+    this.tapeAt = Alignment.topLeft,
+    this.padding = const EdgeInsets.fromLTRB(18, 28, 18, 20),
+    super.key,
+  });
+
+  final Color tape;
+  final WashiPattern pattern;
+  final Alignment tapeAt;
+  final EdgeInsets padding;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      Container(
+        width: double.infinity,
+        padding: padding,
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: paperShadow,
+        ),
+        child: child,
+      ),
+      Positioned(
+        left: 22,
+        right: 22,
+        top: -13,
+        child: IgnorePointer(
+          child: Align(
+            alignment: tapeAt,
+            child: Transform.rotate(
+              angle: (tapeAt.x > 0 ? 4 : -4) * math.pi / 180,
+              child: WashiTape(color: tape, pattern: pattern, width: 92, height: 26),
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+/// The soft shadow under paper, cards and stickers.
+const paperShadow = [BoxShadow(color: Color(0x1A4A3420), blurRadius: 16, offset: Offset(0, 6))];
+
+/// An empty place to fill, its edge dashed: "Add photo", "Add material".
+class DashedButton extends StatelessWidget {
+  const DashedButton({required this.onTap, required this.child, this.radius = 18, super.key});
+
+  final VoidCallback? onTap;
+  final double radius;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      child: CustomPaint(
+        foregroundPainter: _DashedEdge(colors.primary.withValues(alpha: 0.5), radius),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(radius),
+            child: IconTheme.merge(
+              data: IconThemeData(color: colors.primary, size: 22),
+              child: DefaultTextStyle.merge(
+                style: Theme.of(context).textTheme.titleSmall
+                    ?.copyWith(color: colors.primary, fontWeight: FontWeight.w700),
+                child: child,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DashedEdge extends CustomPainter {
+  const _DashedEdge(this.color, this.radius);
+
+  final Color color;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final edge = Path()
+      ..addRRect(RRect.fromRectAndRadius((Offset.zero & size).deflate(1), Radius.circular(radius)));
+    final line = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 1.8;
+    for (final metric in edge.computeMetrics()) {
+      // A whole number of dashes, so the last one doesn't run into the first.
+      final count = (metric.length / 11).round();
+      final step = metric.length / count;
+      for (var i = 0; i < count; i++) {
+        canvas.drawPath(metric.extractPath(i * step, i * step + step * 0.5), line);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedEdge old) => old.color != color || old.radius != radius;
 }

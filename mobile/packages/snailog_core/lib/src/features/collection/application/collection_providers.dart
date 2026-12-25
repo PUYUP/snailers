@@ -243,7 +243,7 @@ class MaterialsController extends PagedController<Usage> {
   Future<(List<Usage>, String?)> fetchPage(String? cursor) async {
     final page = await ref
         .read(collectionApiProvider)
-        .collectionItemsMaterialsList(id: itemId, cursor: cursor, pageSize: 30);
+        .collectionItemsMaterialsList(id: itemId, cursor: cursor, pageSize: 100);
     return (page.results, page.next);
   }
 }

@@ -9,6 +9,8 @@ import '../../auth/presentation/auth_ui.dart';
 import '../../../ui/snail.dart';
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
+import 'edit_creation_page.dart';
+import 'edit_creation_photos.dart';
 import 'labels.dart';
 import 'purchase_fields.dart';
 import '../../../ui/responsive.dart';
@@ -23,9 +25,11 @@ class ItemDetailPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final item = ref.watch(itemProvider(itemId));
+    if (item.value case final creation? when creation.kind == KindEnum.creation) {
+      return EditCreationPage(key: ValueKey(creation.id), item: creation);
+    }
     return Scaffold(
       appBar: AppBar(
-        title: item.value?.kind == KindEnum.creation ? const Text('Edit creation') : null,
         actions: [
           if (item.value != null) ...[
             IconButton(
@@ -69,7 +73,6 @@ class _ItemBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
-    final isCreation = item.kind == KindEnum.creation;
     final wanted = item.status == StatusEnum.wanted;
 
     return ListView(
@@ -117,9 +120,8 @@ class _ItemBody extends ConsumerWidget {
             style: theme.textTheme.titleMedium,
           ),
         ],
-        if (isCreation) _Materials(item: item),
-        if (!wanted) _UsedIn(item: item),
-        if (!isCreation && !wanted) _Purchases(item: item),
+        if (!wanted) UsedInSection(item: item),
+        if (!wanted) _Purchases(item: item),
       ],
     );
   }
@@ -194,7 +196,7 @@ class _PhotosState extends ConsumerState<_Photos> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => _PhotoSheet(itemId: widget.item.id, photo: photo, isCover: index == 0),
+      builder: (_) => PhotoSheet(itemId: widget.item.id, photo: photo, isCover: index == 0),
     );
     if (mounted) setState(() => _page = 0);
   }
@@ -271,109 +273,6 @@ class _PhotosState extends ConsumerState<_Photos> {
             ),
             addButton,
           ],
-        ),
-      ],
-    );
-  }
-}
-
-/// Caption, "make cover", remove.
-class _PhotoSheet extends ConsumerStatefulWidget {
-  const _PhotoSheet({required this.itemId, required this.photo, required this.isCover});
-
-  final String itemId;
-  final Photo photo;
-  final bool isCover;
-
-  @override
-  ConsumerState<_PhotoSheet> createState() => _PhotoSheetState();
-}
-
-class _PhotoSheetState extends ConsumerState<_PhotoSheet> {
-  late final _caption = TextEditingController(text: widget.photo.caption);
-  bool _busy = false;
-
-  @override
-  void dispose() {
-    _caption.dispose();
-    super.dispose();
-  }
-
-  Future<void> _do(Future<void> Function(CollectionActions actions) action) async {
-    setState(() => _busy = true);
-    final ok = await runAction(context, () => action(ref.read(collectionActionsProvider)));
-    if (!mounted) return;
-    setState(() => _busy = false);
-    if (ok) Navigator.pop(context);
-  }
-
-  Future<void> _remove() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Remove this photo?'),
-        content: const Text('Its removal is noted in the history.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Remove')),
-        ],
-      ),
-    );
-    if (confirmed == true && mounted) {
-      await _do((actions) => actions.removePhoto(widget.itemId, widget.photo.id));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SheetBody(
-      title: 'Photo',
-      children: [
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 280),
-            child: AspectRatio(
-              aspectRatio: printRatio(widget.photo.aspectRatio.toDouble()),
-              child: ItemThumb(photoUrl: widget.photo.thumbnail, kind: KindEnum.creation),
-            ),
-          ),
-        ),
-        const SizedBox(height: 24),
-        TextField(
-          controller: _caption,
-          decoration: const InputDecoration(labelText: 'Caption'),
-          textCapitalization: TextCapitalization.sentences,
-        ),
-        const SizedBox(height: 32),
-        PrimaryButton(
-          label: 'Save caption',
-          busy: _busy,
-          onPressed: () => _do(
-            (actions) => actions.updatePhoto(
-              widget.itemId,
-              widget.photo.id,
-              PatchedPhotoUpdateRequest(caption: _caption.text.trim()),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        if (!widget.isCover)
-          OutlinedButton(
-            onPressed: _busy
-                ? null
-                : () => _do(
-                    (actions) => actions.updatePhoto(
-                      widget.itemId,
-                      widget.photo.id,
-                      const PatchedPhotoUpdateRequest(position: 0),
-                    ),
-                  ),
-            child: const Text('Make it the cover'),
-          ),
-        TextButton(
-          onPressed: _busy ? null : _remove,
-          style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
-          child: const Text('Remove photo'),
         ),
       ],
     );
@@ -653,43 +552,11 @@ class _AdjustSheetState extends ConsumerState<_AdjustSheet> {
   }
 }
 
-// ------------------------------------------------------------------------- materials ----
+// --------------------------------------------------------------------------- used in ----
 
-class _Materials extends ConsumerWidget {
-  const _Materials({required this.item});
-
-  final ItemDetail item;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final provider = materialsProvider(item.id);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SectionHeader(
-          'Made with',
-          action: TextButton(
-            onPressed: () => context.push(Routes.useMaterial(item.id)),
-            child: const Text('+ Add material'),
-          ),
-        ),
-        AsyncSection(
-          value: ref.watch(provider),
-          onRetry: () => ref.invalidate(provider),
-          builder: (page) => _UsageList(
-            page: page,
-            empty: 'Nothing yet. Add the stickers, pens and paper you used.',
-            other: (usage) => usage.material,
-            onMore: () => ref.read(provider.notifier).loadMore(),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _UsedIn extends ConsumerWidget {
-  const _UsedIn({required this.item});
+/// The creations an item went into.
+class UsedInSection extends ConsumerWidget {
+  const UsedInSection({required this.item, super.key});
 
   final ItemDetail item;
 

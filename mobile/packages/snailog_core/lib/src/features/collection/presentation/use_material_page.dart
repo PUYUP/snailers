@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,9 +15,12 @@ import '../../../ui/responsive.dart';
 
 /// Pick a material (and which design, and how many) to add to a creation.
 class UseMaterialPage extends ConsumerStatefulWidget {
-  const UseMaterialPage({required this.creationId, super.key});
+  const UseMaterialPage({required this.creationId, this.materialId, super.key});
 
   final String creationId;
+
+  /// Chosen before coming here ("Use more"); another can still be picked.
+  final String? materialId;
 
   @override
   ConsumerState<UseMaterialPage> createState() => _UseMaterialPageState();
@@ -27,6 +32,27 @@ class _UseMaterialPageState extends ConsumerState<UseMaterialPage> {
   int _quantity = 1;
   final _note = TextEditingController();
   bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.materialId case final id?) unawaited(_preselect(id));
+  }
+
+  Future<void> _preselect(String id) async {
+    try {
+      final item = Item.fromJson((await ref.read(itemProvider(id).future)).toJson());
+      final usable =
+          item.status == StatusEnum.active &&
+          (!item.kind.tracksStock || item.parts.any((p) => p.quantity > 0));
+      if (!mounted || _material != null) return;
+      if (usable) return _select(item);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('No more ${item.name} left.')));
+    } on Object {
+      // The list to pick from is there anyway.
+    }
+  }
 
   @override
   void dispose() {

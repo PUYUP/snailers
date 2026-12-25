@@ -30,8 +30,20 @@ final sheet = itemJson(
 
 Map<String, Object?> usageJson({String? reversedAt}) => {
   'id': '01900000-0000-7000-8000-0000000000e1',
-  'creation': {'id': journalId, 'name': 'Tuesday night', 'kind': 'creation'},
-  'material': {'id': sheetId, 'name': 'Cats & Friends', 'kind': 'consumable'},
+  'creation': {
+    'id': journalId,
+    'name': 'Tuesday night',
+    'kind': 'creation',
+    'unit': '',
+    'thumbnail': null,
+  },
+  'material': {
+    'id': sheetId,
+    'name': 'Cats & Friends',
+    'kind': 'consumable',
+    'unit': 'sheet',
+    'thumbnail': null,
+  },
   'part_id': '01900000-0000-7000-8000-0000000000c1',
   'part_name': 'Cat',
   'quantity': 2,
@@ -85,6 +97,8 @@ Future<void> chooseSegment(WidgetTester tester, String label) async {
 void main() {
   setUpAll(() {
     registerFallbackValue(const UsageReverseRequest());
+    registerFallbackValue(const PatchedItemUpdateRequest());
+    registerFallbackValue(const PatchedPhotoUpdateRequest());
     registerFallbackValue(const ItemCreateRequest(kind: KindEnum.consumable, name: ''));
     registerFallbackValue(const LotCreateRequest(units: 1));
   });
@@ -242,21 +256,25 @@ void main() {
       expect(find.textContaining('“cute, for my cat journal”'), findsOneWidget);
     });
 
-    testWidgets('a used material can be taken back', (tester) async {
+    /// A creation of mine, made with [usages].
+    MockCollectionClient creationApi(
+      Map<String, Object?> Function() item, {
+      List<Map<String, Object?>> usages = const [],
+    }) {
       final api = emptyCollection();
-      when(() => api.collectionItemsRetrieve(id: journalId)).thenAnswer(
-        (_) async => ItemDetail.fromJson(
-          detailJson(itemJson(id: journalId, kind: 'creation', name: 'Tuesday night')),
-        ),
-      );
+      when(() => api.collectionItemsRetrieve(id: journalId))
+          .thenAnswer((_) async => ItemDetail.fromJson(item()));
       when(
         () => api.collectionItemsMaterialsList(
           id: journalId,
           pageSize: any(named: 'pageSize'),
         ),
       ).thenAnswer(
-        (_) async =>
-            PaginatedUsageList(next: null, previous: null, results: [Usage.fromJson(usageJson())]),
+        (_) async => PaginatedUsageList(
+          next: null,
+          previous: null,
+          results: [for (final usage in usages) Usage.fromJson(usage)],
+        ),
       );
       when(
         () => api.collectionItemsUsedInList(
@@ -264,6 +282,26 @@ void main() {
           pageSize: any(named: 'pageSize'),
         ),
       ).thenAnswer((_) async => const PaginatedUsageList(next: null, previous: null, results: []));
+      return api;
+    }
+
+    Map<String, Object?> tuesday([Map<String, Object?> extra = const {}]) => {
+      ...detailJson(itemJson(id: journalId, kind: 'creation', name: 'Tuesday night')),
+      ...extra,
+    };
+
+    testWidgets('a material used twice is one card; one use can be taken back', (tester) async {
+      final api = creationApi(
+        tuesday,
+        usages: [
+          usageJson(),
+          {...usageJson(), 'id': '01900000-0000-7000-8000-0000000000e2', 'quantity': 3},
+          {
+            ...usageJson(reversedAt: '2026-11-19T21:00:00Z'),
+            'id': '01900000-0000-7000-8000-0000000000e3',
+          },
+        ],
+      );
       when(
         () => api.collectionUsagesReverseCreate(
           id: any(named: 'id'),
@@ -272,12 +310,22 @@ void main() {
       ).thenAnswer((_) async => Usage.fromJson(usageJson(reversedAt: '2026-11-19T21:00:00Z')));
 
       await pump(tester, api, const ItemDetailPage(itemId: journalId));
+      expect(find.text('Edit creation'), findsOneWidget);
       expect(find.text('Cats & Friends'), findsOneWidget);
+      expect(find.text('×5'), findsOneWidget);
+      expect(find.text('5 × Cat'), findsOneWidget);
+      expect(find.text('1 material'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Take back'));
+      await tester.ensureVisible(find.text('Cats & Friends'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField).last, 'peeled off');
-      await tester.tap(find.widgetWithText(TextButton, 'Take back'));
+      await tester.tap(find.text('Cats & Friends'));
+      await tester.pumpAndSettle();
+      expect(find.text('Taken back'), findsOneWidget);
+      await tester.tap(find.widgetWithText(TextButton, 'Take back').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Peeled off'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Take it back'));
       await tester.pumpAndSettle();
 
       final captured = verify(
@@ -286,7 +334,158 @@ void main() {
           body: captureAny(named: 'body'),
         ),
       ).captured;
-      expect((captured.single as UsageReverseRequest).note, 'peeled off');
+      expect((captured.single as UsageReverseRequest).note, 'Peeled off');
+    });
+
+    testWidgets('a creation is edited in place; Save sends only what changed', (tester) async {
+      var saved = tuesday({
+        'tags': ['cat'],
+      });
+      final api = creationApi(() => saved);
+      when(
+        () => api.collectionItemsPartialUpdate(
+          id: journalId,
+          body: any(named: 'body'),
+        ),
+      ).thenAnswer((call) async {
+        final body = call.namedArguments[#body] as PatchedItemUpdateRequest;
+        saved = {...saved, ...body.toJson()};
+        return ItemDetail.fromJson(saved);
+      });
+      await pump(tester, api, const ItemDetailPage(itemId: journalId));
+      final save = find.widgetWithText(FilledButton, 'Save').hitTestable();
+      expect(save, findsNothing);
+
+      await tester.enterText(find.byKey(const Key('name')), 'Wednesday');
+      await tester.pumpAndSettle();
+      expect(find.text('1 change'), findsOneWidget);
+      await tester.ensureVisible(find.text('Hashtag'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hashtag'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('new-tag')), '#Moon');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(find.text('#moon'), findsOneWidget);
+      await tester.ensureVisible(find.text('Public'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Public'));
+      await tester.pumpAndSettle();
+      expect(find.text('3 changes'), findsOneWidget);
+
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      final body =
+          verify(
+                () => api.collectionItemsPartialUpdate(
+                  id: journalId,
+                  body: captureAny(named: 'body'),
+                ),
+              ).captured.single
+              as PatchedItemUpdateRequest;
+      expect(body.toJson(), {
+        'name': 'Wednesday',
+        'tags': ['cat', 'moon'],
+        'visibility': 'public',
+      });
+      expect(save, findsNothing);
+    });
+
+    testWidgets('leaving with changes asks first', (tester) async {
+      final api = creationApi(tuesday);
+      await pump(
+        tester,
+        api,
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const ItemDetailPage(itemId: journalId)),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('notes')), 'It rained.');
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Keep editing'));
+      await tester.pumpAndSettle();
+      expect(find.text('It rained.'), findsOneWidget);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Leave'));
+      await tester.pumpAndSettle();
+      expect(find.text('open'), findsOneWidget);
+    });
+
+    testWidgets('a photo is captioned, made the cover, or dragged to another place', (
+      tester,
+    ) async {
+      Map<String, Object?> photo(int n) => {
+        'id': 'photo-$n',
+        'image': 'https://snail.example/$n.jpg',
+        'thumbnail': 'https://snail.example/$n-t.jpg',
+        'aspect_ratio': 1,
+        'caption': n == 0 ? 'First light' : '',
+        'position': n,
+        'created_at': '2026-11-19T10:00:00Z',
+      };
+      final api = creationApi(
+        () => tuesday({
+          'photos': [photo(0), photo(1), photo(2)],
+        }),
+      );
+      when(
+        () => api.collectionPhotosPartialUpdate(
+          id: any(named: 'id'),
+          body: any(named: 'body'),
+        ),
+      ).thenAnswer((_) async => Photo.fromJson(photo(1)));
+      PatchedPhotoUpdateRequest sent(String id) =>
+          verify(
+                () => api.collectionPhotosPartialUpdate(
+                  id: id,
+                  body: captureAny(named: 'body'),
+                ),
+              ).captured.single
+              as PatchedPhotoUpdateRequest;
+
+      await pump(tester, api, const ItemDetailPage(itemId: journalId));
+      expect(find.text('First light'), findsOneWidget);
+      expect(find.text('Cover'), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('Show photo 2'));
+      await tester.pumpAndSettle();
+      expect(find.text('Cover'), findsNothing);
+      await tester.tap(find.text('Add a caption'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('caption')), 'Dry fit');
+      await tester.tap(find.text('Save caption'));
+      await tester.pumpAndSettle();
+      expect(sent('photo-1').caption, 'Dry fit');
+
+      await tester.tap(find.text('Add a caption'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Make it the cover'));
+      await tester.pumpAndSettle();
+      expect(sent('photo-1').position, 0);
+
+      final drag = await tester.startGesture(
+        tester.getCenter(find.bySemanticsLabel('Show photo 1, the cover')),
+      );
+      await tester.pump(const Duration(milliseconds: 700));
+      for (var i = 0; i < 9; i++) {
+        await drag.moveBy(const Offset(20, 0));
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await drag.up();
+      await tester.pumpAndSettle();
+      expect(sent('photo-0').position, 2);
     });
   });
 

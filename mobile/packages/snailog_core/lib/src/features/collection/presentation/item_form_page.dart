@@ -11,6 +11,7 @@ import '../../../ui/snail.dart';
 import '../../auth/presentation/auth_ui.dart';
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
+import 'item_detail_page.dart' show ItemDetailPage;
 import 'labels.dart';
 import 'material_picker.dart';
 import 'purchase_fields.dart';
@@ -48,6 +49,8 @@ class ItemFormPage extends ConsumerWidget {
     final id = itemId;
     if (id == null) return _ItemForm(kind: kind!, module: module, wishlist: wishlist);
     final item = ref.watch(itemProvider(id));
+    // A creation is edited on its own page, in one go.
+    if (item.value?.kind == KindEnum.creation) return ItemDetailPage(itemId: id);
     return switch (item) {
       AsyncData(:final value) => _ItemForm(existing: value, kind: value.kind, module: value.module),
       _ => Scaffold(

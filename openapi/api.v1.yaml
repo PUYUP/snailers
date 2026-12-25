@@ -2348,10 +2348,22 @@ components:
           maxLength: 200
         kind:
           $ref: '#/components/schemas/KindEnum'
+        unit:
+          type: string
+          description: What one unit is, e.g. 'sheet'.
+          maxLength: 30
+        thumbnail:
+          type: string
+          format: uri
+          nullable: true
+          description: Signed URL of the cover photo's small version; null without
+            one.
       required:
       - id
       - kind
       - name
+      - thumbnail
+      - unit
     KindEnum:
       enum:
       - consumable

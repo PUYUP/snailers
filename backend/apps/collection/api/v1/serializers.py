@@ -32,9 +32,20 @@ from apps.modules.registry import Module
 
 
 class ItemRefSerializer(serializers.ModelSerializer[Item]):
+    thumbnail = serializers.SerializerMethodField(
+        help_text="Signed URL of the cover photo's small version; null without one."
+    )
+
     class Meta:
         model = Item
-        fields = ("id", "name", "kind")
+        fields = ("id", "name", "kind", "unit", "thumbnail")
+
+    @extend_schema_field(serializers.URLField(allow_null=True))
+    def get_thumbnail(self, item: Item) -> str | None:
+        cover = next(iter(item.photos.all()), None)
+        if cover is None:
+            return None
+        return signed_url(cover.thumbnail or cover.image, self.context.get("request"))
 
 
 class ItemPartSerializer(serializers.ModelSerializer[ItemPart]):

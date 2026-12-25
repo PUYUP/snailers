@@ -437,11 +437,19 @@ void main() {
       used = true;
       return Usage.fromJson({
         'id': 'm-Gold washi',
-        'creation': {'id': creationId, 'name': 'Tuesday page', 'kind': 'creation'},
+        'creation': {
+          'id': creationId,
+          'name': 'Tuesday page',
+          'kind': 'creation',
+          'unit': '',
+          'thumbnail': null,
+        },
         'material': {
           'id': '01900000-0000-7000-8000-000000000001',
           'name': 'Gold washi',
           'kind': 'consumable',
+          'unit': 'roll',
+          'thumbnail': null,
         },
         'part_id': '01900000-0000-7000-8000-0000000000a1',
         'part_name': '',
@@ -463,11 +471,19 @@ void main() {
       used = false;
       return Usage.fromJson({
         'id': 'm-Gold washi',
-        'creation': {'id': creationId, 'name': 'Tuesday page', 'kind': 'creation'},
+        'creation': {
+          'id': creationId,
+          'name': 'Tuesday page',
+          'kind': 'creation',
+          'unit': '',
+          'thumbnail': null,
+        },
         'material': {
           'id': '01900000-0000-7000-8000-000000000001',
           'name': 'Gold washi',
           'kind': 'consumable',
+          'unit': 'roll',
+          'thumbnail': null,
         },
         'part_id': null,
         'part_name': null,
