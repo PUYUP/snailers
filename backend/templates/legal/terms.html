@@ -1,0 +1,40 @@
+{% extends "legal/base.html" %}
+{% block title %}Terms and community rules{% endblock %}
+{% block content %}
+    <h1>Terms and community rules</h1>
+    <p class="muted">Last changed {{ updated }}</p>
+
+    <section>
+      <h2>Be kind</h2>
+      <p>snailog is a place to enjoy what people make. Don't post:</p>
+      <ul>
+        <li>harassment, threats or hate against anyone;</li>
+        <li>pornography, or anything sexual involving children;</li>
+        <li>other people's work as if it were yours, or their private details;</li>
+        <li>anything illegal, dangerous or meant to deceive;</li>
+        <li>spam and advertising.</li>
+      </ul>
+      <p>If something may upset some people, mark it as sensitive: it stays blurred until someone chooses to look.</p>
+    </section>
+
+    <section>
+      <h2>When someone doesn't</h2>
+      <p>You can report a creation, hide it, or block its maker from the menu next to it. We look at reports and take down what breaks these rules. Who keeps breaking them can lose their account.</p>
+    </section>
+
+    <section>
+      <h2>What you make stays yours</h2>
+      <p>You keep all rights to your photos and words. You allow us to store them, resize them and show them to the people you share them with, so the app can work. That ends when you delete them or make them private.</p>
+      <p>Only post what you have the right to post.</p>
+    </section>
+
+    <section>
+      <h2>Your account</h2>
+      <p>You must be at least 13, or older where your country asks for it. Keep your password to yourself; what happens in your account is yours to answer for. You can leave whenever you like, see <a href="{% url 'privacy' %}#delete">Deleting your account</a>.</p>
+    </section>
+
+    <section>
+      <h2>No promises we can't keep</h2>
+      <p>We do our best to keep snailog running and your collection safe, but we offer it as it is and it may change or be unavailable at times. As far as the law allows, we aren't liable for loss that follows from that. Nothing here takes away rights the law gives you.</p>
+    </section>
+{% endblock %}

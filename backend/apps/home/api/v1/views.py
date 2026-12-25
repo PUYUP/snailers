@@ -13,6 +13,7 @@ from apps.core.media import signed_url
 from apps.feed import queries as feed
 from apps.home.api.v1.serializers import HomeSerializer
 from apps.live import queries as live
+from apps.live.models import LiveSession
 from apps.modules.filters import MODULE_PARAMETER, by_module, module_of
 from apps.stats import queries as stats
 from apps.users.models import User
@@ -55,6 +56,9 @@ class HomeView(APIView):
         }
         data["feed_photos"] = self._covers(shown.order_by("-published_at"))
         data["live"] = now.count()
+        data["been_live"] = by_module(
+            LiveSession.objects.filter(owner=me), request, "creation__module"
+        ).exists()
         data["stats"] = stats.summary(me, module_of(request))
         return Response(HomeSerializer(data, context={"request": request}).data)
 

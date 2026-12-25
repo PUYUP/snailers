@@ -4,6 +4,7 @@ from django.contrib import admin
 from django.urls import URLPattern, URLResolver, include, path
 
 from apps.collection.views import public_item_page
+from apps.core import legal
 from apps.core.media import protected_media
 from apps.users.api.auth_views import ResetPasswordView
 
@@ -20,5 +21,7 @@ urlpatterns: list[URLPattern | URLResolver] = [
     # Private uploads behind signed, expiring URLs (local disk only; S3 presigns itself).
     path("media/<str:token>/", protected_media, name="protected_media"),
     # Share links of unlisted/public items.
+    path("privacy/", legal.privacy, name="privacy"),
+    path("terms/", legal.terms, name="terms"),
     path("s/<uuid:pk>/", public_item_page, name="public_item_page"),
 ]

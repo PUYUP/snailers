@@ -11,6 +11,7 @@ import '../../auth/presentation/auth_ui.dart';
 import '../../feed/application/feed_providers.dart' show myProfileProvider;
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar;
 import '../../../routing/router.dart';
+import '../../../ui/legal.dart';
 import '../../../ui/responsive.dart';
 import 'appearance.dart';
 
@@ -60,13 +61,17 @@ class HomePage extends ConsumerWidget {
             const SizedBox(height: 36),
             const Appearance(),
             const SizedBox(height: 28),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(
-                style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
-                onPressed: () => _deleteAccount(context, ref),
-                child: const Text('Delete account'),
-              ),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              children: [
+                const TextButton(onPressed: openTerms, child: Text('Community rules')),
+                const TextButton(onPressed: openPrivacy, child: Text('Privacy')),
+                TextButton(
+                  style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+                  onPressed: () => _deleteAccount(context, ref),
+                  child: const Text('Delete account'),
+                ),
+              ],
             ),
           ],
         ),

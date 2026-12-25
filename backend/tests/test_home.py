@@ -45,6 +45,7 @@ def test_home_counts_what_i_have_and_shows_the_newest_photos(ana, budi):
         "creations": {"count": 0, "photos": []},
         "feed_photos": [],
         "live": 0,
+        "been_live": False,
         "stats": {
             "minutes": 0,
             "spent": "0.00",
@@ -83,7 +84,8 @@ def test_home_shows_the_feed_without_sensitive_ones_and_who_is_live(ana, budi):
     take_photo(ana, creation(ana, "Blurred", sensitive=True))
     call(ana, "post", f"{LIVE}/", {"name": "Now"}, 201)
     home = call(budi, "get", HOME)
-    assert (len(home["feed_photos"]), home["live"]) == (1, 1)
+    assert (len(home["feed_photos"]), home["live"], home["been_live"]) == (1, 1, False)
+    assert call(ana, "get", HOME)["been_live"] is True
     assert home["creations"]["count"] == 0
 
     call(budi, "post", "/api/v1/feed/authors/ana/block/", status=204)

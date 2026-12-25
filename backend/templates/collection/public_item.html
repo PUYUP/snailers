@@ -8,9 +8,9 @@
   {% if item.description %}<meta property="og:description" content="{{ item.description|truncatechars:160 }}">{% endif %}
   {% if item.photos %}<meta property="og:image" content="{{ item.photos.0.thumbnail }}">{% endif %}
   <style>
-    :root { --paper: #f3ebdd; --ink: #1f2a44; --graphite: #4a5470; --rule: #d5c6ab; --accent: #b83f25; }
+    :root { --paper: #f3efe8; --ink: #211a16; --graphite: #6a5f56; --rule: #e2dace; --accent: #f58a1f; }
     @media (prefers-color-scheme: dark) {
-      :root { --paper: #1b2030; --ink: #f3ebdd; --graphite: #b9b5ab; --rule: #454d63; --accent: #ee8367; }
+      :root { --paper: #1b1613; --ink: #f4ede5; --graphite: #bfb2a6; --rule: #4a3f35; --accent: #f58a1f; }
     }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--paper); color: var(--ink);
@@ -26,7 +26,7 @@
     .photos { columns: 2 200px; column-gap: 20px; margin-top: 28px; }
     .photos a { display: block; margin: 0 4px 22px; break-inside: avoid; transform: rotate(-.9deg);
                 background: #fff; padding: 7px; border-radius: 3px;
-                box-shadow: 0 2px 6px rgba(31, 42, 68, .22); }
+                box-shadow: 0 2px 6px rgba(74, 52, 32, .2); }
     .photos a:nth-child(even) { transform: rotate(.8deg); }
     .photos img { width: 100%; height: auto; display: block; }
     ul { list-style: none; margin: 0; padding: 0; }

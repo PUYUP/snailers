@@ -21,6 +21,9 @@ class Home {
     /// People live right now.
     required this.live,
 
+    /// I made something live before.
+    required this.beenLive,
+
     /// Of all time, for the home page.
     required this.stats,
     this.additionalProperties = const {},
@@ -32,6 +35,7 @@ class Home {
     creations: HomePart.fromJson(json["creations"] as Map<String, Object?>),
     feedPhotos: (json["feed_photos"] as List<Object?>).map((item) => item as String).toList(),
     live: json["live"] as int,
+    beenLive: json["been_live"] as bool,
     stats: StatsSummary.fromJson(json["stats"] as Map<String, Object?>),
     additionalProperties: {
       for (final entry in json.entries)
@@ -54,6 +58,9 @@ class Home {
   /// People live right now.
   final int live;
 
+  /// I made something live before.
+  final bool beenLive;
+
   /// Of all time, for the home page.
   final StatsSummary stats;
 
@@ -63,6 +70,7 @@ class Home {
     "creations",
     "feed_photos",
     "live",
+    "been_live",
     "stats",
   };
 
@@ -76,6 +84,7 @@ class Home {
     "creations": this.creations.toJson(),
     "feed_photos": this.feedPhotos.map((item) => item).toList(),
     "live": this.live,
+    "been_live": this.beenLive,
     "stats": this.stats.toJson(),
   };
 }

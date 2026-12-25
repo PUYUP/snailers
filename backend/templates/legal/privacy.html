@@ -1,0 +1,60 @@
+{% extends "legal/base.html" %}
+{% block title %}Privacy{% endblock %}
+{% block content %}
+    <h1>Privacy</h1>
+    <p class="muted">Last changed {{ updated }}</p>
+
+    <section>
+      <h2>In short</h2>
+      <ul>
+        <li>Everything you add is private until you choose to share it.</li>
+        <li>We don't sell your data, show ads or track you across other apps.</li>
+        <li>You can delete your account, with everything in it, from the app.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>What we keep</h2>
+      <ul>
+        <li><b>Your account:</b> your email address and a scrambled form of your password. Others never see your email.</li>
+        <li><b>Your profile:</b> the name, @handle, picture and words about yourself that you fill in. Everyone on snailog can see these.</li>
+        <li><b>What you add:</b> materials, tools, creations, photos, notes, purchases and prices, time spent, and your live sessions.</li>
+        <li><b>What you do with others' creations:</b> likes, collected creations, stickers, follows, blocks and reports.</li>
+        <li><b>Technical records:</b> your phone's notification address if you allow notifications, and short-lived server logs, including IP addresses, that keep the service safe and working.</li>
+      </ul>
+      <p>Hidden details in your photos, such as where they were taken, are removed when you upload them.</p>
+    </section>
+
+    <section>
+      <h2>Who sees what</h2>
+      <ul>
+        <li><b>Private:</b> only you.</li>
+        <li><b>Link only:</b> anyone who has the link.</li>
+        <li><b>Public:</b> everyone, in the feed. While you are live, people can follow along.</li>
+      </ul>
+      <p>Private materials used in a public creation are only counted, never named. Prices and shops stay yours unless you choose to share them.</p>
+    </section>
+
+    <section>
+      <h2>Camera, photos and microphone</h2>
+      <p>The camera and your photos are used only when you add a picture or go live. The microphone is used only while you speak a note; your phone or browser turns it into text, which may happen on Apple's or Google's servers. We receive the text once you post it, never the sound.</p>
+    </section>
+
+    <section>
+      <h2>Who helps us run it</h2>
+      <p>Companies that host our servers and photos, deliver our email and notifications (Google Firebase) and report crashes process data for us, only to do that work. We may have to hand over data when the law requires it.</p>
+    </section>
+
+    <section id="delete">
+      <h2>Deleting your account</h2>
+      <p>In the app: Home, Account, Delete account. Your profile, collection, photos, live sessions, likes and stickers are erased right away. Copies in our backups disappear as those are replaced.</p>
+      {% if support_email %}<p>Can't sign in anymore? Write to us from the email address of your account and we'll do it for you.</p>{% endif %}
+    </section>
+
+    <section>
+      <h2>Your rights</h2>
+      <p>You can see and change what you added at any time in the app. You can also ask us for a copy, for a correction, or to stop using your data.</p>
+      <p>snailog isn't meant for children under 13. If a child gave us data, tell us and we'll remove it.</p>
+      <p>When this page changes in a way that matters, we'll say so in the app.</p>
+    </section>
+{% endblock %}

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../routing/router.dart';
+import '../../../ui/legal.dart';
 import '../application/auth_controller.dart';
 import 'auth_ui.dart';
 import 'credentials_form.dart';
@@ -21,7 +22,9 @@ class SignUpPage extends ConsumerWidget {
           newPassword: true,
           onSubmit: ref.read(authControllerProvider.notifier).signUp,
         ),
-        const SizedBox(height: 32),
+        const SizedBox(height: 16),
+        const SignUpTerms(),
+        const SizedBox(height: 28),
         AuthLink(
           prompt: 'Already have an account?',
           action: 'Sign in',

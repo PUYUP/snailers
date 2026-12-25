@@ -15,6 +15,7 @@ import '../feed/presentation/feed_card.dart' show AuthorAvatar;
 import '../modules/hobbies.dart';
 import '../notifications/application/notifications_providers.dart';
 import '../stats/stats_words.dart' show spentTime;
+import 'first_steps.dart';
 import 'home_providers.dart';
 
 /// Home: a page of a scrapbook, each part of the app a piece of paper held by washi tape,
@@ -41,6 +42,13 @@ class AppHomePage extends ConsumerWidget {
     }
 
     final live = peek?.live ?? 0;
+    final firstSteps =
+        peek != null &&
+        switch (ref.watch(firstStepsProvider)) {
+          StepsState.unknown => peek.creations.count == 0,
+          StepsState.started => true,
+          StepsState.finished => false,
+        };
     final feed = TapedPaper(
       color: AppTheme.butter,
       print: PaperPrint.dots,
@@ -185,8 +193,11 @@ class AppHomePage extends ConsumerWidget {
                     child: Column(
                       spacing: 22,
                       children: [
+                        if (firstSteps)
+                          FirstSteps(home: peek, materials: hobby.materialsLabel, onOpen: open),
                         feed,
-                        stats,
+                        // All zeros say nothing: from the first creation on.
+                        if (!firstSteps || peek.creations.count > 0) stats,
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           spacing: gap,

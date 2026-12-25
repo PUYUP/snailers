@@ -23,4 +23,5 @@ class HomeSerializer(serializers.Serializer[Any]):
         help_text="Newest in the feed, signed thumbnails; no sensitive ones.",
     )
     live = serializers.IntegerField(help_text="People live right now.")
+    been_live = serializers.BooleanField(help_text="I made something live before.")
     stats = StatsSummarySerializer()

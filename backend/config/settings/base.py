@@ -297,6 +297,10 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 # Public pages of shared items ("/s/<id>/"). Empty: built from the request's host.
 PUBLIC_BASE_URL = env.str("PUBLIC_BASE_URL", default="")
 
+# Who runs this and how to reach them, on /privacy/ and /terms/.
+LEGAL_OPERATOR = env.str("LEGAL_OPERATOR", default="") or "The snailog team"
+SUPPORT_EMAIL = env.str("SUPPORT_EMAIL", default="")
+
 # Hashtags (django-taggit): "#Washi" and "washi" are the same tag.
 TAGGIT_CASE_INSENSITIVE = True
 

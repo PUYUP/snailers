@@ -2127,9 +2127,13 @@ components:
         live:
           type: integer
           description: People live right now.
+        been_live:
+          type: boolean
+          description: I made something live before.
         stats:
           $ref: '#/components/schemas/StatsSummary'
       required:
+      - been_live
       - creations
       - feed_photos
       - live

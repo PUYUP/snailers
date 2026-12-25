@@ -37,6 +37,7 @@ Home homePeek({
   int tools = 0,
   int creations = 0,
   int live = 0,
+  bool beenLive = true,
   List<String> photos = const [],
 }) => Home(
   materials: HomePart(count: materials, photos: photos),
@@ -44,6 +45,7 @@ Home homePeek({
   creations: HomePart(count: creations, photos: photos),
   feedPhotos: photos,
   live: live,
+  beenLive: beenLive,
   stats: const StatsSummary(
     minutes: 580,
     spent: '2670500.00',
@@ -68,7 +70,7 @@ Future<void> pumpHome(
       overrides: [
         hobbyProvider.overrideWithValue(hobby),
         notificationsApiProvider.overrideWithValue(unread(unreadCount)),
-        homeProvider.overrideWith((ref) async => await peek?.call() ?? homePeek()),
+        homeProvider.overrideWith((ref) async => await peek?.call() ?? homePeek(creations: 1)),
         myProfileProvider.overrideWith(
           (ref) async => const Profile(handle: 'ana', name: 'Ana', bio: '', avatar: null),
         ),
@@ -185,7 +187,8 @@ void main() {
 
   testWidgets("home asks once, for the app's hobby", (tester) async {
     final api = MockHomeClient();
-    when(() => api.homeRetrieve(module: any(named: 'module'))).thenAnswer((_) async => homePeek());
+    when(() => api.homeRetrieve(module: any(named: 'module')))
+        .thenAnswer((_) async => homePeek(creations: 1));
     final container = ProviderContainer(
       overrides: [
         hobbyProvider.overrideWithValue(catchApp),
@@ -241,5 +244,52 @@ void main() {
     await tester.tap(find.text('My stats'));
     await tester.pumpAndSettle();
     expect(find.text('page ${Routes.stats}'), findsOneWidget);
+  });
+
+  testWidgets('a new member is led by three stamps, one after the other', (tester) async {
+    var home = homePeek(beenLive: false);
+    await pumpHome(tester, journalApp, peek: () => home);
+    expect(find.text('Three stamps to start'), findsOneWidget);
+    expect(find.text('My stats'), findsNothing); // all zeros
+    expect(find.bySemanticsLabel('Stocked, next'), findsOneWidget);
+
+    Future<void> again() async {
+      ProviderScope.containerOf(tester.element(find.text('Feed'))).invalidate(homeProvider);
+      await tester.pumpAndSettle();
+    }
+
+    home = homePeek(materials: 1, beenLive: false);
+    await again();
+    expect(find.bySemanticsLabel('Stocked, done'), findsOneWidget);
+    expect(find.text('Add a creation'), findsOneWidget);
+
+    home = homePeek(materials: 1, creations: 1, beenLive: false);
+    await again();
+    expect(find.text('My stats'), findsOneWidget);
+    await tester.tap(find.text('Try going live'));
+    await tester.pumpAndSettle();
+    expect(find.text('page /live'), findsOneWidget);
+    home = homePeek(materials: 1, creations: 1);
+    tester.element(find.text('page /live')).pop();
+    await tester.pumpAndSettle();
+    expect(find.text('All three stamps!'), findsOneWidget);
+    await tester.tap(find.text('Let’s go'));
+    await tester.pumpAndSettle();
+    expect(find.text('All three stamps!'), findsNothing);
+  });
+
+  testWidgets('the first steps fit a small phone with large text, and can be skipped', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpHome(tester, journalApp, peek: () => homePeek(beenLive: false));
+    tester.view.physicalSize = const Size(320 * 3, 568 * 3);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+    expect(find.text('Three stamps to start'), findsNothing);
+    expect(find.text('My stats'), findsOneWidget);
   });
 }

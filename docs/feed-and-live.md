@@ -16,6 +16,11 @@ aslinya**, dikirim API sebagai `aspect_ratio`; hanya avatar yang dipotong perseg
 | Live | Now · Recent | Start (atau "Your session" bila sedang live) |
 | Creations | Finished · Drafts · Archive (profil ada di Account) | creation baru |
 
+**User baru** melihat "Three stamps to start" di atas Home (`features/home/first_steps.dart`): bahan
+pertama, creation pertama, live pertama, satu stempel tiap langkah. Muncul bila belum punya creation,
+hilang setelah ketiganya atau "Skip"; ingatannya di perangkat, dihapus saat keluar. My stats baru
+tampil setelah ada creation. Datanya dari `GET /api/v1/home/` (`been_live`).
+
 ## Profil publik (`apps/users`)
 
 `Profile`: `@handle` (huruf kecil, 3–30 karakter a-z 0-9 _ ., unik), bio (160), avatar persegi.

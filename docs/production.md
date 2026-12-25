@@ -24,6 +24,11 @@ Image: `backend/Dockerfile` (multi-stage, non-root, gunicorn gthread, static via
 
 ## Sebelum rilis pertama mobile
 
+- Kebijakan privasi `/privacy/` dan aturan `/terms/` (`backend/apps/core/legal.py`, `templates/legal/`)
+  dilayani backend dan ditautkan dari app. Isi `LEGAL_OPERATOR` dan `SUPPORT_EMAIL`, minta seseorang
+  yang paham hukum membacanya, dan pakai alamatnya di App Store / Google Play (hapus akun:
+  `/privacy/#delete`).
+- Ikon app dibuat oleh `mobile/apps/journal/tool/app_icon.py` (siput yang sama dengan `ui/snail.dart`).
 - Tiap app hobi punya bundle/application ID sendiri (`com.snailog.journal`, nanti
   `com.snailog.catch`, ...). Pastikan sebelum terbit, karena setelah ada di store ID tidak bisa diubah.
 - App dulu bernama snailstamp. Nama database, `/opt/snailstamp`, image `snailstamp-api` dan nama

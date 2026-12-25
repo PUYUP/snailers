@@ -222,8 +222,7 @@ class _Sheets extends ConsumerWidget {
           if (empty)
             const Column(
               children: [
-                SizedBox(height: 40),
-                Snail(width: 110),
+                SizedBox(height: 24),
                 QuietMessage(
                   title: 'Nothing in these days',
                   body: 'Make something, or pick other days.',

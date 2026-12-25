@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · snailog</title>
+  <style>
+    :root { --paper: #f3efe8; --card: #fff; --ink: #211a16; --graphite: #6a5f56; --rule: #e2dace; --link: #84492a; --accent: #f58a1f; }
+    @media (prefers-color-scheme: dark) {
+      :root { --paper: #1b1613; --card: #2d2620; --ink: #f4ede5; --graphite: #bfb2a6; --rule: #4a3f35; --link: #ffc95c; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink);
+           font: 17px/1.65 ui-rounded, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    main { max-width: 680px; margin: 0 auto; padding: 36px 20px 72px; }
+    .mark { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; }
+    h1 { font-size: 34px; line-height: 1.2; margin: 32px 0 4px; }
+    h2 { font-size: 20px; margin: 0 0 8px; }
+    section { background: var(--card); border-radius: 18px; padding: 20px 22px; margin-top: 18px; }
+    section > :last-child { margin-bottom: 0; }
+    p { margin: 0 0 10px; }
+    ul { margin: 0 0 10px; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    .muted { color: var(--graphite); }
+    a { color: var(--link); }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="mark"><svg width="48" height="37" viewBox="0 0 58 44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 41c8-1 8-7 16-7h18c5 0 6-5 6-11 0-5 10-6 11 1 1 9-4 17-13 17z" fill="#f6c98b"/><path d="M45 18l-2-9M52 18l3-9"/><circle cx="43" cy="7" r="2.4" fill="currentColor"/><circle cx="55" cy="7" r="2.4" fill="currentColor"/><circle cx="25" cy="21" r="15" fill="var(--accent)"/><path d="M25 22a3 3 0 114 2c-4 4-11 1-10-5 1-7 11-8 14-2" stroke="#ffe9cf"/></svg>snailog</div>
+    {% block content %}{% endblock %}
+    <section>
+      <h2>Questions</h2>
+      {% if support_email %}<p>Write to <a href="mailto:{{ support_email }}">{{ support_email }}</a>. {{ operator }} runs snailog.</p>
+      {% else %}<p>{{ operator }} runs snailog.</p>{% endif %}
+      <p class="muted"><a href="{% url 'privacy' %}">Privacy</a> · <a href="{% url 'terms' %}">Terms and community rules</a></p>
+    </section>
+  </main>
+</body>
+</html>
