@@ -48,7 +48,8 @@ deploy() {
   compose up -d --remove-orphans --wait --wait-timeout 180
 
   [[ -n "$previous" && "$previous" != "$tag" ]] && echo "PREVIOUS_TAG=${previous}" > .previous.env
-  docker image prune -f --filter "until=168h" >/dev/null
+  # Only what was built here: other apps may live on this server too.
+  docker image prune -f --filter "label=app=snailog" >/dev/null
   echo "✓ deployed ${tag}"
 }
 
@@ -64,7 +65,7 @@ build() {
   # What's changed by hand gets a name of its own, so a rollback finds the real one.
   [[ -z "$(git status --porcelain -- ..)" ]] || tag="${tag}-$(date +%Y%m%d%H%M%S)"
   echo "→ building ${tag}"
-  docker build --target runtime --build-arg APP_RELEASE="$tag" -t "${name}:${tag}" ..
+  docker build --target runtime --label app=snailog --build-arg APP_RELEASE="$tag" -t "${name}:${tag}" ..
   deploy "$tag"
   # Keep this one and the one to roll back to.
   local keep
