@@ -598,4 +598,89 @@ void main() {
     await tester.tap(notes.first);
     expect(picked, 0);
   });
+
+  testWidgets('swiping the timeline steps moment by moment, the picked one on top', (tester) async {
+    final api = fakeLive();
+    when(() => api.liveRetrieve(id: sessionId)).thenAnswer(
+      (_) async => LiveSessionDetail.fromJson(
+        sessionJson(
+          live: false,
+          timeline: [
+            for (final name in ['a', 'b', 'c', 'd', 'e']) materialEntry(name: name, minutesAgo: 5),
+          ],
+        ),
+      ),
+    );
+    await pump(tester, api, const LiveSessionPage(sessionId: sessionId));
+    await tester.pumpAndSettle();
+    final ruler = find.byType(LiveTimeline);
+    // Markers paint in order: the last one is on top.
+    Finder top() => find.descendant(of: ruler, matching: find.byType(InkResponse)).last;
+    void onStage(int position) {
+      expect(find.textContaining('$position of 5'), findsOneWidget);
+      final icon = tester.widget<Icon>(find.descendant(of: top(), matching: find.byType(Icon)));
+      expect(icon.color, AppTheme.light().colorScheme.onPrimary);
+    }
+
+    onStage(5);
+    await tester.fling(ruler, const Offset(30, 0), 800); // a short swipe: one back
+    await tester.pumpAndSettle();
+    onStage(4);
+    final drag = await tester.startGesture(tester.getCenter(ruler));
+    await drag.moveBy(const Offset(20, 0)); // takes hold
+    for (var i = 0; i < 5; i++) {
+      await drag.moveBy(const Offset(20, 0));
+      await tester.pump(const Duration(milliseconds: 30));
+    }
+    await drag.up();
+    await tester.pumpAndSettle();
+    onStage(2); // 100 px: two steps, and passing pages don't change that
+    await tester.drag(ruler, const Offset(-600, 0)); // past the end stops at the last
+    await tester.pumpAndSettle();
+    onStage(5);
+  });
+
+  testWidgets('an ended session: notes clear of the arrows, no "Now"', (tester) async {
+    final api = fakeLive();
+    final long = 'A note that goes on and on. ' * 17;
+    when(() => api.liveRetrieve(id: sessionId)).thenAnswer(
+      (_) async => LiveSessionDetail.fromJson(
+        sessionJson(
+          live: false,
+          timeline: [
+            noteEntry('first', minutesAgo: 9),
+            noteEntry(long, minutesAgo: 6),
+            noteEntry('last', minutesAgo: 3),
+          ],
+        ),
+      ),
+    );
+    await pump(tester, api, LiveSessionPage(sessionId: sessionId, momentId: 'n-$long'));
+    await tester.pumpAndSettle();
+    final note = tester.getRect(
+      find.ancestor(of: find.text(long), matching: find.byType(SingleChildScrollView)),
+    );
+    expect(note.left, greaterThan(tester.getRect(find.byTooltip('Earlier moment')).right));
+    expect(note.right, lessThan(tester.getRect(find.byTooltip('Later moment')).left));
+    expect(note.bottom, lessThan(tester.getRect(find.textContaining('2 of 3')).top));
+    expect(find.textContaining('Now:'), findsNothing);
+  });
+
+  testWidgets('clock times stay inside the timeline', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Center(
+          child: SizedBox(
+            width: 380,
+            height: 84,
+            child: LiveTimeline(start: DateTime.now(), entries: const [], selected: null),
+          ),
+        ),
+      ),
+    );
+    expect(
+      find.descendant(of: find.byType(LiveTimeline), matching: find.byType(ClipRect)),
+      findsOneWidget,
+    );
+  });
 }

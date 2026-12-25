@@ -8,8 +8,9 @@ double minutesSince(DateTime start, DateTime at) => at.difference(start).inMilli
 
 /// A session's moments on a horizontal ruler: a tick a minute, the clock every five, and
 /// a needle in the middle marking the moment on stage. Choosing another moment slides
-/// the ruler so it comes under the needle.
-class LiveTimeline extends StatelessWidget {
+/// the ruler so it comes under the needle. Swiping it steps from moment to moment, so
+/// ones too close together to tap can be reached too.
+class LiveTimeline extends StatefulWidget {
   const LiveTimeline({
     required this.start,
     required this.entries,
@@ -30,11 +31,61 @@ class LiveTimeline extends StatelessWidget {
   /// Minutes across the ruler's width.
   static const span = 30.0;
 
+  /// How far to drag for each moment.
+  static const swipeStep = 40.0;
+
+  @override
+  State<LiveTimeline> createState() => _LiveTimelineState();
+}
+
+class _LiveTimelineState extends State<LiveTimeline> {
+  /// The swipe under way: where it started, how far it went, the moment it's at now.
+  int _from = 0;
+  int _at = 0;
+  double _dragged = 0;
+
+  void _swipeStart(DragStartDetails details) {
+    _from = _at = widget.selected ?? 0;
+    _dragged = 0;
+  }
+
+  void _swipe(DragUpdateDetails details) {
+    _dragged += details.delta.dx;
+    // Pulling the ruler left brings later moments under the needle.
+    _pick(_from - (_dragged / LiveTimeline.swipeStep).truncate());
+  }
+
+  /// A short swipe, less than a whole step, still moves one.
+  void _swipeEnd(DragEndDetails details) {
+    if (_at == _from && _dragged.abs() >= 8) _pick(_from - _dragged.sign.toInt());
+  }
+
+  void _pick(int index) {
+    if (widget.entries.isEmpty) return;
+    final next = index.clamp(0, widget.entries.length - 1);
+    if (next == _at) return;
+    _at = next;
+    widget.onSelect?.call(next);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final ruler = ClipRect(child: _ruler(context));
+    if (widget.onSelect == null) return ruler;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onHorizontalDragStart: _swipeStart,
+      onHorizontalDragUpdate: _swipe,
+      onHorizontalDragEnd: _swipeEnd,
+      child: ruler,
+    );
+  }
+
+  Widget _ruler(BuildContext context) {
+    final LiveTimeline(:start, :entries, :onSelect, selected: index) = widget;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final index = selected;
     final anchor = index == null || entries.isEmpty
         ? minutesSince(start, DateTime.now())
         : minutesSince(start, entries[index].at);
@@ -46,7 +97,7 @@ class LiveTimeline extends StatelessWidget {
       curve: Curves.easeOutCubic,
       builder: (context, center, _) => LayoutBuilder(
         builder: (context, box) {
-          final perMinute = box.maxWidth / span;
+          final perMinute = box.maxWidth / LiveTimeline.span;
           double x(double minutes) => box.maxWidth / 2 + (minutes - center) * perMinute;
           return Stack(
             clipBehavior: Clip.hardEdge,
@@ -71,16 +122,22 @@ class LiveTimeline extends StatelessWidget {
                 bottom: 20,
                 child: Container(width: 2, color: colors.primary),
               ),
-              for (final (i, entry) in entries.indexed)
+              // The one on stage last, so it's on top of its neighbours.
+              for (final (i, entry) in [
+                for (final each in entries.indexed)
+                  if (each.$1 != index) each,
+                if (index != null && index < entries.length) (index, entries[index]),
+              ])
                 if (x(minutesSince(start, entry.at)) case final left
                     when left > -24 && left < box.maxWidth + 24)
                   Positioned(
+                    key: ValueKey(i),
                     left: left - 22,
                     top: 0,
                     child: _Marker(
                       entry: entry,
                       selected: i == index,
-                      onTap: onSelect == null ? null : () => onSelect!(i),
+                      onTap: onSelect == null ? null : () => onSelect(i),
                     ),
                   ),
             ],
@@ -127,14 +184,19 @@ class _Ticks extends CustomPainter {
       final major = clock.minute % 5 == 0;
       canvas.drawLine(Offset(x, base), Offset(x, base - (major ? majorTick : minorTick)), paint);
       if (major) {
-        final text = TextPainter(
+        TextPainter clockText(double opacity) => TextPainter(
           text: TextSpan(
             text: '${clock.hour}:${clock.minute.toString().padLeft(2, '0')}',
-            style: label,
+            style: label.copyWith(color: label.color?.withValues(alpha: opacity)),
           ),
           textDirection: TextDirection.ltr,
         )..layout();
-        text.paint(canvas, Offset(x - text.width / 2, size.height - text.height));
+        // Whole or not at all: a time fades out as it nears the edge, never cut in half.
+        final width = clockText(1).width;
+        final clear = math.min(x, size.width - x) - width / 2;
+        if (clear <= 0) continue;
+        final text = clockText(math.min(1, clear / 12));
+        text.paint(canvas, Offset(x - width / 2, size.height - text.height));
       }
     }
   }

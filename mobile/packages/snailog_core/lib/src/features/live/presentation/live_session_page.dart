@@ -234,18 +234,39 @@ class _WatcherViewState extends State<_WatcherView> {
     super.dispose();
   }
 
+  /// Counts the slides to a chosen moment; the pages passed on the way aren't picked.
+  int _slide = 0;
+  bool _sliding = false;
+
+  void _paged(int index) {
+    if (_sliding) return;
+    setState(() {
+      _selected = index;
+      _following = index == _last;
+    });
+  }
+
+  Future<void> _slideTo(int index) async {
+    final slide = ++_slide;
+    _sliding = true;
+    await _pages.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeOutCubic,
+    );
+    if (!mounted || slide != _slide) return; // a newer one took over
+    _sliding = false;
+    // Stopped by a finger on the way: that's the moment on stage now.
+    final page = _pages.hasClients ? _pages.page?.round() : null;
+    if (page != null && page != _selected) _paged(page);
+  }
+
   void _show(int index) {
     if (!_pages.hasClients) return;
     if (MediaQuery.disableAnimationsOf(context)) {
       _pages.jumpToPage(index);
     } else {
-      unawaited(
-        _pages.animateToPage(
-          index,
-          duration: const Duration(milliseconds: 350),
-          curve: Curves.easeOutCubic,
-        ),
-      );
+      unawaited(_slideTo(index));
     }
   }
 
@@ -287,10 +308,7 @@ class _WatcherViewState extends State<_WatcherView> {
             PageView.builder(
               controller: _pages,
               itemCount: _moments.length,
-              onPageChanged: (index) => setState(() {
-                _selected = index;
-                _following = index == _last;
-              }),
+              onPageChanged: _paged,
               itemBuilder: (context, index) => LiveMoment(
                 entry: _moments[index],
                 blurred: blurred,
@@ -365,7 +383,7 @@ class _WatcherViewState extends State<_WatcherView> {
         ],
       ),
       below: [
-        if (session.status.isNotEmpty) ...[
+        if (session.isLive && session.status.isNotEmpty) ...[
           NowCard(status: session.status),
           const SizedBox(height: 10),
         ],

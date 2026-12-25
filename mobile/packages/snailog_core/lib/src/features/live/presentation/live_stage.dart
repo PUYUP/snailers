@@ -147,6 +147,10 @@ class StageTopBar extends StatelessWidget {
   }
 }
 
+/// Room around a moment's text for what floats on the stage: the top bar, the arrows at
+/// the sides (10 from the edge, 44 wide) and the caption.
+const _clearOfControls = EdgeInsets.fromLTRB(66, 96, 66, 120);
+
 /// One moment on the stage, filling it: a photo (whole, on dark), a note in large
 /// type, or the material that was used.
 class LiveMoment extends StatelessWidget {
@@ -203,7 +207,7 @@ class LiveMoment extends StatelessWidget {
         children: [
           light,
           Padding(
-            padding: const EdgeInsets.fromLTRB(48, 96, 48, 120),
+            padding: _clearOfControls,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -236,11 +240,14 @@ class LiveMoment extends StatelessWidget {
       children: [
         light,
         Padding(
-          padding: const EdgeInsets.fromLTRB(48, 96, 48, 120),
+          padding: _clearOfControls,
           child: Center(
-            child: Text(
-              entry.note,
-              style: theme.textTheme.headlineMedium?.copyWith(height: 1.3, fontSize: 26),
+            // A long note scrolls rather than running under the caption.
+            child: SingleChildScrollView(
+              child: Text(
+                entry.note,
+                style: theme.textTheme.headlineMedium?.copyWith(height: 1.3, fontSize: 26),
+              ),
             ),
           ),
         ),
