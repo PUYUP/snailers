@@ -1,0 +1,6 @@
+{% extends "account/email/base_message.txt" %}
+{% block content %}Someone, probably you, tried to sign up with {{ email }}. There already is an account with this address, so just sign in.
+
+Can't remember your password? Choose "Forgot password" where you sign in.
+
+Wasn't it you? Then you can ignore this email; nothing changed.{% endblock content %}

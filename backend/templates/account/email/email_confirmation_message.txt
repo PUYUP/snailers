@@ -1,0 +1,6 @@
+{% extends "account/email/base_message.txt" %}
+{% block content %}Welcome to snailog! Type this code in the app to finish signing up:
+
+{{ code }}
+
+Didn't sign up? Then you can ignore this email; nothing happens without the code.{% endblock content %}

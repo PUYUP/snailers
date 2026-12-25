@@ -212,6 +212,8 @@ HEADLESS_FRONTEND_URLS = {
         "FRONTEND_URL_RESET_PASSWORD", default="snailog://account/password/reset/{key}"
     ),
     "account_signup": env.str("FRONTEND_URL_SIGNUP", default="snailog://account/signup"),
+    # Looked up for emails to an address with or without an account; ours don't link there.
+    "account_reset_password": "https://snailog.com/",
 }
 
 # --------------------------------------------------------------------------------------

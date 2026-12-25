@@ -134,3 +134,29 @@ def test_password_reset_unknown_email_is_indistinguishable(api_client):
     )
     assert response.status_code == 400
     assert response.json()["errors"][0]["code"] == "incorrect_code"
+
+
+def test_emails_are_from_snailog_and_about_the_app(client, user):
+    """Not Django's "example.com", and no browser window to type a code in."""
+    signup = "/_allauth/app/v1/auth/signup"
+    reset = "/_allauth/app/v1/auth/password/request"
+    for path, data in [
+        (signup, {"email": "new@test.dev", "password": "Sn4il-stamp-pw!"}),
+        (signup, {"email": user.email, "password": "Sn4il-stamp-pw!"}),
+        (reset, {"email": user.email}),
+        (reset, {"email": "nobody@test.dev"}),
+    ]:
+        mail.outbox.clear()
+        client.post(path, data, content_type="application/json")
+        (message,) = mail.outbox
+        assert isinstance(message, mail.EmailMultiAlternatives)
+        text = str(message.body)
+        html = "".join(str(content) for content, _ in message.alternatives)
+        everything = str(message.subject) + text + html
+        assert "snailog" in text
+        assert "example.com" not in everything.replace(user.email, "")
+        assert "browser" not in everything
+        if "code" in str(message.subject):
+            code = re.search(r"\b[A-Z0-9]{4}-[A-Z0-9]{4}\b", text)
+            assert code
+            assert code.group() in html

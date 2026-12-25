@@ -1,0 +1,5 @@
+{% autoescape off %}{% block content %}{% endblock content %}
+
+snailog
+https://snailog.com
+{% endautoescape %}

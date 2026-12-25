@@ -1,0 +1,4 @@
+{% extends "account/email/base_message.txt" %}
+{% block content %}Someone, probably you, asked for a new password for {{ email }}. There is no snailog account with this address. Maybe you signed up with another one?
+
+Wasn't it you? Then you can ignore this email.{% endblock content %}
