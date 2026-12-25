@@ -37,6 +37,11 @@ PAGES = {
 urlpatterns = [path("privacy/", lambda _: None, name="privacy"), path("terms/", lambda _: None, name="terms")]
 
 
+def tidy(html: str) -> str:
+    """As the commit hooks want it: nothing at the end of a line, one newline at the end."""
+    return "\n".join(line.rstrip() for line in html.splitlines()).strip() + "\n"
+
+
 def main() -> None:
     sys.path.insert(0, str(BACKEND))
     settings.configure(
@@ -70,8 +75,8 @@ def main() -> None:
         html = render(template).render({**base, "path": where, "description": description})
         file = OUT / address / "index.html"
         file.parent.mkdir(exist_ok=True)
-        file.write_text(html)
-    (OUT / "404.html").write_text(render("404.html").render({**base, "path": "", "description": ""}))
+        file.write_text(tidy(html))
+    (OUT / "404.html").write_text(tidy(render("404.html").render({**base, "path": "", "description": ""})))
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
     urls = "".join(f"<url><loc>{SITE}/{a}{'/' if a else ''}</loc></url>" for a in PAGES)
     (OUT / "sitemap.xml").write_text(
