@@ -1123,6 +1123,33 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedFeedItemList'
           description: ''
+  /api/v1/home/:
+    get:
+      operationId: home_retrieve
+      summary: 'A peek into each part of the app: counts and newest photos'
+      parameters:
+      - in: query
+        name: module
+        schema:
+          type: string
+          enum:
+          - bonsai
+          - fishing
+          - journaling
+          - spot_post
+          - stop_motion
+        description: 'Only this hobby''s. Without it: every hobby''s.'
+      tags:
+      - home
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Home'
+          description: ''
   /api/v1/live/:
     get:
       operationId: live_list
@@ -1929,6 +1956,51 @@ components:
       - aspect_ratio
       - image
       - thumbnail
+    Home:
+      type: object
+      description: A peek into each part of the app, for its home page.
+      properties:
+        materials:
+          allOf:
+          - $ref: '#/components/schemas/HomePart'
+          description: Mine, in use.
+        tools:
+          allOf:
+          - $ref: '#/components/schemas/HomePart'
+          description: Mine, in use.
+        creations:
+          allOf:
+          - $ref: '#/components/schemas/HomePart'
+          description: Mine, finished.
+        feed_photos:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: Newest in the feed, signed thumbnails; no sensitive ones.
+        live:
+          type: integer
+          description: People live right now.
+      required:
+      - creations
+      - feed_photos
+      - live
+      - materials
+      - tools
+    HomePart:
+      type: object
+      properties:
+        count:
+          type: integer
+        photos:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: Signed thumbnails, newest first, a few.
+      required:
+      - count
+      - photos
     Item:
       type: object
       properties:

@@ -531,10 +531,10 @@ void main() {
       expect(find.text('/items/new/material?wishlist=1'), findsOneWidget);
     });
 
-    testWidgets('My creations is only that: no profile or settings', (tester) async {
+    testWidgets('Creations is only that: no profile or settings', (tester) async {
       await pumpRouter(tester, emptyCollection(), const MeTab());
-      expect(find.text('My creations'), findsOneWidget);
       expect(find.text('Creations'), findsOneWidget);
+      expect(find.text('Finished'), findsOneWidget);
       expect(find.text('Edit profile'), findsNothing);
       expect(find.byTooltip('Settings'), findsNothing);
     });

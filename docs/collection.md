@@ -134,8 +134,8 @@ untuk menarik perubahan; foto diunggah dari antrean.
 ## App (Flutter)
 
 `mobile/packages/snailog_core/lib/src/features/collection/`. Koleksi tampil di
-bagian **Materials** (Owned · Wishlist · Used up), **Tools** (Owned · Wishlist · Retired) dan **Me**
-(Creations · Drafts · Archive); tiap bagian punya cari (`#hashtag` = filter tag) dan tombol + untuk
+bagian **Materials** (Owned · Wishlist · Used up), **Tools** (Owned · Wishlist · Retired) dan **Creations**
+(Finished · Drafts · Archive); tiap bagian punya cari (`#hashtag` = filter tag) dan tombol + untuk
 jenisnya sendiri (`items_tab.dart`, `tabs.dart`).
 
 Tampilan: hangat, sedikit playful dan lega (`theme/app_theme.dart`): font Plus Jakarta Sans (ikut di

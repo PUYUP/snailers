@@ -12,7 +12,7 @@ import 'package:snailog_core/src/features/collection/presentation/tabs.dart';
 import 'package:snailog_core/src/features/feed/application/feed_providers.dart'
     show myProfileProvider;
 import 'package:snailog_core/src/features/home/app_home_page.dart';
-import 'package:snailog_core/src/features/home/home_peek.dart';
+import 'package:snailog_core/src/features/home/home_providers.dart';
 import 'package:snailog_core/src/features/modules/presentation/module_scope.dart';
 import 'package:snailog_core/src/features/notifications/application/notifications_providers.dart';
 import 'package:snailog_core/src/routing/router.dart';
@@ -20,6 +20,8 @@ import 'package:snailog_core/src/theme/app_theme.dart';
 
 import 'support/fake_collection.dart';
 import 'support/hobbies.dart';
+
+class MockHomeClient extends Mock implements HomeClient {}
 
 class MockNotificationsClient extends Mock implements NotificationsClient {}
 
@@ -30,11 +32,25 @@ MockNotificationsClient unread(int count) {
   return api;
 }
 
+Home homePeek({
+  int materials = 0,
+  int tools = 0,
+  int creations = 0,
+  int live = 0,
+  List<String> photos = const [],
+}) => Home(
+  materials: HomePart(count: materials, photos: photos),
+  tools: HomePart(count: tools, photos: photos),
+  creations: HomePart(count: creations, photos: photos),
+  feedPhotos: photos,
+  live: live,
+);
+
 Future<void> pumpHome(
   WidgetTester tester,
   Hobby hobby, {
   int unreadCount = 0,
-  FutureOr<HomePeek> Function()? peek,
+  FutureOr<Home> Function()? peek,
 }) async {
   tester.view
     ..physicalSize = const Size(1206, 2622)
@@ -45,7 +61,7 @@ Future<void> pumpHome(
       overrides: [
         hobbyProvider.overrideWithValue(hobby),
         notificationsApiProvider.overrideWithValue(unread(unreadCount)),
-        homePeekProvider.overrideWith((ref) async => await peek?.call() ?? const HomePeek()),
+        homeProvider.overrideWith((ref) async => await peek?.call() ?? homePeek()),
         myProfileProvider.overrideWith(
           (ref) async => const Profile(handle: 'ana', name: 'Ana', bio: '', avatar: null),
         ),
@@ -82,7 +98,7 @@ void main() {
       'Materials',
       'Tools',
       'Live',
-      'My creations',
+      'Creations',
       'Notifications',
       'Account',
     ]) {
@@ -117,7 +133,7 @@ void main() {
     await pumpHome(
       tester,
       journalApp,
-      peek: () => HomePeek(materials: materials, tools: 11, creations: 24, live: 2),
+      peek: () => homePeek(materials: materials, tools: 11, creations: 24, live: 2),
     );
     for (final text in ['31', '11', '24', '2 live now', '@ana']) {
       expect(find.text(text), findsOneWidget);
@@ -134,21 +150,11 @@ void main() {
   });
 
   testWidgets('nothing on home moves when its photos come in', (tester) async {
-    final read = Completer<HomePeek>();
+    final read = Completer<Home>();
     await pumpHome(tester, journalApp, peek: () => read.future);
     final before = tester.getRect(find.text('Account'));
     const photos = ['https://x.test/1.jpg', 'https://x.test/2.jpg', 'https://x.test/3.jpg'];
-    read.complete(
-      const HomePeek(
-        materials: 3,
-        tools: 3,
-        creations: 3,
-        feedPhotos: photos,
-        materialPhotos: photos,
-        toolPhotos: photos,
-        creationPhotos: photos,
-      ),
-    );
+    read.complete(homePeek(materials: 3, tools: 3, creations: 3, photos: photos));
     await tester.pumpAndSettle();
     expect(find.text('3'), findsNWidgets(3));
     expect(tester.getRect(find.text('Account')), before);
@@ -165,6 +171,21 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Materials'), findsOneWidget);
     expect(find.text('0'), findsNothing); // not known isn't none
+  });
+
+  testWidgets("home asks once, for the app's hobby", (tester) async {
+    final api = MockHomeClient();
+    when(() => api.homeRetrieve(module: any(named: 'module'))).thenAnswer((_) async => homePeek());
+    final container = ProviderContainer(
+      overrides: [
+        hobbyProvider.overrideWithValue(catchApp),
+        homeApiProvider.overrideWithValue(api),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(homeProvider, (_, _) {});
+    await container.read(homeProvider.future);
+    verify(() => api.homeRetrieve(module: HomeRetrieveModule.fishing)).called(1);
   });
 
   testWidgets("a section shows only the app's hobby, in its words", (tester) async {

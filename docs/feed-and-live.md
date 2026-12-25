@@ -1,7 +1,7 @@
 # Feed, Live, profil
 
 Tiap hobi adalah app sendiri (lihat [modules.md](modules.md)). Home-nya adalah grid berisi
-bagian app: **Feed · Materials · Tools · Live · My creations · Notifications · Account** (`/feed`,
+bagian app: **Feed · Materials · Tools · Live · Creations · Notifications · Account** (`/feed`,
 `/materials`, `/tools`, `/live`, `/me`, ...), masing-masing terbuka penuh dengan tombol Home kembali ke grid.
 Feed dan Live hanya menampilkan hobi app itu (`?module=`). Feed › Latest dibaca dari aliran aktivitas
 bersama (`/api/v1/activity/`, lihat [modules.md](modules.md#aliran-aktivitas-appsactivity)). Foto memakai **rasio
@@ -14,7 +14,7 @@ aslinya**, dikirim API sebagai `aspect_ratio`; hanya avatar yang dipotong perseg
 | Materials | Owned · Wishlist · Used up | material baru (di Wishlist: item `wanted`) |
 | Tools | Owned · Wishlist · Retired | tool baru (di Wishlist: item `wanted`) |
 | Live | Now · Recent | Start (atau "Your session" bila sedang live) |
-| Me | Creations · Drafts · Archive (profil ada di Account) | creation baru |
+| Creations | Finished · Drafts · Archive (profil ada di Account) | creation baru |
 
 ## Profil publik (`apps/users`)
 
@@ -81,7 +81,7 @@ horizontal** (`live_timeline.dart`: tick per menit, jam tiap 5 menit, jarum di t
 putus-putus di momen lain).
 
 - **Satu halaman karya** (`creation_viewer.dart`): layar ini juga halaman detail setiap creation terbit,
-  dari feed, My creations, Live dan notifikasi, bagi pembuatnya juga. Setelah Finish layar pembuat
+  dari feed, Creations, Live dan notifikasi, bagi pembuatnya juga. Setelah Finish layar pembuat
   berubah jadi halaman ini. Yang tidak dibuat live memakai layar yang sama tanpa garis waktu: foto,
   lalu bahannya. Isinya: deskripsi + hashtag (ketuk: lengkap), like/collect/link, dan grid ringkasan
   **Tools · Materials · Photos · Notes** (`summary.dart`); tiap kotak membuka daftarnya, memilih satu

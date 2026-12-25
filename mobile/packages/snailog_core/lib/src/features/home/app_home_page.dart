@@ -12,7 +12,7 @@ import '../feed/application/feed_providers.dart' show myProfileProvider;
 import '../feed/presentation/feed_card.dart' show AuthorAvatar;
 import '../modules/hobbies.dart';
 import '../notifications/application/notifications_providers.dart';
-import 'home_peek.dart';
+import 'home_providers.dart';
 
 /// Home: a page of a scrapbook, each part of the app a piece of paper held by washi tape,
 /// with a peek at what's in it. No tab bar; each part opens full screen and its Home
@@ -25,8 +25,8 @@ class AppHomePage extends ConsumerWidget {
     final hobby = ref.watch(hobbyProvider);
     final unread = ref.watch(unreadCountProvider).value?.count ?? 0;
     // Keeps showing what it had while it's read again.
-    final read = ref.watch(homePeekProvider);
-    final peek = read.value ?? const HomePeek();
+    final read = ref.watch(homeProvider);
+    final peek = read.value; // null as well when it can't be read: home works without
     // Not read yet: blanks in the photos' places, so nothing moves when they come.
     final waiting = !read.hasValue && !read.hasError;
     final profile = ref.watch(myProfileProvider).value;
@@ -34,10 +34,10 @@ class AppHomePage extends ConsumerWidget {
     // Things may have changed by the time they're back.
     Future<void> open(String route) async {
       await context.push(route);
-      if (context.mounted) ref.invalidate(homePeekProvider);
+      if (context.mounted) ref.invalidate(homeProvider);
     }
 
-    final live = peek.live ?? 0;
+    final live = peek?.live ?? 0;
     final feed = TapedPaper(
       color: AppTheme.butter,
       print: PaperPrint.dots,
@@ -47,7 +47,7 @@ class AppHomePage extends ConsumerWidget {
       tilt: -0.6,
       label: 'Feed',
       onTap: () => open(Routes.feed),
-      child: _FeedPaper(photos: waiting ? _blanks : peek.feedPhotos),
+      child: _FeedPaper(photos: waiting ? _blanks : peek?.feedPhotos ?? const []),
     );
     final papers = [
       TapedPaper(
@@ -56,13 +56,13 @@ class AppHomePage extends ConsumerWidget {
         tape: const Color(0xFF8DB36B),
         pattern: WashiPattern.gingham,
         tilt: -1.2,
-        label: _spoken(hobby.materialsLabel, peek.materials),
+        label: _spoken(hobby.materialsLabel, peek?.materials.count),
         onTap: () => open(Routes.materials),
         child: _CountPaper(
           label: hobby.materialsLabel,
           icon: Icons.inventory_2_outlined,
-          count: peek.materials,
-          photos: waiting ? _blanks : peek.materialPhotos,
+          count: peek?.materials.count,
+          photos: waiting ? _blanks : peek?.materials.photos ?? const [],
         ),
       ),
       TapedPaper(
@@ -72,13 +72,13 @@ class AppHomePage extends ConsumerWidget {
         pattern: WashiPattern.dots,
         tapeAt: const Alignment(0.7, 0),
         tilt: 1,
-        label: _spoken(hobby.toolsLabel, peek.tools),
+        label: _spoken(hobby.toolsLabel, peek?.tools.count),
         onTap: () => open(Routes.tools),
         child: _CountPaper(
           label: hobby.toolsLabel,
           icon: Icons.handyman_outlined,
-          count: peek.tools,
-          photos: waiting ? _blanks : peek.toolPhotos,
+          count: peek?.tools.count,
+          photos: waiting ? _blanks : peek?.tools.photos ?? const [],
         ),
       ),
       TapedPaper(
@@ -101,9 +101,12 @@ class AppHomePage extends ConsumerWidget {
         tape: const Color(0xFFF5B63F),
         pattern: WashiPattern.zigzag,
         tilt: -1.4,
-        label: _spoken('My creations', peek.creations),
+        label: _spoken('Creations', peek?.creations.count),
         onTap: () => open(Routes.me),
-        child: _CreationsPaper(count: peek.creations, photo: peek.creationPhotos.firstOrNull),
+        child: _CreationsPaper(
+          count: peek?.creations.count,
+          photo: peek?.creations.photos.firstOrNull,
+        ),
       ),
       TapedPaper(
         color: AppTheme.peach,
@@ -149,24 +152,24 @@ class AppHomePage extends ConsumerWidget {
       body: RefreshIndicator(
         onRefresh: () => Future.wait([
           ref.refresh(unreadCountProvider.future),
-          ref.refresh(homePeekProvider.future),
+          ref.refresh(homeProvider.future),
         ]),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+          padding: const EdgeInsets.fromLTRB(22, 28, 22, 48),
           children: [
             LayoutBuilder(
               builder: (context, constraints) {
                 // The feed across the top; the others in columns of their own, each paper as
                 // tall as what's on it: two on a phone, three on a small tablet, six on a
                 // wide one.
-                const gap = 16.0;
+                const gap = 22.0;
                 final room = math.min(constraints.maxWidth, 1080.0);
                 final columns = room >= 840 ? 6 : (room >= 552 ? 3 : 2);
                 return Center(
                   child: SizedBox(
                     width: room,
                     child: Column(
-                      spacing: 12,
+                      spacing: 22,
                       children: [
                         feed,
                         Row(
@@ -176,7 +179,7 @@ class AppHomePage extends ConsumerWidget {
                             for (var column = 0; column < columns; column++)
                               Expanded(
                                 child: Column(
-                                  spacing: 12,
+                                  spacing: 22,
                                   children: [
                                     for (var i = column; i < papers.length; i += columns) papers[i],
                                   ],
@@ -429,7 +432,7 @@ class _CreationsPaper extends StatelessWidget {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text('My creations', style: _name(context)),
+                  child: Text('Creations', style: _name(context)),
                 ),
               ),
               const SizedBox(width: 6),

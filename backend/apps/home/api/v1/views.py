@@ -1,0 +1,63 @@
+"""Home REST API v1: everything the app's home page shows, in one request."""
+
+from typing import Any, cast
+
+from django.db.models import Count, Exists, OuterRef, Q, QuerySet
+from drf_spectacular.utils import extend_schema
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.collection.models import Item, ItemPhoto
+from apps.core.media import signed_url
+from apps.feed import queries as feed
+from apps.home.api.v1.serializers import HomeSerializer
+from apps.live import queries as live
+from apps.modules.filters import MODULE_PARAMETER, by_module
+from apps.users.models import User
+
+PHOTOS = 3
+
+# What each part holds, as its page opens on.
+PARTS = {
+    "materials": Q(kind=Item.Kind.CONSUMABLE, status=Item.Status.ACTIVE),
+    "tools": Q(kind=Item.Kind.DURABLE, status=Item.Status.ACTIVE),
+    "creations": Q(kind=Item.Kind.CREATION, published_at__isnull=False),
+}
+
+
+class HomeView(APIView):
+    @extend_schema(
+        tags=["home"],
+        summary="A peek into each part of the app: counts and newest photos",
+        parameters=[MODULE_PARAMETER],
+        responses=HomeSerializer,
+    )
+    def get(self, request: Request) -> Response:
+        me = cast(User, request.user)
+        mine = by_module(Item.objects.filter(owner=me, archived_at__isnull=True), request)
+        counts = mine.aggregate(**{name: Count("pk", filter=part) for name, part in PARTS.items()})
+        shown = by_module(feed.feed(me).filter(sensitive=False), request)
+        now = by_module(
+            live.visible(me).filter(
+                creation__visibility=Item.Visibility.PUBLIC, ended_at__isnull=True
+            ),
+            request,
+            "creation__module",
+        )
+        data: dict[str, Any] = {
+            name: {
+                "count": counts[name],
+                "photos": self._covers(mine.filter(part).order_by("-created_at")),
+            }
+            for name, part in PARTS.items()
+        }
+        data["feed_photos"] = self._covers(shown.order_by("-published_at"))
+        data["live"] = now.count()
+        return Response(HomeSerializer(data).data)
+
+    def _covers(self, items: QuerySet[Item]) -> list[str | None]:
+        """Covers of the first few that have a photo."""
+        with_photo = items.filter(Exists(ItemPhoto.objects.filter(item=OuterRef("pk"))))
+        covers = [item.photos.all()[0] for item in with_photo.prefetch_related("photos")[:PHOTOS]]
+        return [signed_url(cover.thumbnail or cover.image, self.request) for cover in covers]

@@ -65,11 +65,11 @@ class MeTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ItemsTab(
-      title: 'My creations',
+      title: 'Creations',
       addTooltip: 'New creation',
       segments: const [
         TabSegment(
-          'Creations',
+          'Finished',
           ItemQuery(kind: KindEnum.creation, draft: false),
           emptyTitle: 'Nothing made yet',
           emptyBody: 'Journal pages, cards, collages: record what you make and what went into it.',
