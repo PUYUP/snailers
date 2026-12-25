@@ -14,6 +14,7 @@ import 'package:snailog_core/src/features/collection/presentation/item_detail_pa
 import 'package:snailog_core/src/features/collection/presentation/item_form_page.dart';
 import 'package:snailog_core/src/features/collection/presentation/item_photos.dart';
 import 'package:snailog_core/src/features/collection/presentation/labels.dart';
+import 'package:snailog_core/src/features/collection/presentation/paper_fields.dart';
 import 'package:snailog_core/src/features/collection/presentation/tabs.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
 import 'package:snailog_core/src/ui/snail.dart';
@@ -721,6 +722,9 @@ void main() {
       await next(tester);
       await tester.enterText(find.byKey(const Key('purchase-units')), '3');
       await tester.enterText(find.byKey(const Key('purchase-price')), '15.000');
+      await tester.pumpAndSettle();
+      expect(find.text('IDR 45,000'), findsOneWidget); // the receipt adds it up
+      expect(find.text('3 × IDR 15,000'), findsOneWidget); // and the label shows it
       await next(tester);
       await next(tester);
       await tester.tap(find.widgetWithText(FilledButton, 'Add'));
@@ -804,6 +808,54 @@ void main() {
               as LotCreateRequest;
       expect(lot.unitPrice, '15000'); // "15.000" rupiah, not fifteen
       expect(find.text('detail'), findsOneWidget);
+    });
+
+    testWidgets('leaving a half-filled new material asks first', (tester) async {
+      await pumpNewMaterial(tester, emptyCollection());
+      await tester.enterText(find.byKey(const Key('name')), 'Cats & Friends');
+      await tester.pumpAndSettle();
+      expect(find.text('Cats & Friends'), findsNWidgets(2)); // the field and the label
+      await next(tester);
+      await tester.binding.handlePopRoute(); // a step back, not out
+      await tester.pumpAndSettle();
+      expect(find.text('What is it?'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+    });
+
+    testWidgets('a material is edited on one page; Save sends only what changed', (tester) async {
+      final api = emptyCollection();
+      final detail = ItemDetail.fromJson(detailJson(sheet, lots: [lotJson()]));
+      when(() => api.collectionItemsRetrieve(id: sheetId)).thenAnswer((_) async => detail);
+      when(
+        () => api.collectionItemsPartialUpdate(
+          id: sheetId,
+          body: any(named: 'body'),
+        ),
+      ).thenAnswer((_) async => detail);
+      await pump(tester, api, const ItemFormPage.edit(itemId: sheetId));
+      expect(find.text('Edit material'), findsOneWidget);
+
+      final page = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(find.text('Broken'), 200, scrollable: page);
+      await tester.ensureVisible(find.text('Broken'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Broken'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await tester.pumpAndSettle();
+      final body =
+          verify(
+                () => api.collectionItemsPartialUpdate(
+                  id: sheetId,
+                  body: captureAny(named: 'body'),
+                ),
+              ).captured.single
+              as PatchedItemUpdateRequest;
+      expect(body.status, StatusEnum.broken);
+      expect(body.name, isNull);
+      expect(body.unit, isNull);
     });
 
     testWidgets('a shared item offers its link; purchases open for editing', (tester) async {

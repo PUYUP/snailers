@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
+import '../../../theme/app_theme.dart';
+import '../../../ui/washi.dart';
 import 'labels.dart';
+import 'paper_fields.dart';
 
 /// Form state for one purchase (a lot): how many, price, place, date, why.
 class PurchaseDraft {
@@ -94,78 +97,96 @@ class PurchaseFields extends StatefulWidget {
 }
 
 class _PurchaseFieldsState extends State<PurchaseFields> {
+  PurchaseDraft get draft => widget.draft;
+
   Future<void> _pickDate() async {
     final now = DateTime.now();
     final picked = await showDatePicker(
       context: context,
-      initialDate: widget.draft.date ?? now,
+      initialDate: draft.date ?? now,
       firstDate: DateTime(1990),
       lastDate: now,
     );
-    if (picked != null) setState(() => widget.draft.date = picked);
+    if (picked != null) setState(() => draft.date = picked);
+  }
+
+  /// "IDR 45,000", once there's a price to count with.
+  String? get _total {
+    final price = double.tryParse(parsePrice(draft.price.text, draft.currency.text) ?? '');
+    final units = widget.kind.tracksStock ? int.tryParse(draft.units.text) ?? 0 : 1;
+    if (price == null || units < 1) return null;
+    return formatPrice(
+      (price * units).toStringAsFixed(2),
+      draft.currency.text.trim().toUpperCase(),
+    ).trim();
   }
 
   @override
   Widget build(BuildContext context) {
-    final draft = widget.draft;
-    final date = draft.date;
-    final unitWord = widget.unit.isEmpty ? 'units' : quantityLabel(2, widget.unit).substring(2);
+    final theme = Theme.of(context);
+    final counted = widget.kind.tracksStock && !draft.editing;
+    final unitWord = widget.unit.isEmpty ? '' : ' ${quantityLabel(2, widget.unit).substring(2)}';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.kind.tracksStock && !draft.editing) ...[
-          TextFormField(
-            key: const Key('purchase-units'),
-            controller: draft.units,
-            decoration: InputDecoration(labelText: 'How many $unitWord'),
-            keyboardType: TextInputType.number,
-            validator: (v) => (int.tryParse(v ?? '') ?? 0) < 1 ? 'Enter at least 1' : null,
+        if (counted) ...[
+          Center(child: PaperLabel('How many$unitWord')),
+          const SizedBox(height: 8),
+          Center(
+            child: CountField(
+              fieldKey: const Key('purchase-units'),
+              controller: draft.units,
+              big: true,
+              onChanged: () => setState(() {}),
+            ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 22),
         ],
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            SizedBox(
+              width: 62,
+              child: PaperField(
+                label: 'Currency',
+                controller: draft.currency,
+                capitalization: TextCapitalization.characters,
+                maxLength: 3,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+            const SizedBox(width: 14),
             Expanded(
-              child: TextFormField(
-                key: const Key('purchase-price'),
+              child: PaperField(
+                fieldKey: const Key('purchase-price'),
+                label: widget.kind.tracksStock ? 'Price each' : 'Price',
+                hint: '15.000',
                 controller: draft.price,
-                decoration: const InputDecoration(labelText: 'Price each', hintText: '15.000'),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
                 validator: (v) =>
                     (v ?? '').trim().isEmpty || parsePrice(v!, draft.currency.text) != null
                     ? null
                     : 'Not a price',
               ),
             ),
-            const SizedBox(width: 16),
-            SizedBox(
-              width: 72,
-              child: TextFormField(
-                controller: draft.currency,
-                decoration: const InputDecoration(labelText: 'Currency'),
-                textCapitalization: TextCapitalization.characters,
-                maxLength: 3,
-                buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
-              ),
-            ),
           ],
         ),
-        const SizedBox(height: 20),
-        TextFormField(
+        const SizedBox(height: 22),
+        PaperField(
+          label: 'Where',
+          hint: 'Shop, market, a friend…',
           controller: draft.place,
-          decoration: const InputDecoration(
-            labelText: 'Where',
-            hintText: 'Shop, market, a friend…',
-          ),
-          textCapitalization: TextCapitalization.sentences,
+          capitalization: TextCapitalization.sentences,
         ),
-        const SizedBox(height: 20),
-        TextFormField(
+        const SizedBox(height: 22),
+        PaperField(
+          label: 'Shop link',
+          hint: 'https://… (optional)',
           controller: draft.placeUrl,
-          decoration: const InputDecoration(labelText: 'Shop link (optional)'),
           keyboardType: TextInputType.url,
-          autocorrect: false,
           validator: (v) {
             final text = (v ?? '').trim();
             final uri = Uri.tryParse(text);
@@ -174,25 +195,111 @@ class _PurchaseFieldsState extends State<PurchaseFields> {
                 : 'Use a full link, like https://…';
           },
         ),
-        const SizedBox(height: 20),
-        InkWell(
-          onTap: _pickDate,
-          child: InputDecorator(
-            decoration: const InputDecoration(labelText: 'When'),
-            child: Text(
-              date == null ? 'Unknown' : MaterialLocalizations.of(context).formatMediumDate(date),
-            ),
-          ),
-        ),
+        const SizedBox(height: 22),
+        const PaperLabel('When'),
+        const SizedBox(height: 8),
+        _days(context),
         if (widget.showReason) ...[
-          const SizedBox(height: 20),
-          TextFormField(
+          const SizedBox(height: 22),
+          PaperField(
+            label: 'Why you bought it',
+            hint: 'Optional',
             controller: draft.reason,
-            decoration: const InputDecoration(labelText: 'Why you bought it (optional)'),
-            textCapitalization: TextCapitalization.sentences,
+            capitalization: TextCapitalization.sentences,
             maxLines: null,
           ),
         ],
+        const SizedBox(height: 22),
+        ListenableBuilder(
+          listenable: Listenable.merge([draft.price, draft.currency, draft.units]),
+          builder: (_, _) => _TotalLine(total: _total),
+        ),
+      ],
+    );
+  }
+
+  Widget _days(BuildContext context) {
+    final today = DateUtils.dateOnly(DateTime.now());
+    final yesterday = DateUtils.addDaysToDate(today, -1);
+    final date = draft.date == null ? null : DateUtils.dateOnly(draft.date!);
+    final other = date != today && date != yesterday;
+    Widget chip(String label, bool on, VoidCallback onTap, [IconData? icon]) => ChoiceChip(
+      avatar: icon == null
+          ? null
+          : Icon(icon, size: 18, color: on ? AppTheme.ink : Theme.of(context).colorScheme.primary),
+      label: Text(label),
+      selected: on,
+      onSelected: (_) => onTap(),
+    );
+    return Wrap(
+      spacing: 8,
+      runSpacing: 4,
+      children: [
+        chip('Today', date == today, () => setState(() => draft.date = today)),
+        chip('Yesterday', date == yesterday, () => setState(() => draft.date = yesterday)),
+        chip(
+          !other
+              ? 'Another day'
+              : date == null
+              ? 'Unknown'
+              : MaterialLocalizations.of(context).formatMediumDate(date),
+          other,
+          _pickDate,
+          Icons.calendar_today_outlined,
+        ),
+      ],
+    );
+  }
+}
+
+/// The bottom of a receipt.
+class _TotalLine extends StatelessWidget {
+  const _TotalLine({required this.total});
+
+  final String? total;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        const DashedRule(),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            Text('Total', style: theme.textTheme.titleMedium),
+            const SizedBox(width: 12),
+            Expanded(
+              child: AnimatedSwitcher(
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 220),
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: ScaleTransition(
+                    scale: Tween(begin: 0.85, end: 1.0).animate(animation),
+                    alignment: Alignment.centerRight,
+                    child: child,
+                  ),
+                ),
+                child: Align(
+                  key: ValueKey(total),
+                  alignment: Alignment.centerRight,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      total ?? '–',
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }

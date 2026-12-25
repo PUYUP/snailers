@@ -9,7 +9,7 @@ import '../../auth/presentation/auth_ui.dart';
 import '../../../ui/snail.dart';
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
-import 'edit_creation_page.dart';
+import 'edit_item_page.dart';
 import 'item_photos.dart';
 import 'labels.dart';
 import 'purchase_fields.dart';
@@ -27,7 +27,7 @@ class ItemDetailPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final item = ref.watch(itemProvider(itemId));
     if (item.value case final creation? when creation.kind == KindEnum.creation) {
-      return EditCreationPage(key: ValueKey(creation.id), item: creation);
+      return EditItemPage(key: ValueKey(creation.id), item: creation);
     }
     if (item.value case final item?) return _ItemView(key: ValueKey(item.id), item: item);
     return Scaffold(

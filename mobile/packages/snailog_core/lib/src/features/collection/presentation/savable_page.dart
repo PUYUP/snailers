@@ -9,6 +9,24 @@ import '../../../ui/washi.dart';
 /// Room at the end of a page so the bar covers nothing.
 const saveBarRoom = 150.0;
 
+/// Asks before throwing away what was filled in.
+Future<bool> confirmLeave(BuildContext context, String lost) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Leave without saving?'),
+        content: Text(lost),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Keep editing'),
+          ),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Leave')),
+        ],
+      ),
+    ) ??
+    false;
+
 /// A page edited in place: a bar with Save slides up while there are changes, and leaving
 /// with them asks first.
 class SavablePage extends StatelessWidget {
@@ -34,21 +52,7 @@ class SavablePage extends StatelessWidget {
   final Widget child;
 
   Future<void> _confirmLeave(BuildContext context) async {
-    final leave = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Leave without saving?'),
-        content: const Text('Your changes on this page will be lost.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Keep editing'),
-          ),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Leave')),
-        ],
-      ),
-    );
-    if (leave != true) return;
+    if (!await confirmLeave(context, 'Your changes on this page will be lost.')) return;
     onDiscard();
     // Popping is allowed once the page has rebuilt without changes.
     await WidgetsBinding.instance.endOfFrame;

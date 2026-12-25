@@ -364,3 +364,77 @@ class _DashedEdge extends CustomPainter {
   @override
   bool shouldRepaint(_DashedEdge old) => old.color != color || old.radius != radius;
 }
+
+/// A dashed line across, as on a receipt.
+class DashedRule extends StatelessWidget {
+  const DashedRule({super.key});
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    size: const Size(double.infinity, 2),
+    painter: _RulePainter(Theme.of(context).colorScheme.outline),
+  );
+}
+
+class _RulePainter extends CustomPainter {
+  const _RulePainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final line = Paint()
+      ..color = color
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    for (var x = 1.0; x < size.width; x += 10) {
+      canvas.drawLine(Offset(x, 1), Offset(math.min(x + 5, size.width), 1), line);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RulePainter old) => old.color != color;
+}
+
+/// A till receipt: straight sides, torn off at the top and bottom.
+class ReceiptPaper extends StatelessWidget {
+  const ReceiptPaper({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => PhysicalShape(
+    clipper: const _TornClipper(),
+    color: Theme.of(context).colorScheme.surfaceContainerLow,
+    elevation: 5,
+    shadowColor: const Color(0x664A3420),
+    child: Padding(padding: const EdgeInsets.fromLTRB(22, 32, 22, 34), child: child),
+  );
+}
+
+class _TornClipper extends CustomClipper<Path> {
+  const _TornClipper();
+
+  @override
+  Path getClip(Size size) {
+    const depth = 7.0;
+    final teeth = (size.width / 14).round();
+    final step = size.width / teeth;
+    final path = Path()..moveTo(0, depth);
+    for (var i = 0; i < teeth; i++) {
+      path
+        ..lineTo(step * (i + 0.5), 0)
+        ..lineTo(step * (i + 1), depth);
+    }
+    path.lineTo(size.width, size.height - depth);
+    for (var i = teeth; i > 0; i--) {
+      path
+        ..lineTo(step * (i - 0.5), size.height)
+        ..lineTo(step * (i - 1), size.height - depth);
+    }
+    return path..close();
+  }
+
+  @override
+  bool shouldReclip(_TornClipper old) => false;
+}
