@@ -1229,15 +1229,15 @@ void main() {
       ],
     );
     await pump(tester, api, const ItemDetailPage(itemId: sheetId));
-    expect(find.text('Used per month'), findsOneWidget);
-    expect(find.text('October 2026, the most'), findsOneWidget);
+    expect(find.text('Used 4 times'), findsOneWidget);
+    expect(find.text('Oct 2026'), findsOneWidget);
     expect(find.text('about 2 times a month'), findsOneWidget); // since October
     await tester.ensureVisible(find.text('Nov'));
     await tester.pumpAndSettle();
     await tester.tapAt(tester.getCenter(find.text('Nov')));
     await tester.pumpAndSettle();
     expect(find.text('Not used'), findsOneWidget);
-    expect(find.text('November 2026'), findsOneWidget);
+    expect(find.text('Nov 2026'), findsOneWidget);
   });
 
   group('history', () {

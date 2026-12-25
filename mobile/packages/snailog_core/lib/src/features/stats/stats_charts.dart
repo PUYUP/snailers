@@ -16,10 +16,14 @@ class ColumnChart extends StatefulWidget {
     required this.tell,
     required this.color,
     this.height = 150,
+    this.badges,
     super.key,
   });
 
   final List<double> values;
+
+  /// Short names stuck beside the value, "Dec 2026", in place of the line under it.
+  final List<String>? badges;
 
   /// What each column is: "December 2026".
   final List<String> names;
@@ -70,17 +74,27 @@ class _ColumnChartState extends State<ColumnChart> {
             children: [
               FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(
-                  widget.tell(shown),
-                  style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
+                child: Row(
+                  children: [
+                    Text(
+                      widget.tell(shown),
+                      style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                    if (widget.badges case final badges?)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+                        child: _Badge(badges[shown], says: widget.names[shown]),
+                      ),
+                  ],
                 ),
               ),
-              Text(
-                _picked == null && most > 0
-                    ? '${widget.names[shown]}, the most'
-                    : widget.names[shown],
-                style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-              ),
+              if (widget.badges == null)
+                Text(
+                  _picked == null && most > 0
+                      ? '${widget.names[shown]}, the most'
+                      : widget.names[shown],
+                  style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                ),
             ],
           ),
         ),
@@ -172,6 +186,29 @@ class _ColumnChartState extends State<ColumnChart> {
       ],
     );
   }
+}
+
+/// A sticker put on a little crooked.
+class _Badge extends StatelessWidget {
+  const _Badge(this.text, {required this.says});
+
+  final String text;
+  final String says;
+
+  @override
+  Widget build(BuildContext context) => Transform.rotate(
+    angle: -0.07,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+      decoration: BoxDecoration(color: AppTheme.butter, borderRadius: BorderRadius.circular(9)),
+      child: Text(
+        text,
+        semanticsLabel: says,
+        style: Theme.of(context).textTheme.titleSmall
+            ?.copyWith(color: AppTheme.ink, fontWeight: FontWeight.w800),
+      ),
+    ),
+  );
 }
 
 /// A square per day, darker the more was done on it, the newest week at the right edge.

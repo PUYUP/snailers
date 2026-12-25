@@ -21,6 +21,7 @@ class UseByMonth extends ConsumerWidget {
     final words = MaterialLocalizations.of(context);
     final theme = Theme.of(context);
     final days = [for (final month in months) DateTime.parse(month.month)];
+    final ticks = [for (final day in days) words.formatShortMonthDay(day).split(' ').first];
     // Since the first use: the months before it say nothing about how often.
     final since = months.skipWhile((month) => month.times == 0);
     final average = since.fold(0, (sum, month) => sum + month.times) / since.length;
@@ -34,18 +35,11 @@ class UseByMonth extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'Used per month',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 10),
             ColumnChart(
               values: [for (final month in months) month.times.toDouble()],
               names: [for (final day in days) words.formatMonthYear(day)],
-              ticks: [for (final day in days) words.formatShortMonthDay(day).split(' ').first],
+              badges: [for (final (i, day) in days.indexed) '${ticks[i]} ${day.year}'],
+              ticks: ticks,
               tell: (index) =>
                   months[index].times == 0 ? 'Not used' : UsedMaterial.times(months[index].times),
               color: const Color(0xFFD9730D),
