@@ -12,6 +12,7 @@ import '../../../routing/router.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/confetti.dart';
 import '../../../ui/responsive.dart';
+import '../../../ui/snail_trail.dart';
 import '../../../ui/washi.dart';
 import '../../auth/presentation/auth_ui.dart';
 import '../application/collection_providers.dart';
@@ -349,7 +350,7 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
       label: HangingLabel(
         kind: widget.kind,
         // Up to the trail, unless a stop sits right above.
-        string: _steps.length.isEven ? 20 : 0,
+        string: _steps.length.isEven ? SnailTrail.underLine : 0,
         name: _name.text.trim(),
         photo: switch (_photos.firstOrNull) {
           null => null,
@@ -363,7 +364,7 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
         },
         tags: _tags,
         note: _labelNote(),
-        stamp: _step == ItemStep.sharing ? _visibility : null,
+        stamp: _visibility,
         kick: Object.hash(_at, _purchase.units.text, _photos.length, _tags.length, _usages.length),
         photoLabel: _photos.isEmpty ? 'Add a photo' : 'Add another photo',
         onPhoto: _addPhoto,

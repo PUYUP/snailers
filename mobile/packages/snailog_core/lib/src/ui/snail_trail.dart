@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_theme.dart';
 import 'snail.dart';
 
 /// Named steps along a dashed trail, and a snail that walks to the current one. A step
@@ -23,6 +24,10 @@ class SnailTrail extends StatelessWidget {
   final bool anyOrder;
 
   static const _stop = 40.0;
+  static const _names = 22.0;
+
+  /// From the line down to the bottom, past the names.
+  static const underLine = _stop / 2 + _names;
   static const _snail = 46.0;
 
   @override
@@ -33,7 +38,7 @@ class SnailTrail extends StatelessWidget {
       container: true,
       label: 'Step ${current + 1} of ${steps.length}: ${steps[current].name}',
       child: SizedBox(
-        height: 84,
+        height: 84 + _names,
         child: LayoutBuilder(
           builder: (context, box) {
             final gap = (box.maxWidth - _stop) / math.max(1, steps.length - 1);
@@ -62,9 +67,34 @@ class SnailTrail extends StatelessWidget {
                       ),
                     ),
                     stops!,
+                    if (anyOrder && onGoTo != null) ...[
+                      if (current > 0)
+                        Positioned(
+                          right: box.maxWidth - at(step) + _snail / 2,
+                          bottom: _names + _stop,
+                          child: _SwipeHint(
+                            key: ValueKey('back $current'),
+                            back: true,
+                            // Said once: on the side there is always room for it.
+                            words: current == steps.length - 1,
+                            onTap: () => onGoTo!(current - 1),
+                          ),
+                        ),
+                      if (current < steps.length - 1)
+                        Positioned(
+                          left: at(step) + _snail / 2,
+                          bottom: _names + _stop,
+                          child: _SwipeHint(
+                            key: ValueKey('on $current'),
+                            back: false,
+                            words: true,
+                            onTap: () => onGoTo!(current + 1),
+                          ),
+                        ),
+                    ],
                     Positioned(
                       left: at(step) - _snail / 2,
-                      bottom: _stop + 1 + bob,
+                      bottom: _names + _stop + 1 + bob,
                       child: Transform.flip(
                         flipX: away < -0.01,
                         child: const ExcludeSemantics(child: Snail(width: _snail)),
@@ -74,12 +104,15 @@ class SnailTrail extends StatelessWidget {
                 );
               },
               child: Stack(
+                clipBehavior: Clip.none,
                 children: [
                   for (final (index, step) in steps.indexed)
                     Positioned(
-                      left: at(index) - _stop / 2,
+                      left: at(index) - 40,
+                      width: 80,
                       bottom: 0,
                       child: _Stop(
+                        name: step.name,
                         icon: step.icon,
                         passed: !anyOrder && index < current,
                         here: index == current,
@@ -101,6 +134,7 @@ class SnailTrail extends StatelessWidget {
 
 class _Stop extends StatelessWidget {
   const _Stop({
+    required this.name,
     required this.tip,
     required this.icon,
     required this.passed,
@@ -108,6 +142,7 @@ class _Stop extends StatelessWidget {
     required this.onTap,
   });
 
+  final String name;
   final String tip;
   final IconData icon;
   final bool passed;
@@ -133,10 +168,86 @@ class _Stop extends StatelessWidget {
       ),
       child: Icon(passed ? Icons.check_rounded : icon, size: 20, color: ink),
     );
-    if (onTap == null) return ExcludeSemantics(child: stop);
-    return Tooltip(
-      message: tip,
-      child: InkWell(onTap: onTap, customBorder: const CircleBorder(), child: stop),
+    final named = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        stop,
+        SizedBox(
+          height: SnailTrail._names,
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                name,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  fontSize: 12.5,
+                  fontWeight: here ? FontWeight.w800 : FontWeight.w600,
+                  color: here
+                      ? colors.onSurface
+                      : onTap == null
+                      ? colors.onSurfaceVariant
+                      : colors.primary,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+    if (onTap == null) return ExcludeSemantics(child: named);
+    return Semantics(
+      button: true,
+      label: tip,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Tooltip(
+        message: tip,
+        child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(20), child: named),
+      ),
+    );
+  }
+}
+
+/// "swipe ›" next to the snail: it nudges the way that's open, a few times on each step.
+class _SwipeHint extends StatelessWidget {
+  const _SwipeHint({required this.back, required this.words, required this.onTap, super.key});
+
+  final bool back;
+  final bool words;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+    final arrow = Icon(
+      back ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+      size: 26,
+      color: color,
+    );
+    final text = Text('swipe', style: AppTheme.handwriting.copyWith(fontSize: 21, color: color));
+    return ExcludeSemantics(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 2800),
+          builder: (_, t, hint) => Transform.translate(
+            offset: Offset((back ? -1 : 1) * 6 * math.sin(t * math.pi * 4).abs() * (1 - t), 0),
+            child: hint,
+          ),
+          child: SizedBox(
+            height: 40,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [if (back) arrow, if (words) text, if (!back) arrow],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

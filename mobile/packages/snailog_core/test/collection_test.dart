@@ -848,6 +848,14 @@ void main() {
       expect(find.text('Edit purchase'), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
+      expect(find.text('PRIVATE'), findsOneWidget); // stamped on every step
+      expect(find.text('swipe'), findsOneWidget);
+      await tester.fling(find.text('Where is it from?'), const Offset(-200, 0), 800);
+      await tester.pumpAndSettle();
+      expect(find.text('Its photos'), findsOneWidget);
+      await tester.fling(find.text('Its photos'), const Offset(200, 0), 800);
+      await tester.pumpAndSettle();
+      expect(find.text('Where is it from?'), findsOneWidget);
       await tester.tap(find.byTooltip('Basics'));
       await tester.pumpAndSettle();
 
@@ -975,6 +983,20 @@ void main() {
       expect(find.byType(StockMeter), findsNothing);
     });
 
+    testWidgets('another kind starts its own form', (tester) async {
+      final api = emptyCollection();
+      Future<void> show(KindEnum kind) async {
+        await pump(tester, api, ItemFormPage.create(kind: kind));
+        await tester.pumpAndSettle();
+      }
+
+      await show(KindEnum.consumable);
+      expect(find.text('Purchase'), findsOneWidget);
+      await show(KindEnum.creation);
+      expect(find.text('Purchase'), findsNothing);
+      expect(find.text('Materials'), findsOneWidget);
+    });
+
     testWidgets('a creation is saved with the materials and tools it used', (tester) async {
       final pen = itemJson(
         id: '01900000-0000-7000-8000-000000000003',
@@ -1007,6 +1029,21 @@ void main() {
       }
 
       await addMaterial('Cats & Friends');
+      verify(
+        () => api.collectionItemsList(
+          cursor: any(named: 'cursor'),
+          pageSize: any(named: 'pageSize'),
+          module: any(named: 'module'),
+          kind: any(named: 'kind'),
+          inventory: true, // no creations to pick from
+          status: any(named: 'status'),
+          retired: any(named: 'retired'),
+          archived: any(named: 'archived'),
+          draft: any(named: 'draft'),
+          tag: any(named: 'tag'),
+          q: any(named: 'q'),
+        ),
+      );
       expect(find.text('Choose a design'), findsOneWidget);
       await next(); // not before a design is chosen
       expect(find.text('What went into it?'), findsOneWidget);

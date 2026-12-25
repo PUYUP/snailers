@@ -55,13 +55,31 @@ class StepBody extends StatelessWidget {
   final String body;
   final List<Widget> children;
 
-  /// Any step can be opened at any time.
+  /// Any step can be opened at any time, also by swiping.
   final bool anyOrder;
   final ScrollController? controller;
   final double bottom;
 
+  /// A flick to the side opens the step that lies there.
+  void _swiped(DragEndDetails drag) {
+    final speed = drag.primaryVelocity ?? 0;
+    if (speed.abs() < 200) return;
+    final next = current + (speed < 0 ? 1 : -1);
+    if (next >= 0 && next < steps.length) onGoTo?.call(next);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final page = _page(context);
+    if (!anyOrder) return page;
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onHorizontalDragEnd: _swiped,
+      child: page,
+    );
+  }
+
+  Widget _page(BuildContext context) {
     final theme = Theme.of(context);
     return SingleChildScrollView(
       controller: controller,
@@ -153,7 +171,7 @@ class HangingLabel extends StatefulWidget {
 
   /// Written by hand: the price, the shop.
   final String note;
-  final VisibilityEnum? stamp;
+  final VisibilityEnum stamp;
 
   /// Another value: another swing.
   final Object kick;
@@ -277,16 +295,12 @@ class _HangingLabelState extends State<HangingLabel> with SingleTickerProviderSt
                               ),
                             ),
                           if (widget.tags.isNotEmpty)
-                            Padding(
-                              // Room for the stamp.
-                              padding: EdgeInsets.only(right: widget.stamp == null ? 0 : 96),
-                              child: Text(
-                                widget.tags.map((tag) => '#$tag').join(' '),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  color: AppTheme.ink.withValues(alpha: 0.75),
-                                ),
+                            Text(
+                              widget.tags.map((tag) => '#$tag').join(' '),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: AppTheme.ink.withValues(alpha: 0.75),
                               ),
                             ),
                         ],
@@ -322,8 +336,8 @@ class _HangingLabelState extends State<HangingLabel> with SingleTickerProviderSt
               children: [
                 label,
                 Positioned(
-                  right: 12,
-                  bottom: 10,
+                  right: 14,
+                  top: 7,
                   child: IgnorePointer(child: _Stamp(visibility: widget.stamp)),
                 ),
               ],
@@ -339,11 +353,10 @@ class _HangingLabelState extends State<HangingLabel> with SingleTickerProviderSt
 class _Stamp extends StatelessWidget {
   const _Stamp({required this.visibility});
 
-  final VisibilityEnum? visibility;
+  final VisibilityEnum visibility;
 
   @override
   Widget build(BuildContext context) {
-    final visibility = this.visibility;
     final ink = switch (visibility) {
       VisibilityEnum.public => const Color(0xFF2F6B3A),
       VisibilityEnum.unlisted => const Color(0xFF5B43A8),
@@ -359,31 +372,29 @@ class _Stamp extends StatelessWidget {
         opacity: animation,
         child: ScaleTransition(scale: Tween(begin: 2.4, end: 1.0).animate(animation), child: child),
       ),
-      child: visibility == null
-          ? const SizedBox.shrink()
-          : Transform.rotate(
-              key: ValueKey(visibility.label),
-              angle: _turn(-9),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.55),
-                  border: Border.all(color: ink, width: 2.4),
-                  borderRadius: BorderRadius.circular(7),
-                ),
-                child: ExcludeSemantics(
-                  child: Text(
-                    visibility.label.toUpperCase(),
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: ink,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.4,
-                    ),
-                  ),
-                ),
+      child: Transform.rotate(
+        key: ValueKey(visibility.label),
+        angle: _turn(-5),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.55),
+            border: Border.all(color: ink, width: 2.4),
+            borderRadius: BorderRadius.circular(7),
+          ),
+          child: ExcludeSemantics(
+            child: Text(
+              visibility.label.toUpperCase(),
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: ink,
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.4,
               ),
             ),
+          ),
+        ),
+      ),
     );
   }
 }

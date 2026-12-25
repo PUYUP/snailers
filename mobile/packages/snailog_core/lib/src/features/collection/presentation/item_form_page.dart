@@ -32,7 +32,13 @@ class ItemFormPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final id = itemId;
     if (id == null) {
-      return AddItemPage(kind: kind!, module: module, wishlist: wishlist);
+      return AddItemPage(
+        // Another kind is another form, with other steps.
+        key: ValueKey((kind, module, wishlist)),
+        kind: kind!,
+        module: module,
+        wishlist: wishlist,
+      );
     }
     final item = ref.watch(itemProvider(id));
     if (item.value != null) return EditItemPage(key: ValueKey(id), item: item.value!);

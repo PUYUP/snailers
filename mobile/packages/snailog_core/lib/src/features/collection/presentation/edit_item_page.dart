@@ -10,6 +10,7 @@ import 'package:snailog_api/api_v1.dart';
 import '../../../routing/router.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/responsive.dart';
+import '../../../ui/snail_trail.dart';
 import '../../../ui/washi.dart';
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
@@ -251,7 +252,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
         listenable: _name,
         builder: (_, _) => HangingLabel(
           kind: item.kind,
-          string: _steps.length.isEven ? 20 : 0,
+          string: _steps.length.isEven ? SnailTrail.underLine : 0,
           name: _name.text.trim(),
           photo: switch (item.photos.firstOrNull) {
             null => null,
@@ -264,7 +265,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
           },
           tags: _tags,
           note: _labelNote(),
-          stamp: step == ItemStep.sharing ? _visibility : null,
+          stamp: _visibility,
           kick: Object.hash(_at, _status, _tags.length, item.photos.length, item.lots.length),
           photoLabel: 'Photos',
           onPhoto: () => _goTo(_steps.indexOf(ItemStep.photos)),

@@ -72,6 +72,8 @@ class PhotoPages extends StatelessWidget {
     behavior: ScrollConfiguration.of(context)
         .copyWith(dragDevices: PointerDeviceKind.values.toSet()),
     child: PageView.builder(
+      // Nothing to turn to: a swipe is for what's around it.
+      physics: count < 2 ? const NeverScrollableScrollPhysics() : null,
       controller: controller,
       itemCount: count,
       clipBehavior: Clip.none,
