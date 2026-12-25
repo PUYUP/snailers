@@ -69,16 +69,19 @@ const _tints = [
   AppTheme.peach,
 ];
 
-Widget _picture(ItemRef ref, int index, {double iconSize = 36, double radius = 13}) => ClipRRect(
-  borderRadius: BorderRadius.circular(radius),
-  child: ref.thumbnail == null
+Widget _picture(ItemRef ref, int index, {double iconSize = 36}) =>
+    _print(ref.thumbnail, ref.kind, index, iconSize: iconSize);
+
+Widget _print(String? thumbnail, KindEnum kind, int index, {double iconSize = 36}) => ClipRRect(
+  borderRadius: BorderRadius.circular(13),
+  child: thumbnail == null
       ? ColoredBox(
           color: _tints[index % _tints.length],
           child: Center(
-            child: Icon(ref.kind.icon, size: iconSize, color: AppTheme.ink),
+            child: Icon(kind.icon, size: iconSize, color: AppTheme.ink),
           ),
         )
-      : ItemThumb(photoUrl: ref.thumbnail, kind: ref.kind, iconSize: iconSize, radius: 0),
+      : ItemThumb(photoUrl: thumbnail, kind: kind, iconSize: iconSize, radius: 0),
 );
 
 /// "Made with": materials as sticker cards, tools in a short list, each once however often
@@ -167,8 +170,19 @@ class MadeWith extends ConsumerWidget {
           ),
         if (materials.isNotEmpty) ...[
           const SizedBox(height: 18),
-          LayoutBuilder(
-            builder: (_, box) => _cards(materials, math.max(2, box.maxWidth ~/ 175), open),
+          StickerGrid(
+            cards: [
+              for (final (index, used) in materials.indexed)
+                StickerCard(
+                  name: used.ref.name,
+                  summary: used.summary,
+                  count: used.count,
+                  thumbnail: used.ref.thumbnail,
+                  kind: used.ref.kind,
+                  index: index,
+                  onTap: () => open(used),
+                ),
+            ],
           ),
         ],
         for (final (title, rows) in [('', tools), ('Taken back', takenBack)])
@@ -183,11 +197,21 @@ class MadeWith extends ConsumerWidget {
       ],
     );
   }
+}
 
-  static Widget _cards(List<UsedMaterial> used, int columns, void Function(UsedMaterial) open) =>
-      Column(
+/// Cards side by side, as wide as each other and as high as their neighbours.
+class StickerGrid extends StatelessWidget {
+  const StickerGrid({required this.cards, super.key});
+
+  final List<StickerCard> cards;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (_, box) {
+      final columns = math.max(2, box.maxWidth ~/ 175);
+      return Column(
         children: [
-          for (var start = 0; start < used.length; start += columns) ...[
+          for (var start = 0; start < cards.length; start += columns) ...[
             if (start > 0) const SizedBox(height: 20),
             IntrinsicHeight(
               child: Row(
@@ -195,11 +219,7 @@ class MadeWith extends ConsumerWidget {
                 children: [
                   for (var i = start; i < start + columns; i++) ...[
                     if (i > start) const SizedBox(width: 16),
-                    Expanded(
-                      child: i < used.length
-                          ? _StickerCard(used: used[i], index: i, onTap: () => open(used[i]))
-                          : const SizedBox.shrink(),
-                    ),
+                    Expanded(child: i < cards.length ? cards[i] : const SizedBox.shrink()),
                   ],
                 ],
               ),
@@ -207,22 +227,40 @@ class MadeWith extends ConsumerWidget {
           ],
         ],
       );
+    },
+  );
 }
 
-class _StickerCard extends StatelessWidget {
-  const _StickerCard({required this.used, required this.index, required this.onTap});
+/// A material on its own card, with how many of it went in.
+class StickerCard extends StatelessWidget {
+  const StickerCard({
+    required this.name,
+    required this.summary,
+    required this.count,
+    required this.thumbnail,
+    required this.kind,
+    required this.index,
+    this.onTap,
+    super.key,
+  });
 
-  final UsedMaterial used;
+  final String name;
+  final String summary;
+
+  /// Null for a tool: those aren't counted.
+  final int? count;
+  final String? thumbnail;
+  final KindEnum kind;
   final int index;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     return Semantics(
-      button: true,
-      label: '${used.ref.name}, ${used.summary}',
+      button: onTap != null,
+      label: [name, summary].where((part) => part.isNotEmpty).join(', '),
       excludeSemantics: true,
       onTap: onTap,
       child: Transform.rotate(
@@ -247,12 +285,12 @@ class _StickerCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        SizedBox(height: 108, child: _picture(used.ref, index)),
+                        SizedBox(height: 108, child: _print(thumbnail, kind, index)),
                         const SizedBox(height: 10),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 7),
                           child: Text(
-                            used.ref.name,
+                            name,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.titleSmall?.copyWith(
@@ -265,7 +303,7 @@ class _StickerCard extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 7),
                           child: Text(
-                            used.summary,
+                            summary,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.labelSmall,
@@ -277,30 +315,31 @@ class _StickerCard extends StatelessWidget {
                 ),
               ),
             ),
-            Positioned(
-              top: -9,
-              right: -5,
-              child: IgnorePointer(
-                child: Container(
-                  constraints: const BoxConstraints(minWidth: 36),
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: colors.onSurface,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: colors.surfaceContainerLow, width: 2),
-                  ),
-                  child: Text(
-                    '×${used.count}',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: colors.surface,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
+            if (count case final count?)
+              Positioned(
+                top: -9,
+                right: -5,
+                child: IgnorePointer(
+                  child: Container(
+                    constraints: const BoxConstraints(minWidth: 36),
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: colors.onSurface,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: colors.surfaceContainerLow, width: 2),
+                    ),
+                    child: Text(
+                      '×$count',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colors.surface,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
           ],
         ),
       ),

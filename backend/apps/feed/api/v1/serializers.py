@@ -55,6 +55,7 @@ class FeedPhotoSerializer(serializers.Serializer[Any]):
     image = serializers.URLField(help_text="Signed.")
     thumbnail = serializers.URLField()
     aspect_ratio = serializers.FloatField(help_text="Width / height.")
+    caption = serializers.CharField(help_text="The maker's words, or empty.")
 
 
 class FeedMaterialSerializer(serializers.Serializer[Any]):
@@ -128,6 +129,7 @@ class FeedItemSerializer(serializers.Serializer[Any]):
                 "image": signed_url(photo.image, self._request()),
                 "thumbnail": signed_url(photo.thumbnail or photo.image, self._request()),
                 "aspect_ratio": photo.aspect_ratio,
+                "caption": photo.caption,
             }
             for photo in photos
         ]

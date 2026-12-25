@@ -98,7 +98,7 @@ void main() {
     expect(photos.width, closeTo((width - 14) * 0.7, 1));
   });
 
-  testWidgets('a creation page counts what it is made of, and lists it', (tester) async {
+  testWidgets('a creation not made live shows its photos, then what went into it', (tester) async {
     final api = fakeFeed();
     Map<String, Object?> material(String name, String kind, {int? quantity, String? part}) => {
       'name': name,
@@ -112,49 +112,68 @@ void main() {
       ...feedItemJson(
         materials: [
           material('Gold washi', 'consumable', quantity: 2, part: 'Stars'),
+          material('Gold washi', 'consumable', quantity: 1, part: 'Moons'),
           material('Gel pen', 'durable'),
           material('Scissors', 'durable'),
         ],
         hiddenMaterials: 1,
       ),
       'photos': [
-        {'image': 'https://x.test/1.jpg', 'thumbnail': 'https://x.test/1.t', 'aspect_ratio': 1},
+        {
+          'image': 'https://x.test/1.jpg',
+          'thumbnail': 'https://x.test/1.t',
+          'aspect_ratio': 1,
+          'caption': 'Finished at last',
+        },
       ],
     });
     when(() => api.feedRetrieve(id: item.id)).thenAnswer((_) async => item);
     await pump(tester, api, CreationPage(creationId: item.id));
 
-    expect(find.text('Photo · 1 of 4'), findsOneWidget); // the cover first, without a time
-    expect(find.text('Ended'), findsNothing); // it wasn't made live
-    expect(find.text('Timeline'), findsNothing);
+    expect(find.text('Finished at last'), findsOneWidget);
+    expect(find.text('Timeline'), findsNothing); // it wasn't made live
     expect(find.byTooltip('Edit'), findsNothing); // not mine
+    expect(find.text('by Budi'), findsOneWidget);
+    expect(find.text('PUBLIC'), findsNothing);
     expect(find.byTooltip('More'), findsOneWidget);
+    expect(find.byTooltip('Like'), findsNothing); // an icon with a label, not a tooltip
+    expect(find.byIcon(Icons.favorite_border), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Materials'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 material, 2 tools, 1 private'), findsOneWidget);
+    expect(find.text('Gold washi'), findsOneWidget); // used twice, one card
+    expect(find.text('2 × Stars, 1 × Moons'), findsOneWidget);
+    expect(find.text('×3'), findsOneWidget);
+    expect(find.text('Gel pen'), findsOneWidget);
+    expect(find.text('One more is kept private by the maker.'), findsOneWidget);
+
+    await tester.fling(find.text('What went into it?'), const Offset(-200, 0), 800);
+    await tester.pumpAndSettle();
     expect(find.text('Cats everywhere'), findsOneWidget);
-    final tiles = [
-      for (final label in ['2 tools', '2 materials', '1 photos', '0 notes'])
-        tester.getRect(find.bySemanticsLabel(label)),
-    ];
-    expect({for (final tile in tiles) tile.top}, hasLength(1)); // side by side, one size
-    expect({for (final tile in tiles) tile.width.round()}, hasLength(1));
+    expect(find.text('@budi'), findsOneWidget);
+    expect(find.byIcon(Icons.favorite_border), findsOneWidget); // on every step
+  });
 
-    await tester.tap(find.bySemanticsLabel('2 materials'));
+  testWidgets('a sensitive creation is blurred on its own page too', (tester) async {
+    final api = fakeFeed();
+    final item = FeedItem.fromJson({
+      ...feedItemJson(sensitive: true),
+      'photos': [
+        {
+          'image': 'https://x.test/1.jpg',
+          'thumbnail': 'https://x.test/1.t',
+          'aspect_ratio': 1,
+          'caption': 'Finished at last',
+        },
+      ],
+    });
+    when(() => api.feedRetrieve(id: item.id)).thenAnswer((_) async => item);
+    await pump(tester, api, CreationPage(creationId: item.id));
+    expect(find.text('Finished at last'), findsNothing);
+    await tester.tap(find.text('Sensitive · Tap to view'));
     await tester.pumpAndSettle();
-    expect(find.text('Gold washi'), findsOneWidget);
-    expect(find.text('Stars'), findsOneWidget);
-    expect(find.text('×2'), findsOneWidget);
-    expect(find.text('1 private'), findsOneWidget);
-    expect(find.text('Gel pen'), findsNothing);
-    Navigator.of(tester.element(find.text('1 private'))).pop();
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.bySemanticsLabel('2 tools'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Scissors')); // picking one puts it on the stage
-    await tester.pumpAndSettle();
-    expect(find.text('Material used · 4 of 4'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('0 notes'), warnIfMissed: false);
-    await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.text('Finished at last'), findsOneWidget);
   });
 
   testWidgets('the account page shows the profile and the way to edit it', (tester) async {
@@ -170,7 +189,12 @@ void main() {
       ...feedItemJson(),
       'photos': [
         for (var i = 0; i < 24; i++)
-          {'image': 'https://x.test/$i.jpg', 'thumbnail': 'https://x.test/$i.t', 'aspect_ratio': 1},
+          {
+            'image': 'https://x.test/$i.jpg',
+            'thumbnail': 'https://x.test/$i.t',
+            'aspect_ratio': 1,
+            'caption': '',
+          },
       ],
     });
     await pump(tester, fakeFeed(), FeedCard(item: item));

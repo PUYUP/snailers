@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -485,6 +486,163 @@ class _ItemPhotosState extends ConsumerState<ItemPhotos> {
       ),
     ],
   );
+}
+
+/// Photos to look at, as the same prints: a taped polaroid with its caption, over a strip
+/// of small ones.
+class PhotoPrints extends StatefulWidget {
+  const PhotoPrints({
+    required this.photos,
+    required this.kind,
+    this.blurred = false,
+    this.onReveal,
+    super.key,
+  });
+
+  final List<({String image, String thumbnail, double aspectRatio, String caption})> photos;
+  final KindEnum kind;
+
+  /// Sensitive: not to be seen until [onReveal].
+  final bool blurred;
+  final VoidCallback? onReveal;
+
+  @override
+  State<PhotoPrints> createState() => _PhotoPrintsState();
+}
+
+class _PhotoPrintsState extends State<PhotoPrints> {
+  final _pages = PageController();
+  int _page = 0;
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
+
+  void _show(int page) {
+    setState(() => _page = page);
+    // Straight there: the ones in between aren't picked.
+    _pages.jumpToPage(page);
+  }
+
+  Widget _blur(Widget child) => ImageFiltered(
+    enabled: widget.blurred,
+    imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+    child: child,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final photos = widget.photos;
+    final colors = Theme.of(context).colorScheme;
+    final still = MediaQuery.disableAnimationsOf(context);
+    final page = _page < photos.length ? _page : 0;
+    final photo = photos.elementAtOrNull(page);
+    final caption = photo == null
+        ? 'No photos yet'
+        : widget.blurred
+        ? ''
+        : photo.caption;
+    final print = _Polaroid(
+      piled: photos.length > 1,
+      caption: AnimatedSize(
+        duration: still ? Duration.zero : const Duration(milliseconds: 200),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          child: Text(
+            caption,
+            textAlign: TextAlign.center,
+            style: AppTheme.handwriting.copyWith(
+              color: photo == null ? colors.onSurfaceVariant : colors.onSurface,
+            ),
+          ),
+        ),
+      ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          TweenAnimationBuilder<double>(
+            tween: Tween(end: (photo?.aspectRatio ?? 5 / 4).clamp(4 / 5, 4 / 3)),
+            duration: still ? Duration.zero : const Duration(milliseconds: 250),
+            curve: Curves.easeOut,
+            builder: (_, ratio, child) => AspectRatio(aspectRatio: ratio, child: child),
+            child: photo == null
+                ? ItemThumb(photoUrl: null, kind: widget.kind, iconSize: 48, radius: 0)
+                : PhotoPages(
+                    controller: _pages,
+                    count: photos.length,
+                    onChanged: (page) => setState(() => _page = page),
+                    builder: (_, index) => Semantics(
+                      image: true,
+                      label: 'Photo ${index + 1} of ${photos.length}',
+                      child: _blur(
+                        ItemThumb(
+                          photoUrl: photos[index].image,
+                          kind: widget.kind,
+                          iconSize: 48,
+                          radius: 0,
+                        ),
+                      ),
+                    ),
+                  ),
+          ),
+          if (widget.blurred && photo != null)
+            TextButton.icon(
+              onPressed: widget.onReveal,
+              style: TextButton.styleFrom(
+                backgroundColor: colors.surface.withValues(alpha: 0.88),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              ),
+              icon: const Icon(Icons.visibility_off_outlined, size: 18),
+              label: const Text('Sensitive · Tap to view'),
+            ),
+        ],
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: print),
+          ),
+        ),
+        if (photos.length > 1) ...[
+          const SizedBox(height: 26),
+          SizedBox(
+            height: 84,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              clipBehavior: Clip.none,
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              itemCount: photos.length,
+              itemBuilder: (_, index) => Padding(
+                padding: const EdgeInsets.only(right: 14),
+                child: _SmallPrint(
+                  image: _blur(
+                    ItemThumb(
+                      photoUrl: photos[index].thumbnail,
+                      kind: widget.kind,
+                      iconSize: 18,
+                      radius: 3,
+                    ),
+                  ),
+                  busy: false,
+                  label: 'Show photo ${index + 1}',
+                  tilt: const [-2.0, 1.5, -1.0][index % 3],
+                  chosen: index == page,
+                  cover: index == 0,
+                  onTap: () => _show(index),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
 }
 
 /// A print with a white border, held by tape, its caption written underneath.

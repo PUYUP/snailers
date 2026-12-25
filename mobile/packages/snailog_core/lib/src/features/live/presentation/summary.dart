@@ -30,15 +30,12 @@ enum SummaryKind {
 
 /// How many of each kind, side by side; a tap lists them.
 class SummaryGrid extends StatelessWidget {
-  const SummaryGrid({required this.moments, required this.onOpen, this.hidden = 0, super.key});
+  const SummaryGrid({required this.moments, required this.onOpen, super.key});
 
   static const height = 68.0;
 
   final List<TimelineEntry> moments;
   final ValueChanged<SummaryKind> onOpen;
-
-  /// Private ones that aren't among the [moments]; they open with the materials.
-  final int hidden;
 
   @override
   Widget build(BuildContext context) {
@@ -54,9 +51,7 @@ class SummaryGrid extends StatelessWidget {
   }
 
   Widget _tile(SummaryKind kind, TextTheme text) {
-    final count =
-        moments.where((entry) => SummaryKind.of(entry) == kind).length +
-        (kind == SummaryKind.materials ? hidden : 0);
+    final count = moments.where((entry) => SummaryKind.of(entry) == kind).length;
     return Semantics(
       button: true,
       enabled: count > 0,
@@ -117,32 +112,21 @@ class SummaryGrid extends StatelessWidget {
 
 /// Everything of one kind; picking one closes the sheet with its place among the moments.
 class SummarySheet extends StatelessWidget {
-  const SummarySheet({
-    required this.kind,
-    required this.moments,
-    required this.blurred,
-    required this.timed,
-    this.hidden = 0,
-    super.key,
-  });
+  const SummarySheet({required this.kind, required this.moments, required this.blurred, super.key});
 
   final SummaryKind kind;
   final List<TimelineEntry> moments;
 
   /// A sensitive creation's photos, not yet revealed on the stage.
   final bool blurred;
-  final bool timed;
-  final int hidden;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     final shown = [
       for (final (index, entry) in moments.indexed)
         if (SummaryKind.of(entry) == kind) (index, entry),
     ];
-    final private = kind == SummaryKind.materials ? hidden : 0;
     String time(TimelineEntry entry) =>
         MaterialLocalizations.of(context)
             .formatTimeOfDay(TimeOfDay.fromDateTime(entry.at.toLocal()));
@@ -156,10 +140,7 @@ class SummarySheet extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
-              child: Text(
-                '${kind.label} ${shown.length + private}',
-                style: theme.textTheme.titleLarge,
-              ),
+              child: Text('${kind.label} ${shown.length}', style: theme.textTheme.titleLarge),
             ),
             if (shown.isNotEmpty)
               Flexible(
@@ -175,7 +156,7 @@ class SummarySheet extends StatelessWidget {
                         itemCount: shown.length,
                         itemBuilder: (context, i) => _PhotoTile(
                           entry: shown[i].$2,
-                          label: timed ? 'Photo at ${time(shown[i].$2)}' : 'Photo ${i + 1}',
+                          label: 'Photo at ${time(shown[i].$2)}',
                           blurred: blurred,
                           onTap: () => Navigator.pop(context, shown[i].$1),
                         ),
@@ -192,17 +173,6 @@ class SummarySheet extends StatelessWidget {
                               : _MaterialRow(entry: entry, onTap: pick);
                         },
                       ),
-              ),
-            if (private > 0)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-                child: Row(
-                  children: [
-                    Icon(Icons.lock_outline, size: 18, color: theme.colorScheme.onSurfaceVariant),
-                    const SizedBox(width: 10),
-                    Text('$private private', style: muted),
-                  ],
-                ),
               ),
           ],
         ),

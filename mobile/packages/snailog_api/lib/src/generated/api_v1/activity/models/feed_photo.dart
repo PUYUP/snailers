@@ -8,6 +8,9 @@ class FeedPhoto {
 
     /// Width / height.
     required this.aspectRatio,
+
+    /// The maker's words, or empty.
+    required this.caption,
     this.additionalProperties = const {},
   });
 
@@ -15,6 +18,7 @@ class FeedPhoto {
     image: json["image"] as String,
     thumbnail: json["thumbnail"] as String,
     aspectRatio: json["aspect_ratio"] as num,
+    caption: json["caption"] as String,
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -29,7 +33,10 @@ class FeedPhoto {
   /// Width / height.
   final num aspectRatio;
 
-  static const _knownKeys = <String>{"image", "thumbnail", "aspect_ratio"};
+  /// The maker's words, or empty.
+  final String caption;
+
+  static const _knownKeys = <String>{"image", "thumbnail", "aspect_ratio", "caption"};
 
   final Map<String, Object?> additionalProperties;
 
@@ -39,5 +46,6 @@ class FeedPhoto {
     "image": this.image,
     "thumbnail": this.thumbnail,
     "aspect_ratio": this.aspectRatio,
+    "caption": this.caption,
   };
 }

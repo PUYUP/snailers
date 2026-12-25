@@ -15,7 +15,7 @@ import 'live_stage.dart';
 import 'stage_layout.dart';
 import 'summary.dart';
 
-/// The one page of a creation, for everyone, its maker included: its moments on the
+/// The page of a creation made live, for everyone, its maker included: its moments on the
 /// stage, what people do with it, and how many tools, materials, photos and notes it
 /// has, each opening their list. One being made live is followed here too.
 class CreationViewer extends ConsumerStatefulWidget {
@@ -24,7 +24,6 @@ class CreationViewer extends ConsumerStatefulWidget {
     this.watching = 0,
     this.momentId,
     this.card,
-    this.timed = true,
     super.key,
   });
 
@@ -34,9 +33,6 @@ class CreationViewer extends ConsumerStatefulWidget {
 
   /// The creation once published: its words and reactions. Null while there's none.
   final FeedItem? card;
-
-  /// False for one that wasn't made live: its moments have an order, but no time.
-  final bool timed;
 
   @override
   ConsumerState<CreationViewer> createState() => _CreationViewerState();
@@ -54,11 +50,10 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
   int get _last => _moments.isEmpty ? 0 : _moments.length - 1;
 
   /// Where to start: the moment asked for, if it's still there. Or the newest while
-  /// live, the result (the last photo) after, and the cover of one not made live.
+  /// live, and the result (the last photo) after.
   int _first() {
     final asked = _moments.indexWhere((entry) => entry.id == widget.momentId);
     if (asked >= 0) return asked;
-    if (!widget.timed) return 0;
     if (widget.session.isLive) return _last;
     final result = _moments.lastIndexWhere((entry) => kindOf(entry) == MomentKind.photo);
     return result < 0 ? _last : result;
@@ -68,8 +63,8 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
     final id = widget.session.creationId;
     await context.push(Routes.manageItem(id));
     if (!mounted) return;
-    if (widget.timed) ref.invalidate(liveSessionProvider(widget.session.id));
     ref
+      ..invalidate(liveSessionProvider(widget.session.id))
       ..invalidate(feedItemProvider(id))
       ..invalidate(itemProvider(id));
   }
@@ -78,13 +73,7 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
     final picked = await showModalBottomSheet<int>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => SummarySheet(
-        kind: kind,
-        moments: _moments,
-        blurred: blurred,
-        timed: widget.timed,
-        hidden: widget.timed ? 0 : widget.card?.hiddenMaterials ?? 0,
-      ),
+      builder: (_) => SummarySheet(kind: kind, moments: _moments, blurred: blurred),
     );
     if (picked != null && mounted) _go(picked);
   }
@@ -160,7 +149,7 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
     final theme = Theme.of(context);
     return StageLayout(
       // The timeline takes the rest of the screen, as on the maker's page.
-      lastAtLeast: widget.timed ? TimelineCard.atLeast(context) : null,
+      lastAtLeast: TimelineCard.atLeast(context),
       stage: Stack(
         fit: StackFit.expand,
         children: [
@@ -269,11 +258,7 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
               left: 12,
               right: 12,
               bottom: 12,
-              child: _Caption(
-                entry: current,
-                position: '${_selected + 1} of ${_moments.length}',
-                timed: widget.timed,
-              ),
+              child: _Caption(entry: current, position: '${_selected + 1} of ${_moments.length}'),
             ),
         ],
       ),
@@ -291,11 +276,9 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
           session: session,
           selected: _moments.isEmpty ? null : _selected,
           onSelect: _go,
-          timed: widget.timed,
-          fill: widget.timed,
+          fill: true,
           summary: SummaryGrid(
             moments: _moments,
-            hidden: widget.timed ? 0 : widget.card?.hiddenMaterials ?? 0,
             onOpen: (kind) => _list(kind, blurred: blurred),
           ),
         ),
@@ -305,11 +288,10 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
 }
 
 class _Caption extends StatelessWidget {
-  const _Caption({required this.entry, required this.position, required this.timed});
+  const _Caption({required this.entry, required this.position});
 
   final TimelineEntry entry;
   final String position;
-  final bool timed;
 
   @override
   Widget build(BuildContext context) {
@@ -330,7 +312,7 @@ class _Caption extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            [kind, if (timed) time, position].join(' · '),
+            [kind, time, position].join(' · '),
             style: const TextStyle(color: Colors.white, fontSize: 13),
           ),
           if (text case final note? when note.isNotEmpty)

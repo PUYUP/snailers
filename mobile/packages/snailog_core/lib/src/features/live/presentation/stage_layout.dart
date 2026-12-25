@@ -116,7 +116,6 @@ class TimelineCard extends StatelessWidget {
     required this.selected,
     this.onSelect,
     this.fill = false,
-    this.timed = true,
     this.summary,
     super.key,
   });
@@ -131,9 +130,6 @@ class TimelineCard extends StatelessWidget {
   /// The least height it needs with [fill] and a [summary]: title, ruler, summary.
   static double atLeast(BuildContext context) =>
       84 + SummaryGrid.height + 26 + MediaQuery.textScalerOf(context).scale(20);
-
-  /// Whether its moments have a time; without, there's no ruler, only the [summary].
-  final bool timed;
 
   /// How many of each kind, under the ruler.
   final Widget? summary;
@@ -159,18 +155,16 @@ class TimelineCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
                 children: [
-                  Text(timed ? 'Timeline' : 'In this creation', style: theme.textTheme.titleSmall),
+                  Text('Timeline', style: theme.textTheme.titleSmall),
                   const Spacer(),
-                  if (timed)
-                    Text(
-                      count == 1 ? '1 moment' : '$count moments',
-                      style: theme.textTheme.bodySmall,
-                    ),
+                  Text(
+                    count == 1 ? '1 moment' : '$count moments',
+                    style: theme.textTheme.bodySmall,
+                  ),
                 ],
               ),
             ),
-            if (timed)
-              if (fill) Expanded(child: _ruler()) else SizedBox(height: 84, child: _ruler()),
+            if (fill) Expanded(child: _ruler()) else SizedBox(height: 84, child: _ruler()),
             if (summary case final summary?)
               Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 6), child: summary),
           ],

@@ -6,11 +6,11 @@ import '../../collection/application/collection_providers.dart' show itemProvide
 import '../../collection/presentation/collection_widgets.dart' show AsyncSection;
 import '../../collection/presentation/item_detail_page.dart';
 import '../../feed/application/feed_providers.dart' show feedItemProvider;
-import 'creation_viewer.dart';
+import 'creation_detail.dart';
 import 'live_session_page.dart';
 
-/// A published creation, mine or someone's: the session it was made in, or its photos
-/// and materials in the same viewer.
+/// A published creation, mine or someone's: the session it was made in, with the
+/// making first, or its photos and materials in steps.
 class CreationPage extends ConsumerWidget {
   const CreationPage({required this.creationId, super.key});
 
@@ -23,9 +23,7 @@ class CreationPage extends ConsumerWidget {
       AsyncData(value: FeedItem(:final liveSessionId?)) => LiveSessionPage(
         sessionId: liveSessionId,
       ),
-      AsyncData(:final value) => Scaffold(
-        body: CreationViewer(session: _asSession(value), card: value, timed: false),
-      ),
+      AsyncData(:final value) => CreationDetail(key: ValueKey(value.id), item: value),
       _ => Scaffold(
         appBar: AppBar(),
         body: AsyncSection(
@@ -35,47 +33,6 @@ class CreationPage extends ConsumerWidget {
         ),
       ),
     };
-  }
-
-  /// One that wasn't made live, in the shape the viewer shows: its photos, then what it
-  /// was made with.
-  static LiveSessionDetail _asSession(FeedItem item) {
-    final at = item.publishedAt ?? DateTime.now();
-    TimelineEntry moment(String id, {FeedPhoto? photo, FeedMaterial? material}) => TimelineEntry(
-      id: id,
-      kind: photo == null ? TimelineKindEnum.material : TimelineKindEnum.update,
-      at: at,
-      note: '',
-      image: photo?.image,
-      thumbnail: photo?.thumbnail ?? material?.thumbnail,
-      aspectRatio: photo?.aspectRatio,
-      materialName: material?.name,
-      materialKind: material?.kind.toJson(),
-      partName: material?.partName,
-      quantity: material?.quantity,
-    );
-    return LiveSessionDetail(
-      id: item.id,
-      author: item.author,
-      creationId: item.id,
-      module: item.module,
-      name: item.name,
-      sensitive: item.sensitive,
-      status: '',
-      startedAt: at,
-      endedAt: at,
-      finished: true,
-      isLive: false,
-      watching: 0,
-      mine: item.mine,
-      cover: null,
-      materialsUsed: item.materials.length,
-      timeline: [
-        for (final (index, photo) in item.photos.indexed) moment('photo-$index', photo: photo),
-        for (final (index, material) in item.materials.indexed)
-          moment('material-$index', material: material),
-      ],
-    );
   }
 }
 

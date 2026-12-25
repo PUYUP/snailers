@@ -22,7 +22,8 @@ enum ItemStep {
   purchase('Purchase', Icons.shopping_bag_outlined),
   materials('Materials', Icons.interests_outlined),
   photos('Photos', Icons.photo_camera_outlined),
-  sharing('Sharing', Icons.visibility_outlined);
+  sharing('Sharing', Icons.visibility_outlined),
+  about('About', Icons.notes_rounded);
 
   const ItemStep(this.label, this.icon);
 
@@ -34,7 +35,8 @@ enum ItemStep {
 PreferredSizeWidget itemBar(
   BuildContext context, {
   required String title,
-  required List<({String tip, IconData icon, VoidCallback onTap})> actions,
+  List<({String tip, IconData icon, VoidCallback onTap})> actions = const [],
+  Widget? trailing,
 }) {
   final round = IconButton.styleFrom(
     backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
@@ -62,6 +64,7 @@ PreferredSizeWidget itemBar(
         ),
         const SizedBox(width: 8),
       ],
+      ?trailing,
       const SizedBox(width: 8),
     ],
   );
@@ -254,7 +257,9 @@ class HangingLabel extends StatefulWidget {
 
   /// Written by hand: the price, the shop.
   final String note;
-  final VisibilityEnum stamp;
+
+  /// Null when it's someone else's: who can see it is the maker's business.
+  final VisibilityEnum? stamp;
 
   /// Another value: another swing.
   final Object kick;
@@ -418,11 +423,12 @@ class _HangingLabelState extends State<HangingLabel> with SingleTickerProviderSt
               clipBehavior: Clip.none,
               children: [
                 label,
-                Positioned(
-                  right: 14,
-                  top: 4,
-                  child: IgnorePointer(child: _Stamp(visibility: widget.stamp)),
-                ),
+                if (widget.stamp case final stamp?)
+                  Positioned(
+                    right: 14,
+                    top: 4,
+                    child: IgnorePointer(child: _Stamp(visibility: stamp)),
+                  ),
               ],
             ),
           ),

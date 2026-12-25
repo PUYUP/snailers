@@ -80,12 +80,18 @@ melayang (Home, judul, LIVE + durasi, jumlah penonton), kartu **Now** (status), 
 horizontal** (`live_timeline.dart`: tick per menit, jam tiap 5 menit, jarum di tengah, garis
 putus-putus di momen lain).
 
-- **Satu halaman karya** (`creation_viewer.dart`): layar ini juga halaman detail setiap creation terbit,
-  dari feed, Creations, Live dan notifikasi, bagi pembuatnya juga. Setelah Finish layar pembuat
-  berubah jadi halaman ini. Yang tidak dibuat live memakai layar yang sama tanpa garis waktu: foto,
-  lalu bahannya. Isinya: deskripsi + hashtag (ketuk: lengkap), like/collect/link, dan grid ringkasan
-  **Tools · Materials · Photos · Notes** (`summary.dart`); tiap kotak membuka daftarnya, memilih satu
-  membawanya ke panggung. Pembuat punya ikon pensil ke halaman kelola, orang lain menu ⋯.
+- **Halaman karya hasil live** (`creation_viewer.dart`): layar ini juga halaman detail creation yang
+  dibuat live, dari feed, Creations, Live dan notifikasi, bagi pembuatnya juga. Setelah Finish layar
+  pembuat berubah jadi halaman ini. Prosesnya nilai jualnya, jadi panggung dan garis waktu selalu
+  langsung terlihat, tidak pernah di layar kedua. Isinya: deskripsi + hashtag (ketuk: lengkap),
+  like/collect/link, dan grid ringkasan **Tools · Materials · Photos · Notes** (`summary.dart`); tiap
+  kotak membuka daftarnya, memilih satu membawanya ke panggung. Pembuat punya ikon pensil ke halaman
+  kelola, orang lain menu ⋯.
+- **Halaman karya yang tidak dibuat live** (`creation_detail.dart`): gaya langkah seperti detail
+  material dan tool: **Photos** (cetakan foto + caption), **Materials** (kartu stiker per bahan/alat),
+  **About** (catatan, hashtag, pembuat). Like/collect/link ada di bawah pada semua langkah. Cap
+  Public/Private dan tombol Edit hanya untuk pembuatnya; foto sensitif buram sampai diketuk.
+  `creation_page.dart` memilih satu dari dua gaya ini.
 - Foto yang dihapus dari creation ikut hilang dari garis waktu (catatannya tetap); foto yang
   ditambahkan ke creation sesudahnya ikut tampil di akhir sesi.
 - **Penonton**: panggung berasio 3:4 seperti fotonya (lebih pendek hanya bila layarnya tak muat;

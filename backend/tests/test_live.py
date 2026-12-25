@@ -218,7 +218,8 @@ def test_every_live_photo_ends_up_on_the_creation(ana, budi, django_capture_on_c
     photos = call(ana, "get", url)["photos"]
     assert [p["caption"] for p in photos] == ["done!"] + [f"step {n}" for n in range(1, 10)]
     assert len(call(budi, "get", f"{FEED}/")["results"][0]["photos"]) == 8  # a list: a few
-    assert len(call(budi, "get", f"{FEED}/{session['creation_id']}/")["photos"]) == 10
+    shown = call(budi, "get", f"{FEED}/{session['creation_id']}/")["photos"]
+    assert [p["caption"] for p in shown] == [p["caption"] for p in photos]
 
     # One removed from the creation is gone from the timeline too; its words stay.
     name = ItemPhoto.objects.get(pk=photos[0]["id"]).image.name or ""
