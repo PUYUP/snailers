@@ -21,7 +21,8 @@ import 'item_form_page.dart' show parseTags;
 import 'labels.dart';
 
 /// Where a maker changes a creation: a page of a scrapbook, written on directly. Photos
-/// and materials are saved as they change; words, sharing and the switches wait for Save.
+/// and materials are saved as they change; words (captions too), sharing and the switches
+/// wait for Save.
 class EditCreationPage extends ConsumerStatefulWidget {
   const EditCreationPage({required this.item, super.key});
 
@@ -38,13 +39,21 @@ class _EditCreationPageState extends ConsumerState<EditCreationPage> {
   late VisibilityEnum _visibility = widget.item.visibility;
   late bool _sensitive = widget.item.sensitive;
   late bool _archived = widget.item.archived;
+  final _captions = ValueNotifier<Map<String, String>>(const {});
   bool _busy = false;
+
+  /// Photos with another caption than the saved one.
+  Map<String, String> _newCaptions(ItemDetail item) => {
+    for (final photo in item.photos)
+      if (_captions.value[photo.id]?.trim() case final caption? when caption != photo.caption)
+        photo.id: caption,
+  };
 
   bool _nameChanged(ItemDetail item) => _name.text.trim() != item.name;
   bool _notesChanged(ItemDetail item) => _notes.text.trim() != item.description.trim();
   bool _tagsChanged(ItemDetail item) => !setEquals(_tags.toSet(), item.tags.toSet());
 
-  int get _changes => [
+  int get _detailChanges => [
     _nameChanged(widget.item),
     _notesChanged(widget.item),
     _tagsChanged(widget.item),
@@ -52,6 +61,8 @@ class _EditCreationPageState extends ConsumerState<EditCreationPage> {
     _sensitive != widget.item.sensitive,
     _archived != widget.item.archived,
   ].where((changed) => changed).length;
+
+  int get _changes => _detailChanges + _newCaptions(widget.item).length;
 
   /// Read again (a photo added, a save): what isn't being changed here follows.
   @override
@@ -71,6 +82,7 @@ class _EditCreationPageState extends ConsumerState<EditCreationPage> {
   void dispose() {
     _name.dispose();
     _notes.dispose();
+    _captions.dispose();
     super.dispose();
   }
 
@@ -78,6 +90,7 @@ class _EditCreationPageState extends ConsumerState<EditCreationPage> {
     final item = widget.item;
     _name.text = item.name;
     _notes.text = item.description;
+    _captions.value = const {};
     _tags = item.tags;
     _visibility = item.visibility;
     _sensitive = item.sensitive;
@@ -94,20 +107,26 @@ class _EditCreationPageState extends ConsumerState<EditCreationPage> {
     }
     FocusScope.of(context).unfocus();
     setState(() => _busy = true);
+    final actions = ref.read(collectionActionsProvider);
+    final captions = _newCaptions(item);
+    final details = _detailChanges > 0;
     final ok = await runAction(context, () async {
-      await ref
-          .read(collectionActionsProvider)
-          .updateItem(
-            item.id,
-            PatchedItemUpdateRequest(
-              name: _nameChanged(item) ? _name.text.trim() : null,
-              description: _notesChanged(item) ? _notes.text.trim() : null,
-              tags: _tagsChanged(item) ? _tags : null,
-              visibility: _visibility == item.visibility ? null : _visibility,
-              sensitive: _sensitive == item.sensitive ? null : _sensitive,
-              archived: _archived == item.archived ? null : _archived,
-            ),
-          );
+      for (final MapEntry(key: photo, value: caption) in captions.entries) {
+        await actions.updatePhoto(item.id, photo, PatchedPhotoUpdateRequest(caption: caption));
+      }
+      if (details) {
+        await actions.updateItem(
+          item.id,
+          PatchedItemUpdateRequest(
+            name: _nameChanged(item) ? _name.text.trim() : null,
+            description: _notesChanged(item) ? _notes.text.trim() : null,
+            tags: _tagsChanged(item) ? _tags : null,
+            visibility: _visibility == item.visibility ? null : _visibility,
+            sensitive: _sensitive == item.sensitive ? null : _sensitive,
+            archived: _archived == item.archived ? null : _archived,
+          ),
+        );
+      }
       // Until the new version is here, the page would still count changes.
       await ref.read(itemProvider(item.id).future);
     });
@@ -153,7 +172,7 @@ class _EditCreationPageState extends ConsumerState<EditCreationPage> {
     final item = widget.item;
     // Typing only rebuilds what counts the changes.
     return ListenableBuilder(
-      listenable: Listenable.merge([_name, _notes]),
+      listenable: Listenable.merge([_name, _notes, _captions]),
       builder: (context, page) {
         final changes = _changes;
         return PopScope(
@@ -197,7 +216,7 @@ class _EditCreationPageState extends ConsumerState<EditCreationPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                CreationPhotos(item: item),
+                CreationPhotos(item: item, captions: _captions),
                 const SizedBox(height: 44),
                 _words(theme),
                 const SizedBox(height: 44),

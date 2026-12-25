@@ -1,6 +1,6 @@
-import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
@@ -14,11 +14,14 @@ import 'collection_widgets.dart';
 double _turn(double degrees) => degrees * math.pi / 180;
 
 /// A creation's photos as a taped polaroid, over a strip of small ones to pick, reorder
-/// (hold and drag) or add to. Each change is saved right away.
+/// (hold and drag) or add to. These are saved right away; captions wait for Save.
 class CreationPhotos extends ConsumerStatefulWidget {
-  const CreationPhotos({required this.item, super.key});
+  const CreationPhotos({required this.item, required this.captions, super.key});
 
   final ItemDetail item;
+
+  /// What's been written under photos (by id) and isn't saved yet.
+  final ValueNotifier<Map<String, String>> captions;
 
   @override
   ConsumerState<CreationPhotos> createState() => _CreationPhotosState();
@@ -29,6 +32,24 @@ class _CreationPhotosState extends ConsumerState<CreationPhotos> {
   late List<Photo> _photos = widget.item.photos;
   int _page = 0;
   bool _uploading = false;
+  final _caption = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _readCaption();
+    widget.captions.addListener(_readCaption);
+  }
+
+  /// Shows what's written under the current photo: the draft, or what was saved.
+  void _readCaption() {
+    final photo = _photos.elementAtOrNull(_page);
+    final text = photo == null ? '' : widget.captions.value[photo.id] ?? photo.caption;
+    if (_caption.text != text) _caption.text = text;
+  }
+
+  void _writeCaption(String text) =>
+      widget.captions.value = {...widget.captions.value, _photos[_page].id: text};
 
   @override
   void didUpdateWidget(CreationPhotos old) {
@@ -43,12 +64,15 @@ class _CreationPhotosState extends ConsumerState<CreationPhotos> {
 
   @override
   void dispose() {
+    widget.captions.removeListener(_readCaption);
+    _caption.dispose();
     _pages.dispose();
     super.dispose();
   }
 
   void _show(int page) {
     _page = page;
+    _readCaption();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _pages.hasClients && _pages.page?.round() != _page) _pages.jumpToPage(_page);
     });
@@ -89,18 +113,31 @@ class _CreationPhotosState extends ConsumerState<CreationPhotos> {
     }
   }
 
-  void _open(int index) => unawaited(
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => PhotoSheet(
-        itemId: widget.item.id,
-        photo: _photos[index],
-        isCover: index == 0,
-        position: '${index + 1} of ${_photos.length}',
-      ),
-    ),
-  );
+  Future<void> _makeCover(int index) async {
+    final ok = await runAction(
+      context,
+      () => ref
+          .read(collectionActionsProvider)
+          .updatePhoto(
+            widget.item.id,
+            _photos[index].id,
+            const PatchedPhotoUpdateRequest(position: 0),
+          ),
+    );
+    if (ok && mounted) _say('This is the cover now');
+  }
+
+  Future<void> _remove(int index) async {
+    final photo = _photos[index];
+    if (!await confirmRemovePhoto(context) || !mounted) return;
+    await runAction(
+      context,
+      () => ref.read(collectionActionsProvider).removePhoto(widget.item.id, photo.id),
+    );
+  }
+
+  void _say(String message) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
 
   @override
   Widget build(BuildContext context) {
@@ -140,8 +177,14 @@ class _CreationPhotosState extends ConsumerState<CreationPhotos> {
   }
 
   Widget _empty() => _Polaroid(
-    caption: 'Your first photo goes here',
-    faint: true,
+    caption: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      child: Text(
+        'Your first photo goes here',
+        textAlign: TextAlign.center,
+        style: AppTheme.handwriting.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+      ),
+    ),
     child: AspectRatio(
       aspectRatio: 5 / 4,
       child: Material(
@@ -170,11 +213,12 @@ class _CreationPhotosState extends ConsumerState<CreationPhotos> {
 
   Widget _polaroid(int page) {
     final photo = _photos[page];
-    final caption = photo.caption;
     return _Polaroid(
-      caption: caption.isEmpty ? 'Add a caption' : caption,
-      faint: caption.isEmpty,
-      onCaption: () => _open(page),
+      caption: _CaptionField(controller: _caption, onChanged: _writeCaption),
+      menu: _PhotoMenu(
+        onCover: page == 0 ? null : () => _makeCover(page),
+        onRemove: () => _remove(page),
+      ),
       piled: _photos.length > 1,
       sticker: page == 0 ? const _CoverSticker() : null,
       // The print takes the shape of the photo it shows.
@@ -188,14 +232,14 @@ class _CreationPhotosState extends ConsumerState<CreationPhotos> {
         child: PhotoPages(
           controller: _pages,
           count: _photos.length,
-          onChanged: (page) => setState(() => _page = page),
+          onChanged: (page) => setState(() {
+            _page = page;
+            _readCaption();
+          }),
           builder: (_, index) => Semantics(
-            button: true,
+            image: true,
             label: 'Photo ${index + 1} of ${_photos.length}',
-            child: GestureDetector(
-              onTap: () => _open(index),
-              child: ItemThumb(photoUrl: _photos[index].image, kind: widget.item.kind, radius: 0),
-            ),
+            child: ItemThumb(photoUrl: _photos[index].image, kind: widget.item.kind, radius: 0),
           ),
         ),
       ),
@@ -270,21 +314,19 @@ class _Polaroid extends StatelessWidget {
   const _Polaroid({
     required this.child,
     required this.caption,
-    this.faint = false,
     this.piled = false,
-    this.onCaption,
+    this.menu,
     this.sticker,
   });
 
   final Widget child;
-  final String caption;
-
-  /// Nothing written yet: [caption] is only an invitation.
-  final bool faint;
+  final Widget caption;
 
   /// More of them underneath.
   final bool piled;
-  final VoidCallback? onCaption;
+
+  /// Floats on the photo.
+  final Widget? menu;
   final Widget? sticker;
 
   @override
@@ -324,29 +366,10 @@ class _Polaroid extends StatelessWidget {
                         ClipRRect(borderRadius: BorderRadius.circular(4), child: child),
                         if (sticker case final sticker?)
                           Positioned(right: -18, bottom: 14, child: sticker),
+                        if (menu case final menu?) Positioned(right: 8, top: 8, child: menu),
                       ],
                     ),
-                    InkWell(
-                      onTap: onCaption,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 58),
-                        child: Center(
-                          heightFactor: 1,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            child: Text(
-                              caption,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                              style: AppTheme.handwriting.copyWith(
-                                color: faint ? colors.onSurfaceVariant : colors.onSurface,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                    caption,
                   ],
                 ),
               ),
@@ -375,6 +398,122 @@ class _Polaroid extends StatelessWidget {
     );
   }
 }
+
+/// Written right on the print; it looks like a place to write, also while empty.
+class _CaptionField extends StatelessWidget {
+  const _CaptionField({required this.controller, required this.onChanged});
+
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    OutlineInputBorder edge(Color color, double width) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: BorderSide(color: color, width: width),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: TextField(
+        key: const Key('caption'),
+        controller: controller,
+        onChanged: onChanged,
+        textAlign: TextAlign.center,
+        textCapitalization: TextCapitalization.sentences,
+        textInputAction: TextInputAction.done,
+        keyboardType: TextInputType.text,
+        inputFormatters: [LengthLimitingTextInputFormatter(300)],
+        minLines: 1,
+        maxLines: 4,
+        style: AppTheme.handwriting.copyWith(color: colors.onSurface),
+        decoration: InputDecoration(
+          hintText: 'Tap here to write a caption',
+          hintStyle: AppTheme.handwriting.copyWith(color: colors.primary, fontSize: 23),
+          hintMaxLines: 1,
+          fillColor: colors.surface,
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          enabledBorder: edge(colors.outline, 1),
+          focusedBorder: edge(colors.primary, 2),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Edit" on a photo: what can be done with the picture itself.
+class _PhotoMenu extends StatelessWidget {
+  const _PhotoMenu({required this.onCover, required this.onRemove});
+
+  /// Null on the cover itself.
+  final VoidCallback? onCover;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    PopupMenuItem<VoidCallback> item(IconData icon, String label, VoidCallback action, Color ink) =>
+        PopupMenuItem(
+          value: action,
+          child: Row(
+            children: [
+              Icon(icon, size: 22, color: ink),
+              const SizedBox(width: 12),
+              Flexible(
+                child: Text(label, style: theme.textTheme.titleSmall?.copyWith(color: ink)),
+              ),
+            ],
+          ),
+        );
+    return PopupMenuButton<VoidCallback>(
+      tooltip: 'Edit photo',
+      position: PopupMenuPosition.under,
+      offset: const Offset(0, 6),
+      onSelected: (action) => action(),
+      itemBuilder: (_) => [
+        if (onCover case final onCover?)
+          item(Icons.star_outline_rounded, 'Make it the cover', onCover, colors.onSurface),
+        item(Icons.delete_outline_rounded, 'Remove photo', onRemove, colors.error),
+      ],
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.fromLTRB(12, 0, 16, 0),
+        decoration: BoxDecoration(
+          color: colors.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: const [
+            BoxShadow(color: Color(0x404A3420), blurRadius: 12, offset: Offset(0, 3)),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.edit_outlined, size: 19, color: colors.primary),
+            const SizedBox(width: 6),
+            Text('Edit', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Whether the photo may really go.
+Future<bool> confirmRemovePhoto(BuildContext context) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Remove this photo?'),
+        content: const Text('Its removal is noted in the history.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Remove')),
+        ],
+      ),
+    ) ??
+    false;
 
 class _CoverSticker extends StatelessWidget {
   const _CoverSticker();
@@ -495,22 +634,13 @@ class _SmallPrint extends StatelessWidget {
   }
 }
 
-/// One photo up close: write its caption, make it the cover, remove it.
+/// One photo of a material or tool up close: write its caption, make it the cover, remove it.
 class PhotoSheet extends ConsumerStatefulWidget {
-  const PhotoSheet({
-    required this.itemId,
-    required this.photo,
-    required this.isCover,
-    this.position,
-    super.key,
-  });
+  const PhotoSheet({required this.itemId, required this.photo, required this.isCover, super.key});
 
   final String itemId;
   final Photo photo;
   final bool isCover;
-
-  /// "2 of 3".
-  final String? position;
 
   @override
   ConsumerState<PhotoSheet> createState() => _PhotoSheetState();
@@ -544,18 +674,7 @@ class _PhotoSheetState extends ConsumerState<PhotoSheet> {
   );
 
   Future<void> _remove() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Remove this photo?'),
-        content: const Text('Its removal is noted in the history.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Remove')),
-        ],
-      ),
-    );
-    if (confirmed == true && mounted) {
+    if (await confirmRemovePhoto(context) && mounted) {
       await _do((actions) => actions.removePhoto(widget.itemId, widget.photo.id));
     }
   }
@@ -564,7 +683,6 @@ class _PhotoSheetState extends ConsumerState<PhotoSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final position = widget.position;
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(24, 14, 24, 24 + MediaQuery.viewInsetsOf(context).bottom),
@@ -645,10 +763,7 @@ class _PhotoSheetState extends ConsumerState<PhotoSheet> {
             ),
             const SizedBox(height: 16),
             Text(
-              [
-                'Tap the words to change the caption.',
-                if (position != null) 'Photo $position.',
-              ].join(' '),
+              'Tap the words to change the caption.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall,
             ),

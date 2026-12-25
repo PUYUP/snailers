@@ -426,12 +426,13 @@ void main() {
     testWidgets('a photo is captioned, made the cover, or dragged to another place', (
       tester,
     ) async {
+      final captions = ['First light', '', ''];
       Map<String, Object?> photo(int n) => {
         'id': 'photo-$n',
         'image': 'https://snail.example/$n.jpg',
         'thumbnail': 'https://snail.example/$n-t.jpg',
         'aspect_ratio': 1,
-        'caption': n == 0 ? 'First light' : '',
+        'caption': captions[n],
         'position': n,
         'created_at': '2026-11-19T10:00:00Z',
       };
@@ -445,7 +446,11 @@ void main() {
           id: any(named: 'id'),
           body: any(named: 'body'),
         ),
-      ).thenAnswer((_) async => Photo.fromJson(photo(1)));
+      ).thenAnswer((call) async {
+        final body = call.namedArguments[#body] as PatchedPhotoUpdateRequest;
+        if (body.caption case final caption?) captions[1] = caption;
+        return Photo.fromJson(photo(1));
+      });
       PatchedPhotoUpdateRequest sent(String id) =>
           verify(
                 () => api.collectionPhotosPartialUpdate(
@@ -462,18 +467,44 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Show photo 2'));
       await tester.pumpAndSettle();
       expect(find.text('Cover'), findsNothing);
-      await tester.tap(find.text('Add a caption'));
+      final hint = find.text('Tap here to write a caption');
+      expect(hint, findsOneWidget);
+
+      // A caption waits for Save, and stays with its photo.
+      final field = find.byKey(const Key('caption'));
+      await tester.enterText(field, 'Dry fit');
       await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const Key('caption')), 'Dry fit');
-      await tester.tap(find.text('Save caption'));
+      expect(find.text('1 change'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Show photo 1, the cover'));
+      await tester.pumpAndSettle();
+      expect(find.text('First light'), findsOneWidget);
+      await tester.tap(find.text('Discard'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Show photo 2'));
+      await tester.pumpAndSettle();
+      expect(find.text('Dry fit'), findsNothing);
+      await tester.enterText(field, 'Dry fit');
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
       await tester.pumpAndSettle();
       expect(sent('photo-1').caption, 'Dry fit');
+      verifyNever(
+        () => api.collectionItemsPartialUpdate(
+          id: any(named: 'id'),
+          body: any(named: 'body'),
+        ),
+      );
+      expect(find.text('Saved'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Add a caption'));
+      await tester.tap(find.byTooltip('Edit photo'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Make it the cover'));
       await tester.pumpAndSettle();
       expect(sent('photo-1').position, 0);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
 
       final drag = await tester.startGesture(
         tester.getCenter(find.bySemanticsLabel('Show photo 1, the cover')),
