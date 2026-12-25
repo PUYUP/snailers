@@ -4,6 +4,7 @@ Collection API. Everything is scoped to the signed-in owner; other users' object
 `apps.collection.services`.
 """
 
+import datetime as dt
 from typing import Any, cast
 
 import django_filters
@@ -18,7 +19,7 @@ from rest_framework.parsers import MultiPartParser
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from apps.collection import services
+from apps.collection import queries, services
 from apps.collection.api.v1.serializers import (
     AdjustmentSerializer,
     ItemCountSerializer,
@@ -32,6 +33,7 @@ from apps.collection.api.v1.serializers import (
     LotCreateSerializer,
     LotSerializer,
     LotUpdateSerializer,
+    MonthOfUseSerializer,
     PartCreateSerializer,
     PartUpdateSerializer,
     PhotoCreateSerializer,
@@ -41,6 +43,7 @@ from apps.collection.api.v1.serializers import (
     UsageCreateSerializer,
     UsageReverseSerializer,
     UsageSerializer,
+    UtcOffsetSerializer,
 )
 from apps.collection.models import (
     Item,
@@ -314,6 +317,21 @@ class ItemViewSet(
     )
     def used_in(self, request: Request, pk: str) -> Response:
         return self._paginated(_usages(request).filter(material=self.get_object()), UsageSerializer)
+
+    @extend_schema(
+        summary="How often this item was used, month by month",
+        description="From its first use to now, at least 6 and at most 24 months. "
+        "Empty if it was never used.",
+        parameters=[UtcOffsetSerializer],
+        responses=MonthOfUseSerializer(many=True),
+    )
+    @action(detail=True, methods=["get"], url_path="use", pagination_class=None, filter_backends=[])
+    def use_by_month(self, request: Request, pk: str) -> Response:
+        query = UtcOffsetSerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        zone = dt.timezone(dt.timedelta(minutes=query.validated_data["utc_offset"]))
+        months = queries.use_by_month(self.get_object(), zone)
+        return Response(MonthOfUseSerializer(months, many=True).data)
 
     @extend_schema(summary="What this creation is made of", responses=UsageSerializer(many=True))
     @action(

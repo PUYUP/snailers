@@ -68,6 +68,12 @@ class ItemDetail {
     /// Usages in creations, not counting undone.
     required this.timesUsed,
 
+    /// Creations: how long it took, as written down; 0 when it isn't.
+    required this.minutesSpent,
+
+    /// Minutes measured in its live session, once that ended; else 0.
+    required this.liveMinutes,
+
     /// The live session this creation was made in; null if it wasn't.
     required this.liveSessionId,
     this.additionalProperties = const {},
@@ -122,6 +128,8 @@ class ItemDetail {
           .map((item) => Photo.fromJson(item as Map<String, Object?>))
           .toList(),
       timesUsed: json["times_used"] as int,
+      minutesSpent: json["minutes_spent"] as int,
+      liveMinutes: json["live_minutes"] as int,
       liveSessionId: json["live_session_id"] as String?,
       additionalProperties: {
         for (final entry in json.entries)
@@ -197,6 +205,12 @@ class ItemDetail {
   /// Usages in creations, not counting undone.
   final int timesUsed;
 
+  /// Creations: how long it took, as written down; 0 when it isn't.
+  final int minutesSpent;
+
+  /// Minutes measured in its live session, once that ended; else 0.
+  final int liveMinutes;
+
   /// The live session this creation was made in; null if it wasn't.
   final String? liveSessionId;
 
@@ -223,6 +237,8 @@ class ItemDetail {
     "lots",
     "photos",
     "times_used",
+    "minutes_spent",
+    "live_minutes",
     "live_session_id",
   };
 
@@ -253,6 +269,8 @@ class ItemDetail {
     "lots": this.lots.map((item) => item.toJson()).toList(),
     "photos": this.photos.map((item) => item.toJson()).toList(),
     "times_used": this.timesUsed,
+    "minutes_spent": this.minutesSpent,
+    "live_minutes": this.liveMinutes,
     "live_session_id": this.liveSessionId,
   };
 }

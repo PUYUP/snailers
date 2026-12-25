@@ -163,8 +163,24 @@ class ItemDetailSerializer(ItemSerializer):
         help_text="The live session this creation was made in; null if it wasn't."
     )
 
+    live_minutes = serializers.SerializerMethodField(
+        help_text="Minutes measured in its live session, once that ended; else 0."
+    )
+
     class Meta(ItemSerializer.Meta):
-        fields = (*ItemSerializer.Meta.fields, "lots", "photos", "times_used", "live_session_id")
+        fields = (
+            *ItemSerializer.Meta.fields,
+            "lots",
+            "photos",
+            "times_used",
+            "minutes_spent",
+            "live_minutes",
+            "live_session_id",
+        )
+
+    def get_live_minutes(self, item: Item) -> int:
+        session = getattr(item, "live_session", None)
+        return round(session.active_minutes()) if session else 0
 
     @extend_schema_field(serializers.UUIDField(allow_null=True))
     def get_live_session_id(self, item: Item) -> str | None:
@@ -230,6 +246,21 @@ class UsageSerializer(serializers.ModelSerializer[Usage]):
     def get_reversal_note(self, usage: Usage) -> str | None:
         reversal = getattr(usage, "reversal", None)
         return reversal.note if reversal else None
+
+
+class MonthOfUseSerializer(serializers.Serializer[Any]):
+    month = serializers.DateField(help_text="Its first day.")
+    times = serializers.IntegerField(help_text="Usages in creations, not counting undone.")
+
+
+class UtcOffsetSerializer(serializers.Serializer[Any]):
+    utc_offset = serializers.IntegerField(
+        required=False,
+        default=0,
+        min_value=-14 * 60,
+        max_value=14 * 60,
+        help_text="Minutes ahead of UTC, for whose days these are.",
+    )
 
 
 class ItemEventSerializer(serializers.ModelSerializer[ItemEvent]):
@@ -298,6 +329,12 @@ class _ItemFields(_ClientTimed):
     )
     sensitive = serializers.BooleanField(
         required=False, help_text="Adult or otherwise sensitive: blurred in the feed."
+    )
+    minutes_spent = serializers.IntegerField(
+        required=False,
+        min_value=0,
+        max_value=60_000,
+        help_text="Creations only: how long it took; 0 to leave it open.",
     )
 
 

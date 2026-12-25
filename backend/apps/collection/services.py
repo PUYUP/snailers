@@ -56,7 +56,9 @@ ITEM_FIELDS = (
     "visibility",
     "shared_acquisition_fields",
     "sensitive",
+    "minutes_spent",
 )
+ONLY_CREATIONS_TAKE_TIME = "Only creations take time to make."
 LOT_FIELDS = (
     "acquired_on",
     "unit_price",
@@ -99,6 +101,8 @@ def create_item(
         raise ValidationError({"status": ["A creation can't be on a wishlist."]})
     if kind != Item.Kind.CONSUMABLE and parts:
         raise ValidationError({"parts": ["Only consumable items can be broken down into parts."]})
+    if kind != Item.Kind.CREATION and fields.get("minutes_spent"):
+        raise ValidationError({"minutes_spent": [ONLY_CREATIONS_TAKE_TIME]})
     if kind != Item.Kind.CREATION and materials:
         raise ValidationError({"materials": ["Only creations are made from materials."]})
 
@@ -176,6 +180,8 @@ def update_item(
             raise ValidationError({"status": ["A creation can't be on a wishlist."]})
         if item.lots.exists():
             raise ValidationError({"status": ["You already bought this, so it's not wanted."]})
+    if changes.get("minutes_spent") and item.kind != Item.Kind.CREATION:
+        raise ValidationError({"minutes_spent": [ONLY_CREATIONS_TAKE_TIME]})
     diff: dict[str, dict[str, Any]] = {}
 
     for field in ITEM_FIELDS:

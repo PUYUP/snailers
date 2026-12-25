@@ -27,6 +27,12 @@ MockCollectionClient emptyCollection({List<Map<String, Object?>> items = const [
       results: [for (final json in items) Item.fromJson(json)],
     ),
   );
+  when(
+    () => api.collectionItemsUseList(
+      id: any(named: 'id'),
+      utcOffset: any(named: 'utcOffset'),
+    ),
+  ).thenAnswer((_) async => const []);
   when(api.collectionTagsList).thenAnswer((_) async => const []);
   when(
     () => api.collectionItemsCountRetrieve(
@@ -100,5 +106,7 @@ Map<String, Object?> detailJson(
   'lots': lots,
   'photos': <Object>[],
   'times_used': timesUsed,
+  'minutes_spent': 0,
+  'live_minutes': 0,
   'live_session_id': liveSessionId,
 };

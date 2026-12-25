@@ -8,7 +8,6 @@ from collections import Counter, defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
 from decimal import Decimal
-from itertools import pairwise
 from typing import Any
 
 from django.db.models import Count, Q, QuerySet, Sum
@@ -16,12 +15,9 @@ from django.utils import timezone
 
 from apps.collection.models import Item, Lot, StockMovement, Usage
 from apps.feed.models import Like
-from apps.live.models import LiveSession, LiveUpdate
+from apps.live.models import LiveSession, LiveUpdate, active_minutes
 from apps.users.models import User
 
-# A live session left open overnight isn't a night of journaling: a pause counts for at
-# most this long.
-LONGEST_PAUSE = dt.timedelta(minutes=30)
 TOP = 5
 CENT = Decimal("0.01")
 
@@ -89,12 +85,13 @@ class Hobby:
             period.on("published_at"), kind=Item.Kind.CREATION, published_at__isnull=False
         )
 
-    def sessions(self, period: Period) -> list[tuple[dt.datetime, float]]:
-        """When each live session started, and the minutes really spent on it."""
+    def timed(self, period: Period) -> list[tuple[dt.datetime, float]]:
+        """When something was made, and the minutes it took: what they wrote down, or else
+        what its live session measured."""
         sessions = list(
             LiveSession.objects.filter(
                 period.on("started_at"), creation__in=self.items, ended_at__isnull=False
-            ).values_list("id", "creation_id", "started_at", "ended_at")
+            ).values_list("id", "creation_id", "started_at", "ended_at", "creation__minutes_spent")
         )
         moments: dict[Any, list[dt.datetime]] = defaultdict(list)
         for session, at in LiveUpdate.objects.filter(
@@ -105,16 +102,20 @@ class Hobby:
             creation__in=[row[1] for row in sessions]
         ).values_list("creation_id", "occurred_at"):
             moments[creation].append(at)
-        spent = []
-        for session, creation, start, end in sessions:
-            if end is None:
-                continue
-            during = [at for at in moments[session] + moments[creation] if start < at < end]
-            active = sum(
-                (min(b - a, LONGEST_PAUSE) for a, b in pairwise([start, *sorted(during), end])),
-                dt.timedelta(),
+        spent: list[tuple[dt.datetime, float]] = [
+            (
+                start,
+                written or active_minutes(start, end, moments[session] + moments[creation]),
             )
-            spent.append((start, active.total_seconds() / 60))
+            for session, creation, start, end, written in sessions
+            if end is not None
+        ]
+        written_down = self.creations(period).filter(minutes_spent__gt=0, live_session=None)
+        spent += [
+            (at, minutes)
+            for at, minutes in written_down.values_list("published_at", "minutes_spent")
+            if at is not None
+        ]
         return spent
 
     def purchases(self, period: Period) -> list[Purchase]:
@@ -256,7 +257,7 @@ def stats(
     period = Period(start, end, zone)
     before = period.before()
 
-    sessions = hobby.sessions(period)
+    timed = hobby.timed(period)
     purchases = hobby.purchases(period)
     currency = hobby.currency()
     made = list(hobby.creations(period).values_list("published_at", flat=True))
@@ -273,7 +274,7 @@ def stats(
 
     # Anything done counts as being at it: a creation finished, a material used, going live.
     published = [at for at in made if at]
-    moments = [at.astimezone(zone) for at in [*published, *used, *(s[0] for s in sessions)]]
+    moments = [at.astimezone(zone) for at in [*published, *used, *(at for at, _ in timed)]]
     days = Counter(at.date() for at in moments)
     hours = Counter(
         at.hour for at in {at.replace(minute=0, second=0, microsecond=0) for at in moments}
@@ -289,7 +290,7 @@ def stats(
     size = _size((last - first).days + 1)
     minutes_in: dict[dt.date, float] = defaultdict(float)
     spent_in: dict[dt.date, Decimal] = defaultdict(Decimal)
-    for at, minutes in sessions:
+    for at, minutes in timed:
         minutes_in[_bucket(size, period.day(at))] += minutes
     for purchase in spent:
         spent_in[_bucket(size, purchase.day)] += purchase.total
@@ -311,10 +312,10 @@ def stats(
     return {
         "start": first,
         "end": last,
-        "minutes": round(sum(minutes for _, minutes in sessions)),
-        "minutes_before": before and round(sum(m for _, m in hobby.sessions(before))),
-        "sessions": len(sessions),
-        "longest_session": round(max((minutes for _, minutes in sessions), default=0)),
+        "minutes": round(sum(minutes for _, minutes in timed)),
+        "minutes_before": before and round(sum(m for _, m in hobby.timed(before))),
+        "timed": len(timed),
+        "longest": round(max((minutes for _, minutes in timed), default=0)),
         "currency": currency,
         "spent": sum((p.total for p in spent), Decimal()),
         "spent_before": before
@@ -360,7 +361,7 @@ def summary(me: User, module: str | None) -> dict[str, Any]:
     ever = Period(None, None, dt.UTC)
     currency = hobby.currency()
     return {
-        "minutes": round(sum(minutes for _, minutes in hobby.sessions(ever))),
+        "minutes": round(sum(minutes for _, minutes in hobby.timed(ever))),
         "spent": sum((p.total for p in hobby.purchases(ever) if p.currency == currency), Decimal()),
         "currency": currency,
         "creations": hobby.creations(ever).count(),

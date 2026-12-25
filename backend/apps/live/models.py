@@ -7,13 +7,26 @@ materials as usual (those show in the timeline too, from the usage ledger). Fini
 publishes the creation; cancelling ends the session and keeps the draft.
 """
 
+import datetime as dt
 import uuid
+from collections.abc import Iterable
+from itertools import pairwise
 
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
 
 from apps.collection.models import Item
+
+# A session left open overnight isn't a night of making: a pause counts for at most this long.
+LONGEST_PAUSE = dt.timedelta(minutes=30)
+
+
+def active_minutes(start: dt.datetime, end: dt.datetime, moments: Iterable[dt.datetime]) -> float:
+    """The time really spent between two moments, going by when something happened."""
+    during = sorted(at for at in moments if start < at < end)
+    spent = (min(b - a, LONGEST_PAUSE) for a, b in pairwise([start, *during, end]))
+    return sum(spent, dt.timedelta()).total_seconds() / 60
 
 
 class LiveSession(models.Model):
@@ -41,6 +54,16 @@ class LiveSession(models.Model):
     @property
     def is_live(self) -> bool:
         return self.ended_at is None
+
+    def active_minutes(self) -> float:
+        """0 while it's still going."""
+        if self.ended_at is None:
+            return 0
+        moments = [
+            *self.updates.values_list("created_at", flat=True),
+            *self.creation.materials_used.values_list("occurred_at", flat=True),
+        ]
+        return active_minutes(self.started_at, self.ended_at, moments)
 
 
 class LiveUpdate(models.Model):

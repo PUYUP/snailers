@@ -87,6 +87,9 @@ class Item(PublicModel):
     sensitive = models.BooleanField(
         default=False, help_text="Adult or otherwise sensitive: blurred until tapped in the feed."
     )
+    minutes_spent = models.PositiveIntegerField(
+        default=0, help_text="Creations: how long it took, as written down; 0 when it isn't."
+    )
     # Creations: when it was finished and shown (feed order); null while still a draft.
     published_at = models.DateTimeField(null=True, blank=True)
     # Removed from everything public by a moderator (after reports); the owner keeps it.

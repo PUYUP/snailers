@@ -10,6 +10,7 @@ import '../../../theme/app_theme.dart';
 import '../../../ui/responsive.dart';
 import '../../../ui/snail_trail.dart';
 import '../../../ui/washi.dart';
+import '../../stats/stats_words.dart' show spentTime;
 import '../../collection/application/collection_providers.dart' show itemProvider;
 import '../../collection/presentation/collection_widgets.dart' show ItemThumb;
 import '../../collection/presentation/edit_creation_materials.dart' show StickerCard, StickerGrid;
@@ -217,6 +218,8 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
   List<Widget> _about(BuildContext context) {
     final theme = Theme.of(context);
     final author = _item.author;
+    // Only the maker knows, and sees it.
+    final taken = _item.mine ? ref.watch(itemProvider(_item.id)).value?.minutesSpent ?? 0 : 0;
     final shared = [
       if (author.handle case final handle?) '@$handle',
       if (_item.publishedAt case final at?)
@@ -235,6 +238,18 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
               Text('Nothing written down.', style: theme.textTheme.bodySmall)
             else
               Text(_item.description, style: theme.textTheme.bodyLarge),
+            if (taken > 0) ...[
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  const Icon(Icons.timer_outlined, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text('Took ${spentTime(taken)}', style: theme.textTheme.titleSmall),
+                  ),
+                ],
+              ),
+            ],
             if (_item.tags.isNotEmpty) ...[
               const SizedBox(height: 16),
               Wrap(

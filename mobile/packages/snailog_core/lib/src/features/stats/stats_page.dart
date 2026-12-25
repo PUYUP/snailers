@@ -119,7 +119,7 @@ class _StatsPageState extends ConsumerState<StatsPage> {
 }
 
 bool _empty(Stats stats) =>
-    stats.creations == 0 && stats.sessions == 0 && stats.purchases == 0 && stats.activeDays == 0;
+    stats.creations == 0 && stats.timed == 0 && stats.purchases == 0 && stats.activeDays == 0;
 
 /// The periods side by side, none hidden; the last picks any days.
 class _RangeBar extends StatelessWidget {
@@ -132,68 +132,62 @@ class _RangeBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: ShapeDecoration(color: colors.surfaceContainerLow, shape: const StadiumBorder()),
-      child: Row(
-        children: [
-          for (final preset in StatsPreset.values)
-            Expanded(
-              flex: preset == StatsPreset.quarter ? 11 : 10,
-              child: Semantics(
-                button: true,
-                selected: preset == chosen,
-                label: preset == StatsPreset.custom ? 'Pick the days' : preset.label,
-                excludeSemantics: true,
-                onTap: () => onChosen(preset),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  decoration: ShapeDecoration(
-                    color: preset == chosen
-                        ? colors.tertiary
-                        : colors.tertiary.withValues(alpha: 0),
-                    shape: const StadiumBorder(),
-                  ),
-                  child: InkWell(
-                    onTap: () => onChosen(preset),
-                    customBorder: const StadiumBorder(),
-                    child: Container(
-                      height: 42,
-                      alignment: Alignment.center,
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Row(
-                          children: [
-                            if (preset == StatsPreset.custom) ...[
-                              Icon(
-                                Icons.edit_calendar_outlined,
-                                size: 17,
-                                color: preset == chosen ? colors.onTertiary : colors.primary,
-                              ),
-                              const SizedBox(width: 4),
-                            ],
-                            Text(
-                              preset.label,
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                color: preset == chosen
-                                    ? colors.onTertiary
-                                    : preset == StatsPreset.custom
-                                    ? colors.primary
-                                    : colors.onSurfaceVariant,
-                                fontWeight: preset == chosen ? FontWeight.w800 : FontWeight.w600,
-                              ),
+    return Row(
+      children: [
+        for (final preset in StatsPreset.values)
+          Expanded(
+            flex: preset == StatsPreset.quarter ? 11 : 10,
+            child: Semantics(
+              button: true,
+              selected: preset == chosen,
+              label: preset == StatsPreset.custom ? 'Pick the days' : preset.label,
+              excludeSemantics: true,
+              onTap: () => onChosen(preset),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                decoration: ShapeDecoration(
+                  color: preset == chosen ? colors.tertiary : colors.tertiary.withValues(alpha: 0),
+                  shape: const StadiumBorder(),
+                ),
+                child: InkWell(
+                  onTap: () => onChosen(preset),
+                  customBorder: const StadiumBorder(),
+                  child: Container(
+                    height: 38,
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        children: [
+                          if (preset == StatsPreset.custom) ...[
+                            Icon(
+                              Icons.edit_calendar_outlined,
+                              size: 17,
+                              color: preset == chosen ? colors.onTertiary : colors.primary,
                             ),
+                            const SizedBox(width: 4),
                           ],
-                        ),
+                          Text(
+                            preset.label,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              color: preset == chosen
+                                  ? colors.onTertiary
+                                  : preset == StatsPreset.custom
+                                  ? colors.primary
+                                  : colors.onSurfaceVariant,
+                              fontWeight: preset == chosen ? FontWeight.w800 : FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                 ),
               ),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }
@@ -381,12 +375,12 @@ class _Time extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          if (stats.sessions == 0)
+          if (stats.timed == 0)
             Row(
               children: [
                 Expanded(
                   child: Text(
-                    'Go live while you make something, and the minutes add up here.',
+                    'Go live while you make something, or write on a creation how long it took.',
                     style: _quiet(context),
                   ),
                 ),
@@ -398,12 +392,12 @@ class _Time extends StatelessWidget {
             )
           else ...[
             Text(
-              '${stats.sessions} live ${stats.sessions == 1 ? 'session' : 'sessions'}'
-              ' · the longest ${spentTime(stats.longestSession)}',
+              '${stats.timed} timed ${stats.timed == 1 ? 'creation' : 'creations'}'
+              ' · the longest ${spentTime(stats.longest)}',
               style: Theme.of(context).textTheme.titleSmall?.copyWith(color: AppTheme.ink),
             ),
             const SizedBox(height: 2),
-            Text('Counted while live; a pause counts for up to 30 min.', style: _quiet(context)),
+            Text('Measured while live, or as you wrote it down.', style: _quiet(context)),
           ],
         ],
       ),

@@ -35,6 +35,7 @@ export 'collection/models/lot.dart';
 export 'collection/models/lot_create_request.dart';
 export 'collection/models/lot_quantity.dart';
 export 'collection/models/material_input_request.dart';
+export 'collection/models/month_of_use.dart';
 export 'collection/models/paginated_item_event_list.dart';
 export 'collection/models/paginated_item_list.dart';
 export 'collection/models/paginated_usage_list.dart';

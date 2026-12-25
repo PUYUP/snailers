@@ -426,6 +426,41 @@ void main() {
       expect(save, findsNothing);
     });
 
+    testWidgets('the time written down replaces what was measured live', (tester) async {
+      final api = creationApi(() => tuesday({'live_minutes': 81, 'minutes_spent': 0}));
+      when(
+        () => api.collectionItemsPartialUpdate(
+          id: journalId,
+          body: any(named: 'body'),
+        ),
+      ).thenAnswer((_) async => ItemDetail.fromJson(tuesday()));
+      await pump(tester, api, const ItemDetailPage(itemId: journalId));
+      expect(find.textContaining('1 h 21 m measured while you were live'), findsOneWidget);
+      await tester.ensureVisible(find.text('+1 h'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('+1 h'));
+      await tester.pumpAndSettle();
+      expect(find.text('Counts instead of the 1 h 21 m measured live.'), findsOneWidget);
+      expect(find.text('1 change'), findsOneWidget);
+      await tester.tap(find.text('Clear'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 change'), findsNothing);
+
+      await tester.tap(find.text('+1 h'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Save').hitTestable());
+      await tester.pumpAndSettle();
+      final body =
+          verify(
+                () => api.collectionItemsPartialUpdate(
+                  id: journalId,
+                  body: captureAny(named: 'body'),
+                ),
+              ).captured.single
+              as PatchedItemUpdateRequest;
+      expect(body.toJson(), {'minutes_spent': 60});
+    });
+
     testWidgets('leaving with changes asks first', (tester) async {
       final api = creationApi(tuesday);
       await pump(
@@ -1090,6 +1125,12 @@ void main() {
       await pumpRouter(tester, api, const ItemFormPage.create(kind: KindEnum.creation));
       expect(find.text('New creation'), findsOneWidget);
       await tester.enterText(find.byKey(const Key('name')), 'Tuesday night');
+      await tester.enterText(find.byKey(const Key('time-m')), '90');
+      await tester.ensureVisible(find.text('+15 m'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('+15 m'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(TextField, '45'), findsOneWidget); // 1 h 45 m
 
       Future<void> next() async {
         await tester.tap(find.widgetWithText(FilledButton, 'Next'));
@@ -1153,6 +1194,7 @@ void main() {
           verify(() => api.collectionItemsCreate(body: captureAny(named: 'body'))).captured.single
               as ItemCreateRequest;
       expect(body.kind, KindEnum.creation);
+      expect(body.minutesSpent, 105);
       expect(
         [for (final m in body.materials!) (m.material, m.part, m.quantity)],
         [
@@ -1162,6 +1204,40 @@ void main() {
       );
       expect(find.text('detail'), findsOneWidget);
     });
+  });
+
+  testWidgets('an item shows how often it is used, month by month', (tester) async {
+    final api = emptyCollection();
+    when(() => api.collectionItemsRetrieve(id: sheetId))
+        .thenAnswer((_) async => ItemDetail.fromJson(detailJson(sheet, timesUsed: 5)));
+    when(
+      () => api.collectionItemsUseList(
+        id: sheetId,
+        utcOffset: any(named: 'utcOffset'),
+      ),
+    ).thenAnswer(
+      (_) async => [
+        for (final (month, times) in [
+          ('07', 0),
+          ('08', 0),
+          ('09', 0),
+          ('10', 4),
+          ('11', 0),
+          ('12', 2),
+        ])
+          MonthOfUse(month: '2026-$month-01', times: times),
+      ],
+    );
+    await pump(tester, api, const ItemDetailPage(itemId: sheetId));
+    expect(find.text('Used per month'), findsOneWidget);
+    expect(find.text('October 2026, the most'), findsOneWidget);
+    expect(find.text('about 2 times a month'), findsOneWidget); // since October
+    await tester.ensureVisible(find.text('Nov'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(tester.getCenter(find.text('Nov')));
+    await tester.pumpAndSettle();
+    expect(find.text('Not used'), findsOneWidget);
+    expect(find.text('November 2026'), findsOneWidget);
   });
 
   group('history', () {
@@ -1188,6 +1264,8 @@ void main() {
           'lots': <Object>[],
           'photos': <Object>[],
           'times_used': 3,
+          'minutes_spent': 0,
+          'live_minutes': 0,
           'live_session_id': null,
         }),
       );

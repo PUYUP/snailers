@@ -21,6 +21,7 @@ import 'labels.dart';
 import 'paper_fields.dart';
 import 'receipts.dart';
 import 'savable_page.dart';
+import 'time_taken.dart';
 
 /// Where an item is changed, in the steps it was added in. Photos, purchases, designs and a creation's materials are
 /// saved as they change; words (captions too), sharing and the
@@ -41,6 +42,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
   late VisibilityEnum _visibility = widget.item.visibility;
   late bool _sensitive = widget.item.sensitive;
   late bool _archived = widget.item.archived;
+  late int _minutes = widget.item.minutesSpent;
   late final _unit = TextEditingController(text: widget.item.unit);
   late StatusEnum _status = widget.item.status;
   final _captions = CaptionDrafts();
@@ -88,6 +90,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     _visibility != widget.item.visibility,
     _sensitive != widget.item.sensitive,
     _archived != widget.item.archived,
+    _minutes != widget.item.minutesSpent,
   ].where((changed) => changed).length;
 
   int get _changes => _detailChanges + _captions.changed(widget.item).length;
@@ -106,6 +109,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     if (_visibility == before.visibility) _visibility = now.visibility;
     if (_sensitive == before.sensitive) _sensitive = now.sensitive;
     if (_archived == before.archived) _archived = now.archived;
+    if (_minutes == before.minutesSpent) _minutes = now.minutesSpent;
   }
 
   @override
@@ -129,6 +133,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     _visibility = item.visibility;
     _sensitive = item.sensitive;
     _archived = item.archived;
+    _minutes = item.minutesSpent;
   });
 
   Future<void> _save() async {
@@ -160,6 +165,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
             visibility: _visibility == item.visibility ? null : _visibility,
             sensitive: _sensitive == item.sensitive ? null : _sensitive,
             archived: _archived == item.archived ? null : _archived,
+            minutesSpent: _minutes == item.minutesSpent ? null : _minutes,
           ),
         );
       }
@@ -236,6 +242,14 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
       children: switch (step) {
         ItemStep.basics => [
           _words(),
+          if (_creation) ...[
+            const SizedBox(height: 40),
+            TimeTaken(
+              minutes: _minutes,
+              measured: item.liveMinutes,
+              onChanged: (minutes) => setState(() => _minutes = minutes),
+            ),
+          ],
           if (item.kind == KindEnum.consumable) ...[const SizedBox(height: 40), _designs(theme)],
           if (!_creation && item.status != StatusEnum.wanted) ...[
             const SizedBox(height: 40),

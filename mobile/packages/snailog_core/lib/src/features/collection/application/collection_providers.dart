@@ -271,6 +271,13 @@ final materialsProvider = AsyncNotifierProvider.autoDispose
 final historyProvider = AsyncNotifierProvider.autoDispose
     .family<HistoryController, Paged<ItemEvent>, String>(HistoryController.new);
 
+/// How many times an item was used each month; empty if it never was.
+final useByMonthProvider = FutureProvider.autoDispose.family<List<MonthOfUse>, String>(
+  (ref, itemId) => ref
+      .watch(collectionApiProvider)
+      .collectionItemsUseList(id: itemId, utcOffset: DateTime.now().timeZoneOffset.inMinutes),
+);
+
 final tagsProvider = FutureProvider.autoDispose<List<Tag>>(
   (ref) => ref.watch(collectionApiProvider).collectionTagsList(),
 );
@@ -376,6 +383,7 @@ class CollectionActions {
       ..invalidate(itemCountProvider)
       ..invalidate(itemProvider(id))
       ..invalidate(usedInProvider(id))
+      ..invalidate(useByMonthProvider(id))
       ..invalidate(materialsProvider(id))
       ..invalidate(historyProvider(id))
       ..invalidate(tagsProvider);

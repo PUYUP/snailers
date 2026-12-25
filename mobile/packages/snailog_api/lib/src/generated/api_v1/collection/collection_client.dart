@@ -28,6 +28,7 @@ import 'models/item_detail.dart' as models show ItemDetail;
 import 'models/item_part.dart' as models show ItemPart;
 import 'models/lot.dart' as models show Lot;
 import 'models/lot_create_request.dart' as models show LotCreateRequest;
+import 'models/month_of_use.dart' as models show MonthOfUse;
 import 'models/paginated_item_event_list.dart' as models show PaginatedItemEventList;
 import 'models/paginated_item_list.dart' as models show PaginatedItemList;
 import 'models/paginated_usage_list.dart' as models show PaginatedUsageList;
@@ -596,6 +597,53 @@ class CollectionClient {
       cancelToken: cancelToken,
     );
     return models.Photo.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// How often this item was used, month by month
+  ///
+  /// From its first use to now, at least 6 and at most 24 months. Empty if it was never used.
+  Future<List<models.MonthOfUse>> collectionItemsUseList({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// A UUID string identifying this item.
+    required String id,
+
+    /// Minutes ahead of UTC, for whose days these are.
+    int? utcOffset,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/collection/items/" + Uri.encodeComponent(id) + "/use/",
+      options: _options,
+      queryParameters: <String, Object?>{if (utcOffset != null) "utc_offset": utcOffset},
+      cancelToken: cancelToken,
+    );
+    return (response.data as List<Object?>)
+        .map((item) => models.MonthOfUse.fromJson(item as Map<String, Object?>))
+        .toList();
   }
 
   /// Where this item was used

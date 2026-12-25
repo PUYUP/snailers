@@ -22,6 +22,9 @@ class PatchedItemUpdateRequest {
 
     /// Adult or otherwise sensitive: blurred in the feed.
     this.sensitive,
+
+    /// Creations only: how long it took; 0 to leave it open.
+    this.minutesSpent,
     this.name,
 
     /// * `active` - Active
@@ -50,6 +53,7 @@ class PatchedItemUpdateRequest {
         ? (json["tags"] as List<Object?>).map((item) => item as String).toList()
         : null,
     sensitive: json.containsKey("sensitive") ? json["sensitive"] as bool : null,
+    minutesSpent: json.containsKey("minutes_spent") ? json["minutes_spent"] as int : null,
     name: json.containsKey("name") ? json["name"] as String : null,
     status: json.containsKey("status") ? StatusEnum.fromJson(json["status"]) : null,
     archived: json.containsKey("archived") ? json["archived"] as bool : null,
@@ -79,6 +83,9 @@ class PatchedItemUpdateRequest {
   /// Adult or otherwise sensitive: blurred in the feed.
   final bool? sensitive;
 
+  /// Creations only: how long it took; 0 to leave it open.
+  final int? minutesSpent;
+
   final String? name;
 
   /// * `active` - Active
@@ -98,6 +105,7 @@ class PatchedItemUpdateRequest {
     "shared_acquisition_fields",
     "tags",
     "sensitive",
+    "minutes_spent",
     "name",
     "status",
     "archived",
@@ -118,6 +126,7 @@ class PatchedItemUpdateRequest {
           .toList(),
     if (this.tags != null) "tags": this.tags?.map((item) => item).toList(),
     if (this.sensitive != null) "sensitive": this.sensitive,
+    if (this.minutesSpent != null) "minutes_spent": this.minutesSpent,
     if (this.name != null) "name": this.name,
     if (this.status != null) "status": this.status?.toJson(),
     if (this.archived != null) "archived": this.archived,

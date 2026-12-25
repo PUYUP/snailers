@@ -20,8 +20,8 @@ import '../../../ui/responsive.dart';
 /// "4 min", "1 h 12 min".
 String duration(Duration elapsed) {
   final minutes = elapsed.inMinutes;
-  if (minutes < 60) return '${minutes < 1 ? '<1' : minutes} min';
-  return '${minutes ~/ 60} h ${minutes % 60} min';
+  if (minutes < 60) return '${minutes < 1 ? '<1' : minutes} m';
+  return '${minutes ~/ 60} h ${minutes % 60} m';
 }
 
 /// People making something right now (or recently), and the way to go live.

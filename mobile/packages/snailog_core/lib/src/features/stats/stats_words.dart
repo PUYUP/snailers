@@ -7,7 +7,7 @@ import 'stats_providers.dart';
 
 /// Words for the numbers, on the page and on the picture to share.
 
-String spentTime(int minutes) => minutes == 0 ? '0 min' : duration(Duration(minutes: minutes));
+String spentTime(int minutes) => minutes == 0 ? '0 m' : duration(Duration(minutes: minutes));
 
 String money(Stats stats, String? amount) => formatPrice(amount, stats.currency);
 

@@ -5,6 +5,7 @@ import datetime as dt
 import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.collection.models import Item
@@ -67,7 +68,70 @@ def test_time_is_what_was_really_spent(ana):
     # Left open overnight: 10 minutes, then a pause that counts for 30.
     session(page(ana, "Night", "2026-03-03T10:00:00Z"), "2026-03-03T22:00:00+00:00", 10, 600)
     stats = call(ana, "get", STATS)
-    assert (stats["minutes"], stats["sessions"], stats["longest_session"]) == (85, 2, 45)
+    assert (stats["minutes"], stats["timed"], stats["longest"]) == (85, 2, 45)
+
+
+def test_time_written_down_counts_and_wins_over_what_was_measured(ana):
+    plain = page(ana, "Plain", "2026-03-02T10:00:00Z", minutes_spent=90)
+    assert (plain["minutes_spent"], plain["live_minutes"]) == (90, 0)
+    live = page(ana, "Live", "2026-04-02T10:00:00Z")
+    session(live, "2026-04-02T09:00:00+00:00", 20)
+    url = f"{COLLECTION}/items/{live['id']}/"
+    assert call(ana, "get", url)["live_minutes"] == 20
+    assert call(ana, "get", STATS)["minutes"] == 110
+
+    call(ana, "patch", url, {"minutes_spent": 45})
+    stats = call(ana, "get", STATS)
+    assert (stats["minutes"], stats["timed"], stats["longest"]) == (135, 2, 90)
+    assert call(ana, "get", f"{STATS}?start=2026-04-01&end=2026-04-30")["minutes"] == 45
+    [event] = [e for e in call(ana, "get", f"{url}history/")["results"] if e["type"] == "updated"]
+    assert event["payload"]["changes"] == {"minutes_spent": {"old": 0, "new": 45}}
+
+    call(ana, "patch", url, {"minutes_spent": 0})  # back to what was measured
+    assert call(ana, "get", STATS)["minutes"] == 110
+
+
+def test_only_creations_take_time(ana):
+    data = {"kind": "durable", "name": "Pen", "minutes_spent": 5}
+    call(ana, "post", f"{COLLECTION}/items/", data, 400)
+    pen = item(ana, "durable", "Pen")
+    call(ana, "patch", f"{COLLECTION}/items/{pen['id']}/", {"minutes_spent": 5}, 400)
+    made = page(ana, "Page", "2026-03-02T10:00:00Z")
+    call(ana, "patch", f"{COLLECTION}/items/{made['id']}/", {"minutes_spent": -1}, 400)
+
+
+def test_how_often_an_item_is_used_each_month(ana):
+    washi = item(ana, "consumable", "Washi")
+    buy(ana, washi, "2026-01-01", "100", units=50)
+    url = f"{COLLECTION}/items/{washi['id']}/use/"
+    assert call(ana, "get", url) == []
+
+    now = timezone.now()
+    made = page(ana, "Page", now.isoformat())
+    for _ in range(2):
+        use(ana, made, washi, now.isoformat(), 1)
+    back = use(ana, made, washi, now.isoformat(), 1)
+    call(ana, "post", f"{COLLECTION}/usages/{back['id']}/reverse/", {})
+    months = call(ana, "get", url)
+    assert [m["times"] for m in months] == [0, 0, 0, 0, 0, 2]
+    assert months[-1]["month"] == now.date().replace(day=1).isoformat()
+
+    long_ago = now - dt.timedelta(days=5 * 365)
+    use(ana, made, washi, long_ago.isoformat(), 1)
+    assert len(call(ana, "get", url)) == 24
+    budi = client_for("budi@example.com", "budi")
+    call(budi, "get", url, status=404)
+
+
+def test_months_are_the_persons_own(ana):
+    pen = item(ana, "durable", "Pen")
+    # The last evening of the month in UTC is the next month in Jakarta.
+    first = timezone.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    at = (first - dt.timedelta(hours=2)).isoformat()
+    use(ana, page(ana, "Page", at), pen, at, None)
+    url = f"{COLLECTION}/items/{pen['id']}/use/"
+    assert [m["times"] for m in call(ana, "get", url)][-2:] == [1, 0]
+    assert [m["times"] for m in call(ana, "get", f"{url}?utc_offset=420")][-1] == 1
 
 
 def test_money_by_shop_and_what_a_creation_costs(ana):

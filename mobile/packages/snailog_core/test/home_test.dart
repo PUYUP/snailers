@@ -236,7 +236,7 @@ void main() {
 
   testWidgets('home sums up the stats, and opens them', (tester) async {
     await pumpHome(tester, journalApp);
-    expect(find.text('9 h 40 min'), findsOneWidget);
+    expect(find.text('9 h 40 m'), findsOneWidget);
     expect(find.text('IDR 2,670,500'), findsOneWidget);
     await tester.tap(find.text('My stats'));
     await tester.pumpAndSettle();

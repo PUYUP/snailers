@@ -323,7 +323,7 @@ void main() {
     );
     await pump(tester, fakeFeed(), const FeedTab(), activity: activity);
     final label = tester.getRect(find.text('Made live'));
-    final took = tester.getRect(find.text('1 h 20 min'));
+    final took = tester.getRect(find.text('1 h 20 m'));
     expect(took.left, greaterThan(label.left + 150));
     expect(took.center.dy, closeTo(label.center.dy, 1));
 

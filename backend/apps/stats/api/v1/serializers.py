@@ -2,19 +2,12 @@ from typing import Any
 
 from rest_framework import serializers
 
-from apps.collection.api.v1.serializers import ItemRefSerializer
+from apps.collection.api.v1.serializers import ItemRefSerializer, UtcOffsetSerializer
 
 
-class StatsQuerySerializer(serializers.Serializer[Any]):
+class StatsQuerySerializer(UtcOffsetSerializer):
     start = serializers.DateField(required=False, help_text="First day. Default: the beginning.")
     end = serializers.DateField(required=False, help_text="Last day, included. Default: today.")
-    utc_offset = serializers.IntegerField(
-        required=False,
-        default=0,
-        min_value=-14 * 60,
-        max_value=14 * 60,
-        help_text="Minutes ahead of UTC, for whose days these are.",
-    )
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         start, end = attrs.get("start"), attrs.get("end")
@@ -65,11 +58,12 @@ class StatsSerializer(serializers.Serializer[Any]):
     start = serializers.DateField()
     end = serializers.DateField()
     minutes = serializers.IntegerField(
-        help_text="Spent in live sessions; a pause counts for at most 30 minutes."
+        help_text="Spent making: as written on a creation, or else measured in its live "
+        "session, where a pause counts for at most 30 minutes."
     )
     minutes_before = serializers.IntegerField(allow_null=True)
-    sessions = serializers.IntegerField()
-    longest_session = serializers.IntegerField(help_text="Minutes.")
+    timed = serializers.IntegerField(help_text="How many creations those minutes are from.")
+    longest = serializers.IntegerField(help_text="Minutes in the one that took the longest.")
     currency = serializers.CharField(allow_blank=True, help_text="The one mostly paid in.")
     spent = serializers.DecimalField(
         max_digits=20, decimal_places=2, help_text="In `currency`, on materials and tools."

@@ -15,13 +15,15 @@ class Stats {
     required this.start,
     required this.end,
 
-    /// Spent in live sessions; a pause counts for at most 30 minutes.
+    /// Spent making: as written on a creation, or else measured in its live session, where a pause counts for at most 30 minutes.
     required this.minutes,
     required this.minutesBefore,
-    required this.sessions,
 
-    /// Minutes.
-    required this.longestSession,
+    /// How many creations those minutes are from.
+    required this.timed,
+
+    /// Minutes in the one that took the longest.
+    required this.longest,
 
     /// The one mostly paid in.
     required this.currency,
@@ -96,8 +98,8 @@ class Stats {
       end: json["end"] as String,
       minutes: json["minutes"] as int,
       minutesBefore: json["minutes_before"] as int?,
-      sessions: json["sessions"] as int,
-      longestSession: json["longest_session"] as int,
+      timed: json["timed"] as int,
+      longest: json["longest"] as int,
       currency: json["currency"] as String,
       spent: json["spent"] as String,
       spentBefore: json["spent_before"] as String?,
@@ -147,15 +149,16 @@ class Stats {
 
   final String end;
 
-  /// Spent in live sessions; a pause counts for at most 30 minutes.
+  /// Spent making: as written on a creation, or else measured in its live session, where a pause counts for at most 30 minutes.
   final int minutes;
 
   final int? minutesBefore;
 
-  final int sessions;
+  /// How many creations those minutes are from.
+  final int timed;
 
-  /// Minutes.
-  final int longestSession;
+  /// Minutes in the one that took the longest.
+  final int longest;
 
   /// The one mostly paid in.
   final String currency;
@@ -223,8 +226,8 @@ class Stats {
     "end",
     "minutes",
     "minutes_before",
-    "sessions",
-    "longest_session",
+    "timed",
+    "longest",
     "currency",
     "spent",
     "spent_before",
@@ -258,8 +261,8 @@ class Stats {
     "end": this.end,
     "minutes": this.minutes,
     "minutes_before": this.minutesBefore,
-    "sessions": this.sessions,
-    "longest_session": this.longestSession,
+    "timed": this.timed,
+    "longest": this.longest,
     "currency": this.currency,
     "spent": this.spent,
     "spent_before": this.spentBefore,

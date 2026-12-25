@@ -27,6 +27,9 @@ class ItemCreateRequest {
     /// Adult or otherwise sensitive: blurred in the feed.
     this.sensitive,
 
+    /// Creations only: how long it took; 0 to leave it open.
+    this.minutesSpent,
+
     /// Client-generated UUIDv7 (optional).
     this.id,
 
@@ -78,6 +81,7 @@ class ItemCreateRequest {
         ? (json["tags"] as List<Object?>).map((item) => item as String).toList()
         : null,
     sensitive: json.containsKey("sensitive") ? json["sensitive"] as bool : null,
+    minutesSpent: json.containsKey("minutes_spent") ? json["minutes_spent"] as int : null,
     id: json.containsKey("id") ? json["id"] as String : null,
     module: json.containsKey("module")
         ? ModuleEnum.fromJson(json["module"])
@@ -121,6 +125,9 @@ class ItemCreateRequest {
   /// Adult or otherwise sensitive: blurred in the feed.
   final bool? sensitive;
 
+  /// Creations only: how long it took; 0 to leave it open.
+  final int? minutesSpent;
+
   /// Client-generated UUIDv7 (optional).
   final String? id;
 
@@ -163,6 +170,7 @@ class ItemCreateRequest {
     "shared_acquisition_fields",
     "tags",
     "sensitive",
+    "minutes_spent",
     "id",
     "module",
     "kind",
@@ -187,6 +195,7 @@ class ItemCreateRequest {
           .toList(),
     if (this.tags != null) "tags": this.tags?.map((item) => item).toList(),
     if (this.sensitive != null) "sensitive": this.sensitive,
+    if (this.minutesSpent != null) "minutes_spent": this.minutesSpent,
     if (this.id != null) "id": this.id,
     "module": this.module.toJson(),
     "kind": this.kind.toJson(),

@@ -22,6 +22,7 @@ import 'labels.dart';
 import 'material_picker.dart';
 import 'paper_fields.dart';
 import 'purchase_fields.dart';
+import 'time_taken.dart';
 import 'savable_page.dart';
 
 typedef _NewPhoto = ({XFile file, Uint8List bytes});
@@ -76,6 +77,7 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
   bool _forward = true;
   bool _withPurchase = true;
   bool _sensitive = false;
+  int _minutes = 0;
   bool _nameMissing = false;
   bool _busy = false;
 
@@ -87,6 +89,7 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
       _name.text.trim().isNotEmpty ||
       _notes.text.trim().isNotEmpty ||
       _photos.isNotEmpty ||
+      _minutes > 0 ||
       _usages.isNotEmpty;
 
   @override
@@ -178,6 +181,7 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
           tags: _tags,
           visibility: _visibility,
           sensitive: _creation ? _sensitive : null,
+          minutesSpent: _minutes == 0 ? null : _minutes,
           materials: _usages.isEmpty ? null : [for (final draft in _usages) draft.toRequest()],
           parts: _designs.isEmpty
               ? null
@@ -459,6 +463,10 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
         ],
       ),
     ),
+    if (_creation) ...[
+      const SizedBox(height: 40),
+      TimeTaken(minutes: _minutes, onChanged: (minutes) => setState(() => _minutes = minutes)),
+    ],
     // Only materials come in designs (a sheet of several stickers); a tool is one thing.
     if (!_tool && !_creation) ...[const SizedBox(height: 40), _designSheet(theme)],
   ];

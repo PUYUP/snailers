@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../theme/app_theme.dart';
+import '../../stats/stats_words.dart' show spentTime;
 
 /// Words for the API's enums and ledger events. Unknown values (from a newer server)
 /// fall back to their raw text instead of crashing.
@@ -243,6 +244,8 @@ String _describeChanges(Object? changes) {
       'visibility' => 'Now ${VisibilityEnum.fromJson(value).label.toLowerCase()}',
       'shared_acquisition_fields' => 'Shared purchase details: ${_list(value)}',
       'description' => 'Description changed',
+      'minutes_spent' =>
+        value == 0 ? 'Time taken cleared' : 'Took ${spentTime((value as num).toInt())}',
       'unit' => 'Unit changed to “$value”',
       _ => '${'$field'.replaceAll('_', ' ')} changed',
     });

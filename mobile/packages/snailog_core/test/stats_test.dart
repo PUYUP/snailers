@@ -34,8 +34,8 @@ Map<String, Object?> statsJson([Map<String, Object?> extra = const {}]) => {
   'end': '2026-12-25',
   'minutes': 580,
   'minutes_before': null,
-  'sessions': 8,
-  'longest_session': 101,
+  'timed': 8,
+  'longest': 101,
   'currency': 'IDR',
   'spent': '2670500.00',
   'spent_before': null,
@@ -76,7 +76,7 @@ Map<String, Object?> statsJson([Map<String, Object?> extra = const {}]) => {
 
 final nothing = statsJson({
   'minutes': 0,
-  'sessions': 0,
+  'timed': 0,
   'purchases': 0,
   'spent': '0.00',
   'shops': <Object>[],
@@ -141,7 +141,7 @@ void main() {
     await pump(tester);
     expect(asked, [(null, null)]);
     for (final text in [
-      '9 h 40 min',
+      '9 h 40 m',
       '49',
       'IDR 2,670,500',
       'Film',
@@ -168,7 +168,7 @@ void main() {
   testWidgets('a column tells its value, of the measure they chose', (tester) async {
     answer((_) => statsJson());
     await pump(tester);
-    expect(find.text('4 h 12 min'), findsOneWidget);
+    expect(find.text('4 h 12 m'), findsOneWidget);
     await tester.tap(find.text('Money'));
     await tester.pumpAndSettle();
     expect(find.text('IDR 218,000'), findsOneWidget);

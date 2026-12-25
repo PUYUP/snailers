@@ -7,13 +7,17 @@ Kedua hari ikut dihitung. `utc_offset` (menit) menentukan hari dan jam milik sia
 
 | Angka | Cara menghitung |
 |---|---|
-| Waktu | hanya dari sesi live yang sudah berakhir (juga yang dibatalkan). Jeda antara dua kejadian (foto, catatan, bahan dipakai) dihitung paling lama 30 menit, jadi live yang lupa ditutup semalaman tidak jadi 10 jam |
+| Waktu | per karya: yang ditulis user (`Item.minutes_spent`, "How long did it take?" di tambah / edit creation), atau kalau kosong yang terukur di sesi live-nya yang sudah berakhir (juga yang dibatalkan). Di live, jeda antara dua kejadian (foto, catatan, bahan dipakai) dihitung paling lama 30 menit, jadi live yang lupa ditutup semalaman tidak jadi 10 jam |
 | Uang | pembelian yang ada harganya, pada tanggal belinya (atau tanggal dicatat). Mata uang yang paling sering dipakai jadi yang utama; yang lain disebut terpisah, tidak dikonversi |
 | Biaya per karya | nilai bahan yang terpakai (bagian dari harga pembeliannya), dirata-rata per karya yang punya bahan berharga |
 | Favorit | dipakai di karya terbanyak; pemakaian yang ditarik kembali tidak dihitung |
 | Hari aktif, minggu berturut-turut, jam, kalender | karya terbit, bahan dipakai, atau mulai live |
 | Dibanding sebelumnya (`*_before`) | rentang sama panjang tepat sebelumnya; null untuk sepanjang waktu |
 | Belum pernah dipakai | bahan yang masih ada sekarang, tidak tergantung rentang |
+
+**Per bahan / tool**: `GET /api/v1/collection/items/:id/use/` (`?utc_offset=`) — berapa kali dipakai per
+bulan, dari pemakaian pertama sampai sekarang (6–24 bulan), kosong kalau belum pernah. Grafiknya di
+Overview halaman detail material dan tool.
 
 Kolom grafik per hari (≤ 31 hari), minggu (≤ 120), bulan (≤ 3 tahun), lalu tahun.
 

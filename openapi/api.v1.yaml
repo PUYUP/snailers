@@ -442,6 +442,41 @@ paths:
               schema:
                 $ref: '#/components/schemas/Photo'
           description: ''
+  /api/v1/collection/items/{id}/use/:
+    get:
+      operationId: collection_items_use_list
+      description: From its first use to now, at least 6 and at most 24 months. Empty
+        if it was never used.
+      summary: How often this item was used, month by month
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this item.
+        required: true
+      - in: query
+        name: utc_offset
+        schema:
+          type: integer
+          maximum: 840
+          minimum: -840
+          default: 0
+        description: Minutes ahead of UTC, for whose days these are.
+      tags:
+      - collection
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MonthOfUse'
+          description: ''
   /api/v1/collection/items/{id}/used-in/:
     get:
       operationId: collection_items_used_in_list
@@ -2237,6 +2272,11 @@ components:
         sensitive:
           type: boolean
           description: 'Adult or otherwise sensitive: blurred in the feed.'
+        minutes_spent:
+          type: integer
+          maximum: 60000
+          minimum: 0
+          description: 'Creations only: how long it took; 0 to leave it open.'
         id:
           type: string
           format: uuid
@@ -2363,6 +2403,15 @@ components:
         times_used:
           type: integer
           description: Usages in creations, not counting undone.
+        minutes_spent:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: 'Creations: how long it took, as written down; 0 when it isn''t.'
+        live_minutes:
+          type: integer
+          description: Minutes measured in its live session, once that ended; else
+            0.
         live_session_id:
           type: string
           format: uuid
@@ -2376,8 +2425,10 @@ components:
       - description
       - id
       - kind
+      - live_minutes
       - live_session_id
       - lots
+      - minutes_spent
       - module
       - name
       - parts
@@ -2825,6 +2876,19 @@ components:
       required:
       - currency
       - total
+    MonthOfUse:
+      type: object
+      properties:
+        month:
+          type: string
+          format: date
+          description: Its first day.
+        times:
+          type: integer
+          description: Usages in creations, not counting undone.
+      required:
+      - month
+      - times
     Notification:
       type: object
       description: 'Flat on purpose: who did it and what it''s about may both be missing.'
@@ -3072,6 +3136,11 @@ components:
         sensitive:
           type: boolean
           description: 'Adult or otherwise sensitive: blurred in the feed.'
+        minutes_spent:
+          type: integer
+          maximum: 60000
+          minimum: 0
+          description: 'Creations only: how long it took; 0 to leave it open.'
         name:
           type: string
           minLength: 1
@@ -3487,15 +3556,17 @@ components:
           format: date
         minutes:
           type: integer
-          description: Spent in live sessions; a pause counts for at most 30 minutes.
+          description: 'Spent making: as written on a creation, or else measured in
+            its live session, where a pause counts for at most 30 minutes.'
         minutes_before:
           type: integer
           nullable: true
-        sessions:
+        timed:
           type: integer
-        longest_session:
+          description: How many creations those minutes are from.
+        longest:
           type: integer
-          description: Minutes.
+          description: Minutes in the one that took the longest.
         currency:
           type: string
           description: The one mostly paid in.
@@ -3595,18 +3666,18 @@ components:
       - end
       - hours
       - likes
-      - longest_session
+      - longest
       - materials
       - minutes
       - minutes_before
       - purchases
-      - sessions
       - shops
       - spent
       - spent_before
       - spent_other
       - start
       - tags
+      - timed
       - tools
       - waiting
       - waiting_count

@@ -337,18 +337,22 @@ class _StampCalendarState extends State<StampCalendar> {
 
 /// A clock whose hands run up to the time spent.
 class SpentClock extends StatelessWidget {
-  const SpentClock({required this.minutes, this.size = 108, super.key});
+  const SpentClock({
+    required this.minutes,
+    this.size = 108,
+    this.duration = const Duration(milliseconds: 1400),
+    super.key,
+  });
 
   final int minutes;
   final double size;
+  final Duration duration;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: minutes.toDouble()),
-      duration: MediaQuery.disableAnimationsOf(context)
-          ? Duration.zero
-          : const Duration(milliseconds: 1400),
+      duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration,
       curve: Curves.easeOutCubic,
       builder: (_, minutes, _) =>
           CustomPaint(size: Size.square(size), painter: _ClockPainter(minutes)),

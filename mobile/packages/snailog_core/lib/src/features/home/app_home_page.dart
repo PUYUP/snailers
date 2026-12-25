@@ -419,7 +419,7 @@ class _StatsPaper extends StatelessWidget {
                 AppTheme.butter,
                 Icons.timer_outlined,
                 stats == null ? null : spentTime(stats.minutes),
-                'spent live',
+                'of making',
               ),
               number(
                 AppTheme.sage,

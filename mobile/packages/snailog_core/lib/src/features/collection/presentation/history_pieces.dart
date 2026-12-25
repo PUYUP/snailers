@@ -8,6 +8,7 @@ import '../../../routing/router.dart' show Routes;
 import '../../../theme/app_theme.dart';
 import '../../../ui/washi.dart';
 import 'collection_widgets.dart';
+import '../../stats/stats_words.dart' show spentTime;
 import 'labels.dart';
 
 /// What a moment in an item's history is about.
@@ -844,6 +845,7 @@ class _ChangedState extends State<_Changed> {
     'visibility' => 'Who can see it',
     'shared_acquisition_fields' => 'Shared purchase details',
     'unit_price' => 'Price each',
+    'minutes_spent' => 'Time taken',
     'acquired_on' => 'Date',
     'place' => 'Shop',
     'place_url' => 'Shop link',
@@ -862,6 +864,8 @@ class _ChangedState extends State<_Changed> {
     ].join(field == 'tags' ? ' ' : ', '),
     _ when field == 'status' => StatusEnum.fromJson(value).label,
     _ when field == 'visibility' => VisibilityEnum.fromJson(value).label,
+    final num minutes when field == 'minutes_spent' =>
+      minutes == 0 ? '' : spentTime(minutes.toInt()),
     _ when field == 'unit_price' => formatPrice('$value', ''),
     true => 'Yes',
     false => 'No',

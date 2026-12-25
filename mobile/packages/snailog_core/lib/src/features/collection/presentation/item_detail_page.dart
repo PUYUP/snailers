@@ -12,6 +12,7 @@ import '../../../theme/app_theme.dart';
 import '../../../ui/snail.dart';
 import '../../../ui/snail_trail.dart';
 import '../../../ui/washi.dart';
+import 'use_by_month.dart';
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
 import 'edit_item_page.dart';
@@ -86,6 +87,7 @@ class _ItemViewState extends ConsumerState<_ItemView> {
     final id = widget.item.id;
     ref
       ..invalidate(usedInProvider(id))
+      ..invalidate(useByMonthProvider(id))
       ..invalidate(itemProvider(id));
     await ref.read(itemProvider(id).future);
   }
@@ -224,6 +226,7 @@ class _ItemViewState extends ConsumerState<_ItemView> {
         )
       else
         _Stock(item: item),
+      if (!wanted) UseByMonth(itemId: item.id),
       if (item.description.isNotEmpty) ...[
         const SizedBox(height: 40),
         TapedSheet(
