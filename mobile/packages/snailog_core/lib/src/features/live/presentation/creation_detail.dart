@@ -94,8 +94,7 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
         trailing: item.mine ? null : FeedItemMenu(item: item),
       ),
       bottomNavigationBar: _reactions(context),
-      body: CustomPaint(
-        painter: const PaperPrintPainter(PaperPrint.dots),
+      body: DottedPage(
         child: SizedBox.expand(
           child: RefreshIndicator(
             onRefresh: _refresh,

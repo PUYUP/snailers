@@ -299,7 +299,7 @@ class _HangingLabelState extends State<HangingLabel> with SingleTickerProviderSt
         child: CustomPaint(
           foregroundPainter: const _LabelEdge(),
           child: ColoredBox(
-            color: widget.kind.tint,
+            color: AppTheme.lit(context, widget.kind.tint),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 42, 16, 16),
               child: Row(

@@ -33,3 +33,10 @@ dan client Dart **di-generate** dari file itu, bukan ditulis tangan.
 
 Lihat juga: [api-contract.md](api-contract.md) untuk alur `openapi/` → client Dart, dan
 [deployment.md](deployment.md) untuk isi `backend/deploy/`.
+
+## Tampilan terang dan gelap
+
+Tema ada di `snailog_core/lib/src/theme/`. Pilihannya (Automatic, Light, Dark) di halaman Account,
+disimpan di perangkat (`theme_mode.dart`, `preferencesProvider`) dan dibaca sebelum frame pertama
+oleh `runSnailog`. Kertas berwarna pastel tetap terang di tema gelap, sedikit diredupkan dengan
+`AppTheme.lit`, dan isinya dibungkus `Theme(data: AppTheme.light())` supaya tulisannya tetap gelap.

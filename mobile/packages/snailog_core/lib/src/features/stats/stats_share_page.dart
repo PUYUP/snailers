@@ -291,8 +291,7 @@ class _Picture extends StatelessWidget {
             size: size,
             child: ColoredBox(
               color: paper,
-              child: CustomPaint(
-                painter: const PaperPrintPainter(PaperPrint.dots),
+              child: DottedPage(
                 child: Stack(
                   children: [
                     Positioned(

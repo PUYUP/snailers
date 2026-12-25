@@ -61,8 +61,7 @@ class _TimeTakenState extends State<TimeTaken> {
     widget.onChanged(kept);
   }
 
-  Widget _number(String unit, String label, TextEditingController controller) {
-    final theme = Theme.of(context);
+  Widget _number(ThemeData theme, String unit, String label, TextEditingController controller) {
     return Expanded(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -138,9 +137,9 @@ class _TimeTakenState extends State<TimeTaken> {
                   Expanded(
                     child: Row(
                       children: [
-                        _number('h', 'Hours', _hours),
+                        _number(theme, 'h', 'Hours', _hours),
                         const SizedBox(width: 12),
-                        _number('m', 'Minutes', _minutes),
+                        _number(theme, 'm', 'Minutes', _minutes),
                       ],
                     ),
                   ),

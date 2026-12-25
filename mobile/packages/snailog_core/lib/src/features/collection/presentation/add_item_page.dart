@@ -250,8 +250,7 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
               widget.wishlist ? 'Add to wishlist' : 'New ${widget.kind.label.toLowerCase()}',
             ),
           ),
-          body: CustomPaint(
-            painter: const PaperPrintPainter(PaperPrint.dots),
+          body: DottedPage(
             child: SizedBox.expand(
               child: Form(key: _formKey, child: _body(context)),
             ),

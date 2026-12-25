@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_theme.dart';
+
 /// What's printed on a strip of washi tape.
 enum WashiPattern { stripes, dots, gingham, hearts, zigzag }
 
@@ -223,7 +225,7 @@ class _TapedPaperState extends State<TapedPaper> {
                     ],
                   ),
                   child: Material(
-                    color: widget.color,
+                    color: AppTheme.lit(context, widget.color),
                     borderRadius: radius,
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
@@ -261,18 +263,19 @@ class _TapedPaperState extends State<TapedPaper> {
 
 /// Draws a [PaperPrint], on a sheet of paper or behind a whole page.
 class PaperPrintPainter extends CustomPainter {
-  const PaperPrintPainter(this.print);
+  const PaperPrintPainter(this.print, {this.ink = const Color(0xFF2B211B)});
 
   final PaperPrint print;
+  final Color ink;
 
   @override
   void paint(Canvas canvas, Size size) {
     const step = 16.0;
-    final ink = Paint()
-      ..color = const Color(0x122B211B)
+    final line = Paint()
+      ..color = ink.withValues(alpha: 0.07)
       ..strokeWidth = 1;
     if (print == PaperPrint.dots) {
-      final dot = Paint()..color = const Color(0x242B211B);
+      final dot = Paint()..color = ink.withValues(alpha: 0.14);
       for (var y = step / 2; y < size.height; y += step) {
         for (var x = step / 2; x < size.width; x += step) {
           canvas.drawCircle(Offset(x, y), 1, dot);
@@ -281,18 +284,31 @@ class PaperPrintPainter extends CustomPainter {
     }
     if (print case PaperPrint.lines || PaperPrint.grid) {
       for (var y = step; y < size.height; y += step) {
-        canvas.drawLine(Offset(0, y), Offset(size.width, y), ink);
+        canvas.drawLine(Offset(0, y), Offset(size.width, y), line);
       }
     }
     if (print == PaperPrint.grid) {
       for (var x = step; x < size.width; x += step) {
-        canvas.drawLine(Offset(x, 0), Offset(x, size.height), ink);
+        canvas.drawLine(Offset(x, 0), Offset(x, size.height), line);
       }
     }
   }
 
   @override
-  bool shouldRepaint(PaperPrintPainter old) => old.print != print;
+  bool shouldRepaint(PaperPrintPainter old) => old.print != print || old.ink != ink;
+}
+
+/// A page of dotted paper, as in a journal, dark paper in the dark theme.
+class DottedPage extends StatelessWidget {
+  const DottedPage({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: PaperPrintPainter(PaperPrint.dots, ink: Theme.of(context).colorScheme.onSurface),
+    child: child,
+  );
 }
 
 /// A sheet of paper that's written on rather than pressed: straight, with a strip of tape.
@@ -324,7 +340,10 @@ class TapedSheet extends StatelessWidget {
         width: double.infinity,
         padding: padding,
         decoration: BoxDecoration(
-          color: color ?? Theme.of(context).colorScheme.surfaceContainerLow,
+          color: switch (color) {
+            final color? => AppTheme.lit(context, color),
+            null => Theme.of(context).colorScheme.surfaceContainerLow,
+          },
           borderRadius: BorderRadius.circular(18),
           boxShadow: paperShadow,
         ),

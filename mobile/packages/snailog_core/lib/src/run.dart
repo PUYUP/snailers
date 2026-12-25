@@ -1,0 +1,23 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'app.dart';
+import 'core/storage/preferences.dart';
+import 'features/modules/hobbies.dart';
+
+/// Starts a hobby's app, with what this device remembers already read: no flash of the
+/// other theme.
+Future<void> runSnailog(Hobby hobby) async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final preferences = await SharedPreferences.getInstance();
+  runApp(
+    ProviderScope(
+      overrides: [
+        hobbyProvider.overrideWithValue(hobby),
+        preferencesProvider.overrideWithValue(preferences),
+      ],
+      child: const SnailogApp(),
+    ),
+  );
+}

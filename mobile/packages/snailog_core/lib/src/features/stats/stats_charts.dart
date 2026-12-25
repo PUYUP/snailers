@@ -225,12 +225,18 @@ class _StampCalendarState extends State<StampCalendar> {
   static const _cell = 17.0;
   static const _step = _cell + 4;
 
-  /// One hue, light to dark.
-  static const _steps = [
+  /// One hue, the most the furthest from the paper: dark on light, bright on dark.
+  static const _onLight = [
     Color(0xFFFFDF9E),
     Color(0xFFF9B94F),
     Color(0xFFE88A1A),
     Color(0xFFB45F0A),
+  ];
+  static const _onDark = [
+    Color(0xFF7A4712),
+    Color(0xFFB86A17),
+    Color(0xFFF09A2B),
+    Color(0xFFFFD98C),
   ];
 
   DateTime? _picked;
@@ -246,9 +252,10 @@ class _StampCalendarState extends State<StampCalendar> {
     final counts = {for (final day in widget.stats.days) day.date: day.count};
     int on(DateTime day) => counts[day.toIso8601String().substring(0, 10)] ?? 0;
     final most = counts.values.fold(1, math.max);
+    final steps = theme.brightness == Brightness.dark ? _onDark : _onLight;
     Color colorOf(int count) => count == 0
         ? colors.outline.withValues(alpha: 0.45)
-        : _steps[math.min(3, ((count / most) * 4).ceil() - 1)];
+        : steps[math.min(3, ((count / most) * 4).ceil() - 1)];
 
     final start = DateTime.parse('${widget.stats.start}T00:00:00Z');
     final end = DateTime.parse('${widget.stats.end}T00:00:00Z');
@@ -351,7 +358,7 @@ class _StampCalendarState extends State<StampCalendar> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text('less ', style: theme.textTheme.labelSmall),
-                  for (final color in _steps)
+                  for (final color in steps)
                     Container(
                       width: 12,
                       height: 12,

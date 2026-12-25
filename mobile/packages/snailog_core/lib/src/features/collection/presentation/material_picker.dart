@@ -153,8 +153,7 @@ class PickMaterialPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Add material or tool')),
-      body: CustomPaint(
-        painter: const PaperPrintPainter(PaperPrint.dots),
+      body: DottedPage(
         child: MaterialPickerList(
           excludeId: excludeId,
           module: module,

@@ -129,8 +129,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _follow());
     return Scaffold(
       appBar: itemBar(context, title: 'History'),
-      body: CustomPaint(
-        painter: const PaperPrintPainter(PaperPrint.dots),
+      body: DottedPage(
         child: RefreshIndicator(
           onRefresh: () => ref.refresh(historyProvider(widget.itemId).future),
           child: AsyncSection(

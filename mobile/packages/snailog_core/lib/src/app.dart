@@ -9,6 +9,7 @@ import 'features/modules/presentation/module_scope.dart';
 import 'features/notifications/application/push_service.dart';
 import 'routing/router.dart';
 import 'theme/app_theme.dart';
+import 'theme/theme_mode.dart';
 
 /// A snailog app. Its hobby comes from [hobbyProvider], which each app overrides.
 class SnailogApp extends ConsumerStatefulWidget {
@@ -37,6 +38,7 @@ class _SnailogAppState extends ConsumerState<SnailogApp> {
       debugShowCheckedModeBanner: !AppConfig.isProduction,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
+      themeMode: ref.watch(themeModeProvider),
       routerConfig: ref.watch(routerProvider),
       // Every page knows the app's hobby: lists, names and new items follow it.
       // The phone's own bars take the colour of the page, also where there's no top bar.

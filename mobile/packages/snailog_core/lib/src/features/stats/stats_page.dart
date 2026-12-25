@@ -204,8 +204,7 @@ class _Sheets extends ConsumerWidget {
     final hobby = ref.watch(hobbyProvider);
     final colors = Theme.of(context).colorScheme;
     final empty = _empty(stats);
-    return CustomPaint(
-      painter: const PaperPrintPainter(PaperPrint.dots),
+    return DottedPage(
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: readable(
@@ -420,7 +419,7 @@ class _Tiles extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
               decoration: BoxDecoration(
-                color: color,
+                color: AppTheme.lit(context, color),
                 borderRadius: BorderRadius.circular(18),
                 boxShadow: paperShadow,
               ),

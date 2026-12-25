@@ -1,4 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 import 'package:snailog_core/snailog_core.dart';
@@ -13,9 +12,4 @@ const journal = Hobby(
   ink: Color(0xFF9A3A22),
 );
 
-void main() {
-  WidgetsFlutterBinding.ensureInitialized();
-  runApp(
-    ProviderScope(overrides: [hobbyProvider.overrideWithValue(journal)], child: const SnailogApp()),
-  );
-}
+void main() => runSnailog(journal);

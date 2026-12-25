@@ -12,6 +12,7 @@ import '../../feed/application/feed_providers.dart' show myProfileProvider;
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar;
 import '../../../routing/router.dart';
 import '../../../ui/responsive.dart';
+import 'appearance.dart';
 
 /// The signed-in user, from the generated client (`GET /api/v1/users/me/`).
 final meProvider = FutureProvider.autoDispose<User>(
@@ -56,7 +57,9 @@ class HomePage extends ConsumerWidget {
               ),
               _ => const Center(child: CircularProgressIndicator()),
             },
-            const SizedBox(height: 32),
+            const SizedBox(height: 36),
+            const Appearance(),
+            const SizedBox(height: 28),
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton(

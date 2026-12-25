@@ -25,6 +25,13 @@ abstract final class AppTheme {
   /// The card behind an item without a photo.
   static const print = Color(0xFFFFFFFF);
 
+  /// [paper] by lamplight: pastel and white sheets stay light in the dark theme, but not
+  /// as bright as by day.
+  static Color lit(BuildContext context, Color paper) =>
+      Theme.of(context).brightness == Brightness.dark
+      ? Color.alphaBlend(const Color(0x243A2410), paper)
+      : paper;
+
   /// Handwriting, for what's written on a photo.
   static const handwriting = TextStyle(
     fontFamily: 'Caveat',
@@ -54,10 +61,10 @@ abstract final class AppTheme {
     const _Palette(
       brightness: Brightness.dark,
       paper: Color(0xFF1B1613),
-      card: Color(0xFF28211C),
+      card: Color(0xFF2D2620),
       ink: Color(0xFFF4EDE5),
       graphite: Color(0xFFBFB2A6),
-      rule: Color(0xFF43382F),
+      rule: Color(0xFF4A3F35),
       accent: Color(0xFFFFC95C),
       onAccent: Color(0xFF2B1C08),
       highlight: Color(0xFF4A3818),
