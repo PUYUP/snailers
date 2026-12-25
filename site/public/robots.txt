@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://snailog.com/sitemap.xml

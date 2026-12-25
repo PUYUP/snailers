@@ -1,0 +1,26 @@
+{% extends "legal/base.html" %}
+{% block title %}Contact{% endblock %}
+{% block main %}<div class="doc">
+    <h1>Contact</h1>
+    <p class="lead">Write to us at <a href="mailto:{{ support_email }}">{{ support_email }}</a>. English and Bahasa Indonesia are both fine.</p>
+    <section class="tape-a">
+      <h2>Something doesn't work</h2>
+      <p>Tell us what you did, what happened, and which phone you have. A screenshot helps.</p>
+      <p><a href="mailto:{{ support_email }}?subject=Something%20doesn%27t%20work">Report a problem</a></p>
+    </section>
+    <section class="tape-b">
+      <h2>Your account and your data</h2>
+      <p>Ask for a copy, a correction, or for your account to be deleted. Write from the email address of your account, so we know it's you.</p>
+      <p><a href="mailto:{{ support_email }}?subject=My%20data">Ask about your data</a> or read how to <a href="/delete-account/">delete your account</a></p>
+    </section>
+    <section class="tape-c">
+      <h2>Someone breaks the rules</h2>
+      <p>The quickest way is in the app: open the menu next to a creation and choose Report. You can also write to us, with a link to it if you have one. If a child is in danger, call your local emergency number first.</p>
+      <p><a href="mailto:{{ support_email }}?subject=Report">Report by email</a> or read our <a href="/terms/">community rules</a></p>
+    </section>
+    <section>
+      <h2>Copyright</h2>
+      <p>Is your work on snailog without your permission? Send us a link to it, what the original is, and how to reach you.</p>
+      <p><a href="mailto:{{ support_email }}?subject=Copyright">Write about copyright</a></p>
+    </section>
+</div>{% endblock %}

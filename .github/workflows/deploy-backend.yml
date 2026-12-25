@@ -1,6 +1,9 @@
+# Only when started by hand (Actions → Run workflow). The server can also build the image
+# itself: docs/deployment.md.
+#
 # Build the backend image once, push it to GHCR, and roll it out to the server.
 #
-# The server never receives source code: only backend/deploy/{compose.yaml,Caddyfile,deploy.sh}
+# The server never receives source code: only backend/deploy/{compose.yaml,Caddyfile,deploy.sh,.env.example}
 # are copied, and the image is pulled from the registry. Mobile-only changes never deploy.
 #
 # Required (Settings → Environments → production):
@@ -10,12 +13,6 @@
 name: Deploy backend
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "backend/**"
-      - ".github/workflows/deploy-backend.yml"
-      - ".github/workflows/backend-checks.yml"
   workflow_dispatch:
     inputs:
       image_tag:
@@ -97,10 +94,11 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
-      - name: Ship deploy files (3 small files, no source code)
+      - name: Ship deploy files (4 small files, no source code)
         run: |
           scp -i ~/.ssh/id_deploy \
             backend/deploy/compose.yaml backend/deploy/Caddyfile backend/deploy/deploy.sh \
+            backend/deploy/.env.example \
             "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
       - name: Deploy ${{ env.TAG }}
         env:

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}A journal for the things you make{% endblock %}
+{% block main %}
+<section class="hero">
+  <div class="words">
+    <h1>A journal for the things you make</h1>
+    <p>Keep your pages, stickers, washi and pens together. See what you used, what's left, and how every page came to be.</p>
+    {% include "get.html" %}
+  </div>
+  <div class="fan">
+    <img class="phone" src="/img/materials.webp" width="786" height="1704" alt="The Materials screen: sticker sheets and rolls of washi with how much is left of each">
+    <img class="phone" src="/img/home.webp" width="786" height="1704" alt="The home screen: the feed, time spent, and boxes for materials and tools">
+    <img class="phone" src="/img/year.webp" width="786" height="1704" alt="The first page of a year in review: My journal year 2026">
+  </div>
+</section>
+
+<div id="features">
+<section class="band lilac">
+  <figure class="taped"><img class="phone" loading="lazy" src="/img/result.webp" width="786" height="1704" alt="A finished live session: the page on top, a timeline of photos, materials and notes below"></figure>
+  <div>
+    <p class="hand">set up your phone and start</p>
+    <h2>Go live while you make a page</h2>
+    <p>snailog takes a photo every so often while your hands are busy. Add a note by typing or speaking, and log each sticker as you use it.</p>
+    <ul>
+      <li>People can follow along and put stickers on your page.</li>
+      <li>Afterwards the whole process stays with the page, minute by minute.</li>
+      <li>One tap turns it into a short upright video to share.</li>
+      <li>Lost the connection? Your photos wait on the phone and go out later.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band sage">
+  <figure class="taped"><img class="phone" loading="lazy" src="/img/material.webp" width="786" height="1704" alt="A sticker sheet in snailog: 40 of 60 left, counted per design, with a chart of when it was used"></figure>
+  <div>
+    <p class="hand">so you never buy it twice</p>
+    <h2>Know what's in your drawer</h2>
+    <p>Add a sheet, a roll or a pen once, with a photo and what you paid. Every page you make takes from it.</p>
+    <ul>
+      <li>Count down to the single sticker: 17 leaves, 23 flowers.</li>
+      <li>See what runs out soon and put it on your wishlist.</li>
+      <li>Open a material and find every page it ended up on.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band peach">
+  <figure class="taped"><img class="phone" loading="lazy" src="/img/stats.webp" width="786" height="1704" alt="My stats: 6 hours 49 minutes spent, 45 creations, 46 active days"></figure>
+  <div>
+    <p class="hand">all you made, page by page</p>
+    <h2>Look back on your year</h2>
+    <p>Hours spent, pages finished, the washi you can't stop using. In December, snailog tells it as a story, each page ready to share as a picture.</p>
+    <ul>
+      <li>Pick any period, from the last month to all time.</li>
+      <li>Money stays out of a shared picture unless you put it in.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band rose">
+  <figure class="taped"><img class="phone" loading="lazy" src="/img/feed.webp" width="786" height="1704" alt="The feed: a handmade Christmas card with the stickers and tools it was made with"></figure>
+  <div>
+    <p class="hand">see what it's made with</p>
+    <h2>Find ideas in other people's pages</h2>
+    <p>Every page in the feed shows the materials and tools behind it. Collect the ones you like and follow the people who make them.</p>
+    <ul>
+      <li>Report, hide or block from the menu next to every page.</li>
+      <li>Sensitive photos stay blurred until you choose to look.</li>
+    </ul>
+  </div>
+</section>
+</div>
+
+<section class="yours">
+  <h2>It's yours first</h2>
+  <ul class="notes">
+    <li><b>Private from the start</b>Only you see what you add, until you share it by link or with everyone.</li>
+    <li><b>No ads, no selling</b>We don't show ads, sell your data or track you across other apps.</li>
+    <li><b>Photos without a place</b>Where a photo was taken is removed on your phone, before it's sent.</li>
+    <li><b>Leave with everything</b>Delete your account in the app, and all that's in it goes too.</li>
+  </ul>
+  <p><a href="/privacy/">Read the privacy page</a></p>
+</section>
+
+<section class="last">
+  <h2>Start with one page</h2>
+  {% include "get.html" %}
+</section>
+{% endblock %}

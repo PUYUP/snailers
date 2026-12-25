@@ -1,0 +1,24 @@
+{% extends "legal/base.html" %}
+{% block title %}Delete your account{% endblock %}
+{% block content %}
+    <h1>Delete your account</h1>
+    <p class="lead">For <b>snailog journal</b>. It can't be undone.</p>
+    <section class="tape-a">
+      <h2>In the app</h2>
+      <ol>
+        <li>Open <b>Account</b> from the home screen.</li>
+        <li>Choose <b>Delete account</b>.</li>
+        <li>Type your password to confirm.</li>
+      </ol>
+    </section>
+    <section class="tape-b">
+      <h2>Without the app</h2>
+      <p>Write to <a href="mailto:{{ support_email }}?subject=Delete%20my%20account">{{ support_email }}</a> from the email address of your account, with “Delete my account” as the subject. We'll do it for you.</p>
+    </section>
+    <section>
+      <h2>What is deleted</h2>
+      <p>Right away: your email address and password, your profile, your materials, tools and creations, photos, notes, purchases, live sessions and their videos, likes, stickers, follows and blocks.</p>
+      <h2>What stays a little longer</h2>
+      <p>Copies in our backups disappear within 30 days. We only use those to bring snailog back after a failure.</p>
+    </section>
+{% endblock %}

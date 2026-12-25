@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · snailog</title>
+  <meta name="description" content="{{ description }}">
+  <link rel="canonical" href="{{ site }}{{ path }}">
+  <meta property="og:site_name" content="snailog">
+  <meta property="og:title" content="{% block og %}snailog journal{% endblock %}">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:url" content="{{ site }}{{ path }}">
+  <meta property="og:image" content="{{ site }}/img/share.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ffd97f">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/PlusJakartaSans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the page</a>
+  <header>
+    <nav aria-label="Main">
+      <a class="mark" href="/">{% include "snail.svg" %}snailog</a>
+      <a href="/#features">Features</a>
+      <a href="/about/">About</a>
+      <a href="/help/">Help</a>
+      <a href="/contact/">Contact</a>
+    </nav>
+  </header>
+  <main id="main">{% block main %}{% endblock %}</main>
+  <footer>
+    <div class="trail" aria-hidden="true">{% include "snail.svg" %}</div>
+    <div class="ends">
+      <p><b>snailog</b><br>A journal for the things you make.</p>
+      <nav aria-label="snailog"><a href="/about/">About</a><a href="/help/">Help</a><a href="/contact/">Contact</a></nav>
+      <nav aria-label="Rules and privacy"><a href="/privacy/">Privacy</a><a href="/terms/">Terms and community rules</a><a href="/delete-account/">Delete your account</a><a href="/child-safety/">Child safety</a></nav>
+    </div>
+    <p class="small">© {{ year }} {{ operator }}. Google Play is a trademark of Google LLC.</p>
+  </footer>
+</body>
+</html>

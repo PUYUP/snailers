@@ -77,6 +77,8 @@ check-sync: ## Fail if specs or the Dart client are stale (used in CI/hooks)
 	$(MAKE) schema
 	git diff --exit-code -- $(OPENAPI) || (echo "✗ openapi/ is stale: run 'make sync' and commit" && exit 1)
 	cd $(API_PKG) && dart run swagger_parser --check
+	$(MAKE) site
+	git diff --exit-code -- site/public || (echo "✗ site/public is stale: run 'make site' and commit" && exit 1)
 
 smoke: ## E2E: generated Dart client vs running backend (needs `make up` + `make dev`)
 	cd $(API_PKG) && dart run tool/smoke.dart
@@ -90,6 +92,21 @@ run-web: ## Run an app (APP=journal) in Chrome on :5000 for quick functional tes
 	cd $(APP_DIR) && flutter run -d chrome --web-port 5000 --dart-define-from-file=env/$(FLUTTER_ENV).json
 android-reverse: ## Let an Android emulator/USB device reach localhost:8000
 	adb reverse tcp:8000 tcp:8000
+
+# --------------------------------------------------------------- release ----
+.PHONY: upload-key release-android release-web _prod-env
+upload-key: ## Make the key that signs an app (APP=journal) for Google Play, once
+	@mobile/tool/upload_key.sh $(APP_DIR)/android
+
+_prod-env:
+	@test -f $(APP_DIR)/env/prod.json || { echo "missing $(APP_DIR)/env/prod.json: copy prod.example.json"; exit 1; }
+
+release-android: _prod-env ## The bundle to upload to Google Play
+	@test -f $(APP_DIR)/android/key.properties || { echo "no key to sign it with: make upload-key"; exit 1; }
+	cd $(APP_DIR) && flutter build appbundle --release --dart-define-from-file=env/prod.json
+
+release-web: _prod-env ## The web app, in build/web: any static host will do
+	cd $(APP_DIR) && flutter build web --release --dart-define-from-file=env/prod.json
 
 # ---------------------------------------------------------- quality gates --
 .PHONY: test test-backend test-mobile lint fmt check
@@ -115,3 +132,12 @@ fmt: ## Auto-format everything
 	cd $(MOBILE) && dart format --line-length 100 packages/snailog_core apps
 
 check: lint test check-sync ## Everything CI runs
+
+# ---------------------------------------------------------- snailog.com --
+.PHONY: site site-preview site-deploy
+site: ## Build snailog.com (site/) into site/public
+	cd $(BACKEND) && uv run python ../site/build.py
+site-preview: site ## snailog.com on http://localhost:4100
+	python3 -m http.server 4100 --directory site/public
+site-deploy: site ## Put snailog.com on Cloudflare Workers (asks to sign in the first time)
+	cd site && npx wrangler@4 deploy

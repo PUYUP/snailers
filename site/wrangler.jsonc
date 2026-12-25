@@ -1,0 +1,11 @@
+{
+  // snailog.com on Cloudflare Workers: only files, no code. `npx wrangler deploy` in site/.
+  "name": "snailog-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [{ "pattern": "snailog.com", "custom_domain": true }]
+}

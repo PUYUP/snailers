@@ -1,9 +1,8 @@
 # Production
 
-**Cara deploy backend: lihat [deployment.md](deployment.md).** Ringkasnya, CI mem-build
-image dari `backend/` saja, push ke GHCR, lalu server cukup `pull`. Server tidak menyimpan kode sumber;
-isinya hanya `compose.yaml`, `Caddyfile`, `deploy.sh`, dan `.env`. Perubahan yang hanya menyentuh
-`mobile/` tidak memicu deploy backend.
+**Cara deploy backend: lihat [deployment.md](deployment.md).** Ringkasnya, di server:
+`git pull && ./deploy.sh build` (di `backend/deploy`). Docker mem-build image di server itu,
+menjalankan migrasi, lalu mengganti servisnya. `./deploy.sh check` mencoba semua layanan.
 
 Image: `backend/Dockerfile` (multi-stage, non-root, gunicorn gthread, static via whitenoise).
 `DJANGO_SETTINGS_MODULE=config.settings.production` adalah default di image.
@@ -20,7 +19,8 @@ Image: `backend/Dockerfile` (multi-stage, non-root, gunicorn gthread, static via
 | Rate limit | DRF throttle (anon/user, di Redis) + rate limit allauth | Sesuaikan `THROTTLE_*` |
 | Media upload | Foto langsung dari HP ke storage, tanpa metadata, nama acak, hanya lewat URL bertanda tangan; S3-compatible via `MEDIA_S3_*` | Buat bucket **privat** di R2 + kunci akses, CORS dan lifecycle ([deployment.md](deployment.md#photos-cloudflare-r2)), isi `MEDIA_S3_*` |
 | Berbagi | Halaman `/s/<id>/` untuk item unlisted/public | Set `PUBLIC_BASE_URL` bila domain publik beda dari API |
-| Tugas terjadwal | `check_stock` harian via Celery beat | Jalankan tepat satu service `beat` |
+| Backup | Database tiap malam ke bucket sendiri, `./deploy.sh restore` mengembalikannya | `BACKUP_S3_BUCKET` + lifecycle 30 hari; coba restore sekali sebelum rilis |
+| Tugas terjadwal | `check_stock` dan backup harian via Celery beat | Jalankan tepat satu service `beat` |
 
 ## Sebelum rilis pertama mobile
 

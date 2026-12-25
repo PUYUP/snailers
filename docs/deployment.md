@@ -1,60 +1,51 @@
 # Deploying the backend
 
-Files referenced here live in [backend/deploy/](../backend/deploy/); the workflow is [.github/workflows/deploy-backend.yml](../.github/workflows/deploy-backend.yml).
+Everything here is in [backend/deploy/](../backend/deploy/).
+
+The server keeps a checkout of this repo, builds the image itself with Docker and runs it with
+Compose. Updating is done by hand: `git pull`, then `./deploy.sh build`.
 
 ```
- push to main (backend/** changed)
-   └─ CI: lint · tests · spec drift · production-image smoke test
-       └─ build image from backend/ only ──► ghcr.io/<owner>/snailstamp-api:sha-<commit>
-           └─ scp compose.yaml + Caddyfile + deploy.sh ──► server:/opt/snailstamp
-               └─ ssh: ./deploy.sh deploy sha-<commit>   (pull → migrate → roll)
-```
-
-The server holds **no source code** and never builds anything. Its whole footprint:
-
-```
-/opt/snailstamp/
-├── compose.yaml     api (N replicas) · worker · videos · beat · caddy (TLS) [· postgres · redis]
+backend/deploy/
+├── compose.yaml     api (N replicas) · realtime · worker · videos · beat · caddy (TLS) [· postgres · redis]
 ├── Caddyfile        HTTPS (automatic certificates) + load balancing over api replicas
-├── deploy.sh        deploy / rollback / status / logs
-├── .env             secrets + config (the only file you create by hand)
+├── deploy.sh        init / build / rollback / check / backup / restore / status / logs
+├── .env             secrets + config (made by `init`, never in git)
 └── .release.env     currently deployed image tag (written by deploy.sh)
 ```
 
-Changes that only touch `mobile/` never trigger a backend deploy.
+## First time
 
-## One-time server setup
+A Linux server (amd64 or arm64) with Docker Engine and the Compose plugin, ports 80 and 443 open,
+and a DNS A record for the API's address (`api.snailog.com`) that points at it. In Cloudflare:
+**DNS only** (grey cloud) until Caddy has its certificate.
 
-Any Linux host with Docker Engine + the Compose plugin, ports 80/443 open, and a DNS
-A/AAAA record for `API_DOMAIN` pointing at it.
+Memory: the default sizes take about 2 GB when idle, plus 0.4 GB while a video is drawn. On a
+2 GB server set `API_REPLICAS=1`, `WEB_CONCURRENCY=2` and `CELERY_CONCURRENCY=2`, and add swap.
 
 ```bash
-sudo useradd -m -G docker deploy                      # user the CI logs in as
-sudo install -d -o deploy -g deploy -m 750 /opt/snailstamp
-# as deploy: create /opt/snailstamp/.env from backend/deploy/.env.example, then: chmod 600 .env
+git clone https://github.com/PUYUP/snailers.git && cd snailers/backend/deploy
+./deploy.sh init api.snailog.com you@example.com   # writes .env with fresh secrets
+nano .env                                          # email, R2 (below), who runs it
+./deploy.sh build                                  # build, migrate, start
+./deploy.sh check                                  # tries the database, R2, email, ... for real
+./deploy.sh backup                                 # the first backup
+docker compose --env-file .env --env-file .release.env exec api python manage.py createsuperuser
 ```
 
-GitHub → Settings → Environments → **production**:
-
-| Kind | Name | Value |
-|---|---|---|
-| secret | `DEPLOY_HOST` | server hostname/IP |
-| secret | `DEPLOY_USER` | `deploy` |
-| secret | `DEPLOY_SSH_KEY` | private key whose public half is in `~deploy/.ssh/authorized_keys` |
-| secret | `DEPLOY_KNOWN_HOSTS` | output of `ssh-keyscan <host>` |
-| var | `DEPLOY_PATH` | `/opt/snailstamp` (default) |
-
-Add required reviewers on the environment if production deploys should need approval.
-Registry access uses the job's short-lived `GITHUB_TOKEN`; nothing is stored on the server.
+Keep a copy of `.env` in a password manager: without its `JWT_PRIVATE_KEY` everyone is signed
+out, and without `DATABASE_URL`'s password the data can't be opened.
 
 ## Day-to-day
 
-| Task | How |
+| Task | How (in `backend/deploy`) |
 |---|---|
-| Deploy | merge to `main` |
-| Roll back | Actions → *Deploy backend* → Run workflow with `image_tag=sha-…`, or on the server `./deploy.sh rollback` |
+| Update | `git pull && ./deploy.sh build` |
+| Roll back | `./deploy.sh rollback` |
+| Is everything working? | `./deploy.sh check` |
 | Status / logs | `./deploy.sh status`, `./deploy.sh logs api` |
-| Scale web | `API_REPLICAS=4` in `.env`, then `./deploy.sh deploy <current tag>` |
+| Changed `.env` | `./deploy.sh build` again |
+| More web processes | `API_REPLICAS=4` in `.env`, then `./deploy.sh build` |
 
 Deploys keep the API answering: Caddy holds requests for up to 30s while replicas restart
 (measured locally: 0 failed requests during a rollout).
@@ -62,11 +53,29 @@ Deploys keep the API answering: Caddy holds requests for up to 30s while replica
 **Migrations must be backward compatible** (expand → deploy → contract): the old image keeps
 serving during the rollout and after a rollback, and rollback never reverses migrations.
 
+GitHub Actions can also build the image, push it to GHCR and roll it out over SSH:
+[deploy-backend.yml](../.github/workflows/deploy-backend.yml), only when started by hand. It
+needs `IMAGE=ghcr.io/<owner>/snailstamp-api` in `.env` and the secrets named at its top.
+
+## Backups
+
+Every night at 02:07 the worker sends a copy of the database to `BACKUP_S3_BUCKET`
+(`apps/core/backups.py`). Photos aren't in it; they're in their own bucket.
+
+| | |
+|---|---|
+| Make one now | `./deploy.sh backup` |
+| List them | `./deploy.sh backups` |
+| Put one back | `./deploy.sh restore <name>`: keeps a copy of now first, stops the app, restores all or nothing, starts again |
+
+Try a restore once before launch, and after big changes. `./deploy.sh check` warns when the
+last backup is older than 36 hours.
+
 ## Datastores
 
-At scale use managed PostgreSQL/Redis (backups, failover, PITR) and set `DATABASE_URL` /
-`REDIS_URL`. For a single small host, `COMPOSE_PROFILES=datastores` runs both here — then
-backups (`pg_dump` to off-host storage) are your responsibility.
+`init` sets `COMPOSE_PROFILES=datastores`: Postgres and Redis run on this server. At scale use
+managed ones (failover, point-in-time recovery): remove that line and set `DATABASE_URL` /
+`REDIS_URL`. The nightly backup works with those too.
 
 ## Photos: Cloudflare R2
 
@@ -74,7 +83,7 @@ The app sends photos straight to the bucket and gets them straight from it; the 
 signs the addresses. (Exception: the `videos` worker fetches the few photos a video needs.)
 
 1. R2 → *Create bucket*. Keep it **private**: no public access, no `r2.dev` address.
-2. *Manage API tokens* → **Object Read & Write**, for this bucket only. Put the keys in `.env`
+2. *Manage API tokens* → **Object Read & Write**, for these buckets only. Put the keys in `.env`
    (`MEDIA_S3_*`; the endpoint is `https://<account-id>.r2.cloudflarestorage.com`, region `auto`).
 3. Bucket → Settings → **CORS policy**, needed by the web app only. The origin is `*` because a
    browser sends `null` after the API's redirect; the signature is what protects the files:
@@ -85,6 +94,43 @@ signs the addresses. (Exception: the `videos` worker fetches the few photos a vi
    ```
 4. Bucket → Settings → **Object lifecycle rules**: delete objects with the prefix `incoming/`
    after 1 day. Those are uploads nobody finished.
+5. A second private bucket for the backups (`BACKUP_S3_BUCKET`), with a lifecycle rule that
+   deletes objects after 30 days. Let the token of step 2 use both.
+
+## The apps
+
+- Copy `mobile/apps/journal/env/prod.example.json` to `prod.json` and fill in Firebase.
+- `make upload-key` once: the key Google Play knows the app by. Keep a copy off this computer.
+- `make release-android` makes the bundle for Google Play. Raise `version` in `pubspec.yaml` for
+  every upload.
+- `make release-web` makes the web app in `build/web`, for any static host. Put its address in
+  `CORS_ALLOWED_ORIGINS`.
+
+## snailog.com (landing page)
+
+In [site/](../site/): plain HTML in the app's look, built into `site/public` and hosted on
+Cloudflare Workers. Privacy and terms come from `backend/templates/legal/`, the same text the
+server shows: change it there (and `UPDATED` in `apps/core/legal.py`), then deploy both.
+
+1. Cloudflare → add the domain `snailog.com`.
+2. **Email Routing**: forward `hello@snailog.com` to your own inbox. Every page names it.
+3. `make site-deploy`. The first time a browser opens to sign in to Cloudflare; the domain is
+   connected by itself (`site/wrangler.jsonc`).
+
+`make site-preview` shows it on http://localhost:4100. Words are in `site/templates`, the email
+address and the Google Play link (`PLAY_URL`, empty: "Coming soon") at the top of `site/build.py`.
+
+What Google Play asks for:
+
+| Play Console | Address |
+|---|---|
+| Privacy policy | `https://snailog.com/privacy/` |
+| Delete account URL (Data safety) | `https://snailog.com/delete-account/` |
+| Child safety standards | `https://snailog.com/child-safety/` |
+| Website / support email | `https://snailog.com` / `hello@snailog.com` |
+
+The page on deleting promises that backups are gone within 30 days: that is the lifecycle rule
+of the backup bucket above.
 
 ## Beyond one server
 

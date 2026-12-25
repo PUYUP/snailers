@@ -1,0 +1,23 @@
+{% extends "legal/base.html" %}
+{% block title %}Child safety{% endblock %}
+{% block content %}
+    <h1>Child safety</h1>
+    <p class="lead">snailog does not tolerate child sexual abuse or exploitation in any form.</p>
+    <section class="tape-c">
+      <h2>What is never allowed</h2>
+      <ul>
+        <li>Any sexual content involving someone under 18, drawn and computer-made pictures included.</li>
+        <li>Grooming, sextortion, trafficking, or asking a child for pictures or a meeting.</li>
+        <li>Praising, explaining or linking to any of this.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>How to report it</h2>
+      <p>In the app, open the menu next to a creation and choose <b>Report</b>. Or write to <a href="mailto:{{ support_email }}?subject=Child%20safety">{{ support_email }}</a>; that address is also our contact for child safety. If a child is in danger now, call your local emergency number first.</p>
+    </section>
+    <section>
+      <h2>What we do</h2>
+      <p>We put these reports first. We remove the content, close the account, keep what the law asks us to keep, and report it to the authorities that handle these cases, following the laws that apply to us.</p>
+      <p>snailog isn't meant for children under 13. See also our <a href="/terms/">community rules</a>.</p>
+    </section>
+{% endblock %}

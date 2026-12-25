@@ -1,0 +1,84 @@
+"""Builds snailog.com into public/ (`make site`). Plain HTML: any static host will do.
+
+Privacy and terms are the backend's own pages (backend/templates/legal/) in this site's
+clothes, so the app, the server and the site never say different things.
+"""
+
+import shutil
+import sys
+from pathlib import Path
+
+import django
+from django.conf import settings
+from django.template import engines
+from django.urls import path
+
+HERE = Path(__file__).parent
+BACKEND = HERE.parent / "backend"
+OUT = HERE / "public"
+
+SITE = "https://snailog.com"
+EMAIL = "hello@snailog.com"
+OPERATOR = "The snailog team"
+PLAY_URL = ""  # once it's there: https://play.google.com/store/apps/details?id=com.snailog.journal
+
+# address: (template, what a search result says about it)
+PAGES = {
+    "": ("home.html", "Keep your journal pages, stickers, washi and tools in one place, and go live while you make something."),
+    "about": ("about.html", "What snailog is, and why there is a snail."),
+    "help": ("help.html", "Answers to the questions people ask about snailog journal."),
+    "contact": ("contact.html", "How to reach the people behind snailog."),
+    "privacy": ("legal/privacy.html", "What snailog keeps about you, who sees it, and how to delete it."),
+    "terms": ("legal/terms.html", "The terms of snailog and the rules of its community."),
+    "delete-account": ("delete_account.html", "How to delete your snailog journal account and everything in it."),
+    "child-safety": ("child_safety.html", "snailog's standards against child sexual abuse and exploitation."),
+}
+
+urlpatterns = [path("privacy/", lambda _: None, name="privacy"), path("terms/", lambda _: None, name="terms")]
+
+
+def main() -> None:
+    sys.path.insert(0, str(BACKEND))
+    settings.configure(
+        ROOT_URLCONF=__name__,
+        TEMPLATES=[
+            {
+                "BACKEND": "django.template.backends.django.DjangoTemplates",
+                # First ours: its legal/base.html dresses the backend's legal pages.
+                "DIRS": [HERE / "templates", BACKEND / "templates"],
+            }
+        ],
+    )
+    django.setup()
+    from django.utils.formats import date_format
+
+    from apps.core.legal import UPDATED
+
+    base = {
+        "site": SITE,
+        "support_email": EMAIL,
+        "operator": OPERATOR,
+        "play_url": PLAY_URL,
+        "updated": date_format(UPDATED, "j F Y"),
+        "year": UPDATED.year,
+    }
+    shutil.rmtree(OUT, ignore_errors=True)
+    shutil.copytree(HERE / "static", OUT)
+    render = engines["django"].get_template
+    for address, (template, description) in PAGES.items():
+        where = f"/{address}/" if address else "/"
+        html = render(template).render({**base, "path": where, "description": description})
+        file = OUT / address / "index.html"
+        file.parent.mkdir(exist_ok=True)
+        file.write_text(html)
+    (OUT / "404.html").write_text(render("404.html").render({**base, "path": "", "description": ""}))
+    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
+    urls = "".join(f"<url><loc>{SITE}/{a}{'/' if a else ''}</loc></url>" for a in PAGES)
+    (OUT / "sitemap.xml").write_text(
+        f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n'
+    )
+    print(f"✓ {len(PAGES)} pages in {OUT}")
+
+
+if __name__ == "__main__":
+    main()

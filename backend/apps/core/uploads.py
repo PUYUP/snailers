@@ -66,8 +66,8 @@ def start(
         "photo": signing.dumps(
             {"o": str(owner.pk), "k": key, "s": [size, thumbnail_size]}, salt=_TOKEN
         ),
-        "photo_url": _address(photo, size, request),
-        "thumbnail_url": _address(thumbnail, thumbnail_size, request),
+        "photo_url": address(photo, size, request),
+        "thumbnail_url": address(thumbnail, thumbnail_size, request),
     }
 
 
@@ -79,7 +79,7 @@ def _bucket() -> tuple[Any, str]:
     return default_storage.connection.meta.client, default_storage.bucket_name  # type: ignore[attr-defined]
 
 
-def _address(name: str, size: int, request: HttpRequest | None) -> str:
+def address(name: str, size: int, request: HttpRequest | None = None) -> str:
     if settings.MEDIA_SIGNED_BY_STORAGE:
         client, bucket = _bucket()
         return client.generate_presigned_url(
@@ -155,14 +155,14 @@ def _claim(owner: User, token: str, folder: str, *, square: bool) -> StoredPhoto
     if abs(shapes[0] / shapes[1] - 1) > 0.05:
         raise _refuse("This photo and its thumbnail don't have the same shape.")
     name = uuid.uuid7().hex
-    image = _move(incoming[0], f"{folder}/{name}.jpg")
-    return StoredPhoto(image, _move(incoming[1], f"{folder}/{name}_thumb.jpg"), shapes[0])
+    image = move(incoming[0], f"{folder}/{name}.jpg")
+    return StoredPhoto(image, move(incoming[1], f"{folder}/{name}_thumb.jpg"), shapes[0])
 
 
 def _checked(name: str, size: int, longest: int) -> float:
     """Width / height, once it's sure this is the photo that was announced."""
-    head, there = _head(name)
-    shape = jpeg_shape(head)
+    start_of_it, there = head(name)
+    shape = jpeg_shape(start_of_it)
     if there != size or shape is None:
         raise _refuse("This file isn't a photo we can read.")
     width, height = shape
@@ -171,7 +171,7 @@ def _checked(name: str, size: int, longest: int) -> float:
     return width / height
 
 
-def _head(name: str) -> tuple[bytes, int]:
+def head(name: str) -> tuple[bytes, int]:
     """The first bytes of a file, and how many it has in all."""
     missing = _refuse("The photo didn't arrive. Try again.")
     if settings.MEDIA_SIGNED_BY_STORAGE:
@@ -189,7 +189,7 @@ def _head(name: str) -> tuple[bytes, int]:
         return file.read(HEAD_BYTES), default_storage.size(name)
 
 
-def _move(old: str, new: str) -> str:
+def move(old: str, new: str) -> str:
     if settings.MEDIA_SIGNED_BY_STORAGE:  # inside the bucket: nothing passes through here
         client, bucket = _bucket()
         client.copy_object(Bucket=bucket, Key=new, CopySource={"Bucket": bucket, "Key": old})

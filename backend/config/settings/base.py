@@ -342,6 +342,22 @@ _media_storage: dict[str, Any] = (
     if MEDIA_S3_BUCKET
     else {"BACKEND": "django.core.files.storage.FileSystemStorage"}
 )
+# Nightly copies of the database (apps/core/backups.py). A bucket of its own; where it is and
+# its keys are the photos' unless said otherwise.
+BACKUP_S3: dict[str, str | None] = {
+    "bucket": env.str("BACKUP_S3_BUCKET", default=""),
+    **{
+        name: env.str(f"BACKUP_S3_{key}", default="")
+        or env.str(f"MEDIA_S3_{key}", default="")
+        or None
+        for name, key in {
+            "endpoint_url": "ENDPOINT_URL",
+            "region_name": "REGION",
+            "access_key": "ACCESS_KEY_ID",
+            "secret_key": "SECRET_ACCESS_KEY",
+        }.items()
+    },
+}
 STORAGES = {
     "default": _media_storage,
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
@@ -395,6 +411,11 @@ CELERY_BEAT_SCHEDULE = {
     "collection-check-stock": {
         "task": "apps.collection.tasks.check_stock",
         "schedule": crontab(hour=3, minute=17),
+    },
+    # A copy of the database, off this server (apps/core/backups.py).
+    "core-back-up-database": {
+        "task": "apps.core.tasks.back_up_database",
+        "schedule": crontab(hour=2, minute=7),
     },
 }
 
