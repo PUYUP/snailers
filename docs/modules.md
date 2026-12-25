@@ -43,10 +43,13 @@ mobile/
   `main.dart` app mengisi `hobbyProvider` lalu menjalankan `SnailogApp`. Itu saja isinya.
 - `SnailogApp` membungkus semua halaman dengan `ModuleScope`, jadi daftar item, feed, live dan
   item baru otomatis milik hobi app itu. Dio mengirim `X-Snailog-App` di setiap request.
-- **Home** (`/`, `features/home/app_home_page.dart`): grid kotak berisi bagian app, bukan modul:
-  Feed (selebar grid), Materials, Tools, Live, My creations, Notifications (badge belum dibaca), Account.
-  Tidak ada tab bar; tiap bagian terbuka penuh (`/feed`, `/materials`, `/tools`, `/live`, `/me`,
-  `/notifications`, `/profile`) dan tombol ⊞ Home (`HomeButton`) kembali ke grid.
+- **Home** (`/`, `features/home/app_home_page.dart`): halaman scrapbook berisi bagian app, bukan
+  modul: Feed (selebar halaman), Materials, Tools, Live, My creations, Notifications, Account. Tiap
+  bagian selembar kertas yang ditempel washi tape (`ui/washi.dart`: `TapedPaper`, `WashiTape`),
+  sedikit miring dan setinggi isinya, dengan intipan isi (`home_peek.dart`): jumlah dan foto terbaru,
+  siapa yang live, belum dibaca. Intipan yang gagal dimuat dibiarkan kosong, dan dibaca ulang setiap
+  kembali ke home. Tidak ada tab bar; tiap bagian terbuka penuh (`/feed`, `/materials`, `/tools`,
+  `/live`, `/me`, `/notifications`, `/profile`) dan tombol ⊞ Home (`HomeButton`) kembali ke sini.
 - Fitur khusus satu hobi (peta untuk catch, kamera untuk stop motion) tinggal di app-nya, supaya
   app lain tidak membawa dependensi native yang tidak dipakai.
 - Perintah: `make run APP=journal`, `make run-web APP=journal`; `make test-mobile` menguji client,

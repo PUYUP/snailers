@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -7,7 +9,10 @@ import 'package:snailog_api/api_v1.dart';
 import 'package:snailog_core/snailog_core.dart';
 import 'package:snailog_core/src/features/collection/application/collection_providers.dart';
 import 'package:snailog_core/src/features/collection/presentation/tabs.dart';
+import 'package:snailog_core/src/features/feed/application/feed_providers.dart'
+    show myProfileProvider;
 import 'package:snailog_core/src/features/home/app_home_page.dart';
+import 'package:snailog_core/src/features/home/home_peek.dart';
 import 'package:snailog_core/src/features/modules/presentation/module_scope.dart';
 import 'package:snailog_core/src/features/notifications/application/notifications_providers.dart';
 import 'package:snailog_core/src/routing/router.dart';
@@ -25,7 +30,12 @@ MockNotificationsClient unread(int count) {
   return api;
 }
 
-Future<void> pumpHome(WidgetTester tester, Hobby hobby, {int unreadCount = 0}) async {
+Future<void> pumpHome(
+  WidgetTester tester,
+  Hobby hobby, {
+  int unreadCount = 0,
+  FutureOr<HomePeek> Function()? peek,
+}) async {
   tester.view
     ..physicalSize = const Size(1206, 2622)
     ..devicePixelRatio = 3;
@@ -35,6 +45,10 @@ Future<void> pumpHome(WidgetTester tester, Hobby hobby, {int unreadCount = 0}) a
       overrides: [
         hobbyProvider.overrideWithValue(hobby),
         notificationsApiProvider.overrideWithValue(unread(unreadCount)),
+        homePeekProvider.overrideWith((ref) async => await peek?.call() ?? const HomePeek()),
+        myProfileProvider.overrideWith(
+          (ref) async => const Profile(handle: 'ana', name: 'Ana', bio: '', avatar: null),
+        ),
       ],
       child: MaterialApp.router(
         theme: AppTheme.light(),
@@ -96,6 +110,61 @@ void main() {
     await tester.tap(find.text('Notifications'));
     await tester.pumpAndSettle();
     expect(find.text('inbox'), findsOneWidget);
+  });
+
+  testWidgets('home peeks into each part, afresh after a visit', (tester) async {
+    var materials = 31;
+    await pumpHome(
+      tester,
+      journalApp,
+      peek: () => HomePeek(materials: materials, tools: 11, creations: 24, live: 2),
+    );
+    for (final text in ['31', '11', '24', '2 live now', '@ana']) {
+      expect(find.text(text), findsOneWidget);
+    }
+    expect(find.bySemanticsLabel('Materials, 31'), findsOneWidget);
+    expect(find.bySemanticsLabel('Live, 2 now'), findsOneWidget);
+
+    await tester.tap(find.text('Materials'));
+    await tester.pumpAndSettle();
+    materials = 32; // one was added there
+    tester.element(find.text('page /materials')).pop();
+    await tester.pumpAndSettle();
+    expect(find.text('32'), findsOneWidget);
+  });
+
+  testWidgets('nothing on home moves when its photos come in', (tester) async {
+    final read = Completer<HomePeek>();
+    await pumpHome(tester, journalApp, peek: () => read.future);
+    final before = tester.getRect(find.text('Account'));
+    const photos = ['https://x.test/1.jpg', 'https://x.test/2.jpg', 'https://x.test/3.jpg'];
+    read.complete(
+      const HomePeek(
+        materials: 3,
+        tools: 3,
+        creations: 3,
+        feedPhotos: photos,
+        materialPhotos: photos,
+        toolPhotos: photos,
+        creationPhotos: photos,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('3'), findsNWidgets(3));
+    expect(tester.getRect(find.text('Account')), before);
+  });
+
+  testWidgets('home fits a small phone with large text, and works when nothing loads', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpHome(tester, journalApp, peek: () => throw Exception('offline'));
+    tester.view.physicalSize = const Size(320 * 3, 568 * 3);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Materials'), findsOneWidget);
+    expect(find.text('0'), findsNothing); // not known isn't none
   });
 
   testWidgets("a section shows only the app's hobby, in its words", (tester) async {

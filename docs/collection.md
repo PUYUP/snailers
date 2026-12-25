@@ -140,7 +140,7 @@ jenisnya sendiri (`items_tab.dart`, `tabs.dart`).
 
 Tampilan: hangat, sedikit playful dan lega (`theme/app_theme.dart`): font Plus Jakarta Sans (ikut di
 `assets/fonts`), halaman krem dengan kartu putih bersudut besar, tombol pil kuning berteks gelap
-(`tertiary`), cokelat untuk link dan ikon (`primary`), kotak pastel di home. Bar atas sewarna halaman
+(`tertiary`), cokelat untuk link dan ikon (`primary`), kertas pastel ber-washi tape di home. Bar atas sewarna halaman
 (`ui/tab_header.dart` di tiap tab; `HeaderLayout` menahannya di atas saat isi digulir, dan merampingkannya); halaman masuk, daftar, OTP dan reset sandi tanpa bar sama sekali.
 Foto memakai rasio aslinya dengan sudut membulat (dibatasi 3:4 sampai 4:3 di grid dan feed,
 `PhotoPrint`). Kontrol di `ui/controls.dart`: tab filter berbentuk pil (`FilterTabs`), langkah form

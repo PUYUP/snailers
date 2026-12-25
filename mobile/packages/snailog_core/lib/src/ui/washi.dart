@@ -1,0 +1,249 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+/// What's printed on a strip of washi tape.
+enum WashiPattern { stripes, dots, gingham, hearts, zigzag }
+
+/// A strip of washi tape: see-through, printed, its ends torn.
+class WashiTape extends StatelessWidget {
+  const WashiTape({
+    required this.color,
+    required this.pattern,
+    this.width = 84,
+    this.height = 24,
+    super.key,
+  });
+
+  final Color color;
+  final WashiPattern pattern;
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(size: Size(width, height), painter: _WashiPainter(color, pattern)),
+  );
+}
+
+class _WashiPainter extends CustomPainter {
+  const _WashiPainter(this.color, this.pattern);
+
+  final Color color;
+  final WashiPattern pattern;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Size(width: w, height: h) = size;
+    const teeth = 4;
+    const bite = 3.0;
+    final strip = Path()..moveTo(bite, 0);
+    strip.lineTo(w - bite, 0);
+    for (var i = 1; i <= teeth * 2; i++) {
+      strip.lineTo(i.isOdd ? w : w - bite, h * i / (teeth * 2));
+    }
+    strip.lineTo(bite, h);
+    for (var i = teeth * 2 - 1; i >= 0; i--) {
+      strip.lineTo(i.isOdd ? 0 : bite, h * i / (teeth * 2));
+    }
+    strip.close();
+    canvas
+      ..save()
+      ..clipPath(strip)
+      ..drawRect(Offset.zero & size, Paint()..color = color.withValues(alpha: 0.88));
+
+    final light = Paint()..color = Colors.white.withValues(alpha: 0.6);
+    switch (pattern) {
+      case WashiPattern.stripes:
+        final line = Paint()
+          ..color = light.color
+          ..strokeWidth = 4;
+        for (var x = -h; x < w; x += 11) {
+          canvas.drawLine(Offset(x, h), Offset(x + h, 0), line);
+        }
+      case WashiPattern.dots:
+        for (var row = 0; row * 8 < h; row++) {
+          for (var x = row.isEven ? 5.0 : 10.0; x < w; x += 10) {
+            canvas.drawCircle(Offset(x, 4 + row * 8), 2, light);
+          }
+        }
+      case WashiPattern.gingham:
+        final band = Paint()..color = Colors.white.withValues(alpha: 0.38);
+        for (var x = 0.0; x < w; x += 12) {
+          canvas.drawRect(Rect.fromLTWH(x, 0, 6, h), band);
+        }
+        for (var y = 0.0; y < h; y += 12) {
+          canvas.drawRect(Rect.fromLTWH(0, y, w, 6), band);
+        }
+      case WashiPattern.hearts:
+        for (var x = 9.0; x < w; x += 16) {
+          canvas.drawPath(_heart(Offset(x, h / 2), 5), light);
+        }
+      case WashiPattern.zigzag:
+        final line = Paint()
+          ..color = light.color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5;
+        for (final y in [h * 0.3, h * 0.7]) {
+          final path = Path()..moveTo(0, y);
+          for (var x = 5.0, up = true; x <= w + 5; x += 5, up = !up) {
+            path.lineTo(x, up ? y - 3 : y + 3);
+          }
+          canvas.drawPath(path, line);
+        }
+    }
+    canvas.restore();
+  }
+
+  static Path _heart(Offset c, double r) => Path()
+    ..moveTo(c.dx, c.dy + r)
+    ..cubicTo(c.dx - r * 2, c.dy - r * 0.2, c.dx - r * 0.8, c.dy - r * 1.6, c.dx, c.dy - r * 0.4)
+    ..cubicTo(c.dx + r * 0.8, c.dy - r * 1.6, c.dx + r * 2, c.dy - r * 0.2, c.dx, c.dy + r);
+
+  @override
+  bool shouldRepaint(_WashiPainter old) => old.color != color || old.pattern != pattern;
+}
+
+/// What's printed on a sheet of paper.
+enum PaperPrint { plain, dots, lines, grid }
+
+/// A sheet of paper held by a strip of washi tape, a little askew; it straightens under
+/// the finger. [label] is read out in place of what's on it.
+class TapedPaper extends StatefulWidget {
+  const TapedPaper({
+    required this.color,
+    required this.tape,
+    required this.pattern,
+    required this.label,
+    required this.onTap,
+    required this.child,
+    this.print = PaperPrint.plain,
+    this.tilt = 0,
+    this.tapeAt = Alignment.topCenter,
+    super.key,
+  });
+
+  final Color color;
+  final Color tape;
+  final WashiPattern pattern;
+  final PaperPrint print;
+  final String label;
+  final VoidCallback onTap;
+  final Widget child;
+
+  /// In degrees.
+  final double tilt;
+
+  /// Where along the top edge the tape sits.
+  final Alignment tapeAt;
+
+  /// How far the tape sticks out above the paper.
+  static const tapeOut = 11.0;
+
+  @override
+  State<TapedPaper> createState() => _TapedPaperState();
+}
+
+class _TapedPaperState extends State<TapedPaper> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 180);
+    final radius = BorderRadius.circular(14);
+    return Semantics(
+      button: true,
+      label: widget.label,
+      excludeSemantics: true,
+      onTap: widget.onTap,
+      child: AnimatedRotation(
+        turns: _pressed ? 0 : widget.tilt / 360,
+        duration: duration,
+        curve: Curves.easeOutBack,
+        child: AnimatedScale(
+          scale: _pressed ? 0.97 : 1,
+          duration: duration,
+          child: Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: TapedPaper.tapeOut),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: radius,
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x1F4A3420), blurRadius: 12, offset: Offset(0, 5)),
+                    ],
+                  ),
+                  child: Material(
+                    color: widget.color,
+                    borderRadius: radius,
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: widget.onTap,
+                      onHighlightChanged: (pressed) => setState(() => _pressed = pressed),
+                      child: CustomPaint(
+                        painter: _PrintPainter(widget.print),
+                        child: SizedBox(width: double.infinity, child: widget.child),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 14,
+                right: 14,
+                top: 0,
+                child: IgnorePointer(
+                  child: Align(
+                    alignment: widget.tapeAt,
+                    child: Transform.rotate(
+                      angle: (widget.tapeAt.x * 5 - widget.tilt) * math.pi / 180,
+                      child: WashiTape(color: widget.tape, pattern: widget.pattern),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PrintPainter extends CustomPainter {
+  const _PrintPainter(this.print);
+
+  final PaperPrint print;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const step = 16.0;
+    final ink = Paint()
+      ..color = const Color(0x122B211B)
+      ..strokeWidth = 1;
+    if (print == PaperPrint.dots) {
+      final dot = Paint()..color = const Color(0x242B211B);
+      for (var y = step / 2; y < size.height; y += step) {
+        for (var x = step / 2; x < size.width; x += step) {
+          canvas.drawCircle(Offset(x, y), 1, dot);
+        }
+      }
+    }
+    if (print case PaperPrint.lines || PaperPrint.grid) {
+      for (var y = step; y < size.height; y += step) {
+        canvas.drawLine(Offset(0, y), Offset(size.width, y), ink);
+      }
+    }
+    if (print == PaperPrint.grid) {
+      for (var x = step; x < size.width; x += step) {
+        canvas.drawLine(Offset(x, 0), Offset(x, size.height), ink);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PrintPainter old) => old.print != print;
+}

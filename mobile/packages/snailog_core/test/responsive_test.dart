@@ -2,9 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_core/snailog_core.dart' show hobbyProvider;
+import 'package:snailog_core/src/features/feed/application/feed_providers.dart'
+    show myProfileProvider;
 import 'package:snailog_core/src/features/home/app_home_page.dart';
+import 'package:snailog_core/src/features/home/home_peek.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
 import 'package:snailog_core/src/ui/responsive.dart';
+import 'package:snailog_core/src/ui/washi.dart';
 
 import 'support/hobbies.dart';
 
@@ -41,23 +45,27 @@ void main() {
     setScreen(tester, tablet);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [hobbyProvider.overrideWithValue(journalApp)],
+        overrides: [
+          hobbyProvider.overrideWithValue(journalApp),
+          homePeekProvider.overrideWith((ref) async => const HomePeek()),
+          myProfileProvider.overrideWith((ref) async => throw Exception('not here')),
+        ],
         child: MaterialApp(theme: AppTheme.light(), home: const AppHomePage()),
       ),
     );
     await tester.pumpAndSettle();
-    final rows = {
-      for (final label in [
-        'Materials',
-        'Tools',
-        'Live',
-        'My creations',
-        'Notifications',
-        'Account',
-      ])
-        tester.getTopLeft(find.text(label)).dy,
-    };
-    expect(rows, hasLength(1));
-    expect(tester.getTopLeft(find.text('Feed')).dy, lessThan(rows.single));
+    double topOf(String label) => tester
+        .getCenter(
+          find.descendant(
+            of: find.ancestor(of: find.text(label), matching: find.byType(TapedPaper)),
+            matching: find.byType(WashiTape),
+          ),
+        )
+        .dy;
+    final first = topOf('Materials');
+    for (final label in ['Tools', 'Live', 'My creations', 'Notifications', 'Account']) {
+      expect(topOf(label), closeTo(first, 6)); // a little askew
+    }
+    expect(topOf('Feed'), lessThan(first - 50));
   });
 }
