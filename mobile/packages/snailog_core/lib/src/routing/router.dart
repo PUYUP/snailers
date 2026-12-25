@@ -45,7 +45,10 @@ abstract final class Routes {
       module == null ? '/notifications' : '/notifications?module=${module.toJson()}';
   static String feedItem(String id) => '/feed/items/$id';
   static String author(String handle) => '/authors/$handle';
-  static String liveSession(String id) => '/live/sessions/$id';
+
+  /// A live session, opened at one [moment] of it (default: the newest).
+  static String liveSession(String id, {String? moment}) =>
+      '/live/sessions/$id${moment == null ? '' : '?moment=$moment'}';
   static String newItem(KindEnum kind, {ModuleEnum? module, bool wishlist = false}) {
     final query = {if (module != null) 'module': module.toJson(), if (wishlist) 'wishlist': '1'};
     final path = '/items/new/${kind.slug}';
@@ -92,7 +95,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/live/sessions/:id',
-        builder: (_, state) => LiveSessionPage(sessionId: state.pathParameters['id']!),
+        builder: (_, state) => LiveSessionPage(
+          sessionId: state.pathParameters['id']!,
+          momentId: state.uri.queryParameters['moment'],
+        ),
       ),
       GoRoute(
         path: '/authors/:handle',

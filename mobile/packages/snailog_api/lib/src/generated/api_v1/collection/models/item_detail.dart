@@ -67,6 +67,9 @@ class ItemDetail {
 
     /// Usages in creations, not counting undone.
     required this.timesUsed,
+
+    /// The live session this creation was made in; null if it wasn't.
+    required this.liveSessionId,
     this.additionalProperties = const {},
   });
 
@@ -82,6 +85,9 @@ class ItemDetail {
     }
     if (!json.containsKey("share_url")) {
       throw ArgumentError("Missing required property: share_url");
+    }
+    if (!json.containsKey("live_session_id")) {
+      throw ArgumentError("Missing required property: live_session_id");
     }
     return ItemDetail(
       id: json["id"] as String,
@@ -116,6 +122,7 @@ class ItemDetail {
           .map((item) => Photo.fromJson(item as Map<String, Object?>))
           .toList(),
       timesUsed: json["times_used"] as int,
+      liveSessionId: json["live_session_id"] as String?,
       additionalProperties: {
         for (final entry in json.entries)
           if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -190,6 +197,9 @@ class ItemDetail {
   /// Usages in creations, not counting undone.
   final int timesUsed;
 
+  /// The live session this creation was made in; null if it wasn't.
+  final String? liveSessionId;
+
   static const _knownKeys = <String>{
     "id",
     "module",
@@ -213,6 +223,7 @@ class ItemDetail {
     "lots",
     "photos",
     "times_used",
+    "live_session_id",
   };
 
   final Map<String, Object?> additionalProperties;
@@ -242,5 +253,6 @@ class ItemDetail {
     "lots": this.lots.map((item) => item.toJson()).toList(),
     "photos": this.photos.map((item) => item.toJson()).toList(),
     "times_used": this.timesUsed,
+    "live_session_id": this.liveSessionId,
   };
 }

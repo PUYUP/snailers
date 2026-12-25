@@ -2159,6 +2159,11 @@ components:
         times_used:
           type: integer
           description: Usages in creations, not counting undone.
+        live_session_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: The live session this creation was made in; null if it wasn't.
       required:
       - archived
       - cover_aspect_ratio
@@ -2167,6 +2172,7 @@ components:
       - description
       - id
       - kind
+      - live_session_id
       - lots
       - module
       - name

@@ -19,9 +19,12 @@ import 'live_timeline.dart';
 /// sideways. Watchers follow along over a WebSocket; the maker's stage is a canvas
 /// (text, an interval camera, materials).
 class LiveSessionPage extends ConsumerStatefulWidget {
-  const LiveSessionPage({required this.sessionId, super.key});
+  const LiveSessionPage({required this.sessionId, this.momentId, super.key});
 
   final String sessionId;
+
+  /// The moment a watcher starts at; the newest without one.
+  final String? momentId;
 
   @override
   ConsumerState<LiveSessionPage> createState() => _LiveSessionPageState();
@@ -61,7 +64,11 @@ class _LiveSessionPageState extends ConsumerState<LiveSessionPage> {
       AsyncData(:final value) => Scaffold(
         body: value.mine && value.isLive
             ? _MakerView(session: value, watching: watching ?? value.watching)
-            : _WatcherView(session: value, watching: watching ?? value.watching),
+            : _WatcherView(
+                session: value,
+                watching: watching ?? value.watching,
+                momentId: widget.momentId,
+              ),
       ),
       _ => Scaffold(
         appBar: AppBar(),
@@ -183,25 +190,32 @@ class _TimelineCard extends StatelessWidget {
 // ------------------------------------------------------------------------ watching ----
 
 class _WatcherView extends StatefulWidget {
-  const _WatcherView({required this.session, required this.watching});
+  const _WatcherView({required this.session, required this.watching, this.momentId});
 
   final LiveSessionDetail session;
   final int watching;
+  final String? momentId;
 
   @override
   State<_WatcherView> createState() => _WatcherViewState();
 }
 
 class _WatcherViewState extends State<_WatcherView> {
-  late int _selected = _last;
+  late int _selected = _first();
   late final _pages = PageController(initialPage: _selected);
 
   /// Following the newest moment: new ones slide in on their own.
-  bool _following = true;
+  late bool _following = _selected == _last;
   bool _revealed = false;
 
   List<TimelineEntry> get _moments => widget.session.timeline;
   int get _last => _moments.isEmpty ? 0 : _moments.length - 1;
+
+  /// Where to start: the moment asked for, if it's still there, or the newest.
+  int _first() {
+    final asked = _moments.indexWhere((entry) => entry.id == widget.momentId);
+    return asked < 0 ? _last : asked;
+  }
 
   @override
   void didUpdateWidget(_WatcherView old) {

@@ -6,6 +6,8 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../../../routing/router.dart';
 import '../../auth/presentation/auth_ui.dart';
+import '../../live/application/live_providers.dart';
+import '../../live/presentation/made_live.dart';
 import '../../../ui/snail.dart';
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
@@ -41,6 +43,9 @@ class ItemDetailPage extends ConsumerWidget {
       ),
       body: RefreshIndicator(
         onRefresh: () async {
+          if (item.value?.liveSessionId case final session?) {
+            ref.invalidate(liveSessionProvider(session));
+          }
           ref
             ..invalidate(usedInProvider(itemId))
             ..invalidate(materialsProvider(itemId))
@@ -114,6 +119,7 @@ class _ItemBody extends ConsumerWidget {
             style: theme.textTheme.titleMedium,
           ),
         ],
+        if (item.liveSessionId case final session?) MadeLive(sessionId: session),
         if (isCreation) _Materials(item: item),
         if (!wanted) _UsedIn(item: item),
         if (!isCreation && !wanted) _Purchases(item: item),

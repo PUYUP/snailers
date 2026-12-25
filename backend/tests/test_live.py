@@ -213,3 +213,17 @@ def test_a_missing_timeline_file_does_not_stop_finishing(ana, budi):
     assert finished["finished"] is True
     card = call(budi, "get", f"{FEED}/")["results"][0]
     assert (card["name"], card["photos"]) == ("Thursday page", [])
+
+
+@pytest.mark.django_db
+def test_a_creation_knows_the_session_it_was_made_in(ana):
+    session = start(ana, visibility="private")
+    url = f"{COLLECTION}/items/{session['creation_id']}/"
+    assert call(ana, "get", url)["live_session_id"] == session["id"]
+    call(ana, "post", f"{LIVE}/{session['id']}/updates/", {"note": "base layer"}, 201)
+    call(ana, "post", f"{LIVE}/{session['id']}/finish/")
+    made = call(ana, "get", url)["live_session_id"]
+    assert [e["note"] for e in call(ana, "get", f"{LIVE}/{made}/")["timeline"]] == ["base layer"]
+
+    page = call(ana, "post", f"{COLLECTION}/items/", {"kind": "creation", "name": "Quiet"}, 201)
+    assert page["live_session_id"] is None

@@ -94,4 +94,11 @@ Map<String, Object?> detailJson(
   Map<String, Object?> item, {
   List<Map<String, Object?>> lots = const [],
   int timesUsed = 0,
-}) => {...item, 'lots': lots, 'photos': <Object>[], 'times_used': timesUsed};
+  String? liveSessionId,
+}) => {
+  ...item,
+  'lots': lots,
+  'photos': <Object>[],
+  'times_used': timesUsed,
+  'live_session_id': liveSessionId,
+};

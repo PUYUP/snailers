@@ -9,6 +9,7 @@ import 'package:snailog_api/api_v1.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../../core/network/api_errors.dart';
+import '../../../ui/skeleton.dart';
 import '../../collection/application/collection_providers.dart';
 import '../../collection/presentation/collection_widgets.dart' show ItemThumb, runAction;
 import '../../collection/presentation/labels.dart';
@@ -695,10 +696,7 @@ class _MaterialPanelState extends ConsumerState<MaterialPanel> {
                       padding: EdgeInsets.all(20),
                       child: Text('Could not load your materials.'),
                     ),
-                    _ => const Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Center(child: CircularProgressIndicator()),
-                    ),
+                    _ => const _MaterialsSkeleton(),
                   },
                 ),
               ],
@@ -760,4 +758,46 @@ class _MaterialPanelState extends ConsumerState<MaterialPanel> {
       },
     );
   }
+}
+
+/// The materials list while it loads: rows shaped like the real ones (photo, name and
+/// stock, "Use 1"), so nothing jumps when they arrive.
+class _MaterialsSkeleton extends StatelessWidget {
+  const _MaterialsSkeleton();
+
+  /// Names differ in length; so do their stand-ins.
+  static const _nameWidths = [140.0, 104.0, 124.0, 88.0, 132.0];
+
+  @override
+  Widget build(BuildContext context) => Skeleton(
+    label: 'Loading your materials',
+    child: ListView.separated(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      itemCount: _nameWidths.length,
+      separatorBuilder: (_, _) => const Divider(indent: 12, endIndent: 12),
+      itemBuilder: (_, index) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Row(
+          children: [
+            const SkeletonBox(width: 40, height: 40, radius: 8),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SkeletonBox(width: _nameWidths[index], height: 13),
+                  const SizedBox(height: 8),
+                  const SkeletonBox(width: 48, height: 10),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            const SkeletonBox(width: 76, height: 44, radius: 8),
+          ],
+        ),
+      ),
+    ),
+  );
 }

@@ -148,9 +148,17 @@ class ItemDetailSerializer(ItemSerializer):
     lots = LotSerializer(many=True)
     photos = PhotoSerializer(many=True)
     times_used = serializers.IntegerField(help_text="Usages in creations, not counting undone.")
+    live_session_id = serializers.SerializerMethodField(
+        help_text="The live session this creation was made in; null if it wasn't."
+    )
 
     class Meta(ItemSerializer.Meta):
-        fields = (*ItemSerializer.Meta.fields, "lots", "photos", "times_used")
+        fields = (*ItemSerializer.Meta.fields, "lots", "photos", "times_used", "live_session_id")
+
+    @extend_schema_field(serializers.UUIDField(allow_null=True))
+    def get_live_session_id(self, item: Item) -> str | None:
+        session = getattr(item, "live_session", None)
+        return str(session.pk) if session else None
 
 
 class LotQuantitySerializer(serializers.Serializer[Any]):

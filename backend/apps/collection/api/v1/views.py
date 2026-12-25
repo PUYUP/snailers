@@ -163,6 +163,8 @@ class ItemViewSet(
         queryset = Item.objects.filter(owner=_me(self.request)).prefetch_related(  # type: ignore[misc]
             "tags", "parts", "photos"
         )
+        if self.action != "list":
+            queryset = queryset.select_related("live_session")
         if self.action == "retrieve":
             queryset = queryset.prefetch_related("lots").annotate(
                 times_used=Count("used_in", filter=Q(used_in__reversal__isnull=True))
