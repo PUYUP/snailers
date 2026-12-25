@@ -25,3 +25,11 @@ Kolom grafik per hari (≤ 31 hari), minggu (≤ 120), bulan (≤ 3 tahun), lalu
 perangkat dan diserahkan ke menu berbagi milik HP (`share_plus`); browser yang tidak bisa berbagi
 mengunduhnya. User memilih warna kertas dan isi gambarnya. **Uang tidak ikut sampai dipilih.**
 Tidak ada statistik yang dibuat publik di server.
+
+## Rangkuman akhir tahun
+
+`year_page.dart` (`/stats/year/{tahun}`): tahun itu diceritakan halaman demi halaman (sampul, jumlah
+karya, waktu, bahan favorit, bulan tersibuk, penutup), digeser atau diketuk seperti *story*; tiap
+halaman bisa dibagikan sebagai gambar 9:16. Datanya dari `GET /stats/` dengan rentang 1 Jan – 31 Des,
+tanpa endpoint baru; halaman yang tidak ada datanya dilewati. Pintunya (`YearBanner`, di Home dan My
+stats) hanya muncul pada Desember (tahun ini) dan Januari (tahun lalu): `yearToRecap`.

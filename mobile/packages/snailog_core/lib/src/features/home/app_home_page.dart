@@ -14,6 +14,7 @@ import '../feed/application/feed_providers.dart' show myProfileProvider;
 import '../feed/presentation/feed_card.dart' show AuthorAvatar;
 import '../modules/hobbies.dart';
 import '../notifications/application/notifications_providers.dart';
+import '../stats/year_page.dart';
 import '../stats/stats_words.dart' show spentTime;
 import 'first_steps.dart';
 import 'home_providers.dart';
@@ -71,6 +72,7 @@ class AppHomePage extends ConsumerWidget {
       onTap: () => open(Routes.stats),
       child: _StatsPaper(stats: peek?.stats),
     );
+    final season = yearToRecap(ref.watch(todayProvider)) != null;
     final papers = [
       TapedPaper(
         color: AppTheme.sage,
@@ -198,6 +200,8 @@ class AppHomePage extends ConsumerWidget {
                         feed,
                         // All zeros say nothing: from the first creation on.
                         if (!firstSteps || peek.creations.count > 0) stats,
+                        if (season && (peek == null || peek.creations.count > 0))
+                          const YearBanner(),
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           spacing: gap,

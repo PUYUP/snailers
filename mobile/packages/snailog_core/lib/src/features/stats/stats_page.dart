@@ -19,6 +19,7 @@ import 'stats_charts.dart';
 import 'stats_providers.dart';
 import 'stats_share_page.dart';
 import 'stats_words.dart';
+import 'year_page.dart';
 
 /// What the hobby adds up to: the time, the money, the creations and the favourites, of all
 /// time or of any days they pick, and a picture of it to share.
@@ -219,6 +220,9 @@ class _Sheets extends ConsumerWidget {
             style: AppTheme.handwriting.copyWith(fontSize: 23, color: colors.onSurface),
           ),
           const SizedBox(height: 22),
+          if (range.preset == StatsPreset.all && !empty)
+            if (yearToRecap(ref.watch(todayProvider)) != null)
+              const Padding(padding: EdgeInsets.only(bottom: 34), child: YearBanner()),
           if (empty)
             const Column(
               children: [

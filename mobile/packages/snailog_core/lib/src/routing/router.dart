@@ -25,6 +25,7 @@ import '../features/profile/presentation/home_page.dart';
 import '../features/profile/presentation/profile_edit_page.dart';
 import '../features/notifications/presentation/notifications_page.dart';
 import '../features/stats/stats_page.dart';
+import '../features/stats/year_page.dart';
 
 abstract final class Routes {
   static const splash = '/splash';
@@ -37,6 +38,9 @@ abstract final class Routes {
   static const live = '/live';
   static const me = '/me';
   static const stats = '/stats';
+
+  /// A year looked back on.
+  static String year(int year) => '/stats/year/$year';
   static const signIn = '/sign-in';
   static const signUp = '/sign-up';
   static const verifyEmail = '/verify-email';
@@ -101,6 +105,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.live, builder: (_, _) => const LiveTab()),
       GoRoute(path: Routes.me, builder: (_, _) => const MeTab()),
       GoRoute(path: Routes.stats, builder: (_, _) => const StatsPage()),
+      GoRoute(
+        path: '/stats/year/:year',
+        redirect: (_, state) =>
+            int.tryParse(state.pathParameters['year']!) == null ? Routes.stats : null,
+        builder: (_, state) => YearPage(year: int.parse(state.pathParameters['year']!)),
+      ),
       GoRoute(
         path: '/notifications',
         builder: (_, state) => NotificationsPage(
