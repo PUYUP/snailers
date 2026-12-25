@@ -9,7 +9,6 @@ from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
-from rest_framework.parsers import JSONParser, MultiPartParser
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.throttling import UserRateThrottle
@@ -156,10 +155,10 @@ class LiveViewSet(
 
     @extend_schema(
         summary="Add a timeline photo and/or note",
-        request={"multipart/form-data": UpdateSerializer},
+        request=UpdateSerializer,
         responses={201: LiveSessionDetailSerializer},
     )
-    @action(detail=True, methods=["post"], parser_classes=[MultiPartParser, JSONParser])
+    @action(detail=True, methods=["post"])
     def updates(self, request: Request, pk: str) -> Response:
         serializer = UpdateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

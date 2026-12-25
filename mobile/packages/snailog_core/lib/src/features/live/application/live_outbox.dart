@@ -5,7 +5,9 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:snailog_api/api_v1.dart';
 
+import '../../../core/network/photo_upload.dart';
 import 'live_providers.dart';
 import 'outbox_store.dart';
 
@@ -23,6 +25,9 @@ class LiveOutbox extends Notifier<Outbox> {
   Future<void>? _sending;
   Timer? _retry;
   int _attempts = 0;
+
+  /// The one being tried: made ready once, however often it has to be sent.
+  ({String id, PreparedPhoto photo})? _ready;
 
   OutboxStore get _store => ref.read(outboxStoreProvider);
 
@@ -89,17 +94,17 @@ class LiveOutbox extends Notifier<Outbox> {
       final moment = state.waiting.first;
       Object? refused;
       try {
-        final photo = await _store.photo(moment);
+        final photo = await _upload(moment);
         await ref
             .read(liveApiProvider)
             .liveUpdatesCreate(
               id: moment.sessionId,
-              note: moment.note,
-              image: photo == null
-                  ? null
-                  : MultipartFile.fromBytes(photo, filename: moment.photoName),
-              clientId: moment.id,
-              takenAt: moment.at.toUtc().toIso8601String(),
+              body: UpdateRequest(
+                note: moment.note,
+                photo: photo,
+                clientId: moment.id,
+                takenAt: moment.at,
+              ),
             );
       } on Object catch (error) {
         if (_worthRetrying(error)) return _park();
@@ -107,6 +112,7 @@ class LiveOutbox extends Notifier<Outbox> {
       }
       if (!ref.mounted) return;
       _attempts = 0;
+      _ready = null;
       await _store.remove(moment.id);
       if (!ref.mounted) return;
       state = (
@@ -120,6 +126,18 @@ class LiveOutbox extends Notifier<Outbox> {
       refused == null ? settled?.complete() : settled?.completeError(refused);
       ref.read(liveActionsProvider).refresh(moment.sessionId);
     }
+  }
+
+  /// Names its photo for the server, or null if it has none.
+  Future<String?> _upload(PendingMoment moment) async {
+    if (moment.photoName == null) return null;
+    final uploader = ref.read(photoUploaderProvider);
+    if (_ready?.id != moment.id) {
+      final file = await _store.photo(moment);
+      if (file == null) return null;
+      _ready = (id: moment.id, photo: await uploader.prepare(file));
+    }
+    return uploader.send(_ready!.photo);
   }
 
   void _park() {

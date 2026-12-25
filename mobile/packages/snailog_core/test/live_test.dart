@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:snailog_core/src/core/network/api_providers.dart';
@@ -32,6 +33,7 @@ import 'package:snailog_core/src/theme/app_theme.dart';
 import 'package:snailog_core/src/ui/skeleton.dart';
 import 'package:snailog_core/src/ui/stickers.dart';
 import 'package:snailog_api/api_v1.dart';
+import 'package:snailog_core/src/core/network/photo_upload.dart';
 
 import 'support/fake_collection.dart';
 import 'support/fake_feed.dart';
@@ -191,6 +193,30 @@ Future<void> pump(
   await tester.pump(const Duration(milliseconds: 100));
 }
 
+/// A moment of the timeline with only this [note].
+Matcher posts(String note) => isA<UpdateRequest>()
+    .having((body) => body.note, 'note', note)
+    .having((body) => body.photo, 'photo', null);
+
+class _FakeUploader implements PhotoUploader {
+  bool connected = false;
+  int prepared = 0;
+
+  @override
+  Future<PreparedPhoto> prepare(Uint8List file, {bool square = false}) async {
+    prepared++;
+    return PreparedPhoto(photo: file, thumbnail: file);
+  }
+
+  @override
+  Future<String> send(PreparedPhoto photo) async {
+    if (!connected) {
+      throw DioException.connectionError(requestOptions: RequestOptions(), reason: 'offline');
+    }
+    return 'token-${photo.photo.length}';
+  }
+}
+
 void main() {
   setUpAll(() {
     registerFallbackValue(
@@ -198,6 +224,7 @@ void main() {
     );
     registerFallbackValue(const UsageCreateRequest(creation: '', material: ''));
     registerFallbackValue(const UsageReverseRequest());
+    registerFallbackValue(const UpdateRequest());
     registerFallbackValue(const LiveStickerRequest(sticker: StickerEnum.soNeat));
   });
 
@@ -274,10 +301,7 @@ void main() {
     when(
       () => api.liveUpdatesCreate(
         id: sessionId,
-        note: any(named: 'note'),
-        image: any(named: 'image'),
-        clientId: any(named: 'clientId'),
-        takenAt: any(named: 'takenAt'),
+        body: any(named: 'body'),
       ),
     ).thenAnswer((_) async => LiveSessionDetail.fromJson(sessionJson(mine: true)));
     await pump(tester, api, const LiveSessionPage(sessionId: sessionId));
@@ -328,10 +352,7 @@ void main() {
     verify(
       () => api.liveUpdatesCreate(
         id: sessionId,
-        note: 'Base layer done',
-        image: null,
-        clientId: any(named: 'clientId'),
-        takenAt: any(named: 'takenAt'),
+        body: any(named: 'body', that: posts('Base layer done')),
       ),
     ).called(1);
   });
@@ -379,10 +400,7 @@ void main() {
     when(
       () => api.liveUpdatesCreate(
         id: sessionId,
-        note: any(named: 'note'),
-        image: any(named: 'image'),
-        clientId: any(named: 'clientId'),
-        takenAt: any(named: 'takenAt'),
+        body: any(named: 'body'),
       ),
     ).thenAnswer((_) async => LiveSessionDetail.fromJson(sessionJson(mine: true)));
     final speech = FakeSpeech();
@@ -425,10 +443,7 @@ void main() {
     verifyNever(
       () => api.liveUpdatesCreate(
         id: any(named: 'id'),
-        note: any(named: 'note'),
-        image: any(named: 'image'),
-        clientId: any(named: 'clientId'),
-        takenAt: any(named: 'takenAt'),
+        body: any(named: 'body'),
       ),
     );
 
@@ -440,10 +455,7 @@ void main() {
     verify(
       () => api.liveUpdatesCreate(
         id: sessionId,
-        note: 'Halo. Sekarang tempel washi dulu',
-        image: null,
-        clientId: any(named: 'clientId'),
-        takenAt: any(named: 'takenAt'),
+        body: any(named: 'body', that: posts('Halo. Sekarang tempel washi dulu')),
       ),
     ).called(1);
     expect(note(), isEmpty);
@@ -1099,10 +1111,7 @@ void main() {
     When<Future<LiveSessionDetail>> sending(MockLiveClient api) => when(
       () => api.liveUpdatesCreate(
         id: any(named: 'id'),
-        note: any(named: 'note'),
-        image: any(named: 'image'),
-        clientId: any(named: 'clientId'),
-        takenAt: any(named: 'takenAt'),
+        body: any(named: 'body'),
       ),
     );
 
@@ -1116,10 +1125,8 @@ void main() {
       final sent = <(String?, String?)>[];
       sending(api).thenAnswer((call) async {
         if (!connected) throw offline();
-        sent.add((
-          call.namedArguments[#note] as String?,
-          call.namedArguments[#clientId] as String?,
-        ));
+        final body = call.namedArguments[#body] as UpdateRequest;
+        sent.add((body.note, body.clientId));
         return LiveSessionDetail.fromJson(sessionJson(mine: true));
       });
       await pump(tester, api, const LiveSessionPage(sessionId: sessionId));
@@ -1170,6 +1177,34 @@ void main() {
         throwsA(isA<DioException>()),
       );
       expect(container.read(liveOutboxProvider).waiting, isEmpty);
+    });
+
+    test('a photo is made ready once, however often it has to be sent', () async {
+      final api = fakeLive();
+      final uploader = _FakeUploader();
+      final sent = <UpdateRequest>[];
+      sending(api).thenAnswer((call) async {
+        sent.add(call.namedArguments[#body] as UpdateRequest);
+        return LiveSessionDetail.fromJson(sessionJson(mine: true));
+      });
+      final container = ProviderContainer(
+        overrides: [
+          liveApiProvider.overrideWithValue(api),
+          photoUploaderProvider.overrideWithValue(uploader),
+        ],
+      );
+      addTearDown(container.dispose);
+      final outbox = container.read(liveOutboxProvider.notifier);
+      await outbox.add(sessionId, photo: XFile.fromData(Uint8List(3), name: 'a.jpg'));
+      await outbox.send();
+      expect(container.read(liveOutboxProvider).waiting, hasLength(1));
+      expect(sent, isEmpty);
+
+      uploader.connected = true;
+      await outbox.send();
+      expect(container.read(liveOutboxProvider).waiting, isEmpty);
+      expect(sent.single.photo, 'token-3');
+      expect(uploader.prepared, 1);
     });
 
     test('photos and notes outlive the app, in order', () async {

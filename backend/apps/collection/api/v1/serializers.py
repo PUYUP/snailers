@@ -24,7 +24,6 @@ from apps.collection.models import (
     Usage,
 )
 from apps.collection.sharing import share_url
-from apps.core.images import MAX_UPLOAD_BYTES
 from apps.core.media import signed_url
 from apps.modules.registry import DEFAULT as DEFAULT_MODULE
 from apps.modules.registry import Module
@@ -463,13 +462,10 @@ class AdjustmentSerializer(_ClientTimed):
 
 
 class PhotoCreateSerializer(serializers.Serializer[Any]):
-    image = serializers.ImageField(help_text="JPEG or PNG up to 20 MB; stored without metadata.")
+    photo = serializers.CharField(
+        help_text="Of an upload that's done: what `uploads/` called `photo`."
+    )
     caption = serializers.CharField(max_length=300, required=False, allow_blank=True)
-
-    def validate_image(self, image: Any) -> Any:
-        if image.size > MAX_UPLOAD_BYTES:
-            raise serializers.ValidationError("Photos can be up to 20 MB.")
-        return image
 
 
 class PartCreateSerializer(_ClientTimed):

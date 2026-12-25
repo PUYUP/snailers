@@ -1,9 +1,9 @@
-import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../core/network/api_providers.dart';
+import '../../../core/network/photo_upload.dart';
 import '../../collection/application/collection_providers.dart';
 
 final feedApiProvider = Provider<FeedClient>((ref) => ref.watch(snailogApiProvider).feed);
@@ -174,8 +174,14 @@ class FeedActions {
   }
 
   Future<void> setAvatar(XFile file) async {
-    final image = MultipartFile.fromBytes(await file.readAsBytes(), filename: file.name);
-    await _ref.read(snailogApiProvider).users.usersMeProfileAvatarCreate(image: image);
+    final uploader = _ref.read(photoUploaderProvider);
+    final photo = await uploader.send(
+      await uploader.prepare(await file.readAsBytes(), square: true),
+    );
+    await _ref
+        .read(snailogApiProvider)
+        .users
+        .usersMeProfileAvatarCreate(body: AvatarRequest(photo: photo));
     _ref.invalidate(myProfileProvider);
   }
 

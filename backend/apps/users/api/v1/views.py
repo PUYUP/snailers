@@ -1,18 +1,16 @@
-import uuid
+from typing import cast
 
 from django.core.files.storage import default_storage
 from django.db import transaction
 from drf_spectacular.utils import extend_schema
-from PIL import Image
 from rest_framework import generics, serializers, status
-from rest_framework.parsers import MultiPartParser
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from apps.collection.services import erase_owner_data
-from apps.core.images import process_photo
+from apps.core.uploads import claimed
 from apps.live.services import erase_owner_live
 from apps.users.api.v1.serializers import AvatarSerializer, ProfileSerializer, UserSerializer
 from apps.users.models import Profile, User
@@ -74,27 +72,24 @@ class ProfileView(generics.RetrieveUpdateAPIView[Profile]):
 
 @extend_schema(tags=["users"])
 class AvatarView(APIView):
-    parser_classes = (MultiPartParser,)
-
     @extend_schema(
-        summary="Set my avatar (cropped to a square, no metadata kept)",
-        request={"multipart/form-data": AvatarSerializer},
+        summary="Set my avatar",
+        request=AvatarSerializer,
         responses=ProfileSerializer,
     )
     def post(self, request: Request) -> Response:
         serializer = AvatarSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        try:
-            processed = process_photo(serializer.validated_data["image"], square=True)
-        except (OSError, ValueError, Image.DecompressionBombError) as error:
-            raise serializers.ValidationError(
-                {"image": ["This file isn't a photo we can read."]}
-            ) from error
-        profile = Profile.of(request.user)  # type: ignore[arg-type]
-        old = profile.avatar.name
-        profile.avatar.save(f"{uuid.uuid7().hex}.jpg", processed.thumbnail, save=True)
+        me = cast(User, request.user)
+        with claimed(me, serializer.validated_data["photo"], "avatars", square=True) as stored:
+            profile = Profile.of(me)
+            old = profile.avatar.name
+            profile.avatar = stored.thumbnail
+            profile.save(update_fields=["avatar", "updated_at"])
+        # An avatar is never shown large.
+        default_storage.delete(stored.image)
         if old:
-            transaction.on_commit(lambda: default_storage.delete(old))
+            default_storage.delete(old)
         return Response(ProfileSerializer(profile, context={"request": request}).data)
 
     @extend_schema(summary="Remove my avatar", responses=ProfileSerializer)

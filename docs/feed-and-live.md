@@ -6,7 +6,7 @@ bagian app: **Feed · Materials · Tools · Live · Creations · Notifications �
 Feed dan Live hanya menampilkan hobi app itu (`?module=`). Feed › Latest dibaca dari aliran aktivitas
 bersama (`/api/v1/activity/`, lihat [modules.md](modules.md#aliran-aktivitas-appsactivity)). Foto memakai **rasio
 aslinya**, dikirim API sebagai `aspect_ratio`; hanya avatar yang dipotong persegi
-(`apps/core/images.py`).
+(`apps/core/uploads.py`).
 
 | Tab | Segmen | Tombol + |
 |---|---|---|
@@ -145,8 +145,9 @@ Foto dan catatan live masuk antrean di perangkat dulu (`live_outbox.dart`: file 
 memori di browser), lalu dikirim satu per satu sesuai urutan. Tanpa koneksi, atau bila server sibuk,
 antrean dicoba lagi sendiri (3-30 detik), juga setelah app dibuka ulang; bar aksi terakhir menulis
 "No connection · N kept, sent later". `client_id` membuat kiriman ulang tidak pernah dobel, `taken_at`
-menjaga jam aslinya (dibatasi antara mulai sesi dan sekarang). Finish menunggu antrean kosong. Yang
-ditolak server (mis. sesi sudah berakhir) diberitahukan dan tidak dicoba lagi. Keluar akun
+menjaga jam aslinya (dibatasi antara mulai sesi dan sekarang). Fotonya langsung ke storage
+([collection.md](collection.md#foto)), diolah sekali walau dikirim berkali-kali. Finish menunggu antrean kosong. Yang
+ditolak server (mis. sesi sudah berakhir) atau foto yang tak terbaca diberitahukan dan tidak dicoba lagi. Keluar akun
 mengosongkan antrean.
 
 ## Wishlist

@@ -148,7 +148,8 @@ class _YearPageState extends ConsumerState<YearPage> {
         data!.buffer.asUint8List(),
         box == null ? null : box.localToGlobal(Offset.zero) & box.size,
       );
-    } on Object {
+    } on Object catch (error, trace) {
+      debugPrint('Sharing failed: $error\n$trace');
       if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(const SnackBar(content: Text("Couldn't share the picture. Try again.")));
@@ -279,7 +280,7 @@ class _YearPageState extends ConsumerState<YearPage> {
                       key: _button,
                       onPressed: _busy ? null : _share,
                       icon: const Icon(Icons.ios_share_rounded, size: 20),
-                      label: const Text('Share page'),
+                      label: const Text('Share'),
                     ),
                   ),
                   const SizedBox(width: 12),

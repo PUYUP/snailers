@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:dio/dio.dart' show MultipartFile;
 import 'package:flutter/foundation.dart' show Uint8List;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +22,7 @@ import 'package:snailog_core/src/features/collection/presentation/tabs.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
 import 'package:snailog_core/src/ui/snail.dart';
 import 'package:snailog_api/api_v1.dart';
+import 'package:snailog_core/src/core/network/photo_upload.dart';
 
 import 'support/fake_collection.dart';
 import 'support/hobbies.dart';
@@ -95,6 +95,7 @@ Future<void> pump(
       overrides: [
         collectionApiProvider.overrideWithValue(api),
         photoPickerProvider.overrideWithValue((_) async => picked),
+        photoUploaderProvider.overrideWithValue(_FakeUploader()),
       ],
       child: MaterialApp(theme: AppTheme.light(), home: page),
     ),
@@ -119,10 +120,19 @@ Finder onStep(String name) => find.byWidgetPredicate(
   (widget) => widget is SnailTrail && widget.steps[widget.current].name == name,
 );
 
+class _FakeUploader implements PhotoUploader {
+  @override
+  Future<PreparedPhoto> prepare(Uint8List file, {bool square = false}) async =>
+      PreparedPhoto(photo: file, thumbnail: file);
+
+  @override
+  Future<String> send(PreparedPhoto photo) async => 'token';
+}
+
 void main() {
   setUpAll(() {
     registerFallbackValue(const UsageReverseRequest());
-    registerFallbackValue(MultipartFile.fromBytes(const []));
+    registerFallbackValue(const PhotoCreateRequest(photo: ''));
     registerFallbackValue(const PatchedItemUpdateRequest());
     registerFallbackValue(const PatchedPhotoUpdateRequest());
     registerFallbackValue(const ItemCreateRequest(kind: KindEnum.consumable, name: ''));
@@ -655,8 +665,7 @@ void main() {
           when(
             () => api.collectionItemsPhotosCreate(
               id: journalId,
-              image: any(named: 'image'),
-              caption: any(named: 'caption'),
+              body: any(named: 'body'),
             ),
           ).thenAnswer((_) => sent.future);
           await pump(

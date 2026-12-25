@@ -2,14 +2,14 @@
 
 class PhotoCreateRequest {
   const PhotoCreateRequest({
-    /// JPEG or PNG up to 20 MB; stored without metadata.
-    required this.image,
+    /// Of an upload that's done: what `uploads/` called `photo`.
+    required this.photo,
     this.caption,
     this.additionalProperties = const {},
   });
 
   factory PhotoCreateRequest.fromJson(Map<String, Object?> json) => PhotoCreateRequest(
-    image: json["image"] as String,
+    photo: json["photo"] as String,
     caption: json.containsKey("caption") ? json["caption"] as String : null,
     additionalProperties: {
       for (final entry in json.entries)
@@ -17,19 +17,19 @@ class PhotoCreateRequest {
     },
   );
 
-  /// JPEG or PNG up to 20 MB; stored without metadata.
-  final String image;
+  /// Of an upload that's done: what `uploads/` called `photo`.
+  final String photo;
 
   final String? caption;
 
-  static const _knownKeys = <String>{"image", "caption"};
+  static const _knownKeys = <String>{"photo", "caption"};
 
   final Map<String, Object?> additionalProperties;
 
   Map<String, Object?> toJson() => {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
-    "image": this.image,
+    "photo": this.photo,
     if (this.caption != null) "caption": this.caption,
   };
 }

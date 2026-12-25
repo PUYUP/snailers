@@ -22,7 +22,7 @@ Usage                bahan (item/part, qty) dipakai di karya; UsageReversal memb
 
 - Status `wanted` = wishlist (belum dimiliki); mencatat pembelian ("I bought it") menjadikannya
   `active`. Hanya material/tool yang belum pernah dibeli yang bisa dijadikan `wanted`; karya tidak
-  pernah. Foto disimpan dengan **rasio aslinya** (`apps/core/images.py`); API mengirim `aspect_ratio`.
+  pernah. Foto disimpan dengan **rasio aslinya** (`apps/core/uploads.py`); API mengirim `aspect_ratio`.
 - **Hampir habis:** `days_left` (daftar & detail; `queries.running_low`) = sisa stok ÷ laju pakai 90
   hari terakhir, hanya bila perkiraannya ≤ 45 hari dan sudah dipakai ≥ 2 kali; pemakaian dianggap
   tersebar minimal 30 hari supaya satu hari sibuk tidak menipu. `?low=true` menyaringnya; di app:
@@ -77,9 +77,16 @@ Usage                bahan (item/part, qty) dipakai di karya; UsageReversal memb
 
 ## Foto
 
-- Setiap unggahan di-encode ulang di server: rotasi mengikuti EXIF, lalu **semua metadata
-  dibuang** (termasuk lokasi GPS dari HP), ukuran maks 2400 px, plus thumbnail 640 px.
-  Nama file acak; nama asli dari HP tidak disimpan.
+- Foto **langsung dari HP ke storage**, tidak lewat server kita (`apps/core/uploads.py`,
+  `photo_upload.dart`):
+  1. HP mengolahnya: ditegakkan, maks 2400 px + thumbnail 640 px, JPEG **tanpa metadata**
+     (lokasi GPS tidak pernah meninggalkan HP).
+  2. `POST /api/v1/uploads/` dengan ukuran kedua file → alamat PUT untuk masing-masing (15 menit,
+     terikat ukuran dan tipenya) dan token `photo` (24 jam, sekali pakai).
+  3. HP mem-PUT keduanya ke `incoming/`, lalu menyebut token itu di endpoint yang memakainya
+     (foto item, live, avatar). Server membaca 64 KB pertama saja (JPEG, tanpa metadata, ukuran
+     pas), lalu storage memindahkannya ke tempat tetapnya.
+  Lokal tanpa bucket, server dev sendiri yang menerima PUT-nya. Nama file acak.
 - File **tidak pernah publik**: hanya bisa diakses lewat URL bertanda tangan yang kedaluwarsa
   (berlaku sampai akhir jendela 6 jam berikutnya). Tokennya tidak memuat waktu penandatanganan,
   jadi URL-nya **identik selama jendela itu** dan app bisa men-cache gambar per URL.
@@ -127,7 +134,7 @@ untuk menarik perubahan; foto diunggah dari antrean.
 | `items/{id}/` | GET detail (part + stok, pembelian, foto, `times_used`), PATCH ubah |
 | `items/{id}/lots/` | GET pembelian, POST catat pembelian (stok bertambah) |
 | `items/{id}/adjustments/` | POST koreksi stok / hilang |
-| `items/{id}/photos/` | POST unggah foto (multipart) |
+| `items/{id}/photos/` | POST tambah foto (`photo`: token dari `/api/v1/uploads/`, `caption`) |
 | `items/{id}/parts/` · `parts/{id}/` | POST tambah desain · PATCH ganti nama |
 | `items/{id}/history/` | GET riwayat item, terbaru dulu |
 | `items/{id}/used-in/` · `materials/` | GET dipakai di mana · dibuat dari apa |

@@ -15,6 +15,7 @@ from rest_framework.test import APIClient
 from apps.collection.models import Item, ItemPhoto
 from apps.live import services
 from apps.live.models import LiveSession, LiveUpdate
+from tests.device import uploaded
 from tests.test_auth_flow import PASSWORD
 from tests.test_feed import COLLECTION, FEED, call, client_for, feed_names
 
@@ -63,7 +64,7 @@ def test_status_photos_and_notes_build_the_timeline(ana, budi):
     url = f"{LIVE}/{session['id']}"
     assert call(ana, "patch", f"{url}/", {"status": "gluing washi"})["status"] == "gluing washi"
     response = ana.post(
-        f"{url}/updates/", {"image": photo(), "note": "base layer"}, format="multipart"
+        f"{url}/updates/", {"photo": uploaded(ana, photo()), "note": "base layer"}, format="json"
     )
     assert response.status_code == 201, response.content
     call(ana, "post", f"{url}/updates/", {"note": "drying"}, 201)
@@ -137,7 +138,9 @@ def test_who_sees_which_sessions(ana, budi):
 def test_finishing_publishes_with_the_last_timeline_photo_as_cover(ana, budi):
     session = start(ana, "Wednesday page", sensitive=True)
     ana.post(
-        f"{LIVE}/{session['id']}/updates/", {"image": photo(), "note": "done!"}, format="multipart"
+        f"{LIVE}/{session['id']}/updates/",
+        {"photo": uploaded(ana, photo()), "note": "done!"},
+        format="json",
     )
     finished = call(ana, "post", f"{LIVE}/{session['id']}/finish/")
     assert (finished["is_live"], finished["finished"]) == (False, True)
@@ -164,7 +167,7 @@ def test_cancelling_keeps_the_draft(ana, budi):
 @pytest.mark.django_db
 def test_account_erasure_takes_timeline_photos(ana, django_capture_on_commit_callbacks):
     session = start(ana)
-    ana.post(f"{LIVE}/{session['id']}/updates/", {"image": photo()}, format="multipart")
+    ana.post(f"{LIVE}/{session['id']}/updates/", {"photo": uploaded(ana, photo())}, format="json")
     name = LiveUpdate.objects.get().image.name or ""
     with django_capture_on_commit_callbacks(execute=True):
         call(ana, "post", "/api/v1/users/me/delete/", {"password": PASSWORD}, 204)
@@ -189,6 +192,7 @@ def test_a_session_read_before_it_ended_cannot_end_it_again(ana):
 @pytest.mark.django_db
 def test_photo_files_go_when_the_timeline_entry_is_not_saved(ana, monkeypatch):
     session = LiveSession.objects.get(pk=start(ana)["id"])
+    token = uploaded(ana, photo())
     written: list[str] = []
     original = default_storage.save
 
@@ -202,7 +206,7 @@ def test_photo_files_go_when_the_timeline_entry_is_not_saved(ana, monkeypatch):
     monkeypatch.setattr(default_storage, "save", save)
     monkeypatch.setattr(LiveUpdate, "save", fail)
     with pytest.raises(RuntimeError):
-        services.add_update(session, image=photo())
+        services.add_update(session, photo=token)
     assert len(written) == 2
     assert not any(default_storage.exists(name) for name in written)
 
@@ -212,7 +216,7 @@ def test_every_live_photo_ends_up_on_the_creation(ana, budi, django_capture_on_c
     session = start(ana, "Thursday page")
     updates = f"{LIVE}/{session['id']}/updates/"
     for note in [f"step {n}" for n in range(1, 10)] + ["done!"]:
-        ana.post(updates, {"image": photo(), "note": note}, format="multipart")
+        ana.post(updates, {"photo": uploaded(ana, photo()), "note": note}, format="json")
     call(ana, "post", updates, {"note": "only words"}, 201)
     call(ana, "post", f"{LIVE}/{session['id']}/finish/")
 
@@ -241,9 +245,12 @@ def test_live_photos_come_after_the_creations_own(ana):
     session = start(ana)
     own = f"{COLLECTION}/items/{session['creation_id']}/photos/"
     assert (
-        ana.post(own, {"image": photo(), "caption": "mine"}, format="multipart").status_code == 201
+        ana.post(
+            own, {"photo": uploaded(ana, photo()), "caption": "mine"}, format="json"
+        ).status_code
+        == 201
     )
-    ana.post(f"{LIVE}/{session['id']}/updates/", {"image": photo()}, format="multipart")
+    ana.post(f"{LIVE}/{session['id']}/updates/", {"photo": uploaded(ana, photo())}, format="json")
     call(ana, "post", f"{LIVE}/{session['id']}/finish/")
     photos = call(ana, "get", f"{COLLECTION}/items/{session['creation_id']}/")["photos"]
     assert [p["caption"] for p in photos] == ["mine", ""]

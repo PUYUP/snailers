@@ -2,8 +2,9 @@
 
 import 'dart:convert' as convert;
 
-import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken, FormData, MultipartFile;
+import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
+import 'models/avatar_request.dart' as models show AvatarRequest;
 import 'models/delete_account_request.dart' as models show DeleteAccountRequest;
 import 'models/patched_profile_request.dart' as models show PatchedProfileRequest;
 import 'models/patched_user_request.dart' as models show PatchedUserRequest;
@@ -202,7 +203,7 @@ class UsersClient {
     return models.Profile.fromJson(response.data as Map<String, Object?>);
   }
 
-  /// Set my avatar (cropped to a square, no metadata kept)
+  /// Set my avatar
   Future<models.Profile> usersMeProfileAvatarCreate({
     Map<String, Object?> extra = const {
       "openapi.security": [
@@ -219,15 +220,13 @@ class UsersClient {
     },
     CancelToken? cancelToken,
     Options? options,
-
-    /// JPEG or PNG up to 20 MB; cropped to a square.
-    required MultipartFile image,
+    required models.AvatarRequest body,
   }) async {
     final _options = (options ?? Options()).copyWith(
       method: "POST",
       responseType: ResponseType.json,
       extra: {...?options?.extra, ...extra},
-      contentType: "multipart/form-data",
+      contentType: "application/json",
       headers: {
         for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
           if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
@@ -235,12 +234,10 @@ class UsersClient {
       },
       validateStatus: (status) => status != null && (status == 200),
     );
-    final formData = FormData();
-    formData.files.add(MapEntry("image", image));
     final response = await _transport.request<dynamic>(
       "/api/v1/users/me/profile/avatar/",
       options: _options,
-      data: formData,
+      data: convert.jsonEncode(body),
       cancelToken: cancelToken,
     );
     return models.Profile.fromJson(response.data as Map<String, Object?>);

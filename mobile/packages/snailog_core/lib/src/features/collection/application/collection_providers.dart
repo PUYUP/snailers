@@ -1,10 +1,10 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../core/network/api_providers.dart';
+import '../../../core/network/photo_upload.dart';
 
 final collectionApiProvider = Provider<CollectionClient>(
   (ref) => ref.watch(snailogApiProvider).collection,
@@ -374,11 +374,11 @@ class CollectionActions {
   }
 
   Future<Photo> addPhoto(String itemId, XFile file, {String? caption}) async {
-    final image = MultipartFile.fromBytes(await file.readAsBytes(), filename: file.name);
+    final uploader = _ref.read(photoUploaderProvider);
+    final sent = await uploader.send(await uploader.prepare(await file.readAsBytes()));
     final photo = await _api.collectionItemsPhotosCreate(
       id: itemId,
-      image: image,
-      caption: caption,
+      body: PhotoCreateRequest(photo: sent, caption: caption),
     );
     _refreshItem(itemId);
     return photo;

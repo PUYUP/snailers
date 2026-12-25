@@ -130,7 +130,8 @@ class _LiveVideoPageState extends ConsumerState<LiveVideoPage> {
         _url!,
         box == null ? null : box.localToGlobal(Offset.zero) & box.size,
       );
-    } on Object {
+    } on Object catch (error, trace) {
+      debugPrint('Sharing failed: $error\n$trace');
       if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(const SnackBar(content: Text("Couldn't share the video. Try again.")));

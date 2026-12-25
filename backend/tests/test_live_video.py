@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from apps.live import film, videos
 from apps.live.models import LiveSession, LiveVideo
+from tests.device import uploaded
 from tests.test_feed import call, client_for
 from tests.test_live import LIVE, photo, start
 
@@ -29,7 +30,9 @@ def finished(client, *notes: str) -> str:
     session = start(client, "Tuesday page 🎄")
     for note in notes:
         client.post(
-            f"{LIVE}/{session['id']}/updates/", {"image": photo(), "note": note}, format="multipart"
+            f"{LIVE}/{session['id']}/updates/",
+            {"photo": uploaded(client, photo()), "note": note},
+            format="json",
         )
     call(client, "post", f"{LIVE}/{session['id']}/finish/")
     return f"{LIVE}/{session['id']}"

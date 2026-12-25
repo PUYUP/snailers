@@ -16,7 +16,6 @@ import datetime as dt
 import uuid
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any
 
@@ -26,7 +25,6 @@ from django.db import connection, transaction
 from django.db.models import Sum
 from django.db.models.functions import Coalesce, TruncDate
 from django.utils import timezone
-from PIL import Image
 from rest_framework.exceptions import ValidationError
 
 from apps.activity import services as activity
@@ -41,8 +39,8 @@ from apps.collection.models import (
     Usage,
     UsageReversal,
 )
-from apps.core.images import process_photo
 from apps.core.models import UUIDTaggedItem
+from apps.core.uploads import StoredPhoto, claimed
 from apps.modules import registry as modules
 from apps.notifications import services as notifications
 from apps.notifications.models import Notification
@@ -585,20 +583,21 @@ def _sync_status(
 # --------------------------------------------------------------------------- photos ----
 
 
-@transaction.atomic
-def add_photo(item: Item, actor: User, *, image: Any, caption: str = "") -> ItemPhoto:
-    """Stores a re-encoded copy (upright, no EXIF/GPS, size-capped) and a thumbnail,
-    under random names."""
-    try:
-        processed = process_photo(image)
-    except (OSError, ValueError, Image.DecompressionBombError) as error:
-        raise ValidationError({"image": ["This file isn't a photo we can read."]}) from error
-    name = f"{uuid.uuid7().hex}.jpg"
-    photo = ItemPhoto(item=item, caption=caption, position=item.photos.count())
-    photo.image.save(name, processed.full, save=False)
-    photo.thumbnail.save(name.replace(".jpg", "_thumb.jpg"), processed.thumbnail, save=False)
-    photo.aspect_ratio = processed.aspect_ratio
-    photo.save()
+def add_photo(item: Item, actor: User, *, photo: str, caption: str = "") -> ItemPhoto:
+    """`photo`: the token of one the app uploaded (`apps.core.uploads`)."""
+    with claimed(actor, photo, "collection") as stored, transaction.atomic():
+        return _save_photo(item, actor, stored, caption)
+
+
+def _save_photo(item: Item, actor: User, stored: StoredPhoto, caption: str) -> ItemPhoto:
+    photo = ItemPhoto.objects.create(
+        item=item,
+        image=stored.image,
+        thumbnail=stored.thumbnail,
+        aspect_ratio=stored.aspect_ratio,
+        caption=caption,
+        position=item.photos.count(),
+    )
     _event(
         item,
         actor,
@@ -606,16 +605,6 @@ def add_photo(item: Item, actor: User, *, image: Any, caption: str = "") -> Item
         {"photo": str(photo.id), "caption": caption},
     )
     return photo
-
-
-@dataclass(frozen=True)
-class StoredPhoto:
-    """A photo already processed and stored by another app, such as a live timeline's."""
-
-    image: str
-    thumbnail: str
-    aspect_ratio: float
-    caption: str = ""
 
 
 @transaction.atomic

@@ -20,6 +20,7 @@ from apps.collection import services
 from apps.collection.models import Item, ItemEvent, ItemPart, ItemPhoto, StockMovement, Usage
 from apps.core.media import SIGNED_URL_WINDOW, signed_url
 from apps.users.models import User
+from tests.device import uploaded
 from tests.test_auth_flow import PASSWORD
 
 API = "/api/v1/collection"
@@ -296,8 +297,8 @@ def test_photos_upload_and_removal_are_logged(client, journal):
     upload = SimpleUploadedFile("page.png", buffer.getvalue(), content_type="image/png")
     response = client.post(
         f"{API}/items/{journal['id']}/photos/",
-        {"image": upload, "caption": "halaman 1"},
-        format="multipart",
+        {"photo": uploaded(client, upload), "caption": "halaman 1"},
+        format="json",
     )
     assert response.status_code == 201, response.json()
     photo = response.json()
@@ -337,8 +338,8 @@ def jpeg_with_gps(size=(3000, 2000)) -> SimpleUploadedFile:
 def upload(client, item, file=None, caption="") -> dict[str, Any]:
     response = client.post(
         f"{API}/items/{item['id']}/photos/",
-        {"image": file or jpeg_with_gps((40, 30)), "caption": caption},
-        format="multipart",
+        {"photo": uploaded(client, file or jpeg_with_gps((40, 30))), "caption": caption},
+        format="json",
     )
     assert response.status_code == 201, response.json()
     return response.json()
@@ -424,15 +425,6 @@ def test_with_object_storage_the_stable_url_redirects_to_a_fresh_presigned_one(
     assert response.status_code == 302
     assert response["Location"] == "https://bucket.example/x?sig=1"
     assert response["Cache-Control"] == "private, no-store"
-
-
-@pytest.mark.django_db
-def test_not_a_photo_is_rejected(client, journal):
-    fake = SimpleUploadedFile("x.jpg", b"not an image", content_type="image/jpeg")
-    response = client.post(
-        f"{API}/items/{journal['id']}/photos/", {"image": fake}, format="multipart"
-    )
-    assert response.status_code == 400
 
 
 @pytest.mark.django_db

@@ -1,0 +1,163 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image/image.dart' as img;
+import 'package:snailog_api/api_v1.dart';
+
+import '../../config/app_config.dart';
+import 'api_providers.dart';
+
+/// A photo as it's stored: upright, not bigger than needed, and a JPEG that says nothing
+/// about where, when or with what it was taken.
+class PreparedPhoto {
+  const PreparedPhoto({required this.photo, required this.thumbnail});
+
+  final Uint8List photo;
+  final Uint8List thumbnail;
+}
+
+/// The chosen file isn't a picture this device can open.
+class UnreadablePhoto implements Exception {
+  const UnreadablePhoto();
+
+  @override
+  String toString() => 'This photo can’t be opened. Try another one.';
+}
+
+const _photoSide = 2400;
+const _thumbnailSide = 640;
+
+/// Makes [file] ready to send, here on the device. [square] keeps its middle, for avatars.
+Future<PreparedPhoto> preparePhoto(Uint8List file, {bool square = false}) async {
+  final ui.Image picture;
+  try {
+    // Read at the size it's needed: a full camera photo doesn't fit in every phone's
+    // memory. It comes out upright, whichever way the phone was held.
+    final codec = await ui.instantiateImageCodecWithSize(
+      await ui.ImmutableBuffer.fromUint8List(file),
+      getTargetSize: (width, height) {
+        final (w, h) = _fit(width, height, _photoSide);
+        return ui.TargetImageSize(width: w, height: h);
+      },
+    );
+    picture = (await codec.getNextFrame()).image;
+    codec.dispose();
+  } on Object {
+    throw const UnreadablePhoto();
+  }
+  try {
+    final photo = await _jpeg(picture, _photoSide, square: square, quality: 88);
+    final thumbnail = await _jpeg(picture, _thumbnailSide, square: square, quality: 80);
+    return PreparedPhoto(photo: photo, thumbnail: thumbnail);
+  } finally {
+    picture.dispose();
+  }
+}
+
+(int, int) _fit(int width, int height, int side) {
+  final scale = math.min(1.0, side / math.max(width, height));
+  return (math.max(1, (width * scale).round()), math.max(1, (height * scale).round()));
+}
+
+Future<Uint8List> _jpeg(
+  ui.Image picture,
+  int side, {
+  required bool square,
+  required int quality,
+}) async {
+  final all = ui.Rect.fromLTWH(0, 0, picture.width.toDouble(), picture.height.toDouble());
+  final from = square
+      ? ui.Rect.fromCenter(center: all.center, width: all.shortestSide, height: all.shortestSide)
+      : all;
+  final (width, height) = _fit(from.width.round(), from.height.round(), side);
+  final to = ui.Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble());
+  final recorder = ui.PictureRecorder();
+  ui.Canvas(recorder)
+    // JPEG has no see-through: it would turn black.
+    ..drawRect(to, ui.Paint()..color = const ui.Color(0xFFFFFFFF))
+    ..drawImageRect(picture, from, to, ui.Paint()..filterQuality = ui.FilterQuality.medium);
+  final drawing = recorder.endRecording();
+  final drawn = await drawing.toImage(width, height);
+  drawing.dispose();
+  try {
+    final pixels = (await drawn.toByteData())!.buffer;
+    return await compute(_encode, (
+      pixels: pixels.asUint8List(),
+      width: width,
+      height: height,
+      quality: quality,
+    ));
+  } finally {
+    drawn.dispose();
+  }
+}
+
+Uint8List _encode(({Uint8List pixels, int width, int height, int quality}) it) => img.encodeJpg(
+  img.Image.fromBytes(
+    width: it.width,
+    height: it.height,
+    bytes: it.pixels.buffer,
+    bytesOffset: it.pixels.offsetInBytes,
+    numChannels: 4,
+  ),
+  quality: it.quality,
+);
+
+/// Brings photos straight to the storage; the server only hands out the addresses.
+class PhotoUploader {
+  PhotoUploader(this._api, this._storage);
+
+  final UploadsClient _api;
+
+  /// Without our sign-in: the address itself is the key.
+  final Dio _storage;
+
+  Future<PreparedPhoto> prepare(Uint8List file, {bool square = false}) =>
+      preparePhoto(file, square: square);
+
+  /// Returns what names the photo in the request that uses it.
+  Future<String> send(PreparedPhoto photo) async {
+    final upload = await _api.uploadsCreate(
+      body: UploadCreateRequest(size: photo.photo.length, thumbnailSize: photo.thumbnail.length),
+    );
+    await Future.wait([
+      _put(upload.photoUrl, photo.photo),
+      _put(upload.thumbnailUrl, photo.thumbnail),
+    ]);
+    return upload.photo;
+  }
+
+  Future<void> _put(String url, Uint8List bytes) async {
+    try {
+      await _storage.put<void>(
+        url,
+        data: bytes,
+        options: Options(contentType: 'image/jpeg', responseType: ResponseType.plain),
+      );
+    } on DioException catch (error) {
+      if (error.response == null) rethrow;
+      // An address that ran out, say. It's nothing the photo did wrong: without the
+      // response this counts as a connection that failed, so it's tried again.
+      debugPrint('Storage said ${error.response!.statusCode}: ${error.response!.data}');
+      throw DioException.connectionError(
+        requestOptions: error.requestOptions,
+        reason: 'The storage said ${error.response!.statusCode}.',
+      );
+    }
+  }
+}
+
+final photoUploaderProvider = Provider<PhotoUploader>((ref) {
+  final storage = Dio(
+    BaseOptions(
+      connectTimeout: AppConfig.connectTimeout,
+      sendTimeout: const Duration(minutes: 2),
+      receiveTimeout: const Duration(seconds: 30),
+    ),
+  );
+  ref.onDispose(storage.close);
+  return PhotoUploader(ref.watch(snailogApiProvider).uploads, storage);
+});

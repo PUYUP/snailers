@@ -68,6 +68,24 @@ At scale use managed PostgreSQL/Redis (backups, failover, PITR) and set `DATABAS
 `REDIS_URL`. For a single small host, `COMPOSE_PROFILES=datastores` runs both here — then
 backups (`pg_dump` to off-host storage) are your responsibility.
 
+## Photos: Cloudflare R2
+
+The app sends photos straight to the bucket and gets them straight from it; the server only
+signs the addresses. (Exception: the `videos` worker fetches the few photos a video needs.)
+
+1. R2 → *Create bucket*. Keep it **private**: no public access, no `r2.dev` address.
+2. *Manage API tokens* → **Object Read & Write**, for this bucket only. Put the keys in `.env`
+   (`MEDIA_S3_*`; the endpoint is `https://<account-id>.r2.cloudflarestorage.com`, region `auto`).
+3. Bucket → Settings → **CORS policy**, needed by the web app only. The origin is `*` because a
+   browser sends `null` after the API's redirect; the signature is what protects the files:
+
+   ```json
+   [{"AllowedOrigins": ["*"], "AllowedMethods": ["GET", "PUT"],
+     "AllowedHeaders": ["content-type"], "MaxAgeSeconds": 3600}]
+   ```
+4. Bucket → Settings → **Object lifecycle rules**: delete objects with the prefix `incoming/`
+   after 1 day. Those are uploads nobody finished.
+
 ## Beyond one server
 
 The same image runs unchanged on Kubernetes, ECS, Cloud Run, Fly, etc.:

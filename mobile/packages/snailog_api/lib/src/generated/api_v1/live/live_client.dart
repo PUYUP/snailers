@@ -2,7 +2,7 @@
 
 import 'dart:convert' as convert;
 
-import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken, FormData, MultipartFile;
+import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
 import 'models/live_list_module.dart' as models show LiveListModule;
 import 'models/live_list_state.dart' as models show LiveListState;
@@ -12,6 +12,7 @@ import 'models/live_sticker_request.dart' as models show LiveStickerRequest;
 import 'models/live_video.dart' as models show LiveVideo;
 import 'models/patched_status_request.dart' as models show PatchedStatusRequest;
 import 'models/start_request.dart' as models show StartRequest;
+import 'models/update_request.dart' as models show UpdateRequest;
 
 class LiveClient {
   LiveClient(this._transport);
@@ -331,16 +332,7 @@ class LiveClient {
 
     /// A UUID string identifying this live session.
     required String id,
-    String? note,
-
-    /// Keeps its proportions.
-    MultipartFile? image,
-
-    /// Made up by the app: sending the same one again adds nothing, so a photo whose answer got lost can safely be sent once more.
-    String? clientId,
-
-    /// When it really was, for one sent later (default: now).
-    String? takenAt,
+    models.UpdateRequest? body,
   }) async {
     if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
       throw ArgumentError('Invalid path segment.');
@@ -349,7 +341,7 @@ class LiveClient {
       method: "POST",
       responseType: ResponseType.json,
       extra: {...?options?.extra, ...extra},
-      contentType: "multipart/form-data",
+      contentType: "application/json",
       headers: {
         for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
           if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
@@ -357,23 +349,10 @@ class LiveClient {
       },
       validateStatus: (status) => status != null && (status == 201),
     );
-    final formData = FormData();
-    if (note != null) {
-      formData.fields.add(MapEntry("note", note.toString()));
-    }
-    if (image != null) {
-      formData.files.add(MapEntry("image", image));
-    }
-    if (clientId != null) {
-      formData.fields.add(MapEntry("client_id", clientId.toString()));
-    }
-    if (takenAt != null) {
-      formData.fields.add(MapEntry("taken_at", takenAt.toString()));
-    }
     final response = await _transport.request<dynamic>(
       "/api/v1/live/" + Uri.encodeComponent(id) + "/updates/",
       options: _options,
-      data: formData.fields.isEmpty && formData.files.isEmpty ? null : formData,
+      data: body == null ? null : convert.jsonEncode(body),
       cancelToken: cancelToken,
     );
     return models.LiveSessionDetail.fromJson(response.data as Map<String, Object?>);

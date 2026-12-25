@@ -439,7 +439,7 @@ paths:
       - collection
       requestBody:
         content:
-          multipart/form-data:
+          application/json:
             schema:
               $ref: '#/components/schemas/PhotoCreateRequest'
         required: true
@@ -1464,7 +1464,7 @@ paths:
       - live
       requestBody:
         content:
-          multipart/form-data:
+          application/json:
             schema:
               $ref: '#/components/schemas/UpdateRequest'
       security:
@@ -1758,6 +1758,30 @@ paths:
               schema:
                 $ref: '#/components/schemas/Stats'
           description: ''
+  /api/v1/uploads/:
+    post:
+      operationId: uploads_create
+      description: 'Photos go straight to the storage. Make it a JPEG without any
+        metadata first: at most 2400 px, and a thumbnail of the same shape of at most
+        640 px.'
+      summary: Where to put a photo
+      tags:
+      - uploads
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UploadCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Upload'
+          description: ''
   /api/v1/users/me/:
     get:
       operationId: users_me_retrieve
@@ -1848,12 +1872,12 @@ paths:
   /api/v1/users/me/profile/avatar/:
     post:
       operationId: users_me_profile_avatar_create
-      summary: Set my avatar (cropped to a square, no metadata kept)
+      summary: Set my avatar
       tags:
       - users
       requestBody:
         content:
-          multipart/form-data:
+          application/json:
             schema:
               $ref: '#/components/schemas/AvatarRequest'
         required: true
@@ -2038,12 +2062,13 @@ components:
     AvatarRequest:
       type: object
       properties:
-        image:
+        photo:
           type: string
-          format: binary
-          description: JPEG or PNG up to 20 MB; cropped to a square.
+          minLength: 1
+          description: 'Of an upload that''s done, a square one: what `uploads/` called
+            `photo`.'
       required:
-      - image
+      - photo
     Bucket:
       type: object
       properties:
@@ -3476,15 +3501,15 @@ components:
     PhotoCreateRequest:
       type: object
       properties:
-        image:
+        photo:
           type: string
-          format: binary
-          description: JPEG or PNG up to 20 MB; stored without metadata.
+          minLength: 1
+          description: 'Of an upload that''s done: what `uploads/` called `photo`.'
         caption:
           type: string
           maxLength: 300
       required:
-      - image
+      - photo
     PlatformEnum:
       enum:
       - android
@@ -4106,10 +4131,10 @@ components:
         note:
           type: string
           maxLength: 500
-        image:
+        photo:
           type: string
-          format: binary
-          description: Keeps its proportions.
+          minLength: 1
+          description: 'Of an upload that''s done: what `uploads/` called `photo`.'
         client_id:
           type: string
           format: uuid
@@ -4119,6 +4144,39 @@ components:
           type: string
           format: date-time
           description: 'When it really was, for one sent later (default: now).'
+    Upload:
+      type: object
+      properties:
+        photo:
+          type: string
+          description: Names it once both files are there. Works once.
+        photo_url:
+          type: string
+          format: uri
+          description: 'PUT it here, with `Content-Type: image/jpeg`, within 15 minutes.'
+        thumbnail_url:
+          type: string
+          format: uri
+          description: The same, for its thumbnail.
+      required:
+      - photo
+      - photo_url
+      - thumbnail_url
+    UploadCreateRequest:
+      type: object
+      properties:
+        size:
+          type: integer
+          maximum: 8388608
+          minimum: 1
+          description: Of the photo, in bytes.
+        thumbnail_size:
+          type: integer
+          maximum: 1048576
+          minimum: 1
+      required:
+      - size
+      - thumbnail_size
     Usage:
       type: object
       properties:

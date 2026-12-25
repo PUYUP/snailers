@@ -2,7 +2,7 @@
 
 import 'dart:convert' as convert;
 
-import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken, FormData, MultipartFile;
+import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
 import 'models/adjustment_request.dart' as models show AdjustmentRequest;
 import 'models/collection_items_count_retrieve_kind.dart'
@@ -38,6 +38,7 @@ import 'models/patched_lot_update_request.dart' as models show PatchedLotUpdateR
 import 'models/patched_part_update_request.dart' as models show PatchedPartUpdateRequest;
 import 'models/patched_photo_update_request.dart' as models show PatchedPhotoUpdateRequest;
 import 'models/photo.dart' as models show Photo;
+import 'models/photo_create_request.dart' as models show PhotoCreateRequest;
 import 'models/tag.dart' as models show Tag;
 import 'models/usage.dart' as models show Usage;
 import 'models/usage_create_request.dart' as models show UsageCreateRequest;
@@ -573,10 +574,7 @@ class CollectionClient {
 
     /// A UUID string identifying this item.
     required String id,
-
-    /// JPEG or PNG up to 20 MB; stored without metadata.
-    required MultipartFile image,
-    String? caption,
+    required models.PhotoCreateRequest body,
   }) async {
     if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
       throw ArgumentError('Invalid path segment.');
@@ -585,7 +583,7 @@ class CollectionClient {
       method: "POST",
       responseType: ResponseType.json,
       extra: {...?options?.extra, ...extra},
-      contentType: "multipart/form-data",
+      contentType: "application/json",
       headers: {
         for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
           if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
@@ -593,15 +591,10 @@ class CollectionClient {
       },
       validateStatus: (status) => status != null && (status == 201),
     );
-    final formData = FormData();
-    formData.files.add(MapEntry("image", image));
-    if (caption != null) {
-      formData.fields.add(MapEntry("caption", caption.toString()));
-    }
     final response = await _transport.request<dynamic>(
       "/api/v1/collection/items/" + Uri.encodeComponent(id) + "/photos/",
       options: _options,
-      data: formData,
+      data: convert.jsonEncode(body),
       cancelToken: cancelToken,
     );
     return models.Photo.fromJson(response.data as Map<String, Object?>);

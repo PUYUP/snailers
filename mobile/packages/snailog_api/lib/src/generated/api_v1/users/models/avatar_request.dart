@@ -2,29 +2,29 @@
 
 class AvatarRequest {
   const AvatarRequest({
-    /// JPEG or PNG up to 20 MB; cropped to a square.
-    required this.image,
+    /// Of an upload that's done, a square one: what `uploads/` called `photo`.
+    required this.photo,
     this.additionalProperties = const {},
   });
 
   factory AvatarRequest.fromJson(Map<String, Object?> json) => AvatarRequest(
-    image: json["image"] as String,
+    photo: json["photo"] as String,
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     },
   );
 
-  /// JPEG or PNG up to 20 MB; cropped to a square.
-  final String image;
+  /// Of an upload that's done, a square one: what `uploads/` called `photo`.
+  final String photo;
 
-  static const _knownKeys = <String>{"image"};
+  static const _knownKeys = <String>{"photo"};
 
   final Map<String, Object?> additionalProperties;
 
   Map<String, Object?> toJson() => {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
-    "image": this.image,
+    "photo": this.photo,
   };
 }

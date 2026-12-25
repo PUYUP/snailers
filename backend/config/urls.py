@@ -6,6 +6,7 @@ from django.urls import URLPattern, URLResolver, include, path
 from apps.collection.views import public_item_page
 from apps.core import legal
 from apps.core.media import protected_media
+from apps.core.uploads import receive
 from apps.users.api.auth_views import ResetPasswordView
 
 urlpatterns: list[URLPattern | URLResolver] = [
@@ -20,6 +21,8 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path(settings.ADMIN_URL, admin.site.urls),
     # Private uploads behind signed, expiring URLs (local disk only; S3 presigns itself).
     path("media/<str:token>/", protected_media, name="protected_media"),
+    # Where the app puts a photo when there's no bucket (local disk only).
+    path("media/incoming/<str:token>/", receive, name="receive_upload"),
     # Share links of unlisted/public items.
     path("privacy/", legal.privacy, name="privacy"),
     path("terms/", legal.terms, name="terms"),

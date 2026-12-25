@@ -126,14 +126,13 @@ Future<void> _collection(
   if (stock['Cat'] != 3 || stock['Dog'] != 6) fail('unexpected stock $stock');
   final cat = detail.parts.firstWhere((p) => p.name == 'Cat');
 
-  step('collection: photo upload, re-encoded, behind a signed URL');
+  step('collection: photo straight to the storage, then behind a signed URL');
   final photo = await c.collectionItemsPhotosCreate(
     id: sheet.id,
-    image: MultipartFile.fromBytes(
-      base64Decode(_png),
-      filename: 'IMG_0001.png',
+    body: PhotoCreateRequest(
+      photo: await _upload(api, anonymous),
+      caption: 'front',
     ),
-    caption: 'front',
   );
   final image = await anonymous.get<List<int>>(
     photo.thumbnail,
@@ -321,8 +320,10 @@ Future<void> _collection(
   );
   await api.live.liveUpdatesCreate(
     id: session.id,
-    note: 'first layer',
-    image: MultipartFile.fromBytes(base64Decode(_png), filename: 'live.png'),
+    body: UpdateRequest(
+      note: 'first layer',
+      photo: await _upload(api, anonymous),
+    ),
   );
   final draftFeed = await api.feed.feedList(author: handle);
   if (draftFeed.results.any((i) => i.id == session.creationId))
@@ -361,8 +362,26 @@ Future<void> _collection(
 }
 
 /// A 2x2 PNG with transparency.
-const _png =
-    'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFUlEQVR4nGM8ERDQwMDAwMAEIkAYAB4uAexYM+QaAAAAAElFTkSuQmCC';
+const _jpeg =
+    '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAIAAwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDoqKKK+XPXP//Z';
+
+/// Puts a photo and its thumbnail in the storage, as the app does.
+Future<String> _upload(SnailogApiV1 api, Dio anonymous) async {
+  final bytes = base64Decode(_jpeg);
+  final upload = await api.uploads.uploadsCreate(
+    body: UploadCreateRequest(size: bytes.length, thumbnailSize: bytes.length),
+  );
+  for (final url in [upload.photoUrl, upload.thumbnailUrl]) {
+    final answer = await anonymous.put<Object?>(
+      url,
+      data: bytes,
+      options: Options(contentType: 'image/jpeg'),
+    );
+    if (answer.statusCode != 200)
+      fail('storage refused: ${answer.statusCode} ${answer.data}');
+  }
+  return upload.photo;
+}
 
 Future<void> _expectStatus(int status, Future<Object?> Function() call) async {
   try {

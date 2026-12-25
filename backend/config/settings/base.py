@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import environ
+from botocore.config import Config
 from celery.schedules import crontab
 from corsheaders.defaults import default_headers
 
@@ -315,6 +316,13 @@ MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 MEDIA_S3_BUCKET = env.str("MEDIA_S3_BUCKET", default="")
 MEDIA_SIGNED_BY_STORAGE = bool(MEDIA_S3_BUCKET)
+# Without the newer checksums: R2 doesn't know them all, and an address for the app must not
+# ask for one it can't make.
+MEDIA_CLIENT_CONFIG = Config(
+    signature_version="s3v4",
+    request_checksum_calculation="when_required",
+    response_checksum_validation="when_required",
+)
 _media_storage: dict[str, Any] = (
     {
         "BACKEND": "storages.backends.s3.S3Storage",
@@ -328,6 +336,7 @@ _media_storage: dict[str, Any] = (
             "querystring_auth": True,  # presigned, expiring URLs
             "querystring_expire": 6 * 60 * 60,
             "file_overwrite": False,
+            "client_config": MEDIA_CLIENT_CONFIG,
         },
     }
     if MEDIA_S3_BUCKET

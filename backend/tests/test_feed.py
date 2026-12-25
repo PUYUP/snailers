@@ -13,6 +13,7 @@ from apps.collection import services
 from apps.collection.models import Item, ItemEvent
 from apps.feed.models import Block, Like, Report
 from apps.users.models import Profile, User
+from tests.device import uploaded
 from tests.test_auth_flow import PASSWORD
 
 COLLECTION = "/api/v1/collection"
@@ -84,11 +85,13 @@ def test_profile_handle_rules(ana):
 def test_profile_name_bio_and_square_avatar(ana):
     profile = call(ana, "patch", "/api/v1/users/me/profile/", {"name": "Ana P.", "bio": "washi!"})
     assert (profile["name"], profile["bio"], profile["avatar"]) == ("Ana P.", "washi!", None)
-    response = ana.post("/api/v1/users/me/profile/avatar/", {"image": png()}, format="multipart")
+    response = ana.post(
+        "/api/v1/users/me/profile/avatar/", {"photo": uploaded(ana, png((300, 300)))}, format="json"
+    )
     assert response.status_code == 200, response.content
     avatar = Profile.objects.get(user=ana.user).avatar
     with Image.open(avatar) as image:
-        assert image.size == (200, 200)
+        assert image.size == (300, 300)
     assert APIClient().get(response.json()["avatar"]).status_code == 200  # signed URL
     assert call(ana, "delete", "/api/v1/users/me/profile/avatar/")["avatar"] is None
 
@@ -239,7 +242,11 @@ def test_deleting_an_account_removes_its_reactions_and_avatar(
 ):
     page = creation(ana, "Page")
     call(budi, "post", f"{FEED}/{page['id']}/like/")
-    budi.post("/api/v1/users/me/profile/avatar/", {"image": png()}, format="multipart")
+    budi.post(
+        "/api/v1/users/me/profile/avatar/",
+        {"photo": uploaded(budi, png((300, 300)))},
+        format="json",
+    )
     avatar = Profile.objects.get(user=budi.user).avatar.name or ""
 
     with django_capture_on_commit_callbacks(execute=True):  # files go after commit

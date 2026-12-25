@@ -15,7 +15,6 @@ from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
-from rest_framework.parsers import MultiPartParser
 from rest_framework.request import Request
 from rest_framework.response import Response
 
@@ -284,10 +283,10 @@ class ItemViewSet(
 
     @extend_schema(
         summary="Add a photo",
-        request={"multipart/form-data": PhotoCreateSerializer},
+        request=PhotoCreateSerializer,
         responses={201: PhotoSerializer},
     )
-    @action(detail=True, methods=["post"], parser_classes=[MultiPartParser])
+    @action(detail=True, methods=["post"])
     def photos(self, request: Request, pk: str) -> Response:
         data = _validated(PhotoCreateSerializer, request)
         photo = services.add_photo(self.get_object(), _me(request), **data)

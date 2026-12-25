@@ -4,8 +4,8 @@ class UpdateRequest {
   const UpdateRequest({
     this.note,
 
-    /// Keeps its proportions.
-    this.image,
+    /// Of an upload that's done: what `uploads/` called `photo`.
+    this.photo,
 
     /// Made up by the app: sending the same one again adds nothing, so a photo whose answer got lost can safely be sent once more.
     this.clientId,
@@ -17,7 +17,7 @@ class UpdateRequest {
 
   factory UpdateRequest.fromJson(Map<String, Object?> json) => UpdateRequest(
     note: json.containsKey("note") ? json["note"] as String : null,
-    image: json.containsKey("image") ? json["image"] as String : null,
+    photo: json.containsKey("photo") ? json["photo"] as String : null,
     clientId: json.containsKey("client_id") ? json["client_id"] as String : null,
     takenAt: json.containsKey("taken_at")
         ? DateTime.parse(json["taken_at"] as String).toUtc()
@@ -30,8 +30,8 @@ class UpdateRequest {
 
   final String? note;
 
-  /// Keeps its proportions.
-  final String? image;
+  /// Of an upload that's done: what `uploads/` called `photo`.
+  final String? photo;
 
   /// Made up by the app: sending the same one again adds nothing, so a photo whose answer got lost can safely be sent once more.
   final String? clientId;
@@ -39,7 +39,7 @@ class UpdateRequest {
   /// When it really was, for one sent later (default: now).
   final DateTime? takenAt;
 
-  static const _knownKeys = <String>{"note", "image", "client_id", "taken_at"};
+  static const _knownKeys = <String>{"note", "photo", "client_id", "taken_at"};
 
   final Map<String, Object?> additionalProperties;
 
@@ -47,7 +47,7 @@ class UpdateRequest {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     if (this.note != null) "note": this.note,
-    if (this.image != null) "image": this.image,
+    if (this.photo != null) "photo": this.photo,
     if (this.clientId != null) "client_id": this.clientId,
     if (this.takenAt != null) "taken_at": this.takenAt?.toUtc().toIso8601String(),
   };

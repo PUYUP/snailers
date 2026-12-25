@@ -206,7 +206,9 @@ class LiveVideoSerializer(serializers.Serializer[Any]):
 
 class UpdateSerializer(serializers.Serializer[Any]):
     note = serializers.CharField(max_length=500, required=False, allow_blank=True)
-    image = serializers.ImageField(required=False, help_text="Keeps its proportions.")
+    photo = serializers.CharField(
+        required=False, help_text="Of an upload that's done: what `uploads/` called `photo`."
+    )
     client_id = serializers.UUIDField(
         required=False,
         help_text="Made up by the app: sending the same one again adds nothing, so a photo "

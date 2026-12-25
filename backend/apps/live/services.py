@@ -7,14 +7,13 @@ from typing import Any
 from django.core.files.storage import default_storage
 from django.db import IntegrityError, transaction
 from django.utils import timezone
-from PIL import Image
 from rest_framework.exceptions import NotFound, ValidationError
 
 from apps.activity import services as activity
 from apps.activity.models import Activity
 from apps.collection import services as collection
 from apps.collection.models import Item
-from apps.core.images import process_photo
+from apps.core.uploads import claimed
 from apps.feed.models import Sticker
 from apps.live import realtime
 from apps.live.models import LiveSession, LiveUpdate
@@ -72,15 +71,15 @@ def add_update(
     session: LiveSession,
     *,
     note: str = "",
-    image: Any = None,
+    photo: str | None = None,
     client_id: uuid.UUID | None = None,
     taken_at: dt.datetime | None = None,
 ) -> LiveUpdate:
-    """A timeline entry: a note, a photo (no metadata), or both. The photo is processed
-    and stored before the session is locked; if the entry then doesn't make it into the
-    database, its files are removed again. Sent again with the same `client_id`, it's
-    the one that's already there."""
-    if not note and image is None:
+    """A timeline entry: a note, a photo (the token of one the app uploaded, see
+    `apps.core.uploads`), or both. If the entry doesn't make it into the database, its
+    photo is removed again. Sent again with the same `client_id`, it's the one that's
+    already there."""
+    if not note and photo is None:
         raise ValidationError("Add a photo or a note.")
     if client_id is not None:
         if sent := LiveUpdate.objects.filter(pk=client_id).first():
@@ -90,33 +89,26 @@ def add_update(
         update = LiveUpdate(note=note)
     if taken_at is not None:
         update.created_at = min(max(taken_at, session.started_at), timezone.now())
-    written: list[str] = []
     try:
-        if image is not None:
-            try:
-                processed = process_photo(image)
-            except (OSError, ValueError, Image.DecompressionBombError) as error:
-                raise ValidationError(
-                    {"image": ["This file isn't a photo we can read."]}
-                ) from error
-            name = f"{update.id.hex}.jpg"
-            update.image.save(name, processed.full, save=False)
-            written.append(update.image.name or "")
-            thumb = name.replace(".jpg", "_thumb.jpg")
-            update.thumbnail.save(thumb, processed.thumbnail, save=False)
-            written.append(update.thumbnail.name or "")
-            update.aspect_ratio = processed.aspect_ratio
-        with transaction.atomic():
-            update.session = _lock_live(session)
-            update.save(force_insert=True)
-            update.session.save(update_fields=["updated_at"])
-            realtime.announce(update.session.pk)
-    except IntegrityError:  # the same one arrived twice at once
-        _delete_files(written)
-        return _same_session(LiveUpdate.objects.get(pk=update.pk), session)
-    except BaseException:
-        _delete_files(written)
+        if photo is None:
+            return _put_on(session, update)
+        with claimed(session.owner, photo, "live") as stored:
+            update.image, update.thumbnail = stored.image, stored.thumbnail
+            update.aspect_ratio = stored.aspect_ratio
+            return _put_on(session, update)
+    except IntegrityError, ValidationError:
+        # The same one arrived twice at once: the other has the photo.
+        if client_id and (sent := LiveUpdate.objects.filter(pk=client_id).first()):
+            return _same_session(sent, session)
         raise
+
+
+def _put_on(session: LiveSession, update: LiveUpdate) -> LiveUpdate:
+    with transaction.atomic():
+        update.session = _lock_live(session)
+        update.save(force_insert=True)
+        update.session.save(update_fields=["updated_at"])
+        realtime.announce(update.session.pk)
     return update
 
 

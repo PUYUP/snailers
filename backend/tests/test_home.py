@@ -6,6 +6,7 @@ from django.test.utils import CaptureQueriesContext
 from rest_framework.test import APIClient
 
 from apps.collection.models import Item
+from tests.device import uploaded
 from tests.test_feed import COLLECTION, call, client_for, creation, png
 
 HOME = "/api/v1/home/?module=journaling"
@@ -31,7 +32,9 @@ def add(client: APIClient, kind: str, name: str, photo: bool = True, **extra) ->
 
 def take_photo(client: APIClient, item: dict) -> None:
     response = client.post(
-        f"{COLLECTION}/items/{item['id']}/photos/", {"image": png()}, format="multipart"
+        f"{COLLECTION}/items/{item['id']}/photos/",
+        {"photo": uploaded(client, png())},
+        format="json",
     )
     assert response.status_code == 201, response.content
 

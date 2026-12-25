@@ -72,8 +72,10 @@ void main() {
     expect(find.text('December'), findsOneWidget);
 
     await tester.runAsync(() async {
-      await tester.tap(find.text('Share page'));
-      await Future<void>.delayed(const Duration(milliseconds: 400));
+      await tester.tap(find.text('Share'));
+      for (var i = 0; i < 100 && shared.isEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
     });
     await tester.pumpAndSettle();
     expect(shared, hasLength(1));
@@ -82,6 +84,6 @@ void main() {
   testWidgets('a year with nothing in it says so', (tester) async {
     await pump(tester, nothing);
     expect(find.text('A quiet year'), findsOneWidget);
-    expect(find.text('Share page'), findsNothing);
+    expect(find.text('Share'), findsNothing);
   });
 }

@@ -3,7 +3,6 @@ from typing import Any
 
 from rest_framework import serializers
 
-from apps.core.images import MAX_UPLOAD_BYTES
 from apps.core.media import signed_url
 from apps.users.models import HANDLE_PATTERN, RESERVED_HANDLES, Profile, User
 
@@ -61,9 +60,6 @@ class ProfileSerializer(serializers.Serializer[Profile]):
 
 
 class AvatarSerializer(serializers.Serializer[Any]):
-    image = serializers.ImageField(help_text="JPEG or PNG up to 20 MB; cropped to a square.")
-
-    def validate_image(self, image: Any) -> Any:
-        if image.size > MAX_UPLOAD_BYTES:
-            raise serializers.ValidationError("Photos can be up to 20 MB.")
-        return image
+    photo = serializers.CharField(
+        help_text="Of an upload that's done, a square one: what `uploads/` called `photo`."
+    )
