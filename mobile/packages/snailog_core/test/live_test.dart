@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:io' show Directory;
 
 import 'package:camera/camera.dart' show CameraDescription;
+import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,7 +17,10 @@ import 'package:snailog_core/src/features/live/presentation/creation_page.dart';
 import 'package:snailog_core/src/features/live/application/live_providers.dart';
 import 'package:snailog_core/src/features/live/presentation/live_maker.dart' show camerasProvider;
 import 'package:snailog_core/src/config/app_config.dart';
+import 'package:snailog_core/src/features/live/application/live_outbox.dart';
 import 'package:snailog_core/src/features/live/application/live_socket.dart';
+import 'package:snailog_core/src/features/live/application/outbox_files.dart';
+import 'package:snailog_core/src/features/live/application/outbox_store.dart';
 import 'package:snailog_core/src/features/live/application/speech_input.dart';
 import 'package:snailog_core/src/features/live/presentation/live_session_page.dart';
 import 'package:snailog_core/src/features/live/presentation/live_stage.dart';
@@ -268,6 +273,8 @@ void main() {
         id: sessionId,
         note: any(named: 'note'),
         image: any(named: 'image'),
+        clientId: any(named: 'clientId'),
+        takenAt: any(named: 'takenAt'),
       ),
     ).thenAnswer((_) async => LiveSessionDetail.fromJson(sessionJson(mine: true)));
     await pump(tester, api, const LiveSessionPage(sessionId: sessionId));
@@ -315,8 +322,15 @@ void main() {
     await tester.enterText(find.byKey(const Key('live-note')), 'Base layer done');
     await tester.tap(find.text('Post note'));
     await tester.pumpAndSettle();
-    verify(() => api.liveUpdatesCreate(id: sessionId, note: 'Base layer done', image: null))
-        .called(1);
+    verify(
+      () => api.liveUpdatesCreate(
+        id: sessionId,
+        note: 'Base layer done',
+        image: null,
+        clientId: any(named: 'clientId'),
+        takenAt: any(named: 'takenAt'),
+      ),
+    ).called(1);
   });
 
   testWidgets('the keyboard leaves all the room above it to the note', (tester) async {
@@ -364,6 +378,8 @@ void main() {
         id: sessionId,
         note: any(named: 'note'),
         image: any(named: 'image'),
+        clientId: any(named: 'clientId'),
+        takenAt: any(named: 'takenAt'),
       ),
     ).thenAnswer((_) async => LiveSessionDetail.fromJson(sessionJson(mine: true)));
     final speech = FakeSpeech();
@@ -408,6 +424,8 @@ void main() {
         id: any(named: 'id'),
         note: any(named: 'note'),
         image: any(named: 'image'),
+        clientId: any(named: 'clientId'),
+        takenAt: any(named: 'takenAt'),
       ),
     );
 
@@ -421,6 +439,8 @@ void main() {
         id: sessionId,
         note: 'Halo. Sekarang tempel washi dulu',
         image: null,
+        clientId: any(named: 'clientId'),
+        takenAt: any(named: 'takenAt'),
       ),
     ).called(1);
     expect(note(), isEmpty);
@@ -963,5 +983,109 @@ void main() {
       find.descendant(of: find.byType(LiveTimeline), matching: find.byType(ClipRect)),
       findsOneWidget,
     );
+  });
+
+  group('without a connection', () {
+    DioException offline() =>
+        DioException(requestOptions: RequestOptions(), type: DioExceptionType.connectionError);
+    When<Future<LiveSessionDetail>> sending(MockLiveClient api) => when(
+      () => api.liveUpdatesCreate(
+        id: any(named: 'id'),
+        note: any(named: 'note'),
+        image: any(named: 'image'),
+        clientId: any(named: 'clientId'),
+        takenAt: any(named: 'takenAt'),
+      ),
+    );
+
+    testWidgets('notes wait on the phone, and go once it is back', (tester) async {
+      final api = fakeLive();
+      var connected = true;
+      when(() => api.liveRetrieve(id: sessionId)).thenAnswer((_) async {
+        if (!connected) throw offline();
+        return LiveSessionDetail.fromJson(sessionJson(mine: true));
+      });
+      final sent = <(String?, String?)>[];
+      sending(api).thenAnswer((call) async {
+        if (!connected) throw offline();
+        sent.add((
+          call.namedArguments[#note] as String?,
+          call.namedArguments[#clientId] as String?,
+        ));
+        return LiveSessionDetail.fromJson(sessionJson(mine: true));
+      });
+      await pump(tester, api, const LiveSessionPage(sessionId: sessionId));
+      await tester.pumpAndSettle();
+      connected = false;
+      await tester.tap(find.byTooltip('Text'));
+      await tester.pumpAndSettle();
+      for (final note in ['First', 'Second']) {
+        await tester.enterText(find.byKey(const Key('live-note')), note);
+        await tester.tap(find.text('Post note'));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('No connection · 2 kept, sent later'), findsOneWidget);
+      expect(find.text('Post note'), findsOneWidget); // still making
+
+      // Ending it now would leave them behind.
+      await tester.tap(find.text('Finish'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Finish & publish'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('2 moments are still waiting'), findsOneWidget);
+      verifyNever(() => api.liveFinishCreate(id: any(named: 'id')));
+
+      connected = true;
+      await tester.pump(const Duration(seconds: 31));
+      await tester.pumpAndSettle();
+      expect([for (final (note, _) in sent) note], ['First', 'Second']);
+      expect({for (final (_, id) in sent) id}, hasLength(2));
+      expect(find.textContaining('No connection'), findsNothing);
+    });
+
+    test('what the server refuses is said, and not tried again', () async {
+      final api = fakeLive();
+      sending(api).thenAnswer(
+        (_) async => throw DioException(
+          requestOptions: RequestOptions(),
+          response: Response(
+            requestOptions: RequestOptions(),
+            statusCode: 400,
+            data: ['This session has ended.'],
+          ),
+        ),
+      );
+      final container = ProviderContainer(overrides: [liveApiProvider.overrideWithValue(api)]);
+      addTearDown(container.dispose);
+      await expectLater(
+        container.read(liveOutboxProvider.notifier).add(sessionId, note: 'Late'),
+        throwsA(isA<DioException>()),
+      );
+      expect(container.read(liveOutboxProvider).waiting, isEmpty);
+    });
+
+    test('photos and notes outlive the app, in order', () async {
+      final folder = await Directory.systemTemp.createTemp('outbox');
+      addTearDown(() => folder.delete(recursive: true));
+      FileOutboxStore open() => FileOutboxStore(() async => folder);
+      PendingMoment moment(String id, int minute, {String? note, String? photo}) => PendingMoment(
+        id: id,
+        sessionId: sessionId,
+        at: DateTime.utc(2026, 12, 25, 10, minute),
+        note: note,
+        photoName: photo,
+      );
+      await open().save(moment('b', 2, photo: 'b.jpg'), Uint8List.fromList([1, 2, 3]));
+      await open().save(moment('a', 1, note: 'Halo'), null);
+      final kept = await open().load();
+      expect(
+        [for (final one in kept) (one.id, one.note, one.at.minute)],
+        [('a', 'Halo', 1), ('b', null, 2)],
+      );
+      expect(await open().photo(kept.last), [1, 2, 3]);
+      await open().remove('b');
+      expect(await open().load(), hasLength(1));
+      expect(folder.listSync(), hasLength(1));
+    });
   });
 }

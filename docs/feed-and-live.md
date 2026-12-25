@@ -128,6 +128,16 @@ putus-putus di momen lain).
   Materials). Lalu kartu **Your status** (status yang dilihat penonton, bisa diubah) dan garis waktu.
   **Finish** membuka pilihan terbitkan atau akhiri tanpa terbit.
 
+### Tanpa koneksi
+
+Foto dan catatan live masuk antrean di perangkat dulu (`live_outbox.dart`: file di folder app, atau
+memori di browser), lalu dikirim satu per satu sesuai urutan. Tanpa koneksi, atau bila server sibuk,
+antrean dicoba lagi sendiri (3-30 detik), juga setelah app dibuka ulang; bar aksi terakhir menulis
+"No connection · N kept, sent later". `client_id` membuat kiriman ulang tidak pernah dobel, `taken_at`
+menjaga jam aslinya (dibatasi antara mulai sesi dan sekarang). Finish menunggu antrean kosong. Yang
+ditolak server (mis. sesi sudah berakhir) diberitahukan dan tidak dicoba lagi. Keluar akun
+mengosongkan antrean.
+
 ## Wishlist
 
 Material/tool berstatus `wanted`: belum dimiliki, tidak bisa dipakai di karya. Mencatat

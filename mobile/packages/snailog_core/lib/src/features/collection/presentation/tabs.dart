@@ -4,6 +4,7 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../../../routing/router.dart';
 import '../application/collection_providers.dart';
+import 'gear_intro.dart';
 import 'items_tab.dart';
 import 'labels.dart';
 import '../../modules/presentation/module_scope.dart';
@@ -27,9 +28,16 @@ class GearTab extends StatelessWidget {
           'Owned',
           ItemQuery(kind: kind, status: StatusEnum.active),
           emptyTitle: 'Nothing here yet',
-          emptyBody: tools
-              ? 'What you use again and again, such as pens and scissors: add what you have.'
-              : 'What gets used up, such as stickers and washi tape: add what you have.',
+          empty: hobby == null
+              ? null
+              : GearIntro(
+                  kind: kind,
+                  title: title,
+                  otherTitle: tools ? hobby.materialsLabel : hobby.toolsLabel,
+                  examples: tools ? hobby.toolExamples : hobby.materialExamples,
+                  onAdd: () => context.push(Routes.newItem(kind, module: hobby.module)),
+                  onOther: () => context.pushReplacement(tools ? Routes.materials : Routes.tools),
+                ),
         ),
         TabSegment(
           'Wishlist',

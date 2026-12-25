@@ -1,12 +1,14 @@
 import 'package:dio/dio.dart';
 
 import '../../features/auth/application/auth_controller.dart';
+import '../../features/live/application/live_outbox.dart' show StillWaiting;
 
 /// A user-facing message for a failed API call.
 ///
 /// DRF validation errors arrive as `{"field": ["message", ...]}` or `["message"]`
 /// (or `{"detail": "..."}`); their messages are already written for people.
 String describeApiError(Object error) {
+  if (error is StillWaiting) return '$error';
   if (error is! DioException) return 'Something went wrong.';
   final data = error.response?.data;
   final messages = _messages(data).where((m) => m.isNotEmpty).toList();

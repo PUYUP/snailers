@@ -15,6 +15,7 @@ import 'package:snailog_core/src/features/collection/presentation/item_detail_pa
 import 'package:snailog_core/src/features/collection/presentation/item_form_page.dart';
 import 'package:snailog_core/src/features/collection/presentation/item_photos.dart';
 import 'package:snailog_core/src/features/collection/presentation/item_steps.dart';
+import 'package:snailog_core/src/features/modules/presentation/module_scope.dart';
 import 'package:snailog_core/src/ui/snail_trail.dart';
 import 'package:snailog_core/src/features/collection/presentation/labels.dart';
 import 'package:snailog_core/src/features/collection/presentation/paper_fields.dart';
@@ -24,6 +25,7 @@ import 'package:snailog_core/src/ui/snail.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import 'support/fake_collection.dart';
+import 'support/hobbies.dart';
 
 const sheetId = '01900000-0000-7000-8000-000000000001';
 const journalId = '01900000-0000-7000-8000-000000000002';
@@ -148,6 +150,37 @@ void main() {
           find.descendant(of: find.byType(ItemCard), matching: find.text(text));
       expect(onCard('Used up'), findsOneWidget);
       expect(onCard('Creation'), findsOneWidget);
+    });
+
+    testWidgets('without any, Materials and Tools say what they are and how they are used', (
+      tester,
+    ) async {
+      Future<void> open(KindEnum kind) async {
+        await pump(
+          tester,
+          emptyCollection(),
+          ModuleScope(
+            hobby: journalApp,
+            child: GearTab(kind: kind),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await open(KindEnum.consumable);
+      expect(find.text('They run out as you use them'), findsOneWidget);
+      expect(find.text('washi tape'), findsOneWidget);
+      expect(find.text('17 of 20 left'), findsOneWidget);
+      expect(find.text('See Tools'), findsOneWidget);
+      await open(KindEnum.durable);
+      expect(find.text('You keep using them'), findsOneWidget);
+      expect(find.text('scissors'), findsOneWidget);
+      expect(find.text('See Materials'), findsOneWidget);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      tester.view.physicalSize = const Size(320 * 3, 568 * 3);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('an empty tab says what belongs in it', (tester) async {

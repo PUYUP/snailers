@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:snailog_api/api_v1.dart';
@@ -6,6 +5,7 @@ import 'package:snailog_api/api_v1.dart';
 import '../../../core/network/api_providers.dart';
 import '../../collection/application/collection_providers.dart';
 import '../../feed/application/feed_providers.dart';
+import 'live_outbox.dart';
 
 final liveApiProvider = Provider<LiveClient>((ref) => ref.watch(snailogApiProvider).live);
 
@@ -44,7 +44,7 @@ class LiveActions {
 
   Future<LiveSessionDetail> start(StartRequest request) async {
     final session = await _api.liveCreate(body: request);
-    _refresh(session.id, creationId: session.creationId);
+    refresh(session.id, creationId: session.creationId);
     return session;
   }
 
@@ -53,24 +53,26 @@ class LiveActions {
       id: id,
       body: PatchedStatusRequest(status: status),
     );
-    _refresh(id);
+    refresh(id);
   }
 
-  Future<void> addUpdate(String id, {String? note, XFile? photo}) async {
-    await _api.liveUpdatesCreate(
-      id: id,
-      note: note,
-      image: photo == null
-          ? null
-          : MultipartFile.fromBytes(await photo.readAsBytes(), filename: photo.name),
-    );
-    _refresh(id);
+  /// Kept on this device until the server has it (`live_outbox.dart`).
+  Future<void> addUpdate(String id, {String? note, XFile? photo}) =>
+      _ref.read(liveOutboxProvider.notifier).add(id, note: note, photo: photo);
+
+  /// Ending a session would leave behind what hasn't been sent.
+  Future<void> _allSent(String id) async {
+    int left() =>
+        _ref.read(liveOutboxProvider).waiting.where((moment) => moment.sessionId == id).length;
+    if (left() == 0) return;
+    await _ref.read(liveOutboxProvider.notifier).send();
+    if (left() case final count when count > 0) throw StillWaiting(count);
   }
 
   /// Take a timeline photo or note back (an automatic photo that came out wrong).
   Future<void> removeUpdate(String id, String updateId) async {
     await _api.liveUpdatesDestroy(id: id, updateId: updateId);
-    _refresh(id);
+    refresh(id);
   }
 
   /// Take back a material used in the session (its timeline entry id is the usage's);
@@ -79,12 +81,13 @@ class LiveActions {
     await _ref
         .read(collectionApiProvider)
         .collectionUsagesReverseCreate(id: usageId, body: const UsageReverseRequest());
-    _refresh(id);
+    refresh(id);
   }
 
   Future<LiveSessionDetail> finish(String id) async {
+    await _allSent(id);
     final session = await _api.liveFinishCreate(id: id);
-    _refresh(id, creationId: session.creationId);
+    refresh(id, creationId: session.creationId);
     _ref
       ..invalidate(feedProvider)
       ..invalidate(activityProvider);
@@ -92,11 +95,12 @@ class LiveActions {
   }
 
   Future<void> cancel(String id) async {
+    await _allSent(id);
     final session = await _api.liveCancelCreate(id: id);
-    _refresh(id, creationId: session.creationId);
+    refresh(id, creationId: session.creationId);
   }
 
-  void _refresh(String id, {String? creationId}) {
+  void refresh(String id, {String? creationId}) {
     _ref
       ..invalidate(liveSessionProvider(id))
       ..invalidate(liveListProvider)

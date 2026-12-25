@@ -13,13 +13,16 @@ import '../../notifications/presentation/notifications_page.dart' show Notificat
 
 /// One slice of a tab ("In stock", "Wishlist", …): its query and its empty state.
 class TabSegment {
-  const TabSegment(this.label, this.query, {required this.emptyTitle, this.emptyBody});
+  const TabSegment(this.label, this.query, {required this.emptyTitle, this.emptyBody, this.empty});
 
   final String label;
   final ItemQuery query;
 
   final String emptyTitle;
   final String? emptyBody;
+
+  /// In place of the empty title and body.
+  final Widget? empty;
 }
 
 /// A tab of the user's own items: title, segments, search ("#tag" filters by hashtag), a
@@ -97,13 +100,16 @@ class _ItemsTabState extends ConsumerState<ItemsTab> {
                 SliverToBoxAdapter(child: _filter()),
                 ...switch (items) {
                   AsyncData(:final value) when value.items.isEmpty => [
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: QuietMessage(
-                        title: query.isSearching ? 'Nothing matches' : _current.emptyTitle,
-                        body: query.isSearching ? 'Try other words.' : _current.emptyBody,
+                    if (_current.empty case final empty? when !query.isSearching)
+                      SliverToBoxAdapter(child: empty)
+                    else
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: QuietMessage(
+                          title: query.isSearching ? 'Nothing matches' : _current.emptyTitle,
+                          body: query.isSearching ? 'Try other words.' : _current.emptyBody,
+                        ),
                       ),
-                    ),
                   ],
                   AsyncData(:final value) => [
                     SliverPadding(

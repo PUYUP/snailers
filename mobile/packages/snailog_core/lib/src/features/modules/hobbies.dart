@@ -16,6 +16,8 @@ class Hobby {
     required this.ink,
     this.materialsLabel = 'Materials',
     this.toolsLabel = 'Tools',
+    this.materialExamples = _journalMaterials,
+    this.toolExamples = _journalTools,
   });
 
   final ModuleEnum module;
@@ -34,7 +36,35 @@ class Hobby {
   /// What this hobby calls what it uses up, and what it uses again and again.
   final String materialsLabel;
   final String toolsLabel;
+
+  /// Shown while someone has none yet, to say what they are.
+  final GearExamples materialExamples;
+  final GearExamples toolExamples;
 }
+
+/// Things of one kind, and what happens to one of them ([example]) from having it to what
+/// the app tells about it.
+typedef GearExamples = ({List<String> names, String example, List<String> story});
+
+const GearExamples _journalMaterials = (
+  names: ['stickers', 'washi tape', 'pretty paper', 'photo film', 'stamps'],
+  example: 'a sticker sheet',
+  story: [
+    'You buy a sheet with 20 stickers, and add it here.',
+    'You decorate a page and use 3 of them. Add them to that creation.',
+    '17 of 20 left',
+  ],
+);
+
+const GearExamples _journalTools = (
+  names: ['pens', 'scissors', 'a notebook', 'rubber stamps', 'a photo printer'],
+  example: 'your favourite pen',
+  story: [
+    'You add the pen here, once.',
+    'Each time it helps you make something, add it to that creation.',
+    'Used 12 times, 4 of them this month',
+  ],
+);
 
 /// The hobby of the running app. Each app overrides it in its `main.dart`.
 final hobbyProvider = Provider<Hobby>(

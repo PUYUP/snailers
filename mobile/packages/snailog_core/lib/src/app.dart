@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'config/app_config.dart';
 import 'features/auth/application/auth_controller.dart';
+import 'features/live/application/live_outbox.dart';
 import 'features/modules/hobbies.dart';
 import 'features/modules/presentation/module_scope.dart';
 import 'features/notifications/application/push_service.dart';
@@ -26,7 +27,10 @@ class _SnailogAppState extends ConsumerState<SnailogApp> {
     // Push notifications start once someone is signed in (also when the app opens
     // signed in); signing out stops them (AuthController.signOut).
     ref.listenManual(authControllerProvider, (_, next) {
-      if (next.value == AuthStatus.signedIn) ref.read(pushServiceProvider).start();
+      if (next.value == AuthStatus.signedIn) {
+        ref.read(pushServiceProvider).start();
+        ref.read(liveOutboxProvider.notifier).resume();
+      }
     }, fireImmediately: true);
   }
 

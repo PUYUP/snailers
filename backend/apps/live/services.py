@@ -1,5 +1,7 @@
 """Starting, updating, finishing and cancelling live sessions."""
 
+import datetime as dt
+import uuid
 from typing import Any
 
 from django.core.files.storage import default_storage
@@ -65,13 +67,28 @@ def set_status(session: LiveSession, status: str) -> LiveSession:
     return session
 
 
-def add_update(session: LiveSession, *, note: str = "", image: Any = None) -> LiveUpdate:
+def add_update(
+    session: LiveSession,
+    *,
+    note: str = "",
+    image: Any = None,
+    client_id: uuid.UUID | None = None,
+    taken_at: dt.datetime | None = None,
+) -> LiveUpdate:
     """A timeline entry: a note, a photo (no metadata), or both. The photo is processed
     and stored before the session is locked; if the entry then doesn't make it into the
-    database, its files are removed again."""
+    database, its files are removed again. Sent again with the same `client_id`, it's
+    the one that's already there."""
     if not note and image is None:
         raise ValidationError("Add a photo or a note.")
-    update = LiveUpdate(note=note)
+    if client_id is not None:
+        if sent := LiveUpdate.objects.filter(pk=client_id).first():
+            return _same_session(sent, session)
+        update = LiveUpdate(id=client_id, note=note)
+    else:
+        update = LiveUpdate(note=note)
+    if taken_at is not None:
+        update.created_at = min(max(taken_at, session.started_at), timezone.now())
     written: list[str] = []
     try:
         if image is not None:
@@ -90,12 +107,21 @@ def add_update(session: LiveSession, *, note: str = "", image: Any = None) -> Li
             update.aspect_ratio = processed.aspect_ratio
         with transaction.atomic():
             update.session = _lock_live(session)
-            update.save()
+            update.save(force_insert=True)
             update.session.save(update_fields=["updated_at"])
             realtime.announce(update.session.pk)
+    except IntegrityError:  # the same one arrived twice at once
+        _delete_files(written)
+        return _same_session(LiveUpdate.objects.get(pk=update.pk), session)
     except BaseException:
         _delete_files(written)
         raise
+    return update
+
+
+def _same_session(update: LiveUpdate, session: LiveSession) -> LiveUpdate:
+    if update.session_id != session.pk:
+        raise ValidationError("This moment belongs to another session.")
     return update
 
 

@@ -184,3 +184,11 @@ class StatusSerializer(serializers.Serializer[Any]):
 class UpdateSerializer(serializers.Serializer[Any]):
     note = serializers.CharField(max_length=500, required=False, allow_blank=True)
     image = serializers.ImageField(required=False, help_text="Keeps its proportions.")
+    client_id = serializers.UUIDField(
+        required=False,
+        help_text="Made up by the app: sending the same one again adds nothing, so a photo "
+        "whose answer got lost can safely be sent once more.",
+    )
+    taken_at = serializers.DateTimeField(
+        required=False, help_text="When it really was, for one sent later (default: now)."
+    )

@@ -288,6 +288,12 @@ class LiveClient {
 
     /// Keeps its proportions.
     MultipartFile? image,
+
+    /// Made up by the app: sending the same one again adds nothing, so a photo whose answer got lost can safely be sent once more.
+    String? clientId,
+
+    /// When it really was, for one sent later (default: now).
+    String? takenAt,
   }) async {
     if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
       throw ArgumentError('Invalid path segment.');
@@ -310,6 +316,12 @@ class LiveClient {
     }
     if (image != null) {
       formData.files.add(MapEntry("image", image));
+    }
+    if (clientId != null) {
+      formData.fields.add(MapEntry("client_id", clientId.toString()));
+    }
+    if (takenAt != null) {
+      formData.fields.add(MapEntry("taken_at", takenAt.toString()));
     }
     final response = await _transport.request<dynamic>(
       "/api/v1/live/" + Uri.encodeComponent(id) + "/updates/",

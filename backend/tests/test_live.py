@@ -1,10 +1,13 @@
 """Live sessions: start a draft creation, follow along, finish to publish."""
 
+import datetime as dt
 import io
+import uuid
 
 import pytest
 from django.core.files.storage import default_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.utils import timezone
 from PIL import Image
 from rest_framework.exceptions import ValidationError
 from rest_framework.test import APIClient
@@ -287,3 +290,28 @@ def test_a_creation_knows_the_session_it_was_made_in(ana):
 
     page = call(ana, "post", f"{COLLECTION}/items/", {"kind": "creation", "name": "Quiet"}, 201)
     assert page["live_session_id"] is None
+
+
+@pytest.mark.django_db
+def test_a_moment_sent_later_keeps_its_time_and_is_never_doubled(ana, budi):
+    session = start(ana)
+    url = f"{LIVE}/{session['id']}/updates/"
+    started = LiveSession.objects.get()
+    LiveSession.objects.update(started_at=started.started_at - dt.timedelta(hours=1))
+    started.refresh_from_db()
+    taken = started.started_at + dt.timedelta(minutes=10)
+    late = {"note": "offline", "client_id": str(uuid.uuid4()), "taken_at": taken.isoformat()}
+    call(ana, "post", url, {"note": "now"}, 201)
+    call(ana, "post", url, late, 201)
+    again = call(ana, "post", url, late, 201)  # the answer got lost on the way
+    assert [entry["note"] for entry in again["timeline"]] == ["offline", "now"]
+    assert LiveUpdate.objects.get(note="offline").created_at == taken
+
+    # Never before it began or after now, whatever the phone's clock says.
+    for at in (started.started_at - dt.timedelta(days=1), timezone.now() + dt.timedelta(days=1)):
+        call(ana, "post", url, {"note": "clock", "taken_at": at.isoformat()}, 201)
+    for update in LiveUpdate.objects.filter(note="clock"):
+        assert started.started_at <= update.created_at <= timezone.now()
+
+    other = start(budi, "Mine")
+    call(budi, "post", f"{LIVE}/{other['id']}/updates/", late, 400)

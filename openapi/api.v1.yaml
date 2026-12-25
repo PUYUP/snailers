@@ -3865,6 +3865,15 @@ components:
           type: string
           format: binary
           description: Keeps its proportions.
+        client_id:
+          type: string
+          format: uuid
+          description: 'Made up by the app: sending the same one again adds nothing,
+            so a photo whose answer got lost can safely be sent once more.'
+        taken_at:
+          type: string
+          format: date-time
+          description: 'When it really was, for one sent later (default: now).'
     Usage:
       type: object
       properties:

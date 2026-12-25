@@ -15,6 +15,7 @@ from itertools import pairwise
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
+from django.utils import timezone
 
 from apps.collection.models import Item
 
@@ -75,7 +76,8 @@ class LiveUpdate(models.Model):
     image = models.ImageField(upload_to="live/", blank=True)
     thumbnail = models.ImageField(upload_to="live/", blank=True)
     aspect_ratio = models.FloatField(default=1.0, help_text="Width / height.")
-    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    # When it was taken, which is before it arrives if the phone had no connection.
+    created_at = models.DateTimeField(default=timezone.now, db_index=True)
 
     class Meta:
         ordering = ["created_at"]

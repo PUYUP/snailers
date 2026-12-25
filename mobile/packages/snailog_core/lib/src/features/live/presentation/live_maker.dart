@@ -148,7 +148,8 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
     setState(() => _taking = true);
     try {
       final photo = await camera.takePicture();
-      await ref.read(liveActionsProvider).addUpdate(widget.sessionId, photo: photo);
+      // Sent on its own time: a slow connection never holds up the next one.
+      if (mounted) unawaited(runAction(context, () => _add(photo)));
     } on Exception catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context)
@@ -159,6 +160,9 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
     }
   }
 
+  Future<void> _add(XFile photo) =>
+      ref.read(liveActionsProvider).addUpdate(widget.sessionId, photo: photo);
+
   Future<void> _pick() async {
     final photo = await ImagePicker().pickImage(
       source: ImageSource.gallery,
@@ -166,10 +170,7 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
       imageQuality: 88,
     );
     if (photo == null || !mounted) return;
-    await runAction(
-      context,
-      () => ref.read(liveActionsProvider).addUpdate(widget.sessionId, photo: photo),
-    );
+    await runAction(context, () => _add(photo));
   }
 
   @override
@@ -275,7 +276,7 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
                                   child: StagePill(
                                     child: Text(
                                       _taking
-                                          ? 'Sending…'
+                                          ? 'Taking a photo…'
                                           : _paused
                                           ? 'Auto photos paused'
                                           : camera == null

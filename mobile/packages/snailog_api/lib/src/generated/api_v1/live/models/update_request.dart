@@ -6,12 +6,22 @@ class UpdateRequest {
 
     /// Keeps its proportions.
     this.image,
+
+    /// Made up by the app: sending the same one again adds nothing, so a photo whose answer got lost can safely be sent once more.
+    this.clientId,
+
+    /// When it really was, for one sent later (default: now).
+    this.takenAt,
     this.additionalProperties = const {},
   });
 
   factory UpdateRequest.fromJson(Map<String, Object?> json) => UpdateRequest(
     note: json.containsKey("note") ? json["note"] as String : null,
     image: json.containsKey("image") ? json["image"] as String : null,
+    clientId: json.containsKey("client_id") ? json["client_id"] as String : null,
+    takenAt: json.containsKey("taken_at")
+        ? DateTime.parse(json["taken_at"] as String).toUtc()
+        : null,
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -23,7 +33,13 @@ class UpdateRequest {
   /// Keeps its proportions.
   final String? image;
 
-  static const _knownKeys = <String>{"note", "image"};
+  /// Made up by the app: sending the same one again adds nothing, so a photo whose answer got lost can safely be sent once more.
+  final String? clientId;
+
+  /// When it really was, for one sent later (default: now).
+  final DateTime? takenAt;
+
+  static const _knownKeys = <String>{"note", "image", "client_id", "taken_at"};
 
   final Map<String, Object?> additionalProperties;
 
@@ -32,5 +48,7 @@ class UpdateRequest {
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     if (this.note != null) "note": this.note,
     if (this.image != null) "image": this.image,
+    if (this.clientId != null) "client_id": this.clientId,
+    if (this.takenAt != null) "taken_at": this.takenAt?.toUtc().toIso8601String(),
   };
 }

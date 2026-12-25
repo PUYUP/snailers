@@ -4,6 +4,7 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../../collection/presentation/collection_widgets.dart' show ItemThumb, runAction;
 import '../../collection/presentation/labels.dart';
+import '../application/live_outbox.dart';
 import '../application/live_providers.dart';
 
 /// What sort of moment an entry is, for the maker's review.
@@ -48,7 +49,9 @@ class LastActionBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final last = session.timeline.lastOrNull;
+    final outbox = ref.watch(liveOutboxProvider);
+    final waiting = outbox.waiting.where((moment) => moment.sessionId == session.id).length;
+    final last = waiting > 0 ? null : session.timeline.lastOrNull;
     final kind = last == null ? null : kindOf(last);
     return Container(
       constraints: const BoxConstraints(minHeight: 52),
@@ -72,7 +75,13 @@ class LastActionBar extends ConsumerWidget {
                 KindEnum.fromJson(last!.materialKind ?? 'consumable').icon,
               ),
               MomentKind.note => const _Glyph(Icons.notes),
-              null => const _Glyph(Icons.schedule),
+              null => _Glyph(
+                waiting == 0
+                    ? Icons.schedule
+                    : outbox.offline
+                    ? Icons.cloud_off_outlined
+                    : Icons.cloud_upload_outlined,
+              ),
             },
           ),
           const SizedBox(width: 10),
@@ -82,6 +91,8 @@ class LastActionBar extends ConsumerWidget {
                 MomentKind.photo => 'Photo · ${_time(context, last!.at)}',
                 MomentKind.material => materialLabel(last!),
                 MomentKind.note => '“${last!.note}”',
+                null when waiting > 0 =>
+                  outbox.offline ? 'No connection · $waiting kept, sent later' : 'Sending…',
                 null => 'Nothing added yet',
               },
               maxLines: 1,

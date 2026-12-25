@@ -64,11 +64,12 @@ class _LiveSessionPageState extends ConsumerState<LiveSessionPage> {
     final finished = session.value?.finished ?? false;
     final card = finished ? ref.watch(feedItemProvider(session.value!.creationId)).value : null;
     return switch (session) {
-      AsyncData(:final value) when value.mine && value.isLive => _MakerView(
+      // Also while it's read again, or can't be: no connection never ends the making.
+      AsyncValue(:final value?) when value.mine && value.isLive => _MakerView(
         session: value,
         watching: watching ?? value.watching,
       ),
-      AsyncData(:final value) => Scaffold(
+      AsyncValue(:final value?) => Scaffold(
         body: CreationViewer(
           session: value,
           watching: watching ?? value.watching,
