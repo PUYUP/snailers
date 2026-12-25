@@ -1,15 +1,18 @@
 """The shared activity stream: what gets recorded, who sees it, and each hobby's slice."""
 
 import importlib
+from datetime import timedelta
 
 import pytest
 from django.apps import apps as registry
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.activity.models import Activity
 from apps.collection.models import Item
+from apps.live.models import LiveSession
 from tests.test_auth_flow import PASSWORD
 from tests.test_feed import COLLECTION, FEED, call, client_for, creation
 
@@ -62,8 +65,10 @@ def test_live_goes_in_once_when_it_starts_and_once_when_it_finishes(ana, budi):
         session["id"],
     )
     assert live["creation"]["published_at"] is None
+    assert live["live_seconds"] is None  # still going
 
     call(ana, "patch", f"{LIVE}/{session['id']}/", {"status": "gluing washi"})
+    LiveSession.objects.update(started_at=timezone.now() - timedelta(minutes=80))
     call(ana, "post", f"{LIVE}/{session['id']}/finish/")
     assert stream(budi) == [("finished_live", "Wednesday page"), ("went_live", "Wednesday page")]
     entries = call(budi, "get", f"{ACTIVITY}/")["results"]
@@ -71,6 +76,7 @@ def test_live_goes_in_once_when_it_starts_and_once_when_it_finishes(ana, budi):
         (False, "gluing washi"),
         (False, "gluing washi"),
     ]
+    assert entries[0]["live_seconds"] // 60 == 80
 
 
 @pytest.mark.django_db

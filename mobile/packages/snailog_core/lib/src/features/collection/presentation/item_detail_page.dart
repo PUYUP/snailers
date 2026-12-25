@@ -6,8 +6,6 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../../../routing/router.dart';
 import '../../auth/presentation/auth_ui.dart';
-import '../../live/application/live_providers.dart';
-import '../../live/presentation/made_live.dart';
 import '../../../ui/snail.dart';
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
@@ -15,6 +13,8 @@ import 'labels.dart';
 import 'purchase_fields.dart';
 import '../../../ui/responsive.dart';
 
+/// Everything about an item of mine, to look at and change. A creation's readers, its
+/// maker included, see `CreationPage`; this is where the maker changes it.
 class ItemDetailPage extends ConsumerWidget {
   const ItemDetailPage({required this.itemId, super.key});
 
@@ -25,6 +25,7 @@ class ItemDetailPage extends ConsumerWidget {
     final item = ref.watch(itemProvider(itemId));
     return Scaffold(
       appBar: AppBar(
+        title: item.value?.kind == KindEnum.creation ? const Text('Edit creation') : null,
         actions: [
           if (item.value != null) ...[
             IconButton(
@@ -33,7 +34,7 @@ class ItemDetailPage extends ConsumerWidget {
               onPressed: () => context.push(Routes.itemHistory(itemId)),
             ),
             IconButton(
-              tooltip: 'Edit',
+              tooltip: 'Edit details',
               icon: const Icon(Icons.edit_outlined),
               onPressed: () => context.push(Routes.editItem(itemId)),
             ),
@@ -43,9 +44,6 @@ class ItemDetailPage extends ConsumerWidget {
       ),
       body: RefreshIndicator(
         onRefresh: () async {
-          if (item.value?.liveSessionId case final session?) {
-            ref.invalidate(liveSessionProvider(session));
-          }
           ref
             ..invalidate(usedInProvider(itemId))
             ..invalidate(materialsProvider(itemId))
@@ -119,7 +117,6 @@ class _ItemBody extends ConsumerWidget {
             style: theme.textTheme.titleMedium,
           ),
         ],
-        if (item.liveSessionId case final session?) MadeLive(sessionId: session),
         if (isCreation) _Materials(item: item),
         if (!wanted) _UsedIn(item: item),
         if (!isCreation && !wanted) _Purchases(item: item),
@@ -239,11 +236,10 @@ class _PhotosState extends ConsumerState<_Photos> {
           duration: const Duration(milliseconds: 250),
           curve: Curves.easeOut,
           builder: (context, ratio, pages) => AspectRatio(aspectRatio: ratio, child: pages),
-          child: PageView.builder(
-            itemCount: photos.length,
-            clipBehavior: Clip.none,
-            onPageChanged: (page) => setState(() => _page = page),
-            itemBuilder: (context, index) => Center(
+          child: PhotoPages(
+            count: photos.length,
+            onChanged: (page) => setState(() => _page = page),
+            builder: (context, index) => Center(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: AspectRatio(
@@ -260,17 +256,10 @@ class _PhotosState extends ConsumerState<_Photos> {
         const SizedBox(height: 12),
         Row(
           children: [
-            for (var i = 0; i < photos.length; i++)
-              Container(
-                width: 6,
-                height: 6,
-                margin: const EdgeInsets.only(right: 6),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: i == _page ? colors.onSurface : colors.outline,
-                ),
-              ),
-            const SizedBox(width: 6),
+            if (photos.length > 1) ...[
+              PhotoCount(page: _page.clamp(0, photos.length - 1), count: photos.length),
+              const SizedBox(width: 10),
+            ],
             Expanded(
               child: Text(
                 caption,

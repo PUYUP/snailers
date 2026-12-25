@@ -133,30 +133,33 @@ untuk menarik perubahan; foto diunggah dari antrean.
 
 ## App (Flutter)
 
-`mobile/packages/snailog_core/lib/src/features/collection/`. Koleksi tampil di bagian **Inventory** (material dan
-tool: All · Materials · Tools, lalu Owned · Wishlist · Used up) dan **Me** (Creations · Drafts ·
-Archive); tiap tab punya cari (`#hashtag` = filter tag) dan tombol +. Di Inventory tombol + mengikuti
-jenis yang dipilih; di All app bertanya dulu material atau tool (`items_tab.dart`, `tabs.dart`).
+`mobile/packages/snailog_core/lib/src/features/collection/`. Koleksi tampil di
+bagian **Materials** (Owned · Wishlist · Used up), **Tools** (Owned · Wishlist · Retired) dan **Me**
+(Creations · Drafts · Archive); tiap bagian punya cari (`#hashtag` = filter tag) dan tombol + untuk
+jenisnya sendiri (`items_tab.dart`, `tabs.dart`).
 
-Tampilan: polos dan netral untuk semua usia (`theme/app_theme.dart`): font sistem dengan ukuran
-besar, bar atas biru (`ui/tab_header.dart` di tiap tab), halaman abu-abu terang dengan kartu putih.
+Tampilan: hangat, sedikit playful dan lega (`theme/app_theme.dart`): font Plus Jakarta Sans (ikut di
+`assets/fonts`), halaman krem dengan kartu putih bersudut besar, tombol pil kuning berteks gelap
+(`tertiary`), cokelat untuk link dan ikon (`primary`), kotak pastel di home. Bar atas sewarna halaman
+(`ui/tab_header.dart` di tiap tab; `HeaderLayout` menahannya di atas saat isi digulir, dan merampingkannya); halaman masuk, daftar, OTP dan reset sandi tanpa bar sama sekali.
 Foto memakai rasio aslinya dengan sudut membulat (dibatasi 3:4 sampai 4:3 di grid dan feed,
-`PhotoPrint`). Kontrol di `ui/controls.dart`: tab filter bergaris bawah (`FilterTabs`), langkah form
-(`StepProgress`) dan sisa stok (`StockMeter`). Siput tinggal sebagai logo di layar masuk.
+`PhotoPrint`). Kontrol di `ui/controls.dart`: tab filter berbentuk pil (`FilterTabs`), langkah form
+(`StepProgress`) dan sisa stok (`StockMeter`). Siput jadi logo di layar masuk dan home.
 
 Tablet (`ui/responsive.dart`): form, detail, feed, notifikasi dan pengaturan dibatasi lebar baca
-720 px di tengah (`readable()`, `ReadableWidth`; margin tetap bisa di-scroll); grid home 3–6 kolom
+720 px di tengah (`readable()`, `ReadableWidth`; margin tetap bisa di-scroll); grid home (di bawah Feed) 2, 3 atau 6 kolom
 sesuai lebar; grid item sudah menyesuaikan sendiri (maks. 220 px per kolom).
 
 | Layar | Rute | Isi |
 |---|---|---|
-| Bagian | `/inventory`, `/me` (dibuka dari grid home) | grid item per segmen; segmen meminta irisannya ke server (`module`, `inventory`, `kind`, `status`, `retired`, `archived`) |
+| Bagian | `/materials`, `/tools`, `/me` (dibuka dari grid home) | grid item per segmen; segmen meminta irisannya ke server (`module`, `kind`, `status`, `retired`, `archived`) |
 | Tambah material / tool / creation | `/items/new/material`, `/tool`, `/creation` (`?wishlist=1`: item `wanted`, tanpa pembelian) | satu halaman per jenis; creation memilih bahan & alat yang dipakai (desain + jumlah untuk material, dibatasi sisa stok), disimpan bersama karyanya |
 | Ubah item | `/items/:id/edit` | jenis, nama, catatan, satuan, hashtag, desain per satuan, pembelian pertama, berbagi (visibility + detail pembelian yang tampil); saat ubah: status + arsip |
-| Detail | `/items/:id` | wishlist: "I bought it" mencatat pembelian; foto (ketuk: caption, jadikan cover, hapus), "Copy link" bila dibagikan, stok per desain (+ desain, ganti nama, koreksi), "Made with" / "Used in" (bisa *take back*, "Show more"), pembelian (ketuk untuk ubah) |
+| Halaman karya | `/items/:id` (creation terbit) | satu halaman untuk semua orang, lihat `feed-and-live.md`; draft, arsip, bahan dan alat langsung ke Detail |
+| Detail / kelola | `/items/:id` (bahan, alat), `/items/:id/manage` (creation, dari ikon pensil) | wishlist: "I bought it" mencatat pembelian; foto (ketuk: caption, jadikan cover, hapus), "Copy link" bila dibagikan, stok per desain (+ desain, ganti nama, koreksi), "Made with" / "Used in" (bisa *take back*, "Show more"), pembelian (ketuk untuk ubah) |
 | Tambah bahan ke karya | `/items/:id/use` | pilih bahan yang masih ada stok/aktif, desain, jumlah |
 | Riwayat | `/items/:id/history` | ledger item sebagai kalimat, dikelompokkan per hari, memuat lanjutan saat di-scroll |
-| Settings | `/profile` | info akun, keluar, hapus akun (dengan password) |
+| Account | `/profile` | profil + Edit profile, keluar, hapus akun (dengan password) |
 
 Harga diketik seperti biasa: untuk mata uang tanpa sen (IDR, JPY, …) titik dan koma adalah
 pemisah ribuan ("15.000" = 15000); untuk yang lain, pemisah terakhir yang diikuti 1–2 digit

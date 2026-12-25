@@ -1643,6 +1643,11 @@ components:
         live_status:
           type: string
           description: What they're doing right now.
+        live_seconds:
+          type: integer
+          nullable: true
+          description: How long the session took. Null while it's still going, or
+            without one.
         live_cover:
           type: string
           format: uri
@@ -1654,6 +1659,7 @@ components:
       - id
       - is_live
       - live_cover
+      - live_seconds
       - live_session_id
       - live_status
       - module
@@ -1822,6 +1828,8 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/FeedPhoto'
+          description: Cover first. Lists hold the first few; the creation itself
+            has them all.
         materials:
           type: array
           items:
@@ -1844,6 +1852,14 @@ components:
           type: string
           format: uri
           nullable: true
+        live_session_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'The live session it was made in: its moments tell the story.
+            Or null.'
+        mine:
+          type: boolean
       required:
       - author
       - collect_count
@@ -1853,7 +1869,9 @@ components:
       - id
       - like_count
       - liked
+      - live_session_id
       - materials
+      - mine
       - module
       - name
       - photos
@@ -3273,6 +3291,7 @@ components:
           type: string
           format: uri
           nullable: true
+          description: Of the photo, or of the material used.
         aspect_ratio:
           type: number
           format: double

@@ -9,19 +9,24 @@ import 'package:mocktail/mocktail.dart';
 import 'package:snailog_core/src/core/network/api_providers.dart';
 import 'package:snailog_core/src/core/storage/token_storage.dart';
 import 'package:snailog_core/src/features/collection/application/collection_providers.dart';
-import 'package:snailog_core/src/features/collection/presentation/item_detail_page.dart';
+import 'package:snailog_core/src/features/feed/application/feed_providers.dart';
+import 'package:snailog_core/src/features/live/presentation/creation_page.dart';
 import 'package:snailog_core/src/features/live/application/live_providers.dart';
 import 'package:snailog_core/src/features/live/presentation/live_maker.dart' show camerasProvider;
 import 'package:snailog_core/src/config/app_config.dart';
 import 'package:snailog_core/src/features/live/application/live_socket.dart';
+import 'package:snailog_core/src/features/live/application/speech_input.dart';
 import 'package:snailog_core/src/features/live/presentation/live_session_page.dart';
+import 'package:snailog_core/src/features/live/presentation/live_stage.dart';
 import 'package:snailog_core/src/features/live/presentation/live_timeline.dart';
+import 'package:snailog_core/src/features/live/presentation/stage_layout.dart';
 import 'package:snailog_core/src/features/live/presentation/live_tab.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
 import 'package:snailog_core/src/ui/skeleton.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import 'support/fake_collection.dart';
+import 'support/fake_feed.dart';
 
 class MockLiveClient extends Mock implements LiveClient {}
 
@@ -80,6 +85,32 @@ Map<String, Object?> noteEntry(String note, {int minutesAgo = 0}) => {
   'quantity': null,
 };
 
+/// A recognizer the test speaks for.
+class FakeSpeech implements SpeechInput {
+  String? locale;
+  late void Function(String words) hear;
+  late void Function(String? problem) end;
+  int stops = 0;
+  int cancels = 0;
+
+  @override
+  Future<void> listen({
+    required String locale,
+    required void Function(String words) onWords,
+    required void Function(String? problem) onEnd,
+  }) async {
+    this.locale = locale;
+    hear = onWords;
+    end = onEnd;
+  }
+
+  @override
+  Future<void> stop() async => stops++;
+
+  @override
+  Future<void> cancel() async => cancels++;
+}
+
 /// No saved sign-in: the live socket stays closed in tests.
 class _NoTokens extends TokenStorage {
   @override
@@ -107,11 +138,16 @@ Future<void> pump(
   MockLiveClient api,
   Widget home, {
   MockCollectionClient? collection,
+  SpeechInput? speech,
 }) async {
   tester.view
     ..physicalSize = const Size(1206, 2622)
     ..devicePixelRatio = 3;
   addTearDown(tester.view.reset);
+  final feed = fakeFeed();
+  when(() => feed.feedRetrieve(id: any(named: 'id'))).thenAnswer(
+    (_) async => FeedItem.fromJson({...feedItemJson(id: creationId), 'live_session_id': sessionId}),
+  );
   final router = GoRouter(
     routes: [
       GoRoute(path: '/', builder: (_, _) => home),
@@ -125,8 +161,8 @@ Future<void> pump(
         ),
       ),
       GoRoute(
-        path: '/items/:id',
-        builder: (_, state) => Text('item ${state.pathParameters['id']}'),
+        path: '/items/:id/manage',
+        builder: (_, state) => Text('manage ${state.pathParameters['id']}'),
       ),
     ],
   );
@@ -134,9 +170,11 @@ Future<void> pump(
     ProviderScope(
       overrides: [
         liveApiProvider.overrideWithValue(api),
+        feedApiProvider.overrideWithValue(feed),
         collectionApiProvider.overrideWithValue(collection ?? emptyCollection()),
         tokenStorageProvider.overrideWithValue(_NoTokens()),
         camerasProvider.overrideWithValue(() async => <CameraDescription>[]),
+        if (speech != null) speechInputProvider.overrideWithValue(speech),
       ],
       child: MaterialApp.router(theme: AppTheme.light(), routerConfig: router),
     ),
@@ -280,6 +318,105 @@ void main() {
         .called(1);
   });
 
+  testWidgets('a note can be spoken, corrected, then posted', (tester) async {
+    final api = fakeLive();
+    when(() => api.liveRetrieve(id: sessionId))
+        .thenAnswer((_) async => LiveSessionDetail.fromJson(sessionJson(mine: true)));
+    when(
+      () => api.liveUpdatesCreate(
+        id: sessionId,
+        note: any(named: 'note'),
+        image: any(named: 'image'),
+      ),
+    ).thenAnswer((_) async => LiveSessionDetail.fromJson(sessionJson(mine: true)));
+    final speech = FakeSpeech();
+    await pump(tester, api, const LiveSessionPage(sessionId: sessionId), speech: speech);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Text'));
+    await tester.pumpAndSettle();
+    final field = find.byKey(const Key('live-note'));
+    String note() => tester.widget<TextField>(field).controller!.text;
+    bool canPost() =>
+        tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Post note')).enabled;
+    final mic = tester.getRect(find.byTooltip('Speak your note'));
+    final post = tester.getRect(find.widgetWithText(FilledButton, 'Post note'));
+    expect(mic.right, lessThan(post.left));
+    expect((mic.top, mic.bottom), (post.top, post.bottom)); // the same height
+
+    await tester.tap(find.text('EN'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bahasa Indonesia'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field, 'Halo.');
+    await tester.tap(find.byTooltip('Speak your note'));
+    await tester.pump();
+    expect(speech.locale, 'id-ID');
+    expect(find.text('Listening… speak now'), findsOneWidget);
+    speech.hear('sekarang');
+    speech.hear('sekarang tempel wasi');
+    await tester.pump();
+    expect(note(), 'Halo. sekarang tempel wasi'); // after what was typed, corrected live
+    expect(canPost(), isFalse); // not before it's been read over
+
+    await tester.tap(find.byTooltip('Stop listening'));
+    await tester.pump();
+    expect(speech.stops, 1);
+    speech.hear('sekarang tempel wasi dulu'); // the last words, just after stopping
+    speech.end(null);
+    await tester.pumpAndSettle();
+    expect(note(), 'Halo. sekarang tempel wasi dulu');
+    expect(find.text('Read it over, then post'), findsOneWidget);
+    verifyNever(
+      () => api.liveUpdatesCreate(
+        id: any(named: 'id'),
+        note: any(named: 'note'),
+        image: any(named: 'image'),
+      ),
+    );
+
+    await tester.enterText(field, 'Halo. Sekarang tempel washi dulu');
+    speech.hear('terlambat'); // too late: never over a correction
+    expect(note(), 'Halo. Sekarang tempel washi dulu');
+    await tester.tap(find.text('Post note'));
+    await tester.pumpAndSettle();
+    verify(
+      () => api.liveUpdatesCreate(
+        id: sessionId,
+        note: 'Halo. Sekarang tempel washi dulu',
+        image: null,
+      ),
+    ).called(1);
+    expect(note(), isEmpty);
+  });
+
+  testWidgets('voice input that fails says why, and stops with the stage', (tester) async {
+    final api = fakeLive();
+    when(() => api.liveRetrieve(id: sessionId))
+        .thenAnswer((_) async => LiveSessionDetail.fromJson(sessionJson(mine: true)));
+    final speech = FakeSpeech();
+    await pump(tester, api, const LiveSessionPage(sessionId: sessionId), speech: speech);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Text'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Speak your note'));
+    await tester.pump();
+    speech.end(speechProblem('not-allowed'));
+    await tester.pump();
+    expect(find.textContaining('Allow the microphone'), findsOneWidget);
+    await tester.tap(find.byTooltip('Speak your note')); // ready to try again
+    await tester.pump();
+    speech.hear('satu ' * 200);
+    await tester.pump();
+    expect(
+      tester.widget<TextField>(find.byKey(const Key('live-note'))).controller!.text.length,
+      500,
+    );
+    expect(speech.stops, 1); // full
+    await tester.tap(find.byTooltip('Camera'));
+    await tester.pumpAndSettle();
+    expect(speech.cancels, 1); // the microphone never stays on
+  });
+
   testWidgets('the maker uses a material in one tap and undoes it from the bar', (tester) async {
     final api = fakeLive();
     var used = false;
@@ -351,7 +488,10 @@ void main() {
     expect(find.text('4 left'), findsOneWidget);
 
     // Hundreds of pens: the list is searched on the server.
-    await tester.enterText(find.byKey(const Key('material-search')), 'gold');
+    final search = find.byKey(const Key('material-search'));
+    final searchHeight = tester.getSize(search).height;
+    expect(searchHeight, lessThanOrEqualTo(42)); // compact, and steady while typing
+    await tester.enterText(search, 'gold');
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pumpAndSettle();
     verify(
@@ -369,6 +509,7 @@ void main() {
         q: 'gold',
       ),
     ).called(1);
+    expect(tester.getSize(search).height, searchHeight);
 
     await tester.tap(find.text('Use 1'));
     await tester.pumpAndSettle();
@@ -474,12 +615,18 @@ void main() {
     verify(() => api.liveUpdatesDestroy(id: sessionId, updateId: 'n-Base layer done')).called(1);
   });
 
-  testWidgets('the maker finishes and lands on the published creation', (tester) async {
+  testWidgets('finishing turns the stage into the page of the creation', (tester) async {
     final api = fakeLive();
-    when(() => api.liveRetrieve(id: sessionId))
-        .thenAnswer((_) async => LiveSessionDetail.fromJson(sessionJson(mine: true)));
-    when(() => api.liveFinishCreate(id: sessionId))
-        .thenAnswer((_) async => LiveSessionDetail.fromJson(sessionJson(mine: true, live: false)));
+    var live = true;
+    when(() => api.liveRetrieve(id: sessionId)).thenAnswer(
+      (_) async => LiveSessionDetail.fromJson(
+        sessionJson(mine: true, live: live, timeline: [noteEntry('all done')]),
+      ),
+    );
+    when(() => api.liveFinishCreate(id: sessionId)).thenAnswer((_) async {
+      live = false;
+      return LiveSessionDetail.fromJson(sessionJson(mine: true, live: false));
+    });
     await pump(tester, api, const LiveSessionPage(sessionId: sessionId));
     await tester.pumpAndSettle();
 
@@ -489,7 +636,14 @@ void main() {
     await tester.pumpAndSettle();
 
     verify(() => api.liveFinishCreate(id: sessionId)).called(1);
-    expect(find.text('item $creationId'), findsOneWidget);
+    expect(find.text('Ended'), findsNothing); // no LIVE badge says it
+    expect(find.textContaining('LIVE'), findsNothing);
+    expect(find.text('all done'), findsOneWidget);
+    expect(find.text('Open the creation'), findsNothing); // this is it
+    expect(find.text('Cats everywhere'), findsOneWidget);
+    await tester.tap(find.byTooltip('Edit'));
+    await tester.pumpAndSettle();
+    expect(find.text('manage $creationId'), findsOneWidget);
   });
 
   test('the socket address follows the API, with the token', () {
@@ -499,7 +653,9 @@ void main() {
     expect(uri.queryParameters['token'], 'abc');
   });
 
-  testWidgets('a creation made live keeps its photos and notes', (tester) async {
+  testWidgets('my creation made live opens as its session, with a list of each kind', (
+    tester,
+  ) async {
     final api = fakeLive();
     when(() => api.liveRetrieve(id: sessionId)).thenAnswer(
       (_) async => LiveSessionDetail.fromJson(
@@ -507,8 +663,8 @@ void main() {
           mine: true,
           live: false,
           timeline: [
-            noteEntry('base layer', minutesAgo: 30),
-            materialEntry(name: 'Gold washi', minutesAgo: 20),
+            noteEntry('base layer', minutesAgo: 20),
+            materialEntry(name: 'Gold washi', minutesAgo: 15),
             noteEntry('all done', minutesAgo: 10),
           ],
         ),
@@ -523,32 +679,22 @@ void main() {
         ),
       ),
     );
-    const none = PaginatedUsageList(next: null, previous: null, results: []);
-    when(
-      () => collection.collectionItemsMaterialsList(
-        id: creationId,
-        pageSize: any(named: 'pageSize'),
-      ),
-    ).thenAnswer((_) async => none);
-    when(
-      () => collection.collectionItemsUsedInList(
-        id: creationId,
-        pageSize: any(named: 'pageSize'),
-      ),
-    ).thenAnswer((_) async => none);
-    await pump(tester, api, const ItemDetailPage(itemId: creationId), collection: collection);
+    await pump(tester, api, const ItemPage(itemId: creationId), collection: collection);
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('all done'),
-      200,
-      scrollable: find.byType(Scrollable).first,
+    expect(find.text('Timeline'), findsOneWidget);
+    expect(find.textContaining('3 of 3'), findsOneWidget);
+    expect(find.bySemanticsLabel('1 materials'), findsOneWidget);
+    expect(
+      tester.getRect(find.bySemanticsLabel('1 materials')).top,
+      greaterThanOrEqualTo(tester.getRect(find.byType(LiveTimeline)).bottom),
     );
-    expect(find.text('Made live'), findsOneWidget);
-    expect(find.text('base layer'), findsOneWidget);
-    expect(find.text('Gold washi'), findsNothing); // listed with the materials instead
+    await tester.tap(find.bySemanticsLabel('2 notes'));
+    await tester.pumpAndSettle();
+    expect(find.text('Notes 2'), findsOneWidget);
     await tester.tap(find.text('base layer'));
     await tester.pumpAndSettle();
-    expect(find.text('session $sessionId at n-base layer'), findsOneWidget);
+    expect(find.text('Notes 2'), findsNothing);
+    expect(find.textContaining('1 of 3'), findsOneWidget);
   });
 
   testWidgets('a session opens at the moment asked for', (tester) async {
@@ -619,14 +765,14 @@ void main() {
     void onStage(int position) {
       expect(find.textContaining('$position of 5'), findsOneWidget);
       final icon = tester.widget<Icon>(find.descendant(of: top(), matching: find.byType(Icon)));
-      expect(icon.color, AppTheme.light().colorScheme.onPrimary);
+      expect(icon.color, AppTheme.light().colorScheme.onTertiary);
     }
 
     onStage(5);
     await tester.fling(ruler, const Offset(30, 0), 800); // a short swipe: one back
     await tester.pumpAndSettle();
     onStage(4);
-    final drag = await tester.startGesture(tester.getCenter(ruler));
+    final drag = await tester.startGesture(tester.getCenter(top())); // on a marker
     await drag.moveBy(const Offset(20, 0)); // takes hold
     for (var i = 0; i < 5; i++) {
       await drag.moveBy(const Offset(20, 0));
@@ -638,6 +784,55 @@ void main() {
     await tester.drag(ruler, const Offset(-600, 0)); // past the end stops at the last
     await tester.pumpAndSettle();
     onStage(5);
+  });
+
+  testWidgets('the stage is 3:4 and upright photos fill it, on any phone', (tester) async {
+    final api = fakeLive();
+    final photo = {
+      ...noteEntry(''),
+      'image': 'https://x.test/1.jpg',
+      'thumbnail': 'https://x.test/1.t',
+    };
+    var ratio = 0.5625; // what cameras save
+    when(() => api.liveRetrieve(id: sessionId)).thenAnswer(
+      (_) async => LiveSessionDetail.fromJson(
+        sessionJson(
+          mine: true,
+          live: false,
+          timeline: [
+            {...photo, 'aspect_ratio': ratio},
+          ],
+        ),
+      ),
+    );
+    Future<Size> stage() async {
+      await tester.pumpWidget(const SizedBox());
+      await pump(tester, api, const LiveSessionPage(sessionId: sessionId));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      return tester.getSize(find.byType(LiveMoment));
+    }
+
+    BoxFit? fit() => tester
+        .widget<Image>(find.descendant(of: find.byType(LiveMoment), matching: find.byType(Image)))
+        .fit;
+
+    final size = await stage();
+    expect(size.width / size.height, closeTo(3 / 4, 0.001));
+    // The timeline takes the rest of the screen.
+    expect(tester.getRect(find.byType(TimelineCard)).bottom, 2622 / 3 - 12);
+    expect(fit(), BoxFit.cover);
+
+    ratio = 4 / 3;
+    await stage();
+    expect(fit(), BoxFit.contain);
+
+    // Too low for 3:4: the stage gives way, nothing runs off the screen.
+    tester.view.physicalSize = const Size(375 * 3, 667 * 3);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byType(LiveMoment)).height, lessThan(500));
+    expect(tester.getRect(find.byType(LiveTimeline)).bottom, lessThan(667));
   });
 
   testWidgets('an ended session: notes clear of the arrows, no "Now"', (tester) async {
@@ -664,6 +859,37 @@ void main() {
     expect(note.right, lessThan(tester.getRect(find.byTooltip('Later moment')).left));
     expect(note.bottom, lessThan(tester.getRect(find.textContaining('2 of 3')).top));
     expect(find.textContaining('Now:'), findsNothing);
+  });
+
+  testWidgets('moments other than the picked one hang on a dashed line', (tester) async {
+    Future<void> show(int entries) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 300,
+              height: 160,
+              child: LiveTimeline(
+                start: DateTime.now().subtract(const Duration(minutes: 10)),
+                entries: [
+                  TimelineEntry.fromJson(noteEntry('first', minutesAgo: 8)),
+                  TimelineEntry.fromJson(noteEntry('second', minutesAgo: 2)),
+                ].sublist(2 - entries),
+                selected: entries - 1,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    // Dashes of 4 with gaps of 4, from under the marker (40) to the base (140).
+    await show(2);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('moment-lines')), paintsExactlyCountTimes(#drawLine, 13));
+
+    await show(1); // only the picked one: it has the needle
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('moment-lines')), paintsNothing);
   });
 
   testWidgets('clock times stay inside the timeline', (tester) async {

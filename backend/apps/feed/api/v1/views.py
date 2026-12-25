@@ -66,6 +66,8 @@ class FeedViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
                 items = items.filter(owner__profile__handle=handle.lstrip("@").lower())
             if tag := self.request.query_params.get("tag"):
                 items = items.filter(tags__name=normalize_tag(tag))
+        elif self.action == "retrieve":
+            items = queries.openable_creations(me)
         else:  # a card opened from a link or a profile may be unlisted
             items = queries.reachable_creations(me)
         return queries.for_cards(items, me)

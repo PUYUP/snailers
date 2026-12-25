@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,8 +7,11 @@ import 'package:mocktail/mocktail.dart';
 import 'package:snailog_core/src/features/feed/application/feed_providers.dart';
 import 'package:snailog_core/src/features/feed/presentation/activity_list.dart';
 import 'package:snailog_core/src/features/feed/presentation/feed_card.dart';
+import 'package:snailog_core/src/features/live/presentation/creation_page.dart';
 import 'package:snailog_core/src/features/feed/presentation/feed_tab.dart';
+import 'package:snailog_core/src/features/profile/presentation/home_page.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
+import 'package:snailog_core/src/ui/tab_header.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import 'support/fake_feed.dart';
@@ -28,10 +33,16 @@ Future<void> pump(
         feedApiProvider.overrideWithValue(api),
         activityApiProvider.overrideWithValue(activity ?? fakeActivity()),
         myProfileProvider.overrideWith((ref) async => me ?? profile()),
+        meProvider.overrideWith(
+          (ref) async =>
+              User(id: 'u1', name: 'Ana', email: 'ana@example.com', dateJoined: DateTime(2026, 12)),
+        ),
       ],
       child: MaterialApp(
         theme: AppTheme.light(),
-        home: child is FeedTab ? child : Scaffold(body: SingleChildScrollView(child: child)),
+        home: child is FeedTab || child is CreationPage || child is HomePage
+            ? child
+            : Scaffold(body: SingleChildScrollView(child: child)),
       ),
     ),
   );
@@ -70,17 +81,103 @@ void main() {
     await pump(tester, fakeFeed(), FeedCard(item: item));
 
     expect(find.textContaining('@budi'), findsOneWidget);
-    expect(find.text('made with'), findsOneWidget);
-    expect(find.text('Gold washi'), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
-    expect(find.text('Tool'), findsOneWidget);
+    expect(find.text('made with'), findsNothing);
+    expect(tester.widget<Text>(find.text('Gold washi')).maxLines, 2);
+    // How many were used, at the right of the name.
+    final name = tester.getRect(find.text('Gold washi'));
+    final count = tester.getRect(find.text('2'));
+    expect(count.left, greaterThan(name.right));
+    expect(count.top, name.top);
+    expect(find.text('Gel pen'), findsOneWidget);
     expect(find.text('+1 private'), findsOneWidget);
     expect(find.text('Tuesday night'), findsOneWidget);
 
     // Photos take 70% of the width beside the materials.
     final photos = tester.getSize(find.byKey(const Key('feed-photos')));
-    final width = tester.getSize(find.byType(FeedCard)).width - 56; // margin + padding
+    final width = tester.getSize(find.byType(FeedCard)).width - 72; // margin + padding
     expect(photos.width, closeTo((width - 14) * 0.7, 1));
+  });
+
+  testWidgets('a creation page counts what it is made of, and lists it', (tester) async {
+    final api = fakeFeed();
+    Map<String, Object?> material(String name, String kind, {int? quantity, String? part}) => {
+      'name': name,
+      'kind': kind,
+      'part_name': part,
+      'quantity': quantity,
+      'thumbnail': null,
+      'share_url': null,
+    };
+    final item = FeedItem.fromJson({
+      ...feedItemJson(
+        materials: [
+          material('Gold washi', 'consumable', quantity: 2, part: 'Stars'),
+          material('Gel pen', 'durable'),
+          material('Scissors', 'durable'),
+        ],
+        hiddenMaterials: 1,
+      ),
+      'photos': [
+        {'image': 'https://x.test/1.jpg', 'thumbnail': 'https://x.test/1.t', 'aspect_ratio': 1},
+      ],
+    });
+    when(() => api.feedRetrieve(id: item.id)).thenAnswer((_) async => item);
+    await pump(tester, api, CreationPage(creationId: item.id));
+
+    expect(find.text('Photo · 1 of 4'), findsOneWidget); // the cover first, without a time
+    expect(find.text('Ended'), findsNothing); // it wasn't made live
+    expect(find.text('Timeline'), findsNothing);
+    expect(find.byTooltip('Edit'), findsNothing); // not mine
+    expect(find.byTooltip('More'), findsOneWidget);
+    expect(find.text('Cats everywhere'), findsOneWidget);
+    final tiles = [
+      for (final label in ['2 tools', '2 materials', '1 photos', '0 notes'])
+        tester.getRect(find.bySemanticsLabel(label)),
+    ];
+    expect({for (final tile in tiles) tile.top}, hasLength(1)); // side by side, one size
+    expect({for (final tile in tiles) tile.width.round()}, hasLength(1));
+
+    await tester.tap(find.bySemanticsLabel('2 materials'));
+    await tester.pumpAndSettle();
+    expect(find.text('Gold washi'), findsOneWidget);
+    expect(find.text('Stars'), findsOneWidget);
+    expect(find.text('×2'), findsOneWidget);
+    expect(find.text('1 private'), findsOneWidget);
+    expect(find.text('Gel pen'), findsNothing);
+    Navigator.of(tester.element(find.text('1 private'))).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('2 tools'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Scissors')); // picking one puts it on the stage
+    await tester.pumpAndSettle();
+    expect(find.text('Material used · 4 of 4'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('0 notes'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsNothing);
+  });
+
+  testWidgets('the account page shows the profile and the way to edit it', (tester) async {
+    await pump(tester, fakeFeed(), const HomePage());
+    expect(find.text('Ana'), findsOneWidget);
+    expect(find.text('@ana'), findsOneWidget);
+    expect(find.text('Edit profile'), findsOneWidget);
+    expect(find.text('Delete account'), findsOneWidget);
+  });
+
+  testWidgets('photos are counted, and swiped or dragged with a mouse', (tester) async {
+    final item = FeedItem.fromJson({
+      ...feedItemJson(),
+      'photos': [
+        for (var i = 0; i < 24; i++)
+          {'image': 'https://x.test/$i.jpg', 'thumbnail': 'https://x.test/$i.t', 'aspect_ratio': 1},
+      ],
+    });
+    await pump(tester, fakeFeed(), FeedCard(item: item));
+    expect(find.text('1 / 24'), findsOneWidget);
+    await tester.drag(find.byType(PageView), const Offset(-300, 0), kind: PointerDeviceKind.mouse);
+    await tester.pumpAndSettle();
+    expect(find.text('2 / 24'), findsOneWidget);
   });
 
   testWidgets('sensitive creations stay blurred until tapped', (tester) async {
@@ -175,6 +272,67 @@ void main() {
         pageSize: any(named: 'pageSize'),
       ),
     ).called(1);
+  });
+
+  testWidgets('made live says how long it took; the search is as slim as the buttons', (
+    tester,
+  ) async {
+    final activity = fakeActivity(
+      activities: [activityJson(type: 'finished_live', liveSeconds: 80 * 60 + 12)],
+    );
+    await pump(tester, fakeFeed(), const FeedTab(), activity: activity);
+    final label = tester.getRect(find.text('Made live'));
+    final took = tester.getRect(find.text('1 h 20 min'));
+    expect(took.left, greaterThan(label.left + 150));
+    expect(took.center.dy, closeTo(label.center.dy, 1));
+
+    await tester.tap(find.byTooltip('Search hashtags'));
+    await tester.pumpAndSettle();
+    final field = tester.getRect(find.byKey(const Key('feed-search')));
+    final button = tester.getRect(find.byTooltip('Home'));
+    expect(field.height, closeTo(44, 1));
+    expect(field.center.dy, closeTo(button.center.dy, 1));
+  });
+
+  testWidgets('the header stays on top, slimmer while the feed is scrolled', (tester) async {
+    final activity = fakeActivity(
+      activities: [
+        for (var i = 1; i <= 6; i++) activityJson(id: '01900000-0000-7000-8000-0000000000c$i'),
+      ],
+    );
+    await pump(tester, fakeFeed(), const FeedTab(), activity: activity);
+    final home = find.byTooltip('Home');
+    final header = find.byType(TabHeader);
+    expect(tester.getSize(header).height, TabHeader.fullHeight);
+    expect(
+      tester.getRect(find.widgetWithText(TextButton, 'Latest')).top,
+      greaterThanOrEqualTo(tester.getRect(header).bottom),
+    );
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
+    await tester.pump(); // the animation starts
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(
+      tester.getSize(header).height, // on its way
+      allOf(lessThan(TabHeader.fullHeight), greaterThan(TabHeader.slimHeight)),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getRect(header).top, 0);
+    expect(tester.getSize(header).height, TabHeader.slimHeight);
+    final button = tester.getRect(
+      find.descendant(
+        of: find.ancestor(of: find.byIcon(Icons.apps_rounded), matching: find.byType(IconButton)),
+        matching: find.byType(Material),
+      ),
+    );
+    expect(button.height, 36); // smaller too, so there's room around it
+    expect(button.top, 10);
+    expect(home.hitTestable(), findsOneWidget);
+    expect(find.text('Latest').hitTestable(), findsNothing); // the pills scroll along
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 900));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(header).height, TabHeader.fullHeight);
   });
 
   testWidgets('people without a handle are asked to pick one', (tester) async {

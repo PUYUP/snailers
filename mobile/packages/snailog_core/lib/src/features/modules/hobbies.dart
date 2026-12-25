@@ -14,7 +14,8 @@ class Hobby {
     required this.icon,
     required this.tile,
     required this.ink,
-    this.inventoryLabel = 'Inventory',
+    this.materialsLabel = 'Materials',
+    this.toolsLabel = 'Tools',
   });
 
   final ModuleEnum module;
@@ -30,8 +31,9 @@ class Hobby {
   final Color tile;
   final Color ink;
 
-  /// What this hobby calls its supporting gear: one shared inventory underneath.
-  final String inventoryLabel;
+  /// What this hobby calls what it uses up, and what it uses again and again.
+  final String materialsLabel;
+  final String toolsLabel;
 }
 
 /// The hobby of the running app. Each app overrides it in its `main.dart`.

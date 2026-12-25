@@ -9,7 +9,7 @@ from apps.collection.sharing import is_shared
 from apps.core.media import signed_url
 from apps.feed.api.v1.serializers import AuthorSerializer
 from apps.live import realtime
-from apps.live.models import LiveSession
+from apps.live.models import LiveSession, LiveUpdate
 from apps.modules.registry import DEFAULT as DEFAULT_MODULE
 from apps.modules.registry import Module
 
@@ -59,6 +59,16 @@ def _session_usages(session: LiveSession) -> list[Usage]:
     ]
 
 
+def _note(update: LiveUpdate, captions: dict[str | None, str]) -> str:
+    caption = captions.get(update.image.name) if update.image else None
+    return update.note if caption is None or caption == update.note[:300] else caption
+
+
+def _thumbnail(material: Item, request: Any) -> str | None:
+    cover = next(iter(material.photos.all()), None)
+    return signed_url(cover.thumbnail or cover.image, request) if cover else None
+
+
 class TimelineKind(models.TextChoices):
     UPDATE = "update"  # a photo and/or note the maker added
     MATERIAL = "material"  # a material or tool used in the creation
@@ -73,7 +83,9 @@ class TimelineEntrySerializer(serializers.Serializer[Any]):
     at = serializers.DateTimeField()
     note = serializers.CharField(allow_blank=True)
     image = serializers.URLField(allow_null=True)
-    thumbnail = serializers.URLField(allow_null=True)
+    thumbnail = serializers.URLField(
+        allow_null=True, help_text="Of the photo, or of the material used."
+    )
     aspect_ratio = serializers.FloatField(
         allow_null=True, help_text="Width / height of the photo; null without one."
     )
@@ -92,12 +104,15 @@ class LiveSessionDetailSerializer(LiveSessionSerializer):
     def get_timeline(self, session: LiveSession) -> list[dict[str, Any]]:
         request = self.context.get("request")
         mine = self.get_mine(session)
+        photos = [] if session.is_live else list(session.creation.photos.all())
+        # The maker may have changed a caption since (it holds less than a note does).
+        captions = {photo.image.name: photo.caption for photo in photos}
         entries: list[dict[str, Any]] = [
             {
                 "id": str(update.id),
                 "kind": "update",
                 "at": update.created_at,
-                "note": update.note,
+                "note": _note(update, captions),
                 "image": signed_url(update.image, request),
                 "thumbnail": signed_url(update.thumbnail or update.image, request),
                 "aspect_ratio": update.aspect_ratio if update.image else None,
@@ -108,6 +123,25 @@ class LiveSessionDetailSerializer(LiveSessionSerializer):
             }
             for update in session.updates.all()
         ]
+        # Photos of the finished work, added to the creation itself.
+        shown = {update.image.name for update in session.updates.all()}
+        entries += [
+            {
+                "id": str(photo.id),
+                "kind": "update",
+                "at": min(photo.created_at, session.ended_at or photo.created_at),
+                "note": photo.caption,
+                "image": signed_url(photo.image, request),
+                "thumbnail": signed_url(photo.thumbnail or photo.image, request),
+                "aspect_ratio": photo.aspect_ratio,
+                "material_name": None,
+                "material_kind": None,
+                "part_name": None,
+                "quantity": None,
+            }
+            for photo in photos
+            if photo.image.name not in shown
+        ]
         for usage in _session_usages(session):
             visible = mine or is_shared(usage.material)
             entries.append(
@@ -117,7 +151,7 @@ class LiveSessionDetailSerializer(LiveSessionSerializer):
                     "at": usage.occurred_at,
                     "note": usage.note if visible else "",
                     "image": None,
-                    "thumbnail": None,
+                    "thumbnail": _thumbnail(usage.material, request) if visible else None,
                     "aspect_ratio": None,
                     "material_name": usage.material.name if visible else None,
                     "material_kind": usage.material.kind,

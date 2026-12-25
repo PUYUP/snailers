@@ -9,7 +9,7 @@ const journal = Hobby(
   appName: 'snailog journal',
   label: 'Journaling',
   icon: Icons.menu_book_outlined,
-  tile: Color(0xFFF6DDD3),
+  tile: Color(0xFFF6D6CB),
   ink: Color(0xFF9A3A22),
 );
 

@@ -61,6 +61,8 @@ Map<String, Object?> feedItemJson({
   'liked': liked,
   'collected': false,
   'share_url': 'https://snail.example/s/1/',
+  'live_session_id': null,
+  'mine': false,
 };
 
 /// An activity stream answering with [activities] (default: none).
@@ -91,6 +93,7 @@ Map<String, Object?> activityJson({
   String? liveSessionId,
   bool isLive = false,
   String liveStatus = '',
+  int? liveSeconds,
 }) => {
   'id': id,
   'type': type,
@@ -101,5 +104,6 @@ Map<String, Object?> activityJson({
   'live_session_id': liveSessionId,
   'is_live': isLive,
   'live_status': liveStatus,
+  'live_seconds': liveSeconds,
   'live_cover': null,
 };

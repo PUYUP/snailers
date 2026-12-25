@@ -41,51 +41,53 @@ class _FeedTabState extends ConsumerState<FeedTab> {
       body: SafeArea(
         top: false,
         bottom: false,
-        child: _list(
-          myHandle: profile?.handle,
-          header: [
-            TabHeader(
-              leading: const HomeButton(),
-              title: _tag == null ? 'Feed' : '#$_tag',
-              searchField: !_searching || _tag != null
-                  ? null
-                  : TextField(
-                      key: const Key('feed-search'),
-                      autofocus: true,
-                      textInputAction: TextInputAction.search,
-                      decoration: const InputDecoration(hintText: '#hashtag'),
-                      onSubmitted: (text) => setState(() {
-                        final tag = text.trim().replaceAll('#', '');
-                        _tag = tag.isEmpty ? null : tag;
-                      }),
-                    ),
-              actions: [
-                const NotificationsBell(),
-                IconButton(
-                  tooltip: _searching ? 'Close search' : 'Search hashtags',
-                  icon: Icon(_searching ? Icons.close : Icons.search),
-                  onPressed: () => setState(() {
-                    _searching = !_searching;
-                    if (!_searching) _tag = null;
-                  }),
-                ),
-              ],
-            ),
-            if (profile != null && profile.handle == null) const _HandleBanner(),
-            FilterTabs(
-              labels: const ['Latest', 'Collected'],
-              selected: _segment.index,
-              onSelected: (index) => setState(() => _segment = FeedSegment.values[index]),
-            ),
-          ],
-          emptyTitle: switch (_segment) {
-            FeedSegment.latest => _tag == null ? 'Nothing shared yet' : 'Nothing with #$_tag',
-            FeedSegment.collected => 'Nothing collected',
-          },
-          emptyBody: switch (_segment) {
-            FeedSegment.latest => 'What people make and share, and when they go live, shows here.',
-            FeedSegment.collected => 'Tap the bookmark on a creation to keep it here.',
-          },
+        child: HeaderLayout(
+          header: TabHeader(
+            leading: const HomeButton(),
+            title: _tag == null ? 'Feed' : '#$_tag',
+            searchField: !_searching || _tag != null
+                ? null
+                : HeaderSearch(
+                    key: const Key('feed-search'),
+                    hint: '#hashtag',
+                    onSubmitted: (text) => setState(() {
+                      final tag = text.trim().replaceAll('#', '');
+                      _tag = tag.isEmpty ? null : tag;
+                    }),
+                  ),
+            actions: [
+              const NotificationsBell(),
+              IconButton(
+                tooltip: _searching ? 'Close search' : 'Search hashtags',
+                icon: Icon(_searching ? Icons.close : Icons.search),
+                onPressed: () => setState(() {
+                  _searching = !_searching;
+                  if (!_searching) _tag = null;
+                }),
+              ),
+            ],
+          ),
+          child: _list(
+            myHandle: profile?.handle,
+            header: [
+              HeaderLayout.room,
+              if (profile != null && profile.handle == null) const _HandleBanner(),
+              FilterTabs(
+                labels: const ['Latest', 'Collected'],
+                selected: _segment.index,
+                onSelected: (index) => setState(() => _segment = FeedSegment.values[index]),
+              ),
+            ],
+            emptyTitle: switch (_segment) {
+              FeedSegment.latest => _tag == null ? 'Nothing shared yet' : 'Nothing with #$_tag',
+              FeedSegment.collected => 'Nothing collected',
+            },
+            emptyBody: switch (_segment) {
+              FeedSegment.latest =>
+                'What people make and share, and when they go live, shows here.',
+              FeedSegment.collected => 'Tap the bookmark on a creation to keep it here.',
+            },
+          ),
         ),
       ),
     );

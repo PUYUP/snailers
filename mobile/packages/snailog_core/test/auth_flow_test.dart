@@ -51,6 +51,21 @@ void main() {
     expect(find.text('Welcome back'), findsOneWidget);
   });
 
+  testWidgets('sign in, sign up and reset have no top bar, and lead back to sign in', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    expect(find.byType(AppBar), findsNothing);
+
+    await tester.tap(find.text('Forgot password?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reset password'), findsOneWidget);
+    expect(find.byType(AppBar), findsNothing);
+    await tester.tap(find.text('Back to sign in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back'), findsOneWidget);
+  });
+
   testWidgets('the eye icon shows and hides the password', (tester) async {
     await pumpApp(tester);
     bool obscured() => tester

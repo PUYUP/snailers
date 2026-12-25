@@ -16,7 +16,7 @@ import '../features/collection/presentation/tabs.dart';
 import '../features/collection/presentation/use_material_page.dart';
 import '../features/feed/presentation/author_page.dart';
 import '../features/home/app_home_page.dart';
-import '../features/feed/presentation/feed_item_page.dart';
+import '../features/live/presentation/creation_page.dart';
 import '../features/feed/presentation/feed_tab.dart';
 import '../features/live/presentation/live_session_page.dart';
 import '../features/live/presentation/live_tab.dart';
@@ -30,7 +30,8 @@ abstract final class Routes {
   /// The app's home: a grid of its parts. Each part opens full screen above it.
   static const home = '/';
   static const feed = '/feed';
-  static const inventory = '/inventory';
+  static const materials = '/materials';
+  static const tools = '/tools';
   static const live = '/live';
   static const me = '/me';
   static const signIn = '/sign-in';
@@ -56,6 +57,9 @@ abstract final class Routes {
   }
 
   static String item(String id) => '/items/$id';
+
+  /// Photos, materials, sharing and history of an item of mine.
+  static String manageItem(String id) => '/items/$id/manage';
   static String editItem(String id) => '/items/$id/edit';
   static String itemHistory(String id) => '/items/$id/history';
   static String useMaterial(String id) => '/items/$id/use';
@@ -75,7 +79,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.splash, builder: (_, _) => const _SplashPage()),
       GoRoute(path: Routes.home, builder: (_, _) => const AppHomePage()),
       GoRoute(path: Routes.feed, builder: (_, _) => const FeedTab()),
-      GoRoute(path: Routes.inventory, builder: (_, _) => const InventoryTab()),
+      GoRoute(
+        path: Routes.materials,
+        builder: (_, _) => const GearTab(kind: KindEnum.consumable),
+      ),
+      GoRoute(
+        path: Routes.tools,
+        builder: (_, _) => const GearTab(kind: KindEnum.durable),
+      ),
+      // Before materials and tools were parts of their own.
+      GoRoute(path: '/inventory', redirect: (_, _) => Routes.materials),
       GoRoute(path: Routes.live, builder: (_, _) => const LiveTab()),
       GoRoute(path: Routes.me, builder: (_, _) => const MeTab()),
       GoRoute(
@@ -91,7 +104,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.editProfile, builder: (_, _) => const ProfileEditPage()),
       GoRoute(
         path: '/feed/items/:id',
-        builder: (_, state) => FeedItemPage(itemId: state.pathParameters['id']!),
+        builder: (_, state) => CreationPage(creationId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/live/sessions/:id',
@@ -117,8 +130,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/items/:id',
-        builder: (_, state) => ItemDetailPage(itemId: state.pathParameters['id']!),
+        builder: (_, state) => ItemPage(itemId: state.pathParameters['id']!),
         routes: [
+          GoRoute(
+            path: 'manage',
+            builder: (_, state) => ItemDetailPage(itemId: state.pathParameters['id']!),
+          ),
           GoRoute(
             path: 'edit',
             builder: (_, state) => ItemFormPage.edit(itemId: state.pathParameters['id']!),

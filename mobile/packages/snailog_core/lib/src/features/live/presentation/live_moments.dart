@@ -55,7 +55,7 @@ class LastActionBar extends ConsumerWidget {
       padding: const EdgeInsets.only(left: 8),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: theme.colorScheme.outline),
       ),
       child: Row(
@@ -66,7 +66,7 @@ class LastActionBar extends ConsumerWidget {
               MomentKind.photo => ItemThumb(
                 photoUrl: last!.thumbnail,
                 kind: KindEnum.creation,
-                radius: 6,
+                radius: 10,
               ),
               MomentKind.material => _Glyph(
                 KindEnum.fromJson(last!.materialKind ?? 'consumable').icon,
@@ -123,7 +123,7 @@ class _Glyph extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.secondaryContainer,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(10),
       ),
       child: Icon(icon, size: 20, color: colors.primary),
     );
@@ -256,7 +256,7 @@ class _PhotoTile extends StatelessWidget {
         top: 4,
         child: IconButton.filled(
           tooltip: 'Remove photo from ${_time(context, entry.at)}',
-          style: IconButton.styleFrom(backgroundColor: const Color(0xB3141820)),
+          style: IconButton.styleFrom(backgroundColor: const Color(0xB3241D18)),
           iconSize: 18,
           onPressed: onRemove,
           icon: const Icon(Icons.delete_outline, color: Colors.white),

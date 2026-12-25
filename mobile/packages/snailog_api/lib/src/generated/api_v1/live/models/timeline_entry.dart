@@ -14,6 +14,8 @@ class TimelineEntry {
     required this.at,
     required this.note,
     required this.image,
+
+    /// Of the photo, or of the material used.
     required this.thumbnail,
 
     /// Width / height of the photo; null without one.
@@ -82,6 +84,7 @@ class TimelineEntry {
 
   final String? image;
 
+  /// Of the photo, or of the material used.
   final String? thumbnail;
 
   /// Width / height of the photo; null without one.

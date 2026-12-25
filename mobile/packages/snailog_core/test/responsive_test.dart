@@ -37,7 +37,7 @@ void main() {
     expect(readable(context, base, width: phone.width), base);
   });
 
-  testWidgets("on a tablet the home grid's parts fit in one row", (tester) async {
+  testWidgets("on a tablet the home grid's parts fit in one row under the feed", (tester) async {
     setScreen(tester, tablet);
     await tester.pumpWidget(
       ProviderScope(
@@ -47,9 +47,17 @@ void main() {
     );
     await tester.pumpAndSettle();
     final rows = {
-      for (final label in ['Feed', 'Inventory', 'Live', 'My creations', 'Notifications', 'Account'])
+      for (final label in [
+        'Materials',
+        'Tools',
+        'Live',
+        'My creations',
+        'Notifications',
+        'Account',
+      ])
         tester.getTopLeft(find.text(label)).dy,
     };
     expect(rows, hasLength(1));
+    expect(tester.getTopLeft(find.text('Feed')).dy, lessThan(rows.single));
   });
 }

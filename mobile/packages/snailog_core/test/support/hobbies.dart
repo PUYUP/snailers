@@ -19,5 +19,6 @@ const catchApp = Hobby(
   icon: Icons.phishing_outlined,
   tile: Color(0xFFD3E7EA),
   ink: Color(0xFF1F5B66),
-  inventoryLabel: 'Tackle',
+  materialsLabel: 'Bait',
+  toolsLabel: 'Tackle',
 );

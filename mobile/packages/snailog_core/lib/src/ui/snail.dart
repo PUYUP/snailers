@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_theme.dart';
+
 export 'controls.dart';
 
 const _snailSize = Size(58, 44);
@@ -17,7 +19,7 @@ class Snail extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return CustomPaint(
       size: _snailSize * (width / _snailSize.width),
-      painter: _SnailPainter(outline: colors.onSurface, shell: colors.primary),
+      painter: _SnailPainter(outline: colors.onSurface, shell: AppTheme.orange),
     );
   }
 }
@@ -62,7 +64,7 @@ class _SnailPainter extends CustomPainter {
           ..moveTo(47, 27)
           ..relativeCubicTo(1, 2, 4, 2, 5, 0),
         Paint()
-          ..color = const Color(0xFF1F2A44)
+          ..color = const Color(0xFF2B211B)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2
           ..strokeCap = StrokeCap.round,

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
@@ -7,7 +8,9 @@ import '../../../core/network/api_providers.dart';
 import '../../../core/network/api_errors.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../auth/presentation/auth_ui.dart';
-import '../../collection/presentation/collection_widgets.dart';
+import '../../feed/application/feed_providers.dart' show myProfileProvider;
+import '../../feed/presentation/feed_card.dart' show AuthorAvatar;
+import '../../../routing/router.dart';
 import '../../../ui/responsive.dart';
 
 /// The signed-in user, from the generated client (`GET /api/v1/users/me/`).
@@ -15,6 +18,7 @@ final meProvider = FutureProvider.autoDispose<User>(
   (ref) => ref.watch(snailogApiProvider).users.usersMeRetrieve(),
 );
 
+/// Your account: who you are to others, signing out, and deleting it all.
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
@@ -23,7 +27,7 @@ class HomePage extends ConsumerWidget {
     final me = ref.watch(meProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Settings'),
+        title: const Text('Account'),
         actions: [
           IconButton(
             tooltip: 'Sign out',
@@ -33,17 +37,17 @@ class HomePage extends ConsumerWidget {
         ],
       ),
       body: RefreshIndicator(
-        onRefresh: () => ref.refresh(meProvider.future),
+        onRefresh: () {
+          ref.invalidate(myProfileProvider);
+          return ref.refresh(meProvider.future);
+        },
         child: ListView(
           padding: readable(context, const EdgeInsets.all(24)),
           children: [
             switch (me) {
-              AsyncData(:final value) => ListTile(
-                leading: const CircleAvatar(child: Icon(Icons.person)),
-                title: Text(value.name.isEmpty ? value.email : value.name),
-                subtitle: Text(
-                  'Member since ${MaterialLocalizations.of(context).formatMediumDate(value.dateJoined.toLocal())}',
-                ),
+              AsyncData(:final value) => _ProfileCard(
+                user: value,
+                profile: ref.watch(myProfileProvider).value,
               ),
               AsyncError(:final error) => Text(
                 error is DioException
@@ -52,7 +56,7 @@ class HomePage extends ConsumerWidget {
               ),
               _ => const Center(child: CircularProgressIndicator()),
             },
-            const SectionHeader('Account'),
+            const SizedBox(height: 32),
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton(
@@ -60,6 +64,65 @@ class HomePage extends ConsumerWidget {
                 onPressed: () => _deleteAccount(context, ref),
                 child: const Text('Delete account'),
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// How others see you, and the way to change it.
+class _ProfileCard extends StatelessWidget {
+  const _ProfileCard({required this.user, required this.profile});
+
+  final User user;
+
+  /// Null while it loads.
+  final Profile? profile;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final name = user.name.isEmpty ? user.email : user.name;
+    final joined = MaterialLocalizations.of(context).formatMediumDate(user.dateJoined.toLocal());
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                AuthorAvatar(name: name, url: profile?.avatar, size: 64),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(name, style: theme.textTheme.titleLarge),
+                      if (profile case final profile?)
+                        Text(
+                          profile.handle == null ? 'No handle yet' : '@${profile.handle}',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      Text('Member since $joined', style: muted),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            if (profile case Profile(:final bio) when bio.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Text(bio, style: theme.textTheme.bodyMedium),
+            ],
+            const SizedBox(height: 20),
+            OutlinedButton(
+              onPressed: () => context.push(Routes.editProfile),
+              child: const Text('Edit profile'),
             ),
           ],
         ),

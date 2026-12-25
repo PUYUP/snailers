@@ -1,8 +1,8 @@
 # Feed, Live, profil
 
 Tiap hobi adalah app sendiri (lihat [modules.md](modules.md)). Home-nya adalah grid berisi
-bagian app: **Feed · Inventory · Live · My creations · Notifications · Account** (`/feed`,
-`/inventory`, `/live`, `/me`, ...), masing-masing terbuka penuh dengan tombol Home kembali ke grid.
+bagian app: **Feed · Materials · Tools · Live · My creations · Notifications · Account** (`/feed`,
+`/materials`, `/tools`, `/live`, `/me`, ...), masing-masing terbuka penuh dengan tombol Home kembali ke grid.
 Feed dan Live hanya menampilkan hobi app itu (`?module=`). Feed › Latest dibaca dari aliran aktivitas
 bersama (`/api/v1/activity/`, lihat [modules.md](modules.md#aliran-aktivitas-appsactivity)). Foto memakai **rasio
 aslinya**, dikirim API sebagai `aspect_ratio`; hanya avatar yang dipotong persegi
@@ -11,9 +11,10 @@ aslinya**, dikirim API sebagai `aspect_ratio`; hanya avatar yang dipotong perseg
 | Tab | Segmen | Tombol + |
 |---|---|---|
 | Feed | Latest · Collected; cari `#hashtag` | — |
-| Inventory | All · Materials · Tools; Owned · Wishlist · Used up | material/tool baru (All: pilih dulu; di Wishlist: item `wanted`) |
+| Materials | Owned · Wishlist · Used up | material baru (di Wishlist: item `wanted`) |
+| Tools | Owned · Wishlist · Retired | tool baru (di Wishlist: item `wanted`) |
 | Live | Now · Recent | Start (atau "Your session" bila sedang live) |
-| Me | Creations · Drafts · Archive; profil + Edit profile; ⚙︎ Settings | creation baru |
+| Me | Creations · Drafts · Archive (profil ada di Account) | creation baru |
 
 ## Profil publik (`apps/users`)
 
@@ -46,8 +47,9 @@ Tanpa video: status + progres.
 - Selama live: status singkat (`PATCH`), timeline foto/catatan opsional
   (`POST live/{id}/updates/`), dan bahan yang dipakai di creation itu (alur biasa) muncul
   di timeline; bahan privat tampil tanpa nama bagi orang lain.
-- **Finish**: sesi berakhir, creation terbit (masuk feed bila public); tanpa foto sendiri,
-  foto timeline terakhir jadi cover. **End without publishing**: creation tetap draft
+- **Finish**: sesi berakhir, creation terbit (masuk feed bila public) dengan **semua**
+  foto timeline: yang terakhir (hasil) dulu, lalu urut dari awal, sesudah foto creation itu sendiri.
+  Filenya dipakai bersama timeline, tidak disalin. Daftar feed memuat 8 foto pertama. **End without publishing**: creation tetap draft
   (Me → Drafts).
 - Daftar: `GET /api/v1/live/?state=now|recent` (public saja; recent = 24 jam), `live/mine/`,
   `live/{id}/` (public/unlisted, atau milik sendiri; `watching` = jumlah penonton sekarang).
@@ -75,9 +77,19 @@ Tanpa video: status + progres.
 
 Satu layar tanpa scroll (`features/live/presentation/`): **panggung** penuh di atas dengan kontrol
 melayang (Home, judul, LIVE + durasi, jumlah penonton), kartu **Now** (status), dan **garis waktu
-horizontal** (`live_timeline.dart`: tick per menit, jam tiap 5 menit, jarum di tengah).
+horizontal** (`live_timeline.dart`: tick per menit, jam tiap 5 menit, jarum di tengah, garis
+putus-putus di momen lain).
 
-- **Penonton**: panggung menampilkan satu momen (foto utuh, catatan berhuruf besar, atau bahan
+- **Satu halaman karya** (`creation_viewer.dart`): layar ini juga halaman detail setiap creation terbit,
+  dari feed, My creations, Live dan notifikasi, bagi pembuatnya juga. Setelah Finish layar pembuat
+  berubah jadi halaman ini. Yang tidak dibuat live memakai layar yang sama tanpa garis waktu: foto,
+  lalu bahannya. Isinya: deskripsi + hashtag (ketuk: lengkap), like/collect/link, dan grid ringkasan
+  **Tools · Materials · Photos · Notes** (`summary.dart`); tiap kotak membuka daftarnya, memilih satu
+  membawanya ke panggung. Pembuat punya ikon pensil ke halaman kelola, orang lain menu ⋯.
+- Foto yang dihapus dari creation ikut hilang dari garis waktu (catatannya tetap); foto yang
+  ditambahkan ke creation sesudahnya ikut tampil di akhir sesi.
+- **Penonton**: panggung berasio 3:4 seperti fotonya (lebih pendek hanya bila layarnya tak muat;
+  foto tegak memenuhi panggung, foto persegi/mendatar tampil utuh; garis waktu mengisi sisa layar) dan menampilkan satu momen (foto, catatan berhuruf besar, atau bahan
   yang dipakai); geser atau ‹ › untuk pindah, ketuk penanda di garis waktu. Momen baru masuk
   sendiri bila sedang di momen terbaru; bila sedang melihat yang lama, muncul **Back to live · N
   newer**.
@@ -91,6 +103,10 @@ horizontal** (`live_timeline.dart`: tick per menit, jam tiap 5 menit, jarum di t
   ruang (di HP pendek: melayang di bawah preview). Panggung pembuat setinggi kamera di semua mode
   (`makerStageHeight`): bar, status dan garis waktu menempel di bawahnya dan tidak bergeser saat
   pindah mode; garis waktu mengisi sisa layar (tick ikut memanjang), jadi layar selalu penuh.
+  Mode Text bisa diisi dengan suara (`speech_input.dart`, paket `speech_to_text`): mikrofon di kiri
+  **Post note**, pilihan bahasa ucapan di sebelahnya. Kata yang terdengar masuk ke catatan untuk
+  dibaca dan dikoreksi; tidak ada yang terkirim sebelum Post note. Pengenalan suara memakai layanan
+  perangkat atau browser (suara bisa diproses di server Google/Apple), bukan server snailog.
   Mode Material punya kolom cari (nama, catatan, `#hashtag`; dicari di server) untuk koleksi besar.
   Di bawah panggung: **bar aksi terakhir** (`live_moments.dart`; foto, catatan, atau bahan yang
   terakhir ditambahkan, dengan Remove/Undo, tanpa toast yang menutupi garis waktu) dan ikon daftar

@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData, AsyncError, AsyncValue;
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,7 +19,7 @@ class ItemThumb extends StatelessWidget {
     required this.photoUrl,
     required this.kind,
     this.iconSize = 28,
-    this.radius = 8,
+    this.radius = 14,
     super.key,
   });
 
@@ -31,7 +33,7 @@ class ItemThumb extends StatelessWidget {
     final placeholder = ColoredBox(
       color: kind.tint,
       child: Center(
-        child: Icon(kind.icon, size: iconSize, color: const Color(0xFF1F2A44)),
+        child: Icon(kind.icon, size: iconSize, color: const Color(0xFF2B211B)),
       ),
     );
     final url = photoUrl;
@@ -48,6 +50,58 @@ class ItemThumb extends StatelessWidget {
             ),
     );
   }
+}
+
+/// Photos side by side, one at a time: swiped, or dragged with a mouse.
+class PhotoPages extends StatelessWidget {
+  const PhotoPages({
+    required this.count,
+    required this.onChanged,
+    required this.builder,
+    super.key,
+  });
+
+  final int count;
+  final ValueChanged<int> onChanged;
+  final IndexedWidgetBuilder builder;
+
+  @override
+  Widget build(BuildContext context) => ScrollConfiguration(
+    behavior: ScrollConfiguration.of(context)
+        .copyWith(dragDevices: PointerDeviceKind.values.toSet()),
+    child: PageView.builder(
+      itemCount: count,
+      clipBehavior: Clip.none,
+      onPageChanged: onChanged,
+      itemBuilder: builder,
+    ),
+  );
+}
+
+/// Which of the photos is showing, "3 / 12", readable on any photo.
+class PhotoCount extends StatelessWidget {
+  const PhotoCount({required this.page, required this.count, super.key});
+
+  /// From 0.
+  final int page;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const ShapeDecoration(color: Color(0xB3241D18), shape: StadiumBorder()),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      child: Text(
+        '${page + 1} / $count',
+        semanticsLabel: 'Photo ${page + 1} of $count',
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: Colors.white,
+          fontWeight: FontWeight.w600,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+    ),
+  );
 }
 
 /// A photo in its own shape (clamped between 3:4 and 4:3), with rounded corners.
@@ -83,7 +137,7 @@ class ItemCard extends StatelessWidget {
     final theme = Theme.of(context);
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -114,7 +168,7 @@ class ItemCard extends StatelessWidget {
   }
 }
 
-/// Handwritten heading above a group, with an optional action on the right.
+/// Heading above a group, with an optional action on the right.
 class SectionHeader extends StatelessWidget {
   const SectionHeader(this.title, {this.action, super.key});
 
@@ -124,7 +178,7 @@ class SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 32, bottom: 6),
+      padding: const EdgeInsets.only(top: 36, bottom: 10),
       child: Row(
         children: [
           Expanded(child: Text(title, style: Theme.of(context).textTheme.titleLarge)),

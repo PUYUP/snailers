@@ -1,13 +1,14 @@
-"""Materials used (or taken back) while live show in the timeline: tell the watchers."""
+"""Keeps timelines in step with the creation: materials used (or taken back) while live
+are told to the watchers, and a photo removed from the creation leaves the timeline."""
 
 from typing import Any
 
-from django.db.models.signals import post_save
+from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
 
-from apps.collection.models import Usage, UsageReversal
+from apps.collection.models import ItemPhoto, Usage, UsageReversal
 from apps.live import realtime
-from apps.live.models import LiveSession
+from apps.live.models import LiveSession, LiveUpdate
 
 
 def _announce_for(creation_id: Any) -> None:
@@ -28,3 +29,15 @@ def reversal_saved(
 ) -> None:
     if created:
         _announce_for(instance.usage.creation_id)
+
+
+@receiver(post_delete, sender=ItemPhoto)
+def photo_removed(sender: type[ItemPhoto], instance: ItemPhoto, **kwargs: Any) -> None:
+    """A finished session's photos share their files with the creation's: without the
+    file there's no photo to show. What was written with it stays."""
+    for update in LiveUpdate.objects.filter(image=instance.image.name).exclude(image=""):
+        if update.note:
+            update.image = update.thumbnail = ""
+            update.save(update_fields=["image", "thumbnail"])
+        else:
+            update.delete()

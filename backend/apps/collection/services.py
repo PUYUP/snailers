@@ -15,7 +15,8 @@ Lock order, to stay clear of deadlocks: the item first, then its parts.
 import datetime as dt
 import uuid
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any
 
@@ -594,6 +595,44 @@ def add_photo(item: Item, actor: User, *, image: Any, caption: str = "") -> Item
         {"photo": str(photo.id), "caption": caption},
     )
     return photo
+
+
+@dataclass(frozen=True)
+class StoredPhoto:
+    """A photo already processed and stored by another app, such as a live timeline's."""
+
+    image: str
+    thumbnail: str
+    aspect_ratio: float
+    caption: str = ""
+
+
+@transaction.atomic
+def attach_photos(item: Item, actor: User, stored: Sequence[StoredPhoto]) -> list[ItemPhoto]:
+    """Adds photos after the item's own, sharing their files instead of copying them:
+    a long session has hundreds. One event covers them all. Removing such a photo
+    removes the files, and the live app its moment (`apps.live.signals`)."""
+    if not stored:
+        return []
+    first = item.photos.count()
+    photos = ItemPhoto.objects.bulk_create(
+        ItemPhoto(
+            item=item,
+            image=each.image,
+            thumbnail=each.thumbnail,
+            aspect_ratio=each.aspect_ratio,
+            caption=each.caption[:300],
+            position=first + index,
+        )
+        for index, each in enumerate(stored)
+    )
+    _event(
+        item,
+        actor,
+        ItemEvent.Type.PHOTO_ADDED,
+        {"photos": [str(photo.id) for photo in photos]},
+    )
+    return photos
 
 
 @transaction.atomic

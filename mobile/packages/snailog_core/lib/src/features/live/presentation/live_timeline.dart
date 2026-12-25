@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
@@ -9,7 +10,8 @@ double minutesSince(DateTime start, DateTime at) => at.difference(start).inMilli
 /// A session's moments on a horizontal ruler: a tick a minute, the clock every five, and
 /// a needle in the middle marking the moment on stage. Choosing another moment slides
 /// the ruler so it comes under the needle. Swiping it steps from moment to moment, so
-/// ones too close together to tap can be reached too.
+/// ones too close together to tap can be reached too. The other moments each hang on a
+/// thin dashed line, so their place in time can be read off the ruler.
 class LiveTimeline extends StatefulWidget {
   const LiveTimeline({
     required this.start,
@@ -116,6 +118,18 @@ class _LiveTimelineState extends State<LiveTimeline> {
                   ),
                 ),
               ),
+              Positioned.fill(
+                child: CustomPaint(
+                  key: const Key('moment-lines'),
+                  painter: _MomentLines(
+                    at: [
+                      for (final (i, entry) in entries.indexed)
+                        if (i != index) x(minutesSince(start, entry.at)),
+                    ],
+                    color: colors.onSurfaceVariant.withValues(alpha: 0.7),
+                  ),
+                ),
+              ),
               Positioned(
                 left: box.maxWidth / 2 - 1,
                 top: 0,
@@ -206,6 +220,36 @@ class _Ticks extends CustomPainter {
       old.center != center || old.perMinute != perMinute || old.start != start;
 }
 
+/// A thin dashed line from each moment's marker down to the ruler's base.
+class _MomentLines extends CustomPainter {
+  _MomentLines({required this.at, required this.color});
+
+  /// Where the moments are, from the left.
+  final List<double> at;
+  final Color color;
+
+  static const _dash = 4.0;
+  static const _gap = 4.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1;
+    final base = size.height - 20;
+    for (final x in at) {
+      if (x < 0 || x > size.width) continue;
+      // From just under the marker.
+      for (var y = 40.0; y < base; y += _dash + _gap) {
+        canvas.drawLine(Offset(x, y), Offset(x, math.min(y + _dash, base)), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_MomentLines old) => old.color != color || !listEquals(old.at, at);
+}
+
 class _Marker extends StatelessWidget {
   const _Marker({required this.entry, required this.selected, this.onTap});
 
@@ -246,13 +290,13 @@ class _Marker extends StatelessWidget {
               height: 32,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: selected ? colors.primary : colors.surfaceContainerLow,
+                color: selected ? colors.tertiary : colors.surfaceContainerLow,
                 border: Border.all(
                   color: selected ? colors.primary : colors.onSurfaceVariant,
                   width: 2,
                 ),
               ),
-              child: Icon(icon, size: 16, color: selected ? colors.onPrimary : colors.onSurface),
+              child: Icon(icon, size: 16, color: selected ? colors.onTertiary : colors.onSurface),
             ),
           ),
         ),

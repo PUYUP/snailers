@@ -238,7 +238,10 @@ class _ItemFormState extends ConsumerState<_ItemForm> {
     }
     setState(() => _busy = false);
     if (createdId case final id?) {
-      context.pushReplacement(Routes.item(id));
+      // A new creation still needs its photos and materials.
+      context.pushReplacement(
+        widget.kind == KindEnum.creation ? Routes.manageItem(id) : Routes.item(id),
+      );
     } else {
       context.pop();
     }

@@ -68,9 +68,12 @@ class LiveViewSet(
             "owner", "owner__profile", "creation"
         ).prefetch_related(
             "updates",
+            "creation__photos",
             Prefetch(
                 "creation__materials_used",
-                queryset=Usage.objects.select_related("material", "part", "reversal"),
+                queryset=Usage.objects.select_related(
+                    "material", "part", "reversal"
+                ).prefetch_related("material__photos"),
             ),
         )
 

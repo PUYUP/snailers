@@ -70,11 +70,15 @@ Future<void> pump(WidgetTester tester, MockCollectionClient api, Widget page) as
   await tester.pumpAndSettle();
 }
 
-/// Picks "Owned", "Wishlist" or "Used up" from the menu beside the kinds.
+const materials = GearTab(kind: KindEnum.consumable);
+const tools = GearTab(kind: KindEnum.durable);
+
+/// Picks "Owned", "Wishlist" or "Used up".
 Future<void> chooseSegment(WidgetTester tester, String label) async {
-  await tester.tap(find.byKey(const Key('segment-menu')));
+  final pill = find.widgetWithText(TextButton, label);
+  await tester.ensureVisible(pill);
   await tester.pumpAndSettle();
-  await tester.tap(find.widgetWithText(PopupMenuItem<int>, label));
+  await tester.tap(pill);
   await tester.pumpAndSettle();
 }
 
@@ -99,7 +103,7 @@ void main() {
           itemJson(id: journalId, kind: 'creation', name: 'Tuesday night'),
         ],
       );
-      await pump(tester, api, const InventoryTab());
+      await pump(tester, api, materials);
 
       expect(find.text('Cat 5 · Dog 10'), findsOneWidget);
       Finder onCard(String text) =>
@@ -109,7 +113,7 @@ void main() {
     });
 
     testWidgets('an empty tab says what belongs in it', (tester) async {
-      await pump(tester, emptyCollection(), const InventoryTab());
+      await pump(tester, emptyCollection(), materials);
       expect(find.text('Nothing here yet'), findsOneWidget);
       await chooseSegment(tester, 'Used up');
       await tester.pumpAndSettle();
@@ -127,9 +131,9 @@ void main() {
             itemJson(id: 'x2'),
           ],
         ),
-        const InventoryTab(),
+        materials,
       );
-      for (final label in ['All', 'Materials', 'Tools']) {
+      for (final label in ['Owned', 'Wishlist', 'Used up']) {
         expect(
           find.descendant(of: find.widgetWithText(TextButton, label), matching: find.text('2')),
           findsOneWidget,
@@ -138,48 +142,37 @@ void main() {
       expect(find.textContaining('and counting'), findsNothing);
     });
 
-    testWidgets('inventory holds materials and tools; a kind narrows it', (tester) async {
-      final api = emptyCollection();
-      await pump(tester, api, const InventoryTab());
-      await chooseSegment(tester, 'Wishlist');
-      await tester.pumpAndSettle();
+    testWidgets('materials and tools each have their own page', (tester) async {
+      for (final (page, kind, title) in [
+        (materials, CollectionItemsListKind.consumable, 'Materials'),
+        (tools, CollectionItemsListKind.durable, 'Tools'),
+      ]) {
+        final api = emptyCollection();
+        await tester.pumpWidget(const SizedBox());
+        await pump(tester, api, page);
+        expect(find.text(title), findsOneWidget);
+        await chooseSegment(tester, 'Wishlist');
 
-      verify(
-        () => api.collectionItemsList(
-          cursor: any(named: 'cursor'),
-          pageSize: any(named: 'pageSize'),
-          kind: null,
-          inventory: true,
-          status: CollectionItemsListStatus.wanted,
-          retired: any(named: 'retired'),
-          archived: any(named: 'archived'),
-          tag: any(named: 'tag'),
-          q: any(named: 'q'),
-        ),
-      ).called(1);
-      expect(find.text('Your wishlist is empty'), findsOneWidget);
-
-      await tester.ensureVisible(find.widgetWithText(TextButton, 'Tools'));
-      await tester.tap(find.widgetWithText(TextButton, 'Tools'));
-      await tester.pumpAndSettle();
-      verify(
-        () => api.collectionItemsList(
-          cursor: any(named: 'cursor'),
-          pageSize: any(named: 'pageSize'),
-          kind: CollectionItemsListKind.durable,
-          inventory: true,
-          status: CollectionItemsListStatus.wanted,
-          retired: any(named: 'retired'),
-          archived: any(named: 'archived'),
-          tag: any(named: 'tag'),
-          q: any(named: 'q'),
-        ),
-      ).called(1);
+        verify(
+          () => api.collectionItemsList(
+            cursor: any(named: 'cursor'),
+            pageSize: any(named: 'pageSize'),
+            kind: kind,
+            inventory: null,
+            status: CollectionItemsListStatus.wanted,
+            retired: any(named: 'retired'),
+            archived: any(named: 'archived'),
+            tag: any(named: 'tag'),
+            q: any(named: 'q'),
+          ),
+        ).called(1);
+        expect(find.text('Your wishlist is empty'), findsOneWidget);
+      }
     });
 
     testWidgets('a hashtag typed in search filters by tag', (tester) async {
       final api = emptyCollection();
-      await pump(tester, api, const InventoryTab());
+      await pump(tester, api, materials);
       await tester.tap(find.byTooltip('Search'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('tab-search')), '#washi');
@@ -190,8 +183,8 @@ void main() {
         () => api.collectionItemsList(
           cursor: any(named: 'cursor'),
           pageSize: any(named: 'pageSize'),
-          kind: null,
-          inventory: true,
+          kind: CollectionItemsListKind.consumable,
+          inventory: null,
           status: CollectionItemsListStatus.active,
           retired: any(named: 'retired'),
           archived: any(named: 'archived'),
@@ -517,7 +510,7 @@ void main() {
         routes: [
           GoRoute(path: '/', builder: (_, _) => home),
           GoRoute(path: '/items/new/:kind', builder: (_, state) => Text(state.uri.toString())),
-          GoRoute(path: '/items/:id', builder: (_, _) => const Text('detail')),
+          GoRoute(path: '/items/:id/manage', builder: (_, _) => const Text('detail')),
         ],
       );
       await tester.pumpWidget(
@@ -530,22 +523,25 @@ void main() {
       return router;
     }
 
-    testWidgets('a kind filter adds that kind; the wishlist adds wanted items', (tester) async {
-      await pumpRouter(tester, emptyCollection(), const InventoryTab());
+    testWidgets('+ adds the kind of the page; under Wishlist a wanted one', (tester) async {
+      await pumpRouter(tester, emptyCollection(), materials);
       await chooseSegment(tester, 'Wishlist');
-      await tester.tap(find.widgetWithText(TextButton, 'Materials'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Add to inventory'));
+      await tester.tap(find.byTooltip('Add to materials'));
       await tester.pumpAndSettle();
       expect(find.text('/items/new/material?wishlist=1'), findsOneWidget);
     });
 
-    testWidgets('adding under "All" asks material or tool first', (tester) async {
-      await pumpRouter(tester, emptyCollection(), const InventoryTab());
-      await tester.tap(find.byTooltip('Add to inventory'));
-      await tester.pumpAndSettle();
-      expect(find.text(KindEnum.consumable.explanation), findsOneWidget);
-      await tester.tap(find.widgetWithText(ListTile, 'Tool'));
+    testWidgets('My creations is only that: no profile or settings', (tester) async {
+      await pumpRouter(tester, emptyCollection(), const MeTab());
+      expect(find.text('My creations'), findsOneWidget);
+      expect(find.text('Creations'), findsOneWidget);
+      expect(find.text('Edit profile'), findsNothing);
+      expect(find.byTooltip('Settings'), findsNothing);
+    });
+
+    testWidgets('+ on Tools adds a tool', (tester) async {
+      await pumpRouter(tester, emptyCollection(), tools);
+      await tester.tap(find.byTooltip('Add to tools'));
       await tester.pumpAndSettle();
       expect(find.text('/items/new/tool'), findsOneWidget);
     });

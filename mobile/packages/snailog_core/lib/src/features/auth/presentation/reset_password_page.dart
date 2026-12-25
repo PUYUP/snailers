@@ -197,7 +197,13 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
         if (_message case final message?) FormMessage(message, isError: _isError),
         const SizedBox(height: 40),
         PrimaryButton(label: action, busy: _busy, onPressed: _submit),
-        if (_step != _Step.email) ...[
+        if (_step == _Step.email) ...[
+          const SizedBox(height: 24),
+          AuthLink(
+            action: 'Back to sign in',
+            onPressed: _busy ? null : () => context.go(Routes.signIn),
+          ),
+        ] else ...[
           const SizedBox(height: 24),
           ResendCodeLink(
             // Keyed so the countdown survives messages appearing above it.

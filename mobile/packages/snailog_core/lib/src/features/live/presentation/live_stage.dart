@@ -5,11 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../routing/router.dart';
+import '../../collection/presentation/collection_widgets.dart' show ItemThumb;
 import '../../collection/presentation/labels.dart';
 import 'live_tab.dart' show duration;
 
 /// Dark glass behind controls floating on the stage, readable on any photo.
-const stageGlass = Color(0xB3141820);
+const stageGlass = Color(0xB3241D18);
 
 /// A round control floating on the stage.
 class StageButton extends StatelessWidget {
@@ -96,11 +97,9 @@ class StageTopBar extends StatelessWidget {
     final status = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        StagePill(
-          color: session.isLive ? const Color(0xFFC62828) : stageGlass,
-          child: Text(session.isLive ? 'LIVE · ${duration(elapsed)}' : 'Ended'),
-        ),
+        // Only while it runs: without the LIVE badge it's over.
         if (session.isLive) ...[
+          StagePill(color: const Color(0xFFC62828), child: Text('LIVE · ${duration(elapsed)}')),
           const SizedBox(width: 6),
           Semantics(
             label: '$watching watching',
@@ -116,7 +115,10 @@ class StageTopBar extends StatelessWidget {
             ),
           ),
         ],
-        if (trailing case final trailing?) ...[const SizedBox(width: 8), trailing],
+        if (trailing case final trailing?) ...[
+          if (session.isLive) const SizedBox(width: 8),
+          trailing,
+        ],
       ],
     );
     return Row(
@@ -151,7 +153,7 @@ class StageTopBar extends StatelessWidget {
 /// the sides (10 from the edge, 44 wide) and the caption.
 const _clearOfControls = EdgeInsets.fromLTRB(66, 96, 66, 120);
 
-/// One moment on the stage, filling it: a photo (whole, on dark), a note in large
+/// One moment on the stage, filling it: a photo (a wide one whole, on dark), a note in large
 /// type, or the material that was used.
 class LiveMoment extends StatelessWidget {
   const LiveMoment({required this.entry, this.blurred = false, this.onReveal, super.key});
@@ -165,7 +167,7 @@ class LiveMoment extends StatelessWidget {
     final theme = Theme.of(context);
     if (entry.image case final url?) {
       return ColoredBox(
-        color: const Color(0xFF1C2230),
+        color: const Color(0xFF2A231E),
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -174,7 +176,9 @@ class LiveMoment extends StatelessWidget {
               imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
               child: Image.network(
                 url,
-                fit: BoxFit.contain,
+                // An upright photo fills the stage, as the viewfinder showed it (cameras
+                // save a taller one); a wide one would lose too much.
+                fit: (entry.aspectRatio ?? 1) <= 0.85 ? BoxFit.cover : BoxFit.contain,
                 errorBuilder: (_, _, _) =>
                     const Icon(Icons.broken_image_outlined, color: Colors.white54, size: 48),
               ),
@@ -211,14 +215,9 @@ class LiveMoment extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  width: 120,
-                  height: 120,
-                  decoration: BoxDecoration(
-                    color: kind.tint,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Icon(kind.icon, size: 56, color: const Color(0xFF1F2A44)),
+                SizedBox.square(
+                  dimension: 140,
+                  child: ItemThumb(photoUrl: entry.thumbnail, kind: kind, iconSize: 56, radius: 24),
                 ),
                 const SizedBox(height: 16),
                 Text(
@@ -273,7 +272,7 @@ class NowCard extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(16, 8, onEdit == null ? 16 : 8, 8),
       decoration: BoxDecoration(
         color: colors.secondaryContainer,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         children: [

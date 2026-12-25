@@ -1,6 +1,6 @@
 """Who sees which creations in the feed, and the data a feed card needs."""
 
-from django.db.models import Count, Exists, IntegerField, OuterRef, Prefetch, QuerySet, Subquery
+from django.db.models import Count, Exists, IntegerField, OuterRef, Prefetch, Q, QuerySet, Subquery
 from django.db.models.functions import Coalesce
 
 from apps.collection.models import Item, Usage
@@ -18,6 +18,20 @@ def reachable_creations(viewer: User) -> QuerySet[Item]:
         .exclude(owner__in=Block.objects.filter(blocker=viewer).values("blocked"))
         .exclude(owner__in=Block.objects.filter(blocked=viewer).values("blocker"))
         .exclude(pk__in=Hide.objects.filter(user=viewer).values("item"))
+    )
+
+
+def openable_creations(viewer: User) -> QuerySet[Item]:
+    """Those, and every published creation of the viewer's own, even a private one: the
+    page of a creation is the same for its maker."""
+    return Item.objects.filter(
+        Q(pk__in=reachable_creations(viewer).values("pk"))
+        | Q(
+            owner=viewer,
+            kind=Item.Kind.CREATION,
+            published_at__isnull=False,
+            archived_at__isnull=True,
+        )
     )
 
 
@@ -40,7 +54,7 @@ def for_cards(items: QuerySet[Item], viewer: User) -> QuerySet[Item]:
     """Everything a feed card shows, in a fixed number of queries."""
     # django-stubs doesn't know taggit's manager; taggit supports prefetching it.
     return (
-        items.select_related("owner", "owner__profile")
+        items.select_related("owner", "owner__profile", "live_session")
         .prefetch_related(  # type: ignore[misc]
             "photos",
             "tags",

@@ -38,13 +38,14 @@ mobile/
 ```
 
 - **Satu app = satu `Hobby`** (`snailog_core`, `features/modules/hobbies.dart`): modul, nama app,
-  nama hobi, ikon, warna, dan nama inventory-nya (`inventoryLabel`: catch memakai "Tackle").
+  nama hobi, ikon, warna, dan sebutan untuk bahan dan alatnya (`materialsLabel`,
+  `toolsLabel`).
   `main.dart` app mengisi `hobbyProvider` lalu menjalankan `SnailogApp`. Itu saja isinya.
 - `SnailogApp` membungkus semua halaman dengan `ModuleScope`, jadi daftar item, feed, live dan
   item baru otomatis milik hobi app itu. Dio mengirim `X-Snailog-App` di setiap request.
 - **Home** (`/`, `features/home/app_home_page.dart`): grid kotak berisi bagian app, bukan modul:
-  Feed, Inventory/Tackle, Live, My creations, Notifications (badge belum dibaca), Account.
-  Tidak ada tab bar; tiap bagian terbuka penuh (`/feed`, `/inventory`, `/live`, `/me`,
+  Feed (selebar grid), Materials, Tools, Live, My creations, Notifications (badge belum dibaca), Account.
+  Tidak ada tab bar; tiap bagian terbuka penuh (`/feed`, `/materials`, `/tools`, `/live`, `/me`,
   `/notifications`, `/profile`) dan tombol ⊞ Home (`HomeButton`) kembali ke grid.
 - Fitur khusus satu hobi (peta untuk catch, kamera untuk stop motion) tinggal di app-nya, supaya
   app lain tidak membawa dependensi native yang tidak dipakai.
@@ -83,10 +84,10 @@ ini yang difilter ke modulnya.
   aktivitasnya hilang dari feed.
 - `GET /api/v1/activity/?module=&author=`: terbaru dulu, cursor. Tiap entri membawa `creation`
   (kartu feed lengkap; `published_at` null selama masih dibuat live) dan data live datar
-  (`live_session_id`, `is_live`, `live_status`, `live_cover`).
+  (`live_session_id`, `is_live`, `live_status`, `live_seconds`, `live_cover`).
 - Migrasi `activity.0002` mengisi aliran dari data lama.
 - App: tab Feed › Latest = `ActivityList` (`feed/presentation/activity_list.dart`): `published`
-  memakai `FeedCard`, `finished_live` sama dengan tautan "Made live", `went_live` memakai
+  memakai `FeedCard`, `finished_live` sama dengan label "Made live" + durasinya, `went_live` memakai
   `LiveActivityCard`; jenis yang belum dikenal app dilewati. Collected dan pencarian #hashtag
   tetap daftar karya (`/feed/`).
 

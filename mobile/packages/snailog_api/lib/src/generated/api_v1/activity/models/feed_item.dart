@@ -27,6 +27,8 @@ class FeedItem {
 
     /// Who made it. Never the email.
     required this.author,
+
+    /// Cover first. Lists hold the first few; the creation itself has them all.
     required this.photos,
 
     /// Materials first, then tools.
@@ -43,6 +45,10 @@ class FeedItem {
     /// By me.
     required this.collected,
     required this.shareUrl,
+
+    /// The live session it was made in: its moments tell the story. Or null.
+    required this.liveSessionId,
+    required this.mine,
     this.additionalProperties = const {},
   });
 
@@ -52,6 +58,9 @@ class FeedItem {
     }
     if (!json.containsKey("share_url")) {
       throw ArgumentError("Missing required property: share_url");
+    }
+    if (!json.containsKey("live_session_id")) {
+      throw ArgumentError("Missing required property: live_session_id");
     }
     return FeedItem(
       id: json["id"] as String,
@@ -76,6 +85,8 @@ class FeedItem {
       liked: json["liked"] as bool,
       collected: json["collected"] as bool,
       shareUrl: json["share_url"] as String?,
+      liveSessionId: json["live_session_id"] as String?,
+      mine: json["mine"] as bool,
       additionalProperties: {
         for (final entry in json.entries)
           if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -107,6 +118,7 @@ class FeedItem {
   /// Who made it. Never the email.
   final Author author;
 
+  /// Cover first. Lists hold the first few; the creation itself has them all.
   final List<FeedPhoto> photos;
 
   /// Materials first, then tools.
@@ -127,6 +139,11 @@ class FeedItem {
 
   final String? shareUrl;
 
+  /// The live session it was made in: its moments tell the story. Or null.
+  final String? liveSessionId;
+
+  final bool mine;
+
   static const _knownKeys = <String>{
     "id",
     "module",
@@ -144,6 +161,8 @@ class FeedItem {
     "liked",
     "collected",
     "share_url",
+    "live_session_id",
+    "mine",
   };
 
   final Map<String, Object?> additionalProperties;
@@ -167,5 +186,7 @@ class FeedItem {
     "liked": this.liked,
     "collected": this.collected,
     "share_url": this.shareUrl,
+    "live_session_id": this.liveSessionId,
+    "mine": this.mine,
   };
 }

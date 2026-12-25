@@ -41,7 +41,13 @@ Future<void> pumpHome(WidgetTester tester, Hobby hobby, {int unreadCount = 0}) a
         routerConfig: GoRouter(
           routes: [
             GoRoute(path: Routes.home, builder: (_, _) => const AppHomePage()),
-            for (final path in [Routes.feed, Routes.inventory, Routes.live, Routes.me])
+            for (final path in [
+              Routes.feed,
+              Routes.materials,
+              Routes.tools,
+              Routes.live,
+              Routes.me,
+            ])
               GoRoute(path: path, builder: (_, _) => Text('page $path')),
             GoRoute(path: '/notifications', builder: (_, _) => const Text('inbox')),
             GoRoute(path: Routes.profile, builder: (_, _) => const Text('account')),
@@ -57,21 +63,30 @@ void main() {
   testWidgets("home is a grid of the app's parts, named for its hobby, no tab bar", (tester) async {
     await pumpHome(tester, journalApp);
     expect(find.text('snailog journal'), findsOneWidget);
-    for (final label in ['Feed', 'Inventory', 'Live', 'My creations', 'Notifications', 'Account']) {
+    for (final label in [
+      'Feed',
+      'Materials',
+      'Tools',
+      'Live',
+      'My creations',
+      'Notifications',
+      'Account',
+    ]) {
       expect(find.text(label), findsOneWidget);
     }
     expect(find.byType(NavigationBar), findsNothing);
 
-    await tester.tap(find.text('Inventory'));
+    await tester.tap(find.text('Tools'));
     await tester.pumpAndSettle();
-    expect(find.text('page /inventory'), findsOneWidget);
+    expect(find.text('page /tools'), findsOneWidget);
   });
 
   testWidgets('each app names its parts in its own words', (tester) async {
     await pumpHome(tester, catchApp);
     expect(find.text('snailog catch'), findsOneWidget);
     expect(find.text('Tackle'), findsOneWidget);
-    expect(find.text('Inventory'), findsNothing);
+    expect(find.text('Bait'), findsOneWidget);
+    expect(find.text('Tools'), findsNothing);
   });
 
   testWidgets('the Notifications box shows how many are unread', (tester) async {
@@ -90,7 +105,10 @@ void main() {
         overrides: [collectionApiProvider.overrideWithValue(api)],
         child: MaterialApp(
           theme: AppTheme.light(),
-          home: const ModuleScope(hobby: catchApp, child: InventoryTab()),
+          home: const ModuleScope(
+            hobby: catchApp,
+            child: GearTab(kind: KindEnum.durable),
+          ),
         ),
       ),
     );

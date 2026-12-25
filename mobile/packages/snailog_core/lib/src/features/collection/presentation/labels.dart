@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
+import '../../../theme/app_theme.dart';
+
 /// Words for the API's enums and ledger events. Unknown values (from a newer server)
 /// fall back to their raw text instead of crashing.
 
@@ -37,9 +39,9 @@ extension KindLabels on KindEnum {
 
   /// Paper colour behind items without a photo.
   Color get tint => switch (this) {
-    KindEnumKnown(value: KindEnumValue.consumable) => const Color(0xFFD3E4D8),
-    KindEnumKnown(value: KindEnumValue.durable) => const Color(0xFFD5DFEC),
-    _ => const Color(0xFFF6DDD3),
+    KindEnumKnown(value: KindEnumValue.consumable) => AppTheme.sage,
+    KindEnumKnown(value: KindEnumValue.durable) => AppTheme.lilac,
+    _ => AppTheme.peach,
   };
 
   bool get tracksStock => this != KindEnum.durable;
@@ -206,7 +208,10 @@ String describeEvent(ItemEvent event) {
       if (p['part'] case final String part when part.isNotEmpty) part,
       if (p['note'] case final String note when note.isNotEmpty) '($note)',
     ].join(' '),
-    TypeEnumKnown(value: TypeEnumValue.photoAdded) => 'Photo added',
+    TypeEnumKnown(value: TypeEnumValue.photoAdded) => switch (p['photos']) {
+      List(length: > 1 && final count) => '$count photos added',
+      _ => 'Photo added',
+    },
     TypeEnumKnown(value: TypeEnumValue.photoUpdated) => switch (p['changes']) {
       {'position': {'new': 0}} => 'Photo made the cover',
       {'position': _} => 'Photo moved',

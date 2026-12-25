@@ -16,6 +16,7 @@ import '../../collection/presentation/labels.dart';
 import '../../collection/presentation/material_picker.dart' show isUsable;
 import '../../modules/presentation/module_scope.dart';
 import '../application/live_providers.dart';
+import '../application/speech_input.dart';
 import 'live_stage.dart';
 
 /// What the maker's stage is for right now.
@@ -212,7 +213,7 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(16),
                       child: ColoredBox(
-                        color: const Color(0xFF20262F),
+                        color: const Color(0xFF2A2420),
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
@@ -440,8 +441,8 @@ class _IntervalChip extends StatelessWidget {
       label: 'A photo every $spoken',
       excludeSemantics: true,
       child: Material(
-        color: selected ? Theme.of(context).colorScheme.primary : Colors.transparent,
-        shape: StadiumBorder(side: BorderSide(color: Theme.of(context).colorScheme.primary)),
+        color: selected ? Theme.of(context).colorScheme.tertiary : stageGlass,
+        shape: const StadiumBorder(),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: onTap,
@@ -452,7 +453,7 @@ class _IntervalChip extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                color: selected ? const Color(0xFF1C2230) : Colors.white,
+                color: selected ? Theme.of(context).colorScheme.onTertiary : Colors.white,
                 fontWeight: FontWeight.w700,
                 fontSize: 14,
               ),
@@ -465,7 +466,8 @@ class _IntervalChip extends StatelessWidget {
 }
 
 /// A note, typed right on the stage in large type, kept clear of the mode buttons on the
-/// left and of the right edge.
+/// left and of the right edge. It can be spoken too: the words land in the note, to read
+/// over and correct; nothing is sent until Post note.
 class TextPanel extends ConsumerStatefulWidget {
   const TextPanel({required this.sessionId, required this.top, super.key});
 
@@ -477,18 +479,72 @@ class TextPanel extends ConsumerStatefulWidget {
 }
 
 class _TextPanelState extends ConsumerState<TextPanel> {
+  static const _maxLength = 500;
+
   final _note = TextEditingController();
+  final _focus = FocusNode();
+  late final SpeechInput _speech = ref.read(speechInputProvider);
   bool _busy = false;
+  bool _listening = false;
+
+  /// Spoken words were added and not posted yet: worth reading over.
+  bool _spoken = false;
+
+  /// Counts listens and edits, so late words never overwrite what was typed since.
+  int _turn = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _speech; // read now: a provider can't be read any more in dispose
+  }
 
   @override
   void dispose() {
+    if (_spoken || _listening) unawaited(_speech.cancel().catchError((Object _) {}));
     _note.dispose();
+    _focus.dispose();
     super.dispose();
+  }
+
+  Future<void> _listen() async {
+    final turn = ++_turn;
+    final before = _note.text.trimRight();
+    _focus.unfocus(); // the keyboard would cover the words coming in
+    setState(() => _listening = true);
+    await _speech.listen(
+      locale: ref.read(speechLocaleProvider).toLanguageTag(),
+      onWords: (words) {
+        final heard = words.trim();
+        if (!mounted || turn != _turn || heard.isEmpty) return;
+        final all = before.isEmpty ? heard : '$before $heard';
+        final text = all.characters.take(_maxLength).toString();
+        _note.value = TextEditingValue(
+          text: text,
+          selection: TextSelection.collapsed(offset: text.length),
+        );
+        if (!_spoken) setState(() => _spoken = true);
+        if (_listening && all.characters.length >= _maxLength) unawaited(_speech.stop());
+      },
+      onEnd: (problem) {
+        if (!mounted || turn != _turn) return;
+        setState(() => _listening = false);
+        if (problem != null) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(problem)));
+        }
+      },
+    );
+  }
+
+  Future<void> _stop() async {
+    setState(() => _listening = false);
+    await _speech.stop();
   }
 
   Future<void> _post() async {
     final text = _note.text.trim();
-    if (text.isEmpty || _busy) return;
+    if (text.isEmpty || _busy || _listening) return;
+    _turn++;
     setState(() => _busy = true);
     final ok = await runAction(
       context,
@@ -496,7 +552,10 @@ class _TextPanelState extends ConsumerState<TextPanel> {
     );
     if (!mounted) return;
     setState(() => _busy = false);
-    if (ok) _note.clear();
+    if (ok) {
+      _note.clear();
+      setState(() => _spoken = false);
+    }
   }
 
   @override
@@ -513,36 +572,63 @@ class _TextPanelState extends ConsumerState<TextPanel> {
             child: TextField(
               key: const Key('live-note'),
               controller: _note,
+              focusNode: _focus,
+              readOnly: _listening,
+              onChanged: (_) => _turn++,
               // Choosing Text means writing: the keyboard comes up at once.
               autofocus: true,
               maxLines: null,
               expands: true,
-              maxLength: 500,
+              maxLength: _maxLength,
               textAlignVertical: TextAlignVertical.top,
               textCapitalization: TextCapitalization.sentences,
               style: theme.textTheme.headlineMedium?.copyWith(fontSize: 26, height: 1.35),
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 filled: false,
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
-                labelText: 'A note for the people watching',
+                labelText: _listening
+                    ? 'Listening… speak now'
+                    : _spoken
+                    ? 'Read it over, then post'
+                    : 'A note for the people watching',
                 hintText: 'What are you doing, what’s next…',
                 contentPadding: EdgeInsets.zero,
               ),
             ),
           ),
           Positioned(
+            left: makerRail + 4,
             right: 16,
             bottom: 20,
-            child: FilledButton(
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(0, 52),
-                shape: const StadiumBorder(),
-                padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Align(
+              alignment: Alignment.centerRight,
+              // Shrinks to fit a narrow phone.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _LanguageButton(enabled: !_listening),
+                    const SizedBox(width: 4),
+                    _MicButton(
+                      listening: _listening,
+                      onPressed: _busy ? null : (_listening ? _stop : _listen),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton(
+                      style: FilledButton.styleFrom(
+                        fixedSize: const Size.fromHeight(_noteButtonHeight),
+                        minimumSize: Size.zero,
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                      ),
+                      onPressed: _busy || _listening ? null : _post,
+                      child: const Text('Post note'),
+                    ),
+                  ],
+                ),
               ),
-              onPressed: _busy ? null : _post,
-              child: const Text('Post note'),
             ),
           ),
         ],
@@ -550,6 +636,67 @@ class _TextPanelState extends ConsumerState<TextPanel> {
     );
   }
 }
+
+/// Height of what's along the bottom of the note: the microphone is as tall as Post note.
+const _noteButtonHeight = 56.0;
+
+/// Speak a note, or stop: red while the microphone is on.
+class _MicButton extends StatelessWidget {
+  const _MicButton({required this.listening, required this.onPressed});
+
+  final bool listening;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => IconButton.filledTonal(
+    tooltip: listening ? 'Stop listening' : 'Speak your note',
+    style: IconButton.styleFrom(
+      fixedSize: const Size.square(_noteButtonHeight),
+      backgroundColor: listening ? const Color(0xFFC62828) : null,
+      foregroundColor: listening ? Colors.white : null,
+    ),
+    onPressed: onPressed,
+    icon: Icon(listening ? Icons.stop_rounded : Icons.mic_none_rounded, size: 26),
+  );
+}
+
+/// The language notes are spoken in ("ID"), to change it: recognizers need to know.
+class _LanguageButton extends ConsumerWidget {
+  const _LanguageButton({required this.enabled});
+
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final chosen = ref.watch(speechLocaleProvider);
+    final theme = Theme.of(context);
+    return PopupMenuButton<Locale>(
+      tooltip: 'Spoken language: ${speechLanguage(chosen)}',
+      enabled: enabled,
+      initialValue: chosen,
+      onSelected: ref.read(speechLocaleProvider.notifier).choose,
+      itemBuilder: (_) => [
+        for (final locale in speechLocales())
+          PopupMenuItem(value: locale, child: Text(speechLanguage(locale))),
+      ],
+      child: SizedBox(
+        width: 44,
+        height: _noteButtonHeight,
+        child: Center(
+          child: Text(
+            chosen.languageCode.toUpperCase(),
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: enabled ? theme.colorScheme.primary : theme.disabledColor,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Height of "Use 1" in the materials list.
+const _useHeight = 34.0;
 
 /// This hobby's materials and tools that can be used now: "Use 1" records it in the
 /// creation at once (stock goes down); the bar under the stage offers Undo.
@@ -570,6 +717,9 @@ class MaterialPanel extends ConsumerStatefulWidget {
 }
 
 class _MaterialPanelState extends ConsumerState<MaterialPanel> {
+  /// Keeps the icons from making the search field taller than its text needs.
+  static const _searchIcon = BoxConstraints(minWidth: 40, minHeight: 36);
+
   final _searchField = TextEditingController();
   Timer? _typing;
 
@@ -658,6 +808,9 @@ class _MaterialPanelState extends ConsumerState<MaterialPanel> {
         child: Align(
           alignment: Alignment.topCenter,
           child: Card(
+            // A thin shadow lifts the list off the page.
+            elevation: 6,
+            shadowColor: Colors.black.withValues(alpha: 0.5),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -669,15 +822,27 @@ class _MaterialPanelState extends ConsumerState<MaterialPanel> {
                     textInputAction: TextInputAction.search,
                     onChanged: _typed,
                     onSubmitted: _typed,
+                    style: theme.textTheme.bodyMedium,
                     decoration: InputDecoration(
                       isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                       hintText: 'Search, or #hashtag',
-                      prefixIcon: const Icon(Icons.search),
+                      hintStyle: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      prefixIcon: const Icon(Icons.search, size: 20),
+                      prefixIconConstraints: _searchIcon,
+                      suffixIconConstraints: _searchIcon,
                       suffixIcon: _searchField.text.isEmpty
                           ? null
                           : IconButton(
                               tooltip: 'Clear search',
-                              icon: const Icon(Icons.close),
+                              style: IconButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                minimumSize: const Size.square(36),
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              icon: const Icon(Icons.close, size: 20),
                               onPressed: () {
                                 _searchField.clear();
                                 _typed('');
@@ -747,8 +912,17 @@ class _MaterialPanelState extends ConsumerState<MaterialPanel> {
                   ],
                 ),
               ),
-              OutlinedButton(
-                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
+              const SizedBox(width: 10),
+              // Small to look at; the theme keeps 48 px around it to tap.
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, _useHeight),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  textStyle: theme.textTheme.titleSmall?.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
                 onPressed: () => _use(context, ref, item),
                 child: const Text('Use 1'),
               ),
@@ -781,7 +955,7 @@ class _MaterialsSkeleton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         child: Row(
           children: [
-            const SkeletonBox(width: 40, height: 40, radius: 8),
+            const SkeletonBox(width: 40, height: 40, radius: 14),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -794,7 +968,12 @@ class _MaterialsSkeleton extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10),
-            const SkeletonBox(width: 76, height: 44, radius: 8),
+            const SizedBox(
+              height: kMinInteractiveDimension,
+              child: Center(
+                child: SkeletonBox(width: 66, height: _useHeight, radius: _useHeight / 2),
+              ),
+            ),
           ],
         ),
       ),

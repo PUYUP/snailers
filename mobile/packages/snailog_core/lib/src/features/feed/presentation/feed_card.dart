@@ -9,7 +9,6 @@ import 'package:snailog_api/api_v1.dart';
 import '../../../routing/router.dart';
 import '../../auth/presentation/auth_ui.dart';
 import '../../collection/presentation/collection_widgets.dart';
-import '../../collection/presentation/labels.dart';
 import '../application/feed_providers.dart';
 
 /// "now", "5m", "3h", "2d", then the date.
@@ -59,12 +58,11 @@ class AuthorAvatar extends StatelessWidget {
 }
 
 /// A creation in the feed: photos (70%) beside what it was made with (30%), then its
-/// words and reactions. [expanded] shows the whole description and every material.
+/// words and reactions.
 class FeedCard extends ConsumerStatefulWidget {
-  const FeedCard({required this.item, this.expanded = false, this.myHandle, super.key});
+  const FeedCard({required this.item, this.myHandle, super.key});
 
   final FeedItem item;
-  final bool expanded;
 
   /// Hides the moderation menu on my own creations.
   final String? myHandle;
@@ -74,34 +72,15 @@ class FeedCard extends ConsumerStatefulWidget {
 }
 
 class _FeedCardState extends ConsumerState<FeedCard> {
-  late Reactions _reactions = Reactions(
-    likeCount: widget.item.likeCount,
-    collectCount: widget.item.collectCount,
-    liked: widget.item.liked,
-    collected: widget.item.collected,
-  );
   bool _revealed = false;
-  bool _busy = false;
 
   FeedItem get _item => widget.item;
   bool get _mine => _item.author.handle != null && _item.author.handle == widget.myHandle;
 
-  Future<void> _react(Future<Reactions> Function(FeedActions actions) action) async {
-    if (_busy) return;
-    setState(() => _busy = true);
-    try {
-      final reactions = await action(ref.read(feedActionsProvider));
-      if (mounted) setState(() => _reactions = reactions);
-    } on Object catch (error) {
-      if (mounted) {
-        await runAction(context, () => Future<void>.error(error));
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  void _open() => context.push(Routes.feedItem(_item.id));
+  void _open() => context.push(switch (_item.liveSessionId) {
+    final session? => Routes.liveSession(session),
+    null => Routes.feedItem(_item.id),
+  });
 
   void _openAuthor() {
     final handle = _item.author.handle;
@@ -115,7 +94,7 @@ class _FeedCardState extends ConsumerState<FeedCard> {
     final author = _item.author;
 
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 8),
+      margin: const EdgeInsets.symmetric(horizontal: 16),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
         child: Column(
@@ -152,45 +131,44 @@ class _FeedCardState extends ConsumerState<FeedCard> {
                     ),
                   ),
                 ),
-                if (!_mine) _Menu(item: _item),
+                if (!_mine) FeedItemMenu(item: _item),
               ],
             ),
             const SizedBox(height: 12),
             LayoutBuilder(
               builder: (context, box) {
                 const gap = 14.0;
+                final photos = _Photos(
+                  item: _item,
+                  blurred: _item.sensitive && !_revealed,
+                  onReveal: () => setState(() => _revealed = true),
+                  onTap: _open,
+                );
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SizedBox(
                       key: const Key('feed-photos'),
                       width: (box.maxWidth - gap) * 0.7,
-                      child: _Photos(
-                        item: _item,
-                        blurred: _item.sensitive && !_revealed,
-                        onReveal: () => setState(() => _revealed = true),
-                        onTap: widget.expanded ? null : _open,
-                      ),
+                      child: photos,
                     ),
                     const SizedBox(width: gap),
-                    Expanded(
-                      child: _MadeWith(item: _item, all: widget.expanded),
-                    ),
+                    Expanded(child: _MadeWith(item: _item)),
                   ],
                 );
               },
             ),
             const SizedBox(height: 14),
             GestureDetector(
-              onTap: widget.expanded ? null : _open,
+              onTap: _open,
               child: Text(_item.name, style: theme.textTheme.titleMedium),
             ),
             if (_item.description.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(
                 _item.description,
-                maxLines: widget.expanded ? null : 2,
-                overflow: widget.expanded ? null : TextOverflow.ellipsis,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodyMedium,
               ),
             ],
@@ -199,40 +177,80 @@ class _FeedCardState extends ConsumerState<FeedCard> {
               Text(_item.tags.map((t) => '#$t').join('  '), style: muted),
             ],
             const SizedBox(height: 4),
-            Row(
-              children: [
-                _Reaction(
-                  tooltip: _reactions.liked ? 'Unlike' : 'Like',
-                  icon: _reactions.liked ? Icons.favorite : Icons.favorite_border,
-                  count: _reactions.likeCount,
-                  onPressed: () => _react((a) => a.like(_item, on: !_reactions.liked)),
-                ),
-                _Reaction(
-                  tooltip: _reactions.collected ? 'Remove from collected' : 'Collect',
-                  icon: _reactions.collected ? Icons.bookmark : Icons.bookmark_border,
-                  count: _reactions.collectCount,
-                  onPressed: () => _react((a) => a.collect(_item, on: !_reactions.collected)),
-                ),
-                const Spacer(),
-                if (_item.shareUrl case final url?)
-                  IconButton(
-                    tooltip: 'Copy link',
-                    icon: const Icon(Icons.link, size: 20),
-                    onPressed: () async {
-                      await Clipboard.setData(ClipboardData(text: url));
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context)
-                            .showSnackBar(const SnackBar(content: Text('Link copied')));
-                      }
-                    },
-                  ),
-              ],
-            ),
+            ReactionBar(item: _item),
           ],
         ),
       ),
     );
   }
+}
+
+/// Like, collect, and copy the link.
+class ReactionBar extends ConsumerStatefulWidget {
+  const ReactionBar({required this.item, super.key});
+
+  final FeedItem item;
+
+  @override
+  ConsumerState<ReactionBar> createState() => _ReactionBarState();
+}
+
+class _ReactionBarState extends ConsumerState<ReactionBar> {
+  late Reactions _reactions = Reactions(
+    likeCount: widget.item.likeCount,
+    collectCount: widget.item.collectCount,
+    liked: widget.item.liked,
+    collected: widget.item.collected,
+  );
+  bool _busy = false;
+
+  FeedItem get _item => widget.item;
+
+  Future<void> _react(Future<Reactions> Function(FeedActions actions) action) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final reactions = await action(ref.read(feedActionsProvider));
+      if (mounted) setState(() => _reactions = reactions);
+    } on Object catch (error) {
+      if (mounted) {
+        await runAction(context, () => Future<void>.error(error));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      _Reaction(
+        tooltip: _reactions.liked ? 'Unlike' : 'Like',
+        icon: _reactions.liked ? Icons.favorite : Icons.favorite_border,
+        count: _reactions.likeCount,
+        onPressed: () => _react((a) => a.like(_item, on: !_reactions.liked)),
+      ),
+      _Reaction(
+        tooltip: _reactions.collected ? 'Remove from collected' : 'Collect',
+        icon: _reactions.collected ? Icons.bookmark : Icons.bookmark_border,
+        count: _reactions.collectCount,
+        onPressed: () => _react((a) => a.collect(_item, on: !_reactions.collected)),
+      ),
+      const Spacer(),
+      if (_item.shareUrl case final url?)
+        IconButton(
+          tooltip: 'Copy link',
+          icon: const Icon(Icons.link, size: 20),
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: url));
+            if (context.mounted) {
+              ScaffoldMessenger.of(context)
+                  .showSnackBar(const SnackBar(content: Text('Link copied')));
+            }
+          },
+        ),
+    ],
+  );
 }
 
 class _Reaction extends StatelessWidget {
@@ -269,6 +287,7 @@ class _Photos extends StatefulWidget {
   final FeedItem item;
   final bool blurred;
   final VoidCallback onReveal;
+
   final VoidCallback? onTap;
 
   @override
@@ -284,13 +303,15 @@ class _PhotosState extends State<_Photos> {
     final colors = Theme.of(context).colorScheme;
     Widget content = photos.isEmpty
         ? const ItemThumb(photoUrl: null, kind: KindEnum.creation, iconSize: 40)
-        : PageView.builder(
-            itemCount: photos.length,
-            onPageChanged: (page) => setState(() => _page = page),
-            clipBehavior: Clip.none,
-            itemBuilder: (_, index) => GestureDetector(
-              onTap: widget.onTap,
-              child: ItemThumb(photoUrl: photos[index].thumbnail, kind: KindEnum.creation),
+        : ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: PhotoPages(
+              count: photos.length,
+              onChanged: (page) => setState(() => _page = page),
+              builder: (_, index) => GestureDetector(
+                onTap: widget.onTap,
+                child: ItemThumb(photoUrl: photos[index].thumbnail, kind: KindEnum.creation),
+              ),
             ),
           );
     if (widget.blurred) {
@@ -298,7 +319,7 @@ class _PhotosState extends State<_Photos> {
         fit: StackFit.expand,
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(14),
             child: ImageFiltered(
               imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
               child: IgnorePointer(child: content),
@@ -324,23 +345,10 @@ class _PhotosState extends State<_Photos> {
         content,
         if (photos.length > 1 && !widget.blurred)
           Positioned(
-            bottom: 14,
-            left: 0,
-            right: 0,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                for (var i = 0; i < photos.length; i++)
-                  Container(
-                    width: 5,
-                    height: 5,
-                    margin: const EdgeInsets.symmetric(horizontal: 2.5),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white.withValues(alpha: i == _page ? 0.95 : 0.5),
-                    ),
-                  ),
-              ],
+            right: 10,
+            bottom: 10,
+            child: IgnorePointer(
+              child: PhotoCount(page: _page, count: photos.length),
             ),
           ),
       ],
@@ -354,12 +362,9 @@ class _PhotosState extends State<_Photos> {
 
 /// The 30% column: small prints of what it was made with, then "+N more".
 class _MadeWith extends StatelessWidget {
-  const _MadeWith({required this.item, required this.all});
+  const _MadeWith({required this.item});
 
   final FeedItem item;
-
-  /// Every material, not just the first few.
-  final bool all;
 
   static const _few = 2;
 
@@ -368,21 +373,13 @@ class _MadeWith extends StatelessWidget {
     final theme = Theme.of(context);
     final muted = theme.textTheme.labelSmall;
     final materials = item.materials;
-    final shown = all ? materials : materials.take(_few).toList();
+    final shown = materials.take(_few).toList();
     final more = materials.length - shown.length;
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'made with',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontSize: 21,
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: 8),
         if (materials.isEmpty && item.hiddenMaterials == 0)
-          Text('Nothing listed', textAlign: TextAlign.center, style: muted),
+          Text('No materials listed', style: muted),
         for (final material in shown) _MaterialPrint(material: material),
         if (more > 0) Text('+$more more', style: muted),
         if (item.hiddenMaterials > 0) Text('+${item.hiddenMaterials} private', style: muted),
@@ -391,6 +388,8 @@ class _MadeWith extends StatelessWidget {
   }
 }
 
+/// Its photo, then its name (two lines at most) with how many were used at the right.
+/// Tools aren't counted.
 class _MaterialPrint extends StatelessWidget {
   const _MaterialPrint({required this.material});
 
@@ -399,32 +398,39 @@ class _MaterialPrint extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final amount = switch (material.quantity) {
-      null => material.kind.label,
-      final quantity => ['$quantity', if (material.partName case final part?) '× $part'].join(' '),
-    };
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox.square(
             dimension: 52,
             child: ItemThumb(photoUrl: material.thumbnail, kind: material.kind, iconSize: 20),
           ),
-          const SizedBox(height: 5),
-          Text(
-            material.name,
-            maxLines: 1,
-            textAlign: TextAlign.center,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodySmall,
-          ),
-          Text(
-            amount,
-            maxLines: 1,
-            textAlign: TextAlign.center,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.labelSmall,
+          const SizedBox(height: 6),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  material.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(height: 1.3),
+                ),
+              ),
+              if (material.quantity case final quantity?) ...[
+                const SizedBox(width: 6),
+                Text(
+                  '$quantity',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    height: 1.3,
+                    fontWeight: FontWeight.w700,
+                    color: theme.colorScheme.onSurface,
+                  ),
+                ),
+              ],
+            ],
           ),
         ],
       ),
@@ -433,17 +439,18 @@ class _MaterialPrint extends StatelessWidget {
 }
 
 /// Hide, report, block.
-class _Menu extends ConsumerWidget {
-  const _Menu({required this.item});
+class FeedItemMenu extends ConsumerWidget {
+  const FeedItemMenu({required this.item, this.color, super.key});
 
   final FeedItem item;
+  final Color? color;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final handle = item.author.handle;
     return PopupMenuButton<String>(
       tooltip: 'More',
-      icon: const Icon(Icons.more_horiz, size: 20),
+      icon: Icon(Icons.more_horiz, size: 20, color: color),
       onSelected: (choice) async {
         final actions = ref.read(feedActionsProvider);
         switch (choice) {

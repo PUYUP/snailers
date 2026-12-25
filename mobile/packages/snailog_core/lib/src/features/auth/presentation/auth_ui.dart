@@ -6,8 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../ui/snail.dart';
 import '../../modules/presentation/module_scope.dart';
 
-/// Quiet, top-aligned page for auth screens: wordmark, title, optional lead text,
-/// then the form. The AppBar stays empty (it only carries the back button).
+/// Page for auth screens: the snail, title and optional lead text centred, then the form.
+/// No top bar: every page has its own link back.
 class AuthScaffold extends StatelessWidget {
   const AuthScaffold({required this.title, required this.children, this.lead, super.key});
 
@@ -19,34 +19,37 @@ class AuthScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(toolbarHeight: 48),
       body: SafeArea(
-        top: false,
         child: Align(
           alignment: Alignment.topCenter,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(32, 16, 32, 48),
+            padding: const EdgeInsets.fromLTRB(32, 56, 32, 48),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 400),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const Wordmark(),
-                  const SizedBox(height: 56),
+                  const SizedBox(height: 40),
                   Semantics(
                     header: true,
-                    child: Text(title, style: theme.textTheme.headlineMedium),
+                    child: Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.displaySmall,
+                    ),
                   ),
                   if (lead case final lead?) ...[
                     const SizedBox(height: 12),
                     Text(
                       lead,
+                      textAlign: TextAlign.center,
                       style: theme.textTheme.bodyLarge?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
-                  const SizedBox(height: 48),
+                  const SizedBox(height: 40),
                   ...children,
                 ],
               ),
@@ -58,21 +61,20 @@ class AuthScaffold extends StatelessWidget {
   }
 }
 
-/// The snail next to the app's handwritten name.
+/// The snail over the app's name.
 class Wordmark extends StatelessWidget {
   const Wordmark({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Column(
       children: [
-        const Snail(width: 48),
-        const SizedBox(width: 10),
-        Flexible(
-          child: Text(
-            ModuleScope.maybeOf(context)?.appName ?? 'snailog',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
+        const Snail(width: 88),
+        const SizedBox(height: 12),
+        Text(
+          ModuleScope.maybeOf(context)?.appName ?? 'snailog',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.titleMedium,
         ),
       ],
     );

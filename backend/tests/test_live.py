@@ -9,7 +9,7 @@ from PIL import Image
 from rest_framework.exceptions import ValidationError
 from rest_framework.test import APIClient
 
-from apps.collection.models import Item
+from apps.collection.models import Item, ItemPhoto
 from apps.live import services
 from apps.live.models import LiveSession, LiveUpdate
 from tests.test_auth_flow import PASSWORD
@@ -205,14 +205,73 @@ def test_photo_files_go_when_the_timeline_entry_is_not_saved(ana, monkeypatch):
 
 
 @pytest.mark.django_db
-def test_a_missing_timeline_file_does_not_stop_finishing(ana, budi):
+def test_every_live_photo_ends_up_on_the_creation(ana, budi, django_capture_on_commit_callbacks):
     session = start(ana, "Thursday page")
+    updates = f"{LIVE}/{session['id']}/updates/"
+    for note in [f"step {n}" for n in range(1, 10)] + ["done!"]:
+        ana.post(updates, {"image": photo(), "note": note}, format="multipart")
+    call(ana, "post", updates, {"note": "only words"}, 201)
+    call(ana, "post", f"{LIVE}/{session['id']}/finish/")
+
+    # The result first, then the steps in order.
+    url = f"{COLLECTION}/items/{session['creation_id']}/"
+    photos = call(ana, "get", url)["photos"]
+    assert [p["caption"] for p in photos] == ["done!"] + [f"step {n}" for n in range(1, 10)]
+    assert len(call(budi, "get", f"{FEED}/")["results"][0]["photos"]) == 8  # a list: a few
+    assert len(call(budi, "get", f"{FEED}/{session['creation_id']}/")["photos"]) == 10
+
+    # One removed from the creation is gone from the timeline too; its words stay.
+    name = ItemPhoto.objects.get(pk=photos[0]["id"]).image.name or ""
+    with django_capture_on_commit_callbacks(execute=True):
+        call(ana, "delete", f"{COLLECTION}/photos/{photos[0]['id']}/", status=204)
+    assert not default_storage.exists(name)
+    timeline = call(budi, "get", f"{LIVE}/{session['id']}/")["timeline"]
+    assert sum(1 for entry in timeline if entry["image"]) == 9
+    assert [e["note"] for e in timeline if not e["image"]] == ["done!", "only words"]
+    for update in LiveUpdate.objects.exclude(image=""):
+        assert default_storage.exists(update.image.name or "")
+
+
+@pytest.mark.django_db
+def test_live_photos_come_after_the_creations_own(ana):
+    session = start(ana)
+    own = f"{COLLECTION}/items/{session['creation_id']}/photos/"
+    assert (
+        ana.post(own, {"image": photo(), "caption": "mine"}, format="multipart").status_code == 201
+    )
     ana.post(f"{LIVE}/{session['id']}/updates/", {"image": photo()}, format="multipart")
-    default_storage.delete(LiveUpdate.objects.get().image.name or "")
-    finished = call(ana, "post", f"{LIVE}/{session['id']}/finish/")
-    assert finished["finished"] is True
-    card = call(budi, "get", f"{FEED}/")["results"][0]
-    assert (card["name"], card["photos"]) == ("Thursday page", [])
+    call(ana, "post", f"{LIVE}/{session['id']}/finish/")
+    photos = call(ana, "get", f"{COLLECTION}/items/{session['creation_id']}/")["photos"]
+    assert [p["caption"] for p in photos] == ["mine", ""]
+
+    # The session shows both, each once, and a caption changed later.
+    call(ana, "patch", f"{COLLECTION}/photos/{photos[1]['id']}/", {"caption": "glued"})
+    timeline = call(ana, "get", f"{LIVE}/{session['id']}/")["timeline"]
+    assert sorted(entry["note"] for entry in timeline) == ["glued", "mine"]
+
+
+@pytest.mark.django_db
+def test_a_creation_page_leads_to_its_session_and_opens_for_its_maker(ana, budi):
+    session = start(ana, visibility="private")
+    call(ana, "post", f"{LIVE}/{session['id']}/finish/")
+    url = f"{FEED}/{session['creation_id']}/"
+    page = call(ana, "get", url)
+    assert (page["live_session_id"], page["mine"], page["share_url"]) == (session["id"], True, None)
+    call(budi, "get", url, status=404)
+
+    glue = call(ana, "post", f"{COLLECTION}/items/", {"kind": "durable", "name": "Glue"}, 201)
+    call(
+        ana,
+        "post",
+        f"{COLLECTION}/usages/",
+        {"creation": session["creation_id"], "material": glue["id"]},
+        201,
+    )
+    page = call(ana, "get", url)  # my own private material has a name for me
+    assert ([m["name"] for m in page["materials"]], page["hidden_materials"]) == (["Glue"], 0)
+    call(ana, "patch", f"{COLLECTION}/items/{session['creation_id']}/", {"visibility": "public"})
+    page = call(budi, "get", url)
+    assert (page["mine"], page["materials"], page["hidden_materials"]) == (False, [], 1)
 
 
 @pytest.mark.django_db

@@ -1,9 +1,26 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Plain and familiar, for every age: the system font at comfortable sizes, a calm blue
-/// top bar, light grey pages with white cards, and dark text with strong contrast.
+/// Warm and friendly, with room to breathe: oat pages with white, well-rounded cards,
+/// sunny yellow for what to press, brown for links and icons, and dark warm text.
+///
+/// Yellow is only ever a fill with dark text on it (`tertiary`): as text on a light page
+/// it can't be read. Text, links and small icons use brown (`primary`).
 abstract final class AppTheme {
-  static const _blue = Color(0xFF2B5797);
+  static const _sun = Color(0xFFFFBB2C);
+
+  /// Bright accent for drawings and meters.
+  static const orange = Color(0xFFF58A1F);
+
+  /// Ink for icons on the pastel tiles, which stay light in the dark theme too.
+  static const ink = Color(0xFF2B211B);
+
+  /// Pastels for tiles: home's boxes and items without a photo.
+  static const peach = Color(0xFFF6D6CB);
+  static const lilac = Color(0xFFE0D8FF);
+  static const sage = Color(0xFFDDE5BF);
+  static const butter = Color(0xFFFFE5A6);
+  static const rose = Color(0xFFFFD3CF);
+  static const sand = Color(0xFFE2D6C6);
 
   /// The card behind an item without a photo.
   static const print = Color(0xFFFFFFFF);
@@ -11,43 +28,41 @@ abstract final class AppTheme {
   static ThemeData light() => _build(
     const _Palette(
       brightness: Brightness.light,
-      paper: Color(0xFFECEFF3),
+      paper: Color(0xFFF3EFE8),
       card: Color(0xFFFFFFFF),
-      ink: Color(0xFF1C2230),
-      graphite: Color(0xFF545C69),
-      rule: Color(0xFFD3D8E0),
-      accent: _blue,
+      ink: Color(0xFF211A16),
+      graphite: Color(0xFF6A5F56),
+      rule: Color(0xFFE2DACE),
+      accent: Color(0xFF84492A),
       onAccent: Color(0xFFFFFFFF),
-      bar: _blue,
-      onBar: Color(0xFFFFFFFF),
-      highlight: Color(0xFFDCE5F2),
-      error: Color(0xFFC62828),
+      highlight: Color(0xFFFFEBC2),
+      error: Color(0xFFBF2F24),
     ),
   );
 
   static ThemeData dark() => _build(
     const _Palette(
       brightness: Brightness.dark,
-      paper: Color(0xFF14171C),
-      card: Color(0xFF1F232A),
-      ink: Color(0xFFE8EAED),
-      graphite: Color(0xFFAAB1BC),
-      rule: Color(0xFF353B45),
-      accent: Color(0xFF8AB4F8),
-      onAccent: Color(0xFF0F1722),
-      bar: Color(0xFF1E3557),
-      onBar: Color(0xFFFFFFFF),
-      highlight: Color(0xFF283A55),
-      error: Color(0xFFF28B82),
+      paper: Color(0xFF1B1613),
+      card: Color(0xFF28211C),
+      ink: Color(0xFFF4EDE5),
+      graphite: Color(0xFFBFB2A6),
+      rule: Color(0xFF43382F),
+      accent: Color(0xFFFFC95C),
+      onAccent: Color(0xFF2B1C08),
+      highlight: Color(0xFF4A3818),
+      error: Color(0xFFF59A8E),
     ),
   );
 
   static ThemeData _build(_Palette p) {
-    final scheme = ColorScheme.fromSeed(seedColor: _blue, brightness: p.brightness).copyWith(
+    final scheme = ColorScheme.fromSeed(seedColor: _sun, brightness: p.brightness).copyWith(
       primary: p.accent,
       onPrimary: p.onAccent,
       secondary: p.accent,
       onSecondary: p.onAccent,
+      tertiary: _sun,
+      onTertiary: ink,
       secondaryContainer: p.highlight,
       onSecondaryContainer: p.accent,
       surface: p.paper,
@@ -58,21 +73,33 @@ abstract final class AppTheme {
       outlineVariant: p.rule,
       error: p.error,
     );
-    final base = ThemeData(colorScheme: scheme, brightness: p.brightness);
+    final base = ThemeData(
+      colorScheme: scheme,
+      brightness: p.brightness,
+      fontFamily: 'PlusJakartaSans',
+      package: 'snailog_core',
+      // The same roomy sizes everywhere; browsers would shrink buttons otherwise.
+      visualDensity: VisualDensity.standard,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+    );
     final text = base.textTheme.apply(bodyColor: p.ink, displayColor: p.ink);
-    TextStyle? heading(TextStyle? style, double size) =>
-        style?.copyWith(fontSize: size, fontWeight: FontWeight.w700, letterSpacing: 0, height: 1.2);
+    TextStyle? heading(TextStyle? style, double size) => style?.copyWith(
+      fontSize: size,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -0.3,
+      height: 1.25,
+    );
     OutlineInputBorder field(Color color, [double width = 1]) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(18),
       borderSide: BorderSide(color: color, width: width),
     );
-    const rounded = RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(8)));
+    const pill = StadiumBorder();
 
     return base.copyWith(
       scaffoldBackgroundColor: p.paper,
       textTheme: text.copyWith(
-        displaySmall: heading(text.displaySmall, 28),
-        headlineMedium: heading(text.headlineMedium, 26),
+        displaySmall: heading(text.displaySmall, 32),
+        headlineMedium: heading(text.headlineMedium, 28),
         titleLarge: heading(text.titleLarge, 22),
         titleMedium: text.titleMedium?.copyWith(
           fontSize: 17,
@@ -80,9 +107,24 @@ abstract final class AppTheme {
           letterSpacing: 0,
         ),
         titleSmall: text.titleSmall?.copyWith(fontSize: 15, letterSpacing: 0),
-        bodyLarge: text.bodyLarge?.copyWith(fontSize: 17, height: 1.45, letterSpacing: 0),
-        bodyMedium: text.bodyMedium?.copyWith(fontSize: 16, height: 1.4, letterSpacing: 0),
-        bodySmall: text.bodySmall?.copyWith(fontSize: 14, letterSpacing: 0, color: p.graphite),
+        bodyLarge: text.bodyLarge?.copyWith(
+          fontSize: 17,
+          fontWeight: FontWeight.w500,
+          height: 1.45,
+          letterSpacing: 0,
+        ),
+        bodyMedium: text.bodyMedium?.copyWith(
+          fontSize: 16,
+          fontWeight: FontWeight.w500,
+          height: 1.4,
+          letterSpacing: 0,
+        ),
+        bodySmall: text.bodySmall?.copyWith(
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          letterSpacing: 0,
+          color: p.graphite,
+        ),
         labelSmall: text.labelSmall?.copyWith(
           fontSize: 13,
           fontWeight: FontWeight.w500,
@@ -91,15 +133,15 @@ abstract final class AppTheme {
         ),
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: p.bar,
-        foregroundColor: p.onBar,
+        backgroundColor: p.paper,
+        foregroundColor: p.ink,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: text.titleMedium?.copyWith(
-          fontSize: 19,
+          fontSize: 20,
           fontWeight: FontWeight.w700,
-          color: p.onBar,
+          color: p.ink,
         ),
       ),
       cardTheme: CardThemeData(
@@ -107,15 +149,12 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-          side: BorderSide(color: p.rule),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: p.card,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
         labelStyle: TextStyle(color: p.graphite),
         floatingLabelStyle: WidgetStateTextStyle.resolveWith(
           (states) => TextStyle(
@@ -134,12 +173,12 @@ abstract final class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: p.accent,
-          foregroundColor: p.onAccent,
+          backgroundColor: _sun,
+          foregroundColor: ink,
           disabledBackgroundColor: p.rule,
           disabledForegroundColor: p.graphite,
-          minimumSize: const Size.fromHeight(50),
-          shape: rounded,
+          minimumSize: const Size.fromHeight(56),
+          shape: pill,
           textStyle: text.titleMedium?.copyWith(fontSize: 17, fontWeight: FontWeight.w600),
           elevation: 0,
         ),
@@ -152,13 +191,13 @@ abstract final class AppTheme {
         ),
       ),
       iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(foregroundColor: p.ink)),
-      progressIndicatorTheme: ProgressIndicatorThemeData(color: p.accent),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: orange),
       dividerTheme: DividerThemeData(color: p.rule, thickness: 1, space: 1),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: p.ink,
         contentTextStyle: text.bodyMedium?.copyWith(color: p.paper),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         elevation: 0,
       ),
       listTileTheme: const ListTileThemeData(contentPadding: EdgeInsets.zero),
@@ -192,29 +231,30 @@ abstract final class AppTheme {
         ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: p.accent,
-        foregroundColor: p.onAccent,
+        backgroundColor: _sun,
+        foregroundColor: ink,
         elevation: 2,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
+        shape: pill,
         extendedTextStyle: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: p.card,
-        selectedColor: p.accent,
+        selectedColor: _sun,
         disabledColor: p.paper,
         labelStyle: text.bodyMedium?.copyWith(color: p.ink),
-        secondaryLabelStyle: text.bodyMedium?.copyWith(color: p.onAccent),
+        secondaryLabelStyle: text.bodyMedium?.copyWith(color: ink),
         side: BorderSide(color: p.rule),
-        shape: rounded,
+        shape: pill,
         showCheckmark: false,
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
           backgroundColor: p.card,
           foregroundColor: p.ink,
-          selectedBackgroundColor: p.accent,
-          selectedForegroundColor: p.onAccent,
+          selectedBackgroundColor: _sun,
+          selectedForegroundColor: ink,
+          minimumSize: const Size(0, 48),
           side: BorderSide(color: p.rule),
           textStyle: text.bodyMedium,
         ),
@@ -223,9 +263,9 @@ abstract final class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: p.accent,
-          side: BorderSide(color: p.accent),
-          minimumSize: const Size.fromHeight(48),
-          shape: rounded,
+          side: BorderSide(color: p.accent, width: 1.5),
+          minimumSize: const Size.fromHeight(54),
+          shape: pill,
           textStyle: text.titleMedium?.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
@@ -235,19 +275,19 @@ abstract final class AppTheme {
         showDragHandle: true,
         dragHandleColor: p.rule,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
         ),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: p.card,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       ),
       popupMenuTheme: PopupMenuThemeData(
         color: p.card,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(20),
           side: BorderSide(color: p.rule),
         ),
         elevation: 0,
@@ -266,8 +306,6 @@ class _Palette {
     required this.rule,
     required this.accent,
     required this.onAccent,
-    required this.bar,
-    required this.onBar,
     required this.highlight,
     required this.error,
   });
@@ -280,10 +318,6 @@ class _Palette {
   final Color rule;
   final Color accent;
   final Color onAccent;
-
-  /// The top bar (app bars, tab headers) and what's drawn on it.
-  final Color bar;
-  final Color onBar;
 
   /// Behind the current tab.
   final Color highlight;

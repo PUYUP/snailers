@@ -10,6 +10,8 @@ from apps.feed.models import Report
 from apps.modules.registry import Module
 from apps.users.models import Profile, User
 
+PHOTOS_IN_LISTS = 8
+
 
 def profile_of(user: User) -> Profile | None:
     try:
@@ -77,7 +79,9 @@ class FeedItemSerializer(serializers.Serializer[Any]):
         allow_null=True, help_text="Null while still being made (a live session's draft)."
     )
     author = AuthorSerializer(source="owner")
-    photos = serializers.SerializerMethodField()
+    photos = serializers.SerializerMethodField(
+        help_text="Cover first. Lists hold the first few; the creation itself has them all."
+    )
     materials = serializers.SerializerMethodField(help_text="Materials first, then tools.")
     hidden_materials = serializers.SerializerMethodField(help_text="Private ones, not listed.")
     like_count = serializers.IntegerField()
@@ -85,22 +89,47 @@ class FeedItemSerializer(serializers.Serializer[Any]):
     liked = serializers.BooleanField(help_text="By me.")
     collected = serializers.BooleanField(help_text="By me.")
     share_url = serializers.SerializerMethodField()
+    live_session_id = serializers.SerializerMethodField(
+        help_text="The live session it was made in: its moments tell the story. Or null."
+    )
+    mine = serializers.SerializerMethodField()
 
     def _request(self) -> Any:
         return self.context.get("request")
+
+    def _opened(self) -> bool:
+        """On its own page, not in a list."""
+        return getattr(self.context.get("view"), "action", None) == "retrieve"
+
+    @extend_schema_field(serializers.UUIDField(allow_null=True))
+    def get_live_session_id(self, item: Item) -> str | None:
+        session = getattr(item, "live_session", None)
+        return str(session.pk) if session else None
+
+    def get_mine(self, item: Item) -> bool:
+        request = self._request()
+        return request is not None and item.owner_id == request.user.pk
+
+    def _names(self, item: Item, material: Item) -> bool:
+        """Private materials have no name, except for the maker on the creation's page."""
+        return is_shared(material) or (self._opened() and self.get_mine(item))
 
     def get_tags(self, item: Item) -> list[str]:
         return sorted(tag.name for tag in item.tags.all())
 
     @extend_schema_field(FeedPhotoSerializer(many=True))
     def get_photos(self, item: Item) -> list[dict[str, Any]]:
+        photos = list(item.photos.all())
+        # A creation made live can have hundreds.
+        if not self._opened():
+            photos = photos[:PHOTOS_IN_LISTS]
         return [
             {
                 "image": signed_url(photo.image, self._request()),
                 "thumbnail": signed_url(photo.thumbnail or photo.image, self._request()),
                 "aspect_ratio": photo.aspect_ratio,
             }
-            for photo in item.photos.all()
+            for photo in photos
         ]
 
     def _usages(self, item: Item) -> list[Usage]:
@@ -108,7 +137,7 @@ class FeedItemSerializer(serializers.Serializer[Any]):
 
     @extend_schema_field(FeedMaterialSerializer(many=True))
     def get_materials(self, item: Item) -> list[dict[str, Any]]:
-        shown = [u for u in self._usages(item) if is_shared(u.material)]
+        shown = [u for u in self._usages(item) if self._names(item, u.material)]
         shown.sort(key=lambda u: u.material.kind == Item.Kind.DURABLE)  # tools last
         return [
             {
@@ -129,7 +158,7 @@ class FeedItemSerializer(serializers.Serializer[Any]):
         ]
 
     def get_hidden_materials(self, item: Item) -> int:
-        return sum(1 for u in self._usages(item) if not is_shared(u.material))
+        return sum(1 for u in self._usages(item) if not self._names(item, u.material))
 
     @extend_schema_field(serializers.URLField(allow_null=True))
     def get_share_url(self, item: Item) -> str | None:

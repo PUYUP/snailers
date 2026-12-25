@@ -63,21 +63,6 @@ class ItemQuery {
 
   bool get isSearching => tag != null || search != null;
 
-  /// Same filters, narrowed to one kind (or left as they are for null).
-  ItemQuery ofKind(KindEnum? only) => only == null
-      ? this
-      : ItemQuery(
-          module: module,
-          kind: only,
-          inventory: inventory,
-          status: status,
-          retired: retired,
-          archived: archived,
-          draft: draft,
-          tag: tag,
-          search: search,
-        );
-
   /// Same filters, within one hobby.
   ItemQuery inModule(ModuleEnum? hobby) => ItemQuery(
     module: hobby,

@@ -1,6 +1,5 @@
 """Starting, updating, finishing and cancelling live sessions."""
 
-import logging
 from typing import Any
 
 from django.core.files.storage import default_storage
@@ -17,8 +16,6 @@ from apps.core.images import process_photo
 from apps.live import realtime
 from apps.live.models import LiveSession, LiveUpdate
 from apps.users.models import User
-
-logger = logging.getLogger(__name__)
 
 
 @transaction.atomic
@@ -104,15 +101,13 @@ def add_update(session: LiveSession, *, note: str = "", image: Any = None) -> Li
 
 @transaction.atomic
 def finish(session: LiveSession, actor: User) -> LiveSession:
-    """Publish the creation. Without photos of its own, the last timeline photo
-    becomes its cover."""
+    """Publish the creation with every timeline photo. Without photos of its own, the
+    last one becomes its cover."""
     session = _lock_live(session)
     session.ended_at, session.finished = timezone.now(), True
     session.save(update_fields=["ended_at", "finished", "updated_at"])
     creation = session.creation
-    last_photo = session.updates.exclude(image="").order_by("-created_at").first()
-    if last_photo is not None and not creation.photos.exists():
-        _add_cover(creation, actor, last_photo)
+    collection.attach_photos(creation, actor, _photos_for(session))
     collection.publish(creation, actor, occurred_at=session.ended_at, announce=False)
     realtime.announce(session.pk, "ended")
     activity.record(
@@ -125,14 +120,19 @@ def finish(session: LiveSession, actor: User) -> LiveSession:
     return session
 
 
-def _add_cover(creation: Item, actor: User, photo: LiveUpdate) -> None:
-    """A missing or unreadable timeline file just means no cover: it must not stop
-    the creation from being published."""
-    try:
-        with transaction.atomic(), default_storage.open(photo.image.name or "", "rb") as file:
-            collection.add_photo(creation, actor, image=file, caption=photo.note)
-    except OSError, ValidationError:
-        logger.warning("Live session cover skipped: can't read %s", photo.image.name)
+def _photos_for(session: LiveSession) -> list[collection.StoredPhoto]:
+    """The session's photos: the last one first, as it shows the result, then how it got
+    there from the start."""
+    updates = list(session.updates.exclude(image="").order_by("created_at"))
+    return [
+        collection.StoredPhoto(
+            image=update.image.name or "",
+            thumbnail=update.thumbnail.name or "",
+            aspect_ratio=update.aspect_ratio,
+            caption=update.note,
+        )
+        for update in updates[-1:] + updates[:-1]
+    ]
 
 
 @transaction.atomic

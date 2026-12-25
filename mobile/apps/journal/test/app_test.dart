@@ -6,6 +6,6 @@ void main() {
   test('snailog journal is the journaling app', () {
     expect(journal.module, ModuleEnum.journaling);
     expect(journal.appName, 'snailog journal');
-    expect(journal.inventoryLabel, 'Inventory');
+    expect((journal.materialsLabel, journal.toolsLabel), ('Materials', 'Tools'));
   });
 }

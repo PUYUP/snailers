@@ -22,6 +22,9 @@ class ActivitySerializer(serializers.Serializer[Any]):
     live_session_id = serializers.UUIDField(allow_null=True)
     is_live = serializers.SerializerMethodField(help_text="The session is still going.")
     live_status = serializers.SerializerMethodField(help_text="What they're doing right now.")
+    live_seconds = serializers.SerializerMethodField(
+        help_text="How long the session took. Null while it's still going, or without one."
+    )
     live_cover = serializers.SerializerMethodField(help_text="Latest timeline photo, signed.")
 
     @extend_schema_field(serializers.BooleanField())
@@ -31,6 +34,13 @@ class ActivitySerializer(serializers.Serializer[Any]):
     @extend_schema_field(serializers.CharField())
     def get_live_status(self, activity: Activity) -> str:
         return activity.live_session.status if activity.live_session else ""
+
+    @extend_schema_field(serializers.IntegerField(allow_null=True))
+    def get_live_seconds(self, activity: Activity) -> int | None:
+        session = activity.live_session
+        if session is None or session.ended_at is None:
+            return None
+        return int((session.ended_at - session.started_at).total_seconds())
 
     @extend_schema_field(serializers.URLField(allow_null=True))
     def get_live_cover(self, activity: Activity) -> str | None:

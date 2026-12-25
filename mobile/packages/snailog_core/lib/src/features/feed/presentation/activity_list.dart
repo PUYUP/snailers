@@ -7,6 +7,7 @@ import '../../../routing/router.dart';
 import '../../../ui/responsive.dart';
 import '../../collection/application/collection_providers.dart' show Paged;
 import '../../collection/presentation/collection_widgets.dart';
+import '../../live/presentation/live_tab.dart' show duration;
 import '../application/feed_providers.dart';
 import 'feed_card.dart';
 
@@ -86,7 +87,7 @@ class PagedCards<T> extends StatelessWidget {
       return card == null
           ? const SizedBox.shrink()
           : Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.symmetric(vertical: 8),
               child: ReadableWidth(max: 680, child: card),
             );
     },
@@ -130,7 +131,7 @@ class ActivityList extends ConsumerWidget {
           key: ValueKey(activity.id),
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _MadeLive(activity: activity),
+            _MadeLive(seconds: activity.liveSeconds),
             FeedCard(item: activity.creation, myHandle: myHandle),
           ],
         ),
@@ -144,26 +145,36 @@ class ActivityList extends ConsumerWidget {
   }
 }
 
-/// "Made live": above a creation that was published by finishing a live session.
+/// "Made live", and how long it took at the right: above a creation that was published by finishing a live session.
 class _MadeLive extends StatelessWidget {
-  const _MadeLive({required this.activity});
+  const _MadeLive({required this.seconds});
 
-  final Activity activity;
+  /// How long the session took.
+  final int? seconds;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final session = activity.liveSessionId;
+    final color = theme.colorScheme.onSurfaceVariant;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
-      child: TextButton.icon(
-        style: TextButton.styleFrom(
-          foregroundColor: theme.colorScheme.onSurfaceVariant,
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-        ),
-        onPressed: session == null ? null : () => context.push(Routes.liveSession(session)),
-        icon: const Icon(Icons.radio_button_checked, size: 16),
-        label: const Text('Made live · see how it went'),
+      padding: const EdgeInsets.fromLTRB(28, 8, 28, 8),
+      child: Row(
+        children: [
+          Icon(Icons.radio_button_checked, size: 16, color: color),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text('Made live', style: theme.textTheme.titleSmall?.copyWith(color: color)),
+          ),
+          if (seconds case final seconds?) ...[
+            Icon(Icons.schedule, size: 16, color: color),
+            const SizedBox(width: 6),
+            Text(
+              duration(Duration(seconds: seconds)),
+              semanticsLabel: 'took ${duration(Duration(seconds: seconds))}',
+              style: theme.textTheme.titleSmall?.copyWith(color: color),
+            ),
+          ],
+        ],
       ),
     );
   }

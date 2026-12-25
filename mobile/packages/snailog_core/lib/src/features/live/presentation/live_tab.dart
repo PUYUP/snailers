@@ -58,65 +58,66 @@ class _LiveTabState extends ConsumerState<LiveTab> {
       body: SafeArea(
         top: false,
         bottom: false,
-        child: RefreshIndicator(
-          onRefresh: () async {
-            ref
-              ..invalidate(myLiveSessionProvider)
-              ..invalidate(liveListProvider(_query));
-            await ref.read(liveListProvider(_query).future);
-          },
-          child: CustomScrollView(
-            slivers: [
-              const SliverToBoxAdapter(
-                child: TabHeader(
-                  leading: HomeButton(),
-                  title: 'Live',
-                  actions: [NotificationsBell()],
+        child: HeaderLayout(
+          header: const TabHeader(
+            leading: HomeButton(),
+            title: 'Live',
+            actions: [NotificationsBell()],
+          ),
+          child: RefreshIndicator(
+            onRefresh: () async {
+              ref
+                ..invalidate(myLiveSessionProvider)
+                ..invalidate(liveListProvider(_query));
+              await ref.read(liveListProvider(_query).future);
+            },
+            child: CustomScrollView(
+              slivers: [
+                const SliverToBoxAdapter(child: HeaderLayout.room),
+                SliverToBoxAdapter(
+                  child: FilterTabs(
+                    labels: const ['Now', 'Recent'],
+                    selected: _state == LiveListState.now ? 0 : 1,
+                    onSelected: (index) => setState(
+                      () => _state = index == 0 ? LiveListState.now : LiveListState.recent,
+                    ),
+                  ),
                 ),
-              ),
-              SliverToBoxAdapter(
-                child: FilterTabs(
-                  labels: const ['Now', 'Recent'],
-                  selected: _state == LiveListState.now ? 0 : 1,
-                  onSelected: (index) => setState(
-                    () => _state = index == 0 ? LiveListState.now : LiveListState.recent,
-                  ),
-                ),
-              ),
-              ...switch (sessions) {
-                AsyncData(:final value) when value.isEmpty => [
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: QuietMessage(
-                      title: _state == LiveListState.now ? 'Nobody is live' : 'Nothing recent',
-                      body:
-                          'Start a session and others can follow your page as it comes '
-                          'together: what you use, and photos if you like.',
+                ...switch (sessions) {
+                  AsyncData(:final value) when value.isEmpty => [
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: QuietMessage(
+                        title: _state == LiveListState.now ? 'Nobody is live' : 'Nothing recent',
+                        body:
+                            'Start a session and others can follow your page as it comes '
+                            'together: what you use, and photos if you like.',
+                      ),
                     ),
-                  ),
-                ],
-                AsyncData(:final value) => [
-                  SliverPadding(
-                    padding: readable(context, const EdgeInsets.fromLTRB(24, 8, 24, 96)),
-                    sliver: SliverList.separated(
-                      itemCount: value.length,
-                      separatorBuilder: (_, _) => const Divider(),
-                      itemBuilder: (context, index) => LiveTile(session: value[index]),
+                  ],
+                  AsyncData(:final value) => [
+                    SliverPadding(
+                      padding: readable(context, const EdgeInsets.fromLTRB(24, 8, 24, 96)),
+                      sliver: SliverList.separated(
+                        itemCount: value.length,
+                        separatorBuilder: (_, _) => const Divider(),
+                        itemBuilder: (context, index) => LiveTile(session: value[index]),
+                      ),
                     ),
-                  ),
-                ],
-                _ => [
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: AsyncSection(
-                      value: sessions,
-                      onRetry: () => ref.invalidate(liveListProvider(_query)),
-                      builder: (_) => const SizedBox.shrink(),
+                  ],
+                  _ => [
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: AsyncSection(
+                        value: sessions,
+                        onRetry: () => ref.invalidate(liveListProvider(_query)),
+                        builder: (_) => const SizedBox.shrink(),
+                      ),
                     ),
-                  ),
-                ],
-              },
-            ],
+                  ],
+                },
+              ],
+            ),
           ),
         ),
       ),

@@ -35,6 +35,9 @@ class Activity {
     /// What they're doing right now.
     required this.liveStatus,
 
+    /// How long the session took. Null while it's still going, or without one.
+    required this.liveSeconds,
+
     /// Latest timeline photo, signed.
     required this.liveCover,
     this.additionalProperties = const {},
@@ -43,6 +46,9 @@ class Activity {
   factory Activity.fromJson(Map<String, Object?> json) {
     if (!json.containsKey("live_session_id")) {
       throw ArgumentError("Missing required property: live_session_id");
+    }
+    if (!json.containsKey("live_seconds")) {
+      throw ArgumentError("Missing required property: live_seconds");
     }
     if (!json.containsKey("live_cover")) {
       throw ArgumentError("Missing required property: live_cover");
@@ -57,6 +63,7 @@ class Activity {
       liveSessionId: json["live_session_id"] as String?,
       isLive: json["is_live"] as bool,
       liveStatus: json["live_status"] as String,
+      liveSeconds: json["live_seconds"] as int?,
       liveCover: json["live_cover"] as String?,
       additionalProperties: {
         for (final entry in json.entries)
@@ -94,6 +101,9 @@ class Activity {
   /// What they're doing right now.
   final String liveStatus;
 
+  /// How long the session took. Null while it's still going, or without one.
+  final int? liveSeconds;
+
   /// Latest timeline photo, signed.
   final String? liveCover;
 
@@ -107,6 +117,7 @@ class Activity {
     "live_session_id",
     "is_live",
     "live_status",
+    "live_seconds",
     "live_cover",
   };
 
@@ -124,6 +135,7 @@ class Activity {
     "live_session_id": this.liveSessionId,
     "is_live": this.isLive,
     "live_status": this.liveStatus,
+    "live_seconds": this.liveSeconds,
     "live_cover": this.liveCover,
   };
 }
