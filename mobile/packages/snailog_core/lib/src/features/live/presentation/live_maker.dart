@@ -594,6 +594,8 @@ class _TextPanelState extends ConsumerState<TextPanel> {
                     : _spoken
                     ? 'Read it over, then post'
                     : 'A note for the people watching',
+                // On top also when it's empty and the keyboard is away, not halfway down.
+                floatingLabelBehavior: FloatingLabelBehavior.always,
                 hintText: 'What are you doing, what’s next…',
                 contentPadding: EdgeInsets.zero,
               ),

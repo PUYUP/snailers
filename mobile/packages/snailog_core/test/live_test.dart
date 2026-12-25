@@ -343,6 +343,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Timeline'), findsOneWidget);
     expect(find.text('Cutting paper'), findsOneWidget); // still there
+
+    // Empty and put away, what the note is for stays on top.
+    await tester.enterText(note, '');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.text('A note for the people watching')).dy,
+      lessThan(tester.getTopLeft(note).dy + 30),
+    );
   });
 
   testWidgets('a note can be spoken, corrected, then posted', (tester) async {
