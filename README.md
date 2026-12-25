@@ -6,7 +6,7 @@ dan client Dart **di-generate** dari file itu, bukan ditulis tangan.
 
 ## Quick start
 
-Prasyarat: Docker, [uv](https://docs.astral.sh/uv/), Flutter 3.50 (Dart 3.14).
+Prasyarat: Docker, [uv](https://docs.astral.sh/uv/), Flutter 3.50.4 atau lebih baru (Dart 3.14; 3.50.0 bisa crash di Android dengan OpenGLES).
 
 ```bash
 make setup          # deps, backend/.env (secret + JWT key baru), mobile/apps/*/env/dev.json, git hooks
