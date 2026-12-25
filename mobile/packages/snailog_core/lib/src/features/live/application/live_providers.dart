@@ -69,6 +69,12 @@ class LiveActions {
     if (left() case final count when count > 0) throw StillWaiting(count);
   }
 
+  /// Over the stage of everyone watching; it comes back through the socket.
+  Future<void> stick(String id, StickerEnumValue sticker) => _api.liveStickersCreate(
+    id: id,
+    body: LiveStickerRequest(sticker: StickerEnumKnown(sticker)),
+  );
+
   /// Take a timeline photo or note back (an automatic photo that came out wrong).
   Future<void> removeUpdate(String id, String updateId) async {
     await _api.liveUpdatesDestroy(id: id, updateId: updateId);

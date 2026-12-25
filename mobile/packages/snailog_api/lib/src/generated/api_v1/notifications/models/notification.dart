@@ -9,6 +9,7 @@ class Notification {
 
     /// * `liked` - Liked
     /// * `collected` - Collected
+    /// * `stickered` - Stickered
     /// * `followed` - Followed
     /// * `taken_down` - Taken Down
     /// * `following_published` - Following Published
@@ -81,6 +82,7 @@ class Notification {
 
   /// * `liked` - Liked
   /// * `collected` - Collected
+  /// * `stickered` - Stickered
   /// * `followed` - Followed
   /// * `taken_down` - Taken Down
   /// * `following_published` - Following Published

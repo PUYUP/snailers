@@ -111,6 +111,7 @@ Satu kotak masuk per orang: **home** menampilkan semuanya, **tiap modul** hanya 
 | Jenis | Kapan | Modul |
 |---|---|---|
 | `liked`, `collected` | orang lain me-like / collect karyaku | modul karya |
+| `stickered` | orang lain menempel stiker di karyaku | modul karya |
 | `followed` | seseorang mulai mengikutiku | — |
 | `taken_down` | moderator menurunkan itemku (alasan tampil, moderatornya tidak) | modul item |
 | `following_published` | orang yang kuikuti menerbitkan karya publik (juga lewat live) | modul karya |

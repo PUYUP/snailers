@@ -34,13 +34,15 @@ Yang tampil ke orang lain: nama, handle, avatar, bio. **Email tidak pernah tampi
   dan dari orang yang ia blokir **atau yang memblokirnya**.
 - Kartu: foto (70% lebar) di samping daftar bahan & alat (30%): bahan dulu, lalu alat; yang
   privat hanya dihitung ("+2 private"). `sensitive` → foto diburamkan sampai diketuk.
-- Interaksi: **like**, **collect** (simpan; segmen Collected), **not interested** (hide),
+- Interaksi: **like**, **collect** (simpan; segmen Collected), **stiker** (enam kalimat tetap,
+  `Sticker.Kind`; satu dari tiap jenis per orang per karya, tap lagi untuk mencabut; bukan komentar
+  bebas, jadi tidak perlu moderasi), **not interested** (hide),
   **report** (alasan + catatan; ikut menyembunyikan), **block** `@handle` (dua arah).
 - Moderasi: admin Django → *Reports* → "Take down the reported creations"
   (`services.take_down`: hilang dari feed & halaman share, tercatat di riwayat; pemilik tetap
   punya itemnya).
 - API: `GET /api/v1/feed/` (`?author=`, `?tag=`), `feed/collected/`, `feed/{id}/`,
-  `feed/{id}/like|collect/` (POST/DELETE), `feed/{id}/hide|report/`,
+  `feed/{id}/like|collect/` dan `feed/{id}/stickers/{sticker}/` (POST/DELETE), `feed/{id}/hide|report/`,
   `feed/authors/{handle}/` (+ `block/`), `feed/authors/blocked/`.
 
 ## Live (`apps/live`)
@@ -71,6 +73,9 @@ Tanpa video: status + progres.
   (`apps/live/realtime.py`). Penolakan dikirim sebagai kode tutup: **4401** token salah/kedaluwarsa
   (app memperbarui token lalu menyambung lagi), **4404** sesi tidak bisa dibuka.
 - Penonton = koneksi selain pembuat, dihitung di cache Redis (`live:watchers:<id>`).
+- Stiker saat live: `POST /live/{id}/stickers/` (penonton saja, 90/menit) → `{"type": "sticker",
+  "sticker": "so_neat"}` ke semua yang menonton dan pembuatnya; melayang di atas panggung
+  (`FlyingStickers`, `ui/stickers.dart`) lalu hilang, tidak disimpan.
 - Grup socket lewat Redis (`CHANNEL_LAYERS`, channels-redis), jadi beberapa replika `realtime`
   saling dengar. Produksi: layanan `realtime` (uvicorn, ASGI, port 8001) terpisah dari `api`
   (gunicorn, WSGI), Caddy meneruskan `/ws/*` ke sana (`backend/deploy/`). Dev: `make dev` menjalankan

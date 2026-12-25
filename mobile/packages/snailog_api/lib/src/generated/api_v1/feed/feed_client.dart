@@ -8,6 +8,8 @@ import '../activity/models/author.dart' as models show Author;
 import '../activity/models/feed_item.dart' as models show FeedItem;
 import 'models/author_profile.dart' as models show AuthorProfile;
 import 'models/feed_list_module.dart' as models show FeedListModule;
+import 'models/feed_stickers_create_sticker.dart' as models show FeedStickersCreateSticker;
+import 'models/feed_stickers_destroy_sticker.dart' as models show FeedStickersDestroySticker;
 import 'models/paginated_feed_item_list.dart' as models show PaginatedFeedItemList;
 import 'models/reactions.dart' as models show Reactions;
 import 'models/report_request.dart' as models show ReportRequest;
@@ -344,6 +346,99 @@ class FeedClient {
       "/api/v1/feed/" + Uri.encodeComponent(id) + "/report/",
       options: _options,
       data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+  }
+
+  /// Stick a sticker on (POST) or peel it off (DELETE)
+  Future<models.Reactions> feedStickersCreate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// A UUID string identifying this item.
+    required String id,
+    required models.FeedStickersCreateSticker sticker,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent((sticker.toJson()).toString()))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/feed/" +
+          Uri.encodeComponent(id) +
+          "/stickers/" +
+          Uri.encodeComponent((sticker.toJson()).toString()) +
+          "/",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.Reactions.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Stick a sticker on (POST) or peel it off (DELETE)
+  Future<void> feedStickersDestroy({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// A UUID string identifying this item.
+    required String id,
+    required models.FeedStickersDestroySticker sticker,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent((sticker.toJson()).toString()))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "DELETE",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 204),
+    );
+    await _transport.request<dynamic>(
+      "/api/v1/feed/" +
+          Uri.encodeComponent(id) +
+          "/stickers/" +
+          Uri.encodeComponent((sticker.toJson()).toString()) +
+          "/",
+      options: _options,
       cancelToken: cancelToken,
     );
   }

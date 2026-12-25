@@ -4,10 +4,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:snailog_api/api_v1.dart' show StickerEnum, StickerEnumValue;
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../../../config/app_config.dart';
 import '../../../core/network/api_providers.dart';
+import '../../../ui/stickers.dart' show knownSticker;
 import 'live_providers.dart';
 
 /// The WebSocket address of a live session, signed in with [accessToken].
@@ -33,6 +35,10 @@ class LiveSocket extends Notifier<int?> {
   Timer? _retry;
   int _attempts = 0;
   bool _closed = false;
+  final _stickers = StreamController<StickerEnumValue>.broadcast();
+
+  /// Those people send while it's live, as they come.
+  Stream<StickerEnumValue> get stickers => _stickers.stream;
 
   static const _unauthorized = 4401;
   static const _notFound = 4404;
@@ -77,6 +83,9 @@ class LiveSocket extends Notifier<int?> {
     };
     if (message is! Map) return;
     if (message['watchers'] case final int count) state = count;
+    if (message case {'type': 'sticker', 'sticker': final String sticker}) {
+      if (knownSticker(StickerEnum.fromJson(sticker)) case final known?) _stickers.add(known);
+    }
     if (message['type'] case 'changed' || 'ended') {
       ref.invalidate(liveSessionProvider(sessionId));
     }

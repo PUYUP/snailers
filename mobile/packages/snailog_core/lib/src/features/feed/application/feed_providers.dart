@@ -115,6 +115,21 @@ class FeedActions {
     return reactions;
   }
 
+  /// Stick one on (`on`) or peel it off.
+  Future<Reactions> stick(FeedItem item, StickerEnumValue sticker, {required bool on}) async {
+    if (on) {
+      return _api.feedStickersCreate(
+        id: item.id,
+        sticker: FeedStickersCreateSticker.fromJson(sticker.value),
+      );
+    }
+    await _api.feedStickersDestroy(
+      id: item.id,
+      sticker: FeedStickersDestroySticker.fromJson(sticker.value),
+    );
+    return _api.feedRetrieve(id: item.id).then(_reactionsOf);
+  }
+
   Future<void> hide(FeedItem item) async {
     await _api.feedHideCreate(id: item.id);
     _ref
@@ -169,6 +184,7 @@ class FeedActions {
     collectCount: item.collectCount,
     liked: item.liked,
     collected: item.collected,
+    stickers: item.stickers,
   );
 }
 

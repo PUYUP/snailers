@@ -12,12 +12,14 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.parsers import JSONParser, MultiPartParser
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.throttling import UserRateThrottle
 
 from apps.collection.models import Item, Usage
 from apps.live import queries, services
 from apps.live.api.v1.serializers import (
     LiveSessionDetailSerializer,
     LiveSessionSerializer,
+    LiveStickerSerializer,
     StartSerializer,
     StatusSerializer,
     UpdateSerializer,
@@ -27,6 +29,12 @@ from apps.modules.filters import MODULE_PARAMETER, by_module
 from apps.users.models import User
 
 RECENT = timedelta(hours=24)
+
+
+class LiveStickerThrottle(UserRateThrottle):
+    """Tapping away is the fun of it; a script isn't."""
+
+    scope = "live_stickers"
 
 
 def _me(request: Request) -> User:
@@ -170,6 +178,18 @@ class LiveViewSet(
         session = self._mine(pk)
         services.remove_update(session, update_id)
         return self._detail(session)
+
+    @extend_schema(
+        summary="Send a sticker over the stage, seen by everyone watching",
+        request=LiveStickerSerializer,
+        responses={204: None},
+    )
+    @action(detail=True, methods=["post"], throttle_classes=[LiveStickerThrottle])
+    def stickers(self, request: Request, pk: str) -> Response:
+        serializer = LiveStickerSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        services.stick(self.get_object(), _me(request), serializer.validated_data["sticker"])
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     @extend_schema(
         summary="Cancel: end without publishing (the creation stays a draft)",

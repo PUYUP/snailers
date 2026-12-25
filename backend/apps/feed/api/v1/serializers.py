@@ -1,3 +1,4 @@
+from collections import Counter
 from typing import Any
 
 from drf_spectacular.utils import extend_schema_field
@@ -6,7 +7,7 @@ from rest_framework import serializers
 from apps.collection.models import Item, Usage
 from apps.collection.sharing import is_shared, share_url
 from apps.core.media import signed_url
-from apps.feed.models import Report
+from apps.feed.models import Report, Sticker
 from apps.modules.registry import Module
 from apps.users.models import Profile, User
 
@@ -69,7 +70,26 @@ class FeedMaterialSerializer(serializers.Serializer[Any]):
     share_url = serializers.URLField(allow_null=True, help_text="Its own public page.")
 
 
-class FeedItemSerializer(serializers.Serializer[Any]):
+class StickerSerializer(serializers.Serializer[Any]):
+    sticker = serializers.ChoiceField(Sticker.Kind.choices)
+    count = serializers.IntegerField()
+    mine = serializers.BooleanField(help_text="I stuck one on too.")
+
+
+class _StickersMixin(serializers.Serializer[Any]):
+    stickers = serializers.SerializerMethodField(help_text="Those on it, most first.")
+
+    @extend_schema_field(StickerSerializer(many=True))
+    def get_stickers(self, item: Item) -> list[dict[str, Any]]:
+        counts = Counter(getattr(item, "stuck", []))
+        mine = set(getattr(item, "stuck_by_me", []))
+        return [
+            {"sticker": kind, "count": count, "mine": kind in mine}
+            for kind, count in sorted(counts.items(), key=lambda one: (-one[1], one[0]))
+        ]
+
+
+class FeedItemSerializer(_StickersMixin):
     id = serializers.UUIDField()
     module = serializers.ChoiceField(Module.choices)
     name = serializers.CharField()
@@ -167,7 +187,7 @@ class FeedItemSerializer(serializers.Serializer[Any]):
         return share_url(item, self._request())
 
 
-class ReactionsSerializer(serializers.Serializer[Item]):
+class ReactionsSerializer(_StickersMixin):
     like_count = serializers.IntegerField()
     collect_count = serializers.IntegerField()
     liked = serializers.BooleanField()

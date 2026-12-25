@@ -12,6 +12,7 @@ import 'package:snailog_core/src/features/live/presentation/creation_page.dart';
 import 'package:snailog_core/src/features/feed/presentation/feed_tab.dart';
 import 'package:snailog_core/src/features/profile/presentation/home_page.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
+import 'package:snailog_core/src/ui/stickers.dart';
 import 'package:snailog_core/src/ui/tab_header.dart';
 import 'package:snailog_api/api_v1.dart';
 
@@ -234,7 +235,13 @@ void main() {
     final api = fakeFeed();
     final item = FeedItem.fromJson(feedItemJson(likeCount: 4));
     when(() => api.feedLikeCreate(id: item.id)).thenAnswer(
-      (_) async => const Reactions(likeCount: 5, collectCount: 0, liked: true, collected: false),
+      (_) async => const Reactions(
+        likeCount: 5,
+        collectCount: 0,
+        liked: true,
+        collected: false,
+        stickers: [],
+      ),
     );
     await pump(tester, api, FeedCard(item: item));
     expect(find.text('4'), findsOneWidget);
@@ -242,6 +249,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('5'), findsOneWidget);
     expect(find.byIcon(Icons.favorite), findsOneWidget);
+  });
+
+  testWidgets('a sticker is stuck on, and peeled off again', (tester) async {
+    final api = fakeFeed();
+    Map<String, Object?> stuck(String kind, int count, {bool mine = false}) => {
+      'sticker': kind,
+      'count': count,
+      'mine': mine,
+    };
+    final json = feedItemJson(stickers: [stuck('so_neat', 2)]);
+    final item = FeedItem.fromJson(json);
+    when(() => api.feedStickersCreate(id: item.id, sticker: FeedStickersCreateSticker.soCozy))
+        .thenAnswer(
+          (_) async => Reactions(
+            likeCount: 0,
+            collectCount: 0,
+            liked: false,
+            collected: false,
+            stickers: [
+              Sticker.fromJson(stuck('so_neat', 2)),
+              Sticker.fromJson(stuck('so_cozy', 1, mine: true)),
+              Sticker.fromJson(stuck('from_the_future', 9)), // an older app leaves it out
+            ],
+          ),
+        );
+    when(() => api.feedStickersDestroy(id: item.id, sticker: FeedStickersDestroySticker.soCozy))
+        .thenAnswer((_) async {});
+    when(() => api.feedRetrieve(id: item.id)).thenAnswer((_) async => FeedItem.fromJson(json));
+    await pump(tester, api, FeedCard(item: item));
+    expect(find.byType(MiniSticker), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Stickers'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('So cozy!'));
+    await tester.pumpAndSettle();
+    expect(find.byType(MiniSticker), findsNWidgets(2));
+    expect(find.text('3'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Stickers'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('So cozy!'));
+    await tester.pumpAndSettle();
+    expect(find.byType(MiniSticker), findsOneWidget);
   });
 
   testWidgets('a creation can be reported with a reason', (tester) async {

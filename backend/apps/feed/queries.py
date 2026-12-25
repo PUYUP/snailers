@@ -1,11 +1,24 @@
 """Who sees which creations in the feed, and the data a feed card needs."""
 
-from django.db.models import Count, Exists, IntegerField, OuterRef, Prefetch, Q, QuerySet, Subquery
+from django.contrib.postgres.aggregates import ArrayAgg
+from django.contrib.postgres.fields import ArrayField
+from django.db.models import (
+    CharField,
+    Count,
+    Exists,
+    IntegerField,
+    OuterRef,
+    Prefetch,
+    Q,
+    QuerySet,
+    Subquery,
+    Value,
+)
 from django.db.models.functions import Coalesce
 
 from apps.collection.models import Item, Usage
 from apps.collection.sharing import shared_items
-from apps.feed.models import Block, Collect, Hide, Like
+from apps.feed.models import Block, Collect, Hide, Like, Sticker
 from apps.users.models import User
 
 
@@ -50,6 +63,16 @@ def _count(model: type[Like] | type[Collect]) -> Coalesce:
     return Coalesce(Subquery(per_item, output_field=IntegerField()), 0)
 
 
+def _sticker_kinds(viewer: User | None = None) -> Coalesce:
+    """The kind of every sticker on it (or only the viewer's), as an array."""
+    stuck = Sticker.objects.filter(item=OuterRef("pk"))
+    if viewer is not None:
+        stuck = stuck.filter(user=viewer)
+    kinds = stuck.order_by().values("item").annotate(kinds=ArrayAgg("kind")).values("kinds")
+    field = ArrayField(CharField())
+    return Coalesce(Subquery(kinds, output_field=field), Value([], output_field=field))
+
+
 def for_cards(items: QuerySet[Item], viewer: User) -> QuerySet[Item]:
     """Everything a feed card shows, in a fixed number of queries."""
     # django-stubs doesn't know taggit's manager; taggit supports prefetching it.
@@ -71,6 +94,8 @@ def for_cards(items: QuerySet[Item], viewer: User) -> QuerySet[Item]:
             like_count=_count(Like),
             collect_count=_count(Collect),
             liked=Exists(Like.objects.filter(item=OuterRef("pk"), user=viewer)),
+            stuck=_sticker_kinds(),
+            stuck_by_me=_sticker_kinds(viewer),
             collected=Exists(Collect.objects.filter(item=OuterRef("pk"), user=viewer)),
         )
     )

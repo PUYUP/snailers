@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../routing/router.dart';
+import '../../../theme/app_theme.dart';
+import '../../../ui/stickers.dart';
 import '../../auth/presentation/auth_ui.dart';
 import '../../collection/presentation/collection_widgets.dart';
 import '../application/feed_providers.dart';
@@ -186,7 +188,7 @@ class _FeedCardState extends ConsumerState<FeedCard> {
   }
 }
 
-/// Like, collect, and copy the link.
+/// Like, collect, stickers, and copy the link.
 class ReactionBar extends ConsumerStatefulWidget {
   const ReactionBar({required this.item, super.key});
 
@@ -202,6 +204,7 @@ class _ReactionBarState extends ConsumerState<ReactionBar> {
     collectCount: widget.item.collectCount,
     liked: widget.item.liked,
     collected: widget.item.collected,
+    stickers: widget.item.stickers,
   );
   bool _busy = false;
 
@@ -222,6 +225,101 @@ class _ReactionBarState extends ConsumerState<ReactionBar> {
     }
   }
 
+  Future<void> _stickers(Map<StickerEnumValue, int> counts, Set<StickerEnumValue> mine) async {
+    final picked = await showModalBottomSheet<StickerEnumValue>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Stick one on',
+                style: AppTheme.handwriting.copyWith(
+                  fontSize: 28,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+              const SizedBox(height: 18),
+              StickerSheetPaper(
+                counts: counts,
+                mine: mine,
+                onPick: (sticker) => Navigator.pop(context, sticker),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (picked != null) await _react((a) => a.stick(_item, picked, on: !mine.contains(picked)));
+  }
+
+  /// The most used ones as small stickers and how many there are, or a blank one to start.
+  Widget _stuckOn(BuildContext context) {
+    final counts = <StickerEnumValue, int>{};
+    final mine = <StickerEnumValue>{};
+    for (final stuck in _reactions.stickers) {
+      if (knownSticker(stuck.sticker) case final sticker?) {
+        counts[sticker] = stuck.count;
+        if (stuck.mine) mine.add(sticker);
+      }
+    }
+    final shown = counts.keys.take(3).toList();
+    final total = counts.values.fold(0, (sum, count) => sum + count);
+    const step = MiniSticker.size - 8;
+    return Semantics(
+      button: true,
+      label: total == 0 ? 'Stickers' : 'Stickers, $total',
+      excludeSemantics: true,
+      child: Tooltip(
+        message: 'Stickers',
+        child: TextButton(
+          onPressed: () => _stickers(counts, mine),
+          style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 6)),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (shown.isEmpty)
+                const Icon(Icons.add_reaction_outlined, size: 20)
+              else
+                SizedBox(
+                  width: MiniSticker.size + step * (shown.length - 1),
+                  height: MiniSticker.size,
+                  child: Stack(
+                    children: [
+                      for (final (index, sticker) in shown.indexed.toList().reversed)
+                        Positioned(
+                          left: index * step,
+                          child: TweenAnimationBuilder<double>(
+                            key: ValueKey(sticker),
+                            // Slapped on.
+                            tween: Tween(begin: 1.7, end: 1),
+                            duration: MediaQuery.disableAnimationsOf(context)
+                                ? Duration.zero
+                                : const Duration(milliseconds: 260),
+                            curve: Curves.easeInCubic,
+                            builder: (_, scale, child) =>
+                                Transform.scale(scale: scale, child: child),
+                            child: MiniSticker(sticker),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              const SizedBox(width: 8),
+              Text(
+                total == 0 ? '' : '$total',
+                style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => Row(
     children: [
@@ -237,7 +335,13 @@ class _ReactionBarState extends ConsumerState<ReactionBar> {
         count: _reactions.collectCount,
         onPressed: () => _react((a) => a.collect(_item, on: !_reactions.collected)),
       ),
-      const Spacer(),
+      Expanded(
+        child: Align(
+          alignment: Alignment.centerLeft,
+          heightFactor: 1,
+          child: FittedBox(fit: BoxFit.scaleDown, child: _stuckOn(context)),
+        ),
+      ),
       if (_item.shareUrl case final url?)
         IconButton(
           tooltip: 'Copy link',

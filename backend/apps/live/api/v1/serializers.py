@@ -8,6 +8,7 @@ from apps.collection.models import Item, Usage
 from apps.collection.sharing import is_shared
 from apps.core.media import signed_url
 from apps.feed.api.v1.serializers import AuthorSerializer
+from apps.feed.models import Sticker
 from apps.live import realtime
 from apps.live.models import LiveSession, LiveUpdate
 from apps.modules.registry import DEFAULT as DEFAULT_MODULE
@@ -179,6 +180,10 @@ class StartSerializer(serializers.Serializer[Any]):
 
 class StatusSerializer(serializers.Serializer[Any]):
     status = serializers.CharField(max_length=140, allow_blank=True)
+
+
+class LiveStickerSerializer(serializers.Serializer[Any]):
+    sticker = serializers.ChoiceField(Sticker.Kind.choices)
 
 
 class UpdateSerializer(serializers.Serializer[Any]):

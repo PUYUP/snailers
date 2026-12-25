@@ -18,6 +18,7 @@ class Notification(models.Model):
     class Type(models.TextChoices):
         LIKED = "liked"  # someone liked my creation
         COLLECTED = "collected"  # someone collected my creation
+        STICKERED = "stickered"  # someone put a sticker on my creation (payload: sticker)
         FOLLOWED = "followed"  # someone started following me (no module)
         TAKEN_DOWN = "taken_down"  # a moderator removed my item from public view
         FOLLOWING_PUBLISHED = "following_published"  # someone I follow published

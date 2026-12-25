@@ -6,10 +6,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../routing/router.dart';
+import '../../../ui/stickers.dart';
 import '../../collection/application/collection_providers.dart' show itemProvider;
+import '../../collection/presentation/collection_widgets.dart' show runAction;
 import '../../feed/application/feed_providers.dart' show feedItemProvider;
 import '../../feed/presentation/feed_card.dart' show FeedItemMenu, ReactionBar;
 import '../application/live_providers.dart';
+import '../application/live_socket.dart';
 import 'live_moments.dart';
 import 'live_stage.dart';
 import 'stage_layout.dart';
@@ -45,6 +48,7 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
   /// Following the newest moment: new ones slide in on their own.
   late bool _following = _selected == _last;
   bool _revealed = false;
+  bool _sticking = false;
 
   List<TimelineEntry> get _moments => widget.session.timeline;
   int get _last => _moments.isEmpty ? 0 : _moments.length - 1;
@@ -138,6 +142,39 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
     });
     _show(index);
   }
+
+  /// A button above the caption; open, every sticker is one tap away, again and again.
+  Widget _stickerTray() => Positioned(
+    left: 12,
+    right: 12,
+    bottom: 84,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (_sticking)
+          Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+            decoration: BoxDecoration(color: stageGlass, borderRadius: BorderRadius.circular(22)),
+            child: Center(
+              heightFactor: 1,
+              child: StickerSheetPaper(
+                onPick: (sticker) => runAction(
+                  context,
+                  () => ref.read(liveActionsProvider).stick(widget.session.id, sticker),
+                ),
+              ),
+            ),
+          ),
+        StageButton(
+          icon: _sticking ? Icons.close_rounded : Icons.add_reaction_outlined,
+          tooltip: _sticking ? 'Close stickers' : 'Send a sticker',
+          onPressed: () => setState(() => _sticking = !_sticking),
+        ),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -260,6 +297,14 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
               bottom: 12,
               child: _Caption(entry: current, position: '${_selected + 1} of ${_moments.length}'),
             ),
+          if (session.isLive) ...[
+            Positioned.fill(
+              child: FlyingStickers(
+                flying: ref.watch(liveSocketProvider(session.id).notifier).stickers,
+              ),
+            ),
+            if (!session.mine) _stickerTray(),
+          ],
         ],
       ),
       below: [

@@ -6,7 +6,7 @@ from django.db.models import Q
 from rest_framework.exceptions import ValidationError
 
 from apps.collection.models import Item
-from apps.feed.models import Block, Collect, Follow, Like
+from apps.feed.models import Block, Collect, Follow, Like, Sticker
 from apps.notifications import services as notifications
 from apps.notifications.models import Notification
 from apps.users.models import User
@@ -27,6 +27,24 @@ def react(user: User, item: Item, model: type[Like] | type[Collect], *, on: bool
         notifications.notify(item.owner, _NOTICE[model], actor=user, item=item)
     elif model.objects.filter(user=user, item=item).delete()[0]:
         notifications.withdraw(item.owner, _NOTICE[model], actor=user, item=item)
+
+
+@transaction.atomic
+def stick(user: User, item: Item, kind: str, *, on: bool) -> None:
+    """Put a sticker on a creation (`on`), or peel it off. Idempotent either way. However
+    many someone sticks on, it's one notification until the maker has read it."""
+    notice = Notification.Type.STICKERED
+    if not on:
+        Sticker.objects.filter(user=user, item=item, kind=kind).delete()
+        if not Sticker.objects.filter(user=user, item=item).exists():
+            notifications.withdraw(item.owner, notice, actor=user, item=item)
+        return
+    _, created = Sticker.objects.get_or_create(user=user, item=item, kind=kind)
+    if created:
+        notifications.withdraw(item.owner, notice, actor=user, item=item)
+        notifications.notify(
+            item.owner, notice, actor=user, item=item, payload={"sticker": str(kind)}
+        )
 
 
 @transaction.atomic

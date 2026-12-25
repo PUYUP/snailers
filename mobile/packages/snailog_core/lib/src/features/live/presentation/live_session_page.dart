@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
+import '../../../ui/stickers.dart';
 import '../../collection/presentation/collection_widgets.dart';
 import '../../feed/application/feed_providers.dart' show feedItemProvider;
 import '../application/live_providers.dart';
@@ -221,6 +222,11 @@ class _MakerViewState extends ConsumerState<_MakerView> {
                 onPressed: _busy ? null : _end,
                 child: const Text('Finish'),
               ),
+            ),
+          ),
+          Positioned.fill(
+            child: FlyingStickers(
+              flying: ref.watch(liveSocketProvider(session.id).notifier).stickers,
             ),
           ),
           // In line with Home above them.

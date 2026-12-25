@@ -1015,6 +1015,71 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/feed/{id}/stickers/{sticker}/:
+    post:
+      operationId: feed_stickers_create
+      summary: Stick a sticker on (POST) or peel it off (DELETE)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this item.
+        required: true
+      - in: path
+        name: sticker
+        schema:
+          type: string
+          enum:
+          - love_colors
+          - made_my_day
+          - so_cozy
+          - so_neat
+          - teach_me
+          - trying_this
+        required: true
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reactions'
+          description: ''
+    delete:
+      operationId: feed_stickers_destroy
+      summary: Stick a sticker on (POST) or peel it off (DELETE)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this item.
+        required: true
+      - in: path
+        name: sticker
+        schema:
+          type: string
+          enum:
+          - love_colors
+          - made_my_day
+          - so_cozy
+          - so_neat
+          - teach_me
+          - trying_this
+        required: true
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/feed/authors/{handle}/:
     get:
       operationId: feed_authors_retrieve
@@ -1338,6 +1403,31 @@ paths:
               schema:
                 $ref: '#/components/schemas/LiveSessionDetail'
           description: ''
+  /api/v1/live/{id}/stickers/:
+    post:
+      operationId: live_stickers_create
+      summary: Send a sticker over the stage, seen by everyone watching
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this live session.
+        required: true
+      tags:
+      - live
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LiveStickerRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/live/{id}/updates/:
     post:
       operationId: live_updates_create
@@ -1970,6 +2060,11 @@ components:
     FeedItem:
       type: object
       properties:
+        stickers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Sticker'
+          description: Those on it, most first.
         id:
           type: string
           format: uuid
@@ -2047,6 +2142,7 @@ components:
       - published_at
       - sensitive
       - share_url
+      - stickers
       - tags
     FeedMaterial:
       type: object
@@ -2676,6 +2772,13 @@ components:
       - status
       - timeline
       - watching
+    LiveStickerRequest:
+      type: object
+      properties:
+        sticker:
+          $ref: '#/components/schemas/StickerEnum'
+      required:
+      - sticker
     Lot:
       type: object
       properties:
@@ -2956,6 +3059,7 @@ components:
       enum:
       - liked
       - collected
+      - stickered
       - followed
       - taken_down
       - following_published
@@ -2964,6 +3068,7 @@ components:
       description: |-
         * `liked` - Liked
         * `collected` - Collected
+        * `stickered` - Stickered
         * `followed` - Followed
         * `taken_down` - Taken Down
         * `following_published` - Following Published
@@ -3444,6 +3549,11 @@ components:
     Reactions:
       type: object
       properties:
+        stickers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Sticker'
+          description: Those on it, most first.
         like_count:
           type: integer
         collect_count:
@@ -3457,6 +3567,7 @@ components:
       - collected
       - like_count
       - liked
+      - stickers
     ReportReasonEnum:
       enum:
       - unmarked_sensitive
@@ -3725,6 +3836,36 @@ components:
         * `broken` - Broken
         * `lost` - Lost
         * `wanted` - Wanted
+    Sticker:
+      type: object
+      properties:
+        sticker:
+          $ref: '#/components/schemas/StickerEnum'
+        count:
+          type: integer
+        mine:
+          type: boolean
+          description: I stuck one on too.
+      required:
+      - count
+      - mine
+      - sticker
+    StickerEnum:
+      enum:
+      - so_cozy
+      - love_colors
+      - so_neat
+      - teach_me
+      - trying_this
+      - made_my_day
+      type: string
+      description: |-
+        * `so_cozy` - So cozy!
+        * `love_colors` - Love the colors
+        * `so_neat` - So neat!
+        * `teach_me` - Teach me!
+        * `trying_this` - Trying this!
+        * `made_my_day` - Made my day
     Tag:
       type: object
       properties:

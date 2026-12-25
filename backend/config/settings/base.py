@@ -244,6 +244,7 @@ REST_FRAMEWORK: dict[str, Any] = {
         "anon": env.str("THROTTLE_ANON", default="60/min"),
         "user": env.str("THROTTLE_USER", default="600/min"),
         "delete_account": "5/hour",
+        "live_stickers": "90/min",
     },
     "TEST_REQUEST_DEFAULT_FORMAT": "json",
 }
@@ -272,6 +273,7 @@ SPECTACULAR_SETTINGS = {
         "NotificationTypeEnum": "apps.notifications.models.Notification.Type",
         "TypeEnum": "apps.collection.models.ItemEvent.Type",
         "ModuleStatusEnum": "apps.modules.registry.Status",
+        "StickerEnum": "apps.feed.models.Sticker.Kind",
         "StatusEnum": "apps.collection.models.Item.Status",
     },
     "POSTPROCESSING_HOOKS": [

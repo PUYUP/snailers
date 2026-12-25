@@ -44,6 +44,7 @@ Map<String, Object?> feedItemJson({
   int hiddenMaterials = 0,
   int likeCount = 0,
   bool liked = false,
+  List<Map<String, Object?>> stickers = const [],
 }) => {
   'id': id,
   'module': 'journaling',
@@ -60,6 +61,7 @@ Map<String, Object?> feedItemJson({
   'collect_count': 0,
   'liked': liked,
   'collected': false,
+  'stickers': stickers,
   'share_url': 'https://snail.example/s/1/',
   'live_session_id': null,
   'mine': false,

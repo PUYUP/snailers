@@ -67,4 +67,7 @@ class LiveConsumer(AsyncJsonWebsocketConsumer):
         """Watchers only listen; anything sent is ignored (writes go over REST)."""
 
     async def live_event(self, message: dict[str, Any]) -> None:
-        await self.send_json({"type": message["event"], "watchers": message.get("watchers", 0)})
+        event = {"type": message["event"], "watchers": message.get("watchers", 0)}
+        if sticker := message.get("sticker"):
+            event["sticker"] = sticker
+        await self.send_json(event)

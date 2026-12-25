@@ -29,6 +29,7 @@ import 'package:snailog_core/src/features/live/presentation/stage_layout.dart';
 import 'package:snailog_core/src/features/live/presentation/live_tab.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
 import 'package:snailog_core/src/ui/skeleton.dart';
+import 'package:snailog_core/src/ui/stickers.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import 'support/fake_collection.dart';
@@ -196,6 +197,7 @@ void main() {
     );
     registerFallbackValue(const UsageCreateRequest(creation: '', material: ''));
     registerFallbackValue(const UsageReverseRequest());
+    registerFallbackValue(const LiveStickerRequest(sticker: StickerEnum.soNeat));
   });
 
   testWidgets('Live lists who is making something, with their status', (tester) async {
@@ -983,6 +985,44 @@ void main() {
       find.descendant(of: find.byType(LiveTimeline), matching: find.byType(ClipRect)),
       findsOneWidget,
     );
+  });
+
+  testWidgets('someone watching sends stickers; they float up and are gone', (tester) async {
+    final api = fakeLive();
+    when(() => api.liveRetrieve(id: sessionId)).thenAnswer(
+      (_) async => LiveSessionDetail.fromJson(sessionJson(timeline: [noteEntry('Hello')])),
+    );
+    when(
+      () => api.liveStickersCreate(
+        id: sessionId,
+        body: any(named: 'body'),
+      ),
+    ).thenAnswer((_) async {});
+    await pump(tester, api, const LiveSessionPage(sessionId: sessionId));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Send a sticker'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Love the colors'));
+    await tester.tap(find.text('Love the colors')); // the tray stays open
+    await tester.pumpAndSettle();
+    verify(
+      () => api.liveStickersCreate(
+        id: sessionId,
+        body: any(named: 'body'),
+      ),
+    ).called(2);
+
+    final flying = StreamController<StickerEnumValue>();
+    addTearDown(flying.close);
+    await tester.pumpWidget(MaterialApp(home: FlyingStickers(flying: flying.stream)));
+    flying.add(StickerEnumValue.soNeat);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 900));
+    final low = tester.getCenter(find.text('So neat!')).dy;
+    await tester.pump(const Duration(milliseconds: 900));
+    expect(tester.getCenter(find.text('So neat!')).dy, lessThan(low));
+    await tester.pumpAndSettle();
+    expect(find.text('So neat!'), findsNothing);
   });
 
   group('without a connection', () {

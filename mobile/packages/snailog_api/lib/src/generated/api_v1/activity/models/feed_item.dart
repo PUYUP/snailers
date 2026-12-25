@@ -4,9 +4,12 @@ import 'author.dart';
 import 'feed_material.dart';
 import 'feed_photo.dart';
 import 'module_enum.dart';
+import 'sticker.dart';
 
 class FeedItem {
   const FeedItem({
+    /// Those on it, most first.
+    required this.stickers,
     required this.id,
 
     /// * `journaling` - Journaling
@@ -63,6 +66,9 @@ class FeedItem {
       throw ArgumentError("Missing required property: live_session_id");
     }
     return FeedItem(
+      stickers: (json["stickers"] as List<Object?>)
+          .map((item) => Sticker.fromJson(item as Map<String, Object?>))
+          .toList(),
       id: json["id"] as String,
       module: ModuleEnum.fromJson(json["module"]),
       name: json["name"] as String,
@@ -93,6 +99,9 @@ class FeedItem {
       },
     );
   }
+
+  /// Those on it, most first.
+  final List<Sticker> stickers;
 
   final String id;
 
@@ -145,6 +154,7 @@ class FeedItem {
   final bool mine;
 
   static const _knownKeys = <String>{
+    "stickers",
     "id",
     "module",
     "name",
@@ -170,6 +180,7 @@ class FeedItem {
   Map<String, Object?> toJson() => {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
+    "stickers": this.stickers.map((item) => item.toJson()).toList(),
     "id": this.id,
     "module": this.module.toJson(),
     "name": this.name,

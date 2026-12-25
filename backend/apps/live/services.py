@@ -15,6 +15,7 @@ from apps.activity.models import Activity
 from apps.collection import services as collection
 from apps.collection.models import Item
 from apps.core.images import process_photo
+from apps.feed.models import Sticker
 from apps.live import realtime
 from apps.live.models import LiveSession, LiveUpdate
 from apps.users.models import User
@@ -169,6 +170,17 @@ def cancel(session: LiveSession) -> LiveSession:
     session.save(update_fields=["ended_at", "updated_at"])
     realtime.announce(session.pk, "ended")
     return session
+
+
+def stick(session: LiveSession, user: User, kind: str) -> None:
+    """A sticker flying over the stage for everyone watching, as often as they like; the
+    first of its kind also stays on the creation. The maker is there: no notification."""
+    if not session.is_live:
+        raise ValidationError("This session has ended.")
+    if session.owner_id == user.pk:
+        raise ValidationError("Stickers come from the people watching.")
+    Sticker.objects.get_or_create(user=user, item=session.creation, kind=kind)
+    realtime.send(session.pk, "sticker", sticker=kind)
 
 
 @transaction.atomic

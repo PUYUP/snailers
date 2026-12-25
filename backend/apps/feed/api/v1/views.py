@@ -8,7 +8,7 @@ from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.request import Request
 from rest_framework.response import Response
 
@@ -23,7 +23,7 @@ from apps.feed.api.v1.serializers import (
     ReactionsSerializer,
     ReportSerializer,
 )
-from apps.feed.models import Block, Collect, Follow, Hide, Like, Report
+from apps.feed.models import Block, Collect, Follow, Hide, Like, Report, Sticker
 from apps.modules.filters import MODULE_PARAMETER, by_module
 from apps.users.models import User
 
@@ -115,6 +115,21 @@ class FeedViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
     @action(detail=True, methods=["post", "delete"])
     def collect(self, request: Request, pk: str) -> Response:
         return self._toggle(request, pk, Collect)
+
+    @extend_schema(
+        summary="Stick a sticker on (POST) or peel it off (DELETE)",
+        request=None,
+        parameters=[
+            OpenApiParameter("sticker", str, OpenApiParameter.PATH, enum=[*Sticker.Kind.values])
+        ],
+        responses=ReactionsSerializer,
+    )
+    @action(detail=True, methods=["post", "delete"], url_path=r"stickers/(?P<sticker>[a-z_]+)")
+    def stickers(self, request: Request, pk: str, sticker: str) -> Response:
+        if sticker not in Sticker.Kind.values:
+            raise NotFound("No such sticker.")
+        services.stick(_me(request), self.get_object(), sticker, on=request.method == "POST")
+        return self._reactions(pk)
 
     @extend_schema(summary="Don't show me this again", request=None, responses={204: None})
     @action(detail=True, methods=["post"])

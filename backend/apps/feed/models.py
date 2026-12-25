@@ -40,6 +40,30 @@ class Collect(_Reaction):
         return f"{self.user_id} collected {self.item_id}"
 
 
+class Sticker(_Reaction):
+    """A few kind words stuck on a creation: a fixed set, so there's nothing to moderate.
+    One of each per person."""
+
+    class Kind(models.TextChoices):
+        SO_COZY = "so_cozy", "So cozy!"
+        LOVE_COLORS = "love_colors", "Love the colors"
+        SO_NEAT = "so_neat", "So neat!"
+        TEACH_ME = "teach_me", "Teach me!"
+        TRYING_THIS = "trying_this", "Trying this!"
+        MADE_MY_DAY = "made_my_day", "Made my day"
+
+    item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name="stickers")
+    kind = models.CharField(max_length=24, choices=Kind.choices)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "item", "kind"], name="feed_sticker_once")
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.user_id} stuck {self.kind} on {self.item_id}"
+
+
 class Hide(_Reaction):
     """Not shown to this user anymore (also the effect of reporting it)."""
 
