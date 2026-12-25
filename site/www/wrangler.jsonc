@@ -1,0 +1,8 @@
+{
+  // www.snailog.com only sends people on to snailog.com, to the same page.
+  "name": "snailog-www",
+  "main": "redirect.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "www.snailog.com", "custom_domain": true }]
+}

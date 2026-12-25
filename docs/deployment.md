@@ -115,7 +115,8 @@ server shows: change it there (and `UPDATED` in `apps/core/legal.py`), then depl
 1. Cloudflare → add the domain `snailog.com`.
 2. **Email Routing**: forward `hello@snailog.com` to your own inbox. Every page names it.
 3. `make site-deploy`. The first time a browser opens to sign in to Cloudflare; the domain is
-   connected by itself (`site/wrangler.jsonc`).
+   connected by itself (`site/wrangler.jsonc`). `www.snailog.com` sends people on to it
+   (`site/www`).
 
 `make site-preview` shows it on http://localhost:4100. Words are in `site/templates`, the email
 address and the Google Play link (`PLAY_URL`, empty: "Coming soon") at the top of `site/build.py`.

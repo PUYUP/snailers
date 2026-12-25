@@ -141,3 +141,4 @@ site-preview: site ## snailog.com on http://localhost:4100
 	python3 -m http.server 4100 --directory site/public
 site-deploy: site ## Put snailog.com on Cloudflare Workers (asks to sign in the first time)
 	cd site && npx wrangler@4 deploy
+	cd site/www && npx wrangler@4 deploy
