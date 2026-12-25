@@ -467,7 +467,7 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Show photo 2'));
       await tester.pumpAndSettle();
       expect(find.text('Cover'), findsNothing);
-      final hint = find.text('Tap here to write a caption');
+      final hint = find.text('Add caption (tap here)');
       expect(hint, findsOneWidget);
 
       // A caption waits for Save, and stays with its photo.

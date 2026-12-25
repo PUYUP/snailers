@@ -399,7 +399,7 @@ class _Polaroid extends StatelessWidget {
   }
 }
 
-/// Written right on the print; it looks like a place to write, also while empty.
+/// Written right on the print, like with a pen: no box around it.
 class _CaptionField extends StatelessWidget {
   const _CaptionField({required this.controller, required this.onChanged});
 
@@ -409,12 +409,8 @@ class _CaptionField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    OutlineInputBorder edge(Color color, double width) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: BorderSide(color: color, width: width),
-    );
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: TextField(
         key: const Key('caption'),
         controller: controller,
@@ -428,14 +424,15 @@ class _CaptionField extends StatelessWidget {
         maxLines: 4,
         style: AppTheme.handwriting.copyWith(color: colors.onSurface),
         decoration: InputDecoration(
-          hintText: 'Tap here to write a caption',
-          hintStyle: AppTheme.handwriting.copyWith(color: colors.primary, fontSize: 23),
+          hintText: 'Add caption (tap here)',
+          hintStyle: AppTheme.handwriting.copyWith(color: colors.onSurfaceVariant),
           hintMaxLines: 1,
-          fillColor: colors.surface,
+          filled: false,
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          enabledBorder: edge(colors.outline, 1),
-          focusedBorder: edge(colors.primary, 2),
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
         ),
       ),
     );
