@@ -23,6 +23,7 @@ import '../features/live/presentation/live_tab.dart';
 import '../features/profile/presentation/home_page.dart';
 import '../features/profile/presentation/profile_edit_page.dart';
 import '../features/notifications/presentation/notifications_page.dart';
+import '../features/stats/stats_page.dart';
 
 abstract final class Routes {
   static const splash = '/splash';
@@ -34,6 +35,7 @@ abstract final class Routes {
   static const tools = '/tools';
   static const live = '/live';
   static const me = '/me';
+  static const stats = '/stats';
   static const signIn = '/sign-in';
   static const signUp = '/sign-up';
   static const verifyEmail = '/verify-email';
@@ -94,6 +96,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/inventory', redirect: (_, _) => Routes.materials),
       GoRoute(path: Routes.live, builder: (_, _) => const LiveTab()),
       GoRoute(path: Routes.me, builder: (_, _) => const MeTab()),
+      GoRoute(path: Routes.stats, builder: (_, _) => const StatsPage()),
       GoRoute(
         path: '/notifications',
         builder: (_, state) => NotificationsPage(

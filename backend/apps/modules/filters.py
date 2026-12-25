@@ -16,12 +16,15 @@ MODULE_PARAMETER = OpenApiParameter(
 )
 
 
+def module_of(request: Request) -> str | None:
+    value = request.query_params.get("module")
+    if value and value not in Module.values:
+        raise ValidationError({"module": [f"No hobby called {value!r}."]})
+    return value or None
+
+
 def by_module[M: Model](
     queryset: QuerySet[M], request: Request, field: str = "module"
 ) -> QuerySet[M]:
-    value = request.query_params.get("module")
-    if not value:
-        return queryset
-    if value not in Module.values:
-        raise ValidationError({"module": [f"No hobby called {value!r}."]})
-    return queryset.filter(**{field: value})
+    value = module_of(request)
+    return queryset.filter(**{field: value}) if value else queryset

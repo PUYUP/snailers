@@ -303,6 +303,7 @@ class TapedSheet extends StatelessWidget {
     required this.child,
     this.tapeAt = Alignment.topLeft,
     this.padding = const EdgeInsets.fromLTRB(18, 28, 18, 20),
+    this.color,
     super.key,
   });
 
@@ -310,6 +311,9 @@ class TapedSheet extends StatelessWidget {
   final WashiPattern pattern;
   final Alignment tapeAt;
   final EdgeInsets padding;
+
+  /// White paper unless given.
+  final Color? color;
   final Widget child;
 
   @override
@@ -320,7 +324,7 @@ class TapedSheet extends StatelessWidget {
         width: double.infinity,
         padding: padding,
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainerLow,
+          color: color ?? Theme.of(context).colorScheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(18),
           boxShadow: paperShadow,
         ),

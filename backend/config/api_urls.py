@@ -35,6 +35,7 @@ API_APPS = (
     "apps.modules",
     "apps.activity",
     "apps.home",
+    "apps.stats",
     "apps.notifications",
 )
 PUBLISHED = ("v1",)

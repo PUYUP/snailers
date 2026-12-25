@@ -24,6 +24,7 @@ notifikasi) yang setiap datanya ditandai modulnya.
 | | |
 |---|---|
 | `GET /api/v1/home/` (`?module=`) | intipan untuk home: jumlah + 3 foto terbaru materials, tools, creations; foto feed (tanpa yang sensitif); berapa yang live |
+| `GET /api/v1/stats/` (`?module=&start=&end=&utc_offset=`) | statistik satu rentang (lihat [stats.md](stats.md)); ringkasannya ada di `home/` |
 | `GET /api/v1/modules/` | semua modul + `status` |
 
 ## Mobile: satu workspace, satu app per hobi (`mobile/`)
@@ -45,7 +46,7 @@ mobile/
 - `SnailogApp` membungkus semua halaman dengan `ModuleScope`, jadi daftar item, feed, live dan
   item baru otomatis milik hobi app itu. Dio mengirim `X-Snailog-App` di setiap request.
 - **Home** (`/`, `features/home/app_home_page.dart`): halaman scrapbook berisi bagian app, bukan
-  modul: Feed (selebar halaman), Materials, Tools, Live, Creations, Notifications, Account. Tiap
+  modul: Feed dan My stats (selebar halaman), Materials, Tools, Live, Creations, Notifications, Account. Tiap
   bagian selembar kertas yang ditempel washi tape (`ui/washi.dart`: `TapedPaper`, `WashiTape`),
   sedikit miring dan setinggi isinya, dengan intipan isi: jumlah dan foto terbaru, siapa yang live,
   belum dibaca. Intipan itu satu permintaan, `GET /api/v1/home/?module=` (`apps/home`,

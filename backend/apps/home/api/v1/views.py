@@ -13,7 +13,8 @@ from apps.core.media import signed_url
 from apps.feed import queries as feed
 from apps.home.api.v1.serializers import HomeSerializer
 from apps.live import queries as live
-from apps.modules.filters import MODULE_PARAMETER, by_module
+from apps.modules.filters import MODULE_PARAMETER, by_module, module_of
+from apps.stats import queries as stats
 from apps.users.models import User
 
 PHOTOS = 3
@@ -54,7 +55,8 @@ class HomeView(APIView):
         }
         data["feed_photos"] = self._covers(shown.order_by("-published_at"))
         data["live"] = now.count()
-        return Response(HomeSerializer(data).data)
+        data["stats"] = stats.summary(me, module_of(request))
+        return Response(HomeSerializer(data, context={"request": request}).data)
 
     def _covers(self, items: QuerySet[Item]) -> list[str | None]:
         """Covers of the first few that have a photo."""

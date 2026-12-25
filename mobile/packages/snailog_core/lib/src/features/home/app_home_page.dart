@@ -3,15 +3,18 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:snailog_api/api_v1.dart' show StatsSummary;
 
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
 import '../../ui/snail.dart';
 import '../../ui/washi.dart';
+import '../collection/presentation/labels.dart' show formatPrice;
 import '../feed/application/feed_providers.dart' show myProfileProvider;
 import '../feed/presentation/feed_card.dart' show AuthorAvatar;
 import '../modules/hobbies.dart';
 import '../notifications/application/notifications_providers.dart';
+import '../stats/stats_words.dart' show spentTime;
 import 'home_providers.dart';
 
 /// Home: a page of a scrapbook, each part of the app a piece of paper held by washi tape,
@@ -48,6 +51,17 @@ class AppHomePage extends ConsumerWidget {
       label: 'Feed',
       onTap: () => open(Routes.feed),
       child: _FeedPaper(photos: waiting ? _blanks : peek?.feedPhotos ?? const []),
+    );
+    final stats = TapedPaper(
+      color: Colors.white,
+      print: PaperPrint.grid,
+      tape: const Color(0xFF8E7BD8),
+      pattern: WashiPattern.zigzag,
+      tapeAt: const Alignment(0.75, 0),
+      tilt: 0.5,
+      label: 'My stats',
+      onTap: () => open(Routes.stats),
+      child: _StatsPaper(stats: peek?.stats),
     );
     final papers = [
       TapedPaper(
@@ -172,6 +186,7 @@ class AppHomePage extends ConsumerWidget {
                       spacing: 22,
                       children: [
                         feed,
+                        stats,
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           spacing: gap,
@@ -339,6 +354,91 @@ class _FeedPaper extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// What it all adds up to so far, and the way to the rest of the numbers.
+class _StatsPaper extends StatelessWidget {
+  const _StatsPaper({required this.stats});
+
+  final StatsSummary? stats;
+
+  @override
+  Widget build(BuildContext context) {
+    final stats = this.stats;
+    Widget number(Color color, IconData icon, String? value, String label) => Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(14)),
+        child: Column(
+          children: [
+            Icon(icon, size: 20, color: AppTheme.ink),
+            const SizedBox(height: 4),
+            SizedBox(
+              height: 26,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  value ?? ' ',
+                  style: _name(context)?.copyWith(fontSize: 19, fontWeight: FontWeight.w800),
+                ),
+              ),
+            ),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(label, style: _small(context)),
+            ),
+          ],
+        ),
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 22, 16, 16),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text('My stats', style: _name(context)?.copyWith(fontSize: 20))),
+              if (stats != null)
+                for (final item in stats.favourites.reversed)
+                  Transform.rotate(
+                    angle: item.id.hashCode.isEven ? -0.08 : 0.08,
+                    child: SizedBox.square(
+                      dimension: 34,
+                      child: FittedBox(child: _Sticker(photo: item.thumbnail)),
+                    ),
+                  ),
+              const SizedBox(width: 8),
+              const Icon(Icons.arrow_forward_rounded, size: 22, color: AppTheme.ink),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            spacing: 8,
+            children: [
+              number(
+                AppTheme.butter,
+                Icons.timer_outlined,
+                stats == null ? null : spentTime(stats.minutes),
+                'spent live',
+              ),
+              number(
+                AppTheme.sage,
+                Icons.payments_outlined,
+                stats == null ? null : formatPrice(stats.spent, stats.currency),
+                'spent on it',
+              ),
+              number(
+                AppTheme.lilac,
+                Icons.auto_stories_outlined,
+                stats == null ? null : '${stats.creations}',
+                stats?.creations == 1 ? 'creation' : 'creations',
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// How many, and the newest few as stickers.

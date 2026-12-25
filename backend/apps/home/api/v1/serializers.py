@@ -2,6 +2,8 @@ from typing import Any
 
 from rest_framework import serializers
 
+from apps.stats.api.v1.serializers import StatsSummarySerializer
+
 
 class HomePartSerializer(serializers.Serializer[Any]):
     count = serializers.IntegerField()
@@ -21,3 +23,4 @@ class HomeSerializer(serializers.Serializer[Any]):
         help_text="Newest in the feed, signed thumbnails; no sensitive ones.",
     )
     live = serializers.IntegerField(help_text="People live right now.")
+    stats = StatsSummarySerializer()

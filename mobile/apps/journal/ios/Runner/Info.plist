@@ -8,6 +8,8 @@
 	<string>Speak a note while you are live instead of typing it.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Turn what you say into the text of a live note, which you can correct before posting.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Save the picture of your stats to your photos.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Add photos of the items and creations in your collection.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>

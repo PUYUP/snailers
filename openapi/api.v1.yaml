@@ -1520,6 +1520,54 @@ paths:
               schema:
                 $ref: '#/components/schemas/PublicItem'
           description: ''
+  /api/v1/stats/:
+    get:
+      operationId: stats_retrieve
+      summary: 'Time, money, creations and favourites over a period (default: all
+        time)'
+      parameters:
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+        description: 'Last day, included. Default: today.'
+      - in: query
+        name: module
+        schema:
+          type: string
+          enum:
+          - bonsai
+          - fishing
+          - journaling
+          - spot_post
+          - stop_motion
+        description: 'Only this hobby''s. Without it: every hobby''s.'
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+        description: 'First day. Default: the beginning.'
+      - in: query
+        name: utc_offset
+        schema:
+          type: integer
+          maximum: 840
+          minimum: -840
+          default: 0
+        description: Minutes ahead of UTC, for whose days these are.
+      tags:
+      - stats
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stats'
+          description: ''
   /api/v1/users/me/:
     get:
       operationId: users_me_retrieve
@@ -1640,6 +1688,18 @@ paths:
           description: No response body
 components:
   schemas:
+    ActiveDay:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        count:
+          type: integer
+          description: Things done that day.
+      required:
+      - count
+      - date
     Activity:
       type: object
       description: |-
@@ -1794,6 +1854,37 @@ components:
           description: JPEG or PNG up to 20 MB; cropped to a square.
       required:
       - image
+    Bucket:
+      type: object
+      properties:
+        start:
+          type: string
+          format: date
+        minutes:
+          type: integer
+        spent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        creations:
+          type: integer
+      required:
+      - creations
+      - minutes
+      - spent
+      - start
+    BucketEnum:
+      enum:
+      - day
+      - week
+      - month
+      - year
+      type: string
+      description: |-
+        * `day` - day
+        * `week` - week
+        * `month` - month
+        * `year` - year
     DeleteAccountRequest:
       type: object
       properties:
@@ -1825,6 +1916,22 @@ components:
           maxLength: 512
       required:
       - token
+    Favourite:
+      type: object
+      properties:
+        item:
+          $ref: '#/components/schemas/ItemRef'
+        creations:
+          type: integer
+          description: How many creations it was used in.
+        quantity:
+          type: integer
+          nullable: true
+          description: Pieces used; null for tools.
+      required:
+      - creations
+      - item
+      - quantity
     FeedItem:
       type: object
       properties:
@@ -1985,11 +2092,14 @@ components:
         live:
           type: integer
           description: People live right now.
+        stats:
+          $ref: '#/components/schemas/StatsSummary'
       required:
       - creations
       - feed_photos
       - live
       - materials
+      - stats
       - tools
     HomePart:
       type: object
@@ -2703,6 +2813,18 @@ components:
       description: |-
         * `available` - Available
         * `coming_soon` - Coming Soon
+    Money:
+      type: object
+      properties:
+        currency:
+          type: string
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+      required:
+      - currency
+      - total
     Notification:
       type: object
       description: 'Flat on purpose: who did it and what it''s about may both be missing.'
@@ -3298,6 +3420,19 @@ components:
         * `place` - Place
         * `date` - Date
         * `reason` - Reason
+    Shop:
+      type: object
+      properties:
+        place:
+          type: string
+          description: 'Empty: no shop written down.'
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+      required:
+      - place
+      - total
     StartRequest:
       type: object
       properties:
@@ -3339,6 +3474,168 @@ components:
             maxLength: 50
       required:
       - name
+    Stats:
+      type: object
+      description: '`…_before`: the same, in the period as long right before; null
+        for all time.'
+      properties:
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        minutes:
+          type: integer
+          description: Spent in live sessions; a pause counts for at most 30 minutes.
+        minutes_before:
+          type: integer
+          nullable: true
+        sessions:
+          type: integer
+        longest_session:
+          type: integer
+          description: Minutes.
+        currency:
+          type: string
+          description: The one mostly paid in.
+        spent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          description: In `currency`, on materials and tools.
+        spent_before:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          nullable: true
+        spent_other:
+          type: array
+          items:
+            $ref: '#/components/schemas/Money'
+          description: In other currencies.
+        purchases:
+          type: integer
+          description: With a price written down.
+        shops:
+          type: array
+          items:
+            $ref: '#/components/schemas/Shop'
+          description: In `currency`, the most first.
+        cost_per_creation:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          nullable: true
+          description: Average worth of the materials in a creation.
+        creations:
+          type: integer
+        creations_before:
+          type: integer
+          nullable: true
+        likes:
+          type: integer
+          description: From others.
+        materials:
+          type: array
+          items:
+            $ref: '#/components/schemas/Favourite'
+        tools:
+          type: array
+          items:
+            $ref: '#/components/schemas/Favourite'
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/TagCount'
+        active_days:
+          type: integer
+        best_streak:
+          type: integer
+          description: Weeks in a row with something done.
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/ActiveDay'
+        weekdays:
+          type: array
+          items:
+            type: integer
+          description: Active days per weekday, from Monday.
+        hours:
+          type: array
+          items:
+            type: integer
+          description: Active hours per hour of the day, from 0.
+        bucket:
+          $ref: '#/components/schemas/BucketEnum'
+        buckets:
+          type: array
+          items:
+            $ref: '#/components/schemas/Bucket'
+          description: From start to end, none left out.
+        waiting_count:
+          type: integer
+          description: Materials at hand that were never used, whatever the period.
+        waiting:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemRef'
+          description: A few of them, waiting the longest.
+      required:
+      - active_days
+      - best_streak
+      - bucket
+      - buckets
+      - cost_per_creation
+      - creations
+      - creations_before
+      - currency
+      - days
+      - end
+      - hours
+      - likes
+      - longest_session
+      - materials
+      - minutes
+      - minutes_before
+      - purchases
+      - sessions
+      - shops
+      - spent
+      - spent_before
+      - spent_other
+      - start
+      - tags
+      - tools
+      - waiting
+      - waiting_count
+      - weekdays
+    StatsSummary:
+      type: object
+      description: Of all time, for the home page.
+      properties:
+        minutes:
+          type: integer
+        spent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        currency:
+          type: string
+        creations:
+          type: integer
+        favourites:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemRef'
+          description: The materials used the most.
+      required:
+      - creations
+      - currency
+      - favourites
+      - minutes
+      - spent
     StatusEnum:
       enum:
       - active
@@ -3362,6 +3659,16 @@ components:
           type: integer
       required:
       - item_count
+      - name
+    TagCount:
+      type: object
+      properties:
+        name:
+          type: string
+        count:
+          type: integer
+      required:
+      - count
       - name
     TimelineEntry:
       type: object

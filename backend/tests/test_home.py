@@ -45,6 +45,13 @@ def test_home_counts_what_i_have_and_shows_the_newest_photos(ana, budi):
         "creations": {"count": 0, "photos": []},
         "feed_photos": [],
         "live": 0,
+        "stats": {
+            "minutes": 0,
+            "spent": "0.00",
+            "currency": "",
+            "creations": 0,
+            "favourites": [],
+        },
     }
 
     for i in range(4):
@@ -107,4 +114,4 @@ def test_home_takes_the_same_queries_however_much_there_is(ana):
     for i in range(3):
         add(ana, "consumable", f"More {i}")
         take_photo(ana, creation(ana, f"Page {i}"))
-    assert count() == before <= 12
+    assert count() == before <= 20

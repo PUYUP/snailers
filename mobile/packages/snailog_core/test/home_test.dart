@@ -44,6 +44,13 @@ Home homePeek({
   creations: HomePart(count: creations, photos: photos),
   feedPhotos: photos,
   live: live,
+  stats: const StatsSummary(
+    minutes: 580,
+    spent: '2670500.00',
+    currency: 'IDR',
+    creations: 49,
+    favourites: [],
+  ),
 );
 
 Future<void> pumpHome(
@@ -77,6 +84,7 @@ Future<void> pumpHome(
               Routes.tools,
               Routes.live,
               Routes.me,
+              Routes.stats,
             ])
               GoRoute(path: path, builder: (_, _) => Text('page $path')),
             GoRoute(path: '/notifications', builder: (_, _) => const Text('inbox')),
@@ -123,6 +131,8 @@ void main() {
     await pumpHome(tester, journalApp, unreadCount: 3);
     expect(find.text('3'), findsOneWidget);
     expect(find.bySemanticsLabel('Notifications, 3 unread'), findsOneWidget);
+    await tester.ensureVisible(find.text('Notifications'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Notifications'));
     await tester.pumpAndSettle();
     expect(find.text('inbox'), findsOneWidget);
@@ -222,5 +232,14 @@ void main() {
     ).captured;
     expect(modules, isNotEmpty);
     expect(modules.every((m) => m == CollectionItemsListModule.fishing), isTrue);
+  });
+
+  testWidgets('home sums up the stats, and opens them', (tester) async {
+    await pumpHome(tester, journalApp);
+    expect(find.text('9 h 40 min'), findsOneWidget);
+    expect(find.text('IDR 2,670,500'), findsOneWidget);
+    await tester.tap(find.text('My stats'));
+    await tester.pumpAndSettle();
+    expect(find.text('page ${Routes.stats}'), findsOneWidget);
   });
 }
