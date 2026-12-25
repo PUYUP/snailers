@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:camera/camera.dart' show CameraDescription;
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -862,6 +863,8 @@ void main() {
       await pump(tester, api, const LiveSessionPage(sessionId: sessionId));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+      // The clock and signal are readable on the photo.
+      expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.light);
       return tester.getSize(find.byType(LiveMoment));
     }
 

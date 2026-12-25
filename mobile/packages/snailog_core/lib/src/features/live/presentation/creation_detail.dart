@@ -15,10 +15,10 @@ import '../../collection/presentation/collection_widgets.dart' show ItemThumb;
 import '../../collection/presentation/edit_creation_materials.dart' show StickerCard, StickerGrid;
 import '../../collection/presentation/item_photos.dart' show PhotoPrints;
 import '../../collection/presentation/item_steps.dart';
-import '../../collection/presentation/labels.dart';
 import '../../collection/presentation/paper_fields.dart' show PaperLabel;
 import '../../feed/application/feed_providers.dart' show feedItemProvider;
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar, FeedItemMenu, ReactionBar;
+import '../../feed/presentation/used_item.dart';
 
 /// A creation that wasn't made live, for everyone, its maker included: its photos, what
 /// went into it and what the maker wrote, in the steps items are shown in. One made live
@@ -75,7 +75,7 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
   Widget build(BuildContext context) {
     final item = _item;
     final blurred = item.sensitive && !item.mine && !_revealed;
-    final used = _Used.group(item.materials);
+    final used = UsedItem.group(item.materials);
     final tools = used.where((one) => one.kind == KindEnum.durable).length;
     final madeOf = [
       for (final (count, one) in [
@@ -188,7 +188,7 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
     ),
   );
 
-  List<Widget> _materials(BuildContext context, List<_Used> used) {
+  List<Widget> _materials(BuildContext context, List<UsedItem> used) {
     final theme = Theme.of(context);
     final hidden = _item.hiddenMaterials;
     return [
@@ -306,46 +306,5 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
         ),
       ),
     ];
-  }
-}
-
-/// One material or tool, however often it was used.
-class _Used {
-  _Used(FeedMaterial first)
-    : name = first.name,
-      kind = first.kind,
-      thumbnail = first.thumbnail,
-      _uses = [];
-
-  final String name;
-  final KindEnum kind;
-  final String? thumbnail;
-  final List<FeedMaterial> _uses;
-
-  int? get count =>
-      kind == KindEnum.durable ? null : _uses.fold<int>(0, (sum, use) => sum + (use.quantity ?? 1));
-
-  /// "2 × Cat, 1 × Dog"; its kind when there are no designs to tell apart.
-  String get summary {
-    final designs = <String, int>{};
-    for (final use in _uses) {
-      if (use.partName case final part? when part.isNotEmpty) {
-        designs[part] = (designs[part] ?? 0) + (use.quantity ?? 1);
-      }
-    }
-    return designs.isEmpty
-        ? kind.label
-        : designs.entries.map((design) => '${design.value} × ${design.key}').join(', ');
-  }
-
-  static List<_Used> group(List<FeedMaterial> materials) {
-    final used = <Object, _Used>{};
-    for (final material in materials) {
-      used
-          .putIfAbsent((material.name, material.kind, material.shareUrl), () => _Used(material))
-          ._uses
-          .add(material);
-    }
-    return used.values.toList();
   }
 }

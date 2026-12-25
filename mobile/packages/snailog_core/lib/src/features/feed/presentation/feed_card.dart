@@ -10,6 +10,7 @@ import '../../../routing/router.dart';
 import '../../auth/presentation/auth_ui.dart';
 import '../../collection/presentation/collection_widgets.dart';
 import '../application/feed_providers.dart';
+import 'used_item.dart';
 
 /// "now", "5m", "3h", "2d", then the date.
 String timeAgo(BuildContext context, DateTime at) {
@@ -372,7 +373,7 @@ class _MadeWith extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final muted = theme.textTheme.labelSmall;
-    final materials = item.materials;
+    final materials = UsedItem.group(item.materials);
     final shown = materials.take(_few).toList();
     final more = materials.length - shown.length;
     return Column(
@@ -393,7 +394,7 @@ class _MadeWith extends StatelessWidget {
 class _MaterialPrint extends StatelessWidget {
   const _MaterialPrint({required this.material});
 
-  final FeedMaterial material;
+  final UsedItem material;
 
   @override
   Widget build(BuildContext context) {
@@ -419,7 +420,7 @@ class _MaterialPrint extends StatelessWidget {
                   style: theme.textTheme.bodySmall?.copyWith(height: 1.3),
                 ),
               ),
-              if (material.quantity case final quantity?) ...[
+              if (material.count case final quantity?) ...[
                 const SizedBox(width: 6),
                 Text(
                   '$quantity',

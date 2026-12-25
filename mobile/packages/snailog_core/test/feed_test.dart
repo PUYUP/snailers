@@ -58,14 +58,16 @@ void main() {
     final item = FeedItem.fromJson(
       feedItemJson(
         materials: [
-          {
-            'name': 'Gold washi',
-            'kind': 'consumable',
-            'part_name': null,
-            'quantity': 2,
-            'thumbnail': null,
-            'share_url': null,
-          },
+          // Used twice: one print, counted together.
+          for (final _ in [1, 2])
+            {
+              'name': 'Gold washi',
+              'kind': 'consumable',
+              'part_name': null,
+              'quantity': 1,
+              'thumbnail': null,
+              'share_url': null,
+            },
           {
             'name': 'Gel pen',
             'kind': 'durable',

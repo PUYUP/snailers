@@ -1,5 +1,6 @@
 import 'dart:ui' show ImageFilter;
 
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
@@ -166,32 +167,55 @@ class LiveMoment extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     if (entry.image case final url?) {
-      return ColoredBox(
-        color: const Color(0xFF2A231E),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            ImageFiltered(
-              enabled: blurred,
-              imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-              child: Image.network(
-                url,
-                // An upright photo fills the stage, as the viewfinder showed it (cameras
-                // save a taller one); a wide one would lose too much.
-                fit: (entry.aspectRatio ?? 1) <= 0.85 ? BoxFit.cover : BoxFit.contain,
-                errorBuilder: (_, _, _) =>
-                    const Icon(Icons.broken_image_outlined, color: Colors.white54, size: 48),
-              ),
-            ),
-            if (blurred)
-              Center(
-                child: FilledButton.tonal(
-                  style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-                  onPressed: onReveal,
-                  child: const Text('Sensitive · Tap to view'),
+      return AnnotatedRegion<SystemUiOverlayStyle>(
+        // The clock and signal in white, on the shade below: readable on any photo.
+        value: const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
+        ),
+        child: ColoredBox(
+          color: const Color(0xFF2A231E),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              ImageFiltered(
+                enabled: blurred,
+                imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+                child: Image.network(
+                  url,
+                  // An upright photo fills the stage, as the viewfinder showed it (cameras
+                  // save a taller one); a wide one would lose too much.
+                  fit: (entry.aspectRatio ?? 1) <= 0.85 ? BoxFit.cover : BoxFit.contain,
+                  errorBuilder: (_, _, _) =>
+                      const Icon(Icons.broken_image_outlined, color: Colors.white54, size: 48),
                 ),
               ),
-          ],
+              Align(
+                alignment: Alignment.topCenter,
+                child: IgnorePointer(
+                  child: Container(
+                    height: MediaQuery.paddingOf(context).top + 32,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xB3241D18), Color(0x00241D18)],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (blurred)
+                Center(
+                  child: FilledButton.tonal(
+                    style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+                    onPressed: onReveal,
+                    child: const Text('Sensitive · Tap to view'),
+                  ),
+                ),
+            ],
+          ),
         ),
       );
     }
