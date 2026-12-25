@@ -14,11 +14,12 @@ import '../../../ui/washi.dart';
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
 import 'edit_creation_materials.dart';
-import 'item_detail_page.dart' show UsedInSection, showDesignSheet, showPurchaseSheet;
+import 'item_detail_page.dart' show UsedInSection, showDesignSheet;
 import 'item_photos.dart';
 import 'item_steps.dart';
 import 'labels.dart';
 import 'paper_fields.dart';
+import 'receipts.dart';
 import 'savable_page.dart';
 
 /// Where an item is changed, in the steps it was added in. Photos, purchases, designs and a creation's materials are
@@ -183,7 +184,17 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return SavablePage(
-      appBar: _bar(context),
+      appBar: itemBar(
+        context,
+        title: 'Edit ${widget.item.kind.label.toLowerCase()}',
+        actions: [
+          (
+            tip: 'History',
+            icon: Icons.history,
+            onTap: () => context.push(Routes.itemHistory(widget.item.id)),
+          ),
+        ],
+      ),
       edits: Listenable.merge([_name, _notes, _unit, _captions]),
       changes: () => _changes,
       busy: _busy,
@@ -197,7 +208,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
   Widget _stepped(ThemeData theme) {
     final item = widget.item;
     final step = _steps[_at];
-    final note = _labelNote();
+    final note = _creation ? _madeOf() : stockNote(item, _status);
     final (title, body) = switch (step) {
       ItemStep.basics => (
         _creation ? 'What did you make?' : 'What is it?',
@@ -226,15 +237,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
           kind: item.kind,
           string: _steps.length.isEven ? SnailTrail.underLine : 0,
           name: _name.text.trim(),
-          photo: switch (item.photos.firstOrNull) {
-            null => null,
-            final photo => ItemThumb(
-              photoUrl: photo.thumbnail,
-              kind: item.kind,
-              iconSize: 28,
-              radius: 0,
-            ),
-          },
+          photo: coverOf(item),
           tags: _tags,
           note: note,
           stamp: _visibility,
@@ -272,21 +275,9 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
             ),
           ],
         ],
-        _ => _receipts(theme),
+        _ => [Receipts(item: item)],
       },
     );
-  }
-
-  /// How it's doing when that's news, or else how much there is of it.
-  String _labelNote() {
-    final item = widget.item;
-    if (_creation) return _madeOf();
-    if (_status == StatusEnum.wanted) return 'On the wishlist';
-    if (_status != StatusEnum.active) return _status.label;
-    if (item.kind == KindEnum.durable) {
-      return item.timesUsed == 0 ? '' : UsedMaterial.times(item.timesUsed);
-    }
-    return '${item.parts.fold(0, (sum, part) => sum + part.quantity)} left';
   }
 
   /// "3 materials, 1 tool", once all of them are here to be counted.
@@ -307,30 +298,6 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
         if (count > 0) '$count $one${count == 1 ? '' : 's'}',
     ].join(', ');
   }
-
-  List<Widget> _receipts(ThemeData theme) => [
-    for (final lot in widget.item.lots.reversed) ...[
-      _Receipt(
-        lot: lot,
-        item: widget.item,
-        onTap: () => showPurchaseSheet(context, widget.item, lot),
-      ),
-      const SizedBox(height: 24),
-    ],
-    DashedButton(
-      onTap: () => showPurchaseSheet(context, widget.item),
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: widget.item.lots.isEmpty ? 44 : 18),
-        child: const Column(
-          children: [
-            Icon(Icons.receipt_long_outlined, size: 28),
-            SizedBox(height: 8),
-            Text('Add purchase'),
-          ],
-        ),
-      ),
-    ),
-  ];
 
   static const _dots = [AppTheme.butter, AppTheme.lilac, AppTheme.rose, AppTheme.sage];
 
@@ -415,35 +382,6 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     value: _archived,
     onChanged: (value) => setState(() => _archived = value),
   );
-
-  PreferredSizeWidget _bar(BuildContext context) {
-    final round = IconButton.styleFrom(
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
-      fixedSize: const Size.square(44),
-    );
-    final canPop = ModalRoute.canPopOf(context) ?? false;
-    return AppBar(
-      toolbarHeight: 64,
-      leadingWidth: 72,
-      titleSpacing: canPop ? 4 : 20,
-      leading: canPop
-          ? Padding(
-              padding: const EdgeInsets.only(left: 16),
-              child: Center(child: BackButton(style: round)),
-            )
-          : null,
-      title: Text('Edit ${widget.item.kind.label.toLowerCase()}'),
-      actions: [
-        IconButton(
-          tooltip: 'History',
-          style: round,
-          icon: const Icon(Icons.history),
-          onPressed: () => context.push(Routes.itemHistory(widget.item.id)),
-        ),
-        const SizedBox(width: 16),
-      ],
-    );
-  }
 
   Widget _words() => TapedSheet(
     tape: const Color(0xFFA08BE0),
@@ -571,79 +509,4 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     title: Text(title, style: theme.textTheme.titleMedium?.copyWith(fontSize: 16)),
     subtitle: Text(body, style: theme.textTheme.bodySmall),
   );
-}
-
-/// One purchase, as the receipt it came with.
-class _Receipt extends StatelessWidget {
-  const _Receipt({required this.lot, required this.item, required this.onTap});
-
-  final Lot lot;
-  final ItemDetail item;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final price = double.tryParse(lot.unitPrice ?? '');
-    String money(double amount) => formatPrice(amount.toStringAsFixed(2), lot.currency);
-    final units = item.kind.tracksStock
-        ? (item.unit.isEmpty ? '×${lot.units}' : quantityLabel(lot.units, item.unit))
-        : '';
-    Widget row(String left, String right, TextStyle? style) => Row(
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
-      children: [
-        Expanded(child: Text(left, style: style)),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(right, textAlign: TextAlign.right, style: style),
-        ),
-      ],
-    );
-    return ReceiptPaper(
-      onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            lot.place.isEmpty ? 'Purchase' : lot.place,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          if (lot.acquiredOn case final date?)
-            Text(
-              MaterialLocalizations.of(context).formatShortDate(DateTime.parse(date)),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall,
-            ),
-          if (lot.reason.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(
-              lot.reason,
-              textAlign: TextAlign.center,
-              style: AppTheme.handwriting.copyWith(
-                fontSize: 22,
-                color: theme.colorScheme.onSurface,
-              ),
-            ),
-          ],
-          const SizedBox(height: 14),
-          const DashedRule(),
-          const SizedBox(height: 12),
-          if (units.isNotEmpty)
-            row(units, price == null ? '' : '${money(price)} each', theme.textTheme.bodyMedium),
-          if (price == null)
-            Text('No price written down', style: theme.textTheme.bodySmall)
-          else ...[
-            const SizedBox(height: 6),
-            row(
-              'Total',
-              money(price * lot.units),
-              theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
 }

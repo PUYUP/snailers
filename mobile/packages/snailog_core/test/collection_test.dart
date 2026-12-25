@@ -225,6 +225,13 @@ void main() {
     });
   });
 
+  Future<void> open(WidgetTester tester, String step) async {
+    await tester.ensureVisible(find.byTooltip(step));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(step));
+    await tester.pumpAndSettle();
+  }
+
   group('item detail', () {
     testWidgets('a sticker sheet shows stock per design and its purchases', (tester) async {
       final api = emptyCollection();
@@ -265,11 +272,13 @@ void main() {
       expect(find.text('Cat'), findsOneWidget);
       expect(find.text('10'), findsOneWidget);
       // Used in: the creation and how much went into it.
-      await tester.scrollUntilVisible(find.text('Tuesday night'), 200);
+      await open(tester, 'Used in');
+      expect(find.text('Tuesday night'), findsOneWidget);
       expect(find.textContaining('2 × Cat'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('3 sheets · IDR 15,000 each · Toko A'), 200);
-      expect(find.text('3 sheets · IDR 15,000 each · Toko A'), findsOneWidget);
-      expect(find.textContaining('“cute, for my cat journal”'), findsOneWidget);
+      await open(tester, 'Purchase');
+      expect(find.text('Toko A'), findsOneWidget);
+      expect(find.text('IDR 45,000'), findsOneWidget);
+      expect(find.text('cute, for my cat journal'), findsOneWidget);
     });
 
     /// A creation of mine, made with [usages].
@@ -305,13 +314,6 @@ void main() {
       ...detailJson(itemJson(id: journalId, kind: 'creation', name: 'Tuesday night')),
       ...extra,
     };
-
-    Future<void> open(WidgetTester tester, String step) async {
-      await tester.ensureVisible(find.byTooltip(step));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip(step));
-      await tester.pumpAndSettle();
-    }
 
     testWidgets('a material used twice is one card; one use can be taken back', (tester) async {
       final api = creationApi(
@@ -641,6 +643,7 @@ void main() {
       ).thenAnswer((_) async => Photo.fromJson(photoJson(0, caption: 'Shiny')));
 
       await pump(tester, api, const ItemDetailPage(itemId: sheetId));
+      await open(tester, 'Photos');
       expect(find.text('Add caption (tap here)'), findsOneWidget);
       expect(find.byTooltip('Edit photo'), findsOneWidget);
       await tester.enterText(find.byKey(const Key('caption')), 'Shiny');
@@ -926,8 +929,8 @@ void main() {
       expect(find.text('Link only'), findsOneWidget);
       expect(find.widgetWithText(TextButton, 'Copy link'), findsOneWidget);
 
-      final purchase = find.text('3 sheets · IDR 15,000 each · Toko A');
-      await tester.scrollUntilVisible(purchase, 200);
+      await open(tester, 'Purchase');
+      final purchase = find.text('Toko A');
       await tester.ensureVisible(purchase);
       await tester.pumpAndSettle();
       await tester.tap(purchase);

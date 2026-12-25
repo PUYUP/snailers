@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,15 +8,20 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../../../routing/router.dart';
 import '../../auth/presentation/auth_ui.dart';
+import '../../../theme/app_theme.dart';
 import '../../../ui/snail.dart';
+import '../../../ui/snail_trail.dart';
+import '../../../ui/washi.dart';
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
 import 'edit_item_page.dart';
 import 'item_photos.dart';
+import 'item_steps.dart';
 import 'labels.dart';
+import 'paper_fields.dart';
 import 'purchase_fields.dart';
+import 'receipts.dart';
 import 'savable_page.dart';
-import '../../../ui/responsive.dart';
 
 /// Everything about an item of mine, to look at and change. A creation's readers, its
 /// maker included, see `CreationPage`; this is where the maker changes it.
@@ -53,11 +60,25 @@ class _ItemView extends ConsumerStatefulWidget {
 
 class _ItemViewState extends ConsumerState<_ItemView> {
   final _captions = CaptionDrafts();
+  final _scroll = ScrollController();
   bool _busy = false;
+  int _at = 0;
+  bool _forward = true;
+
+  void _goTo(int step) {
+    if (step == _at) return;
+    FocusScope.of(context).unfocus();
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+    setState(() {
+      _forward = step > _at;
+      _at = step;
+    });
+  }
 
   @override
   void dispose() {
     _captions.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -88,24 +109,52 @@ class _ItemViewState extends ConsumerState<_ItemView> {
   @override
   Widget build(BuildContext context) {
     final item = widget.item;
-    final theme = Theme.of(context);
-    final muted = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     final wanted = item.status == StatusEnum.wanted;
-
+    final steps = [
+      ItemStep.overview,
+      if (!wanted) ...[ItemStep.usedIn, ItemStep.purchase],
+      ItemStep.photos,
+    ];
+    // Once bought it has more steps than it had on the wishlist.
+    final at = math.min(_at, steps.length - 1);
+    final tool = item.kind == KindEnum.durable;
+    final (title, body) = switch (steps[at]) {
+      ItemStep.usedIn => ('What did it go into?', 'Tap a creation to open it.'),
+      ItemStep.purchase => (
+        'Where is it from?',
+        item.lots.isEmpty ? 'No purchases recorded yet.' : 'Tap a receipt to change it.',
+      ),
+      ItemStep.photos => ('Its photos', 'The first one is the cover.'),
+      _ => (
+        wanted
+            ? 'Got it yet?'
+            : tool
+            ? 'How often is it used?'
+            : 'How much is left?',
+        item.status == StatusEnum.active && !item.archived
+            ? (tool ? 'Counted from your creations.' : 'Counted from what you bought and used.')
+            : [
+                item.kind.label,
+                if (item.status != StatusEnum.active) item.status.label,
+                if (item.archived) 'Archived',
+              ].join(' · '),
+      ),
+    };
     return SavablePage(
-      appBar: AppBar(
+      appBar: itemBar(
+        context,
+        title: item.kind.label,
         actions: [
-          IconButton(
-            tooltip: 'History',
-            icon: const Icon(Icons.history),
-            onPressed: () => context.push(Routes.itemHistory(item.id)),
+          (
+            tip: 'History',
+            icon: Icons.history,
+            onTap: () => context.push(Routes.itemHistory(item.id)),
           ),
-          IconButton(
-            tooltip: 'Edit details',
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: () => context.push(Routes.editItem(item.id)),
+          (
+            tip: 'Edit details',
+            icon: Icons.edit_outlined,
+            onTap: () => context.push(Routes.editItem(item.id)),
           ),
-          const SizedBox(width: 12),
         ],
       ),
       edits: _captions,
@@ -115,65 +164,119 @@ class _ItemViewState extends ConsumerState<_ItemView> {
       onDiscard: _captions.discard,
       child: RefreshIndicator(
         onRefresh: _refresh,
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: readable(context, const EdgeInsets.fromLTRB(24, 26, 24, saveBarRoom)),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ItemPhotos(item: item, captions: _captions),
-              const SizedBox(height: 28),
-              Text(
-                [
-                  item.kind.label,
-                  if (item.status != StatusEnum.active) item.status.label,
-                  if (item.archived) 'Archived',
-                ].join(' · '),
-                style: theme.textTheme.labelSmall?.copyWith(fontSize: 15),
-              ),
-              const SizedBox(height: 4),
-              Text(item.name, style: theme.textTheme.headlineMedium),
-              if (item.description.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Text(item.description, style: theme.textTheme.bodyLarge),
-              ],
-              if (item.tags.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Text(item.tags.map((t) => '#$t').join('  '), style: muted),
-              ],
-              if (item.shareUrl case final url?) _ShareRow(visibility: item.visibility, url: url),
-              if (wanted) ...[
-                const SizedBox(height: 32),
-                PrimaryButton(
-                  label: 'I bought it',
-                  onPressed: () => _sheet(context, _PurchaseSheet(item: item)),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Record the purchase and it moves from your wishlist to your stock.',
-                  textAlign: TextAlign.center,
-                  style: muted,
-                ),
-              ],
-              if (item.kind == KindEnum.consumable && !wanted) _Stock(item: item),
-              if (item.kind == KindEnum.durable) ...[
-                const SectionHeader('Use'),
-                Text(
-                  item.timesUsed == 1 ? 'Used once' : 'Used ${item.timesUsed} times',
-                  style: theme.textTheme.titleMedium,
-                ),
-              ],
-              if (!wanted) UsedInSection(item: item),
-              if (!wanted) _Purchases(item: item),
-            ],
+        child: StepBody(
+          steps: steps,
+          current: at,
+          forward: _forward,
+          anyOrder: true,
+          onGoTo: _goTo,
+          onNext: at == steps.length - 1 ? null : () => _goTo(at + 1),
+          controller: _scroll,
+          bottom: saveBarRoom,
+          label: HangingLabel(
+            kind: item.kind,
+            string: SnailTrail.underLine,
+            name: item.name,
+            photo: coverOf(item),
+            tags: item.tags,
+            note: stockNote(item, item.status),
+            stamp: item.visibility,
+            kick: Object.hash(at, item.status, item.photos.length, item.lots.length),
+            photoLabel: 'Photos',
+            onPhoto: () => _goTo(steps.indexOf(ItemStep.photos)),
           ),
+          title: title,
+          body: body,
+          children: switch (steps[at]) {
+            ItemStep.usedIn => [UsedInSection(item: item, titled: false)],
+            ItemStep.purchase => [Receipts(item: item)],
+            ItemStep.photos => [ItemPhotos(item: item, captions: _captions)],
+            _ => _overview(context, wanted: wanted, tool: tool),
+          },
         ),
       ),
     );
   }
+
+  List<Widget> _overview(BuildContext context, {required bool wanted, required bool tool}) {
+    final theme = Theme.of(context);
+    final item = widget.item;
+    return [
+      if (wanted)
+        TapedSheet(
+          tape: const Color(0xFFF5B63F),
+          pattern: WashiPattern.zigzag,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Record the purchase and it moves from your wishlist to your stock.',
+                style: theme.textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 18),
+              PrimaryButton(
+                label: 'I bought it',
+                onPressed: () => _sheet(context, _PurchaseSheet(item: item)),
+              ),
+            ],
+          ),
+        )
+      else if (tool)
+        TapedSheet(
+          tape: const Color(0xFF6FAFB8),
+          pattern: WashiPattern.stripes,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                '${item.timesUsed}',
+                style: theme.textTheme.displaySmall?.copyWith(
+                  fontSize: 46,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  item.timesUsed == 1 ? 'time so far' : 'times so far',
+                  style: theme.textTheme.titleMedium,
+                ),
+              ),
+            ],
+          ),
+        )
+      else
+        _Stock(item: item),
+      if (item.description.isNotEmpty) ...[
+        const SizedBox(height: 40),
+        TapedSheet(
+          tape: const Color(0xFFA08BE0),
+          pattern: WashiPattern.dots,
+          tapeAt: Alignment.topRight,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const PaperLabel('Notes'),
+              const SizedBox(height: 4),
+              Text(item.description, style: theme.textTheme.bodyLarge),
+            ],
+          ),
+        ),
+      ],
+      if (item.shareUrl case final url?) ...[
+        const SizedBox(height: 40),
+        TapedSheet(
+          tape: const Color(0xFF8DB36B),
+          pattern: WashiPattern.gingham,
+          child: _ShareRow(visibility: item.visibility, url: url),
+        ),
+      ],
+    ];
+  }
 }
 
-/// "Public · Copy link" under the title of a shared item.
+/// "Public", what that means, and its link.
 class _ShareRow extends StatelessWidget {
   const _ShareRow({required this.visibility, required this.url});
 
@@ -183,33 +286,54 @@ class _ShareRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: 16),
-      child: Row(
-        children: [
-          Icon(Icons.link, size: 18, color: theme.colorScheme.onSurfaceVariant),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              visibility.label,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(visibility.label, style: theme.textTheme.titleMedium),
+              Text(visibility.explanation, style: theme.textTheme.bodySmall),
+            ],
           ),
-          TextButton(
-            onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: url));
-              if (!context.mounted) return;
-              ScaffoldMessenger.of(context)
-                  .showSnackBar(const SnackBar(content: Text('Link copied')));
-            },
-            child: const Text('Copy link'),
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(width: 12),
+        _PeachButton(
+          icon: Icons.copy_rounded,
+          label: 'Copy link',
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: url));
+            if (!context.mounted) return;
+            ScaffoldMessenger.of(context)
+                .showSnackBar(const SnackBar(content: Text('Link copied')));
+          },
+        ),
+      ],
     );
   }
+}
+
+class _PeachButton extends StatelessWidget {
+  const _PeachButton({required this.icon, required this.label, required this.onPressed});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => TextButton.icon(
+    onPressed: onPressed,
+    style: TextButton.styleFrom(
+      backgroundColor: AppTheme.peach,
+      foregroundColor: AppTheme.ink,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      minimumSize: const Size(0, 44),
+      shape: const StadiumBorder(),
+      textStyle: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+    ),
+    icon: Icon(icon, size: 17),
+    label: Text(label),
+  );
 }
 
 // ----------------------------------------------------------------------------- stock ----
@@ -238,55 +362,81 @@ class _Stock extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final single = item.parts.length == 1 && item.parts.first.isDefault;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SectionHeader(
-          _left(),
-          action: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextButton(
-                onPressed: () => _sheet(context, _DesignSheet(item: item)),
-                child: const Text('+ Design'),
-              ),
-              TextButton(
-                onPressed: () => _sheet(context, _AdjustSheet(item: item)),
-                child: const Text('Correct'),
-              ),
-            ],
+    const dots = [AppTheme.butter, AppTheme.lilac, AppTheme.rose, AppTheme.sage];
+    return TapedSheet(
+      tape: const Color(0xFFF2937E),
+      pattern: WashiPattern.stripes,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            _left(),
+            style: theme.textTheme.titleLarge?.copyWith(fontSize: 24, fontWeight: FontWeight.w800),
           ),
-        ),
-        if (_bought case final bought when bought > 0)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: StockMeter(used: 1 - _remaining / bought),
-          ),
-        if (!single)
-          for (final part in item.parts)
-            InkWell(
-              onTap: () => _sheet(context, _DesignSheet(item: item, part: part)),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Row(
-                  children: [
-                    Expanded(child: Text(part.name, style: theme.textTheme.bodyLarge)),
-                    if (part.perUnit > 1)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 16),
+          if (_bought case final bought when bought > 0) StockMeter(used: 1 - _remaining / bought),
+          const SizedBox(height: 8),
+          if (!single)
+            for (final (index, part) in item.parts.indexed)
+              InkWell(
+                onTap: () => _sheet(context, _DesignSheet(item: item, part: part)),
+                borderRadius: BorderRadius.circular(12),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 7),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(part.name, style: theme.textTheme.titleMedium),
+                            if (part.perUnit > 1)
+                              Text(
+                                '${part.perUnit} per ${item.unit.isEmpty ? 'unit' : item.unit}',
+                                style: theme.textTheme.bodySmall,
+                              ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Container(
+                        constraints: const BoxConstraints(minWidth: 48),
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: dots[index % dots.length],
+                          borderRadius: BorderRadius.circular(20),
+                        ),
                         child: Text(
-                          '${part.perUnit} per ${item.unit.isEmpty ? 'unit' : item.unit}',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
+                          '${part.quantity}',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: AppTheme.ink,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                       ),
-                    Text('${part.quantity}', style: theme.textTheme.titleMedium),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-      ],
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            children: [
+              _PeachButton(
+                icon: Icons.add_rounded,
+                label: 'Add design',
+                onPressed: () => _sheet(context, _DesignSheet(item: item)),
+              ),
+              _PeachButton(
+                icon: Icons.tune_rounded,
+                label: 'Correct',
+                onPressed: () => _sheet(context, _AdjustSheet(item: item)),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -497,9 +647,12 @@ class _AdjustSheetState extends ConsumerState<_AdjustSheet> {
 
 /// The creations an item went into.
 class UsedInSection extends ConsumerWidget {
-  const UsedInSection({required this.item, super.key});
+  const UsedInSection({required this.item, this.titled = true, super.key});
 
   final ItemDetail item;
+
+  /// Under its own heading, or on a page about nothing else.
+  final bool titled;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -512,7 +665,7 @@ class UsedInSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionHeader('Used in'),
+        if (titled) const SectionHeader('Used in'),
         AsyncSection(
           value: usages,
           onRetry: () => ref.invalidate(provider),
@@ -547,8 +700,13 @@ class _UsageList extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final usage in page.items)
-          _UsageRow(usage: usage, other: other(usage), onUndo: () => _undo(context, ref, usage)),
+        for (final (index, usage) in page.items.indexed)
+          _UsageCard(
+            usage: usage,
+            other: other(usage),
+            tilt: index.isEven ? -0.04 : 0.04,
+            onUndo: () => _undo(context, ref, usage),
+          ),
         if (page.hasMore)
           Align(
             alignment: Alignment.centerLeft,
@@ -627,56 +785,83 @@ class _UndoDialogState extends State<_UndoDialog> {
   }
 }
 
-class _UsageRow extends StatelessWidget {
-  const _UsageRow({required this.usage, required this.other, required this.onUndo});
+class _UsageCard extends StatelessWidget {
+  const _UsageCard({
+    required this.usage,
+    required this.other,
+    required this.tilt,
+    required this.onUndo,
+  });
 
   final Usage usage;
   final ItemRef other;
+  final double tilt;
   final VoidCallback onUndo;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final undone = usage.reversedAt != null;
     final amount = usageAmount(usage);
     final date = MaterialLocalizations.of(context).formatMediumDate(usage.occurredAt.toLocal());
-    final style = TextStyle(
-      decoration: undone ? TextDecoration.lineThrough : null,
-      decorationColor: theme.colorScheme.outline,
-    );
-    return InkWell(
-      onTap: () => context.push(Routes.item(other.id)),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: DecoratedBox(
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), boxShadow: paperShadow),
+        child: Material(
+          color: colors.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(18),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => context.push(Routes.item(other.id)),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 14, 8, 14),
+              child: Row(
                 children: [
-                  Text(other.name, style: theme.textTheme.bodyLarge?.merge(style)),
-                  const SizedBox(height: 2),
-                  Text(
-                    [
-                      if (amount.isNotEmpty) amount,
-                      date,
-                      if (undone) 'taken back',
-                      if (usage.note.isNotEmpty) usage.note,
-                    ].join(' · '),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                  Transform.rotate(
+                    angle: tilt,
+                    child: SizedBox.square(
+                      dimension: 66,
+                      child: ItemThumb(photoUrl: other.thumbnail, kind: other.kind, iconSize: 26),
                     ),
                   ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          other.name,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: undone ? colors.onSurfaceVariant : null,
+                            decoration: undone ? TextDecoration.lineThrough : null,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          [
+                            if (amount.isNotEmpty) amount,
+                            date,
+                            if (undone) 'taken back',
+                            if (usage.note.isNotEmpty) usage.note,
+                          ].join(' · '),
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (!undone)
+                    IconButton(
+                      tooltip: 'Take back',
+                      icon: const Icon(Icons.undo_rounded, size: 20),
+                      onPressed: onUndo,
+                    ),
                 ],
               ),
             ),
-            if (!undone)
-              IconButton(
-                tooltip: 'Take back',
-                icon: const Icon(Icons.undo, size: 18),
-                onPressed: onUndo,
-              ),
-          ],
+          ),
         ),
       ),
     );
@@ -684,53 +869,6 @@ class _UsageRow extends StatelessWidget {
 }
 
 // ------------------------------------------------------------------------- purchases ----
-
-class _Purchases extends ConsumerWidget {
-  const _Purchases({required this.item});
-
-  final ItemDetail item;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SectionHeader(
-          'Bought',
-          action: TextButton(
-            onPressed: () => _sheet(context, _PurchaseSheet(item: item)),
-            child: const Text('+ Add purchase'),
-          ),
-        ),
-        if (item.lots.isEmpty) const _Muted('No purchases recorded.'),
-        for (final lot in item.lots.reversed)
-          InkWell(
-            onTap: () => _sheet(context, _PurchaseSheet(item: item, lot: lot)),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(lotSummary(lot, item.unit), style: theme.textTheme.bodyLarge),
-                  const SizedBox(height: 2),
-                  Text(
-                    [
-                      if (lot.acquiredOn case final date?)
-                        MaterialLocalizations.of(context).formatMediumDate(DateTime.parse(date)),
-                      if (lot.reason.isNotEmpty) '“${lot.reason}”',
-                    ].join(' · '),
-                    style: muted,
-                  ),
-                ],
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
 
 /// Record a purchase, or edit one ([lot]): its units can't change, only the details.
 class _PurchaseSheet extends ConsumerStatefulWidget {

@@ -8,13 +8,17 @@ import '../../../theme/app_theme.dart';
 import '../../../ui/responsive.dart';
 import '../../../ui/snail_trail.dart';
 import '../../../ui/washi.dart';
+import 'collection_widgets.dart';
+import 'edit_creation_materials.dart' show UsedMaterial;
 import 'labels.dart';
 
 double _turn(double degrees) => degrees * math.pi / 180;
 
-/// What an item is filled in by, adding it or changing it.
+/// The pages of an item: adding it, looking at it or changing it.
 enum ItemStep {
+  overview('Overview', Icons.sell_outlined),
   basics('Basics', Icons.edit_outlined),
+  usedIn('Used in', Icons.auto_stories_outlined),
   purchase('Purchase', Icons.shopping_bag_outlined),
   materials('Materials', Icons.interests_outlined),
   photos('Photos', Icons.photo_camera_outlined),
@@ -25,6 +29,60 @@ enum ItemStep {
   final String label;
   final IconData icon;
 }
+
+/// The bar over an item: round buttons on the paper.
+PreferredSizeWidget itemBar(
+  BuildContext context, {
+  required String title,
+  required List<({String tip, IconData icon, VoidCallback onTap})> actions,
+}) {
+  final round = IconButton.styleFrom(
+    backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
+    fixedSize: const Size.square(44),
+  );
+  final canPop = ModalRoute.canPopOf(context) ?? false;
+  return AppBar(
+    toolbarHeight: 64,
+    leadingWidth: 72,
+    titleSpacing: canPop ? 4 : 20,
+    leading: canPop
+        ? Padding(
+            padding: const EdgeInsets.only(left: 16),
+            child: Center(child: BackButton(style: round)),
+          )
+        : null,
+    title: Text(title),
+    actions: [
+      for (final action in actions) ...[
+        IconButton(
+          tooltip: action.tip,
+          style: round,
+          icon: Icon(action.icon),
+          onPressed: action.onTap,
+        ),
+        const SizedBox(width: 8),
+      ],
+      const SizedBox(width: 8),
+    ],
+  );
+}
+
+/// What the label of a material or tool says: how it's doing when that's news, or else how
+/// much there is of it.
+String stockNote(ItemDetail item, StatusEnum status) {
+  if (status == StatusEnum.wanted) return 'On the wishlist';
+  if (status != StatusEnum.active) return status.label;
+  if (item.kind == KindEnum.durable) {
+    return item.timesUsed == 0 ? '' : UsedMaterial.times(item.timesUsed);
+  }
+  return '${item.parts.fold(0, (sum, part) => sum + part.quantity)} left';
+}
+
+/// The cover, for on the label.
+Widget? coverOf(ItemDetail item) => switch (item.photos.firstOrNull) {
+  null => null,
+  final photo => ItemThumb(photoUrl: photo.thumbnail, kind: item.kind, radius: 0),
+};
 
 /// The trail, the hanging [label] and the page of the [current] step, which slides in from
 /// the side it lies on.

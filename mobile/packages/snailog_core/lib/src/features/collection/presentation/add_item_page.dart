@@ -68,13 +68,10 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
   VisibilityEnum _visibility = VisibilityEnum.private;
 
   late final _steps = [
-    for (final step in ItemStep.values)
-      if (switch (step) {
-        ItemStep.purchase => !_creation && !widget.wishlist,
-        ItemStep.materials => _creation,
-        _ => true,
-      })
-        step,
+    ItemStep.basics,
+    if (_creation) ItemStep.materials else if (!widget.wishlist) ItemStep.purchase,
+    ItemStep.photos,
+    ItemStep.sharing,
   ];
   int _at = 0;
 
@@ -339,7 +336,7 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
         'Optional. Materials are taken from your stock.',
       ),
       ItemStep.photos => ('Add photos', 'Optional. The first one becomes the cover.'),
-      ItemStep.sharing => ('Who can see it?', 'You can change this any time.'),
+      _ => ('Who can see it?', 'You can change this any time.'),
     };
     return StepBody(
       steps: _steps,
@@ -381,7 +378,7 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
         ],
         ItemStep.materials => _madeWith(theme),
         ItemStep.photos => [_prints()],
-        ItemStep.sharing => [
+        _ => [
           TapedSheet(
             tape: const Color(0xFF8DB36B),
             pattern: WashiPattern.gingham,
