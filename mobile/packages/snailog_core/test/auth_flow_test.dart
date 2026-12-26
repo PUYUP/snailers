@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:snailog_core/src/app.dart';
@@ -37,6 +38,13 @@ class _Google implements GoogleAccounts {
 }
 
 void main() {
+  test('Google refusing is not the same as changing one’s mind', () {
+    GoogleSignInException canceled(String? why) =>
+        GoogleSignInException(code: GoogleSignInExceptionCode.canceled, description: why);
+    expect(GoogleAccounts.changedTheirMind(canceled(null)), isTrue);
+    expect(GoogleAccounts.changedTheirMind(canceled('[16] Account reauth failed.')), isFalse);
+  });
+
   late _MockAuthRepository repository;
 
   Future<void> pumpApp(WidgetTester tester, {_Google? google}) async {

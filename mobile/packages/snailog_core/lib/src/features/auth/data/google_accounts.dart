@@ -25,12 +25,18 @@ class GoogleAccounts {
     try {
       return (await GoogleSignIn.instance.authenticate()).authentication.idToken;
     } on GoogleSignInException catch (error) {
-      // Android says "canceled" too when the app's signing key isn't known to Google.
       debugPrint('Google sign-in: ${error.code.name} ${error.description ?? ''}');
-      if (error.code == GoogleSignInExceptionCode.canceled) return null;
+      if (changedTheirMind(error)) return null;
       rethrow;
     }
   }
+
+  /// Android says "canceled" too when Google refuses after they picked an account, for
+  /// example because it doesn't know the app's signing key; that isn't for us to hide.
+  @visibleForTesting
+  static bool changedTheirMind(GoogleSignInException error) =>
+      error.code == GoogleSignInExceptionCode.canceled &&
+      !(error.description ?? '').contains('reauth failed');
 
   /// So that the next time asks which account again.
   Future<void> forget() async {
