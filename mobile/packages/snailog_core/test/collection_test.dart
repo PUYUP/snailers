@@ -152,6 +152,12 @@ void main() {
             extra: {'times_used': 13},
           ),
           itemJson(id: journalId, kind: 'creation', name: 'Tuesday night'),
+          itemJson(
+            id: 'x8',
+            kind: 'creation',
+            name: 'Night sky',
+            extra: {'live_session_id': '01900000-0000-7000-8000-0000000000d9'},
+          ),
           itemJson(id: 'x9', name: 'Fountain ink', status: 'wanted'),
         ],
       );
@@ -161,7 +167,8 @@ void main() {
       Finder onCard(String text) =>
           find.descendant(of: find.byType(ItemCard), matching: find.text(text));
       expect(onCard('Used up'), findsOneWidget);
-      expect(onCard('Creation'), findsOneWidget);
+      expect(onCard('Creation'), findsNWidgets(2));
+      expect(onCard('Made live'), findsOneWidget);
       // How often in all; not on a creation, nor on what's only wished for.
       expect(onCard('Used 13×'), findsOneWidget);
       expect(onCard('Not used yet'), findsOneWidget);

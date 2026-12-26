@@ -27,6 +27,7 @@ import 'package:snailog_core/src/features/live/presentation/live_session_page.da
 import 'package:snailog_core/src/features/live/presentation/live_stage.dart';
 import 'package:snailog_core/src/features/live/presentation/live_timeline.dart';
 import 'package:snailog_core/src/features/live/presentation/stage_layout.dart';
+import 'package:snailog_core/src/features/live/presentation/live_card.dart';
 import 'package:snailog_core/src/features/live/presentation/live_tab.dart';
 import 'package:snailog_core/src/features/live/presentation/live_video_page.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
@@ -48,6 +49,7 @@ Map<String, Object?> sessionJson({
   bool live = true,
   String status = 'gluing washi',
   List<Map<String, Object?>> timeline = const [],
+  List<String> photos = const [],
 }) => {
   'id': sessionId,
   'author': {'handle': 'budi', 'name': 'Budi', 'avatar': null},
@@ -63,6 +65,8 @@ Map<String, Object?> sessionJson({
   'watching': 3,
   'mine': mine,
   'cover': null,
+  'photos': photos,
+  'material_photos': <String>[],
   'materials_used': timeline.where((e) => e['kind'] == 'material').length,
   'timeline': timeline,
 };
@@ -235,6 +239,34 @@ void main() {
     expect(find.textContaining('@budi'), findsOneWidget);
     expect(find.text('“gluing washi”'), findsOneWidget);
     expect(find.text('Start'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Tuesday page by @budi, live for 23 m, 3 watching, gluing washi'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a card in Live goes through the photos of the session, unless motion is off', (
+    tester,
+  ) async {
+    int? shown() => tester.widget<LiveSlides>(find.byType(LiveSlides)).current;
+    final api = fakeLive(
+      now: [
+        sessionJson(photos: ['https://x.test/1.jpg', 'https://x.test/2.jpg']),
+      ],
+    );
+    await pump(tester, api, const LiveTab());
+    expect(shown(), 1); // the latest first
+    await tester.pump(const Duration(milliseconds: 2650));
+    await tester.pump(const Duration(milliseconds: 2650));
+    expect(shown(), 0);
+    await tester.pump(const Duration(milliseconds: 2650));
+    expect(shown(), 1);
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+      disableAnimations: true,
+    );
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pump(const Duration(seconds: 12));
+    expect(shown(), 1);
   });
 
   testWidgets('Start asks what you are making, then opens the session', (tester) async {

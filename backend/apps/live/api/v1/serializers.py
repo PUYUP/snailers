@@ -32,7 +32,14 @@ class LiveSessionSerializer(serializers.Serializer[Any]):
     )
     mine = serializers.SerializerMethodField()
     cover = serializers.SerializerMethodField(help_text="Latest timeline photo, signed; or null.")
+    photos = serializers.SerializerMethodField(
+        help_text="The latest timeline photos (at most 5), oldest first: signed thumbnail URLs."
+    )
     materials_used = serializers.SerializerMethodField()
+    material_photos = serializers.SerializerMethodField(
+        help_text="Of the materials and tools used last (at most 4), those the viewer may see: "
+        "signed thumbnail URLs."
+    )
 
     def get_watching(self, session: LiveSession) -> int:
         return realtime.watchers(session.pk) if session.is_live else 0
@@ -47,6 +54,26 @@ class LiveSessionSerializer(serializers.Serializer[Any]):
         if not photos:
             return None
         return signed_url(photos[-1].thumbnail or photos[-1].image, self.context.get("request"))
+
+    @extend_schema_field(serializers.ListField(child=serializers.URLField()))
+    def get_photos(self, session: LiveSession) -> list[str | None]:
+        request = self.context.get("request")
+        photos = [update for update in session.updates.all() if update.image]
+        return [signed_url(photo.thumbnail or photo.image, request) for photo in photos[-5:]]
+
+    @extend_schema_field(serializers.ListField(child=serializers.URLField()))
+    def get_material_photos(self, session: LiveSession) -> list[str]:
+        mine = self.get_mine(session)
+        latest = sorted(_session_usages(session), key=lambda usage: usage.occurred_at, reverse=True)
+        # Each once, however often it was used.
+        materials = {
+            usage.material_id: usage.material
+            for usage in latest
+            if mine or is_shared(usage.material)
+        }
+        request = self.context.get("request")
+        photos = (_thumbnail(material, request) for material in materials.values())
+        return [photo for photo in photos if photo][:4]
 
     def get_materials_used(self, session: LiveSession) -> int:
         return len(_session_usages(session))

@@ -2471,6 +2471,11 @@ components:
         times_used:
           type: integer
           description: Usages in creations, not counting undone.
+        live_session_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: The live session this creation was made in; null if it wasn't.
         share_url:
           type: string
           format: uri
@@ -2492,6 +2497,7 @@ components:
       - description
       - id
       - kind
+      - live_session_id
       - module
       - name
       - parts
@@ -2661,6 +2667,11 @@ components:
         times_used:
           type: integer
           description: Usages in creations, not counting undone.
+        live_session_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: The live session this creation was made in; null if it wasn't.
         share_url:
           type: string
           format: uri
@@ -2689,11 +2700,6 @@ components:
           type: integer
           description: Minutes measured in its live session, once that ended; else
             0.
-        live_session_id:
-          type: string
-          format: uuid
-          nullable: true
-          description: The live session this creation was made in; null if it wasn't.
       required:
       - archived
       - buy_again
@@ -2867,8 +2873,22 @@ components:
           format: uri
           nullable: true
           description: Latest timeline photo, signed; or null.
+        photos:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: 'The latest timeline photos (at most 5), oldest first: signed
+            thumbnail URLs.'
         materials_used:
           type: integer
+        material_photos:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: 'Of the materials and tools used last (at most 4), those the
+            viewer may see: signed thumbnail URLs.'
       required:
       - author
       - cover
@@ -2877,10 +2897,12 @@ components:
       - finished
       - id
       - is_live
+      - material_photos
       - materials_used
       - mine
       - module
       - name
+      - photos
       - sensitive
       - started_at
       - status
@@ -2927,8 +2949,22 @@ components:
           format: uri
           nullable: true
           description: Latest timeline photo, signed; or null.
+        photos:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: 'The latest timeline photos (at most 5), oldest first: signed
+            thumbnail URLs.'
         materials_used:
           type: integer
+        material_photos:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: 'Of the materials and tools used last (at most 4), those the
+            viewer may see: signed thumbnail URLs.'
         timeline:
           type: array
           items:
@@ -2942,10 +2978,12 @@ components:
       - finished
       - id
       - is_live
+      - material_photos
       - materials_used
       - mine
       - module
       - name
+      - photos
       - sensitive
       - started_at
       - status

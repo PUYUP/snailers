@@ -11,8 +11,8 @@ import '../../../ui/tab_header.dart';
 import '../../auth/presentation/auth_ui.dart';
 import '../../collection/presentation/collection_widgets.dart';
 import '../../collection/presentation/labels.dart';
-import '../../feed/presentation/feed_card.dart' show AuthorAvatar, timeAgo;
 import '../application/live_providers.dart';
+import 'live_card.dart';
 import '../../modules/presentation/module_scope.dart';
 import '../../notifications/presentation/notifications_page.dart' show NotificationsBell;
 import '../../../ui/responsive.dart';
@@ -97,11 +97,15 @@ class _LiveTabState extends ConsumerState<LiveTab> {
                   ],
                   AsyncData(:final value) => [
                     SliverPadding(
-                      padding: readable(context, const EdgeInsets.fromLTRB(24, 8, 24, 96)),
+                      padding: readable(context, const EdgeInsets.fromLTRB(24, 12, 24, 110)),
                       sliver: SliverList.separated(
                         itemCount: value.length,
-                        separatorBuilder: (_, _) => const Divider(),
-                        itemBuilder: (context, index) => LiveTile(session: value[index]),
+                        separatorBuilder: (_, _) => const SizedBox(height: 26),
+                        itemBuilder: (context, index) => LiveCard(
+                          key: ValueKey(value[index].id),
+                          session: value[index],
+                          index: index,
+                        ),
                       ),
                     ),
                   ],
@@ -119,103 +123,6 @@ class _LiveTabState extends ConsumerState<LiveTab> {
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Red dot + "LIVE", for sessions still going.
-class LiveDot extends StatelessWidget {
-  const LiveDot({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final red = Theme.of(context).colorScheme.error;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 7,
-          height: 7,
-          decoration: BoxDecoration(color: red, shape: BoxShape.circle),
-        ),
-        const SizedBox(width: 6),
-        Text(
-          'LIVE',
-          style: TextStyle(color: red, fontSize: 13, fontWeight: FontWeight.w800),
-        ),
-      ],
-    );
-  }
-}
-
-class LiveTile extends StatelessWidget {
-  const LiveTile({required this.session, super.key});
-
-  final LiveSession session;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
-    final when = session.isLive
-        ? duration(DateTime.now().difference(session.startedAt))
-        : 'ended ${timeAgo(context, session.endedAt ?? session.startedAt)} ago';
-    return InkWell(
-      onTap: () => context.push(Routes.liveSession(session.id)),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Row(
-          children: [
-            SizedBox.square(
-              dimension: 64,
-              child: session.cover == null || session.sensitive
-                  ? ItemThumb(photoUrl: null, kind: KindEnum.creation, iconSize: 22)
-                  : ItemThumb(photoUrl: session.cover, kind: KindEnum.creation),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (session.isLive) ...[const LiveDot(), const SizedBox(height: 4)],
-                  Text(session.name, style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 2),
-                  Row(
-                    children: [
-                      AuthorAvatar(name: session.author.name, url: session.author.avatar, size: 18),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          [
-                            session.author.handle == null
-                                ? session.author.name
-                                : '@${session.author.handle}',
-                            when,
-                            if (session.materialsUsed > 0) '${session.materialsUsed} used',
-                          ].join(' · '),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: muted,
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (session.status.isNotEmpty && session.isLive) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      '“${session.status}”',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleLarge?.copyWith(fontSize: 20),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right, size: 20),
-          ],
         ),
       ),
     );

@@ -67,6 +67,9 @@ class ItemDetail {
     /// Usages in creations, not counting undone.
     required this.timesUsed,
 
+    /// The live session this creation was made in; null if it wasn't.
+    required this.liveSessionId,
+
     /// Public page for unlisted/public items; null while private.
     required this.shareUrl,
     required this.createdAt,
@@ -79,9 +82,6 @@ class ItemDetail {
 
     /// Minutes measured in its live session, once that ended; else 0.
     required this.liveMinutes,
-
-    /// The live session this creation was made in; null if it wasn't.
-    required this.liveSessionId,
     this.additionalProperties = const {},
   });
 
@@ -98,11 +98,11 @@ class ItemDetail {
     if (!json.containsKey("days_left")) {
       throw ArgumentError("Missing required property: days_left");
     }
-    if (!json.containsKey("share_url")) {
-      throw ArgumentError("Missing required property: share_url");
-    }
     if (!json.containsKey("live_session_id")) {
       throw ArgumentError("Missing required property: live_session_id");
+    }
+    if (!json.containsKey("share_url")) {
+      throw ArgumentError("Missing required property: share_url");
     }
     return ItemDetail(
       id: json["id"] as String,
@@ -130,6 +130,7 @@ class ItemDetail {
       buyAgain: json["buy_again"] as bool,
       daysLeft: json["days_left"] as int?,
       timesUsed: json["times_used"] as int,
+      liveSessionId: json["live_session_id"] as String?,
       shareUrl: json["share_url"] as String?,
       createdAt: DateTime.parse(json["created_at"] as String).toUtc(),
       updatedAt: DateTime.parse(json["updated_at"] as String).toUtc(),
@@ -141,7 +142,6 @@ class ItemDetail {
           .toList(),
       minutesSpent: json["minutes_spent"] as int,
       liveMinutes: json["live_minutes"] as int,
-      liveSessionId: json["live_session_id"] as String?,
       additionalProperties: {
         for (final entry in json.entries)
           if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -211,6 +211,9 @@ class ItemDetail {
   /// Usages in creations, not counting undone.
   final int timesUsed;
 
+  /// The live session this creation was made in; null if it wasn't.
+  final String? liveSessionId;
+
   /// Public page for unlisted/public items; null while private.
   final String? shareUrl;
 
@@ -227,9 +230,6 @@ class ItemDetail {
 
   /// Minutes measured in its live session, once that ended; else 0.
   final int liveMinutes;
-
-  /// The live session this creation was made in; null if it wasn't.
-  final String? liveSessionId;
 
   static const _knownKeys = <String>{
     "id",
@@ -251,6 +251,7 @@ class ItemDetail {
     "buy_again",
     "days_left",
     "times_used",
+    "live_session_id",
     "share_url",
     "created_at",
     "updated_at",
@@ -258,7 +259,6 @@ class ItemDetail {
     "photos",
     "minutes_spent",
     "live_minutes",
-    "live_session_id",
   };
 
   final Map<String, Object?> additionalProperties;
@@ -285,6 +285,7 @@ class ItemDetail {
     "buy_again": this.buyAgain,
     "days_left": this.daysLeft,
     "times_used": this.timesUsed,
+    "live_session_id": this.liveSessionId,
     "share_url": this.shareUrl,
     "created_at": this.createdAt.toUtc().toIso8601String(),
     "updated_at": this.updatedAt.toUtc().toIso8601String(),
@@ -292,6 +293,5 @@ class ItemDetail {
     "photos": this.photos.map((item) => item.toJson()).toList(),
     "minutes_spent": this.minutesSpent,
     "live_minutes": this.liveMinutes,
-    "live_session_id": this.liveSessionId,
   };
 }

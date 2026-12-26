@@ -33,7 +33,13 @@ class LiveSession {
 
     /// Latest timeline photo, signed; or null.
     required this.cover,
+
+    /// The latest timeline photos (at most 5), oldest first: signed thumbnail URLs.
+    required this.photos,
     required this.materialsUsed,
+
+    /// Of the materials and tools used last (at most 4), those the viewer may see: signed thumbnail URLs.
+    required this.materialPhotos,
     this.additionalProperties = const {},
   });
 
@@ -59,7 +65,11 @@ class LiveSession {
       watching: json["watching"] as int,
       mine: json["mine"] as bool,
       cover: json["cover"] as String?,
+      photos: (json["photos"] as List<Object?>).map((item) => item as String).toList(),
       materialsUsed: json["materials_used"] as int,
+      materialPhotos: (json["material_photos"] as List<Object?>)
+          .map((item) => item as String)
+          .toList(),
       additionalProperties: {
         for (final entry in json.entries)
           if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -104,7 +114,13 @@ class LiveSession {
   /// Latest timeline photo, signed; or null.
   final String? cover;
 
+  /// The latest timeline photos (at most 5), oldest first: signed thumbnail URLs.
+  final List<String> photos;
+
   final int materialsUsed;
+
+  /// Of the materials and tools used last (at most 4), those the viewer may see: signed thumbnail URLs.
+  final List<String> materialPhotos;
 
   static const _knownKeys = <String>{
     "id",
@@ -121,7 +137,9 @@ class LiveSession {
     "watching",
     "mine",
     "cover",
+    "photos",
     "materials_used",
+    "material_photos",
   };
 
   final Map<String, Object?> additionalProperties;
@@ -143,6 +161,8 @@ class LiveSession {
     "watching": this.watching,
     "mine": this.mine,
     "cover": this.cover,
+    "photos": this.photos.map((item) => item).toList(),
     "materials_used": this.materialsUsed,
+    "material_photos": this.materialPhotos.map((item) => item).toList(),
   };
 }

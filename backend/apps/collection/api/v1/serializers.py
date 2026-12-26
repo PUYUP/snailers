@@ -113,6 +113,9 @@ class ItemSerializer(serializers.ModelSerializer[Item]):
         "days. Null for all others."
     )
     times_used = serializers.IntegerField(help_text="Usages in creations, not counting undone.")
+    live_session_id = serializers.SerializerMethodField(
+        help_text="The live session this creation was made in; null if it wasn't."
+    )
 
     class Meta:
         model = Item
@@ -136,6 +139,7 @@ class ItemSerializer(serializers.ModelSerializer[Item]):
             "buy_again",
             "days_left",
             "times_used",
+            "live_session_id",
             "share_url",
             "created_at",
             "updated_at",
@@ -168,6 +172,11 @@ class ItemSerializer(serializers.ModelSerializer[Item]):
         low: dict[Any, int] = context["running_low"]
         return low.get(item.pk)
 
+    @extend_schema_field(serializers.UUIDField(allow_null=True))
+    def get_live_session_id(self, item: Item) -> str | None:
+        session = getattr(item, "live_session", None)
+        return str(session.pk) if session else None
+
     def get_archived(self, item: Item) -> bool:
         return item.archived_at is not None
 
@@ -175,10 +184,6 @@ class ItemSerializer(serializers.ModelSerializer[Item]):
 class ItemDetailSerializer(ItemSerializer):
     lots = LotSerializer(many=True)
     photos = PhotoSerializer(many=True)
-    live_session_id = serializers.SerializerMethodField(
-        help_text="The live session this creation was made in; null if it wasn't."
-    )
-
     live_minutes = serializers.SerializerMethodField(
         help_text="Minutes measured in its live session, once that ended; else 0."
     )
@@ -190,17 +195,11 @@ class ItemDetailSerializer(ItemSerializer):
             "photos",
             "minutes_spent",
             "live_minutes",
-            "live_session_id",
         )
 
     def get_live_minutes(self, item: Item) -> int:
         session = getattr(item, "live_session", None)
         return round(session.active_minutes()) if session else 0
-
-    @extend_schema_field(serializers.UUIDField(allow_null=True))
-    def get_live_session_id(self, item: Item) -> str | None:
-        session = getattr(item, "live_session", None)
-        return str(session.pk) if session else None
 
 
 class LotQuantitySerializer(serializers.Serializer[Any]):

@@ -65,6 +65,9 @@ class Item {
     /// Usages in creations, not counting undone.
     required this.timesUsed,
 
+    /// The live session this creation was made in; null if it wasn't.
+    required this.liveSessionId,
+
     /// Public page for unlisted/public items; null while private.
     required this.shareUrl,
     required this.createdAt,
@@ -84,6 +87,9 @@ class Item {
     }
     if (!json.containsKey("days_left")) {
       throw ArgumentError("Missing required property: days_left");
+    }
+    if (!json.containsKey("live_session_id")) {
+      throw ArgumentError("Missing required property: live_session_id");
     }
     if (!json.containsKey("share_url")) {
       throw ArgumentError("Missing required property: share_url");
@@ -114,6 +120,7 @@ class Item {
       buyAgain: json["buy_again"] as bool,
       daysLeft: json["days_left"] as int?,
       timesUsed: json["times_used"] as int,
+      liveSessionId: json["live_session_id"] as String?,
       shareUrl: json["share_url"] as String?,
       createdAt: DateTime.parse(json["created_at"] as String).toUtc(),
       updatedAt: DateTime.parse(json["updated_at"] as String).toUtc(),
@@ -186,6 +193,9 @@ class Item {
   /// Usages in creations, not counting undone.
   final int timesUsed;
 
+  /// The live session this creation was made in; null if it wasn't.
+  final String? liveSessionId;
+
   /// Public page for unlisted/public items; null while private.
   final String? shareUrl;
 
@@ -213,6 +223,7 @@ class Item {
     "buy_again",
     "days_left",
     "times_used",
+    "live_session_id",
     "share_url",
     "created_at",
     "updated_at",
@@ -242,6 +253,7 @@ class Item {
     "buy_again": this.buyAgain,
     "days_left": this.daysLeft,
     "times_used": this.timesUsed,
+    "live_session_id": this.liveSessionId,
     "share_url": this.shareUrl,
     "created_at": this.createdAt.toUtc().toIso8601String(),
     "updated_at": this.updatedAt.toUtc().toIso8601String(),

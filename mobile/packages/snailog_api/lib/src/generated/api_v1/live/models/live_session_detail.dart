@@ -34,7 +34,13 @@ class LiveSessionDetail {
 
     /// Latest timeline photo, signed; or null.
     required this.cover,
+
+    /// The latest timeline photos (at most 5), oldest first: signed thumbnail URLs.
+    required this.photos,
     required this.materialsUsed,
+
+    /// Of the materials and tools used last (at most 4), those the viewer may see: signed thumbnail URLs.
+    required this.materialPhotos,
 
     /// Oldest first.
     required this.timeline,
@@ -63,7 +69,11 @@ class LiveSessionDetail {
       watching: json["watching"] as int,
       mine: json["mine"] as bool,
       cover: json["cover"] as String?,
+      photos: (json["photos"] as List<Object?>).map((item) => item as String).toList(),
       materialsUsed: json["materials_used"] as int,
+      materialPhotos: (json["material_photos"] as List<Object?>)
+          .map((item) => item as String)
+          .toList(),
       timeline: (json["timeline"] as List<Object?>)
           .map((item) => TimelineEntry.fromJson(item as Map<String, Object?>))
           .toList(),
@@ -111,7 +121,13 @@ class LiveSessionDetail {
   /// Latest timeline photo, signed; or null.
   final String? cover;
 
+  /// The latest timeline photos (at most 5), oldest first: signed thumbnail URLs.
+  final List<String> photos;
+
   final int materialsUsed;
+
+  /// Of the materials and tools used last (at most 4), those the viewer may see: signed thumbnail URLs.
+  final List<String> materialPhotos;
 
   /// Oldest first.
   final List<TimelineEntry> timeline;
@@ -131,7 +147,9 @@ class LiveSessionDetail {
     "watching",
     "mine",
     "cover",
+    "photos",
     "materials_used",
+    "material_photos",
     "timeline",
   };
 
@@ -154,7 +172,9 @@ class LiveSessionDetail {
     "watching": this.watching,
     "mine": this.mine,
     "cover": this.cover,
+    "photos": this.photos.map((item) => item).toList(),
     "materials_used": this.materialsUsed,
+    "material_photos": this.materialPhotos.map((item) => item).toList(),
     "timeline": this.timeline.map((item) => item.toJson()).toList(),
   };
 }

@@ -183,8 +183,7 @@ class ItemViewSet(
         queryset = Item.objects.filter(owner=_me(self.request)).prefetch_related(  # type: ignore[misc]
             "tags", "parts", "photos"
         )
-        if self.action != "list":
-            queryset = queryset.select_related("live_session")
+        queryset = queryset.select_related("live_session")
         if self.action == "retrieve":
             queryset = queryset.prefetch_related("lots")
         if self.action in ("list", "retrieve"):

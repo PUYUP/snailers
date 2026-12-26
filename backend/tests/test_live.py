@@ -116,6 +116,24 @@ def test_materials_used_while_live_show_up_but_private_ones_stay_nameless(ana, b
     mine = call(ana, "get", f"{LIVE}/{session['id']}/")
     assert [e["material_name"] for e in mine["timeline"]] == ["Gold washi", "18+ sticker"]
 
+    # The list shows them by their photos: to others only the shared one.
+    for item in (washi, secret):
+        ItemPhoto.objects.create(item_id=item["id"], image=photo())
+    assert len(call(budi, "get", f"{LIVE}/")[0]["material_photos"]) == 1
+    assert len(call(ana, "get", f"{LIVE}/")[0]["material_photos"]) == 2
+
+
+@pytest.mark.django_db
+def test_the_list_shows_the_latest_photos_of_a_session(ana, budi):
+    session = start(ana)
+    assert call(budi, "get", f"{LIVE}/")[0]["photos"] == []
+    LiveUpdate.objects.create(session_id=session["id"], note="only words")
+    for _ in range(6):
+        LiveUpdate.objects.create(session_id=session["id"], image=photo())
+    listed = call(budi, "get", f"{LIVE}/")[0]
+    assert len(listed["photos"]) == 5
+    assert listed["photos"][-1].split("?")[0] == listed["cover"].split("?")[0]
+
 
 @pytest.mark.django_db
 def test_who_sees_which_sessions(ana, budi):
@@ -297,6 +315,11 @@ def test_a_creation_knows_the_session_it_was_made_in(ana):
 
     page = call(ana, "post", f"{COLLECTION}/items/", {"kind": "creation", "name": "Quiet"}, 201)
     assert page["live_session_id"] is None
+    listed = call(ana, "get", f"{COLLECTION}/items/?kind=creation")["results"]
+    assert {i["name"]: i["live_session_id"] for i in listed} == {
+        "Tuesday page": session["id"],
+        "Quiet": None,
+    }
 
 
 @pytest.mark.django_db

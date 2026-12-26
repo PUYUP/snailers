@@ -160,9 +160,8 @@ class ItemCard extends StatelessWidget {
                 kind: item.kind,
                 aspectRatio: item.coverAspectRatio?.toDouble(),
               ),
-              // A creation isn't used, and what's only wished for can't have been.
-              if (item.kind != KindEnum.creation && item.status != StatusEnum.wanted)
-                Positioned(right: -6, bottom: -8, child: _TimesUsed(item.timesUsed)),
+              if (_PhotoLabel.of(item) case final label?)
+                Positioned(right: -6, bottom: -8, child: label),
             ],
           ),
           const SizedBox(height: 12),
@@ -187,37 +186,73 @@ class ItemCard extends StatelessWidget {
   }
 }
 
-/// How often a material or tool was used in all, on a label stuck to its photo.
-class _TimesUsed extends StatelessWidget {
-  const _TimesUsed(this.times);
+/// The one thing to know at a glance, on a label stuck to the photo: how often a material
+/// or tool was used in all, or that a creation was made live.
+class _PhotoLabel extends StatelessWidget {
+  const _PhotoLabel(this.text, {this.color, this.icon, this.semantics});
 
-  final int times;
+  /// Null when there's nothing to tell: an ordinary creation, or something only wished for.
+  static Widget? of(Item item) {
+    if (item.kind == KindEnum.creation) {
+      if (item.liveSessionId == null) return null;
+      return _PhotoLabel(
+        // A draft may still be going, or was never finished.
+        item.publishedAt == null ? 'Started live' : 'Made live',
+        color: AppTheme.rose,
+        icon: Icons.radio_button_checked,
+      );
+    }
+    if (item.status == StatusEnum.wanted) return null;
+    final times = item.timesUsed;
+    if (times == 0) return const _PhotoLabel('Not used yet');
+    return _PhotoLabel(
+      'Used $times×',
+      color: AppTheme.butter,
+      semantics: UsedMaterial.times(times),
+    );
+  }
+
+  final String text;
+
+  /// Of the paper; quiet without one.
+  final Color? color;
+  final IconData? icon;
+  final String? semantics;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final used = times > 0;
+    final paper = color;
     return Transform.rotate(
       angle: -4 * math.pi / 180,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: used
-              ? AppTheme.lit(context, AppTheme.butter)
-              : theme.colorScheme.surfaceContainerHighest,
+          color: paper == null
+              ? theme.colorScheme.surfaceContainerHighest
+              : AppTheme.lit(context, paper),
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: theme.colorScheme.surface, width: 2),
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-          child: Text(
-            used ? 'Used $times×' : 'Not used yet',
-            semanticsLabel: used ? UsedMaterial.times(times) : null,
-            style: theme.textTheme.labelMedium?.copyWith(
-              // The label stays light in the dark.
-              color: used ? AppTheme.ink : theme.colorScheme.onSurfaceVariant,
-              fontWeight: used ? FontWeight.w800 : FontWeight.w600,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon case final icon?) ...[
+                Icon(icon, size: 14, color: const Color(0xFFB3382C)),
+                const SizedBox(width: 5),
+              ],
+              Text(
+                text,
+                semanticsLabel: semantics,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  // The label stays light in the dark.
+                  color: paper == null ? theme.colorScheme.onSurfaceVariant : AppTheme.ink,
+                  fontWeight: paper == null ? FontWeight.w600 : FontWeight.w800,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
           ),
         ),
       ),
