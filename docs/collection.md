@@ -104,7 +104,7 @@ Usage                bahan (item/part, qty) dipakai di karya; UsageReversal memb
 | `unlisted` | siapa saja yang punya link; halaman `noindex` |
 | `public` | siapa saja |
 
-- Item yang dibagikan punya `share_url` → halaman web `/s/<id>/`; JSON di
+- Item yang dibagikan punya `share_url` → halaman web `snailog.com/journal/p/<id>` (di server `/s/<id>/`); JSON di
   `GET /api/v1/public/items/{id}/` (tanpa login). Item yang diarsipkan berhenti dibagikan.
 - Data pembelian hanya tampil untuk field yang dipilih pemilik (`shared_acquisition_fields`:
   price, place, date, reason); default tidak ada yang tampil.

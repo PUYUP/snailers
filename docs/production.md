@@ -18,7 +18,7 @@ Image: `backend/Dockerfile` (multi-stage, non-root, gunicorn gthread, static via
 | Observability | Log JSON satu baris per event, Sentry: server (`SENTRY_DSN` di `.env`) dan app (`SENTRY_DSN` di `env/prod.json`, `core/error_reports.dart`; tanpa nama, email, isi atau gambar layar) | Agregator log; atur sample rate tracing |
 | Rate limit | DRF throttle (anon/user, di Redis) + rate limit allauth | Sesuaikan `THROTTLE_*` |
 | Media upload | Foto langsung dari HP ke storage, tanpa metadata, nama acak, hanya lewat URL bertanda tangan; S3-compatible via `MEDIA_S3_*` | Buat bucket **privat** di R2 + kunci akses, CORS dan lifecycle ([deployment.md](deployment.md#photos-cloudflare-r2)), isi `MEDIA_S3_*` |
-| Berbagi | Halaman `/s/<id>/` untuk item unlisted/public | Set `PUBLIC_BASE_URL` bila domain publik beda dari API |
+| Berbagi | `snailog.com/journal/p/<id>` (item) dan `/journal/@handle` (orang): `site/worker.js` mengambilnya dari server (`/s/<id>/`, `/u/journal/<handle>/`; link lama `/s/…` tetap hidup). Di HP dengan app, link membuka app (`site/static/.well-known/assetlinks.json` berisi SHA-256 kunci Play dan kunci upload; `AndroidManifest.xml`; `features/shared_links`) | `SITE_URL` dan `ON_GOOGLE_PLAY` di `.env`; app hobi baru: tambah entri di `assetlinks.json` dan `android` di `apps/modules/registry.py` |
 | Halaman profil | `snailog.com/journal/@handle`, diteruskan `site/worker.js` ke `/u/journal/<handle>/` | Set `SITE_URL=https://snailog.com` |
 | Backup | Database tiap malam ke bucket sendiri, `./deploy.sh restore` mengembalikannya | `BACKUP_S3_BUCKET` + lifecycle 30 hari; coba restore sekali sebelum rilis |
 | Tugas terjadwal | `check_stock` dan backup harian via Celery beat | Jalankan tepat satu service `beat` |

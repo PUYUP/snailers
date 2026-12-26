@@ -13,8 +13,9 @@ from django.urls import reverse
 from apps.collection.models import Item
 from apps.collection.sharing import share_url, shared_items
 from apps.core.media import signed_url
+from apps.modules import web
 from apps.modules.registry import BY_PATH, BY_SLUG
-from apps.users.models import Profile
+from apps.users.models import Profile, User
 
 MOST = 12  # of each; the rest is in the app
 
@@ -28,6 +29,12 @@ def page_url(profile: Profile, module: str, request: HttpRequest | None = None) 
         return f"{settings.SITE_URL.rstrip('/')}/{hobby.path}/@{profile.handle}"
     path = reverse("maker_page", args=[hobby.path, profile.handle])
     return request.build_absolute_uri(path) if request else path
+
+
+def public_page_url(owner: User, module: str, request: HttpRequest) -> str | None:
+    """Someone's page, if they turned it on."""
+    profile = Profile.objects.filter(user=owner, web_pages__contains=[module]).first()
+    return page_url(profile, module, request) if profile else None
 
 
 def _public(profile: Profile, module: str) -> QuerySet[Item]:
@@ -67,17 +74,18 @@ def maker_page(request: HttpRequest, hobby: str, handle: str) -> HttpResponse:
         .filter(status=Item.Status.ACTIVE)
         .order_by("favorite", "-shown_at")  # the favorites first: nulls come last
     )
+    address = page_url(profile, module.slug, request) or ""
     maker = {
         "handle": profile.handle,
         "name": profile.user.name or f"@{profile.handle}",
         "bio": profile.bio,
         "avatar": signed_url(profile.avatar, request),
-        "url": page_url(profile, module.slug, request),
+        "url": address,
         "creations": _cards(creations, request),
         "drawer": _cards(gear, request),
     }
     response = render(
-        request, "feed/maker.html", {"maker": maker, "site": settings.SITE_URL.rstrip("/")}
+        request, "feed/maker.html", {"maker": maker, **web.links(module.slug, address)}
     )
     response["Cache-Control"] = "private, max-age=300"  # photo URLs inside expire
     response["X-Robots-Tag"] = "noindex"  # for who gets the link, not for search engines

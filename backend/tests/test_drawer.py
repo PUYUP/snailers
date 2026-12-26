@@ -189,6 +189,27 @@ def test_the_page_on_the_web_is_off_until_its_maker_turns_it_on(ana, budi, setti
 
 
 @pytest.mark.django_db
+def test_a_shared_page_lives_on_the_site_and_leads_to_the_app(ana, settings):
+    settings.SITE_URL = "https://snailog.test"
+    page = creation(ana, "Quiet page", visibility="unlisted", sensitive=True)
+    url = f"https://snailog.test/journal/p/{page['id']}"
+    mine = call(ana, "get", f"{COLLECTION}/items/{page['id']}/")
+    assert mine["share_url"] == url
+
+    def html() -> str:  # as site/worker.js asks for it
+        return APIClient().get(f"/s/{page['id']}/").content.decode()
+
+    assert "intent://snailog.test/journal/p/" in html().replace("\\u002D", "-")
+    assert "journal/@ana" not in html()  # her own page is off
+    call(ana, "patch", "/api/v1/users/me/profile/", {"web_page": True})
+    assert 'href="https://snailog.test/journal/@ana"' in html()
+
+    assert "play.google.com" not in html()
+    settings.ON_GOOGLE_PLAY = ["journaling"]
+    assert 'href="https://play.google.com/store/apps/details?id=com.snailog.journal"' in html()
+
+
+@pytest.mark.django_db
 def test_a_handle_can_have_dots(ana):
     client_for("maya@example.com", "maya.makes", name="Maya")
     author = f"{FEED}/authors/maya.makes/"

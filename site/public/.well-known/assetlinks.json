@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.snailog.journal",
+      "sha256_cert_fingerprints": [
+        "F7:CB:55:4C:8C:A7:74:7A:1F:F2:F7:B0:10:2D:A8:AB:F2:98:0F:1D:7C:7D:D4:AB:A4:42:C1:14:06:BD:E4:41",
+        "DC:20:6B:3A:9E:AE:51:DA:63:78:27:1B:99:2E:51:0E:74:DC:F1:B6:61:28:DD:1F:F1:EE:64:5B:3B:81:DA:92"
+      ]
+    }
+  }
+]

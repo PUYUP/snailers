@@ -324,11 +324,14 @@ CSRF_TRUSTED_ORIGINS: list[str] = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 # --------------------------------------------------------------------------------------
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
-# Public pages of shared items ("/s/<id>/"). Empty: built from the request's host.
+# Public pages of shared items ("/s/<id>/") when there is no SITE_URL. Empty: built from
+# the request's host.
 PUBLIC_BASE_URL = env.str("PUBLIC_BASE_URL", default="")
-# The website, where makers' pages are (/journal/@handle, which site/worker.js passes on to
-# this server). Empty: they are on this server's own address.
+# The website, where makers' pages and shared items are (/journal/@handle, /journal/p/<id>,
+# which site/worker.js passes on to this server). Empty: they are on this server's own address.
 SITE_URL = env.str("SITE_URL", default="")
+# The hobbies whose app is public on Google Play ("journaling,…"): their pages lead there.
+ON_GOOGLE_PLAY = env.list("ON_GOOGLE_PLAY", default=[])
 
 # Who runs this and how to reach them, on /privacy/ and /terms/.
 LEGAL_OPERATOR = env.str("LEGAL_OPERATOR", default="") or "The snailog team"

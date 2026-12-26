@@ -18,6 +18,7 @@ from django.urls import reverse
 
 from apps.collection.models import Item, Lot, Usage
 from apps.core.media import signed_url
+from apps.modules.registry import BY_SLUG
 
 
 def is_shared(item: Item) -> bool:
@@ -42,6 +43,8 @@ def in_drawer(item: Item) -> bool:
 def share_url(item: Item, request: HttpRequest | None = None) -> str | None:
     if not is_shared(item):
         return None
+    if settings.SITE_URL:
+        return f"{settings.SITE_URL.rstrip('/')}/{BY_SLUG[item.module].path}/p/{item.pk}"
     path = reverse("public_item_page", args=[item.pk])
     if settings.PUBLIC_BASE_URL:
         return settings.PUBLIC_BASE_URL.rstrip("/") + path

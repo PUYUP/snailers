@@ -35,6 +35,8 @@ import '../features/stats/stats_page.dart';
 import '../features/stats/year_page.dart';
 import '../features/packs/pack_page.dart';
 import '../features/safety/safety_page.dart';
+import '../features/shared_links/shared_links.dart';
+import '../features/shared_links/shared_page.dart';
 
 abstract final class Routes {
   static const splash = '/splash';
@@ -78,6 +80,9 @@ abstract final class Routes {
 
   /// Who I blocked and what I reported.
   static const safety = '/profile/safety';
+
+  /// What a shared link is about: a creation, a material or a tool.
+  static String shared(String id) => '/shared/$id';
   static String feedItem(String id) => '/feed/items/$id';
 
   /// A maker's page; [drawer]: at the materials and tools they show.
@@ -124,6 +129,8 @@ final routerProvider = Provider<GoRouter>((ref) {
 
   final router = GoRouter(
     initialLocation: Routes.home,
+    // A shared link the app was opened with goes on top of home (SharedLinks).
+    overridePlatformDefaultLocation: ref.read(sharedLinksProvider).startedApp,
     refreshListenable: auth,
     redirect: (context, state) => _redirect(auth.value, state.matchedLocation),
     routes: [
@@ -176,6 +183,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/feed/items/:id',
         builder: (_, state) => CreationPage(creationId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/shared/:id',
+        builder: (_, state) => SharedPage(itemId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/live/sessions/:id/video',

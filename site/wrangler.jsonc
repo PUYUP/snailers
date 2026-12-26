@@ -1,5 +1,5 @@
 {
-  // snailog.com on Cloudflare Workers: files, and worker.js for makers' pages (/journal/@handle). `npx wrangler deploy` in site/.
+  // snailog.com on Cloudflare Workers: files, and worker.js for what people share (/journal/@handle, /journal/p/id). `npx wrangler deploy` in site/.
   "name": "snailog-site",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
@@ -8,7 +8,7 @@
     "html_handling": "force-trailing-slash",
     "not_found_handling": "404-page",
     "binding": "ASSETS",
-    "run_worker_first": ["/*/@*"]
+    "run_worker_first": ["/*/@*", "/*/p/*"]
   },
   "routes": [{ "pattern": "snailog.com", "custom_domain": true }]
 }

@@ -9,6 +9,7 @@ import 'features/modules/hobbies.dart';
 import 'features/modules/presentation/module_scope.dart';
 import 'features/notifications/application/push_service.dart';
 import 'features/pro/pro_status.dart';
+import 'features/shared_links/shared_links.dart';
 import 'routing/router.dart';
 import 'theme/app_theme.dart';
 import 'theme/palette_choice.dart';
@@ -24,12 +25,16 @@ class SnailogApp extends ConsumerStatefulWidget {
   ConsumerState<SnailogApp> createState() => _SnailogAppState();
 }
 
-class _SnailogAppState extends ConsumerState<SnailogApp> {
+class _SnailogAppState extends ConsumerState<SnailogApp> with WidgetsBindingObserver {
   late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
+    // Before the router listens, so shared links come here first.
+    WidgetsBinding.instance.addObserver(this);
+    final router = ref.read(routerProvider);
+    ref.read(sharedLinksProvider).deliverTo(router);
     // Push notifications start once someone is signed in (also when the app opens
     // signed in); signing out stops them (AuthController.signOut).
     ref.listenManual(authControllerProvider, (_, next) {
@@ -50,7 +55,12 @@ class _SnailogAppState extends ConsumerState<SnailogApp> {
   }
 
   @override
+  Future<bool> didPushRouteInformation(RouteInformation routeInformation) async =>
+      ref.read(sharedLinksProvider).receive(routeInformation.uri);
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _lifecycle.dispose();
     super.dispose();
   }

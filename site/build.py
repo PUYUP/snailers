@@ -20,7 +20,7 @@ OUT = HERE / "public"
 SITE = "https://snailog.com"
 EMAIL = "hello@snailog.com"
 OPERATOR = "The snailog team"
-PLAY_URL = ""  # once it's there: https://play.google.com/store/apps/details?id=com.snailog.journal
+PLAY_URL = "https://play.google.com/store/apps/details?id=com.snailog.journal"
 
 # address: (template, what a search result says about it)
 PAGES = {

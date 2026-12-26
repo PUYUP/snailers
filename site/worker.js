@@ -1,13 +1,21 @@
-// snailog.com is only files, but for makers' pages: snailog.com/journal/@handle shows what the
-// server has at /u/journal/handle/ (backend/apps/feed/web.py). wrangler.jsonc sends only /<hobby>/@… here.
+// snailog.com is only files, but for what people share: snailog.com/journal/@handle and
+// snailog.com/journal/p/<id> show what the server has at /u/journal/handle/ (backend/apps/feed/web.py)
+// and /s/<id>/. wrangler.jsonc sends only /<hobby>/@… and /<hobby>/p/… here.
 const API = "https://api.snailog.com";
+
+function source(path) {
+  const maker = path.match(/^\/([a-z-]+)\/@([A-Za-z0-9_.]{3,30})\/?$/);
+  if (maker) return `/u/${maker[1]}/${maker[2].toLowerCase()}/`;
+  const item = path.match(/^\/[a-z-]+\/p\/([0-9a-fA-F-]{36})\/?$/);
+  return item && `/s/${item[1].toLowerCase()}/`;
+}
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const handle = url.pathname.match(/^\/([a-z-]+)\/@([A-Za-z0-9_.]{3,30})\/?$/);
-    if (handle && (request.method === "GET" || request.method === "HEAD")) {
-      const page = await fetch(`${API}/u/${handle[1]}/${handle[2].toLowerCase()}/`, {
+    const path = source(decodeURIComponent(url.pathname));
+    if (path && (request.method === "GET" || request.method === "HEAD")) {
+      const page = await fetch(API + path, {
         method: request.method,
         headers: { Accept: "text/html" },
       }).catch(() => null);
