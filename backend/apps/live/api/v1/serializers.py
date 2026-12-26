@@ -10,7 +10,7 @@ from apps.core.media import signed_url
 from apps.feed.api.v1.serializers import AuthorSerializer
 from apps.feed.models import Sticker
 from apps.live import realtime
-from apps.live.models import LiveSession, LiveUpdate, LiveVideo
+from apps.live.models import LiveSession, LiveUpdate, LiveVideo, VideoUse
 from apps.modules.registry import DEFAULT as DEFAULT_MODULE
 from apps.modules.registry import Module
 
@@ -202,6 +202,30 @@ class LiveVideoSerializer(serializers.Serializer[Any]):
         if video.state != LiveVideo.State.READY:
             return None
         return signed_url(video.file, self.context.get("request"))
+
+
+class MadeVideoSerializer(serializers.Serializer[Any]):
+    session_id = serializers.UUIDField()
+    made_at = serializers.DateTimeField()
+    thumbnail = serializers.SerializerMethodField(
+        help_text="Of the creation; null if it's gone or has no photo."
+    )
+
+    @extend_schema_field(serializers.URLField(allow_null=True))
+    def get_thumbnail(self, use: VideoUse) -> str | None:
+        photo = self.context["covers"].get(use.session_id)
+        return photo and signed_url(photo.thumbnail or photo.image, self.context.get("request"))
+
+
+class VideoAllowanceSerializer(serializers.Serializer[Any]):
+    """The videos of this month. A session counts once, however often its video is made
+    again."""
+
+    limit = serializers.IntegerField(allow_null=True, help_text="Null: as many as you like.")
+    used = serializers.IntegerField()
+    pro_limit = serializers.IntegerField(help_text="What it would be with snailog PRO.")
+    renews_at = serializers.DateTimeField()
+    made = MadeVideoSerializer(many=True)
 
 
 class UpdateSerializer(serializers.Serializer[Any]):

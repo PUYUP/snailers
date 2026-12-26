@@ -70,7 +70,11 @@ class LiveActions {
   }
 
   /// Have the short video of my finished session made; it's there already, or on its way.
+  /// Fails with a 402 once this month's are used up.
   Future<LiveVideo> makeVideo(String id) => _api.liveVideoCreate(id: id);
+
+  /// This month's videos, and how many it can be.
+  Future<VideoAllowance> videoAllowance() => _api.liveVideosRetrieve();
 
   Future<LiveVideo> video(String id) => _api.liveVideoRetrieve(id: id);
 

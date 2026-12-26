@@ -16,9 +16,11 @@ from django.utils import timezone
 from apps.collection.models import Item, Lot, StockMovement, Usage
 from apps.feed.models import Like
 from apps.live.models import LiveSession, LiveUpdate, active_minutes
+from apps.pro import plans
 from apps.users.models import User
 
 TOP = 5
+DEAREST = 10
 CENT = Decimal("0.01")
 
 
@@ -163,19 +165,19 @@ class Hobby:
             for row in rows
         ]
 
-    def cost_per_creation(self, period: Period, currency: str) -> Decimal | None:
-        """What the materials in a creation cost on average: each piece its share of the
-        purchase it came from. Only creations with a priced material count."""
+    def costs(self, usages: QuerySet[Usage], currency: str) -> dict[Any, Decimal]:
+        """What the materials in each creation cost: each piece its share of the purchase it
+        came from. Only creations with a priced material are in it."""
         taken = list(
             StockMovement.objects.filter(
-                usage__in=self.usages(period),
+                usage__in=usages,
                 reason=StockMovement.Reason.USED,
                 lot__unit_price__isnull=False,
                 lot__currency=currency,
             ).values_list("lot_id", "usage__creation_id", "delta")
         )
         if not taken:
-            return None
+            return {}
         pieces = dict(
             StockMovement.objects.filter(
                 lot__in={row[0] for row in taken}, reason=StockMovement.Reason.ACQUIRED
@@ -185,12 +187,29 @@ class Hobby:
             .annotate(Sum("delta"))
         )
         lots = Lot.objects.in_bulk({row[0] for row in taken})
-        total = Decimal()
-        for lot_id, _, delta in taken:
-            lot = lots[lot_id]
-            if pieces.get(lot_id):
-                total += -delta * (lot.unit_price or Decimal()) * lot.units / pieces[lot_id]
-        return (total / len({row[1] for row in taken})).quantize(CENT)
+        costs: dict[Any, Decimal] = defaultdict(Decimal)
+        for lot_id, creation, delta in taken:
+            lot, all_of_it = lots[lot_id], pieces.get(lot_id)
+            costs[creation] += (
+                -delta * (lot.unit_price or Decimal()) * lot.units / all_of_it
+                if all_of_it
+                else Decimal()
+            )
+        return costs
+
+    def cost_per_creation(self, period: Period, currency: str) -> Decimal | None:
+        """On average, of the materials used in the period."""
+        costs = self.costs(self.usages(period), currency)
+        return (sum(costs.values(), Decimal()) / len(costs)).quantize(CENT) if costs else None
+
+    def dearest(self, period: Period, currency: str) -> list[dict[str, Any]]:
+        """The creations finished in the period that cost the most, whenever their materials
+        were used."""
+        usages = Usage.objects.filter(creation__in=self.creations(period), reversal__isnull=True)
+        costs = self.costs(usages, currency)
+        top = sorted(costs, key=lambda pk: (-costs[pk], str(pk)))[:DEAREST]
+        found = Item.objects.prefetch_related("photos").in_bulk(top)
+        return [{"item": found[pk], "cost": costs[pk].quantize(CENT)} for pk in top if costs[pk]]
 
     def waiting(self) -> QuerySet[Item]:
         """Materials at hand that were never used, longest first."""
@@ -256,6 +275,7 @@ def stats(
     hobby = Hobby(me, module)
     period = Period(start, end, zone)
     before = period.before()
+    everything = plans.has_everything(me)
 
     timed = hobby.timed(period)
     purchases = hobby.purchases(period)
@@ -325,7 +345,10 @@ def stats(
         "shops": [
             {"place": place, "total": total}
             for place, total in sorted(shops.items(), key=lambda shop: (-shop[1], shop[0]))
-        ],
+        ]
+        if everything
+        else [],
+        "creation_costs": hobby.dearest(period, currency) if everything else [],
         "cost_per_creation": hobby.cost_per_creation(period, currency),
         "creations": len(made),
         "creations_before": before and hobby.creations(before).count(),

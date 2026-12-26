@@ -4,6 +4,7 @@ import '../../collection/models/item_ref.dart';
 import 'active_day.dart';
 import 'bucket.dart';
 import 'bucket_enum.dart';
+import 'creation_cost.dart';
 import 'favourite.dart';
 import 'money.dart';
 import 'shop.dart';
@@ -38,8 +39,11 @@ class Stats {
     /// With a price written down.
     required this.purchases,
 
-    /// In `currency`, the most first.
+    /// In `currency`, the most first. Empty without snailog PRO.
     required this.shops,
+
+    /// Worth of the materials in what was finished, in `currency`, the most first. Empty without snailog PRO.
+    required this.creationCosts,
 
     /// Average worth of the materials in a creation.
     required this.costPerCreation,
@@ -110,6 +114,9 @@ class Stats {
       shops: (json["shops"] as List<Object?>)
           .map((item) => Shop.fromJson(item as Map<String, Object?>))
           .toList(),
+      creationCosts: (json["creation_costs"] as List<Object?>)
+          .map((item) => CreationCost.fromJson(item as Map<String, Object?>))
+          .toList(),
       costPerCreation: json["cost_per_creation"] as String?,
       creations: json["creations"] as int,
       creationsBefore: json["creations_before"] as int?,
@@ -174,8 +181,11 @@ class Stats {
   /// With a price written down.
   final int purchases;
 
-  /// In `currency`, the most first.
+  /// In `currency`, the most first. Empty without snailog PRO.
   final List<Shop> shops;
+
+  /// Worth of the materials in what was finished, in `currency`, the most first. Empty without snailog PRO.
+  final List<CreationCost> creationCosts;
 
   /// Average worth of the materials in a creation.
   final String? costPerCreation;
@@ -234,6 +244,7 @@ class Stats {
     "spent_other",
     "purchases",
     "shops",
+    "creation_costs",
     "cost_per_creation",
     "creations",
     "creations_before",
@@ -269,6 +280,7 @@ class Stats {
     "spent_other": this.spentOther.map((item) => item.toJson()).toList(),
     "purchases": this.purchases,
     "shops": this.shops.map((item) => item.toJson()).toList(),
+    "creation_costs": this.creationCosts.map((item) => item.toJson()).toList(),
     "cost_per_creation": this.costPerCreation,
     "creations": this.creations,
     "creations_before": this.creationsBefore,

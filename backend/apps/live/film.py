@@ -50,6 +50,7 @@ class Story:
     facts: tuple[str, ...]  # "1 h 40 m", "5 materials"…
     shots: tuple[Shot, ...]
     finished: bytes
+    logo: bool = True
 
 
 def pick[T](items: list[T], most: int = MOST_SHOTS) -> list[T]:
@@ -389,7 +390,8 @@ class _Film:
                 tilt=-2 - 6 * (1 - _ease(t / 0.5)),
                 alpha=_ease(t / 0.2),
             )
-            _lay(page, sign, (540, 235), alpha=_ease((t - 0.4) / 0.4))
+            if story.logo:
+                _lay(page, sign, (540, 235), alpha=_ease((t - 0.4) / 0.4))
             pen = ImageDraw.Draw(page)
             for x, y, speed, spin, color in bits:  # confetti, over it all
                 fallen = y + speed * t * 1.5

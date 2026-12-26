@@ -66,6 +66,7 @@ THIRD_PARTY_APPS = [
 LOCAL_APPS = [
     "apps.core",
     "apps.users",
+    "apps.pro",
     "apps.collection",
     "apps.feed",
     "apps.live",
@@ -307,6 +308,9 @@ PUBLIC_BASE_URL = env.str("PUBLIC_BASE_URL", default="")
 # Who runs this and how to reach them, on /privacy/ and /terms/.
 LEGAL_OPERATOR = env.str("LEGAL_OPERATOR", default="") or "The snailog team"
 SUPPORT_EMAIL = env.str("SUPPORT_EMAIL", default="")
+
+# Off: everyone has everything, and nothing is held back for snailog PRO (`apps.pro`).
+PRO_ON_SALE = env.bool("PRO_ON_SALE", default=False)
 
 # Hashtags (django-taggit): "#Washi" and "washi" are the same tag.
 TAGGIT_CASE_INSENSITIVE = True

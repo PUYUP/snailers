@@ -10,6 +10,8 @@ from rest_framework.test import APIClient
 
 from apps.collection.models import Item
 from apps.live.models import LiveSession, LiveUpdate
+from apps.pro.models import Membership
+from apps.users.models import User
 from tests.test_feed import COLLECTION, FEED, call, client_for
 
 STATS = "/api/v1/stats/"
@@ -149,6 +151,8 @@ def test_money_by_shop_and_what_a_creation_costs(ana):
     assert stats["spent_other"] == [{"currency": "USD", "total": "3.00"}]
     assert [s["place"] for s in stats["shops"]] == ["Toko A", "Toko B"]
     assert stats["cost_per_creation"] == "4000.00"
+    costs = [(c["item"]["name"], c["cost"]) for c in stats["creation_costs"]]
+    assert costs == [("A", "6000.00"), ("B", "2000.00")]
 
     april = call(ana, "get", f"{STATS}?start=2026-04-01&end=2026-04-30")
     assert (april["spent"], april["spent_before"]) == ("15000.00", "16000.00")
@@ -161,6 +165,29 @@ def test_money_by_shop_and_what_a_creation_costs(ana):
         "spent": "15000.00",
         "creations": 0,
     }
+
+
+def test_all_of_a_creations_cost_counts_whenever_it_was_used(ana):
+    sheet = item(ana, "consumable", "Cats")
+    buy(ana, sheet, "2026-03-02", "1000", units=9)
+    made = page(ana, "Slow", "2026-04-05T10:00:00Z")
+    use(ana, made, sheet, "2026-03-20T10:00:00Z", 2)
+    use(ana, made, sheet, "2026-04-05T10:00:00Z", 1)
+    april = call(ana, "get", f"{STATS}?start=2026-04-01&end=2026-04-30")
+    assert [c["cost"] for c in april["creation_costs"]] == ["3000.00"]
+
+
+def test_where_it_went_is_for_pro_once_that_is_on_sale(ana, settings):
+    sheet = item(ana, "consumable", "Cats")
+    buy(ana, sheet, "2026-03-02", "1000", units=9, place="Toko A")
+    use(ana, page(ana, "A", "2026-04-05T10:00:00Z"), sheet, "2026-04-05T10:00:00Z", 1)
+    settings.PRO_ON_SALE = True
+    free = call(ana, "get", STATS)
+    assert (free["shops"], free["creation_costs"], free["spent"]) == ([], [], "9000.00")
+    user = User.objects.get(email="ana@example.com")
+    Membership.objects.create(user=user, until=timezone.now() + dt.timedelta(days=1))
+    full = call(ana, "get", STATS)
+    assert (len(full["shops"]), len(full["creation_costs"])) == (1, 1)
 
 
 def test_favourites_count_creations_without_what_was_taken_back(ana):

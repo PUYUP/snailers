@@ -1526,6 +1526,7 @@ paths:
           description: ''
     post:
       operationId: live_video_create
+      description: 402 once this month's videos are used up (see `live/videos/`).
       summary: Make a short, upright video of a finished session's photos
       parameters:
       - in: path
@@ -1562,6 +1563,21 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/LiveSession'
+          description: ''
+  /api/v1/live/videos/:
+    get:
+      operationId: live_videos_retrieve
+      summary: My videos of this month, and how many it can be
+      tags:
+      - live
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VideoAllowance'
           description: ''
   /api/v1/modules/:
     get:
@@ -2100,6 +2116,18 @@ components:
         * `week` - week
         * `month` - month
         * `year` - year
+    CreationCost:
+      type: object
+      properties:
+        item:
+          $ref: '#/components/schemas/ItemRef'
+        cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+      required:
+      - cost
+      - item
     DeleteAccountRequest:
       type: object
       properties:
@@ -3000,6 +3028,24 @@ components:
       required:
       - lot
       - quantity
+    MadeVideo:
+      type: object
+      properties:
+        session_id:
+          type: string
+          format: uuid
+        made_at:
+          type: string
+          format: date-time
+        thumbnail:
+          type: string
+          format: uri
+          nullable: true
+          description: Of the creation; null if it's gone or has no photo.
+      required:
+      - made_at
+      - session_id
+      - thumbnail
     MarkReadRequest:
       type: object
       properties:
@@ -3836,7 +3882,13 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Shop'
-          description: In `currency`, the most first.
+          description: In `currency`, the most first. Empty without snailog PRO.
+        creation_costs:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreationCost'
+          description: Worth of the materials in what was finished, in `currency`,
+            the most first. Empty without snailog PRO.
         cost_per_creation:
           type: string
           format: decimal
@@ -3903,6 +3955,7 @@ components:
       - bucket
       - buckets
       - cost_per_creation
+      - creation_costs
       - creations
       - creations_before
       - currency
@@ -4296,6 +4349,34 @@ components:
       - email
       - id
       - name
+    VideoAllowance:
+      type: object
+      description: |-
+        The videos of this month. A session counts once, however often its video is made
+        again.
+      properties:
+        limit:
+          type: integer
+          nullable: true
+          description: 'Null: as many as you like.'
+        used:
+          type: integer
+        pro_limit:
+          type: integer
+          description: What it would be with snailog PRO.
+        renews_at:
+          type: string
+          format: date-time
+        made:
+          type: array
+          items:
+            $ref: '#/components/schemas/MadeVideo'
+      required:
+      - limit
+      - made
+      - pro_limit
+      - renews_at
+      - used
     VideoStateEnum:
       enum:
       - none

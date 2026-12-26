@@ -46,6 +46,10 @@ Map<String, Object?> statsJson([Map<String, Object?> extra = const {}]) => {
       {'place': shop, 'total': '${500000 - i * 1000}.00'},
   ],
   'cost_per_creation': '10196.91',
+  'creation_costs': [
+    for (final (i, name) in ['Trip', 'Garden', 'Cookies', 'Autumn', 'Letters', 'Cats'].indexed)
+      {'item': favourite(name, 0, kind: 'creation')['item'], 'cost': '${30000 - i * 4000}.40'},
+  ],
   'creations': 49,
   'creations_before': null,
   'likes': 3,
@@ -115,7 +119,7 @@ void main() {
         return Stats.fromJson(json(start));
       });
 
-  Future<void> pump(WidgetTester tester, {Size size = const Size(402, 3400)}) async {
+  Future<void> pump(WidgetTester tester, {Size size = const Size(402, 4200)}) async {
     tester.view
       ..physicalSize = size
       ..devicePixelRatio = 1;
@@ -160,9 +164,23 @@ void main() {
     expect(find.text('Film'), findsNothing);
 
     expect(find.text('Daiso'), findsNothing);
-    await tester.tap(find.text('1 more shops'));
+    await tester.tap(find.text('1 more shop'));
     await tester.pumpAndSettle();
     expect(find.text('Daiso'), findsOneWidget);
+  });
+
+  testWidgets('each creation shows what its materials cost, the dearest first', (tester) async {
+    answer((_) => statsJson());
+    await pump(tester);
+    expect(find.text('IDR 30,000'), findsOneWidget);
+    expect(
+      tester.getCenter(find.text('Trip')).dy,
+      lessThan(tester.getCenter(find.text('Garden')).dy),
+    );
+    expect(find.text('Cats'), findsNothing);
+    await tester.tap(find.text('1 more'));
+    await tester.pumpAndSettle();
+    expect(find.text('IDR 10,000'), findsOneWidget);
   });
 
   testWidgets('a column tells its value, of the measure they chose', (tester) async {

@@ -35,6 +35,11 @@ class ShopSerializer(serializers.Serializer[Any]):
     total = serializers.DecimalField(max_digits=20, decimal_places=2)
 
 
+class CreationCostSerializer(serializers.Serializer[Any]):
+    item = ItemRefSerializer()
+    cost = serializers.DecimalField(max_digits=20, decimal_places=2)
+
+
 class TagCountSerializer(serializers.Serializer[Any]):
     name = serializers.CharField()
     count = serializers.IntegerField()
@@ -71,7 +76,14 @@ class StatsSerializer(serializers.Serializer[Any]):
     spent_before = serializers.DecimalField(max_digits=20, decimal_places=2, allow_null=True)
     spent_other = MoneySerializer(many=True, help_text="In other currencies.")
     purchases = serializers.IntegerField(help_text="With a price written down.")
-    shops = ShopSerializer(many=True, help_text="In `currency`, the most first.")
+    shops = ShopSerializer(
+        many=True, help_text="In `currency`, the most first. Empty without snailog PRO."
+    )
+    creation_costs = CreationCostSerializer(
+        many=True,
+        help_text="Worth of the materials in what was finished, in `currency`, the most first. "
+        "Empty without snailog PRO.",
+    )
     cost_per_creation = serializers.DecimalField(
         max_digits=20,
         decimal_places=2,

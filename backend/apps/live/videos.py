@@ -10,12 +10,14 @@ from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.db import transaction
 from django.utils import timezone
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import APIException, ValidationError
 
 from apps.collection.models import Item
 from apps.feed.api.v1.serializers import profile_of
 from apps.live import film
-from apps.live.models import LiveSession, LiveVideo
+from apps.live.models import LiveSession, LiveVideo, VideoUse
+from apps.pro import plans
+from apps.users.models import User
 
 logger = logging.getLogger(__name__)
 
@@ -34,9 +36,9 @@ class _Outline:
     shots: tuple[tuple[str, int, str], ...]  # photo, minutes since the start, note
     finished: str
 
-    @property
-    def key(self) -> str:
-        return hashlib.sha256(repr((LOOK, self)).encode()).hexdigest()
+    def key(self, *, logo: bool) -> str:
+        shown = (LOOK, self) if logo else (LOOK, self, "no logo")
+        return hashlib.sha256(repr(shown).encode()).hexdigest()
 
 
 def _outline(session: LiveSession) -> _Outline | None:
@@ -84,16 +86,61 @@ def current(session: LiveSession) -> LiveVideo | None:
     if video is None:
         return None
     outline = _outline(session)
-    if outline is None or video.made_from != outline.key:
+    # Made without the logo while they had PRO: that one stays theirs.
+    looks = [False] if plans.is_member(session.owner) else [True, False]
+    if outline is None or video.made_from not in {outline.key(logo=logo) for logo in looks}:
         return None
     if video.state == LiveVideo.State.MAKING and video.asked_at < timezone.now() - GIVEN_UP:
         video.state = LiveVideo.State.FAILED
     return video
 
 
+@dataclass(frozen=True)
+class Allowance:
+    """How many videos someone can have made this month (in UTC), and has."""
+
+    limit: int | None  # None: as many as they like
+    used: int
+    renews_at: dt.datetime
+    made: list[VideoUse]
+    pro_limit: int = plans.PRO_VIDEOS
+
+    @property
+    def is_used_up(self) -> bool:
+        return self.limit is not None and self.used >= self.limit
+
+
+def allowance(user: User) -> Allowance:
+    now = timezone.now().astimezone(dt.UTC)
+    month = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    made = list(user.video_uses.filter(made_at__gte=month).order_by("made_at"))
+    # On their way: they count as soon as they're asked for, and no more once they fail.
+    making = (
+        LiveVideo.objects.filter(
+            session__owner=user, state=LiveVideo.State.MAKING, asked_at__gte=now - GIVEN_UP
+        )
+        .exclude(session__in=user.video_uses.values("session_id"))
+        .count()
+    )
+    return Allowance(
+        limit=plans.videos_a_month(user),
+        used=len(made) + making,
+        renews_at=(month + dt.timedelta(days=32)).replace(day=1),
+        made=made,
+    )
+
+
+class VideosUsedUp(APIException):
+    status_code = 402
+    default_code = "videos_used_up"
+    default_detail = "You've made all of this month's videos."
+
+
 @transaction.atomic
 def ask(session: LiveSession) -> LiveVideo:
     """The video, made anew unless it's there or on its way already."""
+    # One at a time for each maker, or two asked for together could both be the last one.
+    owner = User.objects.select_for_update(no_key=True).get(pk=session.owner_id)
     session = LiveSession.objects.select_for_update().get(pk=session.pk)
     if session.is_live:
         raise ValidationError("The video can be made once you've finished.")
@@ -103,6 +150,9 @@ def ask(session: LiveSession) -> LiveVideo:
     video = current(session)
     if video is not None and video.state != LiveVideo.State.FAILED:
         return video
+    counted = VideoUse.objects.filter(session_id=session.pk).exists()
+    if not counted and allowance(owner).is_used_up:
+        raise VideosUsedUp
     old = LiveVideo.objects.filter(session=session).first()
     if old is not None and (name := old.file.name):
         transaction.on_commit(lambda: default_storage.delete(name))
@@ -111,7 +161,7 @@ def ask(session: LiveSession) -> LiveVideo:
         defaults={
             "state": LiveVideo.State.MAKING,
             "file": "",
-            "made_from": outline.key,
+            "made_from": outline.key(logo=not plans.is_member(owner)),
             "asked_at": timezone.now(),
         },
     )
@@ -135,7 +185,8 @@ def make(video_id: int, key: str) -> None:
         return
     try:
         outline = _outline(video.session)
-        if outline is None or outline.key != key:
+        logos = {outline.key(logo=logo): logo for logo in (True, False)} if outline else {}
+        if outline is None or key not in logos:
             wanted.delete()
             return
         movie = film.render(
@@ -145,6 +196,7 @@ def make(video_id: int, key: str) -> None:
                 facts=outline.facts,
                 shots=tuple(film.Shot(_read(n), m, note) for n, m, note in outline.shots),
                 finished=_read(outline.finished),
+                logo=logos[key],
             )
         )
     except Exception:  # and the worker's time limit: they can ask again
@@ -152,5 +204,12 @@ def make(video_id: int, key: str) -> None:
         wanted.update(state=LiveVideo.State.FAILED)
         return
     name = default_storage.save(f"live/videos/{uuid.uuid4().hex}.mp4", ContentFile(movie))
-    if not wanted.update(state=LiveVideo.State.READY, file=name):
+    with transaction.atomic():
+        ready = wanted.update(state=LiveVideo.State.READY, file=name)
+        if ready:
+            VideoUse.objects.get_or_create(
+                session_id=video.session_id,
+                defaults={"owner_id": video.session.owner_id, "made_at": video.asked_at},
+            )
+    if not ready:
         default_storage.delete(name)

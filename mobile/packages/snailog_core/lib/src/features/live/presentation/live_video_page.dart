@@ -15,6 +15,7 @@ import '../../../ui/snail.dart';
 import '../../../ui/washi.dart';
 import '../../collection/presentation/item_steps.dart' show itemBar;
 import '../application/live_providers.dart';
+import 'videos_used_up.dart';
 
 /// Fetches the video at a signed address and hands it to the phone's own share sheet:
 /// Instagram, TikTok, WhatsApp, or saving it. A browser that can't share downloads it.
@@ -63,6 +64,7 @@ class _LiveVideoPageState extends ConsumerState<LiveVideoPage> {
   Timer? _asking;
   VideoPlayerController? _player;
   String? _url;
+  VideoAllowance? _usedUp;
   bool _failed = false;
   bool _busy = false;
 
@@ -97,12 +99,22 @@ class _LiveVideoPageState extends ConsumerState<LiveVideoPage> {
       }
     } on DioException catch (error) {
       if (!mounted) return;
+      if (error.response?.statusCode == 402) return _tellUsedUp();
       // It goes on being made while the connection is gone.
       if (!first && error.response == null) {
         _asking = Timer(_again * 2, _ask);
       } else {
         setState(() => _failed = true);
       }
+    }
+  }
+
+  Future<void> _tellUsedUp() async {
+    try {
+      final allowance = await ref.read(liveActionsProvider).videoAllowance();
+      if (mounted) setState(() => _usedUp = allowance);
+    } on DioException {
+      if (mounted) setState(() => _failed = true);
     }
   }
 
@@ -152,52 +164,60 @@ class _LiveVideoPageState extends ConsumerState<LiveVideoPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: Center(
-                  child: AspectRatio(
-                    aspectRatio: 9 / 16,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(8, 16, 8, 12),
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        fit: StackFit.expand,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: const BoxDecoration(
-                              color: AppTheme.print,
-                              boxShadow: paperShadow,
-                            ),
-                            child: Theme(
-                              data: AppTheme.onPaper(context),
-                              child: ColoredBox(
-                                color: const Color(0xFFF6EEE2),
-                                child: _inside(context),
+              if (_usedUp case final allowance?)
+                Expanded(child: VideosUsedUp(allowance: allowance))
+              else
+                Expanded(
+                  child: Center(
+                    child: AspectRatio(
+                      aspectRatio: 9 / 16,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 16, 8, 12),
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          fit: StackFit.expand,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: const BoxDecoration(
+                                color: AppTheme.print,
+                                boxShadow: paperShadow,
                               ),
-                            ),
-                          ),
-                          Positioned(
-                            top: -12,
-                            left: 0,
-                            right: 0,
-                            child: Center(
-                              child: Transform.rotate(
-                                angle: -0.05,
-                                child: const WashiTape(
-                                  color: Color(0xFFF2937E),
-                                  pattern: WashiPattern.stripes,
+                              child: Theme(
+                                data: AppTheme.onPaper(context),
+                                child: ColoredBox(
+                                  color: const Color(0xFFF6EEE2),
+                                  child: _inside(context),
                                 ),
                               ),
                             ),
-                          ),
-                        ],
+                            Positioned(
+                              top: -12,
+                              left: 0,
+                              right: 0,
+                              child: Center(
+                                child: Transform.rotate(
+                                  angle: -0.05,
+                                  child: const WashiTape(
+                                    color: Color(0xFFF2937E),
+                                    pattern: WashiPattern.stripes,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
               const SizedBox(height: 10),
-              if (_failed)
+              if (_usedUp != null)
+                FilledButton(
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  child: const Text('OK'),
+                )
+              else if (_failed)
                 FilledButton.icon(
                   onPressed: () => _ask(first: true),
                   icon: const Icon(Icons.refresh_rounded),

@@ -13,6 +13,7 @@ import 'models/live_video.dart' as models show LiveVideo;
 import 'models/patched_status_request.dart' as models show PatchedStatusRequest;
 import 'models/start_request.dart' as models show StartRequest;
 import 'models/update_request.dart' as models show UpdateRequest;
+import 'models/video_allowance.dart' as models show VideoAllowance;
 
 class LiveClient {
   LiveClient(this._transport);
@@ -440,6 +441,8 @@ class LiveClient {
   }
 
   /// Make a short, upright video of a finished session's photos
+  ///
+  /// 402 once this month's videos are used up (see `live/videos/`).
   Future<models.LiveVideo> liveVideoCreate({
     Map<String, Object?> extra = const {
       "openapi.security": [
@@ -511,5 +514,38 @@ class LiveClient {
     return (response.data as List<Object?>)
         .map((item) => models.LiveSession.fromJson(item as Map<String, Object?>))
         .toList();
+  }
+
+  /// My videos of this month, and how many it can be
+  Future<models.VideoAllowance> liveVideosRetrieve({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/live/videos/",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.VideoAllowance.fromJson(response.data as Map<String, Object?>);
   }
 }

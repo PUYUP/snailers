@@ -24,6 +24,7 @@ from apps.live.api.v1.serializers import (
     StartSerializer,
     StatusSerializer,
     UpdateSerializer,
+    VideoAllowanceSerializer,
 )
 from apps.live.models import LiveSession, LiveVideo
 from apps.modules.filters import MODULE_PARAMETER, by_module
@@ -209,6 +210,7 @@ class LiveViewSet(
     @extend_schema(
         methods=["POST"],
         summary="Make a short, upright video of a finished session's photos",
+        description="402 once this month's videos are used up (see `live/videos/`).",
         request=None,
         responses=LiveVideoSerializer,
     )
@@ -221,6 +223,20 @@ class LiveViewSet(
             else videos.current(session) or LiveVideo(state="none")
         )
         return Response(LiveVideoSerializer(video, context=self.get_serializer_context()).data)
+
+    @extend_schema(
+        summary="My videos of this month, and how many it can be",
+        responses=VideoAllowanceSerializer,
+    )
+    @action(detail=False, methods=["get"])
+    def videos(self, request: Request) -> Response:
+        mine = videos.allowance(_me(request))
+        sessions = LiveSession.objects.filter(
+            pk__in=[use.session_id for use in mine.made]
+        ).prefetch_related("creation__photos")
+        covers = {s.pk: next(iter(s.creation.photos.all()), None) for s in sessions}
+        context = {**self.get_serializer_context(), "covers": covers}
+        return Response(VideoAllowanceSerializer(mine, context=context).data)
 
     @extend_schema(
         summary="Cancel: end without publishing (the creation stays a draft)",

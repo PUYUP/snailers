@@ -86,6 +86,23 @@ class LiveVideo(models.Model):
         return f"{self.session}: {self.state}"
 
 
+class VideoUse(models.Model):
+    """A session made into a video, counted once however often it's made again. Stays when
+    the session is deleted."""
+
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="video_uses"
+    )
+    session_id = models.UUIDField(unique=True)
+    made_at = models.DateTimeField()
+
+    class Meta:
+        indexes = [models.Index(fields=["owner", "made_at"])]
+
+    def __str__(self) -> str:
+        return f"{self.owner}: {self.made_at:%Y-%m-%d}"
+
+
 class LiveUpdate(models.Model):
     """A timeline entry the maker added: a photo and/or a note."""
 

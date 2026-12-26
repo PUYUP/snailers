@@ -245,6 +245,7 @@ class _Sheets extends ConsumerWidget {
                   labels: (materials: hobby.materialsLabel, tools: hobby.toolsLabel),
                 ),
               if (stats.purchases > 0) _Money(stats: stats),
+              if (stats.creationCosts.isNotEmpty) _Costs(stats: stats),
               if (stats.activeDays > 0) _Rhythm(stats: stats),
               if (stats.activeDays > 0) _Calendar(stats: stats),
               if (stats.tags.isNotEmpty) _Tags(tags: stats.tags),
@@ -854,9 +855,11 @@ class _MoneyState extends State<_Money> {
             textAlign: TextAlign.center,
             style: _quiet(context),
           ),
-          const SizedBox(height: 14),
-          const DashedRule(),
-          const SizedBox(height: 10),
+          if (stats.shops.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            const DashedRule(),
+            const SizedBox(height: 10),
+          ],
           for (final shop in _all ? stats.shops : stats.shops.take(_few))
             line(
               shop.place.isEmpty ? 'No shop written down' : shop.place,
@@ -869,7 +872,13 @@ class _MoneyState extends State<_Money> {
               child: TextButton(
                 style: TextButton.styleFrom(padding: EdgeInsets.zero),
                 onPressed: () => setState(() => _all = !_all),
-                child: Text(_all ? 'Show fewer' : '${stats.shops.length - _few} more shops'),
+                child: Text(
+                  _all
+                      ? 'Show fewer'
+                      : stats.shops.length == _few + 1
+                      ? '1 more shop'
+                      : '${stats.shops.length - _few} more shops',
+                ),
               ),
             ),
           const SizedBox(height: 10),
@@ -923,12 +932,125 @@ class _MoneyState extends State<_Money> {
       ),
     );
   }
+}
 
-  /// An average doesn't need its cents once it's in the hundreds.
-  static String _whole(String cost) {
-    final value = double.tryParse(cost) ?? 0;
-    return value < 100 ? cost : value.round().toString();
+/// The creations that cost the most, each with the worth of what went into it.
+class _Costs extends StatefulWidget {
+  const _Costs({required this.stats});
+
+  final Stats stats;
+
+  @override
+  State<_Costs> createState() => _CostsState();
+}
+
+class _CostsState extends State<_Costs> {
+  static const _few = 5;
+  bool _all = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final stats = widget.stats;
+    final costs = stats.creationCosts;
+    final most = double.tryParse(costs.first.cost) ?? 0;
+    return TapedSheet(
+      color: AppTheme.peach,
+      tape: const Color(0xFF6FAFB8),
+      pattern: WashiPattern.dots,
+      tapeAt: Alignment.topRight,
+      padding: const EdgeInsets.fromLTRB(18, 28, 18, 14),
+      child: _Pastel(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('What each creation cost', style: _titleStyle(context)),
+            Text('Its materials, at what you paid for them.', style: _quiet(context)),
+            const SizedBox(height: 10),
+            for (final row in _all ? costs : costs.take(_few))
+              InkWell(
+                onTap: () => context.push(Routes.item(row.item.id)),
+                borderRadius: BorderRadius.circular(12),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(
+                    children: [
+                      SizedBox.square(
+                        dimension: 46,
+                        child: ItemThumb(
+                          photoUrl: row.item.thumbnail,
+                          kind: row.item.kind,
+                          iconSize: 20,
+                          radius: 10,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: 7,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    row.item.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context).textTheme.titleSmall,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                ConstrainedBox(
+                                  constraints: const BoxConstraints(maxWidth: 120),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      money(stats, _whole(row.cost)),
+                                      style: Theme.of(context).textTheme.titleSmall
+                                          ?.copyWith(fontWeight: FontWeight.w800),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            ExcludeSemantics(
+                              child: LinearProgressIndicator(
+                                value: most == 0 ? 0 : (double.tryParse(row.cost) ?? 0) / most,
+                                minHeight: 7,
+                                borderRadius: BorderRadius.circular(4),
+                                color: AppTheme.orange.of(context),
+                                backgroundColor: const Color(0x99FFFFFF),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            if (costs.length > _few)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                  onPressed: () => setState(() => _all = !_all),
+                  child: Text(_all ? 'Show fewer' : '${costs.length - _few} more'),
+                ),
+              )
+            else
+              const SizedBox(height: 6),
+          ],
+        ),
+      ),
+    );
   }
+}
+
+/// An amount worked out from others doesn't need its cents once it's in the hundreds.
+String _whole(String cost) {
+  final value = double.tryParse(cost) ?? 0;
+  return value < 100 ? cost : value.round().toString();
 }
 
 /// Which days and hours they're at it.

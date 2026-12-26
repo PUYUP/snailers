@@ -1105,6 +1105,71 @@ void main() {
     });
   });
 
+  group('the videos of a month', () {
+    Future<void> open(
+      WidgetTester tester, {
+      required int limit,
+      Size? size,
+      double text = 1,
+    }) async {
+      final api = fakeLive();
+      final options = RequestOptions();
+      when(() => api.liveVideoCreate(id: sessionId)).thenAnswer(
+        (_) async => throw DioException(
+          requestOptions: options,
+          response: Response(requestOptions: options, statusCode: 402),
+        ),
+      );
+      when(api.liveVideosRetrieve).thenAnswer(
+        (_) async => VideoAllowance.fromJson({
+          'limit': limit,
+          'used': limit,
+          'pro_limit': 30,
+          'renews_at': '2027-01-01T00:00:00Z',
+          'made': [
+            for (var day = 1; day <= limit; day++)
+              {
+                'session_id': sessionId,
+                'made_at': '2026-12-${'$day'.padLeft(2, '0')}T12:00:00Z',
+                'thumbnail': null,
+              },
+          ],
+        }),
+      );
+      tester.platformDispatcher.textScaleFactorTestValue = text;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pump(tester, api, const LiveVideoPage(sessionId: sessionId));
+      if (size != null) {
+        tester.view
+          ..physicalSize = size
+          ..devicePixelRatio = 1;
+      }
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('are used: it says which, and when there are new ones', (tester) async {
+      await open(tester, limit: 2);
+      expect(find.text("December's videos are used"), findsOneWidget);
+      expect(find.textContaining('2 new ones on Jan 1'), findsOneWidget);
+      expect(find.text('Dec 1'), findsOneWidget);
+      expect(find.text('Dec 2'), findsOneWidget);
+      expect(find.text('+28'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
+    });
+
+    testWidgets('of PRO have no more to offer', (tester) async {
+      await open(tester, limit: 30);
+      expect(find.textContaining('30 new ones'), findsOneWidget);
+      expect(find.text('PRO'), findsNothing);
+      expect(find.text('Dec 30'), findsOneWidget);
+    });
+
+    testWidgets('fit a small phone with large text', (tester) async {
+      await open(tester, limit: 2, size: const Size(320, 520), text: 1.6);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   group('without a connection', () {
     DioException offline() =>
         DioException(requestOptions: RequestOptions(), type: DioExceptionType.connectionError);
