@@ -37,26 +37,6 @@ class SharePageButton extends ConsumerWidget {
   );
 }
 
-/// Copies the link to my page; while the page is off, offers to turn it on.
-class CopyPageLinkButton extends StatelessWidget {
-  const CopyPageLinkButton({required this.profile, super.key});
-
-  final Profile profile;
-
-  @override
-  Widget build(BuildContext context) => IconButton(
-    tooltip: 'Copy link to my profile',
-    icon: const Icon(Icons.link_rounded, size: 24),
-    onPressed: () async {
-      final url = profile.webUrl;
-      if (url == null || !profile.webPage) return SharePageSheet.show(context);
-      await Clipboard.setData(ClipboardData(text: url));
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Link copied')));
-    },
-  );
-}
-
 /// Where the share sheet comes from on a tablet.
 Rect? _place(BuildContext context) {
   final box = context.findRenderObject() as RenderBox?;

@@ -138,19 +138,9 @@ class _ProfileCard extends StatelessWidget {
               Text(bio, style: theme.textTheme.bodyMedium),
             ],
             const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => context.push(Routes.editProfile),
-                    child: const Text('Edit profile'),
-                  ),
-                ),
-                if (profile case final profile?) ...[
-                  const SizedBox(width: 6),
-                  CopyPageLinkButton(profile: profile),
-                ],
-              ],
+            OutlinedButton(
+              onPressed: () => context.push(Routes.editProfile),
+              child: const Text('Edit profile'),
             ),
             if (profile?.handle case final handle?) ...[
               const SizedBox(height: 10),

@@ -127,32 +127,6 @@ void main() {
     expect(find.text('On your wishlist'), findsOneWidget);
   });
 
-  testWidgets('the link is copied once the page is on, and offered until then', (tester) async {
-    Future<void> tap({required bool on}) async {
-      final me = Profile(
-        handle: 'ana',
-        name: 'Ana',
-        bio: '',
-        avatar: null,
-        webPage: on,
-        webUrl: 'https://snailog.test/journal/@ana',
-      );
-      await tester.pumpWidget(const SizedBox());
-      await open(tester, Scaffold(body: CopyPageLinkButton(profile: me)));
-      await tester.tap(find.byTooltip('Copy link to my profile'));
-      await tester.pumpAndSettle();
-    }
-
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      SystemChannels.platform,
-      (_) async => null,
-    );
-    await tap(on: false);
-    expect(find.text('Turn on'), findsOneWidget);
-    await tap(on: true);
-    expect(find.text('Link copied'), findsOneWidget);
-  });
-
   testWidgets('my page on the web is off until I turn it on', (tester) async {
     const url = 'https://snailog.test/journal/@ana';
     var on = false;

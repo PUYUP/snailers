@@ -109,7 +109,7 @@ Kategori: pilih yang untuk aplikasi sosial / komunikasi, karena ada feed publik.
 - Pengguna berinteraksi atau bertukar konten: **Yes**. Konten bisa dilihat publik: **Yes**.
 - Bisa memblokir pengguna dan melaporkan konten: **Yes**; laporan diperiksa moderator: **Yes**.
 - Membagikan lokasi pengguna: **No**.
-- Pembelian digital: **No**. Ganti ke Yes saat PRO mulai dijual.
+- Pembelian digital: **Yes** (langganan snailog PRO).
 
 ### Data safety
 
