@@ -211,6 +211,8 @@ void main() {
     expect(find.text('Ana'), findsOneWidget);
     expect(find.text('@ana'), findsOneWidget);
     expect(find.text('Edit profile'), findsOneWidget);
+    expect(find.text('Share my profile'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Delete account'), 200);
     expect(find.text('Delete account'), findsOneWidget);
   });
 

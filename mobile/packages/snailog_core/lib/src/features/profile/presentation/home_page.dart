@@ -138,23 +138,33 @@ class _ProfileCard extends StatelessWidget {
               Text(bio, style: theme.textTheme.bodyMedium),
             ],
             const SizedBox(height: 20),
-            OutlinedButton(
-              onPressed: () => context.push(Routes.editProfile),
-              child: const Text('Edit profile'),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => context.push(Routes.editProfile),
+                    child: const Text('Edit profile'),
+                  ),
+                ),
+                if (profile case final profile?) ...[
+                  const SizedBox(width: 6),
+                  CopyPageLinkButton(profile: profile),
+                ],
+              ],
             ),
             if (profile?.handle case final handle?) ...[
               const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => context.push(Routes.author(handle)),
-                      child: const Text('See my page'),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  const SharePageButton(),
-                ],
+              OutlinedButton(
+                onPressed: () => context.push(Routes.author(handle)),
+                child: const Text('See my page'),
+              ),
+            ],
+            if (profile != null) ...[
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: () => SharePageSheet.show(context),
+                icon: const Icon(Icons.ios_share_rounded, size: 20),
+                label: const Text('Share my profile'),
               ),
             ],
           ],

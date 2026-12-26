@@ -88,7 +88,7 @@ void main() {
     await tester.tap(find.textContaining('Drawer'));
     await tester.pumpAndSettle();
     expect(find.text('Teal pen'), findsOneWidget);
-    await tester.tap(find.byTooltip('Share this page'));
+    await tester.tap(find.byTooltip('Share this profile'));
     await tester.pumpAndSettle();
     expect(shared, [url]);
   });
@@ -97,7 +97,7 @@ void main() {
     when(() => api.feedAuthorsRetrieve(handle: 'budi')).thenAnswer((_) async => _budi(drawer: 0));
     await open(tester, const AuthorPage(handle: 'budi'));
     expect(find.textContaining('Drawer'), findsNothing);
-    expect(find.byTooltip('Share this page'), findsNothing);
+    expect(find.byTooltip('Share this profile'), findsNothing);
   });
 
   testWidgets('something in a drawer can go on my wishlist', (tester) async {
@@ -125,6 +125,32 @@ void main() {
     await tester.tap(find.text('I want one too'));
     await tester.pumpAndSettle();
     expect(find.text('On your wishlist'), findsOneWidget);
+  });
+
+  testWidgets('the link is copied once the page is on, and offered until then', (tester) async {
+    Future<void> tap({required bool on}) async {
+      final me = Profile(
+        handle: 'ana',
+        name: 'Ana',
+        bio: '',
+        avatar: null,
+        webPage: on,
+        webUrl: 'https://snailog.test/journal/@ana',
+      );
+      await tester.pumpWidget(const SizedBox());
+      await open(tester, Scaffold(body: CopyPageLinkButton(profile: me)));
+      await tester.tap(find.byTooltip('Copy link to my profile'));
+      await tester.pumpAndSettle();
+    }
+
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (_) async => null,
+    );
+    await tap(on: false);
+    expect(find.text('Turn on'), findsOneWidget);
+    await tap(on: true);
+    expect(find.text('Link copied'), findsOneWidget);
   });
 
   testWidgets('my page on the web is off until I turn it on', (tester) async {
@@ -165,7 +191,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.byTooltip('Share my page'));
+    await tester.tap(find.byTooltip('Share my profile'));
     await tester.pumpAndSettle();
     expect(find.text('Share link'), findsNothing);
     await tester.tap(find.text('Turn on'));

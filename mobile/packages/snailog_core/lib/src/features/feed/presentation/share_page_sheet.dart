@@ -28,15 +28,31 @@ class SharePageButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => IconButton(
-    tooltip: url == null ? 'Share my page' : 'Share this page',
+    tooltip: url == null ? 'Share my profile' : 'Share this profile',
     icon: const Icon(Icons.ios_share_rounded, size: 22),
     onPressed: () => switch (url) {
       final url? => runAction(context, () => ref.read(shareLinkProvider)(url, _place(context))),
-      null => showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        builder: (_) => const SharePageSheet(),
-      ),
+      null => SharePageSheet.show(context),
+    },
+  );
+}
+
+/// Copies the link to my page; while the page is off, offers to turn it on.
+class CopyPageLinkButton extends StatelessWidget {
+  const CopyPageLinkButton({required this.profile, super.key});
+
+  final Profile profile;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: 'Copy link to my profile',
+    icon: const Icon(Icons.link_rounded, size: 24),
+    onPressed: () async {
+      final url = profile.webUrl;
+      if (url == null || !profile.webPage) return SharePageSheet.show(context);
+      await Clipboard.setData(ClipboardData(text: url));
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Link copied')));
     },
   );
 }
@@ -50,6 +66,12 @@ Rect? _place(BuildContext context) {
 /// My page on the web: off until I turn it on, then its link to share or copy.
 class SharePageSheet extends ConsumerStatefulWidget {
   const SharePageSheet({super.key});
+
+  static Future<void> show(BuildContext context) => showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) => const SharePageSheet(),
+  );
 
   @override
   ConsumerState<SharePageSheet> createState() => _SharePageSheetState();
@@ -86,7 +108,7 @@ class _SharePageSheetState extends ConsumerState<SharePageSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Your page on the web', style: theme.textTheme.titleLarge),
+            Text('Share my profile', style: theme.textTheme.titleLarge),
             const SizedBox(height: 8),
             AsyncSection(
               value: profile,

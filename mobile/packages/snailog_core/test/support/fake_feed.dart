@@ -33,8 +33,14 @@ MockFeedClient fakeFeed({List<Map<String, Object?>> items = const []}) {
   return api;
 }
 
-Profile profile({String? handle = 'ana', String name = 'Ana'}) =>
-    Profile(handle: handle, name: name, bio: '', avatar: null, webPage: false, webUrl: null);
+Profile profile({String? handle = 'ana', String name = 'Ana'}) => Profile(
+  handle: handle,
+  name: name,
+  bio: '',
+  avatar: null,
+  webPage: false,
+  webUrl: handle == null ? null : 'https://snailog.test/journal/@$handle',
+);
 
 /// A feed card as the API returns it; override what the test cares about.
 Map<String, Object?> feedItemJson({
