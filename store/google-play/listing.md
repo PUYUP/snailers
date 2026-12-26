@@ -147,5 +147,7 @@ dan karya publik dibagikan oleh pengguna sendiri.
 5. Pasang dari tautan penguji (hapus dulu aplikasi lama). Coba: login Google, foto, live, notifikasi.
 6. Isi **App content** dan **Main store listing** dari halaman ini.
 7. Ikuti juga yang diminta dasbor untuk akun: verifikasi pengembang dan status trader.
-8. **Production** → pilih negara → rilis ke sebagian pengguna dulu.
+8. **Production** → pilih negara → *Promote* rilis dari Internal testing (bundle yang sama). Rilis pertama
+   langsung ke semua pengguna di negara itu; rilis bertahap baru bisa untuk pembaruan. Nyalakan
+   *Managed publishing* supaya terbitnya menunggu kita, bukan begitu lolos review.
 9. Sesudah tampil: isi `PLAY_URL` di `site/build.py`, lalu `make site-deploy`.
