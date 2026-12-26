@@ -1,0 +1,144 @@
+# Google Play: isi formulir
+
+Teks toko dalam bahasa Inggris (en-US), tinggal disalin. Gambar dibuat oleh [make.py](make.py).
+Setiap fitur baru: perbarui teks di sini, lalu di Play Console.
+
+## Main store listing
+
+**App name** (maks 30)
+
+```
+snailog: Journal & Stationery
+```
+
+**Short description** (maks 80)
+
+```
+A journal for the pages you make and the washi, stickers and pens behind them.
+```
+
+**Full description** (maks 4000)
+
+```
+snailog is a journal for people who love making pages: junk journals, bullet journals, scrapbooks, cards and letters. Keep every page you make, everything you made it with, and watch other makers at work, live.
+
+KEEP YOUR PAGES
+• Add photos, a few words and hashtags to every creation
+• Note which washi, stickers, paper and pens you used
+• Dress a page in a washi pack: café, botanical, night sky and more
+• Keep it private, share it by link, or show everyone
+
+KNOW WHAT'S IN YOUR DRAWER
+• Materials and tools with photos, amounts, prices and shops
+• See what is running low, and about how long it will last
+• A wishlist for the next haul
+• The history of every sheet, roll and pen: which pages it ended up on
+
+MAKE IT LIVE
+• Go live while you work: photos and notes land on a timeline as you go
+• No camera on your face and no video to stream, just the page coming together
+• Speak a note when your hands are full of glue
+• Plan a live, and people can ask for a reminder
+• Turn a finished live into a short video
+
+FIND YOUR PEOPLE
+• A feed of fresh pages from other makers
+• Follow makers and hear when they go live
+• React with stickers, collect the pages you love
+
+LOOK BACK
+• Stats: time spent, materials used, your busiest months
+• Your year in review, ready to share
+• Turn a month or a whole year into a journal book you can print
+
+YOURS
+• No ads, and we never sell your data
+• New things are private until you choose to share them
+• Location details are removed from your photos
+• Delete your account and everything in it, right in the app
+
+Made for slow evenings, by people who also own too much washi tape.
+
+Questions or ideas? hello@snailog.com
+```
+
+| Isian | Berkas / jawaban |
+|---|---|
+| App icon | [icon-512.png](icon-512.png) |
+| Feature graphic | [feature-graphic.png](feature-graphic.png) |
+| Phone screenshots | `phone-1-home.jpg` … `phone-8-book.jpg`, urut |
+| App category | App, **Lifestyle** |
+| Contact | `hello@snailog.com`, `https://snailog.com` |
+
+**Release notes** 1.0.0
+
+```
+Hello! This is the first snailog. Tell us what you think: hello@snailog.com
+```
+
+## App content
+
+| Formulir | Jawaban |
+|---|---|
+| Privacy policy | `https://snailog.com/privacy/` |
+| Ads | No, tidak ada iklan |
+| App access | Sebagian terkunci: beri akun `demo@snailog.com` dan sandinya (jangan ditulis di repo ini) |
+| Target audience | 13–15, 16–17, 18+. Tidak menarik bagi anak di bawah 13 |
+| Advertising ID | No |
+| Government / financial / health / news | No |
+| Child safety standards | `https://snailog.com/child-safety/`, kontak `hello@snailog.com` |
+
+Petunjuk App access:
+
+```
+Choose "Sign in" and use the email and password above. No code or second step is needed.
+```
+
+### Content rating (IARC)
+
+Kategori: pilih yang untuk aplikasi sosial / komunikasi, karena ada feed publik.
+
+- Kekerasan, seks, bahasa kasar, narkoba, judi: **No**. Pornografi dilarang di aturan komunitas.
+- Pengguna berinteraksi atau bertukar konten: **Yes**. Konten bisa dilihat publik: **Yes**.
+- Bisa memblokir pengguna dan melaporkan konten: **Yes**; laporan diperiksa moderator: **Yes**.
+- Membagikan lokasi pengguna: **No**.
+- Pembelian digital: **No**. Ganti ke Yes saat PRO mulai dijual.
+
+### Data safety
+
+Mengumpulkan data: **Yes**. Dienkripsi saat dikirim: **Yes**. Akun dibuat dengan email + sandi atau
+OAuth (Google). Hapus akun: `https://snailog.com/delete-account/`.
+
+Semua baris di bawah: **collected**, bukan shared, tidak ephemeral.
+
+| Jenis | Wajib? | Tujuan |
+|---|---|---|
+| Name | Optional | App functionality, Account management |
+| Email address | Required | App functionality, Account management |
+| User IDs (@handle) | Required | App functionality, Account management |
+| Purchase history (harga dan toko yang dicatat sendiri) | Optional | App functionality |
+| Photos | Optional | App functionality |
+| Other user-generated content (cerita, catatan, tag) | Optional | App functionality |
+| App interactions (follow, like, stiker) | Optional | App functionality |
+| Device or other IDs (token notifikasi Firebase) | Optional | App functionality |
+
+Tidak dicentang: lokasi, kontak, pesan, kalender, riwayat web, kesehatan, video, crash log. Suara
+diubah menjadi teks oleh layanan suara ponsel; server kita tidak pernah menerimanya.
+
+"Shared: No" berlaku karena Cloudflare, Resend dan Firebase bekerja untuk kita (service provider),
+dan karya publik dibagikan oleh pengguna sendiri.
+
+## Urutan di Play Console
+
+1. Simpan salinan `mobile/apps/journal/android/upload.jks` dan `key.properties` di luar komputer ini.
+2. **Create app**: nama di atas, English (US), App, Free.
+3. **Test and release → Internal testing**: unggah `app-release.aab` (`make release-android`), tambah
+   email sendiri sebagai penguji.
+4. **App integrity → App signing**: salin SHA-1 *App signing key* ke Firebase → Project settings →
+   `com.snailog.journal` → Add fingerprint. Tambahkan juga SHA-1 *Upload key*. Tanpa ini login Google
+   gagal di aplikasi dari Play.
+5. Pasang dari tautan penguji (hapus dulu aplikasi lama). Coba: login Google, foto, live, notifikasi.
+6. Isi **App content** dan **Main store listing** dari halaman ini.
+7. Ikuti juga yang diminta dasbor untuk akun: verifikasi pengembang dan status trader.
+8. **Production** → pilih negara → rilis ke sebagian pengguna dulu.
+9. Sesudah tampil: isi `PLAY_URL` di `site/build.py`, lalu `make site-deploy`.

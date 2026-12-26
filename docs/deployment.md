@@ -121,7 +121,8 @@ server shows: change it there (and `UPDATED` in `apps/core/legal.py`), then depl
 `make site-preview` shows it on http://localhost:4100. Words are in `site/templates`, the email
 address and the Google Play link (`PLAY_URL`, empty: "Coming soon") at the top of `site/build.py`.
 
-What Google Play asks for:
+The listing, its pictures and the answers for every form are in
+[store/google-play/listing.md](../store/google-play/listing.md). The addresses it asks for:
 
 | Play Console | Address |
 |---|---|

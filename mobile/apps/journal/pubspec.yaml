@@ -1,7 +1,7 @@
 name: snailog_journal
 description: "snailog journal: journaling, stickers, washi and the pages you make."
 publish_to: none
-version: 0.1.0+1
+version: 1.0.0+1
 resolution: workspace
 
 environment:
