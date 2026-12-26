@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../ui/controls.dart';
+import '../../../ui/responsive.dart';
 import '../../collection/presentation/collection_widgets.dart';
 import '../../drawer/drawer_view.dart';
 import '../application/feed_providers.dart';
@@ -68,15 +69,21 @@ class _AuthorPageState extends ConsumerState<AuthorPage> {
           final tabs = mine || author.drawer > 0;
           final drawer = tabs && (_drawer ?? (author.creations == 0 && author.drawer > 0));
           final header = [
-            _head(author, muted: muted, mine: mine),
+            ReadableWidth(
+              max: readableRow,
+              child: _head(author, muted: muted, mine: mine),
+            ),
             if (tabs)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: FilterTabs(
-                  labels: const ['Creations', 'Drawer'],
-                  counts: [author.creations, author.drawer],
-                  selected: drawer ? 1 : 0,
-                  onSelected: (index) => setState(() => _drawer = index == 1),
+              ReadableWidth(
+                max: readableRow,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: FilterTabs(
+                    labels: const ['Creations', 'Drawer'],
+                    counts: [author.creations, author.drawer],
+                    selected: drawer ? 1 : 0,
+                    onSelected: (index) => setState(() => _drawer = index == 1),
+                  ),
                 ),
               )
             else

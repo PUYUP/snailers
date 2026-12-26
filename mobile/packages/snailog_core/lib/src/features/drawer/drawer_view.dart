@@ -75,6 +75,7 @@ class _DrawerViewState extends ConsumerState<DrawerView> {
               if (widget.mine && author.drawer > 0) _MyTools(author: author),
               if (author.favorites.isNotEmpty) ...[
                 ReadableWidth(
+                  max: readableRow,
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(24, 14, 24, 10),
                     child: SizedBox(
@@ -91,7 +92,7 @@ class _DrawerViewState extends ConsumerState<DrawerView> {
                   ),
                 ),
                 ReadableWidth(
-                  max: 560,
+                  max: readableRow,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: FavoritesPocket(items: author.favorites),
@@ -99,14 +100,17 @@ class _DrawerViewState extends ConsumerState<DrawerView> {
                 ),
               ],
               if (author.drawer > 0 && tags.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 18),
-                  child: FilterTabs(
-                    labels: ['All', for (final tag in tags) '#${tag.name}'],
-                    counts: [author.drawer, for (final tag in tags) tag.count],
-                    selected: _tag == null ? 0 : 1 + tags.indexWhere((tag) => tag.name == _tag),
-                    onSelected: (index) =>
-                        setState(() => _tag = index == 0 ? null : tags[index - 1].name),
+                ReadableWidth(
+                  max: readableRow,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 18),
+                    child: FilterTabs(
+                      labels: ['All', for (final tag in tags) '#${tag.name}'],
+                      counts: [author.drawer, for (final tag in tags) tag.count],
+                      selected: _tag == null ? 0 : 1 + tags.indexWhere((tag) => tag.name == _tag),
+                      onSelected: (index) =>
+                          setState(() => _tag = index == 0 ? null : tags[index - 1].name),
+                    ),
                   ),
                 )
               else
@@ -217,6 +221,7 @@ class _MyTools extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = OutlinedButton.styleFrom(minimumSize: const Size(0, 46));
     return ReadableWidth(
+      max: readableRow,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 6, 20, 6),
         child: Row(

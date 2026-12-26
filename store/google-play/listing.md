@@ -73,6 +73,7 @@ Questions or ideas? hello@snailog.com
 | App icon | [icon-512.png](icon-512.png) |
 | Feature graphic | [feature-graphic.png](feature-graphic.png) |
 | Phone screenshots | `phone-1-home.jpg` … `phone-8-book.jpg`, urut |
+| 7-inch dan 10-inch tablet screenshots | `tablet-1-home.jpg` … `tablet-8-book.jpg`, urut; berkas yang sama di keduanya |
 | App category | App, **Lifestyle** |
 | Contact | `hello@snailog.com`, `https://snailog.com` |
 

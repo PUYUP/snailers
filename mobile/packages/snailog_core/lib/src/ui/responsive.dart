@@ -11,6 +11,9 @@ abstract final class Breakpoints {
 /// The widest a column of text, a form or a feed gets before margins take over.
 const readableWidth = 720.0;
 
+/// The same for a row that has the usual 20 on either side inside it.
+const readableRow = readableWidth + 40;
+
 /// [base] plus side margins that keep the content within [max] on a wide screen of
 /// [width] (the window's, unless given). The margins stay part of the scroll view.
 EdgeInsets readable(

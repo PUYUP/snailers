@@ -2,7 +2,8 @@
 
     backend/.venv/bin/python store/google-play/make.py
 
-Needs Google Chrome. New screens: the app at 393x852, any scale of 2 or more, as WebP.
+Needs Google Chrome. New screens: the app at 393x852 (tablet-…: 800x1280), any scale of 2 or
+more, as WebP.
 """
 
 import subprocess
@@ -29,6 +30,8 @@ SCREENS = [
     ("year", "Look back on your year", "#dde5bf", STRIPES),
     ("book", "Turn a month into a book", "#ffe5a6", DOTS.format("#8e7bd8")),
 ]
+# For a 7 and a 10 inch tablet, the same for both: from `screens/tablet-….webp`.
+TABLET = ("home", "watch", "materials", "feed", "drawer", "washi", "stats", "book")
 STYLE = f"""
 @font-face {{ font-family: Jakarta; src: url(file://{ROOT}/site/static/fonts/PlusJakartaSans.woff2); font-weight: 200 800; }}
 @font-face {{ font-family: Caveat; src: url(file://{ROOT}/site/static/fonts/Caveat.woff2); font-weight: 400 700; }}
@@ -61,7 +64,7 @@ def draw(name: str, width: int, height: int, paper: str, body: str) -> None:
         with Image.open(shot) as image:
             # Google Play takes no transparency here.
             image.convert("RGB").crop((0, 0, width, height)).save(
-                HERE / name, optimize=True, quality=93, subsampling=0
+                HERE / name, optimize=True, quality=90 if width == 1440 else 93, subsampling=0
             )
 
 
@@ -81,6 +84,21 @@ def main() -> None:
             f'<img src="{screen(name)}"></div>'
             f'<div class=tape style="top:350px;left:{120 if number % 2 else 690}px;width:270px;'
             f'height:72px;transform:rotate({lean * 4}deg);background:{tape}"></div>',
+        )  # fmt: skip
+    words_of = {name: rest for name, *rest in SCREENS}
+    words_of["stats"] = words_of["year"]
+    for number, name in enumerate(TABLET, 1):
+        words, paper, tape = words_of[name]
+        side = "left:90px" if number % 2 else "right:90px"
+        draw(
+            f"tablet-{number}-{name}.jpg", 1440, 2560, paper,
+            f'<h1 style="position:absolute;top:130px;left:60px;right:60px;text-align:center;'
+            f'font-size:92px">{words}</h1>'
+            f'<div class=phone style="left:120px;top:420px;width:1200px;height:1909px;'
+            f'border-width:22px;border-radius:64px">'
+            f'<img src="{screen("tablet-" + name)}"></div>'
+            f'<div class=tape style="top:378px;{side};width:320px;height:84px;'
+            f'transform:rotate({-7 if number % 2 else 7}deg);background:{tape}"></div>',
         )  # fmt: skip
     fan = "".join(
         f'<div class=phone style="left:{x}px;top:{y}px;width:210px;height:460px;border-width:6px;'
