@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../core/network/api_errors.dart';
+import '../../../theme/palette.dart';
 import 'labels.dart';
 
 /// Photos keep their own proportions, within reason: a panorama or a long screenshot is
@@ -33,7 +34,7 @@ class ItemThumb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final placeholder = ColoredBox(
-      color: kind.tint,
+      color: kind.tint.of(context),
       child: Center(
         child: Icon(kind.icon, size: iconSize, color: const Color(0xFF2B211B)),
       ),
@@ -48,7 +49,7 @@ class ItemThumb extends StatelessWidget {
               fit: fit,
               errorBuilder: (_, _, _) => placeholder,
               frameBuilder: (_, child, frame, sync) =>
-                  sync || frame != null ? child : ColoredBox(color: kind.tint),
+                  sync || frame != null ? child : ColoredBox(color: kind.tint.of(context)),
             ),
     );
   }

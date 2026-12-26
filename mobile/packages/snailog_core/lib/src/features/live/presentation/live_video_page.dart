@@ -169,7 +169,7 @@ class _LiveVideoPageState extends ConsumerState<LiveVideoPage> {
                               boxShadow: paperShadow,
                             ),
                             child: Theme(
-                              data: AppTheme.light(),
+                              data: AppTheme.onPaper(context),
                               child: ColoredBox(
                                 color: const Color(0xFFF6EEE2),
                                 child: _inside(context),

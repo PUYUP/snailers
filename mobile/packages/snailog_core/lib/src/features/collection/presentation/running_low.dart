@@ -63,7 +63,7 @@ class _LowCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Theme(
-    data: AppTheme.light(),
+    data: AppTheme.onPaper(context),
     child: Builder(
       builder: (context) => Container(
         width: 254,

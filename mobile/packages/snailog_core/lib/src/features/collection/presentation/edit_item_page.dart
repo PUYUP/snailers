@@ -9,6 +9,7 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../../../routing/router.dart';
 import '../../../theme/app_theme.dart';
+import '../../../theme/palette.dart';
 import '../../../ui/snail_trail.dart';
 import '../../../ui/washi.dart';
 import '../application/collection_providers.dart';
@@ -337,7 +338,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
                       height: 34,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: _dots[index % _dots.length],
+                        color: _dots[index % _dots.length].of(context),
                         shape: BoxShape.circle,
                       ),
                       child: Text(
@@ -471,7 +472,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
                 : TextButton.icon(
                     onPressed: () => _copy(url),
                     style: TextButton.styleFrom(
-                      backgroundColor: AppTheme.peach,
+                      backgroundColor: AppTheme.peach.of(context),
                       foregroundColor: AppTheme.ink,
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       minimumSize: const Size(0, 44),

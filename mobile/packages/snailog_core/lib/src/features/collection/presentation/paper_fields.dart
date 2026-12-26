@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../theme/app_theme.dart';
+import '../../../theme/palette.dart';
 import '../../../ui/washi.dart';
 import 'labels.dart';
 
@@ -380,7 +381,7 @@ class _TagStickersState extends State<TagStickers> {
           Transform.rotate(
             angle: (index.isEven ? -1.5 : 1) * 3.1416 / 180,
             child: Material(
-              color: _colors[index % _colors.length],
+              color: _colors[index % _colors.length].of(context),
               shape: const StadiumBorder(),
               clipBehavior: Clip.antiAlias,
               child: Row(

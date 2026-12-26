@@ -7,6 +7,7 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../../../routing/router.dart';
 import '../../../theme/app_theme.dart';
+import '../../../theme/palette.dart';
 import '../../../ui/responsive.dart';
 import '../../../ui/snail_trail.dart';
 import '../../../ui/washi.dart';
@@ -263,7 +264,7 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
                           AppTheme.lilac,
                           AppTheme.butter,
                           AppTheme.rose,
-                        ][index % 4],
+                        ][index % 4].of(context),
                         shape: const StadiumBorder(),
                       ),
                       child: Padding(

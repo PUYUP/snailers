@@ -9,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../theme/app_theme.dart';
+import '../../theme/palette.dart';
 import '../../ui/responsive.dart';
 import '../../ui/snail.dart';
 import '../../ui/washi.dart';
@@ -195,7 +196,7 @@ class _StatsSharePageState extends ConsumerState<StatsSharePage> {
                               height: 30,
                               margin: const EdgeInsets.only(right: 6, top: 4, bottom: 4),
                               decoration: BoxDecoration(
-                                color: color,
+                                color: color.of(context),
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color: index == _paper ? colors.onSurface : colors.outline,
@@ -284,14 +285,14 @@ class _Picture extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MediaQuery.withNoTextScaling(
     child: Theme(
-      data: AppTheme.light(),
+      data: AppTheme.onPaper(context),
       child: Builder(
         builder: (context) => DefaultTextStyle(
           style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: AppTheme.ink),
           child: SizedBox.fromSize(
             size: size,
             child: ColoredBox(
-              color: paper,
+              color: paper.of(context),
               child: DottedPage(
                 child: Stack(
                   children: [

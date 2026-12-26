@@ -110,7 +110,7 @@ class _TimeTakenState extends State<TimeTaken> {
     tapeAt: Alignment.topRight,
     // The paper stays light in the dark theme too.
     child: Theme(
-      data: AppTheme.light(),
+      data: AppTheme.onPaper(context),
       child: Builder(
         builder: (context) {
           final theme = Theme.of(context);

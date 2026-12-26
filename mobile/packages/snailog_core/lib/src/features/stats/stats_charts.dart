@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../theme/app_theme.dart';
+import '../../theme/palette.dart';
 import 'stats_words.dart';
 
 /// Columns that grow from the baseline; the one under the finger tells its value above.
@@ -200,7 +201,10 @@ class _Badge extends StatelessWidget {
     angle: -0.07,
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-      decoration: BoxDecoration(color: AppTheme.butter, borderRadius: BorderRadius.circular(9)),
+      decoration: BoxDecoration(
+        color: AppTheme.butter.of(context),
+        borderRadius: BorderRadius.circular(9),
+      ),
       child: Text(
         text,
         semanticsLabel: says,
@@ -252,7 +256,9 @@ class _StampCalendarState extends State<StampCalendar> {
     final counts = {for (final day in widget.stats.days) day.date: day.count};
     int on(DateTime day) => counts[day.toIso8601String().substring(0, 10)] ?? 0;
     final most = counts.values.fold(1, math.max);
-    final steps = theme.brightness == Brightness.dark ? _onDark : _onLight;
+    final steps = [
+      for (final step in theme.brightness == Brightness.dark ? _onDark : _onLight) step.of(context),
+    ];
     Color colorOf(int count) => count == 0
         ? colors.outline.withValues(alpha: 0.45)
         : steps[math.min(3, ((count / most) * 4).ceil() - 1)];
@@ -398,16 +404,19 @@ class SpentClock extends StatelessWidget {
       tween: Tween(begin: 0, end: minutes.toDouble()),
       duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration,
       curve: Curves.easeOutCubic,
-      builder: (_, minutes, _) =>
-          CustomPaint(size: Size.square(size), painter: _ClockPainter(minutes)),
+      builder: (_, minutes, _) => CustomPaint(
+        size: Size.square(size),
+        painter: _ClockPainter(minutes, AppTheme.orange.of(context)),
+      ),
     ),
   );
 }
 
 class _ClockPainter extends CustomPainter {
-  const _ClockPainter(this.minutes);
+  const _ClockPainter(this.minutes, this.color);
 
   final double minutes;
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -425,7 +434,7 @@ class _ClockPainter extends CustomPainter {
         -math.pi / 2,
         (hour % 1) * math.pi * 2,
         true,
-        Paint()..color = const Color(0x40F58A1F),
+        Paint()..color = color.withValues(alpha: 0.25),
       )
       ..drawCircle(
         center,
@@ -448,11 +457,11 @@ class _ClockPainter extends CustomPainter {
     canvas
       ..drawLine(center, at(hour, radius * 0.46), line..strokeWidth = 5)
       ..drawLine(center, at(minutes / 60, radius * 0.68), line..strokeWidth = 3.2)
-      ..drawCircle(center, 5, Paint()..color = AppTheme.orange);
+      ..drawCircle(center, 5, Paint()..color = color);
   }
 
   @override
-  bool shouldRepaint(_ClockPainter old) => old.minutes != minutes;
+  bool shouldRepaint(_ClockPainter old) => old.minutes != minutes || old.color != color;
 }
 
 /// Names for the columns of [stats], long and short.

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../theme/app_theme.dart';
+import '../../../theme/palette.dart';
 import '../../../ui/responsive.dart';
 import '../../../ui/snail.dart';
 import '../../../ui/washi.dart';
@@ -231,7 +232,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
             painter: _TrailPainter(
               walk: _walk,
               x: _line,
-              walked: AppTheme.orange,
+              walked: AppTheme.orange.of(context),
               ahead: theme.colorScheme.outline,
             ),
           ),
@@ -390,7 +391,7 @@ class _Head extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
                   decoration: const BoxDecoration(color: AppTheme.print, boxShadow: paperShadow),
                   child: item == null
-                      ? const ColoredBox(color: AppTheme.sand)
+                      ? ColoredBox(color: AppTheme.sand.of(context))
                       : coverOf(item!) ??
                             ItemThumb(photoUrl: null, kind: item!.kind, iconSize: 22, radius: 0),
                 ),
@@ -464,6 +465,7 @@ class _Only extends StatelessWidget {
   Widget build(BuildContext context) {
     final still = MediaQuery.disableAnimationsOf(context);
     final text = Theme.of(context).textTheme;
+    final color = this.color.of(context);
     final radius = BorderRadius.circular(16);
     return Semantics(
       button: true,
@@ -579,7 +581,7 @@ class _StopState extends State<_Stop> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final still = MediaQuery.disableAnimationsOf(context);
-    final color = widget.kind?.color ?? AppTheme.peach;
+    final color = (widget.kind?.color ?? AppTheme.peach).of(context);
     const node = _HistoryPageState._node;
     return Padding(
       padding: const EdgeInsets.only(right: 20, bottom: 18),
@@ -599,7 +601,10 @@ class _StopState extends State<_Stop> {
               decoration: BoxDecoration(
                 color: _reached ? color : colors.surfaceContainerLow,
                 shape: BoxShape.circle,
-                border: Border.all(color: _reached ? AppTheme.orange : colors.outline, width: 2),
+                border: Border.all(
+                  color: _reached ? AppTheme.orange.of(context) : colors.outline,
+                  width: 2,
+                ),
               ),
               child: Icon(
                 widget.kind?.icon ?? Icons.flag_outlined,

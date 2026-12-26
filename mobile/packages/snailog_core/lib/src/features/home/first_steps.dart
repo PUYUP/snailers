@@ -127,7 +127,7 @@ class _FirstStepsState extends ConsumerState<FirstSteps> {
         pattern: WashiPattern.hearts,
         padding: const EdgeInsets.fromLTRB(18, 24, 18, 18),
         child: Theme(
-          data: AppTheme.light(),
+          data: AppTheme.onPaper(context),
           child: Builder(
             builder: (context) {
               final theme = Theme.of(context);

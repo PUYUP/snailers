@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../theme/app_theme.dart';
+import '../../../theme/palette.dart';
 import '../../collection/presentation/collection_widgets.dart' show ItemThumb;
 import '../../collection/presentation/labels.dart';
 import 'live_moments.dart';
@@ -44,13 +45,13 @@ class SummaryGrid extends StatelessWidget {
       children: [
         for (final kind in SummaryKind.values) ...[
           if (kind.index > 0) const SizedBox(width: 6),
-          Expanded(child: _tile(kind, text)),
+          Expanded(child: _tile(context, kind, text)),
         ],
       ],
     );
   }
 
-  Widget _tile(SummaryKind kind, TextTheme text) {
+  Widget _tile(BuildContext context, SummaryKind kind, TextTheme text) {
     final count = moments.where((entry) => SummaryKind.of(entry) == kind).length;
     return Semantics(
       button: true,
@@ -61,7 +62,7 @@ class SummaryGrid extends StatelessWidget {
       child: Opacity(
         opacity: count == 0 ? 0.45 : 1,
         child: Material(
-          color: kind.color,
+          color: kind.color.of(context),
           borderRadius: BorderRadius.circular(16),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -325,7 +326,7 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: ShapeDecoration(color: color, shape: const StadiumBorder()),
+    decoration: ShapeDecoration(color: color.of(context), shape: const StadiumBorder()),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       child: Text(

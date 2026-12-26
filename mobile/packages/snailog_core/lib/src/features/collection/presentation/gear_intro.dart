@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart' show KindEnum;
 
 import '../../../theme/app_theme.dart';
+import '../../../theme/palette.dart';
 import '../../../ui/controls.dart' show StockMeter;
 import '../../../ui/washi.dart';
 import '../../modules/hobbies.dart' show GearExamples;
@@ -48,11 +49,11 @@ class GearIntro extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               TapedSheet(
-                color: kind.tint,
+                color: kind.tint.of(context),
                 tape: tools ? const Color(0xFFA08BE0) : const Color(0xFF8DB36B),
                 pattern: tools ? WashiPattern.dots : WashiPattern.gingham,
                 child: Theme(
-                  data: AppTheme.light(),
+                  data: AppTheme.onPaper(context),
                   child: Builder(
                     builder: (context) {
                       final theme = Theme.of(context);

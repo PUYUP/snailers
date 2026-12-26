@@ -21,7 +21,9 @@ import '../features/feed/presentation/feed_tab.dart';
 import '../features/live/presentation/live_session_page.dart';
 import '../features/live/presentation/live_tab.dart';
 import '../features/live/presentation/live_video_page.dart';
+import '../features/profile/presentation/colors_page.dart';
 import '../features/profile/presentation/home_page.dart';
+import '../features/profile/presentation/mix_colors_page.dart';
 import '../features/profile/presentation/profile_edit_page.dart';
 import '../features/notifications/presentation/notifications_page.dart';
 import '../features/stats/stats_page.dart';
@@ -47,6 +49,8 @@ abstract final class Routes {
   static const resetPassword = '/reset-password';
   static const profile = '/profile';
   static const editProfile = '/profile/edit';
+  static const colors = '/profile/colors';
+  static const mixColors = '/profile/colors/mix';
 
   /// This app's inbox (its hobby's notifications and general ones), or one hobby's.
   static String notifications([ModuleEnum? module]) =>
@@ -121,6 +125,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: Routes.profile, builder: (_, _) => const HomePage()),
+      GoRoute(path: Routes.colors, builder: (_, _) => const ColorsPage()),
+      GoRoute(path: Routes.mixColors, builder: (_, _) => const MixColorsPage()),
       GoRoute(path: Routes.editProfile, builder: (_, _) => const ProfileEditPage()),
       GoRoute(
         path: '/feed/items/:id',

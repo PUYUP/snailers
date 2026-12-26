@@ -7,6 +7,7 @@ import 'package:snailog_api/api_v1.dart' show StatsSummary;
 
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/palette.dart';
 import '../../ui/snail.dart';
 import '../../ui/washi.dart';
 import '../collection/presentation/labels.dart' show formatPrice;
@@ -383,7 +384,10 @@ class _StatsPaper extends StatelessWidget {
     Widget number(Color color, IconData icon, String? value, String label) => Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(14)),
+        decoration: BoxDecoration(
+          color: color.of(context),
+          borderRadius: BorderRadius.circular(14),
+        ),
         child: Column(
           children: [
             Icon(icon, size: 20, color: AppTheme.ink),
@@ -530,9 +534,9 @@ class _CreationsPaper extends StatelessWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(6),
             child: photo == null
-                ? const ColoredBox(
-                    color: AppTheme.peach,
-                    child: Icon(Icons.auto_stories_outlined, size: 36, color: AppTheme.ink),
+                ? ColoredBox(
+                    color: AppTheme.peach.of(context),
+                    child: const Icon(Icons.auto_stories_outlined, size: 36, color: AppTheme.ink),
                   )
                 : _Photo(photo),
           ),
@@ -645,13 +649,13 @@ class _Photo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => url == null
-      ? const ColoredBox(color: AppTheme.sand)
+      ? ColoredBox(color: AppTheme.sand.of(context))
       : Image.network(
           url!,
           fit: BoxFit.cover,
-          errorBuilder: (_, _, _) => const ColoredBox(color: AppTheme.sand),
+          errorBuilder: (_, _, _) => ColoredBox(color: AppTheme.sand.of(context)),
           frameBuilder: (_, child, frame, sync) =>
-              sync || frame != null ? child : const ColoredBox(color: AppTheme.sand),
+              sync || frame != null ? child : ColoredBox(color: AppTheme.sand.of(context)),
         );
 }
 

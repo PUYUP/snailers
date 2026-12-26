@@ -9,6 +9,7 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../../../routing/router.dart';
 import '../../../theme/app_theme.dart';
+import '../../../theme/palette.dart';
 import '../../../ui/confetti.dart';
 import '../../../ui/responsive.dart';
 import '../../../ui/snail_trail.dart';
@@ -507,7 +508,7 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
                         height: 34,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: _dots[index % _dots.length],
+                          color: _dots[index % _dots.length].of(context),
                           shape: BoxShape.circle,
                         ),
                         child: Text(

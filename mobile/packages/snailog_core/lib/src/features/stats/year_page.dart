@@ -10,6 +10,7 @@ import 'package:snailog_api/api_v1.dart';
 import '../../core/network/api_errors.dart';
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/palette.dart';
 import '../../ui/responsive.dart';
 import '../../ui/snail.dart';
 import '../../ui/washi.dart';
@@ -92,7 +93,7 @@ class YearBanner extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: 12),
-            Theme(data: AppTheme.light(), child: const Snail(width: 62)),
+            Theme(data: AppTheme.onPaper(context), child: const Snail(width: 62)),
           ],
         ),
       ),
@@ -326,7 +327,7 @@ class _Trail extends StatelessWidget {
                   value: along,
                   minHeight: 4,
                   borderRadius: BorderRadius.circular(2),
-                  color: AppTheme.orange,
+                  color: AppTheme.orange.of(context),
                   backgroundColor: colors.outlineVariant,
                 ),
               ),
@@ -363,7 +364,7 @@ class _Paper extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MediaQuery.withNoTextScaling(
     child: Theme(
-      data: AppTheme.light(),
+      data: AppTheme.onPaper(context),
       child: Builder(
         builder: (context) => DefaultTextStyle(
           style: Theme.of(context).textTheme.titleMedium!.copyWith(color: AppTheme.ink),
@@ -372,7 +373,7 @@ class _Paper extends StatelessWidget {
             width: 360,
             height: 640,
             child: ColoredBox(
-              color: color,
+              color: color.of(context),
               child: DottedPage(
                 child: Stack(
                   children: [
@@ -595,7 +596,9 @@ class _Months extends StatelessWidget {
                       Container(
                         height: 4 + 116 * (counts[month] ?? 0) / best.$2,
                         decoration: BoxDecoration(
-                          color: month == best.$1 ? AppTheme.orange : const Color(0xFFF5B9A8),
+                          color: (month == best.$1 ? AppTheme.orange : const Color(0xFFF5B9A8)).of(
+                            context,
+                          ),
                           borderRadius: const BorderRadius.vertical(top: Radius.circular(5)),
                         ),
                       ),

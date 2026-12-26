@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../theme/app_theme.dart';
+import '../../../theme/palette.dart';
 import '../../../ui/washi.dart';
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
@@ -422,7 +423,7 @@ class _FirstPhoto extends StatelessWidget {
     child: AspectRatio(
       aspectRatio: _printRatio,
       child: Material(
-        color: AppTheme.butter,
+        color: AppTheme.butter.of(context),
         child: InkWell(
           onTap: onAdd,
           child: Column(
@@ -591,7 +592,7 @@ class _NewPhotosState extends State<NewPhotos> {
     height: double.infinity,
     cacheWidth: small ? 200 : 1200,
     gaplessPlayback: true,
-    errorBuilder: (_, _, _) => const ColoredBox(color: AppTheme.sand),
+    errorBuilder: (_, _, _) => ColoredBox(color: AppTheme.sand.of(context)),
   );
 
   @override

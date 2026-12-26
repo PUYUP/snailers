@@ -1,9 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../routing/router.dart';
 import '../../../theme/app_theme.dart';
+import '../../../theme/palette.dart';
+import '../../../theme/palette_choice.dart';
 import '../../../theme/theme_mode.dart';
 import '../../../ui/washi.dart';
+import 'color_preview.dart';
 
 /// Light, dark or as the phone is, each a small page of the app as it would look.
 class Appearance extends ConsumerWidget {
@@ -20,6 +25,7 @@ class Appearance extends ConsumerWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final chosen = ref.watch(themeModeProvider);
+    final palette = ref.watch(paletteProvider);
     return TapedSheet(
       tape: const Color(0xFFA08BE0),
       pattern: WashiPattern.dots,
@@ -64,9 +70,9 @@ class Appearance extends ConsumerWidget {
                               child: Row(
                                 children: [
                                   if (mode != ThemeMode.dark)
-                                    Expanded(child: _MiniPage(AppTheme.light())),
+                                    Expanded(child: _MiniPage(AppTheme.light(palette))),
                                   if (mode != ThemeMode.light)
-                                    Expanded(child: _MiniPage(AppTheme.dark())),
+                                    Expanded(child: _MiniPage(AppTheme.dark(palette))),
                                 ],
                               ),
                             ),
@@ -88,6 +94,35 @@ class Appearance extends ConsumerWidget {
                   ),
                 ),
             ],
+          ),
+          const SizedBox(height: 18),
+          const DashedRule(),
+          const SizedBox(height: 6),
+          Semantics(
+            button: true,
+            child: InkWell(
+              key: const Key('colors'),
+              onTap: () => context.push(Routes.colors),
+              borderRadius: BorderRadius.circular(16),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Colors',
+                        style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                    for (final other in AppPalette.all)
+                      Align(widthFactor: 0.72, child: WashiRoll(other.button, size: 30)),
+                    const Align(widthFactor: 0.72, child: WashiRoll.wheel(size: 30)),
+                    const SizedBox(width: 12),
+                    const Icon(Icons.arrow_forward_rounded, size: 22),
+                  ],
+                ),
+              ),
+            ),
           ),
         ],
       ),

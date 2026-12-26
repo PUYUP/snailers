@@ -1,13 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'palette.dart';
+
 /// Warm and friendly, with room to breathe: oat pages with white, well-rounded cards,
 /// sunny yellow for what to press, brown for links and icons, and dark warm text.
 ///
 /// Yellow is only ever a fill with dark text on it (`tertiary`): as text on a light page
 /// it can't be read. Text, links and small icons use brown (`primary`).
+///
+/// Those are honey's colours. Someone can choose others ([AppPalette]): a colour named here
+/// is then dyed where it's shown, with `AppTheme.butter.of(context)`; washi paper and tape
+/// do that by themselves. The snail stays orange.
 abstract final class AppTheme {
-  static const _sun = Color(0xFFFFBB2C);
-
   /// Bright accent for drawings and meters.
   static const orange = Color(0xFFF58A1F);
 
@@ -27,10 +31,12 @@ abstract final class AppTheme {
 
   /// [paper] by lamplight: pastel and white sheets stay light in the dark theme, but not
   /// as bright as by day.
-  static Color lit(BuildContext context, Color paper) =>
-      Theme.of(context).brightness == Brightness.dark
-      ? Color.alphaBlend(const Color(0x243A2410), paper)
-      : paper;
+  static Color lit(BuildContext context, Color paper) {
+    final dyed = paper.of(context);
+    return Theme.of(context).brightness == Brightness.dark
+        ? Color.alphaBlend(const Color(0x243A2410), dyed)
+        : dyed;
+  }
 
   /// Handwriting, for what's written on a photo.
   static const handwriting = TextStyle(
@@ -42,59 +48,80 @@ abstract final class AppTheme {
     letterSpacing: 0,
   );
 
-  static ThemeData light() => _build(
-    const _Palette(
+  /// The light theme in the colours in use, for what's on paper that stays light in the dark.
+  static ThemeData onPaper(BuildContext context) =>
+      light(Theme.of(context).extension<AppPalette>() ?? AppPalette.honey);
+
+  static ThemeData light([AppPalette palette = AppPalette.honey]) => _build(
+    palette,
+    _Palette(
       brightness: Brightness.light,
-      paper: Color(0xFFF3EFE8),
-      card: Color(0xFFFFFFFF),
-      ink: Color(0xFF211A16),
-      graphite: Color(0xFF6A5F56),
-      rule: Color(0xFFE2DACE),
-      accent: Color(0xFF84492A),
-      onAccent: Color(0xFFFFFFFF),
-      highlight: Color(0xFFFFEBC2),
-      error: Color(0xFFBF2F24),
+      paper: palette.page,
+      card: const Color(0xFFFFFFFF),
+      ink: const Color(0xFF211A16),
+      graphite: palette.isHoney ? const Color(0xFF6A5F56) : palette.shade(0.48, 0.03),
+      rule: palette.isHoney ? const Color(0xFFE2DACE) : palette.shade(0.89, 0.025),
+      accent: palette.accent,
+      onAccent: const Color(0xFFFFFFFF),
+      highlight: palette.isHoney ? const Color(0xFFFFEBC2) : palette.shade(0.94, 0.05),
+      error: const Color(0xFFBF2F24),
     ),
   );
 
-  static ThemeData dark() => _build(
-    const _Palette(
-      brightness: Brightness.dark,
-      paper: Color(0xFF1B1613),
-      card: Color(0xFF2D2620),
-      ink: Color(0xFFF4EDE5),
-      graphite: Color(0xFFBFB2A6),
-      rule: Color(0xFF4A3F35),
-      accent: Color(0xFFFFC95C),
-      onAccent: Color(0xFF2B1C08),
-      highlight: Color(0xFF4A3818),
-      error: Color(0xFFF59A8E),
-    ),
+  static ThemeData dark([AppPalette palette = AppPalette.honey]) => _build(
+    palette,
+    palette.isHoney
+        ? const _Palette(
+            brightness: Brightness.dark,
+            paper: Color(0xFF1B1613),
+            card: Color(0xFF2D2620),
+            ink: Color(0xFFF4EDE5),
+            graphite: Color(0xFFBFB2A6),
+            rule: Color(0xFF4A3F35),
+            accent: Color(0xFFFFC95C),
+            onAccent: Color(0xFF2B1C08),
+            highlight: Color(0xFF4A3818),
+            error: Color(0xFFF59A8E),
+          )
+        : _Palette(
+            brightness: Brightness.dark,
+            paper: palette.shade(0.2, 0.014),
+            card: palette.shade(0.275, 0.02),
+            ink: palette.shade(0.95, 0.008),
+            graphite: palette.shade(0.77, 0.022),
+            rule: palette.shade(0.38, 0.028),
+            accent: palette.shade(0.86, 0.1),
+            onAccent: palette.shade(0.24, 0.04),
+            highlight: palette.shade(0.36, 0.055),
+            error: const Color(0xFFF59A8E),
+          ),
   );
 
-  static ThemeData _build(_Palette p) {
-    final scheme = ColorScheme.fromSeed(seedColor: _sun, brightness: p.brightness).copyWith(
-      primary: p.accent,
-      onPrimary: p.onAccent,
-      secondary: p.accent,
-      onSecondary: p.onAccent,
-      tertiary: _sun,
-      onTertiary: ink,
-      secondaryContainer: p.highlight,
-      onSecondaryContainer: p.accent,
-      surface: p.paper,
-      surfaceContainerLow: p.card,
-      onSurface: p.ink,
-      onSurfaceVariant: p.graphite,
-      outline: p.rule,
-      outlineVariant: p.rule,
-      error: p.error,
-    );
+  static ThemeData _build(AppPalette palette, _Palette p) {
+    final scheme = ColorScheme.fromSeed(seedColor: palette.button, brightness: p.brightness)
+        .copyWith(
+          primary: p.accent,
+          onPrimary: p.onAccent,
+          secondary: p.accent,
+          onSecondary: p.onAccent,
+          tertiary: palette.button,
+          onTertiary: ink,
+          secondaryContainer: p.highlight,
+          onSecondaryContainer: p.accent,
+          surface: p.paper,
+          surfaceContainerLow: p.card,
+          onSurface: p.ink,
+          onSurfaceVariant: p.graphite,
+          outline: p.rule,
+          outlineVariant: p.rule,
+          error: p.error,
+        );
     final base = ThemeData(
       colorScheme: scheme,
       brightness: p.brightness,
       fontFamily: 'PlusJakartaSans',
       package: 'snailog_core',
+      extensions: [palette],
       // The same roomy sizes everywhere; browsers would shrink buttons otherwise.
       visualDensity: VisualDensity.standard,
       materialTapTargetSize: MaterialTapTargetSize.padded,
@@ -190,7 +217,7 @@ abstract final class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: _sun,
+          backgroundColor: palette.button,
           foregroundColor: ink,
           disabledBackgroundColor: p.rule,
           disabledForegroundColor: p.graphite,
@@ -208,7 +235,7 @@ abstract final class AppTheme {
         ),
       ),
       iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(foregroundColor: p.ink)),
-      progressIndicatorTheme: ProgressIndicatorThemeData(color: orange),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: palette.dye(orange)),
       dividerTheme: DividerThemeData(color: p.rule, thickness: 1, space: 1),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
@@ -248,7 +275,7 @@ abstract final class AppTheme {
         ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: _sun,
+        backgroundColor: palette.button,
         foregroundColor: ink,
         elevation: 2,
         shape: pill,
@@ -256,7 +283,7 @@ abstract final class AppTheme {
       ),
       chipTheme: ChipThemeData(
         backgroundColor: p.card,
-        selectedColor: _sun,
+        selectedColor: palette.button,
         disabledColor: p.paper,
         labelStyle: text.bodyMedium?.copyWith(color: p.ink),
         secondaryLabelStyle: text.bodyMedium?.copyWith(color: ink),
@@ -269,7 +296,7 @@ abstract final class AppTheme {
         style: SegmentedButton.styleFrom(
           backgroundColor: p.card,
           foregroundColor: p.ink,
-          selectedBackgroundColor: _sun,
+          selectedBackgroundColor: palette.button,
           selectedForegroundColor: ink,
           minimumSize: const Size(0, 48),
           side: BorderSide(color: p.rule),

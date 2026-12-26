@@ -8,6 +8,7 @@ import 'package:snailog_api/api_v1.dart';
 import '../../core/network/api_errors.dart';
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/palette.dart';
 import '../../ui/responsive.dart';
 import '../../ui/snail.dart';
 import '../../ui/washi.dart';
@@ -276,7 +277,7 @@ class _Pastel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Theme(
-    data: AppTheme.light(),
+    data: AppTheme.onPaper(context),
     child: DefaultTextStyle.merge(
       style: const TextStyle(color: AppTheme.ink),
       child: Builder(builder: builder),
@@ -611,7 +612,7 @@ class _TrendState extends State<_Trend> {
             ],
             names: names,
             ticks: ticks,
-            color: _measure.color,
+            color: _measure.color.of(context),
             tell: (index) => switch (_measure) {
               _Measure.time => spentTime(buckets[index].minutes),
               _Measure.money => money(stats, buckets[index].spent),
@@ -774,7 +775,11 @@ class Podium extends StatelessWidget {
                   height: const [74.0, 54.0, 40.0][place],
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: const [Color(0xFFFFC95C), Color(0xFFFFF3D6), Color(0xFFF6D6CB)][place],
+                    color: const [
+                      Color(0xFFFFC95C),
+                      Color(0xFFFFF3D6),
+                      Color(0xFFF6D6CB),
+                    ][place].of(context),
                     borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
                   ),
                   child: FittedBox(
@@ -893,7 +898,10 @@ class _MoneyState extends State<_Money> {
               alignment: Alignment.centerRight,
               child: Container(
                 margin: const EdgeInsets.only(top: 6),
-                decoration: const ShapeDecoration(color: AppTheme.sage, shape: StadiumBorder()),
+                decoration: ShapeDecoration(
+                  color: AppTheme.sage.of(context),
+                  shape: const StadiumBorder(),
+                ),
                 child: Transform.translate(
                   offset: const Offset(0, -4),
                   child: _Change(now: double.tryParse(stats.spent) ?? 0, before: before),
@@ -944,7 +952,10 @@ class _Rhythm extends StatelessWidget {
               Container(
                 width: 52,
                 height: 52,
-                decoration: const BoxDecoration(color: AppTheme.butter, shape: BoxShape.circle),
+                decoration: BoxDecoration(
+                  color: AppTheme.butter.of(context),
+                  shape: BoxShape.circle,
+                ),
                 child: Icon(rhythm.icon, color: AppTheme.ink),
               ),
               const SizedBox(width: 14),
@@ -1037,7 +1048,7 @@ class _Bars extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: value == 0
                           ? theme.colorScheme.outline
-                          : AppTheme.orange.withValues(alpha: index == top ? 1 : 0.45),
+                          : AppTheme.orange.of(context).withValues(alpha: index == top ? 1 : 0.45),
                       borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
                     ),
                   ),

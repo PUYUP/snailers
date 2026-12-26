@@ -6,6 +6,7 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../../../routing/router.dart' show Routes;
 import '../../../theme/app_theme.dart';
+import '../../../theme/palette.dart';
 import '../../../ui/washi.dart';
 import 'collection_widgets.dart';
 import '../../stats/stats_words.dart' show spentTime;
@@ -167,7 +168,7 @@ class _Paper extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(borderRadius: radius, boxShadow: paperShadow),
       child: Material(
-        color: color ?? Theme.of(context).colorScheme.surfaceContainerLow,
+        color: color?.of(context) ?? Theme.of(context).colorScheme.surfaceContainerLow,
         borderRadius: radius,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -263,7 +264,7 @@ class _Beginning extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Theme(
     // The paper stays light in the dark theme too.
-    data: AppTheme.light(),
+    data: AppTheme.onPaper(context),
     child: Builder(
       builder: (context) => _Paper(
         color: AppTheme.peach,
@@ -723,7 +724,7 @@ class _TableState extends State<_Table> {
                           count: photos.length,
                           onChanged: (page) => setState(() => _page = page),
                           builder: (_, index) => ColoredBox(
-                            color: AppTheme.sand,
+                            color: AppTheme.sand.of(context),
                             child: ItemThumb(
                               photoUrl: photos[index].image,
                               kind: widget.kind,
@@ -791,7 +792,7 @@ class _Counted extends StatelessWidget {
               height: 54,
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: delta < 0 ? AppTheme.rose : AppTheme.sage,
+                color: (delta < 0 ? AppTheme.rose : AppTheme.sage).of(context),
                 shape: BoxShape.circle,
                 border: Border.all(color: AppTheme.print, width: 3),
                 boxShadow: paperShadow,

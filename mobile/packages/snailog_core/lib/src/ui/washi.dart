@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import '../theme/palette.dart';
 
 /// What's printed on a strip of washi tape.
 enum WashiPattern { stripes, dots, gingham, hearts, zigzag }
@@ -24,7 +25,10 @@ class WashiTape extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: CustomPaint(size: Size(width, height), painter: _WashiPainter(color, pattern)),
+    child: CustomPaint(
+      size: Size(width, height),
+      painter: _WashiPainter(color.of(context), pattern),
+    ),
   );
 }
 
@@ -38,7 +42,7 @@ class WashiLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    painter: _WashiPainter(color, pattern),
+    painter: _WashiPainter(color.of(context), pattern),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
       child: Text(

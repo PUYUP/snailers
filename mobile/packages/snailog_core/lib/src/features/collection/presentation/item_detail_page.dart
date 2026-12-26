@@ -9,6 +9,7 @@ import 'package:snailog_api/api_v1.dart';
 import '../../../routing/router.dart';
 import '../../auth/presentation/auth_ui.dart';
 import '../../../theme/app_theme.dart';
+import '../../../theme/palette.dart';
 import '../../../ui/snail.dart';
 import '../../../ui/snail_trail.dart';
 import '../../../ui/washi.dart';
@@ -304,7 +305,7 @@ class _PeachButton extends StatelessWidget {
   Widget build(BuildContext context) => TextButton.icon(
     onPressed: onPressed,
     style: TextButton.styleFrom(
-      backgroundColor: AppTheme.peach,
+      backgroundColor: AppTheme.peach.of(context),
       foregroundColor: AppTheme.ink,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       minimumSize: const Size(0, 44),
@@ -382,7 +383,7 @@ class _Stock extends ConsumerWidget {
                         constraints: const BoxConstraints(minWidth: 48),
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                         decoration: BoxDecoration(
-                          color: dots[index % dots.length],
+                          color: dots[index % dots.length].of(context),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(

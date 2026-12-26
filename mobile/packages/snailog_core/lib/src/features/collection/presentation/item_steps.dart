@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../theme/app_theme.dart';
+import '../../../theme/palette.dart';
 import '../../../ui/responsive.dart';
 import '../../../ui/snail_trail.dart';
 import '../../../ui/washi.dart';
@@ -323,8 +324,8 @@ class _HangingLabelState extends State<HangingLabel> with SingleTickerProviderSt
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(4),
                             child: photo == null
-                                ? const ColoredBox(
-                                    color: AppTheme.butter,
+                                ? ColoredBox(
+                                    color: AppTheme.butter.of(context),
                                     child: Icon(
                                       Icons.add_a_photo_outlined,
                                       size: 28,

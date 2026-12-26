@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/app_theme.dart';
+import '../../../theme/palette.dart';
 import '../../../ui/washi.dart';
 import '../../stats/stats_charts.dart' show ColumnChart;
 import '../application/collection_providers.dart';
@@ -42,7 +43,7 @@ class UseByMonth extends ConsumerWidget {
               ticks: ticks,
               tell: (index) =>
                   months[index].times == 0 ? 'Not used' : UsedMaterial.times(months[index].times),
-              color: const Color(0xFFD9730D),
+              color: const Color(0xFFD9730D).of(context),
               height: 120,
             ),
             const SizedBox(height: 10),

@@ -8,6 +8,7 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../../../routing/router.dart';
 import '../../../theme/app_theme.dart';
+import '../../../theme/palette.dart';
 import '../../../ui/washi.dart';
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
@@ -75,10 +76,12 @@ Widget _picture(ItemRef ref, int index, {double iconSize = 36}) =>
 Widget _print(String? thumbnail, KindEnum kind, int index, {double iconSize = 36}) => ClipRRect(
   borderRadius: BorderRadius.circular(13),
   child: thumbnail == null
-      ? ColoredBox(
-          color: _tints[index % _tints.length],
-          child: Center(
-            child: Icon(kind.icon, size: iconSize, color: AppTheme.ink),
+      ? Builder(
+          builder: (context) => ColoredBox(
+            color: _tints[index % _tints.length].of(context),
+            child: Center(
+              child: Icon(kind.icon, size: iconSize, color: AppTheme.ink),
+            ),
           ),
         )
       : ItemThumb(photoUrl: thumbnail, kind: kind, iconSize: iconSize, radius: 0),
@@ -574,7 +577,7 @@ class _MaterialSheetState extends ConsumerState<_MaterialSheet> {
             TextButton.icon(
               onPressed: _busy ? null : () => _ask(usage.id),
               style: TextButton.styleFrom(
-                backgroundColor: AppTheme.peach,
+                backgroundColor: AppTheme.peach.of(context),
                 foregroundColor: AppTheme.ink,
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 minimumSize: const Size(0, 44),
@@ -592,7 +595,10 @@ class _MaterialSheetState extends ConsumerState<_MaterialSheet> {
       margin: const EdgeInsets.symmetric(vertical: 6),
       padding: const EdgeInsets.fromLTRB(14, 2, 14, 14),
       decoration: BoxDecoration(
-        color: Color.alphaBlend(AppTheme.peach.withValues(alpha: 0.28), colors.surfaceContainerLow),
+        color: Color.alphaBlend(
+          AppTheme.peach.of(context).withValues(alpha: 0.28),
+          colors.surfaceContainerLow,
+        ),
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
