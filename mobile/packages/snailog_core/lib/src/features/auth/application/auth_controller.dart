@@ -6,6 +6,7 @@ import '../data/auth_repository.dart';
 import '../../live/application/live_outbox.dart';
 import '../../home/first_steps.dart' show firstStepsProvider;
 import '../../notifications/application/push_service.dart';
+import '../../pro/pro_status.dart';
 
 enum AuthStatus { signedOut, verifyingEmail, signedIn }
 
@@ -58,6 +59,7 @@ class AuthController extends AsyncNotifier<AuthStatus> {
     await ref.read(liveOutboxProvider.notifier).clear();
     await _repository.signOut();
     ref.read(firstStepsProvider.notifier).forget(); // the next one here starts anew
+    ref.read(proProvider.notifier).forget();
     state = const AsyncData(AuthStatus.signedOut);
   }
 

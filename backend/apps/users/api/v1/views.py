@@ -12,6 +12,8 @@ from rest_framework.views import APIView
 from apps.collection.services import erase_owner_data
 from apps.core.uploads import claimed
 from apps.live.services import erase_owner_live
+from apps.pro.models import Membership
+from apps.pro.tasks import forget
 from apps.users.api.v1.serializers import AvatarSerializer, ProfileSerializer, UserSerializer
 from apps.users.models import Profile, User
 
@@ -50,10 +52,13 @@ class DeleteAccountView(APIView):
         if not user.check_password(serializer.validated_data["password"]):
             raise serializers.ValidationError({"password": ["That password isn't right."]})
         avatar = Profile.of(user).avatar.name
+        user_id, subscribed = str(user.pk), Membership.objects.filter(user=user).exists()
         with transaction.atomic():
             erase_owner_live(user)
             erase_owner_data(user)
             user.delete()
+            if subscribed:
+                transaction.on_commit(lambda: forget.delay(user_id))
             if avatar:
                 transaction.on_commit(lambda: default_storage.delete(avatar))
         return Response(status=status.HTTP_204_NO_CONTENT)

@@ -16,6 +16,8 @@ import '../collection/presentation/collection_widgets.dart';
 import '../collection/presentation/item_steps.dart' show itemBar;
 import '../collection/presentation/labels.dart';
 import '../modules/hobbies.dart';
+import '../pro/pro_badge.dart';
+import '../pro/pro_status.dart';
 import 'stats_charts.dart';
 import 'stats_providers.dart';
 import 'stats_share_page.dart';
@@ -40,6 +42,10 @@ class _StatsPageState extends ConsumerState<StatsPage> {
   Future<void> _choose(StatsPreset preset) async {
     if (preset != StatsPreset.custom) {
       setState(() => _range = rangeOf(preset, DateTime.now()));
+      return;
+    }
+    if (!ref.read(hasEverythingProvider)) {
+      await context.push(Routes.pro);
       return;
     }
     final now = DateTime.now();
@@ -80,7 +86,11 @@ class _StatsPageState extends ConsumerState<StatsPage> {
         children: [
           Padding(
             padding: readable(context, const EdgeInsets.fromLTRB(20, 2, 20, 10), max: 560),
-            child: _RangeBar(chosen: _range.preset, onChosen: _choose),
+            child: _RangeBar(
+              chosen: _range.preset,
+              locked: !ref.watch(hasEverythingProvider),
+              onChosen: _choose,
+            ),
           ),
           Expanded(
             child: failed
@@ -125,9 +135,12 @@ bool _empty(Stats stats) =>
 
 /// The periods side by side, none hidden; the last picks any days.
 class _RangeBar extends StatelessWidget {
-  const _RangeBar({required this.chosen, required this.onChosen});
+  const _RangeBar({required this.chosen, required this.locked, required this.onChosen});
 
   final StatsPreset chosen;
+
+  /// Picking the days comes with snailog PRO.
+  final bool locked;
   final ValueChanged<StatsPreset> onChosen;
 
   @override
@@ -163,11 +176,14 @@ class _RangeBar extends StatelessWidget {
                       child: Row(
                         children: [
                           if (preset == StatsPreset.custom) ...[
-                            Icon(
-                              Icons.edit_calendar_outlined,
-                              size: 17,
-                              color: preset == chosen ? colors.onTertiary : colors.primary,
-                            ),
+                            if (locked)
+                              const ProBadge(small: true)
+                            else
+                              Icon(
+                                Icons.edit_calendar_outlined,
+                                size: 17,
+                                color: preset == chosen ? colors.onTertiary : colors.primary,
+                              ),
                             const SizedBox(width: 4),
                           ],
                           Text(

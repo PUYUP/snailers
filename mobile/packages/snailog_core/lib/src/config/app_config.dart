@@ -26,4 +26,8 @@ abstract final class AppConfig {
   static const firebaseAndroidAppId = String.fromEnvironment('FIREBASE_ANDROID_APP_ID');
   static const firebaseIosApiKey = String.fromEnvironment('FIREBASE_IOS_API_KEY');
   static const firebaseIosAppId = String.fromEnvironment('FIREBASE_IOS_APP_ID');
+
+  // Buying snailog PRO (RevenueCat, the public key of each app). Empty: it can't be bought.
+  static const revenueCatAndroidKey = String.fromEnvironment('REVENUECAT_ANDROID_KEY');
+  static const revenueCatIosKey = String.fromEnvironment('REVENUECAT_IOS_KEY');
 }

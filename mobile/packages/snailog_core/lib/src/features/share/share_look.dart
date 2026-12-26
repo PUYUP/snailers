@@ -7,6 +7,7 @@ import '../../core/storage/preferences.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/palette.dart';
 import '../../ui/snail.dart';
+import '../pro/pro_status.dart';
 import '../../ui/washi.dart';
 
 /// How a shared picture is dressed.
@@ -22,6 +23,9 @@ enum ShareLook {
 
   /// On a sheet of paper in a colour they choose; the others bring their own.
   bool get onPaper => this == washi || this == polaroid;
+
+  /// Comes with snailog PRO.
+  bool get pro => this != washi;
 }
 
 /// The look used last; kept on this device.
@@ -29,9 +33,11 @@ class ShareLookController extends Notifier<ShareLook> {
   static const _key = 'share_look';
 
   @override
-  ShareLook build() =>
-      ShareLook.values.asNameMap()[ref.watch(preferencesProvider)?.getString(_key)] ??
-      ShareLook.washi;
+  ShareLook build() {
+    final kept = ShareLook.values.asNameMap()[ref.watch(preferencesProvider)?.getString(_key)];
+    // Once chosen it stays when they become a member: only to begin with it's one they have.
+    return kept == null || (kept.pro && !ref.read(hasEverythingProvider)) ? ShareLook.washi : kept;
+  }
 
   void choose(ShareLook look) {
     state = look;

@@ -9,7 +9,7 @@ from django.shortcuts import render
 from django.utils.formats import date_format
 
 # Change it together with the words in templates/legal/.
-UPDATED = dt.date(2026, 12, 25)
+UPDATED = dt.date(2026, 12, 26)
 
 
 def _page(request: HttpRequest, name: str) -> HttpResponse:
@@ -20,6 +20,7 @@ def _page(request: HttpRequest, name: str) -> HttpResponse:
             "updated": date_format(UPDATED, "j F Y"),
             "operator": settings.LEGAL_OPERATOR,
             "support_email": settings.SUPPORT_EMAIL,
+            "pro_on_sale": settings.PRO_ON_SALE,
         },
     )
 

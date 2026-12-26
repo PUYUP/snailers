@@ -250,6 +250,7 @@ REST_FRAMEWORK: dict[str, Any] = {
         "delete_account": "5/hour",
         "live_stickers": "90/min",
         "live_videos": "20/hour",
+        "pro_refresh": "30/hour",
     },
     "TEST_REQUEST_DEFAULT_FORMAT": "json",
 }
@@ -311,6 +312,10 @@ SUPPORT_EMAIL = env.str("SUPPORT_EMAIL", default="")
 
 # Off: everyone has everything, and nothing is held back for snailog PRO (`apps.pro`).
 PRO_ON_SALE = env.bool("PRO_ON_SALE", default=False)
+# RevenueCat, which tells who has bought it: its secret API key, and the Authorization header
+# it sends with every event (one we make up).
+REVENUECAT_SECRET_KEY = env.str("REVENUECAT_SECRET_KEY", default="")
+REVENUECAT_WEBHOOK_AUTH = env.str("REVENUECAT_WEBHOOK_AUTH", default="")
 
 # Hashtags (django-taggit): "#Washi" and "washi" are the same tag.
 TAGGIT_CASE_INSENSITIVE = True
@@ -422,6 +427,11 @@ CELERY_BEAT_SCHEDULE = {
     "core-back-up-database": {
         "task": "apps.core.tasks.back_up_database",
         "schedule": crontab(hour=2, minute=7),
+    },
+    # Renewals we weren't told about (apps/pro/store.py).
+    "pro-check-ended": {
+        "task": "apps.pro.tasks.check_ended",
+        "schedule": crontab(minute=23),
     },
 }
 

@@ -1,6 +1,7 @@
 # snailog PRO
 
-Backend: `apps/pro` (siapa anggota dan apa haknya). Pembayaran belum ada.
+Backend: `apps/pro` (siapa anggota dan apa haknya). App: `features/pro`. Pembayaran lewat Google
+Play, dibaca oleh RevenueCat.
 
 ## Sakelar
 
@@ -15,7 +16,9 @@ Anggota = `Membership.until` masih di depan. Bisa diberikan lewat admin (mis. ak
 | | Gratis | PRO |
 |---|---|---|
 | Video sesi live | 2 sebulan, berlogo snailog | 30 sebulan, tanpa logo |
-| Statistik | semua, kecuali → | + belanja per toko, biaya tiap creation |
+| Statistik | semua, kecuali → | + belanja per toko, biaya tiap creation, pilih tanggal bebas |
+| Gaya gambar share | Washi | semua |
+| Warna app | Honey | semua, dan campuran sendiri |
 
 Creation, foto, material, tool dan live selalu tanpa batas.
 
@@ -28,3 +31,43 @@ Creation, foto, material, tool dan live selalu tanpa batas.
 - Habis: `POST /live/{id}/video/` menjawab **402**; `GET /live/videos/` memberi `limit` (null: tanpa
   batas), `used`, `pro_limit`, `renews_at`, `made`. App menampilkan `videos_used_up.dart`.
 - PRO berakhir: video tanpa logo yang sudah jadi tetap seperti itu.
+
+Warna, gaya share dan "Pick" dikunci di app saja (`hasEverythingProvider`); video, toko dan biaya
+di server. PRO berakhir: warna kembali ke Honey, pilihan lama diingat dan kembali bila berlangganan
+lagi. Tidak ada isi yang hilang.
+
+## Pembayaran
+
+```
+app ──beli──▶ Google Play ──▶ RevenueCat ──event──▶ POST /api/v1/pro/events/
+ └──────── POST /api/v1/pro/refresh/ ──▶ server ──GET /v1/subscribers/{id}──▶ RevenueCat
+```
+
+- Status anggota ada di server kita (`Membership`); RevenueCat hanya ditanya. Event hanya memberi
+  tahu **siapa** yang harus ditanyakan lagi, jadi jenis, urutan dan pengulangannya tidak penting.
+- RevenueCat mengenal orang lewat `User.id` saja. Jangan pernah mengirim nama atau email.
+- App baru menghubungi RevenueCat saat halaman PRO dibuka (atau bila pernah membeli di perangkat itu,
+  supaya pembayaran yang tertunda, mis. tunai di minimarket, bisa diselesaikan).
+- `apps.pro.tasks.check_ended` (tiap jam) menanyakan lagi yang seharusnya sudah diperpanjang.
+  Perpanjangan boleh terlambat 6 jam sebelum hak PRO dicabut.
+- Hadiah dari kita: baris `Membership` di admin dengan `store` kosong; tidak diubah oleh toko.
+- Hapus akun: data di RevenueCat ikut dihapus, tetapi langganan **tidak** berhenti di Google Play;
+  app mengatakannya sebelum menghapus.
+
+## Menyiapkan
+
+1. Play Console: profil pembayaran, lalu unggah `.aab` (berisi izin billing) ke Internal testing.
+2. Play Console → Monetize → Subscriptions: satu langganan `snailog_pro` dengan dua base plan,
+   `yearly` dan `monthly` (nama itu menentukan "Plan" di app), dan offer uji coba 7 hari untuk
+   pelanggan baru di `yearly`.
+3. RevenueCat: project, app Google Play `com.snailog.journal`, service credentials dari Google
+   (bisa perlu sampai 36 jam), Google developer notifications.
+4. RevenueCat: impor kedua produk, entitlement **`pro`** berisi keduanya, offering *default* dengan
+   paket **Annual** dan **Monthly**.
+5. RevenueCat → API keys: kunci publik Android → `REVENUECAT_ANDROID_KEY` di
+   `mobile/apps/journal/env/prod.json`; secret key (v1) → `REVENUECAT_SECRET_KEY` di `.env` server.
+6. RevenueCat → Webhooks: `https://api.snailog.com/api/v1/pro/events/`, Authorization = isi
+   `REVENUECAT_WEBHOOK_AUTH` (`openssl rand -hex 32`).
+7. `./deploy.sh build`, `./deploy.sh check` (baris PRO), pasang app dari Internal testing, beli dengan
+   akun *license tester*. Halaman PRO baru terlihat setelah `PRO_ON_SALE=true`; pengguna lain ikut
+   memakai paket gratis sejak saat itu, jadi uji sebelum app dibuka untuk umum.

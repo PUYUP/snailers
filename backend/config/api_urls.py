@@ -38,6 +38,7 @@ API_APPS = (
     "apps.home",
     "apps.stats",
     "apps.notifications",
+    "apps.pro",
 )
 PUBLISHED = ("v1",)
 

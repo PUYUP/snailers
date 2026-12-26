@@ -1706,6 +1706,36 @@ paths:
               schema:
                 $ref: '#/components/schemas/UnreadCount'
           description: ''
+  /api/v1/pro/:
+    get:
+      operationId: pro_retrieve
+      summary: My snailog PRO
+      tags:
+      - pro
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pro'
+          description: ''
+  /api/v1/pro/refresh/:
+    post:
+      operationId: pro_refresh_create
+      summary: 'My snailog PRO, asked of the store: right after buying or restoring'
+      tags:
+      - pro
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pro'
+          description: ''
   /api/v1/public/items/{id}/:
     get:
       operationId: public_items_retrieve
@@ -3566,6 +3596,45 @@ components:
         * `android` - Android
         * `ios` - Ios
         * `web` - Web
+    Pro:
+      type: object
+      description: Everything but `on_sale`, `member` and `customer` is about a running
+        membership.
+      properties:
+        on_sale:
+          type: boolean
+          description: 'False: everyone has everything.'
+        member:
+          type: boolean
+        customer:
+          type: string
+          format: uuid
+          description: 'Who I am to the store: the app user id.'
+        until:
+          type: string
+          format: date-time
+          nullable: true
+        renews:
+          type: boolean
+          description: 'False: it ends at `until`.'
+        trial:
+          type: boolean
+        plan:
+          type: string
+          description: '`monthly` or `yearly`; empty: neither.'
+        store:
+          type: string
+          description: 'Where it was bought (`play_store`, `app_store`, …); empty:
+            a gift.'
+      required:
+      - customer
+      - member
+      - on_sale
+      - plan
+      - renews
+      - store
+      - trial
+      - until
     Profile:
       type: object
       description: The public face of the signed-in user (`name` is the user's; the

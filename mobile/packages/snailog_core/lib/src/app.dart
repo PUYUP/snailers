@@ -8,6 +8,7 @@ import 'features/live/application/live_outbox.dart';
 import 'features/modules/hobbies.dart';
 import 'features/modules/presentation/module_scope.dart';
 import 'features/notifications/application/push_service.dart';
+import 'features/pro/pro_status.dart';
 import 'routing/router.dart';
 import 'theme/app_theme.dart';
 import 'theme/palette_choice.dart';
@@ -22,6 +23,8 @@ class SnailogApp extends ConsumerStatefulWidget {
 }
 
 class _SnailogAppState extends ConsumerState<SnailogApp> {
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
@@ -31,8 +34,23 @@ class _SnailogAppState extends ConsumerState<SnailogApp> {
       if (next.value == AuthStatus.signedIn) {
         ref.read(pushServiceProvider).start();
         ref.read(liveOutboxProvider.notifier).resume();
+        ref.read(proProvider.notifier).refresh();
       }
     }, fireImmediately: true);
+    // Perhaps back from the store, where the plan was changed.
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        if (ref.read(authControllerProvider).value == AuthStatus.signedIn) {
+          ref.read(proProvider.notifier).refresh();
+        }
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
   }
 
   @override

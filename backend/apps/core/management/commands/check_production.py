@@ -2,6 +2,7 @@
 
 import secrets
 import urllib.request
+import uuid
 from collections.abc import Callable
 from datetime import timedelta
 from typing import Any
@@ -16,6 +17,7 @@ from django.utils import timezone
 
 from apps.core import backups, uploads
 from apps.notifications import push
+from apps.pro import store
 
 
 class _Missing(Exception):  # noqa: N818 (not an error: it runs)
@@ -100,6 +102,14 @@ def _legal() -> str:
     return settings.LEGAL_OPERATOR
 
 
+def _pro() -> str:
+    selling = "on sale" if settings.PRO_ON_SALE else "not on sale"
+    if not store.is_configured() or not settings.REVENUECAT_WEBHOOK_AUTH:
+        raise _Missing(f"{selling}; without REVENUECAT_* nobody can buy it")
+    store.sync(uuid.UUID(int=0))  # nobody's: only to see the key is taken
+    return selling
+
+
 class Command(BaseCommand):
     help = "Try the database, Redis, photo storage, email and the rest, as configured."
 
@@ -113,6 +123,7 @@ class Command(BaseCommand):
             "Push": _push,
             "Errors": _errors,
             "Legal": _legal,
+            "PRO": _pro,
         }
         broken = 0
         for name, check in checks.items():

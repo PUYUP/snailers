@@ -4,21 +4,35 @@ Until it's on sale (`PRO_ON_SALE`) nobody is held to the free plan: there would 
 to get more.
 """
 
+import datetime as dt
+
 from django.conf import settings
+from django.db.models import Q
 from django.utils import timezone
 
 from apps.pro.models import Membership
 from apps.users.models import User
 
 FREE_VIDEOS, PRO_VIDEOS = 2, 30  # a month
+# A renewal reaches us a little after the old period has ended.
+_RENEWING = dt.timedelta(hours=6)
 
 
 def on_sale() -> bool:
     return bool(settings.PRO_ON_SALE)
 
 
+def membership(user: User) -> Membership | None:
+    """Theirs, while it lasts."""
+    if not on_sale():
+        return None
+    now = timezone.now()
+    lasting = Q(until__gt=now) | Q(renews=True, until__gt=now - _RENEWING)
+    return Membership.objects.filter(lasting, user=user).first()
+
+
 def is_member(user: User) -> bool:
-    return on_sale() and Membership.objects.filter(user=user, until__gt=timezone.now()).exists()
+    return membership(user) is not None
 
 
 def has_everything(user: User) -> bool:

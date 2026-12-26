@@ -9,7 +9,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../theme/app_theme.dart';
 import '../../../theme/palette.dart';
 import '../../../theme/palette_choice.dart';
+import '../../../routing/router.dart';
 import '../../../ui/snail.dart';
+import '../../pro/pro_status.dart';
 import 'color_preview.dart' show wheelShader;
 import 'colors_page.dart' show PaletteStudio;
 
@@ -30,11 +32,16 @@ class _MixColorsPageState extends ConsumerState<MixColorsPage> {
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.mixed(_mix);
+    final everything = ref.watch(hasEverythingProvider);
     return PaletteStudio(
       title: 'Mix your own',
       palette: palette,
-      action: 'Use my mix',
+      action: everything ? 'Use my mix' : 'Use my mix with PRO',
       onAction: () {
+        if (!everything) {
+          context.push(Routes.pro);
+          return;
+        }
         ref.read(paletteProvider.notifier).choose(palette);
         context.pop(true);
       },

@@ -3,14 +3,18 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../theme/app_theme.dart';
+import '../../routing/router.dart';
 import '../../theme/palette.dart';
 import '../../ui/snail.dart';
 import '../../ui/studio.dart';
 import '../../ui/washi.dart';
+import '../pro/pro_badge.dart';
+import '../pro/pro_status.dart';
 import '../collection/presentation/item_steps.dart' show itemBar;
 import 'share_look.dart';
 
@@ -92,47 +96,60 @@ class _ShareStudioState extends ConsumerState<ShareStudio> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: itemBar(context, title: 'Share'),
-    body: StudioLayout(
-      roomy: widget.roomy,
-      preview: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-        child: Center(
-          child: FittedBox(
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: DecoratedBox(
-                decoration: const BoxDecoration(boxShadow: paperShadow),
-                child: RepaintBoundary(
-                  key: _picture,
-                  child: ClipRect(child: widget.picture),
+  Widget build(BuildContext context) {
+    final locked = ref.watch(shareLookProvider).pro && !ref.watch(hasEverythingProvider);
+    return Scaffold(
+      appBar: itemBar(context, title: 'Share'),
+      body: StudioLayout(
+        roomy: widget.roomy,
+        preview: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+          child: Center(
+            child: FittedBox(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: DecoratedBox(
+                  decoration: const BoxDecoration(boxShadow: paperShadow),
+                  child: RepaintBoundary(
+                    key: _picture,
+                    child: ClipRect(child: widget.picture),
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      ),
-      tools: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _Looks(sample: widget.sample),
-            for (final option in widget.options) ...[const SizedBox(height: 10), option],
-            const SizedBox(height: 14),
-            FilledButton.icon(
-              key: _button,
-              onPressed: _busy ? null : _share,
-              icon: const Icon(Icons.ios_share_rounded),
-              label: Text(_busy ? 'Making the picture…' : 'Share'),
-            ),
-          ],
+        tools: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _Looks(sample: widget.sample),
+              for (final option in widget.options) ...[const SizedBox(height: 10), option],
+              const SizedBox(height: 14),
+              if (locked) ...[
+                FilledButton(
+                  onPressed: () => context.push(Routes.pro),
+                  child: const Text('Share it with PRO'),
+                ),
+                TextButton(
+                  onPressed: () => ref.read(shareLookProvider.notifier).choose(ShareLook.washi),
+                  child: const Text('Use Washi instead'),
+                ),
+              ] else
+                FilledButton.icon(
+                  key: _button,
+                  onPressed: _busy ? null : _share,
+                  icon: const Icon(Icons.ios_share_rounded),
+                  label: Text(_busy ? 'Making the picture…' : 'Share'),
+                ),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// A small example of each look.
@@ -144,6 +161,7 @@ class _Looks extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final chosen = ref.watch(shareLookProvider);
+    final everything = ref.watch(hasEverythingProvider);
     final theme = Theme.of(context);
     void choose(ShareLook look) => ref.read(shareLookProvider.notifier).choose(look);
     return Row(
@@ -163,33 +181,38 @@ class _Looks extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(18),
                 child: Column(
                   children: [
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 160),
-                      width: 74,
-                      height: 90,
-                      padding: const EdgeInsets.all(3),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(17),
-                        border: Border.all(
-                          color: look == chosen ? theme.colorScheme.onSurface : Colors.transparent,
-                          width: 3,
+                    ProTagged(
+                      tagged: look.pro && !everything,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 160),
+                        width: 74,
+                        height: 90,
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(17),
+                          border: Border.all(
+                            color: look == chosen
+                                ? theme.colorScheme.onSurface
+                                : Colors.transparent,
+                            width: 3,
+                          ),
                         ),
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(11),
-                        child: FittedBox(
-                          fit: BoxFit.cover,
-                          child: LookBackdrop(
-                            look: look,
-                            size: const Size(250, 310),
-                            paper: sharePapers[look == ShareLook.polaroid ? 2 : 0],
-                            child: Center(
-                              child: FramedPhoto(
-                                look: look,
-                                size: const Size(150, 180),
-                                tape: sharePapers.first.$2,
-                                ages: sample is! SnailSample,
-                                child: sample,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(11),
+                          child: FittedBox(
+                            fit: BoxFit.cover,
+                            child: LookBackdrop(
+                              look: look,
+                              size: const Size(250, 310),
+                              paper: sharePapers[look == ShareLook.polaroid ? 2 : 0],
+                              child: Center(
+                                child: FramedPhoto(
+                                  look: look,
+                                  size: const Size(150, 180),
+                                  tape: sharePapers.first.$2,
+                                  ages: sample is! SnailSample,
+                                  child: sample,
+                                ),
                               ),
                             ),
                           ),

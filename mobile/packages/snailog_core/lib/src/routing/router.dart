@@ -26,6 +26,7 @@ import '../features/profile/presentation/home_page.dart';
 import '../features/profile/presentation/mix_colors_page.dart';
 import '../features/profile/presentation/profile_edit_page.dart';
 import '../features/notifications/presentation/notifications_page.dart';
+import '../features/pro/pro_page.dart';
 import '../features/stats/stats_page.dart';
 import '../features/stats/year_page.dart';
 
@@ -51,6 +52,9 @@ abstract final class Routes {
   static const editProfile = '/profile/edit';
   static const colors = '/profile/colors';
   static const mixColors = '/profile/colors/mix';
+
+  /// What snailog PRO adds and buying it; for a member, how it's doing.
+  static const pro = '/pro';
 
   /// This app's inbox (its hobby's notifications and general ones), or one hobby's.
   static String notifications([ModuleEnum? module]) =>
@@ -127,6 +131,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.profile, builder: (_, _) => const HomePage()),
       GoRoute(path: Routes.colors, builder: (_, _) => const ColorsPage()),
       GoRoute(path: Routes.mixColors, builder: (_, _) => const MixColorsPage()),
+      GoRoute(path: Routes.pro, builder: (_, _) => const ProPage()),
       GoRoute(path: Routes.editProfile, builder: (_, _) => const ProfileEditPage()),
       GoRoute(
         path: '/feed/items/:id',

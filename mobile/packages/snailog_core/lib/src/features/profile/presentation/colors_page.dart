@@ -7,6 +7,8 @@ import '../../../theme/app_theme.dart';
 import '../../../theme/palette.dart';
 import '../../../theme/palette_choice.dart';
 import '../../../ui/studio.dart';
+import '../../pro/pro_badge.dart';
+import '../../pro/pro_status.dart';
 import 'color_preview.dart';
 
 /// The app's colours: tap a roll of tape to see a page in it, then use it everywhere.
@@ -30,12 +32,16 @@ class _ColorsPageState extends ConsumerState<ColorsPage> {
   Widget build(BuildContext context) {
     final inUse = ref.watch(paletteProvider);
     final looking = _looking ?? inUse;
+    final everything = ref.watch(hasEverythingProvider);
+    final locked = !everything && !looking.isHoney;
     return PaletteStudio(
       title: 'Colors',
       palette: looking,
-      action: looking == inUse ? 'In use' : 'Use ${looking.label}',
+      action: looking == inUse ? 'In use' : 'Use ${looking.label}${locked ? ' with PRO' : ''}',
       onAction: looking == inUse
           ? null
+          : locked
+          ? () => context.push(Routes.pro)
           : () {
               ref.read(paletteProvider.notifier).choose(looking);
               setState(() => _looking = null);
@@ -54,7 +60,10 @@ class _ColorsPageState extends ConsumerState<ColorsPage> {
                     label: palette.label,
                     chosen: palette == looking,
                     onTap: () => setState(() => _looking = palette),
-                    child: WashiRoll(palette.button),
+                    child: ProTagged(
+                      tagged: !everything && !palette.isHoney,
+                      child: WashiRoll(palette.button),
+                    ),
                   ),
                 ),
               SizedBox(
@@ -64,7 +73,7 @@ class _ColorsPageState extends ConsumerState<ColorsPage> {
                   label: 'Mix',
                   chosen: looking.mix != null,
                   onTap: _mix,
-                  child: const WashiRoll.wheel(),
+                  child: ProTagged(tagged: !everything, child: const WashiRoll.wheel()),
                 ),
               ),
             ],

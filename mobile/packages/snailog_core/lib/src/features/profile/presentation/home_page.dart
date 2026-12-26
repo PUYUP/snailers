@@ -10,6 +10,8 @@ import '../../auth/application/auth_controller.dart';
 import '../../auth/presentation/auth_ui.dart';
 import '../../feed/application/feed_providers.dart' show myProfileProvider;
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar;
+import '../../pro/pro_entry.dart';
+import '../../pro/pro_status.dart';
 import '../../../routing/router.dart';
 import '../../../ui/legal.dart';
 import '../../../ui/responsive.dart';
@@ -58,6 +60,7 @@ class HomePage extends ConsumerWidget {
               ),
               _ => const Center(child: CircularProgressIndicator()),
             },
+            const ProEntry(),
             const SizedBox(height: 36),
             const Appearance(),
             const SizedBox(height: 28),
@@ -94,7 +97,7 @@ class _ProfileCard extends StatelessWidget {
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     final name = user.name.isEmpty ? user.email : user.name;
-    final joined = MaterialLocalizations.of(context).formatMediumDate(user.dateJoined.toLocal());
+    final joined = MaterialLocalizations.of(context).formatMonthYear(user.dateJoined.toLocal());
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -117,7 +120,7 @@ class _ProfileCard extends StatelessWidget {
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
-                      Text('Member since $joined', style: muted),
+                      Text('On snailog since $joined', style: muted),
                     ],
                   ),
                 ),
@@ -201,6 +204,14 @@ class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog> {
             'Your whole collection, its history and photos are erased for good. '
             'This can’t be undone.',
           ),
+          if (ref.watch(proProvider) case final pro? when pro.renews && pro.store.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(
+              'Your snailog PRO isn’t stopped by this: you pay for it until you stop it '
+              'in ${storeName(pro.store)}.',
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ],
           const SizedBox(height: 16),
           PasswordField(
             key: const Key('delete-password'),

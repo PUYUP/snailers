@@ -4,16 +4,19 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:snailog_api/api_v1.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../routing/router.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/responsive.dart';
 import '../../../ui/snail.dart';
 import '../../../ui/washi.dart';
 import '../../collection/presentation/item_steps.dart' show itemBar;
+import '../../pro/pro_status.dart';
 import '../application/live_providers.dart';
 import 'videos_used_up.dart';
 
@@ -118,6 +121,14 @@ class _LiveVideoPageState extends ConsumerState<LiveVideoPage> {
     }
   }
 
+  Future<void> _seePro() async {
+    await context.push(Routes.pro);
+    // A member now: on with the video.
+    if (!mounted || !ref.read(hasEverythingProvider)) return;
+    setState(() => _usedUp = null);
+    await _ask(first: true);
+  }
+
   Future<void> _play(String url) async {
     final player = VideoPlayerController.networkUrl(Uri.parse(url));
     try {
@@ -212,12 +223,14 @@ class _LiveVideoPageState extends ConsumerState<LiveVideoPage> {
                   ),
                 ),
               const SizedBox(height: 10),
-              if (_usedUp != null)
-                FilledButton(
+              if (_usedUp != null) ...[
+                if (!ref.watch(hasEverythingProvider))
+                  FilledButton(onPressed: _seePro, child: const Text('See snailog PRO')),
+                TextButton(
                   onPressed: () => Navigator.of(context).maybePop(),
                   child: const Text('OK'),
-                )
-              else if (_failed)
+                ),
+              ] else if (_failed)
                 FilledButton.icon(
                   onPressed: () => _ask(first: true),
                   icon: const Icon(Icons.refresh_rounded),

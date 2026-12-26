@@ -99,6 +99,8 @@ export 'notifications/models/paginated_notification_list.dart';
 export 'notifications/models/platform_enum.dart';
 export 'notifications/models/unread_count.dart';
 export 'notifications/notifications_client.dart';
+export 'pro/models/pro.dart';
+export 'pro/pro_client.dart';
 export 'public/models/public_item.dart';
 export 'public/models/public_material.dart';
 export 'public/models/public_photo.dart';

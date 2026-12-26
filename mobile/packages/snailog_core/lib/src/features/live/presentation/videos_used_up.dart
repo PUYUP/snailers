@@ -7,6 +7,7 @@ import '../../../theme/app_theme.dart';
 import '../../../ui/snail.dart';
 import '../../../ui/washi.dart';
 import '../../collection/presentation/collection_widgets.dart' show ItemThumb;
+import '../../pro/pro_badge.dart';
 
 /// All of this month's videos are made: which ones, when there are new ones, and how many
 /// more snailog PRO has.
@@ -126,22 +127,6 @@ class _Column extends StatelessWidget {
           ),
         ],
       ),
-    ),
-  );
-}
-
-/// Marks what comes with snailog PRO.
-class ProBadge extends StatelessWidget {
-  const ProBadge({super.key});
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-    decoration: BoxDecoration(color: AppTheme.ink, borderRadius: BorderRadius.circular(9)),
-    child: Text(
-      'PRO',
-      style: Theme.of(context).textTheme.labelMedium
-          ?.copyWith(color: AppTheme.butter, fontWeight: FontWeight.w800),
     ),
   );
 }
