@@ -17,6 +17,7 @@ import '../pro/pro_badge.dart';
 import '../pro/pro_status.dart';
 import '../collection/presentation/item_steps.dart' show itemBar;
 import 'share_look.dart';
+import '../../ui/packs/pack.dart';
 
 typedef SharePicture = Future<void> Function(Uint8List png, Rect? from);
 
@@ -261,10 +262,14 @@ class PaperAndShape extends ConsumerWidget {
     required this.shape,
     required this.onPaper,
     required this.onShape,
+    this.pack,
     super.key,
   });
 
-  /// Which of [sharePapers].
+  /// Its paper comes before the others.
+  final WashiPack? pack;
+
+  /// Which of them, [pack]'s and [sharePapers].
   final int paper;
   final ShareShape shape;
   final ValueChanged<int> onPaper;
@@ -282,7 +287,10 @@ class PaperAndShape extends ConsumerWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              for (final (index, (color, _)) in sharePapers.indexed)
+              for (final (index, color) in [
+                ?pack?.paper,
+                for (final (paper, _) in sharePapers) paper.of(context),
+              ].indexed)
                 Semantics(
                   button: true,
                   selected: index == paper,
@@ -295,7 +303,7 @@ class PaperAndShape extends ConsumerWidget {
                       height: 30,
                       margin: const EdgeInsets.only(right: 6, top: 4, bottom: 4),
                       decoration: BoxDecoration(
-                        color: color.of(context),
+                        color: color,
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: index == paper ? colors.onSurface : colors.outline,

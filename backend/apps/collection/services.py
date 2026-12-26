@@ -55,9 +55,11 @@ ITEM_FIELDS = (
     "shared_acquisition_fields",
     "sensitive",
     "minutes_spent",
+    "pack",
     "buy_again",
 )
 ONLY_CREATIONS_TAKE_TIME = "Only creations take time to make."
+ONLY_CREATIONS_DRESS_UP = "Only creations have a washi pack."
 LOT_FIELDS = (
     "acquired_on",
     "unit_price",
@@ -102,6 +104,8 @@ def create_item(
         raise ValidationError({"parts": ["Only consumable items can be broken down into parts."]})
     if kind != Item.Kind.CREATION and fields.get("minutes_spent"):
         raise ValidationError({"minutes_spent": [ONLY_CREATIONS_TAKE_TIME]})
+    if kind != Item.Kind.CREATION and fields.get("pack"):
+        raise ValidationError({"pack": [ONLY_CREATIONS_DRESS_UP]})
     if kind != Item.Kind.CREATION and materials:
         raise ValidationError({"materials": ["Only creations are made from materials."]})
 
@@ -181,6 +185,8 @@ def update_item(
             raise ValidationError({"status": ["You already bought this, so it's not wanted."]})
     if changes.get("minutes_spent") and item.kind != Item.Kind.CREATION:
         raise ValidationError({"minutes_spent": [ONLY_CREATIONS_TAKE_TIME]})
+    if changes.get("pack") and item.kind != Item.Kind.CREATION:
+        raise ValidationError({"pack": [ONLY_CREATIONS_DRESS_UP]})
     if changes.get("buy_again") and item.kind == Item.Kind.CREATION:
         raise ValidationError({"buy_again": ["A creation can't be on a wishlist."]})
     diff: dict[str, dict[str, Any]] = {}

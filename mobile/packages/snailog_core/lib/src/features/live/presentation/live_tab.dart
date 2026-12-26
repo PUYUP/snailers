@@ -16,6 +16,9 @@ import 'live_card.dart';
 import '../../modules/presentation/module_scope.dart';
 import '../../notifications/presentation/notifications_page.dart' show NotificationsBell;
 import '../../../ui/responsive.dart';
+import '../../../ui/packs/pack.dart';
+import '../../packs/pack_choice.dart';
+import '../../packs/pack_picker.dart';
 
 /// "4 min", "1 h 12 min".
 String duration(Duration elapsed) {
@@ -141,6 +144,7 @@ class _StartLiveSheetState extends ConsumerState<StartLiveSheet> {
   final _name = TextEditingController();
   VisibilityEnum _visibility = VisibilityEnum.public;
   bool _sensitive = false;
+  late WashiPack _pack = ref.read(packProvider);
   bool _busy = false;
 
   @override
@@ -152,6 +156,9 @@ class _StartLiveSheetState extends ConsumerState<StartLiveSheet> {
   Future<void> _start() async {
     final name = _name.text.trim();
     if (name.isEmpty || _busy) return;
+    if (!canWear(ref, _pack)) {
+      if (!await offerPack(context, ref, _pack) || !mounted) return;
+    }
     setState(() => _busy = true);
     LiveSessionDetail? session;
     await runAction(context, () async {
@@ -163,6 +170,7 @@ class _StartLiveSheetState extends ConsumerState<StartLiveSheet> {
               name: name,
               visibility: _visibility,
               sensitive: _sensitive,
+              pack: _pack.id,
             ),
           );
     });
@@ -225,9 +233,15 @@ class _StartLiveSheetState extends ConsumerState<StartLiveSheet> {
               onChanged: (value) => setState(() => _sensitive = value),
               title: const Text('Sensitive content'),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 12),
+            PackPicker(
+              title: 'Dress it up',
+              value: _pack,
+              onChanged: (pack) => setState(() => _pack = pack),
+            ),
+            const SizedBox(height: 20),
             PrimaryButton(
-              label: 'Start',
+              label: ref.watch(packOpenProvider)(_pack) ? 'Start' : 'Use ${_pack.label} with PRO',
               busy: _busy,
               onPressed: _name.text.trim().isEmpty ? null : _start,
             ),

@@ -25,6 +25,9 @@ class PatchedItemUpdateRequest {
 
     /// Creations only: how long it took; 0 to leave it open.
     this.minutesSpent,
+
+    /// Creations only: the washi pack it wears, e.g. `sakura`; empty for the everyday one.
+    this.pack,
     this.name,
 
     /// * `active` - Active
@@ -57,6 +60,7 @@ class PatchedItemUpdateRequest {
         : null,
     sensitive: json.containsKey("sensitive") ? json["sensitive"] as bool : null,
     minutesSpent: json.containsKey("minutes_spent") ? json["minutes_spent"] as int : null,
+    pack: json.containsKey("pack") ? json["pack"] as String : null,
     name: json.containsKey("name") ? json["name"] as String : null,
     status: json.containsKey("status") ? StatusEnum.fromJson(json["status"]) : null,
     archived: json.containsKey("archived") ? json["archived"] as bool : null,
@@ -90,6 +94,9 @@ class PatchedItemUpdateRequest {
   /// Creations only: how long it took; 0 to leave it open.
   final int? minutesSpent;
 
+  /// Creations only: the washi pack it wears, e.g. `sakura`; empty for the everyday one.
+  final String? pack;
+
   final String? name;
 
   /// * `active` - Active
@@ -113,6 +120,7 @@ class PatchedItemUpdateRequest {
     "tags",
     "sensitive",
     "minutes_spent",
+    "pack",
     "name",
     "status",
     "archived",
@@ -135,6 +143,7 @@ class PatchedItemUpdateRequest {
     if (this.tags != null) "tags": this.tags?.map((item) => item).toList(),
     if (this.sensitive != null) "sensitive": this.sensitive,
     if (this.minutesSpent != null) "minutes_spent": this.minutesSpent,
+    if (this.pack != null) "pack": this.pack,
     if (this.name != null) "name": this.name,
     if (this.status != null) "status": this.status?.toJson(),
     if (this.archived != null) "archived": this.archived,

@@ -21,6 +21,7 @@ import 'journal_drawing.dart';
 import 'pro_entry.dart' show storeName;
 import 'pro_status.dart';
 import 'pro_store.dart';
+import '../../ui/packs/pack.dart';
 
 /// What snailog PRO adds and buying it; for a member, how it's doing.
 class ProPage extends ConsumerWidget {
@@ -506,9 +507,25 @@ class _Adds extends StatelessWidget {
         ),
       ),
       _Sheet(
+        color: AppTheme.sage,
+        tape: const Color(0xFFF2937E),
+        pattern: WashiPattern.hearts,
+        right: true,
+        title: 'Washi for every moment',
+        words:
+            '${WashiPack.all.length} packs of tape and paper, from Batik to Birthday. '
+            'Each creation keeps the one it was made in.',
+        child: Row(
+          spacing: 8,
+          children: [
+            for (final id in const ['batik', 'birthday', 'japan', 'christmas'])
+              Expanded(child: _PackSwatch(WashiPack.of(id))),
+          ],
+        ),
+      ),
+      _Sheet(
         tape: const Color(0xFFA7C98B),
         pattern: WashiPattern.gingham,
-        right: true,
         title: 'Every share look',
         words: 'Washi is free. PRO adds the others, and new ones as they come.',
         child: Row(
@@ -607,6 +624,35 @@ class _Adds extends StatelessWidget {
 
   static TextStyle? _small(BuildContext context) =>
       Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 15);
+}
+
+class _PackSwatch extends StatelessWidget {
+  const _PackSwatch(this.pack);
+
+  final WashiPack pack;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(12),
+    child: ColoredBox(
+      color: pack.paper,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 11),
+        child: LayoutBuilder(
+          builder: (context, box) => Column(
+            spacing: 6,
+            children: [
+              for (final (index, tape) in pack.tapes.take(3).indexed)
+                Transform.rotate(
+                  angle: index.isEven ? -0.03 : 0.02,
+                  child: PackStrip(tape, width: box.maxWidth, height: 19),
+                ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// A sheet a little askew. Coloured paper stays light in the dark, so its words stay dark.

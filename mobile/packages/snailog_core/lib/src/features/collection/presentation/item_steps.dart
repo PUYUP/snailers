@@ -6,6 +6,7 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../../../theme/app_theme.dart';
 import '../../../theme/palette.dart';
+import '../../../ui/packs/pack.dart';
 import '../../../ui/responsive.dart';
 import '../../../ui/snail_trail.dart';
 import '../../../ui/washi.dart';
@@ -23,6 +24,7 @@ enum ItemStep {
   purchase('Purchase', Icons.shopping_bag_outlined),
   materials('Materials', Icons.interests_outlined),
   photos('Photos', Icons.photo_camera_outlined),
+  dress('Dress it up', Icons.brush_outlined),
   sharing('Sharing', Icons.visibility_outlined),
   about('About', Icons.notes_rounded);
 
@@ -300,7 +302,11 @@ class _HangingLabelState extends State<HangingLabel> with SingleTickerProviderSt
         child: CustomPaint(
           foregroundPainter: const _LabelEdge(),
           child: ColoredBox(
-            color: AppTheme.lit(context, widget.kind.tint),
+            // White on the paper of a pack: the colour of its kind may not go with it.
+            color: AppTheme.lit(
+              context,
+              PackScope.paperAt(context) == null ? widget.kind.tint : AppTheme.print,
+            ),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 42, 16, 16),
               child: Row(

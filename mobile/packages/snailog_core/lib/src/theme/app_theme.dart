@@ -30,12 +30,12 @@ abstract final class AppTheme {
   static const print = Color(0xFFFFFFFF);
 
   /// [paper] by lamplight: pastel and white sheets stay light in the dark theme, but not
-  /// as bright as by day.
-  static Color lit(BuildContext context, Color paper) {
-    final dyed = paper.of(context);
+  /// as bright as by day. Paper that isn't [dyed] keeps its colour whatever the app's are.
+  static Color lit(BuildContext context, Color paper, {bool dyed = true}) {
+    final color = dyed ? paper.of(context) : paper;
     return Theme.of(context).brightness == Brightness.dark
-        ? Color.alphaBlend(const Color(0x243A2410), dyed)
-        : dyed;
+        ? Color.alphaBlend(const Color(0x243A2410), color)
+        : color;
   }
 
   /// Handwriting, for what's written on a photo.

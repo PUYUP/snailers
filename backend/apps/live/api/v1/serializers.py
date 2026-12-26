@@ -4,6 +4,7 @@ from django.db import models
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from apps.collection.api.v1.serializers import PackField
 from apps.collection.models import Item, Usage
 from apps.collection.sharing import is_shared
 from apps.core.media import signed_url
@@ -22,6 +23,9 @@ class LiveSessionSerializer(serializers.Serializer[Any]):
     module = serializers.ChoiceField(Module.choices, source="creation.module")
     name = serializers.CharField(source="creation.name")
     sensitive = serializers.BooleanField(source="creation.sensitive")
+    pack = serializers.CharField(
+        source="creation.pack", help_text="The washi pack it wears; empty for the everyday one."
+    )
     status = serializers.CharField()
     started_at = serializers.DateTimeField()
     ended_at = serializers.DateTimeField(allow_null=True)
@@ -203,6 +207,7 @@ class StartSerializer(serializers.Serializer[Any]):
     )
     sensitive = serializers.BooleanField(default=False)
     tags = serializers.ListField(child=serializers.CharField(max_length=50), required=False)
+    pack = PackField(required=False, help_text="The washi pack it wears.")
 
 
 class StatusSerializer(serializers.Serializer[Any]):

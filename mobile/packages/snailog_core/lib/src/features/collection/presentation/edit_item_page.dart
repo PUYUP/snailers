@@ -23,6 +23,9 @@ import 'paper_fields.dart';
 import 'receipts.dart';
 import 'savable_page.dart';
 import 'time_taken.dart';
+import '../../../ui/packs/pack.dart';
+import '../../packs/pack_picker.dart';
+import '../../packs/pack_views.dart';
 
 /// Where an item is changed, in the steps it was added in. Photos, purchases, designs and a creation's materials are
 /// saved as they change; words (captions too), sharing and the
@@ -47,6 +50,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
   late bool _sensitive = widget.item.sensitive;
   late bool _archived = widget.item.archived;
   late int _minutes = widget.item.minutesSpent;
+  late WashiPack _pack = WashiPack.of(widget.item.pack);
   late final _unit = TextEditingController(text: widget.item.unit);
   late StatusEnum _status = widget.item.status;
   final _captions = CaptionDrafts();
@@ -66,6 +70,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     else if (widget.item.status != StatusEnum.wanted)
       ItemStep.purchase,
     ItemStep.photos,
+    if (_creation) ItemStep.dress,
     ItemStep.sharing,
   ];
 
@@ -87,6 +92,8 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
   bool _unitChanged(ItemDetail item) => _unit.text.trim() != item.unit;
   bool _tagsChanged(ItemDetail item) => !setEquals(_tags.toSet(), item.tags.toSet());
 
+  bool _packChanged(ItemDetail item) => _pack != WashiPack.of(item.pack);
+
   int get _detailChanges => [
     _nameChanged(widget.item),
     _notesChanged(widget.item),
@@ -97,6 +104,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     _sensitive != widget.item.sensitive,
     _archived != widget.item.archived,
     _minutes != widget.item.minutesSpent,
+    _packChanged(widget.item),
   ].where((changed) => changed).length;
 
   int get _changes => _detailChanges + _captions.changed(widget.item).length;
@@ -116,6 +124,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     if (_sensitive == before.sensitive) _sensitive = now.sensitive;
     if (_archived == before.archived) _archived = now.archived;
     if (_minutes == before.minutesSpent) _minutes = now.minutesSpent;
+    if (!_packChanged(before)) _pack = WashiPack.of(now.pack);
   }
 
   @override
@@ -140,6 +149,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     _sensitive = item.sensitive;
     _archived = item.archived;
     _minutes = item.minutesSpent;
+    _pack = WashiPack.of(item.pack);
   });
 
   Future<void> _save() async {
@@ -149,6 +159,10 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     if (_name.text.trim().isEmpty) {
       _goTo(0);
       return setState(() => _nameMissing = true);
+    }
+    if (!canWear(ref, _pack, had: WashiPack.of(item.pack))) {
+      // What was changed is still here when they're back.
+      if (!await offerPack(context, ref, _pack) || !mounted) return;
     }
     FocusScope.of(context).unfocus();
     // A hashtag still being typed joins the others as its field loses focus.
@@ -172,6 +186,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
             sensitive: _sensitive == item.sensitive ? null : _sensitive,
             archived: _archived == item.archived ? null : _archived,
             minutesSpent: _minutes == item.minutesSpent ? null : _minutes,
+            pack: _packChanged(item) ? _pack.id : null,
           ),
         );
       }
@@ -232,18 +247,20 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
       bottom: saveBarRoom,
       label: ListenableBuilder(
         listenable: _name,
-        builder: (_, _) => HangingLabel(
-          kind: item.kind,
-          string: _steps.length.isEven ? SnailTrail.underLine : 0,
-          name: _name.text.trim(),
-          photo: coverOf(item),
-          tags: _tags,
-          note: note,
-          stamp: _visibility,
-          kick: Object.hash(_at, _status, _tags.length, item.photos.length, item.lots.length),
-          photoLabel: 'Photos',
-          onPhoto: () => _goTo(_steps.indexOf(ItemStep.photos)),
-        ),
+        builder: (_, _) => step == ItemStep.dress
+            ? _dressed()
+            : HangingLabel(
+                kind: item.kind,
+                string: _steps.length.isEven ? SnailTrail.underLine : 0,
+                name: _name.text.trim(),
+                photo: coverOf(item),
+                tags: _tags,
+                note: note,
+                stamp: _visibility,
+                kick: Object.hash(_at, _status, _tags.length, item.photos.length, item.lots.length),
+                photoLabel: 'Photos',
+                onPhoto: () => _goTo(_steps.indexOf(ItemStep.photos)),
+              ),
       ),
       children: switch (step) {
         ItemStep.basics => [
@@ -263,6 +280,9 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
           ],
           const SizedBox(height: 20),
           _archivedToggle(theme),
+        ],
+        ItemStep.dress => [
+          PackPicker(value: _pack, onChanged: (pack) => setState(() => _pack = pack)),
         ],
         ItemStep.photos => [ItemPhotos(item: item, captions: _captions)],
         ItemStep.materials => [
@@ -287,6 +307,21 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
       },
     );
   }
+
+  Widget _dressed() => Padding(
+    padding: const EdgeInsets.only(top: 20),
+    child: SizedBox(
+      height: 260,
+      child: PackPreview(
+        pack: _pack,
+        caption: _name.text.trim(),
+        photo: switch (widget.item.photos.firstOrNull) {
+          null => null,
+          final photo => ItemThumb(photoUrl: photo.image, kind: widget.item.kind, radius: 0),
+        },
+      ),
+    ),
+  );
 
   /// "3 materials, 1 tool", once all of them are here to be counted.
   String _madeOf() {

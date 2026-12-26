@@ -19,8 +19,21 @@ Anggota = `Membership.until` masih di depan. Bisa diberikan lewat admin (mis. ak
 | Statistik | semua, kecuali → | + belanja per toko, biaya tiap creation, pilih tanggal bebas |
 | Gaya gambar share | Washi | semua |
 | Warna app | Honey | semua, dan campuran sendiri |
+| Washi packs | Everyday dan Café, plus pack sebuah momen selama hari-harinya | semua (28) |
 
 Creation, foto, material, tool dan live selalu tanpa batas.
+
+## Washi packs
+
+- Pack melekat pada creation (`Item.pack`, kosong = Everyday) dan terlihat oleh semua orang, juga
+  setelah PRO berakhir. Pack app sendiri disimpan di HP dan hanya jadi pilihan awal creation baru.
+- Server hanya menyimpan namanya, tidak memeriksa haknya; kuncinya di app (`packOpenProvider`),
+  sama seperti warna dan gaya share.
+- Pack baru: gambar motifnya di `ui/packs/motifs.dart`, daftarkan di `WashiPack.all`, dan kalau
+  punya hari sendiri tambahkan di `ui/packs/moments.dart`. Id tidak boleh diganti. App versi lama
+  menampilkan pack yang belum dikenal sebagai Everyday.
+- Tanggal yang mengikuti bulan (Imlek, Ramadan, Eid, Diwali) ada sampai 2030: tambah sebelum itu.
+- Tanpa teks, tokoh atau simbol suci, dan tanpa merek.
 
 ## Hitungan video
 

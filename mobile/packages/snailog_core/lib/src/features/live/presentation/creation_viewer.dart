@@ -18,6 +18,7 @@ import 'live_moments.dart';
 import 'live_stage.dart';
 import 'stage_layout.dart';
 import 'summary.dart';
+import '../../../ui/packs/pack.dart';
 
 /// The page of a creation made live, for everyone, its maker included: its moments on the
 /// stage, what people do with it, and how many tools, materials, photos and notes it
@@ -86,6 +87,7 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
     return CreationSharePage.open(
       context,
       name: widget.session.name,
+      pack: WashiPack.of(widget.session.pack),
       made: widget.session.endedAt,
       first: shown < 0 ? photos.length - 1 : shown,
       photos: [

@@ -56,6 +56,9 @@ class Item {
     required this.sensitive,
     required this.publishedAt,
 
+    /// Creations: the washi pack it wears; empty for the everyday one.
+    required this.pack,
+
     /// Owned (or used up) and on the wishlist all the same, until it's bought.
     required this.buyAgain,
 
@@ -117,6 +120,7 @@ class Item {
       publishedAt: json["published_at"] == null
           ? null
           : DateTime.parse(json["published_at"] as String).toUtc(),
+      pack: json["pack"] as String,
       buyAgain: json["buy_again"] as bool,
       daysLeft: json["days_left"] as int?,
       timesUsed: json["times_used"] as int,
@@ -184,6 +188,9 @@ class Item {
 
   final DateTime? publishedAt;
 
+  /// Creations: the washi pack it wears; empty for the everyday one.
+  final String pack;
+
   /// Owned (or used up) and on the wishlist all the same, until it's bought.
   final bool buyAgain;
 
@@ -220,6 +227,7 @@ class Item {
     "archived",
     "sensitive",
     "published_at",
+    "pack",
     "buy_again",
     "days_left",
     "times_used",
@@ -250,6 +258,7 @@ class Item {
     "archived": this.archived,
     "sensitive": this.sensitive,
     "published_at": this.publishedAt?.toUtc().toIso8601String(),
+    "pack": this.pack,
     "buy_again": this.buyAgain,
     "days_left": this.daysLeft,
     "times_used": this.timesUsed,

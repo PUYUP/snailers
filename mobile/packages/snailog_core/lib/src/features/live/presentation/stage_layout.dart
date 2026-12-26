@@ -5,6 +5,7 @@ import 'package:snailog_api/api_v1.dart';
 
 import 'live_timeline.dart';
 import 'summary.dart';
+import '../../../ui/packs/pack.dart';
 
 /// A photo's width / height: the camera's viewfinder and the stage.
 const photoRatio = 3 / 4;
@@ -145,7 +146,7 @@ class TimelineCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final count = session.timeline.length;
-    return Card(
+    final card = Card(
       child: Padding(
         padding: const EdgeInsets.only(top: 10, bottom: 6),
         child: Column(
@@ -170,6 +171,28 @@ class TimelineCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+    final pack = PackScope.paperAt(context);
+    if (pack == null) return card;
+    return Stack(
+      clipBehavior: Clip.none,
+      fit: StackFit.passthrough,
+      children: [
+        card,
+        Positioned(
+          left: 0,
+          right: 0,
+          top: -7,
+          child: IgnorePointer(
+            child: Center(
+              child: Transform.rotate(
+                angle: -0.04,
+                child: PackStrip(pack.tapes.first, width: 96, height: 22),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

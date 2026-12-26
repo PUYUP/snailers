@@ -28,6 +28,9 @@ class FeedItem {
     /// Null while still being made (a live session's draft).
     required this.publishedAt,
 
+    /// The washi pack it wears; empty for the everyday one.
+    required this.pack,
+
     /// Who made it. Never the email.
     required this.author,
 
@@ -78,6 +81,7 @@ class FeedItem {
       publishedAt: json["published_at"] == null
           ? null
           : DateTime.parse(json["published_at"] as String).toUtc(),
+      pack: json["pack"] as String,
       author: Author.fromJson(json["author"] as Map<String, Object?>),
       photos: (json["photos"] as List<Object?>)
           .map((item) => FeedPhoto.fromJson(item as Map<String, Object?>))
@@ -124,6 +128,9 @@ class FeedItem {
   /// Null while still being made (a live session's draft).
   final DateTime? publishedAt;
 
+  /// The washi pack it wears; empty for the everyday one.
+  final String pack;
+
   /// Who made it. Never the email.
   final Author author;
 
@@ -162,6 +169,7 @@ class FeedItem {
     "tags",
     "sensitive",
     "published_at",
+    "pack",
     "author",
     "photos",
     "materials",
@@ -188,6 +196,7 @@ class FeedItem {
     "tags": this.tags.map((item) => item).toList(),
     "sensitive": this.sensitive,
     "published_at": this.publishedAt?.toUtc().toIso8601String(),
+    "pack": this.pack,
     "author": this.author.toJson(),
     "photos": this.photos.map((item) => item.toJson()).toList(),
     "materials": this.materials.map((item) => item.toJson()).toList(),

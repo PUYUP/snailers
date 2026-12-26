@@ -40,7 +40,7 @@ header a:hover { background: #2b211b14; }
 
 .band { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(28px, 7vw, 110px); color: var(--ink); padding: clamp(48px, 7vw, 96px) max(var(--edge), calc(50vw - 520px)); }
 .band:nth-child(even) > div { order: -1; }
-.lilac { background: #e0d8ff; } .sage { background: #dde5bf; } .peach { background: #f6d6cb; } .rose { background: #ffe5a6; }
+.lilac { background: #e0d8ff; } .sage { background: #dde5bf; } .peach { background: #f6d6cb; } .rose { background: #ffe5a6; } .sky { background: #cfe6ea; }
 .band h2 { margin-bottom: 16px; }
 .band ul { margin: 20px 0 0; padding: 0; list-style: none; }
 .band li { padding: 11px 0; border-top: 2px dashed #2b211b3d; }
@@ -51,6 +51,7 @@ header a:hover { background: #2b211b14; }
 .taped::before, [class*=tape-]::before { content: ""; position: absolute; top: -15px; left: 50%; width: 128px; height: 30px; margin-left: -64px; transform: rotate(-4deg); background: repeating-linear-gradient(115deg, #f2937e 0 9px, #f7b5a5 9px 18px); clip-path: polygon(0 0, 3% 25%, 0 50%, 3% 75%, 0 100%, 100% 100%, 97% 75%, 100% 50%, 97% 25%, 100% 0); }
 .sage .taped::before, .tape-b::before { background: radial-gradient(#fff 3px, #0000 3.5px) 0 0 / 15px 15px #8e7bd8; }
 .peach .taped::before, .tape-c::before { background: repeating-linear-gradient(90deg, #8fae6b 0 8px, #b4cb98 8px 16px); }
+.sky .taped::before { background: repeating-linear-gradient(135deg, #fff9ec 0 7px, #c8413a 7px 14px, #fff9ec 14px 21px, #4f7fa8 21px 28px); }
 .rose .taped::before { background: radial-gradient(#fff 3px, #0000 3.5px) 0 0 / 15px 15px #6fafb8; }
 
 .yours { background: radial-gradient(var(--dot) 1.6px, #0000 2px) 0 0 / 26px 26px; padding: clamp(56px, 7vw, 96px) max(var(--edge), calc(50vw - 560px)); }

@@ -62,6 +62,7 @@ Map<String, Object?> sessionJson({
   'ended_at': live ? null : DateTime.now().toIso8601String(),
   'finished': !live,
   'is_live': live,
+  'pack': '',
   'watching': 3,
   'mine': mine,
   'cover': null,

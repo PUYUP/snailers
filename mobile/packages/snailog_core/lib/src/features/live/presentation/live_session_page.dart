@@ -14,6 +14,7 @@ import 'live_moments.dart';
 import 'live_stage.dart';
 import 'creation_viewer.dart';
 import 'stage_layout.dart';
+import '../../../ui/packs/pack.dart';
 
 /// A live session on one screen, without scrolling: a stage filling the top with
 /// controls floating on it, what the maker is doing now, and a timeline that slides
@@ -64,18 +65,20 @@ class _LiveSessionPageState extends ConsumerState<LiveSessionPage> {
     // Published, it's also a creation: what it says, and what people do with it.
     final finished = session.value?.finished ?? false;
     final card = finished ? ref.watch(feedItemProvider(session.value!.creationId)).value : null;
-    return switch (session) {
+    final page = switch (session) {
       // Also while it's read again, or can't be: no connection never ends the making.
       AsyncValue(:final value?) when value.mine && value.isLive => _MakerView(
         session: value,
         watching: watching ?? value.watching,
       ),
       AsyncValue(:final value?) => Scaffold(
-        body: CreationViewer(
-          session: value,
-          watching: watching ?? value.watching,
-          momentId: widget.momentId,
-          card: card,
+        body: PackGround(
+          child: CreationViewer(
+            session: value,
+            watching: watching ?? value.watching,
+            momentId: widget.momentId,
+            card: card,
+          ),
         ),
       ),
       _ => Scaffold(
@@ -87,6 +90,8 @@ class _LiveSessionPageState extends ConsumerState<LiveSessionPage> {
         ),
       ),
     };
+    // The stage is the photos'; the pack is what's around it.
+    return Dressed(pack: WashiPack.of(session.value?.pack ?? ''), child: page);
   }
 }
 
@@ -265,7 +270,10 @@ class _MakerViewState extends ConsumerState<_MakerView> {
         ],
       ],
     );
-    return Scaffold(resizeToAvoidBottomInset: types, body: layout);
+    return Scaffold(
+      resizeToAvoidBottomInset: types,
+      body: PackGround(child: layout),
+    );
   }
 }
 

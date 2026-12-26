@@ -90,6 +90,13 @@ class Item(PublicModel):
     minutes_spent = models.PositiveIntegerField(
         default=0, help_text="Creations: how long it took, as written down; 0 when it isn't."
     )
+    pack = models.SlugField(
+        max_length=32,
+        blank=True,
+        db_index=False,
+        help_text="Creations: the washi pack it wears, by the app's name for it; empty for the "
+        "everyday one.",
+    )
     buy_again = models.BooleanField(
         default=False,
         help_text="Owned (or used up) and on the wishlist all the same, until it's bought.",

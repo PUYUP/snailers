@@ -20,6 +20,9 @@ class LiveSessionDetail {
     required this.module,
     required this.name,
     required this.sensitive,
+
+    /// The washi pack it wears; empty for the everyday one.
+    required this.pack,
     required this.status,
     required this.startedAt,
     required this.endedAt,
@@ -61,6 +64,7 @@ class LiveSessionDetail {
       module: ModuleEnum.fromJson(json["module"]),
       name: json["name"] as String,
       sensitive: json["sensitive"] as bool,
+      pack: json["pack"] as String,
       status: json["status"] as String,
       startedAt: DateTime.parse(json["started_at"] as String).toUtc(),
       endedAt: json["ended_at"] == null ? null : DateTime.parse(json["ended_at"] as String).toUtc(),
@@ -102,6 +106,9 @@ class LiveSessionDetail {
 
   final bool sensitive;
 
+  /// The washi pack it wears; empty for the everyday one.
+  final String pack;
+
   final String status;
 
   final DateTime startedAt;
@@ -139,6 +146,7 @@ class LiveSessionDetail {
     "module",
     "name",
     "sensitive",
+    "pack",
     "status",
     "started_at",
     "ended_at",
@@ -164,6 +172,7 @@ class LiveSessionDetail {
     "module": this.module.toJson(),
     "name": this.name,
     "sensitive": this.sensitive,
+    "pack": this.pack,
     "status": this.status,
     "started_at": this.startedAt.toUtc().toIso8601String(),
     "ended_at": this.endedAt?.toUtc().toIso8601String(),

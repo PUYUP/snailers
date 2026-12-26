@@ -13,6 +13,7 @@ import '../../auth/presentation/auth_ui.dart';
 import '../../collection/presentation/collection_widgets.dart';
 import '../application/feed_providers.dart';
 import 'used_item.dart';
+import '../../../ui/packs/pack.dart';
 
 /// "now", "5m", "3h", "2d", then the date.
 String timeAgo(BuildContext context, DateTime at) {
@@ -92,97 +93,133 @@ class _FeedCardState extends ConsumerState<FeedCard> {
 
   @override
   Widget build(BuildContext context) {
+    final pack = WashiPack.of(_item.pack);
+    return Dressed(
+      pack: pack,
+      child: Builder(
+        builder: (context) => pack.isEveryday
+            ? Card(margin: _margin, child: _content(context))
+            : Stack(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 11),
+                    child: Card(
+                      margin: _margin,
+                      color: Theme.of(context).colorScheme.surface,
+                      clipBehavior: Clip.antiAlias,
+                      child: PackGround(child: _content(context)),
+                    ),
+                  ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    child: IgnorePointer(
+                      child: Center(
+                        child: Transform.rotate(
+                          angle: _item.id.hashCode.isEven ? -0.05 : 0.04,
+                          child: PackStrip(pack.tapes.first, width: 116, height: 27),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+
+  static const _margin = EdgeInsets.symmetric(horizontal: 16);
+
+  Widget _content(BuildContext context) {
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     final author = _item.author;
 
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                GestureDetector(
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              GestureDetector(
+                onTap: _openAuthor,
+                child: AuthorAvatar(name: author.name, url: author.avatar),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: GestureDetector(
                   onTap: _openAuthor,
-                  child: AuthorAvatar(name: author.name, url: author.avatar),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: GestureDetector(
-                    onTap: _openAuthor,
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: author.name,
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                          TextSpan(
-                            text: [
-                              if (author.handle case final handle?) '  @$handle',
-                              if (_item.publishedAt case final at?) '  ·  ${timeAgo(context, at)}',
-                            ].join(),
-                            style: muted,
-                          ),
-                        ],
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: author.name,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        TextSpan(
+                          text: [
+                            if (author.handle case final handle?) '  @$handle',
+                            if (_item.publishedAt case final at?) '  ·  ${timeAgo(context, at)}',
+                          ].join(),
+                          style: muted,
+                        ),
+                      ],
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                if (!_mine) FeedItemMenu(item: _item),
-              ],
-            ),
-            const SizedBox(height: 12),
-            LayoutBuilder(
-              builder: (context, box) {
-                const gap = 14.0;
-                final photos = _Photos(
-                  item: _item,
-                  blurred: _item.sensitive && !_revealed,
-                  onReveal: () => setState(() => _revealed = true),
-                  onTap: _open,
-                );
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      key: const Key('feed-photos'),
-                      width: (box.maxWidth - gap) * 0.7,
-                      child: photos,
-                    ),
-                    const SizedBox(width: gap),
-                    Expanded(child: _MadeWith(item: _item)),
-                  ],
-                );
-              },
-            ),
-            const SizedBox(height: 14),
-            GestureDetector(
-              onTap: _open,
-              child: Text(_item.name, style: theme.textTheme.titleMedium),
-            ),
-            if (_item.description.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(
-                _item.description,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyMedium,
               ),
+              if (!_mine) FeedItemMenu(item: _item),
             ],
-            if (_item.tags.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(_item.tags.map((t) => '#$t').join('  '), style: muted),
-            ],
+          ),
+          const SizedBox(height: 12),
+          LayoutBuilder(
+            builder: (context, box) {
+              const gap = 14.0;
+              final photos = _Photos(
+                item: _item,
+                blurred: _item.sensitive && !_revealed,
+                onReveal: () => setState(() => _revealed = true),
+                onTap: _open,
+              );
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    key: const Key('feed-photos'),
+                    width: (box.maxWidth - gap) * 0.7,
+                    child: photos,
+                  ),
+                  const SizedBox(width: gap),
+                  Expanded(child: _MadeWith(item: _item)),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 14),
+          GestureDetector(
+            onTap: _open,
+            child: Text(_item.name, style: theme.textTheme.titleMedium),
+          ),
+          if (_item.description.isNotEmpty) ...[
             const SizedBox(height: 4),
-            ReactionBar(item: _item),
+            Text(
+              _item.description,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyMedium,
+            ),
           ],
-        ),
+          if (_item.tags.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(_item.tags.map((t) => '#$t').join('  '), style: muted),
+          ],
+          const SizedBox(height: 4),
+          ReactionBar(item: _item),
+        ],
       ),
     );
   }

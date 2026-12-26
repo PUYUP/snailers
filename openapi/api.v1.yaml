@@ -2234,6 +2234,9 @@ components:
           format: date-time
           nullable: true
           description: Null while still being made (a live session's draft).
+        pack:
+          type: string
+          description: The washi pack it wears; empty for the everyday one.
         author:
           $ref: '#/components/schemas/Author'
         photos:
@@ -2286,6 +2289,7 @@ components:
       - mine
       - module
       - name
+      - pack
       - photos
       - published_at
       - sensitive
@@ -2459,6 +2463,10 @@ components:
           type: string
           format: date-time
           nullable: true
+        pack:
+          type: string
+          description: 'Creations: the washi pack it wears; empty for the everyday
+            one.'
         buy_again:
           type: boolean
           description: Owned (or used up) and on the wishlist all the same, until
@@ -2500,6 +2508,7 @@ components:
       - live_session_id
       - module
       - name
+      - pack
       - parts
       - published_at
       - sensitive
@@ -2551,6 +2560,11 @@ components:
           maximum: 60000
           minimum: 0
           description: 'Creations only: how long it took; 0 to leave it open.'
+        pack:
+          type: string
+          description: 'Creations only: the washi pack it wears, e.g. `sakura`; empty
+            for the everyday one.'
+          maxLength: 32
         id:
           type: string
           format: uuid
@@ -2655,6 +2669,10 @@ components:
           type: string
           format: date-time
           nullable: true
+        pack:
+          type: string
+          description: 'Creations: the washi pack it wears; empty for the everyday
+            one.'
         buy_again:
           type: boolean
           description: Owned (or used up) and on the wishlist all the same, until
@@ -2716,6 +2734,7 @@ components:
       - minutes_spent
       - module
       - name
+      - pack
       - parts
       - photos
       - published_at
@@ -2848,6 +2867,9 @@ components:
           type: string
         sensitive:
           type: boolean
+        pack:
+          type: string
+          description: The washi pack it wears; empty for the everyday one.
         status:
           type: string
         started_at:
@@ -2902,6 +2924,7 @@ components:
       - mine
       - module
       - name
+      - pack
       - photos
       - sensitive
       - started_at
@@ -2924,6 +2947,9 @@ components:
           type: string
         sensitive:
           type: boolean
+        pack:
+          type: string
+          description: The washi pack it wears; empty for the everyday one.
         status:
           type: string
         started_at:
@@ -2983,6 +3009,7 @@ components:
       - mine
       - module
       - name
+      - pack
       - photos
       - sensitive
       - started_at
@@ -3498,6 +3525,11 @@ components:
           maximum: 60000
           minimum: 0
           description: 'Creations only: how long it took; 0 to leave it open.'
+        pack:
+          type: string
+          description: 'Creations only: the washi pack it wears, e.g. `sakura`; empty
+            for the everyday one.'
+          maxLength: 32
         name:
           type: string
           minLength: 1
@@ -3947,6 +3979,10 @@ components:
             type: string
             minLength: 1
             maxLength: 50
+        pack:
+          type: string
+          description: The washi pack it wears.
+          maxLength: 32
       required:
       - name
     Stats:

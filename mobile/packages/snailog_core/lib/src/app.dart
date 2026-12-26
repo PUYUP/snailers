@@ -13,6 +13,8 @@ import 'routing/router.dart';
 import 'theme/app_theme.dart';
 import 'theme/palette_choice.dart';
 import 'theme/theme_mode.dart';
+import 'features/packs/pack_choice.dart';
+import 'ui/packs/pack.dart';
 
 /// A snailog app. Its hobby comes from [hobbyProvider], which each app overrides.
 class SnailogApp extends ConsumerStatefulWidget {
@@ -57,6 +59,7 @@ class _SnailogAppState extends ConsumerState<SnailogApp> {
   Widget build(BuildContext context) {
     final hobby = ref.watch(hobbyProvider);
     final palette = ref.watch(paletteProvider);
+    final pack = ref.watch(packProvider);
     return MaterialApp.router(
       title: hobby.appName,
       debugShowCheckedModeBanner: !AppConfig.isProduction,
@@ -75,7 +78,10 @@ class _SnailogAppState extends ConsumerState<SnailogApp> {
             systemNavigationBarColor: theme.scaffoldBackgroundColor,
             systemNavigationBarIconBrightness: dark ? Brightness.light : Brightness.dark,
           ),
-          child: ModuleScope(hobby: hobby, child: child!),
+          child: ModuleScope(
+            hobby: hobby,
+            child: PackScope(pack: pack, child: child!),
+          ),
         );
       },
     );

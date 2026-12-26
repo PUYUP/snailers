@@ -12,6 +12,8 @@ import 'package:snailog_api/api_v1.dart';
 import 'package:snailog_core/snailog_core.dart';
 import 'package:snailog_core/src/core/storage/preferences.dart';
 import 'package:snailog_core/src/features/live/application/live_providers.dart';
+import 'package:snailog_core/src/features/packs/pack_choice.dart';
+import 'package:snailog_core/src/features/packs/pack_page.dart';
 import 'package:snailog_core/src/features/pro/pro_badge.dart';
 import 'package:snailog_core/src/features/pro/pro_entry.dart';
 import 'package:snailog_core/src/features/pro/pro_page.dart';
@@ -80,6 +82,7 @@ class FakeStore implements ProStore {
 void main() {
   late MockProClient api;
   late FakeStore store;
+  var today = DateTime(2026, 12, 20);
   late SharedPreferences preferences;
   late ProviderContainer container;
 
@@ -129,6 +132,7 @@ void main() {
         GoRoute(path: Routes.pro, builder: (_, _) => const ProPage()),
         GoRoute(path: Routes.colors, builder: (_, _) => const ColorsPage()),
         GoRoute(path: Routes.mixColors, builder: (_, _) => const MixColorsPage()),
+        GoRoute(path: Routes.washi, builder: (_, _) => const PackPage()),
         GoRoute(
           path: '/share',
           builder: (_, _) =>
@@ -141,6 +145,7 @@ void main() {
       overrides: [
         hobbyProvider.overrideWithValue(journalApp),
         preferencesProvider.overrideWithValue(preferences),
+        packClockProvider.overrideWithValue(() => today),
         proApiProvider.overrideWithValue(api),
         proStoreProvider.overrideWithValue(sells ? store : null),
         liveActionsProvider.overrideWithValue(live),
@@ -271,6 +276,51 @@ void main() {
       when(api.proRetrieve).thenAnswer((_) async => pro(member: true));
       await container.read(proProvider.notifier).refresh();
       expect(container.read(paletteProvider).id, 'sakura');
+    });
+
+    testWidgets('a pack can be looked at, is free on its days, and theirs again with PRO', (
+      tester,
+    ) async {
+      Future<void> look(String pack) async {
+        final tile = find.byKey(Key('pack-$pack'));
+        await tester.ensureVisible(tile);
+        await tester.pumpAndSettle();
+        await tester.tap(tile);
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> open() => pump(
+        tester,
+        Routes.washi,
+        known: pro(),
+        kept: {'pack': 'egypt'},
+        size: const Size(402, 874),
+      );
+
+      today = DateTime(2026, 12, 20);
+      await open();
+      expect(container.read(packProvider).isEveryday, isTrue);
+      expect(find.text('Free'), findsNWidgets(2));
+      await look('new-year');
+      await tester.tap(find.text('Use New Year with PRO'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ProPage), findsOneWidget);
+
+      today = DateTime(2026, 12, 31);
+      await open();
+      expect(find.text('until Jan 2'), findsOneWidget);
+      expect(find.text('Free now'), findsNWidgets(2)); // among what's coming, and in its group
+      when(api.proRetrieve).thenAnswer((_) async => pro(member: true));
+      await container.read(proProvider.notifier).refresh();
+      await tester.pumpAndSettle();
+      expect(container.read(packProvider).id, 'egypt');
+      expect(find.text('Free now'), findsNothing);
+      await look('new-year');
+      await tester.tap(find.text('Use New Year'));
+      await tester.pumpAndSettle();
+      expect(container.read(packProvider).id, 'new-year');
+      expect(find.text('In use'), findsOneWidget);
+      expect(preferences.getString('pack'), 'new-year');
     });
 
     testWidgets('a mix leads to PRO too', (tester) async {

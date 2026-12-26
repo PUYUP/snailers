@@ -1289,6 +1289,13 @@ void main() {
       await next();
       expect(onStep('Photos'), findsOneWidget);
       await next();
+      expect(onStep('Dress it up'), findsOneWidget);
+      expect(find.text('Tuesday night'), findsOneWidget); // on the paper it will have
+      await tester.ensureVisible(find.byKey(const Key('pack-cafe')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('pack-cafe')));
+      await tester.pumpAndSettle();
+      await next();
       expect(find.text('Sensitive content'), findsOneWidget);
       await tester.tap(find.widgetWithText(FilledButton, 'Add'));
       await tester.pumpAndSettle();
@@ -1298,6 +1305,7 @@ void main() {
               as ItemCreateRequest;
       expect(body.kind, KindEnum.creation);
       expect(body.minutesSpent, 105);
+      expect(body.pack, 'cafe');
       expect(
         [for (final m in body.materials!) (m.material, m.part, m.quantity)],
         [

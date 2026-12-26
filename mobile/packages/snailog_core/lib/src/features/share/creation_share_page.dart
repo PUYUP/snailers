@@ -8,6 +8,7 @@ import '../feed/application/feed_providers.dart' show myProfileProvider;
 import '../modules/hobbies.dart';
 import 'share_look.dart';
 import 'share_studio.dart';
+import '../../ui/packs/pack.dart';
 
 typedef SharedPhoto = ({String image, String thumbnail, double aspectRatio});
 
@@ -18,6 +19,7 @@ class CreationSharePage extends ConsumerStatefulWidget {
     required this.photos,
     this.made,
     this.first = 0,
+    this.pack,
     super.key,
   });
 
@@ -32,15 +34,21 @@ class CreationSharePage extends ConsumerStatefulWidget {
   /// The photo to start with.
   final int first;
 
+  /// What it's dressed in: the first paper to choose. Null, or the everyday one: the papers
+  /// everything can be shared on.
+  final WashiPack? pack;
+
   static Future<void> open(
     BuildContext context, {
     required String name,
     required List<SharedPhoto> photos,
     DateTime? made,
     int first = 0,
+    WashiPack? pack,
   }) => Navigator.of(context).push(
     MaterialPageRoute(
-      builder: (_) => CreationSharePage(name: name, photos: photos, made: made, first: first),
+      builder: (_) =>
+          CreationSharePage(name: name, photos: photos, made: made, first: first, pack: pack),
     ),
   );
 
@@ -57,17 +65,23 @@ class _CreationSharePageState extends ConsumerState<CreationSharePage> {
   Widget build(BuildContext context) {
     final photo = widget.photos[_photo];
     final handle = ref.watch(myProfileProvider).value?.handle;
+    final pack = widget.pack ?? WashiPack.everyday;
+    final papers = [if (!pack.isEveryday) (pack.paper, pack.tapes.first.color), ...sharePapers];
     return ShareStudio(
       photos: [photo.image],
       sample: _Photo(photo.thumbnail),
-      picture: _Picture(
-        look: ref.watch(shareLookProvider),
-        shape: _shape,
-        paper: sharePapers[_paper],
-        name: widget.name,
-        photo: photo,
-        made: widget.made,
-        signature: [ref.watch(hobbyProvider).appName, if (handle != null) '@$handle'].join(' · '),
+      picture: PackScope(
+        pack: pack,
+        paper: _paper == 0,
+        child: _Picture(
+          look: ref.watch(shareLookProvider),
+          shape: _shape,
+          paper: papers[_paper],
+          name: widget.name,
+          photo: photo,
+          made: widget.made,
+          signature: [ref.watch(hobbyProvider).appName, if (handle != null) '@$handle'].join(' · '),
+        ),
       ),
       options: [
         if (widget.photos.length > 1)
@@ -105,6 +119,7 @@ class _CreationSharePageState extends ConsumerState<CreationSharePage> {
             ),
           ),
         PaperAndShape(
+          pack: pack.isEveryday ? null : pack,
           paper: _paper,
           shape: _shape,
           onPaper: (paper) => setState(() => _paper = paper),

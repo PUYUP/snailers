@@ -30,6 +30,9 @@ class ItemCreateRequest {
     /// Creations only: how long it took; 0 to leave it open.
     this.minutesSpent,
 
+    /// Creations only: the washi pack it wears, e.g. `sakura`; empty for the everyday one.
+    this.pack,
+
     /// Client-generated UUIDv7 (optional).
     this.id,
 
@@ -82,6 +85,7 @@ class ItemCreateRequest {
         : null,
     sensitive: json.containsKey("sensitive") ? json["sensitive"] as bool : null,
     minutesSpent: json.containsKey("minutes_spent") ? json["minutes_spent"] as int : null,
+    pack: json.containsKey("pack") ? json["pack"] as String : null,
     id: json.containsKey("id") ? json["id"] as String : null,
     module: json.containsKey("module")
         ? ModuleEnum.fromJson(json["module"])
@@ -128,6 +132,9 @@ class ItemCreateRequest {
   /// Creations only: how long it took; 0 to leave it open.
   final int? minutesSpent;
 
+  /// Creations only: the washi pack it wears, e.g. `sakura`; empty for the everyday one.
+  final String? pack;
+
   /// Client-generated UUIDv7 (optional).
   final String? id;
 
@@ -171,6 +178,7 @@ class ItemCreateRequest {
     "tags",
     "sensitive",
     "minutes_spent",
+    "pack",
     "id",
     "module",
     "kind",
@@ -196,6 +204,7 @@ class ItemCreateRequest {
     if (this.tags != null) "tags": this.tags?.map((item) => item).toList(),
     if (this.sensitive != null) "sensitive": this.sensitive,
     if (this.minutesSpent != null) "minutes_spent": this.minutesSpent,
+    if (this.pack != null) "pack": this.pack,
     if (this.id != null) "id": this.id,
     "module": this.module.toJson(),
     "kind": this.kind.toJson(),

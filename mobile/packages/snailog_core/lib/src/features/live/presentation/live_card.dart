@@ -10,6 +10,7 @@ import '../../../theme/app_theme.dart';
 import '../../../ui/washi.dart';
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar, timeAgo;
 import 'live_tab.dart' show duration;
+import '../../../ui/packs/pack.dart';
 
 const _red = Color(0xFFC93A2B);
 
@@ -74,98 +75,103 @@ class _LiveCardState extends State<LiveCard> {
     final ago = timeAgo(context, ended);
     final when = ago == 'now' ? 'just ended' : 'ended $ago ago';
     final (tape, pattern) = _tapes[widget.index % _tapes.length];
-    return TapedPaper(
-      // Colour is for what's going on now; what's over is a print among prints.
-      color: live ? _papers[widget.index % _papers.length] : AppTheme.print,
-      print: live ? PaperPrint.dots : PaperPrint.plain,
-      tape: tape,
-      pattern: pattern,
-      tapeAt: Alignment(widget.index.isEven ? -0.7 : 0.7, -1),
-      tilt: widget.index.isEven ? -0.8 : 0.8,
-      label: [
-        '${session.name} by $author',
-        if (live) 'live for $took' else '$when, took $took',
-        if (live && session.watching > 0) '${session.watching} watching',
-        if (live && session.status.isNotEmpty) session.status,
-      ].join(', '),
-      onTap: () => context.push(Routes.liveSession(session.id)),
-      // The paper stays light in the dark, and so does what's on it.
-      child: Theme(
-        data: AppTheme.onPaper(context),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  AspectRatio(
-                    aspectRatio: 4 / 3,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: photos.isEmpty
-                          ? _NoPhoto(session: session)
-                          : LiveSlides(photos: photos, current: current),
+    final pack = WashiPack.of(session.pack);
+    return PackScope(
+      pack: pack,
+      child: TapedPaper(
+        // Colour is for what's going on now; what's over is a print among prints.
+        color: live ? _papers[widget.index % _papers.length] : AppTheme.print,
+        print: live ? PaperPrint.dots : PaperPrint.plain,
+        pack: live && !pack.isEveryday ? pack : null,
+        tape: tape,
+        pattern: pattern,
+        tapeAt: Alignment(widget.index.isEven ? -0.7 : 0.7, -1),
+        tilt: widget.index.isEven ? -0.8 : 0.8,
+        label: [
+          '${session.name} by $author',
+          if (live) 'live for $took' else '$when, took $took',
+          if (live && session.watching > 0) '${session.watching} watching',
+          if (live && session.status.isNotEmpty) session.status,
+        ].join(', '),
+        onTap: () => context.push(Routes.liveSession(session.id)),
+        // The paper stays light in the dark, and so does what's on it.
+        child: Theme(
+          data: AppTheme.onPaper(context),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    AspectRatio(
+                      aspectRatio: 4 / 3,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: photos.isEmpty
+                            ? _NoPhoto(session: session)
+                            : LiveSlides(photos: photos, current: current),
+                      ),
                     ),
-                  ),
-                  Positioned(
-                    left: 10,
-                    top: 10,
-                    child: live
-                        ? _Pill(
-                            color: _red,
-                            children: [
-                              _Pulse(tick: _tick),
-                              const Text('LIVE'),
-                              Text(took),
-                            ],
-                          )
-                        : _Pill(children: [const Icon(Icons.schedule), Text(took)]),
-                  ),
-                  if (live && session.watching > 0)
                     Positioned(
-                      right: 10,
+                      left: 10,
                       top: 10,
-                      child: _Pill(
-                        children: [
-                          const Icon(Icons.visibility_outlined),
-                          Text('${session.watching}'),
-                        ],
+                      child: live
+                          ? _Pill(
+                              color: _red,
+                              children: [
+                                _Pulse(tick: _tick),
+                                const Text('LIVE'),
+                                Text(took),
+                              ],
+                            )
+                          : _Pill(children: [const Icon(Icons.schedule), Text(took)]),
+                    ),
+                    if (live && session.watching > 0)
+                      Positioned(
+                        right: 10,
+                        top: 10,
+                        child: _Pill(
+                          children: [
+                            const Icon(Icons.visibility_outlined),
+                            Text('${session.watching}'),
+                          ],
+                        ),
                       ),
-                    ),
-                  if (photos.length > 1)
-                    Positioned(
-                      left: 14,
-                      bottom: 12,
-                      child: _Dots(count: photos.length, current: current),
-                    ),
-                  if (session.materialPhotos.isNotEmpty)
-                    Positioned(
-                      right: 6,
-                      bottom: -14,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (final (i, url) in session.materialPhotos.take(4).indexed)
-                            _Used(url: url, index: i),
-                        ],
+                    if (photos.length > 1)
+                      Positioned(
+                        left: 14,
+                        bottom: 12,
+                        child: _Dots(count: photos.length, current: current),
                       ),
+                    if (session.materialPhotos.isNotEmpty)
+                      Positioned(
+                        right: 6,
+                        bottom: -14,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (final (i, url) in session.materialPhotos.take(4).indexed)
+                              _Used(url: url, index: i),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    AuthorAvatar(name: session.author.name, url: session.author.avatar, size: 42),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      // Its context is on the paper: dark words, also in the dark.
+                      child: Builder(builder: (paper) => _words(paper, [author, if (!live) when])),
                     ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  AuthorAvatar(name: session.author.name, url: session.author.avatar, size: 42),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    // Its context is on the paper: dark words, also in the dark.
-                    child: Builder(builder: (paper) => _words(paper, [author, if (!live) when])),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

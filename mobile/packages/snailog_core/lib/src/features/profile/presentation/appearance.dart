@@ -9,6 +9,8 @@ import '../../../theme/palette_choice.dart';
 import '../../../theme/theme_mode.dart';
 import '../../../ui/washi.dart';
 import 'color_preview.dart';
+import '../../../ui/packs/pack.dart';
+import '../../packs/pack_choice.dart';
 
 /// Light, dark or as the phone is, each a small page of the app as it would look.
 class Appearance extends ConsumerWidget {
@@ -26,6 +28,7 @@ class Appearance extends ConsumerWidget {
     final colors = theme.colorScheme;
     final chosen = ref.watch(themeModeProvider);
     final palette = ref.watch(paletteProvider);
+    final pack = ref.watch(packProvider);
     return TapedSheet(
       tape: const Color(0xFFA08BE0),
       pattern: WashiPattern.dots,
@@ -98,36 +101,70 @@ class Appearance extends ConsumerWidget {
           const SizedBox(height: 18),
           const DashedRule(),
           const SizedBox(height: 6),
-          Semantics(
-            button: true,
-            child: InkWell(
-              key: const Key('colors'),
-              onTap: () => context.push(Routes.colors),
-              borderRadius: BorderRadius.circular(16),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Colors',
-                        style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-                      ),
-                    ),
-                    for (final other in AppPalette.all)
-                      Align(widthFactor: 0.72, child: WashiRoll(other.button, size: 30)),
-                    const Align(widthFactor: 0.72, child: WashiRoll.wheel(size: 30)),
-                    const SizedBox(width: 12),
-                    const Icon(Icons.arrow_forward_rounded, size: 22),
-                  ],
+          _Row(
+            key: const Key('colors'),
+            label: 'Colors',
+            onTap: () => context.push(Routes.colors),
+            children: [
+              for (final other in AppPalette.all)
+                Align(widthFactor: 0.72, child: WashiRoll(other.button, size: 30)),
+              const Align(widthFactor: 0.72, child: WashiRoll.wheel(size: 30)),
+            ],
+          ),
+          _Row(
+            key: const Key('washi'),
+            label: 'Washi',
+            onTap: () => context.push(Routes.washi),
+            children: [
+              for (final (index, tape) in pack.tapesOf(context).take(3).indexed)
+                Align(
+                  widthFactor: 0.8,
+                  child: Transform.rotate(
+                    angle: index.isEven ? -0.12 : 0.1,
+                    child: PackStrip(tape, width: 58),
+                  ),
                 ),
-              ),
-            ),
+            ],
           ),
         ],
       ),
     );
   }
+}
+
+/// Opens a page of its own, with some of what's there.
+class _Row extends StatelessWidget {
+  const _Row({required this.label, required this.onTap, required this.children, super.key});
+
+  final String label;
+  final VoidCallback onTap;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.titleSmall
+                    ?.copyWith(fontWeight: FontWeight.w800),
+              ),
+            ),
+            ...children,
+            const SizedBox(width: 12),
+            const Icon(Icons.arrow_forward_rounded, size: 22),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _MiniPage extends StatelessWidget {

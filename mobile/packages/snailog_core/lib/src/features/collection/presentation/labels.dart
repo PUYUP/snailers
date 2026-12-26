@@ -3,6 +3,7 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../../../theme/app_theme.dart';
 import '../../stats/stats_words.dart' show spentTime;
+import '../../../ui/packs/pack.dart';
 
 /// Words for the API's enums and ledger events. Unknown values (from a newer server)
 /// fall back to their raw text instead of crashing.
@@ -253,6 +254,7 @@ String _describeChanges(Object? changes) {
       'description' => 'Description changed',
       'minutes_spent' =>
         value == 0 ? 'Time taken cleared' : 'Took ${spentTime((value as num).toInt())}',
+      'pack' => 'Dressed in ${WashiPack.of('$value').label}',
       'buy_again' => value == true ? 'On the wishlist to buy again' : 'Off the wishlist',
       'unit' => 'Unit changed to “$value”',
       _ => '${'$field'.replaceAll('_', ' ')} changed',

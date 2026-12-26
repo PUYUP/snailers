@@ -11,6 +11,7 @@ import '../../../ui/washi.dart';
 import 'collection_widgets.dart';
 import '../../stats/stats_words.dart' show spentTime;
 import 'labels.dart';
+import '../../../ui/packs/pack.dart';
 
 /// What a moment in an item's history is about.
 enum HistoryKind {
@@ -850,6 +851,7 @@ class _ChangedState extends State<_Changed> {
     'shared_acquisition_fields' => 'Shared purchase details',
     'unit_price' => 'Price each',
     'minutes_spent' => 'Time taken',
+    'pack' => 'Washi',
     'acquired_on' => 'Date',
     'place' => 'Shop',
     'place_url' => 'Shop link',
@@ -857,6 +859,7 @@ class _ChangedState extends State<_Changed> {
   };
 
   static String _value(String field, Object? value) => switch (value) {
+    final String pack when field == 'pack' => WashiPack.of(pack).label,
     null || '' => '',
     final List<Object?> list => [
       for (final each in list)

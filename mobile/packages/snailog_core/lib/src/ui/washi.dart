@@ -4,11 +4,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import '../theme/palette.dart';
+import 'packs/pack.dart';
 
 /// What's printed on a strip of washi tape.
 enum WashiPattern { stripes, dots, gingham, hearts, zigzag }
 
-/// A strip of washi tape: see-through, printed, its ends torn.
+/// Which roll of [pack] is used where [pattern] would be.
+PackTape _tapeOf(WashiPack pack, WashiPattern pattern) =>
+    pack.tapes[pattern.index % pack.tapes.length];
+
+/// A strip of washi tape: see-through, printed, its ends torn. Where another pack than the
+/// everyday one is in use (`PackScope`) it's a strip of that.
 class WashiTape extends StatelessWidget {
   const WashiTape({
     required this.color,
@@ -24,12 +30,17 @@ class WashiTape extends StatelessWidget {
   final double height;
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: CustomPaint(
-      size: Size(width, height),
-      painter: _WashiPainter(color.of(context), pattern),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final pack = PackScope.of(context);
+    return ExcludeSemantics(
+      child: CustomPaint(
+        size: Size(width, height),
+        painter: pack.isEveryday
+            ? _WashiPainter(color.of(context), pattern)
+            : PackTapePainter(_tapeOf(pack, pattern)),
+      ),
+    );
+  }
 }
 
 /// A strip of tape as long as the words on it.
@@ -41,17 +52,40 @@ class WashiLabel extends StatelessWidget {
   final WashiPattern pattern;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    painter: _WashiPainter(color.of(context), pattern),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-      child: Text(
-        text,
-        style: Theme.of(context).textTheme.titleSmall
-            ?.copyWith(color: const Color(0xFF2B211B), fontWeight: FontWeight.w800),
+  Widget build(BuildContext context) {
+    final pack = PackScope.of(context);
+    final words = Text(
+      text,
+      style: Theme.of(context).textTheme.titleSmall
+          ?.copyWith(color: const Color(0xFF2B211B), fontWeight: FontWeight.w800),
+    );
+    if (pack.isEveryday) {
+      return CustomPaint(
+        painter: _WashiPainter(color.of(context), pattern),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+          child: words,
+        ),
+      );
+    }
+    // Some are dark, all are busy: the words are on a slip of paper.
+    return CustomPaint(
+      painter: PackTapePainter(_tapeOf(pack, pattern)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 5),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: const Color(0xF2FFFFFF),
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 1),
+            child: words,
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// Words stamped on paper: "PUBLIC".
@@ -87,21 +121,9 @@ class _WashiPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final Size(width: w, height: h) = size;
-    const teeth = 4;
-    const bite = 3.0;
-    final strip = Path()..moveTo(bite, 0);
-    strip.lineTo(w - bite, 0);
-    for (var i = 1; i <= teeth * 2; i++) {
-      strip.lineTo(i.isOdd ? w : w - bite, h * i / (teeth * 2));
-    }
-    strip.lineTo(bite, h);
-    for (var i = teeth * 2 - 1; i >= 0; i--) {
-      strip.lineTo(i.isOdd ? 0 : bite, h * i / (teeth * 2));
-    }
-    strip.close();
     canvas
       ..save()
-      ..clipPath(strip)
+      ..clipPath(tornStrip(size))
       ..drawRect(Offset.zero & size, Paint()..color = color.withValues(alpha: 0.88));
 
     final light = Paint()..color = Colors.white.withValues(alpha: 0.6);
@@ -172,6 +194,7 @@ class TapedPaper extends StatefulWidget {
     this.print = PaperPrint.plain,
     this.tilt = 0,
     this.tapeAt = Alignment.topCenter,
+    this.pack,
     super.key,
   });
 
@@ -179,6 +202,9 @@ class TapedPaper extends StatefulWidget {
   final Color tape;
   final WashiPattern pattern;
   final PaperPrint print;
+
+  /// Whose paper it is, in place of [color] and [print].
+  final WashiPack? pack;
   final String label;
   final VoidCallback onTap;
   final Widget child;
@@ -229,14 +255,20 @@ class _TapedPaperState extends State<TapedPaper> {
                     ],
                   ),
                   child: Material(
-                    color: AppTheme.lit(context, widget.color),
+                    color: switch (widget.pack) {
+                      final pack? => AppTheme.lit(context, pack.paper, dyed: false),
+                      null => AppTheme.lit(context, widget.color),
+                    },
                     borderRadius: radius,
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
                       onTap: widget.onTap,
                       onHighlightChanged: (pressed) => setState(() => _pressed = pressed),
                       child: CustomPaint(
-                        painter: PaperPrintPainter(widget.print),
+                        painter: switch (widget.pack) {
+                          final pack? => FaintMotif(pack, step: 60, strength: 0.13),
+                          null => PaperPrintPainter(widget.print),
+                        },
                         child: SizedBox(width: double.infinity, child: widget.child),
                       ),
                     ),
@@ -302,17 +334,20 @@ class PaperPrintPainter extends CustomPainter {
   bool shouldRepaint(PaperPrintPainter old) => old.print != print || old.ink != ink;
 }
 
-/// A page of dotted paper, as in a journal, dark paper in the dark theme.
+/// A page of dotted paper, as in a journal, dark paper in the dark theme. On the paper of a
+/// pack its motif takes the place of the dots.
 class DottedPage extends StatelessWidget {
   const DottedPage({required this.child, super.key});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    painter: PaperPrintPainter(PaperPrint.dots, ink: Theme.of(context).colorScheme.onSurface),
-    child: child,
-  );
+  Widget build(BuildContext context) => PackScope.paperAt(context) != null
+      ? PackGround(child: child)
+      : CustomPaint(
+          painter: PaperPrintPainter(PaperPrint.dots, ink: Theme.of(context).colorScheme.onSurface),
+          child: child,
+        );
 }
 
 /// A sheet of paper that's written on rather than pressed: straight, with a strip of tape.

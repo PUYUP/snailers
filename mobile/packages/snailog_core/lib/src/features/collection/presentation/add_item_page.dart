@@ -25,6 +25,10 @@ import 'paper_fields.dart';
 import 'purchase_fields.dart';
 import 'time_taken.dart';
 import 'savable_page.dart';
+import '../../../ui/packs/pack.dart';
+import '../../packs/pack_choice.dart';
+import '../../packs/pack_picker.dart';
+import '../../packs/pack_views.dart';
 
 typedef _NewPhoto = ({XFile file, Uint8List bytes});
 
@@ -65,11 +69,13 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
   final _usages = <UsageDraft>[];
   List<String> _tags = const [];
   VisibilityEnum _visibility = VisibilityEnum.private;
+  late WashiPack _pack = ref.read(packProvider);
 
   late final _steps = [
     ItemStep.basics,
     if (_creation) ItemStep.materials else if (!widget.wishlist) ItemStep.purchase,
     ItemStep.photos,
+    if (_creation) ItemStep.dress,
     ItemStep.sharing,
   ];
   int _at = 0;
@@ -114,7 +120,11 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
     });
   }
 
-  void _next({bool purchase = true}) {
+  Future<void> _next({bool purchase = true}) async {
+    if (_step == ItemStep.dress && !canWear(ref, _pack)) {
+      // Everything filled in is still here when they're back.
+      if (!await offerPack(context, ref, _pack) || !mounted) return;
+    }
     if (_step == ItemStep.basics && _name.text.trim().isEmpty) {
       return setState(() => _nameMissing = true);
     }
@@ -183,6 +193,7 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
           visibility: _visibility,
           sensitive: _creation ? _sensitive : null,
           minutesSpent: _minutes == 0 ? null : _minutes,
+          pack: _creation ? _pack.id : null,
           materials: _usages.isEmpty ? null : [for (final draft in _usages) draft.toRequest()],
           parts: _designs.isEmpty
               ? null
@@ -301,14 +312,21 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
                 const SizedBox(width: 8),
               ],
               if (_step == ItemStep.purchase) ...[
-                TextButton(onPressed: () => _next(purchase: false), child: const Text('Skip')),
+                TextButton(
+                  onPressed: () => unawaited(_next(purchase: false)),
+                  child: const Text('Skip'),
+                ),
                 const SizedBox(width: 8),
               ],
               Expanded(
                 child: PrimaryButton(
-                  label: last ? 'Add' : 'Next',
+                  label: last
+                      ? 'Add'
+                      : _step == ItemStep.dress && !ref.watch(packOpenProvider)(_pack)
+                      ? 'Use ${_pack.label} with PRO'
+                      : 'Next',
                   busy: _busy,
-                  onPressed: last ? _save : _next,
+                  onPressed: last ? _save : () => unawaited(_next()),
                 ),
               ),
             ],
@@ -325,30 +343,38 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
       current: _at,
       forward: _forward,
       onGoTo: _busy ? null : _goTo,
-      onNext: _busy || _at == _steps.length - 1 ? null : _next,
+      onNext: _busy || _at == _steps.length - 1 ? null : () => unawaited(_next()),
       controller: _scroll,
-      label: HangingLabel(
-        kind: widget.kind,
-        // Up to the trail, unless a stop sits right above.
-        string: _steps.length.isEven ? SnailTrail.underLine : 0,
-        name: _name.text.trim(),
-        photo: switch (_photos.firstOrNull) {
-          null => null,
-          final photo => Image.memory(
-            photo.bytes,
-            fit: BoxFit.cover,
-            cacheWidth: 260,
-            gaplessPlayback: true,
-            errorBuilder: (_, _, _) => Icon(widget.kind.icon, color: AppTheme.ink),
-          ),
-        },
-        tags: _tags,
-        note: _labelNote(),
-        stamp: _visibility,
-        kick: Object.hash(_at, _purchase.units.text, _photos.length, _tags.length, _usages.length),
-        photoLabel: _photos.isEmpty ? 'Add a photo' : 'Add another photo',
-        onPhoto: _addPhoto,
-      ),
+      label: _step == ItemStep.dress
+          ? _dressed(context)
+          : HangingLabel(
+              kind: widget.kind,
+              // Up to the trail, unless a stop sits right above.
+              string: _steps.length.isEven ? SnailTrail.underLine : 0,
+              name: _name.text.trim(),
+              photo: switch (_photos.firstOrNull) {
+                null => null,
+                final photo => Image.memory(
+                  photo.bytes,
+                  fit: BoxFit.cover,
+                  cacheWidth: 260,
+                  gaplessPlayback: true,
+                  errorBuilder: (_, _, _) => Icon(widget.kind.icon, color: AppTheme.ink),
+                ),
+              },
+              tags: _tags,
+              note: _labelNote(),
+              stamp: _visibility,
+              kick: Object.hash(
+                _at,
+                _purchase.units.text,
+                _photos.length,
+                _tags.length,
+                _usages.length,
+              ),
+              photoLabel: _photos.isEmpty ? 'Add a photo' : 'Add another photo',
+              onPhoto: _addPhoto,
+            ),
       children: switch (_step) {
         ItemStep.basics => _basics(theme),
         ItemStep.purchase => [
@@ -357,6 +383,15 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
           ),
         ],
         ItemStep.materials => _madeWith(theme),
+        ItemStep.dress => [
+          PackPicker(value: _pack, onChanged: (pack) => setState(() => _pack = pack)),
+          const SizedBox(height: 14),
+          Text(
+            'It stays with this creation.',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall,
+          ),
+        ],
         ItemStep.photos => [
           NewPhotos(
             photos: [for (final photo in _photos) photo.bytes],
@@ -394,6 +429,28 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
       },
     );
   }
+
+  /// How it will look: its first photo on the paper of the pack.
+  Widget _dressed(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 20),
+    child: SizedBox(
+      height: 260,
+      child: PackPreview(
+        pack: _pack,
+        caption: _name.text.trim(),
+        photo: switch (_photos.firstOrNull) {
+          null => null,
+          final photo => Image.memory(
+            photo.bytes,
+            fit: BoxFit.cover,
+            cacheWidth: 700,
+            gaplessPlayback: true,
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+          ),
+        },
+      ),
+    ),
+  );
 
   List<Widget> _madeWith(ThemeData theme) => [
     for (final (index, draft) in _usages.indexed) ...[

@@ -9,7 +9,7 @@ the offline mode can later replay queued actions without duplicating them.
 from typing import Any, cast
 
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.core.validators import URLValidator
+from django.core.validators import URLValidator, slug_re
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -113,6 +113,9 @@ class ItemSerializer(serializers.ModelSerializer[Item]):
         "days. Null for all others."
     )
     times_used = serializers.IntegerField(help_text="Usages in creations, not counting undone.")
+    pack = serializers.CharField(
+        help_text="Creations: the washi pack it wears; empty for the everyday one."
+    )
     live_session_id = serializers.SerializerMethodField(
         help_text="The live session this creation was made in; null if it wasn't."
     )
@@ -136,6 +139,7 @@ class ItemSerializer(serializers.ModelSerializer[Item]):
             "archived",
             "sensitive",
             "published_at",
+            "pack",
             "buy_again",
             "days_left",
             "times_used",
@@ -331,6 +335,19 @@ class ItemPartInputSerializer(serializers.Serializer[Any]):
     per_unit = serializers.IntegerField(min_value=1, default=1)
 
 
+def _slug_or_empty(value: str) -> None:
+    if value and not slug_re.match(value):
+        raise serializers.ValidationError("Letters, numbers, hyphens and underscores only.")
+
+
+class PackField(serializers.CharField):
+    """The name of a washi pack. The apps know which ones there are, a newer one more."""
+
+    def __init__(self, **kwargs: Any) -> None:
+        validators = [_slug_or_empty]
+        super().__init__(allow_blank=True, max_length=32, validators=validators, **kwargs)
+
+
 class _ItemFields(_ClientTimed):
     description = serializers.CharField(required=False, allow_blank=True)
     unit = serializers.CharField(required=False, allow_blank=True, max_length=30)
@@ -349,6 +366,11 @@ class _ItemFields(_ClientTimed):
         min_value=0,
         max_value=60_000,
         help_text="Creations only: how long it took; 0 to leave it open.",
+    )
+    pack = PackField(
+        required=False,
+        help_text="Creations only: the washi pack it wears, e.g. `sakura`; empty for the "
+        "everyday one.",
     )
 
 

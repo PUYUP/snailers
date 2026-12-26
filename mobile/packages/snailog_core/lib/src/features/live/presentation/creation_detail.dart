@@ -22,6 +22,7 @@ import '../../feed/application/feed_providers.dart' show feedItemProvider;
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar, FeedItemMenu, ReactionBar;
 import '../../feed/presentation/used_item.dart';
 import '../../share/creation_share_page.dart';
+import '../../../ui/packs/pack.dart';
 
 /// A creation that wasn't made live, for everyone, its maker included: its photos, what
 /// went into it and what the maker wrote, in the steps items are shown in. One made live
@@ -74,6 +75,7 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
   Future<void> _share() => CreationSharePage.open(
     context,
     name: _item.name,
+    pack: WashiPack.of(_item.pack),
     made: _item.publishedAt,
     photos: [
       for (final photo in _item.photos)
@@ -104,6 +106,21 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
       ])
         if (count > 0) '$count $one${count == 1 || one == 'private' ? '' : 's'}',
     ].join(', ');
+    return Dressed(
+      pack: WashiPack.of(item.pack),
+      child: Builder(
+        builder: (context) => _page(context, used: used, madeOf: madeOf, blurred: blurred),
+      ),
+    );
+  }
+
+  Widget _page(
+    BuildContext context, {
+    required List<UsedItem> used,
+    required String madeOf,
+    required bool blurred,
+  }) {
+    final item = _item;
     return Scaffold(
       appBar: itemBar(
         context,

@@ -100,6 +100,7 @@ class FeedItemSerializer(_StickersMixin):
     published_at = serializers.DateTimeField(
         allow_null=True, help_text="Null while still being made (a live session's draft)."
     )
+    pack = serializers.CharField(help_text="The washi pack it wears; empty for the everyday one.")
     author = AuthorSerializer(source="owner")
     photos = serializers.SerializerMethodField(
         help_text="Cover first. Lists hold the first few; the creation itself has them all."

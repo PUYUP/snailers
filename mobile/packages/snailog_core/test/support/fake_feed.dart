@@ -64,6 +64,7 @@ Map<String, Object?> feedItemJson({
   'stickers': stickers,
   'share_url': 'https://snail.example/s/1/',
   'live_session_id': null,
+  'pack': '',
   'mine': false,
 };
 

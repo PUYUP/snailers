@@ -9,6 +9,7 @@ import '../../theme/palette.dart';
 import '../../ui/snail.dart';
 import '../pro/pro_status.dart';
 import '../../ui/washi.dart';
+import '../../ui/packs/pack.dart';
 
 /// How a shared picture is dressed.
 enum ShareLook {
@@ -93,7 +94,8 @@ class LookBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = paper.$1.of(context);
+    final pack = PackScope.paperAt(context);
+    final color = pack?.paper ?? paper.$1.of(context);
     return MediaQuery.withNoTextScaling(
       child: Theme(
         data: switch (look) {
@@ -110,6 +112,7 @@ class LookBackdrop extends StatelessWidget {
               size: size,
               child: CustomPaint(
                 painter: switch (look) {
+                  ShareLook.washi || ShareLook.polaroid when pack != null => _PackPainter(pack),
                   ShareLook.washi || ShareLook.polaroid => _DotsPainter(color),
                   ShareLook.vintage => const _KraftPainter(),
                   ShareLook.night => const _NightPainter(),
@@ -428,6 +431,22 @@ class _DotsPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DotsPainter old) => old.color != color;
+}
+
+/// The paper of a pack, edge to edge.
+class _PackPainter extends CustomPainter {
+  const _PackPainter(this.pack);
+
+  final WashiPack pack;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(Offset.zero & size, Paint()..color = pack.paper);
+    FaintMotif(pack, step: 60, strength: 0.14).paint(canvas, size);
+  }
+
+  @override
+  bool shouldRepaint(_PackPainter old) => old.pack != pack;
 }
 
 /// Brown wrapping paper with its fibres.
