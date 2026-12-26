@@ -6,6 +6,7 @@ import '../../../ui/controls.dart';
 import '../../../ui/responsive.dart';
 import '../../collection/presentation/collection_widgets.dart';
 import '../../drawer/drawer_view.dart';
+import '../../safety/report_sheet.dart';
 import '../application/feed_providers.dart';
 import 'feed_card.dart';
 import 'feed_tab.dart';
@@ -45,17 +46,12 @@ class _AuthorPageState extends ConsumerState<AuthorPage> {
           else if (author.value?.webUrl case final url?)
             SharePageButton(url: url),
           if (handle != myHandle && author.value != null)
-            PopupMenuButton<String>(
-              tooltip: 'More',
-              icon: const Icon(Icons.more_horiz),
-              onSelected: (_) async {
-                final ok = await runAction(
-                  context,
-                  () => ref.read(feedActionsProvider).block(handle),
-                );
-                if (ok && context.mounted) Navigator.of(context).pop();
-              },
-              itemBuilder: (_) => [PopupMenuItem(value: 'block', child: Text('Block @$handle'))],
+            SafetyMenu(
+              handle: handle,
+              person: true,
+              report: (reason, note) =>
+                  ref.read(feedActionsProvider).reportAuthor(handle, reason, note),
+              onGone: () => Navigator.of(context).pop(),
             ),
           const SizedBox(width: 8),
         ],

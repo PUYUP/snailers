@@ -5,6 +5,7 @@ import 'package:snailog_api/api_v1.dart';
 import '../../../core/network/api_providers.dart';
 import '../../../core/network/photo_upload.dart';
 import '../../collection/application/collection_providers.dart';
+import '../../safety/safety_providers.dart' show blockedProvider;
 
 final feedApiProvider = Provider<FeedClient>((ref) => ref.watch(snailogApiProvider).feed);
 
@@ -170,8 +171,25 @@ class FeedActions {
     _ref.invalidate(authorProvider(handle));
   }
 
+  Future<void> reportAuthor(String handle, ReportReasonEnum reason, String note) =>
+      _api.feedAuthorsReportCreate(
+        handle: handle,
+        body: ReportRequest(reason: reason, note: note.isEmpty ? null : note),
+      );
+
   Future<void> block(String handle) async {
     await _api.feedAuthorsBlockCreate(handle: handle);
+    _seen(handle);
+  }
+
+  Future<void> unblock(String handle) async {
+    await _api.feedAuthorsBlockDestroy(handle: handle);
+    _ref.invalidate(blockedProvider);
+    _seen(handle);
+  }
+
+  /// Someone's things came or went.
+  void _seen(String handle) {
     _ref
       ..invalidate(feedProvider)
       ..invalidate(activityProvider)

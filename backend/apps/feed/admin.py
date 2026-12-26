@@ -1,35 +1,162 @@
+from collections.abc import Callable
 from typing import Any, cast
 
 from django.contrib import admin, messages
-from django.db.models import QuerySet
+from django.db.models import Case, QuerySet, Value, When
+from django.db.models.fields.files import FieldFile
 from django.http import HttpRequest
-from django.utils import timezone
+from django.urls import reverse
+from django.utils.html import format_html, format_html_join
+from django.utils.safestring import SafeString
+from rest_framework.exceptions import ValidationError
 
-from apps.collection import services
+from apps.core.media import signed_url
+from apps.feed import services
 from apps.feed.models import Report
+from apps.live.models import LiveUpdate
 from apps.users.models import User
+
+
+class StateFilter(admin.SimpleListFilter):
+    """Opens at what still needs a decision."""
+
+    title = "state"
+    parameter_name = "state"
+
+    def lookups(self, request: HttpRequest, model_admin: Any) -> list[tuple[str, str]]:
+        return [("done", "Decided"), ("all", "All")]
+
+    def choices(self, changelist: Any) -> Any:
+        first, *others = super().choices(changelist)
+        yield {**first, "display": "To decide"}
+        yield from others
+
+    def queryset(self, request: HttpRequest, queryset: QuerySet[Report]) -> QuerySet[Report]:
+        match self.value():
+            case None:
+                return queryset.filter(resolved_at__isnull=True)
+            case "done":
+                return queryset.filter(resolved_at__isnull=False)
+        return queryset
+
+
+def _pictures(files: list[FieldFile], height: int) -> SafeString:
+    return format_html_join(
+        " ",
+        '<img src="{}" alt="" loading="lazy" style="height:{}px;border-radius:6px">',
+        ((signed_url(file), height) for file in files if file),
+    )
 
 
 @admin.register(Report)
 class ReportAdmin(admin.ModelAdmin):
-    """Moderation queue. "Take down" removes the creation from everything public."""
+    """Moderation queue: agree (take down, suspend) or dismiss. A child's safety first."""
 
-    list_display = ("item", "reason", "user", "created_at", "resolved_at")
-    list_filter = ("reason", ("resolved_at", admin.EmptyFieldListFilter))
-    search_fields = ("item__name", "note")
-    readonly_fields = ("item", "user", "reason", "note", "created_at")
-    actions = ("take_down", "dismiss")
+    list_display = ("look", "subject", "about", "reason", "person", "created_at", "outcome")
+    list_display_links = ("look", "subject")
+    list_filter = (StateFilter, "reason")
+    list_select_related = ("item", "person")
+    search_fields = ("subject", "note", "person__email", "person__profile__handle")
+    fields = (
+        "about",
+        "subject",
+        "reason",
+        "note",
+        "pictures",
+        "words",
+        "person_link",
+        "times_reported",
+        "user",
+        "created_at",
+        "resolved_at",
+        "outcome",
+    )
+    readonly_fields = fields
+    actions = ("agree", "suspend_person", "dismiss")
 
     def has_add_permission(self, request: HttpRequest, obj: Any = None) -> bool:
         return False
 
-    @admin.action(description="Take down the reported creations")
-    def take_down(self, request: HttpRequest, reports: QuerySet[Report]) -> None:
-        for report in reports.select_related("item"):
-            services.take_down(report.item, cast(User, request.user), reason=report.reason)
-        reports.update(resolved_at=timezone.now())
-        messages.success(request, "Taken down.")
+    def get_queryset(self, request: HttpRequest) -> QuerySet[Report]:
+        urgent = When(reason=Report.Reason.CHILD_SAFETY, then=Value(0))
+        return (
+            super()
+            .get_queryset(request)
+            .order_by(Case(urgent, default=Value(1)), "-created_at")
+            .prefetch_related("item__photos")
+        )
+
+    @admin.display(description="")
+    def look(self, report: Report) -> SafeString | str:
+        if report.item is None:
+            profile = getattr(report.person, "profile", None)
+            return _pictures([profile.avatar], 56) if profile and profile.avatar else "—"
+        photo = next(iter(report.item.photos.all()), None)
+        return _pictures([photo.thumbnail or photo.image], 56) if photo else "—"
+
+    @admin.display
+    def about(self, report: Report) -> str:
+        return report.item.get_kind_display() if report.item else "Person"
+
+    @admin.display
+    def pictures(self, report: Report) -> SafeString | str:
+        """Everything others saw: its photos, and those of the live session."""
+        if report.item is None:
+            return self.look(report)
+        files = [photo.image for photo in report.item.photos.all()]
+        updates = LiveUpdate.objects.filter(session__creation=report.item).exclude(image="")
+        return _pictures([*files, *(update.image for update in updates)], 260) or "—"
+
+    @admin.display
+    def words(self, report: Report) -> str:
+        """What they wrote on it, or about themselves."""
+        if report.item is None:
+            profile = getattr(report.person, "profile", None)
+            return (profile.bio if profile else "") or "—"
+        notes = LiveUpdate.objects.filter(session__creation=report.item).exclude(note="")
+        words = [report.item.name, report.item.description, *(update.note for update in notes)]
+        return "\n".join(filter(None, words))
+
+    @admin.display(description="person")
+    def person_link(self, report: Report) -> SafeString:
+        return format_html(
+            '<a href="{}">{}</a>{}',
+            reverse("admin:users_user_change", args=[report.person_id]),
+            report.person,
+            "" if report.person.is_active else " (suspended)",
+        )
+
+    @admin.display
+    def times_reported(self, report: Report) -> str:
+        """How often this person was, and how often moderators agreed."""
+        reports = Report.objects.filter(person=report.person_id)
+        agreed = reports.filter(outcome=Report.Outcome.REMOVED).count()
+        return f"{reports.count()} (removed: {agreed})"
+
+    def _run(self, request: HttpRequest, work: Callable[[], None], done: str) -> None:
+        try:
+            work()
+        except ValidationError as error:
+            messages.error(request, " ".join(str(line) for line in cast(list[Any], error.detail)))
+        else:
+            messages.success(request, done)
+
+    @admin.action(description="Take down the creation, material or tool; suspend a person")
+    def agree(self, request: HttpRequest, reports: QuerySet[Report]) -> None:
+        chosen = list(reports.select_related("item", "person"))
+        self._run(request, lambda: services.act_on(chosen, cast(User, request.user)), "Done.")
+
+    @admin.action(description="Take it down and suspend whose it is")
+    def suspend_person(self, request: HttpRequest, reports: QuerySet[Report]) -> None:
+        chosen = list(reports.select_related("item", "person"))
+        moderator = cast(User, request.user)
+        self._run(
+            request,
+            lambda: services.act_on(chosen, moderator, suspending=True),
+            "Suspended.",
+        )
 
     @admin.action(description="Dismiss (nothing wrong)")
     def dismiss(self, request: HttpRequest, reports: QuerySet[Report]) -> None:
-        reports.update(resolved_at=timezone.now())
+        services.dismiss(list(reports))
+        messages.success(request, "Dismissed.")

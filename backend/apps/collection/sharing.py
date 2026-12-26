@@ -116,6 +116,7 @@ def shared_items() -> QuerySet[Item]:
         Q(published_at__isnull=False) | ~Q(kind=Item.Kind.CREATION),
         archived_at__isnull=True,
         taken_down_at__isnull=True,
+        owner__is_active=True,
         visibility__in=[Item.Visibility.UNLISTED, Item.Visibility.PUBLIC],
     )
 

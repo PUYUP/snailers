@@ -34,6 +34,7 @@ import '../features/book/book_page.dart';
 import '../features/stats/stats_page.dart';
 import '../features/stats/year_page.dart';
 import '../features/packs/pack_page.dart';
+import '../features/safety/safety_page.dart';
 
 abstract final class Routes {
   static const splash = '/splash';
@@ -74,6 +75,9 @@ abstract final class Routes {
 
   /// What makes the phone ring.
   static const notificationSettings = '/notifications/settings';
+
+  /// Who I blocked and what I reported.
+  static const safety = '/profile/safety';
   static String feedItem(String id) => '/feed/items/$id';
 
   /// A maker's page; [drawer]: at the materials and tools they show.
@@ -163,6 +167,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const NotificationSettingsPage(),
       ),
       GoRoute(path: Routes.profile, builder: (_, _) => const HomePage()),
+      GoRoute(path: Routes.safety, builder: (_, _) => const SafetyPage()),
       GoRoute(path: Routes.colors, builder: (_, _) => const ColorsPage()),
       GoRoute(path: Routes.mixColors, builder: (_, _) => const MixColorsPage()),
       GoRoute(path: Routes.washi, builder: (_, _) => const PackPage()),

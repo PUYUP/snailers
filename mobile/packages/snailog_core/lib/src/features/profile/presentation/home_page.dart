@@ -70,6 +70,12 @@ class HomePage extends ConsumerWidget {
               icon: const Icon(Icons.notifications_none_rounded, size: 22),
               label: const Text('Notification settings'),
             ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: () => context.push(Routes.safety),
+              icon: const Icon(Icons.shield_outlined, size: 22),
+              label: const Text('Blocked and reported'),
+            ),
             const SizedBox(height: 20),
             Wrap(
               alignment: WrapAlignment.spaceBetween,

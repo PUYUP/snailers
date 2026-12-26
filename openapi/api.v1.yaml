@@ -1212,6 +1212,30 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/feed/authors/{handle}/report/:
+    post:
+      operationId: feed_authors_report_create
+      summary: Report this person to moderators
+      parameters:
+      - in: path
+        name: handle
+        schema:
+          type: string
+          pattern: ^[^/]+$
+        required: true
+      tags:
+      - feed
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/feed/authors/blocked/:
     get:
       operationId: feed_authors_blocked_list
@@ -1428,6 +1452,34 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/feed/reports/:
+    get:
+      operationId: feed_reports_list
+      summary: What I reported, and what came of it
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSentReportList'
+          description: ''
   /api/v1/home/:
     get:
       operationId: home_retrieve
@@ -1608,6 +1660,31 @@ paths:
               schema:
                 $ref: '#/components/schemas/LiveSessionDetail'
           description: ''
+  /api/v1/live/{id}/report/:
+    post:
+      operationId: live_report_create
+      summary: Report it to moderators (also hides it for me)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this live session.
+        required: true
+      tags:
+      - live
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/live/{id}/stickers/:
     post:
       operationId: live_stickers_create
@@ -4189,6 +4266,27 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Notification'
+    PaginatedSentReportList:
+      type: object
+      required:
+      - next
+      - previous
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SentReport'
     PaginatedUsageList:
       type: object
       required:
@@ -4765,12 +4863,26 @@ components:
       - name
       - pack
       - photos
+    ReportAboutEnum:
+      enum:
+      - creation
+      - material
+      - tool
+      - person
+      type: string
+      description: |-
+        * `creation` - Creation
+        * `material` - Material
+        * `tool` - Tool
+        * `person` - Person
     ReportReasonEnum:
       enum:
       - unmarked_sensitive
       - spam
       - harassment
       - stolen
+      - impersonation
+      - child_safety
       - other
       type: string
       description: |-
@@ -4778,6 +4890,8 @@ components:
         * `spam` - Spam
         * `harassment` - Harassment
         * `stolen` - Stolen
+        * `impersonation` - Impersonation
+        * `child_safety` - Child Safety
         * `other` - Other
     ReportRequest:
       type: object
@@ -4789,6 +4903,16 @@ components:
           maxLength: 1000
       required:
       - reason
+    ReportStateEnum:
+      enum:
+      - open
+      - removed
+      - kept
+      type: string
+      description: |-
+        * `open` - Open
+        * `removed` - Removed
+        * `kept` - Kept
     SeenOn:
       type: object
       description: A creation something was used in.
@@ -4809,6 +4933,40 @@ components:
       - name
       - sensitive
       - thumbnail
+    SentReport:
+      type: object
+      properties:
+        id:
+          type: integer
+        about:
+          allOf:
+          - $ref: '#/components/schemas/ReportAboutEnum'
+        subject:
+          type: string
+        handle:
+          type: string
+          nullable: true
+          description: Whose it is, or null.
+        reason:
+          allOf:
+          - $ref: '#/components/schemas/ReportReasonEnum'
+        note:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        state:
+          allOf:
+          - $ref: '#/components/schemas/ReportStateEnum'
+      required:
+      - about
+      - created_at
+      - handle
+      - id
+      - note
+      - reason
+      - state
+      - subject
     SharedAcquisitionFieldsEnum:
       enum:
       - price

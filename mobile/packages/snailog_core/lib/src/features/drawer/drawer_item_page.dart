@@ -12,7 +12,8 @@ import '../../ui/washi.dart';
 import '../collection/presentation/collection_widgets.dart';
 import '../collection/presentation/item_photos.dart' show PhotoPrints;
 import '../collection/presentation/item_steps.dart' show itemBar;
-import '../feed/presentation/feed_card.dart' show AuthorAvatar, ReportSheet, confirmBlock;
+import '../feed/presentation/feed_card.dart' show AuthorAvatar;
+import '../safety/report_sheet.dart';
 import '../share/creation_share_page.dart';
 import 'drawer_providers.dart';
 
@@ -42,28 +43,10 @@ class _DrawerItemPageState extends ConsumerState<DrawerItemPage> {
     if (mounted) ref.invalidate(drawerItemProvider(id));
   }
 
-  Future<void> _more(String choice, DrawerItemDetail item) async {
-    switch (choice) {
-      case 'report':
-        final sent = await showModalBottomSheet<bool>(
-          context: context,
-          isScrollControlled: true,
-          builder: (_) => ReportSheet(
-            send: (reason, note) => ref.read(drawerActionsProvider).report(item.id, reason, note),
-          ),
-        );
-        if (sent == true && mounted) Navigator.of(context).pop();
-      case 'block':
-        final blocked = await confirmBlock(context, ref, item.author.handle!);
-        if (blocked && mounted) Navigator.of(context).pop();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final value = ref.watch(drawerItemProvider(widget.itemId));
     final item = value.value;
-    final handle = item?.author.handle;
     return Scaffold(
       appBar: itemBar(
         context,
@@ -92,14 +75,11 @@ class _DrawerItemPageState extends ConsumerState<DrawerItemPage> {
         ],
         trailing: item == null || item.mine
             ? null
-            : PopupMenuButton<String>(
-                tooltip: 'More',
-                icon: const Icon(Icons.more_horiz),
-                onSelected: (choice) => _more(choice, item),
-                itemBuilder: (_) => [
-                  const PopupMenuItem(value: 'report', child: Text('Report…')),
-                  if (handle != null) PopupMenuItem(value: 'block', child: Text('Block @$handle')),
-                ],
+            : SafetyMenu(
+                handle: item.author.handle,
+                report: (reason, note) =>
+                    ref.read(drawerActionsProvider).report(item.id, reason, note),
+                onGone: () => Navigator.of(context).pop(),
               ),
       ),
       bottomNavigationBar: item == null || item.mine ? null : _want(context, item),

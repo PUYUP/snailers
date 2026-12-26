@@ -2,13 +2,12 @@
 
 from typing import cast
 
-from django.db import transaction
 from django.db.models import Count, Exists, OuterRef, Q, QuerySet, Subquery
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
-from rest_framework.exceptions import NotFound, ValidationError
+from rest_framework.exceptions import NotFound
 from rest_framework.request import Request
 from rest_framework.response import Response
 
@@ -25,6 +24,7 @@ from apps.feed.api.v1.serializers import (
     FeedItemSerializer,
     ReactionsSerializer,
     ReportSerializer,
+    SentReportSerializer,
     SuggestedAuthorSerializer,
 )
 from apps.feed.models import Block, Collect, Follow, Hide, Like, Report, Sticker
@@ -36,20 +36,24 @@ def _me(request: Request) -> User:
     return cast(User, request.user)
 
 
-def _report(request: Request, item: Item) -> Response:
+def send_report(request: Request, target: Item | User) -> Response:
     serializer = ReportSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
-    me = _me(request)
-    if item.owner_id == me.pk:
-        raise ValidationError("You can't report what's yours.")
-    with transaction.atomic():
-        Report.objects.create(user=me, item=item, **serializer.validated_data)
-        Hide.objects.get_or_create(user=me, item=item)
+    services.report(
+        _me(request),
+        target,
+        **serializer.validated_data,
+        site=request.build_absolute_uri("/").rstrip("/"),
+    )
     return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class FeedPagination(CursorPagination):
     ordering = "-published_at"
+
+
+class ReportPagination(CursorPagination):
+    ordering = "-created_at"
 
 
 class DrawerPagination(CursorPagination):
@@ -164,7 +168,7 @@ class FeedViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
     )
     @action(detail=True, methods=["post"])
     def report(self, request: Request, pk: str) -> Response:
-        return _report(request, self.get_object())
+        return send_report(request, self.get_object())
 
 
 @extend_schema(tags=["feed"])
@@ -237,7 +241,7 @@ class DrawerViewSet(
     )
     @action(detail=True, methods=["post"])
     def report(self, request: Request, pk: str) -> Response:
-        return _report(request, self.get_object())
+        return send_report(request, self.get_object())
 
 
 @extend_schema(tags=["feed"])
@@ -286,6 +290,15 @@ class AuthorViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet[User]):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     @extend_schema(
+        summary="Report this person to moderators",
+        request=ReportSerializer,
+        responses={204: None},
+    )
+    @action(detail=True, methods=["post"])
+    def report(self, request: Request, handle: str) -> Response:
+        return send_report(request, self.get_object())
+
+    @extend_schema(
         summary="Follow (POST) or unfollow (DELETE): hear when they publish or go live",
         request=None,
         responses=AuthorProfileSerializer,
@@ -304,7 +317,11 @@ class AuthorViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet[User]):
     @extend_schema(summary="People I blocked", responses=AuthorSerializer(many=True))
     @action(detail=False, methods=["get"])
     def blocked(self, request: Request) -> Response:
-        users = User.objects.filter(blocked_by__blocker=_me(request)).select_related("profile")
+        users = (
+            User.objects.filter(blocked_by__blocker=_me(request))
+            .select_related("profile")
+            .order_by("-blocked_by__created_at")
+        )
         return Response(AuthorSerializer(users, many=True, context={"request": request}).data)
 
     @extend_schema(
@@ -318,3 +335,17 @@ class AuthorViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet[User]):
         makers = list(queries.suggested_makers(me, module_of(request))[:8])
         context = {"request": request, "taste": queries.taste_of(makers, me)}
         return Response(SuggestedAuthorSerializer(makers, many=True, context=context).data)
+
+
+@extend_schema(tags=["feed"])
+@extend_schema_view(list=extend_schema(summary="What I reported, and what came of it"))
+class SentReportViewSet(mixins.ListModelMixin, viewsets.GenericViewSet[Report]):
+    queryset = Report.objects.none()  # for schema generation; see get_queryset
+    serializer_class = SentReportSerializer
+    pagination_class = ReportPagination
+    filter_backends = ()
+
+    def get_queryset(self) -> QuerySet[Report]:
+        return Report.objects.filter(user=_me(self.request)).select_related(
+            "item", "person__profile"
+        )

@@ -15,6 +15,8 @@ from rest_framework.throttling import UserRateThrottle
 from rest_framework.views import APIView
 
 from apps.collection.models import Item
+from apps.feed.api.v1.serializers import ReportSerializer
+from apps.feed.api.v1.views import send_report
 from apps.live import plans, queries, services, videos
 from apps.live.api.v1.serializers import (
     ChangeSerializer,
@@ -191,6 +193,15 @@ class LiveViewSet(
         serializer.is_valid(raise_exception=True)
         services.stick(self.get_object(), _me(request), serializer.validated_data["sticker"])
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @extend_schema(
+        summary="Report it to moderators (also hides it for me)",
+        request=ReportSerializer,
+        responses={204: None},
+    )
+    @action(detail=True, methods=["post"])
+    def report(self, request: Request, pk: str) -> Response:
+        return send_report(request, self.get_object().creation)
 
     @extend_schema(
         methods=["GET"],

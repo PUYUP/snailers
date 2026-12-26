@@ -16,6 +16,7 @@ import 'models/feed_stickers_create_sticker.dart' as models show FeedStickersCre
 import 'models/feed_stickers_destroy_sticker.dart' as models show FeedStickersDestroySticker;
 import 'models/paginated_drawer_item_list.dart' as models show PaginatedDrawerItemList;
 import 'models/paginated_feed_item_list.dart' as models show PaginatedFeedItemList;
+import 'models/paginated_sent_report_list.dart' as models show PaginatedSentReportList;
 import 'models/reactions.dart' as models show Reactions;
 import 'models/report_request.dart' as models show ReportRequest;
 import 'models/suggested_author.dart' as models show SuggestedAuthor;
@@ -631,6 +632,49 @@ class FeedClient {
     );
   }
 
+  /// Report this person to moderators
+  Future<void> feedAuthorsReportCreate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String handle,
+    required models.ReportRequest body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(handle))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 204),
+    );
+    await _transport.request<dynamic>(
+      "/api/v1/feed/authors/" + Uri.encodeComponent(handle) + "/report/",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+  }
+
   /// People I blocked
   Future<List<models.Author>> feedAuthorsBlockedList({
     Map<String, Object?> extra = const {
@@ -968,5 +1012,48 @@ class FeedClient {
       options: _options,
       cancelToken: cancelToken,
     );
+  }
+
+  /// What I reported, and what came of it
+  Future<models.PaginatedSentReportList> feedReportsList({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// The pagination cursor value.
+    String? cursor,
+
+    /// Number of results to return per page.
+    int? pageSize,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/feed/reports/",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (cursor != null) "cursor": cursor,
+        if (pageSize != null) "page_size": pageSize,
+      },
+      cancelToken: cancelToken,
+    );
+    return models.PaginatedSentReportList.fromJson(response.data as Map<String, Object?>);
   }
 }

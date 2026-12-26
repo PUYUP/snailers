@@ -61,12 +61,22 @@ Untuk ditaruh di bio Instagram dan semacamnya; terbuka tanpa app dan tanpa akun.
   `Sticker.Kind`; satu dari tiap jenis per orang per karya, tap lagi untuk mencabut; bukan komentar
   bebas, jadi tidak perlu moderasi), **not interested** (hide),
   **report** (alasan + catatan; ikut menyembunyikan), **block** `@handle` (dua arah).
-- Moderasi: admin Django → *Reports* → "Take down the reported creations"
-  (`services.take_down`: hilang dari feed & halaman share, tercatat di riwayat; pemilik tetap
-  punya itemnya).
+  Report juga ada di live yang sedang berjalan, barang di drawer, dan orang (`feed.report`;
+  lapor lagi hal yang sama selagi belum diputus = mengubah laporan pertama).
+- App: Account → *Blocked and reported* (`features/safety`): orang yang diblokir + Unblock, dan
+  laporanku dengan hasilnya (In review / Removed / Within the rules). Nama yang tampil adalah
+  nama saat dilaporkan (`Report.subject`), karena itemnya mungkin sudah tak boleh dilihat.
+- Moderasi: laporan baru mengirim email ke `SUPPORT_EMAIL` (sekali per hal yang dilaporkan;
+  keselamatan anak selalu, dengan "URGENT") berisi link ke admin Django → *Reports*. Antrean
+  terbuka pada yang belum diputus, keselamatan anak dulu. Aksinya: *Take down…* (item hilang dari
+  feed & halaman share, pemilik tetap punya dan diberi tahu; laporan tentang orang = akunnya
+  ditangguhkan), *Take it down and suspend whose it is*, *Dismiss*. Satu keputusan menutup semua
+  laporan tentang hal yang sama. Mengembalikan orang: centang *Active* di *Users*.
+- Akun admin pertama: `docker exec -it snailstamp-backend-api-1 python manage.py createsuperuser`.
 - API: `GET /api/v1/feed/` (`?author=`, `?tag=`), `feed/collected/`, `feed/{id}/`,
   `feed/{id}/like|collect/` dan `feed/{id}/stickers/{sticker}/` (POST/DELETE), `feed/{id}/hide|report/`,
-  `feed/authors/{handle}/` (+ `block/`), `feed/authors/blocked/`.
+  `feed/authors/{handle}/` (+ `block/`, `report/`), `feed/authors/blocked/`, `feed/reports/`,
+  `live/{id}/report/`.
 
 ## Live (`apps/live`)
 

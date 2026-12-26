@@ -1,12 +1,19 @@
 """Reactions and relationships between people: each write and the notification it sends,
 in one transaction."""
 
+from collections.abc import Iterable
+
+from django.conf import settings
+from django.core.mail import EmailMessage
 from django.db import IntegrityError, transaction
 from django.db.models import Q
+from django.urls import reverse
+from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
+from apps.collection import services as collection
 from apps.collection.models import Item
-from apps.feed.models import Block, Collect, Follow, Like, Sticker
+from apps.feed.models import Block, Collect, Follow, Hide, Like, Report, Sticker
 from apps.notifications import services as notifications
 from apps.notifications.models import Notification
 from apps.users.models import User
@@ -79,3 +86,80 @@ def block(user: User, target: User) -> None:
 
 def unblock(user: User, target: User) -> None:
     Block.objects.filter(blocker=user, blocked=target).delete()
+
+
+@transaction.atomic
+def report(
+    user: User, target: Item | User, *, reason: str, note: str = "", site: str = ""
+) -> Report:
+    """Flag something shared (which also hides it for them) or a person. Reporting the same
+    again before anyone looked changes the first report. `site`: this server's address, for
+    the link in the moderators' email."""
+    item, person = (target, target.owner) if isinstance(target, Item) else (None, target)
+    if person.pk == user.pk:
+        raise ValidationError("You can't report what's yours.")
+    still_open = Report.objects.filter(item=item, person=person, resolved_at__isnull=True)
+    known = still_open.exists()
+    subject = item.name if item else person.name or "A collector"
+    made, _ = still_open.update_or_create(
+        user=user,
+        item=item,
+        person=person,
+        defaults={"reason": reason, "note": note, "subject": subject[:200]},
+    )
+    if item:
+        Hide.objects.get_or_create(user=user, item=item)
+    # Once for each thing, not for everyone who reports it. A child's safety always.
+    if not known or reason == Report.Reason.CHILD_SAFETY:
+        transaction.on_commit(lambda: _tell_moderators(made, site), robust=True)
+    return made
+
+
+def _tell_moderators(report: Report, site: str) -> None:
+    """Which kind of thing and why; the rest stays behind the admin's sign-in."""
+    if not settings.SUPPORT_EMAIL:
+        return
+    urgent = "URGENT: " if report.reason == Report.Reason.CHILD_SAFETY else ""
+    what = report.item.get_kind_display().lower() if report.item else "person"
+    why = report.get_reason_display().lower()
+    link = site + reverse("admin:feed_report_change", args=[report.pk])
+    EmailMessage(
+        subject=f"[snailog] {urgent}A {what} was reported: {why}",
+        body=f"Someone reported a {what}: {why}.\n\nTake a look and decide:\n{link}\n",
+        to=[settings.SUPPORT_EMAIL],
+    ).send()
+
+
+@transaction.atomic
+def act_on(reports: Iterable[Report], moderator: User, *, suspending: bool = False) -> None:
+    """Agree with the reports: what was reported is taken down, a person suspended (and
+    with `suspending`, whose item it was)."""
+    for one in reports:
+        if one.item:
+            collection.take_down(one.item, moderator, reason=one.reason)
+        if suspending or one.item is None:
+            suspend(one.person)
+        _resolve(one, Report.Outcome.REMOVED)
+
+
+@transaction.atomic
+def dismiss(reports: Iterable[Report]) -> None:
+    """Nothing wrong with what was reported."""
+    for one in reports:
+        _resolve(one, Report.Outcome.KEPT)
+
+
+def _resolve(one: Report, outcome: Report.Outcome) -> None:
+    """This one and every other open report of the same."""
+    Report.objects.filter(
+        Q(pk=one.pk) | Q(item=one.item, person=one.person, resolved_at__isnull=True)
+    ).update(resolved_at=timezone.now(), outcome=outcome)
+
+
+def suspend(person: User) -> None:
+    """They can't sign in, and nobody sees what they shared. Nothing is deleted: tick
+    "active" in the admin to let them back."""
+    if person.is_staff:
+        raise ValidationError("Someone of the team can't be suspended from here.")
+    person.is_active = False
+    person.save(update_fields=["is_active"])

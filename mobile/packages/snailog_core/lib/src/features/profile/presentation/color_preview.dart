@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/app_theme.dart';
 import '../../../theme/palette.dart';
+import '../../../ui/brand.dart';
 import '../../../ui/snail.dart';
 import '../../../ui/washi.dart';
+import '../../modules/presentation/module_scope.dart';
 
 /// A small home page in [palette], to see it before it's chosen. By day or in the dark,
 /// as the app is now.
@@ -99,10 +101,7 @@ class _TinyHome extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Flexible(
-                    child: Text(
-                      'snailog journal',
-                      style: title.copyWith(color: theme.colorScheme.onSurface),
-                    ),
+                    child: Brand(ModuleScope.maybeOf(context)?.appName ?? 'snailog', size: 24),
                   ),
                   const Snail(width: 44),
                 ],

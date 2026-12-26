@@ -5,6 +5,8 @@ enum ReportReasonEnumValue {
   spam("spam"),
   harassment("harassment"),
   stolen("stolen"),
+  impersonation("impersonation"),
+  childSafety("child_safety"),
   other("other");
 
   const ReportReasonEnumValue(this.value);
@@ -17,6 +19,8 @@ sealed class ReportReasonEnum {
   static const spam = ReportReasonEnumKnown(ReportReasonEnumValue.spam);
   static const harassment = ReportReasonEnumKnown(ReportReasonEnumValue.harassment);
   static const stolen = ReportReasonEnumKnown(ReportReasonEnumValue.stolen);
+  static const impersonation = ReportReasonEnumKnown(ReportReasonEnumValue.impersonation);
+  static const childSafety = ReportReasonEnumKnown(ReportReasonEnumValue.childSafety);
   static const other = ReportReasonEnumKnown(ReportReasonEnumValue.other);
   factory ReportReasonEnum.fromJson(Object? json) {
     if (!(json is String)) {

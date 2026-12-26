@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../ui/brand.dart';
 import '../../../ui/snail.dart';
 import '../../modules/presentation/module_scope.dart';
 
@@ -71,11 +72,7 @@ class Wordmark extends StatelessWidget {
       children: [
         const Snail(width: 88),
         const SizedBox(height: 12),
-        Text(
-          ModuleScope.maybeOf(context)?.appName ?? 'snailog',
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
+        Brand(ModuleScope.maybeOf(context)?.appName ?? 'snailog', size: 28),
       ],
     );
   }

@@ -7,7 +7,8 @@ import pytest
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from apps.feed.models import Report
+from apps.feed import services as feed
+from apps.feed.models import Hide
 from apps.live import plans
 from apps.live.models import LiveSession, PlannedLive
 from apps.notifications import discovery, services, tasks
@@ -136,9 +137,10 @@ def test_not_without_photos_or_from_someone_unknown_or_reported(ana, budi):
     session = shoot(ana, start(ana), 2)
     assert offer(session) == 0
     shoot(ana, {"id": str(session.pk)}, 1)
-    report = Report.objects.create(user=budi.user, item=session.creation, reason="spam")
+    report = feed.report(budi.user, session.creation, reason="spam")
     assert offer(session) == 0
     report.delete()
+    Hide.objects.all().delete()
     assert offer(session) == 1
 
     new = client_for("new@example.com", "new", name="New")

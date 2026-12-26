@@ -8,6 +8,7 @@ import 'package:snailog_api/api_v1.dart' show StatsSummary;
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/palette.dart';
+import '../../ui/brand.dart';
 import '../../ui/snail.dart';
 import '../../ui/washi.dart';
 import '../book/book_page.dart' show TinyBook;
@@ -278,15 +279,7 @@ class _MastheadState extends State<_Masthead> {
                 constraints: BoxConstraints(maxWidth: math.max(0, box.maxWidth - 62)),
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 4),
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      widget.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                  ),
+                  child: Semantics(header: true, child: Brand(widget.name, size: 33)),
                 ),
               ),
               const SizedBox(width: 12),

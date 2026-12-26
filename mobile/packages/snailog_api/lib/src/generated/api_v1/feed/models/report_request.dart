@@ -8,6 +8,8 @@ class ReportRequest {
     /// * `spam` - Spam
     /// * `harassment` - Harassment
     /// * `stolen` - Stolen
+    /// * `impersonation` - Impersonation
+    /// * `child_safety` - Child Safety
     /// * `other` - Other
     required this.reason,
     this.note,
@@ -27,6 +29,8 @@ class ReportRequest {
   /// * `spam` - Spam
   /// * `harassment` - Harassment
   /// * `stolen` - Stolen
+  /// * `impersonation` - Impersonation
+  /// * `child_safety` - Child Safety
   /// * `other` - Other
   final ReportReasonEnum reason;
 

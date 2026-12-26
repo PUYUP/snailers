@@ -13,6 +13,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.test import APIClient
 
 from apps.collection.models import Item, ItemPhoto
+from apps.feed.models import Report
 from apps.live import services
 from apps.live.models import LiveSession, LiveUpdate
 from tests.device import uploaded
@@ -44,6 +45,16 @@ def start(client: APIClient, name: str = "Tuesday page", **extra) -> dict:
 
 def names(client: APIClient, state: str = "now") -> list[str]:
     return [s["name"] for s in call(client, "get", f"{LIVE}/?state={state}")]
+
+
+@pytest.mark.django_db
+def test_reporting_what_is_live_takes_it_off_my_screen(ana, budi):
+    session = start(ana)
+    call(budi, "post", f"{LIVE}/{session['id']}/report/", {"reason": "harassment"}, 204)
+    assert Report.objects.get().item_id == uuid.UUID(session["creation_id"])
+    assert names(budi) == []
+    call(budi, "get", f"{LIVE}/{session['id']}/", status=404)
+    assert names(ana) == ["Tuesday page"]
 
 
 @pytest.mark.django_db

@@ -10,6 +10,7 @@ app_name = "feed"
 router = SimpleRouter()
 router.register("authors", views.AuthorViewSet, basename="author")
 router.register("drawer", views.DrawerViewSet, basename="drawer")
+router.register("reports", views.SentReportViewSet, basename="report")
 router.register("", views.FeedViewSet, basename="item")
 
 urlpatterns = [path("feed/", include(router.urls))]

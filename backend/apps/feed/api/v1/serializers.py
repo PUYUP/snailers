@@ -2,7 +2,7 @@ from collections import Counter
 from collections.abc import Iterable
 from typing import Any
 
-from django.db.models import QuerySet
+from django.db.models import QuerySet, TextChoices
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -329,3 +329,46 @@ class ReactionsSerializer(_StickersMixin):
 class ReportSerializer(serializers.Serializer[Any]):
     reason = serializers.ChoiceField(Report.Reason.choices)
     note = serializers.CharField(required=False, allow_blank=True, max_length=1000)
+
+
+class ReportState(TextChoices):
+    OPEN = "open"  # nobody looked yet
+    REMOVED = "removed"
+    KEPT = "kept"
+
+
+class ReportAbout(TextChoices):
+    CREATION = "creation"
+    MATERIAL = "material"
+    TOOL = "tool"
+    PERSON = "person"
+
+
+class SentReportSerializer(serializers.ModelSerializer[Report]):
+    about = serializers.SerializerMethodField()
+    handle = serializers.SerializerMethodField(help_text="Whose it is, or null.")
+    state = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Report
+        fields = ("id", "about", "subject", "handle", "reason", "note", "created_at", "state")
+        read_only_fields = fields
+
+    @extend_schema_field(serializers.ChoiceField(ReportAbout.choices))
+    def get_about(self, report: Report) -> str:
+        if report.item is None:
+            return ReportAbout.PERSON
+        return {
+            Item.Kind.CREATION: ReportAbout.CREATION,
+            Item.Kind.CONSUMABLE: ReportAbout.MATERIAL,
+        }.get(Item.Kind(report.item.kind), ReportAbout.TOOL)
+
+    def get_handle(self, report: Report) -> str | None:
+        profile = profile_of(report.person)
+        return profile.handle if profile else None
+
+    @extend_schema_field(serializers.ChoiceField(ReportState.choices))
+    def get_state(self, report: Report) -> str:
+        if report.resolved_at is None:
+            return ReportState.OPEN
+        return ReportState(report.outcome or ReportState.KEPT)

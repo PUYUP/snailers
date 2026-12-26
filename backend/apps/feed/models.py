@@ -77,22 +77,42 @@ class Hide(_Reaction):
 
 
 class Report(_Reaction):
-    """A creation flagged for moderators (Django admin: take it down)."""
+    """Something shared, or a person, flagged for moderators (their queue: Django admin)."""
 
     class Reason(models.TextChoices):
         UNMARKED_SENSITIVE = "unmarked_sensitive"  # adult content not marked sensitive
         SPAM = "spam"
         HARASSMENT = "harassment"
         STOLEN = "stolen"  # someone else's work
+        IMPERSONATION = "impersonation"  # pretends to be someone else
+        CHILD_SAFETY = "child_safety"  # first in the queue
         OTHER = "other"
 
-    item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name="reports")
+    class Outcome(models.TextChoices):
+        REMOVED = "removed"  # taken down, or the person suspended
+        KEPT = "kept"  # nothing wrong with it
+
+    item = models.ForeignKey(
+        Item, on_delete=models.CASCADE, null=True, blank=True, related_name="reports"
+    )
+    person = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="reported",
+        help_text="Who was reported, or whose item.",
+    )
+    # As it was called then: who reported it may not be allowed to see it anymore.
+    subject = models.CharField(max_length=200)
     reason = models.CharField(max_length=24, choices=Reason.choices)
     note = models.TextField(blank=True)
     resolved_at = models.DateTimeField(null=True, blank=True)
+    outcome = models.CharField(max_length=8, choices=Outcome.choices, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["user", "-created_at"])]
 
     def __str__(self) -> str:
-        return f"{self.reason}: {self.item_id}"
+        return f"{self.reason}: {self.subject}"
 
 
 class Block(models.Model):

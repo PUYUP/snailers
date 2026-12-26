@@ -12,6 +12,7 @@ import '../../../ui/washi.dart';
 import '../../collection/application/collection_providers.dart' show itemProvider;
 import '../../collection/presentation/collection_widgets.dart' show runAction;
 import '../../feed/application/feed_providers.dart' show feedActionsProvider, feedItemProvider;
+import '../../safety/report_sheet.dart';
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar, FeedItemMenu, ReactionBar;
 import '../../share/creation_share_page.dart';
 import '../application/live_providers.dart';
@@ -212,6 +213,12 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
     _show(index);
   }
 
+  Widget _menu(Widget menu) => Material(
+    color: stageGlass,
+    shape: const CircleBorder(),
+    child: SizedBox.square(dimension: 44, child: menu),
+  );
+
   /// A button above the caption; open, every sticker is one tap away, again and again.
   List<Widget> _stickerTray() => [
     if (_sticking)
@@ -277,7 +284,18 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
               session: session,
               watching: widget.watching,
               trailing: session.isLive
-                  ? null
+                  ? session.mine
+                        ? null
+                        : _menu(
+                            SafetyMenu(
+                              handle: session.author.handle,
+                              color: Colors.white,
+                              report: (reason, note) =>
+                                  ref.read(liveActionsProvider).report(session.id, reason, note),
+                              onGone: () =>
+                                  context.canPop() ? context.pop() : context.go(Routes.home),
+                            ),
+                          )
                   : session.mine
                   ? Row(
                       spacing: 8,
@@ -292,14 +310,7 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
                       ],
                     )
                   : switch (widget.card) {
-                      final card? => Material(
-                        color: stageGlass,
-                        shape: const CircleBorder(),
-                        child: SizedBox.square(
-                          dimension: 44,
-                          child: FeedItemMenu(item: card, color: Colors.white),
-                        ),
-                      ),
+                      final card? => _menu(FeedItemMenu(item: card, color: Colors.white)),
                       null => null,
                     },
               leading: session.mine

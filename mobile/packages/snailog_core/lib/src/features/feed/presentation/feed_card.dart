@@ -9,9 +9,9 @@ import 'package:snailog_api/api_v1.dart';
 import '../../../routing/router.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/stickers.dart';
-import '../../auth/presentation/auth_ui.dart';
 import '../../collection/presentation/collection_widgets.dart';
 import '../application/feed_providers.dart';
+import '../../safety/report_sheet.dart';
 import 'used_item.dart';
 import '../../../ui/packs/pack.dart';
 
@@ -589,138 +589,12 @@ class FeedItemMenu extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final handle = item.author.handle;
-    return PopupMenuButton<String>(
-      tooltip: 'More',
-      icon: Icon(Icons.more_horiz, size: 20, color: color),
-      onSelected: (choice) async {
-        final actions = ref.read(feedActionsProvider);
-        switch (choice) {
-          case 'hide':
-            await runAction(context, () => actions.hide(item));
-          case 'report':
-            await showModalBottomSheet<void>(
-              context: context,
-              isScrollControlled: true,
-              builder: (_) =>
-                  ReportSheet(send: (reason, note) => actions.report(item, reason, note)),
-            );
-          case 'block' when handle != null:
-            await confirmBlock(context, ref, handle);
-        }
-      },
-      itemBuilder: (_) => [
-        const PopupMenuItem(value: 'hide', child: Text('Not interested')),
-        const PopupMenuItem(value: 'report', child: Text('Report…')),
-        if (handle != null) PopupMenuItem(value: 'block', child: Text('Block @$handle')),
-      ],
-    );
-  }
-}
-
-/// Asks first; whether they're blocked now.
-Future<bool> confirmBlock(BuildContext context, WidgetRef ref, String handle) async {
-  final actions = ref.read(feedActionsProvider);
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text('Block @$handle?'),
-      content: const Text(
-        'You won’t see each other’s creations or drawers. You can unblock them later.',
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-        TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Block')),
-      ],
-    ),
-  );
-  if (confirmed != true || !context.mounted) return false;
-  return runAction(context, () => actions.block(handle));
-}
-
-/// Why something shouldn't be here. Closes with true once it's sent.
-class ReportSheet extends ConsumerStatefulWidget {
-  const ReportSheet({required this.send, super.key});
-
-  final Future<void> Function(ReportReasonEnum reason, String note) send;
-
-  @override
-  ConsumerState<ReportSheet> createState() => _ReportSheetState();
-}
-
-class _ReportSheetState extends ConsumerState<ReportSheet> {
-  ReportReasonEnum? _reason;
-  final _note = TextEditingController();
-  bool _busy = false;
-
-  static const _reasons = [
-    (ReportReasonEnum.unmarkedSensitive, 'Sensitive, but not marked as such'),
-    (ReportReasonEnum.spam, 'Spam or advertising'),
-    (ReportReasonEnum.harassment, 'Harassment or hate'),
-    (ReportReasonEnum.stolen, 'Someone else’s work'),
-    (ReportReasonEnum.other, 'Something else'),
-  ];
-
-  @override
-  void dispose() {
-    _note.dispose();
-    super.dispose();
-  }
-
-  Future<void> _send() async {
-    final reason = _reason;
-    if (reason == null || _busy) return;
-    setState(() => _busy = true);
-    final ok = await runAction(context, () => widget.send(reason, _note.text.trim()));
-    if (!mounted) return;
-    setState(() => _busy = false);
-    if (ok) {
-      Navigator.pop(context, true);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Thanks. Moderators will take a look.')));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(24, 0, 24, 24 + MediaQuery.viewInsetsOf(context).bottom),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('Report', style: theme.textTheme.titleLarge),
-            const SizedBox(height: 8),
-            Text(
-              'It disappears from your feed right away.',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 16),
-            for (final (reason, label) in _reasons)
-              ListTile(
-                title: Text(label),
-                trailing: reason == _reason ? const Icon(Icons.check, size: 20) : null,
-                onTap: () => setState(() => _reason = reason),
-              ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _note,
-              decoration: const InputDecoration(labelText: 'Details (optional)'),
-              maxLines: null,
-            ),
-            const SizedBox(height: 28),
-            PrimaryButton(
-              label: 'Send report',
-              busy: _busy,
-              onPressed: _reason == null ? null : _send,
-            ),
-          ],
-        ),
-      ),
+    final actions = ref.read(feedActionsProvider);
+    return SafetyMenu(
+      handle: item.author.handle,
+      color: color,
+      onHide: () => actions.hide(item),
+      report: (reason, note) => actions.report(item, reason, note),
     );
   }
 }

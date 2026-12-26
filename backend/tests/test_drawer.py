@@ -125,7 +125,7 @@ def test_wanting_one_too_puts_it_on_the_wishlist_once(ana, budi):
 def test_blocked_hidden_and_taken_down_things_are_gone(ana, budi):
     pen, tape = gear(ana, "Pen", visibility="public"), gear(ana, "Tape", visibility="public")
     call(budi, "post", f"{FEED}/drawer/{pen['id']}/report/", {"reason": "spam"}, 204)
-    assert Report.objects.get().item.name == "Pen"
+    assert Report.objects.get().subject == "Pen"
     assert names(budi) == ["Tape"]
     call(budi, "get", f"{FEED}/drawer/{pen['id']}/", status=404)
     call(ana, "post", f"{FEED}/drawer/{tape['id']}/report/", {"reason": "spam"}, 400)

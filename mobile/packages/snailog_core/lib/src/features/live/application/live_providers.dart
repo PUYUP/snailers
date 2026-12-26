@@ -119,6 +119,17 @@ class LiveActions {
     body: LiveStickerRequest(sticker: StickerEnumKnown(sticker)),
   );
 
+  Future<void> report(String id, ReportReasonEnum reason, String note) async {
+    await _api.liveReportCreate(
+      id: id,
+      body: ReportRequest(reason: reason, note: note.isEmpty ? null : note),
+    );
+    _ref
+      ..invalidate(liveListProvider)
+      ..invalidate(feedProvider)
+      ..invalidate(activityProvider);
+  }
+
   /// Take a timeline photo or note back (an automatic photo that came out wrong).
   Future<void> removeUpdate(String id, String updateId) async {
     await _api.liveUpdatesDestroy(id: id, updateId: updateId);

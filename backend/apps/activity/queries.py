@@ -20,6 +20,7 @@ def stream(viewer: User) -> QuerySet[Activity]:
             item__visibility=Item.Visibility.PUBLIC,
             item__archived_at__isnull=True,
             item__taken_down_at__isnull=True,
+            actor__is_active=True,
         )
         .filter(unfinished_ok | Q(item__published_at__isnull=False))
         .exclude(actor__in=Block.objects.filter(blocker=viewer).values("blocked"))

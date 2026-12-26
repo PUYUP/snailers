@@ -119,7 +119,7 @@ Future<void> pumpHome(
 void main() {
   testWidgets("home is a grid of the app's parts, named for its hobby, no tab bar", (tester) async {
     await pumpHome(tester, journalApp);
-    expect(find.text('snailog journal'), findsOneWidget);
+    expect(find.bySemanticsLabel('snailog journal'), findsOneWidget);
     for (final label in [
       'Feed',
       'Materials',
@@ -212,7 +212,7 @@ void main() {
 
   testWidgets('each app names its parts in its own words', (tester) async {
     await pumpHome(tester, catchApp);
-    expect(find.text('snailog catch'), findsOneWidget);
+    expect(find.bySemanticsLabel('snailog catch'), findsOneWidget);
     expect(find.text('Tackle'), findsOneWidget);
     expect(find.text('Bait'), findsOneWidget);
     expect(find.text('Tools'), findsNothing);

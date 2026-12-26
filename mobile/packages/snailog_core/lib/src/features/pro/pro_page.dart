@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../theme/app_theme.dart';
 import '../../theme/palette.dart';
+import '../../ui/brand.dart';
 import '../../ui/confetti.dart';
 import '../../ui/legal.dart';
 import '../../ui/responsive.dart';
@@ -115,11 +116,7 @@ class _SellingState extends ConsumerState<_Selling> {
               ),
               const _Collage(),
               const SizedBox(height: 22),
-              Text(
-                'snailog PRO',
-                textAlign: TextAlign.center,
-                style: _bold(theme.textTheme.headlineMedium),
-              ),
+              const Center(child: Brand('snailog PRO', size: 34)),
               const SizedBox(height: 6),
               Text(
                 'More ways to show what you make, and you keep the snail going.',

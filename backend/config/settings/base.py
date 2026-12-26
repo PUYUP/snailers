@@ -299,6 +299,9 @@ SPECTACULAR_SETTINGS = {
         "ModuleStatusEnum": "apps.modules.registry.Status",
         "StickerEnum": "apps.feed.models.Sticker.Kind",
         "VideoStateEnum": "apps.live.api.v1.serializers.VideoState",
+        "ReportReasonEnum": "apps.feed.models.Report.Reason",
+        "ReportStateEnum": "apps.feed.api.v1.serializers.ReportState",
+        "ReportAboutEnum": "apps.feed.api.v1.serializers.ReportAbout",
         "StatusEnum": "apps.collection.models.Item.Status",
     },
     "POSTPROCESSING_HOOKS": [

@@ -13,11 +13,15 @@ from apps.users.models import User
 
 
 def visible(viewer: User) -> QuerySet[LiveSession]:
-    """Sessions of shared, live-able creations, minus people blocked either way."""
+    """Sessions of shared, live-able creations, minus people blocked either way and what
+    they hid or reported."""
     return (
         LiveSession.objects.filter(
-            creation__archived_at__isnull=True, creation__taken_down_at__isnull=True
+            creation__archived_at__isnull=True,
+            creation__taken_down_at__isnull=True,
+            owner__is_active=True,
         )
+        .exclude(creation__in=Hide.objects.filter(user=viewer).values("item"))
         .exclude(owner__in=Block.objects.filter(blocker=viewer).values("blocked"))
         .exclude(owner__in=Block.objects.filter(blocked=viewer).values("blocker"))
     )

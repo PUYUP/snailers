@@ -14,6 +14,7 @@ class Hobby {
     required this.icon,
     required this.tile,
     required this.ink,
+    this.shell = amberShell,
     this.materialsLabel = 'Materials',
     this.toolsLabel = 'Tools',
     this.materialExamples = _journalMaterials,
@@ -33,6 +34,9 @@ class Hobby {
   final Color tile;
   final Color ink;
 
+  /// The shell that is the o in "snailog": the hobby's own, like green for bonsai.
+  final ShellColors shell;
+
   /// What this hobby calls what it uses up, and what it uses again and again.
   final String materialsLabel;
   final String toolsLabel;
@@ -41,6 +45,12 @@ class Hobby {
   final GearExamples materialExamples;
   final GearExamples toolExamples;
 }
+
+/// A snail's shell and the swirl on it.
+typedef ShellColors = ({Color shell, Color swirl});
+
+/// snailog journal's.
+const ShellColors amberShell = (shell: Color(0xFFF5B63F), swirl: Color(0xFFB4530F));
 
 /// Things of one kind, and what happens to one of them ([example]) from having it to what
 /// the app tells about it.

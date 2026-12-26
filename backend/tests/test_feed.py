@@ -4,17 +4,22 @@ import io
 from typing import Any
 
 import pytest
+from allauth.account.models import EmailAddress
 from django.core.files.storage import default_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import Client
+from django.urls import reverse
 from PIL import Image
+from rest_framework.exceptions import ValidationError
 from rest_framework.test import APIClient
 
 from apps.collection import services
 from apps.collection.models import Item, ItemEvent
+from apps.feed import services as feed
 from apps.feed.models import Block, Like, Report
 from apps.users.models import Profile, User
 from tests.device import uploaded
-from tests.test_auth_flow import PASSWORD
+from tests.test_auth_flow import AUTH, PASSWORD
 
 COLLECTION = "/api/v1/collection"
 FEED = "/api/v1/feed"
@@ -195,6 +200,119 @@ def test_hide_and_report(ana, budi):
     assert feed_names(ana) == ["Second", "First"]  # only hidden for budi
     assert Report.objects.get().reason == "unmarked_sensitive"
     call(ana, "post", f"{FEED}/{second['id']}/report/", {"reason": "spam"}, 400)  # own
+
+
+REPORTS = f"{FEED}/reports/"
+
+
+@pytest.mark.django_db
+def test_what_i_reported_and_what_came_of_it(ana, budi):
+    page, gear = creation(ana, "Ana's page"), creation(ana, "Fine page")
+    call(budi, "post", f"{FEED}/{page['id']}/report/", {"reason": "spam"}, 204)
+    call(budi, "post", f"{FEED}/{gear['id']}/report/", {"reason": "other"}, 204)
+    for reason in ("spam", "impersonation"):  # the second changes the first
+        call(budi, "post", f"{FEED}/authors/ana/report/", {"reason": reason}, 204)
+    call(ana, "post", f"{FEED}/authors/ana/report/", {"reason": "spam"}, 400)
+
+    def mine() -> list[tuple[str, str, str, str]]:
+        reports = call(budi, "get", REPORTS)["results"]
+        return [(r["about"], r["subject"], r["handle"], r["state"]) for r in reports]
+
+    assert mine() == [
+        ("person", "Ana", "ana", "open"),
+        ("creation", "Fine page", "ana", "open"),
+        ("creation", "Ana's page", "ana", "open"),
+    ]
+    assert call(ana, "get", REPORTS)["results"] == []  # nobody learns who reported them
+
+    moderator = User.objects.create_user(email="mod@example.com", is_staff=True)
+    feed.act_on(Report.objects.filter(item=page["id"]), moderator)
+    feed.dismiss(Report.objects.exclude(item=page["id"]))
+    # The name it had then, whatever it's called now.
+    Item.objects.filter(pk=page["id"]).update(name="Something private")
+    assert [(subject, state) for _, subject, _, state in mine()] == [
+        ("Ana", "kept"),
+        ("Fine page", "kept"),
+        ("Ana's page", "removed"),
+    ]
+
+
+@pytest.mark.django_db
+def test_a_decision_settles_every_report_of_the_same(ana, budi):
+    cici = client_for("cici@example.com", "cici")
+    page = creation(ana, "Page")
+    for someone in (budi, cici):
+        call(someone, "post", f"{FEED}/{page['id']}/report/", {"reason": "spam"}, 204)
+    call(cici, "post", f"{FEED}/authors/ana/report/", {"reason": "spam"}, 204)
+    feed.dismiss(Report.objects.filter(user=budi.user))
+    assert Report.objects.filter(outcome="kept").count() == 2
+    assert Report.objects.get(resolved_at=None).item is None  # Ana herself: another matter
+
+
+@pytest.mark.django_db
+def test_a_suspended_person_is_gone_and_can_come_back(ana, budi):
+    creation(ana, "Ana's page")
+    call(budi, "post", f"{FEED}/authors/ana/report/", {"reason": "harassment"}, 204)
+    EmailAddress.objects.create(user=ana.user, email=ana.user.email, verified=True, primary=True)
+
+    def login() -> Any:
+        credentials = {"email": ana.user.email, "password": PASSWORD}
+        return APIClient().post(f"{AUTH}/auth/login", credentials, format="json")
+
+    refresh = {"refresh_token": login().json()["meta"]["refresh_token"]}
+    moderator = User.objects.create_user(email="mod@example.com", is_staff=True)
+    feed.act_on(Report.objects.all(), moderator)
+
+    assert feed_names(budi) == []
+    call(budi, "get", f"{FEED}/authors/ana/", status=404)
+    assert login().status_code != 200
+    refreshed = APIClient().post(f"{AUTH}/tokens/refresh", refresh, format="json")
+    assert refreshed.status_code != 200
+
+    User.objects.filter(pk=ana.user.pk).update(is_active=True)
+    assert feed_names(budi) == ["Ana's page"]
+    with pytest.raises(ValidationError):
+        feed.suspend(moderator)
+
+
+@pytest.mark.django_db
+def test_moderators_hear_of_a_report_once(
+    ana, budi, settings, mailoutbox, django_capture_on_commit_callbacks
+):
+    settings.SUPPORT_EMAIL = "help@example.com"
+    cici = client_for("cici@example.com", "cici")
+    page = creation(ana, "Secret name")
+    url = f"{FEED}/{page['id']}/report/"
+    with django_capture_on_commit_callbacks(execute=True):
+        call(budi, "post", url, {"reason": "spam", "note": "look"}, 204)
+        call(cici, "post", url, {"reason": "spam"}, 204)
+    (mail,) = mailoutbox
+    assert (mail.to, mail.subject) == (
+        ["help@example.com"],
+        "[snailog] A creation was reported: spam",
+    )
+    assert "Secret name" not in mail.body
+    link = mail.body.strip().splitlines()[-1].removeprefix("http://testserver")
+
+    with django_capture_on_commit_callbacks(execute=True):
+        call(budi, "post", f"{FEED}/authors/ana/report/", {"reason": "child_safety"}, 204)
+    assert mailoutbox[-1].subject.startswith("[snailog] URGENT: A person")
+
+    # The queue and the report behind the link.
+    moderator = User.objects.create_superuser(email="mod@example.com", password=PASSWORD)
+    admin = Client()
+    admin.force_login(moderator)
+    assert b"Secret name" in admin.get(link).content
+    queue = reverse("admin:feed_report_changelist")
+    listed = admin.get(queue)
+    changelist = listed.context["cl"]
+    assert (changelist.result_count, changelist.result_list[0].reason) == (3, "child_safety")
+    chosen = Report.objects.filter(user__email="cici@example.com").values_list("pk", flat=True)
+    admin.post(queue, {"action": "suspend_person", "_selected_action": list(chosen)})
+    assert Item.objects.get(pk=page["id"]).taken_down_at
+    assert not User.objects.get(pk=ana.user.pk).is_active
+    assert admin.get(queue).context["cl"].result_count == 1
+    assert admin.get(f"{queue}?state=all").context["cl"].result_count == 3
 
 
 @pytest.mark.django_db

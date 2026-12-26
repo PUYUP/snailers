@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
+import '../../ui/brand.dart';
 import '../../ui/snail.dart';
 import '../../ui/washi.dart';
 import 'pro_status.dart';
@@ -49,13 +50,7 @@ class ProEntry extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 2,
                   children: [
-                    Text(
-                      'snailog PRO',
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        color: AppTheme.ink,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
+                    const Brand('snailog PRO', size: 25, color: AppTheme.ink),
                     Text(words, style: theme.textTheme.bodyMedium?.copyWith(color: AppTheme.ink)),
                   ],
                 ),
