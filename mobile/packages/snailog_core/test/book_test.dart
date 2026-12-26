@@ -255,7 +255,14 @@ void main() {
             bookProvider.overrideWith((ref, span) async => creations),
             hasEverythingProvider.overrideWithValue(everything),
             myProfileProvider.overrideWith(
-              (ref) async => const Profile(handle: 'nala', name: 'Nala', bio: '', avatar: null),
+              (ref) async => const Profile(
+                handle: 'nala',
+                name: 'Nala',
+                bio: '',
+                avatar: null,
+                webPage: false,
+                webUrl: null,
+              ),
             ),
             openBookFileProvider.overrideWithValue((_) async => file),
             shareBookProvider.overrideWithValue((book, name, _) async => shared.add((book, name))),

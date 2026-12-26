@@ -1,19 +1,36 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:snailog_api/api_v1.dart';
 
+import '../../../ui/controls.dart';
 import '../../collection/presentation/collection_widgets.dart';
+import '../../drawer/drawer_view.dart';
 import '../application/feed_providers.dart';
 import 'feed_card.dart';
 import 'feed_tab.dart';
+import 'share_page_sheet.dart';
 
-/// A maker's public profile and their public creations.
-class AuthorPage extends ConsumerWidget {
-  const AuthorPage({required this.handle, super.key});
+/// A maker's public profile: their creations, and the drawer with the materials and tools
+/// they show.
+class AuthorPage extends ConsumerStatefulWidget {
+  const AuthorPage({required this.handle, this.drawer = false, super.key});
 
   final String handle;
 
+  /// Opens at the drawer.
+  final bool drawer;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AuthorPage> createState() => _AuthorPageState();
+}
+
+class _AuthorPageState extends ConsumerState<AuthorPage> {
+  late bool? _drawer = widget.drawer ? true : null;
+
+  String get handle => widget.handle;
+
+  @override
+  Widget build(BuildContext context) {
     final author = ref.watch(authorProvider(handle));
     final myHandle = ref.watch(myProfileProvider).value?.handle;
     final theme = Theme.of(context);
@@ -22,6 +39,10 @@ class AuthorPage extends ConsumerWidget {
       appBar: AppBar(
         title: Text('@$handle'),
         actions: [
+          if (handle == myHandle)
+            const SharePageButton()
+          else if (author.value?.webUrl case final url?)
+            SharePageButton(url: url),
           if (handle != myHandle && author.value != null)
             PopupMenuButton<String>(
               tooltip: 'More',
@@ -41,48 +62,71 @@ class AuthorPage extends ConsumerWidget {
       body: AsyncSection(
         value: author,
         onRetry: () => ref.invalidate(authorProvider(handle)),
-        builder: (author) => FeedList(
-          query: (segment: FeedSegment.latest, author: handle, tag: null, module: null),
-          myHandle: myHandle,
-          emptyTitle: 'Nothing shared yet',
-          header: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
-              child: Row(
-                children: [
-                  AuthorAvatar(name: author.name, url: author.avatar, size: 64),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(author.name, style: theme.textTheme.titleLarge),
-                        Text(
-                          [
-                            '${author.creations} ${author.creations == 1 ? 'creation' : 'creations'}',
-                            '${author.followerCount} ${author.followerCount == 1 ? 'follower' : 'followers'}',
-                          ].join('  ·  '),
-                          style: muted,
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (handle != myHandle)
-                    _FollowButton(handle: handle, following: author.isFollowing),
-                ],
-              ),
-            ),
-            if (author.bio.isNotEmpty)
+        builder: (author) {
+          final mine = handle == myHandle;
+          // An empty drawer is only of interest to its maker.
+          final tabs = mine || author.drawer > 0;
+          final drawer = tabs && (_drawer ?? (author.creations == 0 && author.drawer > 0));
+          final header = [
+            _head(author, muted: muted, mine: mine),
+            if (tabs)
               Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-                child: Text(author.bio, style: theme.textTheme.bodyLarge),
-              ),
-            const Divider(indent: 20, endIndent: 20),
-          ],
-        ),
+                padding: const EdgeInsets.only(top: 6),
+                child: FilterTabs(
+                  labels: const ['Creations', 'Drawer'],
+                  counts: [author.creations, author.drawer],
+                  selected: drawer ? 1 : 0,
+                  onSelected: (index) => setState(() => _drawer = index == 1),
+                ),
+              )
+            else
+              const Divider(indent: 20, endIndent: 20),
+          ];
+          return drawer
+              ? DrawerView(author: author, header: header, mine: mine)
+              : FeedList(
+                  query: (segment: FeedSegment.latest, author: handle, tag: null, module: null),
+                  myHandle: myHandle,
+                  emptyTitle: 'Nothing shared yet',
+                  header: header,
+                );
+        },
       ),
     );
   }
+
+  Widget _head(AuthorProfile author, {required TextStyle? muted, required bool mine}) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
+        child: Row(
+          children: [
+            AuthorAvatar(name: author.name, url: author.avatar, size: 64),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(author.name, style: Theme.of(context).textTheme.titleLarge),
+                  Text(
+                    '${author.followerCount} ${author.followerCount == 1 ? 'follower' : 'followers'}',
+                    style: muted,
+                  ),
+                ],
+              ),
+            ),
+            if (!mine) _FollowButton(handle: handle, following: author.isFollowing),
+          ],
+        ),
+      ),
+      if (author.bio.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+          child: Text(author.bio, style: Theme.of(context).textTheme.bodyLarge),
+        ),
+    ],
+  );
 }
 
 class _FollowButton extends ConsumerStatefulWidget {

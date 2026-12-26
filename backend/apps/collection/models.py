@@ -101,6 +101,21 @@ class Item(PublicModel):
         default=False,
         help_text="Owned (or used up) and on the wishlist all the same, until it's bought.",
     )
+    # Materials and tools that are public make up their owner's drawer.
+    shown_at = models.DateTimeField(
+        null=True, blank=True, help_text="Materials and tools: when others could first see it."
+    )
+    favorite = models.PositiveSmallIntegerField(
+        null=True, blank=True, help_text="Its place among the drawer's favorites, from 0."
+    )
+    wished_from = models.ForeignKey(
+        "self",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="wishes",
+        help_text="On the wishlist: what it was seen as in someone's drawer.",
+    )
     # Creations: when it was finished and shown (feed order); null while still a draft.
     published_at = models.DateTimeField(null=True, blank=True)
     # Removed from everything public by a moderator (after reports); the owner keeps it.

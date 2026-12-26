@@ -142,6 +142,7 @@ def create_item(
     )
     if item.published_at is not None:
         activity.record(owner, Activity.Type.PUBLISHED, item, occurred_at=item.published_at)
+    _shown([item], owner)
     for entry in materials:
         material: Item = entry["material"]
         try:
@@ -175,8 +176,10 @@ def update_item(
     actor: User,
     *,
     occurred_at: dt.datetime | None = None,
+    announce: bool = True,
     **changes: Any,
 ) -> Item:
+    """`announce=False` when the caller tells the feed what's new to see itself."""
     item = Item.objects.select_for_update().get(pk=item.pk)
     if changes.get("status") == Item.Status.WANTED and item.status != Item.Status.WANTED:
         if item.kind == Item.Kind.CREATION:
@@ -210,7 +213,97 @@ def update_item(
     if diff:
         item.save()
         _event(item, actor, ItemEvent.Type.UPDATED, {"changes": diff}, occurred_at)
+        if announce:
+            _shown([item], actor)
     return item
+
+
+# --------------------------------------------------------------------------- drawer ----
+
+
+def _shown(items: Iterable[Item], actor: User) -> None:
+    """Those of them that others see from now on in their owner's drawer, for the first
+    time: the feed says so, once for all of them."""
+    new = [
+        item
+        for item in items
+        if item.kind != Item.Kind.CREATION
+        and item.visibility == Item.Visibility.PUBLIC
+        and item.status != Item.Status.WANTED
+        and item.archived_at is None
+        and item.shown_at is None
+    ]
+    now = timezone.now()
+    for item in new:
+        item.shown_at = now
+        item.save(update_fields=["shown_at", "updated_at"])
+    if still_have := [item for item in new if item.status == Item.Status.ACTIVE]:
+        activity.record_shown(actor, still_have)
+
+
+@transaction.atomic
+def arrange_drawer(
+    owner: User,
+    *,
+    add: Iterable[uuid.UUID] = (),
+    remove: Iterable[uuid.UUID] = (),
+    favorites: Sequence[uuid.UUID] | None = None,
+) -> None:
+    """What others see of the owner's materials and tools, many at a time, and which of it
+    comes first (`favorites`, in that order; None leaves them as they are)."""
+    public, private = set(add), set(remove)
+    wanted = public | private | set(favorites or ())
+    mine = {
+        item.pk: item
+        for item in Item.objects.filter(owner=owner, pk__in=wanted).exclude(kind=Item.Kind.CREATION)
+    }
+    if len(mine) != len(wanted):
+        raise ValidationError("One of these isn't a material or tool of yours.")
+    changed = [
+        update_item(mine[pk], owner, visibility=visibility, announce=False)
+        for pks, visibility in (
+            (public, Item.Visibility.PUBLIC),
+            (private, Item.Visibility.PRIVATE),
+        )
+        for pk in sorted(pks)
+    ]
+    _shown(changed, owner)
+    if favorites is not None:
+        Item.objects.filter(owner=owner, favorite__isnull=False).update(favorite=None)
+        for place, pk in enumerate(favorites):
+            Item.objects.filter(pk=pk).update(favorite=place)
+
+
+@transaction.atomic
+def wish_for(user: User, seen: Item) -> Item:
+    """Something from someone's drawer, on the user's own wishlist. Once, however often."""
+    if seen.owner_id == user.pk:
+        raise ValidationError("This is yours already.")
+    User.objects.select_for_update().get(pk=user.pk)  # one at a time, so never twice
+    if wish := Item.objects.filter(owner=user, wished_from=seen).order_by("created_at").last():
+        if wish.archived_at is not None:
+            wish = update_item(wish, user, archived=False)
+        return wish
+    profile = getattr(seen.owner, "profile", None)
+    maker = f"@{profile.handle}" if profile and profile.handle else seen.owner.name or "a maker"
+    return create_item(
+        user,
+        kind=seen.kind,
+        name=seen.name,
+        module=seen.module,
+        status=Item.Status.WANTED,
+        description=f"Seen in {maker}'s drawer.",
+        tags=[tag.name for tag in seen.tags.all()],
+        wished_from=seen,
+    )
+
+
+def unwish(user: User, seen: Item) -> None:
+    """Off the wishlist again, unless it was bought since."""
+    for wish in Item.objects.filter(
+        owner=user, wished_from=seen, status=Item.Status.WANTED, archived_at__isnull=True
+    ):
+        update_item(wish, user, archived=True)
 
 
 def normalize_tag(name: str) -> str:

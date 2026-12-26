@@ -10,6 +10,7 @@ import '../../auth/application/auth_controller.dart';
 import '../../auth/presentation/auth_ui.dart';
 import '../../feed/application/feed_providers.dart' show myProfileProvider;
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar;
+import '../../feed/presentation/share_page_sheet.dart';
 import '../../pro/pro_entry.dart';
 import '../../pro/pro_status.dart';
 import '../../../routing/router.dart';
@@ -141,6 +142,21 @@ class _ProfileCard extends StatelessWidget {
               onPressed: () => context.push(Routes.editProfile),
               child: const Text('Edit profile'),
             ),
+            if (profile?.handle case final handle?) ...[
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => context.push(Routes.author(handle)),
+                      child: const Text('See my page'),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  const SharePageButton(),
+                ],
+              ),
+            ],
           ],
         ),
       ),

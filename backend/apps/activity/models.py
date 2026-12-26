@@ -25,6 +25,8 @@ class Activity(models.Model):
         PUBLISHED = "published"  # a creation was finished and shown
         WENT_LIVE = "went_live"  # started making something in the open
         FINISHED_LIVE = "finished_live"  # a live session ended by publishing its creation
+        # New in their drawer: `item` and the others in the payload's "items" (ids).
+        SHOWED = "showed"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
     actor = models.ForeignKey(

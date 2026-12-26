@@ -634,6 +634,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/ItemCount'
           description: ''
+  /api/v1/collection/items/drawer/:
+    post:
+      operationId: collection_items_drawer_create
+      summary: Choose what's in my drawer, for everyone to see
+      tags:
+      - collection
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DrawerRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/collection/lots/{id}/:
     patch:
       operationId: collection_lots_partial_update
@@ -1109,6 +1125,7 @@ paths:
         name: handle
         schema:
           type: string
+          pattern: ^[^/]+$
         required: true
       tags:
       - feed
@@ -1130,6 +1147,7 @@ paths:
         name: handle
         schema:
           type: string
+          pattern: ^[^/]+$
         required: true
       tags:
       - feed
@@ -1146,6 +1164,7 @@ paths:
         name: handle
         schema:
           type: string
+          pattern: ^[^/]+$
         required: true
       tags:
       - feed
@@ -1163,6 +1182,7 @@ paths:
         name: handle
         schema:
           type: string
+          pattern: ^[^/]+$
         required: true
       tags:
       - feed
@@ -1183,6 +1203,7 @@ paths:
         name: handle
         schema:
           type: string
+          pattern: ^[^/]+$
         required: true
       tags:
       - feed
@@ -1278,6 +1299,135 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedFeedItemList'
           description: ''
+  /api/v1/feed/drawer/:
+    get:
+      operationId: feed_drawer_list
+      summary: 'A maker''s drawer: the materials and tools they show, newest there
+        first'
+      parameters:
+      - in: query
+        name: author
+        schema:
+          type: string
+        description: Whose (@handle).
+        required: true
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: tag
+        schema:
+          type: string
+        description: Only with this hashtag.
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDrawerItemList'
+          description: ''
+  /api/v1/feed/drawer/{id}/:
+    get:
+      operationId: feed_drawer_retrieve
+      summary: One of them, and the creations it's seen on
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this item.
+        required: true
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DrawerItemDetail'
+          description: ''
+  /api/v1/feed/drawer/{id}/report/:
+    post:
+      operationId: feed_drawer_report_create
+      summary: Report to moderators (also hides it for me)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this item.
+        required: true
+      tags:
+      - feed
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/feed/drawer/{id}/wish/:
+    post:
+      operationId: feed_drawer_wish_create
+      summary: Put it on my wishlist (POST) or take it off (DELETE)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this item.
+        required: true
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DrawerItemDetail'
+          description: ''
+    delete:
+      operationId: feed_drawer_wish_destroy
+      summary: Put it on my wishlist (POST) or take it off (DELETE)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this item.
+        required: true
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/home/:
     get:
       operationId: home_retrieve
@@ -2208,6 +2358,12 @@ components:
           format: date-time
         creation:
           $ref: '#/components/schemas/FeedItem'
+        shown:
+          type: array
+          items:
+            $ref: '#/components/schemas/DrawerItem'
+          description: '`showed`: what''s new in their drawer, as far as I may see
+            it.'
         live_session_id:
           type: string
           format: uuid
@@ -2239,17 +2395,20 @@ components:
       - live_status
       - module
       - occurred_at
+      - shown
       - type
     ActivityTypeEnum:
       enum:
       - published
       - went_live
       - finished_live
+      - showed
       type: string
       description: |-
         * `published` - Published
         * `went_live` - Went Live
         * `finished_live` - Finished Live
+        * `showed` - Showed
     AdjustmentReasonEnum:
       enum:
       - adjusted
@@ -2324,15 +2483,38 @@ components:
         is_following:
           type: boolean
           description: I follow them.
+        drawer:
+          type: integer
+          description: Materials and tools they show.
+        drawer_tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/DrawerTag'
+          description: Hashtags on those, most first.
+        favorites:
+          type: array
+          items:
+            $ref: '#/components/schemas/DrawerItem'
+          description: Of those, in the maker's order.
+        web_url:
+          type: string
+          format: uri
+          nullable: true
+          description: Their page on the web in this app's hobby; null unless they
+            turned it on.
       required:
       - avatar
       - bio
       - creations
+      - drawer
+      - drawer_tags
+      - favorites
       - follower_count
       - following_count
       - handle
       - is_following
       - name
+      - web_url
     AvatarRequest:
       type: object
       properties:
@@ -2533,6 +2715,135 @@ components:
           maxLength: 512
       required:
       - token
+    DrawerItem:
+      type: object
+      description: |-
+        A material or tool its owner shows. Never what it cost, where it's from or how
+        many are left.
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        sensitive:
+          type: boolean
+          description: Blur until the viewer chooses to see it.
+        thumbnail:
+          type: string
+          format: uri
+          nullable: true
+          description: Its cover, signed; or null.
+      required:
+      - id
+      - kind
+      - name
+      - sensitive
+      - thumbnail
+    DrawerItemDetail:
+      type: object
+      description: |-
+        A material or tool its owner shows. Never what it cost, where it's from or how
+        many are left.
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        sensitive:
+          type: boolean
+          description: Blur until the viewer chooses to see it.
+        thumbnail:
+          type: string
+          format: uri
+          nullable: true
+          description: Its cover, signed; or null.
+        description:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        author:
+          $ref: '#/components/schemas/Author'
+        photos:
+          type: array
+          items:
+            $ref: '#/components/schemas/FeedPhoto'
+          description: Cover first.
+        times_used:
+          type: integer
+          description: In creations, private ones counted too.
+        seen_on:
+          type: array
+          items:
+            $ref: '#/components/schemas/SeenOn'
+          description: Public creations made with it.
+        wished:
+          type: boolean
+          description: On my wishlist, or mine since.
+        mine:
+          type: boolean
+        share_url:
+          type: string
+          format: uri
+          nullable: true
+      required:
+      - author
+      - description
+      - id
+      - kind
+      - mine
+      - name
+      - photos
+      - seen_on
+      - sensitive
+      - share_url
+      - tags
+      - thumbnail
+      - times_used
+      - wished
+    DrawerRequest:
+      type: object
+      description: Which of my materials and tools everyone may see, in my drawer.
+      properties:
+        add:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Now public.
+          maxItems: 1000
+        remove:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Now private.
+          maxItems: 1000
+        favorites:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Shown first, in this order. Leave out to keep them as they
+            are.
+          maxItems: 4
+    DrawerTag:
+      type: object
+      properties:
+        name:
+          type: string
+        count:
+          type: integer
+      required:
+      - count
+      - name
     Favourite:
       type: object
       properties:
@@ -2644,6 +2955,11 @@ components:
       type: object
       description: A material or tool the creation was made with (shared ones only).
       properties:
+        item_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: To open it in the maker's drawer; null if it isn't public.
         usage_id:
           type: string
           format: uuid
@@ -2670,6 +2986,7 @@ components:
           nullable: true
           description: Its own public page.
       required:
+      - item_id
       - kind
       - name
       - part_name
@@ -3767,6 +4084,27 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Activity'
+    PaginatedDrawerItemList:
+      type: object
+      required:
+      - next
+      - previous
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/DrawerItem'
     PaginatedFeedItemList:
       type: object
       required:
@@ -4044,6 +4382,10 @@ components:
         bio:
           type: string
           maxLength: 160
+        web_page:
+          type: boolean
+          description: My page in this app's hobby (X-Snailog-App) is on the web,
+            for anyone with its link.
     PatchedUserRequest:
       type: object
       properties:
@@ -4223,11 +4565,22 @@ components:
           type: string
           nullable: true
           description: Signed URL, or null.
+        web_page:
+          type: boolean
+          description: My page in this app's hobby (X-Snailog-App) is on the web,
+            for anyone with its link.
+        web_url:
+          type: string
+          format: uri
+          nullable: true
+          description: Its link, once it's on; null without a handle.
       required:
       - avatar
       - bio
       - handle
       - name
+      - web_page
+      - web_url
     PublicItem:
       type: object
       properties:
@@ -4436,6 +4789,26 @@ components:
           maxLength: 1000
       required:
       - reason
+    SeenOn:
+      type: object
+      description: A creation something was used in.
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        sensitive:
+          type: boolean
+        thumbnail:
+          type: string
+          format: uri
+          nullable: true
+      required:
+      - id
+      - name
+      - sensitive
+      - thumbnail
     SharedAcquisitionFieldsEnum:
       enum:
       - price

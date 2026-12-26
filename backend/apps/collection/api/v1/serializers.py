@@ -388,6 +388,23 @@ class MaterialInputSerializer(serializers.Serializer[Any]):
     note = serializers.CharField(required=False, allow_blank=True)
 
 
+class DrawerSerializer(serializers.Serializer[Any]):
+    """Which of my materials and tools everyone may see, in my drawer."""
+
+    add = serializers.ListField(
+        child=serializers.UUIDField(), required=False, max_length=1000, help_text="Now public."
+    )
+    remove = serializers.ListField(
+        child=serializers.UUIDField(), required=False, max_length=1000, help_text="Now private."
+    )
+    favorites = serializers.ListField(
+        child=serializers.UUIDField(),
+        required=False,
+        max_length=4,
+        help_text="Shown first, in this order. Leave out to keep them as they are.",
+    )
+
+
 class ItemCountSerializer(serializers.Serializer[Any]):
     count = serializers.IntegerField()
 

@@ -10,6 +10,12 @@ class Profile {
 
     /// Signed URL, or null.
     required this.avatar,
+
+    /// My page in this app's hobby (X-Snailog-App) is on the web, for anyone with its link.
+    required this.webPage,
+
+    /// Its link, once it's on; null without a handle.
+    required this.webUrl,
     this.additionalProperties = const {},
   });
 
@@ -20,11 +26,16 @@ class Profile {
     if (!json.containsKey("avatar")) {
       throw ArgumentError("Missing required property: avatar");
     }
+    if (!json.containsKey("web_url")) {
+      throw ArgumentError("Missing required property: web_url");
+    }
     return Profile(
       handle: json["handle"] as String?,
       name: json["name"] as String,
       bio: json["bio"] as String,
       avatar: json["avatar"] as String?,
+      webPage: json["web_page"] as bool,
+      webUrl: json["web_url"] as String?,
       additionalProperties: {
         for (final entry in json.entries)
           if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -42,7 +53,13 @@ class Profile {
   /// Signed URL, or null.
   final String? avatar;
 
-  static const _knownKeys = <String>{"handle", "name", "bio", "avatar"};
+  /// My page in this app's hobby (X-Snailog-App) is on the web, for anyone with its link.
+  final bool webPage;
+
+  /// Its link, once it's on; null without a handle.
+  final String? webUrl;
+
+  static const _knownKeys = <String>{"handle", "name", "bio", "avatar", "web_page", "web_url"};
 
   final Map<String, Object?> additionalProperties;
 
@@ -53,5 +70,7 @@ class Profile {
     "name": this.name,
     "bio": this.bio,
     "avatar": this.avatar,
+    "web_page": this.webPage,
+    "web_url": this.webUrl,
   };
 }

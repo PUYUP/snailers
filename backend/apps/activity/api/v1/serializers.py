@@ -4,8 +4,14 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.activity.models import Activity
+from apps.collection.models import Item
 from apps.core.media import signed_url
-from apps.feed.api.v1.serializers import AuthorSerializer, FeedItemSerializer
+from apps.feed import queries as feed
+from apps.feed.api.v1.serializers import (
+    AuthorSerializer,
+    DrawerItemSerializer,
+    FeedItemSerializer,
+)
 from apps.modules.registry import Module
 
 
@@ -19,6 +25,9 @@ class ActivitySerializer(serializers.Serializer[Any]):
     actor = AuthorSerializer()
     occurred_at = serializers.DateTimeField()
     creation = FeedItemSerializer(source="item")
+    shown = serializers.SerializerMethodField(
+        help_text="`showed`: what's new in their drawer, as far as I may see it."
+    )
     live_session_id = serializers.UUIDField(allow_null=True)
     is_live = serializers.SerializerMethodField(help_text="The session is still going.")
     live_status = serializers.SerializerMethodField(help_text="What they're doing right now.")
@@ -26,6 +35,19 @@ class ActivitySerializer(serializers.Serializer[Any]):
         help_text="How long the session took. Null while it's still going, or without one."
     )
     live_cover = serializers.SerializerMethodField(help_text="Latest timeline photo, signed.")
+
+    @extend_schema_field(DrawerItemSerializer(many=True))
+    def get_shown(self, activity: Activity) -> list[dict[str, Any]]:
+        if activity.type != Activity.Type.SHOWED:
+            return []
+        ids = activity.payload.get("items", [])
+        viewer = self.context["request"].user
+        items = feed.reachable_gear(viewer).filter(
+            pk__in=ids, owner=activity.actor_id, visibility=Item.Visibility.PUBLIC
+        )
+        # The ones with something to see come first.
+        shown = sorted(items.prefetch_related("photos"), key=lambda item: not item.photos.all())
+        return list(DrawerItemSerializer(shown, many=True, context=self.context).data)
 
     @extend_schema_field(serializers.BooleanField())
     def get_is_live(self, activity: Activity) -> bool:

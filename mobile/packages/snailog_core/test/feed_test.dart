@@ -73,6 +73,7 @@ void main() {
               'kind': 'consumable',
               'part_name': null,
               'usage_id': 'use',
+              'item_id': null,
               'quantity': 1,
               'thumbnail': null,
               'share_url': null,
@@ -82,6 +83,7 @@ void main() {
             'kind': 'durable',
             'part_name': null,
             'usage_id': 'use',
+            'item_id': null,
             'quantity': null,
             'thumbnail': null,
             'share_url': null,
@@ -117,6 +119,7 @@ void main() {
       'kind': kind,
       'part_name': part,
       'usage_id': 'use',
+      'item_id': null,
       'quantity': quantity,
       'thumbnail': null,
       'share_url': null,
@@ -215,7 +218,8 @@ void main() {
     Future<void> open({required bool hasPassword}) async {
       await tester.pumpWidget(const SizedBox());
       await pump(tester, fakeFeed(), const HomePage(), hasPassword: hasPassword);
-      await tester.ensureVisible(find.text('Delete account'));
+      await tester.scrollUntilVisible(find.text('Delete account'), 200);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Delete account'));
       await tester.pumpAndSettle();
     }

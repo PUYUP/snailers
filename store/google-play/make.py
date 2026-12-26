@@ -22,9 +22,9 @@ GINGHAM = "repeating-linear-gradient(90deg,#8fae6b 0 22px,#b4cb98 22px 44px)"
 SCREENS = [
     ("home", "A journal for the things you make", "#ffe5a6", STRIPES),
     ("watch", "Watch pages come together, live", "#dde5bf", DOTS.format("#8e7bd8")),
-    ("materials", "Know what’s in your drawer", "#cfe6ea", STRIPES),
+    ("materials", "Know what you have left", "#cfe6ea", STRIPES),
     ("feed", "See what every page is made with", "#e0d8ff", GINGHAM),
-    ("coming", "Get a reminder when it starts", "#ffd3cf", DOTS.format("#6fafb8")),
+    ("drawer", "Show off your favorite pens", "#ffd3cf", DOTS.format("#6fafb8")),
     ("washi", "Dress your pages in washi", "#f6d6cb", GINGHAM),
     ("year", "Look back on your year", "#dde5bf", STRIPES),
     ("book", "Turn a month into a book", "#ffe5a6", DOTS.format("#8e7bd8")),

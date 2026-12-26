@@ -2,6 +2,7 @@
 
 import datetime as dt
 import uuid
+from typing import Any
 
 from django.contrib.postgres.aggregates import ArrayAgg
 from django.contrib.postgres.fields import ArrayField
@@ -36,6 +37,48 @@ def reachable_creations(viewer: User) -> QuerySet[Item]:
         .exclude(owner__in=Block.objects.filter(blocker=viewer).values("blocked"))
         .exclude(owner__in=Block.objects.filter(blocked=viewer).values("blocker"))
         .exclude(pk__in=Hide.objects.filter(user=viewer).values("item"))
+    )
+
+
+def reachable_gear(viewer: User) -> QuerySet[Item]:
+    """Shared materials and tools the viewer may see, by the same rules."""
+    return (
+        shared_items()
+        .exclude(kind=Item.Kind.CREATION)
+        .exclude(owner__in=Block.objects.filter(blocker=viewer).values("blocked"))
+        .exclude(owner__in=Block.objects.filter(blocked=viewer).values("blocker"))
+        .exclude(pk__in=Hide.objects.filter(user=viewer).values("item"))
+    )
+
+
+def drawer(viewer: User, owner: User) -> QuerySet[Item]:
+    """What a maker shows of the materials and tools they have, newest there first."""
+    return (
+        reachable_gear(viewer)
+        .filter(owner=owner, visibility=Item.Visibility.PUBLIC, status=Item.Status.ACTIVE)
+        .prefetch_related("photos")
+        .order_by("-shown_at", "-pk")
+    )
+
+
+def drawer_tags(viewer: User, owner: User, most: int = 8) -> list[dict[str, Any]]:
+    """The hashtags on what's in the drawer, most used first."""
+    tagged = (
+        drawer(viewer, owner)
+        .order_by()
+        .filter(tags__isnull=False)
+        .values("tags__name")
+        .annotate(count=Count("pk", distinct=True))
+        .order_by("-count", "tags__name")
+    )
+    return [{"name": tag["tags__name"], "count": tag["count"]} for tag in tagged[:most]]
+
+
+def seen_on(viewer: User, gear: Item, most: int = 12) -> QuerySet[Item]:
+    """The public creations a material or tool was used in, newest first."""
+    used = Usage.objects.filter(material=gear, reversal__isnull=True).values("creation")
+    return (
+        feed(viewer).filter(pk__in=used).prefetch_related("photos").order_by("-published_at")[:most]
     )
 
 

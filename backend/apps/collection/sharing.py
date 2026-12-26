@@ -30,6 +30,15 @@ def is_shared(item: Item) -> bool:
     )
 
 
+def in_drawer(item: Item) -> bool:
+    """A material or tool with a page of its own in the app, for everyone."""
+    return (
+        item.kind != Item.Kind.CREATION
+        and item.visibility == Item.Visibility.PUBLIC
+        and is_shared(item)
+    )
+
+
 def share_url(item: Item, request: HttpRequest | None = None) -> str | None:
     if not is_shared(item):
         return None

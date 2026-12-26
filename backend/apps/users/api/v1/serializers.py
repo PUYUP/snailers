@@ -1,9 +1,12 @@
 import re
 from typing import Any
 
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.core.media import signed_url
+from apps.feed.web import page_url
+from apps.modules.clients import hobby_of
 from apps.users.models import HANDLE_PATTERN, RESERVED_HANDLES, Profile, User
 
 
@@ -35,6 +38,26 @@ class ProfileSerializer(serializers.Serializer[Profile]):
     )
     bio = serializers.CharField(required=False, allow_blank=True, max_length=160)
     avatar = serializers.SerializerMethodField(help_text="Signed URL, or null.")
+    web_page = serializers.BooleanField(
+        required=False,
+        help_text="My page in this app's hobby (X-Snailog-App) is on the web, for anyone "
+        "with its link.",
+    )
+    web_url = serializers.SerializerMethodField(
+        help_text="Its link, once it's on; null without a handle."
+    )
+
+    def to_representation(self, instance: Profile) -> dict[str, Any]:
+        instance.web_page = self._hobby in instance.web_pages  # type: ignore[attr-defined]
+        return super().to_representation(instance)
+
+    @property
+    def _hobby(self) -> str:
+        return hobby_of(self.context.get("request"))
+
+    @extend_schema_field(serializers.URLField(allow_null=True))
+    def get_web_url(self, profile: Profile) -> str | None:
+        return page_url(profile, self._hobby, self.context.get("request"))
 
     def get_avatar(self, profile: Profile) -> str | None:
         return signed_url(profile.avatar, self.context.get("request"))
@@ -60,6 +83,9 @@ class ProfileSerializer(serializers.Serializer[Profile]):
         if "user" in validated_data:
             instance.user.name = validated_data.pop("user")["name"]
             instance.user.save(update_fields=["name"])
+        if (on := validated_data.pop("web_page", None)) is not None:
+            others = [slug for slug in instance.web_pages if slug != self._hobby]
+            instance.web_pages = [*others, self._hobby] if on else others
         for field, value in validated_data.items():
             setattr(instance, field, value)
         instance.save()

@@ -34,7 +34,7 @@ MockFeedClient fakeFeed({List<Map<String, Object?>> items = const []}) {
 }
 
 Profile profile({String? handle = 'ana', String name = 'Ana'}) =>
-    Profile(handle: handle, name: name, bio: '', avatar: null);
+    Profile(handle: handle, name: name, bio: '', avatar: null, webPage: false, webUrl: null);
 
 /// A feed card as the API returns it; override what the test cares about.
 Map<String, Object?> feedItemJson({
@@ -72,6 +72,7 @@ Map<String, Object?> feedItemJson({
 
 Map<String, Object?> feedMaterialJson(String name, {String kind = 'consumable'}) => {
   'usage_id': 'use-$name',
+  'item_id': null,
   'name': name,
   'kind': kind,
   'part_name': null,
@@ -109,6 +110,7 @@ Map<String, Object?> activityJson({
   bool isLive = false,
   String liveStatus = '',
   int? liveSeconds,
+  List<Map<String, Object?>> shown = const [],
 }) => {
   'id': id,
   'type': type,
@@ -121,4 +123,5 @@ Map<String, Object?> activityJson({
   'live_status': liveStatus,
   'live_seconds': liveSeconds,
   'live_cover': null,
+  'shown': shown,
 };

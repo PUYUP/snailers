@@ -77,7 +77,14 @@ Future<void> pumpHome(
         notificationsApiProvider.overrideWithValue(unread(unreadCount)),
         homeProvider.overrideWith((ref) async => await peek?.call() ?? homePeek(creations: 1)),
         myProfileProvider.overrideWith(
-          (ref) async => const Profile(handle: 'ana', name: 'Ana', bio: '', avatar: null),
+          (ref) async => const Profile(
+            handle: 'ana',
+            name: 'Ana',
+            bio: '',
+            avatar: null,
+            webPage: false,
+            webUrl: null,
+          ),
         ),
       ],
       child: MaterialApp.router(

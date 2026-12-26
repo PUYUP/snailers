@@ -31,6 +31,7 @@ class ModuleInfo:
     slug: str
     name: str
     status: str
+    path: str  # its part of the website: snailog.com/<path>/@handle
 
     @property
     def is_available(self) -> bool:
@@ -38,13 +39,14 @@ class ModuleInfo:
 
 
 MODULES: tuple[ModuleInfo, ...] = (
-    ModuleInfo(Module.JOURNALING, Module.JOURNALING.label, Status.AVAILABLE),
-    ModuleInfo(Module.STOP_MOTION, Module.STOP_MOTION.label, Status.COMING_SOON),
-    ModuleInfo(Module.SPOT_POST, Module.SPOT_POST.label, Status.COMING_SOON),
-    ModuleInfo(Module.BONSAI, Module.BONSAI.label, Status.COMING_SOON),
-    ModuleInfo(Module.FISHING, Module.FISHING.label, Status.COMING_SOON),
+    ModuleInfo(Module.JOURNALING, Module.JOURNALING.label, Status.AVAILABLE, "journal"),
+    ModuleInfo(Module.STOP_MOTION, Module.STOP_MOTION.label, Status.COMING_SOON, "stop-motion"),
+    ModuleInfo(Module.SPOT_POST, Module.SPOT_POST.label, Status.COMING_SOON, "spot-post"),
+    ModuleInfo(Module.BONSAI, Module.BONSAI.label, Status.COMING_SOON, "bonsai"),
+    ModuleInfo(Module.FISHING, Module.FISHING.label, Status.COMING_SOON, "fishing"),
 )
 BY_SLUG = {module.slug: module for module in MODULES}
+BY_PATH = {module.path: module for module in MODULES}
 DEFAULT = Module.JOURNALING
 
 

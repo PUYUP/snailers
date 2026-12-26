@@ -3,7 +3,8 @@
 enum ActivityTypeEnumValue {
   published("published"),
   wentLive("went_live"),
-  finishedLive("finished_live");
+  finishedLive("finished_live"),
+  showed("showed");
 
   const ActivityTypeEnumValue(this.value);
   final String value;
@@ -14,6 +15,7 @@ sealed class ActivityTypeEnum {
   static const published = ActivityTypeEnumKnown(ActivityTypeEnumValue.published);
   static const wentLive = ActivityTypeEnumKnown(ActivityTypeEnumValue.wentLive);
   static const finishedLive = ActivityTypeEnumKnown(ActivityTypeEnumValue.finishedLive);
+  static const showed = ActivityTypeEnumKnown(ActivityTypeEnumValue.showed);
   factory ActivityTypeEnum.fromJson(Object? json) {
     if (!(json is String)) {
       throw ArgumentError.value(json, "ActivityTypeEnum");

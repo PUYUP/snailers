@@ -8,11 +8,15 @@ class UsedItem {
     : name = first.name,
       kind = first.kind,
       thumbnail = first.thumbnail,
+      itemId = first.itemId,
       _uses = [];
 
   final String name;
   final KindEnum kind;
   final String? thumbnail;
+
+  /// Opens it in the maker's drawer; null when it isn't public.
+  final String? itemId;
   final List<FeedMaterial> _uses;
 
   /// The use with this id is one of it.

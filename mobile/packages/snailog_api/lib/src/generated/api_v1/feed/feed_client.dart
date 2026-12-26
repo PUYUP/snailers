@@ -7,12 +7,14 @@ import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 import '../activity/models/author.dart' as models show Author;
 import '../activity/models/feed_item.dart' as models show FeedItem;
 import 'models/author_profile.dart' as models show AuthorProfile;
+import 'models/drawer_item_detail.dart' as models show DrawerItemDetail;
 import 'models/feed_authors_suggested_list_module.dart'
     as models
     show FeedAuthorsSuggestedListModule;
 import 'models/feed_list_module.dart' as models show FeedListModule;
 import 'models/feed_stickers_create_sticker.dart' as models show FeedStickersCreateSticker;
 import 'models/feed_stickers_destroy_sticker.dart' as models show FeedStickersDestroySticker;
+import 'models/paginated_drawer_item_list.dart' as models show PaginatedDrawerItemList;
 import 'models/paginated_feed_item_list.dart' as models show PaginatedFeedItemList;
 import 'models/reactions.dart' as models show Reactions;
 import 'models/report_request.dart' as models show ReportRequest;
@@ -754,5 +756,217 @@ class FeedClient {
       cancelToken: cancelToken,
     );
     return models.PaginatedFeedItemList.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// A maker's drawer: the materials and tools they show, newest there first
+  Future<models.PaginatedDrawerItemList> feedDrawerList({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// Whose (@handle).
+    required String author,
+
+    /// The pagination cursor value.
+    String? cursor,
+
+    /// Number of results to return per page.
+    int? pageSize,
+
+    /// Only with this hashtag.
+    String? tag,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/feed/drawer/",
+      options: _options,
+      queryParameters: <String, Object?>{
+        "author": author,
+        if (cursor != null) "cursor": cursor,
+        if (pageSize != null) "page_size": pageSize,
+        if (tag != null) "tag": tag,
+      },
+      cancelToken: cancelToken,
+    );
+    return models.PaginatedDrawerItemList.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// One of them, and the creations it's seen on
+  Future<models.DrawerItemDetail> feedDrawerRetrieve({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// A UUID string identifying this item.
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/feed/drawer/" + Uri.encodeComponent(id) + "/",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.DrawerItemDetail.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Report to moderators (also hides it for me)
+  Future<void> feedDrawerReportCreate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// A UUID string identifying this item.
+    required String id,
+    required models.ReportRequest body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 204),
+    );
+    await _transport.request<dynamic>(
+      "/api/v1/feed/drawer/" + Uri.encodeComponent(id) + "/report/",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+  }
+
+  /// Put it on my wishlist (POST) or take it off (DELETE)
+  Future<models.DrawerItemDetail> feedDrawerWishCreate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// A UUID string identifying this item.
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/feed/drawer/" + Uri.encodeComponent(id) + "/wish/",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.DrawerItemDetail.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Put it on my wishlist (POST) or take it off (DELETE)
+  Future<void> feedDrawerWishDestroy({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// A UUID string identifying this item.
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "DELETE",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 204),
+    );
+    await _transport.request<dynamic>(
+      "/api/v1/feed/drawer/" + Uri.encodeComponent(id) + "/wish/",
+      options: _options,
+      cancelToken: cancelToken,
+    );
   }
 }

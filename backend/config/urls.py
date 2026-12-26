@@ -7,6 +7,7 @@ from apps.collection.views import public_item_page
 from apps.core import legal
 from apps.core.media import protected_media
 from apps.core.uploads import receive
+from apps.feed.web import maker_page
 from apps.users.api.auth_views import ResetPasswordView
 
 urlpatterns: list[URLPattern | URLResolver] = [
@@ -26,5 +27,7 @@ urlpatterns: list[URLPattern | URLResolver] = [
     # Share links of unlisted/public items.
     path("privacy/", legal.privacy, name="privacy"),
     path("terms/", legal.terms, name="terms"),
+    # A maker's page, if they turned it on; snailog.com/journal/@handle shows it.
+    path("u/<slug:hobby>/<str:handle>/", maker_page, name="maker_page"),
     path("s/<uuid:pk>/", public_item_page, name="public_item_page"),
 ]

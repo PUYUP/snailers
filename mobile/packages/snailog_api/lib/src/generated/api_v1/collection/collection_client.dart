@@ -22,6 +22,7 @@ import 'models/collection_items_list_module.dart' as models show CollectionItems
 import 'models/collection_items_list_status.dart' as models show CollectionItemsListStatus;
 import 'models/collection_items_list_visibility.dart' as models show CollectionItemsListVisibility;
 import 'models/collection_tags_list_module.dart' as models show CollectionTagsListModule;
+import 'models/drawer_request.dart' as models show DrawerRequest;
 import 'models/item_count.dart' as models show ItemCount;
 import 'models/item_create_request.dart' as models show ItemCreateRequest;
 import 'models/item_detail.dart' as models show ItemDetail;
@@ -789,6 +790,45 @@ class CollectionClient {
       cancelToken: cancelToken,
     );
     return models.ItemCount.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Choose what's in my drawer, for everyone to see
+  Future<void> collectionItemsDrawerCreate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    models.DrawerRequest? body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 204),
+    );
+    await _transport.request<dynamic>(
+      "/api/v1/collection/items/drawer/",
+      options: _options,
+      data: body == null ? null : convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
   }
 
   /// Change purchase details (not units)

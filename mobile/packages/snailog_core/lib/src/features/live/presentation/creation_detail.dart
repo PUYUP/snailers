@@ -233,6 +233,12 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
                 kind: one.kind,
                 index: index,
                 pointedAt: _pointing && one.has(widget.usageId!),
+                onTap: switch (one.itemId) {
+                  null => null,
+                  final id => () => context.push(
+                    _item.mine ? Routes.item(id) : Routes.drawerItem(id),
+                  ),
+                },
               ),
           ],
         ),

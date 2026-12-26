@@ -7,6 +7,9 @@ class PatchedProfileRequest {
     this.handle,
     this.name,
     this.bio,
+
+    /// My page in this app's hobby (X-Snailog-App) is on the web, for anyone with its link.
+    this.webPage,
     this.additionalProperties = const {},
   });
 
@@ -14,6 +17,7 @@ class PatchedProfileRequest {
     handle: json.containsKey("handle") ? json["handle"] as String? : null,
     name: json.containsKey("name") ? json["name"] as String : null,
     bio: json.containsKey("bio") ? json["bio"] as String : null,
+    webPage: json.containsKey("web_page") ? json["web_page"] as bool : null,
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -27,7 +31,10 @@ class PatchedProfileRequest {
 
   final String? bio;
 
-  static const _knownKeys = <String>{"handle", "name", "bio"};
+  /// My page in this app's hobby (X-Snailog-App) is on the web, for anyone with its link.
+  final bool? webPage;
+
+  static const _knownKeys = <String>{"handle", "name", "bio", "web_page"};
 
   final Map<String, Object?> additionalProperties;
 
@@ -37,5 +44,6 @@ class PatchedProfileRequest {
     if (this.handle != null) "handle": this.handle,
     if (this.name != null) "name": this.name,
     if (this.bio != null) "bio": this.bio,
+    if (this.webPage != null) "web_page": this.webPage,
   };
 }

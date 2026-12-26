@@ -27,6 +27,29 @@ tampil setelah ada creation. Datanya dari `GET /api/v1/home/` (`been_live`).
 Yang tampil ke orang lain: nama, handle, avatar, bio. **Email tidak pernah tampil.**
 `GET/PATCH /api/v1/users/me/profile/`, `POST/DELETE /api/v1/users/me/profile/avatar/`.
 
+Halaman author di app: tab **Creations** dan **Drawer** (`features/drawer/`).
+
+| | |
+|---|---|
+| `feed/authors/{handle}/` | profil + `drawer` (jumlah), `drawer_tags`, `favorites`, `web_url` |
+| `feed/drawer/` | `?author=&tag=`: isi drawer |
+| `feed/drawer/{id}/` | satu item: foto, `times_used`, `seen_on` |
+| `feed/drawer/{id}/wish/` | POST/DELETE: taruh di wishlist-ku ("I want one too") |
+| `feed/drawer/{id}/report/` | POST laporkan |
+
+### Halaman di web: `snailog.com/journal/@handle`
+
+Untuk ditaruh di bio Instagram dan semacamnya; terbuka tanpa app dan tanpa akun.
+
+- **Mati sampai dinyalakan**, per hobi: `Profile.web_pages` (daftar modul). `users/me/profile/`
+  punya `web_page` dan `web_url` untuk hobi app yang memanggil (`X-Snailog-App`).
+- Bagian alamat per hobi: `ModuleInfo.path` di `apps/modules/registry.py` (`journal`, `bonsai`,
+  `fishing`…). Nama yang sama bisa punya halaman di tiap hobi.
+- Isinya (`apps/feed/web.py`, server: `/u/<hobi>/<handle>/`): nama, avatar, bio, 12 karya dan 12
+  isi drawer terbaru yang `public` dan tidak sensitif. `noindex`; 404 bila mati.
+- snailog.com meneruskan `/<hobi>/@<handle>` ke server lewat `site/worker.js`. Alamat dasarnya
+  `SITE_URL`; kosong = alamat server sendiri.
+
 ## Feed (`apps/feed`)
 
 - Isi: creation dengan visibility `public`, sudah terbit (`published_at`), tidak diarsipkan,

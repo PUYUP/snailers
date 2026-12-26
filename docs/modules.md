@@ -11,6 +11,7 @@ notifikasi) yang setiap datanya ditandai modulnya.
 
 - **Registry di kode** (`registry.py`): `Module` (slug + nama) dan status `available` /
   `coming_soon`. Modul baru = rilis (kode di backend dan app), bukan pengaturan.
+  `path` adalah bagiannya di web: `snailog.com/<path>/@handle`.
 - **Identitas app**: tiap app mengirim header **`X-Snailog-App: <slug modul>`**
   (`apps/modules/clients.py`, diizinkan di CORS). Dipakai untuk kotak masuk dan perangkat push
   app itu (lihat Notifikasi). Tanpa header: klien umum (semua modul).

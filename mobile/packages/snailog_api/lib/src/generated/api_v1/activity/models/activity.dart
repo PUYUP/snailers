@@ -2,6 +2,7 @@
 
 import 'activity_type_enum.dart';
 import 'author.dart';
+import 'drawer_item.dart';
 import 'feed_item.dart';
 import 'module_enum.dart';
 
@@ -14,6 +15,7 @@ class Activity {
     /// * `published` - Published
     /// * `went_live` - Went Live
     /// * `finished_live` - Finished Live
+    /// * `showed` - Showed
     required this.type,
 
     /// * `journaling` - Journaling
@@ -27,6 +29,9 @@ class Activity {
     required this.actor,
     required this.occurredAt,
     required this.creation,
+
+    /// `showed`: what's new in their drawer, as far as I may see it.
+    required this.shown,
     required this.liveSessionId,
 
     /// The session is still going.
@@ -60,6 +65,9 @@ class Activity {
       actor: Author.fromJson(json["actor"] as Map<String, Object?>),
       occurredAt: DateTime.parse(json["occurred_at"] as String).toUtc(),
       creation: FeedItem.fromJson(json["creation"] as Map<String, Object?>),
+      shown: (json["shown"] as List<Object?>)
+          .map((item) => DrawerItem.fromJson(item as Map<String, Object?>))
+          .toList(),
       liveSessionId: json["live_session_id"] as String?,
       isLive: json["is_live"] as bool,
       liveStatus: json["live_status"] as String,
@@ -77,6 +85,7 @@ class Activity {
   /// * `published` - Published
   /// * `went_live` - Went Live
   /// * `finished_live` - Finished Live
+  /// * `showed` - Showed
   final ActivityTypeEnum type;
 
   /// * `journaling` - Journaling
@@ -92,6 +101,9 @@ class Activity {
   final DateTime occurredAt;
 
   final FeedItem creation;
+
+  /// `showed`: what's new in their drawer, as far as I may see it.
+  final List<DrawerItem> shown;
 
   final String? liveSessionId;
 
@@ -114,6 +126,7 @@ class Activity {
     "actor",
     "occurred_at",
     "creation",
+    "shown",
     "live_session_id",
     "is_live",
     "live_status",
@@ -132,6 +145,7 @@ class Activity {
     "actor": this.actor.toJson(),
     "occurred_at": this.occurredAt.toUtc().toIso8601String(),
     "creation": this.creation.toJson(),
+    "shown": this.shown.map((item) => item.toJson()).toList(),
     "live_session_id": this.liveSessionId,
     "is_live": this.isLive,
     "live_status": this.liveStatus,

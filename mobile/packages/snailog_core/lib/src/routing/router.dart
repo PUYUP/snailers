@@ -14,6 +14,8 @@ import '../features/collection/presentation/item_form_page.dart';
 import '../features/collection/presentation/labels.dart';
 import '../features/collection/presentation/tabs.dart';
 import '../features/collection/presentation/use_material_page.dart';
+import '../features/drawer/drawer_item_page.dart';
+import '../features/drawer/drawer_pick_page.dart';
 import '../features/feed/presentation/author_page.dart';
 import '../features/home/app_home_page.dart';
 import '../features/live/presentation/creation_page.dart';
@@ -73,7 +75,16 @@ abstract final class Routes {
   /// What makes the phone ring.
   static const notificationSettings = '/notifications/settings';
   static String feedItem(String id) => '/feed/items/$id';
-  static String author(String handle) => '/authors/$handle';
+
+  /// A maker's page; [drawer]: at the materials and tools they show.
+  static String author(String handle, {bool drawer = false}) =>
+      '/authors/$handle${drawer ? '?show=drawer' : ''}';
+
+  /// One of those, as everyone sees it.
+  static String drawerItem(String id) => '/drawer/items/$id';
+
+  /// Which of mine are in my drawer.
+  static const drawerPick = '/drawer/pick';
 
   /// The short video of a finished one.
   static String liveVideo(String id) => '/live/sessions/$id/video';
@@ -174,7 +185,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/authors/:handle',
-        builder: (_, state) => AuthorPage(handle: state.pathParameters['handle']!),
+        builder: (_, state) => AuthorPage(
+          handle: state.pathParameters['handle']!,
+          drawer: state.uri.queryParameters['show'] == 'drawer',
+        ),
+      ),
+      GoRoute(path: Routes.drawerPick, builder: (_, _) => const DrawerPickPage()),
+      GoRoute(
+        path: '/drawer/items/:id',
+        builder: (_, state) => DrawerItemPage(itemId: state.pathParameters['id']!),
       ),
       // `new/…` before `:id`, so "new" isn't taken for an id.
       GoRoute(

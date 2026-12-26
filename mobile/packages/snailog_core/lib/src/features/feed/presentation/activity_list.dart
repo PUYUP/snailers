@@ -8,6 +8,7 @@ import '../../../ui/responsive.dart';
 import '../../collection/application/collection_providers.dart' show Paged;
 import '../../collection/presentation/collection_widgets.dart';
 import '../../live/presentation/live_tab.dart' show duration;
+import '../../drawer/drawer_news.dart';
 import '../application/feed_providers.dart';
 import 'feed_card.dart';
 
@@ -139,6 +140,10 @@ class ActivityList extends ConsumerWidget {
           key: ValueKey(activity.id),
           activity: activity,
         ),
+        ActivityTypeEnumKnown(value: ActivityTypeEnumValue.showed) =>
+          activity.shown.isEmpty
+              ? null
+              : DrawerNews(key: ValueKey(activity.id), activity: activity),
         ActivityTypeEnumUnknown() => null,
       },
     );

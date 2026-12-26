@@ -111,6 +111,18 @@ Usage                bahan (item/part, qty) dipakai di karya; UsageReversal memb
 - Di karya yang dibagikan, **bahan yang privat disembunyikan** dan hanya dihitung
   ("and 2 private materials"), karena bisa saja berisi hal yang tak ingin ditunjukkan.
 
+### Drawer
+
+Bahan dan alat yang `public` ada di **drawer** pemiliknya (tab di halaman author, `feed-and-live.md`).
+
+- `Item.shown_at`: kapan masuk drawer (urutannya); `favorite` 1–4: saku favorit; `wished_from`:
+  item orang lain yang membuatku menaruhnya di wishlist.
+- `POST items/drawer/` (`add`, `remove`, `favorites`) mengatur banyak item sekaligus
+  (`services.arrange_drawer`). App: strip di Materials dan Tools → `/drawer/pick`.
+- Yang baru ditunjukkan jadi satu aktivitas `showed` per 24 jam, bukan satu per item.
+- Orang lain melihat foto, nama, catatan, hashtag, berapa kali dipakai dan karya publik yang
+  memakainya. Tidak pernah harga, toko, atau sisa stok.
+
 ## Hapus akun
 
 `POST /api/v1/users/me/delete/` dengan password: menghapus seluruh koleksi, termasuk

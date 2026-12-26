@@ -5,6 +5,9 @@ import 'kind_enum.dart';
 /// A material or tool the creation was made with (shared ones only).
 class FeedMaterial {
   const FeedMaterial({
+    /// To open it in the maker's drawer; null if it isn't public.
+    required this.itemId,
+
     /// This use of it, as in the item's history.
     required this.usageId,
     required this.name,
@@ -27,6 +30,9 @@ class FeedMaterial {
   });
 
   factory FeedMaterial.fromJson(Map<String, Object?> json) {
+    if (!json.containsKey("item_id")) {
+      throw ArgumentError("Missing required property: item_id");
+    }
     if (!json.containsKey("part_name")) {
       throw ArgumentError("Missing required property: part_name");
     }
@@ -40,6 +46,7 @@ class FeedMaterial {
       throw ArgumentError("Missing required property: share_url");
     }
     return FeedMaterial(
+      itemId: json["item_id"] as String?,
       usageId: json["usage_id"] as String,
       name: json["name"] as String,
       kind: KindEnum.fromJson(json["kind"]),
@@ -53,6 +60,9 @@ class FeedMaterial {
       },
     );
   }
+
+  /// To open it in the maker's drawer; null if it isn't public.
+  final String? itemId;
 
   /// This use of it, as in the item's history.
   final String usageId;
@@ -76,6 +86,7 @@ class FeedMaterial {
   final String? shareUrl;
 
   static const _knownKeys = <String>{
+    "item_id",
     "usage_id",
     "name",
     "kind",
@@ -90,6 +101,7 @@ class FeedMaterial {
   Map<String, Object?> toJson() => {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
+    "item_id": this.itemId,
     "usage_id": this.usageId,
     "name": this.name,
     "kind": this.kind.toJson(),

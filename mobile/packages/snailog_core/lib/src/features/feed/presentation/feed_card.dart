@@ -602,31 +602,11 @@ class FeedItemMenu extends ConsumerWidget {
             await showModalBottomSheet<void>(
               context: context,
               isScrollControlled: true,
-              builder: (_) => ReportSheet(item: item),
+              builder: (_) =>
+                  ReportSheet(send: (reason, note) => actions.report(item, reason, note)),
             );
           case 'block' when handle != null:
-            final confirmed = await showDialog<bool>(
-              context: context,
-              builder: (context) => AlertDialog(
-                title: Text('Block @$handle?'),
-                content: const Text(
-                  'You won’t see each other’s creations. You can unblock them later.',
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(context, false),
-                    child: const Text('Cancel'),
-                  ),
-                  TextButton(
-                    onPressed: () => Navigator.pop(context, true),
-                    child: const Text('Block'),
-                  ),
-                ],
-              ),
-            );
-            if (confirmed == true && context.mounted) {
-              await runAction(context, () => actions.block(handle));
-            }
+            await confirmBlock(context, ref, handle);
         }
       },
       itemBuilder: (_) => [
@@ -638,10 +618,31 @@ class FeedItemMenu extends ConsumerWidget {
   }
 }
 
-class ReportSheet extends ConsumerStatefulWidget {
-  const ReportSheet({required this.item, super.key});
+/// Asks first; whether they're blocked now.
+Future<bool> confirmBlock(BuildContext context, WidgetRef ref, String handle) async {
+  final actions = ref.read(feedActionsProvider);
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text('Block @$handle?'),
+      content: const Text(
+        'You won’t see each other’s creations or drawers. You can unblock them later.',
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Block')),
+      ],
+    ),
+  );
+  if (confirmed != true || !context.mounted) return false;
+  return runAction(context, () => actions.block(handle));
+}
 
-  final FeedItem item;
+/// Why something shouldn't be here. Closes with true once it's sent.
+class ReportSheet extends ConsumerStatefulWidget {
+  const ReportSheet({required this.send, super.key});
+
+  final Future<void> Function(ReportReasonEnum reason, String note) send;
 
   @override
   ConsumerState<ReportSheet> createState() => _ReportSheetState();
@@ -670,14 +671,11 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
     final reason = _reason;
     if (reason == null || _busy) return;
     setState(() => _busy = true);
-    final ok = await runAction(
-      context,
-      () => ref.read(feedActionsProvider).report(widget.item, reason, _note.text.trim()),
-    );
+    final ok = await runAction(context, () => widget.send(reason, _note.text.trim()));
     if (!mounted) return;
     setState(() => _busy = false);
     if (ok) {
-      Navigator.pop(context);
+      Navigator.pop(context, true);
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('Thanks. Moderators will take a look.')));
     }

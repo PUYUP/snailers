@@ -207,6 +207,10 @@ void main() {
     var following = false;
     when(() => api.feedAuthorsRetrieve(handle: 'ana')).thenAnswer(
       (_) async => AuthorProfile.fromJson({
+        'drawer': 0,
+        'drawer_tags': <Object>[],
+        'favorites': <Object>[],
+        'web_url': null,
         'handle': 'ana',
         'name': 'Ana',
         'avatar': null,
@@ -220,6 +224,10 @@ void main() {
     when(() => api.feedAuthorsFollowCreate(handle: 'ana')).thenAnswer((_) async {
       following = true;
       return AuthorProfile.fromJson({
+        'drawer': 0,
+        'drawer_tags': <Object>[],
+        'favorites': <Object>[],
+        'web_url': null,
         'handle': 'ana',
         'name': 'Ana',
         'avatar': null,

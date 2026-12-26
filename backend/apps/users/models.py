@@ -39,6 +39,7 @@ RESERVED_HANDLES = frozenset(
     {
         "admin",
         "api",
+        "blocked",
         "feed",
         "help",
         "live",
@@ -47,6 +48,7 @@ RESERVED_HANDLES = frozenset(
         "settings",
         "snailog",
         "snailstamp",
+        "suggested",
         "support",
     }
 )
@@ -62,6 +64,8 @@ class Profile(models.Model):
     handle = models.CharField(max_length=30, unique=True, null=True, blank=True)
     bio = models.CharField(max_length=160, blank=True)
     avatar = models.ImageField(upload_to="avatars/", blank=True)
+    # The hobbies (module slugs) whose page is on the web, for anyone with its link.
+    web_pages = models.JSONField(default=list, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self) -> str:

@@ -131,7 +131,14 @@ void main() {
           statsApiProvider.overrideWithValue(api),
           sharePictureProvider.overrideWithValue((png, _) async => shared.add(png)),
           myProfileProvider.overrideWith(
-            (ref) async => const Profile(handle: 'ana', name: 'Ana', bio: '', avatar: null),
+            (ref) async => const Profile(
+              handle: 'ana',
+              name: 'Ana',
+              bio: '',
+              avatar: null,
+              webPage: false,
+              webUrl: null,
+            ),
           ),
         ],
         child: MaterialApp(theme: AppTheme.light(), home: const StatsPage()),

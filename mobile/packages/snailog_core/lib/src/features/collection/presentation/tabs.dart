@@ -8,6 +8,7 @@ import 'gear_intro.dart';
 import 'items_tab.dart';
 import 'labels.dart';
 import 'running_low.dart';
+import '../../drawer/drawer_view.dart' show DrawerStrip;
 import '../../modules/presentation/module_scope.dart';
 
 /// The materials, or the tools: each its own part of the app.
@@ -29,7 +30,10 @@ class GearTab extends StatelessWidget {
           'Owned',
           ItemQuery(kind: kind, status: StatusEnum.active),
           emptyTitle: 'Nothing here yet',
-          above: tools ? null : const RunningLow(),
+          above: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [const DrawerStrip(), if (!tools) const RunningLow()],
+          ),
           empty: hobby == null
               ? null
               : GearIntro(

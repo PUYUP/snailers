@@ -21,6 +21,7 @@ from rest_framework.response import Response
 from apps.collection import queries, services
 from apps.collection.api.v1.serializers import (
     AdjustmentSerializer,
+    DrawerSerializer,
     ItemCountSerializer,
     ItemCreateSerializer,
     ItemDetailSerializer,
@@ -203,6 +204,17 @@ class ItemViewSet(
     @action(detail=False, methods=["get"], pagination_class=None)
     def count(self, request: Request) -> Response:
         return Response({"count": self.filter_queryset(self.get_queryset()).count()})
+
+    @extend_schema(
+        summary="Choose what's in my drawer, for everyone to see",
+        filters=False,
+        request=DrawerSerializer,
+        responses={204: None},
+    )
+    @action(detail=False, methods=["post"], pagination_class=None)
+    def drawer(self, request: Request) -> Response:
+        services.arrange_drawer(_me(request), **_validated(DrawerSerializer, request))
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     def _detail(self, item: Item, status_code: int = status.HTTP_200_OK) -> Response:
         item = (

@@ -1,13 +1,18 @@
 from collections import Counter
+from collections.abc import Iterable
 from typing import Any
 
+from django.db.models import QuerySet
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.collection.models import Item, ItemPhoto, Usage
-from apps.collection.sharing import is_shared, share_url
+from apps.collection.sharing import in_drawer, is_shared, share_url
 from apps.core.media import signed_url
+from apps.feed import queries
 from apps.feed.models import Report, Sticker
+from apps.feed.web import page_url
+from apps.modules.clients import hobby_of
 from apps.modules.registry import Module
 from apps.users.models import Profile, User
 
@@ -40,12 +45,68 @@ class AuthorSerializer(serializers.Serializer[Any]):
         return signed_url(profile.avatar, self.context.get("request")) if profile else None
 
 
+def cover_of(item: Item, request: Any) -> str | None:
+    photo = next(iter(item.photos.all()), None)
+    return signed_url(photo.thumbnail or photo.image, request) if photo else None
+
+
+class DrawerItemSerializer(serializers.Serializer[Any]):
+    """A material or tool its owner shows. Never what it cost, where it's from or how
+    many are left."""
+
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    kind = serializers.ChoiceField(Item.Kind.choices)
+    sensitive = serializers.BooleanField(help_text="Blur until the viewer chooses to see it.")
+    thumbnail = serializers.SerializerMethodField(help_text="Its cover, signed; or null.")
+
+    @extend_schema_field(serializers.URLField(allow_null=True))
+    def get_thumbnail(self, item: Item) -> str | None:
+        return cover_of(item, self.context.get("request"))
+
+
+class DrawerTagSerializer(serializers.Serializer[Any]):
+    name = serializers.CharField()
+    count = serializers.IntegerField()
+
+
 class AuthorProfileSerializer(AuthorSerializer):
     bio = serializers.SerializerMethodField()
     creations = serializers.IntegerField(help_text="Public creations.")
     follower_count = serializers.IntegerField()
     following_count = serializers.IntegerField()
     is_following = serializers.BooleanField(help_text="I follow them.")
+    drawer = serializers.SerializerMethodField(help_text="Materials and tools they show.")
+    drawer_tags = serializers.SerializerMethodField(help_text="Hashtags on those, most first.")
+    favorites = serializers.SerializerMethodField(help_text="Of those, in the maker's order.")
+
+    web_url = serializers.SerializerMethodField(
+        help_text="Their page on the web in this app's hobby; null unless they turned it on."
+    )
+
+    @extend_schema_field(serializers.URLField(allow_null=True))
+    def get_web_url(self, user: User) -> str | None:
+        profile = profile_of(user)
+        request = self.context.get("request")
+        hobby = hobby_of(request)
+        if profile is None or hobby not in profile.web_pages:
+            return None
+        return page_url(profile, hobby, request)
+
+    def _drawer(self, user: User) -> QuerySet[Item]:
+        return queries.drawer(self.context["request"].user, user)
+
+    def get_drawer(self, user: User) -> int:
+        return self._drawer(user).count()
+
+    @extend_schema_field(DrawerTagSerializer(many=True))
+    def get_drawer_tags(self, user: User) -> list[dict[str, Any]]:
+        return queries.drawer_tags(self.context["request"].user, user)
+
+    @extend_schema_field(DrawerItemSerializer(many=True))
+    def get_favorites(self, user: User) -> list[dict[str, Any]]:
+        items = self._drawer(user).filter(favorite__isnull=False).order_by("favorite")
+        return list(DrawerItemSerializer(items, many=True, context=self.context).data)
 
     def get_bio(self, user: User) -> str:
         profile = profile_of(user)
@@ -68,6 +129,18 @@ class SuggestedAuthorSerializer(AuthorSerializer):
         return self.context["taste"].get(user.pk, [])
 
 
+def photos_of(photos: Iterable[ItemPhoto], request: Any) -> list[dict[str, Any]]:
+    return [
+        {
+            "image": signed_url(photo.image, request),
+            "thumbnail": signed_url(photo.thumbnail or photo.image, request),
+            "aspect_ratio": photo.aspect_ratio,
+            "caption": photo.caption,
+        }
+        for photo in photos
+    ]
+
+
 class FeedPhotoSerializer(serializers.Serializer[Any]):
     image = serializers.URLField(help_text="Signed.")
     thumbnail = serializers.URLField()
@@ -75,9 +148,56 @@ class FeedPhotoSerializer(serializers.Serializer[Any]):
     caption = serializers.CharField(help_text="The maker's words, or empty.")
 
 
+class SeenOnSerializer(serializers.Serializer[Any]):
+    """A creation something was used in."""
+
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    sensitive = serializers.BooleanField()
+    thumbnail = serializers.SerializerMethodField()
+
+    @extend_schema_field(serializers.URLField(allow_null=True))
+    def get_thumbnail(self, item: Item) -> str | None:
+        return cover_of(item, self.context.get("request"))
+
+
+class DrawerItemDetailSerializer(DrawerItemSerializer):
+    description = serializers.CharField()
+    tags = serializers.SerializerMethodField()
+    author = AuthorSerializer(source="owner")
+    photos = serializers.SerializerMethodField(help_text="Cover first.")
+    times_used = serializers.IntegerField(help_text="In creations, private ones counted too.")
+    seen_on = serializers.SerializerMethodField(help_text="Public creations made with it.")
+    wished = serializers.BooleanField(help_text="On my wishlist, or mine since.")
+    mine = serializers.SerializerMethodField()
+    share_url = serializers.SerializerMethodField()
+
+    def get_tags(self, item: Item) -> list[str]:
+        return sorted(tag.name for tag in item.tags.all())
+
+    @extend_schema_field(FeedPhotoSerializer(many=True))
+    def get_photos(self, item: Item) -> list[dict[str, Any]]:
+        return photos_of(item.photos.all(), self.context.get("request"))
+
+    @extend_schema_field(SeenOnSerializer(many=True))
+    def get_seen_on(self, item: Item) -> list[dict[str, Any]]:
+        pages = queries.seen_on(self.context["request"].user, item)
+        return list(SeenOnSerializer(pages, many=True, context=self.context).data)
+
+    def get_mine(self, item: Item) -> bool:
+        return bool(item.owner_id == self.context["request"].user.pk)
+
+    @extend_schema_field(serializers.URLField(allow_null=True))
+    def get_share_url(self, item: Item) -> str | None:
+        return share_url(item, self.context.get("request"))
+
+
 class FeedMaterialSerializer(serializers.Serializer[Any]):
     """A material or tool the creation was made with (shared ones only)."""
 
+    item_id = serializers.UUIDField(
+        allow_null=True, help_text="To open it in the maker's drawer; null if it isn't public."
+    )
     usage_id = serializers.UUIDField(help_text="This use of it, as in the item's history.")
     name = serializers.CharField()
     kind = serializers.ChoiceField(Item.Kind.choices)
@@ -162,15 +282,7 @@ class FeedItemSerializer(_StickersMixin):
         # A creation made live can have hundreds.
         if not self._opened():
             photos = photos[:PHOTOS_IN_LISTS]
-        return [
-            {
-                "image": signed_url(photo.image, self._request()),
-                "thumbnail": signed_url(photo.thumbnail or photo.image, self._request()),
-                "aspect_ratio": photo.aspect_ratio,
-                "caption": photo.caption,
-            }
-            for photo in photos
-        ]
+        return photos_of(photos, self._request())
 
     def _usages(self, item: Item) -> list[Usage]:
         return getattr(item, "active_usages", [])
@@ -182,6 +294,7 @@ class FeedItemSerializer(_StickersMixin):
         return [
             {
                 "usage_id": u.pk,
+                "item_id": u.material.pk if in_drawer(u.material) else None,
                 "name": u.material.name,
                 "kind": u.material.kind,
                 "part_name": (u.part.name or None) if u.part else None,

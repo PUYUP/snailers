@@ -182,6 +182,7 @@ class FeedActions {
     await _ref.read(snailogApiProvider).users.usersMeProfilePartialUpdate(body: changes);
     _ref
       ..invalidate(myProfileProvider)
+      ..invalidate(authorProvider)
       ..invalidate(feedProvider)
       ..invalidate(activityProvider);
   }

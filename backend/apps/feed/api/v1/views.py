@@ -12,6 +12,7 @@ from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.request import Request
 from rest_framework.response import Response
 
+from apps.collection import services as collection
 from apps.collection.models import Item
 from apps.collection.services import normalize_tag
 from apps.core.api.pagination import CursorPagination
@@ -19,6 +20,8 @@ from apps.feed import queries, services
 from apps.feed.api.v1.serializers import (
     AuthorProfileSerializer,
     AuthorSerializer,
+    DrawerItemDetailSerializer,
+    DrawerItemSerializer,
     FeedItemSerializer,
     ReactionsSerializer,
     ReportSerializer,
@@ -33,8 +36,24 @@ def _me(request: Request) -> User:
     return cast(User, request.user)
 
 
+def _report(request: Request, item: Item) -> Response:
+    serializer = ReportSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    me = _me(request)
+    if item.owner_id == me.pk:
+        raise ValidationError("You can't report what's yours.")
+    with transaction.atomic():
+        Report.objects.create(user=me, item=item, **serializer.validated_data)
+        Hide.objects.get_or_create(user=me, item=item)
+    return Response(status=status.HTTP_204_NO_CONTENT)
+
+
 class FeedPagination(CursorPagination):
     ordering = "-published_at"
+
+
+class DrawerPagination(CursorPagination):
+    ordering = ("-shown_at", "-id")  # type: ignore[assignment]  # many shown at once
 
 
 class CollectedPagination(CursorPagination):
@@ -145,15 +164,80 @@ class FeedViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
     )
     @action(detail=True, methods=["post"])
     def report(self, request: Request, pk: str) -> Response:
-        serializer = ReportSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        item, me = self.get_object(), _me(request)
-        if item.owner_id == me.pk:
-            raise ValidationError("You can't report your own creation.")
-        with transaction.atomic():
-            Report.objects.create(user=me, item=item, **serializer.validated_data)
-            Hide.objects.get_or_create(user=me, item=item)
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        return _report(request, self.get_object())
+
+
+@extend_schema(tags=["feed"])
+@extend_schema_view(
+    list=extend_schema(
+        summary="A maker's drawer: the materials and tools they show, newest there first",
+        parameters=[
+            OpenApiParameter("author", str, required=True, description="Whose (@handle)."),
+            OpenApiParameter("tag", str, description="Only with this hashtag."),
+        ],
+        responses=DrawerItemSerializer(many=True),
+    ),
+    retrieve=extend_schema(
+        summary="One of them, and the creations it's seen on",
+        responses=DrawerItemDetailSerializer,
+    ),
+)
+class DrawerViewSet(
+    mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet[Item]
+):
+    queryset = Item.objects.none()  # for schema generation; see get_queryset
+    serializer_class = DrawerItemSerializer
+    pagination_class = DrawerPagination
+    filter_backends = ()
+
+    def get_queryset(self) -> QuerySet[Item]:
+        me, params = _me(self.request), self.request.query_params
+        if self.action == "list":
+            handle = params.get("author", "").lstrip("@").lower()
+            owner = get_object_or_404(User, is_active=True, profile__handle=handle)
+            items = queries.drawer(me, owner)
+            if tag := params.get("tag"):
+                items = items.filter(tags__name=normalize_tag(tag))
+            return items
+        return (
+            queries.reachable_gear(me)
+            .select_related("owner", "owner__profile")
+            .prefetch_related("photos", "tags")  # type: ignore[misc]
+            .annotate(
+                times_used=Count("used_in", filter=Q(used_in__reversal__isnull=True)),
+                wished=Exists(
+                    Item.objects.filter(
+                        owner=me, wished_from=OuterRef("pk"), archived_at__isnull=True
+                    )
+                ),
+            )
+        )
+
+    def get_serializer_class(self) -> type:
+        return DrawerItemSerializer if self.action == "list" else DrawerItemDetailSerializer
+
+    @extend_schema(
+        summary="Put it on my wishlist (POST) or take it off (DELETE)",
+        request=None,
+        responses=DrawerItemDetailSerializer,
+    )
+    @action(detail=True, methods=["post", "delete"])
+    def wish(self, request: Request, pk: str) -> Response:
+        me, item = _me(request), self.get_object()
+        if request.method == "POST":
+            collection.wish_for(me, item)
+        else:
+            collection.unwish(me, item)
+        return Response(self.get_serializer(self.get_object()).data)
+
+    @extend_schema(
+        summary="Report to moderators (also hides it for me)",
+        request=ReportSerializer,
+        responses={204: None},
+    )
+    @action(detail=True, methods=["post"])
+    def report(self, request: Request, pk: str) -> Response:
+        return _report(request, self.get_object())
 
 
 @extend_schema(tags=["feed"])
@@ -163,6 +247,7 @@ class AuthorViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet[User]):
     serializer_class = AuthorProfileSerializer
     lookup_field = "profile__handle"
     lookup_url_kwarg = "handle"
+    lookup_value_regex = "[^/]+"  # a handle can have dots
     pagination_class = None
 
     def get_queryset(self) -> QuerySet[User]:

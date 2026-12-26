@@ -28,11 +28,17 @@ KEEP YOUR PAGES
 • Dress a page in a washi pack: café, botanical, night sky and more
 • Keep it private, share it by link, or show everyone
 
-KNOW WHAT'S IN YOUR DRAWER
+KNOW WHAT YOU HAVE LEFT
 • Materials and tools with photos, amounts, prices and shops
 • See what is running low, and about how long it will last
 • A wishlist for the next haul
 • The history of every sheet, roll and pen: which pages it ended up on
+
+SHOW OFF YOUR PENS
+• Pick what others see in your drawer, with four favorites on top
+• Look through other makers' drawers and see the pages each thing ended up on
+• "I want one too" puts it on your wishlist
+• One link to your page for your bio, off until you turn it on
 
 MAKE IT LIVE
 • Go live while you work: photos and notes land on a timeline as you go
