@@ -31,6 +31,9 @@ abstract final class AppConfig {
   /// `GOOGLE_CLIENT_ID`. Empty: the button isn't there.
   static const googleClientId = String.fromEnvironment('GOOGLE_CLIENT_ID');
 
+  /// Where errors are reported (Sentry). Empty: nowhere.
+  static const sentryDsn = String.fromEnvironment('SENTRY_DSN');
+
   // Buying snailog PRO (RevenueCat, the public key of each app). Empty: it can't be bought.
   static const revenueCatAndroidKey = String.fromEnvironment('REVENUECAT_ANDROID_KEY');
   static const revenueCatIosKey = String.fromEnvironment('REVENUECAT_IOS_KEY');

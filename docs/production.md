@@ -15,7 +15,7 @@ Image: `backend/Dockerfile` (multi-stage, non-root, gunicorn gthread, static via
 | Probes | `/healthz` (liveness), `/readyz` (DB + cache); dijawab sebelum validasi `ALLOWED_HOSTS` dan redirect HTTPS | — |
 | Async | Celery (acks_late, prefetch 1); email production selalu lewat Celery dengan retry | Jalankan service `worker` (+ `beat` bila ada jadwal) |
 | Keamanan | HSTS, SSL redirect, secure cookies, admin di `DJANGO_ADMIN_URL` | TLS di load balancer yang meneruskan `X-Forwarded-Proto` |
-| Observability | Log JSON satu baris per event, Sentry (`SENTRY_DSN`) | Agregator log; atur sample rate tracing |
+| Observability | Log JSON satu baris per event, Sentry: server (`SENTRY_DSN` di `.env`) dan app (`SENTRY_DSN` di `env/prod.json`, `core/error_reports.dart`; tanpa nama, email, isi atau gambar layar) | Agregator log; atur sample rate tracing |
 | Rate limit | DRF throttle (anon/user, di Redis) + rate limit allauth | Sesuaikan `THROTTLE_*` |
 | Media upload | Foto langsung dari HP ke storage, tanpa metadata, nama acak, hanya lewat URL bertanda tangan; S3-compatible via `MEDIA_S3_*` | Buat bucket **privat** di R2 + kunci akses, CORS dan lifecycle ([deployment.md](deployment.md#photos-cloudflare-r2)), isi `MEDIA_S3_*` |
 | Berbagi | Halaman `/s/<id>/` untuk item unlisted/public | Set `PUBLIC_BASE_URL` bila domain publik beda dari API |

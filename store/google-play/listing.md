@@ -127,12 +127,13 @@ Semua baris di bawah: **collected**, bukan shared, tidak ephemeral.
 | Photos | Optional | App functionality |
 | Other user-generated content (cerita, catatan, tag) | Optional | App functionality |
 | App interactions (follow, like, stiker) | Optional | App functionality |
+| Crash logs, Diagnostics (Sentry) | Optional | Analytics |
 | Device or other IDs (token notifikasi Firebase) | Optional | App functionality |
 
-Tidak dicentang: lokasi, kontak, pesan, kalender, riwayat web, kesehatan, video, crash log. Suara
+Tidak dicentang: lokasi, kontak, pesan, kalender, riwayat web, kesehatan, video. Suara
 diubah menjadi teks oleh layanan suara ponsel; server kita tidak pernah menerimanya.
 
-"Shared: No" berlaku karena Cloudflare, Resend dan Firebase bekerja untuk kita (service provider),
+"Shared: No" berlaku karena Cloudflare, Resend, Firebase, RevenueCat dan Sentry bekerja untuk kita (service provider),
 dan karya publik dibagikan oleh pengguna sendiri.
 
 ## Urutan di Play Console

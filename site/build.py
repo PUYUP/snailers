@@ -64,6 +64,7 @@ def main() -> None:
         "support_email": EMAIL,
         "operator": OPERATOR,
         "play_url": PLAY_URL,
+        "pro_on_sale": True,  # what the privacy page and the terms say about it
         "updated": date_format(UPDATED, "j F Y"),
         "year": UPDATED.year,
     }
