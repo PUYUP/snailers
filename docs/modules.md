@@ -144,7 +144,8 @@ Satu kotak masuk per orang: **home** menampilkan semuanya, **tiap modul** hanya 
 
 **Menyalakan push:**
 1. Firebase console: satu project, lalu tambahkan app Android dan iOS untuk tiap app hobi
-   (`com.snailog.journal`, `com.snailog.catch`, ...).
+   (`com.snailog.journal`, `com.snailog.catch`, ...). Project-nya `snailog-app`; app journal sudah
+   terdaftar (`firebase apps:sdkconfig ANDROID --project snailog-app` menampilkan nilainya).
 2. Backend: Project settings › Service accounts › *Generate new private key*; isi
    `FCM_SERVICE_ACCOUNT_JSON` dengan isi file JSON itu (satu nilai env).
 3. Tiap app: isi `mobile/apps/<hobi>/env/<env>.json`: `FIREBASE_PROJECT_ID`, `FIREBASE_MESSAGING_SENDER_ID`,
