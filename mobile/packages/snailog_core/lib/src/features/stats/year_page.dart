@@ -12,6 +12,7 @@ import '../../theme/palette.dart';
 import '../../ui/responsive.dart';
 import '../../ui/snail.dart';
 import '../../ui/washi.dart';
+import '../book/book_choice.dart' show monthNames;
 import '../collection/application/collection_providers.dart';
 import '../collection/presentation/collection_widgets.dart';
 import '../collection/presentation/item_steps.dart' show itemBar;
@@ -531,11 +532,6 @@ class _Months extends StatelessWidget {
   final List<(int, int)> months;
   final Stats stats;
 
-  static const _names = [
-    'January', 'February', 'March', 'April', 'May', 'June', //
-    'July', 'August', 'September', 'October', 'November', 'December',
-  ];
-
   @override
   Widget build(BuildContext context) {
     final counts = {for (final (month, count) in months) month: count};
@@ -545,7 +541,7 @@ class _Months extends StatelessWidget {
       children: [
         _written('My busiest month was'),
         const SizedBox(height: 4),
-        _large(_names[best.$1 - 1], size: 62),
+        _large(monthNames[best.$1 - 1], size: 62),
         Text('${best.$2} ${best.$2 == 1 ? 'creation' : 'creations'}'),
         const SizedBox(height: 26),
         SizedBox(
@@ -570,7 +566,7 @@ class _Months extends StatelessWidget {
                       ),
                       const SizedBox(height: 5),
                       Text(
-                        _names[month - 1][0],
+                        monthNames[month - 1][0],
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: month == best.$1 ? FontWeight.w800 : FontWeight.w500,

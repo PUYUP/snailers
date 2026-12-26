@@ -12,6 +12,7 @@ import '../../theme/palette.dart';
 import '../../ui/responsive.dart';
 import '../../ui/snail.dart';
 import '../../ui/washi.dart';
+import '../book/book_page.dart' show BookBanner;
 import '../collection/presentation/collection_widgets.dart';
 import '../collection/presentation/item_steps.dart' show itemBar;
 import '../collection/presentation/labels.dart';
@@ -266,6 +267,7 @@ class _Sheets extends ConsumerWidget {
               if (stats.activeDays > 0) _Calendar(stats: stats),
               if (stats.tags.isNotEmpty) _Tags(tags: stats.tags),
               if (stats.waitingCount > 0) _Waiting(stats: stats),
+              if (stats.creations > 0) const BookBanner(padding: EdgeInsets.zero),
               FilledButton.icon(
                 onPressed: onShare,
                 icon: const Icon(Icons.ios_share_rounded),

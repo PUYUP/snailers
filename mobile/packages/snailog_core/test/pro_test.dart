@@ -214,6 +214,7 @@ void main() {
     testWidgets('nothing to restore', (tester) async {
       await pump(tester, Routes.pro, known: pro());
       when(api.proRefreshCreate).thenAnswer((_) async => pro());
+      await tester.scrollUntilVisible(find.text('Restore purchase'), 300);
       await tester.tap(find.text('Restore purchase'));
       await tester.pump();
       await tester.pump(const Duration(seconds: 7));

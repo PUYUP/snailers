@@ -9,8 +9,13 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.modules.filters import MODULE_PARAMETER, module_of
-from apps.stats import queries
-from apps.stats.api.v1.serializers import StatsQuerySerializer, StatsSerializer
+from apps.stats import book, queries
+from apps.stats.api.v1.serializers import (
+    BookCreationSerializer,
+    BookQuerySerializer,
+    StatsQuerySerializer,
+    StatsSerializer,
+)
 from apps.users.models import User
 
 
@@ -33,3 +38,25 @@ class StatsView(APIView):
             dt.timezone(dt.timedelta(minutes=asked["utc_offset"])),
         )
         return Response(StatsSerializer(data, context={"request": request}).data)
+
+
+class BookView(APIView):
+    @extend_schema(
+        tags=["stats"],
+        summary="What a journal book is made of: my creations finished in these days",
+        parameters=[MODULE_PARAMETER, BookQuerySerializer],
+        responses=BookCreationSerializer(many=True),
+    )
+    def get(self, request: Request) -> Response:
+        query = BookQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        asked = query.validated_data
+        found = book.creations(
+            cast(User, request.user),
+            module_of(request),
+            asked["start"],
+            asked["end"],
+            dt.timezone(dt.timedelta(minutes=asked["utc_offset"])),
+        )
+        context = {"request": request}
+        return Response(BookCreationSerializer(found, many=True, context=context).data)

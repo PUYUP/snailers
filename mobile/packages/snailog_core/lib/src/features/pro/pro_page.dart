@@ -12,6 +12,7 @@ import '../../ui/legal.dart';
 import '../../ui/responsive.dart';
 import '../../ui/snail.dart';
 import '../../ui/washi.dart';
+import '../book/book_sample.dart';
 import '../collection/presentation/item_steps.dart' show itemBar;
 import '../live/application/live_providers.dart' show liveActionsProvider;
 import '../profile/presentation/color_preview.dart' show WashiRoll;
@@ -524,6 +525,16 @@ class _Adds extends StatelessWidget {
         ),
       ),
       _Sheet(
+        tape: const Color(0xFFF5B63F),
+        pattern: WashiPattern.stripes,
+        title: 'Your journal, printed',
+        words:
+            'A month or a year as a book: a PDF in A5 for the printer or a gift. Looking inside '
+            'is free.',
+        child: const ExcludeSemantics(child: BookSample()),
+      ),
+      _Sheet(
+        right: true,
         tape: const Color(0xFFA7C98B),
         pattern: WashiPattern.gingham,
         title: 'Every share look',

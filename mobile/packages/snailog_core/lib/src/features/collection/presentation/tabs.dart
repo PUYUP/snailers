@@ -8,6 +8,7 @@ import 'gear_intro.dart';
 import 'items_tab.dart';
 import 'labels.dart';
 import 'running_low.dart';
+import '../../book/book_page.dart' show BookBanner;
 import '../../modules/presentation/module_scope.dart';
 
 /// The materials, or the tools: each its own part of the app.
@@ -77,6 +78,7 @@ class MeTab extends StatelessWidget {
         TabSegment(
           'Finished',
           ItemQuery(kind: KindEnum.creation, draft: false),
+          above: BookBanner(),
           emptyTitle: 'Nothing made yet',
           emptyBody: 'Journal pages, cards, collages: record what you make and what went into it.',
         ),

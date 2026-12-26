@@ -2,7 +2,9 @@
 
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
+import 'models/book_creation.dart' as models show BookCreation;
 import 'models/stats.dart' as models show Stats;
+import 'models/stats_book_list_module.dart' as models show StatsBookListModule;
 import 'models/stats_retrieve_module.dart' as models show StatsRetrieveModule;
 
 class StatsClient {
@@ -59,5 +61,58 @@ class StatsClient {
       cancelToken: cancelToken,
     );
     return models.Stats.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// What a journal book is made of: my creations finished in these days
+  Future<List<models.BookCreation>> statsBookList({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// Last day, included; at most a year later.
+    required String end,
+
+    /// Only this hobby's. Without it: every hobby's.
+    models.StatsBookListModule? module,
+
+    /// First day.
+    required String start,
+
+    /// Minutes ahead of UTC, for whose days these are.
+    int? utcOffset,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/stats/book/",
+      options: _options,
+      queryParameters: <String, Object?>{
+        "end": end,
+        if (module != null) "module": module.toJson(),
+        "start": start,
+        if (utcOffset != null) "utc_offset": utcOffset,
+      },
+      cancelToken: cancelToken,
+    );
+    return (response.data as List<Object?>)
+        .map((item) => models.BookCreation.fromJson(item as Map<String, Object?>))
+        .toList();
   }
 }

@@ -1,8 +1,14 @@
+import datetime as dt
 from typing import Any
 
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.collection.api.v1.serializers import ItemRefSerializer, UtcOffsetSerializer
+from apps.collection.models import Item
+from apps.core.media import signed_url
+from apps.live.api.v1.serializers import note_of
+from apps.stats import book
 
 
 class StatsQuerySerializer(UtcOffsetSerializer):
@@ -121,3 +127,98 @@ class StatsSummarySerializer(serializers.Serializer[Any]):
     currency = serializers.CharField(allow_blank=True)
     creations = serializers.IntegerField()
     favourites = ItemRefSerializer(many=True, help_text="The materials used the most.")
+
+
+class BookQuerySerializer(StatsQuerySerializer):
+    start = serializers.DateField(help_text="First day.")
+    end = serializers.DateField(help_text="Last day, included; at most a year later.")
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        attrs = super().validate(attrs)
+        if attrs["end"] - attrs["start"] > dt.timedelta(days=366):
+            raise serializers.ValidationError({"end": ["A book holds a year at most."]})
+        return attrs
+
+
+class BookPhotoSerializer(serializers.Serializer[Any]):
+    image = serializers.URLField(help_text="Signed.")
+    thumbnail = serializers.URLField()
+    aspect_ratio = serializers.FloatField(help_text="Width / height.")
+    caption = serializers.CharField(allow_blank=True)
+    live = serializers.BooleanField(help_text="Taken while live: among the moments too.")
+
+
+class BookUseSerializer(serializers.Serializer[Any]):
+    item = ItemRefSerializer()
+    quantity = serializers.IntegerField(allow_null=True, help_text="Pieces; null for tools.")
+
+
+class BookMomentSerializer(serializers.Serializer[Any]):
+    at = serializers.DateTimeField()
+    note = serializers.CharField(allow_blank=True)
+    image = serializers.URLField(allow_null=True, help_text="Signed; null for only words.")
+    thumbnail = serializers.URLField(allow_null=True)
+
+
+class BookCreationSerializer(serializers.Serializer[Any]):
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    description = serializers.CharField(allow_blank=True)
+    pack = serializers.CharField(
+        allow_blank=True, help_text="The washi pack it wears; empty for the everyday one."
+    )
+    private = serializers.SerializerMethodField()
+    published_at = serializers.DateTimeField()
+    minutes = serializers.SerializerMethodField(help_text="Spent making it; 0 when not known.")
+    photos = serializers.SerializerMethodField(help_text="Cover first.")
+    made_with = serializers.SerializerMethodField(help_text="Materials first, then tools.")
+    made_live = serializers.SerializerMethodField()
+    moments = serializers.SerializerMethodField(
+        help_text="Photos and notes of its live session, oldest first."
+    )
+
+    def get_private(self, creation: Item) -> bool:
+        return creation.visibility == Item.Visibility.PRIVATE
+
+    def get_minutes(self, creation: Item) -> int:
+        return book.minutes_of(creation)
+
+    def get_made_live(self, creation: Item) -> bool:
+        return book.session_of(creation) is not None
+
+    @extend_schema_field(BookPhotoSerializer(many=True))
+    def get_photos(self, creation: Item) -> list[dict[str, Any]]:
+        request = self.context.get("request")
+        session = book.session_of(creation)
+        taken = {update.image.name for update in session.updates.all()} if session else set()
+        return [
+            {
+                "image": signed_url(photo.image, request),
+                "thumbnail": signed_url(photo.thumbnail or photo.image, request),
+                "aspect_ratio": photo.aspect_ratio,
+                "caption": photo.caption,
+                "live": photo.image.name in taken,
+            }
+            for photo in creation.photos.all()
+        ]
+
+    @extend_schema_field(BookUseSerializer(many=True))
+    def get_made_with(self, creation: Item) -> Any:
+        return BookUseSerializer(book.made_with(creation), many=True, context=self.context).data
+
+    @extend_schema_field(BookMomentSerializer(many=True))
+    def get_moments(self, creation: Item) -> list[dict[str, Any]]:
+        session = book.session_of(creation)
+        if session is None:
+            return []
+        request = self.context.get("request")
+        captions = {photo.image.name: photo.caption for photo in creation.photos.all()}
+        return [
+            {
+                "at": update.created_at,
+                "note": note_of(update, captions),
+                "image": signed_url(update.image, request),
+                "thumbnail": signed_url(update.thumbnail or update.image, request),
+            }
+            for update in session.updates.all()
+        ]

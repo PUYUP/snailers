@@ -91,7 +91,8 @@ def _session_usages(session: LiveSession) -> list[Usage]:
     ]
 
 
-def _note(update: LiveUpdate, captions: dict[str | None, str]) -> str:
+def note_of(update: LiveUpdate, captions: dict[str | None, str]) -> str:
+    """Its words, as the maker last wrote them."""
     caption = captions.get(update.image.name) if update.image else None
     return update.note if caption is None or caption == update.note[:300] else caption
 
@@ -144,7 +145,7 @@ class LiveSessionDetailSerializer(LiveSessionSerializer):
                 "id": str(update.id),
                 "kind": "update",
                 "at": update.created_at,
-                "note": _note(update, captions),
+                "note": note_of(update, captions),
                 "image": signed_url(update.image, request),
                 "thumbnail": signed_url(update.thumbnail or update.image, request),
                 "aspect_ratio": update.aspect_ratio if update.image else None,

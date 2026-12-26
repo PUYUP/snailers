@@ -20,6 +20,7 @@ Anggota = `Membership.until` masih di depan. Bisa diberikan lewat admin (mis. ak
 | Gaya gambar share | Washi | semua |
 | Warna app | Honey | semua, dan campuran sendiri |
 | Washi packs | Everyday dan Café, plus pack sebuah momen selama hari-harinya | semua (28) |
+| Buku jurnal | pilih isi dan lihat semua halamannya | + unduh PDF |
 
 Creation, foto, material, tool dan live selalu tanpa batas.
 
@@ -34,6 +35,16 @@ Creation, foto, material, tool dan live selalu tanpa batas.
   menampilkan pack yang belum dikenal sebagai Everyday.
 - Tanggal yang mengikuti bulan (Imlek, Ramadan, Eid, Diwali) ada sampai 2030: tambah sebelum itu.
 - Tanpa teks, tokoh atau simbol suci, dan tanpa merek.
+
+## Buku jurnal
+
+- `GET /api/v1/stats/book/?start&end` memberi semua creation yang selesai pada hari-hari itu
+  (paling lama setahun), termasuk yang private. Tidak pernah memuat harga atau toko.
+- App yang menata halamannya (`features/book/book_pages.dart`) dan membuat PDF-nya di perangkat
+  (`book_maker.dart`): tiap halaman digambar jadi satu JPEG 1500 × 2130 dalam A5, jadi yang dicetak
+  sama dengan yang dilihat. Ditulis langsung ke berkas sementara, bukan ditampung di memori.
+- Foto yang gagal dimuat menghentikan pembuatan; buku tidak pernah jadi dengan foto kosong.
+- Hanya "Download PDF" yang dikunci, di app saja.
 
 ## Hitungan video
 

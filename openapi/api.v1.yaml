@@ -1804,6 +1804,57 @@ paths:
               schema:
                 $ref: '#/components/schemas/Stats'
           description: ''
+  /api/v1/stats/book/:
+    get:
+      operationId: stats_book_list
+      summary: 'What a journal book is made of: my creations finished in these days'
+      parameters:
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+        description: Last day, included; at most a year later.
+        required: true
+      - in: query
+        name: module
+        schema:
+          type: string
+          enum:
+          - bonsai
+          - fishing
+          - journaling
+          - spot_post
+          - stop_motion
+        description: 'Only this hobby''s. Without it: every hobby''s.'
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+        description: First day.
+        required: true
+      - in: query
+        name: utc_offset
+        schema:
+          type: integer
+          maximum: 840
+          minimum: -840
+          default: 0
+        description: Minutes ahead of UTC, for whose days these are.
+      tags:
+      - stats
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BookCreation'
+          description: ''
   /api/v1/uploads/:
     post:
       operationId: uploads_create
@@ -2115,6 +2166,115 @@ components:
             `photo`.'
       required:
       - photo
+    BookCreation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        pack:
+          type: string
+          description: The washi pack it wears; empty for the everyday one.
+        private:
+          type: boolean
+        published_at:
+          type: string
+          format: date-time
+        minutes:
+          type: integer
+          description: Spent making it; 0 when not known.
+        photos:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookPhoto'
+          description: Cover first.
+        made_with:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookUse'
+          description: Materials first, then tools.
+        made_live:
+          type: boolean
+        moments:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookMoment'
+          description: Photos and notes of its live session, oldest first.
+      required:
+      - description
+      - id
+      - made_live
+      - made_with
+      - minutes
+      - moments
+      - name
+      - pack
+      - photos
+      - private
+      - published_at
+    BookMoment:
+      type: object
+      properties:
+        at:
+          type: string
+          format: date-time
+        note:
+          type: string
+        image:
+          type: string
+          format: uri
+          nullable: true
+          description: Signed; null for only words.
+        thumbnail:
+          type: string
+          format: uri
+          nullable: true
+      required:
+      - at
+      - image
+      - note
+      - thumbnail
+    BookPhoto:
+      type: object
+      properties:
+        image:
+          type: string
+          format: uri
+          description: Signed.
+        thumbnail:
+          type: string
+          format: uri
+        aspect_ratio:
+          type: number
+          format: double
+          description: Width / height.
+        caption:
+          type: string
+        live:
+          type: boolean
+          description: 'Taken while live: among the moments too.'
+      required:
+      - aspect_ratio
+      - caption
+      - image
+      - live
+      - thumbnail
+    BookUse:
+      type: object
+      properties:
+        item:
+          $ref: '#/components/schemas/ItemRef'
+        quantity:
+          type: integer
+          nullable: true
+          description: Pieces; null for tools.
+      required:
+      - item
+      - quantity
     Bucket:
       type: object
       properties:
