@@ -3,9 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../routing/router.dart';
+import '../../../ui/legal.dart';
 import '../application/auth_controller.dart';
 import 'auth_ui.dart';
 import 'credentials_form.dart';
+import 'google_button.dart';
 
 class SignInPage extends ConsumerWidget {
   const SignInPage({super.key});
@@ -16,6 +18,7 @@ class SignInPage extends ConsumerWidget {
       title: 'Welcome back',
       lead: 'Sign in to your collection.',
       children: [
+        const ContinueWithGoogle(),
         CredentialsForm(
           submitLabel: 'Sign in',
           onSubmit: ref.read(authControllerProvider.notifier).signIn,
@@ -33,6 +36,11 @@ class SignInPage extends ConsumerWidget {
           action: 'Create an account',
           onPressed: () => context.go(Routes.signUp),
         ),
+        // Google makes an account here too, for someone new.
+        if (ref.watch(googleAccountsProvider).canSignIn) ...[
+          const SizedBox(height: 16),
+          const SignUpTerms(),
+        ],
       ],
     );
   }

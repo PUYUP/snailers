@@ -3,12 +3,16 @@
 class DeleteAccountRequest {
   const DeleteAccountRequest({
     /// The current password, to confirm.
-    required this.password,
+    this.password,
+
+    /// Instead, for an account without a password: its address.
+    this.email,
     this.additionalProperties = const {},
   });
 
   factory DeleteAccountRequest.fromJson(Map<String, Object?> json) => DeleteAccountRequest(
-    password: json["password"] as String,
+    password: json.containsKey("password") ? json["password"] as String : null,
+    email: json.containsKey("email") ? json["email"] as String : null,
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -16,15 +20,19 @@ class DeleteAccountRequest {
   );
 
   /// The current password, to confirm.
-  final String password;
+  final String? password;
 
-  static const _knownKeys = <String>{"password"};
+  /// Instead, for an account without a password: its address.
+  final String? email;
+
+  static const _knownKeys = <String>{"password", "email"};
 
   final Map<String, Object?> additionalProperties;
 
   Map<String, Object?> toJson() => {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
-    "password": this.password,
+    if (this.password != null) "password": this.password,
+    if (this.email != null) "email": this.email,
   };
 }

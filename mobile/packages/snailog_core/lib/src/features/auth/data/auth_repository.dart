@@ -58,6 +58,24 @@ class AuthRepository {
     };
   }
 
+  /// Signs in with an ID token from Google, made out to [clientId]. Someone new gets an
+  /// account; an address that already has one opens that one.
+  Future<AuthOutcome> signInWithGoogle({required String idToken, required String clientId}) async {
+    final result = await _api.authenticationProviders.postAuthProviderToken(
+      body: auth.ProviderToken(
+        provider: const auth.ProviderID('google'),
+        process: auth.Process.login,
+        token: auth.ProviderTokenToken(clientId: auth.ClientID(clientId), idToken: idToken),
+      ),
+    );
+    return switch (result) {
+      auth.PostAuthProviderToken200(:final value) => _authenticated(value.meta),
+      auth.PostAuthProviderToken401(:final value) => _pending(value),
+      auth.PostAuthProviderToken400(:final value) => _failure(value),
+      auth.PostAuthProviderToken403() => const AuthFailure('Sign up is currently closed.'),
+    };
+  }
+
   Future<AuthOutcome> signUp({required String email, required String password}) async {
     final result = await _api.authenticationAccount.postAuthSignup(
       body: auth.Signup(email: auth.Email(email), password: auth.Password(password)),

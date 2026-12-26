@@ -26,7 +26,7 @@ def test_me_get_and_patch(api_client, user):
     headers = _bearer(user)
     response = api_client.get(ME, headers=headers)
     assert response.status_code == 200
-    assert set(response.json()) == {"id", "email", "name", "date_joined"}
+    assert set(response.json()) == {"id", "email", "name", "date_joined", "has_password"}
 
     response = api_client.patch(ME, {"name": "Shelly", "email": "x@evil.test"}, headers=headers)
     assert response.status_code == 200

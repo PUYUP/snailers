@@ -150,7 +150,7 @@ Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {
   if (deleted == true) await ref.read(authControllerProvider.notifier).signOut();
 }
 
-/// Asks for the password, then erases the account and everything in it.
+/// Asks for the password, or the address of an account that has none (made with Google), then erases the account and everything in it.
 class _DeleteAccountDialog extends ConsumerStatefulWidget {
   const _DeleteAccountDialog();
 
@@ -159,18 +159,20 @@ class _DeleteAccountDialog extends ConsumerStatefulWidget {
 }
 
 class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog> {
-  final _password = TextEditingController();
+  final _proof = TextEditingController();
+
+  late final bool _hasPassword = ref.read(meProvider).value?.hasPassword ?? true;
   bool _busy = false;
   String? _error;
 
   @override
   void dispose() {
-    _password.dispose();
+    _proof.dispose();
     super.dispose();
   }
 
   Future<void> _delete() async {
-    if (_busy || _password.text.isEmpty) return;
+    if (_busy || _proof.text.isEmpty) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -179,7 +181,11 @@ class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog> {
       await ref
           .read(snailogApiProvider)
           .users
-          .usersMeDeleteCreate(body: DeleteAccountRequest(password: _password.text));
+          .usersMeDeleteCreate(
+            body: _hasPassword
+                ? DeleteAccountRequest(password: _proof.text)
+                : DeleteAccountRequest(email: _proof.text),
+          );
       if (mounted) Navigator.pop(context, true);
     } on Object catch (error) {
       if (mounted) {
@@ -213,12 +219,22 @@ class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog> {
             ),
           ],
           const SizedBox(height: 16),
-          PasswordField(
-            key: const Key('delete-password'),
-            controller: _password,
-            label: 'Password',
-            onFieldSubmitted: (_) => _delete(),
-          ),
+          if (_hasPassword)
+            PasswordField(
+              key: const Key('delete-password'),
+              controller: _proof,
+              label: 'Password',
+              onFieldSubmitted: (_) => _delete(),
+            )
+          else
+            TextField(
+              key: const Key('delete-email'),
+              controller: _proof,
+              decoration: const InputDecoration(labelText: 'Type your email address'),
+              keyboardType: TextInputType.emailAddress,
+              autocorrect: false,
+              onSubmitted: (_) => _delete(),
+            ),
           if (_error case final message?) ...[
             const SizedBox(height: 12),
             Text(message, style: TextStyle(color: error)),

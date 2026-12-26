@@ -1926,7 +1926,6 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/DeleteAccountRequest'
-        required: true
       security:
       - jwtAuth: []
       responses:
@@ -2325,8 +2324,10 @@ components:
           type: string
           minLength: 1
           description: The current password, to confirm.
-      required:
-      - password
+        email:
+          type: string
+          minLength: 1
+          description: 'Instead, for an account without a password: its address.'
     DeviceRequest:
       type: object
       properties:
@@ -4656,9 +4657,13 @@ components:
         date_joined:
           type: string
           format: date-time
+        has_password:
+          type: boolean
+          description: False for an account made with Google that never set one.
       required:
       - date_joined
       - email
+      - has_password
       - id
       - name
     VideoAllowance:

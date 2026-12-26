@@ -88,6 +88,12 @@ def _push() -> str:
     return credentials.project_id
 
 
+def _google() -> str:
+    if not settings.GOOGLE_CLIENT_ID:
+        raise _Missing("GOOGLE_CLIENT_ID isn't set: nobody can continue with Google")
+    return settings.GOOGLE_CLIENT_ID
+
+
 def _errors() -> str:
     import sentry_sdk
 
@@ -121,6 +127,7 @@ class Command(BaseCommand):
             "Email": _email,
             "Backups": _backups,
             "Push": _push,
+            "Google": _google,
             "Errors": _errors,
             "Legal": _legal,
             "PRO": _pro,

@@ -30,7 +30,19 @@ class MeView(generics.RetrieveUpdateAPIView[User]):
 
 
 class DeleteAccountSerializer(serializers.Serializer[dict[str, str]]):
-    password = serializers.CharField(help_text="The current password, to confirm.")
+    password = serializers.CharField(required=False, help_text="The current password, to confirm.")
+    email = serializers.CharField(
+        required=False, help_text="Instead, for an account without a password: its address."
+    )
+
+
+def _confirm(user: User, given: dict[str, str]) -> None:
+    """That they mean it: their password or, when there is none, their address typed out."""
+    if user.has_usable_password():
+        if not user.check_password(given.get("password", "")):
+            raise serializers.ValidationError({"password": ["That password isn't right."]})
+    elif given.get("email", "").strip().lower() != user.email.lower():
+        raise serializers.ValidationError({"email": ["That isn't the address of this account."]})
 
 
 @extend_schema(tags=["users"])
@@ -49,8 +61,7 @@ class DeleteAccountView(APIView):
         serializer = DeleteAccountSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user: User = request.user  # type: ignore[assignment]
-        if not user.check_password(serializer.validated_data["password"]):
-            raise serializers.ValidationError({"password": ["That password isn't right."]})
+        _confirm(user, serializer.validated_data)
         avatar = Profile.of(user).avatar.name
         user_id, subscribed = str(user.pk), Membership.objects.filter(user=user).exists()
         with transaction.atomic():

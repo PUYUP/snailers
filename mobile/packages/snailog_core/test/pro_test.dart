@@ -150,8 +150,13 @@ void main() {
         proStoreProvider.overrideWithValue(sells ? store : null),
         liveActionsProvider.overrideWithValue(live),
         meProvider.overrideWith(
-          (ref) async =>
-              User(id: me, email: 'nala@x.test', name: 'Nala Putri', dateJoined: DateTime(2026)),
+          (ref) async => User(
+            id: me,
+            email: 'nala@x.test',
+            name: 'Nala Putri',
+            dateJoined: DateTime(2026),
+            hasPassword: true,
+          ),
         ),
       ],
     );

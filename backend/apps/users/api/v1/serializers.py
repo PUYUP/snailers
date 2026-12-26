@@ -8,10 +8,17 @@ from apps.users.models import HANDLE_PATTERN, RESERVED_HANDLES, Profile, User
 
 
 class UserSerializer(serializers.ModelSerializer[User]):
+    has_password = serializers.SerializerMethodField(
+        help_text="False for an account made with Google that never set one."
+    )
+
     class Meta:
         model = User
-        fields = ("id", "email", "name", "date_joined")
+        fields = ("id", "email", "name", "date_joined", "has_password")
         read_only_fields = ("id", "email", "date_joined")
+
+    def get_has_password(self, user: User) -> bool:
+        return user.has_usable_password()
 
 
 class ProfileSerializer(serializers.Serializer[Profile]):

@@ -61,6 +61,7 @@ THIRD_PARTY_APPS = [
     "allauth",
     "allauth.account",
     "allauth.socialaccount",
+    "allauth.socialaccount.providers.google",
     "allauth.headless",
 ]
 LOCAL_APPS = [
@@ -187,6 +188,23 @@ ACCOUNT_RATE_LIMITS: dict[str, str] | bool = {
 }
 ACCOUNT_ADAPTER = "apps.users.adapters.AccountAdapter"
 ACCOUNT_EMAIL_SUBJECT_PREFIX = "[snailog] "
+
+# Continue with Google: the phone gets an ID token from Google, made out to this client (the
+# "Web application" OAuth client), and hands it to allauth's provider/token endpoint.
+# Empty: nobody can sign in that way. It is not a secret, and there is none to configure.
+GOOGLE_CLIENT_ID = env.str("GOOGLE_CLIENT_ID", default="")
+SOCIALACCOUNT_ADAPTER = "apps.users.adapters.SocialAccountAdapter"
+SOCIALACCOUNT_PROVIDERS = {
+    "google": {
+        "APPS": [{"client_id": GOOGLE_CLIENT_ID, "secret": "", "key": ""}]
+        if GOOGLE_CLIENT_ID
+        else [],
+        # Google has checked the address, so it opens the account that already uses it. A
+        # password somebody set without ever verifying that address is wiped by allauth.
+        "EMAIL_AUTHENTICATION": True,
+    }
+}
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
 
 # django-allauth headless: API-only, mobile ("app") client, stateless JWT access tokens.
 HEADLESS_ONLY = True

@@ -7,6 +7,7 @@ import '../../../ui/legal.dart';
 import '../application/auth_controller.dart';
 import 'auth_ui.dart';
 import 'credentials_form.dart';
+import 'google_button.dart';
 
 class SignUpPage extends ConsumerWidget {
   const SignUpPage({super.key});
@@ -17,6 +18,7 @@ class SignUpPage extends ConsumerWidget {
       title: 'Start your collection',
       lead: 'Create an account to catalogue your stationery.',
       children: [
+        const ContinueWithGoogle(),
         CredentialsForm(
           submitLabel: 'Create account',
           newPassword: true,

@@ -108,7 +108,7 @@ class UsersClient {
     },
     CancelToken? cancelToken,
     Options? options,
-    required models.DeleteAccountRequest body,
+    models.DeleteAccountRequest? body,
   }) async {
     final _options = (options ?? Options()).copyWith(
       method: "POST",
@@ -125,7 +125,7 @@ class UsersClient {
     await _transport.request<dynamic>(
       "/api/v1/users/me/delete/",
       options: _options,
-      data: convert.jsonEncode(body),
+      data: body == null ? null : convert.jsonEncode(body),
       cancelToken: cancelToken,
     );
   }

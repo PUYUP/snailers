@@ -5,6 +5,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:snailog_core/src/app.dart';
 import 'package:snailog_core/src/features/auth/application/auth_controller.dart';
 import 'package:snailog_core/src/features/auth/data/auth_repository.dart';
+import 'package:snailog_core/src/features/auth/data/google_accounts.dart';
 import 'package:snailog_core/src/features/auth/presentation/auth_ui.dart';
 import 'package:snailog_core/src/features/collection/application/collection_providers.dart';
 import 'package:snailog_core/src/features/feed/application/feed_providers.dart';
@@ -16,10 +17,29 @@ import 'support/hobbies.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
 
+/// A phone where Google answers with [token].
+class _Google implements GoogleAccounts {
+  _Google({this.canSignIn = true, this.token = 'id-token', this.fails = false});
+
+  @override
+  final bool canSignIn;
+  final String? token;
+  final bool fails;
+
+  @override
+  String get clientId => 'web-client';
+
+  @override
+  Future<String?> pick() async => fails ? throw StateError('no Play services') : token;
+
+  @override
+  Future<void> forget() async {}
+}
+
 void main() {
   late _MockAuthRepository repository;
 
-  Future<void> pumpApp(WidgetTester tester) async {
+  Future<void> pumpApp(WidgetTester tester, {_Google? google}) async {
     // A phone-sized screen (iPhone 17 logical size), not the 800x600 test default.
     tester.view
       ..physicalSize = const Size(1206, 2622)
@@ -29,6 +49,7 @@ void main() {
       ProviderScope(
         overrides: [
           authRepositoryProvider.overrideWithValue(repository),
+          googleAccountsProvider.overrideWithValue(google ?? _Google(canSignIn: false)),
           hobbyProvider.overrideWithValue(journalApp),
           // Signed-in users land on the home grid; its parts need an empty collection and feed.
           collectionApiProvider.overrideWithValue(emptyCollection()),
@@ -44,6 +65,51 @@ void main() {
   setUp(() {
     repository = _MockAuthRepository();
     when(() => repository.hasSession()).thenAnswer((_) async => false);
+  });
+
+  group('continue with Google', () {
+    final button = find.text('Continue with Google');
+
+    setUp(() {
+      when(() => repository.signInWithGoogle(idToken: 'id-token', clientId: 'web-client'))
+          .thenAnswer((_) async => const SignedIn());
+    });
+
+    testWidgets('is on both pages, with the terms, and signs in', (tester) async {
+      await pumpApp(tester, google: _Google());
+      expect(button, findsOneWidget);
+      expect(find.textContaining('terms and community rules'), findsOneWidget);
+      await tester.ensureVisible(find.textContaining('Create an account'));
+      await tester.tap(find.textContaining('Create an account'));
+      await tester.pumpAndSettle();
+      expect(find.text('Start your collection'), findsOneWidget);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(find.text('Start your collection'), findsNothing);
+      verify(() => repository.signInWithGoogle(idToken: 'id-token', clientId: 'web-client'))
+          .called(1);
+    });
+
+    testWidgets('changing your mind says nothing', (tester) async {
+      await pumpApp(tester, google: _Google(token: null));
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(find.byType(FormMessage), findsNothing);
+      expect(find.text('Welcome back'), findsOneWidget);
+    });
+
+    testWidgets('a phone where Google fails still has email', (tester) async {
+      await pumpApp(tester, google: _Google(fails: true));
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('use your email address'), findsOneWidget);
+    });
+
+    testWidgets('isn’t there where it can’t be used', (tester) async {
+      await pumpApp(tester);
+      expect(button, findsNothing);
+      expect(find.text('or'), findsNothing);
+    });
   });
 
   testWidgets('signed-out users land on sign in', (tester) async {

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_providers.dart';
 import '../data/auth_repository.dart';
+import '../data/google_accounts.dart';
 import '../../live/application/live_outbox.dart';
 import '../../home/first_steps.dart' show firstStepsProvider;
 import '../../notifications/application/push_service.dart';
@@ -13,6 +14,8 @@ enum AuthStatus { signedOut, verifyingEmail, signedIn }
 final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => AuthRepository(ref.watch(authApiProvider), ref.watch(tokenStorageProvider)),
 );
+
+final googleAccountsProvider = Provider<GoogleAccounts>((ref) => GoogleAccounts());
 
 final authControllerProvider = AsyncNotifierProvider<AuthController, AuthStatus>(
   AuthController.new,
@@ -30,6 +33,18 @@ class AuthController extends AsyncNotifier<AuthStatus> {
 
   Future<String?> signIn(String email, String password) =>
       _run(() => _repository.signIn(email: email, password: password));
+
+  Future<String?> continueWithGoogle() async {
+    final google = ref.read(googleAccountsProvider);
+    final String? token;
+    try {
+      token = await google.pick();
+    } on Object {
+      return 'Google didn’t answer. Try again, or use your email address.';
+    }
+    if (token == null) return null; // they changed their mind
+    return _run(() => _repository.signInWithGoogle(idToken: token!, clientId: google.clientId));
+  }
 
   Future<String?> signUp(String email, String password) =>
       _run(() => _repository.signUp(email: email, password: password));
@@ -58,6 +73,7 @@ class AuthController extends AsyncNotifier<AuthStatus> {
     await ref.read(pushServiceProvider).stop(); // while the session still works
     await ref.read(liveOutboxProvider.notifier).clear();
     await _repository.signOut();
+    await ref.read(googleAccountsProvider).forget();
     ref.read(firstStepsProvider.notifier).forget(); // the next one here starts anew
     ref.read(proProvider.notifier).forget();
     state = const AsyncData(AuthStatus.signedOut);

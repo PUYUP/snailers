@@ -24,6 +24,7 @@ Future<void> pump(
   Widget child, {
   Profile? me,
   MockActivityClient? activity,
+  bool hasPassword = true,
 }) async {
   tester.view
     ..physicalSize = const Size(1206, 2622)
@@ -36,8 +37,13 @@ Future<void> pump(
         activityApiProvider.overrideWithValue(activity ?? fakeActivity()),
         myProfileProvider.overrideWith((ref) async => me ?? profile()),
         meProvider.overrideWith(
-          (ref) async =>
-              User(id: 'u1', name: 'Ana', email: 'ana@example.com', dateJoined: DateTime(2026, 12)),
+          (ref) async => User(
+            id: 'u1',
+            name: 'Ana',
+            email: 'ana@example.com',
+            dateJoined: DateTime(2026, 12),
+            hasPassword: hasPassword,
+          ),
         ),
       ],
       child: MaterialApp(
@@ -203,6 +209,22 @@ void main() {
     expect(find.text('@ana'), findsOneWidget);
     expect(find.text('Edit profile'), findsOneWidget);
     expect(find.text('Delete account'), findsOneWidget);
+  });
+
+  testWidgets('deleting asks for the password, or the address without one', (tester) async {
+    Future<void> open({required bool hasPassword}) async {
+      await tester.pumpWidget(const SizedBox());
+      await pump(tester, fakeFeed(), const HomePage(), hasPassword: hasPassword);
+      await tester.ensureVisible(find.text('Delete account'));
+      await tester.tap(find.text('Delete account'));
+      await tester.pumpAndSettle();
+    }
+
+    await open(hasPassword: true);
+    expect(find.byKey(const Key('delete-password')), findsOneWidget);
+    await open(hasPassword: false);
+    expect(find.byKey(const Key('delete-password')), findsNothing);
+    expect(find.byKey(const Key('delete-email')), findsOneWidget);
   });
 
   testWidgets('photos are counted, and swiped or dragged with a mouse', (tester) async {

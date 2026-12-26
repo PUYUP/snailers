@@ -6,6 +6,9 @@ class User {
     required this.email,
     required this.name,
     required this.dateJoined,
+
+    /// False for an account made with Google that never set one.
+    required this.hasPassword,
     this.additionalProperties = const {},
   });
 
@@ -14,6 +17,7 @@ class User {
     email: json["email"] as String,
     name: json["name"] as String,
     dateJoined: DateTime.parse(json["date_joined"] as String).toUtc(),
+    hasPassword: json["has_password"] as bool,
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -28,7 +32,10 @@ class User {
 
   final DateTime dateJoined;
 
-  static const _knownKeys = <String>{"id", "email", "name", "date_joined"};
+  /// False for an account made with Google that never set one.
+  final bool hasPassword;
+
+  static const _knownKeys = <String>{"id", "email", "name", "date_joined", "has_password"};
 
   final Map<String, Object?> additionalProperties;
 
@@ -39,5 +46,6 @@ class User {
     "email": this.email,
     "name": this.name,
     "date_joined": this.dateJoined.toUtc().toIso8601String(),
+    "has_password": this.hasPassword,
   };
 }
