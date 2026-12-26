@@ -1,12 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../core/network/api_errors.dart';
-import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/palette.dart';
 import '../../ui/responsive.dart';
@@ -575,54 +573,6 @@ class _MonthButton extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The way to the book.
-class BookBanner extends StatelessWidget {
-  const BookBanner({super.key});
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: readable(context, const EdgeInsets.fromLTRB(24, 14, 24, 4), max: 560),
-    child: TapedPaper(
-      color: AppTheme.sage,
-      print: PaperPrint.dots,
-      tape: const Color(0xFF8DB36B),
-      pattern: WashiPattern.gingham,
-      tapeAt: const Alignment(-0.75, 0),
-      tilt: 0.5,
-      label: 'Make a journal book',
-      onTap: () => context.push(Routes.book),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 17, 18, 13),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Journal book',
-                    style: AppTheme.handwriting.copyWith(
-                      fontSize: 27,
-                      height: 1.05,
-                      color: AppTheme.ink,
-                    ),
-                  ),
-                  Text(
-                    'A month or a year, ready to print',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppTheme.ink),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            const TinyBook(),
-          ],
-        ),
-      ),
-    ),
-  );
 }
 
 /// A book as small as an icon.
