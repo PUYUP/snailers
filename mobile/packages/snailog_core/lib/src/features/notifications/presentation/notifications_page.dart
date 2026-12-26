@@ -40,12 +40,18 @@ class NotificationsPage extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Notifications'),
         actions: [
-          TextButton(
+          IconButton(
+            tooltip: 'Mark all read',
             onPressed: () => runAction(
               context,
               () => ref.read(notificationsActionsProvider).markAllRead(module),
             ),
-            child: const Text('Mark all read'),
+            icon: const Icon(Icons.done_all_rounded),
+          ),
+          IconButton(
+            tooltip: 'Notification settings',
+            onPressed: () => context.push(Routes.notificationSettings),
+            icon: const Icon(Icons.tune_rounded),
           ),
         ],
       ),
@@ -76,8 +82,18 @@ String? notificationRoute({
 }) => switch (type) {
   NotificationTypeEnumKnown(value: NotificationTypeEnumValue.followed) =>
     actorHandle == null ? null : Routes.author(actorHandle),
-  NotificationTypeEnumKnown(value: NotificationTypeEnumValue.followingWentLive) =>
+  NotificationTypeEnumKnown(
+    value: NotificationTypeEnumValue.followingWentLive ||
+        NotificationTypeEnumValue.remindedLive ||
+        NotificationTypeEnumValue.discoveredLive,
+  ) =>
     liveSessionId == null ? null : Routes.liveSession(liveSessionId),
+  NotificationTypeEnumKnown(
+    value: NotificationTypeEnumValue.followingPlannedLive ||
+        NotificationTypeEnumValue.plannedLiveOff ||
+        NotificationTypeEnumValue.plannedLiveSoon,
+  ) =>
+    Routes.liveComing,
   NotificationTypeEnumKnown(value: NotificationTypeEnumValue.followingPublished) =>
     itemId == null ? null : Routes.feedItem(itemId),
   _ => itemId == null ? null : (itemMine ? Routes.item(itemId) : Routes.feedItem(itemId)),

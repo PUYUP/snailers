@@ -48,6 +48,8 @@ def test_home_counts_what_i_have_and_shows_the_newest_photos(ana, budi):
         "creations": {"count": 0, "photos": []},
         "feed_photos": [],
         "live": 0,
+        "live_now": [],
+        "replay": [],
         "been_live": False,
         "stats": {
             "minutes": 0,

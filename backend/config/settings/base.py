@@ -446,6 +446,11 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.core.tasks.back_up_database",
         "schedule": crontab(hour=2, minute=7),
     },
+    # "Your live starts in a few minutes" (apps/live/plans.py).
+    "live-tell-makers": {
+        "task": "apps.live.tasks.tell_makers",
+        "schedule": crontab(minute="*/5"),
+    },
     # Renewals we weren't told about (apps/pro/store.py).
     "pro-check-ended": {
         "task": "apps.pro.tasks.check_ended",

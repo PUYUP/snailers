@@ -12,6 +12,6 @@ class NotificationAdmin(admin.ModelAdmin):
 
 @admin.register(Device)
 class DeviceAdmin(admin.ModelAdmin):
-    list_display = ("user", "platform", "last_seen_at")
+    list_display = ("user", "platform", "utc_offset", "last_seen_at")
     list_filter = ("platform",)
     raw_id_fields = ("user",)

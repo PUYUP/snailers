@@ -19,6 +19,7 @@ from apps.stats import queries as stats
 from apps.users.models import User
 
 PHOTOS = 3
+LIVE, SHOWN = 20, 5  # sessions looked at for the card, and on it
 
 # What each part holds, as its page opens on.
 PARTS = {
@@ -56,6 +57,14 @@ class HomeView(APIView):
         }
         data["feed_photos"] = self._covers(shown.order_by("-published_at"))
         data["live"] = now.count()
+        on = live.for_cards(now.filter(creation__sensitive=False))
+        # Mine first, then the ones with something to see, then the newest.
+        data["live_now"] = sorted(
+            on.order_by("-started_at")[:LIVE],
+            key=lambda s: (s.owner_id != me.pk, not any(u.image for u in s.updates.all())),
+        )[:SHOWN]
+        again = None if data["live_now"] else live.replay(me, module_of(request))
+        data["replay"] = [again] if again else []
         data["been_live"] = by_module(
             LiveSession.objects.filter(owner=me), request, "creation__module"
         ).exists()

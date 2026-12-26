@@ -17,6 +17,7 @@ from apps.notifications.api.v1.serializers import (
     DeviceTokenSerializer,
     MarkReadSerializer,
     NotificationSerializer,
+    NotificationSettingsSerializer,
     UnreadCountSerializer,
 )
 from apps.notifications.models import Notification
@@ -99,6 +100,26 @@ class NotificationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet[Notific
         serializer.is_valid(raise_exception=True)
         services.register_device(_me(request), **serializer.validated_data, app=client_app(request))
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @extend_schema(
+        methods=["GET"],
+        summary="What may ring my phones",
+        responses=NotificationSettingsSerializer,
+    )
+    @extend_schema(
+        methods=["PATCH"],
+        summary="Change what may ring my phones",
+        request=NotificationSettingsSerializer(partial=True),
+        responses=NotificationSettingsSerializer,
+    )
+    @action(detail=False, methods=["get", "patch"], url_path="settings", pagination_class=None)
+    def what_rings(self, request: Request) -> Response:
+        mine = services.settings_of(_me(request))
+        if request.method == "PATCH":
+            serializer = NotificationSettingsSerializer(mine, data=request.data, partial=True)
+            serializer.is_valid(raise_exception=True)
+            mine = serializer.save()
+        return Response(NotificationSettingsSerializer(mine).data)
 
     @extend_schema(
         summary="Stop push notifications on this phone (on sign-out)",

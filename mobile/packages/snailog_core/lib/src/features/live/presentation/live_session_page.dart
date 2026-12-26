@@ -11,6 +11,7 @@ import '../application/live_providers.dart';
 import '../application/live_socket.dart';
 import 'live_maker.dart';
 import 'live_moments.dart';
+import 'live_settings.dart';
 import 'live_stage.dart';
 import 'creation_viewer.dart';
 import 'stage_layout.dart';
@@ -238,7 +239,19 @@ class _MakerViewState extends ConsumerState<_MakerView> {
           Positioned(
             left: 12,
             top: panelTop + 12,
-            child: MakerModes(mode: _mode, onChanged: (mode) => setState(() => _mode = mode)),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                MakerModes(mode: _mode, onChanged: (mode) => setState(() => _mode = mode)),
+                // Apart: not something the stage can be.
+                const SizedBox(height: 14),
+                StageButton(
+                  icon: Icons.tune_rounded,
+                  tooltip: 'Live settings',
+                  onPressed: () => LiveSettingsSheet.open(context, session),
+                ),
+              ],
+            ),
           ),
         ],
       ),

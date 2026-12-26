@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -61,7 +62,9 @@ class _LiveCardState extends State<LiveCard> {
   Widget build(BuildContext context) {
     final session = widget.session;
     final live = session.isLive;
-    final photos = session.sensitive ? const <String>[] : session.photos;
+    final photos = session.photos;
+    // Its maker knows what's on it.
+    final blurred = session.sensitive && !session.mine;
     final still = MediaQuery.disableAnimationsOf(context);
     final last = photos.length - 1;
     final turn = (_tick + last) % (photos.length + 1);
@@ -111,21 +114,18 @@ class _LiveCardState extends State<LiveCard> {
                         borderRadius: BorderRadius.circular(10),
                         child: photos.isEmpty
                             ? _NoPhoto(session: session)
-                            : LiveSlides(photos: photos, current: current),
+                            : ImageFiltered(
+                                enabled: blurred,
+                                imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+                                child: LiveSlides(photos: photos, current: current),
+                              ),
                       ),
                     ),
                     Positioned(
                       left: 10,
                       top: 10,
                       child: live
-                          ? _Pill(
-                              color: _red,
-                              children: [
-                                _Pulse(tick: _tick),
-                                const Text('LIVE'),
-                                Text(took),
-                              ],
-                            )
+                          ? LivePill(took: took, tick: _tick)
                           : _Pill(children: [const Icon(Icons.schedule), Text(took)]),
                     ),
                     if (live && session.watching > 0)
@@ -137,6 +137,14 @@ class _LiveCardState extends State<LiveCard> {
                             const Icon(Icons.visibility_outlined),
                             Text('${session.watching}'),
                           ],
+                        ),
+                      ),
+                    if (blurred && photos.isNotEmpty)
+                      const Positioned.fill(
+                        child: Center(
+                          child: _Pill(
+                            children: [Icon(Icons.visibility_off_outlined), Text('Sensitive')],
+                          ),
                         ),
                       ),
                     if (photos.length > 1)
@@ -182,9 +190,7 @@ class _LiveCardState extends State<LiveCard> {
     final session = widget.session;
     final theme = Theme.of(context);
     // Without a photo they're written large in its place already.
-    final status = session.isLive && session.photos.isNotEmpty && !session.sensitive
-        ? session.status
-        : '';
+    final status = session.isLive && session.photos.isNotEmpty ? session.status : '';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -218,10 +224,16 @@ class _LiveCardState extends State<LiveCard> {
 /// The photos on top of each other, up to the [current] one: each fades in over the one
 /// before, which is there already.
 class LiveSlides extends StatelessWidget {
-  const LiveSlides({required this.photos, required this.current, super.key});
+  const LiveSlides({
+    required this.photos,
+    required this.current,
+    this.fade = const Duration(milliseconds: 700),
+    super.key,
+  });
 
   final List<String> photos;
   final int current;
+  final Duration fade;
 
   @override
   Widget build(BuildContext context) => ColoredBox(
@@ -232,9 +244,7 @@ class LiveSlides extends StatelessWidget {
         for (final (i, url) in photos.indexed)
           AnimatedOpacity(
             opacity: i <= current ? 1 : 0,
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : const Duration(milliseconds: 700),
+            duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : fade,
             curve: Curves.easeInOut,
             child: Image.network(
               url,
@@ -282,6 +292,24 @@ class _NoPhoto extends StatelessWidget {
       ),
     );
   }
+}
+
+/// LIVE, and for how long; its dot sends out a ring with every [tick].
+class LivePill extends StatelessWidget {
+  const LivePill({required this.took, this.tick = 0, super.key});
+
+  final String took;
+  final int tick;
+
+  @override
+  Widget build(BuildContext context) => _Pill(
+    color: _red,
+    children: [
+      _Pulse(tick: tick),
+      const Text('LIVE'),
+      Text(took),
+    ],
+  );
 }
 
 /// A few words on a photo, readable on any.

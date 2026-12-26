@@ -25,6 +25,7 @@ import '../features/profile/presentation/colors_page.dart';
 import '../features/profile/presentation/home_page.dart';
 import '../features/profile/presentation/mix_colors_page.dart';
 import '../features/profile/presentation/profile_edit_page.dart';
+import '../features/notifications/presentation/notification_settings_page.dart';
 import '../features/notifications/presentation/notifications_page.dart';
 import '../features/pro/pro_page.dart';
 import '../features/book/book_page.dart';
@@ -41,6 +42,9 @@ abstract final class Routes {
   static const materials = '/materials';
   static const tools = '/tools';
   static const live = '/live';
+
+  /// Live, at the ones planned.
+  static const liveComing = '/live?show=coming';
   static const me = '/me';
   static const stats = '/stats';
 
@@ -65,6 +69,9 @@ abstract final class Routes {
   /// This app's inbox (its hobby's notifications and general ones), or one hobby's.
   static String notifications([ModuleEnum? module]) =>
       module == null ? '/notifications' : '/notifications?module=${module.toJson()}';
+
+  /// What makes the phone ring.
+  static const notificationSettings = '/notifications/settings';
   static String feedItem(String id) => '/feed/items/$id';
   static String author(String handle) => '/authors/$handle';
 
@@ -118,7 +125,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       // Before materials and tools were parts of their own.
       GoRoute(path: '/inventory', redirect: (_, _) => Routes.materials),
-      GoRoute(path: Routes.live, builder: (_, _) => const LiveTab()),
+      GoRoute(
+        path: Routes.live,
+        builder: (_, state) => LiveTab(coming: state.uri.queryParameters['show'] == 'coming'),
+      ),
       GoRoute(path: Routes.me, builder: (_, _) => const MeTab()),
       GoRoute(path: Routes.stats, builder: (_, _) => const StatsPage()),
       GoRoute(path: Routes.book, builder: (_, _) => const BookPage()),
@@ -136,6 +146,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             final slug => ModuleEnum.fromJson(slug),
           },
         ),
+      ),
+      GoRoute(
+        path: Routes.notificationSettings,
+        builder: (_, _) => const NotificationSettingsPage(),
       ),
       GoRoute(path: Routes.profile, builder: (_, _) => const HomePage()),
       GoRoute(path: Routes.colors, builder: (_, _) => const ColorsPage()),

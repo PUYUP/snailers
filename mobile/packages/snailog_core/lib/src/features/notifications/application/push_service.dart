@@ -102,7 +102,12 @@ class PushService {
   Future<void> _register(String token) async {
     _token = token;
     await _api.notificationsDevicesCreate(
-      body: DeviceRequest(token: token, platform: _platform),
+      body: DeviceRequest(
+        token: token,
+        platform: _platform,
+        // So nothing rings at night.
+        utcOffset: DateTime.now().timeZoneOffset.inMinutes,
+      ),
     );
   }
 

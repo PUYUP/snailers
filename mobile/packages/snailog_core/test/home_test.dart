@@ -13,6 +13,7 @@ import 'package:snailog_core/src/features/feed/application/feed_providers.dart'
     show myProfileProvider;
 import 'package:snailog_core/src/features/home/app_home_page.dart';
 import 'package:snailog_core/src/features/home/home_providers.dart';
+import 'package:snailog_core/src/features/live/presentation/live_card.dart';
 import 'package:snailog_core/src/features/modules/presentation/module_scope.dart';
 import 'package:snailog_core/src/features/notifications/application/notifications_providers.dart';
 import 'package:snailog_core/src/routing/router.dart';
@@ -39,12 +40,16 @@ Home homePeek({
   int live = 0,
   bool beenLive = true,
   List<String> photos = const [],
+  List<LiveSession> liveNow = const [],
+  List<Replay> replay = const [],
 }) => Home(
   materials: HomePart(count: materials, photos: photos),
   tools: HomePart(count: tools, photos: photos),
   creations: HomePart(count: creations, photos: photos),
   feedPhotos: photos,
   live: live,
+  liveNow: liveNow,
+  replay: replay,
   beenLive: beenLive,
   stats: const StatsSummary(
     minutes: 580,
@@ -91,6 +96,10 @@ Future<void> pumpHome(
             ])
               GoRoute(path: path, builder: (_, _) => Text('page $path')),
             GoRoute(path: '/notifications', builder: (_, _) => const Text('inbox')),
+            GoRoute(
+              path: '/live/sessions/:id',
+              builder: (_, state) => Text('session ${state.pathParameters['id']}'),
+            ),
             GoRoute(path: Routes.profile, builder: (_, _) => const Text('account')),
           ],
         ),
@@ -120,6 +129,78 @@ void main() {
     await tester.tap(find.text('Tools'));
     await tester.pumpAndSettle();
     expect(find.text('page /tools'), findsOneWidget);
+  });
+
+  testWidgets('someone live comes first, each on a page of their own', (tester) async {
+    LiveSession live(String id, String name, {bool mine = false}) => LiveSession.fromJson({
+      'id': id,
+      'author': {'handle': 'nala', 'name': 'Nala', 'avatar': null},
+      'creation_id': 'c',
+      'module': 'journaling',
+      'name': name,
+      'sensitive': false,
+      'pack': '',
+      'status': 'cutting leaves',
+      'started_at': DateTime.now().subtract(const Duration(minutes: 24)).toIso8601String(),
+      'ended_at': null,
+      'finished': false,
+      'is_live': true,
+      'watching': 12,
+      'mine': mine,
+      'cover': null,
+      'photos': mine ? <String>[] : ['https://x.test/1.jpg', 'https://x.test/2.jpg'],
+      'materials_used': 0,
+      'material_photos': <String>[],
+    });
+    await pumpHome(
+      tester,
+      journalApp,
+      peek: () => homePeek(
+        creations: 1,
+        live: 2,
+        liveNow: [live('a', 'My page', mine: true), live('b', 'Garden letters')],
+      ),
+    );
+    expect(find.text('You’re live, 12 watching'), findsOneWidget);
+    expect(find.text('“cutting leaves”'), findsOneWidget); // no photo yet
+    await tester.drag(find.text('My page'), const Offset(-300, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Nala, 12 watching'), findsOneWidget);
+    await tester.tap(find.text('Watch').hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.text('session b'), findsOneWidget);
+  });
+
+  testWidgets('with nobody live a finished one plays fast', (tester) async {
+    await pumpHome(
+      tester,
+      journalApp,
+      peek: () => homePeek(
+        creations: 1,
+        replay: const [
+          Replay(
+            id: 'r',
+            creationId: 'c',
+            name: 'Night pages',
+            pack: '',
+            author: Author(handle: 'raka', name: 'Raka', avatar: null),
+            minutes: 48,
+            photos: ['https://x.test/1.jpg', 'https://x.test/2.jpg', 'https://x.test/3.jpg'],
+          ),
+        ],
+      ),
+    );
+    int shown() => tester.widget<LiveSlides>(find.byType(LiveSlides)).current;
+    expect(find.text('Night pages by Raka, 48 m'), findsOneWidget);
+    final seen = <int>{};
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 900));
+      seen.add(shown());
+    }
+    expect(seen, {0, 1, 2});
+    await tester.tap(find.text('Watch how it came together'));
+    await tester.pumpAndSettle();
+    expect(find.text('session r'), findsOneWidget);
   });
 
   testWidgets('each app names its parts in its own words', (tester) async {

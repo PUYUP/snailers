@@ -116,6 +116,10 @@ Satu kotak masuk per orang: **home** menampilkan semuanya, **tiap modul** hanya 
 | `taken_down` | moderator menurunkan itemku (alasan tampil, moderatornya tidak) | modul item |
 | `following_published` | orang yang kuikuti menerbitkan karya publik (juga lewat live) | modul karya |
 | `following_went_live` | orang yang kuikuti mulai live publik | modul karya |
+| `following_planned_live` | orang yang kuikuti merencanakan live | modul rencana |
+| `reminded_live`, `planned_live_off` | live yang kuminta diingatkan mulai / dibatalkan | modul rencana |
+| `planned_live_soon` | 15 menit sebelum rencanaku sendiri | modul rencana |
+| `discovered_live` | live dari orang baru, selama mengikuti <3 orang | modul karya |
 
 - Ditulis service dalam transaksi perubahannya (`notifications.notify` / `notify_followers`,
   dipanggil dari `feed.services`, `activity.record`, `collection.take_down`). Tidak ada notifikasi
@@ -128,6 +132,15 @@ Satu kotak masuk per orang: **home** menampilkan semuanya, **tiap modul** hanya 
 | `GET /notifications/unread-count/` | `{count, modules: [{module, count}]}` |
 | `POST /notifications/read/` | `{ids?}` / `{module?}` / `{}` (semua) |
 | `POST /notifications/devices/` · `devices/unregister/` | daftarkan / lepas token FCM perangkat ini |
+
+### Setelan dan jam tenang
+
+- `GET/PATCH notifications/settings/`: `live`, `discover`, `published`, `reactions`, `followers`
+  (bawaan nyala). Mati = HP tidak berbunyi, kotak masuk tetap terisi; `discover` mati = tidak ada sama
+  sekali.
+- `discovered_live` ditawarkan setelah foto ke-3 sebuah live public yang tidak sensitif dari pembuat
+  yang pernah menerbitkan; hanya jam 9–21 waktu HP penerima (`Device.utc_offset`), jeda ≥20 jam.
+- Push live membawa foto dan kedaluwarsa setelah 1 jam; tidak dikirim lagi bila live sudah selesai.
 
 ### Push (FCM)
 

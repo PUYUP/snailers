@@ -15,14 +15,17 @@ from apps.collection import services as collection
 from apps.collection.models import Item
 from apps.core.uploads import claimed
 from apps.feed.models import Sticker
-from apps.live import realtime
+from apps.live import plans, realtime
 from apps.live.models import LiveSession, LiveUpdate
 from apps.users.models import User
 
 
 @transaction.atomic
-def start(owner: User, *, name: str, **fields: Any) -> LiveSession:
-    """A draft creation and its session. One live session per person at a time."""
+def start(
+    owner: User, *, name: str, planned: uuid.UUID | None = None, **fields: Any
+) -> LiveSession:
+    """A draft creation and its session. One live session per person at a time. `planned`:
+    the plan it comes from; without one, the plan for about now if there is any."""
     if LiveSession.objects.filter(owner=owner, ended_at__isnull=True).exists():
         raise ValidationError("You're already live. Finish or cancel that session first.")
     creation = collection.create_item(
@@ -33,6 +36,8 @@ def start(owner: User, *, name: str, **fields: Any) -> LiveSession:
             session = LiveSession.objects.create(owner=owner, creation=creation)
     except IntegrityError as error:  # a concurrent start won the race
         raise ValidationError("You're already live.") from error
+    if creation.visibility == Item.Visibility.PUBLIC:
+        plans.begin(session, planned)  # first: who asked for it hears about it once
     activity.record(
         owner,
         Activity.Type.WENT_LIVE,
@@ -59,10 +64,18 @@ def _delete_files(names: list[str]) -> None:
 
 
 @transaction.atomic
-def set_status(session: LiveSession, status: str) -> LiveSession:
+def change(session: LiveSession, *, status: str | None = None, **fields: Any) -> LiveSession:
+    """While it goes on: what the maker is doing (`status`), and the creation's name,
+    visibility, sensitivity and pack."""
     session = _lock_live(session)
-    session.status = status
-    session.save(update_fields=["status", "updated_at"])
+    if status is not None:
+        session.status = status
+        session.save(update_fields=["status", "updated_at"])
+    if fields:
+        hidden = session.creation.visibility != Item.Visibility.PUBLIC
+        session.creation = collection.update_item(session.creation, session.owner, **fields)
+        if hidden and session.creation.visibility == Item.Visibility.PUBLIC:
+            plans.begin(session)
     realtime.announce(session.pk)
     return session
 
@@ -109,7 +122,16 @@ def _put_on(session: LiveSession, update: LiveUpdate) -> LiveUpdate:
         update.save(force_insert=True)
         update.session.save(update_fields=["updated_at"])
         realtime.announce(update.session.pk)
+        if update.image and update.session.offered_at is None:
+            session_id = str(session.pk)
+            transaction.on_commit(lambda: _offer_later(session_id))
     return update
+
+
+def _offer_later(session_id: str) -> None:
+    from apps.notifications.tasks import offer_live
+
+    offer_live.delay(session_id)
 
 
 def _same_session(update: LiveUpdate, session: LiveSession) -> LiveUpdate:

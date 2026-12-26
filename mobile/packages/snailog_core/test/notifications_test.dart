@@ -7,6 +7,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:snailog_core/src/features/feed/application/feed_providers.dart';
 import 'package:snailog_core/src/features/feed/presentation/author_page.dart';
 import 'package:snailog_core/src/features/notifications/application/notifications_providers.dart';
+import 'package:snailog_core/src/features/notifications/presentation/notification_settings_page.dart';
 import 'package:snailog_core/src/features/notifications/presentation/notifications_page.dart';
 import 'package:snailog_core/src/routing/router.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
@@ -138,7 +139,7 @@ void main() {
     await pumpRouted(tester, [
       notificationsApiProvider.overrideWithValue(api),
     ], const NotificationsPage(module: ModuleEnum.fishing));
-    await tester.tap(find.text('Mark all read'));
+    await tester.tap(find.byTooltip('Mark all read'));
     await tester.pumpAndSettle();
     final body =
         verify(() => api.notificationsReadCreate(body: captureAny(named: 'body'))).captured.single
@@ -159,7 +160,46 @@ void main() {
     expect(route('following_published'), Routes.feedItem('i'));
     expect(route('following_went_live'), Routes.liveSession('s'));
     expect(route('followed'), Routes.author('budi'));
+    expect(route('reminded_live'), Routes.liveSession('s'));
+    expect(route('discovered_live'), Routes.liveSession('s'));
+    expect(route('following_planned_live'), Routes.liveComing);
+    expect(route('planned_live_soon'), Routes.liveComing);
     expect(route('someday_new'), Routes.feedItem('i'));
+  });
+
+  testWidgets('each kind of news can be kept from ringing', (tester) async {
+    registerFallbackValue(const PatchedNotificationSettingsRequest());
+    final api = fakeNotifications();
+    const all = NotificationSettings(
+      live: true,
+      discover: true,
+      published: true,
+      reactions: true,
+      followers: true,
+    );
+    when(api.notificationsSettingsRetrieve).thenAnswer((_) async => all);
+    var works = true;
+    when(() => api.notificationsSettingsPartialUpdate(body: any(named: 'body')))
+        .thenAnswer((_) async => works ? all : throw Exception('no'));
+    await pumpRouted(tester, [
+      notificationsApiProvider.overrideWithValue(api),
+    ], const NotificationSettingsPage());
+    bool on(String key) => tester.widget<SwitchListTile>(find.byKey(Key('ring-$key'))).value;
+
+    await tester.tap(find.text('Live from someone new'));
+    await tester.pumpAndSettle();
+    expect((on('discover'), on('live')), (false, true));
+    final body =
+        verify(() => api.notificationsSettingsPartialUpdate(body: captureAny(named: 'body')))
+                .captured
+                .single
+            as PatchedNotificationSettingsRequest;
+    expect((body.discover, body.live), (false, null));
+
+    works = false;
+    await tester.tap(find.text('New followers'));
+    await tester.pumpAndSettle();
+    expect(on('followers'), isTrue); // back, as the server has it
   });
 
   testWidgets('a profile can be followed and unfollowed', (tester) async {

@@ -28,6 +28,8 @@ MockFeedClient fakeFeed({List<Map<String, Object?>> items = const []}) {
       pageSize: any(named: 'pageSize'),
     ),
   ).thenAnswer((_) async => page());
+  when(() => api.feedAuthorsSuggestedList(module: any(named: 'module')))
+      .thenAnswer((_) async => []);
   return api;
 }
 

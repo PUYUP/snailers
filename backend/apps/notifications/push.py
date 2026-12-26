@@ -90,18 +90,35 @@ def _access_token(creds: Credentials) -> str:
     return token
 
 
-def send(token: str, *, title: str, body: str, data: dict[str, str]) -> None:
-    """One message to one device. Raises TokenGone for a token FCM no longer knows."""
+def send(
+    token: str,
+    *,
+    title: str,
+    body: str,
+    data: dict[str, str],
+    image: str | None = None,
+    ttl: int | None = None,
+) -> None:
+    """One message to one device; `ttl`: seconds after which a phone that was off needn't
+    get it anymore. Raises TokenGone for a token FCM no longer knows."""
     creds = credentials()
     if creds is None:
         return
+    android: dict[str, Any] = {"priority": "high"}
+    apns: dict[str, Any] = {"payload": {"aps": {"sound": "default"}}}
+    if ttl is not None:
+        android["ttl"] = f"{ttl}s"
+        apns["headers"] = {"apns-expiration": str(int(time.time()) + ttl)}
+    notification = {"title": title, "body": body}
+    if image:
+        notification["image"] = image
     message = {
         "message": {
             "token": token,
-            "notification": {"title": title, "body": body},
+            "notification": notification,
             "data": data,
-            "android": {"priority": "high"},
-            "apns": {"payload": {"aps": {"sound": "default"}}},
+            "android": android,
+            "apns": apns,
         }
     }
     url = f"https://fcm.googleapis.com/v1/projects/{creds.project_id}/messages:send"

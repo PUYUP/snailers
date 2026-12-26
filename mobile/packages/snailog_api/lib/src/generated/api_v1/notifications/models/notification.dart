@@ -14,6 +14,11 @@ class Notification {
     /// * `taken_down` - Taken Down
     /// * `following_published` - Following Published
     /// * `following_went_live` - Following Went Live
+    /// * `following_planned_live` - Following Planned Live
+    /// * `reminded_live` - Reminded Live
+    /// * `planned_live_off` - Planned Live Off
+    /// * `planned_live_soon` - Planned Live Soon
+    /// * `discovered_live` - Discovered Live
     required this.type,
 
     /// The hobby (journaling, stop_motion, spot_post, bonsai, fishing), or null when about none.
@@ -87,6 +92,11 @@ class Notification {
   /// * `taken_down` - Taken Down
   /// * `following_published` - Following Published
   /// * `following_went_live` - Following Went Live
+  /// * `following_planned_live` - Following Planned Live
+  /// * `reminded_live` - Reminded Live
+  /// * `planned_live_off` - Planned Live Off
+  /// * `planned_live_soon` - Planned Live Soon
+  /// * `discovered_live` - Discovered Live
   final NotificationTypeEnum type;
 
   /// The hobby (journaling, stop_motion, spot_post, bonsai, fishing), or null when about none.

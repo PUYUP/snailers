@@ -7,12 +7,16 @@ import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 import '../activity/models/author.dart' as models show Author;
 import '../activity/models/feed_item.dart' as models show FeedItem;
 import 'models/author_profile.dart' as models show AuthorProfile;
+import 'models/feed_authors_suggested_list_module.dart'
+    as models
+    show FeedAuthorsSuggestedListModule;
 import 'models/feed_list_module.dart' as models show FeedListModule;
 import 'models/feed_stickers_create_sticker.dart' as models show FeedStickersCreateSticker;
 import 'models/feed_stickers_destroy_sticker.dart' as models show FeedStickersDestroySticker;
 import 'models/paginated_feed_item_list.dart' as models show PaginatedFeedItemList;
 import 'models/reactions.dart' as models show Reactions;
 import 'models/report_request.dart' as models show ReportRequest;
+import 'models/suggested_author.dart' as models show SuggestedAuthor;
 
 class FeedClient {
   FeedClient(this._transport);
@@ -661,6 +665,51 @@ class FeedClient {
     );
     return (response.data as List<Object?>)
         .map((item) => models.Author.fromJson(item as Map<String, Object?>))
+        .toList();
+  }
+
+  /// Makers to follow, for who follows fewer than three
+  Future<List<models.SuggestedAuthor>> feedAuthorsSuggestedList({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// Only this hobby's. Without it: every hobby's.
+    models.FeedAuthorsSuggestedListModule? module,
+
+    /// Which field to use when ordering the results.
+    String? ordering,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/feed/authors/suggested/",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (module != null) "module": module.toJson(),
+        if (ordering != null) "ordering": ordering,
+      },
+      cancelToken: cancelToken,
+    );
+    return (response.data as List<Object?>)
+        .map((item) => models.SuggestedAuthor.fromJson(item as Map<String, Object?>))
         .toList();
   }
 

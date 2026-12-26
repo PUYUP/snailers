@@ -9,6 +9,7 @@ import '../../../ui/tab_header.dart';
 import '../application/feed_providers.dart';
 import 'activity_list.dart';
 import 'feed_card.dart';
+import 'makers_to_follow.dart';
 import '../../modules/presentation/module_scope.dart';
 import '../../notifications/presentation/notifications_page.dart' show NotificationsBell;
 
@@ -77,6 +78,7 @@ class _FeedTabState extends ConsumerState<FeedTab> {
                 selected: _segment.index,
                 onSelected: (index) => setState(() => _segment = FeedSegment.values[index]),
               ),
+              if (_segment == FeedSegment.latest && _tag == null) const MakersToFollow(),
             ],
             emptyTitle: switch (_segment) {
               FeedSegment.latest => _tag == null ? 'Nothing shared yet' : 'Nothing with #$_tag',

@@ -1,11 +1,15 @@
 """Who sees which creations in the feed, and the data a feed card needs."""
 
+import datetime as dt
+import uuid
+
 from django.contrib.postgres.aggregates import ArrayAgg
 from django.contrib.postgres.fields import ArrayField
 from django.db.models import (
     CharField,
     Count,
     Exists,
+    F,
     IntegerField,
     OuterRef,
     Prefetch,
@@ -15,10 +19,11 @@ from django.db.models import (
     Value,
 )
 from django.db.models.functions import Coalesce
+from django.utils import timezone
 
-from apps.collection.models import Item, Usage
+from apps.collection.models import Item, ItemPhoto, Usage
 from apps.collection.sharing import shared_items
-from apps.feed.models import Block, Collect, Hide, Like, Sticker
+from apps.feed.models import Block, Collect, Follow, Hide, Like, Sticker
 from apps.users.models import User
 
 
@@ -99,3 +104,52 @@ def for_cards(items: QuerySet[Item], viewer: User) -> QuerySet[Item]:
             collected=Exists(Collect.objects.filter(item=OuterRef("pk"), user=viewer)),
         )
     )
+
+
+SUGGEST_DAYS = 30
+SUGGEST_UNTIL = 3  # follows: after that they find their own way
+
+
+def suggested_makers(viewer: User, module: str | None = None) -> QuerySet[User]:
+    """Makers to follow, for someone who follows (almost) nobody: those who share and go live
+    these days. Nobody they blocked, or who blocked them, or with a creation taken down."""
+    if Follow.objects.filter(follower=viewer).count() >= SUGGEST_UNTIL:
+        return User.objects.none()
+    since = timezone.now() - dt.timedelta(days=SUGGEST_DAYS)
+    shown = feed(viewer).filter(sensitive=False)
+    if module:
+        shown = shown.filter(module=module)
+    recent = shown.filter(owner=OuterRef("pk"), published_at__gte=since).order_by()
+
+    def total(items: QuerySet[Item]) -> Coalesce:
+        counted = items.values("owner").annotate(n=Count("pk")).values("n")
+        return Coalesce(Subquery(counted, output_field=IntegerField()), 0)
+
+    return (
+        User.objects.filter(is_active=True, profile__handle__isnull=False)
+        .exclude(pk=viewer.pk)
+        .exclude(pk__in=Follow.objects.filter(follower=viewer).values("followed"))
+        .exclude(pk__in=Item.objects.filter(taken_down_at__isnull=False).values("owner"))
+        .select_related("profile")
+        .annotate(
+            creations=total(recent),
+            lives=total(recent.filter(live_session__finished=True)),
+        )
+        .filter(creations__gt=0, pk__in=shown.filter(photos__isnull=False).values("owner"))
+        .order_by(F("lives").desc(), F("creations").desc(), "pk")
+    )
+
+
+def taste_of(makers: list[User], viewer: User, each: int = 2) -> dict[uuid.UUID, list[ItemPhoto]]:
+    """The covers of each maker's newest creations."""
+    taste: dict[uuid.UUID, list[ItemPhoto]] = {}
+    for maker in makers:
+        items = (
+            feed(viewer)
+            .filter(owner=maker, sensitive=False)
+            .filter(Exists(ItemPhoto.objects.filter(item=OuterRef("pk"))))
+            .order_by("-published_at")
+            .prefetch_related("photos")[:each]
+        )
+        taste[maker.pk] = [item.photos.all()[0] for item in items]
+    return taste

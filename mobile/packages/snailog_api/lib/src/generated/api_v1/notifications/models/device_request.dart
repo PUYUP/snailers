@@ -11,12 +11,16 @@ class DeviceRequest {
     /// * `ios` - Ios
     /// * `web` - Web
     required this.platform,
+
+    /// The phone's clock, in minutes ahead of UTC.
+    this.utcOffset,
     this.additionalProperties = const {},
   });
 
   factory DeviceRequest.fromJson(Map<String, Object?> json) => DeviceRequest(
     token: json["token"] as String,
     platform: PlatformEnum.fromJson(json["platform"]),
+    utcOffset: json.containsKey("utc_offset") ? json["utc_offset"] as int : null,
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -31,7 +35,10 @@ class DeviceRequest {
   /// * `web` - Web
   final PlatformEnum platform;
 
-  static const _knownKeys = <String>{"token", "platform"};
+  /// The phone's clock, in minutes ahead of UTC.
+  final int? utcOffset;
+
+  static const _knownKeys = <String>{"token", "platform", "utc_offset"};
 
   final Map<String, Object?> additionalProperties;
 
@@ -40,5 +47,6 @@ class DeviceRequest {
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "token": this.token,
     "platform": this.platform.toJson(),
+    if (this.utcOffset != null) "utc_offset": this.utcOffset,
   };
 }

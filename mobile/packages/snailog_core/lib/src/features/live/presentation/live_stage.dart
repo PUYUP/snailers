@@ -84,6 +84,7 @@ class StageTopBar extends StatelessWidget {
     required this.watching,
     this.leading,
     this.trailing,
+    this.below = false,
     super.key,
   });
 
@@ -92,10 +93,13 @@ class StageTopBar extends StatelessWidget {
   final Widget? leading;
   final Widget? trailing;
 
+  /// LIVE and how many watch on a line of their own, leaving [leading] the room.
+  final bool below;
+
   @override
   Widget build(BuildContext context) {
     final elapsed = (session.endedAt ?? DateTime.now()).difference(session.startedAt);
-    final status = Row(
+    final live = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         // Only while it runs: without the LIVE badge it's over.
@@ -116,13 +120,19 @@ class StageTopBar extends StatelessWidget {
             ),
           ),
         ],
+      ],
+    );
+    final status = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (!below) live,
         if (trailing case final trailing?) ...[
-          if (session.isLive) const SizedBox(width: 8),
+          if (session.isLive && !below) const SizedBox(width: 8),
           trailing,
         ],
       ],
     );
-    return Row(
+    final bar = Row(
       children: [
         StageButton(
           icon: Icons.apps_rounded,
@@ -145,6 +155,16 @@ class StageTopBar extends StatelessWidget {
               child: FittedBox(fit: BoxFit.scaleDown, child: status),
             ),
           ),
+      ],
+    );
+    if (!below || !session.isLive) return bar;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        bar,
+        const SizedBox(height: 8),
+        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: live),
       ],
     );
   }

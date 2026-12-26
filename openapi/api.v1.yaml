@@ -1215,6 +1215,41 @@ paths:
                 items:
                   $ref: '#/components/schemas/Author'
           description: ''
+  /api/v1/feed/authors/suggested/:
+    get:
+      operationId: feed_authors_suggested_list
+      summary: Makers to follow, for who follows fewer than three
+      parameters:
+      - in: query
+        name: module
+        schema:
+          type: string
+          enum:
+          - bonsai
+          - fishing
+          - journaling
+          - spot_post
+          - stop_motion
+        description: 'Only this hobby''s. Without it: every hobby''s.'
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SuggestedAuthor'
+          description: ''
   /api/v1/feed/collected/:
     get:
       operationId: feed_collected_list
@@ -1352,7 +1387,7 @@ paths:
           description: ''
     patch:
       operationId: live_partial_update
-      summary: Set what I'm doing right now
+      summary: Change what I'm doing now, or its name, who sees it, and how it looks
       parameters:
       - in: path
         name: id
@@ -1367,7 +1402,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedStatusRequest'
+              $ref: '#/components/schemas/PatchedChangeRequest'
       security:
       - jwtAuth: []
       responses:
@@ -1564,6 +1599,115 @@ paths:
                 items:
                   $ref: '#/components/schemas/LiveSession'
           description: ''
+  /api/v1/live/planned/:
+    get:
+      operationId: live_planned_list
+      summary: Live sessions coming up, soonest first
+      parameters:
+      - in: query
+        name: module
+        schema:
+          type: string
+          enum:
+          - bonsai
+          - fishing
+          - journaling
+          - spot_post
+          - stop_motion
+        description: 'Only this hobby''s. Without it: every hobby''s.'
+      tags:
+      - live
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PlannedLive'
+          description: ''
+    post:
+      operationId: live_planned_create
+      summary: 'Say when I''ll go live: my followers hear it'
+      tags:
+      - live
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlannedLiveRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlannedLive'
+          description: ''
+  /api/v1/live/planned/{id}/:
+    delete:
+      operationId: live_planned_destroy
+      summary: Call mine off
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this planned live.
+        required: true
+      tags:
+      - live
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/live/planned/{id}/remind/:
+    post:
+      operationId: live_planned_remind_create
+      summary: Remind me when it starts (POST), or don't (DELETE)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this planned live.
+        required: true
+      tags:
+      - live
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlannedLive'
+          description: ''
+    delete:
+      operationId: live_planned_remind_destroy
+      summary: Remind me when it starts (POST), or don't (DELETE)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this planned live.
+        required: true
+      tags:
+      - live
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/live/videos/:
     get:
       operationId: live_videos_retrieve
@@ -1691,6 +1835,40 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/notifications/settings/:
+    get:
+      operationId: notifications_settings_retrieve
+      summary: What may ring my phones
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationSettings'
+          description: ''
+    patch:
+      operationId: notifications_settings_partial_update
+      summary: Change what may ring my phones
+      tags:
+      - notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedNotificationSettingsRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationSettings'
+          description: ''
   /api/v1/notifications/unread-count/:
     get:
       operationId: notifications_unread_count_retrieve
@@ -2338,6 +2516,11 @@ components:
           maxLength: 512
         platform:
           $ref: '#/components/schemas/PlatformEnum'
+        utc_offset:
+          type: integer
+          maximum: 840
+          minimum: -720
+          description: The phone's clock, in minutes ahead of UTC.
       required:
       - platform
       - token
@@ -2541,6 +2724,16 @@ components:
         live:
           type: integer
           description: People live right now.
+        live_now:
+          type: array
+          items:
+            $ref: '#/components/schemas/LiveSession'
+          description: Some of them, mine first; no sensitive ones.
+        replay:
+          type: array
+          items:
+            $ref: '#/components/schemas/Replay'
+          description: One to show while nobody is live; empty when somebody is.
         been_live:
           type: boolean
           description: I made something live before.
@@ -2551,7 +2744,9 @@ components:
       - creations
       - feed_photos
       - live
+      - live_now
       - materials
+      - replay
       - stats
       - tools
     HomePart:
@@ -3157,6 +3352,11 @@ components:
           items:
             $ref: '#/components/schemas/TimelineEntry'
           description: Oldest first.
+        is_following:
+          type: boolean
+          description: I follow its maker.
+        visibility:
+          $ref: '#/components/schemas/VisibilityEnum'
       required:
       - author
       - cover
@@ -3164,6 +3364,7 @@ components:
       - ended_at
       - finished
       - id
+      - is_following
       - is_live
       - material_photos
       - materials_used
@@ -3176,6 +3377,7 @@ components:
       - started_at
       - status
       - timeline
+      - visibility
       - watching
     LiveStickerRequest:
       type: object
@@ -3491,6 +3693,31 @@ components:
       - read
       - text
       - type
+    NotificationSettings:
+      type: object
+      description: What may ring my phones; the inbox keeps everything.
+      properties:
+        live:
+          type: boolean
+          description: Makers I follow, and what I asked to be reminded of.
+        discover:
+          type: boolean
+          description: Someone new is live, once a day at most.
+        published:
+          type: boolean
+          description: New creations of makers I follow.
+        reactions:
+          type: boolean
+          description: Likes, collects and stickers.
+        followers:
+          type: boolean
+          description: Someone started following me.
+      required:
+      - discover
+      - followers
+      - live
+      - published
+      - reactions
     NotificationTypeEnum:
       enum:
       - liked
@@ -3500,6 +3727,11 @@ components:
       - taken_down
       - following_published
       - following_went_live
+      - following_planned_live
+      - reminded_live
+      - planned_live_off
+      - planned_live_soon
+      - discovered_live
       type: string
       description: |-
         * `liked` - Liked
@@ -3509,6 +3741,11 @@ components:
         * `taken_down` - Taken Down
         * `following_published` - Following Published
         * `following_went_live` - Following Went Live
+        * `following_planned_live` - Following Planned Live
+        * `reminded_live` - Reminded Live
+        * `planned_live_off` - Planned Live Off
+        * `planned_live_soon` - Planned Live Soon
+        * `discovered_live` - Discovered Live
     PaginatedActivityList:
       type: object
       required:
@@ -3653,6 +3890,26 @@ components:
           description: How many per unit.
       required:
       - name
+    PatchedChangeRequest:
+      type: object
+      description: Only what's sent changes.
+      properties:
+        status:
+          type: string
+          description: What I'm doing right now.
+          maxLength: 140
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        visibility:
+          $ref: '#/components/schemas/VisibilityEnum'
+        sensitive:
+          type: boolean
+        pack:
+          type: string
+          description: The washi pack it wears.
+          maxLength: 32
     PatchedItemUpdateRequest:
       type: object
       properties:
@@ -3734,6 +3991,25 @@ components:
           type: string
         notes:
           type: string
+    PatchedNotificationSettingsRequest:
+      type: object
+      description: What may ring my phones; the inbox keeps everything.
+      properties:
+        live:
+          type: boolean
+          description: Makers I follow, and what I asked to be reminded of.
+        discover:
+          type: boolean
+          description: Someone new is live, once a day at most.
+        published:
+          type: boolean
+          description: New creations of makers I follow.
+        reactions:
+          type: boolean
+          description: Likes, collects and stickers.
+        followers:
+          type: boolean
+          description: Someone started following me.
     PatchedPartUpdateRequest:
       type: object
       properties:
@@ -3768,12 +4044,6 @@ components:
         bio:
           type: string
           maxLength: 160
-    PatchedStatusRequest:
-      type: object
-      properties:
-        status:
-          type: string
-          maxLength: 140
     PatchedUserRequest:
       type: object
       properties:
@@ -3826,6 +4096,63 @@ components:
           maxLength: 300
       required:
       - photo
+    PlannedLive:
+      type: object
+      description: A live session told of in advance.
+      properties:
+        id:
+          type: string
+          format: uuid
+        author:
+          allOf:
+          - $ref: '#/components/schemas/Author'
+        module:
+          allOf:
+          - $ref: '#/components/schemas/ModuleEnum'
+          default: journaling
+        name:
+          type: string
+          description: What will be made.
+          maxLength: 200
+        starts_at:
+          type: string
+          format: date-time
+        mine:
+          type: boolean
+        waiting:
+          type: integer
+          description: People who want a reminder.
+        reminded:
+          type: boolean
+          description: I'm one of them.
+      required:
+      - author
+      - id
+      - mine
+      - module
+      - name
+      - reminded
+      - starts_at
+      - waiting
+    PlannedLiveRequest:
+      type: object
+      description: A live session told of in advance.
+      properties:
+        module:
+          allOf:
+          - $ref: '#/components/schemas/ModuleEnum'
+          default: journaling
+        name:
+          type: string
+          minLength: 1
+          description: What will be made.
+          maxLength: 200
+        starts_at:
+          type: string
+          format: date-time
+      required:
+      - name
+      - starts_at
     PlatformEnum:
       enum:
       - android
@@ -4052,6 +4379,39 @@ components:
       - like_count
       - liked
       - stickers
+    Replay:
+      type: object
+      description: A finished session to watch come together, photo by photo.
+      properties:
+        id:
+          type: string
+          format: uuid
+        creation_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        pack:
+          type: string
+        author:
+          $ref: '#/components/schemas/Author'
+        minutes:
+          type: integer
+          description: Time really spent on it.
+        photos:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: 'From the first to the last (at most 12): signed thumbnails.'
+      required:
+      - author
+      - creation_id
+      - id
+      - minutes
+      - name
+      - pack
+      - photos
     ReportReasonEnum:
       enum:
       - unmarked_sensitive
@@ -4144,6 +4504,11 @@ components:
           type: string
           description: The washi pack it wears.
           maxLength: 32
+        planned:
+          type: string
+          format: uuid
+          description: 'The plan it comes from. Without it: my plan for about now,
+            if any.'
       required:
       - name
     Stats:
@@ -4361,6 +4726,39 @@ components:
         * `teach_me` - Teach me!
         * `trying_this` - Trying this!
         * `made_my_day` - Made my day
+    SuggestedAuthor:
+      type: object
+      description: A maker worth following, with a taste of what they make.
+      properties:
+        handle:
+          type: string
+          nullable: true
+          description: '@handle without the @, or null.'
+        name:
+          type: string
+        avatar:
+          type: string
+          nullable: true
+          description: Signed URL, or null.
+        photos:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: 'Newest creations: signed thumbnails.'
+        creations:
+          type: integer
+          description: Public ones of the last 30 days.
+        lives:
+          type: integer
+          description: Times live in public, in the last 30 days.
+      required:
+      - avatar
+      - creations
+      - handle
+      - lives
+      - name
+      - photos
     Tag:
       type: object
       properties:

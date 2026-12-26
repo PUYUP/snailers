@@ -60,6 +60,13 @@ Tanpa video: status + progres.
   hasil jadinya (`live/film.py` menggambar, `live/videos.py` mengatur). Paling banyak 8 foto, tersebar
   merata. Dibuat ulang hanya bila isinya berubah. Di app: tombol **Make a video** di panggung →
   `live_video_page.dart` (putar, lalu Share). Di dev perlu `make worker`. Batas per bulan: [pro.md](pro.md).
+- **Setelan selama live** (`PATCH live/{id}/`, hanya yang dikirim yang berubah): `status`, `name`,
+  `visibility`, `sensitive`, `pack`. Di app: tombol slider di bawah mode panggung pembuat
+  (`live_settings.dart`). Sesi sensitif tampil buram di daftar Live, kecuali bagi pembuatnya.
+- **Rencana live** (`apps/live/plans.py`; `live/planned/`, `live/planned/{id}/remind/`): paling banyak
+  5 sekaligus, ≤60 hari ke depan. Pengikut diberi tahu, siapa pun bisa minta diingatkan, pembuatnya
+  diingatkan 15 menit sebelumnya (beat `tell_makers`, tiap 5 menit). Mulai live public dalam ±1 jam dari
+  waktunya otomatis menjadi rencana itu; 1 jam lewat tanpa live = hilang dari daftar.
 - **Finish**: sesi berakhir, creation terbit (masuk feed bila public) dengan **semua**
   foto timeline: yang terakhir (hasil) dulu, lalu urut dari awal, sesudah foto creation itu sendiri.
   Filenya dipakai bersama timeline, tidak disalin. Daftar feed memuat 8 foto pertama. **End without publishing**: creation tetap draft
@@ -68,6 +75,17 @@ Tanpa video: status + progres.
   `live/{id}/` (public/unlisted, atau milik sendiri; `watching` = jumlah penonton sekarang).
 - Pembuat bisa menarik kembali satu foto/catatan selama live:
   `DELETE live/{id}/updates/{update_id}/` (filenya ikut dihapus).
+
+### Live untuk pengguna baru
+
+- **Home** selalu dibuka dengan live (`live_paper.dart`): yang sedang live (`live_now`, paling banyak 5,
+  milikku dulu), atau bila tidak ada, satu sesi selesai yang diputar cepat (`replay`: dipilih dari 5
+  terbaik 60 hari terakhir, ganti tiap hari). Yang sensitif tidak pernah tampil di sini.
+- **Follow saat menonton**: tombol di pil nama pembuat, dan setelah stiker pertama satu catatan
+  "Hear when they're live again?".
+- **Makers to follow** di Feed (`GET feed/authors/suggested/`) hanya selama mengikuti kurang dari 3 orang.
+- **Live dari orang baru** (`apps/notifications/discovery.py`): push `discovered_live`, lihat
+  [modules.md](modules.md).
 
 ### Real time (WebSocket)
 

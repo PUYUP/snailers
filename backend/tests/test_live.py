@@ -85,6 +85,26 @@ def test_status_photos_and_notes_build_the_timeline(ana, budi):
 
 
 @pytest.mark.django_db
+def test_how_it_looks_and_who_sees_it_can_change_while_live(ana, budi):
+    session = start(ana, sensitive=True)
+    url = f"{LIVE}/{session['id']}/"
+    changes = {"name": "Garden page", "sensitive": False, "pack": "botanical"}
+    call(ana, "patch", url, {"status": "gluing"})
+    changed = call(ana, "patch", url, changes)
+    assert {key: changed[key] for key in changes} == changes
+    assert changed["status"] == "gluing"  # only what's sent
+    assert names(budi) == ["Garden page"]
+
+    assert call(ana, "patch", url, {"visibility": "private"})["visibility"] == "private"
+    assert names(budi) == []
+    call(budi, "get", url, status=404)
+    call(ana, "patch", url, {"visibility": "public"})
+    assert names(budi) == ["Garden page"]
+    call(ana, "post", f"{url}cancel/")
+    call(ana, "patch", url, {"name": "Too late"}, 400)
+
+
+@pytest.mark.django_db
 def test_materials_used_while_live_show_up_but_private_ones_stay_nameless(ana, budi):
     session = start(ana)
     washi = call(

@@ -2,6 +2,7 @@
 
 import '../../activity/models/author.dart';
 import '../../activity/models/module_enum.dart';
+import '../../collection/models/visibility_enum.dart';
 import 'timeline_entry.dart';
 
 class LiveSessionDetail {
@@ -47,6 +48,14 @@ class LiveSessionDetail {
 
     /// Oldest first.
     required this.timeline,
+
+    /// I follow its maker.
+    required this.isFollowing,
+
+    /// * `private` - Private
+    /// * `unlisted` - Unlisted
+    /// * `public` - Public
+    required this.visibility,
     this.additionalProperties = const {},
   });
 
@@ -81,6 +90,8 @@ class LiveSessionDetail {
       timeline: (json["timeline"] as List<Object?>)
           .map((item) => TimelineEntry.fromJson(item as Map<String, Object?>))
           .toList(),
+      isFollowing: json["is_following"] as bool,
+      visibility: VisibilityEnum.fromJson(json["visibility"]),
       additionalProperties: {
         for (final entry in json.entries)
           if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -139,6 +150,14 @@ class LiveSessionDetail {
   /// Oldest first.
   final List<TimelineEntry> timeline;
 
+  /// I follow its maker.
+  final bool isFollowing;
+
+  /// * `private` - Private
+  /// * `unlisted` - Unlisted
+  /// * `public` - Public
+  final VisibilityEnum visibility;
+
   static const _knownKeys = <String>{
     "id",
     "author",
@@ -159,6 +178,8 @@ class LiveSessionDetail {
     "materials_used",
     "material_photos",
     "timeline",
+    "is_following",
+    "visibility",
   };
 
   final Map<String, Object?> additionalProperties;
@@ -185,5 +206,7 @@ class LiveSessionDetail {
     "materials_used": this.materialsUsed,
     "material_photos": this.materialPhotos.map((item) => item).toList(),
     "timeline": this.timeline.map((item) => item.toJson()).toList(),
+    "is_following": this.isFollowing,
+    "visibility": this.visibility.toJson(),
   };
 }

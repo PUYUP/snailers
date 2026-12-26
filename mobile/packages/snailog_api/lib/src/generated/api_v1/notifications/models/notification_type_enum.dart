@@ -7,7 +7,12 @@ enum NotificationTypeEnumValue {
   followed("followed"),
   takenDown("taken_down"),
   followingPublished("following_published"),
-  followingWentLive("following_went_live");
+  followingWentLive("following_went_live"),
+  followingPlannedLive("following_planned_live"),
+  remindedLive("reminded_live"),
+  plannedLiveOff("planned_live_off"),
+  plannedLiveSoon("planned_live_soon"),
+  discoveredLive("discovered_live");
 
   const NotificationTypeEnumValue(this.value);
   final String value;
@@ -26,6 +31,15 @@ sealed class NotificationTypeEnum {
   static const followingWentLive = NotificationTypeEnumKnown(
     NotificationTypeEnumValue.followingWentLive,
   );
+  static const followingPlannedLive = NotificationTypeEnumKnown(
+    NotificationTypeEnumValue.followingPlannedLive,
+  );
+  static const remindedLive = NotificationTypeEnumKnown(NotificationTypeEnumValue.remindedLive);
+  static const plannedLiveOff = NotificationTypeEnumKnown(NotificationTypeEnumValue.plannedLiveOff);
+  static const plannedLiveSoon = NotificationTypeEnumKnown(
+    NotificationTypeEnumValue.plannedLiveSoon,
+  );
+  static const discoveredLive = NotificationTypeEnumKnown(NotificationTypeEnumValue.discoveredLive);
   factory NotificationTypeEnum.fromJson(Object? json) {
     if (!(json is String)) {
       throw ArgumentError.value(json, "NotificationTypeEnum");

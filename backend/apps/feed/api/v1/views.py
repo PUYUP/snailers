@@ -22,9 +22,10 @@ from apps.feed.api.v1.serializers import (
     FeedItemSerializer,
     ReactionsSerializer,
     ReportSerializer,
+    SuggestedAuthorSerializer,
 )
 from apps.feed.models import Block, Collect, Follow, Hide, Like, Report, Sticker
-from apps.modules.filters import MODULE_PARAMETER, by_module
+from apps.modules.filters import MODULE_PARAMETER, by_module, module_of
 from apps.users.models import User
 
 
@@ -220,3 +221,15 @@ class AuthorViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet[User]):
     def blocked(self, request: Request) -> Response:
         users = User.objects.filter(blocked_by__blocker=_me(request)).select_related("profile")
         return Response(AuthorSerializer(users, many=True, context={"request": request}).data)
+
+    @extend_schema(
+        summary="Makers to follow, for who follows fewer than three",
+        parameters=[MODULE_PARAMETER],
+        responses=SuggestedAuthorSerializer(many=True),
+    )
+    @action(detail=False, methods=["get"])
+    def suggested(self, request: Request) -> Response:
+        me = _me(request)
+        makers = list(queries.suggested_makers(me, module_of(request))[:8])
+        context = {"request": request, "taste": queries.taste_of(makers, me)}
+        return Response(SuggestedAuthorSerializer(makers, many=True, context=context).data)

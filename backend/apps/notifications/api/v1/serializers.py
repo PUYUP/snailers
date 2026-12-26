@@ -7,7 +7,7 @@ from apps.core.media import signed_url
 from apps.feed.api.v1.serializers import profile_of
 from apps.modules.registry import Module
 from apps.notifications import texts
-from apps.notifications.models import Device, Notification
+from apps.notifications.models import Device, Notification, NotificationSettings
 
 
 class NotificationSerializer(serializers.Serializer[Any]):
@@ -80,7 +80,28 @@ class MarkReadSerializer(serializers.Serializer[Any]):
 class DeviceSerializer(serializers.Serializer[Any]):
     token = serializers.CharField(max_length=512, help_text="The FCM registration token.")
     platform = serializers.ChoiceField(Device.Platform.choices)
+    utc_offset = serializers.IntegerField(
+        required=False,
+        min_value=-12 * 60,
+        max_value=14 * 60,
+        help_text="The phone's clock, in minutes ahead of UTC.",
+    )
 
 
 class DeviceTokenSerializer(serializers.Serializer[Any]):
     token = serializers.CharField(max_length=512)
+
+
+class NotificationSettingsSerializer(serializers.ModelSerializer[NotificationSettings]):
+    """What may ring my phones; the inbox keeps everything."""
+
+    class Meta:
+        model = NotificationSettings
+        fields = ("live", "discover", "published", "reactions", "followers")
+        extra_kwargs = {
+            "live": {"help_text": "Makers I follow, and what I asked to be reminded of."},
+            "discover": {"help_text": "Someone new is live, once a day at most."},
+            "published": {"help_text": "New creations of makers I follow."},
+            "reactions": {"help_text": "Likes, collects and stickers."},
+            "followers": {"help_text": "Someone started following me."},
+        }

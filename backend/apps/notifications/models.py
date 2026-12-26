@@ -23,6 +23,11 @@ class Notification(models.Model):
         TAKEN_DOWN = "taken_down"  # a moderator removed my item from public view
         FOLLOWING_PUBLISHED = "following_published"  # someone I follow published
         FOLLOWING_WENT_LIVE = "following_went_live"  # someone I follow went live
+        FOLLOWING_PLANNED_LIVE = "following_planned_live"  # ... says when they will
+        REMINDED_LIVE = "reminded_live"  # the planned one I asked for has started
+        PLANNED_LIVE_OFF = "planned_live_off"  # ... won't happen
+        PLANNED_LIVE_SOON = "planned_live_soon"  # my own planned one is almost due
+        DISCOVERED_LIVE = "discovered_live"  # someone new to me is live (`discovery`)
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
     recipient = models.ForeignKey(
@@ -74,8 +79,30 @@ class Device(models.Model):
     platform = models.CharField(max_length=16, choices=Platform.choices)
     # Which hobby's app it is (each app has its own token); pushes go to the matching app.
     app = models.CharField(max_length=32, choices=Module.choices, blank=True)
+    # Its clock, so nothing we choose to send ourselves arrives at night.
+    utc_offset = models.SmallIntegerField(null=True, blank=True, help_text="Minutes.")
     created_at = models.DateTimeField(auto_now_add=True)
     last_seen_at = models.DateTimeField(auto_now=True)
 
     def __str__(self) -> str:
         return f"{self.platform} device of {self.user_id}"
+
+
+class NotificationSettings(models.Model):
+    """What may ring someone's phones. The inbox keeps everything either way, but for
+    `discover`: what's off there isn't looked for at all."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        primary_key=True,
+        related_name="notification_settings",
+    )
+    live = models.BooleanField(default=True)
+    discover = models.BooleanField(default=True)
+    published = models.BooleanField(default=True)
+    reactions = models.BooleanField(default=True)
+    followers = models.BooleanField(default=True)
+
+    def __str__(self) -> str:
+        return f"of {self.user_id}"

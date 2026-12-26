@@ -28,6 +28,9 @@ class StartRequest {
 
     /// The washi pack it wears.
     this.pack,
+
+    /// The plan it comes from. Without it: my plan for about now, if any.
+    this.planned,
     this.additionalProperties = const {},
   });
 
@@ -44,6 +47,7 @@ class StartRequest {
         ? (json["tags"] as List<Object?>).map((item) => item as String).toList()
         : null,
     pack: json.containsKey("pack") ? json["pack"] as String : null,
+    planned: json.containsKey("planned") ? json["planned"] as String : null,
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -76,7 +80,18 @@ class StartRequest {
   /// The washi pack it wears.
   final String? pack;
 
-  static const _knownKeys = <String>{"module", "name", "visibility", "sensitive", "tags", "pack"};
+  /// The plan it comes from. Without it: my plan for about now, if any.
+  final String? planned;
+
+  static const _knownKeys = <String>{
+    "module",
+    "name",
+    "visibility",
+    "sensitive",
+    "tags",
+    "pack",
+    "planned",
+  };
 
   final Map<String, Object?> additionalProperties;
 
@@ -89,5 +104,6 @@ class StartRequest {
     "sensitive": this.sensitive,
     if (this.tags != null) "tags": this.tags?.map((item) => item).toList(),
     if (this.pack != null) "pack": this.pack,
+    if (this.planned != null) "planned": this.planned,
   };
 }

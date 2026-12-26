@@ -42,6 +42,32 @@ class NotificationsController extends PagedController<Notification> {
 final notificationsProvider = AsyncNotifierProvider.autoDispose
     .family<NotificationsController, Paged<Notification>, ModuleEnum?>(NotificationsController.new);
 
+/// Which news makes the phone ring.
+class NotificationSettingsController extends AsyncNotifier<NotificationSettings> {
+  NotificationsClient get _api => ref.read(notificationsApiProvider);
+
+  @override
+  Future<NotificationSettings> build() =>
+      ref.watch(notificationsApiProvider).notificationsSettingsRetrieve();
+
+  /// Turned at once, and back when the server couldn't be told.
+  Future<void> change(PatchedNotificationSettingsRequest changes) async {
+    final before = state.requireValue;
+    state = AsyncData(NotificationSettings.fromJson({...before.toJson(), ...changes.toJson()}));
+    try {
+      await _api.notificationsSettingsPartialUpdate(body: changes);
+    } on Object {
+      if (ref.mounted) ref.invalidateSelf();
+      rethrow;
+    }
+  }
+}
+
+final notificationSettingsProvider =
+    AsyncNotifierProvider.autoDispose<NotificationSettingsController, NotificationSettings>(
+      NotificationSettingsController.new,
+    );
+
 class NotificationsActions {
   NotificationsActions(this._ref);
 

@@ -18,6 +18,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from apps.collection.models import Item
+from apps.modules.registry import Module
 
 # A session left open overnight isn't a night of making: a pause counts for at most this long.
 LONGEST_PAUSE = dt.timedelta(minutes=30)
@@ -41,6 +42,8 @@ class LiveSession(models.Model):
     ended_at = models.DateTimeField(null=True, blank=True, db_index=True)
     finished = models.BooleanField(default=False, help_text="Ended by publishing (not cancelled).")
     updated_at = models.DateTimeField(auto_now=True)
+    # When people who follow (almost) nobody yet were told about it; once at most.
+    offered_at = models.DateTimeField(null=True, blank=True, editable=False)
 
     class Meta:
         constraints = [
@@ -120,3 +123,39 @@ class LiveUpdate(models.Model):
 
     def __str__(self) -> str:
         return self.note or "photo"
+
+
+class PlannedLive(models.Model):
+    """A live session told of in advance. Always public: that's what it is for."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="planned_lives"
+    )
+    module = models.CharField(max_length=32, choices=Module.choices)
+    name = models.CharField(max_length=200)
+    starts_at = models.DateTimeField(db_index=True)
+    # What came of it; null until they go live.
+    session = models.OneToOneField(
+        LiveSession, on_delete=models.CASCADE, null=True, blank=True, related_name="plan"
+    )
+    # When the maker was told that it's almost time.
+    maker_told_at = models.DateTimeField(null=True, blank=True, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self) -> str:
+        return f"{self.name} ({self.starts_at:%Y-%m-%d %H:%M})"
+
+
+class LiveReminder(models.Model):
+    """Someone who wants to hear when a planned one starts."""
+
+    plan = models.ForeignKey(PlannedLive, on_delete=models.CASCADE, related_name="reminders")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["plan", "user"], name="live_reminder_once")]
+
+    def __str__(self) -> str:
+        return f"{self.user_id} for {self.plan_id}"

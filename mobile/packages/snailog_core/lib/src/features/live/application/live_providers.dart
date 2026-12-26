@@ -25,6 +25,18 @@ final liveListProvider = FutureProvider.autoDispose.family<List<LiveSession>, Li
       ),
 );
 
+/// Told of in advance and still to come, the soonest first.
+final plannedLivesProvider = FutureProvider.autoDispose.family<List<PlannedLive>, ModuleEnum?>(
+  (ref, module) => ref
+      .watch(liveApiProvider)
+      .livePlannedList(
+        module: switch (module) {
+          null => null,
+          final module => LivePlannedListModule.fromJson(module.toJson()),
+        },
+      ),
+);
+
 /// My session that is still live, if any.
 final myLiveSessionProvider = FutureProvider.autoDispose<LiveSession?>((ref) async {
   final mine = await ref.watch(liveApiProvider).liveMineList();
@@ -45,15 +57,38 @@ class LiveActions {
   Future<LiveSessionDetail> start(StartRequest request) async {
     final session = await _api.liveCreate(body: request);
     refresh(session.id, creationId: session.creationId);
+    _ref.invalidate(plannedLivesProvider);
     return session;
   }
 
-  Future<void> setStatus(String id, String status) async {
-    await _api.livePartialUpdate(
-      id: id,
-      body: PatchedStatusRequest(status: status),
-    );
-    refresh(id);
+  /// Tell my followers when I go live.
+  Future<void> plan(PlannedLiveRequest request) async {
+    await _api.livePlannedCreate(body: request);
+    _ref.invalidate(plannedLivesProvider);
+  }
+
+  Future<void> callOff(String plannedId) async {
+    await _api.livePlannedDestroy(id: plannedId);
+    _ref.invalidate(plannedLivesProvider);
+  }
+
+  /// Hear when it starts, or not any more.
+  Future<void> remind(PlannedLive planned, {required bool on}) async {
+    if (on) {
+      await _api.livePlannedRemindCreate(id: planned.id);
+    } else {
+      await _api.livePlannedRemindDestroy(id: planned.id);
+    }
+    _ref.invalidate(plannedLivesProvider);
+  }
+
+  Future<void> setStatus(String id, String status) =>
+      change(id, PatchedChangeRequest(status: status));
+
+  /// Its name, who sees it, and how it looks, while it goes on.
+  Future<void> change(String id, PatchedChangeRequest changes) async {
+    final session = await _api.livePartialUpdate(id: id, body: changes);
+    refresh(id, creationId: session.creationId);
   }
 
   /// Kept on this device until the server has it (`live_outbox.dart`).

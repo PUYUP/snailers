@@ -9,10 +9,32 @@ from django.utils import timezone
 
 from apps.collection.models import Item
 from apps.live.models import LiveSession
-from apps.notifications.models import Device, Notification
+from apps.notifications.models import Device, Notification, NotificationSettings
 from apps.users.models import User
 
 _UNSET: Any = object()
+
+LIVE_NOW = frozenset(
+    {
+        Notification.Type.FOLLOWING_WENT_LIVE,
+        Notification.Type.REMINDED_LIVE,
+        Notification.Type.DISCOVERED_LIVE,
+    }
+)
+# Which setting each type is under. What isn't here always rings (a moderator's word).
+_SETTING = {
+    Notification.Type.FOLLOWING_WENT_LIVE: "live",
+    Notification.Type.REMINDED_LIVE: "live",
+    Notification.Type.FOLLOWING_PLANNED_LIVE: "live",
+    Notification.Type.PLANNED_LIVE_OFF: "live",
+    Notification.Type.PLANNED_LIVE_SOON: "live",
+    Notification.Type.DISCOVERED_LIVE: "discover",
+    Notification.Type.FOLLOWING_PUBLISHED: "published",
+    Notification.Type.LIKED: "reactions",
+    Notification.Type.COLLECTED: "reactions",
+    Notification.Type.STICKERED: "reactions",
+    Notification.Type.FOLLOWED: "followers",
+}
 
 
 def notify(
@@ -90,6 +112,12 @@ def notify_followers(actor: User, type: str, item: Item, **extra: Any) -> None:
     if item.visibility != Item.Visibility.PUBLIC:
         return
     followers = User.objects.filter(following__followed=actor, is_active=True)
+    if session := extra.get("live_session"):  # told already, as they asked to be
+        followers = followers.exclude(
+            pk__in=Notification.objects.filter(
+                live_session=session, type=Notification.Type.REMINDED_LIVE
+            ).values("recipient")
+        )
     notify_many(followers, type, actor=actor, item=item, **extra)
 
 
@@ -139,10 +167,39 @@ def mark_read(
 # ------------------------------------------------------------------------- devices ----
 
 
-def register_device(user: User, token: str, platform: str, app: str | None = None) -> Device:
+def settings_of(user: User) -> NotificationSettings:
+    """As they set them, or as they come (not saved until something is changed)."""
+    return NotificationSettings.objects.filter(user=user).first() or NotificationSettings(user=user)
+
+
+def wanted_on_phones(notifications: QuerySet[Notification]) -> list[Notification]:
+    found = list(notifications)
+    chosen = NotificationSettings.objects.in_bulk({one.recipient_id for one in found})
+
+    def wanted(one: Notification) -> bool:
+        setting = _SETTING.get(Notification.Type(one.type))
+        theirs = chosen.get(one.recipient_id)
+        return setting is None or theirs is None or getattr(theirs, setting)
+
+    return [one for one in found if wanted(one)]
+
+
+def register_device(
+    user: User,
+    token: str,
+    platform: str,
+    app: str | None = None,
+    utc_offset: int | None = None,
+) -> Device:
     """A token belongs to whoever signed in on that phone last, in that app."""
     device, _ = Device.objects.update_or_create(
-        token=token, defaults={"user": user, "platform": platform, "app": app or ""}
+        token=token,
+        defaults={
+            "user": user,
+            "platform": platform,
+            "app": app or "",
+            "utc_offset": utc_offset,
+        },
     )
     return device
 

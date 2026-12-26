@@ -20,6 +20,7 @@ import '../stats/year_page.dart';
 import '../stats/stats_words.dart' show spentTime;
 import 'first_steps.dart';
 import 'home_providers.dart';
+import 'live_paper.dart';
 
 /// Home: a page of a scrapbook, each part of the app a piece of paper held by washi tape,
 /// with a peek at what's in it. No tab bar; each part opens full screen and its Home
@@ -198,6 +199,11 @@ class AppHomePage extends ConsumerWidget {
                     child: Column(
                       spacing: 22,
                       children: [
+                        if (peek != null && peek.liveNow.isNotEmpty)
+                          LiveNowPaper(sessions: peek.liveNow, onOpen: open)
+                        else if (peek?.replay.firstOrNull case final replay?
+                            when replay.photos.isNotEmpty)
+                          ReplayPaper(replay: replay, onOpen: open),
                         if (firstSteps)
                           FirstSteps(home: peek, materials: hobby.materialsLabel, onOpen: open),
                         feed,

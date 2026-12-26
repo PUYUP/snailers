@@ -4,13 +4,16 @@ import 'dart:convert' as convert;
 
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
+import '../home/models/live_session.dart' as models show LiveSession;
 import 'models/live_list_module.dart' as models show LiveListModule;
 import 'models/live_list_state.dart' as models show LiveListState;
-import 'models/live_session.dart' as models show LiveSession;
+import 'models/live_planned_list_module.dart' as models show LivePlannedListModule;
 import 'models/live_session_detail.dart' as models show LiveSessionDetail;
 import 'models/live_sticker_request.dart' as models show LiveStickerRequest;
 import 'models/live_video.dart' as models show LiveVideo;
-import 'models/patched_status_request.dart' as models show PatchedStatusRequest;
+import 'models/patched_change_request.dart' as models show PatchedChangeRequest;
+import 'models/planned_live.dart' as models show PlannedLive;
+import 'models/planned_live_request.dart' as models show PlannedLiveRequest;
 import 'models/start_request.dart' as models show StartRequest;
 import 'models/update_request.dart' as models show UpdateRequest;
 import 'models/video_allowance.dart' as models show VideoAllowance;
@@ -144,7 +147,7 @@ class LiveClient {
     return models.LiveSessionDetail.fromJson(response.data as Map<String, Object?>);
   }
 
-  /// Set what I'm doing right now
+  /// Change what I'm doing now, or its name, who sees it, and how it looks
   Future<models.LiveSessionDetail> livePartialUpdate({
     Map<String, Object?> extra = const {
       "openapi.security": [
@@ -164,7 +167,7 @@ class LiveClient {
 
     /// A UUID string identifying this live session.
     required String id,
-    models.PatchedStatusRequest? body,
+    models.PatchedChangeRequest? body,
   }) async {
     if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
       throw ArgumentError('Invalid path segment.');
@@ -514,6 +517,200 @@ class LiveClient {
     return (response.data as List<Object?>)
         .map((item) => models.LiveSession.fromJson(item as Map<String, Object?>))
         .toList();
+  }
+
+  /// Live sessions coming up, soonest first
+  Future<List<models.PlannedLive>> livePlannedList({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// Only this hobby's. Without it: every hobby's.
+    models.LivePlannedListModule? module,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/live/planned/",
+      options: _options,
+      queryParameters: <String, Object?>{if (module != null) "module": module.toJson()},
+      cancelToken: cancelToken,
+    );
+    return (response.data as List<Object?>)
+        .map((item) => models.PlannedLive.fromJson(item as Map<String, Object?>))
+        .toList();
+  }
+
+  /// Say when I'll go live: my followers hear it
+  Future<models.PlannedLive> livePlannedCreate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required models.PlannedLiveRequest body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 201),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/live/planned/",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.PlannedLive.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Call mine off
+  Future<void> livePlannedDestroy({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// A UUID string identifying this planned live.
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "DELETE",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 204),
+    );
+    await _transport.request<dynamic>(
+      "/api/v1/live/planned/" + Uri.encodeComponent(id) + "/",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+  }
+
+  /// Remind me when it starts (POST), or don't (DELETE)
+  Future<models.PlannedLive> livePlannedRemindCreate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// A UUID string identifying this planned live.
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/live/planned/" + Uri.encodeComponent(id) + "/remind/",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.PlannedLive.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Remind me when it starts (POST), or don't (DELETE)
+  Future<void> livePlannedRemindDestroy({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// A UUID string identifying this planned live.
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "DELETE",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 204),
+    );
+    await _transport.request<dynamic>(
+      "/api/v1/live/planned/" + Uri.encodeComponent(id) + "/remind/",
+      options: _options,
+      cancelToken: cancelToken,
+    );
   }
 
   /// My videos of this month, and how many it can be

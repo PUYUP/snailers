@@ -3,7 +3,7 @@
 from datetime import timedelta
 from typing import Any, cast
 
-from django.db.models import Prefetch, QuerySet
+from django.db.models import QuerySet
 from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import mixins, status, viewsets
@@ -14,19 +14,20 @@ from rest_framework.response import Response
 from rest_framework.throttling import UserRateThrottle
 from rest_framework.views import APIView
 
-from apps.collection.models import Item, Usage
-from apps.live import queries, services, videos
+from apps.collection.models import Item
+from apps.live import plans, queries, services, videos
 from apps.live.api.v1.serializers import (
+    ChangeSerializer,
     LiveSessionDetailSerializer,
     LiveSessionSerializer,
     LiveStickerSerializer,
     LiveVideoSerializer,
+    PlannedLiveSerializer,
     StartSerializer,
-    StatusSerializer,
     UpdateSerializer,
     VideoAllowanceSerializer,
 )
-from apps.live.models import LiveSession, LiveVideo
+from apps.live.models import LiveSession, LiveVideo, PlannedLive
 from apps.modules.filters import MODULE_PARAMETER, by_module
 from apps.users.models import User
 
@@ -83,18 +84,7 @@ class LiveViewSet(
         )
 
     def _sessions(self) -> QuerySet[LiveSession]:
-        return LiveSession.objects.select_related(
-            "owner", "owner__profile", "creation"
-        ).prefetch_related(
-            "updates",
-            "creation__photos",
-            Prefetch(
-                "creation__materials_used",
-                queryset=Usage.objects.select_related(
-                    "material", "part", "reversal"
-                ).prefetch_related("material__photos"),
-            ),
-        )
+        return queries.for_cards(LiveSession.objects.all())
 
     def get_queryset(self) -> QuerySet[LiveSession]:
         me = _me(self.request)
@@ -144,14 +134,14 @@ class LiveViewSet(
         return self._detail(session, status.HTTP_201_CREATED)
 
     @extend_schema(
-        summary="Set what I'm doing right now",
-        request=StatusSerializer,
+        summary="Change what I'm doing now, or its name, who sees it, and how it looks",
+        request=ChangeSerializer,
         responses=LiveSessionDetailSerializer,
     )
     def partial_update(self, request: Request, pk: str) -> Response:
-        serializer = StatusSerializer(data=request.data)
+        serializer = ChangeSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        services.set_status(self._mine(pk), serializer.validated_data["status"])
+        services.change(self._mine(pk), **serializer.validated_data)
         return self._detail(self._mine(pk))
 
     @extend_schema(
@@ -246,3 +236,52 @@ class LiveViewSet(
     @action(detail=True, methods=["post"])
     def cancel(self, request: Request, pk: str) -> Response:
         return self._detail(services.cancel(self._mine(pk)))
+
+
+@extend_schema(tags=["live"])
+@extend_schema_view(
+    list=extend_schema(
+        summary="Live sessions coming up, soonest first", parameters=[MODULE_PARAMETER]
+    ),
+    destroy=extend_schema(summary="Call mine off"),
+)
+class PlannedLiveViewSet(
+    mixins.ListModelMixin, mixins.DestroyModelMixin, viewsets.GenericViewSet[PlannedLive]
+):
+    queryset = PlannedLive.objects.none()  # for schema generation; see get_queryset
+    serializer_class = PlannedLiveSerializer
+    pagination_class = None
+    filter_backends = ()
+
+    def get_queryset(self) -> QuerySet[PlannedLive]:
+        planned = queries.planned(_me(self.request))
+        return by_module(planned, self.request)[:50] if self.action == "list" else planned
+
+    def _one(self, pk: Any, code: int = status.HTTP_200_OK) -> Response:
+        fresh = queries.planned(_me(self.request)).get(pk=pk)
+        return Response(self.get_serializer(fresh).data, code)
+
+    @extend_schema(
+        summary="Say when I'll go live: my followers hear it",
+        responses={201: PlannedLiveSerializer},
+    )
+    def create(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        planned = plans.plan(_me(request), **serializer.validated_data)
+        return self._one(planned.pk, status.HTTP_201_CREATED)
+
+    def perform_destroy(self, instance: PlannedLive) -> None:
+        if instance.owner_id != _me(self.request).pk:
+            raise PermissionDenied("Only the maker can call this off.")
+        plans.call_off(instance)
+
+    @extend_schema(
+        summary="Remind me when it starts (POST), or don't (DELETE)",
+        request=None,
+        responses=PlannedLiveSerializer,
+    )
+    @action(detail=True, methods=["post", "delete"])
+    def remind(self, request: Request, pk: str) -> Response:
+        plans.remind(_me(request), self.get_object(), on=request.method == "POST")
+        return self._one(pk)

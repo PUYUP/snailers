@@ -83,6 +83,19 @@ final authorProvider = FutureProvider.autoDispose.family<AuthorProfile, String>(
   (ref, handle) => ref.watch(feedApiProvider).feedAuthorsRetrieve(handle: handle),
 );
 
+/// Makers of a hobby to follow, for who follows fewer than three; none after that.
+final suggestedMakersProvider = FutureProvider.autoDispose
+    .family<List<SuggestedAuthor>, ModuleEnum?>(
+      (ref, module) => ref
+          .watch(feedApiProvider)
+          .feedAuthorsSuggestedList(
+            module: switch (module) {
+              null => null,
+              final module => FeedAuthorsSuggestedListModule.fromJson(module.toJson()),
+            },
+          ),
+    );
+
 /// The signed-in user's public face (handle, name, bio, avatar).
 final myProfileProvider = FutureProvider.autoDispose<Profile>(
   (ref) => ref.watch(snailogApiProvider).users.usersMeProfileRetrieve(),

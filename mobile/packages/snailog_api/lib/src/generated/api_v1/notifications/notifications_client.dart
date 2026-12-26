@@ -7,8 +7,12 @@ import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 import 'models/device_request.dart' as models show DeviceRequest;
 import 'models/device_token_request.dart' as models show DeviceTokenRequest;
 import 'models/mark_read_request.dart' as models show MarkReadRequest;
+import 'models/notification_settings.dart' as models show NotificationSettings;
 import 'models/notifications_list_module.dart' as models show NotificationsListModule;
 import 'models/paginated_notification_list.dart' as models show PaginatedNotificationList;
+import 'models/patched_notification_settings_request.dart'
+    as models
+    show PatchedNotificationSettingsRequest;
 import 'models/unread_count.dart' as models show UnreadCount;
 
 class NotificationsClient {
@@ -182,6 +186,79 @@ class NotificationsClient {
       data: body == null ? null : convert.jsonEncode(body),
       cancelToken: cancelToken,
     );
+  }
+
+  /// What may ring my phones
+  Future<models.NotificationSettings> notificationsSettingsRetrieve({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/notifications/settings/",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.NotificationSettings.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Change what may ring my phones
+  Future<models.NotificationSettings> notificationsSettingsPartialUpdate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    models.PatchedNotificationSettingsRequest? body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "PATCH",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/notifications/settings/",
+      options: _options,
+      data: body == null ? null : convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.NotificationSettings.fromJson(response.data as Map<String, Object?>);
   }
 
   /// How many are unread, in all and per hobby

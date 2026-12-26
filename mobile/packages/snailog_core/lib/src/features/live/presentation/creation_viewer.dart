@@ -6,11 +6,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../routing/router.dart';
+import '../../../theme/app_theme.dart';
 import '../../../ui/stickers.dart';
+import '../../../ui/washi.dart';
 import '../../collection/application/collection_providers.dart' show itemProvider;
 import '../../collection/presentation/collection_widgets.dart' show runAction;
-import '../../feed/application/feed_providers.dart' show feedItemProvider;
-import '../../feed/presentation/feed_card.dart' show FeedItemMenu, ReactionBar;
+import '../../feed/application/feed_providers.dart' show feedActionsProvider, feedItemProvider;
+import '../../feed/presentation/feed_card.dart' show AuthorAvatar, FeedItemMenu, ReactionBar;
 import '../../share/creation_share_page.dart';
 import '../application/live_providers.dart';
 import '../application/live_socket.dart';
@@ -51,6 +53,45 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
   late bool _following = _selected == _last;
   bool _revealed = false;
   bool _sticking = false;
+
+  /// Followed or not on this page; null while nothing was pressed.
+  bool? _follows;
+  bool _saving = false;
+
+  /// The note after a first sticker: whether to follow its maker.
+  bool _asking = false;
+
+  bool get _canFollow => !widget.session.mine && widget.session.author.handle != null;
+
+  Future<void> _follow({required bool on}) async {
+    final handle = widget.session.author.handle;
+    if (handle == null || _saving) return;
+    setState(() => _saving = true);
+    final done = await runAction(
+      context,
+      () => ref.read(feedActionsProvider).follow(handle, on: on),
+    );
+    if (!mounted) return;
+    setState(() {
+      _saving = false;
+      if (!done) return;
+      _follows = on;
+      _asking = false;
+    });
+  }
+
+  bool _asked = false;
+
+  Future<void> _stick(StickerEnumValue sticker) async {
+    final sent = await runAction(
+      context,
+      () => ref.read(liveActionsProvider).stick(widget.session.id, sticker),
+    );
+    // Once a visit, and only who doesn't follow yet.
+    if (!sent || !mounted || _asked || !_canFollow) return;
+    if (_follows ?? widget.session.isFollowing) return;
+    setState(() => _asked = _asking = true);
+  }
 
   List<TimelineEntry> get _moments => widget.session.timeline;
   int get _last => _moments.isEmpty ? 0 : _moments.length - 1;
@@ -177,15 +218,7 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
         decoration: BoxDecoration(color: stageGlass, borderRadius: BorderRadius.circular(22)),
-        child: Center(
-          heightFactor: 1,
-          child: StickerSheetPaper(
-            onPick: (sticker) => runAction(
-              context,
-              () => ref.read(liveActionsProvider).stick(widget.session.id, sticker),
-            ),
-          ),
-        ),
+        child: Center(heightFactor: 1, child: StickerSheetPaper(onPick: _stick)),
       ),
     StageButton(
       icon: _sticking ? Icons.close_rounded : Icons.add_reaction_outlined,
@@ -240,6 +273,7 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
             right: 12,
             top: top,
             child: StageTopBar(
+              below: !session.mine,
               session: session,
               watching: widget.watching,
               trailing: session.isLive
@@ -268,15 +302,21 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
                       ),
                       null => null,
                     },
-              leading: StagePill(
-                height: 44,
-                child: Text('${session.name} · ${session.author.name}'),
-              ),
+              leading: session.mine
+                  ? StagePill(height: 44, child: Text('${session.name} · ${session.author.name}'))
+                  : _MakerPill(
+                      session: session,
+                      // Someone followed before needs no button; it's for the others.
+                      follows: _canFollow && !(session.isFollowing && _follows == null)
+                          ? _follows ?? false
+                          : null,
+                      onFollow: _saving ? null : (on) => _follow(on: on),
+                    ),
             ),
           ),
           if (session.isLive && newer > 0)
             Positioned(
-              top: top + 58,
+              top: top + (session.mine ? 58 : 98),
               left: 0,
               right: 0,
               child: Center(
@@ -353,7 +393,14 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
         ],
       ),
       below: [
-        if (session.isLive && session.status.isNotEmpty) ...[
+        if (_asking) ...[
+          _FollowNote(
+            name: session.author.name,
+            onNo: () => setState(() => _asking = false),
+            onFollow: _saving ? null : () => _follow(on: true),
+          ),
+          const SizedBox(height: 10),
+        ] else if (session.isLive && session.status.isNotEmpty) ...[
           NowCard(status: session.status),
           const SizedBox(height: 10),
         ],
@@ -375,6 +422,150 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
       ],
     );
   }
+}
+
+/// Whose page this is, on the stage: their face leads to all of theirs, and they can be
+/// followed right here.
+class _MakerPill extends StatelessWidget {
+  const _MakerPill({required this.session, required this.follows, required this.onFollow});
+
+  final LiveSessionDetail session;
+
+  /// Null: no button.
+  final bool? follows;
+
+  /// Null while it's being saved.
+  final ValueChanged<bool>? onFollow;
+
+  @override
+  Widget build(BuildContext context) {
+    final author = session.author;
+    final follows = this.follows;
+    final onFollow = this.onFollow;
+    return Material(
+      color: stageGlass,
+      borderRadius: BorderRadius.circular(24),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: switch (author.handle) {
+          null => null,
+          final handle => () => context.push(Routes.author(handle)),
+        },
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(5, 4, follows == null ? 16 : 4, 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AuthorAvatar(name: author.name, url: author.avatar, size: 36),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      author.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        height: 1.2,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      session.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.25),
+                    ),
+                  ],
+                ),
+              ),
+              if (follows != null) ...[
+                const SizedBox(width: 10),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 40),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    backgroundColor: follows ? Colors.white24 : null,
+                    foregroundColor: follows ? Colors.white : null,
+                  ),
+                  onPressed: onFollow == null ? null : () => onFollow(!follows),
+                  child: Text(follows ? 'Following' : 'Follow'),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// After a sticker: a good moment to ask.
+class _FollowNote extends StatelessWidget {
+  const _FollowNote({required this.name, required this.onNo, required this.onFollow});
+
+  final String name;
+  final VoidCallback onNo;
+
+  /// Null while it's being saved.
+  final VoidCallback? onFollow;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: TapedSheet(
+      color: AppTheme.butter,
+      tape: const Color(0xFFF2937E),
+      pattern: WashiPattern.hearts,
+      padding: const EdgeInsets.fromLTRB(18, 20, 12, 10),
+      child: Theme(
+        data: AppTheme.onPaper(context),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              '$name got your sticker. Hear when they’re live again?',
+              style: const TextStyle(
+                color: AppTheme.ink,
+                fontSize: 16,
+                height: 1.3,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 8),
+            OverflowBar(
+              alignment: MainAxisAlignment.end,
+              overflowAlignment: OverflowBarAlignment.end,
+              spacing: 4,
+              children: [
+                TextButton(
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(0, 44),
+                    foregroundColor: AppTheme.ink,
+                  ),
+                  onPressed: onNo,
+                  child: const Text('Not now'),
+                ),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 44),
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                  ),
+                  onPressed: onFollow,
+                  child: Text('Follow $name', maxLines: 1, overflow: TextOverflow.ellipsis),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _Caption extends StatelessWidget {

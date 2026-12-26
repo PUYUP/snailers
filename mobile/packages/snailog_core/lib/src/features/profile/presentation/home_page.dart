@@ -64,6 +64,12 @@ class HomePage extends ConsumerWidget {
             const SizedBox(height: 36),
             const Appearance(),
             const SizedBox(height: 28),
+            OutlinedButton.icon(
+              onPressed: () => context.push(Routes.notificationSettings),
+              icon: const Icon(Icons.notifications_none_rounded, size: 22),
+              label: const Text('Notification settings'),
+            ),
+            const SizedBox(height: 20),
             Wrap(
               alignment: WrapAlignment.spaceBetween,
               children: [

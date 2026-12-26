@@ -4,7 +4,7 @@ from typing import Any
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from apps.collection.models import Item, Usage
+from apps.collection.models import Item, ItemPhoto, Usage
 from apps.collection.sharing import is_shared, share_url
 from apps.core.media import signed_url
 from apps.feed.models import Report, Sticker
@@ -50,6 +50,22 @@ class AuthorProfileSerializer(AuthorSerializer):
     def get_bio(self, user: User) -> str:
         profile = profile_of(user)
         return profile.bio if profile else ""
+
+
+class SuggestedAuthorSerializer(AuthorSerializer):
+    """A maker worth following, with a taste of what they make."""
+
+    photos = serializers.SerializerMethodField(help_text="Newest creations: signed thumbnails.")
+    creations = serializers.IntegerField(help_text="Public ones of the last 30 days.")
+    lives = serializers.IntegerField(help_text="Times live in public, in the last 30 days.")
+
+    @extend_schema_field(serializers.ListField(child=serializers.URLField()))
+    def get_photos(self, user: User) -> list[str | None]:
+        request = self.context.get("request")
+        return [signed_url(photo.thumbnail or photo.image, request) for photo in self._taste(user)]
+
+    def _taste(self, user: User) -> list[ItemPhoto]:
+        return self.context["taste"].get(user.pk, [])
 
 
 class FeedPhotoSerializer(serializers.Serializer[Any]):

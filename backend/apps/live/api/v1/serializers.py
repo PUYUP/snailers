@@ -9,9 +9,9 @@ from apps.collection.models import Item, Usage
 from apps.collection.sharing import is_shared
 from apps.core.media import signed_url
 from apps.feed.api.v1.serializers import AuthorSerializer
-from apps.feed.models import Sticker
+from apps.feed.models import Follow, Sticker
 from apps.live import realtime
-from apps.live.models import LiveSession, LiveUpdate, LiveVideo, VideoUse
+from apps.live.models import LiveSession, LiveUpdate, LiveVideo, PlannedLive, VideoUse
 from apps.modules.registry import DEFAULT as DEFAULT_MODULE
 from apps.modules.registry import Module
 
@@ -132,6 +132,14 @@ class TimelineEntrySerializer(serializers.Serializer[Any]):
 
 class LiveSessionDetailSerializer(LiveSessionSerializer):
     timeline = serializers.SerializerMethodField(help_text="Oldest first.")
+    is_following = serializers.SerializerMethodField(help_text="I follow its maker.")
+    visibility = serializers.ChoiceField(Item.Visibility.choices, source="creation.visibility")
+
+    def get_is_following(self, session: LiveSession) -> bool:
+        request = self.context.get("request")
+        if request is None or self.get_mine(session):
+            return False
+        return Follow.objects.filter(follower=request.user, followed=session.owner_id).exists()
 
     @extend_schema_field(TimelineEntrySerializer(many=True))
     def get_timeline(self, session: LiveSession) -> list[dict[str, Any]]:
@@ -209,10 +217,39 @@ class StartSerializer(serializers.Serializer[Any]):
     sensitive = serializers.BooleanField(default=False)
     tags = serializers.ListField(child=serializers.CharField(max_length=50), required=False)
     pack = PackField(required=False, help_text="The washi pack it wears.")
+    planned = serializers.UUIDField(
+        required=False,
+        help_text="The plan it comes from. Without it: my plan for about now, if any.",
+    )
 
 
-class StatusSerializer(serializers.Serializer[Any]):
-    status = serializers.CharField(max_length=140, allow_blank=True)
+class PlannedLiveSerializer(serializers.Serializer[Any]):
+    """A live session told of in advance."""
+
+    id = serializers.UUIDField(read_only=True)
+    author = AuthorSerializer(source="owner", read_only=True)
+    module = serializers.ChoiceField(Module.choices, default=DEFAULT_MODULE)
+    name = serializers.CharField(max_length=200, help_text="What will be made.")
+    starts_at = serializers.DateTimeField()
+    mine = serializers.SerializerMethodField()
+    waiting = serializers.IntegerField(read_only=True, help_text="People who want a reminder.")
+    reminded = serializers.BooleanField(read_only=True, help_text="I'm one of them.")
+
+    def get_mine(self, planned: PlannedLive) -> bool:
+        request = self.context.get("request")
+        return request is not None and planned.owner_id == request.user.pk
+
+
+class ChangeSerializer(serializers.Serializer[Any]):
+    """Only what's sent changes."""
+
+    status = serializers.CharField(
+        max_length=140, allow_blank=True, required=False, help_text="What I'm doing right now."
+    )
+    name = serializers.CharField(max_length=200, required=False)
+    visibility = serializers.ChoiceField(Item.Visibility.choices, required=False)
+    sensitive = serializers.BooleanField(required=False)
+    pack = PackField(required=False, help_text="The washi pack it wears.")
 
 
 class LiveStickerSerializer(serializers.Serializer[Any]):

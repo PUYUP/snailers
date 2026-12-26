@@ -10,9 +10,10 @@ import '../../../ui/snail.dart';
 import '../../../ui/tab_header.dart';
 import '../../auth/presentation/auth_ui.dart';
 import '../../collection/presentation/collection_widgets.dart';
-import '../../collection/presentation/labels.dart';
 import '../application/live_providers.dart';
 import 'live_card.dart';
+import 'live_settings.dart';
+import 'planned.dart';
 import '../../modules/presentation/module_scope.dart';
 import '../../notifications/presentation/notifications_page.dart' show NotificationsBell;
 import '../../../ui/responsive.dart';
@@ -29,33 +30,52 @@ String duration(Duration elapsed) {
 
 /// People making something right now (or recently), and the way to go live.
 class LiveTab extends ConsumerStatefulWidget {
-  const LiveTab({super.key});
+  const LiveTab({this.coming = false, super.key});
+
+  /// Opens at the ones planned.
+  final bool coming;
 
   @override
   ConsumerState<LiveTab> createState() => _LiveTabState();
 }
 
 class _LiveTabState extends ConsumerState<LiveTab> {
-  LiveListState _state = LiveListState.now;
+  static const _tabs = ['Now', 'Coming up', 'Recent'];
+  static const _coming = 1;
 
+  late int _tab = widget.coming ? _coming : 0;
+
+  LiveListState get _state => _tab == 0 ? LiveListState.now : LiveListState.recent;
   LiveQuery get _query => (state: _state, module: ModuleScope.moduleOf(context));
+
+  Future<void> _sheet({PlannedLive? planned}) async {
+    final toldOf = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => StartLiveSheet(planned: planned, later: planned == null && _tab == _coming),
+    );
+    if (toldOf == true && mounted) setState(() => _tab = _coming);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final sessions = ref.watch(liveListProvider(_query));
     final mine = ref.watch(myLiveSessionProvider).value;
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'live',
-        onPressed: () => mine == null
-            ? showModalBottomSheet<void>(
-                context: context,
-                isScrollControlled: true,
-                builder: (_) => const StartLiveSheet(),
-              )
-            : context.push(Routes.liveSession(mine.id)),
-        icon: const Icon(Icons.radio_button_checked, size: 18),
-        label: Text(mine == null ? 'Start' : 'Your session'),
+        onPressed: () =>
+            mine == null || _tab == _coming ? _sheet() : context.push(Routes.liveSession(mine.id)),
+        icon: Icon(
+          _tab == _coming ? Icons.event_outlined : Icons.radio_button_checked,
+          size: _tab == _coming ? 22 : 18,
+        ),
+        label: Text(
+          _tab == _coming
+              ? 'Plan one'
+              : mine == null
+              ? 'Start'
+              : 'Your session',
+        ),
       ),
       // The header reaches under the status bar itself.
       body: SafeArea(
@@ -69,9 +89,13 @@ class _LiveTabState extends ConsumerState<LiveTab> {
           ),
           child: RefreshIndicator(
             onRefresh: () async {
-              ref
-                ..invalidate(myLiveSessionProvider)
-                ..invalidate(liveListProvider(_query));
+              ref.invalidate(myLiveSessionProvider);
+              if (_tab == _coming) {
+                ref.invalidate(plannedLivesProvider);
+                await ref.read(plannedLivesProvider(_query.module).future);
+                return;
+              }
+              ref.invalidate(liveListProvider(_query));
               await ref.read(liveListProvider(_query).future);
             },
             child: CustomScrollView(
@@ -79,50 +103,37 @@ class _LiveTabState extends ConsumerState<LiveTab> {
                 const SliverToBoxAdapter(child: HeaderLayout.room),
                 SliverToBoxAdapter(
                   child: FilterTabs(
-                    labels: const ['Now', 'Recent'],
-                    selected: _state == LiveListState.now ? 0 : 1,
-                    onSelected: (index) => setState(
-                      () => _state = index == 0 ? LiveListState.now : LiveListState.recent,
-                    ),
+                    labels: _tabs,
+                    selected: _tab,
+                    onSelected: (index) => setState(() => _tab = index),
                   ),
                 ),
-                ...switch (sessions) {
-                  AsyncData(:final value) when value.isEmpty => [
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: QuietMessage(
-                        title: _state == LiveListState.now ? 'Nobody is live' : 'Nothing recent',
-                        body:
-                            'Start a session and others can follow your page as it comes '
-                            'together: what you use, and photos if you like.',
-                      ),
+                if (_tab == _coming)
+                  _list(
+                    ref.watch(plannedLivesProvider(_query.module)),
+                    onRetry: () => ref.invalidate(plannedLivesProvider),
+                    emptyTitle: 'Nothing planned',
+                    emptyBody:
+                        'Say when you’ll go live, and the people who follow you can ask for '
+                        'a reminder.',
+                    card: (index, planned) => PlannedCard(
+                      key: ValueKey(planned.id),
+                      planned: planned,
+                      index: index,
+                      onStart: () => _sheet(planned: planned),
                     ),
-                  ],
-                  AsyncData(:final value) => [
-                    SliverPadding(
-                      padding: readable(context, const EdgeInsets.fromLTRB(24, 12, 24, 110)),
-                      sliver: SliverList.separated(
-                        itemCount: value.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 26),
-                        itemBuilder: (context, index) => LiveCard(
-                          key: ValueKey(value[index].id),
-                          session: value[index],
-                          index: index,
-                        ),
-                      ),
-                    ),
-                  ],
-                  _ => [
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: AsyncSection(
-                        value: sessions,
-                        onRetry: () => ref.invalidate(liveListProvider(_query)),
-                        builder: (_) => const SizedBox.shrink(),
-                      ),
-                    ),
-                  ],
-                },
+                  )
+                else
+                  _list(
+                    ref.watch(liveListProvider(_query)),
+                    onRetry: () => ref.invalidate(liveListProvider(_query)),
+                    emptyTitle: _state == LiveListState.now ? 'Nobody is live' : 'Nothing recent',
+                    emptyBody:
+                        'Start a session and others can follow your page as it comes '
+                        'together: what you use, and photos if you like.',
+                    card: (index, session) =>
+                        LiveCard(key: ValueKey(session.id), session: session, index: index),
+                  ),
               ],
             ),
           ),
@@ -130,18 +141,52 @@ class _LiveTabState extends ConsumerState<LiveTab> {
       ),
     );
   }
+
+  Widget _list<T>(
+    AsyncValue<List<T>> rows, {
+    required VoidCallback onRetry,
+    required String emptyTitle,
+    required String emptyBody,
+    required Widget Function(int index, T row) card,
+  }) => switch (rows) {
+    AsyncData(:final value) when value.isEmpty => SliverFillRemaining(
+      hasScrollBody: false,
+      child: QuietMessage(title: emptyTitle, body: emptyBody),
+    ),
+    AsyncData(:final value) => SliverPadding(
+      padding: readable(context, const EdgeInsets.fromLTRB(24, 16, 24, 110)),
+      sliver: SliverList.separated(
+        itemCount: value.length,
+        separatorBuilder: (_, _) => const SizedBox(height: 28),
+        itemBuilder: (_, index) => card(index, value[index]),
+      ),
+    ),
+    _ => SliverFillRemaining(
+      hasScrollBody: false,
+      child: AsyncSection(value: rows, onRetry: onRetry, builder: (_) => const SizedBox.shrink()),
+    ),
+  };
 }
 
-/// "What are you making?" Starts a draft creation and goes live.
+/// "What are you making?" Starts a draft creation and goes live, or tells when that will
+/// be; closes with true after telling.
 class StartLiveSheet extends ConsumerStatefulWidget {
-  const StartLiveSheet({super.key});
+  const StartLiveSheet({this.later = false, this.planned, super.key});
+
+  final bool later;
+
+  /// The one planned that starts now.
+  final PlannedLive? planned;
 
   @override
   ConsumerState<StartLiveSheet> createState() => _StartLiveSheetState();
 }
 
 class _StartLiveSheetState extends ConsumerState<StartLiveSheet> {
-  final _name = TextEditingController();
+  late final _name = TextEditingController(text: widget.planned?.name);
+  late bool _later = widget.later;
+  final _now = DateTime.now();
+  late DateTime _when = WhenPicker.suggested(_now);
   VisibilityEnum _visibility = VisibilityEnum.public;
   bool _sensitive = false;
   late WashiPack _pack = ref.read(packProvider);
@@ -151,6 +196,27 @@ class _StartLiveSheetState extends ConsumerState<StartLiveSheet> {
   void dispose() {
     _name.dispose();
     super.dispose();
+  }
+
+  Future<void> _plan() async {
+    final name = _name.text.trim();
+    if (name.isEmpty || _busy) return;
+    setState(() => _busy = true);
+    final told = await runAction(
+      context,
+      () => ref
+          .read(liveActionsProvider)
+          .plan(
+            PlannedLiveRequest(
+              module: ModuleScope.moduleOf(context) ?? ModuleEnum.journaling,
+              name: name,
+              startsAt: _when.toUtc(),
+            ),
+          ),
+    );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (told) Navigator.pop(context, true);
   }
 
   Future<void> _start() async {
@@ -171,6 +237,7 @@ class _StartLiveSheetState extends ConsumerState<StartLiveSheet> {
               visibility: _visibility,
               sensitive: _sensitive,
               pack: _pack.id,
+              planned: widget.planned?.id,
             ),
           );
     });
@@ -186,7 +253,6 @@ class _StartLiveSheetState extends ConsumerState<StartLiveSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(24, 0, 24, 24 + MediaQuery.viewInsetsOf(context).bottom),
@@ -195,13 +261,22 @@ class _StartLiveSheetState extends ConsumerState<StartLiveSheet> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text('Go live', style: theme.textTheme.titleLarge),
-            const SizedBox(height: 8),
-            Text('A draft creation is made for this session. Finish to publish it.', style: muted),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
+            if (widget.planned == null) ...[
+              SegmentedButton<bool>(
+                segments: const [
+                  ButtonSegment(value: false, label: Text('Now')),
+                  ButtonSegment(value: true, label: Text('Later')),
+                ],
+                selected: {_later},
+                onSelectionChanged: (selection) => setState(() => _later = selection.first),
+              ),
+              const SizedBox(height: 20),
+            ],
             TextField(
               key: const Key('live-name'),
               controller: _name,
-              autofocus: true,
+              autofocus: !_later && widget.planned == null,
               decoration: const InputDecoration(
                 labelText: 'What are you making?',
                 hintText: 'Tuesday night journal',
@@ -210,44 +285,39 @@ class _StartLiveSheetState extends ConsumerState<StartLiveSheet> {
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 24),
-            SegmentedButton<VisibilityEnum>(
-              segments: [
-                for (final visibility in [
-                  VisibilityEnum.public,
-                  VisibilityEnum.unlisted,
-                  VisibilityEnum.private,
-                ])
-                  ButtonSegment(value: visibility, label: Text(visibility.label)),
-              ],
-              selected: {_visibility},
-              onSelectionChanged: (selection) => setState(() => _visibility = selection.first),
-            ),
-            const SizedBox(height: 8),
-            Text(switch (_visibility) {
-              VisibilityEnum.public => 'Listed under Live; published to the feed when you finish.',
-              VisibilityEnum.unlisted => 'Only people with the link can follow along.',
-              _ => 'Only you. Nobody can follow along.',
-            }, style: muted),
-            SwitchListTile(
-              value: _sensitive,
-              onChanged: (value) => setState(() => _sensitive = value),
-              title: const Text('Sensitive content'),
-            ),
-            const SizedBox(height: 12),
-            PackPicker(
-              title: 'Dress it up',
-              value: _pack,
-              onChanged: (pack) => setState(() => _pack = pack),
-            ),
-            const SizedBox(height: 20),
-            PrimaryButton(
-              label: ref.watch(packOpenProvider)(_pack) ? 'Start' : 'Use ${_pack.label} with PRO',
-              busy: _busy,
-              onPressed: _name.text.trim().isEmpty ? null : _start,
-            ),
+            if (_later) ..._laterParts() else ..._nowParts(),
           ],
         ),
       ),
     );
   }
+
+  List<Widget> _laterParts() => [
+    WhenPicker(now: _now, value: _when, onChanged: (when) => setState(() => _when = when)),
+    const SizedBox(height: 36),
+    WhenSlip(now: _now, value: _when),
+    const SizedBox(height: 24),
+    PrimaryButton(
+      label: 'Plan this live',
+      busy: _busy,
+      onPressed: _name.text.trim().isEmpty || !_when.isAfter(DateTime.now()) ? null : _plan,
+    ),
+  ];
+
+  List<Widget> _nowParts() => [
+    LiveLook(
+      visibility: _visibility,
+      sensitive: _sensitive,
+      pack: _pack,
+      onVisibility: (value) => setState(() => _visibility = value),
+      onSensitive: (value) => setState(() => _sensitive = value),
+      onPack: (pack) => setState(() => _pack = pack),
+    ),
+    const SizedBox(height: 20),
+    PrimaryButton(
+      label: ref.watch(packOpenProvider)(_pack) ? 'Start' : 'Use ${_pack.label} with PRO',
+      busy: _busy,
+      onPressed: _name.text.trim().isEmpty ? null : _start,
+    ),
+  ];
 }

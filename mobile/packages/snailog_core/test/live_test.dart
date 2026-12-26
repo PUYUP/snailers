@@ -50,13 +50,14 @@ Map<String, Object?> sessionJson({
   String status = 'gluing washi',
   List<Map<String, Object?>> timeline = const [],
   List<String> photos = const [],
+  bool sensitive = false,
 }) => {
   'id': sessionId,
   'author': {'handle': 'budi', 'name': 'Budi', 'avatar': null},
   'creation_id': creationId,
   'module': 'journaling',
   'name': 'Tuesday page',
-  'sensitive': false,
+  'sensitive': sensitive,
   'status': status,
   'started_at': DateTime.now().subtract(const Duration(minutes: 23)).toIso8601String(),
   'ended_at': live ? null : DateTime.now().toIso8601String(),
@@ -70,6 +71,8 @@ Map<String, Object?> sessionJson({
   'material_photos': <String>[],
   'materials_used': timeline.where((e) => e['kind'] == 'material').length,
   'timeline': timeline,
+  'is_following': false,
+  'visibility': 'public',
 };
 
 Map<String, Object?> materialEntry({String? name, int? quantity = 1, int minutesAgo = 0}) => {
@@ -144,11 +147,12 @@ MockLiveClient fakeLive({List<Map<String, Object?>> now = const [], LiveSession?
         ? []
         : [for (final json in now) LiveSession.fromJson(json)],
   );
+  when(() => api.livePlannedList(module: any(named: 'module'))).thenAnswer((_) async => []);
   when(api.liveMineList).thenAnswer((_) async => [?mine]);
   return api;
 }
 
-Future<void> pump(
+Future<MockFeedClient> pump(
   WidgetTester tester,
   MockLiveClient api,
   Widget home, {
@@ -196,6 +200,7 @@ Future<void> pump(
   );
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 100));
+  return feed;
 }
 
 /// A moment of the timeline with only this [note].
@@ -227,6 +232,8 @@ void main() {
     registerFallbackValue(
       const StartRequest(name: '', visibility: VisibilityEnum.public, sensitive: false),
     );
+    registerFallbackValue(PlannedLiveRequest(name: '', startsAt: DateTime(2026)));
+    registerFallbackValue(const PatchedChangeRequest());
     registerFallbackValue(const UsageCreateRequest(creation: '', material: ''));
     registerFallbackValue(const UsageReverseRequest());
     registerFallbackValue(const UpdateRequest());
@@ -268,6 +275,152 @@ void main() {
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await tester.pump(const Duration(seconds: 12));
     expect(shown(), 1);
+  });
+
+  testWidgets('a sensitive one is blurred in Live, but not for its maker', (tester) async {
+    bool blurred() => tester
+        .widget<ImageFiltered>(
+          find.ancestor(of: find.byType(LiveSlides), matching: find.byType(ImageFiltered)),
+        )
+        .enabled;
+    const photos = ['https://x.test/1.jpg'];
+    final json = sessionJson(photos: photos, sensitive: true);
+    await pump(tester, fakeLive(now: [json]), const LiveTab());
+    expect(blurred(), isTrue);
+    expect(find.text('Sensitive'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+
+    final mine = sessionJson(photos: photos, sensitive: true, mine: true);
+    await pump(tester, fakeLive(now: [mine]), const LiveTab());
+    expect(blurred(), isFalse);
+    expect(find.text('Sensitive'), findsNothing);
+  });
+
+  testWidgets('the maker changes washi and the rest while live', (tester) async {
+    final api = fakeLive();
+    final json = sessionJson(mine: true, sensitive: true);
+    when(() => api.liveRetrieve(id: sessionId))
+        .thenAnswer((_) async => LiveSessionDetail.fromJson(json));
+    when(
+      () => api.livePartialUpdate(
+        id: sessionId,
+        body: any(named: 'body'),
+      ),
+    ).thenAnswer((_) async => LiveSessionDetail.fromJson(json));
+    await pump(tester, api, const LiveSessionPage(sessionId: sessionId));
+
+    await tester.tap(find.byTooltip('Live settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sensitive content'));
+    await tester.tap(find.text('Link only'));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Save'));
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    final body =
+        verify(
+              () => api.livePartialUpdate(
+                id: sessionId,
+                body: captureAny(named: 'body'),
+              ),
+            ).captured.single
+            as PatchedChangeRequest;
+    expect(
+      (body.name, body.sensitive, body.visibility, body.pack, body.status),
+      ('Tuesday page', false, VisibilityEnum.unlisted, null, null),
+    );
+    expect(find.text('Live settings'), findsNothing);
+  });
+
+  testWidgets('a live is planned for later, and followers can ask for a reminder', (tester) async {
+    final starts = DateTime.now().add(const Duration(days: 2));
+    PlannedLive planned({bool mine = false, bool reminded = false}) => PlannedLive.fromJson({
+      'id': 'p${mine ? 1 : 2}',
+      'author': {'handle': 'nala', 'name': 'Nala', 'avatar': null},
+      'module': 'journaling',
+      'name': mine ? 'My evening' : 'Garden letters',
+      'starts_at': starts.toUtc().toIso8601String(),
+      'mine': mine,
+      'waiting': 8,
+      'reminded': reminded,
+    });
+    final api = fakeLive();
+    var reminded = false;
+    when(() => api.livePlannedList(module: any(named: 'module')))
+        .thenAnswer((_) async => [planned(reminded: reminded), planned(mine: true)]);
+    when(() => api.livePlannedCreate(body: any(named: 'body')))
+        .thenAnswer((_) async => planned(mine: true));
+    when(() => api.livePlannedRemindCreate(id: 'p2')).thenAnswer((_) async {
+      reminded = true;
+      return planned(reminded: true);
+    });
+    await pump(tester, api, const LiveTab());
+
+    await tester.tap(find.text('Start'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('live-name')), 'My evening');
+    await tester.tap(find.text('Later'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('day-2')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('hour-21')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining(', 9 PM'), findsOneWidget);
+    await tester.ensureVisible(find.text('Plan this live'));
+    await tester.tap(find.text('Plan this live'));
+    await tester.pumpAndSettle();
+    final body =
+        verify(() => api.livePlannedCreate(body: captureAny(named: 'body'))).captured.single
+            as PlannedLiveRequest;
+    final today = DateTime.now();
+    expect(body.name, 'My evening');
+    expect(body.startsAt.toLocal(), DateTime(today.year, today.month, today.day + 2, 21));
+
+    // It leads to the ones coming up.
+    expect(find.text('Nala, 8 waiting'), findsOneWidget);
+    expect(find.text('You, 8 waiting'), findsOneWidget);
+    expect(find.text('Call off'), findsOneWidget); // mine only
+    await tester.tap(find.text('Remind me'));
+    await tester.pumpAndSettle();
+    expect(find.text('We’ll remind you'), findsOneWidget);
+  });
+
+  testWidgets('a maker can be followed while watching, asked after a sticker', (tester) async {
+    final api = fakeLive();
+    when(() => api.liveRetrieve(id: sessionId))
+        .thenAnswer((_) async => LiveSessionDetail.fromJson(sessionJson()));
+    when(
+      () => api.liveStickersCreate(
+        id: sessionId,
+        body: any(named: 'body'),
+      ),
+    ).thenAnswer((_) async {});
+    final feed = await pump(tester, api, const LiveSessionPage(sessionId: sessionId));
+    when(() => feed.feedAuthorsFollowCreate(handle: 'budi')).thenAnswer(
+      (_) async => AuthorProfile.fromJson(const {
+        'handle': 'budi',
+        'name': '',
+        'avatar': null,
+        'bio': '',
+        'creations': 1,
+        'follower_count': 1,
+        'following_count': 1,
+        'is_following': true,
+        'mine': false,
+      }),
+    );
+    expect(find.text('Follow'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Send a sticker'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.byType(WordSticker).first);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('Budi got your sticker'), findsOneWidget);
+    await tester.tap(find.text('Follow Budi'));
+    await tester.pump(const Duration(milliseconds: 300));
+    verify(() => feed.feedAuthorsFollowCreate(handle: 'budi')).called(1);
+    expect(find.textContaining('Budi got your sticker'), findsNothing);
+    expect(find.text('Following'), findsOneWidget);
   });
 
   testWidgets('Start asks what you are making, then opens the session', (tester) async {
