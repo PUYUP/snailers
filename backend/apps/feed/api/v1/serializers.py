@@ -62,6 +62,7 @@ class FeedPhotoSerializer(serializers.Serializer[Any]):
 class FeedMaterialSerializer(serializers.Serializer[Any]):
     """A material or tool the creation was made with (shared ones only)."""
 
+    usage_id = serializers.UUIDField(help_text="This use of it, as in the item's history.")
     name = serializers.CharField()
     kind = serializers.ChoiceField(Item.Kind.choices)
     part_name = serializers.CharField(allow_null=True, help_text="Design used, if any.")
@@ -163,6 +164,7 @@ class FeedItemSerializer(_StickersMixin):
         shown.sort(key=lambda u: u.material.kind == Item.Kind.DURABLE)  # tools last
         return [
             {
+                "usage_id": u.pk,
                 "name": u.material.name,
                 "kind": u.material.kind,
                 "part_name": (u.part.name or None) if u.part else None,

@@ -153,6 +153,10 @@ def test_feed_card_lists_shared_materials_then_tools_and_counts_private_ones(ana
         ("Gel pen", "durable", None),
     ]
     assert card["hidden_materials"] == 1
+    # The use the washi's own history tells about.
+    history = call(ana, "get", f"{COLLECTION}/items/{washi['id']}/history/")["results"]
+    use = next(event["payload"]["usage"] for event in history if event["type"] == "used")
+    assert card["materials"][0]["usage_id"] == use
     assert card["sensitive"] is True
     assert all(m["share_url"] for m in card["materials"])
 

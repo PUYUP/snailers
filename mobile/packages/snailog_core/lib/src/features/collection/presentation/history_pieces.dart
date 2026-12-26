@@ -390,6 +390,9 @@ class _Use {
     _ => const {},
   };
   String? get id => _ref['id'] as String?;
+
+  /// Where to open the creation at.
+  String? get usage => inCreation ? _payload['usage'] as String? : null;
   String get name => '${_ref['name'] ?? ''}';
   String get note => (_payload['note'] as String?) ?? '';
 
@@ -421,7 +424,7 @@ class _UseRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => InkWell(
-    onTap: use.id == null ? null : () => context.push(Routes.item(use.id!)),
+    onTap: use.id == null ? null : () => context.push(Routes.item(use.id!, usage: use.usage)),
     child: Padding(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       child: Row(

@@ -27,9 +27,12 @@ import '../../share/creation_share_page.dart';
 /// went into it and what the maker wrote, in the steps items are shown in. One made live
 /// has its own page, where the making comes first (`CreationViewer`).
 class CreationDetail extends ConsumerStatefulWidget {
-  const CreationDetail({required this.item, super.key});
+  const CreationDetail({required this.item, this.usageId, super.key});
 
   final FeedItem item;
+
+  /// Opens at the material or tool of this use.
+  final String? usageId;
 
   @override
   ConsumerState<CreationDetail> createState() => _CreationDetailState();
@@ -39,7 +42,9 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
   static const _steps = [ItemStep.photos, ItemStep.materials, ItemStep.about];
 
   final _scroll = ScrollController();
-  int _at = 0;
+  late bool _pointing =
+      widget.usageId != null && _item.materials.any((one) => one.usageId == widget.usageId);
+  late int _at = _pointing ? _steps.indexOf(ItemStep.materials) : 0;
   bool _forward = true;
   bool _revealed = false;
 
@@ -56,6 +61,7 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
     if (_scroll.hasClients) _scroll.jumpTo(0);
     setState(() {
       _forward = step > _at;
+      _pointing = false;
       _at = step;
     });
   }
@@ -209,6 +215,7 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
                 thumbnail: one.thumbnail,
                 kind: one.kind,
                 index: index,
+                pointedAt: _pointing && one.has(widget.usageId!),
               ),
           ],
         ),

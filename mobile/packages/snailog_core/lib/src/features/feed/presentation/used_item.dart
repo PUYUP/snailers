@@ -15,6 +15,9 @@ class UsedItem {
   final String? thumbnail;
   final List<FeedMaterial> _uses;
 
+  /// The use with this id is one of it.
+  bool has(String usage) => _uses.any((use) => use.usageId == usage);
+
   int? get count =>
       kind == KindEnum.durable ? null : _uses.fold<int>(0, (sum, use) => sum + (use.quantity ?? 1));
 

@@ -112,6 +112,7 @@ class ItemSerializer(serializers.ModelSerializer[Item]):
         help_text="Materials that run out soon at the pace they're used: in about how many "
         "days. Null for all others."
     )
+    times_used = serializers.IntegerField(help_text="Usages in creations, not counting undone.")
 
     class Meta:
         model = Item
@@ -134,6 +135,7 @@ class ItemSerializer(serializers.ModelSerializer[Item]):
             "published_at",
             "buy_again",
             "days_left",
+            "times_used",
             "share_url",
             "created_at",
             "updated_at",
@@ -173,7 +175,6 @@ class ItemSerializer(serializers.ModelSerializer[Item]):
 class ItemDetailSerializer(ItemSerializer):
     lots = LotSerializer(many=True)
     photos = PhotoSerializer(many=True)
-    times_used = serializers.IntegerField(help_text="Usages in creations, not counting undone.")
     live_session_id = serializers.SerializerMethodField(
         help_text="The live session this creation was made in; null if it wasn't."
     )
@@ -187,7 +188,6 @@ class ItemDetailSerializer(ItemSerializer):
             *ItemSerializer.Meta.fields,
             "lots",
             "photos",
-            "times_used",
             "minutes_spent",
             "live_minutes",
             "live_session_id",

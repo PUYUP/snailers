@@ -28,9 +28,12 @@ import 'time_taken.dart';
 /// saved as they change; words (captions too), sharing and the
 /// switches wait for Save.
 class EditItemPage extends ConsumerStatefulWidget {
-  const EditItemPage({required this.item, super.key});
+  const EditItemPage({required this.item, this.usageId, super.key});
 
   final ItemDetail item;
+
+  /// Opens at the material or tool of this use.
+  final String? usageId;
 
   @override
   ConsumerState<EditItemPage> createState() => _EditItemPageState();
@@ -50,7 +53,8 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
   bool _busy = false;
 
   final _scroll = ScrollController();
-  int _at = 0;
+  late bool _pointing = widget.usageId != null && _creation;
+  late int _at = _pointing ? _steps.indexOf(ItemStep.materials) : 0;
   bool _forward = true;
   bool _nameMissing = false;
 
@@ -71,6 +75,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     if (_scroll.hasClients) _scroll.jumpTo(0);
     setState(() {
       _forward = step > _at;
+      _pointing = false;
       _at = step;
     });
   }
@@ -260,7 +265,10 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
           _archivedToggle(theme),
         ],
         ItemStep.photos => [ItemPhotos(item: item, captions: _captions)],
-        ItemStep.materials => [MadeWith(creationId: item.id), UsedInSection(item: item)],
+        ItemStep.materials => [
+          MadeWith(creationId: item.id, usageId: _pointing ? widget.usageId : null),
+          UsedInSection(item: item),
+        ],
         ItemStep.sharing => [
           _sharing(theme),
           if (_creation) ...[

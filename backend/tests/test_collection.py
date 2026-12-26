@@ -181,6 +181,12 @@ def test_durable_items_count_uses_and_stop_when_used_up(client, journal):
     use(client, journal, pen)
     use(client, journal, pen, note="judul")
     assert get(client, f"/items/{pen['id']}/")["times_used"] == 2
+    # The list tells it too, also when it's searched or narrowed down.
+    for query in ("", "?kind=durable&search=pena"):
+        listed = {item["id"]: item for item in get(client, f"/items/{query}")["results"]}
+        assert listed[pen["id"]]["times_used"] == 2
+        if not query:
+            assert listed[journal["id"]]["times_used"] == 0
 
     use(client, journal, pen, quantity=1, status=400)  # durable: no quantity
 

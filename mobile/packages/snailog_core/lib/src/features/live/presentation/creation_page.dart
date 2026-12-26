@@ -12,9 +12,12 @@ import 'live_session_page.dart';
 /// A published creation, mine or someone's: the session it was made in, with the
 /// making first, or its photos and materials in steps.
 class CreationPage extends ConsumerWidget {
-  const CreationPage({required this.creationId, super.key});
+  const CreationPage({required this.creationId, this.usageId, super.key});
 
   final String creationId;
+
+  /// The use of a material or tool to open it at.
+  final String? usageId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -22,8 +25,13 @@ class CreationPage extends ConsumerWidget {
     return switch (item) {
       AsyncData(value: FeedItem(:final liveSessionId?)) => LiveSessionPage(
         sessionId: liveSessionId,
+        momentId: usageId,
       ),
-      AsyncData(:final value) => CreationDetail(key: ValueKey(value.id), item: value),
+      AsyncData(:final value) => CreationDetail(
+        key: ValueKey(value.id),
+        item: value,
+        usageId: usageId,
+      ),
       _ => Scaffold(
         appBar: AppBar(),
         body: AsyncSection(
@@ -39,17 +47,22 @@ class CreationPage extends ConsumerWidget {
 /// Something of mine: a creation opens like anyone else's (or the stage it's being made
 /// on); a draft, a material or a tool has its own page to manage it.
 class ItemPage extends ConsumerWidget {
-  const ItemPage({required this.itemId, super.key});
+  const ItemPage({required this.itemId, this.usageId, super.key});
 
   final String itemId;
+
+  /// Of a creation: the use of a material or tool to open it at.
+  final String? usageId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final item = ref.watch(itemProvider(itemId)).value;
     if (item != null && item.kind == KindEnum.creation && !item.archived) {
-      if (item.liveSessionId case final session?) return LiveSessionPage(sessionId: session);
-      if (item.publishedAt != null) return CreationPage(creationId: itemId);
+      if (item.liveSessionId case final session?) {
+        return LiveSessionPage(sessionId: session, momentId: usageId);
+      }
+      if (item.publishedAt != null) return CreationPage(creationId: itemId, usageId: usageId);
     }
-    return ItemDetailPage(itemId: itemId);
+    return ItemDetailPage(itemId: itemId, usageId: usageId);
   }
 }

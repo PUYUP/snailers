@@ -62,6 +62,9 @@ class Item {
     /// Materials that run out soon at the pace they're used: in about how many days. Null for all others.
     required this.daysLeft,
 
+    /// Usages in creations, not counting undone.
+    required this.timesUsed,
+
     /// Public page for unlisted/public items; null while private.
     required this.shareUrl,
     required this.createdAt,
@@ -110,6 +113,7 @@ class Item {
           : DateTime.parse(json["published_at"] as String).toUtc(),
       buyAgain: json["buy_again"] as bool,
       daysLeft: json["days_left"] as int?,
+      timesUsed: json["times_used"] as int,
       shareUrl: json["share_url"] as String?,
       createdAt: DateTime.parse(json["created_at"] as String).toUtc(),
       updatedAt: DateTime.parse(json["updated_at"] as String).toUtc(),
@@ -179,6 +183,9 @@ class Item {
   /// Materials that run out soon at the pace they're used: in about how many days. Null for all others.
   final int? daysLeft;
 
+  /// Usages in creations, not counting undone.
+  final int timesUsed;
+
   /// Public page for unlisted/public items; null while private.
   final String? shareUrl;
 
@@ -205,6 +212,7 @@ class Item {
     "published_at",
     "buy_again",
     "days_left",
+    "times_used",
     "share_url",
     "created_at",
     "updated_at",
@@ -233,6 +241,7 @@ class Item {
     "published_at": this.publishedAt?.toUtc().toIso8601String(),
     "buy_again": this.buyAgain,
     "days_left": this.daysLeft,
+    "times_used": this.timesUsed,
     "share_url": this.shareUrl,
     "created_at": this.createdAt.toUtc().toIso8601String(),
     "updated_at": this.updatedAt.toUtc().toIso8601String(),

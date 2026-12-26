@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData, AsyncError, AsyncValue;
@@ -6,7 +7,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../core/network/api_errors.dart';
+import '../../../theme/app_theme.dart';
 import '../../../theme/palette.dart';
+import 'edit_creation_materials.dart' show UsedMaterial;
 import 'labels.dart';
 
 /// Photos keep their own proportions, within reason: a panorama or a long screenshot is
@@ -149,10 +152,18 @@ class ItemCard extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          PhotoPrint(
-            photoUrl: item.coverPhoto,
-            kind: item.kind,
-            aspectRatio: item.coverAspectRatio?.toDouble(),
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              PhotoPrint(
+                photoUrl: item.coverPhoto,
+                kind: item.kind,
+                aspectRatio: item.coverAspectRatio?.toDouble(),
+              ),
+              // A creation isn't used, and what's only wished for can't have been.
+              if (item.kind != KindEnum.creation && item.status != StatusEnum.wanted)
+                Positioned(right: -6, bottom: -8, child: _TimesUsed(item.timesUsed)),
+            ],
           ),
           const SizedBox(height: 12),
           Text(
@@ -171,6 +182,44 @@ class ItemCard extends StatelessWidget {
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// How often a material or tool was used in all, on a label stuck to its photo.
+class _TimesUsed extends StatelessWidget {
+  const _TimesUsed(this.times);
+
+  final int times;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final used = times > 0;
+    return Transform.rotate(
+      angle: -4 * math.pi / 180,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: used
+              ? AppTheme.lit(context, AppTheme.butter)
+              : theme.colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: theme.colorScheme.surface, width: 2),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+          child: Text(
+            used ? 'Used $times×' : 'Not used yet',
+            semanticsLabel: used ? UsedMaterial.times(times) : null,
+            style: theme.textTheme.labelMedium?.copyWith(
+              // The label stays light in the dark.
+              color: used ? AppTheme.ink : theme.colorScheme.onSurfaceVariant,
+              fontWeight: used ? FontWeight.w800 : FontWeight.w600,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
       ),
     );
   }

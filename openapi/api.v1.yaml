@@ -2296,6 +2296,10 @@ components:
       type: object
       description: A material or tool the creation was made with (shared ones only).
       properties:
+        usage_id:
+          type: string
+          format: uuid
+          description: This use of it, as in the item's history.
         name:
           type: string
         kind:
@@ -2324,6 +2328,7 @@ components:
       - quantity
       - share_url
       - thumbnail
+      - usage_id
     FeedPhoto:
       type: object
       properties:
@@ -2463,6 +2468,9 @@ components:
           nullable: true
           description: 'Materials that run out soon at the pace they''re used: in
             about how many days. Null for all others.'
+        times_used:
+          type: integer
+          description: Usages in creations, not counting undone.
         share_url:
           type: string
           format: uri
@@ -2493,6 +2501,7 @@ components:
       - shared_acquisition_fields
       - status
       - tags
+      - times_used
       - unit
       - updated_at
       - visibility
@@ -2649,6 +2658,9 @@ components:
           nullable: true
           description: 'Materials that run out soon at the pace they''re used: in
             about how many days. Null for all others.'
+        times_used:
+          type: integer
+          description: Usages in creations, not counting undone.
         share_url:
           type: string
           format: uri
@@ -2668,9 +2680,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Photo'
-        times_used:
-          type: integer
-          description: Usages in creations, not counting undone.
         minutes_spent:
           type: integer
           maximum: 2147483647

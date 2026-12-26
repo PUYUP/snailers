@@ -5,6 +5,8 @@ import 'kind_enum.dart';
 /// A material or tool the creation was made with (shared ones only).
 class FeedMaterial {
   const FeedMaterial({
+    /// This use of it, as in the item's history.
+    required this.usageId,
     required this.name,
 
     /// * `consumable` - Consumable
@@ -38,6 +40,7 @@ class FeedMaterial {
       throw ArgumentError("Missing required property: share_url");
     }
     return FeedMaterial(
+      usageId: json["usage_id"] as String,
       name: json["name"] as String,
       kind: KindEnum.fromJson(json["kind"]),
       partName: json["part_name"] as String?,
@@ -50,6 +53,9 @@ class FeedMaterial {
       },
     );
   }
+
+  /// This use of it, as in the item's history.
+  final String usageId;
 
   final String name;
 
@@ -70,6 +76,7 @@ class FeedMaterial {
   final String? shareUrl;
 
   static const _knownKeys = <String>{
+    "usage_id",
     "name",
     "kind",
     "part_name",
@@ -83,6 +90,7 @@ class FeedMaterial {
   Map<String, Object?> toJson() => {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
+    "usage_id": this.usageId,
     "name": this.name,
     "kind": this.kind.toJson(),
     "part_name": this.partName,

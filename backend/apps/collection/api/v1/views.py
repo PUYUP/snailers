@@ -146,6 +146,10 @@ class ItemFilter(django_filters.FilterSet):
         return queryset
 
 
+# In how many places an item is in use; the undone don't count.
+TIMES_USED = Count("used_in", filter=Q(used_in__reversal__isnull=True), distinct=True)
+
+
 @extend_schema(tags=["collection"])
 @extend_schema_view(
     list=extend_schema(summary="List my items"),
@@ -182,9 +186,9 @@ class ItemViewSet(
         if self.action != "list":
             queryset = queryset.select_related("live_session")
         if self.action == "retrieve":
-            queryset = queryset.prefetch_related("lots").annotate(
-                times_used=Count("used_in", filter=Q(used_in__reversal__isnull=True))
-            )
+            queryset = queryset.prefetch_related("lots")
+        if self.action in ("list", "retrieve"):
+            queryset = queryset.annotate(times_used=TIMES_USED)
         return queryset
 
     def get_serializer_class(self) -> type:
@@ -205,7 +209,7 @@ class ItemViewSet(
         item = (
             self.get_queryset()
             .prefetch_related("lots")
-            .annotate(times_used=Count("used_in", filter=Q(used_in__reversal__isnull=True)))
+            .annotate(times_used=TIMES_USED)
             .get(pk=item.pk)
         )
         return Response(

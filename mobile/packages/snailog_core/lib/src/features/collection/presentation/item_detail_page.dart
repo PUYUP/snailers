@@ -29,15 +29,18 @@ import 'savable_page.dart';
 /// Everything about an item of mine, to look at and change. A creation's readers, its
 /// maker included, see `CreationPage`; this is where the maker changes it.
 class ItemDetailPage extends ConsumerWidget {
-  const ItemDetailPage({required this.itemId, super.key});
+  const ItemDetailPage({required this.itemId, this.usageId, super.key});
 
   final String itemId;
+
+  /// Of a creation: the use of a material or tool to open it at.
+  final String? usageId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final item = ref.watch(itemProvider(itemId));
     if (item.value case final creation? when creation.kind == KindEnum.creation) {
-      return EditItemPage(key: ValueKey(creation.id), item: creation);
+      return EditItemPage(key: ValueKey(creation.id), item: creation, usageId: usageId);
     }
     if (item.value case final item?) return _ItemView(key: ValueKey(item.id), item: item);
     return Scaffold(
@@ -795,7 +798,7 @@ class _UsageCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: () => context.push(Routes.item(other.id)),
+            onTap: () => context.push(Routes.item(other.id, usage: usage.id)),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(14, 14, 8, 14),
               child: Row(

@@ -74,7 +74,9 @@ abstract final class Routes {
     return query.isEmpty ? path : Uri(path: path, queryParameters: query).toString();
   }
 
-  static String item(String id) => '/items/$id';
+  /// [usage]: a use of a material or tool in this creation, to open it at.
+  static String item(String id, {String? usage}) =>
+      '/items/$id${usage == null ? '' : '?usage=${Uri.encodeQueryComponent(usage)}'}';
 
   /// Photos, materials, sharing and history of an item of mine.
   static String manageItem(String id) => '/items/$id/manage';
@@ -165,7 +167,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/items/:id',
-        builder: (_, state) => ItemPage(itemId: state.pathParameters['id']!),
+        builder: (_, state) => ItemPage(
+          itemId: state.pathParameters['id']!,
+          usageId: state.uri.queryParameters['usage'],
+        ),
         routes: [
           GoRoute(
             path: 'manage',

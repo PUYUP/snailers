@@ -9,6 +9,7 @@ import 'package:snailog_api/api_v1.dart';
 import '../../../routing/router.dart';
 import '../../../theme/app_theme.dart';
 import '../../../theme/palette.dart';
+import '../../../ui/spotlight.dart';
 import '../../../ui/washi.dart';
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
@@ -22,6 +23,8 @@ class UsedMaterial {
   final List<Usage> usages;
 
   Iterable<Usage> get _kept => usages.where((usage) => usage.reversedAt == null);
+
+  bool has(String? usage) => usages.any((one) => one.id == usage);
 
   /// Everything used of it was taken back again.
   bool get takenBack => _kept.isEmpty;
@@ -90,9 +93,12 @@ Widget _print(String? thumbnail, KindEnum kind, int index, {double iconSize = 36
 /// What a creation was made with: materials as sticker cards, tools in a short list, each once however often
 /// it was used. Tap one for its uses, to take some back or use more.
 class MadeWith extends ConsumerWidget {
-  const MadeWith({required this.creationId, super.key});
+  const MadeWith({required this.creationId, this.usageId, super.key});
 
   final String creationId;
+
+  /// Points at the material or tool of this use.
+  final String? usageId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -167,6 +173,7 @@ class MadeWith extends ConsumerWidget {
                   thumbnail: used.ref.thumbnail,
                   kind: used.ref.kind,
                   index: index,
+                  pointedAt: used.has(usageId),
                   onTap: () => open(used),
                 ),
             ],
@@ -179,7 +186,7 @@ class MadeWith extends ConsumerWidget {
               Text(title, style: theme.textTheme.bodySmall),
               const SizedBox(height: 8),
             ],
-            _RowsCard(rows: rows, onTap: open),
+            _RowsCard(rows: rows, usageId: usageId, onTap: open),
           ],
       ],
     );
@@ -227,6 +234,7 @@ class StickerCard extends StatelessWidget {
     required this.thumbnail,
     required this.kind,
     required this.index,
+    this.pointedAt = false,
     this.onTap,
     super.key,
   });
@@ -239,6 +247,9 @@ class StickerCard extends StatelessWidget {
   final String? thumbnail;
   final KindEnum kind;
   final int index;
+
+  /// The one they came for.
+  final bool pointedAt;
   final VoidCallback? onTap;
 
   @override
@@ -256,47 +267,50 @@ class StickerCard extends StatelessWidget {
           clipBehavior: Clip.none,
           fit: StackFit.passthrough,
           children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(18),
-                boxShadow: paperShadow,
-              ),
-              child: Material(
-                color: colors.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(18),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: onTap,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(6, 6, 6, 13),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        SizedBox(height: 108, child: _print(thumbnail, kind, index)),
-                        const SizedBox(height: 10),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 7),
-                          child: Text(
-                            name,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              height: 1.3,
+            Spotlight(
+              on: pointedAt,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+                  boxShadow: paperShadow,
+                ),
+                child: Material(
+                  color: colors.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(18),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: onTap,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(6, 6, 6, 13),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SizedBox(height: 108, child: _print(thumbnail, kind, index)),
+                          const SizedBox(height: 10),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 7),
+                            child: Text(
+                              name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                height: 1.3,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 3),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 7),
-                          child: Text(
-                            summary,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.labelSmall,
+                          const SizedBox(height: 3),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 7),
+                            child: Text(
+                              summary,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.labelSmall,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -335,9 +349,10 @@ class StickerCard extends StatelessWidget {
 }
 
 class _RowsCard extends StatelessWidget {
-  const _RowsCard({required this.rows, required this.onTap});
+  const _RowsCard({required this.rows, required this.usageId, required this.onTap});
 
   final List<UsedMaterial> rows;
+  final String? usageId;
   final void Function(UsedMaterial) onTap;
 
   @override
@@ -354,33 +369,37 @@ class _RowsCard extends StatelessWidget {
           children: [
             for (final (index, used) in rows.indexed) ...[
               if (index > 0) const Divider(indent: 72, endIndent: 16),
-              InkWell(
-                onTap: () => onTap(used),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 9, 12, 9),
-                  child: Row(
-                    children: [
-                      SizedBox.square(
-                        dimension: 46,
-                        child: _picture(used.ref, index + 4, iconSize: 22),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          used.ref.name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: used.takenBack ? colors.onSurfaceVariant : null,
-                            decoration: used.takenBack ? TextDecoration.lineThrough : null,
+              Spotlight(
+                on: used.has(usageId),
+                inside: true,
+                child: InkWell(
+                  onTap: () => onTap(used),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 9, 12, 9),
+                    child: Row(
+                      children: [
+                        SizedBox.square(
+                          dimension: 46,
+                          child: _picture(used.ref, index + 4, iconSize: 22),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            used.ref.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: used.takenBack ? colors.onSurfaceVariant : null,
+                              decoration: used.takenBack ? TextDecoration.lineThrough : null,
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      if (!used.takenBack) Text(used.summary, style: theme.textTheme.labelSmall),
-                      Icon(Icons.chevron_right_rounded, color: colors.onSurfaceVariant),
-                    ],
+                        const SizedBox(width: 10),
+                        if (!used.takenBack) Text(used.summary, style: theme.textTheme.labelSmall),
+                        Icon(Icons.chevron_right_rounded, color: colors.onSurfaceVariant),
+                      ],
+                    ),
                   ),
                 ),
               ),

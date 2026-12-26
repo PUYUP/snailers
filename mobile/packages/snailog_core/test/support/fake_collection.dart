@@ -86,6 +86,7 @@ Map<String, Object?> itemJson({
   'sensitive': false,
   'buy_again': false,
   'days_left': null,
+  'times_used': 0,
   'published_at': kind == 'creation' ? '2026-11-19T10:00:00Z' : null,
   'created_at': '2026-11-19T10:00:00Z',
   'updated_at': '2026-11-19T10:00:00Z',

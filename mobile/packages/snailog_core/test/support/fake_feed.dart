@@ -67,6 +67,16 @@ Map<String, Object?> feedItemJson({
   'mine': false,
 };
 
+Map<String, Object?> feedMaterialJson(String name, {String kind = 'consumable'}) => {
+  'usage_id': 'use-$name',
+  'name': name,
+  'kind': kind,
+  'part_name': null,
+  'quantity': kind == 'durable' ? null : 1,
+  'thumbnail': null,
+  'share_url': null,
+};
+
 /// An activity stream answering with [activities] (default: none).
 MockActivityClient fakeActivity({List<Map<String, Object?>> activities = const []}) {
   final api = MockActivityClient();

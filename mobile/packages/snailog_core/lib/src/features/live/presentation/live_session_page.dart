@@ -24,7 +24,7 @@ class LiveSessionPage extends ConsumerStatefulWidget {
 
   final String sessionId;
 
-  /// The moment a watcher starts at; the newest without one.
+  /// The moment a watcher starts at (a use of a material is one too); the newest without one.
   final String? momentId;
 
   @override

@@ -149,8 +149,10 @@ void main() {
             kind: 'durable',
             name: 'Black pen',
             status: 'used_up',
+            extra: {'times_used': 13},
           ),
           itemJson(id: journalId, kind: 'creation', name: 'Tuesday night'),
+          itemJson(id: 'x9', name: 'Fountain ink', status: 'wanted'),
         ],
       );
       await pump(tester, api, materials);
@@ -160,6 +162,9 @@ void main() {
           find.descendant(of: find.byType(ItemCard), matching: find.text(text));
       expect(onCard('Used up'), findsOneWidget);
       expect(onCard('Creation'), findsOneWidget);
+      // How often in all; not on a creation, nor on what's only wished for.
+      expect(onCard('Used 13×'), findsOneWidget);
+      expect(onCard('Not used yet'), findsOneWidget);
     });
 
     testWidgets('without any, Materials and Tools say what they are and how they are used', (
@@ -1344,6 +1349,7 @@ void main() {
     Map<String, Object?> used(String id, String name, String at) => eventJson('used', {
       'part': 'Cat',
       'quantity': 2,
+      'usage': 'use-$name',
       'creation': {'id': id, 'name': name},
     }, at);
 
@@ -1383,7 +1389,7 @@ void main() {
             path: '/',
             builder: (_, _) => const HistoryPage(itemId: sheetId),
           ),
-          GoRoute(path: '/items/:id', builder: (_, state) => Text('at ${state.uri.path}')),
+          GoRoute(path: '/items/:id', builder: (_, state) => Text('at ${state.uri}')),
         ],
       );
       await tester.pumpWidget(
@@ -1417,7 +1423,7 @@ void main() {
       eventJson('created', {'name': 'Cats'}, '2024-11-16T06:00:00Z'),
     ];
 
-    testWidgets('uses of one day unfold, and each opens what it was used in', (tester) async {
+    testWidgets('uses of one day unfold, and each opens where it was used', (tester) async {
       await open(tester, story());
       expect(find.text('Used in 2 creations'), findsOneWidget);
       expect(find.text('Birthday card'), findsNothing);
@@ -1425,7 +1431,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Birthday card'));
       await tester.pumpAndSettle();
-      expect(find.text('at /items/01900000-0000-7000-8000-000000000003'), findsOneWidget);
+      expect(
+        find.text('at /items/01900000-0000-7000-8000-000000000003?usage=use-Birthday+card'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a sticker leaves only its kind, and where it began', (tester) async {
