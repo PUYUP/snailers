@@ -87,6 +87,7 @@ Future<void> pumpHome(
               Routes.live,
               Routes.me,
               Routes.stats,
+              Routes.book,
             ])
               GoRoute(path: path, builder: (_, _) => Text('page $path')),
             GoRoute(path: '/notifications', builder: (_, _) => const Text('inbox')),
@@ -235,6 +236,16 @@ void main() {
     ).captured;
     expect(modules, isNotEmpty);
     expect(modules.every((m) => m == CollectionItemsListModule.fishing), isTrue);
+  });
+
+  testWidgets('the journal book opens from the paper of the stats', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpHome(tester, journalApp);
+    expect(find.bySemanticsLabel('Journal book'), findsOneWidget);
+    await tester.tap(find.text('Journal book'));
+    await tester.pumpAndSettle();
+    expect(find.text('page ${Routes.book}'), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('home sums up the stats, and opens them', (tester) async {

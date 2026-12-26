@@ -579,13 +579,11 @@ class _MonthButton extends StatelessWidget {
 
 /// The way to the book.
 class BookBanner extends StatelessWidget {
-  const BookBanner({this.padding = const EdgeInsets.fromLTRB(24, 14, 24, 4), super.key});
-
-  final EdgeInsets padding;
+  const BookBanner({super.key});
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: readable(context, padding, max: 560),
+    padding: readable(context, const EdgeInsets.fromLTRB(24, 14, 24, 4), max: 560),
     child: TapedPaper(
       color: AppTheme.sage,
       print: PaperPrint.dots,
@@ -619,7 +617,7 @@ class BookBanner extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            const _TinyBook(),
+            const TinyBook(),
           ],
         ),
       ),
@@ -627,8 +625,9 @@ class BookBanner extends StatelessWidget {
   );
 }
 
-class _TinyBook extends StatelessWidget {
-  const _TinyBook();
+/// A book as small as an icon.
+class TinyBook extends StatelessWidget {
+  const TinyBook({super.key});
 
   @override
   Widget build(BuildContext context) => Transform.rotate(

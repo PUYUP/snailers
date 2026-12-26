@@ -195,6 +195,7 @@ class TapedPaper extends StatefulWidget {
     this.tilt = 0,
     this.tapeAt = Alignment.topCenter,
     this.pack,
+    this.holdsButton = false,
     super.key,
   });
 
@@ -202,6 +203,9 @@ class TapedPaper extends StatefulWidget {
   final Color tape;
   final WashiPattern pattern;
   final PaperPrint print;
+
+  /// There's something else to press on it, which is read out besides [label].
+  final bool holdsButton;
 
   /// Whose paper it is, in place of [color] and [print].
   final WashiPack? pack;
@@ -234,7 +238,8 @@ class _TapedPaperState extends State<TapedPaper> {
     return Semantics(
       button: true,
       label: widget.label,
-      excludeSemantics: true,
+      excludeSemantics: !widget.holdsButton,
+      explicitChildNodes: widget.holdsButton,
       onTap: widget.onTap,
       child: AnimatedRotation(
         turns: _pressed ? 0 : widget.tilt / 360,

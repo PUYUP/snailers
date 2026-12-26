@@ -10,6 +10,7 @@ import '../../theme/app_theme.dart';
 import '../../theme/palette.dart';
 import '../../ui/snail.dart';
 import '../../ui/washi.dart';
+import '../book/book_page.dart' show TinyBook;
 import '../collection/presentation/labels.dart' show formatPrice;
 import '../feed/application/feed_providers.dart' show myProfileProvider;
 import '../feed/presentation/feed_card.dart' show AuthorAvatar;
@@ -71,7 +72,8 @@ class AppHomePage extends ConsumerWidget {
       tilt: 0.5,
       label: 'My stats',
       onTap: () => open(Routes.stats),
-      child: _StatsPaper(stats: peek?.stats),
+      holdsButton: true,
+      child: _StatsPaper(stats: peek?.stats, onBook: () => open(Routes.book)),
     );
     final season = yearToRecap(ref.watch(todayProvider)) != null;
     final papers = [
@@ -374,9 +376,10 @@ class _FeedPaper extends StatelessWidget {
 
 /// What it all adds up to so far, and the way to the rest of the numbers.
 class _StatsPaper extends StatelessWidget {
-  const _StatsPaper({required this.stats});
+  const _StatsPaper({required this.stats, required this.onBook});
 
   final StatsSummary? stats;
+  final VoidCallback onBook;
 
   @override
   Widget build(BuildContext context) {
@@ -414,50 +417,94 @@ class _StatsPaper extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 22, 16, 16),
       child: Column(
         children: [
-          Row(
-            children: [
-              Expanded(child: Text('My stats', style: _name(context)?.copyWith(fontSize: 20))),
-              if (stats != null)
-                for (final item in stats.favourites.reversed)
-                  Transform.rotate(
-                    angle: item.id.hashCode.isEven ? -0.08 : 0.08,
-                    child: SizedBox.square(
-                      dimension: 34,
-                      child: FittedBox(child: _Sticker(photo: item.thumbnail)),
+          // Read out as the paper's own label.
+          ExcludeSemantics(
+            child: Row(
+              children: [
+                Expanded(child: Text('My stats', style: _name(context)?.copyWith(fontSize: 20))),
+                if (stats != null)
+                  for (final item in stats.favourites.reversed)
+                    Transform.rotate(
+                      angle: item.id.hashCode.isEven ? -0.08 : 0.08,
+                      child: SizedBox.square(
+                        dimension: 34,
+                        child: FittedBox(child: _Sticker(photo: item.thumbnail)),
+                      ),
                     ),
-                  ),
-              const SizedBox(width: 8),
-              const Icon(Icons.arrow_forward_rounded, size: 22, color: AppTheme.ink),
-            ],
+                const SizedBox(width: 8),
+                const Icon(Icons.arrow_forward_rounded, size: 22, color: AppTheme.ink),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
-          Row(
-            spacing: 8,
-            children: [
-              number(
-                AppTheme.butter,
-                Icons.timer_outlined,
-                stats == null ? null : spentTime(stats.minutes),
-                'of making',
-              ),
-              number(
-                AppTheme.sage,
-                Icons.payments_outlined,
-                stats == null ? null : formatPrice(stats.spent, stats.currency),
-                'spent on it',
-              ),
-              number(
-                AppTheme.lilac,
-                Icons.auto_stories_outlined,
-                stats == null ? null : '${stats.creations}',
-                stats?.creations == 1 ? 'creation' : 'creations',
-              ),
-            ],
+          ExcludeSemantics(
+            child: Row(
+              spacing: 8,
+              children: [
+                number(
+                  AppTheme.butter,
+                  Icons.timer_outlined,
+                  stats == null ? null : spentTime(stats.minutes),
+                  'of making',
+                ),
+                number(
+                  AppTheme.sage,
+                  Icons.payments_outlined,
+                  stats == null ? null : formatPrice(stats.spent, stats.currency),
+                  'spent on it',
+                ),
+                number(
+                  AppTheme.lilac,
+                  Icons.auto_stories_outlined,
+                  stats == null ? null : '${stats.creations}',
+                  stats?.creations == 1 ? 'creation' : 'creations',
+                ),
+              ],
+            ),
           ),
+          // Nothing made yet is nothing to print.
+          if (stats == null || stats.creations > 0) ...[
+            const SizedBox(height: 10),
+            _BookShortcut(onTap: onBook),
+          ],
         ],
       ),
     );
   }
+}
+
+/// The way to the journal book, on the paper of the stats.
+class _BookShortcut extends StatelessWidget {
+  const _BookShortcut({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    button: true,
+    child: Material(
+      color: AppTheme.peach.of(context),
+      borderRadius: BorderRadius.circular(14),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 10, 8),
+          child: Row(
+            children: [
+              const SizedBox(width: 27, height: 36, child: FittedBox(child: TinyBook())),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text('Journal book', style: _name(context)?.copyWith(fontSize: 16.5)),
+              ),
+              const Icon(Icons.arrow_forward_rounded, size: 20, color: AppTheme.ink),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// How many, and the newest few as stickers.
