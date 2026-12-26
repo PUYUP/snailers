@@ -1,7 +1,5 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
-import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,10 +17,11 @@ import '../collection/presentation/collection_widgets.dart';
 import '../collection/presentation/item_steps.dart' show itemBar;
 import '../feed/application/feed_providers.dart' show myProfileProvider;
 import '../modules/hobbies.dart';
+import '../share/share_look.dart';
+import '../share/share_studio.dart';
 import 'stats_charts.dart' show SpentClock;
 import 'stats_page.dart' show Podium;
 import 'stats_providers.dart';
-import 'stats_share_page.dart' show sharePictureProvider;
 import 'stats_words.dart';
 
 /// Today, for what depends on the season.
@@ -114,10 +113,7 @@ class YearPage extends ConsumerStatefulWidget {
 
 class _YearPageState extends ConsumerState<YearPage> {
   final _pages = PageController();
-  final _pictures = <int, GlobalKey>{};
-  final _button = GlobalKey();
   int _at = 0;
-  bool _busy = false;
 
   @override
   void dispose() {
@@ -134,29 +130,6 @@ class _YearPageState extends ConsumerState<YearPage> {
         duration: const Duration(milliseconds: 320),
         curve: Curves.easeOutCubic,
       );
-    }
-  }
-
-  Future<void> _share() async {
-    setState(() => _busy = true);
-    try {
-      final boundary = _pictures[_at]!.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-      final image = await boundary.toImage(pixelRatio: 3);
-      final data = await image.toByteData(format: ui.ImageByteFormat.png);
-      image.dispose();
-      final box = _button.currentContext?.findRenderObject() as RenderBox?;
-      await ref.read(sharePictureProvider)(
-        data!.buffer.asUint8List(),
-        box == null ? null : box.localToGlobal(Offset.zero) & box.size,
-      );
-    } on Object catch (error, trace) {
-      debugPrint('Sharing failed: $error\n$trace');
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text("Couldn't share the picture. Try again.")));
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -205,20 +178,20 @@ class _YearPageState extends ConsumerState<YearPage> {
         if (DateTime.parse(bucket.start) case final month when month.year == widget.year)
           (month.month, bucket.creations),
     ];
-    final chapters = <(Color, Color, Widget)>[
+    final signature = [app, if (handle != null) '@$handle'].join(' · ');
+    final chapters = <(SharePaper, Widget)>[
       (
-        AppTheme.butter,
-        const Color(0xFFF2937E),
+        (AppTheme.butter, const Color(0xFFF2937E)),
         _Cover(year: widget.year, hobby: app.split(' ').last, photos: photos),
       ),
       if (stats.creations > 0)
-        (AppTheme.peach, const Color(0xFF6FAFB8), _Made(count: stats.creations, photos: photos)),
-      if (stats.minutes > 0) (AppTheme.lilac, const Color(0xFFF5B63F), _Spent(stats: stats)),
+        ((AppTheme.peach, const Color(0xFF6FAFB8)), _Made(count: stats.creations, photos: photos)),
+      if (stats.minutes > 0) ((AppTheme.lilac, const Color(0xFFF5B63F)), _Spent(stats: stats)),
       if (stats.materials.isNotEmpty)
-        (AppTheme.sage, const Color(0xFFE5766F), _Loved(stats: stats)),
+        ((AppTheme.sage, const Color(0xFFE5766F)), _Loved(stats: stats)),
       if (months.any((month) => month.$2 > 0))
-        (AppTheme.rose, const Color(0xFF8E7BD8), _Months(months: months, stats: stats)),
-      (AppTheme.butter, const Color(0xFF8FAE6B), _AllOfIt(year: widget.year, stats: stats)),
+        ((AppTheme.rose, const Color(0xFF8E7BD8)), _Months(months: months, stats: stats)),
+      ((AppTheme.butter, const Color(0xFF8FAE6B)), _AllOfIt(year: widget.year, stats: stats)),
     ];
     final last = chapters.length - 1;
     return SafeArea(
@@ -235,7 +208,6 @@ class _YearPageState extends ConsumerState<YearPage> {
                   itemCount: chapters.length,
                   onPageChanged: (page) => setState(() => _at = page),
                   itemBuilder: (context, index) {
-                    final (paper, tape, content) = chapters[index];
                     return Semantics(
                       label: 'Page ${index + 1} of ${chapters.length}',
                       child: GestureDetector(
@@ -252,13 +224,11 @@ class _YearPageState extends ConsumerState<YearPage> {
                               padding: const EdgeInsets.all(14),
                               child: DecoratedBox(
                                 decoration: const BoxDecoration(boxShadow: paperShadow),
-                                child: RepaintBoundary(
-                                  key: _pictures.putIfAbsent(index, GlobalKey.new),
+                                child: ClipRect(
                                   child: _Paper(
-                                    color: paper,
-                                    tape: tape,
-                                    signature: [app, if (handle != null) '@$handle'].join(' · '),
-                                    child: content,
+                                    paper: chapters[index].$1,
+                                    signature: signature,
+                                    child: chapters[index].$2,
                                   ),
                                 ),
                               ),
@@ -278,8 +248,16 @@ class _YearPageState extends ConsumerState<YearPage> {
                 children: [
                   Expanded(
                     child: OutlinedButton.icon(
-                      key: _button,
-                      onPressed: _busy ? null : _share,
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => _SharePage(
+                            paper: chapters[_at].$1,
+                            signature: signature,
+                            photos: [for (final item in photos.take(6)) ?item.coverPhoto],
+                            child: chapters[_at].$2,
+                          ),
+                        ),
+                      ),
                       icon: const Icon(Icons.ios_share_rounded, size: 20),
                       label: const Text('Share'),
                     ),
@@ -347,82 +325,70 @@ class _Trail extends StatelessWidget {
   }
 }
 
-/// A page of the year, always light and always the same size: what's shared is what's seen.
+/// A page of the year, always the same size: what's shared is what's seen.
 class _Paper extends StatelessWidget {
   const _Paper({
-    required this.color,
-    required this.tape,
+    required this.paper,
     required this.signature,
     required this.child,
+    this.look = ShareLook.washi,
   });
 
-  final Color color;
-  final Color tape;
+  final SharePaper paper;
   final String signature;
+  final ShareLook look;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => MediaQuery.withNoTextScaling(
-    child: Theme(
-      data: AppTheme.onPaper(context),
-      child: Builder(
-        builder: (context) => DefaultTextStyle(
-          style: Theme.of(context).textTheme.titleMedium!.copyWith(color: AppTheme.ink),
-          textAlign: TextAlign.center,
-          child: SizedBox(
-            width: 360,
-            height: 640,
-            child: ColoredBox(
-              color: color.of(context),
-              child: DottedPage(
-                child: Stack(
-                  children: [
-                    for (final (corner, pattern) in const [
-                      (Alignment.topLeft, WashiPattern.stripes),
-                      (Alignment.bottomRight, WashiPattern.hearts),
-                    ])
-                      Align(
-                        alignment: corner,
-                        child: Transform.translate(
-                          offset: corner == Alignment.topLeft
-                              ? const Offset(-18, 14)
-                              : const Offset(18, -16),
-                          child: Transform.rotate(
-                            angle: -0.5,
-                            child: WashiTape(color: tape, pattern: pattern),
-                          ),
-                        ),
-                      ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(26, 40, 26, 22),
-                      child: Column(
-                        children: [
-                          Expanded(
-                            child: Center(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: SizedBox(width: 308, child: child),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            signature,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.titleSmall
-                                ?.copyWith(color: AppTheme.ink, fontWeight: FontWeight.w800),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+  Widget build(BuildContext context) => LookPage(
+    look: look,
+    size: ShareShape.story.size,
+    paper: paper,
+    child: Column(
+      children: [
+        Expanded(
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: SizedBox(width: 308, child: child),
             ),
           ),
         ),
-      ),
+        const SizedBox(height: 10),
+        Text(
+          signature,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+        ),
+      ],
+    ),
+  );
+}
+
+/// One page of the year to share, in the look they choose.
+class _SharePage extends ConsumerWidget {
+  const _SharePage({
+    required this.paper,
+    required this.signature,
+    required this.photos,
+    required this.child,
+  });
+
+  final SharePaper paper;
+  final String signature;
+  final List<String> photos;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ShareStudio(
+    photos: photos,
+    sample: const SnailSample(),
+    picture: _Paper(
+      paper: paper,
+      signature: signature,
+      look: ref.watch(shareLookProvider),
+      child: child,
     ),
   );
 }

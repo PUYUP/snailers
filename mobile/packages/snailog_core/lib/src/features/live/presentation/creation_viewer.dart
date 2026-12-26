@@ -11,6 +11,7 @@ import '../../collection/application/collection_providers.dart' show itemProvide
 import '../../collection/presentation/collection_widgets.dart' show runAction;
 import '../../feed/application/feed_providers.dart' show feedItemProvider;
 import '../../feed/presentation/feed_card.dart' show FeedItemMenu, ReactionBar;
+import '../../share/creation_share_page.dart';
 import '../application/live_providers.dart';
 import '../application/live_socket.dart';
 import 'live_moments.dart';
@@ -71,6 +72,31 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
       ..invalidate(liveSessionProvider(widget.session.id))
       ..invalidate(feedItemProvider(id))
       ..invalidate(itemProvider(id));
+  }
+
+  List<TimelineEntry> get _photos => [
+    for (final entry in _moments)
+      if (kindOf(entry) == MomentKind.photo) entry,
+  ];
+
+  /// Starting with the photo on the stage, or else the last one: the result.
+  Future<void> _share() {
+    final photos = _photos;
+    final shown = photos.indexOf(_moments[_selected.clamp(0, _last)]);
+    return CreationSharePage.open(
+      context,
+      name: widget.session.name,
+      made: widget.session.endedAt,
+      first: shown < 0 ? photos.length - 1 : shown,
+      photos: [
+        for (final photo in photos)
+          (
+            image: photo.image!,
+            thumbnail: photo.thumbnail ?? photo.image!,
+            aspectRatio: photo.aspectRatio?.toDouble() ?? 1,
+          ),
+      ],
+    );
   }
 
   Future<void> _list(SummaryKind kind, {required bool blurred}) async {
@@ -217,7 +243,18 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
               trailing: session.isLive
                   ? null
                   : session.mine
-                  ? StageButton(icon: Icons.edit_outlined, tooltip: 'Edit', onPressed: _manage)
+                  ? Row(
+                      spacing: 8,
+                      children: [
+                        if (_photos.isNotEmpty)
+                          StageButton(
+                            icon: Icons.ios_share_rounded,
+                            tooltip: 'Share',
+                            onPressed: _share,
+                          ),
+                        StageButton(icon: Icons.edit_outlined, tooltip: 'Edit', onPressed: _manage),
+                      ],
+                    )
                   : switch (widget.card) {
                       final card? => Material(
                         color: stageGlass,

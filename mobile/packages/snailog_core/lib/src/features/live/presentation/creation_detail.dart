@@ -21,6 +21,7 @@ import '../../collection/presentation/paper_fields.dart' show PaperLabel;
 import '../../feed/application/feed_providers.dart' show feedItemProvider;
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar, FeedItemMenu, ReactionBar;
 import '../../feed/presentation/used_item.dart';
+import '../../share/creation_share_page.dart';
 
 /// A creation that wasn't made live, for everyone, its maker included: its photos, what
 /// went into it and what the maker wrote, in the steps items are shown in. One made live
@@ -64,6 +65,16 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
     if (mounted) _reload();
   }
 
+  Future<void> _share() => CreationSharePage.open(
+    context,
+    name: _item.name,
+    made: _item.publishedAt,
+    photos: [
+      for (final photo in _item.photos)
+        (image: photo.image, thumbnail: photo.thumbnail, aspectRatio: photo.aspectRatio.toDouble()),
+    ],
+  );
+
   void _reload() => ref
     ..invalidate(feedItemProvider(_item.id))
     ..invalidate(itemProvider(_item.id));
@@ -91,7 +102,13 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
       appBar: itemBar(
         context,
         title: 'Creation',
-        actions: [if (item.mine) (tip: 'Edit', icon: Icons.edit_outlined, onTap: _edit)],
+        actions: [
+          if (item.mine) ...[
+            if (item.photos.isNotEmpty)
+              (tip: 'Share', icon: Icons.ios_share_rounded, onTap: _share),
+            (tip: 'Edit', icon: Icons.edit_outlined, onTap: _edit),
+          ],
+        ],
         trailing: item.mine ? null : FeedItemMenu(item: item),
       ),
       bottomNavigationBar: _reactions(context),

@@ -9,7 +9,7 @@ import 'package:snailog_core/src/features/collection/application/collection_prov
 import 'package:snailog_core/src/features/feed/application/feed_providers.dart'
     show myProfileProvider;
 import 'package:snailog_core/src/features/stats/stats_providers.dart';
-import 'package:snailog_core/src/features/stats/stats_share_page.dart';
+import 'package:snailog_core/src/features/share/share_studio.dart';
 import 'package:snailog_core/src/features/stats/year_page.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
 
@@ -71,9 +71,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('December'), findsOneWidget);
 
+    await tester.tap(find.text('Share'));
+    await tester.pumpAndSettle();
+    expect(find.text('December'), findsOneWidget); // that page, to dress up
+    await tester.tap(find.byKey(const Key('look-night')));
+    await tester.pumpAndSettle();
     await tester.runAsync(() async {
-      await tester.tap(find.text('Share'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Share'));
       for (var i = 0; i < 100 && shared.isEmpty; i++) {
+        await tester.pump();
         await Future<void>.delayed(const Duration(milliseconds: 100));
       }
     });

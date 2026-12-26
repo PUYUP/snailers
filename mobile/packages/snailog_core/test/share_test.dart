@@ -1,0 +1,165 @@
+import 'dart:typed_data';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:snailog_api/api_v1.dart';
+import 'package:snailog_core/snailog_core.dart';
+import 'package:snailog_core/src/core/storage/preferences.dart';
+import 'package:snailog_core/src/features/collection/application/collection_providers.dart';
+import 'package:snailog_core/src/features/feed/application/feed_providers.dart';
+import 'package:snailog_core/src/features/live/presentation/creation_detail.dart';
+import 'package:snailog_core/src/features/share/creation_share_page.dart';
+import 'package:snailog_core/src/features/share/share_look.dart';
+import 'package:snailog_core/src/features/share/share_studio.dart';
+import 'package:snailog_core/src/theme/app_theme.dart';
+
+import 'support/fake_collection.dart';
+import 'support/fake_feed.dart';
+import 'support/hobbies.dart';
+
+SharedPhoto photo(int n, {double ratio = 0.8}) =>
+    (image: 'https://x.test/$n.jpg', thumbnail: 'https://x.test/$n.t', aspectRatio: ratio);
+
+void main() {
+  late List<Uint8List> shared;
+  late SharedPreferences preferences;
+
+  setUp(() async {
+    shared = [];
+    SharedPreferences.setMockInitialValues({});
+    preferences = await SharedPreferences.getInstance();
+  });
+
+  Future<void> pump(
+    WidgetTester tester,
+    Widget page, {
+    Size size = const Size(402, 874),
+    double text = 1,
+    bool dark = false,
+  }) async {
+    tester.view
+      ..physicalSize = size
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = text;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(
+      ProviderScope(
+        key: UniqueKey(),
+        overrides: [
+          hobbyProvider.overrideWithValue(journalApp),
+          preferencesProvider.overrideWithValue(preferences),
+          feedApiProvider.overrideWithValue(fakeFeed()),
+          collectionApiProvider.overrideWithValue(emptyCollection()),
+          sharePictureProvider.overrideWithValue((png, _) async => shared.add(png)),
+          myProfileProvider.overrideWith((ref) async => profile()),
+        ],
+        child: MaterialApp(theme: dark ? AppTheme.dark() : AppTheme.light(), home: page),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> share(WidgetTester tester) => tester.runAsync(() async {
+    final before = shared.length;
+    await tester.tap(find.widgetWithText(FilledButton, 'Share'));
+    for (var i = 0; i < 100 && shared.length == before; i++) {
+      await tester.pump();
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+    }
+  });
+
+  testWidgets('a creation is shared in the look they choose, which is remembered', (tester) async {
+    await pump(
+      tester,
+      CreationSharePage(
+        name: 'Tuesday night',
+        photos: [photo(1), photo(2)],
+        made: DateTime(2026, 8, 9),
+        first: 1,
+      ),
+    );
+    expect(find.text('Tuesday night'), findsOneWidget);
+    expect(find.text('snailog journal · @ana'), findsOneWidget);
+    expect(find.textContaining('Aug 9'), findsNothing);
+    expect(find.bySemanticsLabel('Paper 1'), findsOneWidget);
+    expect(tester.widget<ShareStudio>(find.byType(ShareStudio)).photos, ['https://x.test/2.jpg']);
+    await tester.tap(find.bySemanticsLabel('Photo 1'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<ShareStudio>(find.byType(ShareStudio)).photos, ['https://x.test/1.jpg']);
+
+    // An album says when, and has its own paper.
+    await tester.tap(find.byKey(const Key('look-vintage')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Aug 9'), findsOneWidget);
+    expect(find.bySemanticsLabel('Paper 1'), findsNothing);
+    expect(preferences.getString('share_look'), 'vintage');
+
+    await share(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Post'));
+    await tester.pumpAndSettle();
+    await share(tester);
+    final sizes = [
+      for (final png in shared)
+        (
+          ByteData.sublistView(png, 16, 20).getUint32(0),
+          ByteData.sublistView(png, 20, 24).getUint32(0),
+        ),
+    ];
+    expect(sizes, [(1080, 1920), (1080, 1350)]);
+  });
+
+  testWidgets('every look fits any photo, name, screen and text size', (tester) async {
+    for (final look in ShareLook.values) {
+      await preferences.setString('share_look', look.name);
+      for (final (size, text) in [
+        (const Size(320, 520), 1.6),
+        (const Size(402, 874), 1.0),
+        (const Size(844, 390), 1.0),
+        (const Size(1200, 800), 1.0),
+      ]) {
+        for (final ratio in [0.3, 1.0, 3.0]) {
+          await pump(
+            tester,
+            CreationSharePage(
+              name: 'A very long name for a page that took all of the holidays to finish',
+              photos: [photo(1, ratio: ratio)],
+              made: DateTime(2026, 9, 30),
+            ),
+            size: size,
+            text: text,
+            dark: look == ShareLook.night,
+          );
+          await tester.ensureVisible(find.text('Post'));
+          await tester.tap(find.text('Post'));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull, reason: '${look.name} $size $ratio');
+        }
+      }
+    }
+  });
+
+  testWidgets('only the maker shares it as a picture', (tester) async {
+    FeedItem item({required bool mine}) => FeedItem.fromJson({
+      ...feedItemJson(),
+      'mine': mine,
+      'photos': [
+        {
+          'image': 'https://x.test/1.jpg',
+          'thumbnail': 'https://x.test/1.t',
+          'aspect_ratio': 1,
+          'caption': '',
+        },
+      ],
+    });
+    await pump(tester, CreationDetail(item: item(mine: false)));
+    expect(find.byTooltip('Share'), findsNothing);
+    await pump(tester, CreationDetail(item: item(mine: true)));
+    await tester.tap(find.byTooltip('Share'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CreationSharePage), findsOneWidget);
+  });
+}

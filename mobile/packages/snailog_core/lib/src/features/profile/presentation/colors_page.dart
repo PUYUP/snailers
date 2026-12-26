@@ -6,7 +6,7 @@ import '../../../routing/router.dart';
 import '../../../theme/app_theme.dart';
 import '../../../theme/palette.dart';
 import '../../../theme/palette_choice.dart';
-import '../../../ui/washi.dart';
+import '../../../ui/studio.dart';
 import 'color_preview.dart';
 
 /// The app's colours: tap a roll of tape to see a page in it, then use it everywhere.
@@ -178,69 +178,9 @@ class PaletteStudio extends StatelessWidget {
               ],
             ),
           );
-          final sheet = Theme.of(context).colorScheme.surfaceContainerLow;
           return Scaffold(
             appBar: AppBar(title: Text(title)),
-            body: LayoutBuilder(
-              builder: (context, box) {
-                if (box.maxWidth >= 720) {
-                  return Row(
-                    children: [
-                      Expanded(child: preview),
-                      Expanded(
-                        child: Center(
-                          child: SingleChildScrollView(
-                            padding: const EdgeInsets.only(right: 24),
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 420),
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: sheet,
-                                  borderRadius: BorderRadius.circular(32),
-                                  boxShadow: paperShadow,
-                                ),
-                                child: tools,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
-                }
-                final bottom = DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: sheet,
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-                  ),
-                  child: SafeArea(
-                    top: false,
-                    child: Center(
-                      heightFactor: 1,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 480),
-                        child: tools,
-                      ),
-                    ),
-                  ),
-                );
-                // The preview takes what's left; where that's too little, the page scrolls.
-                if (box.maxHeight >= MediaQuery.textScalerOf(context).scale(580)) {
-                  return Column(
-                    children: [
-                      Expanded(child: preview),
-                      bottom,
-                    ],
-                  );
-                }
-                return ListView(
-                  children: [
-                    SizedBox(height: 340, child: preview),
-                    bottom,
-                  ],
-                );
-              },
-            ),
+            body: StudioLayout(preview: preview, tools: tools),
           );
         },
       ),

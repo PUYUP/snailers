@@ -10,7 +10,7 @@ import 'package:snailog_core/src/features/feed/application/feed_providers.dart'
     show myProfileProvider;
 import 'package:snailog_core/src/features/stats/stats_page.dart';
 import 'package:snailog_core/src/features/stats/stats_providers.dart';
-import 'package:snailog_core/src/features/stats/stats_share_page.dart';
+import 'package:snailog_core/src/features/share/share_studio.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
 
 import 'support/hobbies.dart';
