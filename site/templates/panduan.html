@@ -1,0 +1,77 @@
+{% extends "legal/base.html" %}
+{% block lang %}id{% endblock %}
+{% block title %}Panduan snailog journal{% endblock %}
+{% block og %}Panduan snailog journal{% endblock %}
+{% block content %}
+    <h1>Panduan snailog journal</h1>
+    <p class="lead">Dari nol sampai halaman pertamamu jadi. Tulisan di app masih berbahasa Inggris, jadi nama tombolnya di sini kami tulis sama persis.</p>
+
+    <section class="tape-a">
+      <h2>Materials atau Tools?</h2>
+      <p>Tanya satu hal saja: <b>habis atau tidak kalau dipakai?</b></p>
+      <div class="pair">
+        <div class="sage"><b>Materials: habis dipakai</b><p>Stiker, washi, kertas, film foto. snailog menghitung sisanya.</p></div>
+        <div class="lilac"><b>Tools: dipakai berulang</b><p>Pulpen, gunting, stempel, buku jurnal. snailog menghitung seberapa sering kamu memakainya.</p></div>
+      </div>
+      <p>Tidak perlu memasukkan semua koleksimu. Mulai dari dua atau tiga barang yang kamu pakai di satu halaman.</p>
+    </section>
+
+    <section class="tape-b">
+      <h2>1. Tambah satu barang</h2>
+      <div class="shots">
+        <img class="phone" src="/img/new-material.webp" width="786" height="1704" alt="Layar New material dengan foto dan nama lembar stiker">
+        <img class="phone" src="/img/purchase.webp" width="786" height="1704" alt="Langkah Purchase: jumlah, harga dan tempat membeli">
+      </div>
+      <ol>
+        <li>Di Home, buka <b>Materials</b>, lalu ketuk tombol tambah.</li>
+        <li>Tulis namanya di <b>Name</b>. Ketuk gambar kamera untuk memberi foto.</li>
+        <li>Satu lembar berisi beberapa macam stiker? Tambahkan di <b>Designs</b> supaya sisanya dihitung satu per satu. Boleh dilewati.</li>
+        <li>Ketuk <b>Next</b>. Di <b>Purchase</b>, isi jumlah dan harganya, atau ketuk <b>Skip</b>.</li>
+        <li>Lanjut sampai langkah terakhir, lalu ketuk <b>Add</b>.</li>
+      </ol>
+      <p>Pulpen dan gunting caranya sama, lewat <b>Tools</b>.</p>
+    </section>
+
+    <section class="tape-c">
+      <h2>2. Catat halaman pertamamu</h2>
+      <div class="shots">
+        <img class="phone" loading="lazy" src="/img/new-creation.webp" width="786" height="1704" alt="Layar New creation dengan foto halaman jurnal dan namanya">
+        <img class="phone" loading="lazy" src="/img/pick.webp" width="786" height="1704" alt="Daftar barang untuk dipilih, dengan sisa masing-masing">
+      </div>
+      <ol>
+        <li>Di Home, buka <b>Creations</b>, lalu ketuk tombol tambah. Halaman lama juga boleh.</li>
+        <li>Beri nama dan foto.</li>
+        <li>Di <b>Materials</b>, ketuk <b>Add material or tool</b> dan pilih yang kamu pakai. Sisanya berkurang sendiri.</li>
+        <li>Di <b>Dress it up</b>, pilih washi untuk menghiasnya.</li>
+        <li>Di <b>Sharing</b>, tentukan siapa yang boleh melihat, lalu ketuk <b>Add</b>.</li>
+      </ol>
+      <p><b>Awalnya semua privat.</b> Kalau ingin halamanmu muncul di Feed, pilih <b>Public</b> di langkah <b>Sharing</b>.</p>
+    </section>
+
+    <section class="tape-a">
+      <h2>Isi Home, satu per satu</h2>
+      <dl>
+        <dt>Feed</dt><dd>Halaman buatan orang lain. Beri stiker, simpan yang kamu suka, dan ikuti pembuatnya.</dd>
+        <dt>My stats</dt><dd>Berapa lama kamu berkarya, berapa yang kamu belanjakan, dan barang yang paling sering dipakai.</dd>
+        <dt>Journal book</dt><dd>Halaman-halamanmu disusun menjadi buku. Ada di bawah My stats. Mengunduhnya sebagai PDF butuh PRO.</dd>
+        <dt>Materials</dt><dd>Barang yang habis dipakai, sisanya, daftar keinginan, dan yang hampir habis.</dd>
+        <dt>Tools</dt><dd>Barang yang dipakai berulang, dan seberapa sering.</dd>
+        <dt>Live</dt><dd>Membuat jurnal sambil ditonton. snailog hanya mengambil foto berkala, tanpa video dan tanpa suara. Kamu juga bisa menonton orang lain.</dd>
+        <dt>Creations</dt><dd>Semua halaman buatanmu, termasuk draf.</dd>
+        <dt>Notifications</dt><dd>Kabar untukmu: siapa yang memberi stiker, mengikutimu, atau sedang live.</dd>
+        <dt>Account</dt><dd>Profil, tampilan, notifikasi, PRO, dan pengaturan lain.</dd>
+      </dl>
+    </section>
+
+    <section class="tape-b">
+      <h2>Yang sering ditanyakan</h2>
+      <details open><summary>Apakah gratis?</summary><p>Ya. Halaman, foto, materials, tools, dan live gratis tanpa batas. PRO hanya tambahan, seperti semua washi dan video tanpa logo.</p></details>
+      <details><summary>Apakah orang lain melihat harga belanjaanku?</summary><p>Tidak, kecuali kamu sendiri yang memilih membagikannya di drawer.</p></details>
+      <details><summary>Harus memperlihatkan wajah saat live?</summary><p>Tidak. Arahkan kamera ke mejamu saja. Suara tidak pernah disiarkan.</p></details>
+    </section>
+    <p class="after">{% include "get.html" %}</p>
+{% endblock %}
+{% block questions %}<section>
+      <h2>Masih bingung?</h2>
+      <p>Tulis saja ke <a href="mailto:{{ support_email }}">{{ support_email }}</a>, boleh dalam bahasa Indonesia.</p>
+    </section>{% endblock %}

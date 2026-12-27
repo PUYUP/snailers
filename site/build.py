@@ -27,6 +27,7 @@ PAGES = {
     "": ("home.html", "Keep your journal pages, stickers, washi and tools in one place, and go live while you make something."),
     "about": ("about.html", "What snailog is, and why there is a snail."),
     "help": ("help.html", "Answers to the questions people ask about snailog journal."),
+    "panduan": ("panduan.html", "Panduan snailog journal: beda Materials dan Tools, membuat halaman pertama, dan isi setiap menu."),
     "contact": ("contact.html", "How to reach the people behind snailog."),
     "privacy": ("legal/privacy.html", "What snailog keeps about you, who sees it, and how to delete it."),
     "terms": ("legal/terms.html", "The terms of snailog and the rules of its community."),

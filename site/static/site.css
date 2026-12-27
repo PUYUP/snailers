@@ -87,6 +87,14 @@ body:has(.doc) { background: radial-gradient(var(--dot) 1.6px, #0000 2px) 0 0 / 
 summary { font-weight: 700; cursor: pointer; padding: 13px 0; }
 details + details { border-top: 2px dashed light-dark(#e2dace, #4a3f35); }
 details p { max-width: 62ch; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0; color: var(--ink); }
+.pair > div { padding: 18px 18px 4px; border-radius: 4px 4px 22px 4px; }
+.shots { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(12px, 4vw, 28px); max-width: 520px; margin: 20px auto 24px; }
+.shots .phone { border-width: 5px; }
+.doc dl { margin: 0; } .doc dt { font-weight: 800; padding-top: 12px; border-top: 2px dashed light-dark(#e2dace, #4a3f35); } .doc dt:first-child { border: 0; padding-top: 0; }
+.doc dd { margin: 2px 0 12px; }
+.doc .after { margin-top: 28px; }
+@media (max-width: 520px) { .pair { grid-template-columns: 1fr; } }
 .lost { min-height: 56vh; }
 
 footer { background: #2b211b; color: #f4ede5; padding: 0 var(--edge) 32px; }
