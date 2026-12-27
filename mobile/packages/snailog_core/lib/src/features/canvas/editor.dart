@@ -17,7 +17,7 @@ import 'shelf.dart';
 import 'skeletons.dart';
 import 'things.dart';
 
-/// The hand only moves the page: with it nothing is made, moved or chosen.
+/// The hand moves the page, and nothing on it: only what was tapped first can be moved.
 enum Tool { hand, washi, stickers, frames, pens, words }
 
 /// What the finger on the page is doing.
@@ -369,7 +369,7 @@ class CanvasEditor extends ChangeNotifier {
   Tool tool = Tool.hand;
   bool selecting = false;
 
-  /// Nothing on the page changes under a finger.
+  /// The hand is out: a finger changes nothing but what's chosen, and a tap chooses.
   bool get looking => tool == Tool.hand && !selecting;
 
   String roll = allRolls.first.id;
@@ -399,6 +399,21 @@ class CanvasEditor extends ChangeNotifier {
   WordStyle wordStyle = const WordStyle();
 
   String? message;
+
+  /// [next] in hand, or without one: to choose with. What's chosen stays so if it's of its kind.
+  void take(Tool? next) {
+    final fits = switch (next) {
+      Tool.words => chosenThings.every((thing) => thing is Words),
+      Tool.frames => chosenThings.every((thing) => thing is Frame),
+      Tool.hand || null => true,
+      _ => false,
+    };
+    use(() {
+      boxing = false;
+      selecting = next == null;
+      if (next != null) tool = next;
+    }, keepChoice: fits);
+  }
 
   void use(VoidCallback change, {bool keepChoice = false}) {
     change();
@@ -830,13 +845,9 @@ class CanvasEditor extends ChangeNotifier {
     _marked = false;
     _before = things;
     _over = null;
-    if (looking) {
-      _doing = _Doing.sliding;
-      return;
-    }
     _doing = _Doing.waiting;
     final finger = kind == PointerDeviceKind.touch;
-    if (_stylus && finger) return;
+    if (_stylus && finger && !looking) return;
 
     // The handles of what's chosen, unless something small is taken in the middle.
     if (chosen.isNotEmpty && !chosenThings.every((thing) => thing.locked)) {
@@ -857,6 +868,10 @@ class CanvasEditor extends ChangeNotifier {
         _doing = _Doing.moving;
         return;
       }
+    }
+    if (looking) {
+      _doing = _Doing.sliding;
+      return;
     }
     if (!selecting) {
       if (tool == Tool.frames && boxing) {
@@ -1135,13 +1150,14 @@ class CanvasEditor extends ChangeNotifier {
   void up(int id, Offset at, Duration time) {
     if (_fingers.remove(id) == null) return;
     if (_pinch != null) {
-      if (looking && _fingers.length == 1) {
+      if (looking && !_pinchesThings && _fingers.length == 1) {
         // The finger that stays goes on moving the page.
         final MapEntry(:key, :value) = _fingers.entries.single;
         _pinch = null;
         _finger = key;
         _start = toPage(value);
         _doing = _Doing.sliding;
+        _tapping = false;
         notifyListeners();
         return;
       }
@@ -1232,7 +1248,9 @@ class CanvasEditor extends ChangeNotifier {
         }
       case _Doing.waiting:
         _touched(_start);
-      case _Doing.sliding || _Doing.nothing:
+      case _Doing.sliding:
+        if (_tapping && time - _since < const Duration(milliseconds: 500)) _touched(_start);
+      case _Doing.nothing:
         break;
     }
     _peeled = false;
@@ -1241,6 +1259,18 @@ class CanvasEditor extends ChangeNotifier {
   }
 
   void _touched(Offset point) {
+    if (looking) {
+      // What's printed on the page isn't taken by looking around.
+      final there = under(point).firstOrNull;
+      if (there == null) {
+        chosen = {};
+      } else if (there is Words && single?.id == there.id) {
+        editWords(there);
+      } else {
+        _tapped(point);
+      }
+      return;
+    }
     if (tool == Tool.words && !selecting) {
       final words = under(point).whereType<Words>().firstOrNull;
       if (words == null) {
@@ -1314,8 +1344,7 @@ class CanvasEditor extends ChangeNotifier {
     final (p, q) = (toPage(a), toPage(b));
     _before = things;
     _marked = false;
-    _pinchesThings =
-        !looking && chosen.isNotEmpty && !allLocked && [p, q, (p + q) / 2].any(_within);
+    _pinchesThings = chosen.isNotEmpty && !allLocked && [p, q, (p + q) / 2].any(_within);
     _pinch = _pinchesThings ? (p, q) : (a, b);
     _pinchScale = scale;
     _pinchAt = (p + q) / 2;

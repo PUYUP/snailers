@@ -138,7 +138,6 @@ void main() {
     editor.use(() => editor.tool = Tool.hand);
     final strip = editor.things.single;
     drag(editor, const Offset(60, 40), const Offset(70, 90));
-    tap(editor, const Offset(60, 40));
     fingers(editor, 2);
     untouched(1);
     expect(identical(editor.things.single, strip), isTrue);
@@ -157,6 +156,50 @@ void main() {
       ..up(901, const Offset(120, 215), clock + const Duration(seconds: 2));
     expect((editor.origin - near - const Offset(20, 15)).distance, lessThan(0.01));
     untouched(1);
+
+    // Tapped, it can be moved; beside it the page still is, and a tap there lets go.
+    editor.fit();
+    tap(editor, const Offset(60, 40));
+    expect(editor.chosen, {strip.id});
+    drag(editor, const Offset(60, 40), const Offset(60, 80));
+    expect(editor.things.single.bounds.center.dy, closeTo(80, 1));
+    expect(editor.zoomed, isFalse);
+    drag(editor, const Offset(60, 150), const Offset(80, 160));
+    expect(editor.zoomed, isTrue);
+    expect(editor.things.single.bounds.center.dy, closeTo(80, 1));
+    expect(editor.chosen, {strip.id});
+    tap(editor, const Offset(60, 150));
+    untouched(1);
+
+    // Words tapped once more are written on.
+    editor
+      ..fit()
+      ..use(() => editor.tool = Tool.words)
+      ..beginWords(const Offset(30, 150))
+      ..type('Hujan lagi')
+      ..endWords()
+      ..use(() => editor.tool = Tool.hand);
+    final words = editor.things.last as Words;
+    Words? written;
+    editor.onWrite = (one, {required fresh}) => written = one;
+    tap(editor, words.pose.at);
+    expect(editor.chosen, {words.id});
+    expect(written, isNull);
+    tap(editor, words.pose.at);
+    expect(written?.id, words.id);
+
+    // They stay chosen for the tool that's for them, and for no other.
+    editor.take(Tool.words);
+    expect(editor.chosen, {words.id});
+    editor.take(Tool.washi);
+    expect(editor.chosen, isEmpty);
+    editor.take(Tool.hand);
+
+    // What's printed on the page stays out of it.
+    editor.use(() => editor.things = Skeleton.week.build(editor.book.page, editor.lines));
+    final box = editor.things.whereType<Frame>().first;
+    tap(editor, box.pose.at);
+    expect(editor.chosen, isEmpty);
 
     // Every page starts that way.
     editor.use(() => editor.tool = Tool.pens);

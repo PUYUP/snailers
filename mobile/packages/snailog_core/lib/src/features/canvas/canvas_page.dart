@@ -611,7 +611,7 @@ class _Pill extends StatelessWidget {
                   Text(
                     label,
                     maxLines: 1,
-                    style: (face ?? const TextStyle(fontWeight: FontWeight.w700)).copyWith(
+                    style: (face ?? const TextStyle(fontWeight: FontWeight.w600)).copyWith(
                       fontSize: face == null ? 15 : 17,
                       color: ink,
                     ),
@@ -698,7 +698,10 @@ String _help(CanvasEditor editor) {
     return say('Ketuk beberapa benda, atau tarik kotak.', 'Tap things, or drag a box around them.');
   }
   return switch (editor.tool) {
-    Tool.hand => say('Geser dan cubit sesukamu.', 'Drag and pinch as you like.'),
+    Tool.hand => say(
+      'Geser untuk melihat, ketuk benda untuk mengubah.',
+      'Drag to look, tap a thing to change it.',
+    ),
     Tool.washi => () {
       final left = editor.left(editor.roll);
       if (left == double.infinity) {
@@ -777,9 +780,9 @@ class _HintState extends State<_Hint> {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
-            fontSize: 14.5,
+            fontSize: 13.5,
             height: 1.25,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w500,
             color: Color(0xFFFFF8EB),
           ),
         ),
@@ -917,16 +920,21 @@ class _Dock extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 24),
                           child: Text(
                             editor.looking
-                                ? say(
-                                    'Halaman aman disentuh. Pilih alat di bawah untuk mulai menghias.',
-                                    'The page is safe to touch. Pick a tool below to start.',
-                                  )
+                                ? editor.chosen.isEmpty
+                                      ? say(
+                                          'Ketuk benda untuk memindah atau mengubahnya, atau pilih alat di bawah.',
+                                          'Tap a thing to move or change it, or pick a tool below.',
+                                        )
+                                      : say(
+                                          'Geser bendanya untuk memindah. Ketuk di luar benda kalau sudah.',
+                                          'Drag the thing to move it. Tap beside it when done.',
+                                        )
                                 : say(
                                     'Ketuk beberapa benda, atau tarik kotak mengelilinginya.',
                                     'Tap a few things, or drag a box around them.',
                                   ),
                             textAlign: TextAlign.center,
-                            style: const TextStyle(fontWeight: FontWeight.w700),
+                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
                           ),
                         ),
                       )
@@ -974,11 +982,10 @@ class _Dock extends StatelessWidget {
                     CanvasEditor(tool: Tool.hand) => 0,
                     _ => editor.tool.index + 1,
                   },
-                  onSelected: (index) => editor.use(() {
-                    editor
-                      ..boxing = false
-                      ..selecting = index == 1;
-                    if (index != 1) editor.tool = Tool.values[index == 0 ? 0 : index - 1];
+                  onSelected: (index) => editor.take(switch (index) {
+                    0 => Tool.hand,
+                    1 => null,
+                    _ => Tool.values[index - 1],
                   }),
                 ),
               ),
@@ -1045,7 +1052,7 @@ class _Lead extends StatelessWidget {
                       Tool.washi => Text(
                         '${editor.tapeWidth.round()} mm',
                         textScaler: TextScaler.noScaling,
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: ink),
+                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: ink),
                       ),
                       Tool.pens => dot(editor.inks[editor.nib]!, switch (editor.nibSize) {
                         < 1 => 14,
@@ -1060,7 +1067,7 @@ class _Lead extends StatelessWidget {
                 Text(
                   photo ? say('Foto', 'Photo') : say('Atur', 'Set'),
                   textScaler: TextScaler.noScaling,
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: ink),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: ink),
                 ),
               ],
             ),
@@ -1136,8 +1143,8 @@ class _Tabs extends StatelessWidget {
                             label,
                             textScaler: TextScaler.noScaling,
                             style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w500,
                               color: index == selected ? colors.onPrimary : colors.onSurface,
                             ),
                           ),
@@ -1208,7 +1215,7 @@ class _Pick extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textScaler: TextScaler.noScaling,
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: ink),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: ink),
                   ),
                 ),
               ],
@@ -1613,7 +1620,7 @@ class _PenPick extends StatelessWidget {
                   label,
                   maxLines: 1,
                   textScaler: TextScaler.noScaling,
-                  style: const TextStyle(fontSize: 13, height: 1.2, fontWeight: FontWeight.w700),
+                  style: const TextStyle(fontSize: 12, height: 1.2, fontWeight: FontWeight.w500),
                 ),
               ],
             ),
