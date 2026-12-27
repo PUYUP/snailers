@@ -305,11 +305,13 @@ class _CanvasPageState extends ConsumerState<CanvasPage> {
                   _FormPick(
                     form,
                     color: editor.frameColor,
+                    blend: editor.frameBlend,
                     onTap: () {
                       Navigator.pop(context);
                       _picked(editor.recentForms, form);
                       editor
                         ..boxing = false
+                        ..shaping = false
                         ..addFrame(form);
                     },
                   ),
@@ -724,6 +726,11 @@ String _help(CanvasEditor editor) {
     Tool.frames =>
       editor.boxing
           ? say('Tarik dari sudut ke sudut.', 'Drag from corner to corner.')
+          : editor.shaping
+          ? say(
+              'Gambar bentuknya. Tahan di akhir untuk merapikan.',
+              'Draw the shape. Hold at the end to make it neat.',
+            )
           : say('Pilih bentuk.', 'Pick a shape.'),
     Tool.pens =>
       editor.erasing
@@ -1025,7 +1032,10 @@ class _Lead extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         shape: BoxShape.circle,
-        border: Border.all(color: const Color(0x383C230F)),
+        // On its own colour it would be gone.
+        border: open
+            ? Border.all(color: colors.onPrimary, width: 2)
+            : Border.all(color: const Color(0x383C230F)),
       ),
     );
     final style = switch (editor.single) {
@@ -1546,15 +1556,32 @@ class _FrameTray extends StatelessWidget {
       _Pick(
         label: say('Kotak garis', 'Outline'),
         on: editor.boxing,
-        onTap: () => editor.use(() => editor.boxing = !editor.boxing),
+        onTap: () => editor.use(
+          () => editor
+            ..boxing = !editor.boxing
+            ..shaping = false,
+        ),
         child: const _Make(Icons.crop_din_rounded),
+      ),
+      _Pick(
+        label: say('Gambar', 'Draw'),
+        spoken: say('Bentuk buatan tangan', 'A shape by hand'),
+        on: editor.shaping,
+        onTap: () => editor.use(
+          () => editor
+            ..shaping = !editor.shaping
+            ..boxing = false,
+        ),
+        child: const _Make(Icons.gesture_rounded),
       ),
       for (final form in _front(FrameForm.values, editor.recentForms))
         _FormPick(
           form,
           color: editor.frameColor,
+          blend: editor.frameBlend,
           onTap: () => editor
             ..boxing = false
+            ..shaping = false
             ..addFrame(form),
         ),
       _More(onTap: onMore),
@@ -1575,20 +1602,54 @@ List<Widget> _frameSettings(CanvasEditor editor) => [
       ),
     ],
   ),
+  _row([
+    for (final (lean, icon, label) in [
+      (null, Icons.square_rounded, say('Satu warna', 'One colour')),
+      (Lean.down, Icons.south_rounded, say('Gradasi ke bawah', 'Blend downwards')),
+      (Lean.across, Icons.east_rounded, say('Gradasi ke samping', 'Blend sideways')),
+      (Lean.slant, Icons.south_east_rounded, say('Gradasi miring', 'Blend aslant')),
+      (
+        Lean.round,
+        Icons.blur_circular_rounded,
+        say('Gradasi dari tengah', 'Blend from the middle'),
+      ),
+    ])
+      _Pill(
+        icon: icon,
+        spoken: label,
+        on: _blendOf(editor)?.lean == lean,
+        field: true,
+        onTap: () => editor.blendTo(
+          lean == null ? null : (to: _blendOf(editor)?.to ?? const Color(0xFFFFE5A6), lean: lean),
+        ),
+      ),
+  ]),
+  if (_blendOf(editor) case final blend?)
+    _ColorRow(chosen: blend.to, onColor: (color) => editor.blendTo((to: color, lean: blend.lean))),
 ];
 
+/// Of the shape that's chosen, or else of the next one.
+Blend? _blendOf(CanvasEditor editor) => switch (editor.single) {
+  Frame(:final blend) => blend,
+  _ => editor.frameBlend,
+};
+
 class _FormPainter extends CustomPainter {
-  const _FormPainter(this.form, this.color);
+  const _FormPainter(this.form, this.color, this.blend);
 
   final FrameForm form;
   final Color color;
+  final Blend? blend;
 
   @override
-  void paint(Canvas canvas, Size size) =>
-      canvas.drawPath(frameOutline(form, Offset.zero & size, 4), Paint()..color = color);
+  void paint(Canvas canvas, Size size) => canvas.drawPath(
+    frameOutline(form, Offset.zero & size, 4),
+    fillOf(color, blend, Offset.zero & size),
+  );
 
   @override
-  bool shouldRepaint(_FormPainter old) => old.color != color || old.form != form;
+  bool shouldRepaint(_FormPainter old) =>
+      old.color != color || old.form != form || old.blend != blend;
 }
 
 /// A pen by the line it draws.

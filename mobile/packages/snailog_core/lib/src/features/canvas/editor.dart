@@ -29,6 +29,7 @@ enum _Doing {
   drawing,
   erasing,
   framing,
+  shaping,
   moving,
   corner,
   end,
@@ -139,6 +140,7 @@ class CanvasEditor extends ChangeNotifier {
     _lent = false;
     selecting = false;
     boxing = false;
+    shaping = false;
     ready = true;
     unawaited(_fetchFonts());
     if (_space != null) fit();
@@ -450,7 +452,11 @@ class CanvasEditor extends ChangeNotifier {
 
   /// Boxes are drawn from corner to corner.
   bool boxing = false;
+
+  /// A shape is drawn by hand.
+  bool shaping = false;
   Color frameColor = const Color(0xFF84492A);
+  Blend? frameBlend;
   WordStyle wordStyle = const WordStyle();
 
   String? message;
@@ -466,6 +472,7 @@ class CanvasEditor extends ChangeNotifier {
     use(() {
       _lent = false;
       boxing = false;
+      shaping = false;
       selecting = next == null;
       if (next != null) tool = next;
     }, keepChoice: fits);
@@ -661,7 +668,14 @@ class CanvasEditor extends ChangeNotifier {
   );
 
   void addFrame(FrameForm form) => _add(
-    Frame(id: freshId(), form: form, pose: Pose(_middle), size: form.size, filled: frameColor),
+    Frame(
+      id: freshId(),
+      form: form,
+      pose: Pose(_middle),
+      size: form.size,
+      filled: frameColor,
+      blend: frameBlend,
+    ),
   );
 
   /// The colour for what's chosen, or for what comes next.
@@ -678,6 +692,24 @@ class CanvasEditor extends ChangeNotifier {
       });
     }
     frameColor = color;
+    notifyListeners();
+  }
+
+  /// The second colour for what's chosen and for what comes next; none for one colour.
+  void blendTo(Blend? blend) {
+    final frames = chosenThings.whereType<Frame>();
+    if (frames.isNotEmpty) {
+      _act(() {
+        _replace({
+          for (final frame in frames)
+            // Only what's filled can go from one colour to another.
+            frame.id: frame.filled == null
+                ? frame.coloured(filled: () => frame.line, line: () => null, blend: () => blend)
+                : frame.coloured(blend: () => blend),
+        });
+      });
+    }
+    frameBlend = blend;
     notifyListeners();
   }
 
@@ -778,6 +810,11 @@ class CanvasEditor extends ChangeNotifier {
         final reach = near / thing.pose.scale;
         final (x, y) = (spot.dx.abs(), spot.dy.abs());
         if (x > thing.size.width / 2 + reach || y > thing.size.height / 2 + reach) return false;
+        if (thing is Frame && thing.drawn != null) {
+          final loop = thing.outline!;
+          return distanceTo([...loop, loop.first], spot) < reach + 1.5 / thing.pose.scale ||
+              thing.filled != null && (Path()..addPolygon(loop, true)).contains(spot);
+        }
         // An empty box is taken by its edge, so what's in it can be reached.
         if (thing is Frame && thing.filled == null) {
           final edge = 3 / thing.pose.scale;
@@ -849,6 +886,8 @@ class CanvasEditor extends ChangeNotifier {
   Tape? pulled;
   Stroke? drawing;
   Rect? framing;
+  List<Offset>? shape;
+  bool _neat = false;
   Rect? picking;
   bool _rollEnded = false;
   List<Offset> _path = [];
@@ -937,6 +976,13 @@ class CanvasEditor extends ChangeNotifier {
     if (!selecting) {
       if (tool == Tool.frames && boxing) {
         _doing = _Doing.framing;
+        return;
+      }
+      if (tool == Tool.frames && shaping) {
+        chosen = {};
+        _doing = _Doing.shaping;
+        _neat = false;
+        shape = [point];
         return;
       }
       if (tool == Tool.pens) {
@@ -1030,6 +1076,19 @@ class CanvasEditor extends ChangeNotifier {
         _rub(point);
       case _Doing.framing:
         framing = Rect.fromPoints(_dot(_start), _dot(point));
+      case _Doing.shaping:
+        if (_neat || (point - shape!.last).distance < 0.6) return;
+        shape = [...shape!, point];
+        _hold?.cancel();
+        // The finger rests: neat, then.
+        _hold = Timer(const Duration(milliseconds: 550), () {
+          final loop = shape;
+          if (loop == null || loop.length < 8) return;
+          shape = neatLoop(loop);
+          _neat = true;
+          unawaited(HapticFeedback.mediumImpact());
+          notifyListeners();
+        });
       case _Doing.picking:
         picking = Rect.fromPoints(_start, point);
       case _Doing.moving || _Doing.corner || _Doing.end:
@@ -1282,6 +1341,10 @@ class CanvasEditor extends ChangeNotifier {
           unawaited(HapticFeedback.selectionClick());
           _changed();
         }
+      case _Doing.shaping:
+        final loop = shape!;
+        shape = null;
+        _keepShape(_neat ? loop : smoothLoop(loop));
       case _Doing.picking:
         final box = picking;
         picking = null;
@@ -1317,6 +1380,35 @@ class CanvasEditor extends ChangeNotifier {
     _peeled = false;
     _marked = false;
     notifyListeners();
+  }
+
+  /// [loop] on the page as a shape, chosen: so its colour can be set right away.
+  void _keepShape(List<Offset> loop) {
+    var box = Rect.fromPoints(loop.first, loop.first);
+    for (final point in loop) {
+      box = box.expandToInclude(Rect.fromPoints(point, point));
+    }
+    if (loop.length < 3 || box.width < 4 || box.height < 4) {
+      message = say('Gambar bentuknya lebih besar.', 'Draw the shape a little larger.');
+      return;
+    }
+    shaping = false;
+    _add(
+      Frame(
+        id: freshId(),
+        pose: Pose(box.center),
+        size: box.size,
+        filled: frameColor,
+        blend: frameBlend,
+        drawn: [
+          for (final point in loop)
+            Offset(
+              (point.dx - box.center.dx) / box.width * 100,
+              (point.dy - box.center.dy) / box.height * 100,
+            ),
+        ],
+      ),
+    );
   }
 
   void _touched(Offset point) {
@@ -1395,6 +1487,7 @@ class CanvasEditor extends ChangeNotifier {
     pulled = null;
     drawing = null;
     framing = null;
+    shape = null;
     picking = null;
     _marked = false;
     _peeled = false;

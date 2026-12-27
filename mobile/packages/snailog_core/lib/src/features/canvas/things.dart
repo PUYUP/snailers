@@ -499,6 +499,12 @@ enum FrameForm {
   };
 }
 
+/// Which way one colour goes over into another.
+enum Lean { down, across, slant, round }
+
+/// From the colour of a shape to another one.
+typedef Blend = ({Color to, Lean lean});
+
 /// A box or another form, with a [line] around it, [filled] or both.
 class Frame extends Boxed {
   const Frame({
@@ -508,6 +514,8 @@ class Frame extends Boxed {
     this.form = FrameForm.box,
     this.line,
     this.filled,
+    this.blend,
+    this.drawn,
     this.corner = 1.6,
     super.locked,
     super.printed,
@@ -527,6 +535,11 @@ class Frame extends Boxed {
       form: FrameForm.values.asNameMap()[json['form']] ?? FrameForm.box,
       line: color('line'),
       filled: color('fill'),
+      blend: switch ((color('blend'), Lean.values.asNameMap()[json['lean']])) {
+        (final Color to, final Lean lean) => (to: to, lean: lean),
+        _ => null,
+      },
+      drawn: json['drawn'] == null ? null : _points(json['drawn']),
       corner: _number(json['corner'], 1.6),
       locked: box.locked,
       printed: box.printed,
@@ -537,22 +550,38 @@ class Frame extends Boxed {
   final FrameForm form;
   final Color? line;
   final Color? filled;
+  final Blend? blend;
+
+  /// The outline of one drawn by hand, instead of [form]: in hundredths of its size, from
+  /// its middle.
+  final List<Offset>? drawn;
+
+  /// [drawn] as large as it is.
+  List<Offset>? get outline => drawn == null
+      ? null
+      : [
+          for (final point in drawn!)
+            Offset(point.dx * size.width / 100, point.dy * size.height / 100),
+        ];
 
   /// How round the corners of a box are.
   final double corner;
 
-  Frame coloured({Color? Function()? line, Color? Function()? filled}) => Frame(
-    id: id,
-    pose: pose,
-    size: size,
-    form: form,
-    line: line == null ? this.line : line(),
-    filled: filled == null ? this.filled : filled(),
-    corner: corner,
-    locked: locked,
-    printed: printed,
-    group: group,
-  );
+  Frame coloured({Color? Function()? line, Color? Function()? filled, Blend? Function()? blend}) =>
+      Frame(
+        id: id,
+        pose: pose,
+        size: size,
+        form: form,
+        line: line == null ? this.line : line(),
+        filled: filled == null ? this.filled : filled(),
+        blend: blend == null ? this.blend : blend(),
+        drawn: drawn,
+        corner: corner,
+        locked: locked,
+        printed: printed,
+        group: group,
+      );
 
   @override
   Frame _with({Pose? pose, String? id, bool? locked, bool? printed, String? Function()? group}) =>
@@ -563,6 +592,8 @@ class Frame extends Boxed {
         form: form,
         line: line,
         filled: filled,
+        blend: blend,
+        drawn: drawn,
         corner: corner,
         locked: locked ?? this.locked,
         printed: printed ?? this.printed,
@@ -576,6 +607,8 @@ class Frame extends Boxed {
     'form': form.name,
     if (line case final line?) 'line': line.toARGB32(),
     if (filled case final filled?) 'fill': filled.toARGB32(),
+    if (blend case final blend?) ...{'blend': blend.to.toARGB32(), 'lean': blend.lean.name},
+    if (drawn case final drawn?) 'drawn': _flat(drawn),
     'corner': _short(corner),
   };
 }
@@ -881,3 +914,100 @@ double _turnBetween(double a, double b) => math.atan2(math.sin(b - a), math.cos(
 /// Which way [line] goes at its point [index].
 double directionAt(List<Offset> line, int index) =>
     (line[math.min(line.length - 1, index + 1)] - line[math.max(0, index - 1)]).direction;
+
+/// A loop drawn by hand without the shaking of the hand.
+List<Offset> smoothLoop(List<Offset> loop) {
+  if (loop.length < 4) return loop;
+  var around = _evened(loop);
+  for (var round = 0; round < 2; round++) {
+    around = [
+      for (var i = 0; i < around.length; i++)
+        (around[(i - 1) % around.length] + around[i] * 2 + around[(i + 1) % around.length]) / 4,
+    ];
+  }
+  return around;
+}
+
+/// [loop] with 72 points at the same distance from each other.
+List<Offset> _evened(List<Offset> loop) {
+  const count = 72;
+  final closed = [...loop, loop.first];
+  final length = lengthOf(closed);
+  if (length == 0) return loop;
+  final out = <Offset>[];
+  var (at, done) = (1, 0.0);
+  for (var i = 0; i < count; i++) {
+    final goal = length * i / count;
+    while (at < closed.length - 1 && done + (closed[at] - closed[at - 1]).distance < goal) {
+      done += (closed[at] - closed[at - 1]).distance;
+      at++;
+    }
+    final part = (closed[at] - closed[at - 1]).distance;
+    out.add(Offset.lerp(closed[at - 1], closed[at], part == 0 ? 0 : (goal - done) / part)!);
+  }
+  return out;
+}
+
+/// What was meant by [loop]: a circle, a box, or a form with straight sides.
+List<Offset> neatLoop(List<Offset> loop) {
+  final around = _evened(loop);
+  var box = Rect.fromPoints(around.first, around.first);
+  for (final point in around) {
+    box = box.expandToInclude(Rect.fromPoints(point, point));
+  }
+  if (box.width < 1 || box.height < 1) return loop;
+  // How far every point is from the middle, if the box were a circle of 1.
+  final off = around.map((point) {
+    final spot = point - box.center;
+    return (Offset(spot.dx / box.width * 2, spot.dy / box.height * 2).distance - 1).abs();
+  });
+  if (off.reduce((a, b) => a + b) / around.length < 0.07) {
+    // Nearly as wide as high is a circle.
+    final round = (box.width / box.height - 1).abs() < 0.15;
+    final side = (box.width + box.height) / 2;
+    final fair = round ? Rect.fromCenter(center: box.center, width: side, height: side) : box;
+    return [
+      for (var i = 0; i < 72; i++)
+        fair.center +
+            Offset(
+              math.cos(i * math.pi / 36) * fair.width / 2,
+              math.sin(i * math.pi / 36) * fair.height / 2,
+            ),
+    ];
+  }
+  // Its corners: the two farthest apart, and what sticks out between them.
+  var (from, to) = (0, 0);
+  for (var i = 0; i < around.length; i++) {
+    for (var j = i + 1; j < around.length; j++) {
+      if ((around[i] - around[j]).distance > (around[from] - around[to]).distance) {
+        (from, to) = (i, j);
+      }
+    }
+  }
+  final near = box.longestSide * 0.085;
+  List<Offset> bends(List<Offset> part) {
+    if (part.length < 3) return const [];
+    var (most, at) = (0.0, 0);
+    for (var i = 1; i < part.length - 1; i++) {
+      final far = distanceTo([part.first, part.last], part[i]);
+      if (far > most) (most, at) = (far, i);
+    }
+    if (most < near) return const [];
+    return [...bends(part.sublist(0, at + 1)), part[at], ...bends(part.sublist(at))];
+  }
+
+  final corners = [
+    around[from],
+    ...bends(around.sublist(from, to + 1)),
+    around[to],
+    ...bends([...around.sublist(to), ...around.sublist(0, from + 1)]),
+  ];
+  if (corners.length < 3) return smoothLoop(loop);
+  final edges = [box.topLeft, box.topRight, box.bottomRight, box.bottomLeft];
+  final straight =
+      corners.length == 4 &&
+      corners.every(
+        (corner) => edges.any((edge) => (edge - corner).distance < box.longestSide * 0.16),
+      );
+  return straight ? edges : corners;
+}

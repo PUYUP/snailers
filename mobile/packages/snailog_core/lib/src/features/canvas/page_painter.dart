@@ -342,6 +342,20 @@ class HandPainter extends CustomPainter {
           ..strokeWidth = 0.6,
       );
     }
+    if (editor.shape case final loop? when loop.length > 1) {
+      final path = Path()..addPolygon(loop, true);
+      canvas
+        ..drawPath(path, Paint()..color = editor.frameColor.withValues(alpha: 0.35))
+        ..drawPath(
+          Path()..addPolygon(loop, false),
+          Paint()
+            ..color = editor.frameColor
+            ..style = PaintingStyle.stroke
+            ..strokeCap = StrokeCap.round
+            ..strokeJoin = StrokeJoin.round
+            ..strokeWidth = 0.8,
+        );
+    }
     canvas.restore();
     if (editor.pulled case final tape?) paintPulled(canvas, tape, editor.picture);
     canvas.restore();
@@ -353,7 +367,12 @@ class HandPainter extends CustomPainter {
         ..drawRect(rect, Paint()..color = _yellow.withValues(alpha: 0.22))
         ..drawPath(_dashed(Path()..addRect(rect)), _line(1.6));
     }
-    if (!editor.lifting && editor.pulled == null && editor.drawing == null) _choice(canvas);
+    if (!editor.lifting &&
+        editor.pulled == null &&
+        editor.drawing == null &&
+        editor.shape == null) {
+      _choice(canvas);
+    }
   }
 
   static Paint _line(double width, [Color color = _brown]) => Paint()

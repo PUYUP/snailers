@@ -84,8 +84,13 @@ void _paint(Canvas canvas, Thing thing, Pictures pictures) {
         }(),
       );
     case Frame():
-      final outline = frameOutline(boxed.form, box, boxed.corner);
-      if (boxed.filled case final filled?) canvas.drawPath(outline, Paint()..color = filled);
+      final outline = switch (boxed.outline) {
+        final drawn? => loopOf(drawn),
+        _ => frameOutline(boxed.form, box, boxed.corner),
+      };
+      if (boxed.filled case final filled?) {
+        canvas.drawPath(outline, fillOf(filled, boxed.blend, box));
+      }
       if (boxed.line case final line?) {
         canvas.drawPath(
           outline,
@@ -611,6 +616,33 @@ void _paintBrushed(Canvas canvas, Stroke stroke, {required bool live}) {
 }
 
 // ---- frames
+
+/// Around [loop]: bending through its points, or straight between them if it's only corners.
+Path loopOf(List<Offset> loop) {
+  if (loop.length < 20) return Path()..addPolygon(loop, true);
+  final start = (loop.last + loop.first) / 2;
+  final path = Path()..moveTo(start.dx, start.dy);
+  for (var i = 0; i < loop.length; i++) {
+    final middle = (loop[i] + loop[(i + 1) % loop.length]) / 2;
+    path.quadraticBezierTo(loop[i].dx, loop[i].dy, middle.dx, middle.dy);
+  }
+  return path..close();
+}
+
+/// [color] over [box], or from it to another.
+Paint fillOf(Color color, Blend? blend, Rect box) {
+  final paint = Paint()..color = color;
+  if (blend == null) return paint;
+  final colors = [color, blend.to];
+  return paint
+    ..color = const Color(0xFF000000)
+    ..shader = switch (blend.lean) {
+      Lean.down => ui.Gradient.linear(box.topCenter, box.bottomCenter, colors),
+      Lean.across => ui.Gradient.linear(box.centerLeft, box.centerRight, colors),
+      Lean.slant => ui.Gradient.linear(box.topLeft, box.bottomRight, colors),
+      Lean.round => ui.Gradient.radial(box.center, box.longestSide * 0.55, colors),
+    };
+}
 
 Path _polygon(Rect box, List<(double, double)> points) => Path()
   ..addPolygon([

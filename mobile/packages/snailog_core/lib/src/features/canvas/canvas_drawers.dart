@@ -53,10 +53,11 @@ String _formLabel(FrameForm form) => switch (form) {
 };
 
 class _FormPick extends StatelessWidget {
-  const _FormPick(this.form, {required this.color, required this.onTap});
+  const _FormPick(this.form, {required this.color, required this.onTap, this.blend});
 
   final FrameForm form;
   final Color color;
+  final Blend? blend;
   final VoidCallback onTap;
 
   @override
@@ -65,7 +66,10 @@ class _FormPick extends StatelessWidget {
     return _Pick(
       label: _formLabel(form),
       onTap: onTap,
-      child: CustomPaint(size: size * (40 / size.longestSide), painter: _FormPainter(form, color)),
+      child: CustomPaint(
+        size: size * (40 / size.longestSide),
+        painter: _FormPainter(form, color, blend),
+      ),
     );
   }
 }

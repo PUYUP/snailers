@@ -545,6 +545,66 @@ void main() {
     expect(again.paper.photo, 'paper_1');
   });
 
+  test('shapes are drawn by hand, made neat, and go from one colour to another', () async {
+    final editor = await open(tool: Tool.frames);
+    void draw(List<Offset> loop) {
+      final id = ++finger;
+      editor.use(() => editor.shaping = true);
+      editor.down(id, editor.toScreen(loop.first), clock, PointerDeviceKind.touch, 1);
+      for (final point in loop.skip(1)) {
+        editor.move(id, editor.toScreen(point), 1);
+      }
+      editor.up(id, editor.toScreen(loop.last), clock + const Duration(seconds: 1));
+    }
+
+    final dice = math.Random(4);
+    List<Offset> around(List<Offset> corners) => [
+      for (var i = 0; i < corners.length; i++)
+        for (var t = 0.0; t < 1; t += 0.08)
+          Offset.lerp(corners[i], corners[(i + 1) % corners.length], t)! +
+              Offset(dice.nextDouble() - 0.5, dice.nextDouble() - 0.5),
+    ];
+    final hill = around(const [Offset(30, 90), Offset(60, 40), Offset(100, 95)]);
+    draw(hill);
+    final frame = editor.things.single as Frame;
+    expect(frame.bounds.center.dx, closeTo(65, 2));
+    expect(frame.drawn, hasLength(72));
+    // Chosen at once, and the next finger doesn't draw another one.
+    expect((editor.chosen.single, editor.shaping), (frame.id, false));
+    // It's taken by what it is, not by the box around it.
+    expect(editor.under(const Offset(62, 80)), isNotEmpty);
+    expect(editor.under(const Offset(36, 48)), isEmpty);
+
+    editor.blendTo((to: const Color(0xFF8FC3D0), lean: Lean.slant));
+    await editor.save();
+    final again = await open();
+    final read = again.things.single as Frame;
+    expect(read.blend, (to: const Color(0xFF8FC3D0), lean: Lean.slant));
+    expect(read.drawn, hasLength(72));
+    expect((read.drawn!.first - frame.drawn!.first).distance, lessThan(0.02));
+    editor.blendTo(null);
+    expect((editor.things.single as Frame).blend, isNull);
+    // Too small is a slip of the finger.
+    draw(const [Offset(120, 150), Offset(121, 151), Offset(121, 150)]);
+    expect(editor.things, hasLength(1));
+
+    // Neat: three sides, a box, a circle.
+    expect(neatLoop(hill), hasLength(3));
+    final box = neatLoop(
+      around(const [Offset(20, 20), Offset(70, 21), Offset(71, 60), Offset(19, 59)]),
+    );
+    expect(box, hasLength(4));
+    expect(box[0].dy, box[1].dy);
+    final circle = neatLoop([
+      for (var i = 0; i < 40; i++)
+        const Offset(60, 60) + Offset.fromDirection(i * math.pi / 20, 20 + dice.nextDouble()),
+    ]);
+    expect(circle, hasLength(72));
+    for (final point in circle) {
+      expect((point - const Offset(60, 60)).distance, closeTo(20.5, 1));
+    }
+  });
+
   test('the page kept as a picture is the page itself', () async {
     final editor = await open();
     Future<List<int>> seen({required bool fresh}) async {
@@ -757,8 +817,29 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Shapes'));
     await tester.pump();
+    await tester.ensureVisible(find.text('Heart'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Heart'));
     await settle();
+    await tester.tap(find.text('Set'));
+    await tester.pump();
+    await tester.tap(find.bySemanticsLabel('Blend aslant'));
+    await tester.pumpAndSettle();
+    await save('g1');
+    await tester.tap(find.text('Set'));
+    await tester.pumpAndSettle();
+    await tester.drag(find.text('Heart'), const Offset(900, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Draw'));
+    await tester.pump();
+    final loop = [
+      for (var i = 0; i <= 40; i++)
+        const Offset(110, 480) +
+            Offset.fromDirection(i * math.pi / 20, 45 + 14 * math.sin(i * math.pi / 20 * 5)),
+    ];
+    await pull(loop.first, loop.sublist(1));
+    await settle();
+    await save('g2');
     await save('a6');
     await tester.tap(find.byTooltip('Paper and layouts'));
     await settle();
@@ -808,7 +889,7 @@ void main() {
     // All there is, behind the first ten.
     await tester.tap(find.text('Shapes'));
     await tester.pump();
-    await tester.drag(find.text('Heart'), const Offset(-900, 0));
+    await tester.drag(find.text('Draw'), const Offset(-1200, 0));
     await tester.pumpAndSettle();
     await tester.tap(find.text('More'));
     await settle();
