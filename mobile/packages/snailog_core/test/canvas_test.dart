@@ -161,6 +161,8 @@ void main() {
     editor.fit();
     tap(editor, const Offset(60, 40));
     expect(editor.chosen, {strip.id});
+    // Its tool comes out, but beside it nothing is pulled.
+    expect(editor.tool, Tool.washi);
     drag(editor, const Offset(60, 40), const Offset(60, 80));
     expect(editor.things.single.bounds.center.dy, closeTo(80, 1));
     expect(editor.zoomed, isFalse);
@@ -169,6 +171,35 @@ void main() {
     expect(editor.things.single.bounds.center.dy, closeTo(80, 1));
     expect(editor.chosen, {strip.id});
     tap(editor, const Offset(60, 150));
+    untouched(1);
+    expect(editor.tool, Tool.hand);
+
+    // Something picked for it makes it the tool in hand.
+    editor.fit();
+    tap(editor, const Offset(60, 80));
+    editor.use(() => editor.roll = '/1');
+    expect((editor.tool, editor.looking), (Tool.washi, false));
+    drag(editor, const Offset(10, 180), const Offset(120, 180));
+    expect(editor.things, hasLength(2));
+    editor
+      ..undo()
+      ..take(Tool.hand);
+    untouched(1);
+    // Taken off, its tool goes too.
+    tap(editor, const Offset(60, 80));
+    editor.remove();
+    expect((editor.tool, editor.things.length), (Tool.hand, 0));
+    editor
+      ..undo()
+      ..letGo();
+
+    // Stickers and shapes go back to the hand by a tap beside them, however they came.
+    editor
+      ..take(Tool.frames)
+      ..addFrame(FrameForm.stamp);
+    tap(editor, const Offset(8, 8));
+    expect(editor.tool, Tool.hand);
+    editor.undo();
     untouched(1);
 
     // Words tapped once more are written on.
@@ -184,6 +215,7 @@ void main() {
     editor.onWrite = (one, {required fresh}) => written = one;
     tap(editor, words.pose.at);
     expect(editor.chosen, {words.id});
+    expect(editor.tool, Tool.words);
     expect(written, isNull);
     tap(editor, words.pose.at);
     expect(written?.id, words.id);
@@ -549,6 +581,38 @@ void main() {
     await same('one back, and a shape');
     editor.toBack();
     await same('to the back');
+    // One of many is moved, held up, made smaller, taken off: only its part is painted again.
+    editor.take(Tool.stickers);
+    for (var i = 0; i < 12; i++) {
+      editor.addSticker(motifStickers.keys.elementAt(i), 1);
+    }
+    await same('stickers');
+    final many = editor.things.length;
+    final one = editor.things[many - 6];
+    editor.choose([one]);
+    await seen(fresh: false);
+    final id = ++finger;
+    final from = one.bounds.center;
+    editor
+      ..down(id, editor.toScreen(from), clock, PointerDeviceKind.touch, 1)
+      ..move(id, editor.toScreen(from + const Offset(8, 9)), 1);
+    expect(editor.lifting, isTrue);
+    await same('held up');
+    editor
+      ..move(id, editor.toScreen(const Offset(125, 190)), 1)
+      ..up(id, editor.toScreen(const Offset(125, 190)), clock);
+    await seen(fresh: false);
+    expect(lastPainted, startsWith('part of '));
+    expect(int.parse(lastPainted.split(' ').last), lessThan(many));
+    await same('put down');
+    editor.toBack();
+    await same('one of many to the back');
+    editor.remove();
+    await same('taken off');
+    editor.undo();
+    await same('and back');
+    editor.colour(const Color(0xFF336699));
+    await same('colour');
     // From nearby.
     final (a, b) = (++finger, ++finger);
     editor

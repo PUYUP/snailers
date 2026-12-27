@@ -62,15 +62,14 @@ void _paint(Canvas canvas, Thing thing, Pictures pictures) {
       if (pictures(boxed.picture) case final picture?) {
         final whole = Offset.zero & Size(picture.width.toDouble(), picture.height.toDouble());
         canvas
-          ..drawImageRect(
-            picture,
-            whole,
-            box.shift(const Offset(0.2, 0.7)),
-            Paint()
-              ..filterQuality = FilterQuality.medium
-              ..colorFilter = const ColorFilter.mode(Color(0x40321E0A), BlendMode.srcIn)
-              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.6),
-          )
+          ..save()
+          ..translate(box.left + 0.2, box.top + 0.7)
+          ..scale(box.width / whole.width, box.height / whole.height);
+        final (:image, :scale, :edge) = _shadows[picture] ??= _shadowOf(picture);
+        canvas
+          ..scale(1 / scale)
+          ..drawImage(image, Offset(-edge, -edge), Paint()..filterQuality = FilterQuality.medium)
+          ..restore()
           ..drawImageRect(picture, whole, box, Paint()..filterQuality = FilterQuality.medium);
       }
     case Ink():
@@ -101,6 +100,37 @@ void _paint(Canvas canvas, Thing thing, Pictures pictures) {
       _paintWords(canvas, boxed.text, boxed.style, box);
   }
   canvas.restore();
+}
+
+typedef _Shadow = ({ui.Image image, double scale, double edge});
+
+/// The shadow of a sticker, small and soft, made once for its picture.
+final _shadows = Expando<_Shadow>();
+
+_Shadow _shadowOf(ui.Image picture) {
+  const edge = 6.0;
+  final scale = math.min(1.0, 128 / math.max(picture.width, picture.height));
+  final (width, height) = (picture.width * scale, picture.height * scale);
+  final recorder = ui.PictureRecorder();
+  Canvas(recorder)
+    ..saveLayer(
+      null,
+      Paint()
+        ..imageFilter = ui.ImageFilter.blur(sigmaX: 1.8, sigmaY: 1.8, tileMode: TileMode.decal),
+    )
+    ..drawImageRect(
+      picture,
+      Offset.zero & Size(picture.width.toDouble(), picture.height.toDouble()),
+      Rect.fromLTWH(edge, edge, width, height),
+      Paint()
+        ..filterQuality = FilterQuality.medium
+        ..colorFilter = const ColorFilter.mode(Color(0x40321E0A), BlendMode.srcIn),
+    )
+    ..restore();
+  final drawn = recorder.endRecording();
+  final image = drawn.toImageSync((width + edge * 2).ceil(), (height + edge * 2).ceil());
+  drawn.dispose();
+  return (image: image, scale: scale, edge: edge);
 }
 
 // ---- washi
@@ -141,13 +171,20 @@ void paintTape(Canvas canvas, Tape tape, Pictures pictures, {bool onRoll = false
   if (tape.length < 0.5) return;
   final look = tapeOf(tape.roll);
   final outline = tapeOutline(tape, onRoll: onRoll);
-  canvas
-    ..drawPath(
-      outline.shift(const Offset(0, 0.45)),
+  // A soft shadow out of three hard ones: a blur for every strip is slow on a phone.
+  final under = outline.shift(const Offset(0, 0.45));
+  for (final wide in const [0.5, 1.2, 2.0]) {
+    canvas.drawPath(
+      under,
       Paint()
-        ..color = const Color(0x38321E0A)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.7),
-    )
+        ..color = const Color(0x10321E0A)
+        ..style = PaintingStyle.stroke
+        ..strokeJoin = StrokeJoin.round
+        ..strokeWidth = wide,
+    );
+  }
+  canvas
+    ..drawPath(under, Paint()..color = const Color(0x1C321E0A))
     ..save()
     ..clipPath(outline)
     ..drawPath(outline, Paint()..color = look.color.withValues(alpha: 0.93));

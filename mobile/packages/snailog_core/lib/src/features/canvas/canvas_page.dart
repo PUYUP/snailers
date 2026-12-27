@@ -118,6 +118,14 @@ class _CanvasPageState extends ConsumerState<CanvasPage> {
   final List<FrameTiming> _timings = [];
   void _timed(List<FrameTiming> timings) {
     _timings.addAll(timings);
+    for (final one in timings) {
+      if (one.totalSpan.inMilliseconds < 60) continue;
+      debugPrint(
+        'canvas slow: build ${one.buildDuration.inMilliseconds} '
+        'raster ${one.rasterDuration.inMilliseconds} ms, painted $lastPainted, '
+        'tool ${_editor?.tool.name}',
+      );
+    }
     if (_timings.length < 120) return;
     String told(Duration Function(FrameTiming one) of) {
       final all = [for (final one in _timings) of(one).inMicroseconds / 1000]..sort();
@@ -853,7 +861,7 @@ class _Choices extends StatelessWidget {
                 ],
               ),
             ),
-            _act(Icons.check_rounded, say('Selesai', 'Done'), () => editor.use(() {})),
+            _act(Icons.check_rounded, say('Selesai', 'Done'), editor.letGo),
           ],
         ),
       ),
@@ -914,12 +922,12 @@ class _Dock extends StatelessWidget {
             children: [
               SizedBox(
                 height: 86,
-                child: editor.selecting || editor.looking
+                child: editor.selecting || editor.tool == Tool.hand
                     ? Center(
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 24),
                           child: Text(
-                            editor.looking
+                            !editor.selecting
                                 ? editor.chosen.isEmpty
                                       ? say(
                                           'Ketuk benda untuk memindah atau mengubahnya, atau pilih alat di bawah.',

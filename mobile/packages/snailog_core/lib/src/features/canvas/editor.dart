@@ -126,8 +126,17 @@ class CanvasEditor extends ChangeNotifier {
     _redo.clear();
     _lastInk = null;
     message = null;
+    // With all its pictures, or it would be painted again for each that comes.
+    final reading = [for (final id in _needed) _reading[id] ??= _readPicture(id)];
+    if (reading.isNotEmpty) {
+      await Future.any([
+        Future.wait(reading),
+        Future<void>.delayed(const Duration(milliseconds: 700)),
+      ]);
+    }
     // To look around first, without anything sticking to the page.
     tool = Tool.hand;
+    _lent = false;
     selecting = false;
     boxing = false;
     ready = true;
@@ -269,7 +278,18 @@ class CanvasEditor extends ChangeNotifier {
 
   final List<String> _motifs = [];
   final Map<String, ui.Image> _pictures = {};
-  final Set<String> _reading = {};
+  final Map<String, Future<void>> _reading = {};
+
+  /// The pictures on this page that must come from a file and aren't here yet.
+  Set<String> get _needed => {
+    ?paper.photo,
+    for (final thing in things)
+      ...switch (thing) {
+        Sticker(:final picture) => [picture],
+        Tape(:final roll) => ownWashi[roll]?.pictures ?? const <String>[],
+        _ => const <String>[],
+      },
+  }.where((id) => !motifStickers.containsKey(id) && !_pictures.containsKey(id)).toSet();
   final Map<String, ({ByteData bytes, int width, int height})> _seeThrough = {};
 
   ui.Image? picture(String id) {
@@ -282,7 +302,7 @@ class CanvasEditor extends ChangeNotifier {
       unawaited(_mapOf(id, picture));
       return picture;
     }
-    if (_reading.add(id)) unawaited(_readPicture(id));
+    _reading[id] ??= _readPicture(id);
     return null;
   }
 
@@ -370,7 +390,42 @@ class CanvasEditor extends ChangeNotifier {
   bool selecting = false;
 
   /// The hand is out: a finger changes nothing but what's chosen, and a tap chooses.
-  bool get looking => tool == Tool.hand && !selecting;
+  bool get looking => (tool == Tool.hand || _lent) && !selecting;
+
+  /// The tool came out by itself, for the thing tapped with the hand. It goes back with it:
+  /// until something is picked for it, a finger beside the thing still moves the page.
+  bool _lent = false;
+
+  void _lend() {
+    final tools = {
+      for (final thing in chosenThings)
+        switch (thing) {
+          Tape() => Tool.washi,
+          Sticker() => Tool.stickers,
+          Frame() => Tool.frames,
+          Ink() => Tool.pens,
+          Words() => Tool.words,
+        },
+    };
+    tool = tools.length == 1 ? tools.single : Tool.hand;
+    _lent = tool != Tool.hand;
+  }
+
+  @override
+  void notifyListeners() {
+    if (_lent && chosen.isEmpty) {
+      _lent = false;
+      tool = Tool.hand;
+    }
+    super.notifyListeners();
+  }
+
+  /// Nothing chosen any more.
+  void letGo() {
+    message = null;
+    chosen = {};
+    notifyListeners();
+  }
 
   String roll = allRolls.first.id;
   double tapeWidth = 15;
@@ -409,6 +464,7 @@ class CanvasEditor extends ChangeNotifier {
       _ => false,
     };
     use(() {
+      _lent = false;
       boxing = false;
       selecting = next == null;
       if (next != null) tool = next;
@@ -418,7 +474,10 @@ class CanvasEditor extends ChangeNotifier {
   void use(VoidCallback change, {bool keepChoice = false}) {
     change();
     message = null;
-    if (!keepChoice) chosen = {};
+    if (!keepChoice) {
+      chosen = {};
+      _lent = false;
+    }
     notifyListeners();
   }
 
@@ -764,6 +823,8 @@ class CanvasEditor extends ChangeNotifier {
     }
     if (there.isEmpty) {
       chosen = {};
+      // These have nothing to do on the page itself.
+      if (tool == Tool.stickers || tool == Tool.frames) tool = Tool.hand;
       return;
     }
     final index = there.indexWhere((thing) => chosen.contains(thing.id));
@@ -1268,6 +1329,7 @@ class CanvasEditor extends ChangeNotifier {
         editWords(there);
       } else {
         _tapped(point);
+        _lend();
       }
       return;
     }

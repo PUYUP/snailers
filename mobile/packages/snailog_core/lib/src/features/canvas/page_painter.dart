@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show listEquals;
@@ -152,6 +153,17 @@ class PagePicture {
   }
 }
 
+/// What the page was last painted for, to tell why a picture took long.
+String lastPainted = '';
+
+/// All that [thing] may colour: its shadow, its glow and its torn ends too.
+Rect reachOf(Thing thing) => thing.bounds.inflate(switch (thing) {
+  Ink(:final strokes, :final pose) =>
+    2 + pose.scale * 3 * strokes.fold(0, (most, one) => math.max(most, one.width)),
+  Words(:final style, :final pose) => 3 + pose.scale * style.size * 1.6,
+  Tape() || Sticker() || Frame() => 4,
+});
+
 class _Layer {
   ui.Image? _image;
   List<Thing> _things = const [];
@@ -191,6 +203,7 @@ class _Layer {
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
     final added = same ? _added(things) : null;
+    final other = same && added == null ? _otherPart(things) : null;
     if (added != null) {
       // Only something new on top: the rest is there already.
       canvas.drawImage(_image!, Offset.zero, Paint());
@@ -198,14 +211,43 @@ class _Layer {
         canvas.clipRRect(sheet);
         added(canvas, editor.picture);
       });
+      lastPainted = 'added';
     } else {
+      final all = Offset.zero & dots;
+      var part = all;
+      if (other != null) {
+        // The part where something came, went or moved; the rest stays as it is.
+        final spot = Rect.fromPoints(
+          other.topLeft * scale + origin,
+          other.bottomRight * scale + origin,
+        );
+        part = Rect.fromLTRB(
+          spot.left.floorToDouble(),
+          spot.top.floorToDouble(),
+          spot.right.ceilToDouble(),
+          spot.bottom.ceilToDouble(),
+        ).intersect(all);
+        canvas.drawImage(_image!, Offset.zero, Paint());
+        if (part.isEmpty) part = Rect.zero;
+        canvas
+          ..clipRect(part, doAntiAlias: false)
+          ..drawColor(const Color(0x00000000), BlendMode.clear);
+      }
+      final seen = Rect.fromPoints(
+        (part.topLeft - origin) / scale,
+        (part.bottomRight - origin) / scale,
+      );
+      var count = 0;
       onPage(canvas, () {
         paintPaper(canvas, page, editor.paper, editor.picture);
         canvas.clipRRect(sheet);
         for (final thing in things) {
+          if (!reachOf(thing).overlaps(seen)) continue;
           paintThing(canvas, thing, editor.picture);
+          count++;
         }
       });
+      lastPainted = '${other == null ? 'whole' : 'part'} of $count';
     }
     final picture = recorder.endRecording();
     final old = _image;
@@ -214,6 +256,30 @@ class _Layer {
     old?.dispose();
     _things = things;
     _view = view;
+  }
+
+  /// Where [things] looks otherwise than what's there. Null if that's not known.
+  Rect? _otherPart(List<Thing> things) {
+    final (was, now) = (
+      Set<Thing>.identity()..addAll(_things),
+      Set<Thing>.identity()..addAll(things),
+    );
+    final others = [
+      ..._things.where((thing) => !now.contains(thing)),
+      ...things.where((thing) => !was.contains(thing)),
+    ];
+    final (before, after) = ([..._things.where(now.contains)], [...things.where(was.contains)]);
+    // Laid over or under each other otherwise: all from the first to the last that differs.
+    var (from, to) = (0, before.length);
+    while (from < to && identical(before[from], after[from])) {
+      from++;
+    }
+    while (to > from && identical(before[to - 1], after[to - 1])) {
+      to--;
+    }
+    others.addAll(before.sublist(from, to));
+    if (others.isEmpty) return null;
+    return others.map(reachOf).reduce((a, b) => a.expandToInclude(b));
   }
 
   /// How to paint what [things] has more than what's there, if all of that is still the same.
