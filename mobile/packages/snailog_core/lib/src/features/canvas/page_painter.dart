@@ -5,12 +5,14 @@ import 'package:material_ui/material_ui.dart' hide Ink;
 
 import 'editor.dart';
 import 'paint.dart';
+import 'paper_photo.dart' show paperPart;
 import 'shelf.dart';
 import 'things.dart';
 
 /// The bare paper of a page, the way it lies in a book.
-void paintPaper(Canvas canvas, Size page, Paper paper) {
+void paintPaper(Canvas canvas, Size page, Paper paper, Pictures pictures) {
   final sheet = RRect.fromRectAndRadius(Offset.zero & page, const Radius.circular(2.5));
+  final photo = photoPapers[paper.photo];
   canvas
     ..drawRRect(
       sheet.shift(const Offset(0, 1.6)),
@@ -18,10 +20,24 @@ void paintPaper(Canvas canvas, Size page, Paper paper) {
         ..color = const Color(0x55462A0A)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.4),
     )
-    ..drawRRect(sheet, Paint()..color = paper.color)
+    ..drawRRect(sheet, Paint()..color = photo == null ? paper.color : PhotoPaper.under)
     ..save()
     ..clipRRect(sheet);
-  final light = paper.color.computeLuminance() > 0.9;
+  if (photo != null) {
+    if (pictures(photo.id) case final picture?) {
+      canvas.drawImageRect(
+        picture,
+        paperPart(Size(picture.width.toDouble(), picture.height.toDouble()), page),
+        Offset.zero & page,
+        Paint()
+          ..filterQuality = FilterQuality.medium
+          ..color = const Color(0xFF000000).withValues(alpha: photo.strength),
+      );
+    } else {
+      canvas.drawColor(photo.color, BlendMode.srcOver);
+    }
+  }
+  final light = paper.look.computeLuminance() > 0.9;
   final ink = Paint()
     ..color = paper.isDark
         ? const Color(0x6BFFF8EB)
@@ -184,7 +200,7 @@ class _Layer {
       });
     } else {
       onPage(canvas, () {
-        paintPaper(canvas, page, editor.paper);
+        paintPaper(canvas, page, editor.paper, editor.picture);
         canvas.clipRRect(sheet);
         for (final thing in things) {
           paintThing(canvas, thing, editor.picture);
@@ -400,7 +416,7 @@ class _ThumbPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.height / book.height);
-    paintPaper(canvas, book.page, leaf.paper);
+    paintPaper(canvas, book.page, leaf.paper, pictures);
     canvas.clipRect(Offset.zero & book.page);
     for (final thing in leaf.things) {
       paintThing(canvas, thing, pictures);

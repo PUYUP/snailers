@@ -31,24 +31,64 @@ enum BookSize {
 /// What's printed on a page to keep the lines straight.
 enum Ruling { none, dots, lines, grid }
 
+/// Paper made from a photo; its picture is kept as [id].
+class PhotoPaper {
+  const PhotoPaper({required this.id, required this.average, required this.strength});
+
+  factory PhotoPaper.fromJson(Map<String, Object?> json) => PhotoPaper(
+    id: json['id']! as String,
+    average: Color(json['average']! as int),
+    strength: (json['strength']! as num).toDouble(),
+  );
+
+  final String id;
+
+  /// The colour of the photo from afar.
+  final Color average;
+
+  /// How much of the photo is to be seen, 0 to 1.
+  final double strength;
+
+  static const under = Color(0xFFFFFDF7);
+
+  Color get color => Color.lerp(under, average, strength)!;
+
+  Map<String, Object?> toJson() => {'id': id, 'average': average.toARGB32(), 'strength': strength};
+}
+
+/// Those of the shelf that's open.
+final Map<String, PhotoPaper> photoPapers = {};
+
 /// The paper of a page.
 class Paper {
-  const Paper({this.color = const Color(0xFFFFFDF7), this.ruling = Ruling.dots});
+  const Paper({this.color = const Color(0xFFFFFDF7), this.ruling = Ruling.dots, this.photo});
 
   factory Paper.fromJson(Map<String, Object?> json) => Paper(
     color: Color(json['color'] as int? ?? 0xFFFFFDF7),
     ruling: Ruling.values.asNameMap()[json['ruling']] ?? Ruling.dots,
+    photo: json['photo'] as String?,
   );
 
   final Color color;
   final Ruling ruling;
 
-  bool get isDark => color.computeLuminance() < 0.3;
+  /// The id of a [PhotoPaper], in place of the [color].
+  final String? photo;
 
-  Paper copyWith({Color? color, Ruling? ruling}) =>
-      Paper(color: color ?? this.color, ruling: ruling ?? this.ruling);
+  /// As it looks from afar.
+  Color get look => photoPapers[photo]?.color ?? color;
 
-  Map<String, Object?> toJson() => {'color': color.toARGB32(), 'ruling': ruling.name};
+  bool get isDark => look.computeLuminance() < 0.3;
+
+  Paper withColor(Color color) => Paper(color: color, ruling: ruling);
+  Paper withPhoto(String photo) => Paper(color: color, ruling: ruling, photo: photo);
+  Paper withRuling(Ruling ruling) => Paper(color: color, ruling: ruling, photo: photo);
+
+  Map<String, Object?> toJson() => {
+    'color': color.toARGB32(),
+    'ruling': ruling.name,
+    'photo': ?photo,
+  };
 }
 
 /// One page, with what lies on it from the lowest to the topmost.
@@ -145,6 +185,9 @@ abstract final class CanvasLimits {
   static const freePages = 20;
   static const freeRoll = 2000.0;
 
+  /// Paper that can be made from photos.
+  static const freePapers = 2;
+
   /// Washi of one's own that can be made.
   static const freeWashi = 2;
 
@@ -166,6 +209,7 @@ class Shelf {
   final List<CutSticker> stickers = [];
   final List<OwnWashi> washi = [];
   final List<Layout> layouts = [];
+  final List<PhotoPaper> papers = [];
 
   /// The page last open.
   late String book;
@@ -183,6 +227,9 @@ class Shelf {
     await place.create(recursive: true);
     final shelf = Shelf._(place);
     await shelf._read();
+    photoPapers
+      ..clear()
+      ..addAll({for (final one in shelf.papers) one.id: one});
     ownWashi
       ..clear()
       ..addAll({for (final one in shelf.washi) one.id: one});
@@ -214,6 +261,9 @@ class Shelf {
       }
       for (final one in json['washi'] as List<Object?>? ?? const []) {
         washi.add(OwnWashi.fromJson(one! as Map<String, Object?>));
+      }
+      for (final one in json['papers'] as List<Object?>? ?? const []) {
+        papers.add(PhotoPaper.fromJson(one! as Map<String, Object?>));
       }
       for (final one in json['layouts'] as List<Object?>? ?? const []) {
         final layout = one! as Map<String, Object?>;
@@ -293,6 +343,7 @@ class Shelf {
       for (final sticker in stickers) {'id': sticker.id, 'ratio': sticker.ratio},
     ],
     'washi': [for (final one in washi) one.toJson()],
+    'papers': [for (final one in papers) one.toJson()],
     'layouts': [
       for (final layout in layouts)
         {
@@ -384,6 +435,15 @@ class Shelf {
     index < 0 ? washi.insert(0, one) : washi[index] = one;
     ownWashi[one.id] = one;
     return save();
+  }
+
+  /// A new one, or another look for one there is. [png] is its picture, if that's new.
+  Future<void> keepPaper(PhotoPaper one, {List<int>? png}) async {
+    if (png != null) await stickerFile(one.id).writeAsBytes(png, flush: true);
+    final index = papers.indexWhere((other) => other.id == one.id);
+    index < 0 ? papers.insert(0, one) : papers[index] = one;
+    photoPapers[one.id] = one;
+    await save();
   }
 
   Future<void> keepLayout(Layout layout) {

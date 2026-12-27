@@ -587,8 +587,19 @@ class WordStyle {
     this.size = 8,
     this.color = const Color(0xFF2B211B),
     this.bold = false,
+    this.italic = false,
+    this.underline = false,
+    this.strike = false,
     this.align = TextAlign.left,
     this.rows = 1.2,
+    this.spacing = 0,
+    this.opacity = 1,
+    this.edge = 0,
+    this.edgeColor = const Color(0xFFFFFFFF),
+    this.shadow = Shade.none,
+    this.shadowColor = const Color(0xFF84492A),
+    this.back = Backing.none,
+    this.backColor = const Color(0xFFFFE5A6),
   });
 
   factory WordStyle.fromJson(Map<String, Object?> json) => WordStyle(
@@ -596,8 +607,19 @@ class WordStyle {
     size: _number(json['letters'], 8),
     color: Color(json['color'] as int? ?? 0xFF2B211B),
     bold: json['bold'] == true,
+    italic: json['italic'] == true,
+    underline: json['underline'] == true,
+    strike: json['strike'] == true,
     align: TextAlign.values.asNameMap()[json['align']] ?? TextAlign.left,
     rows: _number(json['rows'], 1.2),
+    spacing: _number(json['spacing'], 0),
+    opacity: _number(json['opacity'], 1),
+    edge: _number(json['edge'], 0),
+    edgeColor: Color(json['edgeColor'] as int? ?? 0xFFFFFFFF),
+    shadow: Shade.values.asNameMap()[json['shadow']] ?? Shade.none,
+    shadowColor: Color(json['shadowColor'] as int? ?? 0xFF84492A),
+    back: Backing.values.asNameMap()[json['back']] ?? Backing.none,
+    backColor: Color(json['backColor'] as int? ?? 0xFFFFE5A6),
   );
 
   final String font;
@@ -606,30 +628,87 @@ class WordStyle {
   final double size;
   final Color color;
   final bool bold;
+  final bool italic;
+  final bool underline;
+  final bool strike;
   final TextAlign align;
 
   /// From one row to the next, in letter sizes.
   final double rows;
 
-  WordStyle copyWith({String? font, double? size, Color? color, bool? bold, TextAlign? align}) =>
-      WordStyle(
-        font: font ?? this.font,
-        size: size ?? this.size,
-        color: color ?? this.color,
-        bold: bold ?? this.bold,
-        align: align ?? this.align,
-        rows: rows,
-      );
+  /// More room between letters, in letter sizes.
+  final double spacing;
+  final double opacity;
+
+  /// How wide the line around the letters is, in letter sizes; 0 for none.
+  final double edge;
+  final Color edgeColor;
+  final Shade shadow;
+  final Color shadowColor;
+  final Backing back;
+  final Color backColor;
+
+  WordStyle copyWith({
+    String? font,
+    double? size,
+    Color? color,
+    bool? bold,
+    bool? italic,
+    bool? underline,
+    bool? strike,
+    TextAlign? align,
+    double? rows,
+    double? spacing,
+    double? opacity,
+    double? edge,
+    Color? edgeColor,
+    Shade? shadow,
+    Color? shadowColor,
+    Backing? back,
+    Color? backColor,
+  }) => WordStyle(
+    font: font ?? this.font,
+    size: size ?? this.size,
+    color: color ?? this.color,
+    bold: bold ?? this.bold,
+    italic: italic ?? this.italic,
+    underline: underline ?? this.underline,
+    strike: strike ?? this.strike,
+    align: align ?? this.align,
+    rows: rows ?? this.rows,
+    spacing: spacing ?? this.spacing,
+    opacity: opacity ?? this.opacity,
+    edge: edge ?? this.edge,
+    edgeColor: edgeColor ?? this.edgeColor,
+    shadow: shadow ?? this.shadow,
+    shadowColor: shadowColor ?? this.shadowColor,
+    back: back ?? this.back,
+    backColor: backColor ?? this.backColor,
+  );
 
   Map<String, Object?> toJson() => {
     'font': font,
     'letters': _short(size),
     'color': color.toARGB32(),
     if (bold) 'bold': true,
+    if (italic) 'italic': true,
+    if (underline) 'underline': true,
+    if (strike) 'strike': true,
     'align': align.name,
     'rows': _short(rows),
+    if (spacing != 0) 'spacing': spacing,
+    if (opacity != 1) 'opacity': opacity,
+    if (edge > 0) ...{'edge': edge, 'edgeColor': edgeColor.toARGB32()},
+    if (shadow != Shade.none) ...{'shadow': shadow.name, 'shadowColor': shadowColor.toARGB32()},
+    if (back != Backing.none) ...{'back': back.name, 'backColor': backColor.toARGB32()},
   };
 }
+
+/// The shadow of letters: blurred, a hard one beside them, or light all around.
+enum Shade { none, soft, hard, glow }
+
+/// What letters lie on: a label around all of them, or a marker drawn over each row.
+enum Backing { none, label, marker }
 
 /// Typed words, in rows as typed; one too long for the box runs on in the next.
 class Words extends Boxed {

@@ -87,6 +87,16 @@ class CanvasEditor extends ChangeNotifier {
     return true;
   }
 
+  Future<void> useBold(bool bold) async {
+    final font = switch (single) {
+      final Words words => words.style.font,
+      _ => wordStyle.font,
+    };
+    // Without internet the letters are thickened as they are.
+    if (bold && await fetchFont(font, bold: true)) drawnAgain++;
+    styleWords((style) => style.copyWith(bold: bold));
+  }
+
   /// What was picked from all there is, the last one first: at hand in the drawer.
   final List<String> recentFonts = [];
   final List<String> recentRolls = [];
@@ -263,10 +273,19 @@ class CanvasEditor extends ChangeNotifier {
       _pictures[id] = picture;
       drawnAgain++;
       notifyListeners();
-      await _mapOf(id, picture);
+      // Only of stickers it's asked where they're empty.
+      if (!photoPapers.containsKey(id)) await _mapOf(id, picture);
     } on Object {
       // Its file is gone or broken: the page works without it.
     }
+  }
+
+  /// The picture called [id] is another one now.
+  void forgetPicture(String id) {
+    _pictures.remove(id);
+    _reading.remove(id);
+    drawnAgain++;
+    notifyListeners();
   }
 
   Future<void> _mapOf(String id, ui.Image picture) async {

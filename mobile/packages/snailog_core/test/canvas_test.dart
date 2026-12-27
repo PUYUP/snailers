@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -12,6 +13,7 @@ import 'package:snailog_core/src/features/canvas/canvas_page.dart';
 import 'package:snailog_core/src/features/canvas/cut_page.dart';
 import 'package:snailog_core/src/features/canvas/editor.dart';
 import 'package:snailog_core/src/features/canvas/page_painter.dart';
+import 'package:snailog_core/src/features/canvas/paper_photo.dart';
 import 'package:snailog_core/src/features/canvas/rolls.dart';
 import 'package:snailog_core/src/features/canvas/shelf.dart';
 import 'package:snailog_core/src/features/canvas/skeletons.dart';
@@ -259,6 +261,139 @@ void main() {
     expect(again.things, hasLength(2));
   });
 
+  test('words keep how they look', () async {
+    final editor = await open();
+    editor
+      ..use(() => editor.tool = Tool.words)
+      ..beginWords(const Offset(30, 40))
+      ..type('Hujan')
+      ..endWords();
+    final before = (editor.things.single as Words).size;
+    editor.styleWords(
+      (style) => style.copyWith(
+        italic: true,
+        underline: true,
+        strike: true,
+        spacing: 0.12,
+        rows: 1.6,
+        opacity: 0.7,
+        edge: 0.07,
+        edgeColor: const Color(0xFFD9574A),
+        shadow: Shade.glow,
+        shadowColor: const Color(0xFF4F7FA8),
+        back: Backing.marker,
+        backColor: const Color(0xFFF7CFDC),
+      ),
+    );
+    final words = editor.things.single as Words;
+    expect(words.size.width, greaterThan(before.width));
+    expect(words.size.height, greaterThan(before.height));
+    final read = Thing.fromJson(words.toJson())! as Words;
+    expect(read.style.toJson(), words.style.toJson());
+    // One tap back for all of it.
+    editor.undo();
+    expect((editor.things.single as Words).style.edge, 0);
+  });
+
+  /// Planks: grain, knots, and light from the left that leaves the right in the dark.
+  Future<ui.Image> planks() {
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder)..drawColor(const Color(0xFFA9754A), BlendMode.src);
+    final dice = math.Random(3);
+    for (var i = 0; i < 260; i++) {
+      final y = dice.nextDouble() * 800;
+      canvas.drawLine(
+        Offset(0, y),
+        Offset(600, y + dice.nextDouble() * 30 - 15),
+        Paint()
+          ..color = Color.lerp(
+            const Color(0xFF5A351B),
+            const Color(0xFFD9A877),
+            dice.nextDouble(),
+          )!.withValues(alpha: 0.5)
+          ..strokeWidth = 1 + dice.nextDouble() * 3,
+      );
+    }
+    canvas.drawRect(
+      const Rect.fromLTWH(0, 0, 600, 800),
+      Paint()
+        ..shader = ui.Gradient.linear(Offset.zero, const Offset(600, 0), const [
+          Color(0x00000000),
+          Color(0xB0000000),
+        ]),
+    );
+    return recorder.endRecording().toImage(600, 800);
+  }
+
+  test('light over a photo is evened out, its grain stays', () async {
+    final photo = await planks();
+    final before = (await photo.toByteData())!.buffer.asUint8List();
+    final after = evened((pixels: before, width: 600, height: 800)).pixels;
+    double mean(Uint8List pixels, int from) {
+      var sum = 0.0;
+      for (var y = 0; y < 800; y++) {
+        for (var x = from; x < from + 60; x++) {
+          sum += pixels[(y * 600 + x) * 4];
+        }
+      }
+      return sum / 48000;
+    }
+
+    double grain(Uint8List pixels) {
+      var sum = 0.0;
+      for (var y = 1; y < 800; y++) {
+        sum += (pixels[(y * 600 + 90) * 4] - pixels[((y - 1) * 600 + 90) * 4]).abs();
+      }
+      return sum / 799;
+    }
+
+    final dark = mean(before, 20) - mean(before, 520);
+    expect(dark, greaterThan(60));
+    expect(mean(after, 20) - mean(after, 520), lessThan(dark * 0.4));
+    expect(grain(after), greaterThan(grain(before) * 0.8));
+  });
+
+  test('a part of a photo fills the page and stays within the photo', () {
+    for (final size in BookSize.values) {
+      for (final middle in const [Offset(-3, 9), Offset(0.5, 0.5), Offset(1, 0)]) {
+        final part = paperPart(const Size(1300, 900), size.page, zoom: 2, middle: middle);
+        expect(part.width / part.height, closeTo(size.width / size.height, 0.001));
+        expect(part.left >= 0 && part.top >= 0, isTrue);
+        expect(part.right <= 1300.01 && part.bottom <= 900.01, isTrue);
+      }
+    }
+  });
+
+  test('paper from a photo is kept, and shows on the page', () async {
+    final editor = await open();
+    final made = await paperOf(await planks());
+    final png = (await made.image.toByteData(format: ui.ImageByteFormat.png))!;
+    await editor.shelf.keepPaper(
+      PhotoPaper(id: 'paper_1', average: made.average, strength: 1),
+      png: png.buffer.asUint8List(),
+    );
+    editor.usePaper(editor.paper.withPhoto('paper_1'));
+    await editor.save();
+
+    final again = await open();
+    expect(again.paper.photo, 'paper_1');
+    expect(again.paper.look, made.average);
+    for (var i = 0; i < 100 && again.picture('paper_1') == null; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    final recorder = ui.PictureRecorder();
+    PagePainter(again, 2).paint(Canvas(recorder)..scale(2), const Size(360, 440));
+    final image = await recorder.endRecording().toImage(720, 880);
+    final dots = (await image.toByteData())!;
+    // The middle of the page is wood.
+    expect(dots.getUint8((440 * 720 + 360) * 4 + 2), lessThan(140));
+    // A plain colour takes its place.
+    again.usePaper(again.paper.withColor(const Color(0xFFDFE8D6)));
+    expect(again.paper.photo, isNull);
+    again.undo();
+    expect(again.paper.photo, 'paper_1');
+  });
+
   test('the page kept as a picture is the page itself', () async {
     final editor = await open();
     Future<List<int>> seen({required bool fresh}) async {
@@ -417,6 +552,23 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Done'));
     await settle();
     await save('a5');
+    await tester.tap(find.text('Set'));
+    await tester.pump();
+    await tester.tap(find.text('Outline'));
+    await tester.pump();
+    await tester.tap(find.text('Medium'));
+    await tester.pump();
+    await tester.tap(find.text('Shadow'));
+    await tester.pump();
+    await tester.tap(find.text('Hard'));
+    await tester.pump();
+    await tester.tap(find.text('Behind'));
+    await tester.pump();
+    await tester.tap(find.text('Marker'));
+    await tester.pumpAndSettle();
+    await save('e1');
+    await tester.tap(find.text('Set'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Shapes'));
     await tester.pump();
     await tester.tap(find.text('Heart'));
@@ -487,6 +639,36 @@ void main() {
     await tester.tapAt(const Offset(180, 20));
     await settle();
 
+    // Paper from a photo: held, it can be changed.
+    late Color average;
+    await tester.runAsync(() async {
+      final made = await paperOf(await planks());
+      final png = (await made.image.toByteData(format: ui.ImageByteFormat.png))!;
+      File('${folder.path}/journal_canvas/sticker_paper_2.png')
+          .writeAsBytesSync(png.buffer.asUint8List());
+      average = made.average;
+    });
+    final page = tester.state(find.byType(CanvasPage)) as dynamic;
+    // ignore: avoid_dynamic_calls
+    final shelf = (page.editorForTest as CanvasEditor).shelf;
+    unawaited(shelf.keepPaper(PhotoPaper(id: 'paper_2', average: average, strength: 0.35)));
+    await settle();
+    await tester.tap(find.byTooltip('Paper and layouts'));
+    await settle();
+    await tester.tap(find.text('Photo 1'));
+    await settle();
+    await save('f1');
+    await tester.longPress(find.text('Photo 1'));
+    await settle();
+    await save('f2');
+    await tester.drag(find.byType(Slider), const Offset(60, 0));
+    await tester.pump();
+    await tester.tap(find.text('Keep'));
+    for (var i = 0; i < 20 && find.text('Pens').evaluate().isEmpty; i++) {
+      await settle();
+    }
+    await save('f3');
+
     // Washi of one's own.
     await tester.tap(find.text('Washi'));
     await tester.pump();
@@ -520,7 +702,10 @@ void main() {
     await tester.pump();
     await tester.drag(find.text('∞').first, const Offset(900, 0));
     await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsLabel(RegExp('Everyday, 2')).first);
+    final hearts = find.bySemanticsLabel(RegExp('Everyday, 2')).first;
+    await tester.ensureVisible(hearts);
+    await tester.pumpAndSettle();
+    await tester.tap(hearts);
     await tester.pump();
     for (var i = 0; i < 18 && find.text('Finished').evaluate().isEmpty; i++) {
       final y = 90.0 + i * 24;

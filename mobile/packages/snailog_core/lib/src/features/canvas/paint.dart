@@ -98,9 +98,7 @@ void _paint(Canvas canvas, Thing thing, Pictures pictures) {
         );
       }
     case Words():
-      setWords(boxed.text, boxed.style)
-        ..layout(minWidth: boxed.size.width * _pt, maxWidth: boxed.size.width * _pt)
-        ..paintIn(canvas, box.topLeft);
+      _paintWords(canvas, boxed.text, boxed.style, box);
   }
   canvas.restore();
 }
@@ -767,42 +765,126 @@ Path frameOutline(FrameForm form, Rect box, double corner) {
 // Letters are set ten times as large, where hinting and rounding don't show.
 const _pt = 10.0;
 
-extension type WordSetter(TextPainter painter) {
-  void layout({required double minWidth, required double maxWidth}) =>
-      painter.layout(minWidth: minWidth, maxWidth: maxWidth);
-
-  void paintIn(Canvas canvas, Offset at) {
-    canvas
-      ..save()
-      ..translate(at.dx, at.dy)
-      ..scale(1 / _pt);
-    painter.paint(canvas, Offset.zero);
-    canvas.restore();
-  }
-}
-
-WordSetter setWords(String text, WordStyle style) => WordSetter(
-  TextPainter(
+TextPainter _setWords(String text, WordStyle style, {bool edge = false, bool shaded = false}) {
+  final letters = style.size * _pt;
+  final shades = !shaded
+      ? null
+      : switch (style.shadow) {
+          Shade.none => null,
+          Shade.soft => [
+            Shadow(
+              color: style.shadowColor.withValues(alpha: 0.6),
+              offset: Offset(letters * 0.04, letters * 0.07),
+              blurRadius: letters * 0.13,
+            ),
+          ],
+          Shade.hard => [
+            Shadow(color: style.shadowColor, offset: Offset(letters * 0.07, letters * 0.07)),
+          ],
+          Shade.glow => [
+            Shadow(color: style.shadowColor, blurRadius: letters * 0.18),
+            Shadow(color: style.shadowColor, blurRadius: letters * 0.45),
+          ],
+        };
+  final around = Paint()
+    ..color = style.edgeColor
+    ..style = PaintingStyle.stroke
+    ..strokeJoin = StrokeJoin.round
+    ..strokeCap = StrokeCap.round
+    // Half of it is hidden behind the letters.
+    ..strokeWidth = letters * style.edge * 2;
+  final look = fontStyle(style.font, bold: style.bold);
+  return TextPainter(
     text: TextSpan(
       text: text,
-      style: fontStyle(style.font, bold: style.bold).copyWith(
-        fontSize: style.size * _pt,
+      style: TextStyle(
+        fontFamily: look.fontFamily,
+        fontFamilyFallback: look.fontFamilyFallback,
+        fontWeight: look.fontWeight,
+        fontStyle: style.italic ? FontStyle.italic : FontStyle.normal,
+        fontSize: letters,
         height: style.rows,
-        letterSpacing: 0,
-        color: style.color,
+        letterSpacing: style.spacing * letters,
+        color: edge ? null : style.color,
+        foreground: edge ? around : null,
+        shadows: shades,
+        decoration: TextDecoration.combine([
+          if (style.underline) TextDecoration.underline,
+          if (style.strike) TextDecoration.lineThrough,
+        ]),
+        decorationColor: edge ? style.edgeColor : style.color,
       ),
     ),
     textAlign: style.align,
     textDirection: TextDirection.ltr,
-  ),
-);
+  );
+}
+
+/// [text] in [box]: what it lies on, its shadow, the line around it, and the letters.
+void _paintWords(Canvas canvas, String text, WordStyle style, Rect box) {
+  TextPainter set({bool edge = false, bool shaded = false}) =>
+      _setWords(text, style, edge: edge, shaded: shaded)
+        ..layout(minWidth: box.width * _pt, maxWidth: box.width * _pt);
+  final letters = style.size * _pt;
+  final whole = (Offset.zero & (box.size * _pt)).inflate(letters * 1.2);
+  canvas
+    ..save()
+    ..translate(box.left, box.top)
+    ..scale(1 / _pt);
+  if (style.opacity < 1) {
+    canvas.saveLayer(
+      whole,
+      Paint()..color = const Color(0xFF000000).withValues(alpha: style.opacity),
+    );
+  }
+  final edged = style.edge > 0;
+  final top = set(shaded: !edged);
+  final backing = Paint()..color = style.backColor;
+  switch (style.back) {
+    case Backing.none:
+      break;
+    case Backing.label:
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTRB(
+            -letters * 0.35,
+            -letters * 0.12,
+            box.width * _pt + letters * 0.35,
+            box.height * _pt + letters * 0.12,
+          ),
+          Radius.circular(letters * 0.3),
+        ),
+        backing,
+      );
+    case Backing.marker:
+      for (final row in top.computeLineMetrics()) {
+        if (row.width < 1) continue;
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTRB(
+              row.left - letters * 0.14,
+              row.baseline - letters * 0.5,
+              row.left + row.width + letters * 0.14,
+              row.baseline + letters * 0.18,
+            ),
+            Radius.circular(letters * 0.08),
+          ),
+          backing,
+        );
+      }
+  }
+  if (edged) set(edge: true, shaded: true).paint(canvas, Offset.zero);
+  top.paint(canvas, Offset.zero);
+  if (style.opacity < 1) canvas.restore();
+  canvas.restore();
+}
 
 /// How large the box of [text] is: as wide as it, but no wider than [room], or [width].
 Size wordsSize(String text, WordStyle style, {double? width, double room = 130}) {
-  final setter = setWords(text.isEmpty ? ' ' : text, style)
+  final setter = _setWords(text.isEmpty ? ' ' : text, style)
     ..layout(minWidth: (width ?? 0) * _pt, maxWidth: (width ?? room) * _pt);
   // A little over, or rounding pushes the last word to the next row.
-  return Size(width ?? setter.painter.width / _pt + 0.6, setter.painter.height / _pt);
+  return Size(width ?? setter.width / _pt + 0.6, setter.height / _pt);
 }
 
 // ---- stickers

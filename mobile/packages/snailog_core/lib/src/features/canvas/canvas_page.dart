@@ -21,6 +21,7 @@ import 'editor.dart';
 import 'fonts.dart';
 import 'page_painter.dart';
 import 'paint.dart';
+import 'paper_photo.dart';
 import 'rolls.dart';
 import 'shelf.dart';
 import 'skeletons.dart';
@@ -72,6 +73,9 @@ class CanvasPage extends ConsumerStatefulWidget {
 
 class _CanvasPageState extends ConsumerState<CanvasPage> {
   CanvasEditor? _editor;
+
+  @visibleForTesting
+  CanvasEditor get editorForTest => _editor!;
   late final AppLifecycleListener _lifecycle;
   final _typing = TextEditingController();
   final _typingFocus = FocusNode();
@@ -317,12 +321,19 @@ class _CanvasPageState extends ConsumerState<CanvasPage> {
     });
   }
 
-  Future<void> _fromPhoto() async {
+  Future<ui.Image?> _photo(int width) async {
     final file = await pickItemPhoto(context);
-    if (file == null || !mounted) return;
-    final codec = await ui.instantiateImageCodec(await file.readAsBytes(), targetWidth: 1100);
+    if (file == null || !mounted) return null;
+    final codec = await ui.instantiateImageCodec(await file.readAsBytes(), targetWidth: width);
     final photo = (await codec.getNextFrame()).image;
-    if (!mounted) return photo.dispose();
+    if (mounted) return photo;
+    photo.dispose();
+    return null;
+  }
+
+  Future<void> _fromPhoto() async {
+    final photo = await _photo(1100);
+    if (photo == null || !mounted) return;
     final cut = await Navigator.push<CutOut>(
       context,
       MaterialPageRoute(builder: (_) => CutPage(photo)),
@@ -330,6 +341,29 @@ class _CanvasPageState extends ConsumerState<CanvasPage> {
     if (cut == null || !mounted) return;
     final sticker = await _editor!.shelf.addSticker(cut.png, cut.ratio);
     _editor!.addSticker(sticker.id, sticker.ratio);
+  }
+
+  Future<void> _makePaper([PhotoPaper? old]) async {
+    final editor = _editor!;
+    if (old == null && !editor.pro && editor.shelf.papers.length >= CanvasLimits.freePapers) {
+      return _needsPro(
+        say('2 kertas dari foto sudah jadi', 'You made your 2 papers'),
+        say(
+          'Dengan PRO, kamu bisa membuat kertas dari foto sebanyak yang kamu mau. '
+              'Tahan kertas buatanmu untuk mengubahnya.',
+          'With PRO you can make as many as you like. Hold one of yours to change it.',
+        ),
+      );
+    }
+    final photo = old == null ? await _photo(1300) : null;
+    if ((old == null && photo == null) || !mounted) return;
+    final id = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => _PaperMaker(editor, photo: photo, old: old, onPhoto: () => _photo(1300)),
+      ),
+    );
+    if (id != null && mounted) editor.usePaper(editor.paper.withPhoto(id));
   }
 
   Future<void> _sheet(Widget Function(BuildContext context) build) => showModalBottomSheet<void>(
@@ -382,7 +416,8 @@ class _CanvasPageState extends ConsumerState<CanvasPage> {
                 child: _TopBar(
                   editor: editor,
                   onBooks: () => _sheet((_) => _BooksSheet(editor)),
-                  onPaper: () => _sheet((_) => _PaperSheet(editor, onKeep: _keepLayout)),
+                  onPaper: () =>
+                      _sheet((_) => _PaperSheet(editor, onKeep: _keepLayout, onPhoto: _makePaper)),
                 ),
               ),
               Positioned(
@@ -1038,7 +1073,7 @@ class _SettingsCard extends StatelessWidget {
             Tool.stickers => const <Widget>[],
             Tool.frames => _frameSettings(editor),
             Tool.pens => _penSettings(editor),
-            Tool.words => _wordSettings(editor),
+            Tool.words => [_WordSettings(editor)],
           };
     if (rows.isEmpty) return const SizedBox();
     return _Floating(
@@ -1433,7 +1468,7 @@ class _StickerTray extends StatelessWidget {
 class _ColorRow extends StatelessWidget {
   const _ColorRow({required this.chosen, required this.onColor, this.colors = _colors});
 
-  final Color chosen;
+  final Color? chosen;
   final List<Color> colors;
   final ValueChanged<Color> onColor;
 
@@ -1745,51 +1780,6 @@ class _WordTray extends StatelessWidget {
   }
 }
 
-List<Widget> _wordSettings(CanvasEditor editor) {
-  final style = _wordsOf(editor)?.style ?? editor.wordStyle;
-  return [
-    _row([
-      _Pill(
-        icon: Icons.format_bold_rounded,
-        spoken: say('Tebal', 'Bold'),
-        on: style.bold,
-        field: true,
-        onTap: () => editor.styleWords((one) => one.copyWith(bold: !style.bold)),
-      ),
-      for (final (align, icon, label) in [
-        (TextAlign.left, Icons.format_align_left_rounded, say('Rata kiri', 'Left')),
-        (TextAlign.center, Icons.format_align_center_rounded, say('Rata tengah', 'Centre')),
-        (TextAlign.right, Icons.format_align_right_rounded, say('Rata kanan', 'Right')),
-      ])
-        _Pill(
-          icon: icon,
-          spoken: label,
-          on: style.align == align,
-          field: true,
-          onTap: () => editor.styleWords((style) => style.copyWith(align: align)),
-        ),
-      _Pill(
-        icon: Icons.text_decrease_rounded,
-        spoken: say('Lebih kecil', 'Smaller'),
-        field: true,
-        onTap: () =>
-            editor.styleWords((style) => style.copyWith(size: math.max(3, style.size / 1.15))),
-      ),
-      _Pill(
-        icon: Icons.text_increase_rounded,
-        spoken: say('Lebih besar', 'Larger'),
-        field: true,
-        onTap: () =>
-            editor.styleWords((style) => style.copyWith(size: math.min(40, style.size * 1.15))),
-      ),
-    ]),
-    _ColorRow(
-      chosen: style.color,
-      onColor: (color) => editor.styleWords((style) => style.copyWith(color: color)),
-    ),
-  ];
-}
-
 class _WriteBar extends StatelessWidget {
   const _WriteBar({
     required this.typing,
@@ -2003,10 +1993,11 @@ class _LastScrapPainter extends CustomPainter {
 
 /// The paper of this page, and pages laid out ahead.
 class _PaperSheet extends StatefulWidget {
-  const _PaperSheet(this.editor, {required this.onKeep});
+  const _PaperSheet(this.editor, {required this.onKeep, required this.onPhoto});
 
   final CanvasEditor editor;
   final VoidCallback onKeep;
+  final void Function([PhotoPaper? old]) onPhoto;
 
   @override
   State<_PaperSheet> createState() => _PaperSheetState();
@@ -2064,8 +2055,8 @@ class _PaperSheetState extends State<_PaperSheet> {
           ),
           _ColorRow(
             colors: _papers,
-            chosen: editor.paper.color,
-            onColor: (color) => editor.usePaper(editor.paper.copyWith(color: color)),
+            chosen: editor.paper.photo == null ? editor.paper.color : null,
+            onColor: (color) => editor.usePaper(editor.paper.withColor(color)),
           ),
           _row([
             for (final (ruling, label) in [
@@ -2078,11 +2069,50 @@ class _PaperSheetState extends State<_PaperSheet> {
                 label: label,
                 on: editor.paper.ruling == ruling,
                 field: true,
-                onTap: () => editor.usePaper(editor.paper.copyWith(ruling: ruling)),
+                onTap: () => editor.usePaper(editor.paper.withRuling(ruling)),
               ),
           ]),
+          SizedBox(
+            height: 128,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              children: [
+                _Small(
+                  label: say('Dari foto', 'From a photo'),
+                  onTap: () {
+                    Navigator.pop(context);
+                    widget.onPhoto();
+                  },
+                  child: const SizedBox(
+                    height: 72,
+                    width: 60,
+                    child: Center(child: _Make(Icons.add_a_photo_outlined)),
+                  ),
+                ),
+                for (final (index, paper) in editor.shelf.papers.indexed)
+                  _Small(
+                    label: say('Foto ${index + 1}', 'Photo ${index + 1}'),
+                    on: editor.paper.photo == paper.id,
+                    onTap: () => editor.usePaper(editor.paper.withPhoto(paper.id)),
+                    onLongPress: () {
+                      Navigator.pop(context);
+                      widget.onPhoto(paper);
+                    },
+                    child: LeafThumb(
+                      leaf: Leaf(
+                        paper: Paper(ruling: Ruling.none, photo: paper.id),
+                      ),
+                      size: editor.book,
+                      pictures: editor.picture,
+                      height: 72,
+                    ),
+                  ),
+              ],
+            ),
+          ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 2),
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 2),
             child: Text(say('Kerangka', 'Laid out ahead'), style: _heading(context)),
           ),
           Padding(
