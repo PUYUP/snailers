@@ -71,7 +71,7 @@ class LanguageChoice extends ConsumerWidget {
                     : colors.surfaceContainerLowest,
                 minimumSize: const Size(0, 46),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                padding: const EdgeInsets.symmetric(horizontal: 18),
+                padding: const EdgeInsets.symmetric(horizontal: 15),
                 shape: const StadiumBorder(),
                 side: BorderSide(
                   color: language == chosen ? colors.primary : colors.outline,

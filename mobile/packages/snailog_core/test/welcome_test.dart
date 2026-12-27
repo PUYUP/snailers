@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -121,6 +124,44 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Welcome back'), findsOneWidget);
   });
+
+  for (final (size, text, fits) in const [
+    (Size(360, 640), 1.0, true),
+    (Size(360, 740), 1.15, true),
+    (Size(320, 568), 1.3, false),
+  ]) {
+    testWidgets('on $size with text at $text every language shows, or an arrow leads there', (
+      tester,
+    ) async {
+      // As wide as they are on a phone; the letters of tests are wider.
+      await tester.runAsync(() async {
+        for (final font in ['PlusJakartaSans', 'Caveat']) {
+          final bytes = File('assets/fonts/$font.ttf').readAsBytesSync();
+          await (FontLoader(
+            'packages/snailog_core/$font',
+          )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+        }
+      });
+      await open(tester, size: size, text: text, still: true);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Skip the story'));
+      await tester.pumpAndSettle();
+      bool shows() {
+        final last = tester.getRect(find.text('Polski'));
+        return last.bottom < tester.getRect(find.byType(FilledButton)).top;
+      }
+
+      final arrow = find.byIcon(Icons.keyboard_arrow_down_rounded);
+      expect(shows(), fits);
+      expect(arrow, fits ? findsNothing : findsOneWidget);
+      if (!fits) {
+        await tester.tap(arrow);
+        await tester.pumpAndSettle();
+        expect(shows(), isTrue);
+        expect(arrow, findsNothing);
+      }
+    });
+  }
 
   for (final (size, text) in const [
     (Size(320, 568), 1.0),

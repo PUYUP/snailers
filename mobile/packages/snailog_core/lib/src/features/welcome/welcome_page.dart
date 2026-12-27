@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -101,34 +102,44 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
         child: Column(
           children: [
             Expanded(
-              child: PageView(
-                controller: _pages,
-                onPageChanged: (page) => setState(() => _page = page),
+              child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  _StoryPage(
-                    scene: const DrawerScene(),
-                    title: tr('Once there was a drawer full of stickers.'),
-                    words: tr('Every one of them too pretty to use.'),
+                  PageView(
+                    controller: _pages,
+                    onPageChanged: (page) => setState(() => _page = page),
+                    children: [
+                      _StoryPage(
+                        scene: const DrawerScene(),
+                        title: tr('Once there was a drawer full of stickers.'),
+                        words: tr('Every one of them too pretty to use.'),
+                      ),
+                      _StoryPage(
+                        scene: const PageScene(),
+                        title: tr('One evening, a page.'),
+                        words: tr(
+                          'Made live, as slowly as a snail. Someone watched and sent stickers.',
+                        ),
+                      ),
+                      _StoryPage(
+                        scene: const YearScene(),
+                        title: tr('Then a whole year of them.'),
+                        words: tr('Every page kept, and you know how many stickers are left.'),
+                      ),
+                      const _LanguagePage(),
+                    ],
                   ),
-                  _StoryPage(
-                    scene: const PageScene(),
-                    title: tr('One evening, a page.'),
-                    words: tr(
-                      'Made live, as slowly as a snail. Someone watched and sent stickers.',
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: _Trail.height,
+                    child: IgnorePointer(
+                      child: _Trail(pages: _pages, page: _page, stops: _last),
                     ),
                   ),
-                  _StoryPage(
-                    scene: const YearScene(),
-                    title: tr('Then a whole year of them.'),
-                    words: tr('Every page kept, and you know how many stickers are left.'),
-                  ),
-                  const _LanguagePage(),
                 ],
               ),
-            ),
-            SizedBox(
-              height: 62,
-              child: _Trail(pages: _pages, page: _page, stops: _last),
             ),
             const SizedBox(height: 12),
             Padding(
@@ -165,6 +176,7 @@ class _Trail extends StatelessWidget {
   final int page;
   final int stops;
 
+  static const height = 62.0;
   static const _snail = 54.0;
 
   @override
@@ -213,39 +225,138 @@ class _Trail extends StatelessWidget {
   );
 }
 
-/// A scene over the words that go with it. Scrolls where the words need more room.
-class _Sheet extends StatelessWidget {
-  const _Sheet({required this.scene, required this.below, required this.children});
+/// A scene over the words that go with it. The scene makes room for the words; where even
+/// that isn't enough it scrolls, and an arrow says so.
+class _Sheet extends StatefulWidget {
+  const _Sheet({required this.scene, required this.children});
 
   final Widget scene;
-
-  /// The room to leave for [children].
-  final double below;
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      final height = (box.maxHeight - below).clamp(120.0, 400.0);
-      return SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 28),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: box.maxHeight),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: 20),
-              SizedBox(height: height, child: scene),
-              const SizedBox(height: 24),
-              ...children,
-              const SizedBox(height: 8),
-            ],
+  State<_Sheet> createState() => _SheetState();
+}
+
+class _SheetState extends State<_Sheet> {
+  final _scroll = ScrollController();
+  bool _more = false;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  bool _look(ScrollMetrics metrics) {
+    final more = metrics.extentAfter > 8;
+    if (more != _more) {
+      // Told while it's being laid out.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _more = more);
+      });
+    }
+    return false;
+  }
+
+  void _down() {
+    final end = _scroll.position.maxScrollExtent;
+    if (MediaQuery.disableAnimationsOf(context)) return _scroll.jumpTo(end);
+    unawaited(
+      _scroll.animateTo(
+        end,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeInOutCubic,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Stack(
+      children: [
+        NotificationListener<ScrollMetricsNotification>(
+          onNotification: (notification) => _look(notification.metrics),
+          child: NotificationListener<ScrollUpdateNotification>(
+            onNotification: (notification) => _look(notification.metrics),
+            // What goes on below fades away instead of ending at a line.
+            child: ShaderMask(
+              blendMode: BlendMode.dstIn,
+              shaderCallback: (box) => LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Colors.black, _more ? Colors.transparent : Colors.black],
+                stops: [math.max(0, 1 - 72 / box.height), 1],
+              ).createShader(box),
+              child: LayoutBuilder(
+                builder: (context, box) => SingleChildScrollView(
+                  controller: _scroll,
+                  padding: const EdgeInsets.symmetric(horizontal: 28),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: box.maxHeight),
+                    child: IntrinsicHeight(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const SizedBox(height: 12),
+                          Flexible(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(minHeight: 96, maxHeight: 400),
+                              child: _NoHeight(child: widget.scene),
+                            ),
+                          ),
+                          const SizedBox(height: 18),
+                          ...widget.children,
+                          const SizedBox(height: 8),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
-      );
-    },
-  );
+        if (_more)
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: ExcludeSemantics(
+              child: IconButton.filled(
+                onPressed: _down,
+                style: IconButton.styleFrom(
+                  backgroundColor: colors.primary,
+                  foregroundColor: colors.onPrimary,
+                ),
+                icon: const Icon(Icons.keyboard_arrow_down_rounded),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// [child] as high as there's room for, asking for none itself.
+class _NoHeight extends SingleChildRenderObjectWidget {
+  const _NoHeight({required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderNoHeight();
+}
+
+class _RenderNoHeight extends RenderProxyBox {
+  @override
+  double computeMinIntrinsicHeight(double width) => 0;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => 0;
+
+  @override
+  void performLayout() {
+    child!.layout(BoxConstraints.tight(constraints.biggest));
+    size = constraints.biggest;
+  }
 }
 
 Widget _title(BuildContext context, String text) => Semantics(
@@ -273,7 +384,6 @@ class _StoryPage extends StatelessWidget {
     final theme = Theme.of(context);
     return _Sheet(
       scene: scene,
-      below: 190,
       children: [
         _title(context, title),
         const SizedBox(height: 12),
@@ -282,6 +392,8 @@ class _StoryPage extends StatelessWidget {
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
+        // The snail walks here.
+        const SizedBox(height: _Trail.height),
       ],
     );
   }
@@ -295,10 +407,9 @@ class _LanguagePage extends ConsumerWidget {
     final chosen = ref.watch(languageProvider);
     return _Sheet(
       scene: HelloScene(hello: chosen.hello),
-      below: 372,
       children: [
         _title(context, tr('Choose your language')),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
         const LanguageChoice(),
       ],
     );
