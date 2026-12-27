@@ -17,10 +17,23 @@ import 'shelf.dart';
 import 'skeletons.dart';
 import 'things.dart';
 
-enum Tool { washi, stickers, frames, pens, words }
+/// The hand only moves the page: with it nothing is made, moved or chosen.
+enum Tool { hand, washi, stickers, frames, pens, words }
 
 /// What the finger on the page is doing.
-enum _Doing { nothing, waiting, pulling, drawing, erasing, framing, moving, corner, end, picking }
+enum _Doing {
+  nothing,
+  waiting,
+  sliding,
+  pulling,
+  drawing,
+  erasing,
+  framing,
+  moving,
+  corner,
+  end,
+  picking,
+}
 
 typedef _State = ({List<Thing> things, Paper paper});
 
@@ -113,6 +126,10 @@ class CanvasEditor extends ChangeNotifier {
     _redo.clear();
     _lastInk = null;
     message = null;
+    // To look around first, without anything sticking to the page.
+    tool = Tool.hand;
+    selecting = false;
+    boxing = false;
     ready = true;
     unawaited(_fetchFonts());
     if (_space != null) fit();
@@ -349,8 +366,12 @@ class CanvasEditor extends ChangeNotifier {
 
   // ---- tools
 
-  Tool tool = Tool.washi;
+  Tool tool = Tool.hand;
   bool selecting = false;
+
+  /// Nothing on the page changes under a finger.
+  bool get looking => tool == Tool.hand && !selecting;
+
   String roll = allRolls.first.id;
   double tapeWidth = 15;
   bool bendy = false;
@@ -769,8 +790,8 @@ class CanvasEditor extends ChangeNotifier {
   /// A stylus was used: from then on fingers only move the page.
   bool _stylus = false;
 
-  /// Two fingers are moving the page itself.
-  bool get zooming => _pinch != null && !_pinchesThings;
+  /// The page itself is being moved.
+  bool get zooming => _doing == _Doing.sliding || _pinch != null && !_pinchesThings;
 
   bool get busy => _doing != _Doing.nothing || _pinch != null;
 
@@ -809,6 +830,10 @@ class CanvasEditor extends ChangeNotifier {
     _marked = false;
     _before = things;
     _over = null;
+    if (looking) {
+      _doing = _Doing.sliding;
+      return;
+    }
     _doing = _Doing.waiting;
     final finger = kind == PointerDeviceKind.touch;
     if (_stylus && finger) return;
@@ -905,6 +930,10 @@ class CanvasEditor extends ChangeNotifier {
       return;
     }
     if (id != _finger || _doing == _Doing.nothing) return;
+    if (_doing == _Doing.sliding) {
+      if (!_tapping) _zoom(at, _start, scale);
+      return;
+    }
     final point = toPage(at);
     final far = (at - _startScreen).distance;
     if (_doing == _Doing.waiting) {
@@ -934,7 +963,7 @@ class CanvasEditor extends ChangeNotifier {
           _marked = true;
         }
         _carry(point);
-      case _Doing.waiting || _Doing.nothing:
+      case _Doing.waiting || _Doing.sliding || _Doing.nothing:
         return;
     }
   }
@@ -1106,6 +1135,16 @@ class CanvasEditor extends ChangeNotifier {
   void up(int id, Offset at, Duration time) {
     if (_fingers.remove(id) == null) return;
     if (_pinch != null) {
+      if (looking && _fingers.length == 1) {
+        // The finger that stays goes on moving the page.
+        final MapEntry(:key, :value) = _fingers.entries.single;
+        _pinch = null;
+        _finger = key;
+        _start = toPage(value);
+        _doing = _Doing.sliding;
+        notifyListeners();
+        return;
+      }
       if (_fingers.isEmpty) {
         final things = _pinchesThings;
         _pinch = null;
@@ -1193,7 +1232,7 @@ class CanvasEditor extends ChangeNotifier {
         }
       case _Doing.waiting:
         _touched(_start);
-      case _Doing.nothing:
+      case _Doing.sliding || _Doing.nothing:
         break;
     }
     _peeled = false;
@@ -1275,7 +1314,8 @@ class CanvasEditor extends ChangeNotifier {
     final (p, q) = (toPage(a), toPage(b));
     _before = things;
     _marked = false;
-    _pinchesThings = chosen.isNotEmpty && !allLocked && [p, q, (p + q) / 2].any(_within);
+    _pinchesThings =
+        !looking && chosen.isNotEmpty && !allLocked && [p, q, (p + q) / 2].any(_within);
     _pinch = _pinchesThings ? (p, q) : (a, b);
     _pinchScale = scale;
     _pinchAt = (p + q) / 2;

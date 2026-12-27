@@ -317,7 +317,7 @@ class _CanvasPageState extends ConsumerState<CanvasPage> {
           sample: text.isEmpty ? say('Minggu pagi, hujan', 'Sunday morning, rain') : text,
         );
       }),
-      Tool.pens => Future<void>.value(),
+      Tool.hand || Tool.pens => Future<void>.value(),
     });
   }
 
@@ -698,6 +698,7 @@ String _help(CanvasEditor editor) {
     return say('Ketuk beberapa benda, atau tarik kotak.', 'Tap things, or drag a box around them.');
   }
   return switch (editor.tool) {
+    Tool.hand => say('Geser dan cubit sesukamu.', 'Drag and pinch as you like.'),
     Tool.washi => () {
       final left = editor.left(editor.roll);
       if (left == double.infinity) {
@@ -910,15 +911,20 @@ class _Dock extends StatelessWidget {
             children: [
               SizedBox(
                 height: 86,
-                child: editor.selecting
+                child: editor.selecting || editor.looking
                     ? Center(
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 24),
                           child: Text(
-                            say(
-                              'Ketuk beberapa benda, atau tarik kotak mengelilinginya.',
-                              'Tap a few things, or drag a box around them.',
-                            ),
+                            editor.looking
+                                ? say(
+                                    'Halaman aman disentuh. Pilih alat di bawah untuk mulai menghias.',
+                                    'The page is safe to touch. Pick a tool below to start.',
+                                  )
+                                : say(
+                                    'Ketuk beberapa benda, atau tarik kotak mengelilinginya.',
+                                    'Tap a few things, or drag a box around them.',
+                                  ),
                             textAlign: TextAlign.center,
                             style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
@@ -935,6 +941,7 @@ class _Dock extends StatelessWidget {
                           const SizedBox(width: 4),
                           Expanded(
                             child: switch (editor.tool) {
+                              Tool.hand => const SizedBox(),
                               Tool.washi => _WashiTray(
                                 editor,
                                 onRollEmpty: onRollEmpty,
@@ -954,6 +961,7 @@ class _Dock extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: _Tabs(
                   labels: [
+                    (Icons.back_hand_outlined, say('Geser', 'Hand')),
                     (Icons.highlight_alt_rounded, say('Pilih', 'Select')),
                     (Icons.album_outlined, 'Washi'),
                     (Icons.emoji_emotions_outlined, say('Stiker', 'Stickers')),
@@ -961,12 +969,16 @@ class _Dock extends StatelessWidget {
                     (Icons.edit_outlined, say('Pena', 'Pens')),
                     (Icons.title_rounded, say('Teks', 'Text')),
                   ],
-                  selected: editor.selecting ? 0 : editor.tool.index + 1,
+                  selected: switch (editor) {
+                    CanvasEditor(selecting: true) => 1,
+                    CanvasEditor(tool: Tool.hand) => 0,
+                    _ => editor.tool.index + 1,
+                  },
                   onSelected: (index) => editor.use(() {
                     editor
                       ..boxing = false
-                      ..selecting = index == 0;
-                    if (index > 0) editor.tool = Tool.values[index - 1];
+                      ..selecting = index == 1;
+                    if (index != 1) editor.tool = Tool.values[index == 0 ? 0 : index - 1];
                   }),
                 ),
               ),
@@ -1028,6 +1040,7 @@ class _Lead extends StatelessWidget {
                   height: 28,
                   child: Center(
                     child: switch (editor.tool) {
+                      Tool.hand => const SizedBox(),
                       Tool.stickers => Icon(Icons.add_a_photo_outlined, color: ink),
                       Tool.washi => Text(
                         '${editor.tapeWidth.round()} mm',
@@ -1070,7 +1083,7 @@ class _SettingsCard extends StatelessWidget {
         ? const <Widget>[]
         : switch (editor.tool) {
             Tool.washi => _washiSettings(editor),
-            Tool.stickers => const <Widget>[],
+            Tool.hand || Tool.stickers => const <Widget>[],
             Tool.frames => _frameSettings(editor),
             Tool.pens => _penSettings(editor),
             Tool.words => [_WordSettings(editor)],

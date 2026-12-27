@@ -48,11 +48,12 @@ void main() {
     folder.deleteSync(recursive: true);
   });
 
-  Future<CanvasEditor> open({bool pro = false}) async {
+  Future<CanvasEditor> open({bool pro = false, Tool? tool = Tool.washi}) async {
     final editor = CanvasEditor(await Shelf.open(folder), pro: pro);
     editors.add(editor);
     editor.roomIs(const Size(360, 440));
     await editor.load();
+    if (tool != null) editor.use(() => editor.tool = tool);
     return editor;
   }
 
@@ -108,6 +109,62 @@ void main() {
     expect(editor.left('/2'), double.infinity);
     editor.pro = true;
     expect(editor.left('/0'), double.infinity);
+  });
+
+  test('a page just opened is only looked at, until a tool is taken', () async {
+    final editor = await open(tool: null);
+    void untouched(int count) {
+      expect(editor.things, hasLength(count));
+      expect(editor.chosen, isEmpty);
+    }
+
+    expect(editor.looking, isTrue);
+    final before = editor.origin;
+    editor
+      ..down(900, const Offset(100, 100), clock, PointerDeviceKind.touch, 1)
+      ..move(900, const Offset(130, 120), 1)
+      ..move(900, const Offset(150, 160), 1)
+      ..up(900, const Offset(150, 160), clock + const Duration(seconds: 1));
+    untouched(0);
+    expect((editor.origin - before - const Offset(50, 60)).distance, lessThan(0.01));
+    expect(editor.busy, isFalse);
+
+    editor.use(() => editor.tool = Tool.washi);
+    editor.fit();
+    drag(editor, const Offset(10, 40), const Offset(120, 40));
+    expect(editor.things, hasLength(1));
+
+    // Over the washi: not taken, not peeled off, and no undo by a tap of two.
+    editor.use(() => editor.tool = Tool.hand);
+    final strip = editor.things.single;
+    drag(editor, const Offset(60, 40), const Offset(70, 90));
+    tap(editor, const Offset(60, 40));
+    fingers(editor, 2);
+    untouched(1);
+    expect(identical(editor.things.single, strip), isTrue);
+
+    // One finger of a pinch goes on moving the page.
+    editor
+      ..fit()
+      ..down(901, const Offset(100, 200), clock, PointerDeviceKind.touch, 1)
+      ..down(902, const Offset(200, 200), clock, PointerDeviceKind.touch, 1)
+      ..move(902, const Offset(300, 200), 1);
+    expect(editor.scale, closeTo(editor.fitScale * 2, 0.01));
+    editor.up(902, const Offset(300, 200), clock + const Duration(seconds: 1));
+    final near = editor.origin;
+    editor
+      ..move(901, const Offset(120, 215), 1)
+      ..up(901, const Offset(120, 215), clock + const Duration(seconds: 2));
+    expect((editor.origin - near - const Offset(20, 15)).distance, lessThan(0.01));
+    untouched(1);
+
+    // Every page starts that way.
+    editor.use(() => editor.tool = Tool.pens);
+    await editor.turn(1);
+    expect(editor.looking, isTrue);
+    editor.use(() => editor.selecting = true);
+    await editor.turn(-1);
+    expect(editor.looking, isTrue);
   });
 
   test('pages keep what is on them, and a page torn out keeps its washi', () async {
@@ -537,6 +594,9 @@ void main() {
     List<Offset> way(Offset from, Offset to) => [
       for (var i = 1; i <= 12; i++) Offset.lerp(from, to, i / 12)!,
     ];
+    await save('h1');
+    await tester.tap(find.text('Washi'));
+    await tester.pump();
     await pull(const Offset(60, 110), way(const Offset(60, 110), const Offset(250, 112)));
     await tester.tap(find.text('Set'));
     await tester.pump();
