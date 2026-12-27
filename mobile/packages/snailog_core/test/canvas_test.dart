@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Ink;
 import 'package:snailog_core/src/features/canvas/canvas_page.dart';
+import 'package:snailog_core/src/features/canvas/cut_page.dart';
 import 'package:snailog_core/src/features/canvas/editor.dart';
 import 'package:snailog_core/src/features/canvas/shelf.dart';
 import 'package:snailog_core/src/features/canvas/skeletons.dart';
@@ -376,5 +377,85 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
     await settle();
+  });
+
+  testWidgets('things in a photo are found, taken together, or cut out by hand', (tester) async {
+    tester.view
+      ..physicalSize = const Size(720, 1560)
+      ..devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    const channel = MethodChannel('snailog/things_in_photo');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    Map<String, Object> thing(int x, int y, int side, int color) => {
+      'x': x,
+      'y': y,
+      'width': side,
+      'height': side,
+      'pixels': Uint8List.fromList([
+        for (var i = 0; i < side * side; i++) ...[color, 120, 60, 255],
+      ]),
+    };
+    List<Object>? answer = [thing(300, 40, 60, 90), thing(20, 30, 100, 200)];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (answer == null) throw PlatformException(code: 'failed');
+      return answer;
+    });
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder).drawColor(const Color(0xFFBBCCDD), BlendMode.src);
+    final photo = recorder.endRecording().toImageSync(400, 400);
+    CutOut? kept;
+    Future<void> open() async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async => kept = await Navigator.push<CutOut>(
+                context,
+                MaterialPageRoute(builder: (_) => CutPage(photo)),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      }
+    }
+
+    double wide() =>
+        tester.widgetList<RawImage>(find.byType(RawImage)).first.image!.width.toDouble();
+    await open();
+    expect(find.text('By hand'), findsOneWidget);
+    expect(wide(), 132, reason: 'the largest, with its edge');
+    await tester.tap(find.bySemanticsLabel('Thing 2'));
+    await tester.pump();
+    expect(wide(), 372, reason: 'both, as far apart as they were');
+    await tester.tap(find.text('Keep sticker'));
+    for (var i = 0; i < 8 && kept == null; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(kept, isNotNull);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    // A phone that can't: a finger can.
+    answer = null;
+    await tester.pumpWidget(const SizedBox());
+    await open();
+    expect(find.textContaining('Go around the thing'), findsOneWidget);
+    final middle = tester.getCenter(find.byType(CutPage));
+    final finger = await tester.startGesture(middle + const Offset(60, 0));
+    for (var i = 1; i <= 20; i++) {
+      await finger.moveTo(middle + Offset.fromDirection(i / 20 * 6.2, 60));
+    }
+    await finger.up();
+    await tester.pump();
+    expect(find.text('Again'), findsOneWidget);
   });
 }
