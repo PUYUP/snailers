@@ -37,4 +37,11 @@ abstract final class AppConfig {
   // Buying snailog PRO (RevenueCat, the public key of each app). Empty: it can't be bought.
   static const revenueCatAndroidKey = String.fromEnvironment('REVENUECAT_ANDROID_KEY');
   static const revenueCatIosKey = String.fromEnvironment('REVENUECAT_IOS_KEY');
+
+  /// The journal canvas, while it's being tried out: books with pages to decorate, kept on
+  /// this device. Off in what goes to the store.
+  static const journalCanvas = bool.fromEnvironment('JOURNAL_CANVAS');
+
+  /// The canvas as it is without PRO, to try its limits.
+  static const canvasAsFree = bool.fromEnvironment('CANVAS_AS_FREE');
 }

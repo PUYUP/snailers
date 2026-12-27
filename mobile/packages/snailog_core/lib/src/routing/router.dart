@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart' show KindEnum, ModuleEnum;
 
+import '../config/app_config.dart';
 import '../features/auth/application/auth_controller.dart';
 import '../features/auth/presentation/reset_password_page.dart';
 import '../features/auth/presentation/sign_in_page.dart';
@@ -31,6 +32,7 @@ import '../features/notifications/presentation/notification_settings_page.dart';
 import '../features/notifications/presentation/notifications_page.dart';
 import '../features/pro/pro_page.dart';
 import '../features/book/book_page.dart';
+import '../features/canvas/canvas_page.dart';
 import '../features/stats/stats_page.dart';
 import '../features/stats/year_page.dart';
 import '../features/packs/pack_page.dart';
@@ -64,6 +66,9 @@ abstract final class Routes {
 
   /// A year looked back on.
   static String year(int year) => '/stats/year/$year';
+
+  /// Journals to decorate with a finger. Only there with [AppConfig.journalCanvas].
+  static const canvas = '/canvas';
   static const signIn = '/sign-in';
   static const signUp = '/sign-up';
   static const verifyEmail = '/verify-email';
@@ -162,6 +167,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.me, builder: (_, _) => const MeTab()),
       GoRoute(path: Routes.stats, builder: (_, _) => const StatsPage()),
       GoRoute(path: Routes.book, builder: (_, _) => const BookPage()),
+      if (AppConfig.journalCanvas)
+        GoRoute(path: Routes.canvas, builder: (_, _) => const CanvasPage()),
       GoRoute(
         path: '/stats/year/:year',
         redirect: (_, state) =>

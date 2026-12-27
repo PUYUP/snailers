@@ -1,0 +1,767 @@
+import 'dart:math' as math;
+import 'dart:ui';
+
+/// What lies on a journal page. All of it is measured in millimetres of paper, and nothing
+/// changes in place: moving a thing makes another one, so undo is keeping the older list.
+sealed class Thing {
+  const Thing({required this.id, this.locked = false, this.printed = false, this.group});
+
+  final String id;
+
+  /// Can't be moved or rubbed out by accident.
+  final bool locked;
+
+  /// Part of the page's skeleton: laid out ahead, to be filled in later.
+  final bool printed;
+
+  /// Things with the same one move together.
+  final String? group;
+
+  /// The corners of the box around it, clockwise from the top left.
+  List<Offset> get corners;
+
+  Rect get bounds {
+    final all = corners;
+    var (left, top, right, bottom) = (all[0].dx, all[0].dy, all[0].dx, all[0].dy);
+    for (final corner in all) {
+      left = math.min(left, corner.dx);
+      top = math.min(top, corner.dy);
+      right = math.max(right, corner.dx);
+      bottom = math.max(bottom, corner.dy);
+    }
+    return Rect.fromLTRB(left, top, right, bottom);
+  }
+
+  /// Taken along from [from] to [to], [scale] times as large and turned by [turn].
+  Thing moved(Offset from, Offset to, {double scale = 1, double turn = 0});
+
+  Thing marked({String? id, bool? locked, bool? printed, String? Function()? group});
+
+  Map<String, Object?> toJson();
+
+  Map<String, Object?> get _json => {
+    'id': id,
+    if (locked) 'lock': true,
+    if (printed) 'print': true,
+    'group': ?group,
+  };
+
+  /// Null for a kind that this version of the app doesn't know.
+  static Thing? fromJson(Map<String, Object?> json) => switch (json['kind']) {
+    'tape' => Tape._read(json),
+    'sticker' => Sticker._read(json),
+    'ink' => Ink._read(json),
+    'frame' => Frame._read(json),
+    'words' => Words._read(json),
+    _ => null,
+  };
+}
+
+double _short(double value) => (value * 100).roundToDouble() / 100;
+List<double> _flat(Iterable<Offset> points) => [
+  for (final point in points) ...[_short(point.dx), _short(point.dy)],
+];
+List<Offset> _points(Object? flat) {
+  final all = (flat! as List<Object?>).cast<num>();
+  return [
+    for (var i = 0; i + 1 < all.length; i += 2) Offset(all[i].toDouble(), all[i + 1].toDouble()),
+  ];
+}
+
+double _number(Object? value, [double other = 0]) => (value as num?)?.toDouble() ?? other;
+
+/// How [point] moves along with a thing; see [Thing.moved].
+Offset carried(Offset point, Offset from, Offset to, double scale, double turn) {
+  final (dx, dy) = (point.dx - from.dx, point.dy - from.dy);
+  final (cos, sin) = (math.cos(turn) * scale, math.sin(turn) * scale);
+  return Offset(to.dx + dx * cos - dy * sin, to.dy + dx * sin + dy * cos);
+}
+
+/// A strip of washi along a line, as torn off roll [roll].
+class Tape extends Thing {
+  const Tape({
+    required super.id,
+    required this.roll,
+    required this.width,
+    required this.seed,
+    required this.line,
+    super.locked,
+    super.printed,
+    super.group,
+  });
+
+  factory Tape._read(Map<String, Object?> json) => Tape(
+    id: json['id']! as String,
+    roll: json['roll']! as String,
+    width: _number(json['width'], 15),
+    seed: (json['seed'] as num?)?.toInt() ?? 1,
+    line: _points(json['line']),
+    locked: json['lock'] == true,
+    printed: json['print'] == true,
+    group: json['group'] as String?,
+  );
+
+  final String roll;
+  final double width;
+
+  /// How its ends are torn.
+  final int seed;
+  final List<Offset> line;
+
+  double get length => lengthOf(line);
+
+  Tape along(List<Offset> line) => Tape(
+    id: id,
+    roll: roll,
+    width: width,
+    seed: seed,
+    line: line,
+    locked: locked,
+    printed: printed,
+    group: group,
+  );
+
+  @override
+  List<Offset> get corners {
+    var box = Rect.fromCircle(center: line.first, radius: width / 2);
+    for (final point in line) {
+      box = box.expandToInclude(Rect.fromCircle(center: point, radius: width / 2));
+    }
+    return [box.topLeft, box.topRight, box.bottomRight, box.bottomLeft];
+  }
+
+  @override
+  Tape moved(Offset from, Offset to, {double scale = 1, double turn = 0}) => Tape(
+    id: id,
+    roll: roll,
+    width: width * scale,
+    seed: seed,
+    line: [for (final point in line) carried(point, from, to, scale, turn)],
+    locked: locked,
+    printed: printed,
+    group: group,
+  );
+
+  @override
+  Tape marked({String? id, bool? locked, bool? printed, String? Function()? group}) => Tape(
+    id: id ?? this.id,
+    roll: roll,
+    width: width,
+    seed: seed,
+    line: line,
+    locked: locked ?? this.locked,
+    printed: printed ?? this.printed,
+    group: group == null ? this.group : group(),
+  );
+
+  @override
+  Map<String, Object?> toJson() => {
+    'kind': 'tape',
+    ..._json,
+    'roll': roll,
+    'width': _short(width),
+    'seed': seed,
+    'line': _flat(line),
+  };
+}
+
+/// Where a thing with a box of its own lies: the middle of it, turned and sized.
+class Pose {
+  const Pose(this.at, {this.turn = 0, this.scale = 1});
+
+  factory Pose._read(Object? json) {
+    final [x, y, turn, scale] = (json! as List<Object?>).cast<num>();
+    return Pose(Offset(x.toDouble(), y.toDouble()), turn: turn.toDouble(), scale: scale.toDouble());
+  }
+
+  final Offset at;
+  final double turn;
+  final double scale;
+
+  Pose moved(Offset from, Offset to, double scale, double turn) =>
+      Pose(carried(at, from, to, scale, turn), turn: this.turn + turn, scale: this.scale * scale);
+
+  /// A point of the page as a point of the thing, whose middle is zero.
+  Offset inside(Offset point) => carried(point, at, Offset.zero, 1 / scale, -turn);
+
+  Offset outside(Offset point) => carried(point, Offset.zero, at, scale, turn);
+
+  List<Object?> toJson() => [
+    _short(at.dx),
+    _short(at.dy),
+    (turn * 10000).roundToDouble() / 10000,
+    (scale * 10000).roundToDouble() / 10000,
+  ];
+}
+
+/// Everything but tape: it has a box, [size] large before its [pose] sizes and turns it.
+sealed class Boxed extends Thing {
+  const Boxed({
+    required super.id,
+    required this.pose,
+    required this.size,
+    super.locked,
+    super.printed,
+    super.group,
+  });
+
+  final Pose pose;
+  final Size size;
+
+  @override
+  List<Offset> get corners {
+    final (w, h) = (size.width / 2, size.height / 2);
+    return [
+      for (final (x, y) in [(-w, -h), (w, -h), (w, h), (-w, h)]) pose.outside(Offset(x, y)),
+    ];
+  }
+
+  /// The same with another pose, or other marks.
+  Boxed _with({Pose? pose, String? id, bool? locked, bool? printed, String? Function()? group});
+
+  @override
+  Boxed moved(Offset from, Offset to, {double scale = 1, double turn = 0}) =>
+      _with(pose: pose.moved(from, to, scale, turn));
+
+  @override
+  Boxed marked({String? id, bool? locked, bool? printed, String? Function()? group}) =>
+      _with(id: id, locked: locked, printed: printed, group: group);
+
+  @override
+  Map<String, Object?> get _json => {
+    ...super._json,
+    'pose': pose.toJson(),
+    'size': [_short(size.width), _short(size.height)],
+  };
+}
+
+typedef _Box = ({String id, Pose pose, Size size, bool locked, bool printed, String? group});
+
+_Box _box(Map<String, Object?> json) {
+  final [w, h] = (json['size']! as List<Object?>).cast<num>();
+  return (
+    id: json['id']! as String,
+    pose: Pose._read(json['pose']),
+    size: Size(w.toDouble(), h.toDouble()),
+    locked: json['lock'] == true,
+    printed: json['print'] == true,
+    group: json['group'] as String?,
+  );
+}
+
+/// A sticker: one that comes with the app, or cut out of a photo.
+class Sticker extends Boxed {
+  const Sticker({
+    required super.id,
+    required this.picture,
+    required super.pose,
+    required super.size,
+    super.locked,
+    super.printed,
+    super.group,
+  });
+
+  factory Sticker._read(Map<String, Object?> json) {
+    final box = _box(json);
+    return Sticker(
+      id: box.id,
+      picture: json['picture']! as String,
+      pose: box.pose,
+      size: box.size,
+      locked: box.locked,
+      printed: box.printed,
+      group: box.group,
+    );
+  }
+
+  /// Which one of the sticker book.
+  final String picture;
+
+  @override
+  Sticker _with({Pose? pose, String? id, bool? locked, bool? printed, String? Function()? group}) =>
+      Sticker(
+        id: id ?? this.id,
+        picture: picture,
+        pose: pose ?? this.pose,
+        size: size,
+        locked: locked ?? this.locked,
+        printed: printed ?? this.printed,
+        group: group == null ? this.group : group(),
+      );
+
+  @override
+  Map<String, Object?> toJson() => {'kind': 'sticker', ..._json, 'picture': picture};
+}
+
+/// What a line is drawn with; [size] is how wide it is, in millimetres.
+enum Nib {
+  pencil(1.5),
+  pen(0.85),
+  brush(3.2),
+  paint(15),
+  marker(5.5),
+  fountain(2.6),
+  dashes(1.3),
+  crayon(3.6),
+  neon(1.7),
+  soft(6),
+  glossy(3.4),
+
+  /// The even line of a skeleton.
+  rule(0.5);
+
+  const Nib(this.size);
+
+  final double size;
+}
+
+/// One line drawn in one go.
+class Stroke {
+  const Stroke({
+    required this.nib,
+    required this.color,
+    required this.size,
+    required this.points,
+    this.pressures,
+    this.seed = 1,
+  });
+
+  factory Stroke.fromJson(Map<String, Object?> json) => Stroke(
+    nib: Nib.values.asNameMap()[json['nib']] ?? Nib.pen,
+    color: Color(json['color']! as int),
+    size: _number(json['size'], 1),
+    points: _points(json['points']),
+    pressures: switch (json['press']) {
+      final List<Object?> all => [for (final one in all) _number(one, 0.5)],
+      _ => null,
+    },
+    seed: (json['seed'] as num?)?.toInt() ?? 1,
+  );
+
+  final Nib nib;
+  final Color color;
+
+  /// Times the width of the nib.
+  final double size;
+  final List<Offset> points;
+
+  /// How hard a stylus was pressed at each; null for a finger.
+  final List<double>? pressures;
+  final int seed;
+
+  double get width => nib.size * size;
+
+  Stroke shifted(Offset by) => Stroke(
+    nib: nib,
+    color: color,
+    size: size,
+    points: [for (final point in points) point + by],
+    pressures: pressures,
+    seed: seed,
+  );
+
+  Rect get bounds {
+    var box = Rect.fromCircle(center: points.first, radius: width / 2);
+    for (final point in points) {
+      box = box.expandToInclude(Rect.fromCircle(center: point, radius: width / 2));
+    }
+    return box;
+  }
+
+  bool touches(Offset point, double near) => distanceTo(points, point) < width / 2 + near;
+
+  Map<String, Object?> toJson() => {
+    'nib': nib.name,
+    'color': color.toARGB32(),
+    'size': _short(size),
+    'points': _flat(points),
+    if (pressures case final pressures?) 'press': [for (final one in pressures) _short(one)],
+    'seed': seed,
+  };
+}
+
+/// Lines drawn one right after another: a word, a doodle.
+class Ink extends Boxed {
+  const Ink({
+    required super.id,
+    required this.strokes,
+    required super.pose,
+    required super.size,
+    super.locked,
+    super.printed,
+    super.group,
+  });
+
+  /// From [strokes] drawn on the page itself.
+  factory Ink.drawn(String id, List<Stroke> strokes) {
+    var box = strokes.first.bounds;
+    for (final stroke in strokes) {
+      box = box.expandToInclude(stroke.bounds);
+    }
+    return Ink(
+      id: id,
+      strokes: [for (final stroke in strokes) stroke.shifted(-box.center)],
+      pose: Pose(box.center),
+      size: box.size,
+    );
+  }
+
+  factory Ink._read(Map<String, Object?> json) {
+    final box = _box(json);
+    return Ink(
+      id: box.id,
+      strokes: _strokes(json['strokes']),
+      pose: box.pose,
+      size: box.size,
+      locked: box.locked,
+      printed: box.printed,
+      group: box.group,
+    );
+  }
+
+  static List<Stroke> _strokes(Object? json) => [
+    for (final stroke in json as List<Object?>? ?? const [])
+      Stroke.fromJson(stroke! as Map<String, Object?>),
+  ];
+
+  final List<Stroke> strokes;
+
+  /// The lines where they lie on the page, if it was never turned or sized.
+  List<Stroke> get onPage => [for (final stroke in strokes) stroke.shifted(pose.at)];
+
+  Ink keeping(List<Stroke> strokes) => Ink(
+    id: id,
+    strokes: strokes,
+    pose: pose,
+    size: size,
+    locked: locked,
+    printed: printed,
+    group: group,
+  );
+
+  @override
+  Ink _with({Pose? pose, String? id, bool? locked, bool? printed, String? Function()? group}) =>
+      Ink(
+        id: id ?? this.id,
+        strokes: strokes,
+        pose: pose ?? this.pose,
+        size: size,
+        locked: locked ?? this.locked,
+        printed: printed ?? this.printed,
+        group: group == null ? this.group : group(),
+      );
+
+  @override
+  Map<String, Object?> toJson() => {
+    'kind': 'ink',
+    ..._json,
+    'strokes': [for (final stroke in strokes) stroke.toJson()],
+  };
+}
+
+/// The forms a [Frame] can have.
+enum FrameForm { box, circle, heart, star, cloud }
+
+/// A box or another form, with a [line] around it, [filled] or both.
+class Frame extends Boxed {
+  const Frame({
+    required super.id,
+    required super.pose,
+    required super.size,
+    this.form = FrameForm.box,
+    this.line,
+    this.filled,
+    this.corner = 1.6,
+    super.locked,
+    super.printed,
+    super.group,
+  });
+
+  factory Frame._read(Map<String, Object?> json) {
+    final box = _box(json);
+    Color? color(String key) => switch (json[key]) {
+      final int value => Color(value),
+      _ => null,
+    };
+    return Frame(
+      id: box.id,
+      pose: box.pose,
+      size: box.size,
+      form: FrameForm.values.asNameMap()[json['form']] ?? FrameForm.box,
+      line: color('line'),
+      filled: color('fill'),
+      corner: _number(json['corner'], 1.6),
+      locked: box.locked,
+      printed: box.printed,
+      group: box.group,
+    );
+  }
+
+  final FrameForm form;
+  final Color? line;
+  final Color? filled;
+
+  /// How round the corners of a box are.
+  final double corner;
+
+  Frame coloured({Color? Function()? line, Color? Function()? filled}) => Frame(
+    id: id,
+    pose: pose,
+    size: size,
+    form: form,
+    line: line == null ? this.line : line(),
+    filled: filled == null ? this.filled : filled(),
+    corner: corner,
+    locked: locked,
+    printed: printed,
+    group: group,
+  );
+
+  @override
+  Frame _with({Pose? pose, String? id, bool? locked, bool? printed, String? Function()? group}) =>
+      Frame(
+        id: id ?? this.id,
+        pose: pose ?? this.pose,
+        size: size,
+        form: form,
+        line: line,
+        filled: filled,
+        corner: corner,
+        locked: locked ?? this.locked,
+        printed: printed ?? this.printed,
+        group: group == null ? this.group : group(),
+      );
+
+  @override
+  Map<String, Object?> toJson() => {
+    'kind': 'frame',
+    ..._json,
+    'form': form.name,
+    if (line case final line?) 'line': line.toARGB32(),
+    if (filled case final filled?) 'fill': filled.toARGB32(),
+    'corner': _short(corner),
+  };
+}
+
+/// How typed words look.
+class WordStyle {
+  const WordStyle({
+    this.font = 'Caveat',
+    this.size = 8,
+    this.color = const Color(0xFF2B211B),
+    this.bold = false,
+    this.align = TextAlign.left,
+    this.rows = 1.2,
+  });
+
+  factory WordStyle.fromJson(Map<String, Object?> json) => WordStyle(
+    font: json['font'] as String? ?? 'Caveat',
+    size: _number(json['letters'], 8),
+    color: Color(json['color'] as int? ?? 0xFF2B211B),
+    bold: json['bold'] == true,
+    align: TextAlign.values.asNameMap()[json['align']] ?? TextAlign.left,
+    rows: _number(json['rows'], 1.2),
+  );
+
+  final String font;
+
+  /// Of the letters, in millimetres.
+  final double size;
+  final Color color;
+  final bool bold;
+  final TextAlign align;
+
+  /// From one row to the next, in letter sizes.
+  final double rows;
+
+  WordStyle copyWith({String? font, double? size, Color? color, bool? bold, TextAlign? align}) =>
+      WordStyle(
+        font: font ?? this.font,
+        size: size ?? this.size,
+        color: color ?? this.color,
+        bold: bold ?? this.bold,
+        align: align ?? this.align,
+        rows: rows,
+      );
+
+  Map<String, Object?> toJson() => {
+    'font': font,
+    'letters': _short(size),
+    'color': color.toARGB32(),
+    if (bold) 'bold': true,
+    'align': align.name,
+    'rows': _short(rows),
+  };
+}
+
+/// Typed words, in rows as typed; one too long for the box runs on in the next.
+class Words extends Boxed {
+  const Words({
+    required super.id,
+    required this.text,
+    required this.style,
+    required super.pose,
+    required super.size,
+    this.fitted = true,
+    super.locked,
+    super.printed,
+    super.group,
+  });
+
+  factory Words._read(Map<String, Object?> json) {
+    final box = _box(json);
+    return Words(
+      id: box.id,
+      text: json['text'] as String? ?? '',
+      style: WordStyle.fromJson(json['style'] as Map<String, Object?>? ?? const {}),
+      pose: box.pose,
+      size: box.size,
+      fitted: json['fitted'] != false,
+      locked: box.locked,
+      printed: box.printed,
+      group: box.group,
+    );
+  }
+
+  final String text;
+  final WordStyle style;
+
+  /// The box is as wide as the words; not any more once someone made it another width.
+  final bool fitted;
+
+  Words changed({String? text, WordStyle? style, Size? size, Pose? pose, bool? fitted}) => Words(
+    id: id,
+    text: text ?? this.text,
+    style: style ?? this.style,
+    pose: pose ?? this.pose,
+    size: size ?? this.size,
+    fitted: fitted ?? this.fitted,
+    locked: locked,
+    printed: printed,
+    group: group,
+  );
+
+  @override
+  Words _with({Pose? pose, String? id, bool? locked, bool? printed, String? Function()? group}) =>
+      Words(
+        id: id ?? this.id,
+        text: text,
+        style: style,
+        pose: pose ?? this.pose,
+        size: size,
+        fitted: fitted,
+        locked: locked ?? this.locked,
+        printed: printed ?? this.printed,
+        group: group == null ? this.group : group(),
+      );
+
+  @override
+  Map<String, Object?> toJson() => {
+    'kind': 'words',
+    ..._json,
+    'text': text,
+    'style': style.toJson(),
+    if (!fitted) 'fitted': false,
+  };
+}
+
+// ---- lines
+
+double lengthOf(List<Offset> line) {
+  var length = 0.0;
+  for (var i = 1; i < line.length; i++) {
+    length += (line[i] - line[i - 1]).distance;
+  }
+  return length;
+}
+
+/// The first [length] of [line].
+List<Offset> cutLine(List<Offset> line, double length) {
+  final cut = [line.first];
+  var done = 0.0;
+  for (var i = 1; i < line.length; i++) {
+    final step = (line[i] - line[i - 1]).distance;
+    if (done + step >= length) {
+      return cut..add(Offset.lerp(line[i - 1], line[i], step == 0 ? 0 : (length - done) / step)!);
+    }
+    done += step;
+    cut.add(line[i]);
+  }
+  return cut;
+}
+
+/// How far [point] is from [line].
+double distanceTo(List<Offset> line, Offset point) {
+  if (line.length == 1) return (line.first - point).distance;
+  var nearest = double.infinity;
+  for (var i = 1; i < line.length; i++) {
+    final (a, b) = (line[i - 1], line[i]);
+    final way = b - a;
+    final t = way.distanceSquared == 0
+        ? 0.0
+        : (((point.dx - a.dx) * way.dx + (point.dy - a.dy) * way.dy) / way.distanceSquared).clamp(
+            0.0,
+            1.0,
+          );
+    nearest = math.min(nearest, (a + way * t - point).distance);
+  }
+  return nearest;
+}
+
+/// [line] without the shake of a hand: evenly spaced points, each between its neighbours.
+List<Offset> smoothLine(List<Offset> line, {double step = 1.2, int rounds = 3}) {
+  if (line.length < 3) return line;
+  final length = lengthOf(line);
+  if (length < step * 3) return [line.first, line.last];
+  final count = math.max(3, (length / step).round());
+  var even = <Offset>[line.first];
+  var at = 1;
+  var done = 0.0;
+  for (var i = 1; i < count; i++) {
+    final goal = length * i / count;
+    while (at < line.length - 1 && done + (line[at] - line[at - 1]).distance < goal) {
+      done += (line[at] - line[at - 1]).distance;
+      at++;
+    }
+    final part = (line[at] - line[at - 1]).distance;
+    even.add(Offset.lerp(line[at - 1], line[at], part == 0 ? 0 : (goal - done) / part)!);
+  }
+  even.add(line.last);
+  for (var round = 0; round < rounds; round++) {
+    even = [
+      even.first,
+      for (var i = 1; i < even.length - 1; i++) (even[i - 1] + even[i] * 2 + even[i + 1]) / 4,
+      even.last,
+    ];
+  }
+  return even;
+}
+
+/// [line] with no bend sharper than tape [width] wide can take.
+List<Offset> easedLine(List<Offset> line, double width) {
+  final reach = math.max(2, (width / 6).round());
+  if (line.length < reach * 2 + 3) return line;
+  var eased = line;
+  for (var round = 0; round < 60; round++) {
+    var sharp = false;
+    final next = [...eased];
+    for (var i = 1; i < eased.length - 1; i++) {
+      final near = math.min(reach, math.min(i, eased.length - 1 - i));
+      final (a, b, c) = (eased[i - near], eased[i], eased[i + near]);
+      final bend = _turnBetween((b - a).direction, (c - b).direction).abs();
+      if (bend > 0.02 && ((b - a).distance + (c - b).distance) / 2 / bend < width * 0.6) {
+        sharp = true;
+        next[i] = b * 0.4 + (a + c) * 0.3;
+      }
+    }
+    eased = next;
+    if (!sharp) break;
+  }
+  return eased;
+}
+
+double _turnBetween(double a, double b) => math.atan2(math.sin(b - a), math.cos(b - a));
+
+/// Which way [line] goes at its point [index].
+double directionAt(List<Offset> line, int index) =>
+    (line[math.min(line.length - 1, index + 1)] - line[math.max(0, index - 1)]).direction;

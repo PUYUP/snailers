@@ -1,0 +1,380 @@
+import 'dart:io';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' hide Ink;
+import 'package:snailog_core/src/features/canvas/canvas_page.dart';
+import 'package:snailog_core/src/features/canvas/editor.dart';
+import 'package:snailog_core/src/features/canvas/shelf.dart';
+import 'package:snailog_core/src/features/canvas/skeletons.dart';
+import 'package:snailog_core/src/features/canvas/things.dart';
+import 'package:snailog_core/src/features/pro/pro_status.dart';
+import 'package:snailog_core/src/theme/app_theme.dart';
+
+/// Where to leave pictures of the screen, to look at: `--dart-define=SHOTS=/some/folder`.
+const _shots = String.fromEnvironment('SHOTS');
+
+void main() {
+  // The real letters: those of tests are all square.
+  setUpAll(() async {
+    for (final (family, file) in [
+      ('packages/snailog_core/Caveat', 'Caveat'),
+      ('packages/snailog_core/PlusJakartaSans', 'PlusJakartaSans'),
+    ]) {
+      final bytes = File('assets/fonts/$file.ttf').readAsBytesSync();
+      await (FontLoader(family)..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+    }
+  });
+
+  late Directory folder;
+  final editors = <CanvasEditor>[];
+  setUp(() => folder = Directory.systemTemp.createTempSync('canvas'));
+  tearDown(() async {
+    for (final editor in editors) {
+      await editor.save();
+      editor.dispose();
+    }
+    editors.clear();
+    folder.deleteSync(recursive: true);
+  });
+
+  Future<CanvasEditor> open({bool pro = false}) async {
+    final editor = CanvasEditor(await Shelf.open(folder), pro: pro);
+    editors.add(editor);
+    editor.roomIs(const Size(360, 440));
+    await editor.load();
+    return editor;
+  }
+
+  var finger = 0;
+  var clock = Duration.zero;
+  void drag(CanvasEditor editor, Offset from, Offset to, {int steps = 8}) {
+    final id = ++finger;
+    clock += const Duration(seconds: 1);
+    editor.down(id, editor.toScreen(from), clock, PointerDeviceKind.touch, 1);
+    for (var i = 1; i <= steps; i++) {
+      editor.move(id, editor.toScreen(Offset.lerp(from, to, i / steps)!), 1);
+    }
+    editor.up(id, editor.toScreen(to), clock + const Duration(milliseconds: 300));
+  }
+
+  void tap(CanvasEditor editor, Offset at) => drag(editor, at, at, steps: 1);
+
+  void fingers(CanvasEditor editor, int count) {
+    clock += const Duration(seconds: 1);
+    final ids = [for (var i = 0; i < count; i++) ++finger];
+    for (final (index, id) in ids.indexed) {
+      editor.down(id, Offset(100 + index * 60, 200), clock, PointerDeviceKind.touch, 1);
+    }
+    for (final (index, id) in ids.indexed) {
+      editor.up(id, Offset(100 + index * 60, 200), clock + const Duration(milliseconds: 120));
+    }
+  }
+
+  test('washi is pulled, runs out, and comes back with undo', () async {
+    final editor = await open();
+    String? empty;
+    editor.onRollEmpty = (roll) => empty = roll;
+    drag(editor, const Offset(10, 20), const Offset(130, 21));
+    expect(editor.things, hasLength(1));
+    // Nearly level is level.
+    expect((editor.things.single as Tape).line.last.dy, 20);
+    expect(editor.left(editor.roll), closeTo(1880, 1));
+    fingers(editor, 2);
+    expect(editor.things, isEmpty);
+    expect(editor.left(editor.roll), 2000);
+    fingers(editor, 3);
+    expect(editor.things, hasLength(1));
+
+    for (var i = 0; i < 16; i++) {
+      drag(editor, Offset(10, 25.0 + i * 5), Offset(135, 25.0 + i * 5));
+    }
+    expect(editor.left(editor.roll), lessThan(5));
+    drag(editor, const Offset(10, 190), const Offset(130, 190));
+    expect(empty, editor.roll);
+    await editor.anotherRoll(editor.roll);
+    expect(editor.left(editor.roll), closeTo(2005, 1));
+  });
+
+  test('pages keep what is on them, and a page torn out keeps its washi', () async {
+    final editor = await open();
+    drag(editor, const Offset(10, 20), const Offset(110, 20));
+    editor
+      ..use(() => editor.tool = Tool.pens)
+      ..use(() => editor.nib = Nib.paint);
+    drag(editor, const Offset(20, 60), const Offset(90, 70));
+    await editor.turn(1);
+    expect((editor.pageIndex, editor.pageCount, editor.things.length), (1, 2, 0));
+    editor
+      ..use(() => editor.tool = Tool.words)
+      ..beginWords(const Offset(30, 40))
+      ..type('Hujan sejak subuh.\nKopi pertama.')
+      ..endWords();
+    await editor.save();
+
+    final again = await open();
+    expect(again.pageIndex, 1);
+    expect((again.things.single as Words).text, contains('\n'));
+    await again.turn(-1);
+    expect(again.things.map((thing) => thing.runtimeType), [Tape, Ink]);
+    expect(again.left(again.roll), closeTo(1900, 1));
+    await again.shelf.tear(again.shelf.page);
+    await again.load();
+    expect(again.pageCount, 1);
+    expect(again.left(again.roll), closeTo(1900, 1));
+  });
+
+  test('things are chosen, grouped, moved, locked and kept on the paper', () async {
+    final editor = await open();
+    editor
+      ..use(() => editor.tool = Tool.frames)
+      ..use(() => editor.boxing = true);
+    drag(editor, const Offset(20, 20), const Offset(50, 50));
+    drag(editor, const Offset(70, 21), const Offset(101, 49));
+    expect(editor.things, hasLength(2));
+    // Corners go to the dots.
+    expect(editor.things.last.bounds, const Rect.fromLTRB(70, 20, 100, 50));
+
+    editor.use(() => editor.selecting = true);
+    drag(editor, const Offset(5, 5), const Offset(130, 80));
+    expect(editor.chosen, hasLength(2));
+    editor.groupOrPart();
+    expect(editor.isGroup, isTrue);
+    drag(editor, const Offset(60, 35), const Offset(60, 65));
+    expect([for (final thing in editor.things) thing.bounds.top], [50, 50]);
+    drag(editor, const Offset(60, 65), const Offset(-200, 65));
+    expect(editor.chosenBounds!.right, greaterThan(5));
+    editor.undo();
+
+    editor.use(() => editor.selecting = false);
+    editor.use(() => editor.boxing = false);
+    tap(editor, const Offset(21, 60));
+    expect(editor.chosen, hasLength(2), reason: 'one of a group is all of it');
+    editor.duplicate();
+    expect(editor.things, hasLength(4));
+    editor.lock();
+    expect(editor.things.where((thing) => thing.locked), hasLength(2));
+    editor.remove();
+    expect(editor.things, hasLength(2));
+  });
+
+  test('skeletons are laid out on several pages, as many as are free', () async {
+    final editor = await open();
+    var full = false;
+    editor.onPagesFull = () => full = true;
+    await editor.layOut(Skeleton.week, count: 7);
+    expect(editor.pageCount, 7);
+    expect(editor.pageIndex, 0);
+    expect(editor.things, isNotEmpty);
+    expect(editor.things.every((thing) => thing.locked), isTrue);
+    // Filling it in doesn't move it.
+    final before = editor.things;
+    editor.use(() => editor.tool = Tool.stickers);
+    drag(editor, const Offset(16, 50), const Offset(60, 90));
+    expect(editor.things, before);
+    for (final skeleton in Skeleton.values) {
+      for (final size in BookSize.values) {
+        for (final thing in skeleton.build(size.page, const Color(0xFF000000))) {
+          expect(thing.bounds.left, greaterThan(0), reason: '$skeleton $size');
+          expect(thing.bounds.right, lessThan(size.width), reason: '$skeleton $size');
+          expect(thing.bounds.bottom, lessThan(size.height), reason: '$skeleton $size');
+        }
+      }
+    }
+    await editor.layOut(Skeleton.day, count: 7);
+    expect(editor.shelf.pageCount, 14);
+    await editor.layOut(Skeleton.day, count: 7);
+    expect(full, isTrue);
+    expect(editor.shelf.pageCount, 14);
+    editor.pro = true;
+    await editor.layOut(Skeleton.day, count: 7);
+    expect(editor.shelf.pageCount, 21);
+  });
+
+  test('a line is rubbed out, a sticker is sized with two fingers', () async {
+    final editor = await open();
+    editor.use(() => editor.tool = Tool.pens);
+    drag(editor, const Offset(20, 60), const Offset(90, 60), steps: 30);
+    editor.use(() => editor.erasing = true);
+    drag(editor, const Offset(50, 50), const Offset(50, 70), steps: 20);
+    expect(editor.things, isEmpty);
+    editor.undo();
+    expect(editor.things, hasLength(1));
+    editor
+      ..use(() => editor.tool = Tool.stickers)
+      ..addSticker('/0', 1);
+    final at = editor.chosenBounds!.center;
+    final wide = (editor.single! as Sticker).pose.scale;
+    final [a, b] = [++finger, ++finger];
+    editor
+      ..down(a, editor.toScreen(at), clock, PointerDeviceKind.touch, 1)
+      ..down(b, editor.toScreen(at + const Offset(20, 0)), clock, PointerDeviceKind.touch, 1)
+      ..move(b, editor.toScreen(at + const Offset(40, 0)), 1)
+      ..up(b, editor.toScreen(at + const Offset(40, 0)), clock)
+      ..up(a, editor.toScreen(at), clock);
+    expect((editor.single! as Sticker).pose.scale, closeTo(wide * 2, 0.01));
+  });
+
+  test('a page from a newer version keeps what this one knows', () async {
+    expect(Thing.fromJson({'kind': 'hologram', 'id': 'x'}), isNull);
+    final leaf = Leaf.fromJson({
+      'things': [
+        {'kind': 'hologram', 'id': 'x'},
+      ],
+    });
+    expect(leaf.things, isEmpty);
+  });
+
+  testWidgets('the page and its drawers', (tester) async {
+    tester.view
+      ..physicalSize = const Size(720, 1560)
+      ..devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (_) async => folder.path,
+    );
+    final shot = GlobalKey();
+    Future<void> settle() async {
+      for (var i = 0; i < 6; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+    }
+
+    Future<void> save(String name) async {
+      if (_shots.isEmpty) return;
+      await tester.runAsync(() async {
+        final page = shot.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+        final image = await page.toImage(pixelRatio: 2);
+        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+        File('$_shots/$name.png').writeAsBytesSync(bytes!.buffer.asUint8List());
+      });
+    }
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [hasEverythingProvider.overrideWithValue(false)],
+        child: RepaintBoundary(
+          key: shot,
+          child: MaterialApp(theme: AppTheme.light(), home: const CanvasPage()),
+        ),
+      ),
+    );
+    await settle();
+    Future<void> pull(Offset from, List<Offset> to) async {
+      final gesture = await tester.startGesture(from);
+      for (final point in to) {
+        await gesture.moveTo(point);
+      }
+      await gesture.up();
+      await tester.pump();
+    }
+
+    Future<void> take(String pen) async {
+      final any = find.byWidgetPredicate((one) => '${one.runtimeType}' == '_PenPick');
+      await tester.drag(any.at(1), const Offset(900, 0));
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 12 && find.text(pen).evaluate().isEmpty; i++) {
+        await tester.drag(any.at(1), const Offset(-90, 0));
+        await tester.pumpAndSettle();
+      }
+      await tester.ensureVisible(find.text(pen));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(pen));
+      await tester.pump();
+    }
+
+    List<Offset> way(Offset from, Offset to) => [
+      for (var i = 1; i <= 12; i++) Offset.lerp(from, to, i / 12)!,
+    ];
+    await pull(const Offset(60, 110), way(const Offset(60, 110), const Offset(250, 112)));
+    await tester.tap(find.text('Bends'));
+    await tester.pump();
+    await pull(const Offset(70, 180), [
+      for (var i = 0; i < 40; i++) Offset(70 + i * 5, 180 + 30 * (i < 20 ? i / 20 : 2 - i / 20)),
+    ]);
+    await save('a1');
+    await tester.tap(find.text('Stickers'));
+    await settle();
+    await save('a2');
+    await tester.tap(find.bySemanticsLabel('Sticker').at(3));
+    await settle();
+    await tester.tap(find.text('Pens'));
+    await tester.pump();
+    await take('Paint');
+    await pull(const Offset(90, 300), way(const Offset(90, 300), const Offset(270, 305)));
+    await take('Pencil');
+    await pull(const Offset(90, 350), way(const Offset(90, 350), const Offset(270, 380)));
+    await take('Marker');
+    await pull(const Offset(90, 400), way(const Offset(90, 400), const Offset(270, 402)));
+    await save('a3');
+    await tester.tap(find.text('Text'));
+    await tester.pump();
+    await tester.tap(find.text('Write'));
+    await settle();
+    await tester.enterText(find.byType(TextField), 'Minggu pagi\nhujan');
+    await tester.pump();
+    await save('a4');
+    await tester.tap(find.widgetWithText(FilledButton, 'Done'));
+    await settle();
+    await save('a5');
+    await tester.tap(find.text('Shapes'));
+    await tester.pump();
+    await tester.tap(find.text('Heart'));
+    await settle();
+    await save('a6');
+    await tester.tap(find.text('Page'));
+    await settle();
+    await save('a7');
+    await tester.tap(find.text('Week'));
+    await settle();
+    // Every file written is a wait of its own.
+    for (var i = 0; i < 20 && find.text('2/2').evaluate().isEmpty; i++) {
+      await settle();
+    }
+    await save('a8');
+    await tester.tap(find.text('2/2'));
+    await settle();
+    await save('a9');
+    await tester.tapAt(const Offset(180, 20));
+    await settle();
+    await tester.tap(find.bySemanticsLabel('Add a page'));
+    for (var i = 0; i < 20 && find.text('3/3').evaluate().isEmpty; i++) {
+      await settle();
+    }
+    await tester.tap(find.text('Pens'));
+    await tester.pump();
+    const pens = [
+      'Pencil',
+      'Pen',
+      'Fountain',
+      'Brush',
+      'Paint',
+      'Marker',
+      'Crayon',
+      'Dashes',
+      'Neon',
+      'Soft',
+      '3D',
+    ];
+    for (final (index, pen) in pens.indexed) {
+      await take(pen);
+      final y = 90.0 + index * 36;
+      final wave = [
+        for (var i = 0; i <= 60; i++) Offset(60 + i * 3.8, y + 11 * math.sin(i / 60 * 12.6)),
+      ];
+      await pull(wave.first, wave.sublist(1));
+      if (index == 2) await save('b1');
+    }
+    await save('b2');
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await settle();
+  });
+}
