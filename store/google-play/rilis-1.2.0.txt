@@ -1,0 +1,62 @@
+<en-US>
+snailog now speaks 13 languages. It starts in the language of your phone; change it in Account, under Appearance.
+New here? The snail tells you a short story first.
+Something reads oddly? Tell us, we'll fix it.
+</en-US>
+<id>
+snailog kini punya 13 bahasa. App mengikuti bahasa HP-mu; ganti di Akun, bagian Tampilan.
+Baru di sini? Siputnya bercerita dulu sebentar.
+Ada kalimat yang janggal? Kabari kami, nanti kami perbaiki.
+</id>
+<ms>
+snailog kini dalam bahasa Melayu dan 12 bahasa lain. Apl mengikut bahasa telefon anda; tukar di Akaun, bahagian Penampilan.
+Ada ayat yang janggal? Beritahu kami dan kami akan betulkan.
+</ms>
+<ja-JP>
+snailogが日本語など13言語に対応しました。スマホの言語で始まり、アカウントの「外観」で変更できます。
+おかしな日本語があれば、ぜひ教えてください。直します。
+</ja-JP>
+<ko-KR>
+snailog가 한국어를 포함해 13개 언어를 지원해요. 휴대폰 언어로 시작하고, 계정의 '화면'에서 바꿀 수 있어요.
+어색한 문장이 있으면 알려 주세요. 고칠게요.
+</ko-KR>
+<zh-TW>
+snailog 現在支援繁體中文等 13 種語言。會依手機的語言開啟，也可以在「帳號」的「外觀」中更改。
+有哪裡讀起來怪怪的嗎？告訴我們，我們會修正。
+</zh-TW>
+<zh-HK>
+snailog 現在支援繁體中文等 13 種語言。會依手機的語言開啟，也可以在「帳號」的「外觀」中更改。
+有哪裡讀起來怪怪的嗎？告訴我們，我們會修正。
+</zh-HK>
+<th>
+snailog ใช้ภาษาไทยได้แล้ว พร้อมอีก 12 ภาษา แอปเริ่มตามภาษาของโทรศัพท์ เปลี่ยนได้ที่บัญชี ในส่วนรูปลักษณ์
+เจอประโยคแปลกๆ ไหม? บอกเราได้ เราจะแก้ไข
+</th>
+<de-DE>
+snailog spricht jetzt Deutsch und 12 weitere Sprachen. Die App startet in der Sprache deines Handys; ändern kannst du sie im Konto unter „Darstellung“.
+Klingt etwas komisch? Sag uns Bescheid, wir bessern es aus.
+</de-DE>
+<fr-FR>
+snailog parle maintenant français et 12 autres langues. L’app démarre dans la langue de ton téléphone ; change-la dans Compte, sous Apparence.
+Une phrase bizarre ? Dis-le-nous, on corrigera.
+</fr-FR>
+<es-ES>
+snailog ya habla español y otros 12 idiomas. La app empieza en el idioma de tu móvil; cámbialo en Cuenta, en Apariencia.
+¿Algo suena raro? Dínoslo y lo arreglamos.
+</es-ES>
+<es-419>
+snailog ya habla español y otros 12 idiomas. La app empieza en el idioma de tu celular; cámbialo en Cuenta, en Apariencia.
+¿Algo suena raro? Avísanos y lo arreglamos.
+</es-419>
+<pt-BR>
+O snailog agora fala português e mais 12 idiomas. O app começa no idioma do seu celular; mude em Conta, na parte Aparência.
+Algo soou estranho? Conte para a gente e vamos corrigir.
+</pt-BR>
+<it-IT>
+snailog ora parla italiano e altre 12 lingue. L’app parte nella lingua del telefono; puoi cambiarla in Account, sotto Aspetto.
+Qualcosa suona strano? Diccelo e lo sistemiamo.
+</it-IT>
+<pl-PL>
+snailog mówi teraz po polsku i w 12 innych językach. Aplikacja startuje w języku telefonu; zmienisz go w Koncie, w części Wygląd.
+Coś brzmi dziwnie? Daj znać, poprawimy.
+</pl-PL>
