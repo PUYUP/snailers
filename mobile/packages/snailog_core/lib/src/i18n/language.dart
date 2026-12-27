@@ -4,7 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../core/storage/preferences.dart';
 import 'tr.dart';
 
-/// The app's language: what they chose on this device (the welcome asks), English until then.
+/// The app's language: what they chose on this device (the welcome asks); until then the phone's
+/// if we speak it, or else English.
 class LanguageController extends Notifier<AppLanguage> {
   static const _key = 'language';
 
@@ -12,8 +13,10 @@ class LanguageController extends Notifier<AppLanguage> {
       AppLanguage.values.where((language) => language.code == code).firstOrNull;
 
   @override
-  AppLanguage build() =>
-      appLanguage = _of(ref.watch(preferencesProvider)?.getString(_key)) ?? AppLanguage.english;
+  AppLanguage build() => appLanguage =
+      _of(ref.watch(preferencesProvider)?.getString(_key)) ??
+      _of(WidgetsBinding.instance.platformDispatcher.locale.languageCode) ??
+      AppLanguage.english;
 
   void choose(AppLanguage language) {
     ref.read(preferencesProvider)?.setString(_key, language.code);

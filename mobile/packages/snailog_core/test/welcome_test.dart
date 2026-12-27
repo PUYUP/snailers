@@ -106,6 +106,16 @@ void main() {
     expect(find.text('Welcome back'), findsOneWidget);
   });
 
+  testWidgets('on an Indonesian phone the story is told in Indonesian', (tester) async {
+    tester.platformDispatcher.localeTestValue = const Locale('id', 'ID');
+    await open(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Ada laci yang penuh stiker.'), findsOneWidget);
+    await tester.tap(find.text('Lewati cerita'));
+    await tester.pumpAndSettle();
+    expect(find.text('Halo!'), findsOneWidget);
+  });
+
   testWidgets('it comes once', (tester) async {
     await open(tester, remembered: {'welcomed': true});
     await tester.pumpAndSettle();

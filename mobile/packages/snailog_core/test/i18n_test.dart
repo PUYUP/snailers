@@ -74,10 +74,10 @@ void main() {
     return container;
   }
 
-  testWidgets('it starts in English, until they choose', (tester) async {
+  testWidgets('it starts in the phone’s language or English, until they choose', (tester) async {
     for (final (phone, chosen, expected) in [
       (const Locale('en', 'US'), null, AppLanguage.english),
-      (const Locale('id', 'ID'), null, AppLanguage.english),
+      (const Locale('id', 'ID'), null, AppLanguage.indonesian),
       (const Locale('fr', 'FR'), null, AppLanguage.english),
       (const Locale('id', 'ID'), 'en', AppLanguage.english),
       (const Locale('en', 'US'), 'id', AppLanguage.indonesian),

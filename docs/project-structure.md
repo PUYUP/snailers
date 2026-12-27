@@ -36,7 +36,7 @@ Lihat juga: [api-contract.md](api-contract.md) untuk alur `openapi/` → client 
 
 ## Bahasa: English dan Indonesia
 
-Bawaannya English. Orang memilih di pembuka (`features/welcome`) dan bisa menggantinya di Account ›
+Bawaannya bahasa ponsel bila Indonesia, selain itu English. Orang memilih di pembuka (`features/welcome`) dan bisa menggantinya di Account ›
 Appearance; pilihan disimpan di perangkat (`language`).
 
 - **App:** tulis teks dalam bahasa Inggris di tempatnya, `tr('{count} left', {'count': 3})`, lalu
