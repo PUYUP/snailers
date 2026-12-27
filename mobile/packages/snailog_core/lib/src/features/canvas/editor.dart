@@ -10,6 +10,7 @@ import 'package:flutter/painting.dart';
 
 import '../../ui/packs/motif.dart';
 import 'canvas_words.dart';
+import 'fonts.dart';
 import 'paint.dart';
 import 'rolls.dart';
 import 'shelf.dart';
@@ -32,6 +33,10 @@ class CanvasEditor extends ChangeNotifier {
     }
   }
 
+  /// Rings when only what's under the finger has changed: enough to paint the page again,
+  /// without building all that's around it.
+  final ValueNotifier<int> hand = ValueNotifier(0);
+
   final Shelf shelf;
   bool pro;
 
@@ -52,6 +57,42 @@ class CanvasEditor extends ChangeNotifier {
   int get pageIndex => shelf.current.pages.indexOf(shelf.page);
   int get pageCount => shelf.current.pages.length;
 
+  Future<void> _fetchFonts() async {
+    final fonts = {
+      for (final thing in things)
+        if (thing is Words && !fontIsHere(thing.style.font, bold: thing.style.bold))
+          (thing.style.font, thing.style.bold),
+    };
+    for (final (font, bold) in fonts) {
+      if (await fetchFont(font, bold: bold)) {
+        drawnAgain++;
+        notifyListeners();
+      }
+    }
+  }
+
+  /// Words in [font], once it's here. False if it can't be fetched.
+  Future<bool> useFont(String font) async {
+    if (!await fetchFont(font)) return false;
+    if (chosenThings.any((thing) => thing is Words && thing.style.bold)) {
+      await fetchFont(font, bold: true);
+    }
+    drawnAgain++;
+    if (!ownFonts.contains(font)) {
+      recentFonts
+        ..remove(font)
+        ..insert(0, font);
+    }
+    styleWords((style) => style.copyWith(font: font));
+    return true;
+  }
+
+  /// What was picked from all there is, the last one first: at hand in the drawer.
+  final List<String> recentFonts = [];
+  final List<String> recentRolls = [];
+  final List<String> recentStickers = [];
+  final List<FrameForm> recentForms = [];
+
   Future<void> load() async {
     ready = false;
     final leaf = await shelf.read(shelf.page);
@@ -63,9 +104,7 @@ class CanvasEditor extends ChangeNotifier {
     _lastInk = null;
     message = null;
     ready = true;
-    for (final thing in things) {
-      if (thing is Sticker) picture(thing.picture);
-    }
+    unawaited(_fetchFonts());
     if (_space != null) fit();
     notifyListeners();
   }
@@ -73,7 +112,10 @@ class CanvasEditor extends ChangeNotifier {
   Timer? _saving;
   void _later() {
     _saving?.cancel();
-    _saving = Timer(const Duration(milliseconds: 500), save);
+    _saving = Timer(const Duration(milliseconds: 1500), () {
+      // Not under a moving finger.
+      busy ? _later() : unawaited(save());
+    });
   }
 
   Future<void> save() async {
@@ -110,31 +152,45 @@ class CanvasEditor extends ChangeNotifier {
     await open(shelf.book, fresh);
   }
 
+  Color get _lines => paper.isDark ? const Color(0xFFE9DDCB) : const Color(0xFF6B5443);
+
   /// [skeleton] on [count] pages: this one if it's empty, and new ones.
-  Future<void> layOut(Skeleton skeleton, {int count = 1}) async {
+  Future<void> layOut(Skeleton skeleton, {int count = 1}) =>
+      _layOut(skeleton.label, () => skeleton.build(book.page, _lines), count);
+
+  Future<void> layOutOwn(Layout layout, {int count = 1}) =>
+      _layOut(layout.name, () => layout.on(book.page), count);
+
+  /// This page as a layout to use again.
+  Future<void> keepLayout(String name) async {
+    await shelf.keepLayout(Layout(id: freshId(), name: name, size: book.page, things: things));
+    message = say('Kerangka “$name” tersimpan.', 'Layout “$name” saved.');
+    notifyListeners();
+  }
+
+  Future<void> _layOut(String label, List<Thing> Function() build, int count) async {
     final fresh = things.isEmpty ? count - 1 : count;
     if (fresh > 0 && !room(fresh)) {
       onPagesFull?.call();
       return;
     }
-    final ink = paper.isDark ? const Color(0xFFE9DDCB) : const Color(0xFF6B5443);
     final here = things.isEmpty;
     if (here) {
       _remember();
-      things = skeleton.build(book.page, ink);
+      things = build();
     }
     await save();
     if (fresh > 0) {
       final ids = await shelf.insert([
-        for (var i = 0; i < fresh; i++) Leaf(paper: paper, things: skeleton.build(book.page, ink)),
+        for (var i = 0; i < fresh; i++) Leaf(paper: paper, things: build()),
       ]);
       if (!here) await open(shelf.book, ids.first);
     }
-    message = skeleton == Skeleton.empty
+    message = things.isEmpty
         ? say('Halaman kosong siap dipakai.', 'An empty page, ready to use.')
         : say(
-            '${skeleton.label} terpasang dan terkunci. Tinggal diisi.',
-            '${skeleton.label} laid out and locked. Fill it in any time.',
+            '$label terpasang dan terkunci. Tinggal diisi.',
+            '$label laid out and locked. Fill it in any time.',
           );
     notifyListeners();
   }
@@ -226,6 +282,7 @@ class CanvasEditor extends ChangeNotifier {
   double scale = 1;
   Offset origin = Offset.zero;
   double _fitScale = 1;
+  double get fitScale => _fitScale;
   Offset _fitOrigin = Offset.zero;
   bool get zoomed => (scale / _fitScale - 1).abs() > 0.01 || (origin - _fitOrigin).distance > 2;
 
@@ -303,6 +360,11 @@ class CanvasEditor extends ChangeNotifier {
     change();
     message = null;
     if (!keepChoice) chosen = {};
+    notifyListeners();
+  }
+
+  void tell(String text) {
+    message = text;
     notifyListeners();
   }
 
@@ -481,13 +543,7 @@ class CanvasEditor extends ChangeNotifier {
   );
 
   void addFrame(FrameForm form) => _add(
-    Frame(
-      id: freshId(),
-      form: form,
-      pose: Pose(_middle),
-      size: form == FrameForm.cloud ? const Size(48, 32) : const Size(40, 38),
-      filled: frameColor,
-    ),
+    Frame(id: freshId(), form: form, pose: Pose(_middle), size: form.size, filled: frameColor),
   );
 
   /// The colour for what's chosen, or for what comes next.
@@ -690,6 +746,9 @@ class CanvasEditor extends ChangeNotifier {
   /// A stylus was used: from then on fingers only move the page.
   bool _stylus = false;
 
+  /// Two fingers are moving the page itself.
+  bool get zooming => _pinch != null && !_pinchesThings;
+
   bool get busy => _doing != _Doing.nothing || _pinch != null;
 
   /// Things that are drawn above the page while they're moved.
@@ -809,6 +868,12 @@ class CanvasEditor extends ChangeNotifier {
   };
 
   void move(int id, Offset at, double pressure) {
+    final before = (message, lifting, busy, zoomed, chosen);
+    _move(id, at, pressure);
+    before == (message, lifting, busy, zoomed, chosen) ? hand.value++ : notifyListeners();
+  }
+
+  void _move(int id, Offset at, double pressure) {
     if (!_fingers.containsKey(id)) return;
     _fingers[id] = at;
     if ((at - _began[id]!).distance > 14) _tapping = false;
@@ -849,7 +914,6 @@ class CanvasEditor extends ChangeNotifier {
       case _Doing.waiting || _Doing.nothing:
         return;
     }
-    notifyListeners();
   }
 
   /// The finger is on its way: to do what?
@@ -1213,7 +1277,6 @@ class CanvasEditor extends ChangeNotifier {
     } else {
       _zoom((x + y) / 2, _pinchAt, _pinchScale * (y - x).distance / math.max(1, (b - a).distance));
     }
-    notifyListeners();
   }
 
   void _zoom(Offset at, Offset point, double size) {
@@ -1231,6 +1294,7 @@ class CanvasEditor extends ChangeNotifier {
   void dispose() {
     _hold?.cancel();
     if (_saving != null) unawaited(save());
+    hand.dispose();
     super.dispose();
   }
 }

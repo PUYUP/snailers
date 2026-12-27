@@ -1,5 +1,7 @@
-import 'package:flutter/foundation.dart' show listEquals, setEquals;
-import 'package:material_ui/material_ui.dart';
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart' show listEquals;
+import 'package:material_ui/material_ui.dart' hide Ink;
 
 import 'editor.dart';
 import 'paint.dart';
@@ -60,59 +62,172 @@ void paintPaper(Canvas canvas, Size page, Paper paper) {
     ..restore();
 }
 
-/// The page and all that lies still on it.
+/// The page and all that lies still on it. It's painted once and kept as a picture, so that a
+/// moving finger only costs what moves.
 class PagePainter extends CustomPainter {
-  PagePainter(CanvasEditor editor)
-    : things = editor.things,
-      paper = editor.paper,
-      book = editor.book,
-      scale = editor.scale,
-      origin = editor.origin,
-      pictures = editor.picture,
-      age = drawnAgain,
-      lifted = editor.lifting ? editor.chosen : const {};
+  PagePainter(this.editor, this.density) : super(repaint: Listenable.merge([editor, editor.hand]));
 
-  final List<Thing> things;
-  final Paper paper;
-  final BookSize book;
-  final double scale;
-  final Offset origin;
-  final Pictures pictures;
-  final int age;
-  final Set<String> lifted;
+  final CanvasEditor editor;
+
+  /// Dots of the screen to a point.
+  final double density;
+
+  static final _kept = Expando<PagePicture>();
+
+  /// The pictures kept can be lost while the app is away.
+  static void forget(CanvasEditor editor) => _kept[editor] = null;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas
-      ..clipRect(Offset.zero & size)
-      ..translate(origin.dx, origin.dy)
-      ..scale(scale);
-    paintPaper(canvas, book.page, paper);
-    canvas.clipRRect(RRect.fromRectAndRadius(Offset.zero & book.page, const Radius.circular(2.5)));
-    for (final thing in things) {
-      if (!lifted.contains(thing.id)) paintThing(canvas, thing, pictures);
-    }
+    if (!editor.ready) return;
+    canvas.clipRect(Offset.zero & size);
+    (_kept[editor] ??= PagePicture()).paint(canvas, size, editor, density);
   }
 
   @override
-  bool shouldRepaint(PagePainter old) =>
-      old.age != age ||
-      old.scale != scale ||
-      old.origin != origin ||
-      old.book != book ||
-      !identical(old.paper, paper) ||
-      !setEquals(old.lifted, lifted) ||
-      (lifted.isEmpty
-          ? !identical(old.things, things)
-          : !listEquals(
-              [...old.things.where((thing) => !lifted.contains(thing.id))],
-              [...things.where((thing) => !lifted.contains(thing.id))],
-            ));
+  bool shouldRepaint(PagePainter old) => old.editor != editor || old.density != density;
+}
+
+/// The page as a picture: all of it as large as it fits on the screen, and when it's looked at
+/// from nearby, also just what's seen, sharp.
+class PagePicture {
+  final _whole = _Layer();
+  final _near = _Layer();
+
+  // Around the page, for its shadow.
+  static const _around = 8.0;
+
+  void paint(Canvas canvas, Size size, CanvasEditor editor, double density) {
+    final lifted = editor.lifting ? editor.chosen : const <String>{};
+    final things = lifted.isEmpty
+        ? editor.things
+        : [...editor.things.where((thing) => !lifted.contains(thing.id))];
+    final page = editor.book.page;
+    Offset snapped(Offset at) =>
+        Offset((at.dx * density).round() / density, (at.dy * density).round() / density);
+
+    if (editor.scale > editor.fitScale * 1.02 && !editor.zooming) {
+      _near.show(
+        things,
+        editor,
+        dots: size * density,
+        scale: editor.scale * density,
+        origin: editor.origin * density,
+      );
+      _near.draw(canvas, Offset.zero & size, sharp: true);
+      return;
+    }
+    final fine = editor.fitScale * density;
+    _whole.show(
+      things,
+      editor,
+      dots: Size(page.width + _around * 2, page.height + _around * 2) * fine,
+      scale: fine,
+      origin: const Offset(_around, _around) * fine,
+    );
+    final still = (editor.scale - editor.fitScale).abs() < 0.0001;
+    final at = editor.origin - const Offset(_around, _around) * editor.scale;
+    final part = editor.scale * density;
+    _whole.draw(
+      canvas,
+      (still ? snapped(at) : at) & (_whole.size / fine * part / density),
+      sharp: still,
+    );
+  }
+}
+
+class _Layer {
+  ui.Image? _image;
+  List<Thing> _things = const [];
+  Object? _view;
+
+  Size get size => Size(_image!.width.toDouble(), _image!.height.toDouble());
+
+  void draw(Canvas canvas, Rect rect, {required bool sharp}) => canvas.drawImageRect(
+    _image!,
+    Offset.zero & size,
+    rect,
+    Paint()..filterQuality = sharp ? FilterQuality.none : FilterQuality.medium,
+  );
+
+  void show(
+    List<Thing> things,
+    CanvasEditor editor, {
+    required Size dots,
+    required double scale,
+    required Offset origin,
+  }) {
+    final view = (dots, scale, origin, editor.book, editor.paper, drawnAgain);
+    final same = view == _view && _image != null;
+    if (same && listEquals(things, _things)) return;
+
+    void onPage(Canvas canvas, void Function() draw) {
+      canvas
+        ..save()
+        ..translate(origin.dx, origin.dy)
+        ..scale(scale);
+      draw();
+      canvas.restore();
+    }
+
+    final page = editor.book.page;
+    final sheet = RRect.fromRectAndRadius(Offset.zero & page, const Radius.circular(2.5));
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    final added = same ? _added(things) : null;
+    if (added != null) {
+      // Only something new on top: the rest is there already.
+      canvas.drawImage(_image!, Offset.zero, Paint());
+      onPage(canvas, () {
+        canvas.clipRRect(sheet);
+        added(canvas, editor.picture);
+      });
+    } else {
+      onPage(canvas, () {
+        paintPaper(canvas, page, editor.paper);
+        canvas.clipRRect(sheet);
+        for (final thing in things) {
+          paintThing(canvas, thing, editor.picture);
+        }
+      });
+    }
+    final picture = recorder.endRecording();
+    final old = _image;
+    _image = picture.toImageSync(dots.width.ceil(), dots.height.ceil());
+    picture.dispose();
+    old?.dispose();
+    _things = things;
+    _view = view;
+  }
+
+  /// How to paint what [things] has more than what's there, if all of that is still the same.
+  void Function(Canvas canvas, Pictures pictures)? _added(List<Thing> things) {
+    final before = _things.length;
+    if (things.length < before || things.isEmpty) return null;
+    for (var i = 0; i < before - 1; i++) {
+      if (!identical(things[i], _things[i])) return null;
+    }
+    if (before == 0 || identical(things[before - 1], _things[before - 1])) {
+      return (canvas, pictures) {
+        for (final thing in things.skip(before)) {
+          paintThing(canvas, thing, pictures);
+        }
+      };
+    }
+    // One more line of the same word.
+    if (things.length == before) {
+      if ((_things.last, things.last) case (final Ink old, final Ink now)
+          when old.id == now.id && now.strokes.length == old.strokes.length + 1 && now.isDrawn) {
+        return (canvas, _) => paintStroke(canvas, now.onPage.last);
+      }
+    }
+    return null;
+  }
 }
 
 /// What moves: things held up, tape being pulled, a line being drawn, what's chosen.
 class HandPainter extends CustomPainter {
-  HandPainter(this.editor) : super(repaint: editor);
+  HandPainter(this.editor) : super(repaint: Listenable.merge([editor, editor.hand]));
 
   final CanvasEditor editor;
 
@@ -146,7 +261,7 @@ class HandPainter extends CustomPainter {
       );
     }
     canvas.restore();
-    if (editor.pulled case final tape?) paintPulled(canvas, tape);
+    if (editor.pulled case final tape?) paintPulled(canvas, tape, editor.picture);
     canvas.restore();
 
     if (editor.pulled case final tape?) _measure(canvas, size, tape);

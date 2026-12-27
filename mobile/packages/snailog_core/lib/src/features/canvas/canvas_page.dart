@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,16 +13,20 @@ import '../../routing/router.dart' show Routes;
 import '../../ui/packs/motif.dart';
 import '../../ui/packs/pack.dart' show PackTape;
 import '../collection/presentation/collection_widgets.dart' show pickItemPhoto;
+import '../pro/pro_badge.dart';
 import '../pro/pro_status.dart';
 import 'canvas_words.dart';
 import 'cut_page.dart';
 import 'editor.dart';
+import 'fonts.dart';
 import 'page_painter.dart';
 import 'paint.dart';
 import 'rolls.dart';
 import 'shelf.dart';
 import 'skeletons.dart';
 import 'things.dart';
+
+part 'canvas_drawers.dart';
 
 const _colors = [
   Color(0xFF2B211B),
@@ -77,7 +82,16 @@ class _CanvasPageState extends ConsumerState<CanvasPage> {
   void initState() {
     super.initState();
     unawaited(_open());
-    _lifecycle = AppLifecycleListener(onPause: () => unawaited(_editor?.save()));
+    _lifecycle = AppLifecycleListener(
+      onPause: () => unawaited(_editor?.save()),
+      onResume: () {
+        if (_editor case final editor?) {
+          PagePainter.forget(editor);
+          editor.hand.value++;
+        }
+      },
+    );
+    if (AppConfig.canvasAsFree) SchedulerBinding.instance.addTimingsCallback(_timed);
   }
 
   /// The try-out can be built to feel what's free, while PRO isn't on sale yet.
@@ -96,8 +110,27 @@ class _CanvasPageState extends ConsumerState<CanvasPage> {
     setState(() => _editor = editor);
   }
 
+  /// While it's tried out: how long pictures take, for `adb logcat`.
+  final List<FrameTiming> _timings = [];
+  void _timed(List<FrameTiming> timings) {
+    _timings.addAll(timings);
+    if (_timings.length < 120) return;
+    String told(Duration Function(FrameTiming one) of) {
+      final all = [for (final one in _timings) of(one).inMicroseconds / 1000]..sort();
+      return '${all[all.length ~/ 2].toStringAsFixed(1)}/'
+          '${all[all.length * 9 ~/ 10].toStringAsFixed(1)}/${all.last.toStringAsFixed(1)}';
+    }
+
+    debugPrint(
+      'canvas ms (half/90%/most) build ${told((one) => one.buildDuration)} '
+      'raster ${told((one) => one.rasterDuration)} things ${_editor?.things.length}',
+    );
+    _timings.clear();
+  }
+
   @override
   void dispose() {
+    if (AppConfig.canvasAsFree) SchedulerBinding.instance.removeTimingsCallback(_timed);
     _lifecycle.dispose();
     unawaited(_editor?.save());
     _editor?.dispose();
@@ -135,27 +168,154 @@ class _CanvasPageState extends ConsumerState<CanvasPage> {
     ),
   );
 
-  Future<void> _pagesFull() => _ask(
-    title: say('20 halaman gratis sudah terpakai', 'All 20 free pages are used'),
-    text: say(
+  Future<void> _pagesFull() => _needsPro(
+    say('20 halaman gratis sudah terpakai', 'All 20 free pages are used'),
+    say(
       'Dengan PRO, jurnalmu tanpa batas halaman. Halaman yang sudah ada tetap milikmu.',
       'With PRO your journals have no end. The pages you have stay yours.',
     ),
   );
 
-  Future<void> _ask({required String title, required String text}) => showDialog<void>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(title),
-      content: Text(text),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(say('Mengerti', 'All right')),
-        ),
-      ],
+  Future<void> _needsPro(String title, String text) => _sheet(
+    (context) => _ProSheet(
+      title: title,
+      text: text,
+      onPro: () {
+        Navigator.pop(context);
+        unawaited(this.context.push(Routes.pro));
+      },
     ),
   );
+
+  Future<void> _makeWashi([OwnWashi? old]) async {
+    final editor = _editor!;
+    if (old == null && !editor.pro && editor.shelf.washi.length >= CanvasLimits.freeWashi) {
+      return _needsPro(
+        say('2 washi buatanmu sudah jadi', 'You made your 2 washi'),
+        say(
+          'Dengan PRO, kamu bisa membuat washi sebanyak yang kamu mau. '
+              'Tahan washi buatanmu untuk mengubahnya.',
+          'With PRO you can make as many as you like. Hold one of yours to change it.',
+        ),
+      );
+    }
+    final id = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (_) => _WashiMaker(editor, old: old)),
+    );
+    if (id != null && mounted) editor.use(() => editor.roll = id);
+  }
+
+  Future<void> _keepLayout() async {
+    final editor = _editor!;
+    if (!editor.pro) {
+      return _needsPro(
+        say('Kerangka buatanmu sendiri', 'Layouts of your own'),
+        say(
+          'Dengan PRO, halaman yang kamu susun bisa disimpan jadi kerangka dan dipakai berkali-kali.',
+          'With PRO a page you set out can be saved as a layout, to use again and again.',
+        ),
+      );
+    }
+    if (editor.things.isEmpty) {
+      editor
+        ..use(() => editor.tool = Tool.frames)
+        ..use(() => editor.boxing = true)
+        ..tell(
+          say(
+            'Gambar kotaknya dulu di sini, lalu simpan sebagai kerangka.',
+            'Draw the boxes here first, then save them as a layout.',
+          ),
+        );
+      return;
+    }
+    final typed = TextEditingController();
+    final name = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(say('Nama kerangka', 'Name of the layout')),
+        content: TextField(
+          controller: typed,
+          autofocus: true,
+          maxLength: 20,
+          textCapitalization: TextCapitalization.sentences,
+          onSubmitted: (text) => Navigator.pop(context, text),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(say('Batal', 'Cancel'))),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, typed.text),
+            child: Text(say('Simpan', 'Save')),
+          ),
+        ],
+      ),
+    );
+    if (name == null || !mounted) return;
+    await editor.keepLayout(name.trim().isEmpty ? say('Kerangkaku', 'My layout') : name.trim());
+  }
+
+  void _more() {
+    final editor = _editor!;
+    unawaited(switch (editor.tool) {
+      Tool.washi => _sheet(
+        (_) => _allRolls(
+          editor,
+          onRoll: (id) {
+            if (editor.left(id) < 5) {
+              unawaited(_rollEmpty(id));
+              return;
+            }
+            editor.use(() {
+              _picked(editor.recentRolls, id);
+              editor.roll = id;
+            });
+          },
+        ),
+      ),
+      Tool.stickers => _sheet(
+        (context) => _allStickers(
+          editor,
+          onSticker: (id) {
+            Navigator.pop(context);
+            _picked(editor.recentStickers, id);
+            editor.addSticker(id, _ratioOf(editor, id));
+          },
+        ),
+      ),
+      Tool.frames => _sheet(
+        (context) => _AllSheet(
+          title: say('Semua bentuk', 'All shapes'),
+          groups: [
+            (
+              '',
+              [
+                for (final form in FrameForm.values)
+                  _FormPick(
+                    form,
+                    color: editor.frameColor,
+                    onTap: () {
+                      Navigator.pop(context);
+                      _picked(editor.recentForms, form);
+                      editor
+                        ..boxing = false
+                        ..addFrame(form);
+                    },
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+      Tool.words => _sheet((_) {
+        final text = _wordsOf(editor)?.text.trim().split('\n').first ?? '';
+        return _FontSheet(
+          editor,
+          sample: text.isEmpty ? say('Minggu pagi, hujan', 'Sunday morning, rain') : text,
+        );
+      }),
+      Tool.pens => Future<void>.value(),
+    });
+  }
 
   Future<void> _fromPhoto() async {
     final file = await pickItemPhoto(context);
@@ -222,7 +382,7 @@ class _CanvasPageState extends ConsumerState<CanvasPage> {
                 child: _TopBar(
                   editor: editor,
                   onBooks: () => _sheet((_) => _BooksSheet(editor)),
-                  onPaper: () => _sheet((_) => _PaperSheet(editor)),
+                  onPaper: () => _sheet((_) => _PaperSheet(editor, onKeep: _keepLayout)),
                 ),
               ),
               Positioned(
@@ -251,6 +411,8 @@ class _CanvasPageState extends ConsumerState<CanvasPage> {
                       onSettings: () => setState(() => _settings = !_settings),
                       onPhoto: _fromPhoto,
                       onRollEmpty: _rollEmpty,
+                      onMore: _more,
+                      onMake: _makeWashi,
                     ),
                   ],
                 ),
@@ -366,6 +528,7 @@ class _Pill extends StatelessWidget {
     this.on = false,
     this.spoken,
     this.field = false,
+    this.face,
   });
 
   final String? label;
@@ -375,6 +538,9 @@ class _Pill extends StatelessWidget {
 
   /// On the panel, which is as light as the pill would be.
   final bool field;
+
+  /// The font to show the label in.
+  final TextStyle? face;
   final VoidCallback? onTap;
 
   @override
@@ -410,7 +576,10 @@ class _Pill extends StatelessWidget {
                   Text(
                     label,
                     maxLines: 1,
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: ink),
+                    style: (face ?? const TextStyle(fontWeight: FontWeight.w700)).copyWith(
+                      fontSize: face == null ? 15 : 17,
+                      color: ink,
+                    ),
                   ),
               ],
             ),
@@ -465,7 +634,11 @@ class _Stage extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     if (editor.ready)
-                      RepaintBoundary(child: CustomPaint(painter: PagePainter(editor))),
+                      RepaintBoundary(
+                        child: CustomPaint(
+                          painter: PagePainter(editor, MediaQuery.devicePixelRatioOf(context)),
+                        ),
+                      ),
                     RepaintBoundary(child: CustomPaint(painter: HandPainter(editor))),
                   ],
                 ),
@@ -674,6 +847,8 @@ class _Dock extends StatelessWidget {
     required this.onSettings,
     required this.onPhoto,
     required this.onRollEmpty,
+    required this.onMore,
+    required this.onMake,
   });
 
   static const height = 144.0;
@@ -683,6 +858,8 @@ class _Dock extends StatelessWidget {
   final VoidCallback onSettings;
   final VoidCallback onPhoto;
   final ValueChanged<String> onRollEmpty;
+  final VoidCallback onMore;
+  final void Function([OwnWashi? old]) onMake;
 
   @override
   Widget build(BuildContext context) {
@@ -723,11 +900,16 @@ class _Dock extends StatelessWidget {
                           const SizedBox(width: 4),
                           Expanded(
                             child: switch (editor.tool) {
-                              Tool.washi => _WashiTray(editor, onRollEmpty: onRollEmpty),
-                              Tool.stickers => _StickerTray(editor),
-                              Tool.frames => _FrameTray(editor),
+                              Tool.washi => _WashiTray(
+                                editor,
+                                onRollEmpty: onRollEmpty,
+                                onMore: onMore,
+                                onMake: onMake,
+                              ),
+                              Tool.stickers => _StickerTray(editor, onMore: onMore),
+                              Tool.frames => _FrameTray(editor, onMore: onMore),
                               Tool.pens => _PenTray(editor),
-                              Tool.words => _WordTray(editor),
+                              Tool.words => _WordTray(editor, onMore: onMore),
                             },
                           ),
                         ],
@@ -933,12 +1115,14 @@ class _Pick extends StatelessWidget {
     this.on = false,
     this.spoken,
     this.ink,
+    this.onLongPress,
   });
 
   final Widget child;
   final String label;
   final String? spoken;
   final Color? ink;
+  final VoidCallback? onLongPress;
   final bool on;
   final VoidCallback onTap;
 
@@ -960,6 +1144,7 @@ class _Pick extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
+          onLongPress: onLongPress,
           child: SizedBox(
             width: 66,
             height: 74,
@@ -1019,53 +1204,92 @@ Widget _row(List<Widget> children, {double height = 50, double inset = 12}) => S
 const _nearlyOut = Color(0xFFB4481E);
 
 class _WashiTray extends StatelessWidget {
-  const _WashiTray(this.editor, {required this.onRollEmpty});
+  const _WashiTray(
+    this.editor, {
+    required this.onRollEmpty,
+    required this.onMore,
+    required this.onMake,
+  });
 
   final CanvasEditor editor;
   final ValueChanged<String> onRollEmpty;
+  final VoidCallback onMore;
+  final void Function([OwnWashi? old]) onMake;
 
   @override
-  Widget build(BuildContext context) => ListView.builder(
-    scrollDirection: Axis.horizontal,
-    padding: const EdgeInsets.fromLTRB(6, 6, 10, 6),
-    itemCount: allRolls.length,
-    itemExtent: 70,
-    itemBuilder: (context, index) {
-      final roll = allRolls[index];
-      final left = editor.left(roll.id);
-      return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 2),
-        child: _RollPick(
-          roll,
-          left: left,
-          on: roll.id == editor.roll,
-          onTap: () => left < 5 ? onRollEmpty(roll.id) : editor.use(() => editor.roll = roll.id),
+  Widget build(BuildContext context) {
+    final names = {
+      for (final own in editor.shelf.washi) own.id: say('Buatanmu', 'Your own'),
+      for (final roll in allRolls) roll.id: roll.name,
+    };
+    final rolls = _front([...names.keys], editor.recentRolls);
+    return ListView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(4, 6, 10, 6),
+      children: [
+        _Pick(
+          label: say('Buat', 'Make'),
+          spoken: say('Washi sendiri', 'Your own washi'),
+          onTap: onMake,
+          child: const _Make(Icons.add_rounded),
         ),
-      );
-    },
-  );
+        for (final id in rolls)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: _RollPick(
+              editor,
+              id,
+              name: names[id]!,
+              left: editor.left(id),
+              on: id == editor.roll,
+              onTap: () =>
+                  editor.left(id) < 5 ? onRollEmpty(id) : editor.use(() => editor.roll = id),
+              onLongPress: ownWashi[id] == null ? null : () => onMake(ownWashi[id]),
+            ),
+          ),
+        _More(onTap: onMore),
+      ],
+    );
+  }
 }
 
 class _RollPick extends StatelessWidget {
-  const _RollPick(this.roll, {required this.left, required this.onTap, this.on = false});
+  const _RollPick(
+    this.editor,
+    this.roll, {
+    required this.name,
+    required this.left,
+    required this.onTap,
+    this.onLongPress,
+    this.on = false,
+  });
 
-  final Roll roll;
+  final CanvasEditor editor;
+  final String roll;
+  final String name;
   final double left;
   final bool on;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) => _Pick(
     label: _much(left),
-    spoken: roll.name,
+    spoken: name,
     on: on,
     ink: left < CanvasLimits.nearlyOut && Theme.of(context).brightness == Brightness.light
         ? _nearlyOut
         : null,
     onTap: onTap,
+    onLongPress: onLongPress,
     child: CustomPaint(
       size: const Size(48, 48),
-      painter: _RollPainter(roll.id, (left / CanvasLimits.freeRoll).clamp(0, 1)),
+      painter: _RollPainter(
+        roll,
+        (left / CanvasLimits.freeRoll).clamp(0, 1),
+        pictures: editor.picture,
+        age: drawnAgain,
+      ),
     ),
   );
 }
@@ -1091,7 +1315,10 @@ List<Widget> _washiSettings(CanvasEditor editor) => [
 
 /// A roll of washi standing up, seen a little from above; the less is left, the thinner.
 class _RollPainter extends CustomPainter {
-  const _RollPainter(this.roll, this.left);
+  const _RollPainter(this.roll, this.left, {this.pictures, this.age = 0});
+
+  final Pictures? pictures;
+  final int age;
 
   final String roll;
   final double left;
@@ -1126,6 +1353,24 @@ class _RollPainter extends CustomPainter {
       tape.motif.paint(canvas, tape.ink);
       canvas.restore();
     }
+    if (ownWashi[roll] case final own? when left > 0 && own.pictures.isNotEmpty) {
+      for (var i = 0; i < 3; i++) {
+        final picture = pictures?.call(own.pictures[i % own.pictures.length]);
+        if (picture == null) continue;
+        final (w, h) = (picture.width.toDouble(), picture.height.toDouble());
+        final fit = 15 / math.max(w, h);
+        canvas.drawImageRect(
+          picture,
+          Rect.fromLTWH(0, 0, w, h),
+          Rect.fromCenter(
+            center: Offset((i - 1) * 16, i == 1 ? 11 : 8),
+            width: w * fit,
+            height: h * fit,
+          ),
+          Paint()..filterQuality = FilterQuality.medium,
+        );
+      }
+    }
     canvas
       ..drawRect(
         const Rect.fromLTRB(-24, -20, 24, 26),
@@ -1147,45 +1392,40 @@ class _RollPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RollPainter old) => old.roll != roll || old.left != left;
+  bool shouldRepaint(_RollPainter old) => old.roll != roll || old.left != left || old.age != age;
 }
 
 class _StickerTray extends StatelessWidget {
-  const _StickerTray(this.editor);
+  const _StickerTray(this.editor, {required this.onMore});
 
   final CanvasEditor editor;
+  final VoidCallback onMore;
 
   @override
   Widget build(BuildContext context) {
-    final cut = editor.shelf.stickers.reversed.toList();
-    final own = motifStickers.keys.toList();
-    return ListView.builder(
+    final cut = {for (final one in editor.shelf.stickers.reversed) one.id: one};
+    final all = _front([...cut.keys, ...allStickers], editor.recentStickers);
+    return ListView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(6, 8, 10, 8),
-      itemExtent: 66,
-      itemCount: cut.length + own.length,
-      itemBuilder: (context, index) {
-        final mine = index < cut.length ? cut[index] : null;
-        final id = mine?.id ?? own[index - cut.length];
-        return Semantics(
-          button: true,
-          label: say('Stiker', 'Sticker'),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(16),
-            onTap: () => editor.addSticker(id, mine?.ratio ?? 1),
-            onLongPress: mine == null
-                ? null
-                : () async {
-                    await editor.shelf.dropSticker(mine);
-                    editor.use(() {});
-                  },
-            child: Padding(
-              padding: const EdgeInsets.all(5),
-              child: RawImage(image: editor.picture(id), filterQuality: FilterQuality.medium),
+      padding: const EdgeInsets.fromLTRB(4, 6, 10, 6),
+      children: [
+        for (final id in all)
+          SizedBox(
+            width: 66,
+            child: _StickerPick(
+              editor,
+              id,
+              onTap: () => editor.addSticker(id, _ratioOf(editor, id)),
+              onLongPress: cut[id] == null
+                  ? null
+                  : () async {
+                      await editor.shelf.dropSticker(cut[id]!);
+                      editor.use(() {});
+                    },
             ),
           ),
-        );
-      },
+        _More(onTap: onMore),
+      ],
     );
   }
 }
@@ -1230,9 +1470,10 @@ class _ColorRow extends StatelessWidget {
 }
 
 class _FrameTray extends StatelessWidget {
-  const _FrameTray(this.editor);
+  const _FrameTray(this.editor, {required this.onMore});
 
   final CanvasEditor editor;
+  final VoidCallback onMore;
 
   @override
   Widget build(BuildContext context) => ListView(
@@ -1245,25 +1486,15 @@ class _FrameTray extends StatelessWidget {
         onTap: () => editor.use(() => editor.boxing = !editor.boxing),
         child: const _Make(Icons.crop_din_rounded),
       ),
-      for (final form in FrameForm.values)
-        _Pick(
-          label: switch (form) {
-            FrameForm.box => say('Kotak', 'Box'),
-            FrameForm.circle => say('Bulat', 'Circle'),
-            FrameForm.heart => say('Hati', 'Heart'),
-            FrameForm.star => say('Bintang', 'Star'),
-            FrameForm.cloud => say('Awan', 'Cloud'),
-          },
-          onTap: () {
-            editor
-              ..boxing = false
-              ..addFrame(form);
-          },
-          child: CustomPaint(
-            size: form == FrameForm.cloud ? const Size(42, 30) : const Size(38, 36),
-            painter: _FormPainter(form, editor.frameColor),
-          ),
+      for (final form in _front(FrameForm.values, editor.recentForms))
+        _FormPick(
+          form,
+          color: editor.frameColor,
+          onTap: () => editor
+            ..boxing = false
+            ..addFrame(form),
         ),
+      _More(onTap: onMore),
     ],
   );
 }
@@ -1480,9 +1711,10 @@ Words? _wordsOf(CanvasEditor editor) => switch (editor.single) {
 };
 
 class _WordTray extends StatelessWidget {
-  const _WordTray(this.editor);
+  const _WordTray(this.editor, {required this.onMore});
 
   final CanvasEditor editor;
+  final VoidCallback onMore;
 
   @override
   Widget build(BuildContext context) {
@@ -1495,17 +1727,19 @@ class _WordTray extends StatelessWidget {
         on: true,
         onTap: () => words == null ? editor.beginWords(null) : editor.editWords(words),
       ),
-      for (final font in wordFonts)
-        Semantics(
-          button: true,
-          selected: style.font == font,
-          label: font,
-          child: _Pill(
-            label: font == 'Caveat' ? say('Tulisan tangan', 'Handwritten') : say('Rapi', 'Neat'),
-            on: style.font == font,
-            field: true,
-            onTap: () => editor.styleWords((style) => style.copyWith(font: font)),
-          ),
+      _Pill(
+        icon: Icons.font_download_outlined,
+        label: say('Pilih font', 'All fonts'),
+        field: true,
+        onTap: onMore,
+      ),
+      for (final font in {...editor.recentFonts.take(5), style.font, ...ownFonts})
+        _Pill(
+          label: fontLabel(font),
+          on: style.font == font,
+          field: true,
+          face: fontIsHere(font) ? fontStyle(font, bold: true) : null,
+          onTap: () => unawaited(editor.useFont(font)),
         ),
     ]);
   }
@@ -1632,7 +1866,7 @@ class _RollFinished extends StatelessWidget {
     final others = [
       for (final one in allRolls)
         if (editor.left(one.id) >= 5) one,
-    ];
+    ].take(12);
     return ListView(
       shrinkWrap: true,
       padding: const EdgeInsets.only(bottom: 24),
@@ -1670,10 +1904,15 @@ class _RollFinished extends StatelessWidget {
         _row(height: 82, [
           for (final one in others)
             _RollPick(
-              one,
+              editor,
+              one.id,
+              name: one.name,
               left: editor.left(one.id),
               onTap: () {
-                editor.use(() => editor.roll = one.id);
+                editor.use(() {
+                  _picked(editor.recentRolls, one.id);
+                  editor.roll = one.id;
+                });
                 Navigator.pop(context);
               },
             ),
@@ -1764,9 +2003,10 @@ class _LastScrapPainter extends CustomPainter {
 
 /// The paper of this page, and pages laid out ahead.
 class _PaperSheet extends StatefulWidget {
-  const _PaperSheet(this.editor);
+  const _PaperSheet(this.editor, {required this.onKeep});
 
   final CanvasEditor editor;
+  final VoidCallback onKeep;
 
   @override
   State<_PaperSheet> createState() => _PaperSheetState();
@@ -1774,6 +2014,33 @@ class _PaperSheet extends StatefulWidget {
 
 class _PaperSheetState extends State<_PaperSheet> {
   int _count = 1;
+  final Map<String, Leaf> _own = {};
+
+  Future<void> _drop(Layout layout) async {
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(say('Hapus “${layout.name}”?', 'Delete “${layout.name}”?')),
+        content: Text(
+          say('Halaman yang sudah memakainya tetap ada.', 'Pages made with it stay as they are.'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(say('Batal', 'Cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(say('Hapus', 'Delete')),
+          ),
+        ],
+      ),
+    );
+    if (sure != true) return;
+    await widget.editor.shelf.dropLayout(layout);
+    if (mounted) setState(() {});
+  }
+
   late final _skeletons = {
     for (final skeleton in Skeleton.values)
       skeleton: skeleton.build(
@@ -1822,8 +2089,8 @@ class _PaperSheetState extends State<_PaperSheet> {
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
             child: Text(
               say(
-                'Siapkan kotaknya sekarang, isi kapan saja.',
-                'Set out the boxes now, fill them any time.',
+                'Siapkan kotaknya sekarang, isi kapan saja. “Buat sendiri” menyimpan halaman yang sedang terbuka.',
+                'Set out the boxes now, fill them any time. “Your own” saves the page that’s open.',
               ),
               style: Theme.of(context).textTheme.bodyLarge,
             ),
@@ -1844,6 +2111,42 @@ class _PaperSheetState extends State<_PaperSheet> {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               children: [
+                _Small(
+                  label: say('Buat sendiri', 'Your own'),
+                  onTap: () {
+                    Navigator.pop(context);
+                    widget.onKeep();
+                  },
+                  child: SizedBox(
+                    height: 112,
+                    width: 82,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      spacing: 8,
+                      children: [
+                        const _Make(Icons.bookmark_add_outlined),
+                        if (!editor.pro) const ProBadge(),
+                      ],
+                    ),
+                  ),
+                ),
+                for (final layout in editor.shelf.layouts)
+                  _Small(
+                    label: layout.name,
+                    onTap: () {
+                      Navigator.pop(context);
+                      unawaited(editor.layOutOwn(layout, count: _count));
+                    },
+                    onLongPress: () => _drop(layout),
+                    child: LeafThumb(
+                      leaf: _own[layout.id] ??= Leaf(
+                        paper: editor.paper,
+                        things: layout.on(editor.book.page),
+                      ),
+                      size: editor.book,
+                      pictures: editor.picture,
+                    ),
+                  ),
                 for (final skeleton in Skeleton.values)
                   _Small(
                     label: skeleton.label,
@@ -1860,6 +2163,21 @@ class _PaperSheetState extends State<_PaperSheet> {
               ],
             ),
           ),
+          if (AppConfig.canvasAsFree) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 2),
+              child: Text(say('Mode percobaan', 'Trying out as'), style: _heading(context)),
+            ),
+            _row([
+              for (final (pro, label) in [(false, say('Gratis', 'Free')), (true, 'PRO')])
+                _Pill(
+                  label: label,
+                  on: editor.pro == pro,
+                  field: true,
+                  onTap: () => editor.use(() => editor.pro = pro),
+                ),
+            ]),
+          ],
         ],
       ),
     );

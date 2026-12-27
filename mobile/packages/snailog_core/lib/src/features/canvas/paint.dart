@@ -5,6 +5,7 @@ import 'package:flutter/painting.dart';
 import 'package:perfect_freehand/perfect_freehand.dart';
 
 import '../../ui/packs/motif.dart';
+import 'fonts.dart';
 import 'rolls.dart';
 import 'things.dart';
 
@@ -20,7 +21,7 @@ final _drawnAt = Expando<int>();
 
 void paintThing(Canvas canvas, Thing thing, Pictures pictures) {
   var picture = _drawn[thing];
-  if (picture == null || (thing is Sticker && _drawnAt[thing] != drawnAgain)) {
+  if (picture == null || (_waits(thing) && _drawnAt[thing] != drawnAgain)) {
     final recorder = ui.PictureRecorder();
     _paint(Canvas(recorder), thing, pictures);
     picture = recorder.endRecording();
@@ -30,9 +31,19 @@ void paintThing(Canvas canvas, Thing thing, Pictures pictures) {
   canvas.drawPicture(picture);
 }
 
+/// Whether it can look otherwise later on: when its picture has been read, its font fetched.
+bool _waits(Thing thing) => switch (thing) {
+  Sticker() || Words() => true,
+  Tape(:final roll) => ownWashi.containsKey(roll),
+  _ => false,
+};
+
+/// Lines are the same wherever they're moved to.
+final _inks = Expando<ui.Picture>();
+
 void _paint(Canvas canvas, Thing thing, Pictures pictures) {
   if (thing case final Tape tape) {
-    _paintTape(canvas, tape);
+    paintTape(canvas, tape, pictures);
     return;
   }
   final boxed = thing as Boxed;
@@ -63,9 +74,16 @@ void _paint(Canvas canvas, Thing thing, Pictures pictures) {
           ..drawImageRect(picture, whole, box, Paint()..filterQuality = FilterQuality.medium);
       }
     case Ink():
-      for (final stroke in boxed.strokes) {
-        paintStroke(canvas, stroke);
-      }
+      canvas.drawPicture(
+        _inks[boxed.strokes] ??= () {
+          final recorder = ui.PictureRecorder();
+          final own = Canvas(recorder);
+          for (final stroke in boxed.strokes) {
+            paintStroke(own, stroke);
+          }
+          return recorder.endRecording();
+        }(),
+      );
     case Frame():
       final outline = frameOutline(boxed.form, box, boxed.corner);
       if (boxed.filled case final filled?) canvas.drawPath(outline, Paint()..color = filled);
@@ -121,7 +139,7 @@ Path tapeOutline(Tape tape, {bool onRoll = false}) {
   ], true);
 }
 
-void _paintTape(Canvas canvas, Tape tape, {bool onRoll = false}) {
+void paintTape(Canvas canvas, Tape tape, Pictures pictures, {bool onRoll = false}) {
   if (tape.length < 0.5) return;
   final look = tapeOf(tape.roll);
   final outline = tapeOutline(tape, onRoll: onRoll);
@@ -135,12 +153,15 @@ void _paintTape(Canvas canvas, Tape tape, {bool onRoll = false}) {
     ..save()
     ..clipPath(outline)
     ..drawPath(outline, Paint()..color = look.color.withValues(alpha: 0.93));
-  final rows = tape.width > 20 ? 2 : 1;
-  final box = tape.width / rows * 0.86;
+  final own = ownWashi[tape.roll];
+  final rows = tape.width > 20 && own == null ? 2 : 1;
+  final box = tape.width / rows * (own == null ? 0.86 : own.size);
+  final step = own == null ? box : box + tape.width * own.gap;
   final line = tape.line;
   var (at, done) = (1, 0.0);
   final length = tape.length;
-  for (var goal = box / 2; goal < length + box / 2; goal += box) {
+  var count = 0;
+  for (var goal = step / 2; goal < length + step / 2; goal += step, count++) {
     while (at < line.length - 1 && done + (line[at] - line[at - 1]).distance < goal) {
       done += (line[at] - line[at - 1]).distance;
       at++;
@@ -154,6 +175,11 @@ void _paintTape(Canvas canvas, Tape tape, {bool onRoll = false}) {
       ..save()
       ..translate(spot.dx, spot.dy)
       ..rotate(angle);
+    if (own != null) {
+      _paintOwn(canvas, own, count, box, tape.width, pictures);
+      canvas.restore();
+      continue;
+    }
     for (var row = 0; row < rows; row++) {
       canvas
         ..save()
@@ -171,9 +197,40 @@ void _paintTape(Canvas canvas, Tape tape, {bool onRoll = false}) {
   canvas.restore();
 }
 
+/// The [index]th picture of a washi of one's own, where the canvas is.
+void _paintOwn(
+  Canvas canvas,
+  OwnWashi own,
+  int index,
+  double box,
+  double width,
+  Pictures pictures,
+) {
+  if (own.pictures.isEmpty) return;
+  final picture = pictures(own.pictures[index % own.pictures.length]);
+  if (picture == null) return;
+  final up = index.isEven ? -1 : 1;
+  switch (own.lay) {
+    case Lay.straight:
+      break;
+    case Lay.zigzag:
+      canvas.translate(0, up * width * 0.13);
+    case Lay.tilted:
+      canvas.rotate(up * 0.26);
+  }
+  final (w, h) = (picture.width.toDouble(), picture.height.toDouble());
+  final fit = box / math.max(w, h);
+  canvas.drawImageRect(
+    picture,
+    Rect.fromLTWH(0, 0, w, h),
+    Rect.fromCenter(center: Offset.zero, width: w * fit, height: h * fit),
+    Paint()..filterQuality = FilterQuality.medium,
+  );
+}
+
 /// A strip that's still being pulled, and the roll it comes from.
-void paintPulled(Canvas canvas, Tape tape) {
-  _paintTape(canvas, tape, onRoll: true);
+void paintPulled(Canvas canvas, Tape tape, Pictures pictures) {
+  paintTape(canvas, tape, pictures, onRoll: true);
   final look = tapeOf(tape.roll);
   final end = tape.line.last;
   final size = tape.width * 0.36 + 2;
@@ -230,7 +287,7 @@ void paintStroke(Canvas canvas, Stroke stroke, {bool live = false}) {
           ..strokeWidth = stroke.width,
       );
     case Nib.paint:
-      _paintBrushed(canvas, stroke);
+      _paintBrushed(canvas, stroke, live: live);
     case Nib.fountain:
       canvas.drawPath(_broadNib(stroke), paint);
     case Nib.dashes:
@@ -242,7 +299,7 @@ void paintStroke(Canvas canvas, Stroke stroke, {bool live = false}) {
         }
       }
     case Nib.crayon:
-      _paintCrayon(canvas, stroke);
+      _paintCrayon(canvas, stroke, live: live);
     case Nib.neon:
       final path = _through(stroke.points);
       final width = stroke.width;
@@ -314,13 +371,13 @@ Path _broadNib(Stroke stroke) {
 }
 
 /// Wax on rough paper: most at the heart of the line, crumbling at its sides.
-void _paintCrayon(Canvas canvas, Stroke stroke) {
+void _paintCrayon(Canvas canvas, Stroke stroke, {required bool live}) {
   final width = stroke.width;
   final path = _through(stroke.points);
   final dice = _dice(stroke.seed);
   final (bare, crumbs) = (<Offset>[], <Offset>[]);
   for (final metric in path.computeMetrics()) {
-    for (var at = 0.0; at < metric.length; at += 0.35) {
+    for (var at = 0.0; at < metric.length; at += live ? 0.8 : 0.35) {
       final spot = metric.getTangentForOffset(at);
       if (spot == null) continue;
       final side = Offset(-spot.vector.dy, spot.vector.dx) * width;
@@ -452,7 +509,7 @@ Color _toned(Color color, double by) => by >= 0
     : Color.lerp(color, const Color(0xFF000000), -by)!;
 
 /// A wide brush, hair by hair, each running dry at its own pace.
-void _paintBrushed(Canvas canvas, Stroke stroke) {
+void _paintBrushed(Canvas canvas, Stroke stroke, {required bool live}) {
   final width = stroke.width;
   final dice = _dice(stroke.seed);
   final line = stroke.points.length < 2
@@ -467,7 +524,9 @@ void _paintBrushed(Canvas canvas, Stroke stroke) {
     far.add(far.last + (line[i] - line[i - 1]).distance);
   }
   final length = far.last;
-  final hairs = math.max(10, (width / 0.45).round());
+  // While it's drawn there are fewer and wider hairs, to keep up with the finger.
+  final hairs = math.max(10, (width / (live ? 0.9 : 0.45)).round());
+  final step = live ? 2.0 : 1.0;
   for (var hair = 0; hair < hairs; hair++) {
     final across = hair / (hairs - 1) * 2 - 1;
     final edge = math.pow(across.abs(), 5).toDouble();
@@ -479,7 +538,7 @@ void _paintBrushed(Canvas canvas, Stroke stroke) {
     final path = Path();
     var down = false;
     var at = 1;
-    for (var s = from; s < to; s += 1) {
+    for (var s = from; s < to; s += step) {
       final run = (s - from) / (to - from);
       final gap =
           run > dry &&
@@ -517,6 +576,17 @@ void _paintBrushed(Canvas canvas, Stroke stroke) {
 }
 
 // ---- frames
+
+Path _polygon(Rect box, List<(double, double)> points) => Path()
+  ..addPolygon([
+    for (final (x, y) in points) Offset(box.left + x * box.width, box.top + y * box.height),
+  ], true);
+
+/// A point of a bow from the upper to the lower tip of the moon, [deep] to the left.
+(double, double) _bow(double t, double tip, double deep) {
+  final angle = -math.pi / 2 - t * math.pi;
+  return (tip + 0.38 + math.cos(angle) * (deep + 0.38), 0.5 + math.sin(angle) * 0.5);
+}
 
 Path frameOutline(FrameForm form, Rect box, double corner) {
   final center = box.center;
@@ -575,6 +645,120 @@ Path frameOutline(FrameForm form, Rect box, double corner) {
       ], true);
     }(),
     FrameForm.cloud => round((angle) => 0.8 + 0.2 * math.sin(angle * 3.5).abs()),
+    FrameForm.flower => round((angle) => 0.62 + 0.38 * math.cos((angle + math.pi / 2) * 2.5).abs()),
+    FrameForm.burst => _polygon(box, [
+      for (var i = 0; i < 28; i++)
+        (
+          0.5 + math.cos(i * math.pi / 14) * (i.isEven ? 0.5 : 0.4),
+          0.5 + math.sin(i * math.pi / 14) * (i.isEven ? 0.5 : 0.4),
+        ),
+    ]),
+    FrameForm.triangle => _polygon(box, const [(0.5, 0), (1, 1), (0, 1)]),
+    FrameForm.diamond => _polygon(box, const [(0.5, 0), (1, 0.5), (0.5, 1), (0, 0.5)]),
+    FrameForm.hexagon => _polygon(box, const [
+      (0.25, 0),
+      (0.75, 0),
+      (1, 0.5),
+      (0.75, 1),
+      (0.25, 1),
+      (0, 0.5),
+    ]),
+    FrameForm.arrow => _polygon(box, const [
+      (0, 0.3),
+      (0.6, 0.3),
+      (0.6, 0),
+      (1, 0.5),
+      (0.6, 1),
+      (0.6, 0.7),
+      (0, 0.7),
+    ]),
+    FrameForm.banner => _polygon(box, const [
+      (0, 0),
+      (1, 0),
+      (0.88, 0.5),
+      (1, 1),
+      (0, 1),
+      (0.12, 0.5),
+    ]),
+    FrameForm.tag => Path.combine(
+      PathOperation.difference,
+      _polygon(box, const [(0.24, 0), (1, 0), (1, 1), (0.24, 1), (0, 0.68), (0, 0.32)]),
+      Path()..addOval(
+        Rect.fromCircle(
+          center: Offset(box.left + box.width * 0.17, center.dy),
+          radius: box.shortestSide * 0.1,
+        ),
+      ),
+    ),
+    FrameForm.ticket => Path.combine(
+      PathOperation.difference,
+      Path()..addRRect(RRect.fromRectAndRadius(box, Radius.circular(corner))),
+      Path()
+        ..addOval(Rect.fromCircle(center: box.centerLeft, radius: box.shortestSide * 0.2))
+        ..addOval(Rect.fromCircle(center: box.centerRight, radius: box.shortestSide * 0.2)),
+    ),
+    FrameForm.stamp => () {
+      final (across, down) = (9, (9 * box.height / box.width).round());
+      final (w, h) = (box.width / across, box.height / down);
+      final holes = Path();
+      for (var i = 0; i <= across; i++) {
+        for (final y in [box.top, box.bottom]) {
+          holes.addOval(
+            Rect.fromCenter(center: Offset(box.left + i * w, y), width: w * 0.6, height: w * 0.6),
+          );
+        }
+      }
+      for (var i = 1; i < down; i++) {
+        for (final x in [box.left, box.right]) {
+          holes.addOval(
+            Rect.fromCenter(center: Offset(x, box.top + i * h), width: w * 0.6, height: w * 0.6),
+          );
+        }
+      }
+      return Path.combine(PathOperation.difference, Path()..addRect(box), holes);
+    }(),
+    FrameForm.bubble =>
+      Path()
+        ..addRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(box.left, box.top, box.width, box.height * 0.8),
+            Radius.circular(box.shortestSide * 0.26),
+          ),
+        )
+        ..addPath(_polygon(box, const [(0.22, 0.78), (0.44, 0.78), (0.2, 1)]), Offset.zero),
+    FrameForm.moon => _polygon(box, [
+      // Round the outside, and back along the inside.
+      for (var i = 0; i <= 30; i++) _bow(i / 30, 0.62, 0.62),
+      for (var i = 30; i >= 0; i--) _bow(i / 30, 0.62, 0.2),
+    ]),
+    FrameForm.drop => () {
+      Offset at(double x, double y) => Offset(box.left + x * box.width, box.top + y * box.height);
+      final (a, b, c, d) = (at(0.5, 0), at(1, 0.42), at(1, 0.66), at(0.5, 1));
+      final (e, f, g, h) = (at(1, 0.86), at(0, 0.86), at(0, 0.66), at(0, 0.42));
+      return Path()
+        ..moveTo(a.dx, a.dy)
+        ..quadraticBezierTo(b.dx, b.dy, c.dx, c.dy)
+        ..quadraticBezierTo(e.dx, box.bottom, d.dx, d.dy)
+        ..quadraticBezierTo(f.dx, box.bottom, g.dx, g.dy)
+        ..quadraticBezierTo(h.dx, h.dy, a.dx, a.dy)
+        ..close();
+    }(),
+    FrameForm.leaf =>
+      Path()
+        ..moveTo(box.left, center.dy)
+        ..quadraticBezierTo(
+          box.left + box.width * 0.45,
+          box.top - box.height * 0.5,
+          box.right,
+          center.dy,
+        )
+        ..quadraticBezierTo(
+          box.left + box.width * 0.45,
+          box.bottom + box.height * 0.5,
+          box.left,
+          center.dy,
+        )
+        ..close(),
   };
 }
 
@@ -582,9 +766,6 @@ Path frameOutline(FrameForm form, Rect box, double corner) {
 
 // Letters are set ten times as large, where hinting and rounding don't show.
 const _pt = 10.0;
-
-/// The fonts words can be written in.
-const wordFonts = ['Caveat', 'PlusJakartaSans'];
 
 extension type WordSetter(TextPainter painter) {
   void layout({required double minWidth, required double maxWidth}) =>
@@ -604,14 +785,11 @@ WordSetter setWords(String text, WordStyle style) => WordSetter(
   TextPainter(
     text: TextSpan(
       text: text,
-      style: TextStyle(
-        fontFamily: style.font,
-        package: 'snailog_core',
+      style: fontStyle(style.font, bold: style.bold).copyWith(
         fontSize: style.size * _pt,
         height: style.rows,
         letterSpacing: 0,
         color: style.color,
-        fontWeight: style.bold ? FontWeight.w800 : FontWeight.w500,
       ),
     ),
     textAlign: style.align,

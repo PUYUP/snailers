@@ -426,6 +426,9 @@ class Ink extends Boxed {
 
   final List<Stroke> strokes;
 
+  /// Whether it's still as it was drawn, never turned or sized.
+  bool get isDrawn => pose.turn == 0 && pose.scale == 1;
+
   /// The lines where they lie on the page, if it was never turned or sized.
   List<Stroke> get onPage => [for (final stroke in strokes) stroke.shifted(pose.at)];
 
@@ -460,7 +463,41 @@ class Ink extends Boxed {
 }
 
 /// The forms a [Frame] can have.
-enum FrameForm { box, circle, heart, star, cloud }
+enum FrameForm {
+  box,
+  circle,
+  heart,
+  star,
+  cloud,
+  banner,
+  tag,
+  bubble,
+  arrow,
+  flower,
+  ticket,
+  stamp,
+  burst,
+  moon,
+  drop,
+  leaf,
+  triangle,
+  diamond,
+  hexagon;
+
+  /// As it's put on the page, in millimetres.
+  Size get size => switch (this) {
+    cloud => const Size(48, 32),
+    banner || ticket => const Size(56, 22),
+    tag => const Size(46, 24),
+    bubble => const Size(46, 36),
+    arrow => const Size(46, 24),
+    stamp => const Size(36, 42),
+    drop => const Size(28, 38),
+    leaf => const Size(44, 24),
+    moon => const Size(34, 40),
+    _ => const Size(40, 38),
+  };
+}
 
 /// A box or another form, with a [line] around it, [filled] or both.
 class Frame extends Boxed {

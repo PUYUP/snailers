@@ -7,7 +7,7 @@ import 'dart:ui';
 import 'package:path_provider/path_provider.dart';
 
 import 'canvas_words.dart';
-import 'rolls.dart' show endlessRolls;
+import 'rolls.dart' show OwnWashi, endlessRolls, ownWashi;
 import 'things.dart';
 
 /// The books there are, by the size of their pages in millimetres.
@@ -111,10 +111,42 @@ class CutSticker {
   final double ratio;
 }
 
+/// A page laid out by the user, to be used again.
+class Layout {
+  const Layout({required this.id, required this.name, required this.size, required this.things});
+
+  final String id;
+  final String name;
+
+  /// Of the page it was made on.
+  final Size size;
+  final List<Thing> things;
+
+  /// What's on it, on a page of [page]: as large as fits there.
+  List<Thing> on(Size page) {
+    final scale = math.min(page.width / size.width, page.height / size.height);
+    final groups = <String, String>{};
+    return [
+      for (final thing in things)
+        thing
+            .moved(size.center(Offset.zero), page.center(Offset.zero), scale: scale)
+            .marked(
+              id: freshId(),
+              locked: true,
+              printed: true,
+              group: () => thing.group == null ? null : groups[thing.group!] ??= freshId(),
+            ),
+    ];
+  }
+}
+
 /// How much there is of everything for free, and with PRO.
 abstract final class CanvasLimits {
   static const freePages = 20;
   static const freeRoll = 2000.0;
+
+  /// Washi of one's own that can be made.
+  static const freeWashi = 2;
 
   /// From here on it's told that a roll is nearly finished.
   static const nearlyOut = 300.0;
@@ -132,6 +164,8 @@ class Shelf {
 
   final List<Book> books = [];
   final List<CutSticker> stickers = [];
+  final List<OwnWashi> washi = [];
+  final List<Layout> layouts = [];
 
   /// The page last open.
   late String book;
@@ -149,6 +183,9 @@ class Shelf {
     await place.create(recursive: true);
     final shelf = Shelf._(place);
     await shelf._read();
+    ownWashi
+      ..clear()
+      ..addAll({for (final one in shelf.washi) one.id: one});
     return shelf;
   }
 
@@ -174,6 +211,21 @@ class Shelf {
       for (final one in json['stickers'] as List<Object?>? ?? const []) {
         final sticker = one! as Map<String, Object?>;
         stickers.add(CutSticker(sticker['id']! as String, (sticker['ratio']! as num).toDouble()));
+      }
+      for (final one in json['washi'] as List<Object?>? ?? const []) {
+        washi.add(OwnWashi.fromJson(one! as Map<String, Object?>));
+      }
+      for (final one in json['layouts'] as List<Object?>? ?? const []) {
+        final layout = one! as Map<String, Object?>;
+        final [width, height] = (layout['size']! as List<Object?>).cast<num>();
+        layouts.add(
+          Layout(
+            id: layout['id']! as String,
+            name: layout['name']! as String,
+            size: Size(width.toDouble(), height.toDouble()),
+            things: Leaf.fromJson(layout).things,
+          ),
+        );
       }
       Map<String, double> lengths(Object? json) => {
         for (final MapEntry(:key, :value) in (json as Map<String, Object?>? ?? const {}).entries)
@@ -239,6 +291,16 @@ class Shelf {
     ],
     'stickers': [
       for (final sticker in stickers) {'id': sticker.id, 'ratio': sticker.ratio},
+    ],
+    'washi': [for (final one in washi) one.toJson()],
+    'layouts': [
+      for (final layout in layouts)
+        {
+          'id': layout.id,
+          'name': layout.name,
+          'size': [layout.size.width, layout.size.height],
+          'things': [for (final thing in layout.things) thing.toJson()],
+        },
     ],
     'book': book,
     'page': page,
@@ -314,6 +376,24 @@ class Shelf {
       if (key != page) used += value[roll] ?? 0;
     }
     return math.max(0, CanvasLimits.freeRoll - used);
+  }
+
+  /// A new one, or another look for one there is.
+  Future<void> keepWashi(OwnWashi one) {
+    final index = washi.indexWhere((other) => other.id == one.id);
+    index < 0 ? washi.insert(0, one) : washi[index] = one;
+    ownWashi[one.id] = one;
+    return save();
+  }
+
+  Future<void> keepLayout(Layout layout) {
+    layouts.insert(0, layout);
+    return save();
+  }
+
+  Future<void> dropLayout(Layout layout) {
+    layouts.remove(layout);
+    return save();
   }
 
   Future<CutSticker> addSticker(List<int> png, double ratio) async {

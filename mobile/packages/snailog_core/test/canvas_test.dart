@@ -11,6 +11,8 @@ import 'package:material_ui/material_ui.dart' hide Ink;
 import 'package:snailog_core/src/features/canvas/canvas_page.dart';
 import 'package:snailog_core/src/features/canvas/cut_page.dart';
 import 'package:snailog_core/src/features/canvas/editor.dart';
+import 'package:snailog_core/src/features/canvas/page_painter.dart';
+import 'package:snailog_core/src/features/canvas/rolls.dart';
 import 'package:snailog_core/src/features/canvas/shelf.dart';
 import 'package:snailog_core/src/features/canvas/skeletons.dart';
 import 'package:snailog_core/src/features/canvas/things.dart';
@@ -226,6 +228,88 @@ void main() {
     expect((editor.single! as Sticker).pose.scale, closeTo(wide * 2, 0.01));
   });
 
+  test('washi and layouts of one own are kept, and have their limits', () async {
+    final editor = await open();
+    const made = OwnWashi(id: 'own_1', color: Color(0xFFFFE5A6), pictures: ['/0', '/1']);
+    await editor.shelf.keepWashi(made);
+    editor.roll = 'own_1';
+    expect(editor.left('own_1'), 2000);
+    drag(editor, const Offset(10, 20), const Offset(110, 20));
+    editor
+      ..use(() => editor.tool = Tool.frames)
+      ..use(() => editor.boxing = true);
+    drag(editor, const Offset(20, 40), const Offset(120, 180));
+    await editor.keepLayout('Resep');
+    await editor.save();
+
+    final again = await open();
+    expect(ownWashi['own_1']!.pictures, ['/0', '/1']);
+    expect(again.left('own_1'), closeTo(1900, 1));
+    final layout = again.shelf.layouts.single;
+    expect(layout.name, 'Resep');
+    // On a smaller page it's smaller, and all of it fits.
+    for (final size in BookSize.values) {
+      for (final thing in layout.on(size.page)) {
+        expect(thing.locked, isTrue);
+        expect((Offset.zero & size.page).expandToInclude(thing.bounds), Offset.zero & size.page);
+      }
+    }
+    await again.layOutOwn(layout, count: 2);
+    expect(again.pageCount, 3);
+    expect(again.things, hasLength(2));
+  });
+
+  test('the page kept as a picture is the page itself', () async {
+    final editor = await open();
+    Future<List<int>> seen({required bool fresh}) async {
+      if (fresh) PagePainter.forget(editor);
+      final recorder = ui.PictureRecorder();
+      PagePainter(editor, 2).paint(Canvas(recorder)..scale(2), const Size(360, 440));
+      final image = await recorder.endRecording().toImage(720, 880);
+      return (await image.toByteData())!.buffer.asUint8List();
+    }
+
+    Future<void> same(String what) async {
+      final kept = await seen(fresh: false);
+      final anew = await seen(fresh: true);
+      var off = 0;
+      for (var i = 0; i < kept.length; i++) {
+        if ((kept[i] - anew[i]).abs() > 4) off++;
+      }
+      expect(off, lessThan(40), reason: what);
+    }
+
+    await seen(fresh: true);
+    drag(editor, const Offset(10, 20), const Offset(110, 24));
+    await same('a strip more');
+    editor.use(() => editor.tool = Tool.pens);
+    for (final nib in Nib.values.where((nib) => nib != Nib.rule)) {
+      editor.nib = nib;
+      drag(editor, const Offset(20, 60), const Offset(90, 90));
+      drag(editor, const Offset(20, 80), const Offset(90, 70));
+      await same('$nib');
+    }
+    editor
+      ..undo()
+      ..addFrame(FrameForm.stamp);
+    await same('one back, and a shape');
+    editor.toBack();
+    await same('to the back');
+    // From nearby.
+    final (a, b) = (++finger, ++finger);
+    editor
+      ..use(() {})
+      ..down(a, const Offset(100, 200), clock, PointerDeviceKind.touch, 1)
+      ..down(b, const Offset(200, 200), clock, PointerDeviceKind.touch, 1)
+      ..move(b, const Offset(320, 200), 1)
+      ..up(b, const Offset(320, 200), clock)
+      ..up(a, const Offset(100, 200), clock);
+    expect(editor.zoomed, isTrue);
+    await same('from nearby');
+    drag(editor, const Offset(40, 80), const Offset(90, 85));
+    await same('a line from nearby');
+  });
+
   test('a page from a newer version keeps what this one knows', () async {
     expect(Thing.fromJson({'kind': 'hologram', 'id': 'x'}), isNull);
     final leaf = Leaf.fromJson({
@@ -383,10 +467,60 @@ void main() {
     }
     await save('b2');
 
+    // All there is, behind the first ten.
+    await tester.tap(find.text('Shapes'));
+    await tester.pump();
+    await tester.drag(find.text('Heart'), const Offset(-900, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('More'));
+    await settle();
+    await save('d1');
+    await tester.tap(find.text('Leaf'));
+    await settle();
+    await tester.tap(find.text('Stickers'));
+    await tester.pump();
+    await tester.drag(find.bySemanticsLabel('Sticker').at(2), const Offset(-900, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('More'));
+    await settle();
+    await save('d2');
+    await tester.tapAt(const Offset(180, 20));
+    await settle();
+
+    // Washi of one's own.
+    await tester.tap(find.text('Washi'));
+    await tester.pump();
+    await tester.tap(find.text('Make'));
+    await settle();
+    for (final index in [0, 1, 4]) {
+      await tester.tap(find.bySemanticsLabel('Sticker').at(index));
+      await tester.pump();
+    }
+    await tester.tap(find.text('Up and down'));
+    await settle();
+    await save('d3');
+    await tester.tap(find.text('Keep this washi'));
+    for (var i = 0; i < 20 && find.text('Text').evaluate().isEmpty; i++) {
+      await settle();
+    }
+    await pull(const Offset(30, 520), way(const Offset(30, 520), const Offset(330, 522)));
+    await settle();
+    await save('d4');
+    await tester.tap(find.text('Text'));
+    await tester.pump();
+    await tester.tap(find.text('All fonts'));
+    await settle();
+    await save('d5');
+    await tester.tapAt(const Offset(180, 20));
+    await settle();
+    expect(tester.takeException(), isNull);
+
     // Hearts, all of it: the drawer tells, and there's a way on.
     await tester.tap(find.text('Washi'));
     await tester.pump();
-    await tester.tap(find.bySemanticsLabel(RegExp('Everyday, .*')).at(2));
+    await tester.drag(find.text('∞').first, const Offset(900, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel(RegExp('Everyday, 2')).first);
     await tester.pump();
     for (var i = 0; i < 18 && find.text('Finished').evaluate().isEmpty; i++) {
       final y = 90.0 + i * 24;

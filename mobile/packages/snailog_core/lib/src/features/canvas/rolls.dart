@@ -36,7 +36,68 @@ final List<Roll> allRolls = () {
 
 final _tapes = {for (final roll in allRolls) roll.id: roll.tape};
 
-PackTape tapeOf(String id) => _tapes[id] ?? WashiPack.everyday.tapes.first;
+PackTape tapeOf(String id) =>
+    _tapes[id] ??
+    switch (ownWashi[id]) {
+      final own? => PackTape(own.color, const Motif([]), const Color(0xFFFFFFFF)),
+      _ => WashiPack.everyday.tapes.first,
+    };
+
+/// How the pictures on a washi of one's own lie along it.
+enum Lay { straight, zigzag, tilted }
+
+/// Washi someone made: any number of stickers, one after another along the strip.
+class OwnWashi {
+  const OwnWashi({
+    required this.id,
+    required this.color,
+    required this.pictures,
+    this.size = 0.8,
+    this.gap = 0.15,
+    this.lay = Lay.straight,
+  });
+
+  factory OwnWashi.fromJson(Map<String, Object?> json) => OwnWashi(
+    id: json['id']! as String,
+    color: Color(json['color']! as int),
+    pictures: [...(json['pictures']! as List<Object?>).cast<String>()],
+    size: (json['size']! as num).toDouble(),
+    gap: (json['gap']! as num).toDouble(),
+    lay: Lay.values.asNameMap()[json['lay']] ?? Lay.straight,
+  );
+
+  final String id;
+  final Color color;
+  final List<String> pictures;
+
+  /// Of a picture, and of the space after it, to the width of the strip.
+  final double size;
+  final double gap;
+  final Lay lay;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'color': color.toARGB32(),
+    'pictures': pictures,
+    'size': size,
+    'gap': gap,
+    'lay': lay.name,
+  };
+}
+
+/// Those of the shelf that's open, by the id of their roll.
+final Map<String, OwnWashi> ownWashi = {};
+
+/// The packs that have washi or stickers, with their ids.
+List<(String, List<Roll>)> get rollsByPack => [
+  for (final pack in _packs)
+    (pack.label, [...allRolls.where((roll) => roll.id.startsWith('${pack.id}/'))]),
+];
+
+/// Every sticker that comes with the app once, though more packs have it.
+final List<String> allStickers = {
+  for (final MapEntry(key: id, value: look) in motifStickers.entries.toList().reversed) look: id,
+}.values.toList().reversed.toList();
 
 /// The stickers that come with the app: what's on the paper of the packs.
 final Map<String, (Motif, Color)> motifStickers = {
