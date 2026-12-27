@@ -364,6 +364,25 @@ void main() {
     }
   });
 
+  test('any photo fills any page, however the sums come out', () {
+    for (final size in BookSize.values) {
+      for (var short = 480.0; short <= 1300; short++) {
+        for (final photo in [
+          Size(1300, short),
+          Size(short, 1300),
+          Size(1300, 1300 * short / 480),
+        ]) {
+          for (final zoom in const [1.0, 1.7, 4.0]) {
+            final part = paperPart(photo, size.page, zoom: zoom);
+            expect(part.left >= 0 && part.top >= 0, isTrue);
+            expect(part.right <= photo.width + 0.01, isTrue);
+            expect(part.bottom <= photo.height + 0.01, isTrue);
+          }
+        }
+      }
+    }
+  });
+
   test('paper from a photo is kept, and shows on the page', () async {
     final editor = await open();
     final made = await paperOf(await planks());

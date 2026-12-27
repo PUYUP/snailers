@@ -84,9 +84,10 @@ ui.Rect paperPart(
 }) {
   final fit = math.min(picture.width / page.width, picture.height / page.height) / zoom;
   final (w, h) = (page.width * fit, page.height * fit);
+  // Where it just fits, the room left can come out a hair below nothing.
   return ui.Rect.fromLTWH(
-    (middle.dx * picture.width - w / 2).clamp(0.0, picture.width - w),
-    (middle.dy * picture.height - h / 2).clamp(0.0, picture.height - h),
+    (middle.dx * picture.width - w / 2).clamp(0.0, math.max(0.0, picture.width - w)),
+    (middle.dy * picture.height - h / 2).clamp(0.0, math.max(0.0, picture.height - h)),
     w,
     h,
   );
