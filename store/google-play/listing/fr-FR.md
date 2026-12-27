@@ -1,0 +1,67 @@
+# Français
+
+Play Console: fr-FR (boleh juga fr-CA). Aslinya di [listing.md](../listing.md).
+
+**App name** (maks 30)
+
+```
+snailog : Journal & Papeterie
+```
+
+**Short description** (maks 80)
+
+```
+Un journal pour tes pages, et le washi, les stickers et les stylos utilisés.
+```
+
+**Full description** (maks 4000)
+
+```
+snailog est un journal pour celles et ceux qui aiment créer des pages : junk journals, bullet journals, scrapbooks, cartes et lettres. Garde chaque page et tout ce qui a servi à la faire, et regarde les autres créer en direct.
+
+GARDE TES PAGES
+• Ajoute des photos, quelques mots et des hashtags à chaque création
+• Note le washi, les stickers, le papier et les stylos utilisés
+• Habille une page avec un pack washi : café, botanique, ciel étoilé et plus
+• Garde-la pour toi, partage-la par lien ou montre-la à tout le monde
+
+SACHE CE QU’IL TE RESTE
+• Matériaux et outils avec photos, quantités, prix et boutiques
+• Vois ce qui s’épuise et combien de temps cela durera environ
+• Une liste d’envies pour les prochains achats
+• L’historique de chaque feuille, rouleau et stylo : sur quelles pages ils ont fini
+
+MONTRE TES STYLOS
+• Choisis ce que les autres voient dans ton tiroir, avec quatre favoris en haut
+• Regarde dans les tiroirs des autres et vois sur quelles pages chaque chose a fini
+• « J’en veux un aussi » l’ajoute à ta liste d’envies
+• Un lien vers ta page pour ta bio, désactivé jusqu’à ce que tu l’actives
+
+CRÉE EN DIRECT
+• Lance un live pendant que tu crées : photos et notes arrivent sur une frise
+• Pas de caméra sur ton visage ni de vidéo à diffuser, juste la page qui prend forme
+• Dicte une note quand tu as les mains pleines de colle
+• Programme un live, et les autres peuvent demander un rappel
+• Transforme un live terminé en courte vidéo
+
+TROUVE TES SEMBLABLES
+• Un fil de nouvelles pages créées par d’autres
+• Suis des personnes et sache quand elles sont en direct
+• Réagis avec des stickers et garde les pages que tu aimes
+
+REGARDE EN ARRIÈRE
+• Stats : temps passé, matériaux utilisés, tes mois les plus remplis
+• Le bilan de ton année, prêt à partager
+• Transforme un mois ou une année entière en livre à imprimer
+
+À TOI
+• Pas de publicité, et nous ne vendons jamais tes données
+• Tout ce qui est nouveau reste privé jusqu’à ce que tu le partages
+• La localisation est retirée de tes photos
+• Supprime ton compte et tout son contenu directement dans l’app
+• En 13 langues, dont le français
+
+Fait pour les soirées tranquilles, par des gens qui ont aussi trop de washi tape.
+
+Des questions ou des idées ? hello@snailog.com
+```

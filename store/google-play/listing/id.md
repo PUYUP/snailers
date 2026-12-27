@@ -1,0 +1,67 @@
+# Indonesia
+
+Play Console: id. Aslinya di [listing.md](../listing.md).
+
+**App name** (maks 30)
+
+```
+snailog: Jurnal & Alat Tulis
+```
+
+**Short description** (maks 80)
+
+```
+Jurnal untuk halaman yang kamu buat, dan washi, stiker, serta pena di baliknya.
+```
+
+**Full description** (maks 4000)
+
+```
+snailog adalah jurnal untuk orang yang senang membuat halaman: junk journal, bullet journal, scrapbook, kartu, dan surat. Simpan setiap halaman yang kamu buat beserta semua bahannya, dan tonton orang lain berkarya secara live.
+
+SIMPAN HALAMANMU
+• Tambahkan foto, sedikit cerita, dan hashtag ke setiap karya
+• Catat washi, stiker, kertas, dan pena yang kamu pakai
+• Hias halaman dengan paket washi: kafe, botani, langit malam, dan lainnya
+• Simpan sendiri, bagikan lewat tautan, atau tunjukkan ke semua orang
+
+TAHU APA YANG MASIH TERSISA
+• Bahan dan alat lengkap dengan foto, jumlah, harga, dan toko
+• Lihat apa yang hampir habis dan kira-kira cukup untuk berapa lama
+• Wishlist untuk belanja berikutnya
+• Riwayat setiap lembar, gulungan, dan pena: dipakai di halaman mana saja
+
+PAMERKAN PENAMU
+• Pilih apa yang orang lain lihat di lacimu, dengan empat favorit di atas
+• Intip laci orang lain dan lihat setiap barang dipakai di halaman mana
+• “Aku mau juga” memasukkannya ke wishlist-mu
+• Satu tautan ke halamanmu untuk bio, mati sampai kamu menyalakannya
+
+BERKARYA SECARA LIVE
+• Mulai live sambil berkarya: foto dan catatan muncul di linimasa
+• Wajahmu tidak disorot dan tidak ada siaran video, hanya halaman yang perlahan jadi
+• Ucapkan catatan saat tanganmu penuh lem
+• Jadwalkan live, dan orang bisa minta diingatkan
+• Ubah live yang selesai menjadi video pendek
+
+TEMUKAN TEMAN SEHOBI
+• Feed berisi halaman baru dari orang lain
+• Ikuti mereka dan dapat kabar saat mereka live
+• Beri stiker, dan simpan halaman yang kamu suka
+
+LIHAT KE BELAKANG
+• Statistik: waktu, bahan terpakai, dan bulan tersibukmu
+• Rangkuman setahun, siap dibagikan
+• Jadikan sebulan atau setahun sebuah buku jurnal yang bisa dicetak
+
+MILIKMU
+• Tanpa iklan, dan datamu tidak pernah kami jual
+• Semua yang baru bersifat privat sampai kamu membagikannya
+• Data lokasi dihapus dari fotomu
+• Hapus akun beserta seluruh isinya langsung dari app
+• Tersedia dalam 13 bahasa
+
+Dibuat untuk malam yang santai, oleh orang yang juga kebanyakan washi tape.
+
+Ada pertanyaan atau ide? hello@snailog.com
+```

@@ -1,0 +1,67 @@
+# Português (Brasil)
+
+Play Console: pt-BR. Aslinya di [listing.md](../listing.md).
+
+**App name** (maks 30)
+
+```
+snailog: Journal e Papelaria
+```
+
+**Short description** (maks 80)
+
+```
+Um journal para suas páginas e o washi, os adesivos e as canetas por trás delas.
+```
+
+**Full description** (maks 4000)
+
+```
+O snailog é um journal para quem ama criar páginas: junk journals, bullet journals, scrapbooks, cartões e cartas. Guarde cada página com tudo o que você usou nela e veja outras pessoas criando ao vivo.
+
+GUARDE SUAS PÁGINAS
+• Adicione fotos, algumas palavras e hashtags a cada criação
+• Anote quais washi, adesivos, papéis e canetas você usou
+• Enfeite uma página com um pacote de washi: café, botânico, céu noturno e mais
+• Deixe privada, compartilhe por link ou mostre para todo mundo
+
+SAIBA O QUE AINDA TEM
+• Materiais e ferramentas com fotos, quantidades, preços e lojas
+• Veja o que está acabando e quanto tempo ainda deve durar
+• Uma lista de desejos para as próximas compras
+• O histórico de cada folha, rolo e caneta: em quais páginas foram parar
+
+EXIBA SUAS CANETAS
+• Escolha o que os outros veem na sua gaveta, com quatro favoritos no topo
+• Espie as gavetas de outras pessoas e veja em quais páginas cada coisa foi parar
+• “Também quero um” coloca nos seus desejos
+• Um link da sua página para a bio, desligado até você ativar
+
+FAÇA AO VIVO
+• Entre ao vivo enquanto cria: fotos e notas aparecem em uma linha do tempo
+• Sem câmera no rosto e sem transmitir vídeo, só a página tomando forma
+• Dite uma nota quando as mãos estiverem cheias de cola
+• Planeje uma live, e as pessoas podem pedir um lembrete
+• Transforme uma live terminada em um vídeo curto
+
+ENCONTRE SUA TURMA
+• Um feed com páginas novas de outras pessoas
+• Siga quem você gosta e saiba quando entrar ao vivo
+• Reaja com adesivos e guarde as páginas que você ama
+
+OLHE PARA TRÁS
+• Estatísticas: tempo gasto, materiais usados, seus meses mais cheios
+• A retrospectiva do seu ano, pronta para compartilhar
+• Transforme um mês ou um ano inteiro em um livro para imprimir
+
+SEU
+• Sem anúncios, e nunca vendemos seus dados
+• Tudo o que é novo fica privado até você compartilhar
+• A localização é removida das suas fotos
+• Exclua sua conta e tudo o que há nela direto no app
+• Em 13 idiomas, incluindo português
+
+Feito para noites tranquilas, por quem também tem washi tape demais.
+
+Dúvidas ou ideias? hello@snailog.com
+```

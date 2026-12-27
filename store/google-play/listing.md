@@ -1,6 +1,6 @@
 # Google Play: isi formulir
 
-Teks toko dalam bahasa Inggris (en-US), tinggal disalin. Gambar dibuat oleh [make.py](make.py).
+Teks toko dalam bahasa Inggris (en-US), tinggal disalin; 12 bahasa lain di folder [listing](listing/). Gambar dibuat oleh [make.py](make.py).
 Setiap fitur baru: perbarui teks di sini, lalu di Play Console.
 
 ## Main store listing
@@ -62,11 +62,35 @@ YOURS
 • New things are private until you choose to share them
 • Location details are removed from your photos
 • Delete your account and everything in it, right in the app
+• In 13 languages
 
 Made for slow evenings, by people who also own too much washi tape.
 
 Questions or ideas? hello@snailog.com
 ```
+
+### Bahasa lain
+
+Di **Main store listing**: *Manage translations* → *Manage your own translations* → tambah bahasanya, lalu salin tiga teksnya. Gambar yang
+tidak diisi memakai gambar bahasa Inggris. Ditulis mesin, belum dibaca penutur aslinya. Mengubah teks
+Inggris di atas berarti mengubah semuanya.
+
+| Bahasa | Di Play | Berkas |
+|---|---|---|
+| Indonesia | id | [id.md](listing/id.md) |
+| Melayu | ms atau ms-MY | [ms.md](listing/ms.md) |
+| 日本語 | ja-JP | [ja-JP.md](listing/ja-JP.md) |
+| 한국어 | ko-KR | [ko-KR.md](listing/ko-KR.md) |
+| 繁體中文 | zh-TW dan zh-HK (teks yang sama) | [zh-Hant.md](listing/zh-Hant.md) |
+| ไทย | th | [th.md](listing/th.md) |
+| Deutsch | de-DE | [de-DE.md](listing/de-DE.md) |
+| Français | fr-FR (boleh juga fr-CA) | [fr-FR.md](listing/fr-FR.md) |
+| Español | es-419 dan es-ES (teks yang sama) | [es.md](listing/es.md) |
+| Português (Brasil) | pt-BR | [pt-BR.md](listing/pt-BR.md) |
+| Italiano | it-IT | [it-IT.md](listing/it-IT.md) |
+| Polski | pl-PL | [pl-PL.md](listing/pl-PL.md) |
+
+### Gambar dan isian lain
 
 | Isian | Berkas / jawaban |
 |---|---|
