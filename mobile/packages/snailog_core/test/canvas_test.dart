@@ -81,6 +81,7 @@ void main() {
     final editor = await open();
     String? empty;
     editor.onRollEmpty = (roll) => empty = roll;
+    editor.roll = '/0';
     drag(editor, const Offset(10, 20), const Offset(130, 21));
     expect(editor.things, hasLength(1));
     // Nearly level is level.
@@ -98,12 +99,16 @@ void main() {
     expect(editor.left(editor.roll), lessThan(5));
     drag(editor, const Offset(10, 190), const Offset(130, 190));
     expect(empty, editor.roll);
-    await editor.anotherRoll(editor.roll);
-    expect(editor.left(editor.roll), closeTo(2005, 1));
+    // Another one still has everything; the plain ones and those of PRO have no end.
+    expect(editor.left('/1'), 2000);
+    expect(editor.left('/2'), double.infinity);
+    editor.pro = true;
+    expect(editor.left('/0'), double.infinity);
   });
 
   test('pages keep what is on them, and a page torn out keeps its washi', () async {
     final editor = await open();
+    editor.roll = '/0';
     drag(editor, const Offset(10, 20), const Offset(110, 20));
     editor
       ..use(() => editor.tool = Tool.pens)
@@ -123,11 +128,11 @@ void main() {
     expect((again.things.single as Words).text, contains('\n'));
     await again.turn(-1);
     expect(again.things.map((thing) => thing.runtimeType), [Tape, Ink]);
-    expect(again.left(again.roll), closeTo(1900, 1));
+    expect(again.left('/0'), closeTo(1900, 1));
     await again.shelf.tear(again.shelf.page);
     await again.load();
     expect(again.pageCount, 1);
-    expect(again.left(again.roll), closeTo(1900, 1));
+    expect(again.left('/0'), closeTo(1900, 1));
   });
 
   test('things are chosen, grouped, moved, locked and kept on the paper', () async {
@@ -295,7 +300,10 @@ void main() {
       for (var i = 1; i <= 12; i++) Offset.lerp(from, to, i / 12)!,
     ];
     await pull(const Offset(60, 110), way(const Offset(60, 110), const Offset(250, 112)));
+    await tester.tap(find.text('Set'));
+    await tester.pump();
     await tester.tap(find.text('Bends'));
+    await save('a0');
     await tester.pump();
     await pull(const Offset(70, 180), [
       for (var i = 0; i < 40; i++) Offset(70 + i * 5, 180 + 30 * (i < 20 ? i / 20 : 2 - i / 20)),
@@ -330,7 +338,7 @@ void main() {
     await tester.tap(find.text('Heart'));
     await settle();
     await save('a6');
-    await tester.tap(find.text('Page'));
+    await tester.tap(find.byTooltip('Paper and layouts'));
     await settle();
     await save('a7');
     await tester.tap(find.text('Week'));
@@ -345,7 +353,7 @@ void main() {
     await save('a9');
     await tester.tapAt(const Offset(180, 20));
     await settle();
-    await tester.tap(find.bySemanticsLabel('Add a page'));
+    await tester.tap(find.byTooltip('Add a page'));
     for (var i = 0; i < 20 && find.text('3/3').evaluate().isEmpty; i++) {
       await settle();
     }
@@ -374,6 +382,25 @@ void main() {
       if (index == 2) await save('b1');
     }
     await save('b2');
+
+    // Hearts, all of it: the drawer tells, and there's a way on.
+    await tester.tap(find.text('Washi'));
+    await tester.pump();
+    await tester.tap(find.bySemanticsLabel(RegExp('Everyday, .*')).at(2));
+    await tester.pump();
+    for (var i = 0; i < 18 && find.text('Finished').evaluate().isEmpty; i++) {
+      final y = 90.0 + i * 24;
+      await pull(Offset(20, y), way(Offset(20, y), Offset(340, y)));
+      if (i == 0) await save('c1');
+    }
+    await save('c2');
+    await tester.tap(find.text('Finished'));
+    await settle();
+    await save('c3');
+    expect(find.textContaining('is finished!'), findsOneWidget);
+    await tester.tap(find.text('∞').last);
+    await settle();
+    expect(find.textContaining('is finished!'), findsNothing);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
     await settle();

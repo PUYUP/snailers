@@ -229,20 +229,27 @@ class CanvasEditor extends ChangeNotifier {
   Offset _fitOrigin = Offset.zero;
   bool get zoomed => (scale / _fitScale - 1).abs() > 0.01 || (origin - _fitOrigin).distance > 2;
 
-  void roomIs(Size space) {
-    if (space == _space) return;
+  /// The page may be seen on all of [space], and fits in what isn't [covered] by bars.
+  void roomIs(Size space, [EdgeInsets covered = EdgeInsets.zero]) {
+    if (space == _space && covered == _covered) return;
     _space = space;
+    _covered = covered;
     fit(tell: false);
   }
 
+  EdgeInsets _covered = EdgeInsets.zero;
+  Rect get _free => _covered.deflateRect(Offset.zero & (_space ?? Size.zero));
+
   void fit({bool tell = true}) {
-    final space = _space!;
+    final space = _free;
     final page = book.page;
-    _fitScale = math.min((space.width - 44) / page.width, (space.height - 28) / page.height);
-    _fitOrigin = Offset(
-      (space.width - page.width * _fitScale) / 2,
-      (space.height - page.height * _fitScale) / 2,
-    );
+    _fitScale = math.min((space.width - 12) / page.width, (space.height - 14) / page.height);
+    _fitOrigin =
+        space.topLeft +
+        Offset(
+          (space.width - page.width * _fitScale) / 2,
+          (space.height - page.height * _fitScale) / 2,
+        );
     scale = _fitScale;
     origin = _fitOrigin;
     if (tell) notifyListeners();
@@ -301,12 +308,6 @@ class CanvasEditor extends ChangeNotifier {
 
   double left(String roll) => shelf.left(roll, open: _tapeNow, pro: pro);
   Map<String, double> get _tapeNow => Leaf(things: things).tape;
-
-  Future<void> anotherRoll(String roll) async {
-    await shelf.anotherRoll(roll);
-    message = say('Gulungan baru siap ditarik.', 'A new roll, ready to pull.');
-    notifyListeners();
-  }
 
   // ---- what's chosen
 
@@ -450,9 +451,8 @@ class CanvasEditor extends ChangeNotifier {
   // ---- adding
 
   Offset get _middle {
-    final space = _space ?? Size.zero;
     final page = book.page;
-    final spot = toPage(space.center(Offset.zero));
+    final spot = toPage(_free.center);
     final dice = math.Random();
     return Offset(
       spot.dx.clamp(20, page.width - 20) + (dice.nextDouble() - 0.5) * 24,
@@ -915,6 +915,10 @@ class CanvasEditor extends ChangeNotifier {
         unawaited(HapticFeedback.heavyImpact());
         message = say('Gulungannya habis sampai di sini.', 'That was the last of this roll.');
       }
+    }
+    if (!ended && room - lengthOf(line) < CanvasLimits.nearlyOut) {
+      final rest = ((room - lengthOf(line)) / 10).ceil();
+      message = say('Sisa $rest cm lagi.', 'Only $rest cm left.');
     }
     _rollEnded = ended;
     pulled = pulled!.along(line);

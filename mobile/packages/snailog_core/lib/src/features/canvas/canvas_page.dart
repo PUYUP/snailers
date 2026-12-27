@@ -4,10 +4,13 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../config/app_config.dart';
+import '../../routing/router.dart' show Routes;
 import '../../ui/packs/motif.dart';
+import '../../ui/packs/pack.dart' show PackTape;
 import '../collection/presentation/collection_widgets.dart' show pickItemPhoto;
 import '../pro/pro_status.dart';
 import 'canvas_words.dart';
@@ -68,6 +71,7 @@ class _CanvasPageState extends ConsumerState<CanvasPage> {
   final _typing = TextEditingController();
   final _typingFocus = FocusNode();
   bool _writing = false;
+  bool _settings = false;
 
   @override
   void initState() {
@@ -120,21 +124,16 @@ class _CanvasPageState extends ConsumerState<CanvasPage> {
     _editor!.endWords();
   }
 
-  Future<void> _rollEmpty(String roll) async {
-    final editor = _editor!;
-    await _ask(
-      title: say('Gulungan ini sudah habis', 'This roll is finished'),
-      text: editor.pro
-          ? say('Ambil gulungan baru untuk lanjut.', 'Take a new roll to go on.')
-          : say(
-              'Satu gulungan berisi 2 m. Dengan PRO, setiap gulungan berisi 10 m.',
-              'A roll has 2 m on it. With PRO every roll has 10 m.',
-            ),
-      picture: CustomPaint(size: const Size(84, 84), painter: _RollPainter(roll, 0)),
-      action: say('Ambil gulungan baru', 'Take a new roll'),
-      onAction: () => editor.anotherRoll(roll),
-    );
-  }
+  Future<void> _rollEmpty(String roll) => _sheet(
+    (context) => _RollFinished(
+      _editor!,
+      roll,
+      onPro: () {
+        Navigator.pop(context);
+        unawaited(this.context.push(Routes.pro));
+      },
+    ),
+  );
 
   Future<void> _pagesFull() => _ask(
     title: say('20 halaman gratis sudah terpakai', 'All 20 free pages are used'),
@@ -144,31 +143,16 @@ class _CanvasPageState extends ConsumerState<CanvasPage> {
     ),
   );
 
-  Future<void> _ask({
-    required String title,
-    required String text,
-    Widget? picture,
-    String? action,
-    VoidCallback? onAction,
-  }) => showDialog<void>(
+  Future<void> _ask({required String title, required String text}) => showDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
-      icon: picture,
       title: Text(title),
       content: Text(text),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(action == null ? say('Mengerti', 'All right') : say('Nanti', 'Later')),
+          child: Text(say('Mengerti', 'All right')),
         ),
-        if (action != null)
-          FilledButton(
-            onPressed: () {
-              Navigator.pop(context);
-              onAction?.call();
-            },
-            child: Text(action),
-          ),
       ],
     ),
   );
@@ -205,6 +189,7 @@ class _CanvasPageState extends ConsumerState<CanvasPage> {
     if (editor == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
+    final room = MediaQuery.viewPaddingOf(context);
     ref.listen(hasEverythingProvider, (_, pro) => editor.pro = _everything(pro));
     return PopScope(
       canPop: !_writing,
@@ -215,23 +200,58 @@ class _CanvasPageState extends ConsumerState<CanvasPage> {
         listenable: editor,
         builder: (context, _) => Scaffold(
           resizeToAvoidBottomInset: false,
-          backgroundColor: Theme.of(context).brightness == Brightness.dark
-              ? const Color(0xFF4A3A28)
-              : const Color(0xFFFFD88A),
+          backgroundColor: _table(context),
           body: Stack(
             children: [
-              SafeArea(
-                bottom: false,
+              Positioned.fill(
+                child: _Stage(
+                  editor,
+                  covered: EdgeInsets.only(
+                    top: room.top + _TopBar.height,
+                    bottom: room.bottom + _Dock.height,
+                  ),
+                  onTouch: () {
+                    if (_settings) setState(() => _settings = false);
+                  },
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                child: _TopBar(
+                  editor: editor,
+                  onBooks: () => _sheet((_) => _BooksSheet(editor)),
+                  onPaper: () => _sheet((_) => _PaperSheet(editor)),
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    _TopBar(
-                      editor: editor,
-                      onBooks: () => _sheet((_) => _BooksSheet(editor)),
-                      onPaper: () => _sheet((_) => _PaperSheet(editor)),
+                    if (editor.zoomed && !editor.busy)
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Padding(
+                          padding: const EdgeInsets.all(8),
+                          child: _Pill(label: say('Paskan', 'Fit'), onTap: editor.fit),
+                        ),
+                      ),
+                    if (editor.chosen.isEmpty)
+                      _Hint(editor.message ?? _help(editor))
+                    else if (!editor.busy)
+                      _Choices(editor),
+                    if (_settings) _SettingsCard(editor),
+                    _Dock(
+                      editor,
+                      settings: _settings,
+                      onSettings: () => setState(() => _settings = !_settings),
+                      onPhoto: _fromPhoto,
+                      onRollEmpty: _rollEmpty,
                     ),
-                    Expanded(child: _Stage(editor)),
-                    _Choices(editor),
-                    _Panel(editor, onPhoto: _fromPhoto),
                   ],
                 ),
               ),
@@ -253,44 +273,89 @@ class _CanvasPageState extends ConsumerState<CanvasPage> {
 
 // ---- around the page
 
+/// The table the book lies on.
+Color _table(BuildContext context) => Theme.of(context).brightness == Brightness.dark
+    ? const Color(0xFF4A3A28)
+    : const Color(0xFFFFD88A);
+
 class _TopBar extends StatelessWidget {
   const _TopBar({required this.editor, required this.onBooks, required this.onPaper});
+
+  static const height = 48.0;
 
   final CanvasEditor editor;
   final VoidCallback onBooks;
   final VoidCallback onPaper;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(4, 4, 8, 0),
-    child: Row(
-      children: [
-        const BackButton(),
-        _Pill(label: say('Halaman', 'Page'), onTap: onPaper),
-        const SizedBox(width: 6),
-        _Pill(
-          icon: Icons.menu_book_rounded,
-          label: '${editor.pageIndex + 1}/${editor.pageCount}',
-          spoken: say(
-            'Jurnalku, halaman ${editor.pageIndex + 1} dari ${editor.pageCount}',
-            'My journals, page ${editor.pageIndex + 1} of ${editor.pageCount}',
+  Widget build(BuildContext context) {
+    final last = editor.pageIndex == editor.pageCount - 1;
+    Widget button(IconData icon, String label, VoidCallback? onTap) => IconButton(
+      tooltip: label,
+      onPressed: onTap,
+      icon: Icon(icon),
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints.tightFor(width: 44, height: 44),
+      style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+    );
+    return ColoredBox(
+      color: _table(context).withValues(alpha: 0.94),
+      child: SafeArea(
+        bottom: false,
+        child: SizedBox(
+          height: height,
+          child: Row(
+            children: [
+              button(
+                Icons.arrow_back_rounded,
+                MaterialLocalizations.of(context).backButtonTooltip,
+                () => Navigator.maybePop(context),
+              ),
+              button(
+                Icons.chevron_left_rounded,
+                say('Halaman sebelumnya', 'Page before'),
+                editor.pageIndex > 0 ? () => editor.turn(-1) : null,
+              ),
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: _Pill(
+                    icon: Icons.menu_book_rounded,
+                    label: '${editor.pageIndex + 1}/${editor.pageCount}',
+                    spoken: say(
+                      'Jurnalku, halaman ${editor.pageIndex + 1} dari ${editor.pageCount}',
+                      'My journals, page ${editor.pageIndex + 1} of ${editor.pageCount}',
+                    ),
+                    onTap: onBooks,
+                  ),
+                ),
+              ),
+              button(
+                last ? Icons.add_rounded : Icons.chevron_right_rounded,
+                last ? say('Tambah halaman', 'Add a page') : say('Halaman berikutnya', 'Next page'),
+                () => editor.turn(1),
+              ),
+              button(
+                Icons.dashboard_customize_outlined,
+                say('Kertas dan kerangka', 'Paper and layouts'),
+                onPaper,
+              ),
+              button(
+                Icons.undo_rounded,
+                say('Urungkan', 'Undo'),
+                editor.canUndo ? editor.undo : null,
+              ),
+              button(
+                Icons.redo_rounded,
+                say('Ulangi', 'Redo'),
+                editor.canRedo ? editor.redo : null,
+              ),
+            ],
           ),
-          onTap: onBooks,
         ),
-        const Spacer(),
-        IconButton(
-          tooltip: say('Urungkan', 'Undo'),
-          onPressed: editor.canUndo ? editor.undo : null,
-          icon: const Icon(Icons.undo_rounded),
-        ),
-        IconButton(
-          tooltip: say('Ulangi', 'Redo'),
-          onPressed: editor.canRedo ? editor.redo : null,
-          icon: const Icon(Icons.redo_rounded),
-        ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 class _Pill extends StatelessWidget {
@@ -357,26 +422,31 @@ class _Pill extends StatelessWidget {
 }
 
 class _Stage extends StatelessWidget {
-  const _Stage(this.editor);
+  const _Stage(this.editor, {required this.covered, required this.onTouch});
 
   final CanvasEditor editor;
+  final EdgeInsets covered;
+  final VoidCallback onTouch;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      editor.roomIs(box.biggest);
+      editor.roomIs(box.biggest, covered);
       return Stack(
         children: [
           Positioned.fill(
             child: Listener(
               behavior: HitTestBehavior.opaque,
-              onPointerDown: (event) => editor.down(
-                event.pointer,
-                event.localPosition,
-                event.timeStamp,
-                event.kind,
-                event.pressure,
-              ),
+              onPointerDown: (event) {
+                onTouch();
+                editor.down(
+                  event.pointer,
+                  event.localPosition,
+                  event.timeStamp,
+                  event.kind,
+                  event.pressure,
+                );
+              },
               onPointerMove: (event) =>
                   editor.move(event.pointer, event.localPosition, event.pressure),
               onPointerUp: (event) =>
@@ -402,170 +472,176 @@ class _Stage extends StatelessWidget {
               ),
             ),
           ),
-          if (!editor.busy) ...[
-            if (editor.pageIndex > 0)
-              _Turn(
-                left: true,
-                icon: Icons.chevron_left_rounded,
-                label: say('Halaman sebelumnya', 'Page before'),
-                onTap: () => editor.turn(-1),
-              ),
-            _Turn(
-              left: false,
-              icon: editor.pageIndex == editor.pageCount - 1
-                  ? Icons.add_rounded
-                  : Icons.chevron_right_rounded,
-              label: editor.pageIndex == editor.pageCount - 1
-                  ? say('Tambah halaman', 'Add a page')
-                  : say('Halaman berikutnya', 'Next page'),
-              onTap: () => editor.turn(1),
-            ),
-            if (editor.zoomed)
-              Positioned(
-                right: 12,
-                bottom: 8,
-                child: _Pill(label: say('Paskan', 'Fit'), onTap: editor.fit),
-              ),
-          ],
         ],
       );
     },
   );
 }
 
-class _Turn extends StatelessWidget {
-  const _Turn({required this.left, required this.icon, required this.label, required this.onTap});
+String _much(double left) => switch (left) {
+  double.infinity => '∞',
+  < 5 => say('Habis', 'Finished'),
+  < 995 => '${(left / 10).ceil()} cm',
+  _ => '${(left / 1000).toStringAsFixed(1)} m',
+};
 
-  final bool left;
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
+String _help(CanvasEditor editor) {
+  if (editor.selecting) {
+    return say('Ketuk beberapa benda, atau tarik kotak.', 'Tap things, or drag a box around them.');
+  }
+  return switch (editor.tool) {
+    Tool.washi => () {
+      final left = editor.left(editor.roll);
+      if (left == double.infinity) {
+        return say('Tarik washi di halaman.', 'Pull washi on the page.');
+      }
+      return say(
+        'Tarik washi di halaman. Sisa ${_much(left)}.',
+        'Pull washi on the page. ${_much(left)} left.',
+      );
+    }(),
+    Tool.stickers => say('Ketuk stiker untuk menempelnya.', 'Tap a sticker to stick it on.'),
+    Tool.frames =>
+      editor.boxing
+          ? say('Tarik dari sudut ke sudut.', 'Drag from corner to corner.')
+          : say('Pilih bentuk.', 'Pick a shape.'),
+    Tool.pens =>
+      editor.erasing
+          ? say('Gosok goresan yang ingin dihapus.', 'Rub over the lines to erase.')
+          : say('Tulis atau gambar di mana saja.', 'Write or draw anywhere.'),
+    Tool.words => say('Ketuk halaman untuk menulis.', 'Tap the page to write.'),
+  };
+}
+
+/// A word of help on the page, that goes away by itself.
+class _Hint extends StatefulWidget {
+  const _Hint(this.text);
+
+  final String text;
 
   @override
-  Widget build(BuildContext context) {
-    const round = Radius.circular(18);
-    return Positioned(
-      left: left ? 0 : null,
-      right: left ? null : 0,
-      top: 0,
-      bottom: 0,
-      child: Center(
-        child: Semantics(
-          button: true,
-          label: label,
-          child: Material(
-            color: Theme.of(context).colorScheme.surfaceContainerLow,
-            elevation: 2,
-            shadowColor: const Color(0x884A3420),
-            borderRadius: left
-                ? const BorderRadius.horizontal(right: round)
-                : const BorderRadius.horizontal(left: round),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onTap,
-              child: SizedBox(width: 30, height: 88, child: Icon(icon, size: 24)),
-            ),
+  State<_Hint> createState() => _HintState();
+}
+
+class _HintState extends State<_Hint> {
+  bool _shown = true;
+  Timer? _away;
+
+  void _start() {
+    _away?.cancel();
+    _shown = true;
+    _away = Timer(const Duration(milliseconds: 2600), () {
+      if (mounted) setState(() => _shown = false);
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  @override
+  void didUpdateWidget(_Hint old) {
+    super.didUpdateWidget(old);
+    if (old.text != widget.text) _start();
+  }
+
+  @override
+  void dispose() {
+    _away?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: AnimatedOpacity(
+      opacity: _shown ? 1 : 0,
+      duration: const Duration(milliseconds: 220),
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: const ShapeDecoration(color: Color(0xE62B211B), shape: StadiumBorder()),
+        child: Text(
+          widget.text,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: 14.5,
+            height: 1.25,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFFFFF8EB),
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
-/// What to do with what's chosen, or else a word of help.
+/// What floats over the page, above the dock.
+class _Floating extends StatelessWidget {
+  const _Floating({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+    child: Material(
+      color: Theme.of(context).colorScheme.surfaceContainerLow,
+      elevation: 4,
+      shadowColor: const Color(0x884A3420),
+      borderRadius: BorderRadius.circular(26),
+      clipBehavior: Clip.antiAlias,
+      child: child,
+    ),
+  );
+}
+
+/// What to do with what's chosen.
 class _Choices extends StatelessWidget {
   const _Choices(this.editor);
 
   final CanvasEditor editor;
 
-  String get _help {
-    if (editor.message case final message?) return message;
-    if (editor.selecting) {
-      return say(
-        'Ketuk beberapa benda, atau tarik kotak.',
-        'Tap things, or drag a box around them.',
-      );
-    }
-    return switch (editor.tool) {
-      Tool.washi => () {
-        final left = editor.left(editor.roll);
-        final much = left < 995
-            ? '${(left / 10).round()} cm'
-            : '${(left / 1000).toStringAsFixed(1)} m';
-        return say('Tarik washi di halaman. Sisa $much.', 'Pull washi on the page. $much left.');
-      }(),
-      Tool.stickers => say('Ketuk stiker untuk menempelnya.', 'Tap a sticker to stick it on.'),
-      Tool.frames =>
-        editor.boxing
-            ? say('Tarik dari sudut ke sudut.', 'Drag from corner to corner.')
-            : say('Pilih bentuk.', 'Pick a shape.'),
-      Tool.pens =>
-        editor.erasing
-            ? say('Gosok goresan yang ingin dihapus.', 'Rub over the lines to erase.')
-            : say('Tulis atau gambar di mana saja.', 'Write or draw anywhere.'),
-      Tool.words => say('Ketuk halaman untuk menulis.', 'Tap the page to write.'),
-    };
-  }
-
   @override
   Widget build(BuildContext context) {
     final all = editor.chosen;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+    return _Floating(
       child: SizedBox(
-        height: 48,
+        height: 52,
         child: Row(
           children: [
-            _Pill(
-              label: say('Pilih', 'Select'),
-              on: editor.selecting,
-              onTap: () => editor.use(() => editor.selecting = !editor.selecting),
-            ),
-            const SizedBox(width: 8),
             Expanded(
-              child: all.isEmpty
-                  ? Text(
-                      _help,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        height: 1.25,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    )
-                  : ListView(
-                      scrollDirection: Axis.horizontal,
-                      children: [
-                        if (all.length > 1)
-                          _act(
-                            null,
-                            editor.isGroup ? say('Pisahkan', 'Part') : say('Gabungkan', 'Group'),
-                            editor.groupOrPart,
-                          ),
-                        _act(Icons.copy_rounded, say('Gandakan', 'Duplicate'), editor.duplicate),
-                        _act(Icons.delete_outline_rounded, say('Lepas', 'Take off'), editor.remove),
-                        _act(
-                          Icons.arrow_upward_rounded,
-                          say('Ke depan', 'To the front'),
-                          editor.toFront,
-                        ),
-                        _act(
-                          Icons.arrow_downward_rounded,
-                          say('Ke belakang', 'To the back'),
-                          editor.toBack,
-                        ),
-                        _act(
-                          editor.allLocked ? Icons.lock_rounded : Icons.lock_open_rounded,
-                          editor.allLocked ? say('Buka kunci', 'Unlock') : say('Kunci', 'Lock'),
-                          editor.lock,
-                          on: editor.allLocked,
-                        ),
-                        _act(Icons.check_rounded, say('Selesai', 'Done'), () => editor.use(() {})),
-                      ],
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.only(left: 6),
+                children: [
+                  if (all.length > 1)
+                    _act(
+                      null,
+                      editor.isGroup ? say('Pisahkan', 'Part') : say('Gabungkan', 'Group'),
+                      editor.groupOrPart,
                     ),
+                  _act(Icons.copy_rounded, say('Gandakan', 'Duplicate'), editor.duplicate),
+                  _act(Icons.delete_outline_rounded, say('Lepas', 'Take off'), editor.remove),
+                  _act(Icons.arrow_upward_rounded, say('Ke depan', 'To the front'), editor.toFront),
+                  _act(
+                    Icons.arrow_downward_rounded,
+                    say('Ke belakang', 'To the back'),
+                    editor.toBack,
+                  ),
+                  _act(
+                    editor.allLocked ? Icons.lock_rounded : Icons.lock_open_rounded,
+                    editor.allLocked ? say('Buka kunci', 'Unlock') : say('Kunci', 'Lock'),
+                    editor.lock,
+                    on: editor.allLocked,
+                  ),
+                ],
+              ),
             ),
+            _act(Icons.check_rounded, say('Selesai', 'Done'), () => editor.use(() {})),
           ],
         ),
       ),
@@ -580,6 +656,7 @@ class _Choices extends StatelessWidget {
         label: icon == null ? label : null,
         spoken: label,
         on: on,
+        field: true,
         onTap: onTap,
       ),
     ),
@@ -588,111 +665,261 @@ class _Choices extends StatelessWidget {
 
 // ---- the drawer of things
 
-class _Panel extends StatelessWidget {
-  const _Panel(this.editor, {required this.onPhoto});
+/// The tools, and one row of what there is for the one in hand. The rest of its settings are
+/// a tap away, so that the page has the screen.
+class _Dock extends StatelessWidget {
+  const _Dock(
+    this.editor, {
+    required this.settings,
+    required this.onSettings,
+    required this.onPhoto,
+    required this.onRollEmpty,
+  });
+
+  static const height = 144.0;
 
   final CanvasEditor editor;
+  final bool settings;
+  final VoidCallback onSettings;
   final VoidCallback onPhoto;
+  final ValueChanged<String> onRollEmpty;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: Theme.of(context).colorScheme.surfaceContainerLow,
-    borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-    child: SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.only(top: 10, bottom: 8),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: _Tabs(
-                labels: [
-                  'Washi',
-                  say('Stiker', 'Stickers'),
-                  say('Bentuk', 'Shapes'),
-                  say('Pena', 'Pens'),
-                  say('Teks', 'Text'),
-                ],
-                selected: editor.tool.index,
-                onSelected: (index) => editor.use(
-                  () => editor
-                    ..tool = Tool.values[index]
-                    ..selecting = false
-                    ..boxing = false,
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: colors.surfaceContainerLow,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: height,
+          child: Column(
+            children: [
+              SizedBox(
+                height: 86,
+                child: editor.selecting
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: Text(
+                            say(
+                              'Ketuk beberapa benda, atau tarik kotak mengelilinginya.',
+                              'Tap a few things, or drag a box around them.',
+                            ),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      )
+                    : Row(
+                        children: [
+                          const SizedBox(width: 10),
+                          _Lead(
+                            editor,
+                            open: settings,
+                            onTap: editor.tool == Tool.stickers ? onPhoto : onSettings,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: switch (editor.tool) {
+                              Tool.washi => _WashiTray(editor, onRollEmpty: onRollEmpty),
+                              Tool.stickers => _StickerTray(editor),
+                              Tool.frames => _FrameTray(editor),
+                              Tool.pens => _PenTray(editor),
+                              Tool.words => _WordTray(editor),
+                            },
+                          ),
+                        ],
+                      ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: _Tabs(
+                  labels: [
+                    (Icons.highlight_alt_rounded, say('Pilih', 'Select')),
+                    (Icons.album_outlined, 'Washi'),
+                    (Icons.emoji_emotions_outlined, say('Stiker', 'Stickers')),
+                    (Icons.category_outlined, say('Bentuk', 'Shapes')),
+                    (Icons.edit_outlined, say('Pena', 'Pens')),
+                    (Icons.title_rounded, say('Teks', 'Text')),
+                  ],
+                  selected: editor.selecting ? 0 : editor.tool.index + 1,
+                  onSelected: (index) => editor.use(() {
+                    editor
+                      ..boxing = false
+                      ..selecting = index == 0;
+                    if (index > 0) editor.tool = Tool.values[index - 1];
+                  }),
                 ),
               ),
-            ),
-            SizedBox(
-              height: 176,
-              child: switch (editor.tool) {
-                Tool.washi => _WashiTray(editor),
-                Tool.stickers => _StickerTray(editor, onPhoto: onPhoto),
-                Tool.frames => _FrameTray(editor),
-                Tool.pens => _PenTray(editor),
-                Tool.words => _WordTray(editor),
-              },
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
+}
+
+/// The start of the row: how the tool in hand is set, and the way to change that. For
+/// stickers it's a photo to make one from.
+class _Lead extends StatelessWidget {
+  const _Lead(this.editor, {required this.open, required this.onTap});
+
+  final CanvasEditor editor;
+  final bool open;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final photo = editor.tool == Tool.stickers;
+    final ink = photo || open ? colors.onPrimary : colors.onSurface;
+    Widget dot(Color color, double size) => Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        border: Border.all(color: const Color(0x383C230F)),
+      ),
+    );
+    final style = switch (editor.single) {
+      final Words words => words.style,
+      _ => editor.wordStyle,
+    };
+    return Semantics(
+      button: true,
+      label: photo
+          ? say('Buat stiker dari foto', 'Make a sticker from a photo')
+          : say('Atur', 'Settings'),
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Material(
+        color: photo || open ? colors.primary : colors.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox(
+            width: 56,
+            height: 66,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                SizedBox(
+                  height: 28,
+                  child: Center(
+                    child: switch (editor.tool) {
+                      Tool.stickers => Icon(Icons.add_a_photo_outlined, color: ink),
+                      Tool.washi => Text(
+                        '${editor.tapeWidth.round()} mm',
+                        textScaler: TextScaler.noScaling,
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: ink),
+                      ),
+                      Tool.pens => dot(editor.inks[editor.nib]!, switch (editor.nibSize) {
+                        < 1 => 14,
+                        1 => 20,
+                        _ => 27,
+                      }),
+                      Tool.frames => dot(editor.frameColor, 24),
+                      Tool.words => dot(style.color, 24),
+                    },
+                  ),
+                ),
+                Text(
+                  photo ? say('Foto', 'Photo') : say('Atur', 'Set'),
+                  textScaler: TextScaler.noScaling,
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: ink),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Widths, colours and so on of the tool in hand.
+class _SettingsCard extends StatelessWidget {
+  const _SettingsCard(this.editor);
+
+  final CanvasEditor editor;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = editor.selecting
+        ? const <Widget>[]
+        : switch (editor.tool) {
+            Tool.washi => _washiSettings(editor),
+            Tool.stickers => const <Widget>[],
+            Tool.frames => _frameSettings(editor),
+            Tool.pens => _penSettings(editor),
+            Tool.words => _wordSettings(editor),
+          };
+    if (rows.isEmpty) return const SizedBox();
+    return _Floating(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Column(mainAxisSize: MainAxisSize.min, children: rows),
+      ),
+    );
+  }
 }
 
 class _Tabs extends StatelessWidget {
   const _Tabs({required this.labels, required this.selected, required this.onSelected});
 
-  final List<String> labels;
+  final List<(IconData, String)> labels;
   final int selected;
   final ValueChanged<int> onSelected;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: colors.surfaceContainerHighest,
-        shape: const StadiumBorder(),
-      ),
-      child: Row(
-        children: [
-          for (final (index, label) in labels.indexed)
-            Expanded(
-              child: Semantics(
-                button: true,
-                selected: index == selected,
-                child: Material(
-                  color: index == selected ? colors.primary : Colors.transparent,
-                  shape: const StadiumBorder(),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () => onSelected(index),
-                    child: SizedBox(
-                      height: 44,
-                      child: Center(
-                        child: FittedBox(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 5),
-                            child: Text(
-                              label,
-                              style: TextStyle(
-                                fontSize: 14.5,
-                                fontWeight: FontWeight.w700,
-                                color: index == selected ? colors.onPrimary : colors.onSurface,
-                              ),
+    return Row(
+      children: [
+        for (final (index, (icon, label)) in labels.indexed)
+          Expanded(
+            child: Semantics(
+              button: true,
+              selected: index == selected,
+              child: Material(
+                color: index == selected ? colors.primary : Colors.transparent,
+                borderRadius: BorderRadius.circular(16),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => onSelected(index),
+                  child: SizedBox(
+                    height: 52,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          icon,
+                          size: 23,
+                          color: index == selected ? colors.onPrimary : colors.onSurface,
+                        ),
+                        FittedBox(
+                          child: Text(
+                            label,
+                            textScaler: TextScaler.noScaling,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: index == selected ? colors.onPrimary : colors.onSurface,
                             ),
                           ),
                         ),
-                      ),
+                      ],
                     ),
                   ),
                 ),
               ),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }
@@ -705,11 +932,13 @@ class _Pick extends StatelessWidget {
     required this.onTap,
     this.on = false,
     this.spoken,
+    this.ink,
   });
 
   final Widget child;
   final String label;
   final String? spoken;
+  final Color? ink;
   final bool on;
   final VoidCallback onTap;
 
@@ -732,19 +961,21 @@ class _Pick extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: SizedBox(
-            width: 78,
+            width: 66,
+            height: 74,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                SizedBox(height: 56, width: 60, child: Center(child: child)),
-                const SizedBox(height: 4),
+                SizedBox(height: 48, width: 56, child: Center(child: child)),
+                const SizedBox(height: 2),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: Text(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                    textScaler: TextScaler.noScaling,
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: ink),
                   ),
                 ),
               ],
@@ -766,84 +997,97 @@ class _Make extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Container(
-      width: 52,
-      height: 52,
-      decoration: BoxDecoration(color: colors.primary, borderRadius: BorderRadius.circular(16)),
+      width: 42,
+      height: 42,
+      decoration: BoxDecoration(color: colors.primary, borderRadius: BorderRadius.circular(13)),
       child: Icon(icon, color: colors.onPrimary),
     );
   }
 }
 
-Widget _row(List<Widget> children, {double height = 50}) => SizedBox(
+Widget _row(List<Widget> children, {double height = 50, double inset = 12}) => SizedBox(
   height: height,
   child: ListView.separated(
     scrollDirection: Axis.horizontal,
-    padding: const EdgeInsets.symmetric(horizontal: 14),
+    padding: EdgeInsets.symmetric(horizontal: inset),
     itemCount: children.length,
     separatorBuilder: (_, _) => const SizedBox(width: 6),
     itemBuilder: (_, index) => Center(child: children[index]),
   ),
 );
 
+const _nearlyOut = Color(0xFFB4481E);
+
 class _WashiTray extends StatelessWidget {
-  const _WashiTray(this.editor);
+  const _WashiTray(this.editor, {required this.onRollEmpty});
 
   final CanvasEditor editor;
+  final ValueChanged<String> onRollEmpty;
 
   @override
-  Widget build(BuildContext context) {
-    final rolls = allRolls;
-    final full = Shelf.rollLength(pro: editor.pro);
-    return Column(
-      children: [
-        SizedBox(
-          height: 104,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(14, 6, 14, 2),
-            itemCount: rolls.length,
-            itemExtent: 82,
-            itemBuilder: (context, index) {
-              final roll = rolls[index];
-              final left = editor.left(roll.id);
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: _Pick(
-                  label: left < 5
-                      ? say('Habis', 'Finished')
-                      : '${(left / 1000).toStringAsFixed(1)} m',
-                  spoken: roll.name,
-                  on: roll.id == editor.roll,
-                  onTap: () => editor.use(() => editor.roll = roll.id),
-                  child: CustomPaint(
-                    size: const Size(56, 56),
-                    painter: _RollPainter(roll.id, (left / full).clamp(0, 1)),
-                  ),
-                ),
-              );
-            },
-          ),
+  Widget build(BuildContext context) => ListView.builder(
+    scrollDirection: Axis.horizontal,
+    padding: const EdgeInsets.fromLTRB(6, 6, 10, 6),
+    itemCount: allRolls.length,
+    itemExtent: 70,
+    itemBuilder: (context, index) {
+      final roll = allRolls[index];
+      final left = editor.left(roll.id);
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: _RollPick(
+          roll,
+          left: left,
+          on: roll.id == editor.roll,
+          onTap: () => left < 5 ? onRollEmpty(roll.id) : editor.use(() => editor.roll = roll.id),
         ),
-        _row([
-          for (final width in const [7.0, 15.0, 30.0])
-            _Pill(
-              label: '${width.round()} mm',
-              on: editor.tapeWidth == width,
-              field: true,
-              onTap: () => editor.use(() => editor.tapeWidth = width),
-            ),
-          _Pill(
-            icon: Icons.gesture_rounded,
-            label: say('Ikuti jari', 'Bends'),
-            on: editor.bendy,
-            field: true,
-            onTap: () => editor.use(() => editor.bendy = !editor.bendy),
-          ),
-        ]),
-      ],
-    );
-  }
+      );
+    },
+  );
 }
+
+class _RollPick extends StatelessWidget {
+  const _RollPick(this.roll, {required this.left, required this.onTap, this.on = false});
+
+  final Roll roll;
+  final double left;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => _Pick(
+    label: _much(left),
+    spoken: roll.name,
+    on: on,
+    ink: left < CanvasLimits.nearlyOut && Theme.of(context).brightness == Brightness.light
+        ? _nearlyOut
+        : null,
+    onTap: onTap,
+    child: CustomPaint(
+      size: const Size(48, 48),
+      painter: _RollPainter(roll.id, (left / CanvasLimits.freeRoll).clamp(0, 1)),
+    ),
+  );
+}
+
+List<Widget> _washiSettings(CanvasEditor editor) => [
+  _row([
+    for (final width in const [7.0, 15.0, 30.0])
+      _Pill(
+        label: '${width.round()} mm',
+        on: editor.tapeWidth == width,
+        field: true,
+        onTap: () => editor.use(() => editor.tapeWidth = width),
+      ),
+    _Pill(
+      icon: Icons.gesture_rounded,
+      label: say('Ikuti jari', 'Bends'),
+      on: editor.bendy,
+      field: true,
+      onTap: () => editor.use(() => editor.bendy = !editor.bendy),
+    ),
+  ]),
+];
 
 /// A roll of washi standing up, seen a little from above; the less is left, the thinner.
 class _RollPainter extends CustomPainter {
@@ -873,8 +1117,8 @@ class _RollPainter extends CustomPainter {
     canvas
       ..save()
       ..clipPath(side)
-      ..drawPath(side, Paint()..color = tape.color);
-    for (var i = -2; i < 2; i++) {
+      ..drawPath(side, Paint()..color = left > 0 ? tape.color : const Color(0xFFC79A6B));
+    for (var i = -2; i < 2 && left > 0; i++) {
       canvas
         ..save()
         ..translate(i * 17.0, i == -2 || i == 1 ? 1 : 5)
@@ -896,7 +1140,7 @@ class _RollPainter extends CustomPainter {
       Rect.fromCenter(center: const Offset(0, -8), width: x * 2, height: y * 2),
       Paint()..color = color,
     );
-    ring(rx, ry, tape.color);
+    ring(rx, ry, left > 0 ? tape.color : const Color(0xFFC79A6B));
     ring(rx, ry, const Color(0x4DFFFFFF));
     ring(16, 8, const Color(0xFFC79A6B));
     ring(13.5, 6.5, const Color(0xFF7A5236));
@@ -907,39 +1151,22 @@ class _RollPainter extends CustomPainter {
 }
 
 class _StickerTray extends StatelessWidget {
-  const _StickerTray(this.editor, {required this.onPhoto});
+  const _StickerTray(this.editor);
 
   final CanvasEditor editor;
-  final VoidCallback onPhoto;
 
   @override
   Widget build(BuildContext context) {
     final cut = editor.shelf.stickers.reversed.toList();
     final own = motifStickers.keys.toList();
-    return GridView.builder(
+    return ListView.builder(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisExtent: 74,
-        crossAxisSpacing: 4,
-        mainAxisSpacing: 4,
-      ),
-      itemCount: cut.length + own.length + 1,
+      padding: const EdgeInsets.fromLTRB(6, 8, 10, 8),
+      itemExtent: 66,
+      itemCount: cut.length + own.length,
       itemBuilder: (context, index) {
-        if (index == 0) {
-          return Semantics(
-            button: true,
-            label: say('Buat stiker dari foto', 'Make a sticker from a photo'),
-            child: InkWell(
-              onTap: onPhoto,
-              borderRadius: BorderRadius.circular(16),
-              child: const Center(child: _Make(Icons.add_a_photo_outlined)),
-            ),
-          );
-        }
-        final mine = index <= cut.length ? cut[index - 1] : null;
-        final id = mine?.id ?? own[index - 1 - cut.length];
+        final mine = index < cut.length ? cut[index] : null;
+        final id = mine?.id ?? own[index - cut.length];
         return Semantics(
           button: true,
           label: say('Stiker', 'Sticker'),
@@ -953,7 +1180,7 @@ class _StickerTray extends StatelessWidget {
                     editor.use(() {});
                   },
             child: Padding(
-              padding: const EdgeInsets.all(6),
+              padding: const EdgeInsets.all(5),
               child: RawImage(image: editor.picture(id), filterQuality: FilterQuality.medium),
             ),
           ),
@@ -1008,57 +1235,53 @@ class _FrameTray extends StatelessWidget {
   final CanvasEditor editor;
 
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context) => ListView(
+    scrollDirection: Axis.horizontal,
+    padding: const EdgeInsets.fromLTRB(6, 6, 10, 6),
     children: [
-      SizedBox(
-        height: 104,
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.fromLTRB(14, 6, 14, 2),
-          children: [
-            _Pick(
-              label: say('Kotak garis', 'Outline'),
-              on: editor.boxing,
-              onTap: () => editor.use(() => editor.boxing = !editor.boxing),
-              child: const _Make(Icons.crop_din_rounded),
-            ),
-            for (final form in FrameForm.values)
-              _Pick(
-                label: switch (form) {
-                  FrameForm.box => say('Kotak', 'Box'),
-                  FrameForm.circle => say('Bulat', 'Circle'),
-                  FrameForm.heart => say('Hati', 'Heart'),
-                  FrameForm.star => say('Bintang', 'Star'),
-                  FrameForm.cloud => say('Awan', 'Cloud'),
-                },
-                onTap: () {
-                  editor
-                    ..boxing = false
-                    ..addFrame(form);
-                },
-                child: CustomPaint(
-                  size: form == FrameForm.cloud ? const Size(48, 34) : const Size(44, 42),
-                  painter: _FormPainter(form, editor.frameColor),
-                ),
-              ),
-          ],
-        ),
+      _Pick(
+        label: say('Kotak garis', 'Outline'),
+        on: editor.boxing,
+        onTap: () => editor.use(() => editor.boxing = !editor.boxing),
+        child: const _Make(Icons.crop_din_rounded),
       ),
-      Row(
-        children: [
-          if (editor.chosenThings.any((thing) => thing is Frame))
-            Padding(
-              padding: const EdgeInsets.only(left: 14),
-              child: _Pill(label: say('Isi/garis', 'Fill/line'), field: true, onTap: editor.hollow),
-            ),
-          Expanded(
-            child: _ColorRow(chosen: editor.frameColor, onColor: editor.colour),
+      for (final form in FrameForm.values)
+        _Pick(
+          label: switch (form) {
+            FrameForm.box => say('Kotak', 'Box'),
+            FrameForm.circle => say('Bulat', 'Circle'),
+            FrameForm.heart => say('Hati', 'Heart'),
+            FrameForm.star => say('Bintang', 'Star'),
+            FrameForm.cloud => say('Awan', 'Cloud'),
+          },
+          onTap: () {
+            editor
+              ..boxing = false
+              ..addFrame(form);
+          },
+          child: CustomPaint(
+            size: form == FrameForm.cloud ? const Size(42, 30) : const Size(38, 36),
+            painter: _FormPainter(form, editor.frameColor),
           ),
-        ],
-      ),
+        ),
     ],
   );
 }
+
+List<Widget> _frameSettings(CanvasEditor editor) => [
+  Row(
+    children: [
+      if (editor.chosenThings.any((thing) => thing is Frame))
+        Padding(
+          padding: const EdgeInsets.only(left: 14),
+          child: _Pill(label: say('Isi/garis', 'Fill/line'), field: true, onTap: editor.hollow),
+        ),
+      Expanded(
+        child: _ColorRow(chosen: editor.frameColor, onColor: editor.colour),
+      ),
+    ],
+  ),
+];
 
 class _FormPainter extends CustomPainter {
   const _FormPainter(this.form, this.color);
@@ -1163,73 +1386,69 @@ class _PenTray extends StatelessWidget {
   final CanvasEditor editor;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      _row(height: 74, [
-        for (final (nib, label) in [
-          (Nib.pencil, say('Pensil', 'Pencil')),
-          (Nib.pen, say('Pulpen', 'Pen')),
-          (Nib.fountain, say('Kaligrafi', 'Fountain')),
-          (Nib.brush, say('Kuas', 'Brush')),
-          (Nib.paint, say('Cat', 'Paint')),
-          (Nib.marker, say('Stabilo', 'Marker')),
-          (Nib.crayon, say('Krayon', 'Crayon')),
-          (Nib.dashes, say('Putus-putus', 'Dashes')),
-          (Nib.neon, 'Neon'),
-          (Nib.soft, say('Kabur', 'Soft')),
-          (Nib.glossy, say('3D', '3D')),
-        ])
-          _PenPick(
-            label: label,
-            on: !editor.erasing && editor.nib == nib,
-            onTap: () => editor.use(
-              () => editor
-                ..nib = nib
-                ..selecting = false
-                ..erasing = false,
-            ),
-            child: CustomPaint(
-              size: const Size(60, 34),
-              painter: _LinePainter(nib, editor.inks[nib]!),
-            ),
-          ),
-        _PenPick(
-          label: say('Hapus', 'Erase'),
-          on: editor.erasing,
-          onTap: () => editor.use(
-            () => editor
-              ..erasing = true
-              ..selecting = false,
-          ),
-          child: const SizedBox(height: 34, child: Icon(Icons.auto_fix_normal_rounded, size: 26)),
+  Widget build(BuildContext context) => _row(height: 86, inset: 6, [
+    for (final (nib, label) in [
+      (Nib.pencil, say('Pensil', 'Pencil')),
+      (Nib.pen, say('Pulpen', 'Pen')),
+      (Nib.fountain, say('Kaligrafi', 'Fountain')),
+      (Nib.brush, say('Kuas', 'Brush')),
+      (Nib.paint, say('Cat', 'Paint')),
+      (Nib.marker, say('Stabilo', 'Marker')),
+      (Nib.crayon, say('Krayon', 'Crayon')),
+      (Nib.dashes, say('Putus-putus', 'Dashes')),
+      (Nib.neon, 'Neon'),
+      (Nib.soft, say('Kabur', 'Soft')),
+      (Nib.glossy, say('3D', '3D')),
+    ])
+      _PenPick(
+        label: label,
+        on: !editor.erasing && editor.nib == nib,
+        onTap: () => editor.use(
+          () => editor
+            ..nib = nib
+            ..selecting = false
+            ..erasing = false,
         ),
-      ]),
-      _row([
-        for (final (size, dot, label) in [
-          (0.6, 6.0, say('Tipis', 'Thin')),
-          (1.0, 11.0, say('Sedang', 'Medium')),
-          (1.8, 18.0, say('Tebal', 'Thick')),
-        ])
-          _Pill(
-            icon: null,
-            label: null,
-            spoken: label,
-            on: editor.nibSize == size,
-            field: true,
-            onTap: () => editor.use(() => editor.nibSize = size),
-          ).withDot(dot, on: editor.nibSize == size),
-      ]),
-      _ColorRow(
-        chosen: editor.inks[editor.nib]!,
-        onColor: (color) => editor.use(() {
-          editor
-            ..inks[editor.nib] = color
-            ..erasing = false;
-        }),
+        child: CustomPaint(size: const Size(60, 34), painter: _LinePainter(nib, editor.inks[nib]!)),
       ),
-    ],
-  );
+    _PenPick(
+      label: say('Hapus', 'Erase'),
+      on: editor.erasing,
+      onTap: () => editor.use(
+        () => editor
+          ..erasing = true
+          ..selecting = false,
+      ),
+      child: const SizedBox(height: 34, child: Icon(Icons.auto_fix_normal_rounded, size: 26)),
+    ),
+  ]);
 }
+
+List<Widget> _penSettings(CanvasEditor editor) => [
+  _row([
+    for (final (size, dot, label) in [
+      (0.6, 6.0, say('Tipis', 'Thin')),
+      (1.0, 11.0, say('Sedang', 'Medium')),
+      (1.8, 18.0, say('Tebal', 'Thick')),
+    ])
+      _Pill(
+        icon: null,
+        label: null,
+        spoken: label,
+        on: editor.nibSize == size,
+        field: true,
+        onTap: () => editor.use(() => editor.nibSize = size),
+      ).withDot(dot, on: editor.nibSize == size),
+  ]),
+  _ColorRow(
+    chosen: editor.inks[editor.nib]!,
+    onColor: (color) => editor.use(() {
+      editor
+        ..inks[editor.nib] = color
+        ..erasing = false;
+    }),
+  ),
+];
 
 extension on Widget {
   Widget withDot(double size, {required bool on}) => Builder(
@@ -1255,6 +1474,11 @@ extension on Widget {
   );
 }
 
+Words? _wordsOf(CanvasEditor editor) => switch (editor.single) {
+  final Words words => words,
+  _ => null,
+};
+
 class _WordTray extends StatelessWidget {
   const _WordTray(this.editor);
 
@@ -1262,78 +1486,74 @@ class _WordTray extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = switch (editor.single) {
-      final Words words => words,
-      _ => null,
-    };
+    final words = _wordsOf(editor);
     final style = words?.style ?? editor.wordStyle;
-    return Column(
-      children: [
-        const SizedBox(height: 6),
-        _row([
-          _Pill(
-            icon: Icons.edit_rounded,
-            label: words == null ? say('Tulis', 'Write') : say('Ubah', 'Edit'),
-            on: true,
-            onTap: () => words == null ? editor.beginWords(null) : editor.editWords(words),
-          ),
-          for (final font in wordFonts)
-            Semantics(
-              button: true,
-              selected: style.font == font,
-              label: font,
-              child: _Pill(
-                label: font == 'Caveat'
-                    ? say('Tulisan tangan', 'Handwritten')
-                    : say('Rapi', 'Neat'),
-                on: style.font == font,
-                field: true,
-                onTap: () => editor.styleWords((style) => style.copyWith(font: font)),
-              ),
-            ),
-        ]),
-        _row([
-          _Pill(
-            icon: Icons.format_bold_rounded,
-            spoken: say('Tebal', 'Bold'),
-            on: style.bold,
+    return _row(inset: 8, height: 86, [
+      _Pill(
+        icon: Icons.edit_rounded,
+        label: words == null ? say('Tulis', 'Write') : say('Ubah', 'Edit'),
+        on: true,
+        onTap: () => words == null ? editor.beginWords(null) : editor.editWords(words),
+      ),
+      for (final font in wordFonts)
+        Semantics(
+          button: true,
+          selected: style.font == font,
+          label: font,
+          child: _Pill(
+            label: font == 'Caveat' ? say('Tulisan tangan', 'Handwritten') : say('Rapi', 'Neat'),
+            on: style.font == font,
             field: true,
-            onTap: () => editor.styleWords((one) => one.copyWith(bold: !style.bold)),
+            onTap: () => editor.styleWords((style) => style.copyWith(font: font)),
           ),
-          for (final (align, icon, label) in [
-            (TextAlign.left, Icons.format_align_left_rounded, say('Rata kiri', 'Left')),
-            (TextAlign.center, Icons.format_align_center_rounded, say('Rata tengah', 'Centre')),
-            (TextAlign.right, Icons.format_align_right_rounded, say('Rata kanan', 'Right')),
-          ])
-            _Pill(
-              icon: icon,
-              spoken: label,
-              on: style.align == align,
-              field: true,
-              onTap: () => editor.styleWords((style) => style.copyWith(align: align)),
-            ),
-          _Pill(
-            icon: Icons.text_decrease_rounded,
-            spoken: say('Lebih kecil', 'Smaller'),
-            field: true,
-            onTap: () =>
-                editor.styleWords((style) => style.copyWith(size: math.max(3, style.size / 1.15))),
-          ),
-          _Pill(
-            icon: Icons.text_increase_rounded,
-            spoken: say('Lebih besar', 'Larger'),
-            field: true,
-            onTap: () =>
-                editor.styleWords((style) => style.copyWith(size: math.min(40, style.size * 1.15))),
-          ),
-        ]),
-        _ColorRow(
-          chosen: style.color,
-          onColor: (color) => editor.styleWords((style) => style.copyWith(color: color)),
         ),
-      ],
-    );
+    ]);
   }
+}
+
+List<Widget> _wordSettings(CanvasEditor editor) {
+  final style = _wordsOf(editor)?.style ?? editor.wordStyle;
+  return [
+    _row([
+      _Pill(
+        icon: Icons.format_bold_rounded,
+        spoken: say('Tebal', 'Bold'),
+        on: style.bold,
+        field: true,
+        onTap: () => editor.styleWords((one) => one.copyWith(bold: !style.bold)),
+      ),
+      for (final (align, icon, label) in [
+        (TextAlign.left, Icons.format_align_left_rounded, say('Rata kiri', 'Left')),
+        (TextAlign.center, Icons.format_align_center_rounded, say('Rata tengah', 'Centre')),
+        (TextAlign.right, Icons.format_align_right_rounded, say('Rata kanan', 'Right')),
+      ])
+        _Pill(
+          icon: icon,
+          spoken: label,
+          on: style.align == align,
+          field: true,
+          onTap: () => editor.styleWords((style) => style.copyWith(align: align)),
+        ),
+      _Pill(
+        icon: Icons.text_decrease_rounded,
+        spoken: say('Lebih kecil', 'Smaller'),
+        field: true,
+        onTap: () =>
+            editor.styleWords((style) => style.copyWith(size: math.max(3, style.size / 1.15))),
+      ),
+      _Pill(
+        icon: Icons.text_increase_rounded,
+        spoken: say('Lebih besar', 'Larger'),
+        field: true,
+        onTap: () =>
+            editor.styleWords((style) => style.copyWith(size: math.min(40, style.size * 1.15))),
+      ),
+    ]),
+    _ColorRow(
+      chosen: style.color,
+      onColor: (color) => editor.styleWords((style) => style.copyWith(color: color)),
+    ),
+  ];
 }
 
 class _WriteBar extends StatelessWidget {
@@ -1397,6 +1617,150 @@ class _WriteBar extends StatelessWidget {
 
 TextStyle? _heading(BuildContext context) =>
     Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800);
+
+/// A roll is finished: on with another one, or PRO.
+class _RollFinished extends StatelessWidget {
+  const _RollFinished(this.editor, this.roll, {required this.onPro});
+
+  final CanvasEditor editor;
+  final String roll;
+  final VoidCallback onPro;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final others = [
+      for (final one in allRolls)
+        if (editor.left(one.id) >= 5) one,
+    ];
+    return ListView(
+      shrinkWrap: true,
+      padding: const EdgeInsets.only(bottom: 24),
+      children: [
+        SizedBox(height: 128, child: CustomPaint(painter: _LastScrapPainter(tapeOf(roll)))),
+        Text(
+          say('Yah, washi ini habis!', 'Aw, this washi is finished!'),
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontFamily: 'Caveat',
+            package: 'snailog_core',
+            fontSize: 34,
+            height: 1.1,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(28, 6, 28, 16),
+          child: Text(
+            say(
+              '2 m sudah kamu pakai. Yang tertempel tetap di jurnalmu.',
+              'You used all 2 m. What you stuck on stays in your journal.',
+            ),
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 16, height: 1.35),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+          child: Text(
+            say('Lanjut dengan yang lain', 'Go on with another'),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+          ),
+        ),
+        _row(height: 82, [
+          for (final one in others)
+            _RollPick(
+              one,
+              left: editor.left(one.id),
+              onTap: () {
+                editor.use(() => editor.roll = one.id);
+                Navigator.pop(context);
+              },
+            ),
+        ]),
+        Container(
+          margin: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(22),
+          ),
+          child: Column(
+            spacing: 12,
+            children: [
+              Text(
+                say(
+                  'Dengan PRO, semua washi tidak pernah habis.',
+                  'With PRO, no washi ever runs out.',
+                ),
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 16, height: 1.3, fontWeight: FontWeight.w700),
+              ),
+              FilledButton(
+                onPressed: onPro,
+                child: Text(say('Lihat snailog PRO', 'See snailog PRO')),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The bare core that rolled away, with the last scrap of its washi.
+class _LastScrapPainter extends CustomPainter {
+  const _LastScrapPainter(this.look);
+
+  final PackTape look;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final middle = size.center(Offset.zero);
+    final scrap = Path()
+      ..moveTo(-74, -11)
+      ..lineTo(58, -11);
+    for (final (x, y) in [(62, -7), (57, -3), (62, 2), (57, 6), (61, 11)]) {
+      scrap.lineTo(x.toDouble(), y.toDouble());
+    }
+    scrap
+      ..lineTo(-74, 11)
+      ..lineTo(-70, 6)
+      ..lineTo(-75, 1)
+      ..lineTo(-70, -5)
+      ..close();
+    canvas
+      ..save()
+      ..translate(middle.dx + 6, middle.dy + 36)
+      ..rotate(-0.06)
+      ..drawPath(
+        scrap.shift(const Offset(0, 2)),
+        Paint()
+          ..color = const Color(0x404A2D0A)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
+      )
+      ..clipPath(scrap)
+      ..drawPaint(Paint()..color = look.color);
+    for (var i = 0; i < 6; i++) {
+      canvas
+        ..save()
+        ..translate(-72.0 + i * 24, -9)
+        ..scale(18 / Motif.size);
+      look.motif.paint(canvas, look.ink);
+      canvas.restore();
+    }
+    canvas
+      ..restore()
+      ..save()
+      ..translate(middle.dx - 40, middle.dy - 62)
+      ..rotate(0.16);
+    const _RollPainter('', 0).paint(canvas, const Size.square(96));
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_LastScrapPainter old) => old.look != look;
+}
 
 /// The paper of this page, and pages laid out ahead.
 class _PaperSheet extends StatefulWidget {

@@ -7,6 +7,7 @@ import 'dart:ui';
 import 'package:path_provider/path_provider.dart';
 
 import 'canvas_words.dart';
+import 'rolls.dart' show endlessRolls;
 import 'things.dart';
 
 /// The books there are, by the size of their pages in millimetres.
@@ -114,7 +115,9 @@ class CutSticker {
 abstract final class CanvasLimits {
   static const freePages = 20;
   static const freeRoll = 2000.0;
-  static const proRoll = 10000.0;
+
+  /// From here on it's told that a roll is nearly finished.
+  static const nearlyOut = 300.0;
 }
 
 String freshId() =>
@@ -136,9 +139,6 @@ class Shelf {
 
   /// What went on pages that were torn out: used up all the same.
   final Map<String, double> _gone = {};
-
-  /// Rolls taken after the first one was finished.
-  final Map<String, int> _more = {};
 
   /// What's on each page of every roll, so not every page has to be read to know.
   final Map<String, Map<String, double>> _onPages = {};
@@ -180,9 +180,6 @@ class Shelf {
           key: (value! as num).toDouble(),
       };
       _gone.addAll(lengths(json['gone']));
-      for (final MapEntry(:key, :value) in lengths(json['more']).entries) {
-        _more[key] = value.round();
-      }
       for (final MapEntry(:key, :value)
           in (json['tape'] as Map<String, Object?>? ?? const {}).entries) {
         _onPages[key] = lengths(value);
@@ -246,7 +243,6 @@ class Shelf {
     'book': book,
     'page': page,
     'gone': _gone,
-    'more': _more,
     'tape': _onPages,
   });
 
@@ -309,21 +305,15 @@ class Shelf {
     if (await file.exists()) await file.delete();
   }
 
-  /// How much is left on [roll]. [open] is what's on the open page now.
+  /// How much is left on [roll]; no end to it for an endless one, or with PRO. [open] is what's
+  /// on the open page now.
   double left(String roll, {required Map<String, double> open, required bool pro}) {
+    if (pro || endlessRolls.contains(roll)) return double.infinity;
     var used = (_gone[roll] ?? 0) + (open[roll] ?? 0);
     for (final MapEntry(:key, :value) in _onPages.entries) {
       if (key != page) used += value[roll] ?? 0;
     }
-    return math.max(0, rollLength(pro: pro) * (1 + (_more[roll] ?? 0)) - used);
-  }
-
-  static double rollLength({required bool pro}) =>
-      pro ? CanvasLimits.proRoll : CanvasLimits.freeRoll;
-
-  Future<void> anotherRoll(String roll) {
-    _more[roll] = (_more[roll] ?? 0) + 1;
-    return save();
+    return math.max(0, CanvasLimits.freeRoll - used);
   }
 
   Future<CutSticker> addSticker(List<int> png, double ratio) async {

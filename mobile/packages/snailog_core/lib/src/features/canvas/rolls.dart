@@ -18,11 +18,21 @@ final List<WashiPack> _packs = [
   ...WashiPack.all.where((pack) => pack.group != PackGroup.anyDay),
 ];
 
+/// Those that never run out, for everyone: plain ones that go with anything.
+const endlessRolls = {'/2', '/3'};
+
 /// A roll is known by its pack and its place in it, like `sakura/2`; the everyday ones `/2`.
-List<Roll> get allRolls => [
-  for (final pack in _packs)
-    for (final (index, tape) in pack.tapes.indexed) Roll('${pack.id}/$index', pack.label, tape),
-];
+/// The endless ones first.
+final List<Roll> allRolls = () {
+  final all = [
+    for (final pack in _packs)
+      for (final (index, tape) in pack.tapes.indexed) Roll('${pack.id}/$index', pack.label, tape),
+  ];
+  return [
+    ...all.where((roll) => endlessRolls.contains(roll.id)),
+    ...all.where((roll) => !endlessRolls.contains(roll.id)),
+  ];
+}();
 
 final _tapes = {for (final roll in allRolls) roll.id: roll.tape};
 
