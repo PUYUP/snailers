@@ -87,10 +87,7 @@ class _Receipt extends StatelessWidget {
             Text(
               lot.reason,
               textAlign: TextAlign.center,
-              style: AppTheme.handwriting.copyWith(
-                fontSize: 22,
-                color: theme.colorScheme.onSurface,
-              ),
+              style: AppTheme.handwritten(fontSize: 22, color: theme.colorScheme.onSurface),
             ),
           ],
           const SizedBox(height: 14),

@@ -32,7 +32,21 @@ WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
 LANGUAGE_CODE = "en"
-LANGUAGES = [("en", "English"), ("id", "Indonesia")]  # those of the app
+LANGUAGES = [  # those of the app
+    ("en", "English"),
+    ("id", "Indonesia"),
+    ("ms", "Melayu"),
+    ("ja", "日本語"),
+    ("ko", "한국어"),
+    ("zh-hant", "繁體中文"),
+    ("th", "ไทย"),
+    ("de", "Deutsch"),
+    ("fr", "Français"),
+    ("es", "Español"),
+    ("pt-br", "Português"),
+    ("it", "Italiano"),
+    ("pl", "Polski"),
+]
 LOCALE_PATHS = [BASE_DIR / "locale"]
 TIME_ZONE = "UTC"
 USE_I18N = True

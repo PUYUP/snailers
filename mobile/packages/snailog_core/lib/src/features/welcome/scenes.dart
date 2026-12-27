@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart' show StickerEnumValue;
 
+import '../../i18n/dates.dart';
 import '../../i18n/tr.dart';
 import '../../theme/app_theme.dart';
 import '../../ui/brand.dart';
@@ -212,7 +213,7 @@ class DrawerScene extends StatelessWidget {
                 ),
                 child: Text(
                   '× ${(214 * _part(t, 0.1, 0.96, Curves.easeInOut)).round()}',
-                  style: AppTheme.handwriting.copyWith(fontSize: 30, color: AppTheme.ink),
+                  style: AppTheme.handwritten(fontSize: 30, color: AppTheme.ink),
                 ),
               ),
             ),
@@ -284,7 +285,7 @@ class _DrawerFront extends StatelessWidget {
         ),
         child: Text(
           tr('stickers'),
-          style: AppTheme.handwriting.copyWith(fontSize: 22, height: 1, color: AppTheme.ink),
+          style: AppTheme.handwritten(fontSize: 22, height: 1, color: AppTheme.ink),
         ),
       ),
     ),
@@ -407,10 +408,7 @@ class YearScene extends StatelessWidget {
                     width: 206,
                     child: PackPreview(
                       pack: WashiPack.all.firstWhere((each) => each.id == pack),
-                      caption: MaterialLocalizations.of(context)
-                          .formatMonthYear(DateTime(2026, month))
-                          .split(' ')
-                          .first,
+                      caption: monthNames[month - 1],
                     ),
                   ),
                 ),
@@ -441,6 +439,7 @@ class HelloScene extends StatelessWidget {
         ),
         Positioned(
           left: 158,
+          right: -16,
           top: 34,
           child: Transform.scale(
             scale: _part(t, 0.6, 1, Curves.easeOutBack),
@@ -450,7 +449,12 @@ class HelloScene extends StatelessWidget {
               switchInCurve: Curves.easeOutBack,
               transitionBuilder: (child, animation) =>
                   ScaleTransition(scale: animation, alignment: Alignment.bottomLeft, child: child),
-              child: _Bubble(hello, key: ValueKey(hello)),
+              child: FittedBox(
+                key: ValueKey(hello),
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.bottomLeft,
+                child: _Bubble(hello),
+              ),
             ),
           ),
         ),
@@ -460,7 +464,7 @@ class HelloScene extends StatelessWidget {
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble(this.words, {super.key});
+  const _Bubble(this.words);
 
   final String words;
 
@@ -477,6 +481,6 @@ class _Bubble extends StatelessWidget {
       ),
       boxShadow: paperShadow,
     ),
-    child: Text(words, style: AppTheme.handwriting.copyWith(fontSize: 44, color: AppTheme.ink)),
+    child: Text(words, style: AppTheme.handwritten(fontSize: 44, color: AppTheme.ink)),
   );
 }

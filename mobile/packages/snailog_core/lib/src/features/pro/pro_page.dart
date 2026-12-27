@@ -152,10 +152,7 @@ class _SellingState extends ConsumerState<_Selling> {
               Text(
                 tr('Always free'),
                 textAlign: TextAlign.center,
-                style: AppTheme.handwriting.copyWith(
-                  fontSize: 34,
-                  color: theme.colorScheme.onSurface,
-                ),
+                style: AppTheme.handwritten(fontSize: 34, color: theme.colorScheme.onSurface),
               ),
               const SizedBox(height: 6),
               Text(
@@ -777,7 +774,7 @@ class _Member extends ConsumerWidget {
                             name.isEmpty
                                 ? tr('Thank you!')
                                 : tr('Thank you, {name}!', {'name': name}),
-                            style: AppTheme.handwriting.copyWith(
+                            style: AppTheme.handwritten(
                               fontSize: 38,
                               height: 1,
                               fontWeight: FontWeight.w700,

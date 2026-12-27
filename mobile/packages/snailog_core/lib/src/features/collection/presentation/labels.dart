@@ -150,14 +150,21 @@ String formatPrice(String? amount, String currency) {
   if (value == null) return amount;
   final whole = value.truncate();
   final cents = ((value - whole) * 100).round();
-  final here = appLanguage == AppLanguage.indonesian;
-  final (thousands, point) = here ? ('.', ',') : (',', '.');
+  final (thousands, point) = switch (appLanguage) {
+    AppLanguage.indonesian ||
+    AppLanguage.german ||
+    AppLanguage.spanish ||
+    AppLanguage.portuguese ||
+    AppLanguage.italian => ('.', ','),
+    AppLanguage.french || AppLanguage.polish => ('\u00A0', ','),
+    _ => (',', '.'),
+  };
   final grouped = whole.toString().replaceAllMapped(
     RegExp(r'\B(?=(\d{3})+(?!\d))'),
     (_) => thousands,
   );
   final text = cents == 0 ? grouped : '$grouped$point${cents.toString().padLeft(2, '0')}';
-  if (here && currency == 'IDR') return 'Rp$text';
+  if (appLanguage == AppLanguage.indonesian && currency == 'IDR') return 'Rp$text';
   return currency.isEmpty ? text : '$currency $text';
 }
 
@@ -283,7 +290,7 @@ String _describeChanges(Object? changes) {
     lines.add(switch (field) {
       'name' => tr('Renamed from “{old}” to “{value}”', {'old': old, 'value': value}),
       'status' => tr('Marked as {toLowerCase}', {
-        'toLowerCase': StatusEnum.fromJson(value).label.toLowerCase(),
+        'toLowerCase': small(StatusEnum.fromJson(value).label),
       }),
       'archived' => value == true ? tr('Archived') : tr('Restored from the archive'),
       'published' => tr('Published'),
@@ -291,7 +298,7 @@ String _describeChanges(Object? changes) {
         value == true ? tr('Marked as sensitive') : tr('No longer marked as sensitive'),
       'tags' => tr('Tags: {tags}', {'tags': _tags(value)}),
       'visibility' => tr('Now {toLowerCase}', {
-        'toLowerCase': VisibilityEnum.fromJson(value).label.toLowerCase(),
+        'toLowerCase': small(VisibilityEnum.fromJson(value).label),
       }),
       'shared_acquisition_fields' => tr('Shared purchase details: {list}', {'list': _list(value)}),
       'description' => tr('Description changed'),
@@ -309,7 +316,7 @@ String _describeChanges(Object? changes) {
 }
 
 String _list(Object? values) => values is List && values.isNotEmpty
-    ? values.map((v) => SharedAcquisitionFieldsEnum.fromJson(v).label.toLowerCase()).join(', ')
+    ? values.map((v) => small(SharedAcquisitionFieldsEnum.fromJson(v).label)).join(', ')
     : tr('none');
 
 String _tags(Object? tags) =>

@@ -99,7 +99,7 @@ class _Picture extends StatelessWidget {
     final title = Text(
       tr('What’s in my drawer'),
       textAlign: TextAlign.center,
-      style: AppTheme.handwriting.copyWith(
+      style: AppTheme.handwritten(
         fontSize: tall ? 44 : 38,
         height: 1.05,
         color: vintage ? AppTheme.ink : LookBackdrop.inkOf(look),

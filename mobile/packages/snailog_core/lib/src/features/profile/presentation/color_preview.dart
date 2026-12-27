@@ -195,7 +195,7 @@ class _TinyHome extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                   child: Text(
                     tr('Your year'),
-                    style: AppTheme.handwriting.copyWith(color: AppTheme.ink, fontSize: 25),
+                    style: AppTheme.handwritten(color: AppTheme.ink, fontSize: 25),
                   ),
                 ),
               ),

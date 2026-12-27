@@ -40,7 +40,7 @@ class RunningLow extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(26, 18, 24, 0),
           child: Text(
             tr('Running low'),
-            style: AppTheme.handwriting.copyWith(
+            style: AppTheme.handwritten(
               fontSize: 26,
               height: 1.1,
               color: Theme.of(context).colorScheme.onSurface,

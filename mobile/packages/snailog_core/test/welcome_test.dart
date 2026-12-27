@@ -136,7 +136,14 @@ void main() {
         await tester.pumpAndSettle();
       }
       expect(find.text('Next'), findsNothing);
-      expect(tester.takeException(), isNull);
+      for (final language in AppLanguage.values) {
+        await tester.ensureVisible(find.text(language.ownName));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(language.ownName));
+        await tester.pumpAndSettle();
+        expect(find.text(language.hello), findsOneWidget);
+        expect(tester.takeException(), isNull, reason: language.ownName);
+      }
     });
   }
 }

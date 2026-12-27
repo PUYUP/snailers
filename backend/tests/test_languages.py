@@ -1,6 +1,7 @@
 """The app's language in what the server says: errors, the inbox, pushes and emails."""
 
 import ast
+import gettext
 import json
 import re
 from pathlib import Path
@@ -24,7 +25,11 @@ from tests.test_notifications import (  # noqa: F401
 ID = {"Accept-Language": "id"}
 
 
-def test_everything_said_to_the_app_is_there_in_indonesian():
+PLACE = re.compile(r"%\(\w+\)s")
+
+
+@pytest.mark.parametrize("language", [code for code, _ in settings.LANGUAGES if code != "en"])
+def test_everything_said_to_the_app_is_there_in_each_language(language):
     said: set[str] = set()
     for file in Path(settings.BASE_DIR, "apps").rglob("*.py"):
         for node in ast.walk(ast.parse(file.read_text())):
@@ -40,8 +45,16 @@ def test_everything_said_to_the_app_is_there_in_indonesian():
         for block in re.findall(r"{% blocktranslate %}(.*?){% endblocktranslate %}", text, re.S):
             said.add(re.sub(r"{{ (\w+) }}", r"%(\1)s", block))
     assert len(said) > 100
-    with translation.override("id"):
-        assert not [text for text in said if translation.gettext(text) == text]
+    # Read from the list itself: Django has words of its own for some of them, like "Active".
+    list_ = Path(settings.BASE_DIR, "locale", translation.to_locale(language))
+    with (list_ / "LC_MESSAGES/django.mo").open("rb") as mo:
+        ours = gettext.GNUTranslations(mo)
+    missing = object()
+    assert not [text for text in said if ours._catalog.get(text, missing) is missing]  # type: ignore[attr-defined]
+    for text in said:
+        assert sorted(PLACE.findall(ours.gettext(text))) == sorted(PLACE.findall(text))
+    with translation.override(language):
+        assert translation.gettext("Someone is waiting") != "Someone is waiting"
 
 
 @pytest.mark.django_db
@@ -52,8 +65,8 @@ def test_errors_and_the_inbox_are_in_the_language_of_the_app(ana, budi):  # noqa
     assert "Budi liked" in ana.get(inbox).json()["results"][0]["text"]
     assert "Budi menyukai “Tuesday page”" in ana.get(inbox, headers=ID).json()["results"][0]["text"]
     # What we don't speak is English; and so is the web, whatever the browser prefers.
-    french = ana.get(inbox, headers={"Accept-Language": "fr"})
-    assert "Budi liked" in french.json()["results"][0]["text"]
+    dutch = ana.get(inbox, headers={"Accept-Language": "nl"})
+    assert "Budi liked" in dutch.json()["results"][0]["text"]
     assert "Privacy" in ana.get("/privacy/", headers=ID).content.decode()
 
 
@@ -67,6 +80,13 @@ def test_each_phone_is_pushed_in_its_own_language(
     devices = f"{NOTIFICATIONS}/devices/"
     ana.post(devices, {"token": "old", "platform": "android"})
     ana.post(devices, {"token": "new", "platform": "android"}, headers=ID)
+    # As the app names them.
+    for token, language in (("taipei", "zh-Hant"), ("rio", "pt-BR")):
+        ana.post(
+            devices,
+            {"token": token, "platform": "android"},
+            headers={"Accept-Language": language},
+        )
     page = creation(ana, "Tuesday page")
     sent: dict[str, str] = {}
 
@@ -85,6 +105,8 @@ def test_each_phone_is_pushed_in_its_own_language(
     assert sent == {
         "old": "Budi liked “Tuesday page”",
         "new": "Budi menyukai “Tuesday page”",
+        "taipei": "Budi 對“Tuesday page”按讚",
+        "rio": "Budi curtiu “Tuesday page”",
     }
 
 

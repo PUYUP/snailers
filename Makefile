@@ -66,8 +66,9 @@ schema: ## Export specs into openapi/: api.<version>.yaml per API version + auth
 client: ## Regenerate the Dart client from openapi/ (no build_runner needed)
 	cd $(API_PKG) && dart run swagger_parser
 
-messages: ## Server texts changed in locale/id? Compile them
-	cd $(BACKEND) && msgfmt --check-format -o locale/id/LC_MESSAGES/django.mo locale/id/LC_MESSAGES/django.po
+messages: ## Server texts changed in locale/? Compile them
+	cd $(BACKEND) && for po in locale/*/LC_MESSAGES/django.po; do \
+		msgfmt --check-format -o "$${po%.po}.mo" "$$po" || exit 1; done
 
 sync: schema client ## Backend changed? Re-export specs + regenerate Dart client
 	@echo "✓ openapi/ and $(API_PKG) are in sync with the backend"

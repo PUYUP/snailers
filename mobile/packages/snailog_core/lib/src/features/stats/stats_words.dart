@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
+import '../../i18n/dates.dart';
 import '../collection/presentation/labels.dart';
 import '../live/presentation/live_tab.dart' show duration;
 import 'stats_providers.dart';
@@ -36,16 +37,6 @@ String periodOf(BuildContext context, StatsRange range, Stats stats) => switch (
   StatsPreset.custom => daysOf(context, stats),
 };
 
-List<String> get weekdayNames => [
-  tr('Monday'),
-  tr('Tuesday'),
-  tr('Wednesday'),
-  tr('Thursday'),
-  tr('Friday'),
-  tr('Saturday'),
-  tr('Sunday'),
-];
-
 /// What the hours say about them; null when there's nothing to go by.
 ({String name, IconData icon, String when})? rhythmOf(Stats stats) {
   if (stats.hours.every((count) => count == 0)) return null;
@@ -58,5 +49,9 @@ List<String> get weekdayNames => [
   ]..sort((a, b) => b.$1.compareTo(a.$1));
   final (_, name, icon) = kinds.first;
   final busiest = stats.weekdays.indexed.reduce((a, b) => b.$2 > a.$2 ? b : a).$1;
-  return (name: name, icon: icon, when: tr('mostly on {day}s', {'day': weekdayNames[busiest]}));
+  return (
+    name: name,
+    icon: icon,
+    when: tr('mostly on {day}s', {'day': nameInside(weekdayNames[busiest])}),
+  );
 }

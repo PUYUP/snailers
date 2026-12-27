@@ -9,13 +9,10 @@ import 'tr.dart';
 class LanguageController extends Notifier<AppLanguage> {
   static const _key = 'language';
 
-  static AppLanguage? _of(String? code) =>
-      AppLanguage.values.where((language) => language.code == code).firstOrNull;
-
   @override
   AppLanguage build() => appLanguage =
-      _of(ref.watch(preferencesProvider)?.getString(_key)) ??
-      _of(WidgetsBinding.instance.platformDispatcher.locale.languageCode) ??
+      AppLanguage.withCode(ref.watch(preferencesProvider)?.getString(_key)) ??
+      AppLanguage.forPhone(WidgetsBinding.instance.platformDispatcher.locale) ??
       AppLanguage.english;
 
   void choose(AppLanguage language) {
@@ -38,40 +35,60 @@ void rebuildAll(BuildContext context) {
   (context as Element).visitChildren(visit);
 }
 
-/// "English · Indonesia", each in its own language: found by who can't read the other one.
+/// All languages, each called what it calls itself: found by who can't read the other ones.
+/// The phone's own comes first, then English.
 class LanguageChoice extends ConsumerWidget {
-  const LanguageChoice({super.key});
+  const LanguageChoice({this.onChosen, super.key});
+
+  final VoidCallback? onChosen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).colorScheme;
     final chosen = ref.watch(languageProvider);
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final language in AppLanguage.values)
-            Semantics(
-              selected: language == chosen,
-              child: TextButton(
-                onPressed: () => ref.read(languageProvider.notifier).choose(language),
-                style: TextButton.styleFrom(
-                  foregroundColor: language == chosen ? colors.onSurface : colors.onSurfaceVariant,
-                  backgroundColor: language == chosen ? colors.primaryContainer : null,
-                  minimumSize: const Size(0, 44),
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+    final languages = {
+      ?AppLanguage.forPhone(WidgetsBinding.instance.platformDispatcher.locale),
+      ...AppLanguage.values,
+    };
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final language in languages)
+          Semantics(
+            inMutuallyExclusiveGroup: true,
+            checked: language == chosen,
+            child: TextButton(
+              onPressed: () {
+                ref.read(languageProvider.notifier).choose(language);
+                onChosen?.call();
+              },
+              style: TextButton.styleFrom(
+                foregroundColor: colors.onSurface,
+                backgroundColor: language == chosen
+                    ? colors.primaryContainer
+                    : colors.surfaceContainerLowest,
+                minimumSize: const Size(0, 46),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                shape: const StadiumBorder(),
+                side: BorderSide(
+                  color: language == chosen ? colors.primary : colors.outline,
+                  width: language == chosen ? 2 : 1,
                 ),
-                child: Text(
-                  language.ownName,
-                  style: TextStyle(
-                    fontWeight: language == chosen ? FontWeight.w800 : FontWeight.w500,
-                  ),
+              ),
+              child: Text(
+                language.ownName,
+                // In the letters of that language, not of the app's.
+                locale: language.locale,
+                style: TextStyle(
+                  fontWeight: language == chosen ? FontWeight.w800 : FontWeight.w600,
                 ),
               ),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }

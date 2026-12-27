@@ -215,10 +215,7 @@ class _Note extends StatelessWidget {
     padding: const EdgeInsets.only(top: 4),
     child: Text(
       '$text',
-      style: AppTheme.handwriting.copyWith(
-        fontSize: 21,
-        color: Theme.of(context).colorScheme.onSurface,
-      ),
+      style: AppTheme.handwritten(fontSize: 21, color: Theme.of(context).colorScheme.onSurface),
     ),
   );
 }
@@ -645,7 +642,7 @@ class _Prints extends StatelessWidget {
                               child: Text(
                                 caption,
                                 overflow: TextOverflow.fade,
-                                style: AppTheme.handwriting.copyWith(
+                                style: AppTheme.handwritten(
                                   color: Theme.of(context).colorScheme.onSurface,
                                 ),
                               ),
@@ -765,7 +762,7 @@ class _TableState extends State<_Table> {
                       caption,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTheme.handwriting.copyWith(color: AppTheme.ink),
+                      style: AppTheme.handwritten(color: AppTheme.ink),
                     ),
                   ),
                   IconButton(

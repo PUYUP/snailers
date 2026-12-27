@@ -2,17 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
+import '../../i18n/dates.dart';
 import '../modules/hobbies.dart';
 import '../stats/stats_providers.dart';
 import '../../i18n/tr.dart';
 
 /// Which days a book is about: a month, or without one the whole year.
 typedef BookSpan = ({int year, int? month});
-
-List<String> get monthNames => [
-  tr('January'), tr('February'), tr('March'), tr('April'), tr('May'), tr('June'), //
-  tr('July'), tr('August'), tr('September'), tr('October'), tr('November'), tr('December'),
-];
 
 extension BookSpanDays on BookSpan {
   DateTime get start => DateTime(year, month ?? 1);
@@ -22,7 +18,7 @@ extension BookSpanDays on BookSpan {
   String get title => month == null ? tr('My {year}', {'year': year}) : monthNames[month! - 1];
 
   /// "December 2026", or "2026": in a sentence and as a file.
-  String get days => month == null ? '$year' : '${monthNames[month! - 1]} $year';
+  String get days => month == null ? '$year' : monthOfYear(year, month!);
 }
 
 /// The colour of the cover.

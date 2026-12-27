@@ -70,10 +70,7 @@ class _PackPickerState extends ConsumerState<PackPicker> {
             Expanded(
               child: Text(
                 widget.title ?? '',
-                style: AppTheme.handwriting.copyWith(
-                  fontSize: 28,
-                  color: theme.colorScheme.onSurface,
-                ),
+                style: AppTheme.handwritten(fontSize: 28, color: theme.colorScheme.onSurface),
               ),
             ),
             TextButton(onPressed: _seeAll, child: Text(tr('See all'))),

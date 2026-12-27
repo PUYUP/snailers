@@ -247,7 +247,7 @@ class LiveMoment extends StatelessWidget {
     if (entry.kind == TimelineKindEnum.material) {
       final kind = KindEnum.fromJson(entry.materialKind ?? 'consumable');
       final what = switch (entry.materialName) {
-        null => tr('A private {toLowerCase}', {'toLowerCase': kind.label.toLowerCase()}),
+        null => tr('A private {toLowerCase}', {'toLowerCase': small(kind.label)}),
         final name => [
           if (entry.quantity case final quantity?) '$quantity ×',
           if (entry.partName case final part?) tr('{part} from', {'part': part}),

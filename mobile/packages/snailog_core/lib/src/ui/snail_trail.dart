@@ -127,7 +127,7 @@ class SnailTrail extends StatelessWidget {
                         here: index == current,
                         tip: anyOrder
                             ? step.name
-                            : tr('Back to {toLowerCase}', {'toLowerCase': step.name.toLowerCase()}),
+                            : tr('Back to {toLowerCase}', {'toLowerCase': small(step.name)}),
                         onTap: (anyOrder ? index != current : index < current) && onGoTo != null
                             ? () => onGoTo!(index)
                             : null,
@@ -236,10 +236,7 @@ class _SwipeHint extends StatelessWidget {
       size: 26,
       color: color,
     );
-    final text = Text(
-      tr('swipe'),
-      style: AppTheme.handwriting.copyWith(fontSize: 21, color: color),
-    );
+    final text = Text(tr('swipe'), style: AppTheme.handwritten(fontSize: 21, color: color));
     return ExcludeSemantics(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,

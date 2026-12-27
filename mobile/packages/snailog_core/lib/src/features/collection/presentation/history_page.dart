@@ -658,7 +658,7 @@ class _DragHint extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(tr('drag me'), style: AppTheme.handwriting.copyWith(fontSize: 21, color: color)),
+            Text(tr('drag me'), style: AppTheme.handwritten(fontSize: 21, color: color)),
             Icon(Icons.arrow_downward_rounded, size: 18, color: color),
           ],
         ),

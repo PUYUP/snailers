@@ -1,0 +1,83 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'tr.dart';
+
+/// Names of months and days, whole and short, in the app's language. Not cut from what
+/// `MaterialLocalizations` writes: the month isn't first in every language, nor three letters.
+
+List<String> get monthNames => [
+  tr('January'), tr('February'), tr('March'), tr('April'), tr('May'), tr('June'), //
+  tr('July'), tr('August'), tr('September'), tr('October'), tr('November'), tr('December'),
+];
+
+List<String> get weekdayNames => [
+  tr('Monday'),
+  tr('Tuesday'),
+  tr('Wednesday'),
+  tr('Thursday'),
+  tr('Friday'),
+  tr('Saturday'),
+  tr('Sunday'),
+];
+
+const _thaiMonths = [
+  'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', //
+  'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.',
+];
+const _thaiDays = ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.'];
+
+bool get _eastAsian =>
+    const {AppLanguage.japanese, AppLanguage.korean, AppLanguage.chinese}.contains(appLanguage);
+
+String _start(String name, int letters) =>
+    name.length <= letters ? name : name.substring(0, letters);
+
+/// "Jan", "1月".
+String shortMonth(int month) {
+  final name = monthNames[month - 1];
+  if (_eastAsian) return name.replaceAll(' ', '');
+  if (appLanguage == AppLanguage.thai) return _thaiMonths[month - 1];
+  // "juin" and "juillet".
+  return _start(name, appLanguage == AppLanguage.french && (month == 6 || month == 7) ? 4 : 3);
+}
+
+/// "J", or "1" where months have numbers for names.
+String monthLetter(int month) =>
+    _eastAsian || appLanguage == AppLanguage.thai ? '$month' : _start(monthNames[month - 1], 1);
+
+/// "Mon", "月"; [weekday] is 0 for Monday.
+String shortWeekday(int weekday) {
+  final name = weekdayNames[weekday];
+  return switch (appLanguage) {
+    AppLanguage.japanese || AppLanguage.korean => _start(name, 1),
+    AppLanguage.chinese => '週${name.substring(name.length - 1)}',
+    AppLanguage.thai => _thaiDays[weekday],
+    _ => _start(name, 3),
+  };
+}
+
+/// A month or day as it's written inside a sentence.
+String nameInside(String name) => switch (appLanguage) {
+  AppLanguage.french ||
+  AppLanguage.spanish ||
+  AppLanguage.portuguese ||
+  AppLanguage.italian ||
+  AppLanguage.polish => name.toLowerCase(),
+  _ => name,
+};
+
+/// "December 2026", "2026年12月".
+String monthOfYear(int year, int month) {
+  final name = monthNames[month - 1];
+  return switch (appLanguage) {
+    AppLanguage.japanese || AppLanguage.chinese => '$year年${name.replaceAll(' ', '')}',
+    AppLanguage.korean => '$year년 $name',
+    AppLanguage.spanish || AppLanguage.portuguese => '${nameInside(name)} de $year',
+    _ => '${nameInside(name)} $year',
+  };
+}
+
+/// "December 20", in other languages as short as they write it.
+String dayOfMonth(BuildContext context, DateTime day) => appLanguage == AppLanguage.english
+    ? '${monthNames[day.month - 1]} ${day.day}'
+    : MaterialLocalizations.of(context).formatShortMonthDay(day);

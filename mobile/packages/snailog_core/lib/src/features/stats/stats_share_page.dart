@@ -146,11 +146,11 @@ class _Picture extends StatelessWidget {
         children: [
           Text(
             tr('My {hobby}', {'hobby': _hobby(app)}),
-            style: AppTheme.handwriting.copyWith(fontSize: 38, color: AppTheme.ink, height: 1),
+            style: AppTheme.handwritten(fontSize: 38, color: AppTheme.ink, height: 1),
           ),
           Text(
             periodOf(context, range, stats),
-            style: AppTheme.handwriting.copyWith(fontSize: 22, color: AppTheme.ink, height: 1.2),
+            style: AppTheme.handwritten(fontSize: 22, color: AppTheme.ink, height: 1.2),
           ),
           const SizedBox(height: 12),
           Expanded(
@@ -303,10 +303,7 @@ class _Picture extends StatelessWidget {
             ],
           ),
         if (facts.contains(_Fact.favourites) && !post) ...[
-          Text(
-            tr('my favourites'),
-            style: AppTheme.handwriting.copyWith(color: AppTheme.ink, height: 1),
-          ),
+          Text(tr('my favourites'), style: AppTheme.handwritten(color: AppTheme.ink, height: 1)),
           Podium(top: stats.materials),
         ],
       ],

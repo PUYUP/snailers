@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
+import '../../i18n/dates.dart';
 import '../../core/network/api_errors.dart';
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
@@ -239,7 +240,7 @@ class _Sheets extends ConsumerWidget {
           Text(
             daysOf(context, stats),
             textAlign: TextAlign.center,
-            style: AppTheme.handwriting.copyWith(fontSize: 23, color: colors.onSurface),
+            style: AppTheme.handwritten(fontSize: 23, color: colors.onSurface),
           ),
           const SizedBox(height: 22),
           if (range.preset == StatsPreset.all && !empty)
@@ -953,10 +954,7 @@ class _MoneyState extends State<_Money> {
                 'money': money(stats, _whole(cost)),
               }),
               textAlign: TextAlign.center,
-              style: AppTheme.handwriting.copyWith(
-                fontSize: 22,
-                color: theme.colorScheme.onSurface,
-              ),
+              style: AppTheme.handwritten(fontSize: 22, color: theme.colorScheme.onSurface),
             ),
           ],
         ],
@@ -1123,7 +1121,7 @@ class _Rhythm extends StatelessWidget {
                     ),
                     Text(
                       rhythm.when,
-                      style: AppTheme.handwriting.copyWith(
+                      style: AppTheme.handwritten(
                         fontSize: 22,
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
@@ -1136,7 +1134,7 @@ class _Rhythm extends StatelessWidget {
           const SizedBox(height: 18),
           _Bars(
             values: stats.weekdays,
-            names: [for (final name in weekdayNames) name.substring(0, 3)],
+            names: [for (var day = 0; day < 7; day++) shortWeekday(day)],
             one: tr('day'),
           ),
           const SizedBox(height: 20),
@@ -1299,7 +1297,7 @@ class _Waiting extends StatelessWidget {
           ),
           Text(
             tr('maybe on the next page?'),
-            style: AppTheme.handwriting.copyWith(fontSize: 21, color: AppTheme.ink),
+            style: AppTheme.handwritten(fontSize: 21, color: AppTheme.ink),
           ),
           const SizedBox(height: 12),
           Row(

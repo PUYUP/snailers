@@ -214,7 +214,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     return SavablePage(
       appBar: itemBar(
         context,
-        title: tr('Edit {toLowerCase}', {'toLowerCase': widget.item.kind.label.toLowerCase()}),
+        title: tr('Edit {toLowerCase}', {'toLowerCase': small(widget.item.kind.label)}),
         actions: [
           (
             tip: tr('History'),

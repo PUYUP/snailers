@@ -275,7 +275,7 @@ class _ReactionBarState extends ConsumerState<ReactionBar> {
             children: [
               Text(
                 tr('Stick one on'),
-                style: AppTheme.handwriting.copyWith(
+                style: AppTheme.handwritten(
                   fontSize: 28,
                   color: Theme.of(context).colorScheme.onSurface,
                 ),

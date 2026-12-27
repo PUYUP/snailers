@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
+import '../../i18n/dates.dart';
 import '../../core/network/api_errors.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/palette.dart';
@@ -475,7 +476,7 @@ class _MonthSheetState extends ConsumerState<_MonthSheet> {
                       child: Text(
                         '$_year',
                         textAlign: TextAlign.center,
-                        style: AppTheme.handwriting.copyWith(
+                        style: AppTheme.handwritten(
                           fontSize: 34,
                           color: theme.colorScheme.onSurface,
                         ),
@@ -564,7 +565,7 @@ class _MonthButton extends StatelessWidget {
             child: Column(
               children: [
                 Text(
-                  monthNames[month - 1].substring(0, 3),
+                  shortMonth(month),
                   style: TextStyle(fontWeight: FontWeight.w800, color: ink),
                 ),
                 Text(any ? '$count' : '–', style: TextStyle(fontSize: 13, color: ink)),

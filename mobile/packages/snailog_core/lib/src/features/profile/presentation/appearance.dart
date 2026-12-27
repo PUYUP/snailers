@@ -8,6 +8,7 @@ import '../../../theme/palette.dart';
 import '../../../theme/palette_choice.dart';
 import '../../../theme/theme_mode.dart';
 import '../../../ui/washi.dart';
+import '../../collection/presentation/item_detail_page.dart' show SheetBody;
 import 'color_preview.dart';
 import '../../../ui/packs/pack.dart';
 import '../../packs/pack_choice.dart';
@@ -106,7 +107,15 @@ class Appearance extends ConsumerWidget {
           _Row(
             key: const Key('language'),
             label: tr('Language'),
-            children: const [Flexible(child: LanguageChoice())],
+            onTap: () => showModalBottomSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              builder: (sheet) => SheetBody(
+                title: tr('Language'),
+                children: [LanguageChoice(onChosen: () => Navigator.pop(sheet))],
+              ),
+            ),
+            children: [Text(ref.watch(languageProvider).ownName)],
           ),
           _Row(
             key: const Key('colors'),
@@ -141,17 +150,15 @@ class Appearance extends ConsumerWidget {
 
 /// Opens a page of its own, with some of what's there.
 class _Row extends StatelessWidget {
-  const _Row({required this.label, required this.children, this.onTap, super.key});
+  const _Row({required this.label, required this.children, required this.onTap, super.key});
 
   final String label;
-
-  /// Null: chosen right here.
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) => Semantics(
-    button: onTap != null,
+    button: true,
     child: InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(16),
@@ -167,10 +174,8 @@ class _Row extends StatelessWidget {
               ),
             ),
             ...children,
-            if (onTap != null) ...const [
-              SizedBox(width: 12),
-              Icon(Icons.arrow_forward_rounded, size: 22),
-            ],
+            const SizedBox(width: 12),
+            const Icon(Icons.arrow_forward_rounded, size: 22),
           ],
         ),
       ),

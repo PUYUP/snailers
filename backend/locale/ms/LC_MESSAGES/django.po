@@ -1,0 +1,396 @@
+# What the server says to the app, in Malay. After a change: `make messages`.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ms\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#, python-format
+msgid "%(material)s belongs to another hobby than %(creation)s."
+msgstr "%(material)s tergolong dalam hobi yang berbeza daripada %(creation)s."
+
+#, python-format
+msgid "%(material)s is itself made from %(creation)s."
+msgstr "%(material)s sendiri dibuat daripada %(creation)s."
+
+#, python-format
+msgid "%(material)s: that design doesn't exist."
+msgstr "%(material)s: corak itu tidak wujud."
+
+#, python-format
+msgid "%(name)s by %(who)s"
+msgstr "%(name)s oleh %(who)s"
+
+#, python-format
+msgid "%(name)s isn't open yet."
+msgstr "%(name)s belum dibuka."
+
+#, python-format
+msgid "%(waiting)s people are waiting"
+msgstr "%(waiting)s orang sedang menunggu"
+
+#, python-format
+msgid "%(what)s was removed from public view by a moderator"
+msgstr "Moderator mengeluarkan %(what)s daripada paparan awam"
+
+#, python-format
+msgid "%(who)s called off %(planned)s"
+msgstr "%(who)s membatalkan %(planned)s"
+
+#, python-format
+msgid "%(who)s collected %(what)s"
+msgstr "%(who)s menyimpan %(what)s"
+
+#, python-format
+msgid "%(who)s is live"
+msgstr "%(who)s sedang live"
+
+#, python-format
+msgid "%(who)s is live: %(what)s"
+msgstr "%(who)s sedang live: %(what)s"
+
+#, python-format
+msgid "%(who)s liked %(what)s"
+msgstr "%(who)s menyukai %(what)s"
+
+#, python-format
+msgid "%(who)s plans to go live: %(planned)s"
+msgstr "%(who)s merancang untuk live: %(planned)s"
+
+#, python-format
+msgid "%(who)s put a sticker on %(what)s"
+msgstr "%(who)s meletakkan pelekat pada %(what)s"
+
+#, python-format
+msgid "%(who)s shared %(what)s"
+msgstr "%(who)s berkongsi %(what)s"
+
+#, python-format
+msgid "%(who)s started following you"
+msgstr "%(who)s mula mengikuti anda"
+
+#, python-format
+msgid "%(who)s starts now"
+msgstr "%(who)s bermula sekarang"
+
+#, python-format
+msgid "%(who)s starts now: %(what)s"
+msgstr "%(who)s bermula sekarang: %(what)s"
+
+#, python-format
+msgid "%(who)s stuck “%(words)s” on %(what)s"
+msgstr "%(who)s menampal “%(words)s” pada %(what)s"
+
+msgid "A book holds a year at most."
+msgstr "Sebuah buku memuatkan paling banyak setahun."
+
+msgid "A collector"
+msgstr "Seorang pengumpul"
+
+msgid "A creation always exists exactly once; its stock can't change."
+msgstr "Sesuatu karya sentiasa wujud sekali sahaja; stoknya tidak boleh diubah."
+
+msgid "A creation can't be made from itself."
+msgstr "Sesuatu karya tidak boleh dibuat daripada dirinya sendiri."
+
+msgid "A creation can't be on a wishlist."
+msgstr "Karya tidak boleh berada dalam senarai hajat."
+
+msgid "A new password"
+msgstr "Kata laluan baharu"
+
+msgid "A page is coming together, live"
+msgstr "Satu halaman sedang terbentuk, secara live"
+
+#, python-format
+msgid "A page is coming together, live: %(what)s by %(who)s"
+msgstr "Satu halaman sedang terbentuk, secara live: %(what)s oleh %(who)s"
+
+msgid "Active"
+msgstr "Aktif"
+
+msgid "Add a photo or a note."
+msgstr "Tambah foto atau nota."
+
+#, python-format
+msgid "Almost time to go live: %(planned)s"
+msgstr "Live anda hampir bermula: %(planned)s"
+
+msgid "Broken"
+msgstr "Rosak"
+
+msgid "Can't remember your password? Choose \"Forgot password\" where you sign in."
+msgstr "Tidak ingat kata laluan? Pilih “Lupa kata laluan?” di halaman log masuk."
+
+msgid "Choose a day in the next two months."
+msgstr "Pilih satu hari dalam dua bulan akan datang."
+
+msgid "Choose a time that is still to come."
+msgstr "Pilih masa yang belum tiba."
+
+msgid "Choose which part of this item was used."
+msgstr "Pilih bahagian mana daripada barang ini yang digunakan."
+
+msgid "Creations are made, not bought."
+msgstr "Karya dibuat, bukan dibeli."
+
+msgid "Didn't ask for this? Then you can ignore this email; your password stays as it is."
+msgstr "Bukan anda yang meminta? Abaikan e-mel ini; kata laluan anda kekal."
+
+msgid "Didn't sign up? Then you can ignore this email; nothing happens without the code."
+msgstr "Tidak mendaftar? Abaikan e-mel ini; tiada apa-apa berlaku tanpa kod ini."
+
+msgid "Durable items are used without a quantity."
+msgstr "Barang tahan lama digunakan tanpa jumlah."
+
+msgid "Durable items have no stock; set their status instead."
+msgstr "Barang tahan lama tiada stok; ubah statusnya."
+
+msgid "Enter how many to add (+) or remove (-)."
+msgstr "Masukkan berapa banyak untuk ditambah (+) atau dibuang (-)."
+
+msgid "Enter how many were used."
+msgstr "Masukkan berapa banyak yang digunakan."
+
+msgid "In use"
+msgstr "Sedang digunakan"
+
+msgid "Letters, numbers, hyphens and underscores only."
+msgstr "Huruf, nombor, sengkang dan garis bawah sahaja."
+
+msgid "Lost"
+msgstr "Hilang"
+
+msgid "Love the colors"
+msgstr "Suka warnanya"
+
+msgid "Made my day"
+msgstr "Menceriakan hari saya"
+
+msgid "Materials can only be used in a creation."
+msgstr "Bahan hanya boleh digunakan pada karya."
+
+msgid "New items are either owned (active) or wanted."
+msgstr "Barang baharu sama ada dimiliki (aktif) atau dihajati."
+
+msgid "No account with this address"
+msgstr "Tiada akaun dengan alamat ini"
+
+msgid "No such moment in this session."
+msgstr "Momen itu tidak wujud dalam sesi ini."
+
+msgid "No such sticker."
+msgstr "Pelekat itu tidak wujud."
+
+msgid "One of the materials doesn't exist."
+msgstr "Salah satu bahan tidak wujud."
+
+msgid "One of these isn't a material or tool of yours."
+msgstr "Salah satu daripadanya bukan bahan atau alat anda."
+
+#, python-format
+msgid "Only %(left)s left of %(part)s; can't use %(quantity)s."
+msgstr "Hanya %(left)s %(part)s berbaki; tidak boleh guna %(quantity)s."
+
+msgid "Only consumable items can be broken down into parts."
+msgstr "Hanya barang guna habis boleh dibahagikan."
+
+msgid "Only consumable items have designs."
+msgstr "Hanya barang guna habis mempunyai corak."
+
+msgid "Only creations are made from materials."
+msgstr "Hanya karya dibuat daripada bahan."
+
+msgid "Only creations have a washi pack."
+msgstr "Hanya karya mempunyai pek washi."
+
+msgid "Only creations take time to make."
+msgstr "Hanya karya mengambil masa untuk dibuat."
+
+msgid "Only the maker can call this off."
+msgstr "Hanya orang yang merancangnya boleh membatalkannya."
+
+msgid "Only the maker can change this session."
+msgstr "Hanya orang yang memulakannya boleh mengubah sesi ini."
+
+#, python-format
+msgid "Photos can be up to %(longest)s pixels."
+msgstr "Foto boleh sehingga %(longest)s piksel."
+
+msgid "Pick a day between 1970 and 2200."
+msgstr "Pilih satu hari antara 1970 dan 2200."
+
+msgid "So cozy!"
+msgstr "Selesanya!"
+
+msgid "So neat!"
+msgstr "Kemasnya!"
+
+msgid "Someone"
+msgstr "Seseorang"
+
+msgid "Someone is waiting"
+msgstr "Seseorang sedang menunggu"
+
+msgid "Someone of the team can't be suspended from here."
+msgstr "Kakitangan tidak boleh digantung dari sini."
+
+#, python-format
+msgid "Someone, probably you, asked for a new password for %(email)s. There is no snailog account with this address. Maybe you signed up with another one?"
+msgstr "Seseorang, mungkin anda, meminta kata laluan baharu untuk %(email)s. Tiada akaun snailog dengan alamat ini. Mungkin anda mendaftar dengan alamat lain?"
+
+#, python-format
+msgid "Someone, probably you, tried to sign up with %(email)s. There already is an account with this address, so just sign in."
+msgstr "Seseorang, mungkin anda, cuba mendaftar dengan %(email)s. Akaun dengan alamat ini sudah wujud, jadi log masuk sahaja."
+
+msgid "Something happened"
+msgstr "Ada sesuatu yang baharu"
+
+msgid "Stickers come from the people watching."
+msgstr "Pelekat datang daripada orang yang menonton."
+
+msgid "Teach me!"
+msgstr "Ajar saya!"
+
+msgid "That handle is reserved."
+msgstr "Nama pengguna itu dikhaskan."
+
+msgid "That handle is taken."
+msgstr "Nama pengguna itu sudah diambil."
+
+msgid "That isn't the address of this account."
+msgstr "Itu bukan alamat akaun ini."
+
+msgid "That password isn't right."
+msgstr "Kata laluan itu tidak betul."
+
+msgid "That plan is gone."
+msgstr "Rancangan itu sudah tiada."
+
+msgid "The last day is before the first."
+msgstr "Hari terakhir adalah sebelum hari pertama."
+
+msgid "The photo didn't arrive. Try again."
+msgstr "Foto tidak sampai. Sila cuba lagi."
+
+msgid "The video can be made once you've finished."
+msgstr "Video boleh dibuat setelah anda siap."
+
+msgid "There are no photos from this session to make a video of."
+msgstr "Tiada foto dalam sesi ini untuk dijadikan video."
+
+msgid "This file isn't a photo we can read."
+msgstr "Fail ini bukan foto yang dapat dibaca."
+
+msgid "This is yours already."
+msgstr "Ini sudah milik anda."
+
+msgid "This item has no designs to rename."
+msgstr "Barang ini tiada corak untuk dinamakan semula."
+
+#, python-format
+msgid "This item is %(status)s."
+msgstr "Status barang ini: %(status)s."
+
+msgid "This item is counted as a whole and already has stock history."
+msgstr "Barang ini dikira secara keseluruhan dan sudah mempunyai sejarah stok."
+
+msgid "This moment belongs to another session."
+msgstr "Momen ini milik sesi lain."
+
+msgid "This one is yours: you'll hear a little before."
+msgstr "Ini milik anda: kami akan beritahu anda sejurus sebelumnya."
+
+msgid "This part belongs to another item."
+msgstr "Bahagian ini milik barang lain."
+
+msgid "This photo and its thumbnail don't have the same shape."
+msgstr "Foto ini dan gambar kecilnya tidak sama bentuk."
+
+msgid "This photo has to be a square."
+msgstr "Foto ini perlu berbentuk segi empat sama."
+
+msgid "This session has ended."
+msgstr "Sesi ini telah tamat."
+
+msgid "This upload has expired. Add the photo again."
+msgstr "Muat naik ini telah tamat tempoh. Tambah foto sekali lagi."
+
+msgid "This usage was already undone."
+msgstr "Penggunaan ini sudah dibatalkan."
+
+msgid "Trying this!"
+msgstr "Nak cuba!"
+
+msgid "Type this code in the app to choose a new password:"
+msgstr "Taip kod ini dalam apl untuk memilih kata laluan baharu:"
+
+msgid "Type this code in the app to choose one."
+msgstr "Taip kod ini dalam apl untuk memilihnya."
+
+msgid "Type this code in the app to finish signing up."
+msgstr "Taip kod ini dalam apl untuk melengkapkan pendaftaran."
+
+msgid "Use 'adjusted' or 'lost'."
+msgstr "Guna 'adjusted' atau 'lost'."
+
+msgid "Use 3-30 letters, digits, _ or . (starting and ending with a letter or digit)."
+msgstr "Guna 3–30 huruf, nombor, _ atau . (huruf atau nombor di awal dan akhir)."
+
+msgid "Used Up"
+msgstr "Habis"
+
+msgid "Used up"
+msgstr "Habis"
+
+msgid "Wanted"
+msgstr "Dihajati"
+
+msgid "Wasn't it you? Then you can ignore this email."
+msgstr "Bukan anda? Abaikan e-mel ini."
+
+msgid "Wasn't it you? Then you can ignore this email; nothing changed."
+msgstr "Bukan anda? Abaikan e-mel ini; tiada apa-apa berubah."
+
+msgid "Welcome to snailog!"
+msgstr "Selamat datang ke snailog!"
+
+msgid "Welcome to snailog! Type this code in the app to finish signing up:"
+msgstr "Selamat datang ke snailog! Taip kod ini dalam apl untuk melengkapkan pendaftaran:"
+
+msgid "You already bought this, so it's not wanted."
+msgstr "Anda sudah membelinya, jadi ia bukan lagi hajat."
+
+msgid "You already have an account"
+msgstr "Anda sudah mempunyai akaun"
+
+#, python-format
+msgid "You can plan %(at_once)s at a time."
+msgstr "Anda boleh merancang %(at_once)s pada satu masa."
+
+msgid "You can't block yourself."
+msgstr "Anda tidak boleh menyekat diri sendiri."
+
+msgid "You can't follow someone you blocked or who blocked you."
+msgstr "Anda tidak boleh mengikuti orang yang anda sekat atau yang menyekat anda."
+
+msgid "You can't follow yourself."
+msgstr "Anda tidak boleh mengikuti diri sendiri."
+
+msgid "You can't report what's yours."
+msgstr "Anda tidak boleh melaporkan milik anda sendiri."
+
+msgid "You're already live."
+msgstr "Anda sudah live."
+
+msgid "You're already live. Finish or cancel that session first."
+msgstr "Anda sudah live. Siapkan atau batalkan sesi itu dahulu."
+
+msgid "Your code for a new password"
+msgstr "Kod anda untuk kata laluan baharu"
+
+msgid "Your sign-up code"
+msgstr "Kod pendaftaran anda"
+
+msgid "your creation"
+msgstr "karya anda"

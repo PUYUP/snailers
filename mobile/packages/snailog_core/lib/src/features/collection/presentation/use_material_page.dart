@@ -129,7 +129,7 @@ class _UseMaterialPageState extends ConsumerState<UseMaterialPage> {
         if (!tracks)
           Text(
             tr('A {toLowerCase} is used without counting.', {
-              'toLowerCase': material.kind.label.toLowerCase(),
+              'toLowerCase': small(material.kind.label),
             }),
             style: muted,
           ),

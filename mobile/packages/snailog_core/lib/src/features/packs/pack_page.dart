@@ -121,7 +121,7 @@ class _PackPageState extends ConsumerState<PackPage> {
         header: true,
         child: Text(
           words,
-          style: AppTheme.handwriting.copyWith(fontSize: 27, color: theme.colorScheme.primary),
+          style: AppTheme.handwritten(fontSize: 27, color: theme.colorScheme.primary),
         ),
       ),
     );

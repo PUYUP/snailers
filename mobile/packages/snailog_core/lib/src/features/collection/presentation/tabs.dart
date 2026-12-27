@@ -25,7 +25,7 @@ class GearTab extends StatelessWidget {
     final title = (tools ? hobby?.toolsLabel : hobby?.materialsLabel) ?? kind.plural;
     return ItemsTab(
       title: title,
-      addTooltip: tr('Add to {toLowerCase}', {'toLowerCase': title.toLowerCase()}),
+      addTooltip: tr('Add to {toLowerCase}', {'toLowerCase': small(title)}),
       segments: [
         TabSegment(
           tr('Owned'),

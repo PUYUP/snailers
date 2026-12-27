@@ -142,7 +142,7 @@ class _FirstStepsState extends ConsumerState<FirstSteps> {
                       Expanded(
                         child: Text(
                           next < 0 ? tr('All three stamps!') : tr('Three stamps to start'),
-                          style: AppTheme.handwriting.copyWith(
+                          style: AppTheme.handwritten(
                             fontSize: 27,
                             color: theme.colorScheme.onSurface,
                           ),

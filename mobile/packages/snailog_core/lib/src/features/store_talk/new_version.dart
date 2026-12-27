@@ -103,7 +103,7 @@ class _NewVersionPaperState extends ConsumerState<NewVersionPaper> {
                       children: [
                         Text(
                           tr('A new version is here'),
-                          style: AppTheme.handwriting.copyWith(
+                          style: AppTheme.handwritten(
                             fontSize: 27,
                             height: 1.1,
                             color: theme.colorScheme.onSurface,

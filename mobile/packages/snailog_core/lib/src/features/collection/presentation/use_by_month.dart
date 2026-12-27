@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../i18n/dates.dart';
 import '../../../theme/app_theme.dart';
 import '../../../theme/palette.dart';
 import '../../../ui/washi.dart';
@@ -23,7 +24,7 @@ class UseByMonth extends ConsumerWidget {
     final words = MaterialLocalizations.of(context);
     final theme = Theme.of(context);
     final days = [for (final month in months) DateTime.parse(month.month)];
-    final ticks = [for (final day in days) words.formatShortMonthDay(day).split(' ').first];
+    final ticks = [for (final day in days) shortMonth(day.month)];
     // Since the first use: the months before it say nothing about how often.
     final since = months.skipWhile((month) => month.times == 0);
     final average = since.fold(0, (sum, month) => sum + month.times) / since.length;
@@ -55,10 +56,7 @@ class UseByMonth extends ConsumerWidget {
                   : about == 1
                   ? tr('about once a month')
                   : tr('about {about} times a month', {'about': about}),
-              style: AppTheme.handwriting.copyWith(
-                fontSize: 22,
-                color: theme.colorScheme.onSurface,
-              ),
+              style: AppTheme.handwritten(fontSize: 22, color: theme.colorScheme.onSurface),
             ),
           ],
         ),

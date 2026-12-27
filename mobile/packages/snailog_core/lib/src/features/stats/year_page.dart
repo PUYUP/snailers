@@ -12,7 +12,7 @@ import '../../theme/palette.dart';
 import '../../ui/responsive.dart';
 import '../../ui/snail.dart';
 import '../../ui/washi.dart';
-import '../book/book_choice.dart' show monthNames;
+import '../../i18n/dates.dart';
 import '../collection/application/collection_providers.dart';
 import '../collection/presentation/collection_widgets.dart';
 import '../collection/presentation/item_steps.dart' show itemBar;
@@ -79,11 +79,7 @@ class YearBanner extends ConsumerWidget {
                 children: [
                   Text(
                     tr('Your {year}', {'year': year}),
-                    style: AppTheme.handwriting.copyWith(
-                      fontSize: 34,
-                      height: 1,
-                      color: AppTheme.ink,
-                    ),
+                    style: AppTheme.handwritten(fontSize: 34, height: 1, color: AppTheme.ink),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -401,7 +397,7 @@ class _SharePage extends ConsumerWidget {
 
 Widget _written(String text, {double size = 40}) => Text(
   text,
-  style: AppTheme.handwriting.copyWith(fontSize: size, height: 1, color: AppTheme.ink),
+  style: AppTheme.handwritten(fontSize: size, height: 1, color: AppTheme.ink),
 );
 
 Widget _large(String text, {double size = 96}) => FittedBox(
@@ -574,7 +570,7 @@ class _Months extends StatelessWidget {
                       ),
                       const SizedBox(height: 5),
                       Text(
-                        monthNames[month - 1][0],
+                        monthLetter(month),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: month == best.$1 ? FontWeight.w800 : FontWeight.w500,

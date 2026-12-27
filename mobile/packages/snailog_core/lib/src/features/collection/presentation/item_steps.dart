@@ -356,7 +356,7 @@ class _HangingLabelState extends State<HangingLabel> with SingleTickerProviderSt
                           Text(
                             widget.name.isEmpty
                                 ? tr('Your {toLowerCase}', {
-                                    'toLowerCase': widget.kind.label.toLowerCase(),
+                                    'toLowerCase': small(widget.kind.label),
                                   })
                                 : widget.name,
                             maxLines: 2,
@@ -372,7 +372,7 @@ class _HangingLabelState extends State<HangingLabel> with SingleTickerProviderSt
                               widget.note,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTheme.handwriting.copyWith(
+                              style: AppTheme.handwritten(
                                 fontSize: 23,
                                 height: 1.05,
                                 color: AppTheme.ink,

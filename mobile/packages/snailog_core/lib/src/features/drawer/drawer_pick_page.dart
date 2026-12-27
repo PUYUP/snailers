@@ -235,7 +235,7 @@ class _DrawerPickPageState extends ConsumerState<DrawerPickPage> {
       children: [
         Text(
           tr('What would you show off?'),
-          style: AppTheme.handwriting.copyWith(fontSize: 28, height: 1.1, color: AppTheme.ink),
+          style: AppTheme.handwritten(fontSize: 28, height: 1.1, color: AppTheme.ink),
         ),
         const SizedBox(height: 6),
         Text(

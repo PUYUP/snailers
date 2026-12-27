@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
+import '../../../i18n/dates.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/snail.dart';
 import '../../../ui/washi.dart';
@@ -23,7 +24,7 @@ class VideosUsedUp extends StatelessWidget {
     final words = MaterialLocalizations.of(context);
     // Months go by the server's clock.
     final renews = allowance.renewsAt.toUtc();
-    final month = words.formatMonthYear(renews.subtract(const Duration(days: 1))).split(' ').first;
+    final month = nameInside(monthNames[renews.subtract(const Duration(days: 1)).month - 1]);
     final limit = allowance.limit ?? 0;
     final more = allowance.proLimit - limit;
     final made = allowance.made.reversed.take(more > 0 ? 2 : 3).toList().reversed.toList();

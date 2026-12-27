@@ -83,7 +83,7 @@ class _DrawerViewState extends ConsumerState<DrawerView> {
                       width: double.infinity,
                       child: Text(
                         tr('Favorites'),
-                        style: AppTheme.handwriting.copyWith(
+                        style: AppTheme.handwritten(
                           fontSize: 28,
                           height: 1.1,
                           color: Theme.of(context).colorScheme.onSurface,
@@ -269,7 +269,7 @@ class ShowOff extends StatelessWidget {
           children: [
             Text(
               tr('What would you show off?'),
-              style: AppTheme.handwriting.copyWith(fontSize: 28, height: 1.1, color: AppTheme.ink),
+              style: AppTheme.handwritten(fontSize: 28, height: 1.1, color: AppTheme.ink),
             ),
             const SizedBox(height: 6),
             Text(
@@ -391,7 +391,7 @@ class _PocketLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15);
-    final style = AppTheme.handwriting.copyWith(fontSize: 20, height: 1, color: _thread);
+    final style = AppTheme.handwritten(fontSize: 20, height: 1, color: _thread);
     return LayoutBuilder(
       builder: (context, box) {
         var widest = 0.0;

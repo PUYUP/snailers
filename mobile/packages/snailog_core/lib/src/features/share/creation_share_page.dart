@@ -180,7 +180,7 @@ class _Picture extends StatelessWidget {
     maxLines: lines,
     overflow: TextOverflow.ellipsis,
     textAlign: TextAlign.center,
-    style: AppTheme.handwriting.copyWith(
+    style: AppTheme.handwritten(
       fontSize: size,
       height: 1.05,
       color: ink ?? LookBackdrop.inkOf(look),

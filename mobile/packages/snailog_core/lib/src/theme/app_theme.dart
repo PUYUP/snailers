@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
+import '../i18n/tr.dart';
 import 'palette.dart';
 
 /// Warm and friendly, with room to breathe: oat pages with white, well-rounded cards,
@@ -38,15 +41,30 @@ abstract final class AppTheme {
         : color;
   }
 
-  /// Handwriting, for what's written on a photo.
-  static const handwriting = TextStyle(
-    fontFamily: 'Caveat',
-    package: 'snailog_core',
-    fontSize: 26,
-    height: 1.15,
-    fontWeight: FontWeight.w600,
-    letterSpacing: 0,
-  );
+  /// Handwriting, for what's written on a photo. Its font has no letters for Japanese,
+  /// Korean, Chinese and Thai: those are written in the plain font, smaller to look the same.
+  static TextStyle handwritten({
+    double fontSize = 26,
+    double height = 1.15,
+    FontWeight fontWeight = FontWeight.w600,
+    Color? color,
+  }) {
+    final plain = const {
+      AppLanguage.japanese,
+      AppLanguage.korean,
+      AppLanguage.chinese,
+      AppLanguage.thai,
+    }.contains(appLanguage);
+    return TextStyle(
+      fontFamily: plain ? 'PlusJakartaSans' : 'Caveat',
+      package: 'snailog_core',
+      fontSize: plain ? fontSize * 0.74 : fontSize,
+      height: plain ? math.max(height, 1.3) : height,
+      fontWeight: fontWeight,
+      letterSpacing: 0,
+      color: color,
+    );
+  }
 
   /// The light theme in the colours in use, for what's on paper that stays light in the dark.
   static ThemeData onPaper(BuildContext context) =>

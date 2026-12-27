@@ -1,0 +1,396 @@
+# What the server says to the app, in Thai. After a change: `make messages`.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: th\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#, python-format
+msgid "%(material)s belongs to another hobby than %(creation)s."
+msgstr "%(material)s เป็นของงานอดิเรกคนละอย่างกับ %(creation)s"
+
+#, python-format
+msgid "%(material)s is itself made from %(creation)s."
+msgstr "%(material)s ทำมาจาก %(creation)s เอง"
+
+#, python-format
+msgid "%(material)s: that design doesn't exist."
+msgstr "%(material)s: ไม่มีลายนั้น"
+
+#, python-format
+msgid "%(name)s by %(who)s"
+msgstr "%(name)s โดย %(who)s"
+
+#, python-format
+msgid "%(name)s isn't open yet."
+msgstr "%(name)s ยังไม่เปิด"
+
+#, python-format
+msgid "%(waiting)s people are waiting"
+msgstr "มี %(waiting)s คนกำลังรอ"
+
+#, python-format
+msgid "%(what)s was removed from public view by a moderator"
+msgstr "ผู้ดูแลนำ %(what)s ออกจากสาธารณะ"
+
+#, python-format
+msgid "%(who)s called off %(planned)s"
+msgstr "%(who)s ยกเลิก %(planned)s"
+
+#, python-format
+msgid "%(who)s collected %(what)s"
+msgstr "%(who)s เก็บ %(what)s ไว้"
+
+#, python-format
+msgid "%(who)s is live"
+msgstr "%(who)s กำลังไลฟ์"
+
+#, python-format
+msgid "%(who)s is live: %(what)s"
+msgstr "%(who)s กำลังไลฟ์: %(what)s"
+
+#, python-format
+msgid "%(who)s liked %(what)s"
+msgstr "%(who)s ถูกใจ %(what)s"
+
+#, python-format
+msgid "%(who)s plans to go live: %(planned)s"
+msgstr "%(who)s วางแผนจะไลฟ์: %(planned)s"
+
+#, python-format
+msgid "%(who)s put a sticker on %(what)s"
+msgstr "%(who)s ติดสติกเกอร์บน %(what)s"
+
+#, python-format
+msgid "%(who)s shared %(what)s"
+msgstr "%(who)s แชร์ %(what)s"
+
+#, python-format
+msgid "%(who)s started following you"
+msgstr "%(who)s เริ่มติดตามคุณ"
+
+#, python-format
+msgid "%(who)s starts now"
+msgstr "%(who)s กำลังเริ่มแล้ว"
+
+#, python-format
+msgid "%(who)s starts now: %(what)s"
+msgstr "%(who)s กำลังเริ่มแล้ว: %(what)s"
+
+#, python-format
+msgid "%(who)s stuck “%(words)s” on %(what)s"
+msgstr "%(who)s ติด “%(words)s” บน %(what)s"
+
+msgid "A book holds a year at most."
+msgstr "หนังสือหนึ่งเล่มได้ไม่เกินหนึ่งปี"
+
+msgid "A collector"
+msgstr "นักสะสมคนหนึ่ง"
+
+msgid "A creation always exists exactly once; its stock can't change."
+msgstr "ผลงานมีเพียงชิ้นเดียวเสมอ เปลี่ยนจำนวนไม่ได้"
+
+msgid "A creation can't be made from itself."
+msgstr "ผลงานทำจากตัวมันเองไม่ได้"
+
+msgid "A creation can't be on a wishlist."
+msgstr "ผลงานอยู่ในรายการอยากได้ไม่ได้"
+
+msgid "A new password"
+msgstr "รหัสผ่านใหม่"
+
+msgid "A page is coming together, live"
+msgstr "อีกหน้ากำลังเป็นรูปเป็นร่าง แบบไลฟ์"
+
+#, python-format
+msgid "A page is coming together, live: %(what)s by %(who)s"
+msgstr "อีกหน้ากำลังเป็นรูปเป็นร่าง แบบไลฟ์: %(what)s โดย %(who)s"
+
+msgid "Active"
+msgstr "กำลังใช้งาน"
+
+msgid "Add a photo or a note."
+msgstr "เพิ่มรูปหรือโน้ต"
+
+#, python-format
+msgid "Almost time to go live: %(planned)s"
+msgstr "ใกล้ถึงเวลาไลฟ์ของคุณแล้ว: %(planned)s"
+
+msgid "Broken"
+msgstr "พัง"
+
+msgid "Can't remember your password? Choose \"Forgot password\" where you sign in."
+msgstr "จำรหัสผ่านไม่ได้? เลือก “ลืมรหัสผ่าน?” ในหน้าเข้าสู่ระบบ"
+
+msgid "Choose a day in the next two months."
+msgstr "เลือกวันภายในสองเดือนข้างหน้า"
+
+msgid "Choose a time that is still to come."
+msgstr "เลือกเวลาที่ยังมาไม่ถึง"
+
+msgid "Choose which part of this item was used."
+msgstr "เลือกว่าใช้ส่วนไหนของชิ้นนี้"
+
+msgid "Creations are made, not bought."
+msgstr "ผลงานเป็นสิ่งที่ทำขึ้น ไม่ใช่ซื้อ"
+
+msgid "Didn't ask for this? Then you can ignore this email; your password stays as it is."
+msgstr "ไม่ได้ขอ? ไม่ต้องสนใจอีเมลนี้ รหัสผ่านของคุณยังเหมือนเดิม"
+
+msgid "Didn't sign up? Then you can ignore this email; nothing happens without the code."
+msgstr "ไม่ได้สมัคร? ไม่ต้องสนใจอีเมลนี้ หากไม่มีรหัสก็จะไม่มีอะไรเกิดขึ้น"
+
+msgid "Durable items are used without a quantity."
+msgstr "ของที่ใช้ได้นานไม่ต้องใส่จำนวน"
+
+msgid "Durable items have no stock; set their status instead."
+msgstr "ของที่ใช้ได้นานไม่มีจำนวนคงเหลือ ให้เปลี่ยนสถานะแทน"
+
+msgid "Enter how many to add (+) or remove (-)."
+msgstr "ใส่จำนวนที่จะเพิ่ม (+) หรือลด (-)"
+
+msgid "Enter how many were used."
+msgstr "ใส่จำนวนที่ใช้"
+
+msgid "In use"
+msgstr "กำลังใช้"
+
+msgid "Letters, numbers, hyphens and underscores only."
+msgstr "ใช้ได้เฉพาะตัวอักษร ตัวเลข ขีดกลาง และขีดล่าง"
+
+msgid "Lost"
+msgstr "หาย"
+
+msgid "Love the colors"
+msgstr "ชอบสีจัง"
+
+msgid "Made my day"
+msgstr "ทำให้วันนี้สดใส"
+
+msgid "Materials can only be used in a creation."
+msgstr "วัสดุใช้ได้กับผลงานเท่านั้น"
+
+msgid "New items are either owned (active) or wanted."
+msgstr "ของใหม่ต้องเป็นของที่มีแล้ว (ใช้งาน) หรืออยากได้"
+
+msgid "No account with this address"
+msgstr "ไม่มีบัญชีที่ใช้อีเมลนี้"
+
+msgid "No such moment in this session."
+msgstr "ไม่มีช่วงเวลานั้นในเซสชันนี้"
+
+msgid "No such sticker."
+msgstr "ไม่มีสติกเกอร์นั้น"
+
+msgid "One of the materials doesn't exist."
+msgstr "วัสดุหนึ่งในนี้ไม่มีอยู่"
+
+msgid "One of these isn't a material or tool of yours."
+msgstr "หนึ่งในนี้ไม่ใช่วัสดุหรือเครื่องมือของคุณ"
+
+#, python-format
+msgid "Only %(left)s left of %(part)s; can't use %(quantity)s."
+msgstr "%(part)s เหลือเพียง %(left)s ใช้ %(quantity)s ไม่ได้"
+
+msgid "Only consumable items can be broken down into parts."
+msgstr "แบ่งเป็นส่วนได้เฉพาะของที่ใช้แล้วหมด"
+
+msgid "Only consumable items have designs."
+msgstr "มีลายได้เฉพาะของที่ใช้แล้วหมด"
+
+msgid "Only creations are made from materials."
+msgstr "มีเพียงผลงานเท่านั้นที่ทำจากวัสดุ"
+
+msgid "Only creations have a washi pack."
+msgstr "มีเพียงผลงานเท่านั้นที่มีชุดวาชิ"
+
+msgid "Only creations take time to make."
+msgstr "มีเพียงผลงานเท่านั้นที่บันทึกเวลาทำได้"
+
+msgid "Only the maker can call this off."
+msgstr "เฉพาะคนที่วางแผนเท่านั้นที่ยกเลิกได้"
+
+msgid "Only the maker can change this session."
+msgstr "เฉพาะคนที่เริ่มเท่านั้นที่เปลี่ยนเซสชันนี้ได้"
+
+#, python-format
+msgid "Photos can be up to %(longest)s pixels."
+msgstr "รูปมีขนาดได้ไม่เกิน %(longest)s พิกเซล"
+
+msgid "Pick a day between 1970 and 2200."
+msgstr "เลือกวันระหว่างปี 1970 ถึง 2200"
+
+msgid "So cozy!"
+msgstr "อบอุ่นจัง!"
+
+msgid "So neat!"
+msgstr "เรียบร้อยจัง!"
+
+msgid "Someone"
+msgstr "ใครบางคน"
+
+msgid "Someone is waiting"
+msgstr "มีคนกำลังรอ"
+
+msgid "Someone of the team can't be suspended from here."
+msgstr "ระงับทีมงานจากที่นี่ไม่ได้"
+
+#, python-format
+msgid "Someone, probably you, asked for a new password for %(email)s. There is no snailog account with this address. Maybe you signed up with another one?"
+msgstr "มีคน ซึ่งน่าจะเป็นคุณ ขอรหัสผ่านใหม่สำหรับ %(email)s แต่ไม่มีบัญชี snailog ที่ใช้อีเมลนี้ คุณอาจสมัครด้วยอีเมลอื่น?"
+
+#, python-format
+msgid "Someone, probably you, tried to sign up with %(email)s. There already is an account with this address, so just sign in."
+msgstr "มีคน ซึ่งน่าจะเป็นคุณ พยายามสมัครด้วย %(email)s มีบัญชีที่ใช้อีเมลนี้อยู่แล้ว เข้าสู่ระบบได้เลย"
+
+msgid "Something happened"
+msgstr "มีอะไรใหม่"
+
+msgid "Stickers come from the people watching."
+msgstr "สติกเกอร์มาจากคนที่กำลังดู"
+
+msgid "Teach me!"
+msgstr "สอนหน่อย!"
+
+msgid "That handle is reserved."
+msgstr "ชื่อผู้ใช้นี้ถูกสงวนไว้"
+
+msgid "That handle is taken."
+msgstr "ชื่อผู้ใช้นี้มีคนใช้แล้ว"
+
+msgid "That isn't the address of this account."
+msgstr "นั่นไม่ใช่อีเมลของบัญชีนี้"
+
+msgid "That password isn't right."
+msgstr "รหัสผ่านไม่ถูกต้อง"
+
+msgid "That plan is gone."
+msgstr "แผนนั้นไม่มีแล้ว"
+
+msgid "The last day is before the first."
+msgstr "วันสุดท้ายมาก่อนวันแรก"
+
+msgid "The photo didn't arrive. Try again."
+msgstr "รูปส่งมาไม่ถึง โปรดลองใหม่"
+
+msgid "The video can be made once you've finished."
+msgstr "สร้างวิดีโอได้เมื่อคุณทำเสร็จ"
+
+msgid "There are no photos from this session to make a video of."
+msgstr "เซสชันนี้ไม่มีรูปสำหรับทำวิดีโอ"
+
+msgid "This file isn't a photo we can read."
+msgstr "ไฟล์นี้ไม่ใช่รูปที่อ่านได้"
+
+msgid "This is yours already."
+msgstr "สิ่งนี้เป็นของคุณอยู่แล้ว"
+
+msgid "This item has no designs to rename."
+msgstr "ของชิ้นนี้ไม่มีลายให้เปลี่ยนชื่อ"
+
+#, python-format
+msgid "This item is %(status)s."
+msgstr "สถานะของชิ้นนี้: %(status)s"
+
+msgid "This item is counted as a whole and already has stock history."
+msgstr "ของชิ้นนี้นับทั้งชิ้นและมีประวัติสต็อกแล้ว"
+
+msgid "This moment belongs to another session."
+msgstr "ช่วงเวลานี้เป็นของเซสชันอื่น"
+
+msgid "This one is yours: you'll hear a little before."
+msgstr "นี่เป็นไลฟ์ของคุณ เราจะบอกก่อนเริ่มเล็กน้อย"
+
+msgid "This part belongs to another item."
+msgstr "ส่วนนี้เป็นของชิ้นอื่น"
+
+msgid "This photo and its thumbnail don't have the same shape."
+msgstr "รูปนี้กับรูปย่อมีสัดส่วนไม่เท่ากัน"
+
+msgid "This photo has to be a square."
+msgstr "รูปนี้ต้องเป็นสี่เหลี่ยมจัตุรัส"
+
+msgid "This session has ended."
+msgstr "เซสชันนี้จบแล้ว"
+
+msgid "This upload has expired. Add the photo again."
+msgstr "การอัปโหลดนี้หมดอายุแล้ว เพิ่มรูปอีกครั้ง"
+
+msgid "This usage was already undone."
+msgstr "การใช้นี้ถูกยกเลิกไปแล้ว"
+
+msgid "Trying this!"
+msgstr "อยากลองบ้าง!"
+
+msgid "Type this code in the app to choose a new password:"
+msgstr "พิมพ์รหัสนี้ในแอปเพื่อเลือกรหัสผ่านใหม่:"
+
+msgid "Type this code in the app to choose one."
+msgstr "พิมพ์รหัสนี้ในแอปเพื่อเลือกรหัสผ่าน"
+
+msgid "Type this code in the app to finish signing up."
+msgstr "พิมพ์รหัสนี้ในแอปเพื่อสมัครให้เสร็จ"
+
+msgid "Use 'adjusted' or 'lost'."
+msgstr "ใช้ 'adjusted' หรือ 'lost'"
+
+msgid "Use 3-30 letters, digits, _ or . (starting and ending with a letter or digit)."
+msgstr "ใช้ตัวอักษร ตัวเลข _ หรือ . 3–30 ตัว (ขึ้นต้นและลงท้ายด้วยตัวอักษรหรือตัวเลข)"
+
+msgid "Used Up"
+msgstr "หมดแล้ว"
+
+msgid "Used up"
+msgstr "หมดแล้ว"
+
+msgid "Wanted"
+msgstr "อยากได้"
+
+msgid "Wasn't it you? Then you can ignore this email."
+msgstr "ไม่ใช่คุณ? ไม่ต้องสนใจอีเมลนี้"
+
+msgid "Wasn't it you? Then you can ignore this email; nothing changed."
+msgstr "ไม่ใช่คุณ? ไม่ต้องสนใจอีเมลนี้ ไม่มีอะไรเปลี่ยนแปลง"
+
+msgid "Welcome to snailog!"
+msgstr "ยินดีต้อนรับสู่ snailog!"
+
+msgid "Welcome to snailog! Type this code in the app to finish signing up:"
+msgstr "ยินดีต้อนรับสู่ snailog! พิมพ์รหัสนี้ในแอปเพื่อสมัครให้เสร็จ:"
+
+msgid "You already bought this, so it's not wanted."
+msgstr "คุณซื้อแล้ว จึงไม่ใช่ของที่อยากได้อีก"
+
+msgid "You already have an account"
+msgstr "คุณมีบัญชีอยู่แล้ว"
+
+#, python-format
+msgid "You can plan %(at_once)s at a time."
+msgstr "วางแผนได้ครั้งละ %(at_once)s รายการ"
+
+msgid "You can't block yourself."
+msgstr "บล็อกตัวเองไม่ได้"
+
+msgid "You can't follow someone you blocked or who blocked you."
+msgstr "ติดตามคนที่คุณบล็อกหรือคนที่บล็อกคุณไม่ได้"
+
+msgid "You can't follow yourself."
+msgstr "ติดตามตัวเองไม่ได้"
+
+msgid "You can't report what's yours."
+msgstr "รายงานของของตัวเองไม่ได้"
+
+msgid "You're already live."
+msgstr "คุณกำลังไลฟ์อยู่แล้ว"
+
+msgid "You're already live. Finish or cancel that session first."
+msgstr "คุณกำลังไลฟ์อยู่แล้ว จบหรือยกเลิกเซสชันนั้นก่อน"
+
+msgid "Your code for a new password"
+msgstr "รหัสสำหรับตั้งรหัสผ่านใหม่"
+
+msgid "Your sign-up code"
+msgstr "รหัสสมัครของคุณ"
+
+msgid "your creation"
+msgstr "ผลงานของคุณ"

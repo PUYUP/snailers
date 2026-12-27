@@ -253,7 +253,7 @@ Widget _title(BuildContext context, String text) => Semantics(
   child: Text(
     text,
     textAlign: TextAlign.center,
-    style: AppTheme.handwriting.copyWith(
+    style: AppTheme.handwritten(
       fontSize: 36,
       height: 1.05,
       color: Theme.of(context).colorScheme.onSurface,
@@ -295,68 +295,12 @@ class _LanguagePage extends ConsumerWidget {
     final chosen = ref.watch(languageProvider);
     return _Sheet(
       scene: HelloScene(hello: chosen.hello),
-      below: 270,
+      below: 372,
       children: [
         _title(context, tr('Choose your language')),
         const SizedBox(height: 20),
-        for (final language in AppLanguage.values) ...[
-          _LanguageCard(
-            language: language,
-            chosen: language == chosen,
-            onTap: () => ref.read(languageProvider.notifier).choose(language),
-          ),
-          const SizedBox(height: 10),
-        ],
+        const LanguageChoice(),
       ],
-    );
-  }
-}
-
-/// A language, called what it calls itself.
-class _LanguageCard extends StatelessWidget {
-  const _LanguageCard({required this.language, required this.chosen, required this.onTap});
-
-  final AppLanguage language;
-  final bool chosen;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    return Semantics(
-      inMutuallyExclusiveGroup: true,
-      checked: chosen,
-      child: Material(
-        color: chosen ? colors.primaryContainer : colors.surfaceContainerLowest,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: chosen ? colors.primary : colors.outline, width: chosen ? 2 : 1),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    language.ownName,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: chosen ? FontWeight.w800 : FontWeight.w600,
-                    ),
-                  ),
-                ),
-                Icon(
-                  chosen ? Icons.check_circle_rounded : Icons.circle_outlined,
-                  color: chosen ? colors.primary : colors.outline,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

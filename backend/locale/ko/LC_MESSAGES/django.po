@@ -1,0 +1,396 @@
+# What the server says to the app, in Korean. After a change: `make messages`.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ko\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#, python-format
+msgid "%(material)s belongs to another hobby than %(creation)s."
+msgstr "%(material)s은(는) %(creation)s과(와) 다른 취미에 속해요."
+
+#, python-format
+msgid "%(material)s is itself made from %(creation)s."
+msgstr "%(material)s은(는) %(creation)s(으)로 만든 것이에요."
+
+#, python-format
+msgid "%(material)s: that design doesn't exist."
+msgstr "%(material)s: 그 디자인은 없어요."
+
+#, python-format
+msgid "%(name)s by %(who)s"
+msgstr "%(who)s 님의 %(name)s"
+
+#, python-format
+msgid "%(name)s isn't open yet."
+msgstr "%(name)s은(는) 아직 열리지 않았어요."
+
+#, python-format
+msgid "%(waiting)s people are waiting"
+msgstr "%(waiting)s명이 기다리고 있어요"
+
+#, python-format
+msgid "%(what)s was removed from public view by a moderator"
+msgstr "운영자가 %(what)s의 공개를 취소했어요"
+
+#, python-format
+msgid "%(who)s called off %(planned)s"
+msgstr "%(who)s 님이 %(planned)s을(를) 취소했어요"
+
+#, python-format
+msgid "%(who)s collected %(what)s"
+msgstr "%(who)s 님이 %(what)s을(를) 저장했어요"
+
+#, python-format
+msgid "%(who)s is live"
+msgstr "%(who)s 님이 라이브 중이에요"
+
+#, python-format
+msgid "%(who)s is live: %(what)s"
+msgstr "%(who)s 님이 라이브 중: %(what)s"
+
+#, python-format
+msgid "%(who)s liked %(what)s"
+msgstr "%(who)s 님이 %(what)s을(를) 좋아해요"
+
+#, python-format
+msgid "%(who)s plans to go live: %(planned)s"
+msgstr "%(who)s 님이 라이브를 예약했어요: %(planned)s"
+
+#, python-format
+msgid "%(who)s put a sticker on %(what)s"
+msgstr "%(who)s 님이 %(what)s에 스티커를 붙였어요"
+
+#, python-format
+msgid "%(who)s shared %(what)s"
+msgstr "%(who)s 님이 %(what)s을(를) 공유했어요"
+
+#, python-format
+msgid "%(who)s started following you"
+msgstr "%(who)s 님이 나를 팔로우하기 시작했어요"
+
+#, python-format
+msgid "%(who)s starts now"
+msgstr "%(who)s 님이 지금 시작해요"
+
+#, python-format
+msgid "%(who)s starts now: %(what)s"
+msgstr "%(who)s 님이 지금 시작해요: %(what)s"
+
+#, python-format
+msgid "%(who)s stuck “%(words)s” on %(what)s"
+msgstr "%(who)s 님이 %(what)s에 “%(words)s”을(를) 붙였어요"
+
+msgid "A book holds a year at most."
+msgstr "책에는 최대 1년까지 담을 수 있어요."
+
+msgid "A collector"
+msgstr "수집가"
+
+msgid "A creation always exists exactly once; its stock can't change."
+msgstr "작품은 언제나 하나뿐이라 재고를 바꿀 수 없어요."
+
+msgid "A creation can't be made from itself."
+msgstr "작품을 그 작품 자체로 만들 수는 없어요."
+
+msgid "A creation can't be on a wishlist."
+msgstr "작품은 위시리스트에 넣을 수 없어요."
+
+msgid "A new password"
+msgstr "새 비밀번호"
+
+msgid "A page is coming together, live"
+msgstr "페이지가 완성되는 모습을 라이브로"
+
+#, python-format
+msgid "A page is coming together, live: %(what)s by %(who)s"
+msgstr "페이지가 완성되는 모습을 라이브로: %(who)s 님의 %(what)s"
+
+msgid "Active"
+msgstr "사용 중"
+
+msgid "Add a photo or a note."
+msgstr "사진이나 메모를 추가해 주세요."
+
+#, python-format
+msgid "Almost time to go live: %(planned)s"
+msgstr "곧 라이브 시간이에요: %(planned)s"
+
+msgid "Broken"
+msgstr "망가짐"
+
+msgid "Can't remember your password? Choose \"Forgot password\" where you sign in."
+msgstr "비밀번호가 기억나지 않나요? 로그인 화면에서 “비밀번호를 잊었나요?”를 선택하세요."
+
+msgid "Choose a day in the next two months."
+msgstr "앞으로 두 달 안의 날짜를 골라 주세요."
+
+msgid "Choose a time that is still to come."
+msgstr "아직 오지 않은 시간을 골라 주세요."
+
+msgid "Choose which part of this item was used."
+msgstr "어느 부분을 썼는지 골라 주세요."
+
+msgid "Creations are made, not bought."
+msgstr "작품은 사는 것이 아니라 만드는 것이에요."
+
+msgid "Didn't ask for this? Then you can ignore this email; your password stays as it is."
+msgstr "요청하지 않았다면 이 메일을 무시하세요. 비밀번호는 그대로예요."
+
+msgid "Didn't sign up? Then you can ignore this email; nothing happens without the code."
+msgstr "가입하지 않았다면 이 메일을 무시하세요. 코드 없이는 아무 일도 일어나지 않아요."
+
+msgid "Durable items are used without a quantity."
+msgstr "오래 쓰는 물건은 수량 없이 기록해요."
+
+msgid "Durable items have no stock; set their status instead."
+msgstr "오래 쓰는 물건에는 재고가 없어요. 상태를 바꿔 주세요."
+
+msgid "Enter how many to add (+) or remove (-)."
+msgstr "더할(+) 수나 뺄(-) 수를 입력해 주세요."
+
+msgid "Enter how many were used."
+msgstr "몇 개를 썼는지 입력해 주세요."
+
+msgid "In use"
+msgstr "사용 중"
+
+msgid "Letters, numbers, hyphens and underscores only."
+msgstr "영문, 숫자, 하이픈, 밑줄만 쓸 수 있어요."
+
+msgid "Lost"
+msgstr "잃어버림"
+
+msgid "Love the colors"
+msgstr "색감이 좋아요"
+
+msgid "Made my day"
+msgstr "기분이 좋아졌어요"
+
+msgid "Materials can only be used in a creation."
+msgstr "재료는 작품에만 쓸 수 있어요."
+
+msgid "New items are either owned (active) or wanted."
+msgstr "새 항목은 보유 중이거나 원하는 것이어야 해요."
+
+msgid "No account with this address"
+msgstr "이 주소로 된 계정이 없어요"
+
+msgid "No such moment in this session."
+msgstr "이 세션에 그런 순간은 없어요."
+
+msgid "No such sticker."
+msgstr "그런 스티커는 없어요."
+
+msgid "One of the materials doesn't exist."
+msgstr "없는 재료가 있어요."
+
+msgid "One of these isn't a material or tool of yours."
+msgstr "내 재료나 도구가 아닌 것이 있어요."
+
+#, python-format
+msgid "Only %(left)s left of %(part)s; can't use %(quantity)s."
+msgstr "%(part)s은(는) %(left)s개만 남아서 %(quantity)s개를 쓸 수 없어요."
+
+msgid "Only consumable items can be broken down into parts."
+msgstr "소모품만 여러 부분으로 나눌 수 있어요."
+
+msgid "Only consumable items have designs."
+msgstr "소모품만 디자인을 가질 수 있어요."
+
+msgid "Only creations are made from materials."
+msgstr "작품만 재료로 만들어져요."
+
+msgid "Only creations have a washi pack."
+msgstr "작품만 테이프 팩을 가질 수 있어요."
+
+msgid "Only creations take time to make."
+msgstr "작품에만 만든 시간이 있어요."
+
+msgid "Only the maker can call this off."
+msgstr "만든 사람만 취소할 수 있어요."
+
+msgid "Only the maker can change this session."
+msgstr "만든 사람만 이 세션을 바꿀 수 있어요."
+
+#, python-format
+msgid "Photos can be up to %(longest)s pixels."
+msgstr "사진은 최대 %(longest)s픽셀까지예요."
+
+msgid "Pick a day between 1970 and 2200."
+msgstr "1970년과 2200년 사이의 날짜를 골라 주세요."
+
+msgid "So cozy!"
+msgstr "포근해요!"
+
+msgid "So neat!"
+msgstr "정말 깔끔해요!"
+
+msgid "Someone"
+msgstr "누군가"
+
+msgid "Someone is waiting"
+msgstr "누군가 기다리고 있어요"
+
+msgid "Someone of the team can't be suspended from here."
+msgstr "운영팀은 여기서 정지할 수 없어요."
+
+#, python-format
+msgid "Someone, probably you, asked for a new password for %(email)s. There is no snailog account with this address. Maybe you signed up with another one?"
+msgstr "누군가(아마도 본인)가 %(email)s의 새 비밀번호를 요청했어요. 이 주소로 된 snailog 계정이 없어요. 다른 주소로 가입하지 않았나요?"
+
+#, python-format
+msgid "Someone, probably you, tried to sign up with %(email)s. There already is an account with this address, so just sign in."
+msgstr "누군가(아마도 본인)가 %(email)s(으)로 가입하려고 했어요. 이미 이 주소의 계정이 있으니 로그인하면 돼요."
+
+msgid "Something happened"
+msgstr "새 소식이 있어요"
+
+msgid "Stickers come from the people watching."
+msgstr "스티커는 보는 사람이 보내는 거예요."
+
+msgid "Teach me!"
+msgstr "알려 주세요!"
+
+msgid "That handle is reserved."
+msgstr "쓸 수 없는 핸들이에요."
+
+msgid "That handle is taken."
+msgstr "이미 쓰고 있는 핸들이에요."
+
+msgid "That isn't the address of this account."
+msgstr "이 계정의 주소가 아니에요."
+
+msgid "That password isn't right."
+msgstr "비밀번호가 맞지 않아요."
+
+msgid "That plan is gone."
+msgstr "그 예약은 이제 없어요."
+
+msgid "The last day is before the first."
+msgstr "마지막 날이 첫날보다 빨라요."
+
+msgid "The photo didn't arrive. Try again."
+msgstr "사진이 도착하지 않았어요. 다시 시도해 주세요."
+
+msgid "The video can be made once you've finished."
+msgstr "동영상은 완료한 뒤에 만들 수 있어요."
+
+msgid "There are no photos from this session to make a video of."
+msgstr "이 세션에는 동영상으로 만들 사진이 없어요."
+
+msgid "This file isn't a photo we can read."
+msgstr "이 파일은 읽을 수 있는 사진이 아니에요."
+
+msgid "This is yours already."
+msgstr "이미 내 것이에요."
+
+msgid "This item has no designs to rename."
+msgstr "이 항목에는 이름을 바꿀 디자인이 없어요."
+
+#, python-format
+msgid "This item is %(status)s."
+msgstr "이 항목의 상태: %(status)s."
+
+msgid "This item is counted as a whole and already has stock history."
+msgstr "이 항목은 전체로 세고 있고 이미 재고 기록이 있어요."
+
+msgid "This moment belongs to another session."
+msgstr "이 순간은 다른 세션의 것이에요."
+
+msgid "This one is yours: you'll hear a little before."
+msgstr "내 라이브예요. 조금 전에 알려 드릴게요."
+
+msgid "This part belongs to another item."
+msgstr "이 부분은 다른 항목의 것이에요."
+
+msgid "This photo and its thumbnail don't have the same shape."
+msgstr "사진과 미리보기의 모양이 달라요."
+
+msgid "This photo has to be a square."
+msgstr "이 사진은 정사각형이어야 해요."
+
+msgid "This session has ended."
+msgstr "이 세션은 끝났어요."
+
+msgid "This upload has expired. Add the photo again."
+msgstr "업로드가 만료됐어요. 사진을 다시 추가해 주세요."
+
+msgid "This usage was already undone."
+msgstr "이 사용은 이미 취소됐어요."
+
+msgid "Trying this!"
+msgstr "따라 해 볼래요!"
+
+msgid "Type this code in the app to choose a new password:"
+msgstr "새 비밀번호를 정하려면 앱에 이 코드를 입력하세요:"
+
+msgid "Type this code in the app to choose one."
+msgstr "비밀번호를 정하려면 앱에 이 코드를 입력하세요."
+
+msgid "Type this code in the app to finish signing up."
+msgstr "가입을 마치려면 앱에 이 코드를 입력하세요."
+
+msgid "Use 'adjusted' or 'lost'."
+msgstr "'adjusted' 또는 'lost'를 사용하세요."
+
+msgid "Use 3-30 letters, digits, _ or . (starting and ending with a letter or digit)."
+msgstr "영문, 숫자, _ 또는 . 3~30자로 써 주세요 (처음과 끝은 영문이나 숫자)."
+
+msgid "Used Up"
+msgstr "다 씀"
+
+msgid "Used up"
+msgstr "다 씀"
+
+msgid "Wanted"
+msgstr "원함"
+
+msgid "Wasn't it you? Then you can ignore this email."
+msgstr "본인이 아니라면 이 메일을 무시하세요."
+
+msgid "Wasn't it you? Then you can ignore this email; nothing changed."
+msgstr "본인이 아니라면 이 메일을 무시하세요. 바뀐 것은 없어요."
+
+msgid "Welcome to snailog!"
+msgstr "snailog에 오신 걸 환영해요!"
+
+msgid "Welcome to snailog! Type this code in the app to finish signing up:"
+msgstr "snailog에 오신 걸 환영해요! 가입을 마치려면 앱에 이 코드를 입력하세요:"
+
+msgid "You already bought this, so it's not wanted."
+msgstr "이미 샀으니 원하는 것이 아니에요."
+
+msgid "You already have an account"
+msgstr "이미 계정이 있어요"
+
+#, python-format
+msgid "You can plan %(at_once)s at a time."
+msgstr "한 번에 %(at_once)s개까지 예약할 수 있어요."
+
+msgid "You can't block yourself."
+msgstr "나를 차단할 수는 없어요."
+
+msgid "You can't follow someone you blocked or who blocked you."
+msgstr "내가 차단했거나 나를 차단한 사람은 팔로우할 수 없어요."
+
+msgid "You can't follow yourself."
+msgstr "나를 팔로우할 수는 없어요."
+
+msgid "You can't report what's yours."
+msgstr "내 것은 신고할 수 없어요."
+
+msgid "You're already live."
+msgstr "이미 라이브 중이에요."
+
+msgid "You're already live. Finish or cancel that session first."
+msgstr "이미 라이브 중이에요. 먼저 그 세션을 완료하거나 취소하세요."
+
+msgid "Your code for a new password"
+msgstr "새 비밀번호 코드"
+
+msgid "Your sign-up code"
+msgstr "가입 코드"
+
+msgid "your creation"
+msgstr "내 작품"

@@ -190,7 +190,7 @@ class _DrawerItemPageState extends ConsumerState<DrawerItemPage> {
           const SizedBox(height: 28),
           Text(
             tr('Seen on these pages'),
-            style: AppTheme.handwriting.copyWith(
+            style: AppTheme.handwritten(
               fontSize: 28,
               height: 1.1,
               color: theme.colorScheme.onSurface,

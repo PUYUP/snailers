@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
+import '../../i18n/dates.dart';
 import '../../theme/app_theme.dart';
 import '../../ui/packs/motif.dart';
 import '../../ui/packs/pack.dart';
@@ -113,7 +114,7 @@ TextStyle _small(BuildContext context) =>
     _plain(context).copyWith(fontSize: 11, fontWeight: FontWeight.w700, color: _quietInk);
 
 TextStyle _hand(double size) =>
-    AppTheme.handwriting.copyWith(fontSize: size, height: 1.05, color: AppTheme.ink);
+    AppTheme.handwritten(fontSize: size, height: 1.05, color: AppTheme.ink);
 
 /// Every page of the book, the covers with it. Call it where the theme is that of paper.
 List<BookLeaf> layBook(
@@ -871,7 +872,7 @@ class _Story extends StatelessWidget {
             ],
           ),
         ),
-        _OtherEdge(child: Text('${monthNames[at.month - 1]} ${at.day}', style: _small(context))),
+        _OtherEdge(child: Text(dayOfMonth(context, at), style: _small(context))),
       ],
     );
   }

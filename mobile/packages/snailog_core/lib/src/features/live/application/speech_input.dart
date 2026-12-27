@@ -116,12 +116,14 @@ String speechProblem(String code) {
   return tr('Voice input isn’t available here.');
 }
 
-/// Languages to speak in: the device's own first, then the ones snailog is used in most.
+/// Languages to speak in: the device's own first, then the app's, then the ones
+/// snailog is used in most.
 List<Locale> speechLocales() {
   final seen = <String>{};
   return [
     for (final locale in [
       WidgetsBinding.instance.platformDispatcher.locale,
+      if (_region[appLanguage] case final region?) Locale(appLanguage.locale.languageCode, region),
       const Locale('id', 'ID'),
       const Locale('en', 'US'),
     ])
@@ -129,11 +131,24 @@ List<Locale> speechLocales() {
   ];
 }
 
-String speechLanguage(Locale locale) => switch (locale.languageCode) {
-  'id' => 'Bahasa Indonesia',
-  'en' => 'English',
-  _ => locale.toLanguageTag(),
+/// Recognizers want to know where a language is spoken.
+const _region = {
+  AppLanguage.malay: 'MY',
+  AppLanguage.japanese: 'JP',
+  AppLanguage.korean: 'KR',
+  AppLanguage.chinese: 'TW',
+  AppLanguage.thai: 'TH',
+  AppLanguage.german: 'DE',
+  AppLanguage.french: 'FR',
+  AppLanguage.spanish: 'ES',
+  AppLanguage.portuguese: 'BR',
+  AppLanguage.italian: 'IT',
+  AppLanguage.polish: 'PL',
 };
+
+String speechLanguage(Locale locale) => locale.languageCode == 'id'
+    ? 'Bahasa Indonesia'
+    : AppLanguage.forPhone(locale)?.ownName ?? locale.toLanguageTag();
 
 /// The language spoken in, kept while the app runs.
 class SpeechLocale extends Notifier<Locale> {

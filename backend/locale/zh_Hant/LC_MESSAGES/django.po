@@ -1,0 +1,396 @@
+# What the server says to the app, in Traditional Chinese. After a change: `make messages`.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh_Hant\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#, python-format
+msgid "%(material)s belongs to another hobby than %(creation)s."
+msgstr "%(material)s和%(creation)s屬於不同的嗜好。"
+
+#, python-format
+msgid "%(material)s is itself made from %(creation)s."
+msgstr "%(material)s本身就是用%(creation)s做的。"
+
+#, python-format
+msgid "%(material)s: that design doesn't exist."
+msgstr "%(material)s：沒有這個款式。"
+
+#, python-format
+msgid "%(name)s by %(who)s"
+msgstr "%(who)s的%(name)s"
+
+#, python-format
+msgid "%(name)s isn't open yet."
+msgstr "%(name)s尚未開放。"
+
+#, python-format
+msgid "%(waiting)s people are waiting"
+msgstr "有 %(waiting)s 人在等"
+
+#, python-format
+msgid "%(what)s was removed from public view by a moderator"
+msgstr "管理員已取消公開%(what)s"
+
+#, python-format
+msgid "%(who)s called off %(planned)s"
+msgstr "%(who)s 取消了%(planned)s"
+
+#, python-format
+msgid "%(who)s collected %(what)s"
+msgstr "%(who)s 收藏了%(what)s"
+
+#, python-format
+msgid "%(who)s is live"
+msgstr "%(who)s 正在直播"
+
+#, python-format
+msgid "%(who)s is live: %(what)s"
+msgstr "%(who)s 正在直播：%(what)s"
+
+#, python-format
+msgid "%(who)s liked %(what)s"
+msgstr "%(who)s 對%(what)s按讚"
+
+#, python-format
+msgid "%(who)s plans to go live: %(planned)s"
+msgstr "%(who)s 計畫直播：%(planned)s"
+
+#, python-format
+msgid "%(who)s put a sticker on %(what)s"
+msgstr "%(who)s 在%(what)s貼了貼紙"
+
+#, python-format
+msgid "%(who)s shared %(what)s"
+msgstr "%(who)s 分享了%(what)s"
+
+#, python-format
+msgid "%(who)s started following you"
+msgstr "%(who)s 開始追蹤你"
+
+#, python-format
+msgid "%(who)s starts now"
+msgstr "%(who)s 現在開始"
+
+#, python-format
+msgid "%(who)s starts now: %(what)s"
+msgstr "%(who)s 現在開始：%(what)s"
+
+#, python-format
+msgid "%(who)s stuck “%(words)s” on %(what)s"
+msgstr "%(who)s 在%(what)s貼了「%(words)s」"
+
+msgid "A book holds a year at most."
+msgstr "一本書最多收錄一年。"
+
+msgid "A collector"
+msgstr "收藏家"
+
+msgid "A creation always exists exactly once; its stock can't change."
+msgstr "作品永遠只有一件，庫存無法變更。"
+
+msgid "A creation can't be made from itself."
+msgstr "作品不能用它自己來製作。"
+
+msgid "A creation can't be on a wishlist."
+msgstr "作品不能放進願望清單。"
+
+msgid "A new password"
+msgstr "新密碼"
+
+msgid "A page is coming together, live"
+msgstr "一頁正在直播中完成"
+
+#, python-format
+msgid "A page is coming together, live: %(what)s by %(who)s"
+msgstr "一頁正在直播中完成：%(who)s 的%(what)s"
+
+msgid "Active"
+msgstr "使用中"
+
+msgid "Add a photo or a note."
+msgstr "請新增照片或筆記。"
+
+#, python-format
+msgid "Almost time to go live: %(planned)s"
+msgstr "快到直播時間了：%(planned)s"
+
+msgid "Broken"
+msgstr "壞了"
+
+msgid "Can't remember your password? Choose \"Forgot password\" where you sign in."
+msgstr "忘記密碼了嗎？請在登入畫面選擇「忘記密碼？」。"
+
+msgid "Choose a day in the next two months."
+msgstr "請選擇兩個月內的日期。"
+
+msgid "Choose a time that is still to come."
+msgstr "請選擇還沒到的時間。"
+
+msgid "Choose which part of this item was used."
+msgstr "請選擇用了這件物品的哪一部分。"
+
+msgid "Creations are made, not bought."
+msgstr "作品是做出來的，不是買來的。"
+
+msgid "Didn't ask for this? Then you can ignore this email; your password stays as it is."
+msgstr "沒有提出要求嗎？可以忽略這封信，你的密碼不會改變。"
+
+msgid "Didn't sign up? Then you can ignore this email; nothing happens without the code."
+msgstr "沒有註冊嗎？可以忽略這封信，沒有驗證碼就不會發生任何事。"
+
+msgid "Durable items are used without a quantity."
+msgstr "耐用品使用時不計數量。"
+
+msgid "Durable items have no stock; set their status instead."
+msgstr "耐用品沒有庫存，請改為設定狀態。"
+
+msgid "Enter how many to add (+) or remove (-)."
+msgstr "請輸入要增加（+）或減少（-）的數量。"
+
+msgid "Enter how many were used."
+msgstr "請輸入用了多少。"
+
+msgid "In use"
+msgstr "使用中"
+
+msgid "Letters, numbers, hyphens and underscores only."
+msgstr "只能使用英文字母、數字、連字號和底線。"
+
+msgid "Lost"
+msgstr "遺失"
+
+msgid "Love the colors"
+msgstr "好喜歡這配色"
+
+msgid "Made my day"
+msgstr "讓我開心一整天"
+
+msgid "Materials can only be used in a creation."
+msgstr "材料只能用在作品上。"
+
+msgid "New items are either owned (active) or wanted."
+msgstr "新物品只能是擁有（使用中）或想要。"
+
+msgid "No account with this address"
+msgstr "沒有使用此地址的帳號"
+
+msgid "No such moment in this session."
+msgstr "這場直播沒有這個時刻。"
+
+msgid "No such sticker."
+msgstr "沒有這種貼紙。"
+
+msgid "One of the materials doesn't exist."
+msgstr "其中一項材料不存在。"
+
+msgid "One of these isn't a material or tool of yours."
+msgstr "其中有一項不是你的材料或工具。"
+
+#, python-format
+msgid "Only %(left)s left of %(part)s; can't use %(quantity)s."
+msgstr "%(part)s只剩 %(left)s，無法使用 %(quantity)s。"
+
+msgid "Only consumable items can be broken down into parts."
+msgstr "只有消耗品可以拆分成不同部分。"
+
+msgid "Only consumable items have designs."
+msgstr "只有消耗品有款式。"
+
+msgid "Only creations are made from materials."
+msgstr "只有作品是用材料做成的。"
+
+msgid "Only creations have a washi pack."
+msgstr "只有作品有紙膠帶組。"
+
+msgid "Only creations take time to make."
+msgstr "只有作品需要製作時間。"
+
+msgid "Only the maker can call this off."
+msgstr "只有創作者可以取消。"
+
+msgid "Only the maker can change this session."
+msgstr "只有創作者可以變更這場直播。"
+
+#, python-format
+msgid "Photos can be up to %(longest)s pixels."
+msgstr "照片最大 %(longest)s 像素。"
+
+msgid "Pick a day between 1970 and 2200."
+msgstr "請選擇 1970 到 2200 年之間的日期。"
+
+msgid "So cozy!"
+msgstr "好療癒！"
+
+msgid "So neat!"
+msgstr "好整齊！"
+
+msgid "Someone"
+msgstr "某人"
+
+msgid "Someone is waiting"
+msgstr "有人在等你"
+
+msgid "Someone of the team can't be suspended from here."
+msgstr "團隊成員無法從這裡停權。"
+
+#, python-format
+msgid "Someone, probably you, asked for a new password for %(email)s. There is no snailog account with this address. Maybe you signed up with another one?"
+msgstr "有人（可能是你）為 %(email)s 要求新密碼。這個地址沒有 snailog 帳號，也許你是用別的地址註冊的？"
+
+#, python-format
+msgid "Someone, probably you, tried to sign up with %(email)s. There already is an account with this address, so just sign in."
+msgstr "有人（可能是你）嘗試用 %(email)s 註冊。這個地址已經有帳號，直接登入即可。"
+
+msgid "Something happened"
+msgstr "有新消息"
+
+msgid "Stickers come from the people watching."
+msgstr "貼紙來自觀看的人。"
+
+msgid "Teach me!"
+msgstr "教教我！"
+
+msgid "That handle is reserved."
+msgstr "這個代號無法使用。"
+
+msgid "That handle is taken."
+msgstr "這個代號已被使用。"
+
+msgid "That isn't the address of this account."
+msgstr "這不是此帳號的地址。"
+
+msgid "That password isn't right."
+msgstr "密碼不正確。"
+
+msgid "That plan is gone."
+msgstr "那個計畫已經不在了。"
+
+msgid "The last day is before the first."
+msgstr "最後一天早於第一天。"
+
+msgid "The photo didn't arrive. Try again."
+msgstr "照片沒有送達。請再試一次。"
+
+msgid "The video can be made once you've finished."
+msgstr "完成後才能製作影片。"
+
+msgid "There are no photos from this session to make a video of."
+msgstr "這場直播沒有可製作影片的照片。"
+
+msgid "This file isn't a photo we can read."
+msgstr "這個檔案不是可讀取的照片。"
+
+msgid "This is yours already."
+msgstr "這已經是你的了。"
+
+msgid "This item has no designs to rename."
+msgstr "這件物品沒有可重新命名的款式。"
+
+#, python-format
+msgid "This item is %(status)s."
+msgstr "這件物品的狀態：%(status)s。"
+
+msgid "This item is counted as a whole and already has stock history."
+msgstr "這件物品以整體計算，而且已有庫存紀錄。"
+
+msgid "This moment belongs to another session."
+msgstr "這個時刻屬於另一場直播。"
+
+msgid "This one is yours: you'll hear a little before."
+msgstr "這是你自己的：開始前會提醒你。"
+
+msgid "This part belongs to another item."
+msgstr "這個部分屬於另一件物品。"
+
+msgid "This photo and its thumbnail don't have the same shape."
+msgstr "照片和縮圖的形狀不同。"
+
+msgid "This photo has to be a square."
+msgstr "這張照片必須是正方形。"
+
+msgid "This session has ended."
+msgstr "這場直播已結束。"
+
+msgid "This upload has expired. Add the photo again."
+msgstr "上傳已過期。請重新新增照片。"
+
+msgid "This usage was already undone."
+msgstr "這次使用已經復原了。"
+
+msgid "Trying this!"
+msgstr "我也要試！"
+
+msgid "Type this code in the app to choose a new password:"
+msgstr "在 App 輸入此驗證碼以設定新密碼："
+
+msgid "Type this code in the app to choose one."
+msgstr "在 App 輸入此驗證碼以設定密碼。"
+
+msgid "Type this code in the app to finish signing up."
+msgstr "在 App 輸入此驗證碼以完成註冊。"
+
+msgid "Use 'adjusted' or 'lost'."
+msgstr "請使用 'adjusted' 或 'lost'。"
+
+msgid "Use 3-30 letters, digits, _ or . (starting and ending with a letter or digit)."
+msgstr "請使用 3–30 個英數字、_ 或 .（開頭和結尾須為英數字）。"
+
+msgid "Used Up"
+msgstr "用完了"
+
+msgid "Used up"
+msgstr "用完了"
+
+msgid "Wanted"
+msgstr "想要"
+
+msgid "Wasn't it you? Then you can ignore this email."
+msgstr "不是你嗎？可以忽略這封信。"
+
+msgid "Wasn't it you? Then you can ignore this email; nothing changed."
+msgstr "不是你嗎？可以忽略這封信，沒有任何變更。"
+
+msgid "Welcome to snailog!"
+msgstr "歡迎來到 snailog！"
+
+msgid "Welcome to snailog! Type this code in the app to finish signing up:"
+msgstr "歡迎來到 snailog！在 App 輸入此驗證碼以完成註冊："
+
+msgid "You already bought this, so it's not wanted."
+msgstr "你已經買了，所以不是想要的。"
+
+msgid "You already have an account"
+msgstr "你已經有帳號了"
+
+#, python-format
+msgid "You can plan %(at_once)s at a time."
+msgstr "一次最多可以計畫 %(at_once)s 場。"
+
+msgid "You can't block yourself."
+msgstr "你不能封鎖自己。"
+
+msgid "You can't follow someone you blocked or who blocked you."
+msgstr "無法追蹤你封鎖的人或封鎖你的人。"
+
+msgid "You can't follow yourself."
+msgstr "你不能追蹤自己。"
+
+msgid "You can't report what's yours."
+msgstr "你不能檢舉自己的東西。"
+
+msgid "You're already live."
+msgstr "你已經在直播了。"
+
+msgid "You're already live. Finish or cancel that session first."
+msgstr "你已經在直播了。請先完成或取消那場直播。"
+
+msgid "Your code for a new password"
+msgstr "你的新密碼驗證碼"
+
+msgid "Your sign-up code"
+msgstr "你的註冊驗證碼"
+
+msgid "your creation"
+msgstr "你的作品"

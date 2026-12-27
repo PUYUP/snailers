@@ -114,7 +114,7 @@ class GearIntro extends StatelessWidget {
               const SizedBox(height: 34),
               Text(
                 tr('For example, {example}', {'example': tr(examples.example)}),
-                style: AppTheme.handwriting.copyWith(fontSize: 25, color: colors.onSurface),
+                style: AppTheme.handwritten(fontSize: 25, color: colors.onSurface),
               ),
               const SizedBox(height: 12),
               for (final (index, step) in steps.indexed)

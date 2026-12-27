@@ -1,0 +1,396 @@
+# What the server says to the app, in German. After a change: `make messages`.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: de\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#, python-format
+msgid "%(material)s belongs to another hobby than %(creation)s."
+msgstr "%(material)s gehört zu einem anderen Hobby als %(creation)s."
+
+#, python-format
+msgid "%(material)s is itself made from %(creation)s."
+msgstr "%(material)s ist selbst aus %(creation)s gemacht."
+
+#, python-format
+msgid "%(material)s: that design doesn't exist."
+msgstr "%(material)s: Dieses Design gibt es nicht."
+
+#, python-format
+msgid "%(name)s by %(who)s"
+msgstr "%(name)s von %(who)s"
+
+#, python-format
+msgid "%(name)s isn't open yet."
+msgstr "%(name)s ist noch nicht offen."
+
+#, python-format
+msgid "%(waiting)s people are waiting"
+msgstr "%(waiting)s Leute warten"
+
+#, python-format
+msgid "%(what)s was removed from public view by a moderator"
+msgstr "%(what)s wird nach einer Prüfung nicht mehr öffentlich gezeigt"
+
+#, python-format
+msgid "%(who)s called off %(planned)s"
+msgstr "%(who)s hat %(planned)s abgesagt"
+
+#, python-format
+msgid "%(who)s collected %(what)s"
+msgstr "%(who)s hat sich %(what)s gemerkt"
+
+#, python-format
+msgid "%(who)s is live"
+msgstr "%(who)s ist live"
+
+#, python-format
+msgid "%(who)s is live: %(what)s"
+msgstr "%(who)s ist live: %(what)s"
+
+#, python-format
+msgid "%(who)s liked %(what)s"
+msgstr "%(who)s gefällt %(what)s"
+
+#, python-format
+msgid "%(who)s plans to go live: %(planned)s"
+msgstr "%(who)s will live gehen: %(planned)s"
+
+#, python-format
+msgid "%(who)s put a sticker on %(what)s"
+msgstr "%(who)s hat einen Sticker auf %(what)s geklebt"
+
+#, python-format
+msgid "%(who)s shared %(what)s"
+msgstr "%(who)s hat %(what)s geteilt"
+
+#, python-format
+msgid "%(who)s started following you"
+msgstr "%(who)s folgt dir jetzt"
+
+#, python-format
+msgid "%(who)s starts now"
+msgstr "%(who)s fängt jetzt an"
+
+#, python-format
+msgid "%(who)s starts now: %(what)s"
+msgstr "%(who)s fängt jetzt an: %(what)s"
+
+#, python-format
+msgid "%(who)s stuck “%(words)s” on %(what)s"
+msgstr "%(who)s hat „%(words)s“ auf %(what)s geklebt"
+
+msgid "A book holds a year at most."
+msgstr "Ein Buch umfasst höchstens ein Jahr."
+
+msgid "A collector"
+msgstr "Jemand, der sammelt"
+
+msgid "A creation always exists exactly once; its stock can't change."
+msgstr "Ein Werk gibt es immer genau einmal; sein Bestand kann sich nicht ändern."
+
+msgid "A creation can't be made from itself."
+msgstr "Ein Werk kann nicht aus sich selbst gemacht sein."
+
+msgid "A creation can't be on a wishlist."
+msgstr "Ein Werk kann nicht auf der Wunschliste stehen."
+
+msgid "A new password"
+msgstr "Ein neues Passwort"
+
+msgid "A page is coming together, live"
+msgstr "Eine Seite entsteht, live"
+
+#, python-format
+msgid "A page is coming together, live: %(what)s by %(who)s"
+msgstr "Eine Seite entsteht, live: %(what)s von %(who)s"
+
+msgid "Active"
+msgstr "Aktiv"
+
+msgid "Add a photo or a note."
+msgstr "Füge ein Foto oder eine Notiz hinzu."
+
+#, python-format
+msgid "Almost time to go live: %(planned)s"
+msgstr "Gleich gehst du live: %(planned)s"
+
+msgid "Broken"
+msgstr "Kaputt"
+
+msgid "Can't remember your password? Choose \"Forgot password\" where you sign in."
+msgstr "Passwort vergessen? Wähle bei der Anmeldung „Passwort vergessen?“."
+
+msgid "Choose a day in the next two months."
+msgstr "Wähle einen Tag in den nächsten zwei Monaten."
+
+msgid "Choose a time that is still to come."
+msgstr "Wähle eine Zeit, die noch kommt."
+
+msgid "Choose which part of this item was used."
+msgstr "Wähle, welcher Teil davon benutzt wurde."
+
+msgid "Creations are made, not bought."
+msgstr "Werke werden gemacht, nicht gekauft."
+
+msgid "Didn't ask for this? Then you can ignore this email; your password stays as it is."
+msgstr "Nicht angefordert? Dann ignoriere diese E-Mail; dein Passwort bleibt, wie es ist."
+
+msgid "Didn't sign up? Then you can ignore this email; nothing happens without the code."
+msgstr "Nicht registriert? Dann ignoriere diese E-Mail; ohne den Code passiert nichts."
+
+msgid "Durable items are used without a quantity."
+msgstr "Dauerhafte Dinge werden ohne Menge benutzt."
+
+msgid "Durable items have no stock; set their status instead."
+msgstr "Dauerhafte Dinge haben keinen Bestand; ändere stattdessen ihren Status."
+
+msgid "Enter how many to add (+) or remove (-)."
+msgstr "Gib an, wie viele dazukommen (+) oder wegfallen (-)."
+
+msgid "Enter how many were used."
+msgstr "Gib an, wie viele benutzt wurden."
+
+msgid "In use"
+msgstr "In Gebrauch"
+
+msgid "Letters, numbers, hyphens and underscores only."
+msgstr "Nur Buchstaben, Zahlen, Binde- und Unterstriche."
+
+msgid "Lost"
+msgstr "Verloren"
+
+msgid "Love the colors"
+msgstr "Tolle Farben"
+
+msgid "Made my day"
+msgstr "Mein Tag ist gerettet"
+
+msgid "Materials can only be used in a creation."
+msgstr "Materialien können nur in einem Werk benutzt werden."
+
+msgid "New items are either owned (active) or wanted."
+msgstr "Neue Dinge sind entweder vorhanden (aktiv) oder gewünscht."
+
+msgid "No account with this address"
+msgstr "Kein Konto mit dieser Adresse"
+
+msgid "No such moment in this session."
+msgstr "Diesen Moment gibt es in der Session nicht."
+
+msgid "No such sticker."
+msgstr "Diesen Sticker gibt es nicht."
+
+msgid "One of the materials doesn't exist."
+msgstr "Eins der Materialien gibt es nicht."
+
+msgid "One of these isn't a material or tool of yours."
+msgstr "Eins davon ist kein Material oder Werkzeug von dir."
+
+#, python-format
+msgid "Only %(left)s left of %(part)s; can't use %(quantity)s."
+msgstr "Nur noch %(left)s von %(part)s übrig; %(quantity)s geht nicht."
+
+msgid "Only consumable items can be broken down into parts."
+msgstr "Nur Verbrauchsmaterial lässt sich in Teile aufteilen."
+
+msgid "Only consumable items have designs."
+msgstr "Nur Verbrauchsmaterial hat Designs."
+
+msgid "Only creations are made from materials."
+msgstr "Nur Werke werden aus Materialien gemacht."
+
+msgid "Only creations have a washi pack."
+msgstr "Nur Werke haben ein Washi-Pack."
+
+msgid "Only creations take time to make."
+msgstr "Nur Werke brauchen Zeit zum Entstehen."
+
+msgid "Only the maker can call this off."
+msgstr "Nur wer es geplant hat, kann es absagen."
+
+msgid "Only the maker can change this session."
+msgstr "Nur wer sie gestartet hat, kann diese Session ändern."
+
+#, python-format
+msgid "Photos can be up to %(longest)s pixels."
+msgstr "Fotos dürfen bis zu %(longest)s Pixel groß sein."
+
+msgid "Pick a day between 1970 and 2200."
+msgstr "Wähle einen Tag zwischen 1970 und 2200."
+
+msgid "So cozy!"
+msgstr "So gemütlich!"
+
+msgid "So neat!"
+msgstr "So ordentlich!"
+
+msgid "Someone"
+msgstr "Jemand"
+
+msgid "Someone is waiting"
+msgstr "Jemand wartet"
+
+msgid "Someone of the team can't be suspended from here."
+msgstr "Jemand aus dem Team kann hier nicht gesperrt werden."
+
+#, python-format
+msgid "Someone, probably you, asked for a new password for %(email)s. There is no snailog account with this address. Maybe you signed up with another one?"
+msgstr "Jemand, wahrscheinlich du, wollte ein neues Passwort für %(email)s. Zu dieser Adresse gibt es kein snailog-Konto. Vielleicht hast du dich mit einer anderen registriert?"
+
+#, python-format
+msgid "Someone, probably you, tried to sign up with %(email)s. There already is an account with this address, so just sign in."
+msgstr "Jemand, wahrscheinlich du, wollte sich mit %(email)s registrieren. Zu dieser Adresse gibt es schon ein Konto, melde dich also einfach an."
+
+msgid "Something happened"
+msgstr "Es gibt etwas Neues"
+
+msgid "Stickers come from the people watching."
+msgstr "Sticker kommen von den Leuten, die zuschauen."
+
+msgid "Teach me!"
+msgstr "Zeig mir wie!"
+
+msgid "That handle is reserved."
+msgstr "Dieses Handle ist reserviert."
+
+msgid "That handle is taken."
+msgstr "Dieses Handle ist vergeben."
+
+msgid "That isn't the address of this account."
+msgstr "Das ist nicht die Adresse dieses Kontos."
+
+msgid "That password isn't right."
+msgstr "Das Passwort stimmt nicht."
+
+msgid "That plan is gone."
+msgstr "Diesen Plan gibt es nicht mehr."
+
+msgid "The last day is before the first."
+msgstr "Der letzte Tag liegt vor dem ersten."
+
+msgid "The photo didn't arrive. Try again."
+msgstr "Das Foto ist nicht angekommen. Versuche es noch einmal."
+
+msgid "The video can be made once you've finished."
+msgstr "Das Video geht erst, wenn du abgeschlossen hast."
+
+msgid "There are no photos from this session to make a video of."
+msgstr "Aus dieser Session gibt es keine Fotos für ein Video."
+
+msgid "This file isn't a photo we can read."
+msgstr "Diese Datei ist kein lesbares Foto."
+
+msgid "This is yours already."
+msgstr "Das gehört dir schon."
+
+msgid "This item has no designs to rename."
+msgstr "Hier gibt es keine Designs zum Umbenennen."
+
+#, python-format
+msgid "This item is %(status)s."
+msgstr "Status dieses Gegenstands: %(status)s."
+
+msgid "This item is counted as a whole and already has stock history."
+msgstr "Dieser Gegenstand wird als Ganzes gezählt und hat schon einen Bestandsverlauf."
+
+msgid "This moment belongs to another session."
+msgstr "Dieser Moment gehört zu einer anderen Session."
+
+msgid "This one is yours: you'll hear a little before."
+msgstr "Das ist deins: Du hörst kurz vorher von uns."
+
+msgid "This part belongs to another item."
+msgstr "Dieser Teil gehört zu einem anderen Gegenstand."
+
+msgid "This photo and its thumbnail don't have the same shape."
+msgstr "Foto und Vorschaubild haben nicht dieselbe Form."
+
+msgid "This photo has to be a square."
+msgstr "Dieses Foto muss quadratisch sein."
+
+msgid "This session has ended."
+msgstr "Diese Session ist beendet."
+
+msgid "This upload has expired. Add the photo again."
+msgstr "Der Upload ist abgelaufen. Füge das Foto noch einmal hinzu."
+
+msgid "This usage was already undone."
+msgstr "Diese Benutzung wurde schon zurückgenommen."
+
+msgid "Trying this!"
+msgstr "Probier ich aus!"
+
+msgid "Type this code in the app to choose a new password:"
+msgstr "Gib diesen Code in der App ein, um ein neues Passwort zu wählen:"
+
+msgid "Type this code in the app to choose one."
+msgstr "Gib diesen Code in der App ein, um eins zu wählen."
+
+msgid "Type this code in the app to finish signing up."
+msgstr "Gib diesen Code in der App ein, um die Registrierung abzuschließen."
+
+msgid "Use 'adjusted' or 'lost'."
+msgstr "Nimm 'adjusted' oder 'lost'."
+
+msgid "Use 3-30 letters, digits, _ or . (starting and ending with a letter or digit)."
+msgstr "Nimm 3–30 Buchstaben, Ziffern, _ oder . (am Anfang und Ende Buchstabe oder Ziffer)."
+
+msgid "Used Up"
+msgstr "Aufgebraucht"
+
+msgid "Used up"
+msgstr "Aufgebraucht"
+
+msgid "Wanted"
+msgstr "Gewünscht"
+
+msgid "Wasn't it you? Then you can ignore this email."
+msgstr "Warst du das nicht? Dann ignoriere diese E-Mail."
+
+msgid "Wasn't it you? Then you can ignore this email; nothing changed."
+msgstr "Warst du das nicht? Dann ignoriere diese E-Mail; es hat sich nichts geändert."
+
+msgid "Welcome to snailog!"
+msgstr "Willkommen bei snailog!"
+
+msgid "Welcome to snailog! Type this code in the app to finish signing up:"
+msgstr "Willkommen bei snailog! Gib diesen Code in der App ein, um die Registrierung abzuschließen:"
+
+msgid "You already bought this, so it's not wanted."
+msgstr "Das hast du schon gekauft, also ist es kein Wunsch mehr."
+
+msgid "You already have an account"
+msgstr "Du hast schon ein Konto"
+
+#, python-format
+msgid "You can plan %(at_once)s at a time."
+msgstr "Du kannst %(at_once)s gleichzeitig planen."
+
+msgid "You can't block yourself."
+msgstr "Du kannst dich nicht selbst blockieren."
+
+msgid "You can't follow someone you blocked or who blocked you."
+msgstr "Du kannst niemandem folgen, den du blockiert hast oder der dich blockiert hat."
+
+msgid "You can't follow yourself."
+msgstr "Du kannst dir nicht selbst folgen."
+
+msgid "You can't report what's yours."
+msgstr "Du kannst nicht melden, was dir gehört."
+
+msgid "You're already live."
+msgstr "Du bist schon live."
+
+msgid "You're already live. Finish or cancel that session first."
+msgstr "Du bist schon live. Schließe die Session zuerst ab oder brich sie ab."
+
+msgid "Your code for a new password"
+msgstr "Dein Code für ein neues Passwort"
+
+msgid "Your sign-up code"
+msgstr "Dein Registrierungscode"
+
+msgid "your creation"
+msgstr "dein Werk"

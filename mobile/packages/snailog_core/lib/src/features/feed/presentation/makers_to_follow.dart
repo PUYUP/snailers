@@ -65,7 +65,7 @@ class _MakersToFollowState extends ConsumerState<MakersToFollow>
             header: true,
             child: Text(
               tr('Makers to follow'),
-              style: AppTheme.handwriting.copyWith(
+              style: AppTheme.handwritten(
                 fontSize: 30,
                 color: Theme.of(context).colorScheme.onSurface,
               ),

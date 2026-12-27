@@ -1,0 +1,396 @@
+# What the server says to the app, in Japanese. After a change: `make messages`.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ja\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#, python-format
+msgid "%(material)s belongs to another hobby than %(creation)s."
+msgstr "%(material)sは%(creation)sとは別の趣味のものです。"
+
+#, python-format
+msgid "%(material)s is itself made from %(creation)s."
+msgstr "%(material)sは%(creation)sから作られています。"
+
+#, python-format
+msgid "%(material)s: that design doesn't exist."
+msgstr "%(material)s：そのデザインはありません。"
+
+#, python-format
+msgid "%(name)s by %(who)s"
+msgstr "%(who)sさんの%(name)s"
+
+#, python-format
+msgid "%(name)s isn't open yet."
+msgstr "%(name)sはまだ公開されていません。"
+
+#, python-format
+msgid "%(waiting)s people are waiting"
+msgstr "%(waiting)s人が待っています"
+
+#, python-format
+msgid "%(what)s was removed from public view by a moderator"
+msgstr "%(what)sはモデレーターにより非公開になりました"
+
+#, python-format
+msgid "%(who)s called off %(planned)s"
+msgstr "%(who)sさんが%(planned)sを取りやめました"
+
+#, python-format
+msgid "%(who)s collected %(what)s"
+msgstr "%(who)sさんが%(what)sを保存しました"
+
+#, python-format
+msgid "%(who)s is live"
+msgstr "%(who)sさんがライブ中です"
+
+#, python-format
+msgid "%(who)s is live: %(what)s"
+msgstr "%(who)sさんがライブ中：%(what)s"
+
+#, python-format
+msgid "%(who)s liked %(what)s"
+msgstr "%(who)sさんが%(what)sにいいねしました"
+
+#, python-format
+msgid "%(who)s plans to go live: %(planned)s"
+msgstr "%(who)sさんがライブを予定しています：%(planned)s"
+
+#, python-format
+msgid "%(who)s put a sticker on %(what)s"
+msgstr "%(who)sさんが%(what)sにシールを貼りました"
+
+#, python-format
+msgid "%(who)s shared %(what)s"
+msgstr "%(who)sさんが%(what)sを共有しました"
+
+#, python-format
+msgid "%(who)s started following you"
+msgstr "%(who)sさんがあなたをフォローしました"
+
+#, python-format
+msgid "%(who)s starts now"
+msgstr "%(who)sさんがいま始めます"
+
+#, python-format
+msgid "%(who)s starts now: %(what)s"
+msgstr "%(who)sさんがいま始めます：%(what)s"
+
+#, python-format
+msgid "%(who)s stuck “%(words)s” on %(what)s"
+msgstr "%(who)sさんが%(what)sに「%(words)s」を貼りました"
+
+msgid "A book holds a year at most."
+msgstr "本にできるのは最長1年分です。"
+
+msgid "A collector"
+msgstr "コレクター"
+
+msgid "A creation always exists exactly once; its stock can't change."
+msgstr "作品は常に1点だけです。在庫は変えられません。"
+
+msgid "A creation can't be made from itself."
+msgstr "作品をその作品自体から作ることはできません。"
+
+msgid "A creation can't be on a wishlist."
+msgstr "作品はほしいものに入れられません。"
+
+msgid "A new password"
+msgstr "新しいパスワード"
+
+msgid "A page is coming together, live"
+msgstr "ページができていく様子をライブで"
+
+#, python-format
+msgid "A page is coming together, live: %(what)s by %(who)s"
+msgstr "ページができていく様子をライブで：%(who)sさんの%(what)s"
+
+msgid "Active"
+msgstr "使用中"
+
+msgid "Add a photo or a note."
+msgstr "写真かメモを追加してください。"
+
+#, python-format
+msgid "Almost time to go live: %(planned)s"
+msgstr "もうすぐライブの時間です：%(planned)s"
+
+msgid "Broken"
+msgstr "壊れた"
+
+msgid "Can't remember your password? Choose \"Forgot password\" where you sign in."
+msgstr "パスワードをお忘れですか？サインイン画面で「パスワードをお忘れですか？」を選んでください。"
+
+msgid "Choose a day in the next two months."
+msgstr "2か月以内の日を選んでください。"
+
+msgid "Choose a time that is still to come."
+msgstr "これからの時間を選んでください。"
+
+msgid "Choose which part of this item was used."
+msgstr "どの部分を使ったか選んでください。"
+
+msgid "Creations are made, not bought."
+msgstr "作品は買うものではなく作るものです。"
+
+msgid "Didn't ask for this? Then you can ignore this email; your password stays as it is."
+msgstr "お心当たりがない場合は、このメールを無視してください。パスワードは変わりません。"
+
+msgid "Didn't sign up? Then you can ignore this email; nothing happens without the code."
+msgstr "登録していない場合は、このメールを無視してください。コードがなければ何も起こりません。"
+
+msgid "Durable items are used without a quantity."
+msgstr "長く使うものは数なしで記録します。"
+
+msgid "Durable items have no stock; set their status instead."
+msgstr "長く使うものに在庫はありません。状態を設定してください。"
+
+msgid "Enter how many to add (+) or remove (-)."
+msgstr "追加（+）または削除（-）する数を入力してください。"
+
+msgid "Enter how many were used."
+msgstr "使った数を入力してください。"
+
+msgid "In use"
+msgstr "使用中"
+
+msgid "Letters, numbers, hyphens and underscores only."
+msgstr "英数字、ハイフン、アンダースコアのみ使えます。"
+
+msgid "Lost"
+msgstr "紛失"
+
+msgid "Love the colors"
+msgstr "色がすてき"
+
+msgid "Made my day"
+msgstr "元気が出た"
+
+msgid "Materials can only be used in a creation."
+msgstr "素材は作品にだけ使えます。"
+
+msgid "New items are either owned (active) or wanted."
+msgstr "新しいアイテムは「使用中」か「ほしい」のどちらかです。"
+
+msgid "No account with this address"
+msgstr "このアドレスのアカウントはありません"
+
+msgid "No such moment in this session."
+msgstr "このセッションにその場面はありません。"
+
+msgid "No such sticker."
+msgstr "そのシールはありません。"
+
+msgid "One of the materials doesn't exist."
+msgstr "存在しない素材があります。"
+
+msgid "One of these isn't a material or tool of yours."
+msgstr "あなたの素材や道具ではないものがあります。"
+
+#, python-format
+msgid "Only %(left)s left of %(part)s; can't use %(quantity)s."
+msgstr "%(part)sは残り%(left)sです。%(quantity)sは使えません。"
+
+msgid "Only consumable items can be broken down into parts."
+msgstr "パーツに分けられるのは消耗品だけです。"
+
+msgid "Only consumable items have designs."
+msgstr "デザインを持てるのは消耗品だけです。"
+
+msgid "Only creations are made from materials."
+msgstr "素材から作られるのは作品だけです。"
+
+msgid "Only creations have a washi pack."
+msgstr "マステのパックを持てるのは作品だけです。"
+
+msgid "Only creations take time to make."
+msgstr "制作時間を持てるのは作品だけです。"
+
+msgid "Only the maker can call this off."
+msgstr "取りやめられるのは作り手だけです。"
+
+msgid "Only the maker can change this session."
+msgstr "このセッションを変更できるのは作り手だけです。"
+
+#, python-format
+msgid "Photos can be up to %(longest)s pixels."
+msgstr "写真は最大%(longest)sピクセルです。"
+
+msgid "Pick a day between 1970 and 2200."
+msgstr "1970年から2200年の間の日を選んでください。"
+
+msgid "So cozy!"
+msgstr "ほっこり！"
+
+msgid "So neat!"
+msgstr "とってもきれい！"
+
+msgid "Someone"
+msgstr "誰か"
+
+msgid "Someone is waiting"
+msgstr "待っている人がいます"
+
+msgid "Someone of the team can't be suspended from here."
+msgstr "運営メンバーはここから停止できません。"
+
+#, python-format
+msgid "Someone, probably you, asked for a new password for %(email)s. There is no snailog account with this address. Maybe you signed up with another one?"
+msgstr "%(email)sの新しいパスワードの請求がありました。このアドレスのsnailogアカウントはありません。別のアドレスで登録しませんでしたか？"
+
+#, python-format
+msgid "Someone, probably you, tried to sign up with %(email)s. There already is an account with this address, so just sign in."
+msgstr "%(email)sで登録の操作がありました。このアドレスのアカウントはすでにあるので、そのままサインインしてください。"
+
+msgid "Something happened"
+msgstr "お知らせがあります"
+
+msgid "Stickers come from the people watching."
+msgstr "シールは見ている人が贈るものです。"
+
+msgid "Teach me!"
+msgstr "教えて！"
+
+msgid "That handle is reserved."
+msgstr "そのハンドルは使えません。"
+
+msgid "That handle is taken."
+msgstr "そのハンドルはすでに使われています。"
+
+msgid "That isn't the address of this account."
+msgstr "このアカウントのアドレスではありません。"
+
+msgid "That password isn't right."
+msgstr "パスワードが違います。"
+
+msgid "That plan is gone."
+msgstr "その予定はもうありません。"
+
+msgid "The last day is before the first."
+msgstr "最終日が初日より前になっています。"
+
+msgid "The photo didn't arrive. Try again."
+msgstr "写真が届きませんでした。もう一度お試しください。"
+
+msgid "The video can be made once you've finished."
+msgstr "動画は完了してから作れます。"
+
+msgid "There are no photos from this session to make a video of."
+msgstr "このセッションには動画にできる写真がありません。"
+
+msgid "This file isn't a photo we can read."
+msgstr "このファイルは写真として読み込めません。"
+
+msgid "This is yours already."
+msgstr "これはすでにあなたのものです。"
+
+msgid "This item has no designs to rename."
+msgstr "このアイテムには名前を変えられるデザインがありません。"
+
+#, python-format
+msgid "This item is %(status)s."
+msgstr "このアイテムは「%(status)s」です。"
+
+msgid "This item is counted as a whole and already has stock history."
+msgstr "このアイテムは全体で数えていて、すでに在庫の履歴があります。"
+
+msgid "This moment belongs to another session."
+msgstr "この場面は別のセッションのものです。"
+
+msgid "This one is yours: you'll hear a little before."
+msgstr "これはあなたのライブです。少し前にお知らせします。"
+
+msgid "This part belongs to another item."
+msgstr "この部分は別のアイテムのものです。"
+
+msgid "This photo and its thumbnail don't have the same shape."
+msgstr "写真とサムネイルの形が違います。"
+
+msgid "This photo has to be a square."
+msgstr "この写真は正方形にしてください。"
+
+msgid "This session has ended."
+msgstr "このセッションは終了しました。"
+
+msgid "This upload has expired. Add the photo again."
+msgstr "アップロードの期限が切れました。写真をもう一度追加してください。"
+
+msgid "This usage was already undone."
+msgstr "この使用はすでに取り消されています。"
+
+msgid "Trying this!"
+msgstr "やってみる！"
+
+msgid "Type this code in the app to choose a new password:"
+msgstr "新しいパスワードを設定するには、アプリでこのコードを入力してください："
+
+msgid "Type this code in the app to choose one."
+msgstr "パスワードを設定するには、アプリでこのコードを入力してください。"
+
+msgid "Type this code in the app to finish signing up."
+msgstr "登録を完了するには、アプリでこのコードを入力してください。"
+
+msgid "Use 'adjusted' or 'lost'."
+msgstr "「adjusted」か「lost」を使ってください。"
+
+msgid "Use 3-30 letters, digits, _ or . (starting and ending with a letter or digit)."
+msgstr "英数字、_、. で3〜30文字（最初と最後は英数字）にしてください。"
+
+msgid "Used Up"
+msgstr "使い切り"
+
+msgid "Used up"
+msgstr "使い切り"
+
+msgid "Wanted"
+msgstr "ほしい"
+
+msgid "Wasn't it you? Then you can ignore this email."
+msgstr "お心当たりがない場合は、このメールを無視してください。"
+
+msgid "Wasn't it you? Then you can ignore this email; nothing changed."
+msgstr "お心当たりがない場合は、このメールを無視してください。何も変わっていません。"
+
+msgid "Welcome to snailog!"
+msgstr "snailogへようこそ！"
+
+msgid "Welcome to snailog! Type this code in the app to finish signing up:"
+msgstr "snailogへようこそ！登録を完了するには、アプリでこのコードを入力してください："
+
+msgid "You already bought this, so it's not wanted."
+msgstr "すでに購入済みなので、ほしいものにはできません。"
+
+msgid "You already have an account"
+msgstr "すでにアカウントがあります"
+
+#, python-format
+msgid "You can plan %(at_once)s at a time."
+msgstr "予定は一度に%(at_once)s件までです。"
+
+msgid "You can't block yourself."
+msgstr "自分をブロックすることはできません。"
+
+msgid "You can't follow someone you blocked or who blocked you."
+msgstr "ブロックした人やブロックされた人はフォローできません。"
+
+msgid "You can't follow yourself."
+msgstr "自分をフォローすることはできません。"
+
+msgid "You can't report what's yours."
+msgstr "自分のものは報告できません。"
+
+msgid "You're already live."
+msgstr "すでにライブ中です。"
+
+msgid "You're already live. Finish or cancel that session first."
+msgstr "すでにライブ中です。先にそのセッションを完了するかキャンセルしてください。"
+
+msgid "Your code for a new password"
+msgstr "新しいパスワード用のコード"
+
+msgid "Your sign-up code"
+msgstr "登録用のコード"
+
+msgid "your creation"
+msgstr "あなたの作品"

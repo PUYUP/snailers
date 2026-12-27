@@ -266,7 +266,7 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
             title: Text(
               widget.wishlist
                   ? tr('Add to wishlist')
-                  : tr('New {toLowerCase}', {'toLowerCase': widget.kind.label.toLowerCase()}),
+                  : tr('New {toLowerCase}', {'toLowerCase': small(widget.kind.label)}),
             ),
           ),
           body: DottedPage(

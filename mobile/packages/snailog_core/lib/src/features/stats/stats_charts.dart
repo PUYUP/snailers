@@ -4,9 +4,9 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
+import '../../i18n/dates.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/palette.dart';
-import 'stats_words.dart';
 import '../../i18n/tr.dart';
 
 /// Columns that grow from the baseline; the one under the finger tells its value above.
@@ -293,9 +293,7 @@ class _StampCalendarState extends State<StampCalendar> {
                         maxWidth: 40,
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          newMonth
-                              ? words.formatShortMonthDay(_date(monday, 6)).split(' ').first
-                              : '',
+                          newMonth ? shortMonth(_date(monday, 6).month) : '',
                           textScaler: TextScaler.noScaling,
                           style: theme.textTheme.labelSmall?.copyWith(
                             fontSize: 11.5,
@@ -357,7 +355,7 @@ class _StampCalendarState extends State<StampCalendar> {
                           1 => tr('1 thing done'),
                           final count => tr('{count} things done', {'count': count}),
                         }}',
-              style: AppTheme.handwriting.copyWith(fontSize: 21, color: colors.onSurface),
+              style: AppTheme.handwritten(fontSize: 21, color: colors.onSurface),
             ),
             FittedBox(
               fit: BoxFit.scaleDown,
@@ -469,7 +467,6 @@ class _ClockPainter extends CustomPainter {
 ({List<String> names, List<String> ticks}) bucketNames(BuildContext context, Stats stats) {
   final words = MaterialLocalizations.of(context);
   final days = [for (final bucket in stats.buckets) DateTime.parse(bucket.start)];
-  String month(DateTime day) => words.formatShortMonthDay(day).split(' ').first;
   return switch (stats.bucket) {
     BucketEnumKnown(value: BucketEnumValue.year) => (
       names: [for (final day in days) '${day.year}'],
@@ -477,7 +474,7 @@ class _ClockPainter extends CustomPainter {
     ),
     BucketEnumKnown(value: BucketEnumValue.month) => (
       names: [for (final day in days) words.formatMonthYear(day)],
-      ticks: [for (final day in days) month(day)],
+      ticks: [for (final day in days) shortMonth(day.month)],
     ),
     BucketEnumKnown(value: BucketEnumValue.week) => (
       names: [

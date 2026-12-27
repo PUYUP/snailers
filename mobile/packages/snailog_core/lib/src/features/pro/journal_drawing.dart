@@ -29,7 +29,7 @@ class _JournalPainter extends CustomPainter {
   static TextPainter _written() => TextPainter(
     text: TextSpan(
       text: tr('Botanical spread'),
-      style: AppTheme.handwriting.copyWith(fontSize: 15, height: 1, color: AppTheme.ink),
+      style: AppTheme.handwritten(fontSize: 15, height: 1, color: AppTheme.ink),
     ),
     textDirection: TextDirection.ltr,
   )..layout();

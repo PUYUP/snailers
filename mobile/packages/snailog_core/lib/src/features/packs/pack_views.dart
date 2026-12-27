@@ -97,7 +97,7 @@ class PackPreview extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: AppTheme.handwriting.copyWith(fontSize: 28, color: AppTheme.ink),
+                    style: AppTheme.handwritten(fontSize: 28, color: AppTheme.ink),
                   ),
                 ),
               ],

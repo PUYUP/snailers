@@ -83,7 +83,7 @@ class WordSticker extends StatelessWidget {
           const SizedBox(width: 7),
           Text(
             sticker.words,
-            style: AppTheme.handwriting.copyWith(fontSize: 23, height: 1.1, color: sticker.ink),
+            style: AppTheme.handwritten(fontSize: 23, height: 1.1, color: sticker.ink),
           ),
           if (count case final count? when count > 0) ...[
             const SizedBox(width: 8),

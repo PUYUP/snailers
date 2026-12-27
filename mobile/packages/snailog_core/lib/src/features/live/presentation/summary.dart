@@ -58,7 +58,7 @@ class SummaryGrid extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: count > 0,
-      label: '$count ${kind.label.toLowerCase()}',
+      label: '$count ${small(kind.label)}',
       excludeSemantics: true,
       onTap: count == 0 ? null : () => onOpen(kind),
       child: Opacity(
@@ -281,7 +281,7 @@ class _MaterialRow extends StatelessWidget {
                   children: [
                     Text(
                       entry.materialName ??
-                          tr('A private {toLowerCase}', {'toLowerCase': kind.label.toLowerCase()}),
+                          tr('A private {toLowerCase}', {'toLowerCase': small(kind.label)}),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleMedium?.copyWith(height: 1.25),

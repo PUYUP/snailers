@@ -298,7 +298,7 @@ class _LiveVideoPageState extends ConsumerState<LiveVideoPage> {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: AppTheme.handwriting.copyWith(fontSize: 32, height: 1, color: AppTheme.ink),
+              style: AppTheme.handwritten(fontSize: 32, height: 1, color: AppTheme.ink),
             ),
             const SizedBox(height: 8),
             Text(

@@ -418,7 +418,7 @@ class _FirstPhoto extends StatelessWidget {
       child: Text(
         tr('Your first photo goes here'),
         textAlign: TextAlign.center,
-        style: AppTheme.handwriting.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        style: AppTheme.handwritten(color: Theme.of(context).colorScheme.onSurfaceVariant),
       ),
     ),
     child: AspectRatio(
@@ -753,7 +753,7 @@ class _PhotoPrintsState extends State<PhotoPrints> {
           child: Text(
             caption,
             textAlign: TextAlign.center,
-            style: AppTheme.handwriting.copyWith(
+            style: AppTheme.handwritten(
               color: photo == null ? colors.onSurfaceVariant : colors.onSurface,
             ),
           ),
@@ -959,10 +959,10 @@ class _CaptionField extends StatelessWidget {
         inputFormatters: [LengthLimitingTextInputFormatter(300)],
         minLines: 1,
         maxLines: 4,
-        style: AppTheme.handwriting.copyWith(color: colors.onSurface),
+        style: AppTheme.handwritten(color: colors.onSurface),
         decoration: InputDecoration(
           hintText: tr('Add caption (tap here)'),
-          hintStyle: AppTheme.handwriting.copyWith(color: colors.onSurfaceVariant),
+          hintStyle: AppTheme.handwritten(color: colors.onSurfaceVariant),
           hintMaxLines: 1,
           filled: false,
           isDense: true,

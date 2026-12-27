@@ -224,7 +224,7 @@ class WhenSlip extends StatelessWidget {
               'dayWords': dayWords(context, value, now),
               'clock': clock(context, TimeOfDay.fromDateTime(value)),
             }),
-            style: AppTheme.handwriting.copyWith(fontSize: 32, color: AppTheme.ink),
+            style: AppTheme.handwritten(fontSize: 32, color: AppTheme.ink),
           ),
         ),
         const SizedBox(height: 4),
