@@ -11,6 +11,7 @@ import '../feed/presentation/feed_card.dart' show AuthorAvatar, timeAgo;
 import '../feed/presentation/activity_list.dart' show PagedCards;
 import 'report_sheet.dart';
 import 'safety_providers.dart';
+import '../../i18n/tr.dart';
 
 /// Who I blocked, to let them back; and what I reported, with what came of it.
 class SafetyPage extends ConsumerStatefulWidget {
@@ -31,7 +32,7 @@ class _SafetyPageState extends ConsumerState<SafetyPage> {
         child: Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: FilterTabs(
-            labels: const ['Blocked', 'Reported'],
+            labels: [tr('Blocked'), tr('Reported')],
             selected: _reports ? 1 : 0,
             onSelected: (index) => setState(() => _reports = index == 1),
           ),
@@ -39,14 +40,14 @@ class _SafetyPageState extends ConsumerState<SafetyPage> {
       ),
     ];
     return Scaffold(
-      appBar: AppBar(title: const Text('Blocked and reported')),
+      appBar: AppBar(title: Text(tr('Blocked and reported'))),
       body: _reports
           ? PagedCards<SentReport>(
               key: const ValueKey('reported'),
               page: ref.watch(sentReportsProvider),
               header: header,
-              emptyTitle: 'Nothing reported',
-              emptyBody: 'What you report shows here, with what the moderators decided.',
+              emptyTitle: tr('Nothing reported'),
+              emptyBody: tr('What you report shows here, with what the moderators decided.'),
               onRefresh: () => ref.refresh(sentReportsProvider.future),
               onRetry: () => ref.invalidate(sentReportsProvider),
               onLoadMore: () => ref.read(sentReportsProvider.notifier).loadMore(),
@@ -56,8 +57,8 @@ class _SafetyPageState extends ConsumerState<SafetyPage> {
               key: const ValueKey('blocked'),
               page: ref.watch(blockedProvider).whenData(Paged.new),
               header: header,
-              emptyTitle: 'Nobody blocked',
-              emptyBody: 'Block someone from the ••• on their page or next to what they made.',
+              emptyTitle: tr('Nobody blocked'),
+              emptyBody: tr('Block someone from the ••• on their page or next to what they made.'),
               onRefresh: () => ref.refresh(blockedProvider.future),
               onRetry: () => ref.invalidate(blockedProvider),
               onLoadMore: () {},
@@ -83,7 +84,11 @@ class _BlockedTileState extends ConsumerState<_BlockedTile> {
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
     final done = await runAction(context, () => ref.read(feedActionsProvider).unblock(handle));
-    if (done) messenger.showSnackBar(SnackBar(content: Text('@$handle is unblocked')));
+    if (done) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(tr('@{handle} is unblocked', {'handle': handle}))),
+      );
+    }
     if (mounted) setState(() => _busy = false);
   }
 
@@ -99,7 +104,7 @@ class _BlockedTileState extends ConsumerState<_BlockedTile> {
       trailing: OutlinedButton(
         style: OutlinedButton.styleFrom(minimumSize: const Size(96, 44)),
         onPressed: _busy || handle == null ? null : () => _unblock(handle),
-        child: const Text('Unblock'),
+        child: Text(tr('Unblock')),
       ),
     );
   }
@@ -117,18 +122,19 @@ class _ReportTile extends StatelessWidget {
     final muted = theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant);
     final (icon, what) = switch (report.about) {
       ReportAboutEnum.person => (Icons.person_outline_rounded, null),
-      ReportAboutEnum.material => (Icons.layers_outlined, 'Material'),
-      ReportAboutEnum.tool => (Icons.handyman_outlined, 'Tool'),
-      _ => (Icons.auto_awesome_mosaic_outlined, 'Creation'),
+      ReportAboutEnum.material => (Icons.layers_outlined, tr('Material')),
+      ReportAboutEnum.tool => (Icons.handyman_outlined, tr('Tool')),
+      _ => (Icons.auto_awesome_mosaic_outlined, tr('Creation')),
     };
     final (state, stands) = switch (report.state) {
-      ReportStateEnum.removed => ('Removed', true),
-      ReportStateEnum.kept => ('Within the rules', false),
-      _ => ('In review', false),
+      ReportStateEnum.removed => (tr('Removed'), true),
+      ReportStateEnum.kept => (tr('Within the rules'), false),
+      _ => (tr('In review'), false),
     };
     final whose = [
       ?what,
-      if (report.handle case final handle?) what == null ? '@$handle' : 'by @$handle',
+      if (report.handle case final handle?)
+        what == null ? '@$handle' : tr('by @{handle}', {'handle': handle}),
     ].join(' ');
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 20),

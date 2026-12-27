@@ -15,6 +15,7 @@ import '../collection/presentation/savable_page.dart';
 import '../feed/application/feed_providers.dart' show myProfileProvider;
 import '../modules/presentation/module_scope.dart';
 import 'drawer_providers.dart';
+import '../../i18n/tr.dart';
 
 /// How many fit in the pocket of favorites.
 const mostFavorites = 4;
@@ -82,7 +83,7 @@ class _DrawerPickPageState extends ConsumerState<DrawerPickPage> {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(
-            const SnackBar(content: Text('Four favorites fit in the pocket. Take one out first.')),
+            SnackBar(content: Text(tr('Four favorites fit in the pocket. Take one out first.'))),
           );
         return;
       }
@@ -140,7 +141,7 @@ class _DrawerPickPageState extends ConsumerState<DrawerPickPage> {
     if (handle == null) {
       // Without one there's no page for others to open.
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Now pick a @handle, so people can find your drawer.')),
+        SnackBar(content: Text(tr('Now pick a @handle, so people can find your drawer.'))),
       );
       context.pushReplacement(Routes.editProfile);
     } else {
@@ -160,12 +161,12 @@ class _DrawerPickPageState extends ConsumerState<DrawerPickPage> {
     return SavablePage(
       appBar: itemBar(
         context,
-        title: 'Your drawer',
+        title: tr('Your drawer'),
         trailing: loaded.isEmpty
             ? null
             : TextButton(
                 onPressed: _busy ? null : () => _all(shown: !all),
-                child: Text(all ? 'Pick none' : 'Pick all'),
+                child: Text(all ? tr('Pick none') : tr('Pick all')),
               ),
       ),
       edits: _edits,
@@ -180,10 +181,10 @@ class _DrawerPickPageState extends ConsumerState<DrawerPickPage> {
             sliver: SliverToBoxAdapter(child: _intro(context)),
           ),
           if (items.hasValue && loaded.isEmpty)
-            const SliverToBoxAdapter(
+            SliverToBoxAdapter(
               child: QuietMessage(
-                title: 'Nothing to show yet',
-                body: 'Add your materials and tools first.',
+                title: tr('Nothing to show yet'),
+                body: tr('Add your materials and tools first.'),
               ),
             )
           else if (loaded.isEmpty)
@@ -233,13 +234,14 @@ class _DrawerPickPageState extends ConsumerState<DrawerPickPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'What would you show off?',
+          tr('What would you show off?'),
           style: AppTheme.handwriting.copyWith(fontSize: 28, height: 1.1, color: AppTheme.ink),
         ),
         const SizedBox(height: 6),
         Text(
-          'Everyone sees the photos, name, your words and how often you used it. Never the '
-          'price, the shop or how many you have left. Star up to four favorites.',
+          tr(
+            'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.',
+          ),
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppTheme.ink),
         ),
       ],
@@ -332,7 +334,7 @@ class _Pick extends StatelessWidget {
             left: -4,
             top: -4,
             child: IconButton(
-              tooltip: favorite ? 'Not a favorite' : 'Favorite',
+              tooltip: favorite ? tr('Not a favorite') : tr('Favorite'),
               isSelected: favorite,
               onPressed: onStar,
               icon: const _Star(Icons.star_outline_rounded, Color(0xFF6A5F56)),

@@ -10,6 +10,7 @@ from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from rest_framework.exceptions import APIException, ValidationError
 
 from apps.collection.models import Item
@@ -143,10 +144,10 @@ def ask(session: LiveSession) -> LiveVideo:
     owner = User.objects.select_for_update(no_key=True).get(pk=session.owner_id)
     session = LiveSession.objects.select_for_update().get(pk=session.pk)
     if session.is_live:
-        raise ValidationError("The video can be made once you've finished.")
+        raise ValidationError(_("The video can be made once you've finished."))
     outline = _outline(session)
     if outline is None:
-        raise ValidationError("There are no photos from this session to make a video of.")
+        raise ValidationError(_("There are no photos from this session to make a video of."))
     video = current(session)
     if video is not None and video.state != LiveVideo.State.FAILED:
         return video
@@ -156,7 +157,7 @@ def ask(session: LiveSession) -> LiveVideo:
     old = LiveVideo.objects.filter(session=session).first()
     if old is not None and (name := old.file.name):
         transaction.on_commit(lambda: default_storage.delete(name))
-    video, _ = LiveVideo.objects.update_or_create(
+    video, _created = LiveVideo.objects.update_or_create(
         session=session,
         defaults={
             "state": LiveVideo.State.MAKING,

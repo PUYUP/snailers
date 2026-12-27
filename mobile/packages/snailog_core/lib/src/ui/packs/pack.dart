@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../theme/palette.dart';
 import 'motif.dart';
 import 'motifs.dart';
+import '../../i18n/tr.dart';
 
 /// How the packs are sorted on their page.
 enum PackGroup {
@@ -12,9 +13,10 @@ enum PackGroup {
   forSomeone('for someone'),
   throughTheYear('through the year');
 
-  const PackGroup(this.label);
+  const PackGroup(this._label);
 
-  final String label;
+  final String _label;
+  String get label => tr(_label);
 }
 
 /// One roll of a pack: its colour, and what's printed on it.
@@ -41,7 +43,7 @@ class PackTape {
 class WashiPack {
   const WashiPack._({
     required this.id,
-    required this.label,
+    required this._label,
     required this.group,
     required this.paper,
     required this.tapes,
@@ -53,7 +55,8 @@ class WashiPack {
 
   /// What the server keeps; [everyday]'s is empty. Never changes.
   final String id;
-  final String label;
+  final String _label;
+  String get label => tr(_label);
   final PackGroup group;
   final Color paper;
 

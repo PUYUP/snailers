@@ -1,6 +1,7 @@
 import re
 from typing import Any
 
+from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -68,15 +69,15 @@ class ProfileSerializer(serializers.Serializer[Profile]):
         handle = value.strip().lstrip("@").lower()
         if not re.match(HANDLE_PATTERN, handle):
             raise serializers.ValidationError(
-                "Use 3-30 letters, digits, _ or . (starting and ending with a letter or digit)."
+                _("Use 3-30 letters, digits, _ or . (starting and ending with a letter or digit).")
             )
         if handle in RESERVED_HANDLES:
-            raise serializers.ValidationError("That handle is reserved.")
+            raise serializers.ValidationError(_("That handle is reserved."))
         taken = Profile.objects.filter(handle=handle).exclude(
             pk=self.instance.pk if self.instance else None
         )
         if taken.exists():
-            raise serializers.ValidationError("That handle is taken.")
+            raise serializers.ValidationError(_("That handle is taken."))
         return handle
 
     def update(self, instance: Profile, validated_data: dict[str, Any]) -> Profile:

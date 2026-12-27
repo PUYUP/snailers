@@ -16,6 +16,7 @@ import '../feed/presentation/feed_card.dart' show AuthorAvatar;
 import '../safety/report_sheet.dart';
 import '../share/creation_share_page.dart';
 import 'drawer_providers.dart';
+import '../../i18n/tr.dart';
 
 /// A material or tool from someone's drawer: its photos, what they say about it and the
 /// creations it's on. Never what it cost, where it's from or how many are left.
@@ -55,7 +56,7 @@ class _DrawerItemPageState extends ConsumerState<DrawerItemPage> {
           if (item != null && item.mine) ...[
             if (item.photos.isNotEmpty)
               (
-                tip: 'Share',
+                tip: tr('Share'),
                 icon: Icons.ios_share_rounded,
                 onTap: () => CreationSharePage.open(
                   context,
@@ -70,7 +71,7 @@ class _DrawerItemPageState extends ConsumerState<DrawerItemPage> {
                   ],
                 ),
               ),
-            (tip: 'Open mine', icon: Icons.edit_outlined, onTap: () => _edit(item.id)),
+            (tip: tr('Open mine'), icon: Icons.edit_outlined, onTap: () => _edit(item.id)),
           ],
         ],
         trailing: item == null || item.mine
@@ -105,11 +106,11 @@ class _DrawerItemPageState extends ConsumerState<DrawerItemPage> {
           ? OutlinedButton.icon(
               onPressed: _busy ? null : () => _wish(item),
               icon: const Icon(Icons.check_rounded, size: 20),
-              label: const Text('On your wishlist'),
+              label: Text(tr('On your wishlist')),
             )
           : FilledButton(
               onPressed: _busy ? null : () => _wish(item),
-              child: const Text('I want one too'),
+              child: Text(tr('I want one too')),
             ),
     ),
   );
@@ -161,8 +162,8 @@ class _DrawerItemPageState extends ConsumerState<DrawerItemPage> {
                         if (item.timesUsed > 0)
                           TextSpan(
                             text: item.timesUsed == 1
-                                ? ' used it once'
-                                : ' used it ${item.timesUsed} times',
+                                ? tr(' used it once')
+                                : tr(' used it {timesUsed} times', {'timesUsed': item.timesUsed}),
                             style: TextStyle(color: quiet),
                           ),
                       ],
@@ -188,7 +189,7 @@ class _DrawerItemPageState extends ConsumerState<DrawerItemPage> {
         if (item.seenOn.isNotEmpty) ...[
           const SizedBox(height: 28),
           Text(
-            'Seen on these pages',
+            tr('Seen on these pages'),
             style: AppTheme.handwriting.copyWith(
               fontSize: 28,
               height: 1.1,

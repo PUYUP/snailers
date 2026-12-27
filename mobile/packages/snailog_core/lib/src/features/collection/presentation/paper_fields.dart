@@ -5,6 +5,7 @@ import '../../../theme/app_theme.dart';
 import '../../../theme/palette.dart';
 import '../../../ui/washi.dart';
 import 'labels.dart';
+import '../../../i18n/tr.dart';
 
 /// "#Washi, cat" -> ["washi", "cat"]
 List<String> parseTags(String text) => {
@@ -126,9 +127,9 @@ class NameField extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const PaperLabel('Name'),
+      PaperLabel(tr('Name')),
       Semantics(
-        label: 'Name',
+        label: tr('Name'),
         child: TextField(
           key: const Key('name'),
           controller: controller,
@@ -139,7 +140,7 @@ class NameField extends StatelessWidget {
           textInputAction: TextInputAction.done,
           style: Theme.of(context).textTheme.headlineMedium
               ?.copyWith(fontSize: 25, fontWeight: FontWeight.w800),
-          decoration: paperInput(context, hint, bold: true, error: error),
+          decoration: paperInput(context, tr(hint), bold: true, error: error),
         ),
       ),
     ],
@@ -161,14 +162,14 @@ class NotesField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const PaperLabel('Notes'),
+        PaperLabel(tr('Notes')),
         CustomPaint(
           painter: _RuledLines(
             color: colors.outline,
             step: MediaQuery.textScalerOf(context).scale(16) * 30 / 16,
           ),
           child: Semantics(
-            label: 'Notes',
+            label: tr('Notes'),
             child: TextField(
               key: const Key('notes'),
               controller: controller,
@@ -281,7 +282,7 @@ class CountField extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        button(Icons.remove_rounded, 'Less', -1, colors.surface, colors.onSurface),
+        button(Icons.remove_rounded, tr('Less'), -1, colors.surface, colors.onSurface),
         SizedBox(
           width: big ? 104 : 44,
           child: TextFormField(
@@ -290,14 +291,14 @@ class CountField extends StatelessWidget {
             onChanged: (_) => onChanged(),
             textAlign: TextAlign.center,
             keyboardType: TextInputType.number,
-            validator: (v) => (int.tryParse(v ?? '') ?? 0) < 1 ? 'At least 1' : null,
+            validator: (v) => (int.tryParse(v ?? '') ?? 0) < 1 ? tr('At least 1') : null,
             style: big
                 ? theme.textTheme.displaySmall?.copyWith(fontSize: 40, fontWeight: FontWeight.w800)
                 : theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
             decoration: paperInput(context, null, line: false),
           ),
         ),
-        button(Icons.add_rounded, 'More', 1, colors.tertiary, colors.onTertiary),
+        button(Icons.add_rounded, tr('More'), 1, colors.tertiary, colors.onTertiary),
       ],
     );
   }
@@ -396,7 +397,7 @@ class _TagStickersState extends State<TagStickers> {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Remove #$tag',
+                    tooltip: tr('Remove #{tag}', {'tag': tag}),
                     style: IconButton.styleFrom(
                       minimumSize: const Size(38, 38),
                       padding: EdgeInsets.zero,
@@ -437,11 +438,15 @@ class _TagStickersState extends State<TagStickers> {
           DashedButton(
             radius: 20,
             onTap: () => setState(() => _typing = true),
-            child: const Padding(
+            child: Padding(
               padding: EdgeInsets.fromLTRB(10, 8, 14, 8),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
-                children: [Icon(Icons.add_rounded, size: 18), SizedBox(width: 4), Text('Hashtag')],
+                children: [
+                  Icon(Icons.add_rounded, size: 18),
+                  SizedBox(width: 4),
+                  Text(tr('Hashtag')),
+                ],
               ),
             ),
           ),

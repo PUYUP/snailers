@@ -6,6 +6,7 @@ import 'package:snailog_api/api_v1.dart';
 import 'live_timeline.dart';
 import 'summary.dart';
 import '../../../ui/packs/pack.dart';
+import '../../../i18n/tr.dart';
 
 /// A photo's width / height: the camera's viewfinder and the stage.
 const photoRatio = 3 / 4;
@@ -156,10 +157,10 @@ class TimelineCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
                 children: [
-                  Text('Timeline', style: theme.textTheme.titleSmall),
+                  Text(tr('Timeline'), style: theme.textTheme.titleSmall),
                   const Spacer(),
                   Text(
-                    count == 1 ? '1 moment' : '$count moments',
+                    count == 1 ? tr('1 moment') : tr('{count} moments', {'count': count}),
                     style: theme.textTheme.bodySmall,
                   ),
                 ],

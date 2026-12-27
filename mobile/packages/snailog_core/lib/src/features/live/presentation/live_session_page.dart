@@ -16,6 +16,7 @@ import 'live_stage.dart';
 import 'creation_viewer.dart';
 import 'stage_layout.dart';
 import '../../../ui/packs/pack.dart';
+import '../../../i18n/tr.dart';
 
 /// A live session on one screen, without scrolling: a stage filling the top with
 /// controls floating on it, what the maker is doing now, and a timeline that slides
@@ -128,8 +129,11 @@ class _MakerViewState extends ConsumerState<_MakerView> {
   Future<void> _status() async {
     final text = await showDialog<String>(
       context: context,
-      builder: (_) =>
-          _TextDialog(title: 'What are you doing?', initial: _session.status, hint: 'Gluing washi'),
+      builder: (_) => _TextDialog(
+        title: tr('What are you doing?'),
+        initial: _session.status,
+        hint: tr('Gluing washi'),
+      ),
     );
     if (text != null) await _do((a) => a.setStatus(_session.id, text));
   }
@@ -144,21 +148,22 @@ class _MakerViewState extends ConsumerState<_MakerView> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Finish the session?', style: Theme.of(context).textTheme.titleLarge),
+              Text(tr('Finish the session?'), style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 8),
-              const Text(
-                'Publishing ends it and shows your creation, with every photo and note. '
-                'The last photo becomes its cover.',
+              Text(
+                tr(
+                  'Publishing ends it and shows your creation, with every photo and note. The last photo becomes its cover.',
+                ),
               ),
               const SizedBox(height: 20),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('Finish & publish'),
+                child: Text(tr('Finish & publish')),
               ),
               const SizedBox(height: 8),
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('End without publishing (keep it as a draft)'),
+                child: Text(tr('End without publishing (keep it as a draft)')),
               ),
             ],
           ),
@@ -226,7 +231,7 @@ class _MakerViewState extends ConsumerState<_MakerView> {
                   padding: const EdgeInsets.symmetric(horizontal: 18),
                 ),
                 onPressed: _busy ? null : _end,
-                child: const Text('Finish'),
+                child: Text(tr('Finish')),
               ),
             ),
           ),
@@ -247,7 +252,7 @@ class _MakerViewState extends ConsumerState<_MakerView> {
                 const SizedBox(height: 14),
                 StageButton(
                   icon: Icons.tune_rounded,
-                  tooltip: 'Live settings',
+                  tooltip: tr('Live settings'),
                   onPressed: () => LiveSettingsSheet.open(context, session),
                 ),
               ],
@@ -269,7 +274,7 @@ class _MakerViewState extends ConsumerState<_MakerView> {
           const SizedBox(height: 10),
           NowCard(
             status: session.status,
-            heading: 'Your status · shown to everyone watching',
+            heading: tr('Your status · shown to everyone watching'),
             onEdit: _status,
           ),
           const SizedBox(height: 10),
@@ -324,10 +329,10 @@ class _TextDialogState extends State<_TextDialog> {
         onSubmitted: (text) => Navigator.pop(context, text.trim()),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
         TextButton(
           onPressed: () => Navigator.pop(context, _text.text.trim()),
-          child: const Text('Save'),
+          child: Text(tr('Save')),
         ),
       ],
     );

@@ -9,6 +9,7 @@ import '../../collection/presentation/labels.dart';
 import '../../packs/pack_choice.dart';
 import '../../packs/pack_picker.dart';
 import '../application/live_providers.dart';
+import '../../../i18n/tr.dart';
 
 /// Who sees a session, whether it's sensitive, and the washi it wears: when starting one,
 /// and while it goes on.
@@ -51,18 +52,18 @@ class LiveLook extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(switch (visibility) {
-          VisibilityEnum.public => 'Listed under Live; published to the feed when you finish.',
-          VisibilityEnum.unlisted => 'Only people with the link can follow along.',
-          _ => 'Only you. Nobody can follow along.',
+          VisibilityEnum.public => tr('Listed under Live; published to the feed when you finish.'),
+          VisibilityEnum.unlisted => tr('Only people with the link can follow along.'),
+          _ => tr('Only you. Nobody can follow along.'),
         }, style: muted),
         SwitchListTile(
           value: sensitive,
           onChanged: onSensitive,
-          title: const Text('Sensitive content'),
-          subtitle: Text('Photos are blurred until someone taps to view.', style: muted),
+          title: Text(tr('Sensitive content')),
+          subtitle: Text(tr('Photos are blurred until someone taps to view.'), style: muted),
         ),
         const SizedBox(height: 12),
-        PackPicker(title: 'Dress it up', value: pack, onChanged: onPack),
+        PackPicker(title: tr('Dress it up'), value: pack, onChanged: onPack),
       ],
     );
   }
@@ -134,12 +135,12 @@ class _LiveSettingsSheetState extends ConsumerState<LiveSettingsSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('Live settings', style: Theme.of(context).textTheme.titleLarge),
+          Text(tr('Live settings'), style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 20),
           TextField(
             key: const Key('live-name'),
             controller: _name,
-            decoration: const InputDecoration(labelText: 'What are you making?'),
+            decoration: InputDecoration(labelText: tr('What are you making?')),
             textCapitalization: TextCapitalization.sentences,
             onChanged: (_) => setState(() {}),
           ),
@@ -155,8 +156,8 @@ class _LiveSettingsSheetState extends ConsumerState<LiveSettingsSheet> {
           const SizedBox(height: 20),
           PrimaryButton(
             label: _pack == _had || ref.watch(packOpenProvider)(_pack)
-                ? 'Save'
-                : 'Use ${_pack.label} with PRO',
+                ? tr('Save')
+                : tr('Use {label} with PRO', {'label': _pack.label}),
             busy: _busy,
             onPressed: _name.text.trim().isEmpty ? null : _save,
           ),

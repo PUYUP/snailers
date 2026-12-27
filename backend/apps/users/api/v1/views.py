@@ -2,6 +2,7 @@ from typing import cast
 
 from django.core.files.storage import default_storage
 from django.db import transaction
+from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics, serializers, status
 from rest_framework.request import Request
@@ -40,9 +41,9 @@ def _confirm(user: User, given: dict[str, str]) -> None:
     """That they mean it: their password or, when there is none, their address typed out."""
     if user.has_usable_password():
         if not user.check_password(given.get("password", "")):
-            raise serializers.ValidationError({"password": ["That password isn't right."]})
+            raise serializers.ValidationError({"password": [_("That password isn't right.")]})
     elif given.get("email", "").strip().lower() != user.email.lower():
-        raise serializers.ValidationError({"email": ["That isn't the address of this account."]})
+        raise serializers.ValidationError({"email": [_("That isn't the address of this account.")]})
 
 
 @extend_schema(tags=["users"])

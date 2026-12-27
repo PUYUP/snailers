@@ -7,6 +7,7 @@ from typing import Any
 from django.core.files.storage import default_storage
 from django.db import IntegrityError, transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from rest_framework.exceptions import NotFound, ValidationError
 
 from apps.activity import services as activity
@@ -27,7 +28,7 @@ def start(
     """A draft creation and its session. One live session per person at a time. `planned`:
     the plan it comes from; without one, the plan for about now if there is any."""
     if LiveSession.objects.filter(owner=owner, ended_at__isnull=True).exists():
-        raise ValidationError("You're already live. Finish or cancel that session first.")
+        raise ValidationError(_("You're already live. Finish or cancel that session first."))
     creation = collection.create_item(
         owner, kind=Item.Kind.CREATION, name=name, draft=True, **fields
     )
@@ -35,7 +36,7 @@ def start(
         with transaction.atomic():
             session = LiveSession.objects.create(owner=owner, creation=creation)
     except IntegrityError as error:  # a concurrent start won the race
-        raise ValidationError("You're already live.") from error
+        raise ValidationError(_("You're already live.")) from error
     if creation.visibility == Item.Visibility.PUBLIC:
         plans.begin(session, planned)  # first: who asked for it hears about it once
     activity.record(
@@ -53,7 +54,7 @@ def _lock_live(session: LiveSession) -> LiveSession:
     requests (a double-tapped Finish, a Finish and a Cancel) can't both pass."""
     locked = LiveSession.objects.select_for_update().get(pk=session.pk)
     if not locked.is_live:
-        raise ValidationError("This session has ended.")
+        raise ValidationError(_("This session has ended."))
     return locked
 
 
@@ -93,7 +94,7 @@ def add_update(
     photo is removed again. Sent again with the same `client_id`, it's the one that's
     already there."""
     if not note and photo is None:
-        raise ValidationError("Add a photo or a note.")
+        raise ValidationError(_("Add a photo or a note."))
     if client_id is not None:
         if sent := LiveUpdate.objects.filter(pk=client_id).first():
             return _same_session(sent, session)
@@ -136,7 +137,7 @@ def _offer_later(session_id: str) -> None:
 
 def _same_session(update: LiveUpdate, session: LiveSession) -> LiveUpdate:
     if update.session_id != session.pk:
-        raise ValidationError("This moment belongs to another session.")
+        raise ValidationError(_("This moment belongs to another session."))
     return update
 
 
@@ -190,9 +191,9 @@ def stick(session: LiveSession, user: User, kind: str) -> None:
     """A sticker flying over the stage for everyone watching, as often as they like; the
     first of its kind also stays on the creation. The maker is there: no notification."""
     if not session.is_live:
-        raise ValidationError("This session has ended.")
+        raise ValidationError(_("This session has ended."))
     if session.owner_id == user.pk:
-        raise ValidationError("Stickers come from the people watching.")
+        raise ValidationError(_("Stickers come from the people watching."))
     Sticker.objects.get_or_create(user=user, item=session.creation, kind=kind)
     realtime.send(session.pk, "sticker", sticker=kind)
 
@@ -204,7 +205,7 @@ def remove_update(session: LiveSession, update_id: str) -> None:
     session = _lock_live(session)
     update = LiveUpdate.objects.filter(session=session, pk=update_id).first()
     if update is None:
-        raise NotFound("No such moment in this session.")
+        raise NotFound(_("No such moment in this session."))
     names = [name for name in (update.image.name, update.thumbnail.name) if name]
     update.delete()
     session.save(update_fields=["updated_at"])

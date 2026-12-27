@@ -29,6 +29,7 @@ import '../../../ui/packs/pack.dart';
 import '../../packs/pack_choice.dart';
 import '../../packs/pack_picker.dart';
 import '../../packs/pack_views.dart';
+import '../../../i18n/tr.dart';
 
 typedef _NewPhoto = ({XFile file, Uint8List bytes});
 
@@ -129,7 +130,7 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
       return setState(() => _nameMissing = true);
     }
     if (_step == ItemStep.materials && _usages.any((draft) => !draft.isComplete)) {
-      return _say('Choose which design of each material you used.');
+      return _say(tr('Choose which design of each material you used.'));
     }
     final skipped = _step == ItemStep.purchase && !purchase;
     if (!skipped && !(_formKey.currentState?.validate() ?? false)) return;
@@ -152,12 +153,16 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
         if (available(existing.part!, _usages, existing) > existing.quantity) {
           setState(() => existing.quantity++);
         } else {
-          _say('No more ${existing.part!.isDefault ? item.name : existing.part!.name} left.');
+          _say(
+            tr('No more {x} left.', {
+              'x': existing.part!.isDefault ? item.name : existing.part!.name,
+            }),
+          );
         }
         return;
       }
     } else if (_usages.any((d) => d.material.id == item.id)) {
-      _say('${item.name} is already in the list.');
+      _say(tr('{name} is already in the list.', {'name': item.name}));
       return;
     }
     setState(() => _usages.add(draft));
@@ -235,7 +240,7 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
   Future<void> _leave() async {
     if (_busy) return;
     if (_at > 0) return _goTo(_at - 1);
-    if (!await confirmLeave(context, 'What you filled in will be lost.') || !mounted) return;
+    if (!await confirmLeave(context, tr('What you filled in will be lost.')) || !mounted) return;
     Navigator.of(context).pop();
   }
 
@@ -259,7 +264,9 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
         child: Scaffold(
           appBar: AppBar(
             title: Text(
-              widget.wishlist ? 'Add to wishlist' : 'New ${widget.kind.label.toLowerCase()}',
+              widget.wishlist
+                  ? tr('Add to wishlist')
+                  : tr('New {toLowerCase}', {'toLowerCase': widget.kind.label.toLowerCase()}),
             ),
           ),
           body: DottedPage(
@@ -275,12 +282,12 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
 
   /// "3 × IDR 15,000", then the shop: what a price tag says.
   String _labelNote() {
-    if (widget.wishlist) return 'On the wishlist';
+    if (widget.wishlist) return tr('On the wishlist');
     if (_creation) {
       final tools = _usages.where((draft) => !draft.tracksStock).length;
       return [
         for (final (count, one) in [(_usages.length - tools, 'material'), (tools, 'tool')])
-          if (count > 0) '$count $one${count == 1 ? '' : 's'}',
+          if (count > 0) counted(count, one, '${one}s'),
       ].join(', ');
     }
     if (_at == 0 || !_withPurchase) return '';
@@ -305,26 +312,23 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
           child: Row(
             children: [
               if (_at > 0) ...[
-                TextButton(
-                  onPressed: _busy ? null : () => _goTo(_at - 1),
-                  child: const Text('Back'),
-                ),
+                TextButton(onPressed: _busy ? null : () => _goTo(_at - 1), child: Text(tr('Back'))),
                 const SizedBox(width: 8),
               ],
               if (_step == ItemStep.purchase) ...[
                 TextButton(
                   onPressed: () => unawaited(_next(purchase: false)),
-                  child: const Text('Skip'),
+                  child: Text(tr('Skip')),
                 ),
                 const SizedBox(width: 8),
               ],
               Expanded(
                 child: PrimaryButton(
                   label: last
-                      ? 'Add'
+                      ? tr('Add')
                       : _step == ItemStep.dress && !ref.watch(packOpenProvider)(_pack)
-                      ? 'Use ${_pack.label} with PRO'
-                      : 'Next',
+                      ? tr('Use {label} with PRO', {'label': _pack.label})
+                      : tr('Next'),
                   busy: _busy,
                   onPressed: last ? _save : () => unawaited(_next()),
                 ),
@@ -372,7 +376,7 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
                 _tags.length,
                 _usages.length,
               ),
-              photoLabel: _photos.isEmpty ? 'Add a photo' : 'Add another photo',
+              photoLabel: _photos.isEmpty ? tr('Add a photo') : tr('Add another photo'),
               onPhoto: _addPhoto,
             ),
       children: switch (_step) {
@@ -387,7 +391,7 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
           PackPicker(value: _pack, onChanged: (pack) => setState(() => _pack = pack)),
           const SizedBox(height: 14),
           Text(
-            'It stays with this creation.',
+            tr('It stays with this creation.'),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall,
           ),
@@ -419,10 +423,13 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
               contentPadding: const EdgeInsets.symmetric(horizontal: 4),
               secondary: Icon(Icons.visibility_off_outlined, color: theme.colorScheme.primary),
               title: Text(
-                'Sensitive content',
+                tr('Sensitive content'),
                 style: theme.textTheme.titleMedium?.copyWith(fontSize: 16),
               ),
-              subtitle: Text('Blurred in the feed until tapped.', style: theme.textTheme.bodySmall),
+              subtitle: Text(
+                tr('Blurred in the feed until tapped.'),
+                style: theme.textTheme.bodySmall,
+              ),
             ),
           ],
         ],
@@ -475,11 +482,11 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
               size: _usages.isEmpty ? 44 : 24,
             ),
             const SizedBox(height: 8),
-            const Text('Add material or tool'),
+            Text(tr('Add material or tool')),
             if (_usages.isEmpty) ...[
               const SizedBox(height: 4),
               Text(
-                'The stickers, paper and pens you used',
+                tr('The stickers, paper and pens you used'),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall,
               ),
@@ -500,20 +507,20 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
           NameField(
             controller: _name,
             hint: switch (widget.kind) {
-              KindEnum.creation => 'Tuesday night journal',
-              KindEnum.durable => 'Black gel pen 0.5',
-              _ => 'Cats & Friends stickers',
+              KindEnum.creation => tr('Tuesday night journal'),
+              KindEnum.durable => tr('Black gel pen 0.5'),
+              _ => tr('Cats & Friends stickers'),
             },
-            error: _nameMissing && _name.text.trim().isEmpty ? 'Give it a name' : null,
+            error: _nameMissing && _name.text.trim().isEmpty ? tr('Give it a name') : null,
           ),
           const SizedBox(height: 18),
           NotesField(
             controller: _notes,
             hint: _creation
-                ? 'How did it go? (optional)'
+                ? tr('How did it go? (optional)')
                 : widget.wishlist
-                ? 'Where to find it, the price you saw…'
-                : 'What is it good for? (optional)',
+                ? tr('Where to find it, the price you saw…')
+                : tr('What is it good for? (optional)'),
           ),
           const SizedBox(height: 18),
           TagStickers(tags: _tags, onChanged: (tags) => setState(() => _tags = tags)),
@@ -537,13 +544,14 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Designs', style: theme.textTheme.titleLarge?.copyWith(fontSize: 20)),
+        Text(tr('Designs'), style: theme.textTheme.titleLarge?.copyWith(fontSize: 20)),
         const SizedBox(height: 4),
         Text(
           _designs.isEmpty
-              ? 'Does one hold different designs, like a cat and two dogs? '
-                    'Add them to track each one.'
-              : 'And how many of each are on one.',
+              ? tr(
+                  'Does one hold different designs, like a cat and two dogs? Add them to track each one.',
+                )
+              : tr('And how many of each are on one.'),
           style: theme.textTheme.bodySmall,
         ),
         AnimatedSize(
@@ -583,14 +591,14 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
                           controller: design.name,
                           textCapitalization: TextCapitalization.sentences,
                           style: theme.textTheme.titleMedium,
-                          decoration: paperInput(context, 'Cat'),
-                          validator: (v) => (v ?? '').trim().isEmpty ? 'Name it' : null,
+                          decoration: paperInput(context, tr('Cat')),
+                          validator: (v) => (v ?? '').trim().isEmpty ? tr('Name it') : null,
                         ),
                       ),
                       const SizedBox(width: 10),
                       CountField(controller: design.perUnit, onChanged: () => setState(() {})),
                       IconButton(
-                        tooltip: 'Remove design',
+                        tooltip: tr('Remove design'),
                         style: IconButton.styleFrom(
                           minimumSize: const Size(34, 40),
                           padding: EdgeInsets.zero,
@@ -614,11 +622,11 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
         DashedButton(
           radius: 14,
           onTap: () => setState(() => _designs.add(_Design())),
-          child: const Padding(
+          child: Padding(
             padding: EdgeInsets.symmetric(vertical: 12),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: [Icon(Icons.add_rounded), SizedBox(width: 6), Text('Add design')],
+              children: [Icon(Icons.add_rounded), SizedBox(width: 6), Text(tr('Add design'))],
             ),
           ),
         ),

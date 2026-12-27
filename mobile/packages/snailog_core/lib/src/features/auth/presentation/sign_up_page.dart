@@ -8,6 +8,7 @@ import '../application/auth_controller.dart';
 import 'auth_ui.dart';
 import 'credentials_form.dart';
 import 'google_button.dart';
+import '../../../i18n/tr.dart';
 
 class SignUpPage extends ConsumerWidget {
   const SignUpPage({super.key});
@@ -15,12 +16,12 @@ class SignUpPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return AuthScaffold(
-      title: 'Start your collection',
-      lead: 'Create an account to catalogue your stationery.',
+      title: tr('Start your collection'),
+      lead: tr('Create an account to catalogue your stationery.'),
       children: [
         const ContinueWithGoogle(),
         CredentialsForm(
-          submitLabel: 'Create account',
+          submitLabel: tr('Create account'),
           newPassword: true,
           onSubmit: ref.read(authControllerProvider.notifier).signUp,
         ),
@@ -28,8 +29,8 @@ class SignUpPage extends ConsumerWidget {
         const SignUpTerms(),
         const SizedBox(height: 28),
         AuthLink(
-          prompt: 'Already have an account?',
-          action: 'Sign in',
+          prompt: tr('Already have an account?'),
+          action: tr('Sign in'),
           onPressed: () => context.go(Routes.signIn),
         ),
       ],

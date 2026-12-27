@@ -13,6 +13,7 @@ import '../../../theme/palette.dart';
 import '../../../ui/washi.dart';
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
+import '../../../i18n/tr.dart';
 
 /// Asks for a photo to add; tests hand one over instead.
 final photoPickerProvider = Provider<Future<XFile?> Function(BuildContext)>((_) => pickItemPhoto);
@@ -293,7 +294,7 @@ class _ItemPhotosState extends ConsumerState<ItemPhotos> {
             const PatchedPhotoUpdateRequest(position: 0),
           ),
     );
-    if (ok && mounted) _say('This is the cover now');
+    if (ok && mounted) _say(tr('This is the cover now'));
   }
 
   Future<void> _remove(int index) async {
@@ -332,7 +333,7 @@ class _ItemPhotosState extends ConsumerState<ItemPhotos> {
         if (_count > 1) ...[
           const SizedBox(height: 22),
           Text(
-            'Hold and drag a small one to reorder.',
+            tr('Hold and drag a small one to reorder.'),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall,
           ),
@@ -363,7 +364,7 @@ class _ItemPhotosState extends ConsumerState<ItemPhotos> {
           },
           builder: (_, index) => Semantics(
             image: true,
-            label: 'Photo ${index + 1} of $_count',
+            label: tr('Photo {x} of {count}', {'x': index + 1, 'count': _count}),
             child: _Whole(
               photo: _image(index, fit: BoxFit.contain),
               behind: _image(index, small: true),
@@ -393,7 +394,7 @@ class _ItemPhotosState extends ConsumerState<ItemPhotos> {
         child: _SmallPrint(
           image: _image(index, small: true),
           busy: index >= _photos.length,
-          label: 'Show photo ${index + 1}',
+          label: tr('Show photo {x}', {'x': index + 1}),
           tilt: _tilts[index % 3],
           chosen: index == page,
           cover: index == 0,
@@ -415,7 +416,7 @@ class _FirstPhoto extends StatelessWidget {
     caption: Padding(
       padding: const EdgeInsets.symmetric(vertical: 14),
       child: Text(
-        'Your first photo goes here',
+        tr('Your first photo goes here'),
         textAlign: TextAlign.center,
         style: AppTheme.handwriting.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
       ),
@@ -432,7 +433,7 @@ class _FirstPhoto extends StatelessWidget {
               const Icon(Icons.add_a_photo_outlined, size: 44, color: AppTheme.ink),
               const SizedBox(height: 12),
               Text(
-                'Add photo',
+                tr('Add photo'),
                 style: Theme.of(context).textTheme.titleMedium
                     ?.copyWith(color: AppTheme.ink, fontWeight: FontWeight.w700),
               ),
@@ -513,7 +514,7 @@ class _Strip extends StatelessWidget {
                   const Icon(Icons.add_a_photo_outlined),
                 const SizedBox(height: 4),
                 Text(
-                  adding ? 'Uploading…' : 'Add photo',
+                  adding ? tr('Uploading…') : tr('Add photo'),
                   maxLines: 1,
                   style: const TextStyle(fontSize: 13),
                 ),
@@ -617,7 +618,7 @@ class _NewPhotosState extends State<NewPhotos> {
               child: _SmallPrint(
                 image: _image(index, small: true),
                 busy: false,
-                label: 'Show photo ${index + 1}',
+                label: tr('Show photo {x}', {'x': index + 1}),
                 tilt: _tilts[index % 3],
                 chosen: index == page,
                 cover: index == 0,
@@ -653,7 +654,7 @@ class _NewPhotosState extends State<NewPhotos> {
                     onChanged: (page) => setState(() => _show(page)),
                     builder: (_, index) => Semantics(
                       image: true,
-                      label: 'Photo ${index + 1} of $count',
+                      label: tr('Photo {x} of {count}', {'x': index + 1, 'count': count}),
                       child: _Whole(
                         photo: _image(index, fit: BoxFit.contain),
                         behind: _image(index, small: true),
@@ -739,7 +740,7 @@ class _PhotoPrintsState extends State<PhotoPrints> {
     final page = _page < photos.length ? _page : 0;
     final photo = photos.elementAtOrNull(page);
     final caption = photo == null
-        ? 'No photos yet'
+        ? tr('No photos yet')
         : widget.blurred
         ? ''
         : photo.caption;
@@ -774,7 +775,7 @@ class _PhotoPrintsState extends State<PhotoPrints> {
                     onChanged: _onPage,
                     builder: (_, index) => Semantics(
                       image: true,
-                      label: 'Photo ${index + 1} of ${photos.length}',
+                      label: tr('Photo {x} of {length}', {'x': index + 1, 'length': photos.length}),
                       child: _blur(
                         ItemThumb(
                           photoUrl: photos[index].image,
@@ -794,7 +795,7 @@ class _PhotoPrintsState extends State<PhotoPrints> {
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               ),
               icon: const Icon(Icons.visibility_off_outlined, size: 18),
-              label: const Text('Sensitive · Tap to view'),
+              label: Text(tr('Sensitive · Tap to view')),
             ),
         ],
       ),
@@ -823,7 +824,7 @@ class _PhotoPrintsState extends State<PhotoPrints> {
                     ),
                   ),
                   busy: false,
-                  label: 'Show photo ${index + 1}',
+                  label: tr('Show photo {x}', {'x': index + 1}),
                   tilt: _tilts[index % 3],
                   chosen: index == page,
                   cover: index == 0,
@@ -960,7 +961,7 @@ class _CaptionField extends StatelessWidget {
         maxLines: 4,
         style: AppTheme.handwriting.copyWith(color: colors.onSurface),
         decoration: InputDecoration(
-          hintText: 'Add caption (tap here)',
+          hintText: tr('Add caption (tap here)'),
           hintStyle: AppTheme.handwriting.copyWith(color: colors.onSurfaceVariant),
           hintMaxLines: 1,
           filled: false,
@@ -996,7 +997,7 @@ class _UploadingPill extends StatelessWidget {
           const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2.2)),
           const SizedBox(width: 8),
           Text(
-            'Uploading…',
+            tr('Uploading…'),
             style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
           ),
         ],
@@ -1031,14 +1032,14 @@ class _PhotoMenu extends StatelessWidget {
           ),
         );
     return PopupMenuButton<VoidCallback>(
-      tooltip: 'Edit photo',
+      tooltip: tr('Edit photo'),
       position: PopupMenuPosition.under,
       offset: const Offset(0, 6),
       onSelected: (action) => action(),
       itemBuilder: (_) => [
         if (onCover case final onCover?)
-          item(Icons.star_outline_rounded, 'Make it the cover', onCover, colors.onSurface),
-        item(Icons.delete_outline_rounded, 'Remove photo', onRemove, colors.error),
+          item(Icons.star_outline_rounded, tr('Make it the cover'), onCover, colors.onSurface),
+        item(Icons.delete_outline_rounded, tr('Remove photo'), onRemove, colors.error),
       ],
       child: Container(
         height: 44,
@@ -1055,7 +1056,10 @@ class _PhotoMenu extends StatelessWidget {
           children: [
             Icon(Icons.edit_outlined, size: 19, color: colors.primary),
             const SizedBox(width: 6),
-            Text('Edit', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+            Text(
+              tr('Edit'),
+              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+            ),
           ],
         ),
       ),
@@ -1068,11 +1072,11 @@ Future<bool> _confirmRemove(BuildContext context) async =>
     await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Remove this photo?'),
-        content: const Text('Its removal is noted in the history.'),
+        title: Text(tr('Remove this photo?')),
+        content: Text(tr('Its removal is noted in the history.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Remove')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Cancel'))),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('Remove'))),
         ],
       ),
     ) ??
@@ -1101,7 +1105,7 @@ class _CoverSticker extends StatelessWidget {
               Icon(Icons.star_rounded, size: 18, color: colors.onTertiary),
               const SizedBox(width: 4),
               Text(
-                'Cover',
+                tr('Cover'),
                 style: Theme.of(context).textTheme.labelSmall
                     ?.copyWith(color: colors.onTertiary, fontWeight: FontWeight.w800),
               ),
@@ -1154,7 +1158,7 @@ class _SmallPrint extends StatelessWidget {
     return Semantics(
       button: true,
       selected: chosen,
-      label: cover ? '$label, the cover' : label,
+      label: cover ? tr('{label}, the cover', {'label': label}) : label,
       child: GestureDetector(
         onTap: onTap,
         child: Transform.rotate(

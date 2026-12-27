@@ -81,6 +81,8 @@ class Device(models.Model):
     app = models.CharField(max_length=32, choices=Module.choices, blank=True)
     # Its clock, so nothing we choose to send ourselves arrives at night.
     utc_offset = models.SmallIntegerField(null=True, blank=True, help_text="Minutes.")
+    # What the app there speaks: its pushes do as well.
+    language = models.CharField(max_length=8, default="en", db_default="en")
     created_at = models.DateTimeField(auto_now_add=True)
     last_seen_at = models.DateTimeField(auto_now=True)
 

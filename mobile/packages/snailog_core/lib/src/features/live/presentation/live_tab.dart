@@ -20,12 +20,14 @@ import '../../../ui/responsive.dart';
 import '../../../ui/packs/pack.dart';
 import '../../packs/pack_choice.dart';
 import '../../packs/pack_picker.dart';
+import '../../../i18n/tr.dart';
 
-/// "4 min", "1 h 12 min".
+/// "4 m", "2 h", "1 h 12 m".
 String duration(Duration elapsed) {
   final minutes = elapsed.inMinutes;
-  if (minutes < 60) return '${minutes < 1 ? '<1' : minutes} m';
-  return '${minutes ~/ 60} h ${minutes % 60} m';
+  if (minutes < 60) return tr('{m} m', {'m': minutes < 1 ? '<1' : minutes});
+  if (minutes % 60 == 0) return tr('{h} h', {'h': minutes ~/ 60});
+  return tr('{h} h {m} m', {'h': minutes ~/ 60, 'm': minutes % 60});
 }
 
 /// People making something right now (or recently), and the way to go live.
@@ -40,7 +42,7 @@ class LiveTab extends ConsumerStatefulWidget {
 }
 
 class _LiveTabState extends ConsumerState<LiveTab> {
-  static const _tabs = ['Now', 'Coming up', 'Recent'];
+  static List<String> get _tabs => [tr('Now'), tr('Coming up'), tr('Recent')];
   static const _coming = 1;
 
   late int _tab = widget.coming ? _coming : 0;
@@ -71,10 +73,10 @@ class _LiveTabState extends ConsumerState<LiveTab> {
         ),
         label: Text(
           _tab == _coming
-              ? 'Plan one'
+              ? tr('Plan one')
               : mine == null
-              ? 'Start'
-              : 'Your session',
+              ? tr('Start')
+              : tr('Your session'),
         ),
       ),
       // The header reaches under the status bar itself.
@@ -82,9 +84,9 @@ class _LiveTabState extends ConsumerState<LiveTab> {
         top: false,
         bottom: false,
         child: HeaderLayout(
-          header: const TabHeader(
+          header: TabHeader(
             leading: HomeButton(),
-            title: 'Live',
+            title: tr('Live'),
             actions: [NotificationsBell()],
           ),
           child: RefreshIndicator(
@@ -112,10 +114,10 @@ class _LiveTabState extends ConsumerState<LiveTab> {
                   _list(
                     ref.watch(plannedLivesProvider(_query.module)),
                     onRetry: () => ref.invalidate(plannedLivesProvider),
-                    emptyTitle: 'Nothing planned',
-                    emptyBody:
-                        'Say when you’ll go live, and the people who follow you can ask for '
-                        'a reminder.',
+                    emptyTitle: tr('Nothing planned'),
+                    emptyBody: tr(
+                      'Say when you’ll go live, and the people who follow you can ask for a reminder.',
+                    ),
                     card: (index, planned) => PlannedCard(
                       key: ValueKey(planned.id),
                       planned: planned,
@@ -127,10 +129,12 @@ class _LiveTabState extends ConsumerState<LiveTab> {
                   _list(
                     ref.watch(liveListProvider(_query)),
                     onRetry: () => ref.invalidate(liveListProvider(_query)),
-                    emptyTitle: _state == LiveListState.now ? 'Nobody is live' : 'Nothing recent',
-                    emptyBody:
-                        'Start a session and others can follow your page as it comes '
-                        'together: what you use, and photos if you like.',
+                    emptyTitle: _state == LiveListState.now
+                        ? tr('Nobody is live')
+                        : tr('Nothing recent'),
+                    emptyBody: tr(
+                      'Start a session and others can follow your page as it comes together: what you use, and photos if you like.',
+                    ),
                     card: (index, session) =>
                         LiveCard(key: ValueKey(session.id), session: session, index: index),
                   ),
@@ -260,13 +264,13 @@ class _StartLiveSheetState extends ConsumerState<StartLiveSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Go live', style: theme.textTheme.titleLarge),
+            Text(tr('Go live'), style: theme.textTheme.titleLarge),
             const SizedBox(height: 16),
             if (widget.planned == null) ...[
               SegmentedButton<bool>(
-                segments: const [
-                  ButtonSegment(value: false, label: Text('Now')),
-                  ButtonSegment(value: true, label: Text('Later')),
+                segments: [
+                  ButtonSegment(value: false, label: Text(tr('Now'))),
+                  ButtonSegment(value: true, label: Text(tr('Later'))),
                 ],
                 selected: {_later},
                 onSelectionChanged: (selection) => setState(() => _later = selection.first),
@@ -277,9 +281,9 @@ class _StartLiveSheetState extends ConsumerState<StartLiveSheet> {
               key: const Key('live-name'),
               controller: _name,
               autofocus: !_later && widget.planned == null,
-              decoration: const InputDecoration(
-                labelText: 'What are you making?',
-                hintText: 'Tuesday night journal',
+              decoration: InputDecoration(
+                labelText: tr('What are you making?'),
+                hintText: tr('Tuesday night journal'),
               ),
               textCapitalization: TextCapitalization.sentences,
               onChanged: (_) => setState(() {}),
@@ -298,7 +302,7 @@ class _StartLiveSheetState extends ConsumerState<StartLiveSheet> {
     WhenSlip(now: _now, value: _when),
     const SizedBox(height: 24),
     PrimaryButton(
-      label: 'Plan this live',
+      label: tr('Plan this live'),
       busy: _busy,
       onPressed: _name.text.trim().isEmpty || !_when.isAfter(DateTime.now()) ? null : _plan,
     ),
@@ -315,7 +319,9 @@ class _StartLiveSheetState extends ConsumerState<StartLiveSheet> {
     ),
     const SizedBox(height: 20),
     PrimaryButton(
-      label: ref.watch(packOpenProvider)(_pack) ? 'Start' : 'Use ${_pack.label} with PRO',
+      label: ref.watch(packOpenProvider)(_pack)
+          ? tr('Start')
+          : tr('Use {label} with PRO', {'label': _pack.label}),
       busy: _busy,
       onPressed: _name.text.trim().isEmpty ? null : _start,
     ),

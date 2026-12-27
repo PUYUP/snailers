@@ -34,6 +34,22 @@ dan client Dart **di-generate** dari file itu, bukan ditulis tangan.
 Lihat juga: [api-contract.md](api-contract.md) untuk alur `openapi/` → client Dart, dan
 [deployment.md](deployment.md) untuk isi `backend/deploy/`.
 
+## Bahasa: English dan Indonesia
+
+Bawaannya English. Orang memilih di pembuka (`features/welcome`) dan bisa menggantinya di Account ›
+Appearance; pilihan disimpan di perangkat (`language`).
+
+- **App:** tulis teks dalam bahasa Inggris di tempatnya, `tr('{count} left', {'count': 3})`, lalu
+  tambahkan padanannya di `lib/src/i18n/id.dart`. `test/i18n_test.dart` gagal bila ada yang
+  tertinggal. Label di konstanta disimpan sebagai `_label` dengan getter `label => tr(_label)`; jangan
+  menyimpan hasil `tr` di `static final`, karena tidak ikut berganti.
+- **Server:** app mengirim `Accept-Language`; `AppLanguageMiddleware` memakainya untuk `/api/` dan
+  `/_allauth/`. Teks dibungkus `gettext`, terjemahannya di `backend/locale/id/LC_MESSAGES/django.po`;
+  setelah mengubahnya jalankan `make messages`. Push memakai bahasa tiap perangkat
+  (`Device.language`).
+- **Istilah:** Materials = Bahan, Tools = Alat, Creations = Karya, drawer = laci. Live, Feed dan
+  washi tetap. Sapaan "kamu".
+
 ## Tampilan terang dan gelap
 
 Tema ada di `snailog_core/lib/src/theme/`. Pilihannya (Automatic, Light, Dark) di halaman Account,

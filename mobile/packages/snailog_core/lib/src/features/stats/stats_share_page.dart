@@ -15,6 +15,7 @@ import 'stats_charts.dart' show SpentClock;
 import 'stats_page.dart' show Podium;
 import 'stats_providers.dart';
 import 'stats_words.dart';
+import '../../i18n/tr.dart';
 
 enum _Fact {
   time('Time'),
@@ -25,9 +26,10 @@ enum _Fact {
   likes('Likes'),
   money('Money');
 
-  const _Fact(this.label);
+  const _Fact(this._label);
 
-  final String label;
+  final String _label;
+  String get label => tr(_label);
 }
 
 /// The picture to share, as it will be: they choose its paper, its shape and what's on it.
@@ -143,7 +145,7 @@ class _Picture extends StatelessWidget {
       builder: (context) => Column(
         children: [
           Text(
-            'My ${_hobby(app)}',
+            tr('My {hobby}', {'hobby': _hobby(app)}),
             style: AppTheme.handwriting.copyWith(fontSize: 38, color: AppTheme.ink, height: 1),
           ),
           Text(
@@ -167,7 +169,7 @@ class _Picture extends StatelessWidget {
   );
 
   /// "snailog journal": what they do is in the app's name.
-  static String _hobby(String app) => app.split(' ').last;
+  static String _hobby(String app) => tr(app.split(' ').last);
 
   Widget _facts(BuildContext context) {
     final text = Theme.of(context).textTheme;
@@ -177,12 +179,12 @@ class _Picture extends StatelessWidget {
     final rhythm = rhythmOf(stats);
     final small = [
       if (facts.contains(_Fact.creations))
-        ('${stats.creations}', stats.creations == 1 ? 'creation' : 'creations'),
-      if (facts.contains(_Fact.streak)) ('${stats.bestStreak}', 'weeks in a row'),
+        ('${stats.creations}', stats.creations == 1 ? tr('creation') : tr('creations')),
+      if (facts.contains(_Fact.streak)) ('${stats.bestStreak}', tr('weeks in a row')),
       if (facts.contains(_Fact.rhythm) && rhythm != null) (rhythm.name, rhythm.when),
       if (facts.contains(_Fact.likes))
-        ('${stats.likes}', stats.likes == 1 ? 'like received' : 'likes received'),
-      if (facts.contains(_Fact.money)) (money(stats, stats.spent), 'on materials and tools'),
+        ('${stats.likes}', stats.likes == 1 ? tr('like received') : tr('likes received')),
+      if (facts.contains(_Fact.money)) (money(stats, stats.spent), tr('on materials and tools')),
     ];
     Widget sticker(int index, (String, String) fact) => Transform.rotate(
       angle: const [-1.6, 1.4, 1, -1.2, 0.8][index % 5] * math.pi / 180,
@@ -241,7 +243,7 @@ class _Picture extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Text('of making', style: text.titleMedium?.copyWith(color: AppTheme.ink)),
+                    Text(tr('of making'), style: text.titleMedium?.copyWith(color: AppTheme.ink)),
                   ],
                 ),
               ),
@@ -302,7 +304,7 @@ class _Picture extends StatelessWidget {
           ),
         if (facts.contains(_Fact.favourites) && !post) ...[
           Text(
-            'my favourites',
+            tr('my favourites'),
             style: AppTheme.handwriting.copyWith(color: AppTheme.ink, height: 1),
           ),
           Podium(top: stats.materials),

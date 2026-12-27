@@ -6,16 +6,17 @@ import 'package:snailog_api/api_v1.dart' show StickerEnum, StickerEnumKnown, Sti
 
 import '../theme/app_theme.dart';
 import 'washi.dart' show paperShadow;
+import '../i18n/tr.dart';
 
 /// How each sticker looks. A set of words, so nobody can say anything unkind with them.
 extension StickerLook on StickerEnumValue {
   String get words => switch (this) {
-    StickerEnumValue.soCozy => 'So cozy!',
-    StickerEnumValue.loveColors => 'Love the colors',
-    StickerEnumValue.soNeat => 'So neat!',
-    StickerEnumValue.teachMe => 'Teach me!',
-    StickerEnumValue.tryingThis => 'Trying this!',
-    StickerEnumValue.madeMyDay => 'Made my day',
+    StickerEnumValue.soCozy => tr('So cozy!'),
+    StickerEnumValue.loveColors => tr('Love the colors'),
+    StickerEnumValue.soNeat => tr('So neat!'),
+    StickerEnumValue.teachMe => tr('Teach me!'),
+    StickerEnumValue.tryingThis => tr('Trying this!'),
+    StickerEnumValue.madeMyDay => tr('Made my day'),
   };
 
   IconData get icon => switch (this) {

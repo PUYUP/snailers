@@ -6,6 +6,7 @@ import 'package:snailog_api/auth.dart' as auth;
 
 import '../../config/app_config.dart';
 import '../../features/auth/application/auth_controller.dart';
+import '../../i18n/tr.dart';
 import '../storage/token_storage.dart';
 import 'auth_interceptor.dart';
 import '../../features/modules/hobbies.dart';
@@ -18,6 +19,15 @@ Dio createDio() {
       baseUrl: AppConfig.apiBaseUrl,
       connectTimeout: AppConfig.connectTimeout,
       receiveTimeout: AppConfig.receiveTimeout,
+    ),
+  );
+  // The server's own words, and its emails, in the language of the app.
+  dio.interceptors.add(
+    InterceptorsWrapper(
+      onRequest: (options, handler) {
+        options.headers['Accept-Language'] = appLanguage.code;
+        handler.next(options);
+      },
     ),
   );
   if (kDebugMode) {

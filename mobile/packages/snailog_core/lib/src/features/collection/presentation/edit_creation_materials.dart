@@ -14,6 +14,7 @@ import '../../../ui/washi.dart';
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
 import 'labels.dart';
+import '../../../i18n/tr.dart';
 
 /// One material or tool with every time it went into the creation, newest first.
 class UsedMaterial {
@@ -34,7 +35,7 @@ class UsedMaterial {
 
   /// "3 sheets", "2 × Cat, 1 × Dog", "Used once".
   String get summary {
-    if (takenBack) return 'Taken back';
+    if (takenBack) return tr('Taken back');
     final designs = <String, int>{};
     for (final usage in _kept) {
       if (usage.partName case final name? when name.isNotEmpty) {
@@ -49,9 +50,9 @@ class UsedMaterial {
   }
 
   static String times(int count) => switch (count) {
-    1 => 'Used once',
-    2 => 'Used twice',
-    _ => 'Used $count times',
+    1 => tr('Used once'),
+    2 => tr('Used twice'),
+    _ => tr('Used {count} times', {'count': count}),
   };
 
   /// The same item used again and again is one entry.
@@ -120,14 +121,14 @@ class MadeWith extends ConsumerWidget {
         const SizedBox(height: 16),
         DashedButton(
           onTap: () => context.push(Routes.useMaterial(creationId)),
-          child: const Padding(
+          child: Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(Icons.add_rounded),
                 SizedBox(width: 8),
-                Flexible(child: Text('Add material or tool')),
+                Flexible(child: Text(tr('Add material or tool'))),
               ],
             ),
           ),
@@ -156,7 +157,7 @@ class MadeWith extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
             child: Text(
-              'Nothing yet. Add the stickers, pens and paper you used.',
+              tr('Nothing yet. Add the stickers, pens and paper you used.'),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -179,7 +180,7 @@ class MadeWith extends ConsumerWidget {
             ],
           ),
         ],
-        for (final (title, rows) in [('', tools), ('Taken back', takenBack)])
+        for (final (title, rows) in [('', tools), (tr('Taken back'), takenBack)])
           if (rows.isNotEmpty) ...[
             SizedBox(height: title.isNotEmpty ? 24 : (materials.isEmpty ? 0 : 20)),
             if (title.isNotEmpty) ...[
@@ -423,7 +424,7 @@ class _MaterialSheet extends ConsumerStatefulWidget {
 }
 
 class _MaterialSheetState extends ConsumerState<_MaterialSheet> {
-  static const _reasons = ['Peeled off', 'Wrong one', "Didn't fit"];
+  static List<String> get _reasons => [tr('Peeled off'), tr('Wrong one'), tr('Didn\'t fit')];
 
   /// The use being taken back: it asks why, in place.
   String? _asking;
@@ -526,14 +527,14 @@ class _MaterialSheetState extends ConsumerState<_MaterialSheet> {
                   children: [
                     Expanded(
                       child: _QuietButton(
-                        label: 'See details',
+                        label: tr('See details'),
                         onPressed: () => _go(Routes.item(material.id)),
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: _QuietButton(
-                        label: 'Use more',
+                        label: tr('Use more'),
                         onPressed: () =>
                             _go(Routes.useMaterial(widget.creationId, material: material.id)),
                       ),
@@ -555,9 +556,9 @@ class _MaterialSheetState extends ConsumerState<_MaterialSheet> {
     final amount = usageAmount(usage);
     final unit = usage.material.unit;
     final title = switch (usage.quantity) {
-      null => 'Used',
+      null => tr('Used'),
       final n when usage.partName?.isEmpty ?? true =>
-        unit.isEmpty ? '$n used' : quantityLabel(n, unit),
+        unit.isEmpty ? tr('{n} used', {'n': n}) : quantityLabel(n, unit),
       _ => amount,
     };
     final date = MaterialLocalizations.of(context).formatMediumDate(usage.occurredAt.toLocal());
@@ -591,7 +592,7 @@ class _MaterialSheetState extends ConsumerState<_MaterialSheet> {
           ),
           const SizedBox(width: 10),
           if (undone)
-            Text('Taken back', style: theme.textTheme.labelSmall)
+            Text(tr('Taken back'), style: theme.textTheme.labelSmall)
           else if (!asking)
             TextButton.icon(
               onPressed: _busy ? null : () => _ask(usage.id),
@@ -604,7 +605,7 @@ class _MaterialSheetState extends ConsumerState<_MaterialSheet> {
                 textStyle: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
               ),
               icon: const Icon(Icons.undo_rounded, size: 18),
-              label: const Text('Take back'),
+              label: Text(tr('Take back')),
             ),
         ],
       ),
@@ -625,11 +626,11 @@ class _MaterialSheetState extends ConsumerState<_MaterialSheet> {
         children: [
           row,
           if (usage.quantity != null) ...[
-            Text('It goes back into stock.', style: theme.textTheme.labelSmall),
+            Text(tr('It goes back into stock.'), style: theme.textTheme.labelSmall),
             const SizedBox(height: 10),
           ],
           Text(
-            'Why take it back?',
+            tr('Why take it back?'),
             style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
@@ -649,13 +650,13 @@ class _MaterialSheetState extends ConsumerState<_MaterialSheet> {
           TextField(
             controller: _note,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(hintText: 'Or write your own (optional)'),
+            decoration: InputDecoration(hintText: tr('Or write your own (optional)')),
           ),
           const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
-                child: _QuietButton(label: 'Keep it', onPressed: () => _ask(null)),
+                child: _QuietButton(label: tr('Keep it'), onPressed: () => _ask(null)),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -666,7 +667,7 @@ class _MaterialSheetState extends ConsumerState<_MaterialSheet> {
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     textStyle: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                   ),
-                  child: const Text('Take it back'),
+                  child: Text(tr('Take it back')),
                 ),
               ),
             ],

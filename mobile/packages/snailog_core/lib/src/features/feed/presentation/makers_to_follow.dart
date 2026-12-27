@@ -10,6 +10,7 @@ import '../../collection/presentation/collection_widgets.dart' show runAction;
 import '../../modules/presentation/module_scope.dart';
 import '../application/feed_providers.dart';
 import 'feed_card.dart' show AuthorAvatar;
+import '../../../i18n/tr.dart';
 
 /// A few makers of this hobby for someone who follows hardly anyone; nothing after that.
 class MakersToFollow extends ConsumerStatefulWidget {
@@ -63,7 +64,7 @@ class _MakersToFollowState extends ConsumerState<MakersToFollow>
           child: Semantics(
             header: true,
             child: Text(
-              'Makers to follow',
+              tr('Makers to follow'),
               style: AppTheme.handwriting.copyWith(
                 fontSize: 30,
                 color: Theme.of(context).colorScheme.onSurface,
@@ -90,10 +91,10 @@ class _MakersToFollowState extends ConsumerState<MakersToFollow>
 
   /// What they did lately: the lives if any, or the new creations.
   static String _lately(SuggestedAuthor maker) => switch ((maker.lives, maker.creations)) {
-    (1, _) => 'Live once this month',
-    (final lives, _) when lives > 1 => 'Live $lives times this month',
-    (_, 1) => '1 new page this month',
-    (_, final pages) => '$pages new pages this month',
+    (1, _) => tr('Live once this month'),
+    (final lives, _) when lives > 1 => tr('Live {lives} times this month', {'lives': lives}),
+    (_, 1) => tr('1 new page this month'),
+    (_, final pages) => tr('{pages} new pages this month', {'pages': pages}),
   };
 
   Widget _card(BuildContext context, int index, SuggestedAuthor maker, String handle) {
@@ -179,13 +180,13 @@ class _MakersToFollowState extends ConsumerState<MakersToFollow>
                     foregroundColor: AppTheme.ink,
                   ),
                   onPressed: onPressed,
-                  child: const Text('Following'),
+                  child: Text(tr('Following')),
                 )
               else
                 FilledButton(
                   style: FilledButton.styleFrom(minimumSize: const Size(0, 46)),
                   onPressed: onPressed,
-                  child: const Text('Follow'),
+                  child: Text(tr('Follow')),
                 ),
             ],
           ),

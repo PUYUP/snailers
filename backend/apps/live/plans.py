@@ -5,6 +5,7 @@ import uuid
 
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from rest_framework.exceptions import NotFound, ValidationError
 
 from apps.live import queries
@@ -23,13 +24,13 @@ SOON = dt.timedelta(minutes=15)
 def plan(owner: User, *, name: str, starts_at: dt.datetime, module: str) -> PlannedLive:
     now = timezone.now()
     if starts_at <= now:
-        raise ValidationError({"starts_at": ["Choose a time that is still to come."]})
+        raise ValidationError({"starts_at": [_("Choose a time that is still to come.")]})
     if starts_at > now + AHEAD:
-        raise ValidationError({"starts_at": ["Choose a day in the next two months."]})
+        raise ValidationError({"starts_at": [_("Choose a day in the next two months.")]})
     # One request of theirs at a time, so the limit holds.
     User.objects.select_for_update(no_key=True).get(pk=owner.pk)
     if queries.planned(owner).filter(owner=owner).count() >= AT_ONCE:
-        raise ValidationError(f"You can plan {AT_ONCE} at a time.")
+        raise ValidationError(_("You can plan %(at_once)s at a time.") % {"at_once": AT_ONCE})
     planned = PlannedLive.objects.create(owner=owner, name=name, starts_at=starts_at, module=module)
     notifications.notify_many(
         User.objects.filter(following__followed=owner, is_active=True),
@@ -62,7 +63,7 @@ def call_off(planned: PlannedLive) -> None:
 
 def remind(user: User, planned: PlannedLive, *, on: bool) -> None:
     if planned.owner_id == user.pk:
-        raise ValidationError("This one is yours: you'll hear a little before.")
+        raise ValidationError(_("This one is yours: you'll hear a little before."))
     if on:
         LiveReminder.objects.get_or_create(plan=planned, user=user)
     else:
@@ -77,7 +78,7 @@ def begin(session: LiveSession, planned_id: uuid.UUID | None = None) -> None:
     if planned_id is not None:
         planned = mine.filter(pk=planned_id).first()
         if planned is None:
-            raise NotFound("That plan is gone.")
+            raise NotFound(_("That plan is gone."))
     else:
         now = timezone.now()
         about_now = mine.filter(starts_at__gt=now - queries.LATE, starts_at__lte=now + EARLY)

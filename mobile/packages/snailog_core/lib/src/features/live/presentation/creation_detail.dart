@@ -23,6 +23,7 @@ import '../../feed/presentation/feed_card.dart' show AuthorAvatar, FeedItemMenu,
 import '../../feed/presentation/used_item.dart';
 import '../../share/creation_share_page.dart';
 import '../../../ui/packs/pack.dart';
+import '../../../i18n/tr.dart';
 
 /// A creation that wasn't made live, for everyone, its maker included: its photos, what
 /// went into it and what the maker wrote, in the steps items are shown in. One made live
@@ -104,7 +105,7 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
         (tools, 'tool'),
         (item.hiddenMaterials, 'private'),
       ])
-        if (count > 0) '$count $one${count == 1 || one == 'private' ? '' : 's'}',
+        if (count > 0) counted(count, one, one == 'private' ? one : '${one}s'),
     ].join(', ');
     return Dressed(
       pack: WashiPack.of(item.pack),
@@ -124,12 +125,12 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
     return Scaffold(
       appBar: itemBar(
         context,
-        title: 'Creation',
+        title: tr('Creation'),
         actions: [
           if (item.mine) ...[
             if (item.photos.isNotEmpty)
-              (tip: 'Share', icon: Icons.ios_share_rounded, onTap: _share),
-            (tip: 'Edit', icon: Icons.edit_outlined, onTap: _edit),
+              (tip: tr('Share'), icon: Icons.ios_share_rounded, onTap: _share),
+            (tip: tr('Edit'), icon: Icons.edit_outlined, onTap: _edit),
           ],
         ],
         trailing: item.mine ? null : FeedItemMenu(item: item),
@@ -160,10 +161,10 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
                   ),
                 },
                 tags: item.tags,
-                note: item.mine ? madeOf : 'by ${item.author.name}',
+                note: item.mine ? madeOf : tr('by {name}', {'name': item.author.name}),
                 stamp: item.mine ? ref.watch(itemProvider(item.id)).value?.visibility : null,
                 kick: _at,
-                photoLabel: 'Photos',
+                photoLabel: tr('Photos'),
                 onPhoto: () => _goTo(0),
               ),
               children: switch (_steps[_at]) {
@@ -217,7 +218,7 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
     return [
       if (used.isEmpty && hidden == 0)
         Text(
-          'No materials listed.',
+          tr('No materials listed.'),
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
@@ -251,8 +252,8 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
             Expanded(
               child: Text(
                 hidden == 1
-                    ? 'One more is kept private by the maker.'
-                    : '$hidden more are kept private by the maker.',
+                    ? tr('One more is kept private by the maker.')
+                    : tr('{hidden} more are kept private by the maker.', {'hidden': hidden}),
                 style: theme.textTheme.bodySmall,
               ),
             ),
@@ -279,10 +280,10 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const PaperLabel('Notes'),
+            PaperLabel(tr('Notes')),
             const SizedBox(height: 4),
             if (_item.description.isEmpty)
-              Text('Nothing written down.', style: theme.textTheme.bodySmall)
+              Text(tr('Nothing written down.'), style: theme.textTheme.bodySmall)
             else
               Text(_item.description, style: theme.textTheme.bodyLarge),
             if (taken > 0) ...[
@@ -292,7 +293,10 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
                   const Icon(Icons.timer_outlined, size: 20),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text('Took ${spentTime(taken)}', style: theme.textTheme.titleSmall),
+                    child: Text(
+                      tr('Took {spentTime}', {'spentTime': spentTime(taken)}),
+                      style: theme.textTheme.titleSmall,
+                    ),
                   ),
                 ],
               ),

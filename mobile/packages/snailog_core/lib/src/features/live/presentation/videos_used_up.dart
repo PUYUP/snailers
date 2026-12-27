@@ -8,6 +8,7 @@ import '../../../ui/snail.dart';
 import '../../../ui/washi.dart';
 import '../../collection/presentation/collection_widgets.dart' show ItemThumb;
 import '../../pro/pro_badge.dart';
+import '../../../i18n/tr.dart';
 
 /// All of this month's videos are made: which ones, when there are new ones, and how many
 /// more snailog PRO has.
@@ -34,14 +35,16 @@ class VideosUsedUp extends StatelessWidget {
             const Snail(width: 104),
             const SizedBox(height: 22),
             Text(
-              "$month's videos are used",
+              tr('{month}\'s videos are used', {'month': month}),
               textAlign: TextAlign.center,
               style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 8),
             Text(
-              'You get $limit new ones on ${words.formatShortMonthDay(renews)}. The live session '
-              'is saved, so its video can wait.',
+              tr(
+                'You get {limit} new ones on {formatShortMonthDay}. The live session is saved, so its video can wait.',
+                {'limit': limit, 'formatShortMonthDay': words.formatShortMonthDay(renews)},
+              ),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
@@ -72,7 +75,7 @@ class VideosUsedUp extends StatelessWidget {
                   ),
                 if (more > 0)
                   _Column(
-                    words: 'every month',
+                    words: tr('every month'),
                     child: Container(
                       alignment: Alignment.center,
                       padding: const EdgeInsets.all(8),

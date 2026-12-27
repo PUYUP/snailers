@@ -12,6 +12,7 @@ import 'feed_card.dart';
 import 'makers_to_follow.dart';
 import '../../modules/presentation/module_scope.dart';
 import '../../notifications/presentation/notifications_page.dart' show NotificationsBell;
+import '../../../i18n/tr.dart';
 
 /// The stream of creations from everyone (Latest), and the ones I collected.
 class FeedTab extends ConsumerStatefulWidget {
@@ -45,12 +46,12 @@ class _FeedTabState extends ConsumerState<FeedTab> {
         child: HeaderLayout(
           header: TabHeader(
             leading: const HomeButton(),
-            title: _tag == null ? 'Feed' : '#$_tag',
+            title: _tag == null ? tr('Feed') : '#$_tag',
             searchField: !_searching || _tag != null
                 ? null
                 : HeaderSearch(
                     key: const Key('feed-search'),
-                    hint: '#hashtag',
+                    hint: tr('#hashtag'),
                     onSubmitted: (text) => setState(() {
                       final tag = text.trim().replaceAll('#', '');
                       _tag = tag.isEmpty ? null : tag;
@@ -59,7 +60,7 @@ class _FeedTabState extends ConsumerState<FeedTab> {
             actions: [
               const NotificationsBell(),
               IconButton(
-                tooltip: _searching ? 'Close search' : 'Search hashtags',
+                tooltip: _searching ? tr('Close search') : tr('Search hashtags'),
                 icon: Icon(_searching ? Icons.close : Icons.search),
                 onPressed: () => setState(() {
                   _searching = !_searching;
@@ -74,20 +75,22 @@ class _FeedTabState extends ConsumerState<FeedTab> {
               HeaderLayout.room,
               if (profile != null && profile.handle == null) const _HandleBanner(),
               FilterTabs(
-                labels: const ['Latest', 'Collected'],
+                labels: [tr('Latest'), tr('Collected')],
                 selected: _segment.index,
                 onSelected: (index) => setState(() => _segment = FeedSegment.values[index]),
               ),
               if (_segment == FeedSegment.latest && _tag == null) const MakersToFollow(),
             ],
             emptyTitle: switch (_segment) {
-              FeedSegment.latest => _tag == null ? 'Nothing shared yet' : 'Nothing with #$_tag',
-              FeedSegment.collected => 'Nothing collected',
+              FeedSegment.latest =>
+                _tag == null ? tr('Nothing shared yet') : tr('Nothing with #{tag}', {'tag': _tag}),
+              FeedSegment.collected => tr('Nothing collected'),
             },
             emptyBody: switch (_segment) {
-              FeedSegment.latest =>
+              FeedSegment.latest => tr(
                 'What people make and share, and when they go live, shows here.',
-              FeedSegment.collected => 'Tap the bookmark on a creation to keep it here.',
+              ),
+              FeedSegment.collected => tr('Tap the bookmark on a creation to keep it here.'),
             },
           ),
         ),
@@ -137,14 +140,11 @@ class _HandleBanner extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Pick your @handle so people know who made what you share.',
+                  tr('Pick your @handle so people know who made what you share.'),
                   style: theme.textTheme.bodyMedium,
                 ),
               ),
-              TextButton(
-                onPressed: () => context.push(Routes.editProfile),
-                child: const Text('Set'),
-              ),
+              TextButton(onPressed: () => context.push(Routes.editProfile), child: Text(tr('Set'))),
             ],
           ),
         ),

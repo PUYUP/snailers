@@ -8,12 +8,13 @@ import '../../ui/brand.dart';
 import '../../ui/snail.dart';
 import '../../ui/washi.dart';
 import 'pro_status.dart';
+import '../../i18n/tr.dart';
 
 /// Where a plan is changed or stopped.
 String storeName(String store) => switch (store) {
   'play_store' => 'Google Play',
-  'app_store' || 'mac_app_store' => 'the App Store',
-  _ => 'the store you bought it from',
+  'app_store' || 'mac_app_store' => tr('the App Store'),
+  _ => tr('the store you bought it from'),
 };
 
 /// The way to snailog PRO, on the account page. Not there while it isn't sold.
@@ -26,8 +27,8 @@ class ProEntry extends ConsumerWidget {
     if (pro == null || !pro.onSale) return const SizedBox.shrink();
     final theme = Theme.of(context);
     final words = pro.member
-        ? 'Thank you for keeping the snail going'
-        : 'More ways to show what you make';
+        ? tr('Thank you for keeping the snail going')
+        : tr('More ways to show what you make');
     return Padding(
       padding: const EdgeInsets.only(top: 24),
       child: TapedPaper(
@@ -38,7 +39,7 @@ class ProEntry extends ConsumerWidget {
         print: PaperPrint.dots,
         tapeAt: const Alignment(-0.8, 0),
         tilt: -0.6,
-        label: 'snailog PRO. $words',
+        label: tr('snailog PRO. {words}', {'words': words}),
         onTap: () => context.push(Routes.pro),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 24, 18, 20),

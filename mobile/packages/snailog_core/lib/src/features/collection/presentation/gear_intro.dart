@@ -7,6 +7,7 @@ import '../../../ui/controls.dart' show StockMeter;
 import '../../../ui/washi.dart';
 import '../../modules/hobbies.dart' show GearExamples;
 import 'labels.dart';
+import '../../../i18n/tr.dart';
 
 /// Where the materials (or the tools) will be, while there are none: what they are, some
 /// examples, how one is used from start to end, and what the other kind is.
@@ -37,7 +38,7 @@ class GearIntro extends StatelessWidget {
     final tools = kind == KindEnum.durable;
     final muted = theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant);
     final steps = [
-      for (final (index, words) in examples.story.indexed)
+      for (final (index, words) in examples.story.map(tr).indexed)
         (words: words, last: index == examples.story.length - 1),
     ];
     return Center(
@@ -61,16 +62,20 @@ class GearIntro extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            tools ? 'You keep using them' : 'They run out as you use them',
+                            tools ? tr('You keep using them') : tr('They run out as you use them'),
                             style: theme.textTheme.titleLarge,
                           ),
                           const SizedBox(height: 6),
                           Text(
                             tools
-                                ? '$title stay with you, page after page. '
-                                      'snailog counts how often you reach for each one.'
-                                : '$title get less with every use. '
-                                      'snailog counts down, so you know what’s left.',
+                                ? tr(
+                                    '{title} stay with you, page after page. snailog counts how often you reach for each one.',
+                                    {'title': title},
+                                  )
+                                : tr(
+                                    '{title} get less with every use. snailog counts down, so you know what’s left.',
+                                    {'title': title},
+                                  ),
                             style: theme.textTheme.bodyMedium,
                           ),
                           const SizedBox(height: 14),
@@ -78,7 +83,7 @@ class GearIntro extends StatelessWidget {
                             spacing: 8,
                             runSpacing: 8,
                             children: [
-                              for (final (index, name) in examples.names.indexed)
+                              for (final (index, name) in examples.names.map(tr).indexed)
                                 Transform.rotate(
                                   angle: index.isEven ? -0.025 : 0.025,
                                   child: Container(
@@ -108,7 +113,7 @@ class GearIntro extends StatelessWidget {
               ),
               const SizedBox(height: 34),
               Text(
-                'For example, ${examples.example}',
+                tr('For example, {example}', {'example': tr(examples.example)}),
                 style: AppTheme.handwriting.copyWith(fontSize: 25, color: colors.onSurface),
               ),
               const SizedBox(height: 12),
@@ -175,12 +180,16 @@ class GearIntro extends StatelessWidget {
               const SizedBox(height: 26),
               FilledButton(
                 onPressed: onAdd,
-                child: Text('Add ${tools ? 'something I use' : 'something I have'}'),
+                child: Text(
+                  tr('Add {x}', {'x': tools ? tr('something I use') : tr('something I have')}),
+                ),
               ),
               const SizedBox(height: 14),
               Text.rich(
                 TextSpan(
-                  text: tools ? 'Does it run out, like stickers? ' : 'Does it last, like a pen? ',
+                  text: tools
+                      ? tr('Does it run out, like stickers? ')
+                      : tr('Does it last, like a pen? '),
                   children: [
                     WidgetSpan(
                       alignment: PlaceholderAlignment.baseline,
@@ -190,7 +199,7 @@ class GearIntro extends StatelessWidget {
                         child: InkWell(
                           onTap: onOther,
                           child: Text(
-                            'See $otherTitle',
+                            tr('See {otherTitle}', {'otherTitle': otherTitle}),
                             style: muted?.copyWith(
                               color: colors.primary,
                               fontWeight: FontWeight.w700,

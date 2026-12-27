@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../ui/brand.dart';
 import '../../../ui/snail.dart';
 import '../../modules/presentation/module_scope.dart';
+import '../../../i18n/tr.dart';
 
 /// Page for auth screens: the snail, title and optional lead text centred, then the form.
 /// No top bar: every page has its own link back.
@@ -119,9 +120,9 @@ class _PasswordFieldState extends State<PasswordField> {
       onFieldSubmitted: widget.onFieldSubmitted,
       validator: widget.validator,
       decoration: InputDecoration(
-        labelText: widget.label,
+        labelText: tr(widget.label),
         suffixIcon: IconButton(
-          tooltip: _obscured ? 'Show password' : 'Hide password',
+          tooltip: _obscured ? tr('Show password') : tr('Hide password'),
           icon: Icon(
             _obscured ? Icons.visibility_outlined : Icons.visibility_off_outlined,
             size: 20,
@@ -271,7 +272,7 @@ class _ResendCodeLinkState extends State<ResendCodeLink> {
 
   /// "45s" under a minute, "2:59" above.
   String _formatRemaining() => _remaining < 60
-      ? '${_remaining}s'
+      ? tr('{n}s', {'n': _remaining})
       : '${_remaining ~/ 60}:${(_remaining % 60).toString().padLeft(2, '0')}';
 
   @override
@@ -279,7 +280,12 @@ class _ResendCodeLinkState extends State<ResendCodeLink> {
     final waiting = _remaining > 0;
     return AuthLink(
       prompt: widget.prompt,
-      action: waiting ? '${widget.action} in ${_formatRemaining()}' : widget.action,
+      action: waiting
+          ? tr('{action} in {formatRemaining}', {
+              'action': widget.action,
+              'formatRemaining': _formatRemaining(),
+            })
+          : widget.action,
       onPressed: waiting || !widget.enabled ? null : _resend,
     );
   }
@@ -307,7 +313,9 @@ class CodeField extends StatelessWidget {
   /// Validator for forms: the code must be complete.
   static String? validateComplete(String? value) =>
       (value ?? '').replaceAll('-', '').length < VerificationCodeFormatter.length
-      ? 'Enter the ${VerificationCodeFormatter.length}-character code from the email'
+      ? tr('Enter the {length}-character code from the email', {
+          'length': VerificationCodeFormatter.length,
+        })
       : null;
 
   @override
@@ -316,7 +324,7 @@ class CodeField extends StatelessWidget {
       controller: controller,
       autofocus: autofocus,
       decoration: InputDecoration(
-        labelText: label,
+        labelText: tr(label),
         hintText: 'XXXX-XXXX',
         floatingLabelBehavior: FloatingLabelBehavior.always,
       ),

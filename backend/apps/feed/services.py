@@ -9,6 +9,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from rest_framework.exceptions import ValidationError
 
 from apps.collection import services as collection
@@ -57,12 +58,12 @@ def stick(user: User, item: Item, kind: str, *, on: bool) -> None:
 @transaction.atomic
 def follow(user: User, target: User) -> None:
     if target.pk == user.pk:
-        raise ValidationError("You can't follow yourself.")
+        raise ValidationError(_("You can't follow yourself."))
     if Block.objects.filter(
         Q(blocker=user, blocked=target) | Q(blocker=target, blocked=user)
     ).exists():
-        raise ValidationError("You can't follow someone you blocked or who blocked you.")
-    _, created = Follow.objects.get_or_create(follower=user, followed=target)
+        raise ValidationError(_("You can't follow someone you blocked or who blocked you."))
+    _follow, created = Follow.objects.get_or_create(follower=user, followed=target)
     if created:
         notifications.notify(target, Notification.Type.FOLLOWED, actor=user)
 
@@ -77,7 +78,7 @@ def unfollow(user: User, target: User) -> None:
 def block(user: User, target: User) -> None:
     """Neither sees the other's creations, and neither follows the other anymore."""
     if target.pk == user.pk:
-        raise ValidationError("You can't block yourself.")
+        raise ValidationError(_("You can't block yourself."))
     Block.objects.get_or_create(blocker=user, blocked=target)
     Follow.objects.filter(
         Q(follower=user, followed=target) | Q(follower=target, followed=user)
@@ -97,11 +98,11 @@ def report(
     the link in the moderators' email."""
     item, person = (target, target.owner) if isinstance(target, Item) else (None, target)
     if person.pk == user.pk:
-        raise ValidationError("You can't report what's yours.")
+        raise ValidationError(_("You can't report what's yours."))
     still_open = Report.objects.filter(item=item, person=person, resolved_at__isnull=True)
     known = still_open.exists()
     subject = item.name if item else person.name or "A collector"
-    made, _ = still_open.update_or_create(
+    made, _created = still_open.update_or_create(
         user=user,
         item=item,
         person=person,
@@ -160,6 +161,6 @@ def suspend(person: User) -> None:
     """They can't sign in, and nobody sees what they shared. Nothing is deleted: tick
     "active" in the admin to let them back."""
     if person.is_staff:
-        raise ValidationError("Someone of the team can't be suspended from here.")
+        raise ValidationError(_("Someone of the team can't be suspended from here."))
     person.is_active = False
     person.save(update_fields=["is_active"])

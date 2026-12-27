@@ -9,6 +9,7 @@ import '../modules/hobbies.dart';
 import 'share_look.dart';
 import 'share_studio.dart';
 import '../../ui/packs/pack.dart';
+import '../../i18n/tr.dart';
 
 typedef SharedPhoto = ({String image, String thumbnail, double aspectRatio});
 
@@ -94,7 +95,7 @@ class _CreationSharePageState extends ConsumerState<CreationSharePage> {
               itemBuilder: (context, index) => Semantics(
                 button: true,
                 selected: index == _photo,
-                label: 'Photo ${index + 1}',
+                label: tr('Photo {x}', {'x': index + 1}),
                 child: GestureDetector(
                   onTap: () => setState(() => _photo = index),
                   child: Container(

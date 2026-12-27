@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
+import '../../i18n/tr.dart';
 
 /// A journal page on a kraft table, drawn. [step] 1 to 4: how far it has got.
 class JournalDrawing extends StatelessWidget {
@@ -25,9 +26,9 @@ class _JournalPainter extends CustomPainter {
 
   final int step;
 
-  static final _words = TextPainter(
+  static TextPainter _written() => TextPainter(
     text: TextSpan(
-      text: 'Botanical spread',
+      text: tr('Botanical spread'),
       style: AppTheme.handwriting.copyWith(fontSize: 15, height: 1, color: AppTheme.ink),
     ),
     textDirection: TextDirection.ltr,
@@ -102,7 +103,8 @@ class _JournalPainter extends CustomPainter {
         canvas
           ..drawLine(const Offset(-41, 7), const Offset(34, 7), line)
           ..drawLine(const Offset(-41, 12), const Offset(18, 12), line);
-        _words.paint(canvas, Offset(-_words.width / 2, -13));
+        final words = _written();
+        words.paint(canvas, Offset(-words.width / 2, -13));
       });
     }
     if (step >= 4) {

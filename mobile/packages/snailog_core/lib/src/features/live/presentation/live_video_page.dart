@@ -19,6 +19,7 @@ import '../../collection/presentation/item_steps.dart' show itemBar;
 import '../../pro/pro_status.dart';
 import '../application/live_providers.dart';
 import 'videos_used_up.dart';
+import '../../../i18n/tr.dart';
 
 /// Fetches the video at a signed address and hands it to the phone's own share sheet:
 /// Instagram, TikTok, WhatsApp, or saving it. A browser that can't share downloads it.
@@ -157,7 +158,7 @@ class _LiveVideoPageState extends ConsumerState<LiveVideoPage> {
       debugPrint('Sharing failed: $error\n$trace');
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text("Couldn't share the video. Try again.")));
+            .showSnackBar(SnackBar(content: Text(tr('Couldn\'t share the video. Try again.'))));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -166,7 +167,7 @@ class _LiveVideoPageState extends ConsumerState<LiveVideoPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: itemBar(context, title: 'Your video'),
+    appBar: itemBar(context, title: tr('Your video')),
     body: DottedPage(
       child: SafeArea(
         top: false,
@@ -225,7 +226,7 @@ class _LiveVideoPageState extends ConsumerState<LiveVideoPage> {
               const SizedBox(height: 10),
               if (_usedUp != null) ...[
                 if (!ref.watch(hasEverythingProvider))
-                  FilledButton(onPressed: _seePro, child: const Text('See snailog PRO')),
+                  FilledButton(onPressed: _seePro, child: Text(tr('See snailog PRO'))),
                 TextButton(
                   onPressed: () => Navigator.of(context).maybePop(),
                   child: const Text('OK'),
@@ -234,14 +235,14 @@ class _LiveVideoPageState extends ConsumerState<LiveVideoPage> {
                 FilledButton.icon(
                   onPressed: () => _ask(first: true),
                   icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('Try again'),
+                  label: Text(tr('Try again')),
                 )
               else
                 FilledButton.icon(
                   key: _button,
                   onPressed: _url == null || _busy ? null : _share,
                   icon: const Icon(Icons.ios_share_rounded),
-                  label: Text(_busy ? 'Getting it ready…' : 'Share'),
+                  label: Text(_busy ? tr('Getting it ready…') : tr('Share')),
                 ),
             ],
           ),
@@ -254,7 +255,7 @@ class _LiveVideoPageState extends ConsumerState<LiveVideoPage> {
     if (_player case final player?) {
       return Semantics(
         button: true,
-        label: 'Play or pause',
+        label: tr('Play or pause'),
         child: GestureDetector(
           onTap: () => player.value.isPlaying ? player.pause() : player.play(),
           child: Stack(
@@ -279,9 +280,12 @@ class _LiveVideoPageState extends ConsumerState<LiveVideoPage> {
       );
     }
     final (title, words) = switch ((_failed, _url)) {
-      (true, _) => ('That didn’t work', 'The video couldn’t be made just now.'),
-      (_, _?) => ('It’s ready!', 'Share it, or save it to your phone.'),
-      _ => ('Gluing it together…', 'Your photos become a short video. It takes about a minute.'),
+      (true, _) => (tr('That didn’t work'), tr('The video couldn’t be made just now.')),
+      (_, _?) => (tr('It’s ready!'), tr('Share it, or save it to your phone.')),
+      _ => (
+        tr('Gluing it together…'),
+        tr('Your photos become a short video. It takes about a minute.'),
+      ),
     };
     return Center(
       child: SingleChildScrollView(

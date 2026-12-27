@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
+import '../../i18n/tr.dart';
+
 /// The hobby an app is for. Each hobby ships as its own app (snailog journal, snailog
 /// catch, ...) built on this core; the app says which with [hobbyProvider]. The server
 /// learns it from the X-Snailog-App header, and every list is narrowed to [module].
@@ -10,13 +12,13 @@ class Hobby {
   const Hobby({
     required this.module,
     required this.appName,
-    required this.label,
+    required this._label,
     required this.icon,
     required this.tile,
     required this.ink,
     this.shell = amberShell,
-    this.materialsLabel = 'Materials',
-    this.toolsLabel = 'Tools',
+    this._materialsLabel = 'Materials',
+    this._toolsLabel = 'Tools',
     this.materialExamples = _journalMaterials,
     this.toolExamples = _journalTools,
   });
@@ -27,7 +29,8 @@ class Hobby {
   final String appName;
 
   /// The hobby itself: "Journaling".
-  final String label;
+  final String _label;
+  String get label => tr(_label);
   final IconData icon;
 
   /// The hobby's colours: a light tile and the ink drawn on it (light and dark alike).
@@ -38,8 +41,10 @@ class Hobby {
   final ShellColors shell;
 
   /// What this hobby calls what it uses up, and what it uses again and again.
-  final String materialsLabel;
-  final String toolsLabel;
+  final String _materialsLabel;
+  String get materialsLabel => tr(_materialsLabel);
+  final String _toolsLabel;
+  String get toolsLabel => tr(_toolsLabel);
 
   /// Shown while someone has none yet, to say what they are.
   final GearExamples materialExamples;

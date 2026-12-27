@@ -49,6 +49,7 @@ class SharedLinks {
   static const _outside = {
     '',
     Routes.splash,
+    Routes.welcome,
     Routes.signIn,
     Routes.signUp,
     Routes.verifyEmail,

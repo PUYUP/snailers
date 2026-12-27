@@ -12,6 +12,7 @@ import 'collection_widgets.dart';
 import '../../stats/stats_words.dart' show spentTime;
 import 'labels.dart';
 import '../../../ui/packs/pack.dart';
+import '../../../i18n/tr.dart';
 
 /// What a moment in an item's history is about.
 enum HistoryKind {
@@ -20,9 +21,10 @@ enum HistoryKind {
   photos('Photos', Icons.photo_camera_outlined, AppTheme.lilac),
   edits('Edits', Icons.edit_outlined, AppTheme.rose);
 
-  const HistoryKind(this.label, this.icon, this.color);
+  const HistoryKind(this._label, this.icon, this.color);
 
-  final String label;
+  final String _label;
+  String get label => tr(_label);
   final IconData icon;
   final Color color;
 
@@ -273,7 +275,7 @@ class _Beginning extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _Line(describeEvent(event), time: time),
-            const _Note('where it all began'),
+            _Note(tr('where it all began')),
           ],
         ),
       ),
@@ -327,7 +329,7 @@ class _TillState extends State<_Till> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Line(place.isEmpty ? 'Bought' : place, time: widget.time),
+          _Line(place.isEmpty ? tr('Bought') : place, time: widget.time),
           const SizedBox(height: 10),
           const DashedRule(),
           const SizedBox(height: 10),
@@ -337,7 +339,7 @@ class _TillState extends State<_Till> {
                 child: Text(
                   [
                     if (widget.counted) amount,
-                    if (price != null && units > 1) '${money(price)} each',
+                    if (price != null && units > 1) tr('{money} each', {'money': money(price)}),
                   ].join(' · '),
                   style: _quiet(context),
                 ),
@@ -406,10 +408,10 @@ class _Use {
 
   String get what {
     final verb = takenBack
-        ? 'Taken back'
+        ? tr('Taken back')
         : inCreation
-        ? 'Used'
-        : 'Added';
+        ? tr('Used')
+        : tr('Added');
     final quantity = _payload['quantity'];
     if (quantity == null) return verb;
     final part = '${_payload['part'] ?? ''}';
@@ -482,8 +484,14 @@ class _UsesState extends State<_Uses> {
     final uses = widget.uses;
     final things = {for (final use in uses) use.id ?? use.event.id: use}.values.toList();
     final what = uses.first.inCreation
-        ? 'Used in ${things.length} ${things.length == 1 ? 'creation' : 'creations'}'
-        : 'Added ${things.length} ${things.length == 1 ? 'material' : 'materials'}';
+        ? tr('Used in {length} {x}', {
+            'length': things.length,
+            'x': things.length == 1 ? tr('creation') : tr('creations'),
+          })
+        : tr('Added {length} {x}', {
+            'length': things.length,
+            'x': things.length == 1 ? tr('material') : tr('materials'),
+          });
     return _Paper(
       padding: EdgeInsets.zero,
       child: Column(
@@ -592,7 +600,9 @@ class _Prints extends StatelessWidget {
     final caption = photos.length == 1 ? photos.first.caption : '';
     return Semantics(
       button: true,
-      label: photos.length == 1 ? 'Photo added, $time' : '${photos.length} photos added, $time',
+      label: photos.length == 1
+          ? tr('Photo added, {time}', {'time': time})
+          : tr('{length} photos added, {time}', {'length': photos.length, 'time': time}),
       excludeSemantics: true,
       onTap: () => _look(context),
       child: GestureDetector(
@@ -759,7 +769,7 @@ class _TableState extends State<_Table> {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Close',
+                    tooltip: tr('Close'),
                     color: AppTheme.ink,
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.close_rounded),
@@ -815,7 +825,7 @@ class _Counted extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Line(payload['reason'] == 'lost' ? 'Lost' : 'Stock corrected', time: time),
+                _Line(payload['reason'] == 'lost' ? tr('Lost') : tr('Stock corrected'), time: time),
                 if (part.isNotEmpty) Text(part, style: _quiet(context)),
                 if (note.isNotEmpty) _Note(note),
               ],
@@ -842,19 +852,19 @@ class _ChangedState extends State<_Changed> {
   bool _open = false;
 
   static String _name(String field) => switch (field) {
-    'name' => 'Name',
-    'description' => 'Notes',
-    'tags' => 'Hashtags',
-    'unit' => 'Unit',
-    'status' => 'Status',
-    'visibility' => 'Who can see it',
-    'shared_acquisition_fields' => 'Shared purchase details',
-    'unit_price' => 'Price each',
-    'minutes_spent' => 'Time taken',
-    'pack' => 'Washi',
-    'acquired_on' => 'Date',
-    'place' => 'Shop',
-    'place_url' => 'Shop link',
+    'name' => tr('Name'),
+    'description' => tr('Notes'),
+    'tags' => tr('Hashtags'),
+    'unit' => tr('Unit'),
+    'status' => tr('Status'),
+    'visibility' => tr('Who can see it'),
+    'shared_acquisition_fields' => tr('Shared purchase details'),
+    'unit_price' => tr('Price each'),
+    'minutes_spent' => tr('Time taken'),
+    'pack' => tr('Washi'),
+    'acquired_on' => tr('Date'),
+    'place' => tr('Shop'),
+    'place_url' => tr('Shop link'),
     _ => '${field[0].toUpperCase()}${field.substring(1)}'.replaceAll('_', ' '),
   };
 
@@ -874,23 +884,23 @@ class _ChangedState extends State<_Changed> {
     final num minutes when field == 'minutes_spent' =>
       minutes == 0 ? '' : spentTime(minutes.toInt()),
     _ when field == 'unit_price' => formatPrice('$value', ''),
-    true => 'Yes',
-    false => 'No',
+    true => tr('Yes'),
+    false => tr('No'),
     _ => '$value',
   };
 
   /// Yes-or-no changes say it all in a stamp.
   static (String, Color)? _stamp(String field, Object? now) => switch ((field, now)) {
-    ('published', true) => ('Published', const Color(0xFF2F6B3A)),
-    ('visibility', 'public') => ('Public', const Color(0xFF2F6B3A)),
-    ('visibility', 'unlisted') => ('Link only', const Color(0xFF5B43A8)),
-    ('visibility', 'private') => ('Private', const Color(0xFFA33A2C)),
-    ('archived', true) => ('Archived', const Color(0xFF6A5F56)),
-    ('archived', false) => ('Out of the archive', const Color(0xFF6A5F56)),
-    ('buy_again', true) => ('On the wishlist', const Color(0xFF7A4A08)),
-    ('buy_again', false) => ('Off the wishlist', const Color(0xFF6A5F56)),
-    ('sensitive', true) => ('Sensitive', const Color(0xFFA33A2C)),
-    ('sensitive', false) => ('Not sensitive', const Color(0xFF6A5F56)),
+    ('published', true) => (tr('Published'), const Color(0xFF2F6B3A)),
+    ('visibility', 'public') => (tr('Public'), const Color(0xFF2F6B3A)),
+    ('visibility', 'unlisted') => (tr('Link only'), const Color(0xFF5B43A8)),
+    ('visibility', 'private') => (tr('Private'), const Color(0xFFA33A2C)),
+    ('archived', true) => (tr('Archived'), const Color(0xFF6A5F56)),
+    ('archived', false) => (tr('Out of the archive'), const Color(0xFF6A5F56)),
+    ('buy_again', true) => (tr('On the wishlist'), const Color(0xFF7A4A08)),
+    ('buy_again', false) => (tr('Off the wishlist'), const Color(0xFF6A5F56)),
+    ('sensitive', true) => (tr('Sensitive'), const Color(0xFFA33A2C)),
+    ('sensitive', false) => (tr('Not sensitive'), const Color(0xFF6A5F56)),
     _ => null,
   };
 
@@ -917,7 +927,7 @@ class _ChangedState extends State<_Changed> {
             children: [
               Expanded(
                 child: stamps.isEmpty
-                    ? Text(rows.isEmpty ? 'Changed' : rows.first.$1, style: _strong(context))
+                    ? Text(rows.isEmpty ? tr('Changed') : rows.first.$1, style: _strong(context))
                     : Wrap(
                         spacing: 10,
                         runSpacing: 8,
@@ -941,7 +951,7 @@ class _ChangedState extends State<_Changed> {
                 child: Text(name, style: _strong(context)),
               ),
             if (old.isNotEmpty) _side(context, old, before: true),
-            _side(context, now.isEmpty ? 'Nothing' : now, before: false),
+            _side(context, now.isEmpty ? tr('Nothing') : now, before: false),
           ],
           if (long)
             Align(
@@ -963,7 +973,7 @@ class _ChangedState extends State<_Changed> {
           Icon(
             before ? Icons.remove_rounded : Icons.add_rounded,
             size: 18,
-            semanticLabel: before ? 'Before' : 'After',
+            semanticLabel: before ? tr('Before') : tr('After'),
             color: before ? colors.onSurfaceVariant : colors.primary,
           ),
           const SizedBox(width: 8),

@@ -18,6 +18,7 @@ import '../pro/pro_status.dart';
 import '../collection/presentation/item_steps.dart' show itemBar;
 import 'share_look.dart';
 import '../../ui/packs/pack.dart';
+import '../../i18n/tr.dart';
 
 typedef SharePicture = Future<void> Function(Uint8List png, Rect? from);
 
@@ -89,7 +90,7 @@ class _ShareStudioState extends ConsumerState<ShareStudio> {
       debugPrint('Sharing failed: $error\n$trace');
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text("Couldn't share the picture. Try again.")));
+            .showSnackBar(SnackBar(content: Text(tr('Couldn\'t share the picture. Try again.'))));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -100,7 +101,7 @@ class _ShareStudioState extends ConsumerState<ShareStudio> {
   Widget build(BuildContext context) {
     final locked = ref.watch(shareLookProvider).pro && !ref.watch(hasEverythingProvider);
     return Scaffold(
-      appBar: itemBar(context, title: 'Share'),
+      appBar: itemBar(context, title: tr('Share')),
       body: StudioLayout(
         roomy: widget.roomy,
         preview: Padding(
@@ -132,18 +133,18 @@ class _ShareStudioState extends ConsumerState<ShareStudio> {
               if (locked) ...[
                 FilledButton(
                   onPressed: () => context.push(Routes.pro),
-                  child: const Text('Share it with PRO'),
+                  child: Text(tr('Share it with PRO')),
                 ),
                 TextButton(
                   onPressed: () => ref.read(shareLookProvider.notifier).choose(ShareLook.washi),
-                  child: const Text('Use Washi instead'),
+                  child: Text(tr('Use Washi instead')),
                 ),
               ] else
                 FilledButton.icon(
                   key: _button,
                   onPressed: _busy ? null : _share,
                   icon: const Icon(Icons.ios_share_rounded),
-                  label: Text(_busy ? 'Making the picture…' : 'Share'),
+                  label: Text(_busy ? tr('Making the picture…') : tr('Share')),
                 ),
             ],
           ),
@@ -294,7 +295,7 @@ class PaperAndShape extends ConsumerWidget {
                 Semantics(
                   button: true,
                   selected: index == paper,
-                  label: 'Paper ${index + 1}',
+                  label: tr('Paper {x}', {'x': index + 1}),
                   child: InkResponse(
                     onTap: () => onPaper(index),
                     radius: 24,

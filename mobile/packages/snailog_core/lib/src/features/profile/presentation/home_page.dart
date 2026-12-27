@@ -17,6 +17,7 @@ import '../../../routing/router.dart';
 import '../../../ui/legal.dart';
 import '../../../ui/responsive.dart';
 import 'appearance.dart';
+import '../../../i18n/tr.dart';
 
 /// The signed-in user, from the generated client (`GET /api/v1/users/me/`).
 final meProvider = FutureProvider.autoDispose<User>(
@@ -32,10 +33,10 @@ class HomePage extends ConsumerWidget {
     final me = ref.watch(meProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Account'),
+        title: Text(tr('Account')),
         actions: [
           IconButton(
-            tooltip: 'Sign out',
+            tooltip: tr('Sign out'),
             icon: const Icon(Icons.logout),
             onPressed: ref.read(authControllerProvider.notifier).signOut,
           ),
@@ -57,7 +58,7 @@ class HomePage extends ConsumerWidget {
               AsyncError(:final error) => Text(
                 error is DioException
                     ? describeNetworkError(error)
-                    : 'Could not load your profile.',
+                    : tr('Could not load your profile.'),
               ),
               _ => const Center(child: CircularProgressIndicator()),
             },
@@ -68,24 +69,24 @@ class HomePage extends ConsumerWidget {
             OutlinedButton.icon(
               onPressed: () => context.push(Routes.notificationSettings),
               icon: const Icon(Icons.notifications_none_rounded, size: 22),
-              label: const Text('Notification settings'),
+              label: Text(tr('Notification settings')),
             ),
             const SizedBox(height: 10),
             OutlinedButton.icon(
               onPressed: () => context.push(Routes.safety),
               icon: const Icon(Icons.shield_outlined, size: 22),
-              label: const Text('Blocked and reported'),
+              label: Text(tr('Blocked and reported')),
             ),
             const SizedBox(height: 20),
             Wrap(
               alignment: WrapAlignment.spaceBetween,
               children: [
-                const TextButton(onPressed: openTerms, child: Text('Community rules')),
-                const TextButton(onPressed: openPrivacy, child: Text('Privacy')),
+                TextButton(onPressed: openTerms, child: Text(tr('Community rules'))),
+                TextButton(onPressed: openPrivacy, child: Text(tr('Privacy'))),
                 TextButton(
                   style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
                   onPressed: () => _deleteAccount(context, ref),
-                  child: const Text('Delete account'),
+                  child: Text(tr('Delete account')),
                 ),
               ],
             ),
@@ -128,12 +129,12 @@ class _ProfileCard extends StatelessWidget {
                       Text(name, style: theme.textTheme.titleLarge),
                       if (profile case final profile?)
                         Text(
-                          profile.handle == null ? 'No handle yet' : '@${profile.handle}',
+                          profile.handle == null ? tr('No handle yet') : '@${profile.handle}',
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
-                      Text('On snailog since $joined', style: muted),
+                      Text(tr('On snailog since {joined}', {'joined': joined}), style: muted),
                     ],
                   ),
                 ),
@@ -146,13 +147,13 @@ class _ProfileCard extends StatelessWidget {
             const SizedBox(height: 20),
             OutlinedButton(
               onPressed: () => context.push(Routes.editProfile),
-              child: const Text('Edit profile'),
+              child: Text(tr('Edit profile')),
             ),
             if (profile?.handle case final handle?) ...[
               const SizedBox(height: 10),
               OutlinedButton(
                 onPressed: () => context.push(Routes.author(handle)),
-                child: const Text('See my page'),
+                child: Text(tr('See my page')),
               ),
             ],
             if (profile != null) ...[
@@ -160,7 +161,7 @@ class _ProfileCard extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: () => SharePageSheet.show(context),
                 icon: const Icon(Icons.ios_share_rounded, size: 20),
-                label: const Text('Share my profile'),
+                label: Text(tr('Share my profile')),
               ),
             ],
           ],
@@ -229,20 +230,23 @@ class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog> {
   Widget build(BuildContext context) {
     final error = Theme.of(context).colorScheme.error;
     return AlertDialog(
-      title: const Text('Delete your account?'),
+      title: Text(tr('Delete your account?')),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
-            'Your whole collection, its history and photos are erased for good. '
-            'This can’t be undone.',
+          Text(
+            tr(
+              'Your whole collection, its history and photos are erased for good. This can’t be undone.',
+            ),
           ),
           if (ref.watch(proProvider) case final pro? when pro.renews && pro.store.isNotEmpty) ...[
             const SizedBox(height: 12),
             Text(
-              'Your snailog PRO isn’t stopped by this: you pay for it until you stop it '
-              'in ${storeName(pro.store)}.',
+              tr(
+                'Your snailog PRO isn’t stopped by this: you pay for it until you stop it in {storeName}.',
+                {'storeName': storeName(pro.store)},
+              ),
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ],
@@ -251,14 +255,14 @@ class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog> {
             PasswordField(
               key: const Key('delete-password'),
               controller: _proof,
-              label: 'Password',
+              label: tr('Password'),
               onFieldSubmitted: (_) => _delete(),
             )
           else
             TextField(
               key: const Key('delete-email'),
               controller: _proof,
-              decoration: const InputDecoration(labelText: 'Type your email address'),
+              decoration: InputDecoration(labelText: tr('Type your email address')),
               keyboardType: TextInputType.emailAddress,
               autocorrect: false,
               onSubmitted: (_) => _delete(),
@@ -272,12 +276,12 @@ class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog> {
       actions: [
         TextButton(
           onPressed: _busy ? null : () => Navigator.pop(context, false),
-          child: const Text('Cancel'),
+          child: Text(tr('Cancel')),
         ),
         TextButton(
           style: TextButton.styleFrom(foregroundColor: error),
           onPressed: _busy ? null : _delete,
-          child: Text(_busy ? 'Deleting…' : 'Delete'),
+          child: Text(_busy ? tr('Deleting…') : tr('Delete')),
         ),
       ],
     );

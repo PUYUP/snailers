@@ -14,14 +14,15 @@ import '../application/feed_providers.dart';
 import '../../safety/report_sheet.dart';
 import 'used_item.dart';
 import '../../../ui/packs/pack.dart';
+import '../../../i18n/tr.dart';
 
 /// "now", "5m", "3h", "2d", then the date.
 String timeAgo(BuildContext context, DateTime at) {
   final age = DateTime.now().difference(at);
-  if (age.inMinutes < 1) return 'now';
-  if (age.inHours < 1) return '${age.inMinutes}m';
-  if (age.inDays < 1) return '${age.inHours}h';
-  if (age.inDays < 7) return '${age.inDays}d';
+  if (age.inMinutes < 1) return tr('now');
+  if (age.inHours < 1) return tr('{n}m', {'n': age.inMinutes});
+  if (age.inDays < 1) return tr('{n}h', {'n': age.inHours});
+  if (age.inDays < 7) return tr('{n}d', {'n': age.inDays});
   return MaterialLocalizations.of(context).formatMediumDate(at.toLocal());
 }
 
@@ -273,7 +274,7 @@ class _ReactionBarState extends ConsumerState<ReactionBar> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Stick one on',
+                tr('Stick one on'),
                 style: AppTheme.handwriting.copyWith(
                   fontSize: 28,
                   color: Theme.of(context).colorScheme.onSurface,
@@ -308,10 +309,10 @@ class _ReactionBarState extends ConsumerState<ReactionBar> {
     const step = MiniSticker.size - 8;
     return Semantics(
       button: true,
-      label: total == 0 ? 'Stickers' : 'Stickers, $total',
+      label: total == 0 ? tr('Stickers') : tr('Stickers, {total}', {'total': total}),
       excludeSemantics: true,
       child: Tooltip(
-        message: 'Stickers',
+        message: tr('Stickers'),
         child: TextButton(
           onPressed: () => _stickers(counts, mine),
           style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 6)),
@@ -361,13 +362,13 @@ class _ReactionBarState extends ConsumerState<ReactionBar> {
   Widget build(BuildContext context) => Row(
     children: [
       _Reaction(
-        tooltip: _reactions.liked ? 'Unlike' : 'Like',
+        tooltip: _reactions.liked ? tr('Unlike') : tr('Like'),
         icon: _reactions.liked ? Icons.favorite : Icons.favorite_border,
         count: _reactions.likeCount,
         onPressed: () => _react((a) => a.like(_item, on: !_reactions.liked)),
       ),
       _Reaction(
-        tooltip: _reactions.collected ? 'Remove from collected' : 'Collect',
+        tooltip: _reactions.collected ? tr('Remove from collected') : tr('Collect'),
         icon: _reactions.collected ? Icons.bookmark : Icons.bookmark_border,
         count: _reactions.collectCount,
         onPressed: () => _react((a) => a.collect(_item, on: !_reactions.collected)),
@@ -381,13 +382,13 @@ class _ReactionBarState extends ConsumerState<ReactionBar> {
       ),
       if (_item.shareUrl case final url?)
         IconButton(
-          tooltip: 'Copy link',
+          tooltip: tr('Copy link'),
           icon: const Icon(Icons.link, size: 20),
           onPressed: () async {
             await Clipboard.setData(ClipboardData(text: url));
             if (context.mounted) {
               ScaffoldMessenger.of(context)
-                  .showSnackBar(const SnackBar(content: Text('Link copied')));
+                  .showSnackBar(SnackBar(content: Text(tr('Link copied'))));
             }
           },
         ),
@@ -475,7 +476,7 @@ class _PhotosState extends State<_Photos> {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               ),
               icon: const Icon(Icons.visibility_off_outlined, size: 18),
-              label: const Text('Sensitive · Tap to view'),
+              label: Text(tr('Sensitive · Tap to view')),
             ),
           ),
         ],
@@ -521,10 +522,14 @@ class _MadeWith extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (materials.isEmpty && item.hiddenMaterials == 0)
-          Text('No materials listed', style: muted),
+          Text(tr('No materials listed'), style: muted),
         for (final material in shown) _MaterialPrint(material: material),
-        if (more > 0) Text('+$more more', style: muted),
-        if (item.hiddenMaterials > 0) Text('+${item.hiddenMaterials} private', style: muted),
+        if (more > 0) Text(tr('+{more} more', {'more': more}), style: muted),
+        if (item.hiddenMaterials > 0)
+          Text(
+            tr('+{hiddenMaterials} private', {'hiddenMaterials': item.hiddenMaterials}),
+            style: muted,
+          ),
       ],
     );
   }

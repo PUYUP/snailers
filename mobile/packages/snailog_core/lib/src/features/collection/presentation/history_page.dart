@@ -13,6 +13,7 @@ import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
 import 'history_pieces.dart';
 import 'item_steps.dart';
+import '../../../i18n/tr.dart';
 
 /// Everything that happened to an item: a trail from now back to its first day, with a
 /// piece of paper for every moment. The snail walks along while the page scrolls, and
@@ -129,7 +130,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
     final item = ref.watch(itemProvider(widget.itemId)).value;
     WidgetsBinding.instance.addPostFrameCallback((_) => _follow());
     return Scaffold(
-      appBar: itemBar(context, title: 'History'),
+      appBar: itemBar(context, title: tr('History')),
       body: DottedPage(
         child: RefreshIndicator(
           onRefresh: () => ref.refresh(historyProvider(widget.itemId).future),
@@ -259,14 +260,14 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
                           dimension: 20,
                           child: CircularProgressIndicator(strokeWidth: 1.6),
                         )
-                      : TextButton(onPressed: _more, child: const Text('Show older')),
+                      : TextButton(onPressed: _more, child: Text(tr('Show older'))),
                 ),
               )
             else
               Padding(
                 padding: const EdgeInsets.fromLTRB(68, 4, 20, 0),
                 child: Text(
-                  'Nothing on this trail can be changed or erased.',
+                  tr('Nothing on this trail can be changed or erased.'),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -339,8 +340,8 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
       now.day,
     ).difference(DateTime.utc(at.year, at.month, at.day)).inDays;
     return switch (days) {
-      0 => 'Today',
-      1 => 'Yesterday',
+      0 => tr('Today'),
+      1 => tr('Yesterday'),
       _ when at.year == now.year => words.formatMediumDate(at),
       _ => words.formatShortDate(at),
     };
@@ -414,7 +415,7 @@ class _Head extends StatelessWidget {
                 child: _Only(
                   icon: Icons.auto_awesome_outlined,
                   color: AppTheme.sand,
-                  label: 'All',
+                  label: tr('All'),
                   count: '$all${more ? '+' : ''}',
                   on: only == null,
                   onTap: () => onOnly(null),
@@ -427,7 +428,7 @@ class _Head extends StatelessWidget {
                     icon: kind.icon,
                     color: kind.color,
                     label: kind == HistoryKind.uses && item?.kind == KindEnum.creation
-                        ? 'Materials'
+                        ? tr('Materials')
                         : kind.label,
                     count: '${counts[kind] ?? 0}${more ? '+' : ''}',
                     on: only == kind,
@@ -657,7 +658,7 @@ class _DragHint extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('drag me', style: AppTheme.handwriting.copyWith(fontSize: 21, color: color)),
+            Text(tr('drag me'), style: AppTheme.handwriting.copyWith(fontSize: 21, color: color)),
             Icon(Icons.arrow_downward_rounded, size: 18, color: color),
           ],
         ),

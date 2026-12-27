@@ -11,6 +11,7 @@ import django_filters
 from django.contrib.contenttypes.models import ContentType
 from django.db.models import Count, Q, QuerySet
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
@@ -237,12 +238,18 @@ class ItemViewSet(
         """Material/part ids -> the owner's objects (400, not 404: it's one field of many)."""
         material = Item.objects.filter(pk=entry["material"], owner=_me(self.request)).first()
         if material is None:
-            raise ValidationError({"materials": ["One of the materials doesn't exist."]})
+            raise ValidationError({"materials": [_("One of the materials doesn't exist.")]})
         part = None
         if part_id := entry.get("part"):
             part = ItemPart.objects.filter(pk=part_id, item=material).first()
             if part is None:
-                raise ValidationError({"materials": [f"{material}: that design doesn't exist."]})
+                raise ValidationError(
+                    {
+                        "materials": [
+                            _("%(material)s: that design doesn't exist.") % {"material": material}
+                        ]
+                    }
+                )
         return {**entry, "material": material, "part": part}
 
     def partial_update(self, request: Request, *args: Any, **kwargs: Any) -> Response:

@@ -1,0 +1,103 @@
+"""The app's language in what the server says: errors, the inbox, pushes and emails."""
+
+import ast
+import json
+import re
+from pathlib import Path
+from unittest import mock
+
+import pytest
+from django.conf import settings
+from django.core import mail
+from django.utils import translation
+
+from tests.test_notifications import (  # noqa: F401
+    FEED,
+    NOTIFICATIONS,
+    ana,
+    budi,
+    call,
+    creation,
+    fcm,
+)
+
+ID = {"Accept-Language": "id"}
+
+
+def test_everything_said_to_the_app_is_there_in_indonesian():
+    said: set[str] = set()
+    for file in Path(settings.BASE_DIR, "apps").rglob("*.py"):
+        for node in ast.walk(ast.parse(file.read_text())):
+            if (
+                isinstance(node, ast.Call)
+                and getattr(node.func, "id", "") == "_"
+                and isinstance(node.args[0], ast.Constant)
+            ):
+                said.add(str(node.args[0].value))
+    for file in Path(settings.BASE_DIR, "templates/account/email").iterdir():
+        text = file.read_text()
+        said.update(re.findall(r'{% translate "(.*?)" %}', text))
+        for block in re.findall(r"{% blocktranslate %}(.*?){% endblocktranslate %}", text, re.S):
+            said.add(re.sub(r"{{ (\w+) }}", r"%(\1)s", block))
+    assert len(said) > 100
+    with translation.override("id"):
+        assert not [text for text in said if translation.gettext(text) == text]
+
+
+@pytest.mark.django_db
+def test_errors_and_the_inbox_are_in_the_language_of_the_app(ana, budi):  # noqa: F811
+    page = creation(ana, "Tuesday page")
+    call(budi, "post", f"{FEED}/{page['id']}/like/")
+    inbox = f"{NOTIFICATIONS}/"
+    assert "Budi liked" in ana.get(inbox).json()["results"][0]["text"]
+    assert "Budi menyukai “Tuesday page”" in ana.get(inbox, headers=ID).json()["results"][0]["text"]
+    # What we don't speak is English; and so is the web, whatever the browser prefers.
+    french = ana.get(inbox, headers={"Accept-Language": "fr"})
+    assert "Budi liked" in french.json()["results"][0]["text"]
+    assert "Privacy" in ana.get("/privacy/", headers=ID).content.decode()
+
+
+@pytest.mark.django_db
+def test_each_phone_is_pushed_in_its_own_language(
+    ana,  # noqa: F811
+    budi,  # noqa: F811
+    fcm,  # noqa: F811
+    django_capture_on_commit_callbacks,
+):
+    devices = f"{NOTIFICATIONS}/devices/"
+    ana.post(devices, {"token": "old", "platform": "android"})
+    ana.post(devices, {"token": "new", "platform": "android"}, headers=ID)
+    page = creation(ana, "Tuesday page")
+    sent: dict[str, str] = {}
+
+    def fake_post(url: str, data: bytes, headers: dict[str, str]) -> dict[str, object]:
+        if "oauth2" in url:
+            return {"access_token": "tok", "expires_in": 3600}
+        message = json.loads(data)["message"]
+        sent[message["token"]] = message["notification"]["body"]
+        return {}
+
+    with (
+        mock.patch("apps.notifications.push._post", side_effect=fake_post),
+        django_capture_on_commit_callbacks(execute=True),
+    ):
+        call(budi, "post", f"{FEED}/{page['id']}/like/")
+    assert sent == {
+        "old": "Budi liked “Tuesday page”",
+        "new": "Budi menyukai “Tuesday page”",
+    }
+
+
+@pytest.mark.django_db
+def test_the_code_to_sign_up_comes_in_the_language_of_the_app(api_client):
+    api_client.post(
+        "/_allauth/app/v1/auth/signup",
+        {"email": "a@example.com", "password": "Sn4il-stamp-pw!"},
+        headers=ID,
+    )
+    [sent] = mail.outbox
+    assert "Kode pendaftaranmu" in sent.subject
+    assert "Selamat datang di snailog!" in sent.body
+    [(html, _kind)] = sent.alternatives  # type: ignore[attr-defined]
+    assert '<html lang="id">' in html
+    assert "Ketik kode ini di app" in html

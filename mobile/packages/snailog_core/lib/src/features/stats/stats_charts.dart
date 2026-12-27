@@ -7,6 +7,7 @@ import 'package:snailog_api/api_v1.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/palette.dart';
 import 'stats_words.dart';
+import '../../i18n/tr.dart';
 
 /// Columns that grow from the baseline; the one under the finger tells its value above.
 class ColumnChart extends StatefulWidget {
@@ -92,7 +93,7 @@ class _ColumnChartState extends State<ColumnChart> {
               if (widget.badges == null)
                 Text(
                   _picked == null && most > 0
-                      ? '${widget.names[shown]}, the most'
+                      ? tr('{x}, the most', {'x': widget.names[shown]})
                       : widget.names[shown],
                   style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
                 ),
@@ -349,12 +350,12 @@ class _StampCalendarState extends State<StampCalendar> {
           children: [
             Text(
               picked == null
-                  ? 'Tap a day'
+                  ? tr('Tap a day')
                   : '${words.formatMediumDate(picked)}: '
                         '${switch (on(picked)) {
-                          0 => 'a day off',
-                          1 => '1 thing done',
-                          final count => '$count things done',
+                          0 => tr('a day off'),
+                          1 => tr('1 thing done'),
+                          final count => tr('{count} things done', {'count': count}),
                         }}',
               style: AppTheme.handwriting.copyWith(fontSize: 21, color: colors.onSurface),
             ),
@@ -363,7 +364,7 @@ class _StampCalendarState extends State<StampCalendar> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('less ', style: theme.textTheme.labelSmall),
+                  Text(tr('less '), style: theme.textTheme.labelSmall),
                   for (final color in steps)
                     Container(
                       width: 12,
@@ -374,7 +375,7 @@ class _StampCalendarState extends State<StampCalendar> {
                         borderRadius: BorderRadius.circular(3.5),
                       ),
                     ),
-                  Text('  more', style: theme.textTheme.labelSmall),
+                  Text(tr('  more'), style: theme.textTheme.labelSmall),
                 ],
               ),
             ),
@@ -479,7 +480,12 @@ class _ClockPainter extends CustomPainter {
       ticks: [for (final day in days) month(day)],
     ),
     BucketEnumKnown(value: BucketEnumValue.week) => (
-      names: [for (final day in days) 'Week of ${words.formatShortMonthDay(day)}'],
+      names: [
+        for (final day in days)
+          tr('Week of {formatShortMonthDay}', {
+            'formatShortMonthDay': words.formatShortMonthDay(day),
+          }),
+      ],
       ticks: [for (final day in days) '${day.day}/${day.month}'],
     ),
     _ => (

@@ -23,6 +23,7 @@ import 'stats_providers.dart';
 import 'stats_share_page.dart';
 import 'stats_words.dart';
 import 'year_page.dart';
+import '../../i18n/tr.dart';
 
 /// What the hobby adds up to: the time, the money, the creations and the favourites, of all
 /// time or of any days they pick, and a picture of it to share.
@@ -55,7 +56,7 @@ class _StatsPageState extends ConsumerState<StatsPage> {
       firstDate: DateTime(1970),
       lastDate: DateTime(now.year, now.month, now.day),
       initialDateRange: start == null || end == null ? null : DateTimeRange(start: start, end: end),
-      helpText: 'Which days?',
+      helpText: tr('Which days?'),
     );
     if (picked == null || !mounted) return;
     setState(() => _range = (preset: StatsPreset.custom, start: picked.start, end: picked.end));
@@ -76,10 +77,14 @@ class _StatsPageState extends ConsumerState<StatsPage> {
     return Scaffold(
       appBar: itemBar(
         context,
-        title: 'My stats',
+        title: tr('My stats'),
         actions: [
           if (last != null && !_empty(last.$2))
-            (tip: 'Share', icon: Icons.ios_share_rounded, onTap: () => _share(last.$1, last.$2)),
+            (
+              tip: tr('Share'),
+              icon: Icons.ios_share_rounded,
+              onTap: () => _share(last.$1, last.$2),
+            ),
         ],
       ),
       body: Column(
@@ -96,11 +101,11 @@ class _StatsPageState extends ConsumerState<StatsPage> {
             child: failed
                 ? SingleChildScrollView(
                     child: QuietMessage(
-                      title: "Couldn't load your stats",
+                      title: tr('Couldn\'t load your stats'),
                       body: describeApiError(read.error!),
                       action: OutlinedButton(
                         onPressed: () => ref.invalidate(statsProvider(_range)),
-                        child: const Text('Try again'),
+                        child: Text(tr('Try again')),
                       ),
                     ),
                   )
@@ -155,7 +160,7 @@ class _RangeBar extends StatelessWidget {
             child: Semantics(
               button: true,
               selected: preset == chosen,
-              label: preset == StatsPreset.custom ? 'Pick the days' : preset.label,
+              label: preset == StatsPreset.custom ? tr('Pick the days') : preset.label,
               excludeSemantics: true,
               onTap: () => onChosen(preset),
               child: AnimatedContainer(
@@ -241,12 +246,12 @@ class _Sheets extends ConsumerWidget {
             if (yearToRecap(ref.watch(todayProvider)) != null)
               const Padding(padding: EdgeInsets.only(bottom: 34), child: YearBanner()),
           if (empty)
-            const Column(
+            Column(
               children: [
                 SizedBox(height: 24),
                 QuietMessage(
-                  title: 'Nothing in these days',
-                  body: 'Make something, or pick other days.',
+                  title: tr('Nothing in these days'),
+                  body: tr('Make something, or pick other days.'),
                 ),
               ],
             )
@@ -269,7 +274,7 @@ class _Sheets extends ConsumerWidget {
               FilledButton.icon(
                 onPressed: onShare,
                 icon: const Icon(Icons.ios_share_rounded),
-                label: const Text('Share my stats'),
+                label: Text(tr('Share my stats')),
               ),
             ])
               Padding(padding: const EdgeInsets.only(bottom: 34), child: sheet),
@@ -316,7 +321,10 @@ class _Change extends StatelessWidget {
     final percent = ((now - before) / before * 100).round();
     final up = now >= before;
     return Semantics(
-      label: '${percent.abs()} percent ${up ? 'more' : 'less'} than the period before',
+      label: tr('{abs} percent {x} than the period before', {
+        'abs': percent.abs(),
+        'x': up ? tr('more') : tr('less'),
+      }),
       excludeSemantics: true,
       child: Container(
         margin: const EdgeInsets.only(top: 8),
@@ -337,7 +345,7 @@ class _Change extends StatelessWidget {
             const SizedBox(width: 3),
             Flexible(
               child: Text(
-                '${percent.abs()}% vs before',
+                tr('{abs}% vs before', {'abs': percent.abs()}),
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(color: AppTheme.ink),
               ),
             ),
@@ -368,7 +376,7 @@ class _Time extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Time spent', style: _titleStyle(context)),
+                    Text(tr('Time spent'), style: _titleStyle(context)),
                     const SizedBox(height: 4),
                     FittedBox(
                       fit: BoxFit.scaleDown,
@@ -400,24 +408,26 @@ class _Time extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'Go live while you make something, or write on a creation how long it took.',
+                    tr(
+                      'Go live while you make something, or write on a creation how long it took.',
+                    ),
                     style: _quiet(context),
                   ),
                 ),
-                TextButton(
-                  onPressed: () => context.push(Routes.live),
-                  child: const Text('Go live'),
-                ),
+                TextButton(onPressed: () => context.push(Routes.live), child: Text(tr('Go live'))),
               ],
             )
           else ...[
             Text(
-              '${stats.timed} timed ${stats.timed == 1 ? 'creation' : 'creations'}'
-              ' · the longest ${spentTime(stats.longest)}',
+              tr('{timed} timed {x} · the longest {spentTime}', {
+                'timed': stats.timed,
+                'x': stats.timed == 1 ? tr('creation') : tr('creations'),
+                'spentTime': spentTime(stats.longest),
+              }),
               style: Theme.of(context).textTheme.titleSmall?.copyWith(color: AppTheme.ink),
             ),
             const SizedBox(height: 2),
-            Text('Measured while live, or as you wrote it down.', style: _quiet(context)),
+            Text(tr('Measured while live, or as you wrote it down.'), style: _quiet(context)),
           ],
         ],
       ),
@@ -475,7 +485,7 @@ class _Tiles extends StatelessWidget {
             ),
           ),
         );
-    String many(int count, String one, String several) => count == 1 ? one : several;
+    String many(int count, String one, String several) => tr(count == 1 ? one : several);
     return Column(
       spacing: 14,
       children: [
@@ -534,9 +544,10 @@ enum _Measure {
   money('Money', Color(0xFF4F8A4B)),
   creations('Creations', Color(0xFF7C68C8));
 
-  const _Measure(this.label, this.color);
+  const _Measure(this._label, this.color);
 
-  final String label;
+  final String _label;
+  String get label => tr(_label);
   final Color color;
 }
 
@@ -635,7 +646,7 @@ class _TrendState extends State<_Trend> {
               _Measure.money => money(stats, buckets[index].spent),
               _Measure.creations =>
                 '${buckets[index].creations} '
-                    '${buckets[index].creations == 1 ? 'creation' : 'creations'}',
+                    '${buckets[index].creations == 1 ? tr('creation') : tr('creations')}',
             },
           ),
         ],
@@ -670,7 +681,7 @@ class _FavouritesState extends State<_Favourites> {
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Used the most', style: _titleStyle(context)),
+            Text(tr('Used the most'), style: _titleStyle(context)),
             const SizedBox(height: 8),
             _Switch<bool>(
               options: [(false, widget.labels.materials), (true, widget.labels.tools)],
@@ -681,7 +692,7 @@ class _FavouritesState extends State<_Favourites> {
             if (top.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(bottom: 14),
-                child: Text('None used in these days.', style: _quiet(context)),
+                child: Text(tr('None used in these days.'), style: _quiet(context)),
               )
             else ...[
               Podium(top: top, onTap: (item) => context.push(Routes.item(item.id))),
@@ -722,7 +733,7 @@ class _FavouritesState extends State<_Favourites> {
                   ),
                 ),
               const SizedBox(height: 6),
-              Text('× = creations it was used in', style: _quiet(context)),
+              Text(tr('× = creations it was used in'), style: _quiet(context)),
             ],
           ],
         ),
@@ -748,9 +759,11 @@ class Podium extends StatelessWidget {
       return Expanded(
         child: Semantics(
           button: onTap != null,
-          label:
-              'Number ${place + 1}: ${favourite.item.name}, '
-              'used in ${favourite.creations} creations',
+          label: tr('Number {x}: {name}, used in {creations} creations', {
+            'x': place + 1,
+            'name': favourite.item.name,
+            'creations': favourite.creations,
+          }),
           excludeSemantics: true,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
@@ -865,9 +878,9 @@ class _MoneyState extends State<_Money> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Money spent', textAlign: TextAlign.center, style: _titleStyle(context)),
+          Text(tr('Money spent'), textAlign: TextAlign.center, style: _titleStyle(context)),
           Text(
-            '${stats.purchases} ${stats.purchases == 1 ? 'purchase' : 'purchases'}',
+            '${stats.purchases} ${stats.purchases == 1 ? tr('purchase') : tr('purchases')}',
             textAlign: TextAlign.center,
             style: _quiet(context),
           ),
@@ -878,7 +891,7 @@ class _MoneyState extends State<_Money> {
           ],
           for (final shop in _all ? stats.shops : stats.shops.take(_few))
             line(
-              shop.place.isEmpty ? 'No shop written down' : shop.place,
+              shop.place.isEmpty ? tr('No shop written down') : shop.place,
               money(stats, shop.total),
               theme.textTheme.bodyMedium,
             ),
@@ -890,10 +903,10 @@ class _MoneyState extends State<_Money> {
                 onPressed: () => setState(() => _all = !_all),
                 child: Text(
                   _all
-                      ? 'Show fewer'
+                      ? tr('Show fewer')
                       : stats.shops.length == _few + 1
-                      ? '1 more shop'
-                      : '${stats.shops.length - _few} more shops',
+                      ? tr('1 more shop')
+                      : tr('{x} more shops', {'x': stats.shops.length - _few}),
                 ),
               ),
             ),
@@ -902,7 +915,7 @@ class _MoneyState extends State<_Money> {
           const SizedBox(height: 10),
           Row(
             children: [
-              Text('Total', style: _titleStyle(context)),
+              Text(tr('Total'), style: _titleStyle(context)),
               const SizedBox(width: 12),
               Expanded(
                 child: FittedBox(
@@ -917,7 +930,7 @@ class _MoneyState extends State<_Money> {
             ],
           ),
           for (final other in stats.spentOther)
-            line('and', formatPrice(other.total, other.currency), theme.textTheme.titleSmall),
+            line(tr('and'), formatPrice(other.total, other.currency), theme.textTheme.titleSmall),
           if (before != null && before > 0)
             Align(
               alignment: Alignment.centerRight,
@@ -936,7 +949,9 @@ class _MoneyState extends State<_Money> {
           if (stats.costPerCreation case final cost?) ...[
             const SizedBox(height: 14),
             Text(
-              'about ${money(stats, _whole(cost))} of materials in each creation',
+              tr('about {money} of materials in each creation', {
+                'money': money(stats, _whole(cost)),
+              }),
               textAlign: TextAlign.center,
               style: AppTheme.handwriting.copyWith(
                 fontSize: 22,
@@ -979,8 +994,8 @@ class _CostsState extends State<_Costs> {
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('What each creation cost', style: _titleStyle(context)),
-            Text('Its materials, at what you paid for them.', style: _quiet(context)),
+            Text(tr('What each creation cost'), style: _titleStyle(context)),
+            Text(tr('Its materials, at what you paid for them.'), style: _quiet(context)),
             const SizedBox(height: 10),
             for (final row in _all ? costs : costs.take(_few))
               InkWell(
@@ -1051,7 +1066,7 @@ class _CostsState extends State<_Costs> {
                 child: TextButton(
                   style: TextButton.styleFrom(padding: EdgeInsets.zero),
                   onPressed: () => setState(() => _all = !_all),
-                  child: Text(_all ? 'Show fewer' : '${costs.length - _few} more'),
+                  child: Text(_all ? tr('Show fewer') : tr('{x} more', {'x': costs.length - _few})),
                 ),
               )
             else
@@ -1122,7 +1137,7 @@ class _Rhythm extends StatelessWidget {
           _Bars(
             values: stats.weekdays,
             names: [for (final name in weekdayNames) name.substring(0, 3)],
-            one: 'day',
+            one: tr('day'),
           ),
           const SizedBox(height: 20),
           _Bars(
@@ -1136,7 +1151,7 @@ class _Rhythm extends StatelessWidget {
                       )
                     : '',
             ],
-            one: 'hour',
+            one: tr('hour'),
           ),
         ],
       ),
@@ -1164,7 +1179,7 @@ class _Bars extends StatelessWidget {
     return Semantics(
       label: values.length == 7
           ? [for (final (i, value) in values.indexed) '${weekdayNames[i]} $value'].join(', ')
-          : 'Busiest around $top:00',
+          : tr('Busiest around {top}:00', {'top': top}),
       excludeSemantics: true,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -1221,7 +1236,7 @@ class _Calendar extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Day by day', style: _titleStyle(context)),
+        Text(tr('Day by day'), style: _titleStyle(context)),
         const SizedBox(height: 10),
         StampCalendar(key: ValueKey((stats.start, stats.end)), stats: stats),
       ],
@@ -1241,7 +1256,7 @@ class _Tags extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Favourite themes', style: _titleStyle(context)),
+        Text(tr('Favourite themes'), style: _titleStyle(context)),
         const SizedBox(height: 12),
         Wrap(
           spacing: 10,
@@ -1278,9 +1293,12 @@ class _Waiting extends StatelessWidget {
       builder: (context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('${stats.waitingCount} never used yet', style: _titleStyle(context)),
           Text(
-            'maybe on the next page?',
+            tr('{waitingCount} never used yet', {'waitingCount': stats.waitingCount}),
+            style: _titleStyle(context),
+          ),
+          Text(
+            tr('maybe on the next page?'),
             style: AppTheme.handwriting.copyWith(fontSize: 21, color: AppTheme.ink),
           ),
           const SizedBox(height: 12),

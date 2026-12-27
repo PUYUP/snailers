@@ -7,6 +7,7 @@ import '../../../ui/responsive.dart';
 import '../../../ui/washi.dart';
 import '../../collection/presentation/collection_widgets.dart';
 import '../application/notifications_providers.dart';
+import '../../../i18n/tr.dart';
 
 /// Which news makes the phone ring. Saved as each switch is turned.
 class NotificationSettingsPage extends ConsumerWidget {
@@ -16,7 +17,7 @@ class NotificationSettingsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(notificationSettingsProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Notification settings')),
+      appBar: AppBar(title: Text(tr('Notification settings'))),
       body: ListView(
         padding: readable(context, const EdgeInsets.fromLTRB(22, 28, 22, 40)),
         children: [
@@ -84,8 +85,8 @@ class _Switches extends ConsumerWidget {
               'live',
               AppTheme.rose,
               Icons.sensors_rounded,
-              'Live',
-              'Makers you follow, and what you asked to be reminded of',
+              tr('Live'),
+              tr('Makers you follow, and what you asked to be reminded of'),
               settings.live,
               (on) => PatchedNotificationSettingsRequest(live: on),
             ),
@@ -93,8 +94,8 @@ class _Switches extends ConsumerWidget {
               'discover',
               AppTheme.butter,
               Icons.auto_awesome_outlined,
-              'Live from someone new',
-              'Once a day at most, between 9 AM and 9 PM, until you follow three makers',
+              tr('Live from someone new'),
+              tr('Once a day at most, between 9 AM and 9 PM, until you follow three makers'),
               settings.discover,
               (on) => PatchedNotificationSettingsRequest(discover: on),
             ),
@@ -102,8 +103,8 @@ class _Switches extends ConsumerWidget {
               'published',
               AppTheme.sage,
               Icons.auto_stories_outlined,
-              'New creations',
-              'From makers you follow',
+              tr('New creations'),
+              tr('From makers you follow'),
               settings.published,
               (on) => PatchedNotificationSettingsRequest(published: on),
             ),
@@ -111,8 +112,8 @@ class _Switches extends ConsumerWidget {
               'reactions',
               AppTheme.peach,
               Icons.favorite_border_rounded,
-              'Likes and stickers',
-              'On your creations',
+              tr('Likes and stickers'),
+              tr('On your creations'),
               settings.reactions,
               (on) => PatchedNotificationSettingsRequest(reactions: on),
             ),
@@ -120,8 +121,8 @@ class _Switches extends ConsumerWidget {
               'followers',
               AppTheme.lilac,
               Icons.person_add_alt_outlined,
-              'New followers',
-              'When someone starts following you',
+              tr('New followers'),
+              tr('When someone starts following you'),
               settings.followers,
               (on) => PatchedNotificationSettingsRequest(followers: on),
             ),

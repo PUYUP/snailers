@@ -11,6 +11,7 @@ import '../../ui/packs/pack.dart';
 import '../../ui/washi.dart' show paperShadow;
 import '../pro/pro_status.dart';
 import 'pack_choice.dart';
+import '../../i18n/tr.dart';
 
 /// Something on a page dressed in [pack]: a [photo] if there is one, else a drawn sample.
 class PackPreview extends StatelessWidget {
@@ -32,7 +33,7 @@ class PackPreview extends StatelessWidget {
       child: PackStrip(tapes[index], width: width, height: 28),
     );
     return Semantics(
-      label: 'Preview of ${pack.label}',
+      label: tr('Preview of {label}', {'label': pack.label}),
       excludeSemantics: true,
       child: FittedBox(
         child: SizedBox.fromSize(
@@ -208,7 +209,7 @@ class FreeTag extends ConsumerWidget {
             borderRadius: BorderRadius.circular(7),
           ),
           child: Text(
-            pack.free ? 'Free' : 'Free now',
+            pack.free ? tr('Free') : tr('Free now'),
             maxLines: 1,
             textScaler: TextScaler.noScaling,
             style: Theme.of(context).textTheme.labelMedium
@@ -306,6 +307,10 @@ class PackTile extends StatelessWidget {
 /// "Jan 1", "around Feb 8", and on the days themselves how long they last.
 String momentWords(BuildContext context, Moment moment, DateTime now) {
   final words = MaterialLocalizations.of(context);
-  if (!moment.from.isAfter(now)) return 'until ${words.formatShortMonthDay(moment.until)}';
-  return '${moment.around ? 'around ' : ''}${words.formatShortMonthDay(moment.day)}';
+  if (!moment.from.isAfter(now)) {
+    return tr('until {formatShortMonthDay}', {
+      'formatShortMonthDay': words.formatShortMonthDay(moment.until),
+    });
+  }
+  return '${moment.around ? tr('around ') : ''}${words.formatShortMonthDay(moment.day)}';
 }

@@ -5,6 +5,7 @@ from typing import Any, cast
 
 from django.db.models import QuerySet
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
@@ -106,7 +107,7 @@ class LiveViewSet(
     def _mine(self, pk: str) -> LiveSession:
         session = self.get_object()
         if session.owner_id != _me(self.request).pk:
-            raise PermissionDenied("Only the maker can change this session.")
+            raise PermissionDenied(_("Only the maker can change this session."))
         return session
 
     def _detail(self, session: LiveSession, code: int = status.HTTP_200_OK) -> Response:
@@ -284,7 +285,7 @@ class PlannedLiveViewSet(
 
     def perform_destroy(self, instance: PlannedLive) -> None:
         if instance.owner_id != _me(self.request).pk:
-            raise PermissionDenied("Only the maker can call this off.")
+            raise PermissionDenied(_("Only the maker can call this off."))
         plans.call_off(instance)
 
     @extend_schema(

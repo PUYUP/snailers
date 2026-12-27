@@ -11,6 +11,7 @@ import '../../ui/washi.dart';
 import '../feed/presentation/feed_card.dart' show AuthorAvatar;
 import '../live/presentation/live_card.dart' show LivePill, LiveSlides;
 import '../live/presentation/live_tab.dart' show duration;
+import '../../i18n/tr.dart';
 
 TextStyle? _name(BuildContext context) =>
     Theme.of(context).textTheme.titleMedium
@@ -44,7 +45,7 @@ class _LiveNowPaperState extends State<LiveNowPaper> {
 
   void _open(LiveSession session) => widget.onOpen(Routes.liveSession(session.id));
 
-  static String _who(LiveSession session) => session.mine ? 'You’re live' : session.author.name;
+  static String _who(LiveSession session) => session.mine ? tr('You’re live') : session.author.name;
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +60,11 @@ class _LiveNowPaperState extends State<LiveNowPaper> {
       pattern: WashiPattern.hearts,
       tapeAt: const Alignment(0.75, 0),
       tilt: 0.5,
-      label: '${current.name}, live. ${_who(current)}, ${current.watching} watching',
+      label: tr('{name}, live. {who}, {watching} watching', {
+        'name': current.name,
+        'who': _who(current),
+        'watching': current.watching,
+      }),
       holdsButton: true,
       onTap: () => _open(current),
       child: Column(
@@ -139,7 +144,8 @@ class _LiveNowPaperState extends State<LiveNowPaper> {
                         avatar: session.author.avatar,
                         words: [
                           _who(session),
-                          if (session.watching > 0) '${session.watching} watching',
+                          if (session.watching > 0)
+                            tr('{watching} watching', {'watching': session.watching}),
                         ].join(', '),
                       ),
                     ],
@@ -150,7 +156,7 @@ class _LiveNowPaperState extends State<LiveNowPaper> {
               FilledButton(
                 style: FilledButton.styleFrom(minimumSize: const Size(88, 46)),
                 onPressed: () => _open(session),
-                child: Text(session.mine ? 'Continue' : 'Watch'),
+                child: Text(session.mine ? tr('Continue') : tr('Watch')),
               ),
             ],
           ),
@@ -253,7 +259,7 @@ class _Prints extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 38, 20, 16),
             child: Text(
-              session.status.isEmpty ? 'A page is about to begin' : '“${session.status}”',
+              session.status.isEmpty ? tr('A page is about to begin') : '“${session.status}”',
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
@@ -329,8 +335,11 @@ class _ReplayPaperState extends State<ReplayPaper> {
     final current = still || !_ready
         ? last
         : math.min(_turn % (replay.photos.length + _rest), last);
-    final by =
-        '${replay.name} by ${replay.author.name}, ${duration(Duration(minutes: replay.minutes))}';
+    final by = tr('{name} by {name2}, {duration}', {
+      'name': replay.name,
+      'name2': replay.author.name,
+      'duration': duration(Duration(minutes: replay.minutes)),
+    });
     return PackScope(
       pack: WashiPack.of(replay.pack),
       child: TapedPaper(
@@ -340,7 +349,7 @@ class _ReplayPaperState extends State<ReplayPaper> {
         pattern: WashiPattern.zigzag,
         tapeAt: const Alignment(-0.75, 0),
         tilt: 0.5,
-        label: 'Watch how it came together: $by',
+        label: tr('Watch how it came together: {by}', {'by': by}),
         onTap: () => widget.onOpen(Routes.liveSession(replay.id)),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 20, 16, 14),
@@ -375,7 +384,7 @@ class _ReplayPaperState extends State<ReplayPaper> {
               ),
               const SizedBox(height: 12),
               Text(
-                'Watch how it came together',
+                tr('Watch how it came together'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTheme.handwriting.copyWith(fontSize: 28, color: AppTheme.ink),

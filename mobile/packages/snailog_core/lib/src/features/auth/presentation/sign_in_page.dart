@@ -8,6 +8,7 @@ import '../application/auth_controller.dart';
 import 'auth_ui.dart';
 import 'credentials_form.dart';
 import 'google_button.dart';
+import '../../../i18n/tr.dart';
 
 class SignInPage extends ConsumerWidget {
   const SignInPage({super.key});
@@ -15,25 +16,25 @@ class SignInPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return AuthScaffold(
-      title: 'Welcome back',
-      lead: 'Sign in to your collection.',
+      title: tr('Welcome back'),
+      lead: tr('Sign in to your collection.'),
       children: [
         const ContinueWithGoogle(),
         CredentialsForm(
-          submitLabel: 'Sign in',
+          submitLabel: tr('Sign in'),
           onSubmit: ref.read(authControllerProvider.notifier).signIn,
           belowPassword: Align(
             alignment: Alignment.centerRight,
             child: AuthLink(
-              action: 'Forgot password?',
+              action: tr('Forgot password?'),
               onPressed: () => context.push(Routes.resetPassword),
             ),
           ),
         ),
         const SizedBox(height: 32),
         AuthLink(
-          prompt: 'New here?',
-          action: 'Create an account',
+          prompt: tr('New here?'),
+          action: tr('Create an account'),
           onPressed: () => context.go(Routes.signUp),
         ),
         // Google makes an account here too, for someone new.

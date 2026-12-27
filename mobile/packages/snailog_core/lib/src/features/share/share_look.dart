@@ -10,6 +10,7 @@ import '../../ui/snail.dart';
 import '../pro/pro_status.dart';
 import '../../ui/washi.dart';
 import '../../ui/packs/pack.dart';
+import '../../i18n/tr.dart';
 
 /// How a shared picture is dressed.
 enum ShareLook {
@@ -18,9 +19,10 @@ enum ShareLook {
   vintage('Vintage'),
   night('Night');
 
-  const ShareLook(this.label);
+  const ShareLook(this._label);
 
-  final String label;
+  final String _label;
+  String get label => tr(_label);
 
   /// On a sheet of paper in a colour they choose; the others bring their own.
   bool get onPaper => this == washi || this == polaroid;
@@ -53,9 +55,10 @@ enum ShareShape {
   story('Story', Size(360, 640)),
   post('Post', Size(360, 450));
 
-  const ShareShape(this.label, this.size);
+  const ShareShape(this._label, this.size);
 
-  final String label;
+  final String _label;
+  String get label => tr(_label);
   final Size size;
 }
 

@@ -1,6 +1,7 @@
 import datetime as dt
 from typing import Any
 
+from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -19,9 +20,9 @@ class StatsQuerySerializer(UtcOffsetSerializer):
         start, end = attrs.get("start"), attrs.get("end")
         for field, day in (("start", start), ("end", end)):
             if day and not 1970 <= day.year <= 2200:
-                raise serializers.ValidationError({field: ["Pick a day between 1970 and 2200."]})
+                raise serializers.ValidationError({field: [_("Pick a day between 1970 and 2200.")]})
         if start and end and start > end:
-            raise serializers.ValidationError({"end": ["The last day is before the first."]})
+            raise serializers.ValidationError({"end": [_("The last day is before the first.")]})
         return attrs
 
 
@@ -136,7 +137,7 @@ class BookQuerySerializer(StatsQuerySerializer):
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         attrs = super().validate(attrs)
         if attrs["end"] - attrs["start"] > dt.timedelta(days=366):
-            raise serializers.ValidationError({"end": ["A book holds a year at most."]})
+            raise serializers.ValidationError({"end": [_("A book holds a year at most.")]})
         return attrs
 
 

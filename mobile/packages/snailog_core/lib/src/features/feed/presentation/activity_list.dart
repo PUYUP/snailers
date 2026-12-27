@@ -11,6 +11,7 @@ import '../../live/presentation/live_tab.dart' show duration;
 import '../../drawer/drawer_news.dart';
 import '../application/feed_providers.dart';
 import 'feed_card.dart';
+import '../../../i18n/tr.dart';
 
 /// A paged list of cards under some header widgets: the shell shared by a hobby's
 /// activity stream and the lists of creations (collected, #hashtag, an author's).
@@ -168,14 +169,16 @@ class _MadeLive extends StatelessWidget {
           Icon(Icons.radio_button_checked, size: 16, color: color),
           const SizedBox(width: 8),
           Expanded(
-            child: Text('Made live', style: theme.textTheme.titleSmall?.copyWith(color: color)),
+            child: Text(tr('Made live'), style: theme.textTheme.titleSmall?.copyWith(color: color)),
           ),
           if (seconds case final seconds?) ...[
             Icon(Icons.schedule, size: 16, color: color),
             const SizedBox(width: 6),
             Text(
               duration(Duration(seconds: seconds)),
-              semanticsLabel: 'took ${duration(Duration(seconds: seconds))}',
+              semanticsLabel: tr('took {duration}', {
+                'duration': duration(Duration(seconds: seconds)),
+              }),
               style: theme.textTheme.titleSmall?.copyWith(color: color),
             ),
           ],
@@ -222,7 +225,7 @@ class LiveActivityCard extends StatelessWidget {
                               text: activity.actor.name,
                               style: const TextStyle(fontWeight: FontWeight.w700),
                             ),
-                            TextSpan(text: live ? ' is live' : ' went live'),
+                            TextSpan(text: live ? tr(' is live') : tr(' went live')),
                           ],
                         ),
                         style: theme.textTheme.bodyMedium,
@@ -237,7 +240,7 @@ class LiveActivityCard extends StatelessWidget {
                       Text(
                         [
                           if (live && activity.liveStatus.isNotEmpty) activity.liveStatus,
-                          if (!live) 'ended',
+                          if (!live) tr('ended'),
                           timeAgo(context, activity.occurredAt),
                         ].join('  ·  '),
                         maxLines: 2,
@@ -250,7 +253,7 @@ class LiveActivityCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Chip(
                     avatar: Icon(Icons.radio_button_checked, size: 14, color: colors.primary),
-                    label: const Text('Watch'),
+                    label: Text(tr('Watch')),
                     visualDensity: VisualDensity.compact,
                   ),
                 ],

@@ -13,6 +13,7 @@ import '../../../ui/washi.dart';
 import 'collection_widgets.dart';
 import 'edit_creation_materials.dart' show UsedMaterial;
 import 'labels.dart';
+import '../../../i18n/tr.dart';
 
 double _turn(double degrees) => degrees * math.pi / 180;
 
@@ -28,9 +29,10 @@ enum ItemStep {
   sharing('Sharing', Icons.visibility_outlined),
   about('About', Icons.notes_rounded);
 
-  const ItemStep(this.label, this.icon);
+  const ItemStep(this._label, this.icon);
 
-  final String label;
+  final String _label;
+  String get label => tr(_label);
   final IconData icon;
 }
 
@@ -76,13 +78,13 @@ PreferredSizeWidget itemBar(
 /// What the label of a material or tool says: how it's doing when that's news, or else how
 /// much there is of it.
 String stockNote(ItemDetail item, StatusEnum status) {
-  if (item.archived) return 'Archived';
-  if (status == StatusEnum.wanted) return 'On the wishlist';
+  if (item.archived) return tr('Archived');
+  if (status == StatusEnum.wanted) return tr('On the wishlist');
   if (status != StatusEnum.active) return status.label;
   if (item.kind == KindEnum.durable) {
     return item.timesUsed == 0 ? '' : UsedMaterial.times(item.timesUsed);
   }
-  return '${item.parts.fold(0, (sum, part) => sum + part.quantity)} left';
+  return tr('{fold} left', {'fold': item.parts.fold<int>(0, (sum, part) => sum + part.quantity)});
 }
 
 /// The cover, for on the label.
@@ -313,7 +315,7 @@ class _HangingLabelState extends State<HangingLabel> with SingleTickerProviderSt
                 children: [
                   Semantics(
                     button: true,
-                    label: widget.photoLabel,
+                    label: tr(widget.photoLabel),
                     child: GestureDetector(
                       onTap: widget.onPhoto,
                       child: Transform.rotate(
@@ -353,7 +355,9 @@ class _HangingLabelState extends State<HangingLabel> with SingleTickerProviderSt
                         children: [
                           Text(
                             widget.name.isEmpty
-                                ? 'Your ${widget.kind.label.toLowerCase()}'
+                                ? tr('Your {toLowerCase}', {
+                                    'toLowerCase': widget.kind.label.toLowerCase(),
+                                  })
                                 : widget.name,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,

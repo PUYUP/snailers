@@ -10,6 +10,7 @@ import 'labels.dart';
 import 'running_low.dart';
 import '../../drawer/drawer_view.dart' show DrawerStrip;
 import '../../modules/presentation/module_scope.dart';
+import '../../../i18n/tr.dart';
 
 /// The materials, or the tools: each its own part of the app.
 class GearTab extends StatelessWidget {
@@ -24,12 +25,12 @@ class GearTab extends StatelessWidget {
     final title = (tools ? hobby?.toolsLabel : hobby?.materialsLabel) ?? kind.plural;
     return ItemsTab(
       title: title,
-      addTooltip: 'Add to ${title.toLowerCase()}',
+      addTooltip: tr('Add to {toLowerCase}', {'toLowerCase': title.toLowerCase()}),
       segments: [
         TabSegment(
-          'Owned',
+          tr('Owned'),
           ItemQuery(kind: kind, status: StatusEnum.active),
-          emptyTitle: 'Nothing here yet',
+          emptyTitle: tr('Nothing here yet'),
           above: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [const DrawerStrip(), if (!tools) const RunningLow()],
@@ -46,19 +47,20 @@ class GearTab extends StatelessWidget {
                 ),
         ),
         TabSegment(
-          'Wishlist',
+          tr('Wishlist'),
           ItemQuery(kind: kind, wishlist: true),
-          emptyTitle: 'Your wishlist is empty',
-          emptyBody:
-              'Note what you want to buy next. Recording the purchase moves it to what you own.',
+          emptyTitle: tr('Your wishlist is empty'),
+          emptyBody: tr(
+            'Note what you want to buy next. Recording the purchase moves it to what you own.',
+          ),
         ),
         TabSegment(
-          tools ? 'Retired' : 'Used up',
+          tools ? tr('Retired') : tr('Used up'),
           ItemQuery(kind: kind, retired: true),
-          emptyTitle: tools ? 'Nothing retired' : 'Nothing used up',
+          emptyTitle: tools ? tr('Nothing retired') : tr('Nothing used up'),
           emptyBody: tools
-              ? 'Tools that break or get lost end up here.'
-              : 'Materials you finish end up here.',
+              ? tr('Tools that break or get lost end up here.')
+              : tr('Materials you finish end up here.'),
         ),
       ],
       onAdd: (context, segment) => context.push(
@@ -75,26 +77,28 @@ class MeTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ItemsTab(
-      title: 'Creations',
-      addTooltip: 'New creation',
-      segments: const [
+      title: tr('Creations'),
+      addTooltip: tr('New creation'),
+      segments: [
         TabSegment(
-          'Finished',
+          tr('Finished'),
           ItemQuery(kind: KindEnum.creation, draft: false),
-          emptyTitle: 'Nothing made yet',
-          emptyBody: 'Journal pages, cards, collages: record what you make and what went into it.',
+          emptyTitle: tr('Nothing made yet'),
+          emptyBody: tr(
+            'Journal pages, cards, collages: record what you make and what went into it.',
+          ),
         ),
         TabSegment(
-          'Drafts',
+          tr('Drafts'),
           ItemQuery(kind: KindEnum.creation, draft: true),
-          emptyTitle: 'No drafts',
-          emptyBody: 'Creations you start live stay here until you finish them.',
+          emptyTitle: tr('No drafts'),
+          emptyBody: tr('Creations you start live stay here until you finish them.'),
         ),
         TabSegment(
-          'Archive',
+          tr('Archive'),
           ItemQuery(archived: true),
-          emptyTitle: 'Archive is empty',
-          emptyBody: 'Archived items are hidden everywhere else; their history is kept.',
+          emptyTitle: tr('Archive is empty'),
+          emptyBody: tr('Archived items are hidden everywhere else; their history is kept.'),
         ),
       ],
       onAdd: (context, _) =>

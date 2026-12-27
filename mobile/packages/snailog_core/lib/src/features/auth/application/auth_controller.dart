@@ -8,6 +8,7 @@ import '../../live/application/live_outbox.dart';
 import '../../home/first_steps.dart' show firstStepsProvider;
 import '../../notifications/application/push_service.dart';
 import '../../pro/pro_status.dart';
+import '../../../i18n/tr.dart';
 
 enum AuthStatus { signedOut, verifyingEmail, signedIn }
 
@@ -40,7 +41,7 @@ class AuthController extends AsyncNotifier<AuthStatus> {
     try {
       token = await google.pick();
     } on Object {
-      return 'Google didn’t answer. Try again, or use your email address.';
+      return tr('Google didn’t answer. Try again, or use your email address.');
     }
     if (token == null) return null; // they changed their mind
     return _run(() => _repository.signInWithGoogle(idToken: token!, clientId: google.clientId));
@@ -114,8 +115,10 @@ class AuthController extends AsyncNotifier<AuthStatus> {
 String describeNetworkError(DioException e) => switch (e.type) {
   DioExceptionType.connectionTimeout ||
   DioExceptionType.sendTimeout ||
-  DioExceptionType.receiveTimeout => 'The server is taking too long to respond.',
-  DioExceptionType.connectionError => 'No connection. Check your internet and try again.',
-  _ when e.response?.statusCode == 429 => 'Too many attempts. Please wait a moment and try again.',
-  _ => 'Something went wrong (${e.response?.statusCode ?? e.type.name}).',
+  DioExceptionType.receiveTimeout => tr('The server is taking too long to respond.'),
+  DioExceptionType.connectionError => tr('No connection. Check your internet and try again.'),
+  _ when e.response?.statusCode == 429 => tr(
+    'Too many attempts. Please wait a moment and try again.',
+  ),
+  _ => tr('Something went wrong ({x}).', {'x': e.response?.statusCode ?? e.type.name}),
 };

@@ -11,15 +11,17 @@ import '../../../ui/washi.dart';
 import 'color_preview.dart';
 import '../../../ui/packs/pack.dart';
 import '../../packs/pack_choice.dart';
+import '../../../i18n/language.dart';
+import '../../../i18n/tr.dart';
 
 /// Light, dark or as the phone is, each a small page of the app as it would look.
 class Appearance extends ConsumerWidget {
   const Appearance({super.key});
 
-  static const _names = {
-    ThemeMode.system: 'Automatic',
-    ThemeMode.light: 'Light',
-    ThemeMode.dark: 'Dark',
+  static Map<ThemeMode, String> get _names => {
+    ThemeMode.system: tr('Automatic'),
+    ThemeMode.light: tr('Light'),
+    ThemeMode.dark: tr('Dark'),
   };
 
   @override
@@ -36,7 +38,7 @@ class Appearance extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Appearance',
+            tr('Appearance'),
             style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 14),
@@ -102,8 +104,13 @@ class Appearance extends ConsumerWidget {
           const DashedRule(),
           const SizedBox(height: 6),
           _Row(
+            key: const Key('language'),
+            label: tr('Language'),
+            children: const [Flexible(child: LanguageChoice())],
+          ),
+          _Row(
             key: const Key('colors'),
-            label: 'Colors',
+            label: tr('Colors'),
             onTap: () => context.push(Routes.colors),
             children: [
               for (final other in AppPalette.all)
@@ -113,7 +120,7 @@ class Appearance extends ConsumerWidget {
           ),
           _Row(
             key: const Key('washi'),
-            label: 'Washi',
+            label: tr('Washi'),
             onTap: () => context.push(Routes.washi),
             children: [
               for (final (index, tape) in pack.tapesOf(context).take(3).indexed)
@@ -134,15 +141,17 @@ class Appearance extends ConsumerWidget {
 
 /// Opens a page of its own, with some of what's there.
 class _Row extends StatelessWidget {
-  const _Row({required this.label, required this.onTap, required this.children, super.key});
+  const _Row({required this.label, required this.children, this.onTap, super.key});
 
   final String label;
-  final VoidCallback onTap;
+
+  /// Null: chosen right here.
+  final VoidCallback? onTap;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) => Semantics(
-    button: true,
+    button: onTap != null,
     child: InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(16),
@@ -158,8 +167,10 @@ class _Row extends StatelessWidget {
               ),
             ),
             ...children,
-            const SizedBox(width: 12),
-            const Icon(Icons.arrow_forward_rounded, size: 22),
+            if (onTap != null) ...const [
+              SizedBox(width: 12),
+              Icon(Icons.arrow_forward_rounded, size: 22),
+            ],
           ],
         ),
       ),

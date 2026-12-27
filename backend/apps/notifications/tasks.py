@@ -2,6 +2,7 @@ import logging
 
 from celery import shared_task
 from django.conf import settings
+from django.utils import translation
 
 from apps.core.media import signed_url
 from apps.live.models import LiveSession
@@ -47,7 +48,6 @@ def send_push(notification_ids: list[str]) -> int:
         live = notification.type in services.LIVE_NOW
         if live and notification.live_session and not notification.live_session.is_live:
             continue  # over before we got to it
-        title, body = texts.headline(notification)
         data = {
             "notification_id": str(notification.pk),
             "type": notification.type,
@@ -57,6 +57,8 @@ def send_push(notification_ids: list[str]) -> int:
             "actor_handle": _handle(notification),
         }
         for device in services.devices_for(notification):
+            with translation.override(device.language):
+                title, body = texts.headline(notification)
             try:
                 push.send(
                     device.token,

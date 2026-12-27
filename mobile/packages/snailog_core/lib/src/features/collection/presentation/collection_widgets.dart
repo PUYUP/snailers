@@ -11,6 +11,7 @@ import '../../../theme/app_theme.dart';
 import '../../../theme/palette.dart';
 import 'edit_creation_materials.dart' show UsedMaterial;
 import 'labels.dart';
+import '../../../i18n/tr.dart';
 
 /// Photos keep their own proportions, within reason: a panorama or a long screenshot is
 /// trimmed so it doesn't break up the page.
@@ -104,7 +105,7 @@ class PhotoCount extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       child: Text(
         '${page + 1} / $count',
-        semanticsLabel: 'Photo ${page + 1} of $count',
+        semanticsLabel: tr('Photo {x} of {count}', {'x': page + 1, 'count': count}),
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
           color: Colors.white,
           fontWeight: FontWeight.w600,
@@ -197,16 +198,16 @@ class _PhotoLabel extends StatelessWidget {
       if (item.liveSessionId == null) return null;
       return _PhotoLabel(
         // A draft may still be going, or was never finished.
-        item.publishedAt == null ? 'Started live' : 'Made live',
+        item.publishedAt == null ? tr('Started live') : tr('Made live'),
         color: AppTheme.rose,
         icon: Icons.radio_button_checked,
       );
     }
     if (item.status == StatusEnum.wanted) return null;
     final times = item.timesUsed;
-    if (times == 0) return const _PhotoLabel('Not used yet');
+    if (times == 0) return _PhotoLabel(tr('Not used yet'));
     return _PhotoLabel(
-      'Used $times×',
+      tr('Used {times}×', {'times': times}),
       color: AppTheme.butter,
       semantics: UsedMaterial.times(times),
     );
@@ -335,9 +336,9 @@ class AsyncSection<T> extends StatelessWidget {
     return switch (value) {
       AsyncData(:final value) => builder(value),
       AsyncError(:final error) => QuietMessage(
-        title: "Couldn't load this",
+        title: tr('Couldn\'t load this'),
         body: describeApiError(error),
-        action: OutlinedButton(onPressed: onRetry, child: const Text('Try again')),
+        action: OutlinedButton(onPressed: onRetry, child: Text(tr('Try again'))),
       ),
       _ => const Padding(
         padding: EdgeInsets.all(48),
@@ -372,13 +373,13 @@ Future<XFile?> pickItemPhoto(BuildContext context) async {
           ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 24),
             leading: const Icon(Icons.photo_camera_outlined),
-            title: const Text('Take a photo'),
+            title: Text(tr('Take a photo')),
             onTap: () => Navigator.pop(context, ImageSource.camera),
           ),
           ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 24),
             leading: const Icon(Icons.photo_library_outlined),
-            title: const Text('Choose from library'),
+            title: Text(tr('Choose from library')),
             onTap: () => Navigator.pop(context, ImageSource.gallery),
           ),
           const SizedBox(height: 12),

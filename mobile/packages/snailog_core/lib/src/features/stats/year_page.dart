@@ -24,6 +24,7 @@ import 'stats_charts.dart' show SpentClock;
 import 'stats_page.dart' show Podium;
 import 'stats_providers.dart';
 import 'stats_words.dart';
+import '../../i18n/tr.dart';
 
 /// Today, for what depends on the season.
 final todayProvider = Provider.autoDispose<DateTime>((_) => DateTime.now());
@@ -66,7 +67,7 @@ class YearBanner extends ConsumerWidget {
       pattern: WashiPattern.hearts,
       tapeAt: const Alignment(-0.7, 0),
       tilt: -0.7,
-      label: 'Your $year in review',
+      label: tr('Your {year} in review', {'year': year}),
       onTap: () => context.push(Routes.year(year)),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 20, 14, 14),
@@ -77,7 +78,7 @@ class YearBanner extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Your $year',
+                    tr('Your {year}', {'year': year}),
                     style: AppTheme.handwriting.copyWith(
                       fontSize: 34,
                       height: 1,
@@ -86,7 +87,7 @@ class YearBanner extends ConsumerWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'All you made, page by page',
+                    tr('All you made, page by page'),
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppTheme.ink),
                   ),
                 ],
@@ -140,26 +141,27 @@ class _YearPageState extends ConsumerState<YearPage> {
     // Only decoration: without them the pages still say everything.
     final photos = ref.watch(_yearPhotosProvider(widget.year));
     return Scaffold(
-      appBar: itemBar(context, title: 'Your ${widget.year}'),
+      appBar: itemBar(context, title: tr('Your {year}', {'year': widget.year})),
       body: switch (stats) {
         AsyncValue(:final value?) when !photos.isLoading =>
           value.creations == 0 && value.activeDays == 0
               ? Center(
                   child: QuietMessage(
-                    title: 'A quiet year',
-                    body:
-                        'Nothing was written down in ${widget.year}. The next page is empty '
-                        'and waiting.',
+                    title: tr('A quiet year'),
+                    body: tr(
+                      'Nothing was written down in {year}. The next page is empty and waiting.',
+                      {'year': widget.year},
+                    ),
                   ),
                 )
               : _book(context, value, photos.value ?? const []),
         AsyncValue(:final error?) => Center(
           child: QuietMessage(
-            title: "Couldn't load your year",
+            title: tr('Couldn\'t load your year'),
             body: describeApiError(error),
             action: OutlinedButton(
               onPressed: () => ref.invalidate(statsProvider(_yearRange(widget.year))),
-              child: const Text('Try again'),
+              child: Text(tr('Try again')),
             ),
           ),
         ),
@@ -210,7 +212,10 @@ class _YearPageState extends ConsumerState<YearPage> {
                   onPageChanged: (page) => setState(() => _at = page),
                   itemBuilder: (context, index) {
                     return Semantics(
-                      label: 'Page ${index + 1} of ${chapters.length}',
+                      label: tr('Page {x} of {length}', {
+                        'x': index + 1,
+                        'length': chapters.length,
+                      }),
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         // As in stories: the left third goes back, the rest goes on.
@@ -260,14 +265,14 @@ class _YearPageState extends ConsumerState<YearPage> {
                         ),
                       ),
                       icon: const Icon(Icons.ios_share_rounded, size: 20),
-                      label: const Text('Share'),
+                      label: Text(tr('Share')),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: FilledButton(
                       onPressed: () => _at == last ? _go(0) : _go(_at + 1),
-                      child: Text(_at == last ? 'Once more' : 'Next'),
+                      child: Text(_at == last ? tr('Once more') : tr('Next')),
                     ),
                   ),
                 ],
@@ -450,7 +455,7 @@ class _Cover extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      _written('My $hobby year'),
+      _written(tr('My {hobby} year', {'hobby': tr(hobby)})),
       _large('$year', size: 120),
       const SizedBox(height: 18),
       if (photos.isNotEmpty) _Prints(photos: photos.take(3).toList(), size: 92),
@@ -469,9 +474,9 @@ class _Made extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      _written('I made'),
+      _written(tr('I made')),
       _large('$count'),
-      Text(count == 1 ? 'thing, start to finish' : 'things, start to finish'),
+      Text(count == 1 ? tr('thing, start to finish') : tr('things, start to finish')),
       const SizedBox(height: 26),
       if (photos.isNotEmpty) _Prints(photos: photos.take(6).toList(), size: 94),
     ],
@@ -486,15 +491,18 @@ class _Spent extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      _written('and took my time'),
+      _written(tr('and took my time')),
       const SizedBox(height: 26),
       SpentClock(minutes: stats.minutes, size: 168),
       const SizedBox(height: 22),
       _large(spentTime(stats.minutes), size: 62),
-      const Text('of making'),
+      Text(tr('of making')),
       if (stats.longest > 0 && stats.timed > 1) ...[
         const SizedBox(height: 20),
-        _written('the longest took ${spentTime(stats.longest)}', size: 27),
+        _written(
+          tr('the longest took {spentTime}', {'spentTime': spentTime(stats.longest)}),
+          size: 27,
+        ),
       ],
     ],
   );
@@ -508,12 +516,12 @@ class _Loved extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      _written('What I kept reaching for', size: 34),
+      _written(tr('What I kept reaching for'), size: 34),
       const SizedBox(height: 30),
       Podium(top: stats.materials),
       if (stats.tools.firstOrNull case final tool?) ...[
         const SizedBox(height: 26),
-        _written('and never without', size: 27),
+        _written(tr('and never without'), size: 27),
         const SizedBox(height: 4),
         Text(
           tool.item.name,
@@ -539,10 +547,10 @@ class _Months extends StatelessWidget {
     final rhythm = rhythmOf(stats);
     return Column(
       children: [
-        _written('My busiest month was'),
+        _written(tr('My busiest month was')),
         const SizedBox(height: 4),
         _large(monthNames[best.$1 - 1], size: 62),
-        Text('${best.$2} ${best.$2 == 1 ? 'creation' : 'creations'}'),
+        Text('${best.$2} ${best.$2 == 1 ? tr('creation') : tr('creations')}'),
         const SizedBox(height: 26),
         SizedBox(
           height: 150,
@@ -600,18 +608,18 @@ class _AllOfIt extends StatelessWidget {
   Widget build(BuildContext context) {
     final facts = [
       if (stats.creations > 0)
-        ('${stats.creations}', stats.creations == 1 ? 'creation' : 'creations'),
-      if (stats.minutes > 0) (spentTime(stats.minutes), 'of making'),
+        ('${stats.creations}', stats.creations == 1 ? tr('creation') : tr('creations')),
+      if (stats.minutes > 0) (spentTime(stats.minutes), tr('of making')),
       if (stats.activeDays > 0)
-        ('${stats.activeDays}', stats.activeDays == 1 ? 'active day' : 'active days'),
-      if (stats.bestStreak > 1) ('${stats.bestStreak}', 'weeks in a row'),
+        ('${stats.activeDays}', stats.activeDays == 1 ? tr('active day') : tr('active days')),
+      if (stats.bestStreak > 1) ('${stats.bestStreak}', tr('weeks in a row')),
       if (stats.likes > 0)
-        ('${stats.likes}', stats.likes == 1 ? 'like received' : 'likes received'),
+        ('${stats.likes}', stats.likes == 1 ? tr('like received') : tr('likes received')),
       if (stats.materials.firstOrNull case final first?) ('${first.creations}×', first.item.name),
     ];
     return Column(
       children: [
-        _written('That was $year', size: 46),
+        _written(tr('That was {year}', {'year': year}), size: 46),
         const SizedBox(height: 24),
         Wrap(
           alignment: WrapAlignment.center,
@@ -647,7 +655,7 @@ class _AllOfIt extends StatelessWidget {
         const SizedBox(height: 34),
         const Snail(width: 84),
         const SizedBox(height: 10),
-        _written('slowly on to ${year + 1}', size: 32),
+        _written(tr('slowly on to {x}', {'x': year + 1}), size: 32),
       ],
     );
   }

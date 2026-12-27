@@ -12,6 +12,7 @@ import '../modules/hobbies.dart';
 import '../share/share_look.dart';
 import '../share/share_studio.dart';
 import 'drawer_providers.dart';
+import '../../i18n/tr.dart';
 
 /// My drawer as a picture to share: the favorites first, up to nine things with a photo.
 class DrawerSharePage extends ConsumerStatefulWidget {
@@ -41,12 +42,12 @@ class _DrawerSharePageState extends ConsumerState<DrawerSharePage> {
     }.values.take(_shape == ShareShape.story ? 9 : 6).toList();
     if (items.isEmpty) {
       return Scaffold(
-        appBar: itemBar(context, title: 'Share'),
+        appBar: itemBar(context, title: tr('Share')),
         body: loaded.isLoading
             ? const Center(child: CircularProgressIndicator())
-            : const QuietMessage(
-                title: 'No photos to share yet',
-                body: 'Add a photo to something in your drawer first.',
+            : QuietMessage(
+                title: tr('No photos to share yet'),
+                body: tr('Add a photo to something in your drawer first.'),
               ),
       );
     }
@@ -96,7 +97,7 @@ class _Picture extends StatelessWidget {
     final tall = shape == ShareShape.story;
     final vintage = look == ShareLook.vintage;
     final title = Text(
-      'What’s in my drawer',
+      tr('What’s in my drawer'),
       textAlign: TextAlign.center,
       style: AppTheme.handwriting.copyWith(
         fontSize: tall ? 44 : 38,

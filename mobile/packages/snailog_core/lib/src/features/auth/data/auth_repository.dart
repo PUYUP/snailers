@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:snailog_api/auth.dart' as auth;
 
 import '../../../core/storage/token_storage.dart';
+import '../../../i18n/tr.dart';
 
 sealed class AuthOutcome {
   const AuthOutcome();
@@ -54,7 +55,7 @@ class AuthRepository {
       auth.PostAuthLogin200(:final value) => _authenticated(value.meta),
       auth.PostAuthLogin401(:final value) => _pending(value),
       auth.PostAuthLogin400(:final value) => _failure(value),
-      auth.PostAuthLogin409() => const AuthFailure('You are already signed in.'),
+      auth.PostAuthLogin409() => AuthFailure(tr('You are already signed in.')),
     };
   }
 
@@ -72,7 +73,7 @@ class AuthRepository {
       auth.PostAuthProviderToken200(:final value) => _authenticated(value.meta),
       auth.PostAuthProviderToken401(:final value) => _pending(value),
       auth.PostAuthProviderToken400(:final value) => _failure(value),
-      auth.PostAuthProviderToken403() => const AuthFailure('Sign up is currently closed.'),
+      auth.PostAuthProviderToken403() => AuthFailure(tr('Sign up is currently closed.')),
     };
   }
 
@@ -84,8 +85,8 @@ class AuthRepository {
       auth.PostAuthSignup200(:final value) => _authenticated(value.meta),
       auth.PostAuthSignup401(:final value) => _pending(value),
       auth.PostAuthSignup400(:final value) => _failure(value),
-      auth.PostAuthSignup403() => const AuthFailure('Sign up is currently closed.'),
-      auth.PostAuthSignup409() => const AuthFailure('You are already signed in.'),
+      auth.PostAuthSignup403() => AuthFailure(tr('Sign up is currently closed.')),
+      auth.PostAuthSignup409() => AuthFailure(tr('You are already signed in.')),
     };
   }
 
@@ -98,8 +99,8 @@ class AuthRepository {
       auth.PostAuthEmailVerify200(:final value) => _authenticated(value.meta),
       auth.PostAuthEmailVerify401(:final value) => _pending(value),
       auth.PostAuthEmailVerify400(:final value) => _failure(value),
-      auth.PostAuthEmailVerify409() => const AuthFailure(
-        'This verification has expired. Please sign in again.',
+      auth.PostAuthEmailVerify409() => AuthFailure(
+        tr('This verification has expired. Please sign in again.'),
       ),
     };
   }
@@ -111,8 +112,12 @@ class AuthRepository {
     );
     return switch (result) {
       auth.PostAuthEmailVerifyResend200() => null,
-      auth.PostAuthEmailVerifyResend409() => 'This verification has expired. Please sign in again.',
-      auth.PostAuthEmailVerifyResend429() => 'Please wait a moment before requesting another code.',
+      auth.PostAuthEmailVerifyResend409() => tr(
+        'This verification has expired. Please sign in again.',
+      ),
+      auth.PostAuthEmailVerifyResend429() => tr(
+        'Please wait a moment before requesting another code.',
+      ),
     };
   }
 
@@ -158,7 +163,7 @@ class AuthRepository {
   /// Sets the new password using the code accepted by [confirmPasswordResetCode].
   Future<AuthOutcome> resetPassword(String newPassword) async {
     final code = _resetCode;
-    if (code == null) return const AuthFailure(passwordResetExpiredMessage);
+    if (code == null) return AuthFailure(passwordResetExpiredMessage);
     final result = await _api.authenticationPasswordReset.postAuthPasswordReset(
       body: auth.ResetPassword(key: code, password: auth.Password(newPassword)),
       options: _pendingFlowOptions(),
@@ -167,12 +172,12 @@ class AuthRepository {
       auth.PostAuthPasswordReset200(:final value) => _authenticated(value.meta),
       auth.PostAuthPasswordReset401(:final value) => _afterPasswordReset(value),
       auth.PostAuthPasswordReset400(:final value) => _failure(value),
-      auth.PostAuthPasswordReset409() => const AuthFailure(passwordResetExpiredMessage),
+      auth.PostAuthPasswordReset409() => AuthFailure(passwordResetExpiredMessage),
     };
   }
 
-  static const passwordResetExpiredMessage =
-      'This code has expired or was entered wrong too many times. Request a new code.';
+  static String get passwordResetExpiredMessage =>
+      tr('This code has expired or was entered wrong too many times. Request a new code.');
 
   void cancelPendingFlow() {
     _pendingSessionToken = null;
@@ -201,7 +206,7 @@ class AuthRepository {
     final access = meta.accessToken;
     final refresh = meta.refreshToken;
     if (access == null || refresh == null) {
-      return const AuthFailure('The server did not return a session. Please try again.');
+      return AuthFailure(tr('The server did not return a session. Please try again.'));
     }
     _pendingSessionToken = null;
     _resetCode = null;
@@ -216,11 +221,13 @@ class AuthRepository {
       return const EmailVerificationRequired();
     }
     if (pending.isEmpty) {
-      return const AuthFailure('Incorrect email or password.');
+      return AuthFailure(tr('Incorrect email or password.'));
     }
     // A flow this build does not implement yet (e.g. MFA enabled server-side).
     return AuthFailure(
-      'Additional verification required (${pending.first.id.toJson()}). Please update the app.',
+      tr('Additional verification required ({toJson}). Please update the app.', {
+        'toJson': pending.first.id.toJson(),
+      }),
     );
   }
 
@@ -237,7 +244,7 @@ class AuthRepository {
 
   String _errorMessage(auth.ErrorResponse error) {
     final messages = error.errors?.map((e) => e.message).where((m) => m.isNotEmpty) ?? const [];
-    return messages.isEmpty ? 'Something went wrong.' : messages.join('\n');
+    return messages.isEmpty ? tr('Something went wrong.') : messages.join('\n');
   }
 
   String _normalizeCode(String code) => code.trim().toUpperCase();

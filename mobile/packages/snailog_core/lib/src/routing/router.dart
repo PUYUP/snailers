@@ -37,9 +37,15 @@ import '../features/packs/pack_page.dart';
 import '../features/safety/safety_page.dart';
 import '../features/shared_links/shared_links.dart';
 import '../features/shared_links/shared_page.dart';
+import '../features/welcome/welcome_page.dart';
+import '../features/welcome/welcomed.dart';
+import '../ui/snail.dart';
 
 abstract final class Routes {
   static const splash = '/splash';
+
+  /// For who is new on this device.
+  static const welcome = '/welcome';
 
   /// The app's home: a grid of its parts. Each part opens full screen above it.
   static const home = '/';
@@ -132,9 +138,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     // A shared link the app was opened with goes on top of home (SharedLinks).
     overridePlatformDefaultLocation: ref.read(sharedLinksProvider).startedApp,
     refreshListenable: auth,
-    redirect: (context, state) => _redirect(auth.value, state.matchedLocation),
+    redirect: (context, state) =>
+        _redirect(auth.value, state.matchedLocation, welcomed: ref.read(welcomedProvider)),
     routes: [
       GoRoute(path: Routes.splash, builder: (_, _) => const _SplashPage()),
+      GoRoute(path: Routes.welcome, builder: (_, _) => const WelcomePage()),
       GoRoute(path: Routes.home, builder: (_, _) => const AppHomePage()),
       GoRoute(path: Routes.feed, builder: (_, _) => const FeedTab()),
       GoRoute(
@@ -260,25 +268,30 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-String? _redirect(AsyncValue<AuthStatus> auth, String location) {
+String? _redirect(AsyncValue<AuthStatus> auth, String location, {required bool welcomed}) {
   final status = auth.value;
   if (status == null) return location == Routes.splash ? null : Routes.splash;
 
-  const guestOnly = {Routes.signIn, Routes.signUp, Routes.resetPassword};
+  const guestOnly = {Routes.welcome, Routes.signIn, Routes.signUp, Routes.resetPassword};
   return switch (status) {
     AuthStatus.signedIn =>
       guestOnly.contains(location) || location == Routes.verifyEmail || location == Routes.splash
           ? Routes.home
           : null,
     AuthStatus.verifyingEmail => location == Routes.verifyEmail ? null : Routes.verifyEmail,
-    AuthStatus.signedOut => guestOnly.contains(location) ? null : Routes.signIn,
+    AuthStatus.signedOut =>
+      guestOnly.contains(location)
+          ? null
+          : welcomed
+          ? Routes.signIn
+          : Routes.welcome,
   };
 }
 
+/// Only for a moment, while it's read who is signed in.
 class _SplashPage extends StatelessWidget {
   const _SplashPage();
 
   @override
-  Widget build(BuildContext context) =>
-      const Scaffold(body: Center(child: CircularProgressIndicator()));
+  Widget build(BuildContext context) => const Scaffold(body: Center(child: Snail(width: 116)));
 }

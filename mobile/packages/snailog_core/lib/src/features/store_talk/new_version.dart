@@ -6,6 +6,7 @@ import '../../theme/app_theme.dart';
 import '../../ui/snail.dart';
 import '../../ui/washi.dart';
 import 'app_store.dart';
+import '../../i18n/tr.dart';
 
 /// A newer version to tell about, by its number; null when there's none, or they said
 /// "Later" to it less than a week ago. Looked up when the app starts, and again when it
@@ -73,7 +74,7 @@ class _NewVersionPaperState extends ConsumerState<NewVersionPaper> {
     } on Object {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Google Play didn’t answer. Try again in a moment.')),
+          SnackBar(content: Text(tr('Google Play didn’t answer. Try again in a moment.'))),
         );
       }
     }
@@ -101,7 +102,7 @@ class _NewVersionPaperState extends ConsumerState<NewVersionPaper> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'A new version is here',
+                          tr('A new version is here'),
                           style: AppTheme.handwriting.copyWith(
                             fontSize: 27,
                             height: 1.1,
@@ -110,7 +111,7 @@ class _NewVersionPaperState extends ConsumerState<NewVersionPaper> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'It came slowly, but it came. Updating is quicker.',
+                          tr('It came slowly, but it came. Updating is quicker.'),
                           style: theme.textTheme.bodyMedium,
                         ),
                       ],
@@ -127,12 +128,12 @@ class _NewVersionPaperState extends ConsumerState<NewVersionPaper> {
                 children: [
                   TextButton(
                     onPressed: _busy ? null : ref.read(newVersionProvider.notifier).later,
-                    child: const Text('Later'),
+                    child: Text(tr('Later')),
                   ),
                   FilledButton(
                     onPressed: _busy ? null : _update,
                     style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-                    child: const Text('Update'),
+                    child: Text(tr('Update')),
                   ),
                 ],
               ),

@@ -12,6 +12,7 @@ import '../../../ui/washi.dart';
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar, timeAgo;
 import 'live_tab.dart' show duration;
 import '../../../ui/packs/pack.dart';
+import '../../../i18n/tr.dart';
 
 const _red = Color(0xFFC93A2B);
 
@@ -76,7 +77,7 @@ class _LiveCardState extends State<LiveCard> {
     final ended = session.endedAt ?? session.startedAt;
     final took = duration((live ? DateTime.now() : ended).difference(session.startedAt));
     final ago = timeAgo(context, ended);
-    final when = ago == 'now' ? 'just ended' : 'ended $ago ago';
+    final when = ago == 'now' ? tr('just ended') : tr('ended {ago} ago', {'ago': ago});
     final (tape, pattern) = _tapes[widget.index % _tapes.length];
     final pack = WashiPack.of(session.pack);
     return PackScope(
@@ -91,9 +92,13 @@ class _LiveCardState extends State<LiveCard> {
         tapeAt: Alignment(widget.index.isEven ? -0.7 : 0.7, -1),
         tilt: widget.index.isEven ? -0.8 : 0.8,
         label: [
-          '${session.name} by $author',
-          if (live) 'live for $took' else '$when, took $took',
-          if (live && session.watching > 0) '${session.watching} watching',
+          tr('{name} by {author}', {'name': session.name, 'author': author}),
+          if (live)
+            tr('live for {took}', {'took': took})
+          else
+            tr('{when}, took {took}', {'when': when, 'took': took}),
+          if (live && session.watching > 0)
+            tr('{watching} watching', {'watching': session.watching}),
           if (live && session.status.isNotEmpty) session.status,
         ].join(', '),
         onTap: () => context.push(Routes.liveSession(session.id)),
@@ -140,10 +145,10 @@ class _LiveCardState extends State<LiveCard> {
                         ),
                       ),
                     if (blurred && photos.isNotEmpty)
-                      const Positioned.fill(
+                      Positioned.fill(
                         child: Center(
                           child: _Pill(
-                            children: [Icon(Icons.visibility_off_outlined), Text('Sensitive')],
+                            children: [Icon(Icons.visibility_off_outlined), Text(tr('Sensitive'))],
                           ),
                         ),
                       ),
@@ -202,7 +207,11 @@ class _LiveCardState extends State<LiveCard> {
         ),
         const SizedBox(height: 2),
         Text(
-          [...details, if (session.materialsUsed > 0) '${session.materialsUsed} used'].join(' · '),
+          [
+            ...details,
+            if (session.materialsUsed > 0)
+              tr('{materialsUsed} used', {'materialsUsed': session.materialsUsed}),
+          ].join(' · '),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
@@ -306,7 +315,7 @@ class LivePill extends StatelessWidget {
     color: _red,
     children: [
       _Pulse(tick: tick),
-      const Text('LIVE'),
+      Text(tr('LIVE')),
       Text(took),
     ],
   );

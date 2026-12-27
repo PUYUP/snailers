@@ -61,6 +61,11 @@ mobile/
   sering tiap 120 hari. Play yang memutuskan apakah jendelanya muncul, dan melarang pertanyaan
   pendahuluan ("suka app ini?") maupun tombol untuk membukanya. Keduanya diam di build yang tidak
   dipasang dari Play, jadi mencobanya hanya bisa lewat Internal testing.
+- **Pembuka** (`features/welcome/`, `/welcome`): sekali per perangkat, untuk yang belum masuk. Siput
+  melintas dan nama app muncul (3,4 detik, ketuk untuk melewati), tiga adegan cerita yang digambar,
+  pilih bahasa, lalu *Create an account* / *Sign in*. `welcomedProvider` (kunci `welcomed`)
+  mengingatnya; yang sudah masuk dari versi lama tidak melihatnya. Saat animasi dimatikan di ponsel,
+  adegannya langsung selesai. Adegan digambar pada 320 × 300 (`scenes.dart`) dan menyesuaikan layar.
 - Fitur khusus satu hobi (peta untuk catch, kamera untuk stop motion) tinggal di app-nya, supaya
   app lain tidak membawa dependensi native yang tidak dipakai.
 - Perintah: `make run APP=journal`, `make run-web APP=journal`; `make test-mobile` menguji client,

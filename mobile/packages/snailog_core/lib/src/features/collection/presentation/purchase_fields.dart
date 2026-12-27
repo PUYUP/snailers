@@ -5,6 +5,7 @@ import '../../../theme/app_theme.dart';
 import '../../../ui/washi.dart';
 import 'labels.dart';
 import 'paper_fields.dart';
+import '../../../i18n/tr.dart';
 
 /// Form state for one purchase (a lot): how many, price, place, date, why.
 class PurchaseDraft {
@@ -130,7 +131,7 @@ class _PurchaseFieldsState extends State<PurchaseFields> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (counted) ...[
-          Center(child: PaperLabel('How many$unitWord')),
+          Center(child: PaperLabel(tr('How many{unitWord}', {'unitWord': unitWord}))),
           const SizedBox(height: 8),
           Center(
             child: CountField(
@@ -148,7 +149,7 @@ class _PurchaseFieldsState extends State<PurchaseFields> {
             SizedBox(
               width: 62,
               child: PaperField(
-                label: 'Currency',
+                label: tr('Currency'),
                 controller: draft.currency,
                 capitalization: TextCapitalization.characters,
                 maxLength: 3,
@@ -161,7 +162,7 @@ class _PurchaseFieldsState extends State<PurchaseFields> {
             Expanded(
               child: PaperField(
                 fieldKey: const Key('purchase-price'),
-                label: widget.kind.tracksStock ? 'Price each' : 'Price',
+                label: widget.kind.tracksStock ? tr('Price each') : tr('Price'),
                 hint: '15.000',
                 controller: draft.price,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -169,22 +170,22 @@ class _PurchaseFieldsState extends State<PurchaseFields> {
                 validator: (v) =>
                     (v ?? '').trim().isEmpty || parsePrice(v!, draft.currency.text) != null
                     ? null
-                    : 'Not a price',
+                    : tr('Not a price'),
               ),
             ),
           ],
         ),
         const SizedBox(height: 22),
         PaperField(
-          label: 'Where',
-          hint: 'Shop, market, a friend…',
+          label: tr('Where'),
+          hint: tr('Shop, market, a friend…'),
           controller: draft.place,
           capitalization: TextCapitalization.sentences,
         ),
         const SizedBox(height: 22),
         PaperField(
-          label: 'Shop link',
-          hint: 'https://… (optional)',
+          label: tr('Shop link'),
+          hint: tr('https://… (optional)'),
           controller: draft.placeUrl,
           keyboardType: TextInputType.url,
           validator: (v) {
@@ -192,18 +193,18 @@ class _PurchaseFieldsState extends State<PurchaseFields> {
             final uri = Uri.tryParse(text);
             return text.isEmpty || (uri != null && uri.hasScheme && uri.host.isNotEmpty)
                 ? null
-                : 'Use a full link, like https://…';
+                : tr('Use a full link, like https://…');
           },
         ),
         const SizedBox(height: 22),
-        const PaperLabel('When'),
+        PaperLabel(tr('When')),
         const SizedBox(height: 8),
         _days(context),
         if (widget.showReason) ...[
           const SizedBox(height: 22),
           PaperField(
-            label: 'Why you bought it',
-            hint: 'Optional',
+            label: tr('Why you bought it'),
+            hint: tr('Optional'),
             controller: draft.reason,
             capitalization: TextCapitalization.sentences,
             maxLines: null,
@@ -235,13 +236,13 @@ class _PurchaseFieldsState extends State<PurchaseFields> {
       spacing: 8,
       runSpacing: 4,
       children: [
-        chip('Today', date == today, () => setState(() => draft.date = today)),
-        chip('Yesterday', date == yesterday, () => setState(() => draft.date = yesterday)),
+        chip(tr('Today'), date == today, () => setState(() => draft.date = today)),
+        chip(tr('Yesterday'), date == yesterday, () => setState(() => draft.date = yesterday)),
         chip(
           !other
-              ? 'Another day'
+              ? tr('Another day')
               : date == null
-              ? 'Unknown'
+              ? tr('Unknown')
               : MaterialLocalizations.of(context).formatMediumDate(date),
           other,
           _pickDate,
@@ -267,7 +268,7 @@ class _TotalLine extends StatelessWidget {
         const SizedBox(height: 14),
         Row(
           children: [
-            Text('Total', style: theme.textTheme.titleMedium),
+            Text(tr('Total'), style: theme.textTheme.titleMedium),
             const SizedBox(width: 12),
             Expanded(
               child: AnimatedSwitcher(

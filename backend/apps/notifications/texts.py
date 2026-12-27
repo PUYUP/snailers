@@ -1,50 +1,70 @@
 """The sentence for each notification: shown in the inbox and as the push message."""
 
+from django.utils.translation import gettext as _
+
 from apps.feed.models import Sticker
 from apps.notifications.models import Notification
 
 
 def actor_name(notification: Notification) -> str:
     if notification.actor is None:
-        return "Someone"
-    return notification.actor.name or "A collector"
+        return _("Someone")
+    return notification.actor.name or _("A collector")
 
 
 def sentence(notification: Notification) -> str:
     who = actor_name(notification)
-    what = f"“{notification.item.name}”" if notification.item else "your creation"
+    what = f"“{notification.item.name}”" if notification.item else _("your creation")
     match notification.type:
         case Notification.Type.LIKED:
-            return f"{who} liked {what}"
+            return _("%(who)s liked %(what)s") % {"who": who, "what": what}
         case Notification.Type.COLLECTED:
-            return f"{who} collected {what}"
+            return _("%(who)s collected %(what)s") % {"who": who, "what": what}
         case Notification.Type.STICKERED:
             words = dict(Sticker.Kind.choices).get(notification.payload.get("sticker") or "")
-            return f"{who} stuck “{words}” on {what}" if words else f"{who} put a sticker on {what}"
+            words = _(words) if words else None
+            return (
+                _("%(who)s stuck “%(words)s” on %(what)s")
+                % {"who": who, "words": words, "what": what}
+                if words
+                else _("%(who)s put a sticker on %(what)s") % {"who": who, "what": what}
+            )
         case Notification.Type.FOLLOWED:
-            return f"{who} started following you"
+            return _("%(who)s started following you") % {"who": who}
         case Notification.Type.TAKEN_DOWN:
             reason = notification.payload.get("reason") or ""
-            removed = f"{what} was removed from public view by a moderator"
+            removed = _("%(what)s was removed from public view by a moderator") % {"what": what}
             return f"{removed}: {reason}" if reason else removed
         case Notification.Type.FOLLOWING_PUBLISHED:
-            return f"{who} shared {what}"
+            return _("%(who)s shared %(what)s") % {"who": who, "what": what}
         case Notification.Type.FOLLOWING_WENT_LIVE:
-            return f"{who} is live: {what}"
+            return _("%(who)s is live: %(what)s") % {"who": who, "what": what}
         case Notification.Type.REMINDED_LIVE:
-            return f"{who} starts now: {what}"
+            return _("%(who)s starts now: %(what)s") % {"who": who, "what": what}
         case Notification.Type.DISCOVERED_LIVE:
-            return f"A page is coming together, live: {what} by {who}"
+            return _("A page is coming together, live: %(what)s by %(who)s") % {
+                "what": what,
+                "who": who,
+            }
         case Notification.Type.FOLLOWING_PLANNED_LIVE:
-            return f"{who} plans to go live: {_planned(notification)}"
+            return _("%(who)s plans to go live: %(planned)s") % {
+                "who": who,
+                "planned": _planned(notification),
+            }
         case Notification.Type.PLANNED_LIVE_OFF:
-            return f"{who} called off {_planned(notification)}"
+            return _("%(who)s called off %(planned)s") % {
+                "who": who,
+                "planned": _planned(notification),
+            }
         case Notification.Type.PLANNED_LIVE_SOON:
             waiting = notification.payload.get("waiting") or 0
-            people = "someone is" if waiting == 1 else f"{waiting} people are"
-            soon = f"Almost time to go live: {_planned(notification)}"
-            return f"{soon}. {people.capitalize()} waiting" if waiting else soon
-    return "Something happened"
+            soon = _("Almost time to go live: %(planned)s") % {"planned": _planned(notification)}
+            if not waiting:
+                return soon
+            if waiting == 1:
+                return soon + ". " + _("Someone is waiting")
+            return soon + ". " + _("%(waiting)s people are waiting") % {"waiting": waiting}
+    return _("Something happened")
 
 
 def _planned(notification: Notification) -> str:
@@ -57,9 +77,12 @@ def headline(notification: Notification) -> tuple[str, str]:
     name = notification.item.name if notification.item else ""
     match notification.type:
         case Notification.Type.FOLLOWING_WENT_LIVE:
-            return f"{who} is live", name
+            return _("%(who)s is live") % {"who": who}, name
         case Notification.Type.REMINDED_LIVE:
-            return f"{who} starts now", name
+            return _("%(who)s starts now") % {"who": who}, name
         case Notification.Type.DISCOVERED_LIVE:
-            return "A page is coming together, live", f"{name} by {who}"
+            return _("A page is coming together, live"), _("%(name)s by %(who)s") % {
+                "name": name,
+                "who": who,
+            }
     return "snailog", sentence(notification)

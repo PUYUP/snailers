@@ -30,6 +30,7 @@ from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.http import HttpRequest, HttpResponse
 from django.urls import reverse
+from django.utils.translation import gettext as _
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from rest_framework.exceptions import ValidationError
@@ -140,9 +141,9 @@ def _claim(owner: User, token: str, folder: str, *, square: bool) -> StoredPhoto
     try:
         data = signing.loads(token, salt=_TOKEN, max_age=TOKEN_SECONDS)
     except signing.BadSignature as error:
-        raise _refuse("This upload has expired. Add the photo again.") from error
+        raise _refuse(_("This upload has expired. Add the photo again.")) from error
     if data["o"] != str(owner.pk):
-        raise _refuse("This upload has expired. Add the photo again.")
+        raise _refuse(_("This upload has expired. Add the photo again."))
     incoming = _incoming(data["k"])
     shapes = [
         _checked(name, size, longest)
@@ -151,9 +152,9 @@ def _claim(owner: User, token: str, folder: str, *, square: bool) -> StoredPhoto
         )
     ]
     if square and abs(shapes[0] - 1) > 0.02:
-        raise _refuse("This photo has to be a square.")
+        raise _refuse(_("This photo has to be a square."))
     if abs(shapes[0] / shapes[1] - 1) > 0.05:
-        raise _refuse("This photo and its thumbnail don't have the same shape.")
+        raise _refuse(_("This photo and its thumbnail don't have the same shape."))
     name = uuid.uuid7().hex
     image = move(incoming[0], f"{folder}/{name}.jpg")
     return StoredPhoto(image, move(incoming[1], f"{folder}/{name}_thumb.jpg"), shapes[0])
@@ -164,16 +165,16 @@ def _checked(name: str, size: int, longest: int) -> float:
     start_of_it, there = head(name)
     shape = jpeg_shape(start_of_it)
     if there != size or shape is None:
-        raise _refuse("This file isn't a photo we can read.")
+        raise _refuse(_("This file isn't a photo we can read."))
     width, height = shape
     if max(shape) > longest:
-        raise _refuse(f"Photos can be up to {longest} pixels.")
+        raise _refuse(_("Photos can be up to %(longest)s pixels.") % {"longest": longest})
     return width / height
 
 
 def head(name: str) -> tuple[bytes, int]:
     """The first bytes of a file, and how many it has in all."""
-    missing = _refuse("The photo didn't arrive. Try again.")
+    missing = _refuse(_("The photo didn't arrive. Try again."))
     if settings.MEDIA_SIGNED_BY_STORAGE:
         client, bucket = _bucket()
         try:

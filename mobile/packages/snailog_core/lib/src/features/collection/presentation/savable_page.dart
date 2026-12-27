@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../ui/responsive.dart';
 import '../../../ui/snail.dart';
 import '../../../ui/washi.dart';
+import '../../../i18n/tr.dart';
 
 /// Room at the end of a page so the bar covers nothing.
 const saveBarRoom = 150.0;
@@ -14,14 +15,14 @@ Future<bool> confirmLeave(BuildContext context, String lost) async =>
     await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Leave without saving?'),
+        title: Text(tr('Leave without saving?')),
         content: Text(lost),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Keep editing'),
+            child: Text(tr('Keep editing')),
           ),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Leave')),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('Leave'))),
         ],
       ),
     ) ??
@@ -52,7 +53,7 @@ class SavablePage extends StatelessWidget {
   final Widget child;
 
   Future<void> _confirmLeave(BuildContext context) async {
-    if (!await confirmLeave(context, 'Your changes on this page will be lost.')) return;
+    if (!await confirmLeave(context, tr('Your changes on this page will be lost.'))) return;
     onDiscard();
     // Popping is allowed once the page has rebuilt without changes.
     await WidgetsBinding.instance.endOfFrame;
@@ -153,7 +154,9 @@ class _SaveBar extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        changes == 1 ? '1 change' : '$changes changes',
+                        changes == 1
+                            ? tr('1 change')
+                            : tr('{changes} changes', {'changes': changes}),
                         style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                       ),
                     ),
@@ -162,7 +165,7 @@ class _SaveBar extends StatelessWidget {
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(horizontal: 14),
                       ),
-                      child: const Text('Discard'),
+                      child: Text(tr('Discard')),
                     ),
                     FilledButton(
                       onPressed: busy ? null : onSave,
@@ -170,7 +173,7 @@ class _SaveBar extends StatelessWidget {
                         minimumSize: const Size(92, 48),
                         padding: const EdgeInsets.symmetric(horizontal: 22),
                       ),
-                      child: Text(busy ? 'Saving…' : 'Save'),
+                      child: Text(busy ? tr('Saving…') : tr('Save')),
                     ),
                   ],
                 ),

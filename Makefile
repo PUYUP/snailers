@@ -59,12 +59,15 @@ shell: ## Django shell
 	$(MANAGE) shell
 
 # ------------------------------------------------- backend <-> mobile sync --
-.PHONY: schema client sync watch check-sync smoke
+.PHONY: schema client messages sync watch check-sync smoke
 schema: ## Export specs into openapi/: api.<version>.yaml per API version + auth.yaml
 	$(SPEC_MANAGE) export_openapi --dir ../$(OPENAPI)
 
 client: ## Regenerate the Dart client from openapi/ (no build_runner needed)
 	cd $(API_PKG) && dart run swagger_parser
+
+messages: ## Server texts changed in locale/id? Compile them
+	cd $(BACKEND) && msgfmt --check-format -o locale/id/LC_MESSAGES/django.mo locale/id/LC_MESSAGES/django.po
 
 sync: schema client ## Backend changed? Re-export specs + regenerate Dart client
 	@echo "✓ openapi/ and $(API_PKG) are in sync with the backend"

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../routing/router.dart';
 import '../application/auth_controller.dart';
 import 'auth_ui.dart';
+import '../../../i18n/tr.dart';
 
 enum _Step { email, code, newPassword }
 
@@ -65,7 +66,7 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
         _confirmation.clear();
         _step = _Step.code;
       },
-      success: _step == _Step.email ? null : 'A new code is on its way.',
+      success: _step == _Step.email ? null : tr('A new code is on its way.'),
     );
   }
 
@@ -73,7 +74,7 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
   void _finish() {
     if (!mounted || ref.read(authControllerProvider).value != AuthStatus.signedOut) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Password changed. Sign in with your new password.')),
+      SnackBar(content: Text(tr('Password changed. Sign in with your new password.'))),
     );
     context.go(Routes.signIn);
   }
@@ -109,20 +110,21 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
   Widget build(BuildContext context) {
     final (title, lead, action) = switch (_step) {
       _Step.email => (
-        'Reset password',
-        "Enter your account's email and we'll send you a code.",
-        'Send code',
+        tr('Reset password'),
+        tr('Enter your account\'s email and we\'ll send you a code.'),
+        tr('Send code'),
       ),
       _Step.code => (
-        'Check your inbox',
-        'If an account exists for ${_email.text.trim()}, we sent it a code. '
-            'It expires in a few minutes.',
-        'Continue',
+        tr('Check your inbox'),
+        tr('If an account exists for {trim}, we sent it a code. It expires in a few minutes.', {
+          'trim': _email.text.trim(),
+        }),
+        tr('Continue'),
       ),
       _Step.newPassword => (
-        'New password',
-        'Choose a password you have not used here before.',
-        'Save password',
+        tr('New password'),
+        tr('Choose a password you have not used here before.'),
+        tr('Save password'),
       ),
     };
     return AuthScaffold(
@@ -139,14 +141,14 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
                   TextFormField(
                     key: const Key('email'),
                     controller: _email,
-                    decoration: const InputDecoration(labelText: 'Email'),
+                    decoration: InputDecoration(labelText: tr('Email')),
                     keyboardType: TextInputType.emailAddress,
                     autocorrect: false,
                     autofillHints: const [AutofillHints.email],
                     autofocus: true,
                     onFieldSubmitted: (_) => _submit(),
                     validator: (v) =>
-                        (v == null || !v.contains('@')) ? 'Enter a valid email address' : null,
+                        (v == null || !v.contains('@')) ? tr('Enter a valid email address') : null,
                   ),
                 ],
                 _Step.code => [
@@ -169,24 +171,24 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
                   PasswordField(
                     key: const Key('password'),
                     controller: _password,
-                    label: 'New password',
+                    label: tr('New password'),
                     autofillHints: const [AutofillHints.newPassword],
                     textInputAction: TextInputAction.next,
                     autofocus: true,
                     validator: (v) =>
-                        (v == null || v.length < 8) ? 'Use at least 8 characters' : null,
+                        (v == null || v.length < 8) ? tr('Use at least 8 characters') : null,
                   ),
                   const SizedBox(height: 24),
                   PasswordField(
                     key: const Key('password-confirmation'),
                     controller: _confirmation,
-                    label: 'Confirm new password',
+                    label: tr('Confirm new password'),
                     autofillHints: const [AutofillHints.newPassword],
                     onFieldSubmitted: (_) => _submit(),
                     validator: (v) => (v == null || v.isEmpty)
-                        ? 'Enter the password again'
+                        ? tr('Enter the password again')
                         : v != _password.text
-                        ? "Passwords don't match"
+                        ? tr('Passwords don\'t match')
                         : null,
                   ),
                 ],
@@ -200,7 +202,7 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
         if (_step == _Step.email) ...[
           const SizedBox(height: 24),
           AuthLink(
-            action: 'Back to sign in',
+            action: tr('Back to sign in'),
             onPressed: _busy ? null : () => context.go(Routes.signIn),
           ),
         ] else ...[
@@ -208,11 +210,14 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
           ResendCodeLink(
             // Keyed so the countdown survives messages appearing above it.
             key: const ValueKey('resend-code'),
-            prompt: _step == _Step.code ? "Didn't get it?" : null,
+            prompt: _step == _Step.code ? tr('Didn\'t get it?') : null,
             enabled: !_busy,
             onResend: _sendCode,
           ),
-          AuthLink(action: 'Use a different email', onPressed: _busy ? null : _useDifferentEmail),
+          AuthLink(
+            action: tr('Use a different email'),
+            onPressed: _busy ? null : _useDifferentEmail,
+          ),
         ],
       ],
     );

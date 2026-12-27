@@ -25,6 +25,7 @@ from django.db import connection, transaction
 from django.db.models import Sum
 from django.db.models.functions import Coalesce, TruncDate
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from rest_framework.exceptions import ValidationError
 
 from apps.activity import services as activity
@@ -94,20 +95,24 @@ def create_item(
     parts, materials = list(parts), list(materials)
     info = modules.get(module)
     if info is None or not info.is_available:
-        raise ValidationError({"module": [f"{info.name if info else module} isn't open yet."]})
+        raise ValidationError(
+            {"module": [_("%(name)s isn't open yet.") % {"name": info.name if info else module}]}
+        )
     if (
         kind == Item.Kind.CREATION
         and fields.get("status", Item.Status.ACTIVE) != Item.Status.ACTIVE
     ):
-        raise ValidationError({"status": ["A creation can't be on a wishlist."]})
+        raise ValidationError({"status": [_("A creation can't be on a wishlist.")]})
     if kind != Item.Kind.CONSUMABLE and parts:
-        raise ValidationError({"parts": ["Only consumable items can be broken down into parts."]})
+        raise ValidationError(
+            {"parts": [_("Only consumable items can be broken down into parts.")]}
+        )
     if kind != Item.Kind.CREATION and fields.get("minutes_spent"):
-        raise ValidationError({"minutes_spent": [ONLY_CREATIONS_TAKE_TIME]})
+        raise ValidationError({"minutes_spent": [_(ONLY_CREATIONS_TAKE_TIME)]})
     if kind != Item.Kind.CREATION and fields.get("pack"):
-        raise ValidationError({"pack": [ONLY_CREATIONS_DRESS_UP]})
+        raise ValidationError({"pack": [_(ONLY_CREATIONS_DRESS_UP)]})
     if kind != Item.Kind.CREATION and materials:
-        raise ValidationError({"materials": ["Only creations are made from materials."]})
+        raise ValidationError({"materials": [_("Only creations are made from materials.")]})
 
     item = Item(owner=owner, module=module, kind=kind, name=name, **fields)
     if kind == Item.Kind.CREATION and not draft:  # a draft is published later
@@ -183,15 +188,15 @@ def update_item(
     item = Item.objects.select_for_update().get(pk=item.pk)
     if changes.get("status") == Item.Status.WANTED and item.status != Item.Status.WANTED:
         if item.kind == Item.Kind.CREATION:
-            raise ValidationError({"status": ["A creation can't be on a wishlist."]})
+            raise ValidationError({"status": [_("A creation can't be on a wishlist.")]})
         if item.lots.exists():
-            raise ValidationError({"status": ["You already bought this, so it's not wanted."]})
+            raise ValidationError({"status": [_("You already bought this, so it's not wanted.")]})
     if changes.get("minutes_spent") and item.kind != Item.Kind.CREATION:
-        raise ValidationError({"minutes_spent": [ONLY_CREATIONS_TAKE_TIME]})
+        raise ValidationError({"minutes_spent": [_(ONLY_CREATIONS_TAKE_TIME)]})
     if changes.get("pack") and item.kind != Item.Kind.CREATION:
-        raise ValidationError({"pack": [ONLY_CREATIONS_DRESS_UP]})
+        raise ValidationError({"pack": [_(ONLY_CREATIONS_DRESS_UP)]})
     if changes.get("buy_again") and item.kind == Item.Kind.CREATION:
-        raise ValidationError({"buy_again": ["A creation can't be on a wishlist."]})
+        raise ValidationError({"buy_again": [_("A creation can't be on a wishlist.")]})
     diff: dict[str, dict[str, Any]] = {}
 
     for field in ITEM_FIELDS:
@@ -258,7 +263,7 @@ def arrange_drawer(
         for item in Item.objects.filter(owner=owner, pk__in=wanted).exclude(kind=Item.Kind.CREATION)
     }
     if len(mine) != len(wanted):
-        raise ValidationError("One of these isn't a material or tool of yours.")
+        raise ValidationError(_("One of these isn't a material or tool of yours."))
     changed = [
         update_item(mine[pk], owner, visibility=visibility, announce=False)
         for pks, visibility in (
@@ -278,7 +283,7 @@ def arrange_drawer(
 def wish_for(user: User, seen: Item) -> Item:
     """Something from someone's drawer, on the user's own wishlist. Once, however often."""
     if seen.owner_id == user.pk:
-        raise ValidationError("This is yours already.")
+        raise ValidationError(_("This is yours already."))
     User.objects.select_for_update().get(pk=user.pk)  # one at a time, so never twice
     if wish := Item.objects.filter(owner=user, wished_from=seen).order_by("created_at").last():
         if wish.archived_at is not None:
@@ -329,7 +334,7 @@ def add_lot(
     **fields: Any,
 ) -> Lot:
     if item.kind == Item.Kind.CREATION:
-        raise ValidationError("Creations are made, not bought.")
+        raise ValidationError(_("Creations are made, not bought."))
     item = Item.objects.select_for_update().get(pk=item.pk)
     if item.status == Item.Status.WANTED:  # bought from the wishlist: now it's owned
         item = update_item(item, actor, status=Item.Status.ACTIVE, occurred_at=occurred_at)
@@ -409,26 +414,44 @@ def use_material(
     occurred_at: dt.datetime | None = None,
 ) -> Usage:
     if creation.kind != Item.Kind.CREATION:
-        raise ValidationError({"creation": ["Materials can only be used in a creation."]})
+        raise ValidationError({"creation": [_("Materials can only be used in a creation.")]})
     if material.pk == creation.pk:
-        raise ValidationError({"material": ["A creation can't be made from itself."]})
+        raise ValidationError({"material": [_("A creation can't be made from itself.")]})
     if material.module != creation.module:
         raise ValidationError(
-            {"material": [f"{material} belongs to another hobby than {creation}."]}
+            {
+                "material": [
+                    _("%(material)s belongs to another hobby than %(creation)s.")
+                    % {"material": material, "creation": creation}
+                ]
+            }
         )
     material = Item.objects.select_for_update().get(pk=material.pk)
     if material.status != Item.Status.ACTIVE:
-        raise ValidationError({"material": [f"This item is {material.get_status_display()}."]})
+        raise ValidationError(
+            {
+                "material": [
+                    _("This item is %(status)s.") % {"status": _(material.get_status_display())}
+                ]
+            }
+        )
     if _is_made_from(material, creation):
-        raise ValidationError({"material": [f"{material} is itself made from {creation}."]})
+        raise ValidationError(
+            {
+                "material": [
+                    _("%(material)s is itself made from %(creation)s.")
+                    % {"material": material, "creation": creation}
+                ]
+            }
+        )
 
     if not material.tracks_stock:
         if quantity is not None or part is not None:
-            raise ValidationError({"quantity": ["Durable items are used without a quantity."]})
+            raise ValidationError({"quantity": [_("Durable items are used without a quantity.")]})
     else:
         part = _resolve_part(material, part)
         if not quantity or quantity < 1:
-            raise ValidationError({"quantity": ["Enter how many were used."]})
+            raise ValidationError({"quantity": [_("Enter how many were used.")]})
 
     usage = Usage(
         creation=creation,
@@ -484,7 +507,7 @@ def reverse_usage(
 ) -> UsageReversal:
     usage = Usage.objects.select_for_update().get(pk=usage.pk)
     if UsageReversal.objects.filter(usage=usage).exists():
-        raise ValidationError("This usage was already undone.")
+        raise ValidationError(_("This usage was already undone."))
     reversal = UsageReversal.objects.create(
         usage=usage, note=note, actor=actor, occurred_at=occurred_at or timezone.now()
     )
@@ -530,10 +553,10 @@ def _resolve_part(material: Item, part: ItemPart | None) -> ItemPart:
     parts = list(material.parts.all())
     if part is None:
         if len(parts) != 1:
-            raise ValidationError({"part": ["Choose which part of this item was used."]})
+            raise ValidationError({"part": [_("Choose which part of this item was used.")]})
         return parts[0]
     if part.item_id != material.pk:
-        raise ValidationError({"part": ["This part belongs to another item."]})
+        raise ValidationError({"part": [_("This part belongs to another item.")]})
     return part
 
 
@@ -570,13 +593,13 @@ def adjust_stock(
 ) -> list[StockMovement]:
     """Manual correction (+/-) or loss (-). Removals take from the oldest lot first."""
     if part.item.kind == Item.Kind.DURABLE:
-        raise ValidationError("Durable items have no stock; set their status instead.")
+        raise ValidationError(_("Durable items have no stock; set their status instead."))
     if part.item.kind == Item.Kind.CREATION:
-        raise ValidationError("A creation always exists exactly once; its stock can't change.")
+        raise ValidationError(_("A creation always exists exactly once; its stock can't change."))
     if reason not in (StockMovement.Reason.ADJUSTED, StockMovement.Reason.LOST):
-        raise ValidationError({"reason": ["Use 'adjusted' or 'lost'."]})
+        raise ValidationError({"reason": [_("Use 'adjusted' or 'lost'.")]})
     if delta == 0 or (reason == StockMovement.Reason.LOST and delta > 0):
-        raise ValidationError({"delta": ["Enter how many to add (+) or remove (-)."]})
+        raise ValidationError({"delta": [_("Enter how many to add (+) or remove (-).")]})
 
     item = Item.objects.select_for_update().get(pk=part.item_id)
     part = ItemPart.objects.select_for_update().get(pk=part.pk)
@@ -605,7 +628,12 @@ def _take_fifo(part: ItemPart, quantity: int) -> list[tuple[uuid.UUID | None, in
     The caller must hold a lock on `part`."""
     if part.quantity < quantity:
         raise ValidationError(
-            {"quantity": [f"Only {part.quantity} left of {part}; can't use {quantity}."]}
+            {
+                "quantity": [
+                    _("Only %(left)s left of %(part)s; can't use %(quantity)s.")
+                    % {"left": part.quantity, "part": part, "quantity": quantity}
+                ]
+            }
         )
     remaining: dict[uuid.UUID | None, int] = defaultdict(int)
     for row in part.movements.values("lot_id").annotate(total=Sum("delta")):
@@ -806,7 +834,7 @@ def add_part(
     (every sheet bought carries the new design). An item counted as a whole can only
     be broken down before anything happened to its stock."""
     if item.kind != Item.Kind.CONSUMABLE:
-        raise ValidationError({"name": ["Only consumable items have designs."]})
+        raise ValidationError({"name": [_("Only consumable items have designs.")]})
     item = Item.objects.select_for_update().get(pk=item.pk)
     parts = list(ItemPart.objects.select_for_update().filter(item=item))
 
@@ -814,7 +842,7 @@ def add_part(
         default = parts[0]
         if default.movements.exists():
             raise ValidationError(
-                {"name": ["This item is counted as a whole and already has stock history."]}
+                {"name": [_("This item is counted as a whole and already has stock history.")]}
             )
         default.name, default.per_unit, default.is_default = name, per_unit, False
         default.save(update_fields=["name", "per_unit", "is_default", "updated_at"])
@@ -846,7 +874,7 @@ def add_part(
 @transaction.atomic
 def rename_part(part: ItemPart, actor: User, *, name: str) -> ItemPart:
     if part.is_default:
-        raise ValidationError({"name": ["This item has no designs to rename."]})
+        raise ValidationError({"name": [_("This item has no designs to rename.")]})
     if name != part.name:
         old, part.name = part.name, name
         part.save(update_fields=["name", "updated_at"])

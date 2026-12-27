@@ -10,6 +10,7 @@ import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
 import '../../modules/presentation/module_scope.dart';
 import '../../notifications/presentation/notifications_page.dart' show NotificationsBell;
+import '../../../i18n/tr.dart';
 
 /// One slice of a tab ("In stock", "Wishlist", …): its query and its empty state.
 class TabSegment {
@@ -89,7 +90,7 @@ class _ItemsTabState extends ConsumerState<ItemsTab> {
 
     return Scaffold(
       floatingActionButton: FloatingActionButton(
-        tooltip: widget.addTooltip,
+        tooltip: tr(widget.addTooltip),
         onPressed: () => widget.onAdd(context, _current),
         child: const Icon(Icons.add),
       ),
@@ -116,8 +117,8 @@ class _ItemsTabState extends ConsumerState<ItemsTab> {
                       SliverFillRemaining(
                         hasScrollBody: false,
                         child: QuietMessage(
-                          title: query.isSearching ? 'Nothing matches' : _current.emptyTitle,
-                          body: query.isSearching ? 'Try other words.' : _current.emptyBody,
+                          title: query.isSearching ? tr('Nothing matches') : _current.emptyTitle,
+                          body: query.isSearching ? tr('Try other words.') : _current.emptyBody,
                         ),
                       ),
                   ],
@@ -192,13 +193,13 @@ class _ItemsTabState extends ConsumerState<ItemsTab> {
         : HeaderSearch(
             key: const Key('tab-search'),
             controller: _searchField,
-            hint: 'Search, or #hashtag',
+            hint: tr('Search, or #hashtag'),
             onSubmitted: (text) => setState(() => _search = text),
           ),
     actions: [
       const NotificationsBell(),
       IconButton(
-        tooltip: _searching ? 'Close search' : 'Search',
+        tooltip: _searching ? tr('Close search') : tr('Search'),
         icon: Icon(_searching ? Icons.close : Icons.search),
         onPressed: _toggleSearch,
       ),

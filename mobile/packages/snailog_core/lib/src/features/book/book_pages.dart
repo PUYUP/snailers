@@ -10,6 +10,7 @@ import '../../ui/snail.dart';
 import '../../ui/washi.dart';
 import '../stats/stats_words.dart' show spentTime;
 import 'book_choice.dart';
+import '../../i18n/tr.dart';
 
 /// A page, A5 upright. All its sizes are of this, on the screen and on paper.
 const bookPageSize = Size(300, 426);
@@ -134,12 +135,12 @@ List<BookLeaf> layBook(
   final wholeYear = span.month == null;
   // Filled in once it's known where the months begin.
   if (wholeYear) add(const SizedBox.shrink());
-  if (wholeYear && choices.numbers) add(_Numbers(creations: creations, what: 'my year'));
+  if (wholeYear && choices.numbers) add(_Numbers(creations: creations, what: tr('my year')));
   final starts = <int, int>{};
   for (final MapEntry(key: month, value: made) in byMonth.entries) {
     starts[month] = leaves.length + 1;
     add(_MonthOpener(month: month, made: made));
-    if (!wholeYear && choices.numbers) add(_Numbers(creations: made, what: 'my month'));
+    if (!wholeYear && choices.numbers) add(_Numbers(creations: made, what: tr('my month')));
     for (final creation in made) {
       for (final page in _pagesOf(context, creation, choices)) {
         add(page, pack: WashiPack.of(creation.pack));
@@ -206,8 +207,8 @@ List<Widget> _pagesOf(BuildContext context, BookCreation creation, BookChoices c
     note: !live
         ? null
         : minutes > 0
-        ? 'Made live in ${spentTime(minutes)}'
-        : 'Made live',
+        ? tr('Made live in {spentTime}', {'spentTime': spentTime(minutes)})
+        : tr('Made live'),
   );
   final caption = bleeds ? '' : said;
   final captionHeight = caption.isEmpty
@@ -546,7 +547,7 @@ class _Cover extends StatelessWidget {
     final size = _within(photo?.aspectRatio.toDouble() ?? 1.1, 194, 206);
     final by = [
       if (span.month != null) '${span.year}',
-      if (maker.isNotEmpty) 'by $maker',
+      if (maker.isNotEmpty) tr('by {maker}', {'maker': maker}),
     ].join(', ');
     // Its tapes are those of the creation on it.
     return PackScope(
@@ -591,7 +592,8 @@ class _Cover extends StatelessWidget {
   }
 }
 
-String _creations(int count) => count == 1 ? '1 creation' : '$count creations';
+String _creations(int count) =>
+    count == 1 ? tr('1 creation') : tr('{count} creations', {'count': count});
 
 /// The months of a year, each with the page it begins on.
 class _Contents extends StatelessWidget {
@@ -691,7 +693,7 @@ class _MonthOpener extends StatelessWidget {
               if (more > 0)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: Text('and $more more', style: _hand(20)),
+                  child: Text(tr('and {more} more', {'more': more}), style: _hand(20)),
                 ),
             ],
           ),
@@ -722,10 +724,15 @@ class _Numbers extends StatelessWidget {
     }
     final most = often.values.toList()..sort((a, b) => b.$2.compareTo(a.$2));
     final tiles = [
-      ('${creations.length}', creations.length == 1 ? 'creation' : 'creations', AppTheme.sage),
-      if (minutes > 0) (spentTime(minutes), 'at the table', AppTheme.butter),
-      if (used > 0) ('$used', used == 1 ? 'thing used' : 'things used', const Color(0xFFFBE3E2)),
-      if (live > 0) ('$live', 'made live', AppTheme.lilac),
+      (
+        '${creations.length}',
+        creations.length == 1 ? tr('creation') : tr('creations'),
+        AppTheme.sage,
+      ),
+      if (minutes > 0) (spentTime(minutes), tr('at the table'), AppTheme.butter),
+      if (used > 0)
+        ('$used', used == 1 ? tr('thing used') : tr('things used'), const Color(0xFFFBE3E2)),
+      if (live > 0) ('$live', tr('made live'), AppTheme.lilac),
     ];
     return Padding(
       padding: const EdgeInsets.fromLTRB(22, 32, 22, 0),
@@ -783,8 +790,8 @@ class _Numbers extends StatelessWidget {
             Text.rich(
               TextSpan(
                 children: [
-                  const TextSpan(
-                    text: 'Used most: ',
+                  TextSpan(
+                    text: tr('Used most: '),
                     style: TextStyle(fontWeight: FontWeight.w800),
                   ),
                   TextSpan(text: most.take(3).map((one) => one.$1).join(', ')),
@@ -975,7 +982,7 @@ List<Widget> _cameTogether(List<BookMoment> moments, {required bool words}) {
         first: i == 0,
         last: i + each >= shown.length,
         note: all > shown.length && i + each >= shown.length
-            ? '${shown.length} of $all moments'
+            ? tr('{length} of {all} moments', {'length': shown.length, 'all': all})
             : null,
       ),
   ];
@@ -1015,7 +1022,7 @@ class _CameTogether extends StatelessWidget {
           child: FittedBox(
             alignment: Alignment.centerLeft,
             fit: BoxFit.scaleDown,
-            child: Text(first ? 'how it came together' : 'and then', style: _hand(33)),
+            child: Text(first ? tr('how it came together') : tr('and then'), style: _hand(33)),
           ),
         ),
         // The line runs on where there's more of it.
@@ -1195,7 +1202,7 @@ class _MadeWith extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('made with', style: _hand(30)),
+          Text(tr('made with'), style: _hand(30)),
           const SizedBox(height: 14),
           if (tight)
             Row(
@@ -1215,8 +1222,8 @@ class _MadeWith extends StatelessWidget {
             Text.rich(
               TextSpan(
                 children: [
-                  const TextSpan(
-                    text: 'With ',
+                  TextSpan(
+                    text: tr('With '),
                     style: TextStyle(fontWeight: FontWeight.w800),
                   ),
                   TextSpan(text: tools.join(', ')),
@@ -1240,7 +1247,7 @@ class _Notes extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(_margin, 32, _margin, 0),
-    child: Text('notes', style: _hand(30)),
+    child: Text(tr('notes'), style: _hand(30)),
   );
 }
 
@@ -1262,7 +1269,7 @@ class _Back extends StatelessWidget {
             const Snail(width: 58),
             const SizedBox(height: 12),
             Text(
-              maker.isEmpty ? 'made slowly' : 'made slowly, by $maker',
+              maker.isEmpty ? tr('made slowly') : tr('made slowly, by {maker}', {'maker': maker}),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,

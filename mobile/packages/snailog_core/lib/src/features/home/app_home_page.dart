@@ -24,6 +24,7 @@ import '../store_talk/rating.dart';
 import 'first_steps.dart';
 import 'home_providers.dart';
 import 'live_paper.dart';
+import '../../i18n/tr.dart';
 
 /// Home: a page of a scrapbook, each part of the app a piece of paper held by washi tape,
 /// with a peek at what's in it. No tab bar; each part opens full screen and its Home
@@ -69,7 +70,7 @@ class AppHomePage extends ConsumerWidget {
       pattern: WashiPattern.stripes,
       tapeAt: const Alignment(-0.8, 0),
       tilt: -0.6,
-      label: 'Feed',
+      label: tr('Feed'),
       onTap: () => open(Routes.feed),
       child: _FeedPaper(photos: waiting ? _blanks : peek?.feedPhotos ?? const []),
     );
@@ -80,7 +81,7 @@ class AppHomePage extends ConsumerWidget {
       pattern: WashiPattern.zigzag,
       tapeAt: const Alignment(0.75, 0),
       tilt: 0.5,
-      label: 'My stats',
+      label: tr('My stats'),
       onTap: () => open(Routes.stats),
       holdsButton: true,
       child: _StatsPaper(stats: peek?.stats, onBook: () => open(Routes.book)),
@@ -124,13 +125,13 @@ class AppHomePage extends ConsumerWidget {
         pattern: WashiPattern.hearts,
         tapeAt: const Alignment(-0.6, 0),
         tilt: 0.9,
-        label: live > 0 ? 'Live, $live now' : 'Live',
+        label: live > 0 ? tr('Live, {live} now', {'live': live}) : tr('Live'),
         onTap: () => open(Routes.live),
         child: _NotePaper(
           icon: Icons.radio_button_checked,
           iconColor: live > 0 ? const Color(0xFFC62828) : AppTheme.ink,
-          label: 'Live',
-          note: live > 0 ? '$live live now' : 'Nobody yet. You?',
+          label: tr('Live'),
+          note: live > 0 ? tr('{live} live now', {'live': live}) : tr('Nobody yet. You?'),
         ),
       ),
       TapedPaper(
@@ -138,7 +139,7 @@ class AppHomePage extends ConsumerWidget {
         tape: const Color(0xFFF5B63F),
         pattern: WashiPattern.zigzag,
         tilt: -1.4,
-        label: _spoken('Creations', peek?.creations.count),
+        label: _spoken(tr('Creations'), peek?.creations.count),
         onTap: () => open(Routes.me),
         child: _CreationsPaper(
           count: peek?.creations.count,
@@ -151,12 +152,15 @@ class AppHomePage extends ConsumerWidget {
         tape: const Color(0xFF6FAFB8),
         pattern: WashiPattern.stripes,
         tilt: -0.8,
-        label: ['Notifications', if (unread > 0) '$unread unread'].join(', '),
+        label: [
+          tr('Notifications'),
+          if (unread > 0) tr('{unread} unread', {'unread': unread}),
+        ].join(', '),
         onTap: () => open(Routes.notifications()),
         child: _NotePaper(
           icon: Icons.notifications_none_rounded,
-          label: 'Notifications',
-          note: unread > 0 ? 'to read' : 'All caught up',
+          label: tr('Notifications'),
+          note: unread > 0 ? tr('to read') : tr('All caught up'),
           badge: unread,
         ),
       ),
@@ -167,15 +171,15 @@ class AppHomePage extends ConsumerWidget {
         pattern: WashiPattern.gingham,
         tapeAt: const Alignment(0.6, 0),
         tilt: 1.1,
-        label: 'Account',
+        label: tr('Account'),
         onTap: () => open(Routes.profile),
         child: _NotePaper(
           icon: Icons.person_outline,
           avatar: profile == null ? null : AuthorAvatar(name: profile.name, url: profile.avatar),
-          label: 'Account',
+          label: tr('Account'),
           note: switch (profile?.handle) {
             final handle? => '@$handle',
-            null => 'Profile and settings',
+            null => tr('Profile and settings'),
           },
         ),
       ),
@@ -350,8 +354,8 @@ class _FeedPaper extends StatelessWidget {
             children: [
               const Icon(Icons.dynamic_feed_outlined, size: 26, color: AppTheme.ink),
               const SizedBox(height: 10),
-              Text('Feed', style: _name(context)?.copyWith(fontSize: 22)),
-              Text('Fresh pages from everyone', style: _small(context)),
+              Text(tr('Feed'), style: _name(context)?.copyWith(fontSize: 22)),
+              Text(tr('Fresh pages from everyone'), style: _small(context)),
             ],
           ),
         ),
@@ -429,7 +433,9 @@ class _StatsPaper extends StatelessWidget {
           ExcludeSemantics(
             child: Row(
               children: [
-                Expanded(child: Text('My stats', style: _name(context)?.copyWith(fontSize: 20))),
+                Expanded(
+                  child: Text(tr('My stats'), style: _name(context)?.copyWith(fontSize: 20)),
+                ),
                 if (stats != null)
                   for (final item in stats.favourites.reversed)
                     Transform.rotate(
@@ -453,19 +459,19 @@ class _StatsPaper extends StatelessWidget {
                   AppTheme.butter,
                   Icons.timer_outlined,
                   stats == null ? null : spentTime(stats.minutes),
-                  'of making',
+                  tr('of making'),
                 ),
                 number(
                   AppTheme.sage,
                   Icons.payments_outlined,
                   stats == null ? null : formatPrice(stats.spent, stats.currency),
-                  'spent on it',
+                  tr('spent on it'),
                 ),
                 number(
                   AppTheme.lilac,
                   Icons.auto_stories_outlined,
                   stats == null ? null : '${stats.creations}',
-                  stats?.creations == 1 ? 'creation' : 'creations',
+                  stats?.creations == 1 ? tr('creation') : tr('creations'),
                 ),
               ],
             ),
@@ -504,7 +510,7 @@ class _BookShortcut extends StatelessWidget {
               const SizedBox(width: 27, height: 36, child: FittedBox(child: TinyBook())),
               const SizedBox(width: 14),
               Expanded(
-                child: Text('Journal book', style: _name(context)?.copyWith(fontSize: 16.5)),
+                child: Text(tr('Journal book'), style: _name(context)?.copyWith(fontSize: 16.5)),
               ),
               const Icon(Icons.arrow_forward_rounded, size: 20, color: AppTheme.ink),
             ],
@@ -606,7 +612,7 @@ class _CreationsPaper extends StatelessWidget {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text('Creations', style: _name(context)),
+                  child: Text(tr('Creations'), style: _name(context)),
                 ),
               ),
               const SizedBox(width: 6),

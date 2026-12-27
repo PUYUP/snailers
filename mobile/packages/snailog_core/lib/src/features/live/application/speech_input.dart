@@ -5,6 +5,8 @@ import 'package:flutter/widgets.dart' show WidgetsBinding, debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
+import '../../../i18n/tr.dart';
+
 /// Turning speech into text, with the device's (or browser's) own recognizer. One
 /// listen at a time.
 abstract interface class SpeechInput {
@@ -85,7 +87,7 @@ class DeviceSpeech implements SpeechInput {
       );
     } on Object catch (error) {
       debugPrint('Speech: $error');
-      end('Voice input isn’t available here.');
+      end(tr('Voice input isn’t available here.'));
     }
   }
 
@@ -104,14 +106,14 @@ class DeviceSpeech implements SpeechInput {
 String speechProblem(String code) {
   final name = code.toLowerCase();
   if (name.contains('not-allowed') || name.contains('permission')) {
-    return 'Allow the microphone for this app to speak a note.';
+    return tr('Allow the microphone for this app to speak a note.');
   }
   if (name.contains('no-speech') || name.contains('no_match') || name.contains('timeout')) {
-    return 'Didn’t catch that. Try again, a little closer to the microphone.';
+    return tr('Didn’t catch that. Try again, a little closer to the microphone.');
   }
-  if (name.contains('network')) return 'Voice input needs a connection. Try again.';
-  if (name.contains('language')) return 'This device can’t listen in that language.';
-  return 'Voice input isn’t available here.';
+  if (name.contains('network')) return tr('Voice input needs a connection. Try again.');
+  if (name.contains('language')) return tr('This device can’t listen in that language.');
+  return tr('Voice input isn’t available here.');
 }
 
 /// Languages to speak in: the device's own first, then the ones snailog is used in most.

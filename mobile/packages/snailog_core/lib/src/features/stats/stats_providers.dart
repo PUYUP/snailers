@@ -3,6 +3,7 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../../core/network/api_providers.dart';
 import '../modules/hobbies.dart';
+import '../../i18n/tr.dart';
 
 final statsApiProvider = Provider<StatsClient>((ref) => ref.watch(snailogApiProvider).stats);
 
@@ -13,9 +14,10 @@ enum StatsPreset {
   month('30 days'),
   custom('Pick');
 
-  const StatsPreset(this.label);
+  const StatsPreset(this._label);
 
-  final String label;
+  final String _label;
+  String get label => tr(_label);
 }
 
 /// The days the numbers are about, both included; without them, all time.

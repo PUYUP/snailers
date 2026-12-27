@@ -8,6 +8,7 @@ import '../../../ui/brand.dart';
 import '../../../ui/snail.dart';
 import '../../../ui/washi.dart';
 import '../../modules/presentation/module_scope.dart';
+import '../../../i18n/tr.dart';
 
 /// A small home page in [palette], to see it before it's chosen. By day or in the dark,
 /// as the app is now.
@@ -120,7 +121,7 @@ class _TinyHome extends StatelessWidget {
                 print: PaperPrint.dots,
                 tilt: -0.6,
                 tapeAt: const Alignment(-0.8, 0),
-                label: 'Feed',
+                label: tr('Feed'),
                 onTap: () {},
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 22, 12, 16),
@@ -130,9 +131,9 @@ class _TinyHome extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Feed', style: title),
+                            Text(tr('Feed'), style: title),
                             Text(
-                              'Fresh pages from everyone',
+                              tr('Fresh pages from everyone'),
                               style: title.copyWith(fontSize: 14, fontWeight: FontWeight.w500),
                             ),
                           ],
@@ -165,7 +166,7 @@ class _TinyHome extends StatelessWidget {
                       AppTheme.sage,
                       const Color(0xFF8DB36B),
                       '30',
-                      'Materials',
+                      tr('Materials'),
                       Icons.inventory_2_outlined,
                       0.6,
                     ),
@@ -175,7 +176,7 @@ class _TinyHome extends StatelessWidget {
                       AppTheme.lilac,
                       const Color(0xFFA08BE0),
                       '11',
-                      'Tools',
+                      tr('Tools'),
                       Icons.handyman_outlined,
                       -0.6,
                     ),
@@ -188,12 +189,12 @@ class _TinyHome extends StatelessWidget {
                 tape: const Color(0xFFE5766F),
                 pattern: WashiPattern.hearts,
                 tapeAt: const Alignment(0.7, 0),
-                label: 'Your year',
+                label: tr('Your year'),
                 onTap: () {},
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                   child: Text(
-                    'Your year',
+                    tr('Your year'),
                     style: AppTheme.handwriting.copyWith(color: AppTheme.ink, fontSize: 25),
                   ),
                 ),
@@ -209,12 +210,12 @@ class _TinyHome extends StatelessWidget {
                         color: theme.colorScheme.tertiary,
                         shape: const StadiumBorder(),
                       ),
-                      child: Text('Go live', style: title.copyWith(fontSize: 15)),
+                      child: Text(tr('Go live'), style: title.copyWith(fontSize: 15)),
                     ),
                   ),
                   Expanded(
                     child: Text(
-                      'New creation',
+                      tr('New creation'),
                       textAlign: TextAlign.center,
                       style: title.copyWith(fontSize: 15, color: theme.colorScheme.primary),
                     ),

@@ -6,6 +6,7 @@ import '../collection/presentation/collection_widgets.dart';
 import '../drawer/drawer_item_page.dart';
 import '../feed/application/feed_providers.dart' show feedApiProvider;
 import '../live/presentation/creation_page.dart';
+import '../../i18n/tr.dart';
 
 enum _Kind { creation, gear, gone }
 
@@ -43,10 +44,10 @@ class SharedPage extends ConsumerWidget {
         body: AsyncSection(
           value: kind,
           onRetry: () => ref.invalidate(_kindProvider(itemId)),
-          builder: (_) => const Center(
+          builder: (_) => Center(
             child: QuietMessage(
-              title: 'Not here anymore',
-              body: 'It was made private or removed, or you hid it.',
+              title: tr('Not here anymore'),
+              body: tr('It was made private or removed, or you hid it.'),
             ),
           ),
         ),

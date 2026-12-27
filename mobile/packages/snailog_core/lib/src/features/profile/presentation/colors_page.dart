@@ -10,6 +10,7 @@ import '../../../ui/studio.dart';
 import '../../pro/pro_badge.dart';
 import '../../pro/pro_status.dart';
 import 'color_preview.dart';
+import '../../../i18n/tr.dart';
 
 /// The app's colours: tap a roll of tape to see a page in it, then use it everywhere.
 class ColorsPage extends ConsumerStatefulWidget {
@@ -35,9 +36,11 @@ class _ColorsPageState extends ConsumerState<ColorsPage> {
     final everything = ref.watch(hasEverythingProvider);
     final locked = !everything && !looking.isHoney;
     return PaletteStudio(
-      title: 'Colors',
+      title: tr('Colors'),
       palette: looking,
-      action: looking == inUse ? 'In use' : 'Use ${looking.label}${locked ? ' with PRO' : ''}',
+      action: looking == inUse
+          ? tr('In use')
+          : tr('Use {label}{x}', {'label': looking.label, 'x': locked ? tr(' with PRO') : ''}),
       onAction: looking == inUse
           ? null
           : locked
@@ -70,7 +73,7 @@ class _ColorsPageState extends ConsumerState<ColorsPage> {
                 width: width,
                 child: _Roll(
                   key: const Key('palette-mix'),
-                  label: 'Mix',
+                  label: tr('Mix'),
                   chosen: looking.mix != null,
                   onTap: _mix,
                   child: ProTagged(tagged: !everything, child: const WashiRoll.wheel()),

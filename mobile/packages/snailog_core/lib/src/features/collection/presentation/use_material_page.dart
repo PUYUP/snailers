@@ -12,6 +12,7 @@ import 'item_detail_page.dart' show QuantityStepper;
 import 'labels.dart';
 import 'material_picker.dart';
 import '../../../ui/responsive.dart';
+import '../../../i18n/tr.dart';
 
 /// Pick a material (and which design, and how many) to add to a creation.
 class UseMaterialPage extends ConsumerStatefulWidget {
@@ -48,7 +49,7 @@ class _UseMaterialPageState extends ConsumerState<UseMaterialPage> {
       if (!mounted || _material != null) return;
       if (usable) return _select(item);
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('No more ${item.name} left.')));
+          .showSnackBar(SnackBar(content: Text(tr('No more {name} left.', {'name': item.name}))));
     } on Object {
       // The list to pick from is there anyway.
     }
@@ -97,11 +98,11 @@ class _UseMaterialPageState extends ConsumerState<UseMaterialPage> {
     final material = _material;
     return Scaffold(
       appBar: AppBar(
-        title: Text(material == null ? 'Add material' : material.name),
+        title: Text(material == null ? tr('Add material') : material.name),
         leading: material == null
             ? null
             : IconButton(
-                tooltip: 'Choose another',
+                tooltip: tr('Choose another'),
                 icon: const Icon(Icons.arrow_back),
                 onPressed: () => setState(() => _material = null),
               ),
@@ -126,9 +127,14 @@ class _UseMaterialPageState extends ConsumerState<UseMaterialPage> {
       padding: readable(context, const EdgeInsets.fromLTRB(24, 8, 24, 48)),
       children: [
         if (!tracks)
-          Text('A ${material.kind.label.toLowerCase()} is used without counting.', style: muted),
+          Text(
+            tr('A {toLowerCase} is used without counting.', {
+              'toLowerCase': material.kind.label.toLowerCase(),
+            }),
+            style: muted,
+          ),
         if (tracks && multiple) ...[
-          Text('Which design?', style: theme.textTheme.titleMedium),
+          Text(tr('Which design?'), style: theme.textTheme.titleMedium),
           const SizedBox(height: 16),
           Wrap(
             spacing: 8,
@@ -150,7 +156,7 @@ class _UseMaterialPageState extends ConsumerState<UseMaterialPage> {
           const SizedBox(height: 32),
         ],
         if (tracks && part != null) ...[
-          Text('How many?', style: theme.textTheme.titleMedium),
+          Text(tr('How many?'), style: theme.textTheme.titleMedium),
           const SizedBox(height: 16),
           QuantityStepper(
             value: _quantity,
@@ -159,7 +165,7 @@ class _UseMaterialPageState extends ConsumerState<UseMaterialPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            '${part.quantity - _quantity} left afterwards',
+            tr('{x} left afterwards', {'x': part.quantity - _quantity}),
             textAlign: TextAlign.center,
             style: muted,
           ),
@@ -167,14 +173,18 @@ class _UseMaterialPageState extends ConsumerState<UseMaterialPage> {
         const SizedBox(height: 32),
         TextField(
           controller: _note,
-          decoration: const InputDecoration(
-            labelText: 'Note (optional)',
-            hintText: 'For the title',
+          decoration: InputDecoration(
+            labelText: tr('Note (optional)'),
+            hintText: tr('For the title'),
           ),
           textCapitalization: TextCapitalization.sentences,
         ),
         const SizedBox(height: 40),
-        PrimaryButton(label: 'Use', busy: _busy, onPressed: tracks && part == null ? null : _save),
+        PrimaryButton(
+          label: tr('Use'),
+          busy: _busy,
+          onPressed: tracks && part == null ? null : _save,
+        ),
       ],
     );
   }

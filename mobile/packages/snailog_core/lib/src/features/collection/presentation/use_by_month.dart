@@ -7,6 +7,7 @@ import '../../../ui/washi.dart';
 import '../../stats/stats_charts.dart' show ColumnChart;
 import '../application/collection_providers.dart';
 import 'edit_creation_materials.dart' show UsedMaterial;
+import '../../../i18n/tr.dart';
 
 /// How many times a material or tool was used, month by month. Nothing before its first use.
 class UseByMonth extends ConsumerWidget {
@@ -41,18 +42,19 @@ class UseByMonth extends ConsumerWidget {
               names: [for (final day in days) words.formatMonthYear(day)],
               badges: [for (final (i, day) in days.indexed) '${ticks[i]} ${day.year}'],
               ticks: ticks,
-              tell: (index) =>
-                  months[index].times == 0 ? 'Not used' : UsedMaterial.times(months[index].times),
+              tell: (index) => months[index].times == 0
+                  ? tr('Not used')
+                  : UsedMaterial.times(months[index].times),
               color: const Color(0xFFD9730D).of(context),
               height: 120,
             ),
             const SizedBox(height: 10),
             Text(
               about < 1
-                  ? 'less than once a month'
+                  ? tr('less than once a month')
                   : about == 1
-                  ? 'about once a month'
-                  : 'about $about times a month',
+                  ? tr('about once a month')
+                  : tr('about {about} times a month', {'about': about}),
               style: AppTheme.handwriting.copyWith(
                 fontSize: 22,
                 color: theme.colorScheme.onSurface,

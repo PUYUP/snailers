@@ -1,1 +1,1 @@
-You already have an account
+{% load i18n %}{% translate "You already have an account" %}

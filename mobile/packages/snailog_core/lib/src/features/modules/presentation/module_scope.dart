@@ -4,6 +4,7 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../../../routing/router.dart';
 import '../hobbies.dart';
+import '../../../i18n/tr.dart';
 
 /// The app's hobby, for every page under it: lists show only its items, feed and live
 /// sessions, and things are named in its words.
@@ -28,7 +29,7 @@ class HomeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton(
-    tooltip: 'Home',
+    tooltip: tr('Home'),
     icon: const Icon(Icons.apps_rounded),
     onPressed: () => context.canPop() ? context.pop() : context.go(Routes.home),
   );

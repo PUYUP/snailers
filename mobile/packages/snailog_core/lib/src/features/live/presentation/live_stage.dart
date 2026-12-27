@@ -9,6 +9,7 @@ import '../../../routing/router.dart';
 import '../../collection/presentation/collection_widgets.dart' show ItemThumb;
 import '../../collection/presentation/labels.dart';
 import 'live_tab.dart' show duration;
+import '../../../i18n/tr.dart';
 
 /// Dark glass behind controls floating on the stage, readable on any photo.
 const stageGlass = Color(0xB3241D18);
@@ -104,10 +105,13 @@ class StageTopBar extends StatelessWidget {
       children: [
         // Only while it runs: without the LIVE badge it's over.
         if (session.isLive) ...[
-          StagePill(color: const Color(0xFFC62828), child: Text('LIVE · ${duration(elapsed)}')),
+          StagePill(
+            color: const Color(0xFFC62828),
+            child: Text(tr('LIVE · {duration}', {'duration': duration(elapsed)})),
+          ),
           const SizedBox(width: 6),
           Semantics(
-            label: '$watching watching',
+            label: tr('{watching} watching', {'watching': watching}),
             excludeSemantics: true,
             child: StagePill(
               child: Row(
@@ -136,7 +140,7 @@ class StageTopBar extends StatelessWidget {
       children: [
         StageButton(
           icon: Icons.apps_rounded,
-          tooltip: 'Home',
+          tooltip: tr('Home'),
           onPressed: () => context.canPop() ? context.pop() : context.go(Routes.home),
         ),
         const SizedBox(width: 8),
@@ -231,7 +235,7 @@ class LiveMoment extends StatelessWidget {
                   child: FilledButton.tonal(
                     style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
                     onPressed: onReveal,
-                    child: const Text('Sensitive · Tap to view'),
+                    child: Text(tr('Sensitive · Tap to view')),
                   ),
                 ),
             ],
@@ -243,10 +247,10 @@ class LiveMoment extends StatelessWidget {
     if (entry.kind == TimelineKindEnum.material) {
       final kind = KindEnum.fromJson(entry.materialKind ?? 'consumable');
       final what = switch (entry.materialName) {
-        null => 'A private ${kind.label.toLowerCase()}',
+        null => tr('A private {toLowerCase}', {'toLowerCase': kind.label.toLowerCase()}),
         final name => [
           if (entry.quantity case final quantity?) '$quantity ×',
-          if (entry.partName case final part?) '$part from',
+          if (entry.partName case final part?) tr('{part} from', {'part': part}),
           name,
         ].join(' '),
       };
@@ -265,7 +269,9 @@ class LiveMoment extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Used in this ${entry.materialKind == 'durable' ? 'piece' : 'page'}',
+                  tr('Used in this {x}', {
+                    'x': entry.materialKind == 'durable' ? tr('piece') : tr('page'),
+                  }),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -331,7 +337,9 @@ class NowCard extends StatelessWidget {
               children: [
                 if (heading case final heading?) Text(heading, style: theme.textTheme.bodySmall),
                 Text(
-                  status.isEmpty ? 'Tap ✎ to say what you’re doing' : 'Now: $status',
+                  status.isEmpty
+                      ? tr('Tap ✎ to say what you’re doing')
+                      : tr('Now: {status}', {'status': status}),
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: status.isEmpty ? colors.onSurfaceVariant : colors.onSurface,
                   ),
@@ -341,7 +349,7 @@ class NowCard extends StatelessWidget {
           ),
           if (onEdit case final edit?)
             IconButton.filledTonal(
-              tooltip: 'Change what you’re doing now',
+              tooltip: tr('Change what you’re doing now'),
               onPressed: edit,
               icon: const Icon(Icons.edit_outlined),
             ),

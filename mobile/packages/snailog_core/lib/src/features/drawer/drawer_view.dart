@@ -16,6 +16,7 @@ import '../collection/application/collection_providers.dart' show Paged;
 import '../collection/presentation/collection_widgets.dart';
 import 'drawer_providers.dart';
 import 'drawer_share_page.dart';
+import '../../i18n/tr.dart';
 
 /// The photo of something in a drawer, blurred while it's sensitive.
 class DrawerPhoto extends StatelessWidget {
@@ -81,7 +82,7 @@ class _DrawerViewState extends ConsumerState<DrawerView> {
                     child: SizedBox(
                       width: double.infinity,
                       child: Text(
-                        'Favorites',
+                        tr('Favorites'),
                         style: AppTheme.handwriting.copyWith(
                           fontSize: 28,
                           height: 1.1,
@@ -105,7 +106,7 @@ class _DrawerViewState extends ConsumerState<DrawerView> {
                   child: Padding(
                     padding: const EdgeInsets.only(top: 18),
                     child: FilterTabs(
-                      labels: ['All', for (final tag in tags) '#${tag.name}'],
+                      labels: [tr('All'), for (final tag in tags) '#${tag.name}'],
                       counts: [author.drawer, for (final tag in tags) tag.count],
                       selected: _tag == null ? 0 : 1 + tags.indexWhere((tag) => tag.name == _tag),
                       onSelected: (index) =>
@@ -122,7 +123,7 @@ class _DrawerViewState extends ConsumerState<DrawerView> {
               SliverToBoxAdapter(
                 child: widget.mine
                     ? const Padding(padding: EdgeInsets.fromLTRB(24, 24, 24, 48), child: ShowOff())
-                    : const QuietMessage(title: 'Nothing in the drawer yet'),
+                    : QuietMessage(title: tr('Nothing in the drawer yet')),
               ),
             ],
             AsyncData(:final value) => _grid(context, value, query, width),
@@ -232,7 +233,7 @@ class _MyTools extends StatelessWidget {
                 style: style,
                 onPressed: () => context.push(Routes.drawerPick),
                 icon: const Icon(Icons.checklist_rounded, size: 20),
-                label: const Text('Choose'),
+                label: Text(tr('Choose')),
               ),
             ),
             Expanded(
@@ -240,7 +241,7 @@ class _MyTools extends StatelessWidget {
                 style: style,
                 onPressed: () => DrawerSharePage.open(context, author),
                 icon: const Icon(Icons.ios_share_rounded, size: 20),
-                label: const Text('Share'),
+                label: Text(tr('Share')),
               ),
             ),
           ],
@@ -267,18 +268,18 @@ class ShowOff extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'What would you show off?',
+              tr('What would you show off?'),
               style: AppTheme.handwriting.copyWith(fontSize: 28, height: 1.1, color: AppTheme.ink),
             ),
             const SizedBox(height: 6),
             Text(
-              'Pick the pens, tapes and tools others may see here.',
+              tr('Pick the pens, tapes and tools others may see here.'),
               style: text.bodyMedium?.copyWith(color: AppTheme.ink),
             ),
             const SizedBox(height: 14),
             FilledButton(
               onPressed: () => context.push(Routes.drawerPick),
-              child: const Text('Fill my drawer'),
+              child: Text(tr('Fill my drawer')),
             ),
           ],
         ),
@@ -478,7 +479,9 @@ class DrawerStrip extends ConsumerWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    shown == 0 ? 'Show off your favorites' : '$shown in your drawer',
+                    shown == 0
+                        ? tr('Show off your favorites')
+                        : tr('{shown} in your drawer', {'shown': shown}),
                     style: theme.textTheme.titleSmall?.copyWith(
                       color: AppTheme.ink,
                       fontWeight: FontWeight.w700,

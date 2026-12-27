@@ -25,6 +25,7 @@ import 'paper_fields.dart';
 import 'purchase_fields.dart';
 import 'receipts.dart';
 import 'savable_page.dart';
+import '../../../i18n/tr.dart';
 
 /// Everything about an item of mine, to look at and change. A creation's readers, its
 /// maker included, see `CreationPage`; this is where the maker changes it.
@@ -110,7 +111,7 @@ class _ItemViewState extends ConsumerState<_ItemView> {
     });
     if (!mounted) return;
     setState(() => _busy = false);
-    if (ok) messenger.showSnackBar(const SnackBar(content: Text('Saved')));
+    if (ok) messenger.showSnackBar(SnackBar(content: Text(tr('Saved'))));
   }
 
   @override
@@ -131,12 +132,12 @@ class _ItemViewState extends ConsumerState<_ItemView> {
         title: item.kind.label,
         actions: [
           (
-            tip: 'History',
+            tip: tr('History'),
             icon: Icons.history,
             onTap: () => context.push(Routes.itemHistory(item.id)),
           ),
           (
-            tip: 'Edit details',
+            tip: tr('Edit details'),
             icon: Icons.edit_outlined,
             onTap: () => context.push(Routes.editItem(item.id)),
           ),
@@ -167,7 +168,7 @@ class _ItemViewState extends ConsumerState<_ItemView> {
             note: stockNote(item, item.status),
             stamp: item.visibility,
             kick: Object.hash(at, item.status, item.photos.length, item.lots.length),
-            photoLabel: 'Photos',
+            photoLabel: tr('Photos'),
             onPhoto: () => _goTo(steps.indexOf(ItemStep.photos)),
           ),
           children: switch (steps[at]) {
@@ -193,12 +194,12 @@ class _ItemViewState extends ConsumerState<_ItemView> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Record the purchase and it moves from your wishlist to your stock.',
+                tr('Record the purchase and it moves from your wishlist to your stock.'),
                 style: theme.textTheme.bodyMedium,
               ),
               const SizedBox(height: 18),
               PrimaryButton(
-                label: 'I bought it',
+                label: tr('I bought it'),
                 onPressed: () => _sheet(context, _PurchaseSheet(item: item)),
               ),
             ],
@@ -222,7 +223,7 @@ class _ItemViewState extends ConsumerState<_ItemView> {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  item.timesUsed == 1 ? 'time used' : 'times used',
+                  item.timesUsed == 1 ? tr('time used') : tr('times used'),
                   style: theme.textTheme.titleMedium,
                 ),
               ),
@@ -241,7 +242,7 @@ class _ItemViewState extends ConsumerState<_ItemView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const PaperLabel('Notes'),
+              PaperLabel(tr('Notes')),
               const SizedBox(height: 4),
               Text(item.description, style: theme.textTheme.bodyLarge),
             ],
@@ -284,12 +285,11 @@ class _ShareRow extends StatelessWidget {
         const SizedBox(width: 12),
         _PeachButton(
           icon: Icons.copy_rounded,
-          label: 'Copy link',
+          label: tr('Copy link'),
           onPressed: () async {
             await Clipboard.setData(ClipboardData(text: url));
             if (!context.mounted) return;
-            ScaffoldMessenger.of(context)
-                .showSnackBar(const SnackBar(content: Text('Link copied')));
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Link copied'))));
           },
         ),
       ],
@@ -337,9 +337,11 @@ class _Stock extends ConsumerWidget {
   /// "5 of 8 rolls left"; just "5 left" when corrections make the total meaningless.
   String _left() {
     final single = item.parts.length == 1 && item.parts.first.isDefault;
-    if (_bought == 0 || _remaining > _bought) return '$_remaining left';
+    if (_bought == 0 || _remaining > _bought) {
+      return tr('{remaining} left', {'remaining': _remaining});
+    }
     final total = single && item.unit.isNotEmpty ? quantityLabel(_bought, item.unit) : '$_bought';
-    return '$_remaining of $total left';
+    return tr('{remaining} of {total} left', {'remaining': _remaining, 'total': total});
   }
 
   @override
@@ -375,7 +377,10 @@ class _Stock extends ConsumerWidget {
                             Text(part.name, style: theme.textTheme.titleMedium),
                             if (part.perUnit > 1)
                               Text(
-                                '${part.perUnit} per ${item.unit.isEmpty ? 'unit' : item.unit}',
+                                tr('{perUnit} per {x}', {
+                                  'perUnit': part.perUnit,
+                                  'x': item.unit.isEmpty ? tr('unit') : item.unit,
+                                }),
                                 style: theme.textTheme.bodySmall,
                               ),
                           ],
@@ -409,12 +414,12 @@ class _Stock extends ConsumerWidget {
             children: [
               _PeachButton(
                 icon: Icons.add_rounded,
-                label: 'Add design',
+                label: tr('Add design'),
                 onPressed: () => _sheet(context, _DesignSheet(item: item)),
               ),
               _PeachButton(
                 icon: Icons.tune_rounded,
-                label: 'Correct',
+                label: tr('Correct'),
                 onPressed: () => _sheet(context, _AdjustSheet(item: item)),
               ),
             ],
@@ -483,19 +488,24 @@ class _DesignSheetState extends ConsumerState<_DesignSheet> {
   Widget build(BuildContext context) {
     final adding = widget.part == null;
     final theme = Theme.of(context);
-    final unit = widget.item.unit.isEmpty ? 'unit' : widget.item.unit;
+    final unit = widget.item.unit.isEmpty ? tr('unit') : widget.item.unit;
     final bought = widget.item.lots.fold(0, (sum, lot) => sum + lot.units);
     return Form(
       key: _formKey,
       child: SheetBody(
-        title: adding ? 'Add a design' : 'Rename design',
+        title: adding ? tr('Add a design') : tr('Rename design'),
         children: [
           if (adding) ...[
             Text(
               bought == 0
-                  ? 'Track one design on each $unit separately, like a cat on a sticker sheet.'
-                  : 'The $bought ${quantityLabel(bought, unit).split(' ').last} you bought '
-                        'already carry it, so they are added to stock.',
+                  ? tr(
+                      'Track one design on each {unit} separately, like a cat on a sticker sheet.',
+                      {'unit': unit},
+                    )
+                  : tr(
+                      'The {bought} {last} you bought already carry it, so they are added to stock.',
+                      {'bought': bought, 'last': quantityLabel(bought, unit).split(' ').last},
+                    ),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -506,21 +516,25 @@ class _DesignSheetState extends ConsumerState<_DesignSheet> {
             key: const Key('design-name'),
             controller: _name,
             autofocus: true,
-            decoration: const InputDecoration(labelText: 'Design', hintText: 'Cat'),
+            decoration: InputDecoration(labelText: tr('Design'), hintText: tr('Cat')),
             textCapitalization: TextCapitalization.sentences,
-            validator: (v) => (v ?? '').trim().isEmpty ? 'Name it' : null,
+            validator: (v) => (v ?? '').trim().isEmpty ? tr('Name it') : null,
           ),
           if (adding) ...[
             const SizedBox(height: 20),
             TextFormField(
               controller: _perUnit,
-              decoration: InputDecoration(labelText: 'How many on each $unit'),
+              decoration: InputDecoration(labelText: tr('How many on each {unit}', {'unit': unit})),
               keyboardType: TextInputType.number,
-              validator: (v) => (int.tryParse(v ?? '') ?? 0) < 1 ? 'At least 1' : null,
+              validator: (v) => (int.tryParse(v ?? '') ?? 0) < 1 ? tr('At least 1') : null,
             ),
           ],
           const SizedBox(height: 32),
-          PrimaryButton(label: adding ? 'Add design' : 'Rename', busy: _busy, onPressed: _save),
+          PrimaryButton(
+            label: adding ? tr('Add design') : tr('Rename'),
+            busy: _busy,
+            onPressed: _save,
+          ),
         ],
       ),
     );
@@ -576,7 +590,7 @@ class _AdjustSheetState extends ConsumerState<_AdjustSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return SheetBody(
-      title: 'Correct stock',
+      title: tr('Correct stock'),
       children: [
         if (widget.item.parts.length > 1) ...[
           Wrap(
@@ -602,7 +616,10 @@ class _AdjustSheetState extends ConsumerState<_AdjustSheet> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Now ${_part.quantity}, after ${_part.quantity + _delta}',
+          tr('Now {quantity}, after {x}', {
+            'quantity': _part.quantity,
+            'x': _part.quantity + _delta,
+          }),
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
@@ -611,17 +628,17 @@ class _AdjustSheetState extends ConsumerState<_AdjustSheet> {
           SwitchListTile(
             value: _lost,
             onChanged: (value) => setState(() => _lost = value),
-            title: const Text('Lost or damaged'),
+            title: Text(tr('Lost or damaged')),
           ),
         ],
         const SizedBox(height: 8),
         TextField(
           controller: _note,
-          decoration: const InputDecoration(labelText: 'Note (optional)'),
+          decoration: InputDecoration(labelText: tr('Note (optional)')),
           textCapitalization: TextCapitalization.sentences,
         ),
         const SizedBox(height: 32),
-        PrimaryButton(label: 'Save', busy: _busy, onPressed: _save),
+        PrimaryButton(label: tr('Save'), busy: _busy, onPressed: _save),
       ],
     );
   }
@@ -649,13 +666,13 @@ class UsedInSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (titled) const SectionHeader('Used in'),
+        if (titled) SectionHeader(tr('Used in')),
         AsyncSection(
           value: usages,
           onRetry: () => ref.invalidate(provider),
           builder: (page) => _UsageList(
             page: page,
-            empty: 'Not used in any creation yet.',
+            empty: tr('Not used in any creation yet.'),
             other: (usage) => usage.creation,
             onMore: () => ref.read(provider.notifier).loadMore(),
           ),
@@ -696,7 +713,7 @@ class _UsageList extends ConsumerWidget {
             alignment: Alignment.centerLeft,
             child: TextButton(
               onPressed: page.loadingMore ? null : onMore,
-              child: Text(page.loadingMore ? 'Loading…' : 'Show more'),
+              child: Text(page.loadingMore ? tr('Loading…') : tr('Show more')),
             ),
           ),
       ],
@@ -740,29 +757,37 @@ class _UndoDialogState extends State<_UndoDialog> {
   Widget build(BuildContext context) {
     final usage = widget.usage;
     return AlertDialog(
-      title: const Text('Take it back?'),
+      title: Text(tr('Take it back?')),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             usage.quantity == null
-                ? '“${usage.material.name}” will no longer count as used in “${usage.creation.name}”.'
-                : '${usageAmount(usage)} of “${usage.material.name}” goes back into stock. '
-                      'The original use stays in the history.',
+                ? tr('“{name}” will no longer count as used in “{name2}”.', {
+                    'name': usage.material.name,
+                    'name2': usage.creation.name,
+                  })
+                : tr(
+                    '{usageAmount} of “{name}” goes back into stock. The original use stays in the history.',
+                    {'usageAmount': usageAmount(usage), 'name': usage.material.name},
+                  ),
           ),
           const SizedBox(height: 16),
           TextField(
             controller: _note,
-            decoration: const InputDecoration(labelText: 'Why (optional)', hintText: 'Peeled off'),
+            decoration: InputDecoration(
+              labelText: tr('Why (optional)'),
+              hintText: tr('Peeled off'),
+            ),
           ),
         ],
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
         TextButton(
           onPressed: () => Navigator.pop(context, _note.text.trim()),
-          child: const Text('Take back'),
+          child: Text(tr('Take back')),
         ),
       ],
     );
@@ -828,7 +853,7 @@ class _UsageCard extends StatelessWidget {
                           [
                             if (amount.isNotEmpty) amount,
                             date,
-                            if (undone) 'taken back',
+                            if (undone) tr('taken back'),
                             if (usage.note.isNotEmpty) usage.note,
                           ].join(' · '),
                           style: theme.textTheme.bodySmall,
@@ -838,7 +863,7 @@ class _UsageCard extends StatelessWidget {
                   ),
                   if (!undone)
                     IconButton(
-                      tooltip: 'Take back',
+                      tooltip: tr('Take back'),
                       icon: const Icon(Icons.undo_rounded, size: 20),
                       onPressed: onUndo,
                     ),
@@ -902,12 +927,13 @@ class _PurchaseSheetState extends ConsumerState<_PurchaseSheet> {
     return Form(
       key: _formKey,
       child: SheetBody(
-        title: lot == null ? 'Add purchase' : 'Edit purchase',
+        title: lot == null ? tr('Add purchase') : tr('Edit purchase'),
         children: [
           if (lot != null) ...[
             Text(
-              '${quantityLabel(lot.units, widget.item.unit).replaceAll(' left', '')} bought. '
-              'To change how many, correct the stock instead.',
+              tr('{unitsLabel} bought. To change how many, correct the stock instead.', {
+                'unitsLabel': unitsLabel(lot.units, widget.item.unit),
+              }),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -917,7 +943,7 @@ class _PurchaseSheetState extends ConsumerState<_PurchaseSheet> {
           PurchaseFields(draft: _draft, kind: widget.item.kind, unit: widget.item.unit),
           const SizedBox(height: 32),
           PrimaryButton(
-            label: lot == null ? 'Save purchase' : 'Save changes',
+            label: lot == null ? tr('Save purchase') : tr('Save changes'),
             busy: _busy,
             onPressed: _save,
           ),
@@ -996,7 +1022,7 @@ class _Stepper extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         IconButton.outlined(
-          tooltip: 'Less',
+          tooltip: tr('Less'),
           onPressed: value > min ? () => onChanged(value - 1) : null,
           icon: const Icon(Icons.remove),
         ),
@@ -1011,7 +1037,7 @@ class _Stepper extends StatelessWidget {
           ),
         ),
         IconButton.outlined(
-          tooltip: 'More',
+          tooltip: tr('More'),
           onPressed: value < max ? () => onChanged(value + 1) : null,
           icon: const Icon(Icons.add),
         ),

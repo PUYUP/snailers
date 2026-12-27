@@ -14,6 +14,7 @@ import '../../../ui/snail.dart';
 import '../../pro/pro_status.dart';
 import 'color_preview.dart' show wheelShader;
 import 'colors_page.dart' show PaletteStudio;
+import '../../../i18n/tr.dart';
 
 /// Someone's own colours: they turn the wheel to one, and a shape points out what goes
 /// with it.
@@ -34,9 +35,9 @@ class _MixColorsPageState extends ConsumerState<MixColorsPage> {
     final palette = AppPalette.mixed(_mix);
     final everything = ref.watch(hasEverythingProvider);
     return PaletteStudio(
-      title: 'Mix your own',
+      title: tr('Mix your own'),
       palette: palette,
-      action: everything ? 'Use my mix' : 'Use my mix with PRO',
+      action: everything ? tr('Use my mix') : tr('Use my mix with PRO'),
       onAction: () {
         if (!everything) {
           context.push(Routes.pro);
@@ -79,19 +80,24 @@ class _MixColorsPageState extends ConsumerState<MixColorsPage> {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  Text('Soft', style: text),
+                  Text(tr('Soft'), style: text),
                   Expanded(
                     child: Slider(
                       key: const Key('mix-strength'),
                       value: _mix.strength,
                       min: ColorMix.weakest,
                       max: ColorMix.strongest,
-                      semanticFormatterCallback: (value) =>
-                          '${((value - ColorMix.weakest) / (ColorMix.strongest - ColorMix.weakest) * 100).round()}% bright',
+                      semanticFormatterCallback: (value) => tr('{round}% bright', {
+                        'round':
+                            ((value - ColorMix.weakest) /
+                                    (ColorMix.strongest - ColorMix.weakest) *
+                                    100)
+                                .round(),
+                      }),
                       onChanged: (value) => _change(_mix.copyWith(strength: value)),
                     ),
                   ),
-                  Text('Bright', style: text),
+                  Text(tr('Bright'), style: text),
                 ],
               ),
             ],
@@ -125,17 +131,19 @@ class _WheelState extends State<_Wheel> {
   }
 
   /// What to call a colour, for who can't see the wheel.
-  static String _name(double hue) => const [
-    'pink', 'red', 'orange', 'yellow', 'lime', 'green', //
-    'teal', 'cyan', 'blue', 'indigo', 'purple', 'magenta',
-  ][(hue / 30).round() % 12];
+  static String _name(double hue) => tr(
+    const [
+      'pink', 'red', 'orange', 'yellow', 'lime', 'green', //
+      'teal', 'cyan', 'blue', 'indigo', 'purple', 'magenta',
+    ][(hue / 30).round() % 12],
+  );
 
   @override
   Widget build(BuildContext context) {
     final hue = widget.mix.hue;
     return Semantics(
       slider: true,
-      label: 'Main color',
+      label: tr('Main color'),
       value: _name(hue),
       increasedValue: _name(hue + 15),
       decreasedValue: _name(hue + 345),

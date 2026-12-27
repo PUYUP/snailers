@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../config/app_config.dart';
+import '../i18n/tr.dart';
 
 /// Opens the server's own page: the same words the app stores link to.
 Future<void> openTerms() => launchUrl(Uri.parse('${AppConfig.apiBaseUrl}/terms/'));
@@ -33,11 +34,11 @@ class _SignUpTermsState extends State<SignUpTerms> {
     final link = TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.w700);
     return Text.rich(
       TextSpan(
-        text: 'By creating an account you agree to the ',
+        text: tr('By creating an account you agree to the '),
         children: [
-          TextSpan(text: 'terms and community rules', style: link, recognizer: _terms),
-          const TextSpan(text: ' and the '),
-          TextSpan(text: 'privacy policy', style: link, recognizer: _privacy),
+          TextSpan(text: tr('terms and community rules'), style: link, recognizer: _terms),
+          TextSpan(text: tr(' and the ')),
+          TextSpan(text: tr('privacy policy'), style: link, recognizer: _privacy),
           const TextSpan(text: '.'),
         ],
       ),

@@ -24,6 +24,7 @@ import 'pro_entry.dart' show storeName;
 import 'pro_status.dart';
 import 'pro_store.dart';
 import '../../ui/packs/pack.dart';
+import '../../i18n/tr.dart';
 
 /// What snailog PRO adds and buying it; for a member, how it's doing.
 class ProPage extends ConsumerWidget {
@@ -73,7 +74,7 @@ class _SellingState extends ConsumerState<_Selling> {
       say(error.message);
     } on Object catch (error, trace) {
       debugPrint('The store failed: $error\n$trace');
-      say('That didn’t work. Try again in a moment.');
+      say(tr('That didn’t work. Try again in a moment.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -81,13 +82,13 @@ class _SellingState extends ConsumerState<_Selling> {
 
   void _buy(ProOffer offer) => _with(
     (store) => store.buy(widget.pro!.customer, offer),
-    'Thank you! The store is still confirming it; snailog PRO starts by itself.',
+    tr('Thank you! The store is still confirming it; snailog PRO starts by itself.'),
   );
 
   void _restore() => _with((store) async {
     await store.restore(widget.pro!.customer);
     return true;
-  }, 'There’s no running snailog PRO on this store account.');
+  }, tr('There’s no running snailog PRO on this store account.'));
 
   @override
   Widget build(BuildContext context) {
@@ -105,7 +106,7 @@ class _SellingState extends ConsumerState<_Selling> {
               Align(
                 alignment: Alignment.centerRight,
                 child: IconButton(
-                  tooltip: 'Close',
+                  tooltip: tr('Close'),
                   style: IconButton.styleFrom(
                     backgroundColor: theme.colorScheme.surfaceContainerLow,
                     fixedSize: const Size.square(44),
@@ -119,7 +120,7 @@ class _SellingState extends ConsumerState<_Selling> {
               const Center(child: Brand('snailog PRO', size: 34)),
               const SizedBox(height: 6),
               Text(
-                'More ways to show what you make, and you keep the snail going.',
+                tr('More ways to show what you make, and you keep the snail going.'),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyLarge?.copyWith(color: quiet),
               ),
@@ -135,11 +136,13 @@ class _SellingState extends ConsumerState<_Selling> {
               else if (store)
                 OutlinedButton(
                   onPressed: () => ref.read(proProvider.notifier).refresh(),
-                  child: const Text('See the prices'),
+                  child: Text(tr('See the prices')),
                 )
               else
                 Text(
-                  'You get it in the snailog app from Google Play. After that it works here too.',
+                  tr(
+                    'You get it in the snailog app from Google Play. After that it works here too.',
+                  ),
                   textAlign: TextAlign.center,
                   style: _bold(theme.textTheme.bodyLarge),
                 ),
@@ -147,7 +150,7 @@ class _SellingState extends ConsumerState<_Selling> {
               const _Adds(),
               const SizedBox(height: 40),
               Text(
-                'Always free',
+                tr('Always free'),
                 textAlign: TextAlign.center,
                 style: AppTheme.handwriting.copyWith(
                   fontSize: 34,
@@ -156,8 +159,9 @@ class _SellingState extends ConsumerState<_Selling> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Unlimited creations, photos, materials and tools. Live sessions too. If you '
-                'stop PRO, everything you made stays yours.',
+                tr(
+                  'Unlimited creations, photos, materials and tools. Live sessions too. If you stop PRO, everything you made stays yours.',
+                ),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(color: quiet),
               ),
@@ -168,10 +172,10 @@ class _SellingState extends ConsumerState<_Selling> {
                   if (store && customer != null)
                     TextButton(
                       onPressed: _busy ? null : _restore,
-                      child: const Text('Restore purchase'),
+                      child: Text(tr('Restore purchase')),
                     ),
-                  const TextButton(onPressed: openTerms, child: Text('Terms')),
-                  const TextButton(onPressed: openPrivacy, child: Text('Privacy')),
+                  TextButton(onPressed: openTerms, child: Text(tr('Terms'))),
+                  TextButton(onPressed: openPrivacy, child: Text(tr('Privacy'))),
                 ],
               ),
             ],
@@ -216,7 +220,7 @@ class _Plans extends ConsumerWidget {
           Text(
             switch (asked.error) {
               ProStoreException(:final message) => message,
-              _ => 'The store isn’t selling it right now.',
+              _ => tr('The store isn’t selling it right now.'),
             },
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyLarge,
@@ -224,7 +228,7 @@ class _Plans extends ConsumerWidget {
           const SizedBox(height: 14),
           OutlinedButton(
             onPressed: () => ref.invalidate(proOffersProvider(customer)),
-            child: const Text('Try again'),
+            child: Text(tr('Try again')),
           ),
         ],
       );
@@ -245,8 +249,8 @@ class _Plans extends ConsumerWidget {
             offer: one,
             chosen: one == offer,
             note: switch (one.plan) {
-              ProPlan.yearly => saves > 0 ? 'Save $saves%' : null,
-              ProPlan.monthly => 'Stop any time',
+              ProPlan.yearly => saves > 0 ? tr('Save {saves}%', {'saves': saves}) : null,
+              ProPlan.monthly => tr('Stop any time'),
             },
             onTap: busy ? null : () => onChosen(one.plan),
           ),
@@ -258,18 +262,20 @@ class _Plans extends ConsumerWidget {
           onPressed: busy ? null : () => onBuy(offer),
           child: Text(
             busy
-                ? 'One moment…'
+                ? tr('One moment…')
                 : offer.trialDays > 0
-                ? 'Try ${offer.trialDays} days for free'
-                : 'Get snailog PRO',
+                ? tr('Try {trialDays} days for free', {'trialDays': offer.trialDays})
+                : tr('Get snailog PRO'),
           ),
         ),
         const SizedBox(height: 12),
         Text(
           offer.trialDays > 0
-              ? 'Free until ${_day(words, DateTime.now().add(Duration(days: offer.trialDays)))}, '
-                    'then $paid. Cancel before then and you pay nothing.'
-              : '$paid, renewed by itself until you stop it.',
+              ? tr('Free until {day}, then {paid}. Cancel before then and you pay nothing.', {
+                  'day': _day(words, DateTime.now().add(Duration(days: offer.trialDays))),
+                  'paid': paid,
+                })
+              : tr('{paid}, renewed by itself until you stop it.', {'paid': paid}),
           textAlign: TextAlign.center,
           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
@@ -482,8 +488,10 @@ class _Adds extends StatelessWidget {
         color: AppTheme.butter,
         tape: const Color(0xFFF2937E),
         pattern: WashiPattern.stripes,
-        title: '30 videos a month',
-        words: 'Every live session becomes a film, without the snailog logo. Free has 2 a month.',
+        title: tr('30 videos a month'),
+        words: tr(
+          'Every live session becomes a film, without the snailog logo. Free has 2 a month.',
+        ),
         child: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(color: AppTheme.ink, borderRadius: BorderRadius.circular(14)),
@@ -509,10 +517,11 @@ class _Adds extends StatelessWidget {
         tape: const Color(0xFFF2937E),
         pattern: WashiPattern.hearts,
         right: true,
-        title: 'Washi for every moment',
-        words:
-            '${WashiPack.all.length} packs of tape and paper, from Batik to Birthday. '
-            'Each creation keeps the one it was made in.',
+        title: tr('Washi for every moment'),
+        words: tr(
+          '{length} packs of tape and paper, from Batik to Birthday. Each creation keeps the one it was made in.',
+          {'length': WashiPack.all.length},
+        ),
         child: Row(
           spacing: 8,
           children: [
@@ -524,18 +533,18 @@ class _Adds extends StatelessWidget {
       _Sheet(
         tape: const Color(0xFFF5B63F),
         pattern: WashiPattern.stripes,
-        title: 'Your journal, printed',
-        words:
-            'A month or a year as a book: a PDF in A5 for the printer or a gift. Looking inside '
-            'is free.',
+        title: tr('Your journal, printed'),
+        words: tr(
+          'A month or a year as a book: a PDF in A5 for the printer or a gift. Looking inside is free.',
+        ),
         child: const ExcludeSemantics(child: BookSample()),
       ),
       _Sheet(
         right: true,
         tape: const Color(0xFFA7C98B),
         pattern: WashiPattern.gingham,
-        title: 'Every share look',
-        words: 'Washi is free. PRO adds the others, and new ones as they come.',
+        title: tr('Every share look'),
+        words: tr('Washi is free. PRO adds the others, and new ones as they come.'),
         child: Row(
           spacing: 10,
           children: [
@@ -573,15 +582,15 @@ class _Adds extends StatelessWidget {
         color: AppTheme.lilac,
         tape: const Color(0xFFF5B63F),
         pattern: WashiPattern.dots,
-        title: 'Where it all went',
-        words: 'What you spent per shop, what each creation cost, any days you like.',
+        title: tr('Where it all went'),
+        words: tr('What you spent per shop, what each creation cost, any days you like.'),
         child: Column(
           spacing: 12,
           children: [
-            for (final (shop, share) in const [
-              ('Paper shop', 1.0),
-              ('Market', 0.72),
-              ('Online', 0.2),
+            for (final (shop, share) in [
+              (tr('Paper shop'), 1.0),
+              (tr('Market'), 0.72),
+              (tr('Online'), 0.2),
             ])
               Builder(
                 builder: (context) => Row(
@@ -612,8 +621,10 @@ class _Adds extends StatelessWidget {
         tape: const Color(0xFF8CC3CC),
         pattern: WashiPattern.stripes,
         right: true,
-        title: 'Your own colors',
-        words: 'Six palettes for the whole app, each with its own dark side, or a mix of yours.',
+        title: tr('Your own colors'),
+        words: tr(
+          'Six palettes for the whole app, each with its own dark side, or a mix of yours.',
+        ),
         child: LayoutBuilder(
           builder: (context, box) {
             final size = math.min(48.0, (box.maxWidth - 6 * 6) / 7);
@@ -763,7 +774,9 @@ class _Member extends ConsumerWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            name.isEmpty ? 'Thank you!' : 'Thank you, $name!',
+                            name.isEmpty
+                                ? tr('Thank you!')
+                                : tr('Thank you, {name}!', {'name': name}),
                             style: AppTheme.handwriting.copyWith(
                               fontSize: 38,
                               height: 1,
@@ -777,7 +790,7 @@ class _Member extends ConsumerWidget {
                     ),
                     const SizedBox(height: 14),
                     Text(
-                      'You help keep snailog running, for everyone.',
+                      tr('You help keep snailog running, for everyone.'),
                       style: theme.textTheme.bodyLarge?.copyWith(color: AppTheme.ink),
                     ),
                   ],
@@ -792,19 +805,23 @@ class _Member extends ConsumerWidget {
               child: Column(
                 children: [
                   if (videos case VideoAllowance(:final limit?, :final used)) ...[
-                    _Line('Videos this month', '$used of $limit', strong: true),
+                    _Line(
+                      tr('Videos this month'),
+                      tr('{used} of {limit}', {'used': used, 'limit': limit}),
+                      strong: true,
+                    ),
                     _Squares(used: used, of: limit),
                     const SizedBox(height: 20),
                     const DashedRule(),
                   ],
-                  if (plan != null) ...[_Line('Plan', plan.label), const DashedRule()],
+                  if (plan != null) ...[_Line(tr('Plan'), plan.label), const DashedRule()],
                   if (pro.until case final until?)
                     _Line(
                       !pro.renews
-                          ? 'Yours until'
+                          ? tr('Yours until')
                           : pro.trial
-                          ? 'Free until'
-                          : 'Renews on',
+                          ? tr('Free until')
+                          : tr('Renews on'),
                       _day(words, until.toLocal()),
                     ),
                 ],
@@ -814,11 +831,11 @@ class _Member extends ConsumerWidget {
               const SizedBox(height: 28),
               OutlinedButton(
                 onPressed: () => launchUrl(Uri.parse(manage), mode: LaunchMode.externalApplication),
-                child: Text('Manage in ${storeName(pro.store)}'),
+                child: Text(tr('Manage in {storeName}', {'storeName': storeName(pro.store)})),
               ),
               const SizedBox(height: 12),
               Text(
-                'Changing or stopping your plan happens there.',
+                tr('Changing or stopping your plan happens there.'),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,

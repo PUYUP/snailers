@@ -6,6 +6,7 @@ import '../../collection/presentation/collection_widgets.dart' show ItemThumb, r
 import '../../collection/presentation/labels.dart';
 import '../application/live_outbox.dart';
 import '../application/live_providers.dart';
+import '../../../i18n/tr.dart';
 
 /// What sort of moment an entry is, for the maker's review.
 enum MomentKind { photo, note, material }
@@ -19,7 +20,7 @@ MomentKind kindOf(TimelineEntry entry) => switch (entry) {
 
 /// "2 × Cat from Cats & Friends", for a material moment.
 String materialLabel(TimelineEntry entry) => [
-  entry.materialName ?? 'A private material',
+  entry.materialName ?? tr('A private material'),
   if (entry.partName case final part?) '· $part',
   if (entry.quantity case final quantity?) '× $quantity',
 ].join(' ');
@@ -88,12 +89,14 @@ class LastActionBar extends ConsumerWidget {
           Expanded(
             child: Text(
               switch (kind) {
-                MomentKind.photo => 'Photo · ${_time(context, last!.at)}',
+                MomentKind.photo => tr('Photo · {time}', {'time': _time(context, last!.at)}),
                 MomentKind.material => materialLabel(last!),
                 MomentKind.note => '“${last!.note}”',
                 null when waiting > 0 =>
-                  outbox.offline ? 'No connection · $waiting kept, sent later' : 'Sending…',
-                null => 'Nothing added yet',
+                  outbox.offline
+                      ? tr('No connection · {waiting} kept, sent later', {'waiting': waiting})
+                      : tr('Sending…'),
+                null => tr('Nothing added yet'),
               },
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -106,10 +109,10 @@ class LastActionBar extends ConsumerWidget {
                 foregroundColor: kind == MomentKind.material ? null : theme.colorScheme.error,
               ),
               onPressed: () => takeBack(context, ref, session.id, last),
-              child: Text(kind == MomentKind.material ? 'Undo' : 'Remove'),
+              child: Text(kind == MomentKind.material ? tr('Undo') : tr('Remove')),
             ),
           IconButton(
-            tooltip: 'Everything in this session',
+            tooltip: tr('Everything in this session'),
             onPressed: () => showModalBottomSheet<void>(
               context: context,
               isScrollControlled: true,
@@ -174,7 +177,7 @@ class _MomentsSheetState extends ConsumerState<MomentsSheet> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
-              child: Text('This session', style: theme.textTheme.titleLarge),
+              child: Text(tr('This session'), style: theme.textTheme.titleLarge),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -182,15 +185,15 @@ class _MomentsSheetState extends ConsumerState<MomentsSheet> {
                 segments: [
                   ButtonSegment(
                     value: MomentKind.photo,
-                    label: Text('Photos ${count(MomentKind.photo)}'),
+                    label: Text(tr('Photos {count}', {'count': count(MomentKind.photo)})),
                   ),
                   ButtonSegment(
                     value: MomentKind.note,
-                    label: Text('Notes ${count(MomentKind.note)}'),
+                    label: Text(tr('Notes {count}', {'count': count(MomentKind.note)})),
                   ),
                   ButtonSegment(
                     value: MomentKind.material,
-                    label: Text('Materials ${count(MomentKind.material)}'),
+                    label: Text(tr('Materials {count}', {'count': count(MomentKind.material)})),
                   ),
                 ],
                 selected: {_tab},
@@ -203,9 +206,9 @@ class _MomentsSheetState extends ConsumerState<MomentsSheet> {
               child: shown.isEmpty
                   ? Center(
                       child: Text(switch (_tab) {
-                        MomentKind.photo => 'No photos yet.',
-                        MomentKind.note => 'No notes yet.',
-                        MomentKind.material => 'No materials used yet.',
+                        MomentKind.photo => tr('No photos yet.'),
+                        MomentKind.note => tr('No notes yet.'),
+                        MomentKind.material => tr('No materials used yet.'),
                       }, style: theme.textTheme.bodyMedium),
                     )
                   : _tab == MomentKind.photo
@@ -238,7 +241,7 @@ class _MomentsSheetState extends ConsumerState<MomentsSheet> {
                               foregroundColor: material ? null : theme.colorScheme.error,
                             ),
                             onPressed: () => takeBack(context, ref, widget.sessionId, entry),
-                            child: Text(material ? 'Undo' : 'Remove'),
+                            child: Text(material ? tr('Undo') : tr('Remove')),
                           ),
                         );
                       },
@@ -266,7 +269,7 @@ class _PhotoTile extends StatelessWidget {
         right: 4,
         top: 4,
         child: IconButton.filled(
-          tooltip: 'Remove photo from ${_time(context, entry.at)}',
+          tooltip: tr('Remove photo from {time}', {'time': _time(context, entry.at)}),
           style: IconButton.styleFrom(backgroundColor: const Color(0xB3241D18)),
           iconSize: 18,
           onPressed: onRemove,

@@ -9,6 +9,7 @@ import '../../ui/packs/pack.dart';
 import '../../ui/washi.dart' show paperShadow;
 import 'pack_choice.dart';
 import 'pack_views.dart';
+import '../../i18n/tr.dart';
 
 /// All washi packs: tap one to see a page in it, then use it for the app. Or, [picking] one
 /// for a creation, that's what it returns.
@@ -61,8 +62,11 @@ class _PackPageState extends ConsumerState<PackPage> {
                       },
                 child: Text(
                   now
-                      ? 'In use'
-                      : 'Use ${looking.label}${open || looking == picking ? '' : ' with PRO'}',
+                      ? tr('In use')
+                      : tr('Use {label}{x}', {
+                          'label': looking.label,
+                          'x': open || looking == picking ? '' : tr(' with PRO'),
+                        }),
                 ),
               ),
             ),
@@ -71,7 +75,7 @@ class _PackPageState extends ConsumerState<PackPage> {
       ),
     );
     return Scaffold(
-      appBar: AppBar(title: const Text('Washi')),
+      appBar: AppBar(title: Text(tr('Washi'))),
       bottomNavigationBar: button,
       body: LayoutBuilder(
         builder: (context, box) {
@@ -127,7 +131,7 @@ class _PackPageState extends ConsumerState<PackPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ?top,
-          heading('coming up'),
+          heading(tr('coming up')),
           _ComingUp(looking: looking, onLook: _look),
           for (final group in PackGroup.values) ...[
             heading(group.label),

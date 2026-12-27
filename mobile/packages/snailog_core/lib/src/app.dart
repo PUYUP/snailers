@@ -10,6 +10,9 @@ import 'features/modules/presentation/module_scope.dart';
 import 'features/notifications/application/push_service.dart';
 import 'features/pro/pro_status.dart';
 import 'features/shared_links/shared_links.dart';
+import 'features/welcome/welcomed.dart';
+import 'i18n/language.dart';
+import 'i18n/tr.dart';
 import 'routing/router.dart';
 import 'theme/app_theme.dart';
 import 'theme/palette_choice.dart';
@@ -39,11 +42,18 @@ class _SnailogAppState extends ConsumerState<SnailogApp> with WidgetsBindingObse
     // signed in); signing out stops them (AuthController.signOut).
     ref.listenManual(authControllerProvider, (_, next) {
       if (next.value == AuthStatus.signedIn) {
+        ref.read(welcomedProvider.notifier).done(); // whoever was here before it, too
         ref.read(pushServiceProvider).start();
         ref.read(liveOutboxProvider.notifier).resume();
         ref.read(proProvider.notifier).refresh();
       }
     }, fireImmediately: true);
+    ref.listenManual(languageProvider, (_, _) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) rebuildAll(context);
+      });
+      ref.read(pushServiceProvider).speak();
+    });
     // Perhaps back from the store, where the plan was changed.
     _lifecycle = AppLifecycleListener(
       onResume: () {
@@ -70,11 +80,15 @@ class _SnailogAppState extends ConsumerState<SnailogApp> with WidgetsBindingObse
     final hobby = ref.watch(hobbyProvider);
     final palette = ref.watch(paletteProvider);
     final pack = ref.watch(packProvider);
+    final language = ref.watch(languageProvider);
     return MaterialApp.router(
       title: hobby.appName,
       debugShowCheckedModeBanner: !AppConfig.isProduction,
       theme: AppTheme.light(palette),
       darkTheme: AppTheme.dark(palette),
+      locale: Locale(language.code),
+      supportedLocales: [for (final language in AppLanguage.values) Locale(language.code)],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       themeMode: ref.watch(themeModeProvider),
       routerConfig: ref.watch(routerProvider),
       // Every page knows the app's hobby: lists, names and new items follow it.

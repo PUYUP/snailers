@@ -9,6 +9,7 @@ import '../../../routing/router.dart';
 import '../../auth/presentation/auth_ui.dart';
 import '../../collection/presentation/collection_widgets.dart';
 import '../application/feed_providers.dart';
+import '../../../i18n/tr.dart';
 
 typedef ShareLink = Future<void> Function(String url, Rect? from);
 
@@ -28,7 +29,7 @@ class SharePageButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => IconButton(
-    tooltip: url == null ? 'Share my profile' : 'Share this profile',
+    tooltip: url == null ? tr('Share my profile') : tr('Share this profile'),
     icon: const Icon(Icons.ios_share_rounded, size: 22),
     onPressed: () => switch (url) {
       final url? => runAction(context, () => ref.read(shareLinkProvider)(url, _place(context))),
@@ -88,7 +89,7 @@ class _SharePageSheetState extends ConsumerState<SharePageSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Share my profile', style: theme.textTheme.titleLarge),
+            Text(tr('Share my profile'), style: theme.textTheme.titleLarge),
             const SizedBox(height: 8),
             AsyncSection(
               value: profile,
@@ -109,10 +110,10 @@ class _SharePageSheetState extends ConsumerState<SharePageSheet> {
     final url = profile.webUrl;
     if (url == null) {
       return [
-        Text('Pick a @handle first: it’s part of the link.', style: quiet),
+        Text(tr('Pick a @handle first: it’s part of the link.'), style: quiet),
         const SizedBox(height: 20),
         PrimaryButton(
-          label: 'Pick a handle',
+          label: tr('Pick a handle'),
           busy: false,
           onPressed: () {
             final router = GoRouter.of(context);
@@ -130,35 +131,39 @@ class _SharePageSheetState extends ConsumerState<SharePageSheet> {
     if (!profile.webPage) {
       return [
         Text(
-          'One link for your bio. Anyone who has it sees your public creations and your '
-          'drawer, also without snailog. What’s private stays private.',
+          tr(
+            'One link for your bio. Anyone who has it sees your public creations and your drawer, also without snailog. What’s private stays private.',
+          ),
           style: quiet,
         ),
         const SizedBox(height: 20),
         address,
         const SizedBox(height: 20),
-        PrimaryButton(label: 'Turn on', busy: _busy, onPressed: () => _turn(on: true)),
+        PrimaryButton(label: tr('Turn on'), busy: _busy, onPressed: () => _turn(on: true)),
       ];
     }
     return [
-      Text('Anyone with this link sees your public creations and your drawer.', style: quiet),
+      Text(tr('Anyone with this link sees your public creations and your drawer.'), style: quiet),
       const SizedBox(height: 20),
       address,
       const SizedBox(height: 20),
       Builder(
         builder: (context) => PrimaryButton(
-          label: 'Share link',
+          label: tr('Share link'),
           busy: false,
           onPressed: () =>
               runAction(context, () => ref.read(shareLinkProvider)(url, _place(context))),
         ),
       ),
       const SizedBox(height: 10),
-      OutlinedButton(onPressed: () => _copy(url), child: Text(_copied ? 'Copied' : 'Copy link')),
+      OutlinedButton(
+        onPressed: () => _copy(url),
+        child: Text(_copied ? tr('Copied') : tr('Copy link')),
+      ),
       const SizedBox(height: 6),
       TextButton(
         onPressed: _busy ? null : () => _turn(on: false),
-        child: const Text('Turn off this page'),
+        child: Text(tr('Turn off this page')),
       ),
     ];
   }

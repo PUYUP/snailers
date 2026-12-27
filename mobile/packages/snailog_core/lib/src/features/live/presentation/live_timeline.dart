@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
+import '../../../i18n/tr.dart';
+
 /// Minutes from [start] to [at].
 double minutesSince(DateTime start, DateTime at) => at.difference(start).inMilliseconds / 60000;
 
@@ -200,7 +202,9 @@ class _Ticks extends CustomPainter {
       if (major) {
         TextPainter clockText(double opacity) => TextPainter(
           text: TextSpan(
-            text: '${clock.hour}:${clock.minute.toString().padLeft(2, '0')}',
+            text:
+                '${clock.hour}${appLanguage == AppLanguage.indonesian ? '.' : ':'}'
+                '${clock.minute.toString().padLeft(2, '0')}',
             style: label.copyWith(color: label.color?.withValues(alpha: opacity)),
           ),
           textDirection: TextDirection.ltr,
@@ -269,14 +273,14 @@ class _Marker extends StatelessWidget {
     final time = MaterialLocalizations.of(context)
         .formatTimeOfDay(TimeOfDay.fromDateTime(entry.at.toLocal()));
     final kind = switch (icon) {
-      Icons.inventory_2_outlined => 'Material',
-      Icons.photo_camera_outlined => 'Photo',
-      _ => 'Note',
+      Icons.inventory_2_outlined => tr('Material'),
+      Icons.photo_camera_outlined => tr('Photo'),
+      _ => tr('Note'),
     };
     return Semantics(
       button: onTap != null,
       selected: selected,
-      label: '$kind at $time',
+      label: tr('{kind} at {time}', {'kind': kind, 'time': time}),
       excludeSemantics: true,
       child: InkResponse(
         onTap: onTap,

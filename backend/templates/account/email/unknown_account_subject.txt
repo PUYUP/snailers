@@ -1,1 +1,1 @@
-No account with this address
+{% load i18n %}{% translate "No account with this address" %}

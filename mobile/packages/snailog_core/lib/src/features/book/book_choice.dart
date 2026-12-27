@@ -4,13 +4,14 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../modules/hobbies.dart';
 import '../stats/stats_providers.dart';
+import '../../i18n/tr.dart';
 
 /// Which days a book is about: a month, or without one the whole year.
 typedef BookSpan = ({int year, int? month});
 
-const monthNames = [
-  'January', 'February', 'March', 'April', 'May', 'June', //
-  'July', 'August', 'September', 'October', 'November', 'December',
+List<String> get monthNames => [
+  tr('January'), tr('February'), tr('March'), tr('April'), tr('May'), tr('June'), //
+  tr('July'), tr('August'), tr('September'), tr('October'), tr('November'), tr('December'),
 ];
 
 extension BookSpanDays on BookSpan {
@@ -18,7 +19,7 @@ extension BookSpanDays on BookSpan {
   DateTime get end => month == null ? DateTime(year, 12, 31) : DateTime(year, month! + 1, 0);
 
   /// "December", or "My 2026".
-  String get title => month == null ? 'My $year' : monthNames[month! - 1];
+  String get title => month == null ? tr('My {year}', {'year': year}) : monthNames[month! - 1];
 
   /// "December 2026", or "2026": in a sentence and as a file.
   String get days => month == null ? '$year' : '${monthNames[month! - 1]} $year';
@@ -32,9 +33,10 @@ enum BookCover {
   rose('Rose', Color(0xFFFFD3CF)),
   kraft('Kraft', Color(0xFFD9B892));
 
-  const BookCover(this.label, this.color);
+  const BookCover(this._label, this.color);
 
-  final String label;
+  final String _label;
+  String get label => tr(_label);
   final Color color;
 }
 

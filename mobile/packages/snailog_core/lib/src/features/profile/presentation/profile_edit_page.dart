@@ -9,6 +9,7 @@ import '../../collection/presentation/collection_widgets.dart';
 import '../../feed/application/feed_providers.dart';
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar;
 import '../../../ui/responsive.dart';
+import '../../../i18n/tr.dart';
 
 /// What others see of me: avatar, name, @handle, bio.
 class ProfileEditPage extends ConsumerWidget {
@@ -18,7 +19,7 @@ class ProfileEditPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(myProfileProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
+      appBar: AppBar(title: Text(tr('Profile'))),
       body: AsyncSection(
         value: profile,
         onRetry: () => ref.invalidate(myProfileProvider),
@@ -114,42 +115,42 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
           Center(
             child: TextButton(
               onPressed: _uploading ? null : _pickAvatar,
-              child: const Text('Change photo'),
+              child: Text(tr('Change photo')),
             ),
           ),
           const SizedBox(height: 16),
           TextFormField(
             controller: _name,
-            decoration: const InputDecoration(labelText: 'Name'),
+            decoration: InputDecoration(labelText: tr('Name')),
             textCapitalization: TextCapitalization.words,
           ),
           const SizedBox(height: 20),
           TextFormField(
             key: const Key('handle'),
             controller: _handle,
-            decoration: const InputDecoration(labelText: 'Handle', prefixText: '@'),
+            decoration: InputDecoration(labelText: tr('Handle'), prefixText: '@'),
             autocorrect: false,
             validator: (v) {
               final text = (v ?? '').trim().replaceFirst('@', '').toLowerCase();
               if (text.isEmpty) return null;
               return RegExp(r'^[a-z0-9](?:[a-z0-9_.]{1,28}[a-z0-9])$').hasMatch(text)
                   ? null
-                  : '3–30 letters, digits, _ or .';
+                  : tr('3–30 letters, digits, _ or .');
             },
           ),
           const SizedBox(height: 6),
-          Text('How others find and mention you.', style: muted),
+          Text(tr('How others find and mention you.'), style: muted),
           const SizedBox(height: 20),
           TextFormField(
             controller: _bio,
-            decoration: const InputDecoration(labelText: 'Bio'),
+            decoration: InputDecoration(labelText: tr('Bio')),
             maxLength: 160,
             maxLines: null,
           ),
           const SizedBox(height: 6),
-          Text('Your email is never shown to anyone.', style: muted),
+          Text(tr('Your email is never shown to anyone.'), style: muted),
           const SizedBox(height: 32),
-          PrimaryButton(label: 'Save', busy: _busy, onPressed: _save),
+          PrimaryButton(label: tr('Save'), busy: _busy, onPressed: _save),
         ],
       ),
     );

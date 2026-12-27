@@ -14,6 +14,7 @@ import '../feed/application/feed_providers.dart' show myProfileProvider;
 import 'book_choice.dart';
 import 'book_pages.dart';
 import 'look_inside_page.dart';
+import '../../i18n/tr.dart';
 
 /// A book of a month or a year: which one, the colour of its cover and what goes in it.
 class BookPage extends ConsumerStatefulWidget {
@@ -50,7 +51,7 @@ class _BookPageState extends ConsumerState<BookPage> {
     final latest = ref.watch(latestMonthProvider);
     final span = _picked ?? latest.value;
     return Scaffold(
-      appBar: itemBar(context, title: 'Journal book'),
+      appBar: itemBar(context, title: tr('Journal book')),
       body: DottedPage(
         child: span == null
             ? latest.hasError
@@ -118,13 +119,13 @@ class _BookPageState extends ConsumerState<BookPage> {
                       onSelected: (_) => _pick(month),
                     ),
                   ChoiceChip(
-                    label: Text('All of ${span.year}'),
+                    label: Text(tr('All of {year}', {'year': span.year})),
                     showCheckmark: false,
                     selected: year,
                     onSelected: (_) => _pick((year: span.year, month: null)),
                   ),
                   IconButton(
-                    tooltip: 'Pick another month or year',
+                    tooltip: tr('Pick another month or year'),
                     style: IconButton.styleFrom(
                       backgroundColor: theme.colorScheme.surfaceContainerLow,
                       fixedSize: const Size.square(44),
@@ -143,29 +144,29 @@ class _BookPageState extends ConsumerState<BookPage> {
                   children: [
                     for (final (index, (words, on, turn)) in [
                       (
-                        'Stories and captions',
+                        tr('Stories and captions'),
                         choices.stories,
                         (bool on) => choices.copyWith(stories: on),
                       ),
                       (
-                        'What I used',
+                        tr('What I used'),
                         choices.madeWith,
                         (bool on) => choices.copyWith(madeWith: on),
                       ),
                       if (all.any((one) => one.madeLive))
                         (
-                          'How live ones came together',
+                          tr('How live ones came together'),
                           choices.live,
                           (bool on) => choices.copyWith(live: on),
                         ),
                       (
-                        year ? 'My year in numbers' : 'My month in numbers',
+                        year ? tr('My year in numbers') : tr('My month in numbers'),
                         choices.numbers,
                         (bool on) => choices.copyWith(numbers: on),
                       ),
                       if (all.any((one) => one.private))
                         (
-                          'Private creations',
+                          tr('Private creations'),
                           choices.private,
                           (bool on) => choices.copyWith(private: on),
                         ),
@@ -178,7 +179,7 @@ class _BookPageState extends ConsumerState<BookPage> {
               ),
               const SizedBox(height: 16),
               Text(
-                'Prices and shops are never printed.',
+                tr('Prices and shops are never printed.'),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
@@ -202,8 +203,8 @@ class _BookPageState extends ConsumerState<BookPage> {
                       failed
                           ? describeApiError(read.error!)
                           : all.isEmpty
-                          ? 'Nothing finished in ${span.days}. Pick another one.'
-                          : 'All of ${span.days} is private.',
+                          ? tr('Nothing finished in {days}. Pick another one.', {'days': span.days})
+                          : tr('All of {days} is private.', {'days': span.days}),
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium,
                     ),
@@ -211,7 +212,7 @@ class _BookPageState extends ConsumerState<BookPage> {
                 if (failed)
                   FilledButton(
                     onPressed: () => ref.invalidate(bookProvider(span)),
-                    child: const Text('Try again'),
+                    child: Text(tr('Try again')),
                   )
                 else
                   FilledButton(
@@ -227,7 +228,7 @@ class _BookPageState extends ConsumerState<BookPage> {
                               ),
                             ),
                           ),
-                    child: Text(read.isLoading ? 'Gathering your pages…' : 'Look inside'),
+                    child: Text(read.isLoading ? tr('Gathering your pages…') : tr('Look inside')),
                   ),
               ],
             ),
@@ -269,7 +270,7 @@ class _Failed extends StatelessWidget {
         spacing: 16,
         children: [
           Text(describeApiError(error), textAlign: TextAlign.center),
-          OutlinedButton(onPressed: onAgain, child: const Text('Try again')),
+          OutlinedButton(onPressed: onAgain, child: Text(tr('Try again'))),
         ],
       ),
     ),
@@ -384,7 +385,7 @@ class _Swatch extends StatelessWidget {
     return Semantics(
       button: true,
       selected: chosen,
-      label: '${cover.label} cover',
+      label: tr('{label} cover', {'label': cover.label}),
       child: InkResponse(
         onTap: onTap,
         radius: 28,
@@ -466,7 +467,7 @@ class _MonthSheetState extends ConsumerState<_MonthSheet> {
                 Row(
                   children: [
                     IconButton(
-                      tooltip: 'Year before',
+                      tooltip: tr('Year before'),
                       onPressed: _year > 1970 ? () => setState(() => _year--) : null,
                       icon: const Icon(Icons.chevron_left_rounded),
                     ),
@@ -481,7 +482,7 @@ class _MonthSheetState extends ConsumerState<_MonthSheet> {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Year after',
+                      tooltip: tr('Year after'),
                       onPressed: _year < thisYear ? () => setState(() => _year++) : null,
                       icon: const Icon(Icons.chevron_right_rounded),
                     ),
@@ -512,7 +513,7 @@ class _MonthSheetState extends ConsumerState<_MonthSheet> {
                   onPressed: all == 0
                       ? null
                       : () => Navigator.of(context).pop<BookSpan>((year: _year, month: null)),
-                  child: Text('All of $_year'),
+                  child: Text(tr('All of {year}', {'year': _year})),
                 ),
               ],
             ),
@@ -545,7 +546,8 @@ class _MonthButton extends StatelessWidget {
       button: true,
       enabled: any,
       selected: chosen,
-      label: '${monthNames[month - 1]}, ${count == 1 ? '1 creation' : '$count creations'}',
+      label:
+          '${monthNames[month - 1]}, ${count == 1 ? tr('1 creation') : tr('{count} creations', {'count': count})}',
       excludeSemantics: true,
       child: Material(
         color: chosen

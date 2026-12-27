@@ -9,6 +9,7 @@ import '../../ui/packs/pack.dart';
 import 'pack_choice.dart';
 import 'pack_page.dart';
 import 'pack_views.dart';
+import '../../i18n/tr.dart';
 
 /// Whether a creation can wear [pack]: one it [had] already stays, also after PRO ended.
 bool canWear(WidgetRef ref, WashiPack pack, {WashiPack? had}) =>
@@ -75,7 +76,7 @@ class _PackPickerState extends ConsumerState<PackPicker> {
                 ),
               ),
             ),
-            TextButton(onPressed: _seeAll, child: const Text('See all')),
+            TextButton(onPressed: _seeAll, child: Text(tr('See all'))),
           ],
         ),
         // Not a list: as high as its tiles are, at any text size.

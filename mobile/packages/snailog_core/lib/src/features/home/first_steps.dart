@@ -10,6 +10,7 @@ import '../../theme/app_theme.dart';
 import '../../ui/confetti.dart';
 import '../../ui/snail.dart';
 import '../../ui/washi.dart';
+import '../../i18n/tr.dart';
 
 /// [unknown]: this device hasn't shown them; [started] once it did, until they're all done
 /// or skipped.
@@ -92,30 +93,30 @@ class _FirstStepsState extends ConsumerState<FirstSteps> {
     final next = done.indexOf(false);
     final steps = [
       (
-        stamp: 'Stocked',
+        stamp: tr('Stocked'),
         ink: const Color(0xFF2F6B3A),
         icon: Icons.inventory_2_outlined,
-        title: 'What do you make things with?',
-        body: 'Add one thing you love using. It counts down as you use it up.',
-        button: 'Add my first one',
+        title: tr('What do you make things with?'),
+        body: tr('Add one thing you love using. It counts down as you use it up.'),
+        button: tr('Add my first one'),
         route: Routes.newItem(KindEnum.consumable),
       ),
       (
-        stamp: 'Made it',
+        stamp: tr('Made it'),
         ink: const Color(0xFF5B43A8),
         icon: Icons.auto_stories_outlined,
-        title: 'Now show what you made',
-        body: 'Anything counts, old or new. Snap it, and stick on what you used.',
-        button: 'Add a creation',
+        title: tr('Now show what you made'),
+        body: tr('Anything counts, old or new. Snap it, and stick on what you used.'),
+        button: tr('Add a creation'),
         route: Routes.newItem(KindEnum.creation),
       ),
       (
-        stamp: 'Live',
+        stamp: tr('Live'),
         ink: const Color(0xFFA33A2C),
         icon: Icons.radio_button_checked,
-        title: 'Let others watch it grow',
-        body: 'Going live takes photos while you work. No video, no talking.',
-        button: 'Try going live',
+        title: tr('Let others watch it grow'),
+        body: tr('Going live takes photos while you work. No video, no talking.'),
+        button: tr('Try going live'),
         route: Routes.live,
       ),
     ];
@@ -140,7 +141,7 @@ class _FirstStepsState extends ConsumerState<FirstSteps> {
                     children: [
                       Expanded(
                         child: Text(
-                          next < 0 ? 'All three stamps!' : 'Three stamps to start',
+                          next < 0 ? tr('All three stamps!') : tr('Three stamps to start'),
                           style: AppTheme.handwriting.copyWith(
                             fontSize: 27,
                             color: theme.colorScheme.onSurface,
@@ -154,7 +155,7 @@ class _FirstStepsState extends ConsumerState<FirstSteps> {
                             foregroundColor: theme.colorScheme.onSurfaceVariant,
                             textStyle: theme.textTheme.titleSmall,
                           ),
-                          child: const Text('Skip'),
+                          child: Text(tr('Skip')),
                         ),
                     ],
                   ),
@@ -192,7 +193,7 @@ class _FirstStepsState extends ConsumerState<FirstSteps> {
                   ),
                   const SizedBox(height: 18),
                   Text(
-                    step?.title ?? 'You know your way around',
+                    step?.title ?? tr('You know your way around'),
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontSize: 19,
                       fontWeight: FontWeight.w800,
@@ -200,7 +201,7 @@ class _FirstStepsState extends ConsumerState<FirstSteps> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    step?.body ?? 'Your stats start counting from here. Have fun making.',
+                    step?.body ?? tr('Your stats start counting from here. Have fun making.'),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -209,7 +210,7 @@ class _FirstStepsState extends ConsumerState<FirstSteps> {
                   FilledButton(
                     onPressed: step == null ? steady.finish : () => widget.onOpen(step.route),
                     style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
-                    child: Text(step?.button ?? 'Let’s go'),
+                    child: Text(step?.button ?? tr('Let’s go')),
                   ),
                 ],
               );
@@ -250,10 +251,10 @@ class _Place extends StatelessWidget {
       container: true,
       label:
           '$stamp, ${filled
-              ? 'done'
+              ? tr('done')
               : here
-              ? 'next'
-              : 'to do'}',
+              ? tr('next')
+              : tr('to do')}',
       excludeSemantics: true,
       child: Center(
         child: ConstrainedBox(

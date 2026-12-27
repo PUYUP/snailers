@@ -26,6 +26,7 @@ import 'time_taken.dart';
 import '../../../ui/packs/pack.dart';
 import '../../packs/pack_picker.dart';
 import '../../packs/pack_views.dart';
+import '../../../i18n/tr.dart';
 
 /// Where an item is changed, in the steps it was added in. Photos, purchases, designs and a creation's materials are
 /// saved as they change; words (captions too), sharing and the
@@ -195,7 +196,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     });
     if (!mounted) return;
     setState(() => _busy = false);
-    if (ok) messenger.showSnackBar(const SnackBar(content: Text('Saved')));
+    if (ok) messenger.showSnackBar(SnackBar(content: Text(tr('Saved'))));
   }
 
   Future<void> _refresh() async {
@@ -213,10 +214,10 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     return SavablePage(
       appBar: itemBar(
         context,
-        title: 'Edit ${widget.item.kind.label.toLowerCase()}',
+        title: tr('Edit {toLowerCase}', {'toLowerCase': widget.item.kind.label.toLowerCase()}),
         actions: [
           (
-            tip: 'History',
+            tip: tr('History'),
             icon: Icons.history,
             onTap: () => context.push(Routes.itemHistory(widget.item.id)),
           ),
@@ -258,7 +259,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
                 note: note,
                 stamp: _visibility,
                 kick: Object.hash(_at, _status, _tags.length, item.photos.length, item.lots.length),
-                photoLabel: 'Photos',
+                photoLabel: tr('Photos'),
                 onPhoto: () => _goTo(_steps.indexOf(ItemStep.photos)),
               ),
       ),
@@ -296,8 +297,8 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
             _toggle(
               theme,
               icon: Icons.visibility_off_outlined,
-              title: 'Sensitive content',
-              body: 'Blurred in the feed until tapped.',
+              title: tr('Sensitive content'),
+              body: tr('Blurred in the feed until tapped.'),
               value: _sensitive,
               onChanged: (value) => setState(() => _sensitive = value),
             ),
@@ -338,7 +339,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     final tools = kept.where((used) => used.ref.kind == KindEnum.durable).length;
     return [
       for (final (count, one) in [(kept.length - tools, 'material'), (tools, 'tool')])
-        if (count > 0) '$count $one${count == 1 ? '' : 's'}',
+        if (count > 0) counted(count, one, '${one}s'),
     ].join(', ');
   }
 
@@ -358,13 +359,14 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Designs', style: theme.textTheme.titleLarge?.copyWith(fontSize: 20)),
+          Text(tr('Designs'), style: theme.textTheme.titleLarge?.copyWith(fontSize: 20)),
           const SizedBox(height: 4),
           Text(
             named.isEmpty
-                ? 'Does one hold different designs, like a cat and two dogs? '
-                      'Add them to track each one.'
-                : 'Tap one to rename it.',
+                ? tr(
+                    'Does one hold different designs, like a cat and two dogs? Add them to track each one.',
+                  )
+                : tr('Tap one to rename it.'),
             style: theme.textTheme.bodySmall,
           ),
           const SizedBox(height: 8),
@@ -395,7 +397,10 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
                     const SizedBox(width: 12),
                     Expanded(child: Text(part.name, style: theme.textTheme.titleMedium)),
                     const SizedBox(width: 12),
-                    Text('${part.quantity} left', style: theme.textTheme.bodySmall),
+                    Text(
+                      tr('{quantity} left', {'quantity': part.quantity}),
+                      style: theme.textTheme.bodySmall,
+                    ),
                   ],
                 ),
               ),
@@ -404,11 +409,11 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
           DashedButton(
             radius: 14,
             onTap: () => showDesignSheet(context, item),
-            child: const Padding(
+            child: Padding(
               padding: EdgeInsets.symmetric(vertical: 12),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: [Icon(Icons.add_rounded), SizedBox(width: 6), Text('Add design')],
+                children: [Icon(Icons.add_rounded), SizedBox(width: 6), Text(tr('Add design'))],
               ),
             ),
           ),
@@ -420,8 +425,8 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
   Widget _archivedToggle(ThemeData theme) => _toggle(
     theme,
     icon: Icons.inventory_2_outlined,
-    title: 'Archived',
-    body: 'Hidden from the collection; its history is kept.',
+    title: tr('Archived'),
+    body: tr('Hidden from the collection; its history is kept.'),
     value: _archived,
     onChanged: (value) => setState(() => _archived = value),
   );
@@ -436,20 +441,20 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
           listenable: _name,
           builder: (_, _) => NameField(
             controller: _name,
-            error: _nameMissing && _name.text.trim().isEmpty ? 'Give it a name' : null,
+            error: _nameMissing && _name.text.trim().isEmpty ? tr('Give it a name') : null,
           ),
         ),
         const SizedBox(height: 18),
         NotesField(
           controller: _notes,
-          hint: _creation ? 'What is it, and how did it go?' : 'What is it good for?',
+          hint: _creation ? tr('What is it, and how did it go?') : tr('What is it good for?'),
         ),
         const SizedBox(height: 18),
         if (widget.item.kind == KindEnum.consumable) ...[
           PaperField(
             fieldKey: const Key('unit'),
-            label: 'Counted in',
-            hint: 'sheet, roll, pack',
+            label: tr('Counted in'),
+            hint: tr('sheet, roll, pack'),
             controller: _unit,
           ),
           const SizedBox(height: 20),
@@ -467,7 +472,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('How is it doing?', style: theme.textTheme.titleLarge?.copyWith(fontSize: 20)),
+        Text(tr('How is it doing?'), style: theme.textTheme.titleLarge?.copyWith(fontSize: 20)),
         const SizedBox(height: 14),
         Row(
           children: [
@@ -490,7 +495,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
           ],
         ),
         const SizedBox(height: 14),
-        Text('Only items in use can be added to creations.', style: theme.textTheme.bodySmall),
+        Text(tr('Only items in use can be added to creations.'), style: theme.textTheme.bodySmall),
       ],
     ),
   );
@@ -523,7 +528,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
                       textStyle: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     icon: const Icon(Icons.copy_rounded, size: 17),
-                    label: const Text('Copy link'),
+                    label: Text(tr('Copy link')),
                   ),
           ),
         ],
@@ -534,7 +539,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
   Future<void> _copy(String url) async {
     final messenger = ScaffoldMessenger.of(context);
     await Clipboard.setData(ClipboardData(text: url));
-    messenger.showSnackBar(const SnackBar(content: Text('Link copied')));
+    messenger.showSnackBar(SnackBar(content: Text(tr('Link copied'))));
   }
 
   Widget _toggle(

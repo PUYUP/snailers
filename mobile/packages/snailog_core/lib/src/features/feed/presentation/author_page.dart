@@ -11,6 +11,7 @@ import '../application/feed_providers.dart';
 import 'feed_card.dart';
 import 'feed_tab.dart';
 import 'share_page_sheet.dart';
+import '../../../i18n/tr.dart';
 
 /// A maker's public profile: their creations, and the drawer with the materials and tools
 /// they show.
@@ -75,7 +76,7 @@ class _AuthorPageState extends ConsumerState<AuthorPage> {
                 child: Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: FilterTabs(
-                    labels: const ['Creations', 'Drawer'],
+                    labels: [tr('Creations'), tr('Drawer')],
                     counts: [author.creations, author.drawer],
                     selected: drawer ? 1 : 0,
                     onSelected: (index) => setState(() => _drawer = index == 1),
@@ -90,7 +91,7 @@ class _AuthorPageState extends ConsumerState<AuthorPage> {
               : FeedList(
                   query: (segment: FeedSegment.latest, author: handle, tag: null, module: null),
                   myHandle: myHandle,
-                  emptyTitle: 'Nothing shared yet',
+                  emptyTitle: tr('Nothing shared yet'),
                   header: header,
                 );
         },
@@ -113,7 +114,7 @@ class _AuthorPageState extends ConsumerState<AuthorPage> {
                 children: [
                   Text(author.name, style: Theme.of(context).textTheme.titleLarge),
                   Text(
-                    '${author.followerCount} ${author.followerCount == 1 ? 'follower' : 'followers'}',
+                    '${author.followerCount} ${author.followerCount == 1 ? tr('follower') : tr('followers')}',
                     style: muted,
                   ),
                 ],
@@ -163,12 +164,12 @@ class _FollowButtonState extends ConsumerState<_FollowButton> {
         ? OutlinedButton(
             style: OutlinedButton.styleFrom(minimumSize: size),
             onPressed: onPressed,
-            child: const Text('Following'),
+            child: Text(tr('Following')),
           )
         : FilledButton(
             style: FilledButton.styleFrom(minimumSize: size),
             onPressed: onPressed,
-            child: const Text('Follow'),
+            child: Text(tr('Follow')),
           );
   }
 }

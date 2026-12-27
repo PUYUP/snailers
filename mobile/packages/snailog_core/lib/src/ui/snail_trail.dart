@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'snail.dart';
+import '../i18n/tr.dart';
 
 /// Named steps along a dashed trail, and a snail that walks to the current one. A step
 /// already passed can be tapped to go back to it.
@@ -42,7 +43,11 @@ class SnailTrail extends StatelessWidget {
     final still = MediaQuery.disableAnimationsOf(context);
     return Semantics(
       container: true,
-      label: 'Step ${current + 1} of ${steps.length}: ${steps[current].name}',
+      label: tr('Step {x} of {length}: {name}', {
+        'x': current + 1,
+        'length': steps.length,
+        'name': steps[current].name,
+      }),
       child: SizedBox(
         height: 84 + _names,
         child: LayoutBuilder(
@@ -120,7 +125,9 @@ class SnailTrail extends StatelessWidget {
                         icon: step.icon,
                         passed: !anyOrder && index < current,
                         here: index == current,
-                        tip: anyOrder ? step.name : 'Back to ${step.name.toLowerCase()}',
+                        tip: anyOrder
+                            ? step.name
+                            : tr('Back to {toLowerCase}', {'toLowerCase': step.name.toLowerCase()}),
                         onTap: (anyOrder ? index != current : index < current) && onGoTo != null
                             ? () => onGoTo!(index)
                             : null,
@@ -229,7 +236,10 @@ class _SwipeHint extends StatelessWidget {
       size: 26,
       color: color,
     );
-    final text = Text('swipe', style: AppTheme.handwriting.copyWith(fontSize: 21, color: color));
+    final text = Text(
+      tr('swipe'),
+      style: AppTheme.handwriting.copyWith(fontSize: 21, color: color),
+    );
     return ExcludeSemantics(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,

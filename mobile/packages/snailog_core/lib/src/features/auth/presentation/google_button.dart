@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../application/auth_controller.dart';
 import 'auth_ui.dart';
 import 'google_g.dart';
+import '../../../i18n/tr.dart';
 
 /// "Continue with Google" over the email form, for signing in and up alike. Takes no room
 /// where it can't be used.
@@ -63,7 +64,7 @@ class _ContinueWithGoogleState extends ConsumerState<ContinueWithGoogle> {
                 const GoogleG(),
               const SizedBox(width: 12),
               Flexible(
-                child: Text('Continue with Google', style: TextStyle(color: ink)),
+                child: Text(tr('Continue with Google'), style: TextStyle(color: ink)),
               ),
             ],
           ),
@@ -76,7 +77,7 @@ class _ContinueWithGoogleState extends ConsumerState<ContinueWithGoogle> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14),
               child: Text(
-                'or',
+                tr('or'),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'oklch.dart';
+import '../i18n/tr.dart';
 
 /// Which colours of the wheel go with the one that's picked, by how far round they are.
 enum Harmony {
@@ -9,9 +10,10 @@ enum Harmony {
   neighbors('Neighbors', [38, -38]),
   opposites('Opposites', [180]);
 
-  const Harmony(this.label, this.turns);
+  const Harmony(this._label, this.turns);
 
-  final String label;
+  final String _label;
+  String get label => tr(_label);
   final List<double> turns;
 
   /// The picked one and its company, in the order a line runs through them.
@@ -74,7 +76,7 @@ class ColorMix {
 class AppPalette extends ThemeExtension<AppPalette> {
   const AppPalette._({
     required this.id,
-    required this.label,
+    required this._label,
     required this.page,
     required this.button,
     required this.first,
@@ -91,7 +93,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
         oklch(lightness, strength * mix.strength, (mix.hue + turn) % 360);
     return AppPalette._(
       id: 'mix',
-      label: 'my mix',
+      label: tr('my mix'),
       page: of(0.962, 0.014),
       button: of(0.8, 0.14),
       first: of(0.9, 0.075),
@@ -176,7 +178,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
   ];
 
   final String id;
-  final String label;
+  final String _label;
+  String get label => tr(_label);
 
   /// By day. In the dark only its hue counts.
   final Color page;

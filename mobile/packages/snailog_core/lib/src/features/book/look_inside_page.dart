@@ -14,6 +14,7 @@ import '../pro/pro_status.dart';
 import 'book_choice.dart';
 import 'book_maker.dart';
 import 'book_pages.dart';
+import '../../i18n/tr.dart';
 
 /// Every page of the book as it will be printed, and the PDF of it.
 class LookInsidePage extends ConsumerStatefulWidget {
@@ -121,7 +122,7 @@ class _LookInsidePageState extends ConsumerState<LookInsidePage> {
       );
     } on Object catch (error) {
       debugPrint('Sharing the book failed: $error');
-      _say("Couldn't open the PDF. Try again.");
+      _say(tr('Couldn\'t open the PDF. Try again.'));
     }
   }
 
@@ -156,8 +157,8 @@ class _LookInsidePageState extends ConsumerState<LookInsidePage> {
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Text(
                   making == null
-                      ? '$count pages, A5, ready to print'
-                      : 'Making page ${making + 1} of $count',
+                      ? tr('{count} pages, A5, ready to print', {'count': count})
+                      : tr('Making page {x} of {count}', {'x': making + 1, 'count': count}),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                 ),
@@ -172,7 +173,7 @@ class _LookInsidePageState extends ConsumerState<LookInsidePage> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           spacing: 10,
                           children: [
-                            const Flexible(child: Text('Download PDF')),
+                            Flexible(child: Text(tr('Download PDF'))),
                             if (!ref.watch(hasEverythingProvider)) const ProBadge(),
                           ],
                         ),
@@ -189,7 +190,7 @@ class _LookInsidePageState extends ConsumerState<LookInsidePage> {
                           ),
                           TextButton(
                             onPressed: () => setState(() => _making = null),
-                            child: const Text('Stop'),
+                            child: Text(tr('Stop')),
                           ),
                         ],
                       ),
@@ -207,7 +208,8 @@ class _LookInsidePageState extends ConsumerState<LookInsidePage> {
       child: _Lying(
         child: BookMaker(
           pages: _leaves,
-          title: '${widget.span.days}${widget.maker.isEmpty ? '' : ', by ${widget.maker}'}',
+          title:
+              '${widget.span.days}${widget.maker.isEmpty ? '' : tr(', by {maker}', {'maker': widget.maker})}',
           fileName: _fileName,
           onPage: (page) => setState(() => _making = page),
           onDone: (book) {
@@ -223,9 +225,10 @@ class _LookInsidePageState extends ConsumerState<LookInsidePage> {
             setState(() => _making = null);
             _say(
               error is PhotoMissing
-                  ? "A photo couldn't be loaded, so the book isn't finished. Check your "
-                        'connection and try again.'
-                  : "Couldn't make the book. Try again.",
+                  ? tr(
+                      'A photo couldn\'t be loaded, so the book isn\'t finished. Check your connection and try again.',
+                    )
+                  : tr('Couldn\'t make the book. Try again.'),
             );
           },
         ),
@@ -241,7 +244,7 @@ class _LookInsidePageState extends ConsumerState<LookInsidePage> {
         itemCount: _leaves.length,
         onPageChanged: _turned,
         itemBuilder: (context, index) => Semantics(
-          label: 'Page ${index + 1} of ${_leaves.length}',
+          label: tr('Page {x} of {length}', {'x': index + 1, 'length': _leaves.length}),
           child: Center(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 44),
@@ -251,8 +254,8 @@ class _LookInsidePageState extends ConsumerState<LookInsidePage> {
         ),
       ),
       for (final (tip, icon, side, to) in [
-        ('Page before', Icons.chevron_left_rounded, Alignment.centerLeft, _at - 1),
-        ('Next page', Icons.chevron_right_rounded, Alignment.centerRight, _at + 1),
+        (tr('Page before'), Icons.chevron_left_rounded, Alignment.centerLeft, _at - 1),
+        (tr('Next page'), Icons.chevron_right_rounded, Alignment.centerRight, _at + 1),
       ])
         if (to >= 0 && to < _leaves.length)
           Align(
@@ -287,7 +290,7 @@ class _LookInsidePageState extends ConsumerState<LookInsidePage> {
         child: Semantics(
           button: true,
           selected: index == _at,
-          label: 'Page ${index + 1}',
+          label: tr('Page {x}', {'x': index + 1}),
           excludeSemantics: true,
           child: GestureDetector(
             onTap: () => _go(index),

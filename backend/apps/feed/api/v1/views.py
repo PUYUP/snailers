@@ -4,6 +4,7 @@ from typing import cast
 
 from django.db.models import Count, Exists, OuterRef, Q, QuerySet, Subquery
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext as _
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
@@ -151,7 +152,7 @@ class FeedViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
     @action(detail=True, methods=["post", "delete"], url_path=r"stickers/(?P<sticker>[a-z_]+)")
     def stickers(self, request: Request, pk: str, sticker: str) -> Response:
         if sticker not in Sticker.Kind.values:
-            raise NotFound("No such sticker.")
+            raise NotFound(_("No such sticker."))
         services.stick(_me(request), self.get_object(), sticker, on=request.method == "POST")
         return self._reactions(pk)
 

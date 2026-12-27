@@ -5,6 +5,7 @@ import '../../../theme/app_theme.dart';
 import '../../../ui/washi.dart';
 import 'item_detail_page.dart' show showPurchaseSheet;
 import 'labels.dart';
+import '../../../i18n/tr.dart';
 
 /// Every purchase of an item as a receipt, newest first: tapped to change it. They're
 /// saved as they're added or changed.
@@ -25,11 +26,11 @@ class Receipts extends StatelessWidget {
         onTap: () => showPurchaseSheet(context, item),
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: item.lots.isEmpty ? 44 : 18),
-          child: const Column(
+          child: Column(
             children: [
               Icon(Icons.receipt_long_outlined, size: 28),
               SizedBox(height: 8),
-              Text('Add purchase'),
+              Text(tr('Add purchase')),
             ],
           ),
         ),
@@ -71,7 +72,7 @@ class _Receipt extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            lot.place.isEmpty ? 'Purchase' : lot.place,
+            lot.place.isEmpty ? tr('Purchase') : lot.place,
             textAlign: TextAlign.center,
             style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
           ),
@@ -96,13 +97,17 @@ class _Receipt extends StatelessWidget {
           const DashedRule(),
           const SizedBox(height: 12),
           if (units.isNotEmpty)
-            row(units, price == null ? '' : '${money(price)} each', theme.textTheme.bodyMedium),
+            row(
+              units,
+              price == null ? '' : tr('{money} each', {'money': money(price)}),
+              theme.textTheme.bodyMedium,
+            ),
           if (price == null)
-            Text('No price written down', style: theme.textTheme.bodySmall)
+            Text(tr('No price written down'), style: theme.textTheme.bodySmall)
           else ...[
             const SizedBox(height: 6),
             row(
-              'Total',
+              tr('Total'),
               money(price * lot.units),
               theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
             ),

@@ -5,17 +5,18 @@ import 'package:snailog_api/api_v1.dart';
 import '../auth/presentation/auth_ui.dart' show PrimaryButton;
 import '../collection/presentation/collection_widgets.dart' show runAction;
 import '../feed/application/feed_providers.dart' show feedActionsProvider;
+import '../../i18n/tr.dart';
 
 typedef SendReport = Future<void> Function(ReportReasonEnum reason, String note);
 
-const _reasons = [
-  (ReportReasonEnum.unmarkedSensitive, 'Sensitive, but not marked as such'),
-  (ReportReasonEnum.spam, 'Spam or advertising'),
-  (ReportReasonEnum.harassment, 'Harassment or hate'),
-  (ReportReasonEnum.stolen, 'Someone else’s work'),
-  (ReportReasonEnum.impersonation, 'Pretends to be someone else'),
-  (ReportReasonEnum.childSafety, 'Harms or endangers a child'),
-  (ReportReasonEnum.other, 'Something else'),
+List<(ReportReasonEnum, String)> get _reasons => [
+  (ReportReasonEnum.unmarkedSensitive, tr('Sensitive, but not marked as such')),
+  (ReportReasonEnum.spam, tr('Spam or advertising')),
+  (ReportReasonEnum.harassment, tr('Harassment or hate')),
+  (ReportReasonEnum.stolen, tr('Someone else’s work')),
+  (ReportReasonEnum.impersonation, tr('Pretends to be someone else')),
+  (ReportReasonEnum.childSafety, tr('Harms or endangers a child')),
+  (ReportReasonEnum.other, tr('Something else')),
 ];
 
 /// Only for what someone made, and only for who they are.
@@ -23,7 +24,7 @@ const _ofThings = [ReportReasonEnum.unmarkedSensitive, ReportReasonEnum.stolen];
 const _ofPeople = [ReportReasonEnum.impersonation];
 
 String reasonWords(ReportReasonEnum reason) =>
-    _reasons.where((entry) => entry.$1 == reason).firstOrNull?.$2 ?? 'Something else';
+    _reasons.where((entry) => entry.$1 == reason).firstOrNull?.$2 ?? tr('Something else');
 
 /// Why something, or someone ([person]), shouldn't be here.
 class ReportSheet extends ConsumerStatefulWidget {
@@ -71,7 +72,7 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
     if (ok) {
       Navigator.pop(context, true);
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Thanks. Moderators will take a look.')));
+          .showSnackBar(SnackBar(content: Text(tr('Thanks. Moderators will take a look.'))));
     }
   }
 
@@ -87,14 +88,14 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              widget.person ? 'Report this person' : 'Report',
+              widget.person ? tr('Report this person') : tr('Report'),
               style: theme.textTheme.titleLarge,
             ),
             const SizedBox(height: 8),
             Text(
               widget.person
-                  ? 'They won’t know it was you. Block them too if you don’t want to see them.'
-                  : 'You won’t see it anymore, and they won’t know it was you.',
+                  ? tr('They won’t know it was you. Block them too if you don’t want to see them.')
+                  : tr('You won’t see it anymore, and they won’t know it was you.'),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -110,14 +111,14 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
             const SizedBox(height: 8),
             TextField(
               controller: _note,
-              decoration: const InputDecoration(labelText: 'Details (optional)'),
+              decoration: InputDecoration(labelText: tr('Details (optional)')),
               maxLength: 1000,
               buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
               maxLines: null,
             ),
             const SizedBox(height: 28),
             PrimaryButton(
-              label: 'Send report',
+              label: tr('Send report'),
               busy: _busy,
               onPressed: _reason == null ? null : _send,
             ),
@@ -134,14 +135,15 @@ Future<bool> confirmBlock(BuildContext context, WidgetRef ref, String handle) as
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text('Block @$handle?'),
-      content: const Text(
-        'You won’t see each other’s creations or drawers. You can unblock them in Account, '
-        'Blocked and reported.',
+      title: Text(tr('Block @{handle}?', {'handle': handle})),
+      content: Text(
+        tr(
+          'You won’t see each other’s creations or drawers. You can unblock them in Account, Blocked and reported.',
+        ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-        TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Block')),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Cancel'))),
+        TextButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('Block'))),
       ],
     ),
   );
@@ -175,7 +177,7 @@ class SafetyMenu extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => PopupMenuButton<String>(
-    tooltip: 'More',
+    tooltip: tr('More'),
     icon: Icon(Icons.more_horiz, size: 20, color: color),
     onSelected: (choice) async {
       final bool gone;
@@ -191,9 +193,10 @@ class SafetyMenu extends ConsumerWidget {
       if (gone && context.mounted) onGone?.call();
     },
     itemBuilder: (_) => [
-      if (onHide != null) const PopupMenuItem(value: 'hide', child: Text('Not interested')),
-      const PopupMenuItem(value: 'report', child: Text('Report…')),
-      if (handle case final handle?) PopupMenuItem(value: 'block', child: Text('Block @$handle')),
+      if (onHide != null) PopupMenuItem(value: 'hide', child: Text(tr('Not interested'))),
+      PopupMenuItem(value: 'report', child: Text(tr('Report…'))),
+      if (handle case final handle?)
+        PopupMenuItem(value: 'block', child: Text(tr('Block @{handle}', {'handle': handle}))),
     ],
   );
 }

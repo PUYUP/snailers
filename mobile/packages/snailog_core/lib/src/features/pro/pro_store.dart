@@ -4,15 +4,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
 import '../../config/app_config.dart';
+import '../../i18n/tr.dart';
 
 enum ProPlan {
   yearly('Yearly', 'a year'),
   monthly('Monthly', 'a month');
 
-  const ProPlan(this.label, this.each);
+  const ProPlan(this._label, this._each);
 
-  final String label;
-  final String each;
+  final String _label;
+  String get label => tr(_label);
+  final String _each;
+  String get each => tr(_each);
 }
 
 /// A plan as the store sells it to this person.
@@ -169,17 +172,21 @@ class RevenueCatStore implements ProStore {
     } on PlatformException catch (error) {
       debugPrint('The store refused: $error');
       throw ProStoreException(switch (PurchasesErrorHelper.getErrorCode(error)) {
-        PurchasesErrorCode.paymentPendingError =>
+        PurchasesErrorCode.paymentPendingError => tr(
           'Your payment is on its way. snailog PRO starts as soon as it has arrived.',
+        ),
         PurchasesErrorCode.productAlreadyPurchasedError ||
         PurchasesErrorCode.receiptAlreadyInUseError ||
-        PurchasesErrorCode.receiptInUseByOtherSubscriberError =>
+        PurchasesErrorCode.receiptInUseByOtherSubscriberError => tr(
           'You already have snailog PRO with this store account. Tap “Restore purchase”.',
-        PurchasesErrorCode.networkError || PurchasesErrorCode.offlineConnectionError =>
+        ),
+        PurchasesErrorCode.networkError || PurchasesErrorCode.offlineConnectionError => tr(
           'No connection. Check your internet and try again.',
-        PurchasesErrorCode.purchaseNotAllowedError =>
+        ),
+        PurchasesErrorCode.purchaseNotAllowedError => tr(
           'Buying isn’t allowed on this phone or with this store account.',
-        _ => 'The store didn’t answer as it should. Try again in a moment.',
+        ),
+        _ => tr('The store didn’t answer as it should. Try again in a moment.'),
       });
     }
   }

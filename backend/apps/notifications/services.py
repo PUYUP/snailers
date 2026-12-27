@@ -6,6 +6,7 @@ from typing import Any
 from django.db import transaction
 from django.db.models import Count, QuerySet
 from django.utils import timezone
+from django.utils.translation import get_language
 
 from apps.collection.models import Item
 from apps.live.models import LiveSession
@@ -199,6 +200,7 @@ def register_device(
             "platform": platform,
             "app": app or "",
             "utc_offset": utc_offset,
+            "language": get_language() or "en",
         },
     )
     return device

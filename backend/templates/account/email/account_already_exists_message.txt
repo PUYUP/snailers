@@ -1,6 +1,6 @@
 {% extends "account/email/base_message.txt" %}
-{% block content %}Someone, probably you, tried to sign up with {{ email }}. There already is an account with this address, so just sign in.
+{% load i18n %}{% block content %}{% blocktranslate %}Someone, probably you, tried to sign up with {{ email }}. There already is an account with this address, so just sign in.{% endblocktranslate %}
 
-Can't remember your password? Choose "Forgot password" where you sign in.
+{% blocktranslate %}Can't remember your password? Choose "Forgot password" where you sign in.{% endblocktranslate %}
 
-Wasn't it you? Then you can ignore this email; nothing changed.{% endblock content %}
+{% translate "Wasn't it you? Then you can ignore this email; nothing changed." %}{% endblock content %}

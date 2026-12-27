@@ -79,6 +79,17 @@ class PushService {
     }
   }
 
+  /// The app speaks another language now: what this phone is sent should as well.
+  Future<void> speak() async {
+    final token = _token;
+    if (token == null) return;
+    try {
+      await _register(token);
+    } on Exception catch (error) {
+      debugPrint('Could not tell the language: $error');
+    }
+  }
+
   /// Before sign-out (while still signed in): this phone stops receiving pushes.
   Future<void> stop() async {
     if (!_started) return;

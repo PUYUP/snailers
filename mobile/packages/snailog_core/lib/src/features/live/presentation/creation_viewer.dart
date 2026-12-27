@@ -22,6 +22,7 @@ import 'live_stage.dart';
 import 'stage_layout.dart';
 import 'summary.dart';
 import '../../../ui/packs/pack.dart';
+import '../../../i18n/tr.dart';
 
 /// The page of a creation made live, for everyone, its maker included: its moments on the
 /// stage, what people do with it, and how many tools, materials, photos and notes it
@@ -229,7 +230,7 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
       ),
     StageButton(
       icon: _sticking ? Icons.close_rounded : Icons.add_reaction_outlined,
-      tooltip: _sticking ? 'Close stickers' : 'Send a sticker',
+      tooltip: _sticking ? tr('Close stickers') : tr('Send a sticker'),
       onPressed: () => setState(() => _sticking = !_sticking),
     ),
   ];
@@ -256,8 +257,8 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
                   padding: const EdgeInsets.all(48),
                   child: Text(
                     session.isLive
-                        ? 'Nothing yet. The first photo or note shows here.'
-                        : 'No photos yet.',
+                        ? tr('Nothing yet. The first photo or note shows here.')
+                        : tr('No photos yet.'),
                     textAlign: TextAlign.center,
                     style: theme.textTheme.titleMedium,
                   ),
@@ -303,10 +304,14 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
                         if (_photos.isNotEmpty)
                           StageButton(
                             icon: Icons.ios_share_rounded,
-                            tooltip: 'Share',
+                            tooltip: tr('Share'),
                             onPressed: _share,
                           ),
-                        StageButton(icon: Icons.edit_outlined, tooltip: 'Edit', onPressed: _manage),
+                        StageButton(
+                          icon: Icons.edit_outlined,
+                          tooltip: tr('Edit'),
+                          onPressed: _manage,
+                        ),
                       ],
                     )
                   : switch (widget.card) {
@@ -340,7 +345,7 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
                   ),
                   onPressed: () => _go(_last),
                   icon: const Icon(Icons.fiber_manual_record, size: 12),
-                  label: Text('Back to live · $newer newer'),
+                  label: Text(tr('Back to live · {newer} newer', {'newer': newer})),
                 ),
               ),
             ),
@@ -352,7 +357,7 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
               child: Center(
                 child: StageButton(
                   icon: Icons.chevron_left,
-                  tooltip: 'Earlier moment',
+                  tooltip: tr('Earlier moment'),
                   onPressed: _selected > 0 ? () => _go(_selected - 1) : null,
                 ),
               ),
@@ -364,7 +369,7 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
               child: Center(
                 child: StageButton(
                   icon: Icons.chevron_right,
-                  tooltip: 'Later moment',
+                  tooltip: tr('Later moment'),
                   onPressed: _selected < _last ? () => _go(_selected + 1) : null,
                 ),
               ),
@@ -394,10 +399,16 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
                     ),
                     onPressed: () => context.push(Routes.liveVideo(session.id)),
                     icon: const Icon(Icons.movie_creation_outlined, size: 20),
-                    label: const Text('Make a video'),
+                    label: Text(tr('Make a video')),
                   ),
                 if (current != null)
-                  _Caption(entry: current, position: '${_selected + 1} of ${_moments.length}'),
+                  _Caption(
+                    entry: current,
+                    position: tr('{x} of {length}', {
+                      'x': _selected + 1,
+                      'length': _moments.length,
+                    }),
+                  ),
               ],
             ),
           ),
@@ -505,7 +516,7 @@ class _MakerPill extends StatelessWidget {
                     foregroundColor: follows ? Colors.white : null,
                   ),
                   onPressed: onFollow == null ? null : () => onFollow(!follows),
-                  child: Text(follows ? 'Following' : 'Follow'),
+                  child: Text(follows ? tr('Following') : tr('Follow')),
                 ),
               ],
             ],
@@ -540,7 +551,7 @@ class _FollowNote extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              '$name got your sticker. Hear when they’re live again?',
+              tr('{name} got your sticker. Hear when they’re live again?', {'name': name}),
               style: const TextStyle(
                 color: AppTheme.ink,
                 fontSize: 16,
@@ -560,7 +571,7 @@ class _FollowNote extends StatelessWidget {
                     foregroundColor: AppTheme.ink,
                   ),
                   onPressed: onNo,
-                  child: const Text('Not now'),
+                  child: Text(tr('Not now')),
                 ),
                 FilledButton(
                   style: FilledButton.styleFrom(
@@ -568,7 +579,11 @@ class _FollowNote extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                   ),
                   onPressed: onFollow,
-                  child: Text('Follow $name', maxLines: 1, overflow: TextOverflow.ellipsis),
+                  child: Text(
+                    tr('Follow {name}', {'name': name}),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),
@@ -590,10 +605,11 @@ class _Caption extends StatelessWidget {
     final time = MaterialLocalizations.of(context)
         .formatTimeOfDay(TimeOfDay.fromDateTime(entry.at.toLocal()));
     final kind = switch (entry) {
-      TimelineEntry(kind: TimelineKindEnumKnown(value: TimelineKindEnumValue.material)) =>
+      TimelineEntry(kind: TimelineKindEnumKnown(value: TimelineKindEnumValue.material)) => tr(
         'Material used',
-      TimelineEntry(image: _?) => 'Photo',
-      _ => 'Note',
+      ),
+      TimelineEntry(image: _?) => tr('Photo'),
+      _ => tr('Note'),
     };
     final text = entry.image == null && kind == 'Note' ? null : entry.note;
     return Container(

@@ -7,6 +7,7 @@ import '../../theme/app_theme.dart';
 import '../../ui/washi.dart';
 import '../feed/presentation/feed_card.dart' show AuthorAvatar;
 import 'drawer_view.dart';
+import '../../i18n/tr.dart';
 
 /// In the feed: what's new in someone's drawer, all of a day on one card.
 class DrawerNews extends StatelessWidget {
@@ -18,13 +19,13 @@ class DrawerNews extends StatelessWidget {
 
   /// "added Teal pen", "has 3 new tools".
   static String words(List<DrawerItem> items) {
-    if (items.length == 1) return 'added ${items.single.name}';
+    if (items.length == 1) return tr('added {name}', {'name': items.single.name});
     final what = items.every((item) => item.kind == KindEnum.durable)
-        ? 'tools'
+        ? tr('tools')
         : items.every((item) => item.kind == KindEnum.consumable)
-        ? 'materials'
-        : 'things to show';
-    return 'has ${items.length} new $what';
+        ? tr('materials')
+        : tr('things to show');
+    return tr('has {length} new {what}', {'length': items.length, 'what': what});
   }
 
   @override

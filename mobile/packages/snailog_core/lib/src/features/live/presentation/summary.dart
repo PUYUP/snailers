@@ -8,6 +8,7 @@ import '../../../theme/palette.dart';
 import '../../collection/presentation/collection_widgets.dart' show ItemThumb;
 import '../../collection/presentation/labels.dart';
 import 'live_moments.dart';
+import '../../../i18n/tr.dart';
 
 /// What a creation is made of, for its summary.
 enum SummaryKind {
@@ -16,9 +17,10 @@ enum SummaryKind {
   photos('Photos', AppTheme.butter, Icons.photo_camera_outlined),
   notes('Notes', AppTheme.peach, Icons.notes);
 
-  const SummaryKind(this.label, this.color, this.icon);
+  const SummaryKind(this._label, this.color, this.icon);
 
-  final String label;
+  final String _label;
+  String get label => tr(_label);
   final Color color;
   final IconData icon;
 
@@ -157,7 +159,7 @@ class SummarySheet extends StatelessWidget {
                         itemCount: shown.length,
                         itemBuilder: (context, i) => _PhotoTile(
                           entry: shown[i].$2,
-                          label: 'Photo at ${time(shown[i].$2)}',
+                          label: tr('Photo at {time}', {'time': time(shown[i].$2)}),
                           blurred: blurred,
                           onTap: () => Navigator.pop(context, shown[i].$1),
                         ),
@@ -278,7 +280,8 @@ class _MaterialRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      entry.materialName ?? 'A private ${kind.label.toLowerCase()}',
+                      entry.materialName ??
+                          tr('A private {toLowerCase}', {'toLowerCase': kind.label.toLowerCase()}),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleMedium?.copyWith(height: 1.25),

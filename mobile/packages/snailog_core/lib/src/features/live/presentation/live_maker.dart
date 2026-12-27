@@ -18,6 +18,7 @@ import '../../modules/presentation/module_scope.dart';
 import '../application/live_providers.dart';
 import '../application/speech_input.dart';
 import 'live_stage.dart';
+import '../../../i18n/tr.dart';
 
 /// What the maker's stage is for right now.
 enum MakerMode { text, camera, material }
@@ -57,10 +58,10 @@ class MakerModes extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      for (final (value, icon, label) in const [
-        (MakerMode.text, Icons.title_rounded, 'Text'),
-        (MakerMode.camera, Icons.photo_camera_outlined, 'Camera'),
-        (MakerMode.material, Icons.inventory_2_outlined, 'Material'),
+      for (final (value, icon, label) in [
+        (MakerMode.text, Icons.title_rounded, tr('Text')),
+        (MakerMode.camera, Icons.photo_camera_outlined, tr('Camera')),
+        (MakerMode.material, Icons.inventory_2_outlined, tr('Material')),
       ]) ...[
         StageButton(
           icon: icon,
@@ -127,7 +128,7 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
       _tick = Timer.periodic(const Duration(seconds: 1), (_) => _second());
       unawaited(WakelockPlus.enable().catchError((Object _) {}));
     } on Object catch (error) {
-      if (mounted) setState(() => _problem = 'The camera isn’t available here.');
+      if (mounted) setState(() => _problem = tr('The camera isn’t available here.'));
       debugPrint('Live camera: $error');
     }
   }
@@ -261,7 +262,7 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
                                           minimumSize: const Size(0, 44),
                                         ),
                                         onPressed: _pick,
-                                        child: const Text('Choose a photo'),
+                                        child: Text(tr('Choose a photo')),
                                       ),
                                     ],
                                   ),
@@ -276,12 +277,14 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
                                   child: StagePill(
                                     child: Text(
                                       _taking
-                                          ? 'Taking a photo…'
+                                          ? tr('Taking a photo…')
                                           : _paused
-                                          ? 'Auto photos paused'
+                                          ? tr('Auto photos paused')
                                           : camera == null
-                                          ? 'Opening the camera…'
-                                          : 'Next photo in $_countdown',
+                                          ? tr('Opening the camera…')
+                                          : tr('Next photo in {countdown}', {
+                                              'countdown': _countdown,
+                                            }),
                                     ),
                                   ),
                                 ),
@@ -342,13 +345,13 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
           children: [
             StageButton(
               icon: _paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
-              tooltip: _paused ? 'Resume auto photos' : 'Pause auto photos',
+              tooltip: _paused ? tr('Resume auto photos') : tr('Pause auto photos'),
               onPressed: () => setState(() => _paused = !_paused),
             ),
             const SizedBox(width: 32),
             Semantics(
               button: true,
-              label: 'Take one now',
+              label: tr('Take one now'),
               excludeSemantics: true,
               child: GestureDetector(
                 onTap: _taking ? null : _take,
@@ -434,12 +437,14 @@ class _IntervalChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = seconds < 60 ? '${seconds}s' : '${seconds ~/ 60}m';
-    final spoken = seconds < 60 ? '$seconds seconds' : '${seconds ~/ 60} minutes';
+    final label = seconds < 60 ? tr('{n}s', {'n': seconds}) : tr('{n}m', {'n': seconds ~/ 60});
+    final spoken = seconds < 60
+        ? tr('{seconds} seconds', {'seconds': seconds})
+        : tr('{x} minutes', {'x': seconds ~/ 60});
     return Semantics(
       button: true,
       selected: selected,
-      label: 'A photo every $spoken',
+      label: tr('A photo every {spoken}', {'spoken': spoken}),
       excludeSemantics: true,
       child: Material(
         color: selected ? Theme.of(context).colorScheme.tertiary : stageGlass,
@@ -591,13 +596,13 @@ class _TextPanelState extends ConsumerState<TextPanel> {
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
                 labelText: _listening
-                    ? 'Listening… speak now'
+                    ? tr('Listening… speak now')
                     : _spoken
-                    ? 'Read it over, then post'
-                    : 'A note for the people watching',
+                    ? tr('Read it over, then post')
+                    : tr('A note for the people watching'),
                 // On top also when it's empty and the keyboard is away, not halfway down.
                 floatingLabelBehavior: FloatingLabelBehavior.always,
-                hintText: 'What are you doing, what’s next…',
+                hintText: tr('What are you doing, what’s next…'),
                 contentPadding: EdgeInsets.zero,
               ),
             ),
@@ -628,7 +633,7 @@ class _TextPanelState extends ConsumerState<TextPanel> {
                         padding: const EdgeInsets.symmetric(horizontal: 24),
                       ),
                       onPressed: _busy || _listening ? null : _post,
-                      child: const Text('Post note'),
+                      child: Text(tr('Post note')),
                     ),
                   ],
                 ),
@@ -653,7 +658,7 @@ class _MicButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton.filledTonal(
-    tooltip: listening ? 'Stop listening' : 'Speak your note',
+    tooltip: listening ? tr('Stop listening') : tr('Speak your note'),
     style: IconButton.styleFrom(
       fixedSize: const Size.square(_noteButtonHeight),
       backgroundColor: listening ? const Color(0xFFC62828) : null,
@@ -675,7 +680,7 @@ class _LanguageButton extends ConsumerWidget {
     final chosen = ref.watch(speechLocaleProvider);
     final theme = Theme.of(context);
     return PopupMenuButton<Locale>(
-      tooltip: 'Spoken language: ${speechLanguage(chosen)}',
+      tooltip: tr('Spoken language: {speechLanguage}', {'speechLanguage': speechLanguage(chosen)}),
       enabled: enabled,
       initialValue: chosen,
       onSelected: ref.read(speechLocaleProvider.notifier).choose,
@@ -781,13 +786,13 @@ class _MaterialPanelState extends ConsumerState<MaterialPanel> {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-                child: Text('Which design?', style: Theme.of(context).textTheme.titleMedium),
+                child: Text(tr('Which design?'), style: Theme.of(context).textTheme.titleMedium),
               ),
               for (final part in parts)
                 ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 24),
                   title: Text(part.name.isEmpty ? item.name : part.name),
-                  trailing: Text('${part.quantity} left'),
+                  trailing: Text(tr('{quantity} left', {'quantity': part.quantity})),
                   onTap: () => Navigator.pop(context, part),
                 ),
               const SizedBox(height: 12),
@@ -830,7 +835,7 @@ class _MaterialPanelState extends ConsumerState<MaterialPanel> {
                     decoration: InputDecoration(
                       isDense: true,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      hintText: 'Search, or #hashtag',
+                      hintText: tr('Search, or #hashtag'),
                       hintStyle: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -840,7 +845,7 @@ class _MaterialPanelState extends ConsumerState<MaterialPanel> {
                       suffixIcon: _searchField.text.isEmpty
                           ? null
                           : IconButton(
-                              tooltip: 'Clear search',
+                              tooltip: tr('Clear search'),
                               style: IconButton.styleFrom(
                                 padding: EdgeInsets.zero,
                                 minimumSize: const Size.square(36),
@@ -861,9 +866,9 @@ class _MaterialPanelState extends ConsumerState<MaterialPanel> {
                       for (final item in value.items)
                         if (isUsable(item)) item,
                     ]),
-                    AsyncError() => const Padding(
+                    AsyncError() => Padding(
                       padding: EdgeInsets.all(20),
-                      child: Text('Could not load your materials.'),
+                      child: Text(tr('Could not load your materials.')),
                     ),
                     _ => const _MaterialsSkeleton(),
                   },
@@ -883,8 +888,8 @@ class _MaterialPanelState extends ConsumerState<MaterialPanel> {
         padding: const EdgeInsets.all(20),
         child: Text(
           _search == null
-              ? 'Nothing to use: materials need stock and tools must be in use.'
-              : 'Nothing usable matches “$_search”.',
+              ? tr('Nothing to use: materials need stock and tools must be in use.')
+              : tr('Nothing usable matches “{search}”.', {'search': _search}),
         ),
       );
     }
@@ -896,8 +901,10 @@ class _MaterialPanelState extends ConsumerState<MaterialPanel> {
       itemBuilder: (context, index) {
         final item = usable[index];
         final left = item.kind.tracksStock
-            ? '${item.parts.fold(0, (sum, part) => sum + part.quantity)} left'
-            : 'Tool';
+            ? tr('{fold} left', {
+                'fold': item.parts.fold<int>(0, (sum, part) => sum + part.quantity),
+              })
+            : tr('Tool');
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Row(
@@ -928,7 +935,7 @@ class _MaterialPanelState extends ConsumerState<MaterialPanel> {
                   ),
                 ),
                 onPressed: () => _use(context, ref, item),
-                child: const Text('Use 1'),
+                child: Text(tr('Use 1')),
               ),
             ],
           ),
@@ -948,7 +955,7 @@ class _MaterialsSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Skeleton(
-    label: 'Loading your materials',
+    label: tr('Loading your materials'),
     child: ListView.separated(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),

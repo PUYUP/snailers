@@ -7,6 +7,7 @@ import 'collection_widgets.dart';
 import 'labels.dart';
 import '../../../ui/responsive.dart';
 import '../../../ui/washi.dart';
+import '../../../i18n/tr.dart';
 
 /// Whether [item] can go into a creation right now: in use, and with something left.
 bool isUsable(Item item) =>
@@ -47,8 +48,8 @@ class _MaterialPickerListState extends ConsumerState<MaterialPickerList> {
           padding: readable(context, const EdgeInsets.fromLTRB(24, 0, 24, 8)),
           child: TextField(
             key: const Key('material-search'),
-            decoration: const InputDecoration(
-              labelText: 'Search',
+            decoration: InputDecoration(
+              labelText: tr('Search'),
               suffixIcon: Icon(Icons.search, size: 20),
             ),
             textInputAction: TextInputAction.search,
@@ -66,9 +67,9 @@ class _MaterialPickerListState extends ConsumerState<MaterialPickerList> {
                   if (item.id != widget.excludeId && isUsable(item)) item,
               ];
               if (usable.isEmpty) {
-                return const QuietMessage(
-                  title: 'Nothing to use',
-                  body: 'Materials need stock and tools must be in use.',
+                return QuietMessage(
+                  title: tr('Nothing to use'),
+                  body: tr('Materials need stock and tools must be in use.'),
                 );
               }
               return ListView.builder(
@@ -152,7 +153,7 @@ class PickMaterialPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Add material or tool')),
+      appBar: AppBar(title: Text(tr('Add material or tool'))),
       body: DottedPage(
         child: MaterialPickerList(
           excludeId: excludeId,
@@ -284,8 +285,8 @@ class UsageDraftCard extends StatelessWidget {
                     Text(
                       draft.tracksStock
                           ? (draft.part == null
-                                ? 'Choose a design'
-                                : '${maxQuantity - draft.quantity} left afterwards')
+                                ? tr('Choose a design')
+                                : tr('{x} left afterwards', {'x': maxQuantity - draft.quantity}))
                           : draft.material.kind.label,
                       style: theme.textTheme.bodySmall,
                     ),
@@ -293,7 +294,7 @@ class UsageDraftCard extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: 'Remove ${draft.material.name}',
+                tooltip: tr('Remove {name}', {'name': draft.material.name}),
                 icon: const Icon(Icons.close_rounded, size: 20),
                 onPressed: onRemove,
               ),
@@ -321,10 +322,10 @@ class UsageDraftCard extends StatelessWidget {
             const SizedBox(height: 12),
             Row(
               children: [
-                Expanded(child: Text('How many', style: theme.textTheme.bodySmall)),
+                Expanded(child: Text(tr('How many'), style: theme.textTheme.bodySmall)),
                 step(
                   Icons.remove_rounded,
-                  'Less',
+                  tr('Less'),
                   colors.surface,
                   colors.onSurface,
                   draft.quantity > 1 ? () => _set(draft.quantity - 1) : null,
@@ -339,7 +340,7 @@ class UsageDraftCard extends StatelessWidget {
                 ),
                 step(
                   Icons.add_rounded,
-                  'More',
+                  tr('More'),
                   colors.tertiary,
                   colors.onTertiary,
                   draft.quantity < maxQuantity ? () => _set(draft.quantity + 1) : null,

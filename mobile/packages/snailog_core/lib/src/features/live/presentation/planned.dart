@@ -7,6 +7,7 @@ import '../../../ui/washi.dart';
 import '../../collection/presentation/collection_widgets.dart' show runAction;
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar;
 import '../application/live_providers.dart';
+import '../../../i18n/tr.dart';
 
 /// "7 PM", "7:30 PM", or "19:00" on a phone set to 24 hours.
 String clock(BuildContext context, TimeOfDay time) {
@@ -30,8 +31,8 @@ String dayWords(BuildContext context, DateTime day, DateTime now) {
   ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
   final parts = MaterialLocalizations.of(context).formatFullDate(day).split(',');
   return switch (away) {
-    0 => 'today',
-    1 => 'tomorrow',
+    0 => tr('today'),
+    1 => tr('tomorrow'),
     < 7 => parts.first,
     _ => parts.take(2).join(','),
   };
@@ -93,7 +94,7 @@ class WhenPicker extends StatelessWidget {
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
-                              i == 0 ? 'Today' : shortDay(context, day),
+                              i == 0 ? tr('Today') : shortDay(context, day),
                               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
                             ),
                           ),
@@ -124,9 +125,9 @@ class WhenPicker extends StatelessWidget {
               child: _Chip(
                 key: const Key('hour-other'),
                 selected: other,
-                spoken: other ? null : 'Another time',
+                spoken: other ? null : tr('Another time'),
                 onTap: () => _other(context),
-                child: _hour(other ? clock(context, TimeOfDay.fromDateTime(value)) : 'Other'),
+                child: _hour(other ? clock(context, TimeOfDay.fromDateTime(value)) : tr('Other')),
               ),
             ),
           ],
@@ -219,14 +220,16 @@ class WhenSlip extends StatelessWidget {
         FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
-            'Live ${dayWords(context, value, now)}, '
-            '${clock(context, TimeOfDay.fromDateTime(value))}',
+            tr('Live {dayWords}, {clock}', {
+              'dayWords': dayWords(context, value, now),
+              'clock': clock(context, TimeOfDay.fromDateTime(value)),
+            }),
             style: AppTheme.handwriting.copyWith(fontSize: 32, color: AppTheme.ink),
           ),
         ),
         const SizedBox(height: 4),
         Text(
-          'Your followers see this, and can ask for a reminder.',
+          tr('Your followers see this, and can ask for a reminder.'),
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodyMedium
               ?.copyWith(color: AppTheme.ink.withValues(alpha: 0.76)),
@@ -270,15 +273,17 @@ class _PlannedCardState extends ConsumerState<PlannedCard> {
     final sure = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Call it off?'),
+        title: Text(tr('Call it off?')),
         content: Text(switch (waiting) {
-          0 => 'It’s taken off Coming up.',
-          1 => 'It’s taken off Coming up, and the one person waiting is told.',
-          _ => 'It’s taken off Coming up, and the $waiting people waiting are told.',
+          0 => tr('It’s taken off Coming up.'),
+          1 => tr('It’s taken off Coming up, and the one person waiting is told.'),
+          _ => tr('It’s taken off Coming up, and the {waiting} people waiting are told.', {
+            'waiting': waiting,
+          }),
         }),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Keep it')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Call off')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Keep it'))),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('Call off'))),
         ],
       ),
     );
@@ -341,8 +346,8 @@ class _PlannedCardState extends ConsumerState<PlannedCard> {
             Expanded(
               child: Text(
                 [
-                  planned.mine ? 'You' : planned.author.name,
-                  if (planned.waiting > 0) '${planned.waiting} waiting',
+                  planned.mine ? tr('You') : planned.author.name,
+                  if (planned.waiting > 0) tr('{waiting} waiting', {'waiting': planned.waiting}),
                 ].join(', '),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -360,12 +365,12 @@ class _PlannedCardState extends ConsumerState<PlannedCard> {
                   FilledButton(
                     style: small,
                     onPressed: _busy ? null : widget.onStart,
-                    child: const Text('Start now'),
+                    child: Text(tr('Start now')),
                   ),
                   TextButton(
                     style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
                     onPressed: _busy ? null : _callOff,
-                    child: const Text('Call off'),
+                    child: Text(tr('Call off')),
                   ),
                 ]
               : [
@@ -379,13 +384,13 @@ class _PlannedCardState extends ConsumerState<PlannedCard> {
                           ? null
                           : () => _run(() => actions.remind(planned, on: false)),
                       icon: const Icon(Icons.check_rounded, size: 20),
-                      label: const Text('We’ll remind you'),
+                      label: Text(tr('We’ll remind you')),
                     )
                   else
                     FilledButton(
                       style: small,
                       onPressed: _busy ? null : () => _run(() => actions.remind(planned, on: true)),
-                      child: const Text('Remind me'),
+                      child: Text(tr('Remind me')),
                     ),
                 ],
         ),

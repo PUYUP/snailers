@@ -10,6 +10,7 @@ from typing import Any, cast
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.validators import URLValidator, slug_re
+from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -337,7 +338,7 @@ class ItemPartInputSerializer(serializers.Serializer[Any]):
 
 def _slug_or_empty(value: str) -> None:
     if value and not slug_re.match(value):
-        raise serializers.ValidationError("Letters, numbers, hyphens and underscores only.")
+        raise serializers.ValidationError(_("Letters, numbers, hyphens and underscores only."))
 
 
 class PackField(serializers.CharField):
@@ -434,7 +435,7 @@ class ItemCreateSerializer(_ItemFields):
 
     def validate_status(self, value: str) -> str:
         if value not in (Item.Status.ACTIVE, Item.Status.WANTED):
-            raise serializers.ValidationError("New items are either owned (active) or wanted.")
+            raise serializers.ValidationError(_("New items are either owned (active) or wanted."))
         return value
 
 

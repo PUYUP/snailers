@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'auth_ui.dart';
+import '../../../i18n/tr.dart';
 
 /// Email + password form shared by sign-in and sign-up.
 class CredentialsForm extends StatefulWidget {
@@ -66,13 +67,13 @@ class _CredentialsFormState extends State<CredentialsForm> {
             TextFormField(
               key: const Key('email'),
               controller: _email,
-              decoration: const InputDecoration(labelText: 'Email'),
+              decoration: InputDecoration(labelText: tr('Email')),
               keyboardType: TextInputType.emailAddress,
               autocorrect: false,
               autofillHints: const [AutofillHints.email],
               textInputAction: TextInputAction.next,
               validator: (v) =>
-                  (v == null || !v.contains('@')) ? 'Enter a valid email address' : null,
+                  (v == null || !v.contains('@')) ? tr('Enter a valid email address') : null,
             ),
             const SizedBox(height: 24),
             PasswordField(
@@ -83,8 +84,8 @@ class _CredentialsFormState extends State<CredentialsForm> {
               ],
               onFieldSubmitted: (_) => _submit(),
               validator: (v) {
-                if (v == null || v.isEmpty) return 'Enter your password';
-                if (widget.newPassword && v.length < 8) return 'Use at least 8 characters';
+                if (v == null || v.isEmpty) return tr('Enter your password');
+                if (widget.newPassword && v.length < 8) return tr('Use at least 8 characters');
                 return null;
               },
             ),

@@ -11,6 +11,7 @@ import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
 import 'item_detail_page.dart' show showPurchaseSheet;
 import 'labels.dart';
+import '../../../i18n/tr.dart';
 
 /// Put something I own on the wishlist, or take it off.
 Future<void> _want(BuildContext context, WidgetRef ref, String id, {required bool on}) => runAction(
@@ -38,7 +39,7 @@ class RunningLow extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(26, 18, 24, 0),
           child: Text(
-            'Running low',
+            tr('Running low'),
             style: AppTheme.handwriting.copyWith(
               fontSize: 26,
               height: 1.1,
@@ -98,7 +99,7 @@ class _LowCard extends ConsumerWidget {
                               ?.copyWith(color: AppTheme.ink),
                         ),
                         Text(
-                          'Lasts ${aboutDays(item.daysLeft ?? 0)}',
+                          tr('Lasts {aboutDays}', {'aboutDays': aboutDays(item.daysLeft ?? 0)}),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.bodySmall
@@ -108,7 +109,7 @@ class _LowCard extends ConsumerWidget {
                     ),
                   ),
                   IconButton(
-                    tooltip: item.buyAgain ? 'On the wishlist' : 'Add to wishlist',
+                    tooltip: item.buyAgain ? tr('On the wishlist') : tr('Add to wishlist'),
                     isSelected: item.buyAgain,
                     color: AppTheme.ink,
                     icon: const Icon(Icons.add_shopping_cart_rounded, size: 22),
@@ -140,9 +141,11 @@ class BuyAgain extends ConsumerWidget {
     }
     final theme = Theme.of(context);
     final words = switch (item.daysLeft) {
-      final days? => 'Lasts ${aboutDays(days)} at the pace you use it.',
-      _ when item.buyAgain => 'It’s on your wishlist.',
-      _ => 'Want another one?',
+      final days? => tr('Lasts {aboutDays} at the pace you use it.', {
+        'aboutDays': aboutDays(days),
+      }),
+      _ when item.buyAgain => tr('It’s on your wishlist.'),
+      _ => tr('Want another one?'),
     };
     return Padding(
       padding: const EdgeInsets.only(top: 40),
@@ -168,12 +171,12 @@ class BuyAgain extends ConsumerWidget {
                     item.buyAgain ? Icons.shopping_bag_outlined : Icons.add_shopping_cart_rounded,
                     size: 18,
                   ),
-                  label: Text(item.buyAgain ? 'I bought it' : 'Add to wishlist'),
+                  label: Text(item.buyAgain ? tr('I bought it') : tr('Add to wishlist')),
                 ),
                 if (item.buyAgain)
                   TextButton(
                     onPressed: () => _want(context, ref, item.id, on: false),
-                    child: const Text('Take off the wishlist'),
+                    child: Text(tr('Take off the wishlist')),
                   ),
               ],
             ),

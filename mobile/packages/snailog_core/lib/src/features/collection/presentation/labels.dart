@@ -4,31 +4,36 @@ import 'package:snailog_api/api_v1.dart';
 import '../../../theme/app_theme.dart';
 import '../../stats/stats_words.dart' show spentTime;
 import '../../../ui/packs/pack.dart';
+import '../../../i18n/tr.dart';
 
 /// Words for the API's enums and ledger events. Unknown values (from a newer server)
 /// fall back to their raw text instead of crashing.
 
 extension KindLabels on KindEnum {
   String get label => switch (this) {
-    KindEnumKnown(value: KindEnumValue.consumable) => 'Material',
-    KindEnumKnown(value: KindEnumValue.durable) => 'Tool',
-    KindEnumKnown(value: KindEnumValue.creation) => 'Creation',
+    KindEnumKnown(value: KindEnumValue.consumable) => tr('Material'),
+    KindEnumKnown(value: KindEnumValue.durable) => tr('Tool'),
+    KindEnumKnown(value: KindEnumValue.creation) => tr('Creation'),
     KindEnumUnknown(:final rawValue) => rawValue,
   };
 
   String get plural => switch (this) {
-    KindEnumKnown(value: KindEnumValue.consumable) => 'Materials',
-    KindEnumKnown(value: KindEnumValue.durable) => 'Tools',
-    KindEnumKnown(value: KindEnumValue.creation) => 'Creations',
+    KindEnumKnown(value: KindEnumValue.consumable) => tr('Materials'),
+    KindEnumKnown(value: KindEnumValue.durable) => tr('Tools'),
+    KindEnumKnown(value: KindEnumValue.creation) => tr('Creations'),
     KindEnumUnknown(:final rawValue) => rawValue,
   };
 
   String get explanation => switch (this) {
-    KindEnumKnown(value: KindEnumValue.consumable) =>
+    KindEnumKnown(value: KindEnumValue.consumable) => tr(
       'Used up as you go: stickers, washi tape, paper.',
-    KindEnumKnown(value: KindEnumValue.durable) => 'Used again and again: pens, glue, scissors.',
-    KindEnumKnown(value: KindEnumValue.creation) =>
+    ),
+    KindEnumKnown(value: KindEnumValue.durable) => tr(
+      'Used again and again: pens, glue, scissors.',
+    ),
+    KindEnumKnown(value: KindEnumValue.creation) => tr(
       'Made from your materials: a journal page, a card.',
+    ),
     KindEnumUnknown() => '',
   };
 
@@ -66,39 +71,41 @@ extension KindLabels on KindEnum {
 
 extension StatusLabels on StatusEnum {
   String get label => switch (this) {
-    StatusEnumKnown(value: StatusEnumValue.active) => 'In use',
-    StatusEnumKnown(value: StatusEnumValue.usedUp) => 'Used up',
-    StatusEnumKnown(value: StatusEnumValue.broken) => 'Broken',
-    StatusEnumKnown(value: StatusEnumValue.lost) => 'Lost',
-    StatusEnumKnown(value: StatusEnumValue.wanted) => 'Wishlist',
+    StatusEnumKnown(value: StatusEnumValue.active) => tr('In use'),
+    StatusEnumKnown(value: StatusEnumValue.usedUp) => tr('Used up'),
+    StatusEnumKnown(value: StatusEnumValue.broken) => tr('Broken'),
+    StatusEnumKnown(value: StatusEnumValue.lost) => tr('Lost'),
+    StatusEnumKnown(value: StatusEnumValue.wanted) => tr('Wishlist'),
     StatusEnumUnknown(:final rawValue) => rawValue,
   };
 }
 
 extension VisibilityLabels on VisibilityEnum {
   String get label => switch (this) {
-    VisibilityEnumKnown(value: VisibilityEnumValue.private) => 'Private',
-    VisibilityEnumKnown(value: VisibilityEnumValue.unlisted) => 'Link only',
-    VisibilityEnumKnown(value: VisibilityEnumValue.public) => 'Public',
+    VisibilityEnumKnown(value: VisibilityEnumValue.private) => tr('Private'),
+    VisibilityEnumKnown(value: VisibilityEnumValue.unlisted) => tr('Link only'),
+    VisibilityEnumKnown(value: VisibilityEnumValue.public) => tr('Public'),
     VisibilityEnumUnknown(:final rawValue) => rawValue,
   };
 
   String get explanation => switch (this) {
-    VisibilityEnumKnown(value: VisibilityEnumValue.private) => 'Only you can see it.',
-    VisibilityEnumKnown(value: VisibilityEnumValue.unlisted) =>
+    VisibilityEnumKnown(value: VisibilityEnumValue.private) => tr('Only you can see it.'),
+    VisibilityEnumKnown(value: VisibilityEnumValue.unlisted) => tr(
       'Anyone with the link can see it. Private materials stay hidden.',
-    VisibilityEnumKnown(value: VisibilityEnumValue.public) =>
+    ),
+    VisibilityEnumKnown(value: VisibilityEnumValue.public) => tr(
       'Anyone can see it. Private materials stay hidden.',
+    ),
     VisibilityEnumUnknown() => '',
   };
 }
 
 extension AcquisitionFieldLabels on SharedAcquisitionFieldsEnum {
   String get label => switch (this) {
-    SharedAcquisitionFieldsEnumKnown(value: SharedAcquisitionFieldsEnumValue.price) => 'Price',
-    SharedAcquisitionFieldsEnumKnown(value: SharedAcquisitionFieldsEnumValue.place) => 'Where',
-    SharedAcquisitionFieldsEnumKnown(value: SharedAcquisitionFieldsEnumValue.date) => 'When',
-    SharedAcquisitionFieldsEnumKnown(value: SharedAcquisitionFieldsEnumValue.reason) => 'Why',
+    SharedAcquisitionFieldsEnumKnown(value: SharedAcquisitionFieldsEnumValue.price) => tr('Price'),
+    SharedAcquisitionFieldsEnumKnown(value: SharedAcquisitionFieldsEnumValue.place) => tr('Where'),
+    SharedAcquisitionFieldsEnumKnown(value: SharedAcquisitionFieldsEnumValue.date) => tr('When'),
+    SharedAcquisitionFieldsEnumKnown(value: SharedAcquisitionFieldsEnumValue.reason) => tr('Why'),
     SharedAcquisitionFieldsEnumUnknown(:final rawValue) => rawValue,
   };
 }
@@ -116,27 +123,41 @@ String stockSummary(Item item) {
 
 /// "about 5 days", "about 3 weeks".
 String aboutDays(num days) => switch (days.round()) {
-  <= 1 => 'about a day',
-  < 14 && final few => 'about $few days',
-  final many => 'about ${(many / 7).round()} weeks',
+  <= 1 => tr('about a day'),
+  < 14 && final few => tr('about {few} days', {'few': few}),
+  final many => tr('about {round} weeks', {'round': (many / 7).round()}),
 };
 
 /// "1 sheet", "3 sheets", "3 left" (no unit).
 String quantityLabel(int quantity, String unit) {
-  if (unit.isEmpty) return '$quantity left';
-  final plural = quantity == 1 || unit.endsWith('s') ? unit : '${unit}s';
-  return '$quantity $plural';
+  if (unit.isEmpty) return tr('{quantity} left', {'quantity': quantity});
+  return unitsLabel(quantity, unit);
 }
 
-/// "IDR 15,000" / "USD 4.50": thousands separated, cents only when there are any.
+/// "3 sheets", or "3" (no unit): of what was bought, not what's left.
+String unitsLabel(int quantity, String unit) {
+  if (unit.isEmpty) return '$quantity';
+  // Other languages than English don't put an s behind more of them.
+  final plural = quantity == 1 || unit.endsWith('s') || appLanguage != AppLanguage.english;
+  return '$quantity ${plural ? tr(unit) : '${unit}s'}';
+}
+
+/// "IDR 15,000" / "USD 4.50" ("Rp15.000" / "USD 4,50" in Indonesian): thousands
+/// separated, cents only when there are any.
 String formatPrice(String? amount, String currency) {
   if (amount == null) return '';
   final value = double.tryParse(amount);
   if (value == null) return amount;
   final whole = value.truncate();
   final cents = ((value - whole) * 100).round();
-  final grouped = whole.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
-  final text = cents == 0 ? grouped : '$grouped.${cents.toString().padLeft(2, '0')}';
+  final here = appLanguage == AppLanguage.indonesian;
+  final (thousands, point) = here ? ('.', ',') : (',', '.');
+  final grouped = whole.toString().replaceAllMapped(
+    RegExp(r'\B(?=(\d{3})+(?!\d))'),
+    (_) => thousands,
+  );
+  final text = cents == 0 ? grouped : '$grouped$point${cents.toString().padLeft(2, '0')}';
+  if (here && currency == 'IDR') return 'Rp$text';
   return currency.isEmpty ? text : '$currency $text';
 }
 
@@ -161,8 +182,9 @@ String? parsePrice(String input, String currency) {
 
 /// One line per purchase: "3 sheets · IDR 15,000 each · Toko A".
 String lotSummary(Lot lot, String unit) => [
-  quantityLabel(lot.units, unit).replaceAll(' left', ''),
-  if (lot.unitPrice != null) '${formatPrice(lot.unitPrice, lot.currency)} each',
+  unitsLabel(lot.units, unit),
+  if (lot.unitPrice != null)
+    tr('{formatPrice} each', {'formatPrice': formatPrice(lot.unitPrice, lot.currency)}),
   if (lot.place.isNotEmpty) lot.place,
 ].join(' · ');
 
@@ -180,7 +202,7 @@ String describeEvent(ItemEvent event) {
     final Map<String, Object?> map => map,
     _ => const <String, Object?>{},
   };
-  String name(Object? ref) => ref is Map ? '“${ref['name']}”' : 'an item';
+  String name(Object? ref) => ref is Map ? '“${ref['name']}”' : tr('an item');
   String amount() {
     final quantity = p['quantity'];
     final part = p['part'];
@@ -189,75 +211,98 @@ String describeEvent(ItemEvent event) {
   }
 
   return switch (event.type) {
-    TypeEnumKnown(value: TypeEnumValue.created) => 'Added to the collection',
+    TypeEnumKnown(value: TypeEnumValue.created) => tr('Added to the collection'),
     TypeEnumKnown(value: TypeEnumValue.updated) when p['automatic'] == true =>
       switch (p['changes']) {
-        {'status': {'new': 'used_up'}} => 'All used up',
-        {'status': {'new': 'active'}} => 'Back in stock',
+        {'status': {'new': 'used_up'}} => tr('All used up'),
+        {'status': {'new': 'active'}} => tr('Back in stock'),
         final changes => _describeChanges(changes),
       },
     TypeEnumKnown(value: TypeEnumValue.updated) => _describeChanges(p['changes']),
     TypeEnumKnown(value: TypeEnumValue.acquired) => [
-      'Bought ${p['units'] ?? ''}',
-      if (p['place'] case final String place when place.isNotEmpty) 'at $place',
+      tr('Bought {x}', {'x': p['units'] ?? ''}),
+      if (p['place'] case final String place when place.isNotEmpty)
+        tr('at {place}', {'place': place}),
       if (p['unit_price'] case final price?)
-        'for ${formatPrice('$price', (p['currency'] as String?) ?? '')} each',
+        tr('for {formatPrice} each', {
+          'formatPrice': formatPrice('$price', (p['currency'] as String?) ?? ''),
+        }),
     ].join(' '),
-    TypeEnumKnown(value: TypeEnumValue.lotUpdated) =>
-      'Purchase details changed: ${_fieldList(p['changes'])}',
-    TypeEnumKnown(value: TypeEnumValue.used) => 'Used ${amount()}in ${name(p['creation'])}',
-    TypeEnumKnown(value: TypeEnumValue.materialAdded) => 'Added ${amount()}${name(p['material'])}',
+    TypeEnumKnown(value: TypeEnumValue.lotUpdated) => tr('Purchase details changed: {fieldList}', {
+      'fieldList': _fieldList(p['changes']),
+    }),
+    TypeEnumKnown(value: TypeEnumValue.used) => tr('Used {amount}in {name}', {
+      'amount': amount(),
+      'name': name(p['creation']),
+    }),
+    TypeEnumKnown(value: TypeEnumValue.materialAdded) => tr('Added {amount}{name}', {
+      'amount': amount(),
+      'name': name(p['material']),
+    }),
     TypeEnumKnown(value: TypeEnumValue.usageReversed) =>
       p.containsKey('creation')
-          ? 'Taken back ${amount()}from ${name(p['creation'])}'
-          : 'Removed ${amount()}${name(p['material'])}',
+          ? tr('Taken back {amount}from {name}', {'amount': amount(), 'name': name(p['creation'])})
+          : tr('Removed {amount}{name}', {'amount': amount(), 'name': name(p['material'])}),
     TypeEnumKnown(value: TypeEnumValue.stockAdjusted) => [
-      p['reason'] == 'lost' ? 'Lost' : 'Stock corrected',
+      p['reason'] == 'lost' ? tr('Lost') : tr('Stock corrected'),
       '${(p['delta'] as num? ?? 0) > 0 ? '+' : ''}${p['delta']}',
       if (p['part'] case final String part when part.isNotEmpty) part,
       if (p['note'] case final String note when note.isNotEmpty) '($note)',
     ].join(' '),
     TypeEnumKnown(value: TypeEnumValue.photoAdded) => switch (p['photos']) {
-      List(length: > 1 && final count) => '$count photos added',
-      _ => 'Photo added',
+      List(length: > 1 && final count) => tr('{count} photos added', {'count': count}),
+      _ => tr('Photo added'),
     },
     TypeEnumKnown(value: TypeEnumValue.photoUpdated) => switch (p['changes']) {
-      {'position': {'new': 0}} => 'Photo made the cover',
-      {'position': _} => 'Photo moved',
-      _ => 'Photo caption changed',
+      {'position': {'new': 0}} => tr('Photo made the cover'),
+      {'position': _} => tr('Photo moved'),
+      _ => tr('Photo caption changed'),
     },
-    TypeEnumKnown(value: TypeEnumValue.partAdded) =>
-      'Design “${p['part']}” added${(p['quantity'] as num? ?? 0) > 0 ? ' (${p['quantity']} from past purchases)' : ''}',
-    TypeEnumKnown(value: TypeEnumValue.takenDown) => 'Removed from public view by a moderator',
-    TypeEnumKnown(value: TypeEnumValue.partRenamed) =>
-      'Design “${p['old']}” renamed to “${p['new']}”',
-    TypeEnumKnown(value: TypeEnumValue.photoRemoved) => 'Photo removed',
+    TypeEnumKnown(value: TypeEnumValue.partAdded) => tr('Design “{x}” added{x2}', {
+      'x': p['part'],
+      'x2': (p['quantity'] as num? ?? 0) > 0
+          ? tr(' ({x} from past purchases)', {'x': p['quantity']})
+          : '',
+    }),
+    TypeEnumKnown(value: TypeEnumValue.takenDown) => tr('Removed from public view by a moderator'),
+    TypeEnumKnown(value: TypeEnumValue.partRenamed) => tr('Design “{x}” renamed to “{x2}”', {
+      'x': p['old'],
+      'x2': p['new'],
+    }),
+    TypeEnumKnown(value: TypeEnumValue.photoRemoved) => tr('Photo removed'),
     TypeEnumUnknown(:final rawValue) => rawValue.replaceAll('_', ' '),
   };
 }
 
 String _describeChanges(Object? changes) {
-  if (changes is! Map) return 'Changed';
+  if (changes is! Map) return tr('Changed');
   final lines = <String>[];
   changes.forEach((field, change) {
     final old = change is Map ? change['old'] : null;
     final value = change is Map ? change['new'] : null;
     lines.add(switch (field) {
-      'name' => 'Renamed from “$old” to “$value”',
-      'status' => 'Marked as ${StatusEnum.fromJson(value).label.toLowerCase()}',
-      'archived' => value == true ? 'Archived' : 'Restored from the archive',
-      'published' => 'Published',
-      'sensitive' => value == true ? 'Marked as sensitive' : 'No longer marked as sensitive',
-      'tags' => 'Tags: ${_tags(value)}',
-      'visibility' => 'Now ${VisibilityEnum.fromJson(value).label.toLowerCase()}',
-      'shared_acquisition_fields' => 'Shared purchase details: ${_list(value)}',
-      'description' => 'Description changed',
+      'name' => tr('Renamed from “{old}” to “{value}”', {'old': old, 'value': value}),
+      'status' => tr('Marked as {toLowerCase}', {
+        'toLowerCase': StatusEnum.fromJson(value).label.toLowerCase(),
+      }),
+      'archived' => value == true ? tr('Archived') : tr('Restored from the archive'),
+      'published' => tr('Published'),
+      'sensitive' =>
+        value == true ? tr('Marked as sensitive') : tr('No longer marked as sensitive'),
+      'tags' => tr('Tags: {tags}', {'tags': _tags(value)}),
+      'visibility' => tr('Now {toLowerCase}', {
+        'toLowerCase': VisibilityEnum.fromJson(value).label.toLowerCase(),
+      }),
+      'shared_acquisition_fields' => tr('Shared purchase details: {list}', {'list': _list(value)}),
+      'description' => tr('Description changed'),
       'minutes_spent' =>
-        value == 0 ? 'Time taken cleared' : 'Took ${spentTime((value as num).toInt())}',
-      'pack' => 'Dressed in ${WashiPack.of('$value').label}',
-      'buy_again' => value == true ? 'On the wishlist to buy again' : 'Off the wishlist',
-      'unit' => 'Unit changed to “$value”',
-      _ => '${'$field'.replaceAll('_', ' ')} changed',
+        value == 0
+            ? tr('Time taken cleared')
+            : tr('Took {spentTime}', {'spentTime': spentTime((value as num).toInt())}),
+      'pack' => tr('Dressed in {label}', {'label': WashiPack.of('$value').label}),
+      'buy_again' => value == true ? tr('On the wishlist to buy again') : tr('Off the wishlist'),
+      'unit' => tr('Unit changed to “{value}”', {'value': value}),
+      _ => tr('{field} changed', {'field': tr('$field'.replaceAll('_', ' '))}),
     });
   });
   return lines.join('\n');
@@ -265,10 +310,10 @@ String _describeChanges(Object? changes) {
 
 String _list(Object? values) => values is List && values.isNotEmpty
     ? values.map((v) => SharedAcquisitionFieldsEnum.fromJson(v).label.toLowerCase()).join(', ')
-    : 'none';
+    : tr('none');
 
 String _tags(Object? tags) =>
-    tags is List && tags.isNotEmpty ? tags.map((t) => '#$t').join(' ') : 'none';
+    tags is List && tags.isNotEmpty ? tags.map((tag) => '#$tag').join(' ') : tr('none');
 
 String _fieldList(Object? changes) =>
-    changes is Map ? changes.keys.map((k) => '$k'.replaceAll('_', ' ')).join(', ') : '';
+    changes is Map ? changes.keys.map((k) => tr('$k'.replaceAll('_', ' '))).join(', ') : '';

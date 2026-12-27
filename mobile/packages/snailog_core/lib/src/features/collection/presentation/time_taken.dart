@@ -5,6 +5,7 @@ import '../../../theme/app_theme.dart';
 import '../../../ui/washi.dart';
 import '../../stats/stats_charts.dart' show SpentClock;
 import '../../stats/stats_words.dart' show spentTime;
+import '../../../i18n/tr.dart';
 
 /// How long a creation took: typed, or added up with the stickers, on a clock that follows.
 class TimeTaken extends StatefulWidget {
@@ -119,7 +120,7 @@ class _TimeTakenState extends State<TimeTaken> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'How long did it take?',
+                tr('How long did it take?'),
                 style: theme.textTheme.titleMedium?.copyWith(
                   color: AppTheme.ink,
                   fontWeight: FontWeight.w800,
@@ -137,9 +138,9 @@ class _TimeTakenState extends State<TimeTaken> {
                   Expanded(
                     child: Row(
                       children: [
-                        _number(theme, 'h', 'Hours', _hours),
+                        _number(theme, 'h', tr('Hours'), _hours),
                         const SizedBox(width: 12),
-                        _number(theme, 'm', 'Minutes', _minutes),
+                        _number(theme, 'm', tr('Minutes'), _minutes),
                       ],
                     ),
                   ),
@@ -152,16 +153,20 @@ class _TimeTakenState extends State<TimeTaken> {
                 children: [
                   for (final (more, name) in const [(15, '+15 m'), (30, '+30 m'), (60, '+1 h')])
                     _Sticker(name, onTap: () => _set(_typed + more)),
-                  if (minutes > 0) _Sticker('Clear', quiet: true, onTap: () => _set(0)),
+                  if (minutes > 0) _Sticker(tr('Clear'), quiet: true, onTap: () => _set(0)),
                 ],
               ),
               if (widget.measured > 0) ...[
                 const SizedBox(height: 12),
                 Text(
                   minutes == 0
-                      ? '${spentTime(widget.measured)} measured while you were live. '
-                            'Write your own to count that instead.'
-                      : 'Counts instead of the ${spentTime(widget.measured)} measured live.',
+                      ? tr(
+                          '{spentTime} measured while you were live. Write your own to count that instead.',
+                          {'spentTime': spentTime(widget.measured)},
+                        )
+                      : tr('Counts instead of the {spentTime} measured live.', {
+                          'spentTime': spentTime(widget.measured),
+                        }),
                   style: theme.textTheme.bodySmall,
                 ),
               ],

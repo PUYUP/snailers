@@ -8,6 +8,7 @@ import '../../collection/presentation/collection_widgets.dart';
 import '../../feed/presentation/activity_list.dart' show PagedCards;
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar, timeAgo;
 import '../application/notifications_providers.dart';
+import '../../../i18n/tr.dart';
 
 /// A bell with the unread count of this app's inbox.
 class NotificationsBell extends ConsumerWidget {
@@ -17,7 +18,9 @@ class NotificationsBell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final unread = ref.watch(unreadCountProvider).value?.count ?? 0;
     return IconButton(
-      tooltip: unread == 0 ? 'Notifications' : 'Notifications, $unread unread',
+      tooltip: unread == 0
+          ? tr('Notifications')
+          : tr('Notifications, {unread} unread', {'unread': unread}),
       onPressed: () => context.push(Routes.notifications()),
       icon: Badge(
         isLabelVisible: unread > 0,
@@ -38,10 +41,10 @@ class NotificationsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notifications'),
+        title: Text(tr('Notifications')),
         actions: [
           IconButton(
-            tooltip: 'Mark all read',
+            tooltip: tr('Mark all read'),
             onPressed: () => runAction(
               context,
               () => ref.read(notificationsActionsProvider).markAllRead(module),
@@ -49,7 +52,7 @@ class NotificationsPage extends ConsumerWidget {
             icon: const Icon(Icons.done_all_rounded),
           ),
           IconButton(
-            tooltip: 'Notification settings',
+            tooltip: tr('Notification settings'),
             onPressed: () => context.push(Routes.notificationSettings),
             icon: const Icon(Icons.tune_rounded),
           ),
@@ -58,8 +61,8 @@ class NotificationsPage extends ConsumerWidget {
       body: PagedCards<Notification>(
         page: ref.watch(notificationsProvider(module)),
         header: const [],
-        emptyTitle: 'Nothing new',
-        emptyBody: 'Likes, collects, new followers and news from people you follow land here.',
+        emptyTitle: tr('Nothing new'),
+        emptyBody: tr('Likes, collects, new followers and news from people you follow land here.'),
         onRefresh: () {
           ref.invalidate(unreadCountProvider);
           return ref.refresh(notificationsProvider(module).future);
