@@ -36,6 +36,7 @@ class EventInline(ReadOnlyAdminMixin, admin.TabularInline):
     fk_name = "item"
     extra = 0
     fields = ("type", "payload", "occurred_at", "recorded_at")
+    readonly_fields = ("recorded_at",)  # set by itself, so it has no field in a form
     ordering = ("-recorded_at",)
 
 
