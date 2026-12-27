@@ -671,11 +671,27 @@ void main() {
     // ignore: avoid_dynamic_calls
     final shelf = (page.editorForTest as CanvasEditor).shelf;
     unawaited(shelf.keepPaper(PhotoPaper(id: 'paper_2', average: average, strength: 0.35)));
+    unawaited(
+      shelf.keepLayout(
+        Layout(
+          id: 'mine',
+          name: 'Mine',
+          size: BookSize.a5.page,
+          things: Skeleton.day.build(BookSize.a5.page, const Color(0xFF6B5443)),
+        ),
+      ),
+    );
     await settle();
     await tester.tap(find.byTooltip('Paper and layouts'));
     await settle();
     await tester.tap(find.text('Photo 1'));
     await settle();
+    // Every layout shows on the paper just chosen, those of one's own too.
+    final leaves = tester.widgetList<LeafThumb>(find.byType(LeafThumb)).map((one) => one.leaf);
+    expect(leaves.where((leaf) => leaf.things.isNotEmpty), isNotEmpty);
+    expect(leaves.every((leaf) => leaf.paper.photo == 'paper_2'), isTrue);
+    await tester.tap(find.text('7 pages'));
+    await tester.pump();
     await save('f1');
     await tester.longPress(find.text('Photo 1'));
     await settle();

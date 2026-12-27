@@ -162,11 +162,11 @@ class CanvasEditor extends ChangeNotifier {
     await open(shelf.book, fresh);
   }
 
-  Color get _lines => paper.isDark ? const Color(0xFFE9DDCB) : const Color(0xFF6B5443);
+  Color get lines => paper.isDark ? const Color(0xFFE9DDCB) : const Color(0xFF6B5443);
 
   /// [skeleton] on [count] pages: this one if it's empty, and new ones.
   Future<void> layOut(Skeleton skeleton, {int count = 1}) =>
-      _layOut(skeleton.label, () => skeleton.build(book.page, _lines), count);
+      _layOut(skeleton.label, () => skeleton.build(book.page, lines), count);
 
   Future<void> layOutOwn(Layout layout, {int count = 1}) =>
       _layOut(layout.name, () => layout.on(book.page), count);
@@ -199,8 +199,12 @@ class CanvasEditor extends ChangeNotifier {
     message = things.isEmpty
         ? say('Halaman kosong siap dipakai.', 'An empty page, ready to use.')
         : say(
-            '$label terpasang dan terkunci. Tinggal diisi.',
-            '$label laid out and locked. Fill it in any time.',
+            count == 1
+                ? '$label terpasang dan terkunci. Tinggal diisi.'
+                : '$label terpasang di $count halaman. Pindah halaman lewat panah di atas.',
+            count == 1
+                ? '$label laid out and locked. Fill it in any time.'
+                : '$label laid out on $count pages. The arrows at the top go to the next one.',
           );
     notifyListeners();
   }

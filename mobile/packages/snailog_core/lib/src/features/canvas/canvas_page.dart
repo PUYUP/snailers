@@ -2005,7 +2005,11 @@ class _PaperSheet extends StatefulWidget {
 
 class _PaperSheetState extends State<_PaperSheet> {
   int _count = 1;
-  final Map<String, Leaf> _own = {};
+  final Map<String, List<Thing>> _things = {};
+
+  /// How a layout looks on the paper that's chosen now.
+  Leaf _leaf(String id, List<Thing> Function() build) =>
+      Leaf(paper: widget.editor.paper, things: _things[id] ??= build());
 
   Future<void> _drop(Layout layout) async {
     final sure = await showDialog<bool>(
@@ -2031,14 +2035,6 @@ class _PaperSheetState extends State<_PaperSheet> {
     await widget.editor.shelf.dropLayout(layout);
     if (mounted) setState(() {});
   }
-
-  late final _skeletons = {
-    for (final skeleton in Skeleton.values)
-      skeleton: skeleton.build(
-        widget.editor.book.page,
-        widget.editor.paper.isDark ? const Color(0xFFE9DDCB) : const Color(0xFF6B5443),
-      ),
-  };
 
   @override
   Widget build(BuildContext context) {
@@ -2125,6 +2121,13 @@ class _PaperSheetState extends State<_PaperSheet> {
               style: Theme.of(context).textTheme.bodyLarge,
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 6, 20, 6),
+            child: Text(
+              say('Pasang di berapa halaman?', 'On how many pages?'),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            ),
+          ),
           _row([
             for (final count in const [1, 4, 7])
               _Pill(
@@ -2134,6 +2137,20 @@ class _PaperSheetState extends State<_PaperSheet> {
                 onTap: () => setState(() => _count = count),
               ),
           ]),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
+            child: Text(switch (_count) {
+              4 => say(
+                '4 halaman berurutan dengan kerangka yang sama, misalnya untuk 4 minggu.',
+                '4 pages in a row with the same layout, for 4 weeks say.',
+              ),
+              7 => say(
+                '7 halaman berurutan dengan kerangka yang sama, misalnya untuk 7 hari.',
+                '7 pages in a row with the same layout, for 7 days say.',
+              ),
+              _ => say('Satu halaman saja.', 'Just one page.'),
+            }, style: Theme.of(context).textTheme.bodyLarge),
+          ),
           const SizedBox(height: 10),
           SizedBox(
             height: 170,
@@ -2169,10 +2186,7 @@ class _PaperSheetState extends State<_PaperSheet> {
                     },
                     onLongPress: () => _drop(layout),
                     child: LeafThumb(
-                      leaf: _own[layout.id] ??= Leaf(
-                        paper: editor.paper,
-                        things: layout.on(editor.book.page),
-                      ),
+                      leaf: _leaf(layout.id, () => layout.on(editor.book.page)),
                       size: editor.book,
                       pictures: editor.picture,
                     ),
@@ -2185,7 +2199,10 @@ class _PaperSheetState extends State<_PaperSheet> {
                       unawaited(editor.layOut(skeleton, count: _count));
                     },
                     child: LeafThumb(
-                      leaf: Leaf(paper: editor.paper, things: _skeletons[skeleton]!),
+                      leaf: _leaf(
+                        '${skeleton.name} ${editor.paper.isDark}',
+                        () => skeleton.build(editor.book.page, editor.lines),
+                      ),
                       size: editor.book,
                       pictures: editor.picture,
                     ),
