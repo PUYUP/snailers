@@ -19,6 +19,8 @@ import '../modules/hobbies.dart';
 import '../notifications/application/notifications_providers.dart';
 import '../stats/year_page.dart';
 import '../stats/stats_words.dart' show spentTime;
+import '../store_talk/new_version.dart';
+import '../store_talk/rating.dart';
 import 'first_steps.dart';
 import 'home_providers.dart';
 import 'live_paper.dart';
@@ -39,6 +41,12 @@ class AppHomePage extends ConsumerWidget {
     // Not read yet: blanks in the photos' places, so nothing moves when they come.
     final waiting = !read.hasValue && !read.hasError;
     final profile = ref.watch(myProfileProvider).value;
+    final newVersion = ref.watch(newVersionProvider).value != null;
+    ref.listen(homeProvider, (before, now) {
+      final (old, read) = (before?.value, now.value);
+      if (old == null || read == null || now.isLoading) return;
+      ref.read(ratingAskerProvider).creations(old.creations.count, read.creations.count);
+    });
 
     // Things may have changed by the time they're back.
     Future<void> open(String route) async {
@@ -205,6 +213,7 @@ class AppHomePage extends ConsumerWidget {
                         else if (peek?.replay.firstOrNull case final replay?
                             when replay.photos.isNotEmpty)
                           ReplayPaper(replay: replay, onOpen: open),
+                        if (newVersion) const NewVersionPaper(),
                         if (firstSteps)
                           FirstSteps(home: peek, materials: hobby.materialsLabel, onOpen: open),
                         feed,

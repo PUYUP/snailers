@@ -53,6 +53,14 @@ mobile/
   belum dibaca. Intipan itu satu permintaan, `GET /api/v1/home/?module=` (`apps/home`,
   `home_providers.dart`), dibaca ulang setiap kembali ke home; bila gagal dibiarkan kosong. Tidak ada tab bar; tiap bagian terbuka penuh (`/feed`, `/materials`, `/tools`,
   `/live`, `/me`, `/notifications`, `/profile`) dan tombol ⊞ Home (`HomeButton`) kembali ke sini.
+- **Versi baru dan rating** (`features/store_talk/`, hanya Android): Google Play sendiri yang ditanya,
+  server tidak ikut. *Versi baru*: ditanya saat app dibuka dan saat kembali ke depan setelah 6 jam;
+  bila ada, home menampilkan kertas "A new version is here". *Update* memasang lewat Play tanpa
+  keluar dari app (gagal: halaman Play dibuka), *Later* menyembunyikan versi itu 7 hari. *Rating*:
+  jendela Play diminta di home tepat setelah menerbitkan creation, mulai creation ketiga, paling
+  sering tiap 120 hari. Play yang memutuskan apakah jendelanya muncul, dan melarang pertanyaan
+  pendahuluan ("suka app ini?") maupun tombol untuk membukanya. Keduanya diam di build yang tidak
+  dipasang dari Play, jadi mencobanya hanya bisa lewat Internal testing.
 - Fitur khusus satu hobi (peta untuk catch, kamera untuk stop motion) tinggal di app-nya, supaya
   app lain tidak membawa dependensi native yang tidak dipakai.
 - Perintah: `make run APP=journal`, `make run-web APP=journal`; `make test-mobile` menguji client,

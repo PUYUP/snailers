@@ -21,6 +21,8 @@ dependencies:
   google_sign_in: ^7.2.0
   image: ^4.14.0
   image_picker: ^1.2.4
+  in_app_review: ^2.0.12
+  in_app_update: ^5.0.0
   material_ui: ^1.1.0
   path_provider: ^2.1.7
   purchases_flutter: ^12.6.1
