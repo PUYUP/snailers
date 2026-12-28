@@ -124,8 +124,9 @@ Jurnal digital berdiri sendiri, terpisah dari Karyaku, tetapi bisa masuk feed.
     dibatalkan ikut terlihat. Pemiliknya bisa menonton dulu (`making_page.dart`).
   - Jeda berpikir dipotong. Sampai 30 detik kerja diputar apa adanya; lebih lama dari itu dipercepat
     (20 menit kerja menjadi sekitar 1¾ menit). Bisa dijeda, digeser, 0,5×, 1×, 2× atau 4×.
-  - Halaman dari sebelum ada rekaman: isinya muncul satu per satu, lalu rekamannya berjalan. Kalau
-    belum ada rekaman sama sekali: 24 tahap dalam satu gambar (6 × 4).
+  - Halaman dari sebelum ada rekaman mendapat satu rekaman dari isinya (`recordAsItIs`, saat
+    prosesnya ditampilkan): benda demi benda, setajam halamannya. Lembar 24 tahap (`making`,
+    akhiran `_m`) tidak dibuat atau dipakai lagi; server masih mengenalnya.
 - **Pakai tata letak ini**: yang dikirim ke server hanya kotak kosong dari foto, bingkai dan teks;
   isinya tidak pernah ikut. Halaman barunya dihitung dalam batas 20 halaman.
 - Reaksi langsung terlihat sebelum server menjawab, sama di semua tempat, dan dikirim berurutan

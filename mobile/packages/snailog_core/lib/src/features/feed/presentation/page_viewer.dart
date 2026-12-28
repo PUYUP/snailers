@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui' as ui;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -185,7 +184,7 @@ class PageExtras extends ConsumerWidget {
       spacing: 10,
       runSpacing: 4,
       children: [
-        if (shown.recorded || shown.making != null)
+        if (shown.recorded)
           FilledButton.tonalIcon(
             onPressed: on.play,
             icon: const Icon(Icons.play_arrow_rounded),
@@ -252,7 +251,7 @@ mixin PlaysMaking<T extends StatefulWidget> on State<T>, SingleTickerProviderSta
     super.dispose();
   }
 
-  /// It begins once its stages are here.
+  /// It begins once the recording is here.
   void play() => setState(() {
     time.value = 0;
     playing = true;
@@ -286,32 +285,19 @@ mixin PlaysMaking<T extends StatefulWidget> on State<T>, SingleTickerProviderSta
   });
 }
 
-/// Plays page [index] of [item]: as it was recorded, or in its stages if it's from before that.
+/// Plays page [index] of [item] as it was recorded.
 extension PlayerOf on PlaysMaking {
   Widget? playerOf(WidgetRef ref, FeedItem item, int index) {
     final shown = ref.read(shownPagesProvider(item.id)).value?.elementAtOrNull(index);
-    if (shown == null) return null;
-    final key = ValueKey('${item.id} $index');
-    if (shown.recorded) {
-      final server = ref.read(snailogApiProvider).journal;
-      return RecordingPlayer(
-        key: key,
-        load: () => Playable.shown(server, item.id, index),
-        time: time,
-        onReady: begins,
-        onNothing: cantPlay,
-      );
-    }
-    return switch (shown.making) {
-      final making? => MakingPlayer(
-        NetworkImage(making),
-        key: key,
-        time: time,
-        onReady: begins,
-        onFailed: cantPlay,
-      ),
-      null => null,
-    };
+    if (shown == null || !shown.recorded) return null;
+    final server = ref.read(snailogApiProvider).journal;
+    return RecordingPlayer(
+      key: ValueKey('${item.id} $index'),
+      load: () => Playable.shown(server, item.id, index),
+      time: time,
+      onReady: begins,
+      onNothing: cantPlay,
+    );
   }
 }
 
@@ -386,99 +372,4 @@ class MakingControls extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// The stages of a page, which are all in one picture, 6 across and 4 down, at the moment
-/// [time] is at.
-class MakingPlayer extends StatefulWidget {
-  const MakingPlayer(
-    this.stages, {
-    required this.time,
-    required this.onReady,
-    required this.onFailed,
-    super.key,
-  });
-
-  final ImageProvider stages;
-  final AnimationController time;
-  final ValueChanged<Duration> onReady;
-  final VoidCallback onFailed;
-
-  static const across = 6, down = 4;
-
-  @override
-  State<MakingPlayer> createState() => _MakingPlayerState();
-}
-
-class _MakingPlayerState extends State<MakingPlayer> {
-  late final _listener = ImageStreamListener(_ready, onError: _failed);
-  ImageStream? _stream;
-  ImageInfo? _image;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_stream != null) return;
-    _stream = widget.stages.resolve(createLocalImageConfiguration(context))..addListener(_listener);
-  }
-
-  void _ready(ImageInfo image, bool _) {
-    if (!mounted) return image.dispose();
-    _image?.dispose();
-    setState(() => _image = image);
-    widget.onReady(const Duration(seconds: 6));
-  }
-
-  void _failed(Object _, StackTrace? _) {
-    if (mounted) widget.onFailed();
-  }
-
-  @override
-  void dispose() {
-    _stream?.removeListener(_listener);
-    _image?.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => switch (_image) {
-    null => const Center(child: CircularProgressIndicator()),
-    final image => CustomPaint(painter: _StagesPainter(image.image, widget.time)),
-  };
-}
-
-class _StagesPainter extends CustomPainter {
-  _StagesPainter(this.stages, this.time) : super(repaint: time);
-
-  final ui.Image stages;
-  final Animation<double> time;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const count = MakingPlayer.across * MakingPlayer.down;
-    final wide = stages.width / MakingPlayer.across, high = stages.height / MakingPlayer.down;
-    void stage(int index, double strength) => canvas.drawImageRect(
-      stages,
-      Rect.fromLTWH(
-        index % MakingPlayer.across * wide,
-        index ~/ MakingPlayer.across * high,
-        wide,
-        high,
-      ).deflate(0.5),
-      Offset.zero & size,
-      Paint()
-        ..filterQuality = FilterQuality.medium
-        ..color = Colors.black.withValues(alpha: strength),
-    );
-
-    // At the end it's the page itself, which is sharper.
-    if (time.value >= 1) return;
-    final at = time.value * (count - 1);
-    final index = at.floor();
-    stage(index, 1);
-    if (index + 1 < count && at > index) stage(index + 1, Curves.easeInOut.transform(at - index));
-  }
-
-  @override
-  bool shouldRepaint(_StagesPainter old) => old.stages != stages;
 }

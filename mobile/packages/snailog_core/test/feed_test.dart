@@ -1,12 +1,16 @@
 import 'dart:async';
-import 'dart:ui' as ui show Image;
+import 'dart:convert';
+import 'dart:io' show gzip;
 import 'dart:ui' show PointerDeviceKind;
 
-import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:snailog_core/src/core/network/api_providers.dart';
+import 'package:snailog_core/src/features/canvas/recording.dart';
+import 'package:snailog_core/src/features/canvas/recording_player.dart';
+import 'package:snailog_core/src/features/canvas/things.dart' show Frame, Pose;
 import 'package:snailog_core/src/features/collection/presentation/item_steps.dart';
 import 'package:snailog_core/src/features/feed/application/feed_providers.dart';
 import 'package:snailog_core/src/features/feed/presentation/activity_list.dart';
@@ -20,9 +24,10 @@ import 'package:snailog_core/src/theme/app_theme.dart';
 import 'package:snailog_core/src/ui/book_turn.dart';
 import 'package:snailog_core/src/ui/stickers.dart';
 import 'package:snailog_core/src/ui/tab_header.dart';
-import 'package:snailog_api/api_v1.dart';
+import 'package:snailog_api/api_v1.dart' hide Recording;
 
 import 'support/fake_feed.dart';
+import 'support/journal_server.dart';
 
 Future<void> pump(
   WidgetTester tester,
@@ -41,6 +46,7 @@ Future<void> pump(
     ProviderScope(
       overrides: [
         feedApiProvider.overrideWithValue(api),
+        snailogApiProvider.overrideWithValue(SnailogApiV1(PretendServer().dio)),
         shownPagesProvider.overrideWith((ref, id) async => shown),
         activityApiProvider.overrideWithValue(activity ?? fakeActivity()),
         myProfileProvider.overrideWith((ref) async => me ?? profile()),
@@ -187,7 +193,7 @@ void main() {
       feedItemJson(kind: 'page', photos: [photo(1), photo(2), photo(3)]),
     );
     const shown = [
-      ShownPage(recorded: false, making: 'https://x.test/m.jpg', layout: {}),
+      ShownPage(recorded: true, making: null, layout: {}),
       ShownPage(recorded: false, making: null, layout: {}),
     ];
     await pump(tester, fakeFeed(), FeedCard(item: item), shown: shown);
@@ -195,12 +201,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(PageViewer), findsOneWidget);
     expect(find.text('1 / 3'), findsOneWidget);
-    // Its stages can't be had here: it says so, and it's the page again.
+    // Its recording can't be had here: it says so, and it's the page again.
     await tester.tap(find.text('See it being made'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pumpAndSettle();
-    expect(find.byType(MakingPlayer), findsNothing);
+    expect(find.byType(RecordingPlayer), findsNothing);
     expect(find.textContaining('Try again later'), findsOneWidget);
 
     final book = find.byType(BookTurn);
@@ -234,13 +240,12 @@ void main() {
   });
 
   testWidgets('how a page was made: stopped, moved and at another speed', (tester) async {
-    final stages = (await tester.runAsync(() => createTestImage(width: 60, height: 80)))!;
-    await tester.pumpWidget(MaterialApp(theme: AppTheme.light(), home: _Making(_Stages(stages))));
+    await tester.pumpWidget(MaterialApp(theme: AppTheme.light(), home: const _Making()));
     await tester.pump();
     await tester.pump();
     final time = tester.state<_MakingState>(find.byType(_Making)).time;
     expect(tester.getSize(find.byType(MakingControls)).height, lessThan(80));
-    expect(tester.getSize(find.byType(MakingPlayer)).height, greaterThan(400));
+    expect(tester.getSize(find.byType(RecordingPlayer)).height, greaterThan(400));
     await tester.pump(const Duration(seconds: 3));
     expect(time.value, closeTo(0.5, 0.02));
     await tester.tap(find.byTooltip('Pause'));
@@ -267,7 +272,7 @@ void main() {
     expect(time.value, closeTo(0.1, 0.02), reason: 'from the beginning again');
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
-    expect(find.byType(MakingPlayer), findsNothing);
+    expect(find.byType(RecordingPlayer), findsNothing);
   });
 
   testWidgets('only one kind of the feed', (tester) async {
@@ -706,23 +711,37 @@ void main() {
   });
 }
 
-class _Stages extends ImageProvider<_Stages> {
-  const _Stages(this.image);
-
-  final ui.Image image;
-
-  @override
-  Future<_Stages> obtainKey(ImageConfiguration _) => SynchronousFuture(this);
-
-  @override
-  ImageStreamCompleter loadImage(_Stages key, ImageDecoderCallback decode) =>
-      OneFrameImageStreamCompleter(SynchronousFuture(ImageInfo(image: image)));
-}
+/// A page of 24 things, from before anything was recorded: that takes six seconds.
+Playable _playable() => Playable(
+  Recording.of([
+    gzip.encode(
+      utf8.encode(
+        jsonEncode({
+          'began': 1000,
+          'size': [148, 210],
+          'events': [
+            {
+              't': 0,
+              'all': true,
+              's': [
+                for (var i = 0; i < 24; i++)
+                  Frame(
+                    id: 'f$i',
+                    pose: Pose(Offset(20.0 + i, 40)),
+                    size: const Size(20, 20),
+                  ).toJson(),
+              ],
+            },
+          ],
+        }),
+      ),
+    ),
+  ])!,
+  {},
+);
 
 class _Making extends StatefulWidget {
-  const _Making(this.stages);
-
-  final ImageProvider stages;
+  const _Making();
 
   @override
   State<_Making> createState() => _MakingState();
@@ -741,7 +760,12 @@ class _MakingState extends State<_Making> with SingleTickerProviderStateMixin, P
     bottomNavigationBar: playing ? MakingControls(this) : null,
     body: playing
         ? SizedBox.expand(
-            child: MakingPlayer(widget.stages, time: time, onReady: begins, onFailed: cantPlay),
+            child: RecordingPlayer(
+              load: () async => _playable(),
+              time: time,
+              onReady: begins,
+              onNothing: cantPlay,
+            ),
           )
         : null,
   );

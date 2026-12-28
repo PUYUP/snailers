@@ -89,7 +89,7 @@ class Recorder {
 
   void _anew() {
     _began = clock().millisecondsSinceEpoch;
-    _key = '${_page}_${_began.toRadixString(36)}';
+    _key = _keyOf(_page, _began);
     _last = 0;
     _handDown = null;
     _writtenLength = 0;
@@ -188,24 +188,48 @@ class Recorder {
     _written = clock();
     if (_events.length == _writtenLength) return Future.value();
     _writtenLength = _events.length;
-    final size = _editor.book;
-    final head = jsonEncode({
-      'v': 1,
-      'page': _page,
-      'began': _began,
-      'size': [size.width, size.height],
-      'paper': _first.toJson(),
-      'pictures': [..._pictures],
-      'washi': [for (final id in _washi) ?ownWashi[id]?.toJson()],
-      'papers': [for (final id in _papers) ?photoPapers[id]?.toJson()],
-    });
     return _shelf.keepRecording(
       _page,
       _key,
-      '${head.substring(0, head.length - 1)},"events":[$_events]}',
+      _asWritten(
+        page: _page,
+        began: _began,
+        size: _editor.book,
+        paper: _first,
+        pictures: _pictures,
+        washi: _washi,
+        papers: _papers,
+        events: '$_events',
+      ),
       until: markOf(Leaf(paper: _paper, things: _things)),
     );
   }
+}
+
+String _keyOf(String page, int began) => '${page}_${began.toRadixString(36)}';
+
+/// As it's written down; [events] is what's between the brackets.
+String _asWritten({
+  required String page,
+  required int began,
+  required BookSize size,
+  required Paper paper,
+  required Iterable<String> pictures,
+  required Iterable<String> washi,
+  required Iterable<String> papers,
+  required String events,
+}) {
+  final head = jsonEncode({
+    'v': 1,
+    'page': page,
+    'began': began,
+    'size': [size.width, size.height],
+    'paper': paper.toJson(),
+    'pictures': [...pictures],
+    'washi': [for (final id in washi) ?ownWashi[id]?.toJson()],
+    'papers': [for (final id in papers) ?photoPapers[id]?.toJson()],
+  });
+  return '${head.substring(0, head.length - 1)},"events":[$events]}';
 }
 
 /// What's on a page, in a few letters.
@@ -283,6 +307,35 @@ extension Recordings on Shelf {
   Future<void> keepRecording(String page, String key, String json, {required String until}) {
     recordedMarks[page] = until;
     return keeping = keeping.then((_) => _keepRecording(page, key, json));
+  }
+
+  /// For a page from before there were recordings, with [leaf] on it: then it's played thing
+  /// by thing, as sharp as the others.
+  Future<void> recordAsItIs(String page, Leaf leaf, BookSize size) {
+    final began = Recorder.clock().millisecondsSinceEpoch;
+    return keepRecording(
+      page,
+      _keyOf(page, began),
+      _asWritten(
+        page: page,
+        began: began,
+        size: size,
+        paper: leaf.paper,
+        pictures: picturesOn(leaf),
+        washi: {
+          for (final thing in leaf.things)
+            if (thing is Tape && ownWashi.containsKey(thing.roll)) thing.roll,
+        },
+        papers: [?leaf.paper.photo],
+        events: jsonEncode({
+          't': 0,
+          'all': true,
+          's': [for (final thing in leaf.things) thing.toJson()],
+          'paper': leaf.paper.toJson(),
+        }),
+      ),
+      until: markOf(leaf),
+    );
   }
 
   Future<void> _keepRecording(String page, String key, String json) async {
@@ -388,11 +441,24 @@ class Recording {
           }
           final when = began(piece) + ((event['t'] as num?)?.toInt() ?? 0);
           if (event['all'] == true && moments.isEmpty) {
-            // What was there before it was recorded comes one by one.
-            final step = math.min(140.0, 2600 / math.max(1, things.length));
+            // What was there before it was recorded comes one by one, a drawing line by line.
+            // When that's all there is, there's more time to look at it.
+            final alone = all.length == 1 && _list(piece['events']).length == 1;
+            final steps = [
+              for (final (index, thing) in things.indexed) ...[
+                if (thing is Ink)
+                  for (var lines = 1; lines < thing.strokes.length; lines++)
+                    [...things.take(index), thing.keeping(thing.strokes.sublist(0, lines))],
+                things.sublist(0, index + 1),
+              ],
+            ];
+            final step = math.min(
+              alone ? 400.0 : 140.0,
+              (alone ? 6000 : 2600) / math.max(1, steps.length),
+            );
             moments.add(_Moment(at, const [], paper));
-            for (var i = 1; i <= things.length; i++) {
-              moments.add(_Moment(at += step, things.sublist(0, i), paper));
+            for (final now in steps) {
+              moments.add(_Moment(at += step, now, paper));
             }
             last = when;
             continue;

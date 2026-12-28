@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide Ink;
 import 'package:snailog_api/api_v1.dart' show SnailogApiV1;
 import 'package:snailog_core/src/core/network/api_providers.dart';
+import 'package:snailog_core/src/features/canvas/recording.dart';
 import 'package:snailog_core/src/features/canvas/canvas_page.dart';
 import 'package:snailog_core/src/features/canvas/editor.dart';
 import 'package:snailog_core/src/features/canvas/journal_paper.dart';
@@ -733,18 +734,19 @@ void main() {
       await shelf.showPage(page, words: 'Two', tags: [], more: [next], making: true);
       expect(shelf.posts.keys, [page]);
       expect(shelf.hostOf(next), page);
-      final stages = await shelf.thumbs.stages(page, size);
-      expect(stages.width / 6 / (stages.height / 4), closeTo(size.width / size.height, 0.02));
-      if (_shots.isNotEmpty) {
-        final png = await stages.toByteData(format: ui.ImageByteFormat.png);
-        File('$_shots/stages.png').writeAsBytesSync(png!.buffer.asUint8List());
-      }
-      stages.dispose();
       expect(await shelf.renewShown(page, size), isFalse, reason: 'its photo isn’t here');
       await shelf.write(next, leaf(4));
       expect(await shelf.renewShown(page, size), isTrue);
       final two = shelf.posts[page]!;
-      expect((two.names.length, two.pictures.length), (2, 6));
+      expect((two.names.length, two.pictures.length), (2, 4));
+      // They're from before anything was recorded: played as they are, once.
+      expect(shelf.recordedPieces(), hasLength(2));
+      await shelf.renewShown(page, size);
+      expect(shelf.recordedPieces(), hasLength(2));
+      final [piece] = shelf.recordedPieces(page);
+      final played = Recording.of([shelf.recordingFile(piece).readAsBytesSync()])!;
+      expect(played.at(0).things, isEmpty);
+      expect(played.at(1).things, hasLength((await shelf.read(page)).things.length));
       expect(two.layouts, [null, null]);
       expect(two.pictures.every((id) => shelf.stickerFile(id).existsSync()), isTrue);
       await shelf.tear(next);

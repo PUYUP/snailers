@@ -345,9 +345,8 @@ class Post {
     making: json['making'] as bool? ?? false,
   );
 
-  /// What the names of its pictures begin with; the small one of a page ends with [small], the
-  /// stages of its making with [stages].
-  static const mark = 'shown_', small = '_s', stages = '_m';
+  /// What the names of its pictures begin with; the small one of a page ends with [small].
+  static const mark = 'shown_', small = '_s';
 
   /// Pages in one post, after the first.
   static const mostMore = 9;
@@ -382,7 +381,7 @@ class Post {
   ];
 
   List<String> get pictures => [
-    for (final name in names) ...[name, '$name$small', if (making) '$name$stages'],
+    for (final name in names) ...[name, '$name$small'],
   ];
 
   Post but({

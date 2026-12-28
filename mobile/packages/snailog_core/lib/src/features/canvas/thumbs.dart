@@ -108,61 +108,6 @@ class Thumbs {
   /// Seen only at the round corners of the paper, which would be black in a photo.
   static final _behind = ui.Paint()..color = const ui.Color(0xFFFFFDF6);
 
-  static const stagesAcross = 6, stagesDown = 4;
-
-  /// How [page] came about, from bare paper to all that's on it, in one picture: its stages
-  /// from the left to the right and then down. A drawing grows line by line.
-  Future<ui.Image> stages(String page, BookSize size) {
-    final wide = math.min(400, 600 * size.width / size.height).floorToDouble();
-    final high = (wide * size.height / size.width).floorToDouble();
-    return _with(page, wide, (leaf, pictures, _) async {
-      int parts(Thing thing) => thing is Ink ? math.max(1, thing.strokes.length) : 1;
-      final all = leaf.things.fold(0, (sum, thing) => sum + parts(thing));
-      const count = stagesAcross * stagesDown;
-      final sheet = ui.PictureRecorder();
-      final together = ui.Canvas(sheet);
-      final drawn = <ui.Image>[];
-      try {
-        for (var stage = 0; stage < count; stage++) {
-          final recorder = ui.PictureRecorder();
-          final canvas = ui.Canvas(recorder)
-            ..scale(wide / size.width)
-            ..drawRect(ui.Offset.zero & size.page, _behind);
-          paintPaper(canvas, size.page, leaf.paper, (id) => pictures[id]);
-          canvas.clipRect(ui.Offset.zero & size.page);
-          var left = (all * stage / (count - 1)).ceil();
-          for (final thing in leaf.things) {
-            if (left <= 0) break;
-            final some = thing is Ink && left < thing.strokes.length
-                ? thing.keeping(thing.strokes.sublist(0, left))
-                : thing;
-            paintThing(canvas, some, (id) => pictures[id]);
-            left -= parts(thing);
-          }
-          // Each by itself: all of a full page at once is too much for the graphics chip.
-          final image = await _imageOf(recorder.endRecording(), wide, high);
-          drawn.add(image);
-          together.drawImage(
-            image,
-            ui.Offset(stage % stagesAcross * wide, stage ~/ stagesAcross * high),
-            ui.Paint(),
-          );
-        }
-        return await _imageOf(sheet.endRecording(), wide * stagesAcross, high * stagesDown);
-      } finally {
-        for (final image in drawn) {
-          image.dispose();
-        }
-      }
-    });
-  }
-
-  Future<ui.Image> _imageOf(ui.Picture picture, double wide, double high) async {
-    final image = await picture.toImage(wide.round(), high.round());
-    picture.dispose();
-    return image;
-  }
-
   /// What's on [page], with its pictures read at the size for a page [wide] dots across.
   Future<T> _with<T>(
     String page,

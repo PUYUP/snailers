@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 
 import '../../core/network/photo_upload.dart' show jpegOf;
 import '../../core/uuid.dart';
+import 'recording.dart' show Recordings;
 import 'shelf.dart';
 import 'things.dart';
 
@@ -70,7 +71,11 @@ extension Showing on Shelf {
     for (final one in [page, for (final other in post.more) other.page]) {
       final leaf = await read(one);
       if (one == page && leaf.isEmpty) return true;
-      final said = 'v3 ${post.making} ${jsonEncode(leaf.toJson())}';
+      if (post.making && !leaf.isEmpty && recordedUntil(one) == null) {
+        await recordAsItIs(one, leaf, size);
+        await save(); // and off to the server
+      }
+      final said = 'v4 ${jsonEncode(leaf.toJson())}';
       final mark = sha1.convert(utf8.encode(said)).toString().substring(0, 12);
       final name = '${Post.mark}${page}_$mark';
       names.add(name);
@@ -84,12 +89,6 @@ extension Showing on Shelf {
             .writeAsBytes(await jpegOf(picture, 900), flush: true);
       } finally {
         picture.dispose();
-      }
-      if (post.making) {
-        final stages = await thumbs.stages(one, size);
-        await stickerFile('$name${Post.stages}')
-            .writeAsBytes(await jpegOf(stages, 2400), flush: true);
-        stages.dispose();
       }
     }
     if (listEquals(names, had)) return true;

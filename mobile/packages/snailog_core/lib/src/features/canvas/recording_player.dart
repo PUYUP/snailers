@@ -12,6 +12,7 @@ import 'paint.dart';
 import 'recording.dart';
 import 'rolls.dart' show othersWashi;
 import 'shelf.dart';
+import 'things.dart';
 import 'thumbs.dart' show motifPicture;
 
 /// A recording with all that's needed to paint it.
@@ -40,7 +41,10 @@ class Playable {
     final (pieces, addresses) = await _all(
       (after) => server.journalShownRecordingsRetrieve(id: item, at: at, after: after),
     );
-    return _of(Recording.of(pieces.values), (name) => _fromServer(addresses[name]));
+    return _of(
+      Recording.of(pieces.values),
+      (name, longest) => _fromServer(addresses[name], longest),
+    );
   }
 
   /// How a page of one's own was made: what's on this phone, and from the server what was
@@ -62,9 +66,11 @@ class Playable {
         debugPrint('journal: only the recordings of this phone: $error');
       }
     }
-    return _of(Recording.of(pieces.values), (name) {
+    return _of(Recording.of(pieces.values), (name, longest) {
       final file = shelf.stickerFile(name);
-      return file.existsSync() ? _read(FileImage(file)) : _fromServer(addresses[name]);
+      return file.existsSync()
+          ? _read(FileImage(file), longest)
+          : _fromServer(addresses[name], longest);
     });
   }
 
@@ -87,7 +93,7 @@ class Playable {
 
   static Future<Playable?> _of(
     Recording? recording,
-    Future<ui.Image?> Function(String name) read,
+    Future<ui.Image?> Function(String name, int longest) read,
   ) async {
     if (recording == null) return null;
     othersWashi.addAll(recording.washi);
@@ -96,7 +102,8 @@ class Playable {
     await Future.wait([
       for (final name in recording.pictures)
         if (!name.contains('/')) // those come with the app
-          read(name).then((picture) {
+          // Paper is as large as the page, and that fills the screen.
+          read(name, recording.papers.containsKey(name) ? 2000 : 1000).then((picture) {
             if (picture != null) pictures[name] = picture;
           }),
       for (final (font, bold) in recording.fonts)
@@ -105,15 +112,15 @@ class Playable {
     return Playable(recording, pictures);
   }
 
-  static Future<ui.Image?> _fromServer(PictureFile? file) =>
-      file == null ? Future.value() : _read(NetworkImage(file.url));
+  static Future<ui.Image?> _fromServer(PictureFile? file, int longest) =>
+      file == null ? Future.value() : _read(NetworkImage(file.url), longest);
 
-  static Future<ui.Image?> _read(ImageProvider picture) {
+  static Future<ui.Image?> _read(ImageProvider picture, int longest) {
     final done = Completer<ui.Image?>();
     final stream = ResizeImage(
       picture,
-      width: 1000,
-      height: 1000,
+      width: longest,
+      height: longest,
       policy: ResizeImagePolicy.fit,
     ).resolve(ImageConfiguration.empty);
     late final ImageStreamListener listener;
@@ -164,6 +171,7 @@ class RecordingPlayer extends StatefulWidget {
 
 class _RecordingPlayerState extends State<RecordingPlayer> {
   Playable? _playable;
+  final _still = StillThings();
 
   @override
   void initState() {
@@ -189,6 +197,7 @@ class _RecordingPlayerState extends State<RecordingPlayer> {
 
   @override
   void dispose() {
+    _still.dispose();
     _playable?.dispose();
     super.dispose();
   }
@@ -198,7 +207,7 @@ class _RecordingPlayerState extends State<RecordingPlayer> {
     null => const Center(child: CircularProgressIndicator()),
     final playable => RepaintBoundary(
       child: CustomPaint(
-        painter: _RecordingPainter(playable, widget.time, over: widget.over),
+        painter: _RecordingPainter(playable, widget.time, _still, over: widget.over),
         size: Size.infinite,
       ),
     ),
@@ -206,10 +215,12 @@ class _RecordingPlayerState extends State<RecordingPlayer> {
 }
 
 class _RecordingPainter extends CustomPainter {
-  _RecordingPainter(this.playable, this.time, {required this.over}) : super(repaint: time);
+  _RecordingPainter(this.playable, this.time, this.still, {required this.over})
+    : super(repaint: time);
 
   final Playable playable;
   final Animation<double> time;
+  final StillThings still;
   final bool over;
 
   @override
@@ -219,14 +230,85 @@ class _RecordingPainter extends CustomPainter {
     final (:things, :paper) = at(time.value);
     canvas
       ..clipRect(Offset.zero & size)
-      ..scale(size.width / page.width, size.height / page.height)
-      ..drawRect(Offset.zero & page, Paint()..color = const Color(0xFFFFFDF6));
-    paintPaper(canvas, page, paper, playable.picture);
-    for (final thing in things) {
-      paintThing(canvas, thing, playable.picture);
-    }
+      ..scale(size.width / page.width, size.height / page.height);
+    still.paint(canvas, page, paper, things, playable.picture);
   }
 
   @override
   bool shouldRepaint(_RecordingPainter old) => old.playable != playable;
+}
+
+/// What lies still at the bottom of a page that's being played, as one picture: a full page
+/// drawn anew for every frame is too much for a phone.
+class StillThings {
+  /// Across, as sharp as the picture of the page that's seen afterwards.
+  static const _wide = 1600.0;
+
+  ui.Image? _image;
+  List<Thing> _things = const [];
+  Paper? _paper;
+  List<Thing> _before = const [];
+
+  /// How many are in the picture.
+  int get count => _things.length;
+
+  static int _same(List<Thing> a, List<Thing> b) {
+    var count = 0;
+    while (count < a.length && count < b.length && identical(a[count], b[count])) {
+      count++;
+    }
+    return count;
+  }
+
+  void paint(Canvas canvas, Size page, Paper paper, List<Thing> things, Pictures pictures) {
+    // Those above one that's moving have to wait: else it's drawn anew all the time.
+    final still = _same(_before, things);
+    _before = things;
+    final stays = identical(paper, _paper) && _same(_things, things) == _things.length;
+    if (_image == null || !stays) {
+      _keep(page, paper, things.sublist(0, _same(_things, things)), pictures, anew: true);
+    }
+    if (still - _things.length >= 6) {
+      _keep(page, paper, things.sublist(0, still), pictures, anew: false);
+    }
+    final image = _image!;
+    canvas.drawImageRect(
+      image,
+      Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
+      Offset.zero & page,
+      Paint()..filterQuality = FilterQuality.medium,
+    );
+    for (final thing in things.skip(_things.length)) {
+      paintThing(canvas, thing, pictures);
+    }
+  }
+
+  void _keep(Size page, Paper paper, List<Thing> things, Pictures pictures, {required bool anew}) {
+    final scale = _wide / page.width;
+    final (width, height) = (_wide.round(), (page.height * scale).round());
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    final old = _image;
+    if (!anew && old != null) canvas.drawImage(old, Offset.zero, Paint());
+    canvas.scale(scale);
+    if (anew) {
+      canvas.drawRect(Offset.zero & page, Paint()..color = const Color(0xFFFFFDF6));
+      paintPaper(canvas, page, paper, pictures);
+    }
+    for (final thing in things.skip(anew ? 0 : _things.length)) {
+      paintThing(canvas, thing, pictures);
+    }
+    final picture = recorder.endRecording();
+    _image = picture.toImageSync(width, height);
+    picture.dispose();
+    old?.dispose();
+    _things = things;
+    _paper = paper;
+  }
+
+  void dispose() {
+    _image?.dispose();
+    _image = null;
+    _things = const [];
+  }
 }

@@ -79,7 +79,7 @@ void main() {
     await one.showPage(page, words: 'At the sea', tags: ['beach'], more: [other], making: true);
     final photo = 'shown_${page}_0123456789ab', second = 'shown_${page}_ba9876543210';
     final all = [
-      for (final name in [photo, second]) ...[name, '${name}_s', '${name}_m'],
+      for (final name in [photo, second]) ...[name, '${name}_s'],
     ];
     for (final id in all) {
       await one.stickerFile(id).writeAsBytes(img.encodeJpg(img.Image(width: 64, height: 90)));

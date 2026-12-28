@@ -8,6 +8,8 @@ import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Ink;
 import 'package:snailog_core/src/features/canvas/editor.dart';
+import 'package:snailog_core/src/features/canvas/page_painter.dart' show paintPaper;
+import 'package:snailog_core/src/features/canvas/paint.dart' show paintThing;
 import 'package:snailog_core/src/features/canvas/recording.dart';
 import 'package:snailog_core/src/features/canvas/recording_player.dart';
 import 'package:snailog_core/src/features/canvas/rolls.dart';
@@ -166,6 +168,57 @@ void main() {
     ])!;
     expect(other.at(0).paper.photo, isNull);
     expect(other.at(1).paper.photo, 'paper_x');
+  });
+
+  test('what lies still is one picture, and it looks the same', () async {
+    Frame box(int i, {double y = 40}) => Frame(
+      id: 'f$i',
+      pose: Pose(Offset(20.0 + i * 5, y)),
+      size: const Size(30, 30),
+      filled: const Color(0xFFD9574A),
+    );
+    const page = Size(148, 210);
+    const paper = Paper();
+    final all = [for (var i = 0; i < 20; i++) box(i)];
+    final still = StillThings();
+    addTearDown(still.dispose);
+    Future<List<int>> seen(void Function(Canvas canvas) paint) async {
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder)..scale(2);
+      paint(canvas);
+      final image = await recorder.endRecording().toImage(296, 420);
+      return (await image.toByteData())!.buffer.asUint8List();
+    }
+
+    Future<void> same(List<Thing> things) async {
+      final now = await seen((canvas) => still.paint(canvas, page, paper, things, (_) => null));
+      final plain = await seen((canvas) {
+        canvas.drawRect(Offset.zero & page, Paint()..color = const Color(0xFFFFFDF6));
+        paintPaper(canvas, page, paper, (_) => null);
+        for (final thing in things) {
+          paintThing(canvas, thing, (_) => null);
+        }
+      });
+      var off = 0;
+      for (var i = 0; i < now.length; i++) {
+        if ((now[i] - plain[i]).abs() > 40) off++;
+      }
+      expect(off / now.length, lessThan(0.01));
+    }
+
+    for (var i = 0; i <= all.length; i++) {
+      await same(all.sublist(0, i));
+    }
+    await same(all);
+    expect(still.count, greaterThan(12));
+    // One in the middle moves: only those below it are still.
+    for (var y = 50.0; y < 90; y += 10) {
+      await same([...all.take(5), box(5, y: y), ...all.skip(6)]);
+      expect(still.count, 5);
+    }
+    // Back to an earlier moment.
+    await same(all.sublist(0, 2));
+    expect(still.count, 2);
   });
 
   test('lines come as they were drawn, and only the new one is written', () async {
