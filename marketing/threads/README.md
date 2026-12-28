@@ -133,6 +133,21 @@ Serius. Saya yang bikin, dan saya baca semuanya.
 (Kalau jawabannya “jadi tahu jumlah washi saya”, itu di luar kemampuan saya.)
 ```
 
+## 11. Kenalan dengan Logi (6 Jan) · `8-logi.jpg` · topik: Stationery
+
+```
+Ini Logi si Snailoger.
+
+Tadi pamitnya cuma mau beli satu washi.
+
+Yang dipegang itu belum termasuk yang di rumah. Rumahnya dia bawa.
+
+Tandai temanmu yang begini. Kalau tidak ada, berarti kamu.
+```
+
+Kalau ada yang tanya snailoger itu apa: “Orang yang mencatat hobinya di snailog. Jalannya pelan, bahannya banyak.”
+Link di balasan pertama. Tentang Logi: [marketing/mascot](../mascot/README.md).
+
 ## Balasan siap pakai
 
 | Kalau ditanya | Balas |

@@ -16,6 +16,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 SNAIL = (ROOT / "site/templates/snail.svg").read_text()
+LOGI = (ROOT / "marketing/mascot/logi-borong.svg").read_text()
 BRAND = (ROOT / "backend/templates/web/brand.html").read_text()
 SHELL = BRAND[BRAND.index("<svg") : BRAND.index("</svg>") + 6]
 WATCH = f"file://{ROOT}/store/google-play/screens/watch.webp"
@@ -183,9 +184,27 @@ def kasus() -> tuple[str, str]:
     )
 
 
+def logi() -> tuple[str, str]:
+    def row(label: str, words: str) -> str:
+        return f'<div><p style="font-size:32px;font-weight:700;opacity:.7">{label}</p><p class=hand style="font-size:76px;color:#a34a0c">{words}</p></div>'
+
+    return "#dde5bf", (
+        '<h1 class=at style="left:0;right:0;top:92px;text-align:center;font-size:112px">Kenalkan, Logi.</h1>'
+        '<div class=paper style="left:76px;top:806px;width:928px;height:378px;border-radius:34px;padding:58px 64px 0;'
+        'display:grid;grid-template-columns:1fr 1fr;gap:26px 40px;align-content:start">'
+        + row("Pekerjaan", "Snailoger")
+        + row("Punya washi", "Banyak")
+        + row("Rumah", "Dibawa")
+        + row("Rencana memakainya", "Belum ada")
+        + "</div>"
+        + f'<div class=at style="left:226px;top:222px;width:620px">{LOGI}</div>'
+        + SIGN
+    )
+
+
 PICTURES = {
     "1-tebak": tebak, "2-sampai": sampai, "3-washi": washi, "4-bingo": bingo,
-    "5-resolusi": resolusi, "6-live": live, "7-kasus": kasus,
+    "5-resolusi": resolusi, "6-live": live, "7-kasus": kasus, "8-logi": logi,
 }  # fmt: skip
 
 
