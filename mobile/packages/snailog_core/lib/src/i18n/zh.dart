@@ -23,6 +23,7 @@ const chinese = <String, String>{
   '4 pages in a row with the same layout, for 4 weeks say.': '連續 4 頁使用相同版型，例如 4 週。',
   '7 pages in a row with the same layout, for 7 days say.': '連續 7 頁使用相同版型，例如 7 天。',
   'a day off': '休息日',
+  'A journal without end': '沒有盡頭的手帳',
   'a month': '／月',
   'A month or a year as a book: a PDF in A5 for the printer or a gift. Looking inside is free.':
       '把一個月或一年做成書：A5 PDF，可列印或送禮。翻閱內頁免費。',
@@ -532,6 +533,8 @@ const chinese = <String, String>{
   'Name of the layout': '版型名稱',
   'New book': '新本子',
   'New journal': '新手帳',
+  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi and paper too.':
+      '紙膠帶永遠用不完，頁數隨你加。還有自己的版型、紙膠帶和紙張。',
   'None': '無',
   'Normal': '一般',
   'On how many pages?': '要用在幾頁？',

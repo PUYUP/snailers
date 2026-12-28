@@ -25,6 +25,7 @@ const french = <String, String>{
   '7 pages in a row with the same layout, for 7 days say.':
       '7 pages à la suite avec le même modèle, pour 7 jours par exemple.',
   'a day off': 'un jour de repos',
+  'A journal without end': 'Un journal sans fin',
   'a month': 'par mois',
   'A month or a year as a book: a PDF in A5 for the printer or a gift. Looking inside is free.': 'Un mois ou une année en livre : un PDF A5 à imprimer ou à offrir. Le feuilleter est gratuit.',
   'A new code is on its way.': 'Un nouveau code arrive.',
@@ -565,6 +566,7 @@ const french = <String, String>{
   'Name of the layout': 'Nom du modèle',
   'New book': 'Nouveau carnet',
   'New journal': 'Nouveau journal',
+  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi and paper too.': 'Aucun washi ne s’épuise, et autant de pages que tu veux. Tes propres modèles, washi et papiers aussi.',
   'None': 'Aucun',
   'Normal': 'Normal',
   'On how many pages?': 'Sur combien de pages ?',

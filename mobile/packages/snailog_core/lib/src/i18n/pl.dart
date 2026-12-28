@@ -25,6 +25,7 @@ const polish = <String, String>{
   '7 pages in a row with the same layout, for 7 days say.':
       '7 kolejnych stron z tym samym szablonem, na przykład na 7 dni.',
   'a day off': 'dzień przerwy',
+  'A journal without end': 'Journal bez końca',
   'a month': 'miesięcznie',
   'A month or a year as a book: a PDF in A5 for the printer or a gift. Looking inside is free.': 'Miesiąc albo rok w formie książki: PDF w formacie A5 do druku lub na prezent. Zajrzeć do środka można za darmo.',
   'A new code is on its way.': 'Nowy kod jest w drodze.',
@@ -566,6 +567,7 @@ const polish = <String, String>{
   'Name of the layout': 'Nazwa szablonu',
   'New book': 'Nowy zeszyt',
   'New journal': 'Nowy journal',
+  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi and paper too.': 'Żadne washi się nie kończy, a stron jest tyle, ile chcesz. Do tego własne szablony, washi i papiery.',
   'None': 'Brak',
   'Normal': 'Normalnie',
   'On how many pages?': 'Na ilu stronach?',

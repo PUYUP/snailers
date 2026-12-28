@@ -25,6 +25,7 @@ const malay = <String, String>{
   '7 pages in a row with the same layout, for 7 days say.':
       '7 halaman berturut-turut dengan rangka yang sama, contohnya untuk 7 hari.',
   'a day off': 'sehari rehat',
+  'A journal without end': 'Jurnal tanpa penghujung',
   'a month': 'sebulan',
   'A month or a year as a book: a PDF in A5 for the printer or a gift. Looking inside is free.': 'Sebulan atau setahun dalam bentuk buku: PDF saiz A5 untuk dicetak atau dihadiahkan. Melihat isinya percuma.',
   'A new code is on its way.': 'Kod baharu sedang dihantar.',
@@ -564,6 +565,7 @@ const malay = <String, String>{
   'Name of the layout': 'Nama rangka',
   'New book': 'Buku baharu',
   'New journal': 'Jurnal baharu',
+  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi and paper too.': 'Washi tidak akan habis dan halamannya sebanyak yang anda mahu. Rangka, washi dan kertas buatan anda juga.',
   'None': 'Tiada',
   'Normal': 'Biasa',
   'On how many pages?': 'Pada berapa halaman?',

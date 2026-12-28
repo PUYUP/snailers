@@ -13,7 +13,9 @@ import '../../ui/legal.dart';
 import '../../ui/responsive.dart';
 import '../../ui/snail.dart';
 import '../../ui/washi.dart';
+import '../../config/app_config.dart';
 import '../book/book_sample.dart';
+import '../canvas/page_sample.dart';
 import '../collection/presentation/item_steps.dart' show itemBar;
 import '../live/application/live_providers.dart' show liveActionsProvider;
 import '../profile/presentation/color_preview.dart' show WashiRoll;
@@ -481,6 +483,17 @@ class _Adds extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     spacing: 40,
     children: [
+      if (AppConfig.journalCanvas)
+        _Sheet(
+          right: true,
+          tape: const Color(0xFF8FC3D0),
+          pattern: WashiPattern.dots,
+          title: tr('A journal without end'),
+          words: tr(
+            'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi and paper too.',
+          ),
+          child: const ExcludeSemantics(child: PageSample()),
+        ),
       _Sheet(
         color: AppTheme.butter,
         tape: const Color(0xFFF2937E),

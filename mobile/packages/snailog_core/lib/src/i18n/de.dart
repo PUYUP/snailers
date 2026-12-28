@@ -25,6 +25,7 @@ const german = <String, String>{
   '7 pages in a row with the same layout, for 7 days say.':
       '7 Seiten hintereinander mit derselben Vorlage, zum Beispiel für 7 Tage.',
   'a day off': 'ein freier Tag',
+  'A journal without end': 'Ein Journal ohne Ende',
   'a month': 'pro Monat',
   'A month or a year as a book: a PDF in A5 for the printer or a gift. Looking inside is free.': 'Ein Monat oder ein Jahr als Buch: ein PDF in A5 zum Drucken oder Verschenken. Hineinschauen ist kostenlos.',
   'A new code is on its way.': 'Ein neuer Code ist unterwegs.',
@@ -568,6 +569,7 @@ const german = <String, String>{
   'Name of the layout': 'Name der Vorlage',
   'New book': 'Neues Buch',
   'New journal': 'Neues Journal',
+  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi and paper too.': 'Kein Washi geht je aus, und es gibt so viele Seiten, wie du magst. Auch eigene Vorlagen, Washi und Papiere.',
   'None': 'Ohne',
   'Normal': 'Normal',
   'On how many pages?': 'Auf wie vielen Seiten?',

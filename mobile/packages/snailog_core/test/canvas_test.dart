@@ -13,6 +13,7 @@ import 'package:snailog_core/src/features/canvas/canvas_page.dart';
 import 'package:snailog_core/src/features/canvas/cut_page.dart';
 import 'package:snailog_core/src/features/canvas/editor.dart';
 import 'package:snailog_core/src/features/canvas/page_painter.dart';
+import 'package:snailog_core/src/features/canvas/page_sample.dart';
 import 'package:snailog_core/src/features/canvas/paint.dart';
 import 'package:snailog_core/src/features/canvas/paper_photo.dart';
 import 'package:snailog_core/src/features/canvas/rolls.dart';
@@ -1066,6 +1067,29 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
     await settle();
+  });
+
+  testWidgets('the pages on the PRO page', (tester) async {
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Center(
+          child: RepaintBoundary(
+            key: key,
+            child: const SizedBox(width: 320, height: 220, child: PageSample()),
+          ),
+        ),
+      ),
+    );
+    expect(find.byType(LeafThumb), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+    if (_shots.isEmpty) return;
+    await tester.runAsync(() async {
+      final around = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final image = await around.toImage(pixelRatio: 2);
+      final png = await image.toByteData(format: ui.ImageByteFormat.png);
+      File('$_shots/pro.png').writeAsBytesSync(png!.buffer.asUint8List());
+    });
   });
 
   testWidgets('things in a photo are found, taken together, or cut out by hand', (tester) async {

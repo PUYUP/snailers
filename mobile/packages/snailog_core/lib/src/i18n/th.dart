@@ -25,6 +25,7 @@ const thai = <String, String>{
   '7 pages in a row with the same layout, for 7 days say.':
       '7 หน้าติดกันด้วยเลย์เอาต์เดียวกัน เช่น สำหรับ 7 วัน',
   'a day off': 'พักหนึ่งวัน',
+  'A journal without end': 'เจอร์นัลที่ไม่มีวันจบ',
   'a month': 'ต่อเดือน',
   'A month or a year as a book: a PDF in A5 for the printer or a gift. Looking inside is free.':
       'หนึ่งเดือนหรือหนึ่งปีเป็นหนังสือ: PDF ขนาด A5 สำหรับพิมพ์หรือให้เป็นของขวัญ ดูข้างในได้ฟรี',
@@ -551,6 +552,8 @@ const thai = <String, String>{
   'Name of the layout': 'ชื่อเลย์เอาต์',
   'New book': 'เล่มใหม่',
   'New journal': 'เจอร์นัลใหม่',
+  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi and paper too.':
+      'วาชิไม่มีวันหมด และมีหน้าได้เท่าที่ต้องการ รวมถึงเลย์เอาต์ วาชิ และกระดาษของคุณเอง',
   'None': 'ไม่มี',
   'Normal': 'ปกติ',
   'On how many pages?': 'ใช้กับกี่หน้า',

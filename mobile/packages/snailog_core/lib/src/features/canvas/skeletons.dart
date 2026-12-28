@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import '../../i18n/dates.dart';
@@ -91,10 +92,15 @@ Ink _rules(List<(double, double, double, double)> lines, Color ink, [double size
         Stroke(nib: Nib.rule, color: ink, size: size, points: [Offset(x1, y1), Offset(x2, y2)]),
     ]);
 
-List<Thing> _title(String text, Size size, Color ink) => [
-  _words(text, 14, 16, 12, ink, font: 'Caveat', bold: true),
-  _rules([(size.width - 54, 20, size.width - 10, 20)], ink),
-];
+List<Thing> _title(String text, Size size, Color ink) {
+  final title = _words(text, 14, 16, 12, ink, font: 'Caveat', bold: true);
+  // Room for a date, as much as the title leaves.
+  final from = math.max(size.width - 54, title.bounds.right + 4);
+  return [
+    title,
+    if (from < size.width - 24) _rules([(from, 20, size.width - 10, 20)], ink),
+  ];
+}
 
 List<Thing> _tag(String text, double x, double y, double w, Color tint) => [
   _box(x, y, w, 7, fill: tint, r: 3.5),

@@ -23,6 +23,7 @@ const japanese = <String, String>{
   '4 pages in a row with the same layout, for 4 weeks say.': '同じレイアウトを4ページ続けて。たとえば4週間分。',
   '7 pages in a row with the same layout, for 7 days say.': '同じレイアウトを7ページ続けて。たとえば7日分。',
   'a day off': 'お休みの日',
+  'A journal without end': '終わりのないジャーナル',
   'a month': '/月',
   'A month or a year as a book: a PDF in A5 for the printer or a gift. Looking inside is free.':
       '1か月分や1年分を本に。印刷や贈り物用のA5のPDFです。中を見るのは無料です。',
@@ -540,6 +541,8 @@ const japanese = <String, String>{
   'Name of the layout': 'レイアウトの名前',
   'New book': '新しいノート',
   'New journal': '新しいジャーナル',
+  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi and paper too.':
+      'マステはなくならず、ページも好きなだけ。自分だけのレイアウト、マステ、紙も作れます。',
   'None': 'なし',
   'Normal': '標準',
   'On how many pages?': '何ページに使いますか？',

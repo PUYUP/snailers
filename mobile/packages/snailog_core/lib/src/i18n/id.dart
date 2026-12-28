@@ -26,6 +26,7 @@ const indonesian = <String, String>{
   '7 pages in a row with the same layout, for 7 days say.':
       '7 halaman berurutan dengan kerangka yang sama, misalnya untuk 7 hari.',
   'a day off': 'hari libur',
+  'A journal without end': 'Jurnal tanpa batas',
   'a month': 'per bulan',
   'A month or a year as a book: a PDF in A5 for the printer or a gift. Looking inside is free.': 'Sebulan atau setahun jadi buku: PDF A5 untuk dicetak atau dijadikan kado. Melihat isinya gratis.',
   'A new code is on its way.': 'Kode baru sedang dikirim.',
@@ -566,6 +567,7 @@ const indonesian = <String, String>{
   'Name of the layout': 'Nama kerangka',
   'New book': 'Buku baru',
   'New journal': 'Jurnal baru',
+  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi and paper too.': 'Washi tidak pernah habis dan halamannya sebanyak yang kamu mau. Kerangka, washi, dan kertas buatanmu juga.',
   'None': 'Tanpa',
   'Normal': 'Biasa',
   'On how many pages?': 'Pasang di berapa halaman?',

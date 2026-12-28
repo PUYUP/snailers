@@ -23,6 +23,7 @@ const korean = <String, String>{
   '4 pages in a row with the same layout, for 4 weeks say.': '같은 레이아웃으로 4페이지 연속, 예를 들어 4주 치.',
   '7 pages in a row with the same layout, for 7 days say.': '같은 레이아웃으로 7페이지 연속, 예를 들어 7일 치.',
   'a day off': '쉬는 날',
+  'A journal without end': '끝이 없는 저널',
   'a month': '/월',
   'A month or a year as a book: a PDF in A5 for the printer or a gift. Looking inside is free.':
       '한 달이나 한 해를 책으로. 인쇄나 선물용 A5 PDF예요. 안을 보는 건 무료예요.',
@@ -541,6 +542,8 @@ const korean = <String, String>{
   'Name of the layout': '레이아웃 이름',
   'New book': '새 노트',
   'New journal': '새 저널',
+  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi and paper too.':
+      '마스킹 테이프가 떨어지지 않고 페이지도 원하는 만큼. 나만의 레이아웃, 테이프, 종이도요.',
   'None': '없음',
   'Normal': '보통',
   'On how many pages?': '몇 페이지에 넣을까요?',
