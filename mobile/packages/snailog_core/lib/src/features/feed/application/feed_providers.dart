@@ -198,6 +198,15 @@ final followedTagsProvider = FutureProvider.autoDispose<List<FeedTag>>(
   (ref) => ref.watch(feedApiProvider).feedTagsList(mine: true),
 );
 
+/// This week's challenge, or nothing: then it just isn't there.
+final challengeProvider = FutureProvider.autoDispose<Challenge?>((ref) async {
+  try {
+    return await ref.watch(feedApiProvider).feedChallengeRetrieve();
+  } on Object {
+    return null;
+  }
+});
+
 /// The hashtags that begin with something; the busy ones of these days for nothing.
 final tagsFoundProvider = FutureProvider.autoDispose.family<List<FeedTag>, String>(
   (ref, begins) => ref.watch(feedApiProvider).feedTagsList(q: begins.isEmpty ? null : begins),

@@ -12,15 +12,17 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from apps.collection import services as collection
 from apps.collection.models import Item
 from apps.core.api.pagination import CursorPagination
 from apps.core.tags import normalize_tag
-from apps.feed import queries, services
+from apps.feed import challenges, queries, services
 from apps.feed.api.v1.serializers import (
     AuthorProfileSerializer,
     AuthorSerializer,
+    ChallengeSerializer,
     DrawerItemDetailSerializer,
     DrawerItemSerializer,
     FeedItemSerializer,
@@ -429,3 +431,14 @@ class SentReportViewSet(mixins.ListModelMixin, viewsets.GenericViewSet[Report]):
         return Report.objects.filter(user=_me(self.request)).select_related(
             "item", "person__profile"
         )
+
+
+class ChallengeView(APIView):
+    @extend_schema(
+        summary="The challenge of this week", tags=["feed"], responses=ChallengeSerializer
+    )
+    def get(self, request: Request) -> Response:
+        week = challenges.this_week()
+        if week is None:
+            raise NotFound()
+        return Response(ChallengeSerializer(challenges.shown(week, _me(request))).data)

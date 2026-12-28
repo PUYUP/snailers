@@ -61,6 +61,7 @@ export 'collection/models/usage_reverse_request.dart';
 export 'collection/models/visibility_enum.dart';
 export 'feed/feed_client.dart';
 export 'feed/models/author_profile.dart';
+export 'feed/models/challenge.dart';
 export 'feed/models/drawer_item_detail.dart';
 export 'feed/models/drawer_tag.dart';
 export 'feed/models/feed_authors_suggested_list_module.dart';

@@ -14,4 +14,7 @@ router.register("reports", views.SentReportViewSet, basename="report")
 router.register("tags", views.TagViewSet, basename="tag")
 router.register("", views.FeedViewSet, basename="item")
 
-urlpatterns = [path("feed/", include(router.urls))]
+urlpatterns = [
+    path("feed/challenge/", views.ChallengeView.as_view(), name="challenge"),
+    path("feed/", include(router.urls)),
+]

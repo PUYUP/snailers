@@ -1,6 +1,6 @@
 from collections import Counter
 from collections.abc import Iterable
-from typing import Any
+from typing import Any, cast
 
 from django.db.models import QuerySet, TextChoices
 from drf_spectacular.utils import extend_schema_field
@@ -9,7 +9,7 @@ from rest_framework import serializers
 from apps.collection.models import Item, ItemPhoto, Usage
 from apps.collection.sharing import in_drawer, is_shared, share_url
 from apps.core.media import signed_url
-from apps.feed import queries
+from apps.feed import challenges, queries
 from apps.feed.models import Report, Sticker
 from apps.feed.web import page_url
 from apps.modules.clients import hobby_of
@@ -256,9 +256,22 @@ class FeedItemSerializer(_StickersMixin):
         help_text="The live session it was made in: its moments tell the story. Or null."
     )
     mine = serializers.SerializerMethodField()
+    challenge = serializers.SerializerMethodField(
+        help_text="The title of the weekly challenge it took part in, or null."
+    )
 
     def _request(self) -> Any:
         return self.context.get("request")
+
+    def get_challenge(self, item: Item) -> str | None:
+        if not item.tags.all():
+            return None
+        # Asked for once for a whole list.
+        context = cast(dict[str, Any], self.context)
+        if "challenges" not in context:
+            context["challenges"] = challenges.by_week()
+        challenge = challenges.joined_with(item, context["challenges"])
+        return challenges.said(challenge)["title"] if challenge else None
 
     def _opened(self) -> bool:
         """On its own page, not in a list."""
@@ -390,3 +403,13 @@ class FeedTagSerializer(serializers.Serializer[Any]):
 
     def get_following(self, tag: dict[str, Any]) -> bool:
         return tag["name"] in self.context["followed"]
+
+
+class ChallengeSerializer(serializers.Serializer[dict[str, Any]]):
+    tag = serializers.CharField(help_text="The hashtag to take part with, without the #.")
+    title = serializers.CharField(help_text="In the language of the request.")
+    text = serializers.CharField()
+    ends_at = serializers.DateTimeField()
+    joined = serializers.BooleanField(help_text="I shared something with it this week.")
+    people = serializers.IntegerField(help_text="Who shared something with it this week.")
+    posts = serializers.IntegerField()

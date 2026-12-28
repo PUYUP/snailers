@@ -18,6 +18,7 @@ import 'page_viewer.dart';
 import 'used_item.dart';
 import '../../../ui/packs/pack.dart';
 import '../../../i18n/tr.dart';
+import 'challenge.dart';
 import 'tags.dart';
 
 /// "now", "5m", "3h", "2d", then the date.
@@ -233,6 +234,7 @@ class _FeedCardState extends ConsumerState<FeedCard> {
               ),
             ),
           ],
+          if (_item.challenge case final title?) ChallengeMark(title),
           if (_item.tags.isNotEmpty) ...[const SizedBox(height: 4), TagWords(_item.tags)],
           const SizedBox(height: 4),
           ReactionBar(item: _item),

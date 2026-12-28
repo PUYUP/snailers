@@ -12,7 +12,7 @@ from rest_framework.exceptions import ValidationError
 
 from apps.core.media import signed_url
 from apps.feed import services
-from apps.feed.models import QuietTag, Report
+from apps.feed.models import Challenge, ChallengeWeek, QuietTag, Report
 from apps.live.models import LiveUpdate
 from apps.users.models import User
 
@@ -168,3 +168,31 @@ class QuietTagAdmin(admin.ModelAdmin):
 
     list_display = ("name", "created_at")
     search_fields = ("name",)
+
+
+@admin.register(Challenge)
+class ChallengeAdmin(admin.ModelAdmin):
+    """The themes of the weekly challenge. The one that wasn't there for the longest time is
+    next, by position."""
+
+    list_display = ("tag", "title", "position", "active", "last")
+    list_editable = ("position", "active")
+    search_fields = ("tag", "words")
+
+    @admin.display
+    def title(self, challenge: Challenge) -> str:
+        return str(challenge.words.get("en", {}).get("title", ""))
+
+    @admin.display
+    def last(self, challenge: Challenge) -> str:
+        week = challenge.weeks.first()
+        return str(week.monday) if week else "—"
+
+
+@admin.register(ChallengeWeek)
+class ChallengeWeekAdmin(admin.ModelAdmin):
+    """What each week had. Add one for a week to come to choose its theme."""
+
+    list_display = ("monday", "challenge")
+    list_select_related = ("challenge",)
+    autocomplete_fields = ("challenge",)

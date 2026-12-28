@@ -1326,6 +1326,21 @@ paths:
                 items:
                   $ref: '#/components/schemas/SuggestedAuthor'
           description: ''
+  /api/v1/feed/challenge/:
+    get:
+      operationId: feed_challenge_retrieve
+      summary: The challenge of this week
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Challenge'
+          description: ''
   /api/v1/feed/collected/:
     get:
       operationId: feed_collected_list
@@ -3142,6 +3157,36 @@ components:
         * `week` - week
         * `month` - month
         * `year` - year
+    Challenge:
+      type: object
+      properties:
+        tag:
+          type: string
+          description: 'The hashtag to take part with, without the #.'
+        title:
+          type: string
+          description: In the language of the request.
+        text:
+          type: string
+        ends_at:
+          type: string
+          format: date-time
+        joined:
+          type: boolean
+          description: I shared something with it this week.
+        people:
+          type: integer
+          description: Who shared something with it this week.
+        posts:
+          type: integer
+      required:
+      - ends_at
+      - joined
+      - people
+      - posts
+      - tag
+      - text
+      - title
     Change:
       type: object
       properties:
@@ -3459,8 +3504,13 @@ components:
             Or null.'
         mine:
           type: boolean
+        challenge:
+          type: string
+          nullable: true
+          description: The title of the weekly challenge it took part in, or null.
       required:
       - author
+      - challenge
       - collect_count
       - collected
       - description

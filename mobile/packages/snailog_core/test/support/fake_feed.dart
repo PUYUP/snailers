@@ -59,6 +59,7 @@ Map<String, Object?> feedItemJson({
   String kind = 'creation',
   String? liveSessionId,
   List<Map<String, Object?>> photos = const [],
+  String? challenge,
 }) => {
   'id': id,
   'kind': kind,
@@ -81,6 +82,7 @@ Map<String, Object?> feedItemJson({
   'live_session_id': liveSessionId,
   'pack': '',
   'mine': false,
+  'challenge': challenge,
 };
 
 Map<String, Object?> feedMaterialJson(String name, {String kind = 'consumable'}) => {

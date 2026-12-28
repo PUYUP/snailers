@@ -14,6 +14,7 @@ import '../../share/creation_share_page.dart';
 import '../application/feed_providers.dart';
 import 'feed_card.dart';
 import 'page_viewer.dart';
+import 'challenge.dart';
 import 'tags.dart';
 
 /// The page of a digital journal: the page itself, large, whose it is and what they say about
@@ -162,6 +163,7 @@ class _PageDetailState extends ConsumerState<PageDetail>
               const SizedBox(height: 14),
               Text(_item.description, style: theme.textTheme.bodyLarge),
             ],
+            if (_item.challenge case final title?) ChallengeMark(title),
             if (_item.tags.isNotEmpty) ...[const SizedBox(height: 6), TagWords(_item.tags)],
           ],
         ),

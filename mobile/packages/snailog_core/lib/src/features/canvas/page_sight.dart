@@ -546,6 +546,10 @@ class _PostSheetState extends State<_PostSheet> {
             known: widget.known,
             onChanged: (tags) => setState(() => _tags = tags),
           ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: JoinChallenge(tags: _tags, onChanged: (tags) => setState(() => _tags = tags)),
+          ),
           if (widget.others.isNotEmpty) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),

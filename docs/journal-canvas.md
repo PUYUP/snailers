@@ -272,3 +272,11 @@ berikutnya.
   memuat yang diikuti dan yang ramai.
 - Ramai = jumlah **orang** yang memakainya dalam 7 hari (`BUSY_DAYS`), bukan jumlah kiriman.
 - `QuietTag` di admin menyembunyikan hashtag dari daftar ramai dan pencarian. Paling banyak 100 diikuti.
+
+## Tantangan mingguan
+
+- Satu tema untuk seluruh dunia, ganti setiap Senin 00.00 UTC. Tanpa pemenang.
+- 52 tema dalam 13 bahasa ada di `backend/apps/feed/challenges.json` (dimasukkan sekali oleh migrasi 0007);
+  setelah itu diubah atau ditambah di admin (`Challenge`). Yang paling lama tidak muncul dipilih berikutnya.
+- Untuk memilih tema suatu minggu sendiri, tambahkan `ChallengeWeek` di admin sebelum minggu itu mulai.
+- Ikut = membagikan sesuatu dengan hashtag-nya di minggu itu. Kirimannya mendapat cap judul tantangan.

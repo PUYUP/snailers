@@ -4,9 +4,11 @@ report, follow, block. Reactions point at items; everything goes when either sid
 deleted.
 """
 
+import datetime as dt
 from typing import Any
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 
 from apps.collection.models import Item
@@ -192,4 +194,52 @@ class QuietTag(models.Model):
 
     def save(self, *args: Any, **kwargs: Any) -> None:
         self.name = normalize_tag(self.name)
+        super().save(*args, **kwargs)
+
+
+class Challenge(models.Model):
+    """A theme to make a page about, the same for the whole world. Whoever puts its hashtag
+    on something in its week takes part; nobody wins."""
+
+    tag = models.CharField(max_length=100, unique=True, help_text="Without the #. Easy English.")
+    words = models.JSONField(
+        help_text='Per language, English at least: {"en": {"title": "…", "text": "…"}, …}'
+    )
+    position = models.PositiveIntegerField(default=0, help_text="Lower ones come first.")
+    active = models.BooleanField(default=True, help_text="Off: never chosen by itself.")
+
+    class Meta:
+        ordering = ("position", "pk")
+
+    def __str__(self) -> str:
+        return f"#{self.tag}"
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        self.tag = normalize_tag(self.tag)
+        super().save(*args, **kwargs)
+
+    def clean(self) -> None:
+        words = self.words if isinstance(self.words, dict) else {}
+        for language, said in {"en": None, **words}.items():
+            if not isinstance(said, dict) or not all(
+                isinstance(said.get(key), str) and said[key] for key in ("title", "text")
+            ):
+                raise ValidationError({"words": f"{language} needs a title and a text."})
+
+
+class ChallengeWeek(models.Model):
+    """What a week's challenge is. Chosen by itself when the week begins, or before that by
+    hand."""
+
+    monday = models.DateField(unique=True, help_text="Any day of the week will do.")
+    challenge = models.ForeignKey(Challenge, on_delete=models.PROTECT, related_name="weeks")
+
+    class Meta:
+        ordering = ("-monday",)
+
+    def __str__(self) -> str:
+        return f"{self.monday}: {self.challenge}"
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        self.monday -= dt.timedelta(days=self.monday.weekday())
         super().save(*args, **kwargs)

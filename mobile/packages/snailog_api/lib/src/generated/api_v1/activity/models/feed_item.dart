@@ -64,6 +64,9 @@ class FeedItem {
     /// The live session it was made in: its moments tell the story. Or null.
     required this.liveSessionId,
     required this.mine,
+
+    /// The title of the weekly challenge it took part in, or null.
+    required this.challenge,
     this.additionalProperties = const {},
   });
 
@@ -76,6 +79,9 @@ class FeedItem {
     }
     if (!json.containsKey("live_session_id")) {
       throw ArgumentError("Missing required property: live_session_id");
+    }
+    if (!json.containsKey("challenge")) {
+      throw ArgumentError("Missing required property: challenge");
     }
     return FeedItem(
       stickers: (json["stickers"] as List<Object?>)
@@ -107,6 +113,7 @@ class FeedItem {
       shareUrl: json["share_url"] as String?,
       liveSessionId: json["live_session_id"] as String?,
       mine: json["mine"] as bool,
+      challenge: json["challenge"] as String?,
       additionalProperties: {
         for (final entry in json.entries)
           if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -178,6 +185,9 @@ class FeedItem {
 
   final bool mine;
 
+  /// The title of the weekly challenge it took part in, or null.
+  final String? challenge;
+
   static const _knownKeys = <String>{
     "stickers",
     "id",
@@ -200,6 +210,7 @@ class FeedItem {
     "share_url",
     "live_session_id",
     "mine",
+    "challenge",
   };
 
   final Map<String, Object?> additionalProperties;
@@ -228,5 +239,6 @@ class FeedItem {
     "share_url": this.shareUrl,
     "live_session_id": this.liveSessionId,
     "mine": this.mine,
+    "challenge": this.challenge,
   };
 }

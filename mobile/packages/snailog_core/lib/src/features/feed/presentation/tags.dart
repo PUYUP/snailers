@@ -12,6 +12,7 @@ import '../../../theme/palette.dart';
 import '../../../ui/responsive.dart';
 import '../../collection/presentation/collection_widgets.dart';
 import '../application/feed_providers.dart';
+import 'challenge.dart';
 import 'feed_tab.dart' show FeedList;
 
 /// The colours hashtags get in turn.
@@ -109,30 +110,35 @@ class TagPage extends ConsumerWidget {
             max: readableRow,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(24, 4, 24, 14),
-              child: Row(
+              child: Column(
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '#$name',
-                          style: AppTheme.handwritten(
-                            fontSize: 38,
-                            color: theme.colorScheme.onSurface,
-                          ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '#$name',
+                              style: AppTheme.handwritten(
+                                fontSize: 38,
+                                color: theme.colorScheme.onSurface,
+                              ),
+                            ),
+                            Text(
+                              tag == null ? '' : _used(tag),
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
                         ),
-                        Text(
-                          tag == null ? '' : _used(tag),
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(width: 12),
+                      if (tag != null) _FollowTag(tag),
+                    ],
                   ),
-                  const SizedBox(width: 12),
-                  if (tag != null) _FollowTag(tag),
+                  ChallengeLine(name),
                 ],
               ),
             ),
@@ -261,7 +267,9 @@ class _TagsPageState extends ConsumerState<TagsPage> {
   List<Widget> _toStart() {
     final followed = ref.watch(followedTagsProvider).value ?? const [];
     final busy = ref.watch(tagsFoundProvider(''));
+    final challenge = ref.watch(challengeProvider).value;
     return [
+      if (challenge != null) ...[const SizedBox(height: 12), ChallengeCard(challenge)],
       if (followed.isNotEmpty) ...[
         _title(tr('Hashtags you follow')),
         Wrap(

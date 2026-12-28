@@ -17,6 +17,7 @@ import '../../config/app_config.dart';
 import '../../routing/router.dart' show Routes;
 import '../../theme/app_theme.dart';
 import 'recording_player.dart';
+import '../feed/presentation/challenge.dart' show JoinChallenge;
 import '../feed/presentation/page_viewer.dart' show MakingControls, PlaysMaking;
 import '../../core/network/api_providers.dart';
 import '../../theme/palette.dart';

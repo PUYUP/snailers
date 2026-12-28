@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
+import '../../feed/presentation/challenge.dart' show JoinChallenge;
 import '../../../routing/router.dart';
 import '../../../theme/app_theme.dart';
 import '../../../theme/palette.dart';
@@ -524,6 +525,11 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
           ),
           const SizedBox(height: 18),
           TagStickers(tags: _tags, onChanged: (tags) => setState(() => _tags = tags)),
+          if (_creation)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: JoinChallenge(tags: _tags, onChanged: (tags) => setState(() => _tags = tags)),
+            ),
         ],
       ),
     ),

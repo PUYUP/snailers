@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:snailog_api/api_v1.dart';
 import 'package:snailog_core/src/features/feed/application/feed_providers.dart';
+import 'package:snailog_core/src/features/feed/presentation/challenge.dart';
 import 'package:snailog_core/src/features/feed/presentation/feed_card.dart';
 import 'package:snailog_core/src/features/feed/presentation/feed_tab.dart';
 import 'package:snailog_core/src/features/feed/presentation/tags.dart';
@@ -32,6 +33,7 @@ void main() {
 
   late MockFeedClient api;
   late Set<String> followed;
+  late bool joined;
   final shot = GlobalKey();
 
   FeedTag tag(String name, int people, int posts) =>
@@ -43,7 +45,19 @@ void main() {
       ..devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     followed = {'手帳'};
-    api = fakeFeed(items: [feedItemJson()]);
+    joined = false;
+    api = fakeFeed(items: [feedItemJson(challenge: 'Hari hujan')]);
+    when(() => api.feedChallengeRetrieve()).thenAnswer(
+      (_) async => Challenge(
+        tag: 'rainyday',
+        title: 'Hari hujan',
+        text: 'Halaman tentang hujan: suaranya, baunya, dan yang kamu lakukan di dalam.',
+        endsAt: DateTime.now().add(const Duration(days: 3, hours: 2)),
+        joined: joined,
+        people: 14,
+        posts: 20,
+      ),
+    );
     when(() => api.feedTagsList(mine: true))
         .thenAnswer((_) async => [for (final name in followed) tag(name, 0, 0)]);
     when(() => api.feedTagsList(q: any(named: 'q'))).thenAnswer(
@@ -67,7 +81,11 @@ void main() {
         child: ProviderScope(
           overrides: [
             feedApiProvider.overrideWithValue(api),
-            activityApiProvider.overrideWithValue(fakeActivity(activities: [activityJson()])),
+            activityApiProvider.overrideWithValue(
+              fakeActivity(
+                activities: [activityJson(creation: feedItemJson(challenge: 'Hari hujan'))],
+              ),
+            ),
             myProfileProvider.overrideWith((ref) async => profile()),
           ],
           child: MaterialApp.router(
@@ -151,5 +169,44 @@ void main() {
     await tester.tap(find.byKey(const Key('feed-show')));
     await tester.pumpAndSettle();
     expect(find.text('Following'), findsNothing);
+  });
+
+  testWidgets('the challenge of the week, and what took part', (tester) async {
+    await open(tester, '/feed');
+    await save(tester, 't4');
+    expect(find.widgetWithText(ChallengeMark, 'Hari hujan'), findsOneWidget);
+    await tester.tap(find.byTooltip('Search hashtags'));
+    await tester.pumpAndSettle();
+    expect(find.text('3 days left'), findsOneWidget);
+    expect(find.text('14 people take part'), findsOneWidget);
+    await save(tester, 't5');
+    await tester.tap(find.text('#rainyday'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TagPage), findsOneWidget);
+    expect(find.text('To take part, put #rainyday on what you share this week.'), findsOneWidget);
+    await save(tester, 't6');
+  });
+
+  testWidgets('this week’s hashtag is one tap away', (tester) async {
+    await open(tester, '/feed');
+    var tags = <String>['hujan'];
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [feedApiProvider.overrideWithValue(api)],
+        child: MaterialApp(
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (_, setState) =>
+                  JoinChallenge(tags: tags, onChanged: (now) => setState(() => tags = now)),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('This week: Hari hujan'));
+    await tester.pumpAndSettle();
+    expect(tags, ['hujan', 'rainyday']);
+    expect(find.byType(ActionChip), findsNothing);
   });
 }

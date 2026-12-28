@@ -1,0 +1,2966 @@
+[
+ {
+  "tag": "rainyday",
+  "words": {
+   "en": {
+    "title": "Rainy day",
+    "text": "A page about rain: the sound, the smell, what you did inside."
+   },
+   "id": {
+    "title": "Hari hujan",
+    "text": "Halaman tentang hujan: suaranya, baunya, dan yang kamu lakukan di dalam."
+   },
+   "de": {
+    "title": "Regentag",
+    "text": "Eine Seite über Regen: der Klang, der Geruch, was du drinnen gemacht hast."
+   },
+   "fr": {
+    "title": "Jour de pluie",
+    "text": "Une page sur la pluie : le bruit, l’odeur, ce que vous avez fait à l’intérieur."
+   },
+   "es": {
+    "title": "Día de lluvia",
+    "text": "Una página sobre la lluvia: el sonido, el olor, lo que hiciste en casa."
+   },
+   "pt-br": {
+    "title": "Dia de chuva",
+    "text": "Uma página sobre a chuva: o som, o cheiro, o que você fez em casa."
+   },
+   "it": {
+    "title": "Giorno di pioggia",
+    "text": "Una pagina sulla pioggia: il suono, l’odore, cosa hai fatto in casa."
+   },
+   "pl": {
+    "title": "Deszczowy dzień",
+    "text": "Strona o deszczu: dźwięk, zapach i to, co działo się w domu."
+   },
+   "ms": {
+    "title": "Hari hujan",
+    "text": "Halaman tentang hujan: bunyinya, baunya, dan apa yang anda buat di dalam rumah."
+   },
+   "ja": {
+    "title": "雨の日",
+    "text": "雨のページ。音、におい、家の中でしたこと。"
+   },
+   "ko": {
+    "title": "비 오는 날",
+    "text": "비에 대한 페이지. 소리, 냄새, 집에서 한 일."
+   },
+   "zh-hant": {
+    "title": "下雨天",
+    "text": "關於雨的一頁：聲音、氣味，還有你在屋裡做的事。"
+   },
+   "th": {
+    "title": "วันฝนตก",
+    "text": "หน้าเกี่ยวกับฝน ทั้งเสียง กลิ่น และสิ่งที่คุณทำในบ้าน"
+   }
+  }
+ },
+ {
+  "tag": "morningcup",
+  "words": {
+   "en": {
+    "title": "Morning cup",
+    "text": "Coffee, tea or milk: draw what you drink in the morning."
+   },
+   "id": {
+    "title": "Secangkir pagi",
+    "text": "Kopi, teh, atau susu: gambar minumanmu di pagi hari."
+   },
+   "de": {
+    "title": "Die Tasse am Morgen",
+    "text": "Kaffee, Tee oder Milch: Zeichne, was du morgens trinkst."
+   },
+   "fr": {
+    "title": "La tasse du matin",
+    "text": "Café, thé ou lait : dessinez ce que vous buvez le matin."
+   },
+   "es": {
+    "title": "La taza de la mañana",
+    "text": "Café, té o leche: dibuja lo que bebes por la mañana."
+   },
+   "pt-br": {
+    "title": "A xícara da manhã",
+    "text": "Café, chá ou leite: desenhe o que você bebe de manhã."
+   },
+   "it": {
+    "title": "La tazza del mattino",
+    "text": "Caffè, tè o latte: disegna cosa bevi al mattino."
+   },
+   "pl": {
+    "title": "Poranny kubek",
+    "text": "Kawa, herbata czy mleko: narysuj, co pijesz rano."
+   },
+   "ms": {
+    "title": "Secawan pagi",
+    "text": "Kopi, teh atau susu: lukis minuman pagi anda."
+   },
+   "ja": {
+    "title": "朝の一杯",
+    "text": "コーヒー、紅茶、ミルク。朝に飲むものを描こう。"
+   },
+   "ko": {
+    "title": "아침 한 잔",
+    "text": "커피, 차, 우유. 아침에 마시는 것을 그려 보세요."
+   },
+   "zh-hant": {
+    "title": "早晨的一杯",
+    "text": "咖啡、茶或牛奶：畫下你早上喝的。"
+   },
+   "th": {
+    "title": "แก้วยามเช้า",
+    "text": "กาแฟ ชา หรือนม วาดสิ่งที่คุณดื่มตอนเช้า"
+   }
+  }
+ },
+ {
+  "tag": "onecolor",
+  "words": {
+   "en": {
+    "title": "One colour",
+    "text": "Choose one colour and use nothing else."
+   },
+   "id": {
+    "title": "Satu warna",
+    "text": "Pilih satu warna, jangan pakai yang lain."
+   },
+   "de": {
+    "title": "Eine Farbe",
+    "text": "Wähle eine Farbe und nimm nur die."
+   },
+   "fr": {
+    "title": "Une seule couleur",
+    "text": "Choisissez une couleur et n’utilisez qu’elle."
+   },
+   "es": {
+    "title": "Un solo color",
+    "text": "Elige un color y no uses ningún otro."
+   },
+   "pt-br": {
+    "title": "Uma cor só",
+    "text": "Escolha uma cor e não use nenhuma outra."
+   },
+   "it": {
+    "title": "Un solo colore",
+    "text": "Scegli un colore e usa solo quello."
+   },
+   "pl": {
+    "title": "Jeden kolor",
+    "text": "Wybierz jeden kolor i nie używaj żadnego innego."
+   },
+   "ms": {
+    "title": "Satu warna",
+    "text": "Pilih satu warna dan jangan guna yang lain."
+   },
+   "ja": {
+    "title": "一色だけ",
+    "text": "色をひとつ選んで、それだけで作ろう。"
+   },
+   "ko": {
+    "title": "한 가지 색",
+    "text": "색 하나를 골라 그것만 써 보세요."
+   },
+   "zh-hant": {
+    "title": "一種顏色",
+    "text": "選一種顏色，只用它。"
+   },
+   "th": {
+    "title": "สีเดียว",
+    "text": "เลือกหนึ่งสีแล้วใช้แค่สีนั้น"
+   }
+  }
+ },
+ {
+  "tag": "windowview",
+  "words": {
+   "en": {
+    "title": "From my window",
+    "text": "What do you see when you look outside?"
+   },
+   "id": {
+    "title": "Dari jendelaku",
+    "text": "Apa yang terlihat saat kamu menengok ke luar?"
+   },
+   "de": {
+    "title": "Aus meinem Fenster",
+    "text": "Was siehst du, wenn du nach draußen schaust?"
+   },
+   "fr": {
+    "title": "De ma fenêtre",
+    "text": "Que voyez-vous quand vous regardez dehors ?"
+   },
+   "es": {
+    "title": "Desde mi ventana",
+    "text": "¿Qué ves cuando miras afuera?"
+   },
+   "pt-br": {
+    "title": "Da minha janela",
+    "text": "O que você vê quando olha para fora?"
+   },
+   "it": {
+    "title": "Dalla mia finestra",
+    "text": "Che cosa vedi quando guardi fuori?"
+   },
+   "pl": {
+    "title": "Z mojego okna",
+    "text": "Co widzisz, gdy patrzysz na zewnątrz?"
+   },
+   "ms": {
+    "title": "Dari tingkap saya",
+    "text": "Apa yang anda nampak apabila memandang ke luar?"
+   },
+   "ja": {
+    "title": "窓からの眺め",
+    "text": "外を見ると、何が見える？"
+   },
+   "ko": {
+    "title": "내 창밖",
+    "text": "밖을 내다보면 무엇이 보이나요?"
+   },
+   "zh-hant": {
+    "title": "我的窗外",
+    "text": "往外看，你看見什麼？"
+   },
+   "th": {
+    "title": "จากหน้าต่างของฉัน",
+    "text": "มองออกไปข้างนอกแล้วคุณเห็นอะไร"
+   }
+  }
+ },
+ {
+  "tag": "favoritesong",
+  "words": {
+   "en": {
+    "title": "Favourite song",
+    "text": "Put a song you keep playing on paper."
+   },
+   "id": {
+    "title": "Lagu favorit",
+    "text": "Tuangkan lagu yang terus kamu putar ke atas kertas."
+   },
+   "de": {
+    "title": "Lieblingslied",
+    "text": "Bring ein Lied aufs Papier, das du immer wieder hörst."
+   },
+   "fr": {
+    "title": "Chanson préférée",
+    "text": "Mettez sur papier une chanson que vous écoutez en boucle."
+   },
+   "es": {
+    "title": "Canción favorita",
+    "text": "Lleva al papel una canción que no dejas de escuchar."
+   },
+   "pt-br": {
+    "title": "Música favorita",
+    "text": "Ponha no papel uma música que você não para de ouvir."
+   },
+   "it": {
+    "title": "Canzone preferita",
+    "text": "Metti su carta una canzone che ascolti di continuo."
+   },
+   "pl": {
+    "title": "Ulubiona piosenka",
+    "text": "Przenieś na papier piosenkę, której ciągle słuchasz."
+   },
+   "ms": {
+    "title": "Lagu kegemaran",
+    "text": "Tuangkan lagu yang sentiasa anda mainkan ke atas kertas."
+   },
+   "ja": {
+    "title": "お気に入りの曲",
+    "text": "何度も聴いている曲を紙の上に。"
+   },
+   "ko": {
+    "title": "좋아하는 노래",
+    "text": "계속 듣는 노래를 종이에 담아 보세요."
+   },
+   "zh-hant": {
+    "title": "最愛的歌",
+    "text": "把一首你一直重播的歌放到紙上。"
+   },
+   "th": {
+    "title": "เพลงโปรด",
+    "text": "นำเพลงที่คุณเปิดซ้ำ ๆ มาไว้บนกระดาษ"
+   }
+  }
+ },
+ {
+  "tag": "petpage",
+  "words": {
+   "en": {
+    "title": "A page for a pet",
+    "text": "Yours, a neighbour's, or one you dream of."
+   },
+   "id": {
+    "title": "Halaman untuk peliharaan",
+    "text": "Milikmu, milik tetangga, atau yang kamu impikan."
+   },
+   "de": {
+    "title": "Eine Seite fürs Haustier",
+    "text": "Deins, das der Nachbarn oder eins, von dem du träumst."
+   },
+   "fr": {
+    "title": "Une page pour un animal",
+    "text": "Le vôtre, celui des voisins, ou celui dont vous rêvez."
+   },
+   "es": {
+    "title": "Una página para una mascota",
+    "text": "La tuya, la de un vecino o la que sueñas tener."
+   },
+   "pt-br": {
+    "title": "Uma página para um bichinho",
+    "text": "O seu, o do vizinho ou aquele com que você sonha."
+   },
+   "it": {
+    "title": "Una pagina per un animale",
+    "text": "Il tuo, quello dei vicini o quello che sogni."
+   },
+   "pl": {
+    "title": "Strona dla zwierzaka",
+    "text": "Twojego, sąsiadów albo wymarzonego."
+   },
+   "ms": {
+    "title": "Halaman untuk haiwan kesayangan",
+    "text": "Milik anda, milik jiran, atau yang anda impikan."
+   },
+   "ja": {
+    "title": "ペットのページ",
+    "text": "うちの子、ご近所の子、夢に見る子でも。"
+   },
+   "ko": {
+    "title": "반려동물 페이지",
+    "text": "우리 집, 이웃집, 꿈꾸는 아이라도 좋아요."
+   },
+   "zh-hant": {
+    "title": "給寵物的一頁",
+    "text": "你的、鄰居的，或夢想中的都可以。"
+   },
+   "th": {
+    "title": "หน้าสำหรับสัตว์เลี้ยง",
+    "text": "ของคุณ ของเพื่อนบ้าน หรือตัวที่คุณฝันถึง"
+   }
+  }
+ },
+ {
+  "tag": "tinythings",
+  "words": {
+   "en": {
+    "title": "Tiny things",
+    "text": "Fill a page with the smallest things you find."
+   },
+   "id": {
+    "title": "Benda mungil",
+    "text": "Penuhi satu halaman dengan benda terkecil yang kamu temukan."
+   },
+   "de": {
+    "title": "Winzige Dinge",
+    "text": "Fülle eine Seite mit den kleinsten Dingen, die du findest."
+   },
+   "fr": {
+    "title": "Toutes petites choses",
+    "text": "Remplissez une page des plus petites choses que vous trouvez."
+   },
+   "es": {
+    "title": "Cosas diminutas",
+    "text": "Llena una página con las cosas más pequeñas que encuentres."
+   },
+   "pt-br": {
+    "title": "Coisinhas",
+    "text": "Encha uma página com as menores coisas que encontrar."
+   },
+   "it": {
+    "title": "Cose minuscole",
+    "text": "Riempi una pagina con le cose più piccole che trovi."
+   },
+   "pl": {
+    "title": "Drobiazgi",
+    "text": "Zapełnij stronę najmniejszymi rzeczami, jakie znajdziesz."
+   },
+   "ms": {
+    "title": "Benda kecil",
+    "text": "Penuhkan satu halaman dengan benda terkecil yang anda jumpa."
+   },
+   "ja": {
+    "title": "小さなもの",
+    "text": "見つけたいちばん小さなものでページをいっぱいに。"
+   },
+   "ko": {
+    "title": "아주 작은 것들",
+    "text": "찾은 것 중 가장 작은 것들로 한 페이지를 채워요."
+   },
+   "zh-hant": {
+    "title": "小小的東西",
+    "text": "用你找到最小的東西填滿一頁。"
+   },
+   "th": {
+    "title": "ของชิ้นจิ๋ว",
+    "text": "เติมหนึ่งหน้าด้วยของเล็กที่สุดที่คุณหาเจอ"
+   }
+  }
+ },
+ {
+  "tag": "oldtickets",
+  "words": {
+   "en": {
+    "title": "Old tickets",
+    "text": "Tickets, receipts and labels tell a story too."
+   },
+   "id": {
+    "title": "Tiket lama",
+    "text": "Tiket, struk, dan label juga punya cerita."
+   },
+   "de": {
+    "title": "Alte Tickets",
+    "text": "Auch Tickets, Kassenzettel und Etiketten erzählen etwas."
+   },
+   "fr": {
+    "title": "Vieux tickets",
+    "text": "Tickets, reçus et étiquettes racontent aussi une histoire."
+   },
+   "es": {
+    "title": "Entradas viejas",
+    "text": "Entradas, recibos y etiquetas también cuentan una historia."
+   },
+   "pt-br": {
+    "title": "Ingressos antigos",
+    "text": "Ingressos, recibos e etiquetas também contam uma história."
+   },
+   "it": {
+    "title": "Vecchi biglietti",
+    "text": "Anche biglietti, scontrini ed etichette raccontano qualcosa."
+   },
+   "pl": {
+    "title": "Stare bilety",
+    "text": "Bilety, paragony i etykiety też coś opowiadają."
+   },
+   "ms": {
+    "title": "Tiket lama",
+    "text": "Tiket, resit dan label pun ada ceritanya."
+   },
+   "ja": {
+    "title": "古いチケット",
+    "text": "チケットもレシートもラベルも、物語をもっている。"
+   },
+   "ko": {
+    "title": "오래된 티켓",
+    "text": "티켓과 영수증, 라벨에도 이야기가 있어요."
+   },
+   "zh-hant": {
+    "title": "舊票根",
+    "text": "票根、收據和標籤也會說故事。"
+   },
+   "th": {
+    "title": "ตั๋วเก่า",
+    "text": "ตั๋ว ใบเสร็จ และฉลากก็มีเรื่องเล่า"
+   }
+  }
+ },
+ {
+  "tag": "mydesk",
+  "words": {
+   "en": {
+    "title": "My desk",
+    "text": "Show the place where you make your pages."
+   },
+   "id": {
+    "title": "Mejaku",
+    "text": "Tunjukkan tempat kamu membuat halaman."
+   },
+   "de": {
+    "title": "Mein Schreibtisch",
+    "text": "Zeig den Ort, an dem deine Seiten entstehen."
+   },
+   "fr": {
+    "title": "Mon bureau",
+    "text": "Montrez l’endroit où naissent vos pages."
+   },
+   "es": {
+    "title": "Mi escritorio",
+    "text": "Enseña el lugar donde haces tus páginas."
+   },
+   "pt-br": {
+    "title": "Minha mesa",
+    "text": "Mostre o lugar onde você faz suas páginas."
+   },
+   "it": {
+    "title": "La mia scrivania",
+    "text": "Mostra il posto dove nascono le tue pagine."
+   },
+   "pl": {
+    "title": "Moje biurko",
+    "text": "Pokaż miejsce, w którym powstają twoje strony."
+   },
+   "ms": {
+    "title": "Meja saya",
+    "text": "Tunjukkan tempat anda membuat halaman."
+   },
+   "ja": {
+    "title": "わたしの机",
+    "text": "ページを作っている場所を見せて。"
+   },
+   "ko": {
+    "title": "내 책상",
+    "text": "페이지를 만드는 자리를 보여 주세요."
+   },
+   "zh-hant": {
+    "title": "我的書桌",
+    "text": "讓大家看看你做手帳的地方。"
+   },
+   "th": {
+    "title": "โต๊ะของฉัน",
+    "text": "ให้เราดูที่ที่คุณทำสมุดบันทึก"
+   }
+  }
+ },
+ {
+  "tag": "breakfast",
+  "words": {
+   "en": {
+    "title": "Breakfast",
+    "text": "What was on your plate this morning?"
+   },
+   "id": {
+    "title": "Sarapan",
+    "text": "Apa isi piringmu pagi ini?"
+   },
+   "de": {
+    "title": "Frühstück",
+    "text": "Was lag heute Morgen auf deinem Teller?"
+   },
+   "fr": {
+    "title": "Petit-déjeuner",
+    "text": "Qu’y avait-il dans votre assiette ce matin ?"
+   },
+   "es": {
+    "title": "Desayuno",
+    "text": "¿Qué había en tu plato esta mañana?"
+   },
+   "pt-br": {
+    "title": "Café da manhã",
+    "text": "O que tinha no seu prato hoje cedo?"
+   },
+   "it": {
+    "title": "Colazione",
+    "text": "Che cosa c’era nel tuo piatto stamattina?"
+   },
+   "pl": {
+    "title": "Śniadanie",
+    "text": "Co było dziś rano na twoim talerzu?"
+   },
+   "ms": {
+    "title": "Sarapan",
+    "text": "Apa yang ada di pinggan anda pagi ini?"
+   },
+   "ja": {
+    "title": "朝ごはん",
+    "text": "今朝のお皿には何がのっていた？"
+   },
+   "ko": {
+    "title": "아침 식사",
+    "text": "오늘 아침 접시에는 무엇이 있었나요?"
+   },
+   "zh-hant": {
+    "title": "早餐",
+    "text": "今天早上你的盤子裡有什麼？"
+   },
+   "th": {
+    "title": "อาหารเช้า",
+    "text": "เช้านี้มีอะไรอยู่ในจานของคุณ"
+   }
+  }
+ },
+ {
+  "tag": "nightsky",
+  "words": {
+   "en": {
+    "title": "Night sky",
+    "text": "Moon, stars and everything that's awake at night."
+   },
+   "id": {
+    "title": "Langit malam",
+    "text": "Bulan, bintang, dan semua yang terjaga di malam hari."
+   },
+   "de": {
+    "title": "Nachthimmel",
+    "text": "Mond, Sterne und alles, was nachts wach ist."
+   },
+   "fr": {
+    "title": "Ciel de nuit",
+    "text": "La lune, les étoiles et tout ce qui veille la nuit."
+   },
+   "es": {
+    "title": "Cielo nocturno",
+    "text": "La luna, las estrellas y todo lo que está despierto de noche."
+   },
+   "pt-br": {
+    "title": "Céu noturno",
+    "text": "A lua, as estrelas e tudo que fica acordado à noite."
+   },
+   "it": {
+    "title": "Cielo notturno",
+    "text": "La luna, le stelle e tutto ciò che di notte è sveglio."
+   },
+   "pl": {
+    "title": "Nocne niebo",
+    "text": "Księżyc, gwiazdy i wszystko, co nie śpi w nocy."
+   },
+   "ms": {
+    "title": "Langit malam",
+    "text": "Bulan, bintang dan semua yang berjaga pada waktu malam."
+   },
+   "ja": {
+    "title": "夜空",
+    "text": "月と星と、夜に起きているものたち。"
+   },
+   "ko": {
+    "title": "밤하늘",
+    "text": "달과 별, 밤에 깨어 있는 모든 것."
+   },
+   "zh-hant": {
+    "title": "夜空",
+    "text": "月亮、星星，和所有夜裡醒著的。"
+   },
+   "th": {
+    "title": "ท้องฟ้ายามค่ำคืน",
+    "text": "ดวงจันทร์ ดวงดาว และทุกสิ่งที่ตื่นอยู่ตอนกลางคืน"
+   }
+  }
+ },
+ {
+  "tag": "bluepage",
+  "words": {
+   "en": {
+    "title": "Blue page",
+    "text": "From light to dark, all in blue."
+   },
+   "id": {
+    "title": "Halaman biru",
+    "text": "Dari muda sampai tua, semuanya biru."
+   },
+   "de": {
+    "title": "Blaue Seite",
+    "text": "Von hell bis dunkel, alles in Blau."
+   },
+   "fr": {
+    "title": "Page bleue",
+    "text": "Du clair au foncé, tout en bleu."
+   },
+   "es": {
+    "title": "Página azul",
+    "text": "De claro a oscuro, todo en azul."
+   },
+   "pt-br": {
+    "title": "Página azul",
+    "text": "Do claro ao escuro, tudo em azul."
+   },
+   "it": {
+    "title": "Pagina blu",
+    "text": "Dal chiaro allo scuro, tutto in blu."
+   },
+   "pl": {
+    "title": "Niebieska strona",
+    "text": "Od jasnego do ciemnego, wszystko na niebiesko."
+   },
+   "ms": {
+    "title": "Halaman biru",
+    "text": "Daripada cerah hingga gelap, semuanya biru."
+   },
+   "ja": {
+    "title": "青いページ",
+    "text": "淡い青から深い青まで、ぜんぶ青で。"
+   },
+   "ko": {
+    "title": "파란 페이지",
+    "text": "연한 색부터 진한 색까지 모두 파랑으로."
+   },
+   "zh-hant": {
+    "title": "藍色的一頁",
+    "text": "從淺到深，全都是藍色。"
+   },
+   "th": {
+    "title": "หน้าสีน้ำเงิน",
+    "text": "จากอ่อนถึงเข้ม ทุกอย่างเป็นสีน้ำเงิน"
+   }
+  }
+ },
+ {
+  "tag": "threelines",
+  "words": {
+   "en": {
+    "title": "Three lines",
+    "text": "Tell your day in three lines, no more."
+   },
+   "id": {
+    "title": "Tiga baris",
+    "text": "Ceritakan harimu dalam tiga baris saja."
+   },
+   "de": {
+    "title": "Drei Zeilen",
+    "text": "Erzähl deinen Tag in drei Zeilen, nicht mehr."
+   },
+   "fr": {
+    "title": "Trois lignes",
+    "text": "Racontez votre journée en trois lignes, pas plus."
+   },
+   "es": {
+    "title": "Tres líneas",
+    "text": "Cuenta tu día en tres líneas, no más."
+   },
+   "pt-br": {
+    "title": "Três linhas",
+    "text": "Conte seu dia em três linhas, não mais."
+   },
+   "it": {
+    "title": "Tre righe",
+    "text": "Racconta la tua giornata in tre righe, non di più."
+   },
+   "pl": {
+    "title": "Trzy linijki",
+    "text": "Opowiedz swój dzień w trzech linijkach, nie więcej."
+   },
+   "ms": {
+    "title": "Tiga baris",
+    "text": "Ceritakan hari anda dalam tiga baris sahaja."
+   },
+   "ja": {
+    "title": "三行",
+    "text": "今日のことを三行だけで。"
+   },
+   "ko": {
+    "title": "세 줄",
+    "text": "하루를 딱 세 줄로 이야기해요."
+   },
+   "zh-hant": {
+    "title": "三行字",
+    "text": "用三行字說完你的一天。"
+   },
+   "th": {
+    "title": "สามบรรทัด",
+    "text": "เล่าวันของคุณในสามบรรทัดเท่านั้น"
+   }
+  }
+ },
+ {
+  "tag": "streetfood",
+  "words": {
+   "en": {
+    "title": "Street food",
+    "text": "Something tasty you ate on the way."
+   },
+   "id": {
+    "title": "Jajanan",
+    "text": "Sesuatu yang enak yang kamu beli di jalan."
+   },
+   "de": {
+    "title": "Streetfood",
+    "text": "Etwas Leckeres, das du unterwegs gegessen hast."
+   },
+   "fr": {
+    "title": "Cuisine de rue",
+    "text": "Quelque chose de bon mangé en chemin."
+   },
+   "es": {
+    "title": "Comida callejera",
+    "text": "Algo rico que comiste por el camino."
+   },
+   "pt-br": {
+    "title": "Comida de rua",
+    "text": "Algo gostoso que você comeu no caminho."
+   },
+   "it": {
+    "title": "Cibo di strada",
+    "text": "Qualcosa di buono mangiato per strada."
+   },
+   "pl": {
+    "title": "Jedzenie z ulicy",
+    "text": "Coś pysznego zjedzonego po drodze."
+   },
+   "ms": {
+    "title": "Makanan jalanan",
+    "text": "Sesuatu yang sedap yang anda makan di jalan."
+   },
+   "ja": {
+    "title": "屋台の味",
+    "text": "道の途中で食べたおいしいもの。"
+   },
+   "ko": {
+    "title": "길거리 음식",
+    "text": "길에서 먹은 맛있는 것."
+   },
+   "zh-hant": {
+    "title": "街頭小吃",
+    "text": "路上吃到的美味。"
+   },
+   "th": {
+    "title": "อาหารริมทาง",
+    "text": "ของอร่อยที่คุณกินระหว่างทาง"
+   }
+  }
+ },
+ {
+  "tag": "houseplants",
+  "words": {
+   "en": {
+    "title": "House plants",
+    "text": "The green ones that live with you."
+   },
+   "id": {
+    "title": "Tanaman di rumah",
+    "text": "Si hijau yang tinggal bersamamu."
+   },
+   "de": {
+    "title": "Zimmerpflanzen",
+    "text": "Die Grünen, die bei dir wohnen."
+   },
+   "fr": {
+    "title": "Plantes d’intérieur",
+    "text": "Celles, bien vertes, qui vivent avec vous."
+   },
+   "es": {
+    "title": "Plantas de casa",
+    "text": "Las verdes que viven contigo."
+   },
+   "pt-br": {
+    "title": "Plantas de casa",
+    "text": "As verdinhas que moram com você."
+   },
+   "it": {
+    "title": "Piante di casa",
+    "text": "Quelle verdi che vivono con te."
+   },
+   "pl": {
+    "title": "Rośliny w domu",
+    "text": "Te zielone, które z tobą mieszkają."
+   },
+   "ms": {
+    "title": "Pokok di rumah",
+    "text": "Si hijau yang tinggal bersama anda."
+   },
+   "ja": {
+    "title": "部屋の植物",
+    "text": "いっしょに暮らしている緑たち。"
+   },
+   "ko": {
+    "title": "집 안의 식물",
+    "text": "함께 사는 초록이들."
+   },
+   "zh-hant": {
+    "title": "室內植物",
+    "text": "和你住在一起的綠色朋友。"
+   },
+   "th": {
+    "title": "ต้นไม้ในบ้าน",
+    "text": "เจ้าต้นเขียว ๆ ที่อยู่กับคุณ"
+   }
+  }
+ },
+ {
+  "tag": "handwriting",
+  "words": {
+   "en": {
+    "title": "My handwriting",
+    "text": "Let your letters be the decoration."
+   },
+   "id": {
+    "title": "Tulisan tanganku",
+    "text": "Biarkan hurufmu yang jadi hiasan."
+   },
+   "de": {
+    "title": "Meine Handschrift",
+    "text": "Lass deine Buchstaben die Verzierung sein."
+   },
+   "fr": {
+    "title": "Mon écriture",
+    "text": "Laissez vos lettres faire la décoration."
+   },
+   "es": {
+    "title": "Mi letra",
+    "text": "Deja que tus letras sean la decoración."
+   },
+   "pt-br": {
+    "title": "Minha letra",
+    "text": "Deixe suas letras serem a decoração."
+   },
+   "it": {
+    "title": "La mia calligrafia",
+    "text": "Lascia che siano le tue lettere a decorare."
+   },
+   "pl": {
+    "title": "Moje pismo",
+    "text": "Niech ozdobą będą twoje litery."
+   },
+   "ms": {
+    "title": "Tulisan tangan saya",
+    "text": "Biar huruf anda menjadi hiasan."
+   },
+   "ja": {
+    "title": "わたしの字",
+    "text": "文字そのものを飾りにしよう。"
+   },
+   "ko": {
+    "title": "내 손글씨",
+    "text": "글씨가 장식이 되게 해 보세요."
+   },
+   "zh-hant": {
+    "title": "我的字跡",
+    "text": "讓你的字成為裝飾。"
+   },
+   "th": {
+    "title": "ลายมือของฉัน",
+    "text": "ให้ตัวอักษรของคุณเป็นของตกแต่ง"
+   }
+  }
+ },
+ {
+  "tag": "smallwins",
+  "words": {
+   "en": {
+    "title": "Small wins",
+    "text": "What went well this week, however small?"
+   },
+   "id": {
+    "title": "Kemenangan kecil",
+    "text": "Apa yang berjalan baik minggu ini, sekecil apa pun?"
+   },
+   "de": {
+    "title": "Kleine Erfolge",
+    "text": "Was lief diese Woche gut, und sei es noch so klein?"
+   },
+   "fr": {
+    "title": "Petites victoires",
+    "text": "Qu’est-ce qui a bien marché cette semaine, même tout petit ?"
+   },
+   "es": {
+    "title": "Pequeños logros",
+    "text": "¿Qué salió bien esta semana, por pequeño que sea?"
+   },
+   "pt-br": {
+    "title": "Pequenas vitórias",
+    "text": "O que deu certo esta semana, por menor que seja?"
+   },
+   "it": {
+    "title": "Piccoli successi",
+    "text": "Che cosa è andato bene questa settimana, anche se piccolo?"
+   },
+   "pl": {
+    "title": "Małe sukcesy",
+    "text": "Co się udało w tym tygodniu, choćby drobnego?"
+   },
+   "ms": {
+    "title": "Kejayaan kecil",
+    "text": "Apa yang berjalan lancar minggu ini, sekecil mana pun?"
+   },
+   "ja": {
+    "title": "小さなできた",
+    "text": "今週うまくいったこと、どんなに小さくても。"
+   },
+   "ko": {
+    "title": "작은 성공",
+    "text": "이번 주에 잘된 일, 아무리 작아도 좋아요."
+   },
+   "zh-hant": {
+    "title": "小小的勝利",
+    "text": "這週有什麼順利的事？再小也算。"
+   },
+   "th": {
+    "title": "ความสำเร็จเล็ก ๆ",
+    "text": "สัปดาห์นี้อะไรผ่านไปด้วยดี เล็กแค่ไหนก็ได้"
+   }
+  }
+ },
+ {
+  "tag": "dreamtrip",
+  "words": {
+   "en": {
+    "title": "Dream trip",
+    "text": "Plan a trip you would love to make one day."
+   },
+   "id": {
+    "title": "Perjalanan impian",
+    "text": "Rencanakan perjalanan yang ingin kamu lakukan suatu hari."
+   },
+   "de": {
+    "title": "Traumreise",
+    "text": "Plane eine Reise, die du irgendwann machen möchtest."
+   },
+   "fr": {
+    "title": "Voyage de rêve",
+    "text": "Préparez un voyage que vous aimeriez faire un jour."
+   },
+   "es": {
+    "title": "Viaje soñado",
+    "text": "Planea un viaje que te encantaría hacer algún día."
+   },
+   "pt-br": {
+    "title": "Viagem dos sonhos",
+    "text": "Planeje uma viagem que você adoraria fazer um dia."
+   },
+   "it": {
+    "title": "Viaggio da sogno",
+    "text": "Progetta un viaggio che un giorno vorresti fare."
+   },
+   "pl": {
+    "title": "Podróż marzeń",
+    "text": "Zaplanuj podróż, którą chcesz kiedyś odbyć."
+   },
+   "ms": {
+    "title": "Percutian impian",
+    "text": "Rancang perjalanan yang anda ingin buat suatu hari nanti."
+   },
+   "ja": {
+    "title": "夢の旅",
+    "text": "いつか行きたい旅を計画しよう。"
+   },
+   "ko": {
+    "title": "꿈의 여행",
+    "text": "언젠가 가고 싶은 여행을 계획해요."
+   },
+   "zh-hant": {
+    "title": "夢想之旅",
+    "text": "計畫一趟你有天想去的旅行。"
+   },
+   "th": {
+    "title": "ทริปในฝัน",
+    "text": "วางแผนการเดินทางที่คุณอยากไปสักวัน"
+   }
+  }
+ },
+ {
+  "tag": "bookquote",
+  "words": {
+   "en": {
+    "title": "A line from a book",
+    "text": "Write down words that stayed with you."
+   },
+   "id": {
+    "title": "Sebaris dari buku",
+    "text": "Tulis kata-kata yang terus kamu ingat."
+   },
+   "de": {
+    "title": "Ein Satz aus einem Buch",
+    "text": "Schreib Worte auf, die dir geblieben sind."
+   },
+   "fr": {
+    "title": "Une phrase d’un livre",
+    "text": "Notez des mots qui vous sont restés."
+   },
+   "es": {
+    "title": "Una frase de un libro",
+    "text": "Escribe palabras que se quedaron contigo."
+   },
+   "pt-br": {
+    "title": "Uma frase de um livro",
+    "text": "Escreva palavras que ficaram com você."
+   },
+   "it": {
+    "title": "Una frase da un libro",
+    "text": "Scrivi parole che ti sono rimaste."
+   },
+   "pl": {
+    "title": "Zdanie z książki",
+    "text": "Zapisz słowa, które zostały z tobą."
+   },
+   "ms": {
+    "title": "Sebaris daripada buku",
+    "text": "Tulis kata-kata yang kekal dalam ingatan anda."
+   },
+   "ja": {
+    "title": "本の一行",
+    "text": "心に残った言葉を書きとめよう。"
+   },
+   "ko": {
+    "title": "책 속 한 줄",
+    "text": "마음에 남은 말을 적어 보세요."
+   },
+   "zh-hant": {
+    "title": "書中的一句",
+    "text": "寫下一直留在你心裡的話。"
+   },
+   "th": {
+    "title": "หนึ่งประโยคจากหนังสือ",
+    "text": "จดถ้อยคำที่ยังอยู่ในใจคุณ"
+   }
+  }
+ },
+ {
+  "tag": "bakery",
+  "words": {
+   "en": {
+    "title": "At the bakery",
+    "text": "Bread, cake and crumbs on a page."
+   },
+   "id": {
+    "title": "Di toko roti",
+    "text": "Roti, kue, dan remah-remah di satu halaman."
+   },
+   "de": {
+    "title": "In der Bäckerei",
+    "text": "Brot, Kuchen und Krümel auf einer Seite."
+   },
+   "fr": {
+    "title": "À la boulangerie",
+    "text": "Du pain, des gâteaux et des miettes sur une page."
+   },
+   "es": {
+    "title": "En la panadería",
+    "text": "Pan, pasteles y migas en una página."
+   },
+   "pt-br": {
+    "title": "Na padaria",
+    "text": "Pão, bolo e migalhas em uma página."
+   },
+   "it": {
+    "title": "Dal panettiere",
+    "text": "Pane, torte e briciole su una pagina."
+   },
+   "pl": {
+    "title": "W piekarni",
+    "text": "Chleb, ciasto i okruszki na jednej stronie."
+   },
+   "ms": {
+    "title": "Di kedai roti",
+    "text": "Roti, kek dan serbuk roti pada satu halaman."
+   },
+   "ja": {
+    "title": "パン屋さん",
+    "text": "パンとケーキとパンくずのページ。"
+   },
+   "ko": {
+    "title": "빵집에서",
+    "text": "빵과 케이크와 부스러기가 있는 페이지."
+   },
+   "zh-hant": {
+    "title": "在麵包店",
+    "text": "麵包、蛋糕和碎屑都在一頁上。"
+   },
+   "th": {
+    "title": "ที่ร้านขนมปัง",
+    "text": "ขนมปัง เค้ก และเศษขนมบนหนึ่งหน้า"
+   }
+  }
+ },
+ {
+  "tag": "circles",
+  "words": {
+   "en": {
+    "title": "Circles",
+    "text": "Round things only: dots, coins, plates, moons."
+   },
+   "id": {
+    "title": "Lingkaran",
+    "text": "Hanya yang bundar: titik, koin, piring, bulan."
+   },
+   "de": {
+    "title": "Kreise",
+    "text": "Nur Rundes: Punkte, Münzen, Teller, Monde."
+   },
+   "fr": {
+    "title": "Cercles",
+    "text": "Rien que du rond : points, pièces, assiettes, lunes."
+   },
+   "es": {
+    "title": "Círculos",
+    "text": "Solo cosas redondas: puntos, monedas, platos, lunas."
+   },
+   "pt-br": {
+    "title": "Círculos",
+    "text": "Só coisas redondas: pontos, moedas, pratos, luas."
+   },
+   "it": {
+    "title": "Cerchi",
+    "text": "Solo cose rotonde: punti, monete, piatti, lune."
+   },
+   "pl": {
+    "title": "Kółka",
+    "text": "Tylko okrągłe rzeczy: kropki, monety, talerze, księżyce."
+   },
+   "ms": {
+    "title": "Bulatan",
+    "text": "Yang bulat sahaja: titik, syiling, pinggan, bulan."
+   },
+   "ja": {
+    "title": "まる",
+    "text": "まるいものだけ。点、コイン、お皿、月。"
+   },
+   "ko": {
+    "title": "동그라미",
+    "text": "둥근 것만. 점, 동전, 접시, 달."
+   },
+   "zh-hant": {
+    "title": "圓圈",
+    "text": "只要圓的東西：圓點、硬幣、盤子、月亮。"
+   },
+   "th": {
+    "title": "วงกลม",
+    "text": "เฉพาะของกลม ๆ จุด เหรียญ จาน ดวงจันทร์"
+   }
+  }
+ },
+ {
+  "tag": "clouds",
+  "words": {
+   "en": {
+    "title": "Clouds",
+    "text": "Look up. What do the clouds look like?"
+   },
+   "id": {
+    "title": "Awan",
+    "text": "Lihat ke atas. Awannya mirip apa?"
+   },
+   "de": {
+    "title": "Wolken",
+    "text": "Schau nach oben. Wonach sehen die Wolken aus?"
+   },
+   "fr": {
+    "title": "Nuages",
+    "text": "Levez les yeux. À quoi ressemblent les nuages ?"
+   },
+   "es": {
+    "title": "Nubes",
+    "text": "Mira hacia arriba. ¿A qué se parecen las nubes?"
+   },
+   "pt-br": {
+    "title": "Nuvens",
+    "text": "Olhe para cima. Com o que as nuvens se parecem?"
+   },
+   "it": {
+    "title": "Nuvole",
+    "text": "Guarda in su. A che cosa somigliano le nuvole?"
+   },
+   "pl": {
+    "title": "Chmury",
+    "text": "Spójrz w górę. Co przypominają chmury?"
+   },
+   "ms": {
+    "title": "Awan",
+    "text": "Pandang ke atas. Awan itu serupa apa?"
+   },
+   "ja": {
+    "title": "雲",
+    "text": "見上げてみて。雲は何に見える？"
+   },
+   "ko": {
+    "title": "구름",
+    "text": "위를 보세요. 구름이 무엇처럼 보이나요?"
+   },
+   "zh-hant": {
+    "title": "雲",
+    "text": "抬頭看。雲像什麼？"
+   },
+   "th": {
+    "title": "ก้อนเมฆ",
+    "text": "มองขึ้นไป ก้อนเมฆดูเหมือนอะไร"
+   }
+  }
+ },
+ {
+  "tag": "myrecipe",
+  "words": {
+   "en": {
+    "title": "My recipe",
+    "text": "A dish you can make without looking."
+   },
+   "id": {
+    "title": "Resepku",
+    "text": "Masakan yang bisa kamu buat tanpa melihat resep."
+   },
+   "de": {
+    "title": "Mein Rezept",
+    "text": "Ein Gericht, das du auswendig kannst."
+   },
+   "fr": {
+    "title": "Ma recette",
+    "text": "Un plat que vous savez faire les yeux fermés."
+   },
+   "es": {
+    "title": "Mi receta",
+    "text": "Un plato que sabes hacer sin mirar."
+   },
+   "pt-br": {
+    "title": "Minha receita",
+    "text": "Um prato que você sabe fazer de cor."
+   },
+   "it": {
+    "title": "La mia ricetta",
+    "text": "Un piatto che sai fare a memoria."
+   },
+   "pl": {
+    "title": "Mój przepis",
+    "text": "Danie, które robisz z pamięci."
+   },
+   "ms": {
+    "title": "Resipi saya",
+    "text": "Hidangan yang anda boleh masak tanpa melihat resipi."
+   },
+   "ja": {
+    "title": "わたしのレシピ",
+    "text": "見なくても作れる一品。"
+   },
+   "ko": {
+    "title": "나의 레시피",
+    "text": "안 보고도 만들 수 있는 요리."
+   },
+   "zh-hant": {
+    "title": "我的食譜",
+    "text": "一道你不用看就會做的菜。"
+   },
+   "th": {
+    "title": "สูตรของฉัน",
+    "text": "อาหารที่คุณทำได้โดยไม่ต้องดูสูตร"
+   }
+  }
+ },
+ {
+  "tag": "dearfriend",
+  "words": {
+   "en": {
+    "title": "Dear friend",
+    "text": "Write a letter to someone you miss."
+   },
+   "id": {
+    "title": "Untuk teman",
+    "text": "Tulis surat untuk seseorang yang kamu rindukan."
+   },
+   "de": {
+    "title": "Ein Brief",
+    "text": "Schreib jemandem, den du vermisst, einen Brief."
+   },
+   "fr": {
+    "title": "Une lettre à un proche",
+    "text": "Écrivez à quelqu’un qui vous manque."
+   },
+   "es": {
+    "title": "Para alguien querido",
+    "text": "Escribe una carta a alguien a quien echas de menos."
+   },
+   "pt-br": {
+    "title": "Para alguém querido",
+    "text": "Escreva uma carta para alguém de quem você sente falta."
+   },
+   "it": {
+    "title": "A una persona cara",
+    "text": "Scrivi una lettera a qualcuno che ti manca."
+   },
+   "pl": {
+    "title": "Do bliskiej osoby",
+    "text": "Napisz list do kogoś, za kim tęsknisz."
+   },
+   "ms": {
+    "title": "Buat kawan",
+    "text": "Tulis surat kepada seseorang yang anda rindui."
+   },
+   "ja": {
+    "title": "友だちへ",
+    "text": "会いたい人に手紙を書こう。"
+   },
+   "ko": {
+    "title": "친구에게",
+    "text": "보고 싶은 사람에게 편지를 써요."
+   },
+   "zh-hant": {
+    "title": "給朋友",
+    "text": "寫封信給你想念的人。"
+   },
+   "th": {
+    "title": "ถึงเพื่อน",
+    "text": "เขียนจดหมายถึงคนที่คุณคิดถึง"
+   }
+  }
+ },
+ {
+  "tag": "scrapsonly",
+  "words": {
+   "en": {
+    "title": "Scraps only",
+    "text": "Use only what's left over from other pages."
+   },
+   "id": {
+    "title": "Hanya sisa",
+    "text": "Pakai hanya sisa dari halaman lain."
+   },
+   "de": {
+    "title": "Nur Reste",
+    "text": "Nimm nur, was von anderen Seiten übrig ist."
+   },
+   "fr": {
+    "title": "Rien que des chutes",
+    "text": "N’utilisez que les restes d’autres pages."
+   },
+   "es": {
+    "title": "Solo retazos",
+    "text": "Usa solo lo que sobró de otras páginas."
+   },
+   "pt-br": {
+    "title": "Só retalhos",
+    "text": "Use só o que sobrou de outras páginas."
+   },
+   "it": {
+    "title": "Solo ritagli",
+    "text": "Usa solo ciò che è avanzato da altre pagine."
+   },
+   "pl": {
+    "title": "Same skrawki",
+    "text": "Użyj tylko tego, co zostało z innych stron."
+   },
+   "ms": {
+    "title": "Sisa sahaja",
+    "text": "Guna hanya sisa daripada halaman lain."
+   },
+   "ja": {
+    "title": "あまりものだけ",
+    "text": "ほかのページのあまりだけを使って。"
+   },
+   "ko": {
+    "title": "자투리만",
+    "text": "다른 페이지에서 남은 것만 써요."
+   },
+   "zh-hant": {
+    "title": "只用剩料",
+    "text": "只用其他頁剩下的材料。"
+   },
+   "th": {
+    "title": "ใช้แต่เศษ",
+    "text": "ใช้แค่สิ่งที่เหลือจากหน้าอื่น"
+   }
+  }
+ },
+ {
+  "tag": "myshoes",
+  "words": {
+   "en": {
+    "title": "My shoes",
+    "text": "Where did they take you?"
+   },
+   "id": {
+    "title": "Sepatuku",
+    "text": "Ke mana saja sepatumu membawamu?"
+   },
+   "de": {
+    "title": "Meine Schuhe",
+    "text": "Wohin haben sie dich getragen?"
+   },
+   "fr": {
+    "title": "Mes chaussures",
+    "text": "Où sont-elles allées avec vous ?"
+   },
+   "es": {
+    "title": "Mis zapatos",
+    "text": "¿A dónde te han llevado?"
+   },
+   "pt-br": {
+    "title": "Meus sapatos",
+    "text": "Aonde eles levaram você?"
+   },
+   "it": {
+    "title": "Le mie scarpe",
+    "text": "Dove ti hanno portato?"
+   },
+   "pl": {
+    "title": "Moje buty",
+    "text": "Dokąd cię zaniosły?"
+   },
+   "ms": {
+    "title": "Kasut saya",
+    "text": "Ke mana kasut anda membawa anda?"
+   },
+   "ja": {
+    "title": "わたしの靴",
+    "text": "どこへ連れていってくれた？"
+   },
+   "ko": {
+    "title": "내 신발",
+    "text": "어디로 데려다주었나요?"
+   },
+   "zh-hant": {
+    "title": "我的鞋子",
+    "text": "它們帶你去過哪裡？"
+   },
+   "th": {
+    "title": "รองเท้าของฉัน",
+    "text": "มันพาคุณไปที่ไหนมาบ้าง"
+   }
+  }
+ },
+ {
+  "tag": "walkhome",
+  "words": {
+   "en": {
+    "title": "The way home",
+    "text": "Draw the road you take every day."
+   },
+   "id": {
+    "title": "Jalan pulang",
+    "text": "Gambar jalan yang kamu lewati setiap hari."
+   },
+   "de": {
+    "title": "Der Weg nach Hause",
+    "text": "Zeichne den Weg, den du jeden Tag gehst."
+   },
+   "fr": {
+    "title": "Le chemin du retour",
+    "text": "Dessinez le chemin que vous prenez chaque jour."
+   },
+   "es": {
+    "title": "El camino a casa",
+    "text": "Dibuja el camino que haces cada día."
+   },
+   "pt-br": {
+    "title": "O caminho de casa",
+    "text": "Desenhe o caminho que você faz todo dia."
+   },
+   "it": {
+    "title": "La strada di casa",
+    "text": "Disegna la strada che fai ogni giorno."
+   },
+   "pl": {
+    "title": "Droga do domu",
+    "text": "Narysuj drogę, którą pokonujesz codziennie."
+   },
+   "ms": {
+    "title": "Jalan pulang",
+    "text": "Lukis jalan yang anda lalui setiap hari."
+   },
+   "ja": {
+    "title": "帰り道",
+    "text": "毎日通る道を描こう。"
+   },
+   "ko": {
+    "title": "집으로 가는 길",
+    "text": "매일 지나는 길을 그려요."
+   },
+   "zh-hant": {
+    "title": "回家的路",
+    "text": "畫下你每天走的路。"
+   },
+   "th": {
+    "title": "ทางกลับบ้าน",
+    "text": "วาดเส้นทางที่คุณเดินทุกวัน"
+   }
+  }
+ },
+ {
+  "tag": "teatime",
+  "words": {
+   "en": {
+    "title": "Tea time",
+    "text": "A quiet page with something warm."
+   },
+   "id": {
+    "title": "Waktu minum teh",
+    "text": "Halaman tenang dengan sesuatu yang hangat."
+   },
+   "de": {
+    "title": "Teezeit",
+    "text": "Eine ruhige Seite mit etwas Warmem."
+   },
+   "fr": {
+    "title": "L’heure du thé",
+    "text": "Une page calme avec quelque chose de chaud."
+   },
+   "es": {
+    "title": "La hora del té",
+    "text": "Una página tranquila con algo calentito."
+   },
+   "pt-br": {
+    "title": "Hora do chá",
+    "text": "Uma página tranquila com algo quentinho."
+   },
+   "it": {
+    "title": "L’ora del tè",
+    "text": "Una pagina tranquilla con qualcosa di caldo."
+   },
+   "pl": {
+    "title": "Pora na herbatę",
+    "text": "Spokojna strona z czymś ciepłym."
+   },
+   "ms": {
+    "title": "Masa minum teh",
+    "text": "Halaman yang tenang dengan sesuatu yang hangat."
+   },
+   "ja": {
+    "title": "お茶の時間",
+    "text": "あたたかいものと、静かなページ。"
+   },
+   "ko": {
+    "title": "차 마시는 시간",
+    "text": "따뜻한 것과 함께하는 조용한 페이지."
+   },
+   "zh-hant": {
+    "title": "喝茶時間",
+    "text": "安靜的一頁，配上溫暖的東西。"
+   },
+   "th": {
+    "title": "เวลาดื่มชา",
+    "text": "หน้าเงียบ ๆ กับอะไรอุ่น ๆ"
+   }
+  }
+ },
+ {
+  "tag": "oldtoy",
+  "words": {
+   "en": {
+    "title": "An old toy",
+    "text": "Something you played with as a child."
+   },
+   "id": {
+    "title": "Mainan lama",
+    "text": "Sesuatu yang kamu mainkan waktu kecil."
+   },
+   "de": {
+    "title": "Ein altes Spielzeug",
+    "text": "Etwas, womit du als Kind gespielt hast."
+   },
+   "fr": {
+    "title": "Un vieux jouet",
+    "text": "Quelque chose avec quoi vous jouiez enfant."
+   },
+   "es": {
+    "title": "Un juguete viejo",
+    "text": "Algo con lo que jugabas en tu infancia."
+   },
+   "pt-br": {
+    "title": "Um brinquedo antigo",
+    "text": "Algo com que você brincava na infância."
+   },
+   "it": {
+    "title": "Un vecchio giocattolo",
+    "text": "Qualcosa con cui giocavi nell’infanzia."
+   },
+   "pl": {
+    "title": "Stara zabawka",
+    "text": "Coś, czym bawisz się we wspomnieniach z dzieciństwa."
+   },
+   "ms": {
+    "title": "Mainan lama",
+    "text": "Sesuatu yang anda main semasa kecil."
+   },
+   "ja": {
+    "title": "昔のおもちゃ",
+    "text": "子どものころに遊んだもの。"
+   },
+   "ko": {
+    "title": "옛 장난감",
+    "text": "어릴 때 가지고 놀던 것."
+   },
+   "zh-hant": {
+    "title": "舊玩具",
+    "text": "你小時候玩過的東西。"
+   },
+   "th": {
+    "title": "ของเล่นเก่า",
+    "text": "สิ่งที่คุณเคยเล่นตอนเด็ก"
+   }
+  }
+ },
+ {
+  "tag": "fruitstand",
+  "words": {
+   "en": {
+    "title": "Fruit stand",
+    "text": "Cut, draw or stick your favourite fruit."
+   },
+   "id": {
+    "title": "Kios buah",
+    "text": "Gunting, gambar, atau tempel buah favoritmu."
+   },
+   "de": {
+    "title": "Obststand",
+    "text": "Schneide, zeichne oder klebe dein Lieblingsobst."
+   },
+   "fr": {
+    "title": "Étal de fruits",
+    "text": "Découpez, dessinez ou collez votre fruit préféré."
+   },
+   "es": {
+    "title": "Puesto de fruta",
+    "text": "Recorta, dibuja o pega tu fruta favorita."
+   },
+   "pt-br": {
+    "title": "Banca de frutas",
+    "text": "Recorte, desenhe ou cole sua fruta favorita."
+   },
+   "it": {
+    "title": "Banco della frutta",
+    "text": "Ritaglia, disegna o incolla il tuo frutto preferito."
+   },
+   "pl": {
+    "title": "Stragan z owocami",
+    "text": "Wytnij, narysuj lub przyklej ulubiony owoc."
+   },
+   "ms": {
+    "title": "Gerai buah",
+    "text": "Gunting, lukis atau tampal buah kegemaran anda."
+   },
+   "ja": {
+    "title": "くだもの屋さん",
+    "text": "好きなくだものを、切って、描いて、貼って。"
+   },
+   "ko": {
+    "title": "과일 가게",
+    "text": "좋아하는 과일을 오리고, 그리고, 붙여요."
+   },
+   "zh-hant": {
+    "title": "水果攤",
+    "text": "剪下、畫出或貼上你最愛的水果。"
+   },
+   "th": {
+    "title": "แผงผลไม้",
+    "text": "ตัด วาด หรือแปะผลไม้ที่คุณชอบ"
+   }
+  }
+ },
+ {
+  "tag": "mapday",
+  "words": {
+   "en": {
+    "title": "A little map",
+    "text": "Make a map of a place you know well."
+   },
+   "id": {
+    "title": "Peta kecil",
+    "text": "Buat peta tempat yang kamu kenal baik."
+   },
+   "de": {
+    "title": "Eine kleine Karte",
+    "text": "Zeichne eine Karte von einem Ort, den du gut kennst."
+   },
+   "fr": {
+    "title": "Une petite carte",
+    "text": "Faites le plan d’un endroit que vous connaissez bien."
+   },
+   "es": {
+    "title": "Un pequeño mapa",
+    "text": "Haz un mapa de un lugar que conoces bien."
+   },
+   "pt-br": {
+    "title": "Um pequeno mapa",
+    "text": "Faça um mapa de um lugar que você conhece bem."
+   },
+   "it": {
+    "title": "Una piccola mappa",
+    "text": "Fai la mappa di un posto che conosci bene."
+   },
+   "pl": {
+    "title": "Mała mapa",
+    "text": "Zrób mapę miejsca, które dobrze znasz."
+   },
+   "ms": {
+    "title": "Peta kecil",
+    "text": "Buat peta tempat yang anda kenal benar."
+   },
+   "ja": {
+    "title": "小さな地図",
+    "text": "よく知っている場所の地図を作ろう。"
+   },
+   "ko": {
+    "title": "작은 지도",
+    "text": "잘 아는 곳의 지도를 만들어요."
+   },
+   "zh-hant": {
+    "title": "小地圖",
+    "text": "為你熟悉的地方做張地圖。"
+   },
+   "th": {
+    "title": "แผนที่เล็ก ๆ",
+    "text": "ทำแผนที่ของที่ที่คุณรู้จักดี"
+   }
+  }
+ },
+ {
+  "tag": "greenpage",
+  "words": {
+   "en": {
+    "title": "Green page",
+    "text": "Leaves, bottles, tape: anything green."
+   },
+   "id": {
+    "title": "Halaman hijau",
+    "text": "Daun, botol, selotip: apa saja yang hijau."
+   },
+   "de": {
+    "title": "Grüne Seite",
+    "text": "Blätter, Flaschen, Tape: alles, was grün ist."
+   },
+   "fr": {
+    "title": "Page verte",
+    "text": "Feuilles, bouteilles, ruban : tout ce qui est vert."
+   },
+   "es": {
+    "title": "Página verde",
+    "text": "Hojas, botellas, cinta: cualquier cosa verde."
+   },
+   "pt-br": {
+    "title": "Página verde",
+    "text": "Folhas, garrafas, fita: qualquer coisa verde."
+   },
+   "it": {
+    "title": "Pagina verde",
+    "text": "Foglie, bottiglie, nastro: qualsiasi cosa verde."
+   },
+   "pl": {
+    "title": "Zielona strona",
+    "text": "Liście, butelki, taśma: wszystko, co zielone."
+   },
+   "ms": {
+    "title": "Halaman hijau",
+    "text": "Daun, botol, pita: apa sahaja yang hijau."
+   },
+   "ja": {
+    "title": "緑のページ",
+    "text": "葉っぱ、びん、テープ。緑ならなんでも。"
+   },
+   "ko": {
+    "title": "초록 페이지",
+    "text": "잎, 병, 테이프. 초록이면 무엇이든."
+   },
+   "zh-hant": {
+    "title": "綠色的一頁",
+    "text": "葉子、瓶子、膠帶：綠色的都行。"
+   },
+   "th": {
+    "title": "หน้าสีเขียว",
+    "text": "ใบไม้ ขวด เทป อะไรก็ได้ที่เป็นสีเขียว"
+   }
+  }
+ },
+ {
+  "tag": "inmybag",
+  "words": {
+   "en": {
+    "title": "In my bag",
+    "text": "Empty your bag and put it on paper."
+   },
+   "id": {
+    "title": "Isi tasku",
+    "text": "Keluarkan isi tasmu dan tuangkan ke kertas."
+   },
+   "de": {
+    "title": "In meiner Tasche",
+    "text": "Leere deine Tasche und bring alles aufs Papier."
+   },
+   "fr": {
+    "title": "Dans mon sac",
+    "text": "Videz votre sac et mettez tout sur papier."
+   },
+   "es": {
+    "title": "En mi bolso",
+    "text": "Vacía tu bolso y llévalo al papel."
+   },
+   "pt-br": {
+    "title": "Na minha bolsa",
+    "text": "Esvazie a bolsa e ponha tudo no papel."
+   },
+   "it": {
+    "title": "Nella mia borsa",
+    "text": "Svuota la borsa e metti tutto su carta."
+   },
+   "pl": {
+    "title": "W mojej torbie",
+    "text": "Opróżnij torbę i przenieś ją na papier."
+   },
+   "ms": {
+    "title": "Dalam beg saya",
+    "text": "Keluarkan isi beg anda dan letak pada kertas."
+   },
+   "ja": {
+    "title": "かばんの中",
+    "text": "かばんの中身を紙の上に。"
+   },
+   "ko": {
+    "title": "내 가방 속",
+    "text": "가방을 비우고 종이에 옮겨요."
+   },
+   "zh-hant": {
+    "title": "我的包包裡",
+    "text": "把包包倒出來，放到紙上。"
+   },
+   "th": {
+    "title": "ในกระเป๋าของฉัน",
+    "text": "เทกระเป๋าออกมาแล้ววางลงบนกระดาษ"
+   }
+  }
+ },
+ {
+  "tag": "lazyday",
+  "words": {
+   "en": {
+    "title": "Lazy day",
+    "text": "A page about doing nothing at all."
+   },
+   "id": {
+    "title": "Hari malas",
+    "text": "Halaman tentang tidak melakukan apa-apa."
+   },
+   "de": {
+    "title": "Fauler Tag",
+    "text": "Eine Seite übers Nichtstun."
+   },
+   "fr": {
+    "title": "Jour de paresse",
+    "text": "Une page sur le fait de ne rien faire du tout."
+   },
+   "es": {
+    "title": "Día de pereza",
+    "text": "Una página sobre no hacer nada de nada."
+   },
+   "pt-br": {
+    "title": "Dia de preguiça",
+    "text": "Uma página sobre não fazer nada."
+   },
+   "it": {
+    "title": "Giornata pigra",
+    "text": "Una pagina sul non fare proprio niente."
+   },
+   "pl": {
+    "title": "Leniwy dzień",
+    "text": "Strona o nierobieniu niczego."
+   },
+   "ms": {
+    "title": "Hari malas",
+    "text": "Halaman tentang tidak berbuat apa-apa langsung."
+   },
+   "ja": {
+    "title": "なまけた日",
+    "text": "なにもしないことについてのページ。"
+   },
+   "ko": {
+    "title": "게으른 날",
+    "text": "아무것도 안 하는 것에 대한 페이지."
+   },
+   "zh-hant": {
+    "title": "懶洋洋的一天",
+    "text": "關於什麼都不做的一頁。"
+   },
+   "th": {
+    "title": "วันขี้เกียจ",
+    "text": "หน้าเกี่ยวกับการไม่ทำอะไรเลย"
+   }
+  }
+ },
+ {
+  "tag": "oldphoto",
+  "words": {
+   "en": {
+    "title": "An old photo",
+    "text": "Take out an old photo and tell about it."
+   },
+   "id": {
+    "title": "Foto lama",
+    "text": "Ambil satu foto lama dan ceritakan."
+   },
+   "de": {
+    "title": "Ein altes Foto",
+    "text": "Hol ein altes Foto hervor und erzähl davon."
+   },
+   "fr": {
+    "title": "Une vieille photo",
+    "text": "Sortez une vieille photo et racontez-la."
+   },
+   "es": {
+    "title": "Una foto vieja",
+    "text": "Saca una foto vieja y cuenta su historia."
+   },
+   "pt-br": {
+    "title": "Uma foto antiga",
+    "text": "Pegue uma foto antiga e conte sobre ela."
+   },
+   "it": {
+    "title": "Una vecchia foto",
+    "text": "Tira fuori una vecchia foto e raccontala."
+   },
+   "pl": {
+    "title": "Stare zdjęcie",
+    "text": "Wyjmij stare zdjęcie i opowiedz o nim."
+   },
+   "ms": {
+    "title": "Gambar lama",
+    "text": "Ambil satu gambar lama dan ceritakan tentangnya."
+   },
+   "ja": {
+    "title": "古い写真",
+    "text": "古い写真を一枚出して、話してみよう。"
+   },
+   "ko": {
+    "title": "옛 사진",
+    "text": "옛 사진을 꺼내 이야기해 주세요."
+   },
+   "zh-hant": {
+    "title": "老照片",
+    "text": "拿出一張老照片，說說它的故事。"
+   },
+   "th": {
+    "title": "รูปเก่า",
+    "text": "หยิบรูปเก่ามาหนึ่งใบแล้วเล่าเรื่องของมัน"
+   }
+  }
+ },
+ {
+  "tag": "butterflies",
+  "words": {
+   "en": {
+    "title": "Butterflies",
+    "text": "Real ones, paper ones, or the ones in your belly."
+   },
+   "id": {
+    "title": "Kupu-kupu",
+    "text": "Yang asli, dari kertas, atau yang ada di perutmu."
+   },
+   "de": {
+    "title": "Schmetterlinge",
+    "text": "Echte, aus Papier oder die in deinem Bauch."
+   },
+   "fr": {
+    "title": "Papillons",
+    "text": "Des vrais, en papier, ou ceux dans votre ventre."
+   },
+   "es": {
+    "title": "Mariposas",
+    "text": "De verdad, de papel o las del estómago."
+   },
+   "pt-br": {
+    "title": "Borboletas",
+    "text": "De verdade, de papel ou as da sua barriga."
+   },
+   "it": {
+    "title": "Farfalle",
+    "text": "Vere, di carta o quelle nello stomaco."
+   },
+   "pl": {
+    "title": "Motyle",
+    "text": "Prawdziwe, papierowe albo te w brzuchu."
+   },
+   "ms": {
+    "title": "Rama-rama",
+    "text": "Yang sebenar, yang kertas, atau yang ada di hati anda."
+   },
+   "ja": {
+    "title": "ちょうちょ",
+    "text": "本物でも、紙でも、想像の中のでも。"
+   },
+   "ko": {
+    "title": "나비",
+    "text": "진짜든, 종이든, 마음속 나비든."
+   },
+   "zh-hant": {
+    "title": "蝴蝶",
+    "text": "真的、紙做的，或心裡的那隻。"
+   },
+   "th": {
+    "title": "ผีเสื้อ",
+    "text": "ตัวจริง ทำจากกระดาษ หรือในจินตนาการ"
+   }
+  }
+ },
+ {
+  "tag": "mymood",
+  "words": {
+   "en": {
+    "title": "My mood",
+    "text": "Which colours and shapes does today have?"
+   },
+   "id": {
+    "title": "Suasana hatiku",
+    "text": "Hari ini warna dan bentuknya apa?"
+   },
+   "de": {
+    "title": "Meine Stimmung",
+    "text": "Welche Farben und Formen hat der heutige Tag?"
+   },
+   "fr": {
+    "title": "Mon humeur",
+    "text": "Quelles couleurs et quelles formes a cette journée ?"
+   },
+   "es": {
+    "title": "Mi ánimo",
+    "text": "¿Qué colores y formas tiene el día de hoy?"
+   },
+   "pt-br": {
+    "title": "Meu humor",
+    "text": "Que cores e formas tem o dia de hoje?"
+   },
+   "it": {
+    "title": "Il mio umore",
+    "text": "Che colori e che forme ha la giornata di oggi?"
+   },
+   "pl": {
+    "title": "Mój nastrój",
+    "text": "Jakie kolory i kształty ma dzisiejszy dzień?"
+   },
+   "ms": {
+    "title": "Perasaan saya",
+    "text": "Apakah warna dan bentuk hari ini?"
+   },
+   "ja": {
+    "title": "今日の気分",
+    "text": "今日はどんな色で、どんな形？"
+   },
+   "ko": {
+    "title": "오늘의 기분",
+    "text": "오늘은 어떤 색, 어떤 모양인가요?"
+   },
+   "zh-hant": {
+    "title": "我的心情",
+    "text": "今天是什麼顏色、什麼形狀？"
+   },
+   "th": {
+    "title": "อารมณ์ของฉัน",
+    "text": "วันนี้มีสีและรูปทรงแบบไหน"
+   }
+  }
+ },
+ {
+  "tag": "seaside",
+  "words": {
+   "en": {
+    "title": "By the sea",
+    "text": "Waves, shells, salt and wind."
+   },
+   "id": {
+    "title": "Di tepi laut",
+    "text": "Ombak, kerang, garam, dan angin."
+   },
+   "de": {
+    "title": "Am Meer",
+    "text": "Wellen, Muscheln, Salz und Wind."
+   },
+   "fr": {
+    "title": "Au bord de la mer",
+    "text": "Vagues, coquillages, sel et vent."
+   },
+   "es": {
+    "title": "Junto al mar",
+    "text": "Olas, conchas, sal y viento."
+   },
+   "pt-br": {
+    "title": "À beira-mar",
+    "text": "Ondas, conchas, sal e vento."
+   },
+   "it": {
+    "title": "In riva al mare",
+    "text": "Onde, conchiglie, sale e vento."
+   },
+   "pl": {
+    "title": "Nad morzem",
+    "text": "Fale, muszle, sól i wiatr."
+   },
+   "ms": {
+    "title": "Di tepi laut",
+    "text": "Ombak, cangkerang, garam dan angin."
+   },
+   "ja": {
+    "title": "海辺",
+    "text": "波、貝がら、塩、風。"
+   },
+   "ko": {
+    "title": "바닷가",
+    "text": "파도, 조개, 소금, 바람."
+   },
+   "zh-hant": {
+    "title": "海邊",
+    "text": "海浪、貝殼、鹽和風。"
+   },
+   "th": {
+    "title": "ริมทะเล",
+    "text": "คลื่น เปลือกหอย เกลือ และสายลม"
+   }
+  }
+ },
+ {
+  "tag": "polkadots",
+  "words": {
+   "en": {
+    "title": "Dots everywhere",
+    "text": "A page full of dots, large and small."
+   },
+   "id": {
+    "title": "Titik di mana-mana",
+    "text": "Halaman penuh titik, besar dan kecil."
+   },
+   "de": {
+    "title": "Überall Punkte",
+    "text": "Eine Seite voller Punkte, große und kleine."
+   },
+   "fr": {
+    "title": "Des points partout",
+    "text": "Une page pleine de points, grands et petits."
+   },
+   "es": {
+    "title": "Lunares por todas partes",
+    "text": "Una página llena de puntos, grandes y pequeños."
+   },
+   "pt-br": {
+    "title": "Bolinhas por toda parte",
+    "text": "Uma página cheia de bolinhas, grandes e pequenas."
+   },
+   "it": {
+    "title": "Puntini ovunque",
+    "text": "Una pagina piena di puntini, grandi e piccoli."
+   },
+   "pl": {
+    "title": "Kropki wszędzie",
+    "text": "Strona pełna kropek, dużych i małych."
+   },
+   "ms": {
+    "title": "Titik di mana-mana",
+    "text": "Halaman penuh titik, besar dan kecil."
+   },
+   "ja": {
+    "title": "どこもかしこも水玉",
+    "text": "大きな点、小さな点でいっぱいに。"
+   },
+   "ko": {
+    "title": "온통 점",
+    "text": "크고 작은 점으로 가득한 페이지."
+   },
+   "zh-hant": {
+    "title": "到處是圓點",
+    "text": "滿滿都是大大小小的圓點。"
+   },
+   "th": {
+    "title": "จุดทุกที่",
+    "text": "หน้าที่เต็มไปด้วยจุดเล็กและใหญ่"
+   }
+  }
+ },
+ {
+  "tag": "cozycorner",
+  "words": {
+   "en": {
+    "title": "Cosy corner",
+    "text": "The place at home you like best."
+   },
+   "id": {
+    "title": "Sudut nyaman",
+    "text": "Tempat di rumah yang paling kamu suka."
+   },
+   "de": {
+    "title": "Lieblingsecke",
+    "text": "Der Platz zu Hause, den du am liebsten magst."
+   },
+   "fr": {
+    "title": "Mon petit coin",
+    "text": "L’endroit de la maison que vous préférez."
+   },
+   "es": {
+    "title": "Rincón acogedor",
+    "text": "El sitio de casa que más te gusta."
+   },
+   "pt-br": {
+    "title": "Cantinho aconchegante",
+    "text": "O lugar da casa de que você mais gosta."
+   },
+   "it": {
+    "title": "Angolo accogliente",
+    "text": "Il posto di casa che ti piace di più."
+   },
+   "pl": {
+    "title": "Przytulny kąt",
+    "text": "Miejsce w domu, które lubisz najbardziej."
+   },
+   "ms": {
+    "title": "Sudut selesa",
+    "text": "Tempat di rumah yang paling anda suka."
+   },
+   "ja": {
+    "title": "くつろぎの場所",
+    "text": "家の中でいちばん好きな場所。"
+   },
+   "ko": {
+    "title": "아늑한 구석",
+    "text": "집에서 가장 좋아하는 자리."
+   },
+   "zh-hant": {
+    "title": "舒服的角落",
+    "text": "家裡你最喜歡的地方。"
+   },
+   "th": {
+    "title": "มุมสบาย",
+    "text": "ที่ในบ้านที่คุณชอบที่สุด"
+   }
+  }
+ },
+ {
+  "tag": "shoppinglist",
+  "words": {
+   "en": {
+    "title": "Shopping list",
+    "text": "Make an ordinary list beautiful."
+   },
+   "id": {
+    "title": "Daftar belanja",
+    "text": "Buat daftar biasa jadi indah."
+   },
+   "de": {
+    "title": "Einkaufsliste",
+    "text": "Mach eine ganz normale Liste schön."
+   },
+   "fr": {
+    "title": "Liste de courses",
+    "text": "Rendez belle une liste ordinaire."
+   },
+   "es": {
+    "title": "Lista de la compra",
+    "text": "Convierte una lista normal en algo bonito."
+   },
+   "pt-br": {
+    "title": "Lista de compras",
+    "text": "Deixe bonita uma lista comum."
+   },
+   "it": {
+    "title": "Lista della spesa",
+    "text": "Rendi bella una lista qualunque."
+   },
+   "pl": {
+    "title": "Lista zakupów",
+    "text": "Zamień zwykłą listę w coś pięknego."
+   },
+   "ms": {
+    "title": "Senarai beli-belah",
+    "text": "Jadikan senarai biasa cantik."
+   },
+   "ja": {
+    "title": "買い物リスト",
+    "text": "ふつうのリストをきれいに。"
+   },
+   "ko": {
+    "title": "장보기 목록",
+    "text": "평범한 목록을 예쁘게 꾸며요."
+   },
+   "zh-hant": {
+    "title": "購物清單",
+    "text": "把普通的清單變漂亮。"
+   },
+   "th": {
+    "title": "รายการซื้อของ",
+    "text": "ทำรายการธรรมดาให้สวยงาม"
+   }
+  }
+ },
+ {
+  "tag": "birds",
+  "words": {
+   "en": {
+    "title": "Birds",
+    "text": "The ones you saw, or the ones you make up."
+   },
+   "id": {
+    "title": "Burung",
+    "text": "Yang kamu lihat, atau yang kamu karang sendiri."
+   },
+   "de": {
+    "title": "Vögel",
+    "text": "Die, die du gesehen hast, oder erfundene."
+   },
+   "fr": {
+    "title": "Oiseaux",
+    "text": "Ceux que vous avez vus, ou ceux que vous inventez."
+   },
+   "es": {
+    "title": "Pájaros",
+    "text": "Los que viste o los que te inventas."
+   },
+   "pt-br": {
+    "title": "Pássaros",
+    "text": "Os que você viu ou os que inventou."
+   },
+   "it": {
+    "title": "Uccelli",
+    "text": "Quelli che hai visto o quelli che inventi."
+   },
+   "pl": {
+    "title": "Ptaki",
+    "text": "Te zobaczone albo te wymyślone."
+   },
+   "ms": {
+    "title": "Burung",
+    "text": "Yang anda nampak, atau yang anda reka sendiri."
+   },
+   "ja": {
+    "title": "鳥",
+    "text": "見かけた鳥でも、想像の鳥でも。"
+   },
+   "ko": {
+    "title": "새",
+    "text": "직접 본 새, 또는 상상한 새."
+   },
+   "zh-hant": {
+    "title": "鳥",
+    "text": "你看見的，或你想像的。"
+   },
+   "th": {
+    "title": "นก",
+    "text": "ตัวที่คุณเห็น หรือตัวที่คุณคิดขึ้นเอง"
+   }
+  }
+ },
+ {
+  "tag": "movienight",
+  "words": {
+   "en": {
+    "title": "Movie night",
+    "text": "A film you watched and what you thought of it."
+   },
+   "id": {
+    "title": "Malam film",
+    "text": "Film yang kamu tonton dan pendapatmu."
+   },
+   "de": {
+    "title": "Filmabend",
+    "text": "Ein Film, den du gesehen hast, und wie du ihn fandest."
+   },
+   "fr": {
+    "title": "Soirée film",
+    "text": "Un film que vous avez vu et ce que vous en avez pensé."
+   },
+   "es": {
+    "title": "Noche de cine",
+    "text": "Una película que viste y qué te pareció."
+   },
+   "pt-br": {
+    "title": "Noite de filme",
+    "text": "Um filme que você viu e o que achou dele."
+   },
+   "it": {
+    "title": "Serata film",
+    "text": "Un film che hai visto e che cosa ne pensi."
+   },
+   "pl": {
+    "title": "Wieczór filmowy",
+    "text": "Obejrzany film i twoje wrażenia."
+   },
+   "ms": {
+    "title": "Malam filem",
+    "text": "Filem yang anda tonton dan pendapat anda."
+   },
+   "ja": {
+    "title": "映画の夜",
+    "text": "見た映画と、その感想。"
+   },
+   "ko": {
+    "title": "영화 보는 밤",
+    "text": "본 영화와 나의 감상."
+   },
+   "zh-hant": {
+    "title": "電影之夜",
+    "text": "你看的一部電影和你的感想。"
+   },
+   "th": {
+    "title": "คืนดูหนัง",
+    "text": "หนังที่คุณดูและความรู้สึกของคุณ"
+   }
+  }
+ },
+ {
+  "tag": "paperflowers",
+  "words": {
+   "en": {
+    "title": "Paper flowers",
+    "text": "Make flowers that never need water."
+   },
+   "id": {
+    "title": "Bunga kertas",
+    "text": "Buat bunga yang tidak perlu disiram."
+   },
+   "de": {
+    "title": "Papierblumen",
+    "text": "Mach Blumen, die nie Wasser brauchen."
+   },
+   "fr": {
+    "title": "Fleurs de papier",
+    "text": "Faites des fleurs qui n’ont jamais besoin d’eau."
+   },
+   "es": {
+    "title": "Flores de papel",
+    "text": "Haz flores que nunca necesitan agua."
+   },
+   "pt-br": {
+    "title": "Flores de papel",
+    "text": "Faça flores que nunca precisam de água."
+   },
+   "it": {
+    "title": "Fiori di carta",
+    "text": "Fai fiori che non hanno mai bisogno d’acqua."
+   },
+   "pl": {
+    "title": "Papierowe kwiaty",
+    "text": "Zrób kwiaty, których nie trzeba podlewać."
+   },
+   "ms": {
+    "title": "Bunga kertas",
+    "text": "Buat bunga yang tidak perlu disiram."
+   },
+   "ja": {
+    "title": "紙の花",
+    "text": "水のいらない花を作ろう。"
+   },
+   "ko": {
+    "title": "종이꽃",
+    "text": "물이 필요 없는 꽃을 만들어요."
+   },
+   "zh-hant": {
+    "title": "紙花",
+    "text": "做幾朵永遠不用澆水的花。"
+   },
+   "th": {
+    "title": "ดอกไม้กระดาษ",
+    "text": "ทำดอกไม้ที่ไม่ต้องรดน้ำ"
+   }
+  }
+ },
+ {
+  "tag": "kindwords",
+  "words": {
+   "en": {
+    "title": "Kind words",
+    "text": "Something kind someone said to you."
+   },
+   "id": {
+    "title": "Kata-kata baik",
+    "text": "Hal baik yang pernah seseorang katakan kepadamu."
+   },
+   "de": {
+    "title": "Liebe Worte",
+    "text": "Etwas Nettes, das dir jemand gesagt hat."
+   },
+   "fr": {
+    "title": "Mots gentils",
+    "text": "Quelque chose de gentil que l’on vous a dit."
+   },
+   "es": {
+    "title": "Palabras amables",
+    "text": "Algo bonito que alguien te dijo."
+   },
+   "pt-br": {
+    "title": "Palavras gentis",
+    "text": "Algo gentil que alguém disse a você."
+   },
+   "it": {
+    "title": "Parole gentili",
+    "text": "Qualcosa di gentile che qualcuno ti ha detto."
+   },
+   "pl": {
+    "title": "Dobre słowa",
+    "text": "Coś miłego, co ktoś ci powiedział."
+   },
+   "ms": {
+    "title": "Kata-kata baik",
+    "text": "Sesuatu yang baik yang pernah dikatakan kepada anda."
+   },
+   "ja": {
+    "title": "やさしい言葉",
+    "text": "だれかに言われてうれしかったこと。"
+   },
+   "ko": {
+    "title": "다정한 말",
+    "text": "누군가 해 준 따뜻한 말."
+   },
+   "zh-hant": {
+    "title": "溫柔的話",
+    "text": "有人對你說過的好話。"
+   },
+   "th": {
+    "title": "คำพูดดี ๆ",
+    "text": "สิ่งดี ๆ ที่มีคนเคยพูดกับคุณ"
+   }
+  }
+ },
+ {
+  "tag": "lessismore",
+  "words": {
+   "en": {
+    "title": "Less is more",
+    "text": "Leave most of the page empty."
+   },
+   "id": {
+    "title": "Sedikit itu cukup",
+    "text": "Biarkan sebagian besar halaman kosong."
+   },
+   "de": {
+    "title": "Weniger ist mehr",
+    "text": "Lass den größten Teil der Seite leer."
+   },
+   "fr": {
+    "title": "Moins, c’est mieux",
+    "text": "Laissez presque toute la page vide."
+   },
+   "es": {
+    "title": "Menos es más",
+    "text": "Deja casi toda la página vacía."
+   },
+   "pt-br": {
+    "title": "Menos é mais",
+    "text": "Deixe a maior parte da página vazia."
+   },
+   "it": {
+    "title": "Meno è meglio",
+    "text": "Lascia vuota gran parte della pagina."
+   },
+   "pl": {
+    "title": "Mniej znaczy więcej",
+    "text": "Zostaw większość strony pustą."
+   },
+   "ms": {
+    "title": "Sedikit sudah cukup",
+    "text": "Biarkan sebahagian besar halaman kosong."
+   },
+   "ja": {
+    "title": "少ないほどいい",
+    "text": "ページのほとんどを空けておこう。"
+   },
+   "ko": {
+    "title": "적을수록 좋아요",
+    "text": "페이지를 거의 비워 두세요."
+   },
+   "zh-hant": {
+    "title": "少即是多",
+    "text": "讓頁面大部分留白。"
+   },
+   "th": {
+    "title": "น้อยแต่มาก",
+    "text": "ปล่อยให้หน้าส่วนใหญ่ว่างไว้"
+   }
+  }
+ },
+ {
+  "tag": "fullpage",
+  "words": {
+   "en": {
+    "title": "Full page",
+    "text": "Don't leave a single empty spot."
+   },
+   "id": {
+    "title": "Halaman penuh",
+    "text": "Jangan sisakan satu pun tempat kosong."
+   },
+   "de": {
+    "title": "Volle Seite",
+    "text": "Lass keine einzige Stelle frei."
+   },
+   "fr": {
+    "title": "Page pleine",
+    "text": "Ne laissez pas un seul espace vide."
+   },
+   "es": {
+    "title": "Página llena",
+    "text": "No dejes ni un solo hueco."
+   },
+   "pt-br": {
+    "title": "Página cheia",
+    "text": "Não deixe nenhum espaço vazio."
+   },
+   "it": {
+    "title": "Pagina piena",
+    "text": "Non lasciare nemmeno uno spazio vuoto."
+   },
+   "pl": {
+    "title": "Pełna strona",
+    "text": "Nie zostawiaj ani jednego pustego miejsca."
+   },
+   "ms": {
+    "title": "Halaman penuh",
+    "text": "Jangan tinggalkan satu pun ruang kosong."
+   },
+   "ja": {
+    "title": "ぎっしりページ",
+    "text": "すきまをひとつも残さないで。"
+   },
+   "ko": {
+    "title": "꽉 찬 페이지",
+    "text": "빈 곳을 하나도 남기지 마세요."
+   },
+   "zh-hant": {
+    "title": "滿滿一頁",
+    "text": "一個空位都不要留。"
+   },
+   "th": {
+    "title": "เต็มหน้า",
+    "text": "อย่าเหลือที่ว่างแม้แต่จุดเดียว"
+   }
+  }
+ },
+ {
+  "tag": "shapesonly",
+  "words": {
+   "en": {
+    "title": "Shapes only",
+    "text": "Squares, circles, triangles, and nothing else."
+   },
+   "id": {
+    "title": "Hanya bentuk",
+    "text": "Kotak, lingkaran, segitiga, dan tidak ada yang lain."
+   },
+   "de": {
+    "title": "Nur Formen",
+    "text": "Quadrate, Kreise, Dreiecke und sonst nichts."
+   },
+   "fr": {
+    "title": "Rien que des formes",
+    "text": "Carrés, cercles, triangles, et rien d’autre."
+   },
+   "es": {
+    "title": "Solo formas",
+    "text": "Cuadrados, círculos, triángulos y nada más."
+   },
+   "pt-br": {
+    "title": "Só formas",
+    "text": "Quadrados, círculos, triângulos e mais nada."
+   },
+   "it": {
+    "title": "Solo forme",
+    "text": "Quadrati, cerchi, triangoli e nient’altro."
+   },
+   "pl": {
+    "title": "Same kształty",
+    "text": "Kwadraty, koła, trójkąty i nic więcej."
+   },
+   "ms": {
+    "title": "Bentuk sahaja",
+    "text": "Segi empat, bulatan, segi tiga, dan tiada yang lain."
+   },
+   "ja": {
+    "title": "形だけ",
+    "text": "四角、丸、三角、それだけ。"
+   },
+   "ko": {
+    "title": "도형만",
+    "text": "네모, 동그라미, 세모, 그것만."
+   },
+   "zh-hant": {
+    "title": "只有形狀",
+    "text": "方形、圓形、三角形，沒有別的。"
+   },
+   "th": {
+    "title": "รูปทรงเท่านั้น",
+    "text": "สี่เหลี่ยม วงกลม สามเหลี่ยม แค่นั้น"
+   }
+  }
+ },
+ {
+  "tag": "goodnight",
+  "words": {
+   "en": {
+    "title": "Good night",
+    "text": "The last thing you do before you sleep."
+   },
+   "id": {
+    "title": "Selamat malam",
+    "text": "Hal terakhir yang kamu lakukan sebelum tidur."
+   },
+   "de": {
+    "title": "Gute Nacht",
+    "text": "Das Letzte, was du vor dem Schlafen tust."
+   },
+   "fr": {
+    "title": "Bonne nuit",
+    "text": "La dernière chose que vous faites avant de dormir."
+   },
+   "es": {
+    "title": "Buenas noches",
+    "text": "Lo último que haces antes de dormir."
+   },
+   "pt-br": {
+    "title": "Boa noite",
+    "text": "A última coisa que você faz antes de dormir."
+   },
+   "it": {
+    "title": "Buonanotte",
+    "text": "L’ultima cosa che fai prima di dormire."
+   },
+   "pl": {
+    "title": "Dobranoc",
+    "text": "Ostatnia rzecz, którą robisz przed snem."
+   },
+   "ms": {
+    "title": "Selamat malam",
+    "text": "Perkara terakhir yang anda buat sebelum tidur."
+   },
+   "ja": {
+    "title": "おやすみ",
+    "text": "眠る前に最後にすること。"
+   },
+   "ko": {
+    "title": "잘 자요",
+    "text": "잠들기 전 마지막으로 하는 일."
+   },
+   "zh-hant": {
+    "title": "晚安",
+    "text": "睡前你做的最後一件事。"
+   },
+   "th": {
+    "title": "ราตรีสวัสดิ์",
+    "text": "สิ่งสุดท้ายที่คุณทำก่อนนอน"
+   }
+  }
+ },
+ {
+  "tag": "myoutfit",
+  "words": {
+   "en": {
+    "title": "What I wore",
+    "text": "Draw your clothes of today."
+   },
+   "id": {
+    "title": "Bajuku hari ini",
+    "text": "Gambar pakaian yang kamu kenakan hari ini."
+   },
+   "de": {
+    "title": "Was ich anhatte",
+    "text": "Zeichne deine Kleidung von heute."
+   },
+   "fr": {
+    "title": "Ma tenue",
+    "text": "Dessinez vos vêtements du jour."
+   },
+   "es": {
+    "title": "Lo que llevaba puesto",
+    "text": "Dibuja tu ropa de hoy."
+   },
+   "pt-br": {
+    "title": "O que eu vesti",
+    "text": "Desenhe sua roupa de hoje."
+   },
+   "it": {
+    "title": "Il mio look",
+    "text": "Disegna i tuoi vestiti di oggi."
+   },
+   "pl": {
+    "title": "Mój strój",
+    "text": "Narysuj swoje dzisiejsze ubranie."
+   },
+   "ms": {
+    "title": "Pakaian saya hari ini",
+    "text": "Lukis pakaian anda hari ini."
+   },
+   "ja": {
+    "title": "今日の服",
+    "text": "今日着ている服を描こう。"
+   },
+   "ko": {
+    "title": "오늘 입은 옷",
+    "text": "오늘 옷차림을 그려요."
+   },
+   "zh-hant": {
+    "title": "今天的穿搭",
+    "text": "畫下你今天的衣服。"
+   },
+   "th": {
+    "title": "ชุดของฉันวันนี้",
+    "text": "วาดเสื้อผ้าที่คุณใส่วันนี้"
+   }
+  }
+ },
+ {
+  "tag": "washiday",
+  "words": {
+   "en": {
+    "title": "Washi day",
+    "text": "Washi is the star of this page."
+   },
+   "id": {
+    "title": "Hari washi",
+    "text": "Washi jadi bintang di halaman ini."
+   },
+   "de": {
+    "title": "Washi-Tag",
+    "text": "Auf dieser Seite ist Washi der Star."
+   },
+   "fr": {
+    "title": "Jour de washi",
+    "text": "Le washi est la vedette de cette page."
+   },
+   "es": {
+    "title": "Día de washi",
+    "text": "El washi es la estrella de esta página."
+   },
+   "pt-br": {
+    "title": "Dia de washi",
+    "text": "O washi é a estrela desta página."
+   },
+   "it": {
+    "title": "Giorno del washi",
+    "text": "Il washi è la star di questa pagina."
+   },
+   "pl": {
+    "title": "Dzień washi",
+    "text": "Washi jest gwiazdą tej strony."
+   },
+   "ms": {
+    "title": "Hari washi",
+    "text": "Washi ialah bintang halaman ini."
+   },
+   "ja": {
+    "title": "マステの日",
+    "text": "マスキングテープが主役のページ。"
+   },
+   "ko": {
+    "title": "마스킹 테이프의 날",
+    "text": "마스킹 테이프가 주인공인 페이지."
+   },
+   "zh-hant": {
+    "title": "紙膠帶日",
+    "text": "紙膠帶是這一頁的主角。"
+   },
+   "th": {
+    "title": "วันวาชิ",
+    "text": "วาชิเป็นดาวเด่นของหน้านี้"
+   }
+  }
+ },
+ {
+  "tag": "thankyou",
+  "words": {
+   "en": {
+    "title": "Thank you",
+    "text": "A page for something you are thankful for."
+   },
+   "id": {
+    "title": "Terima kasih",
+    "text": "Halaman untuk sesuatu yang kamu syukuri."
+   },
+   "de": {
+    "title": "Danke",
+    "text": "Eine Seite für etwas, wofür du dankbar bist."
+   },
+   "fr": {
+    "title": "Merci",
+    "text": "Une page pour quelque chose qui mérite un merci."
+   },
+   "es": {
+    "title": "Gracias",
+    "text": "Una página para algo que agradeces."
+   },
+   "pt-br": {
+    "title": "Gratidão",
+    "text": "Uma página para algo que você agradece."
+   },
+   "it": {
+    "title": "Grazie",
+    "text": "Una pagina per qualcosa per cui dire grazie."
+   },
+   "pl": {
+    "title": "Dziękuję",
+    "text": "Strona dla czegoś, za co czujesz wdzięczność."
+   },
+   "ms": {
+    "title": "Terima kasih",
+    "text": "Halaman untuk sesuatu yang anda syukuri."
+   },
+   "ja": {
+    "title": "ありがとう",
+    "text": "感謝していることのためのページ。"
+   },
+   "ko": {
+    "title": "고마워요",
+    "text": "고마운 것을 위한 페이지."
+   },
+   "zh-hant": {
+    "title": "謝謝",
+    "text": "為你感謝的事物做一頁。"
+   },
+   "th": {
+    "title": "ขอบคุณ",
+    "text": "หน้าสำหรับสิ่งที่คุณรู้สึกขอบคุณ"
+   }
+  }
+ }
+]
