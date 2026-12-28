@@ -344,6 +344,8 @@ const thai = <String, String>{
       'ลากสติกเกอร์บนเทปได้ แม้เลยขอบออกไป ใช้สองนิ้วปรับขนาด',
   'Drag from corner to corner.': 'ลากจากมุมหนึ่งไปอีกมุม',
   'drag me': 'ลากฉันสิ',
+  'Drag or pinch to choose the part, and turn it if it’s crooked.':
+      'ลากหรือบีบนิ้วเพื่อเลือกส่วน และหมุนถ้าภาพเอียง',
   'Drag or pinch to choose the part.': 'ลากหรือจีบนิ้วเพื่อเลือกส่วนที่ใช้',
   'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.':
       'ลากกรอบและมุมให้พอดี ถ้าภาพเอียงให้หมุนกรอบ แสตมป์จะออกมาตรง',

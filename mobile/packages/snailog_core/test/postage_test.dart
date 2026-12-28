@@ -14,6 +14,7 @@ import 'package:snailog_core/src/features/canvas/postage_page.dart';
 import 'package:snailog_core/src/features/canvas/rolls.dart';
 import 'package:snailog_core/src/features/canvas/shelf.dart';
 import 'package:snailog_core/src/features/canvas/things.dart';
+import 'package:snailog_core/src/features/canvas/turned_frame.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
 
 /// Where to leave pictures of the screen, to look at: `--dart-define=SHOTS=/some/folder`.
@@ -259,7 +260,7 @@ void main() {
     const room = Rect.fromLTWH(0, 0, 900, 1200);
     for (final turn in [-2.0, -0.6, 0.0, 0.4, math.pi / 2, 3.0]) {
       for (final spot in const [Offset.zero, Offset(450, 600), Offset(890, 1190)]) {
-        final frame = PostageFrame(
+        final frame = TurnedFrame(
           Rect.fromCenter(center: spot, width: 700, height: 1100),
           turn,
         ).inside(room);
@@ -269,10 +270,10 @@ void main() {
         expect(frame.box.width / frame.box.height, closeTo(7 / 11, 0.001));
       }
     }
-    const frame = PostageFrame(Rect.fromLTWH(300, 400, 200, 300), 0.5);
+    const frame = TurnedFrame(Rect.fromLTWH(300, 400, 200, 300), 0.5);
     final wider = frame.sized(const Rect.fromLTRB(300, 400, 560, 700));
     // The corner across, turned as it is, on the photo.
-    Offset corner(PostageFrame of) {
+    Offset corner(TurnedFrame of) {
       final from = of.box.topLeft - of.center;
       return of.center +
           Offset(

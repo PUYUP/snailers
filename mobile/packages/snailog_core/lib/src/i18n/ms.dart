@@ -348,6 +348,8 @@ const malay = <String, String>{
       'Seret pelekat di atas pita, boleh melepasi tepinya. Dua jari untuk saiznya.',
   'Drag from corner to corner.': 'Seret dari penjuru ke penjuru.',
   'drag me': 'seret saya',
+  'Drag or pinch to choose the part, and turn it if it’s crooked.':
+      'Seret atau cubit untuk memilih bahagiannya, dan putar jika senget.',
   'Drag or pinch to choose the part.': 'Seret atau cubit untuk memilih bahagiannya.',
   'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.':
       'Laraskan bingkai dan bucunya. Putar jika gambar senget: setem tetap jadi tegak.',

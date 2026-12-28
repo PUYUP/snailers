@@ -334,6 +334,7 @@ abstract final class Swatches {
             picture: photo.picture,
             look: photo.look,
             part: photo.part,
+            tilt: photo.tilt,
             pose: fit(photo.size),
             size: photo.size,
           ),

@@ -337,6 +337,7 @@ const korean = <String, String>{
       '테이프 위에서 스티커를 끌어 보세요. 가장자리를 넘어도 돼요. 두 손가락으로 크기를 바꿔요.',
   'Drag from corner to corner.': '모서리에서 모서리로 끄세요.',
   'drag me': '끌어 봐요',
+  'Drag or pinch to choose the part, and turn it if it’s crooked.': '끌거나 오므려 부분을 고르고, 기울었으면 돌리세요.',
   'Drag or pinch to choose the part.': '끌거나 오므려서 쓸 부분을 고르세요.',
   'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.':
       '틀과 모서리를 끌어 맞추세요. 그림이 기울었다면 틀을 돌리세요. 우표는 똑바로 나와요.',

@@ -349,6 +349,8 @@ const polish = <String, String>{
       'Przeciągnij naklejkę po taśmie, także poza jej brzeg. Dwoma palcami zmienisz rozmiar.',
   'Drag from corner to corner.': 'Przeciągnij od rogu do rogu.',
   'drag me': 'przeciągnij mnie',
+  'Drag or pinch to choose the part, and turn it if it’s crooked.':
+      'Przesuń lub zbliż, aby wybrać fragment, i obróć go, jeśli jest krzywy.',
   'Drag or pinch to choose the part.': 'Przesuń lub uszczypnij, aby wybrać fragment.',
   'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.':
       'Dopasuj ramkę i jej rogi. Obróć ją, jeśli obrazek jest krzywy: znaczek wyjdzie prosty.',

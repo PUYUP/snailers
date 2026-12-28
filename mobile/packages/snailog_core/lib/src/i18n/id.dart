@@ -349,6 +349,8 @@ const indonesian = <String, String>{
       'Geser stiker di washi, boleh sampai lewat tepinya. Dua jari untuk ukurannya.',
   'Drag from corner to corner.': 'Tarik dari sudut ke sudut.',
   'drag me': 'geser aku',
+  'Drag or pinch to choose the part, and turn it if it’s crooked.':
+      'Geser atau cubit untuk memilih bagiannya, dan putar kalau miring.',
   'Drag or pinch to choose the part.': 'Geser atau cubit untuk memilih bagiannya.',
   'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.': 'Geser bingkai dan sudutnya sampai pas. Putar kalau gambarnya miring: perangkonya tetap jadi tegak.',
   'Drag the thing to move it. Tap beside it when done.':

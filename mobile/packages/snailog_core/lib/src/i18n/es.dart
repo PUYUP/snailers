@@ -344,6 +344,8 @@ const spanish = <String, String>{
   'Drag a sticker on the tape, over its edge too. Two fingers size it.': 'Arrastra una pegatina por la cinta, también más allá del borde. Dos dedos cambian su tamaño.',
   'Drag from corner to corner.': 'Arrastra de esquina a esquina.',
   'drag me': 'arrástrame',
+  'Drag or pinch to choose the part, and turn it if it’s crooked.':
+      'Arrastra o pellizca para elegir la parte, y gírala si está torcida.',
   'Drag or pinch to choose the part.': 'Arrastra o pellizca para elegir la parte.',
   'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.':
       'Ajusta el marco y sus esquinas. Gíralo si la imagen está torcida: el sello saldrá recto.',

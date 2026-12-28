@@ -431,12 +431,14 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
     if (picture == null) return;
     final crop = await Navigator.push<Crop>(
       context,
-      MaterialPageRoute(builder: (_) => CropPage(picture, part: photo.part)),
+      MaterialPageRoute(
+        builder: (_) => CropPage(picture, part: photo.part, tilt: photo.tilt),
+      ),
     );
     // Not under the page while it's still sliding away.
     Timer(const Duration(seconds: 1), picture.dispose);
     if (crop == null || !mounted) return;
-    _editor!.dressPhoto(part: crop.part, ratio: crop.ratio);
+    _editor!.dressPhoto(part: crop.part, tilt: crop.tilt, ratio: crop.ratio);
   }
 
   /// What's on the page now, and where.
@@ -1928,6 +1930,7 @@ class _PhotoLookPainter extends CustomPainter {
       old.photo.look != photo.look ||
       old.photo.picture != photo.picture ||
       old.photo.part != photo.part ||
+      old.photo.tilt != photo.tilt ||
       old.age != age;
 }
 

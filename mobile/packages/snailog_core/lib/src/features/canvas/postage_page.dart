@@ -11,6 +11,7 @@ import 'colour_sheet.dart';
 import 'cut_page.dart' show CutOut;
 import 'tag_spot.dart';
 import 'things_in_photo.dart';
+import 'turned_frame.dart';
 
 /// The outline of a postage stamp of [size], with half round holes along its sides.
 Path postageOutline(Size size) {
@@ -42,90 +43,19 @@ Path postageOutline(Size size) {
 /// The paper around the picture of a stamp.
 double _paperAround(Size picture) => picture.shortestSide * 0.09 + picture.longestSide * 0.01;
 
-/// A frame on the photo, in its dots: [box] as it would lie straight, turned around its middle.
-@immutable
-class PostageFrame {
-  const PostageFrame(this.box, [this.turn = 0]);
-
-  final Rect box;
-  final double turn;
-
-  Offset get center => box.center;
-
-  Offset _turned(Offset from, double by) => Offset(
-    from.dx * math.cos(by) - from.dy * math.sin(by),
-    from.dx * math.sin(by) + from.dy * math.cos(by),
-  );
-
-  /// A spot of the photo as seen from the frame: there it's straight.
-  Offset inward(Offset spot) => center + _turned(spot - center, -turn);
-
-  /// The way [by] on the photo, along the sides of the frame.
-  Offset along(Offset by) => _turned(by, -turn);
-
-  bool contains(Offset spot) => box.contains(inward(spot));
-
-  /// What it takes of the photo, with all its corners.
-  Rect get bounds {
-    final (c, s) = (math.cos(turn).abs(), math.sin(turn).abs());
-    return Rect.fromCenter(
-      center: center,
-      width: box.width * c + box.height * s,
-      height: box.width * s + box.height * c,
-    );
-  }
-
-  /// With other sides, as seen from the frame; the side across stays where it is on the photo.
-  PostageFrame sized(Rect sides) => PostageFrame(
-    Rect.fromCenter(
-      center: center + _turned(sides.center - center, turn),
-      width: sides.width,
-      height: sides.height,
-    ),
-    turn,
-  );
-
-  /// Not outside [room]: smaller when it has to be, and moved.
-  PostageFrame inside(Rect room) {
-    final around = bounds;
-    final scale = math.min(1.0, math.min(room.width / around.width, room.height / around.height));
-    final small = PostageFrame(
-      Rect.fromCenter(center: center, width: box.width * scale, height: box.height * scale),
-      turn,
-    );
-    final it = small.bounds;
-    return PostageFrame(
-      small.box.shift(
-        Offset(
-          math.max(0, room.left - it.left) - math.max(0, it.right - room.right),
-          math.max(0, room.top - it.top) - math.max(0, it.bottom - room.bottom),
-        ),
-      ),
-      turn,
-    );
-  }
-}
-
 /// What [frame] has of [photo] as a stamp, its picture lying straight in [picture].
-void paintPostage(Canvas canvas, ui.Image photo, PostageFrame frame, Rect picture, Color paper) {
+void paintPostage(Canvas canvas, ui.Image photo, TurnedFrame frame, Rect picture, Color paper) {
   final whole = picture.inflate(_paperAround(picture.size));
   final fine = picture.shortestSide / 180;
-  canvas
-    ..drawPath(postageOutline(whole.size).shift(whole.topLeft), Paint()..color = paper)
-    ..save()
-    ..clipRect(picture)
-    ..translate(picture.center.dx, picture.center.dy)
-    ..scale(picture.width / frame.box.width, picture.height / frame.box.height)
-    ..rotate(-frame.turn)
-    ..drawImage(photo, -frame.center, Paint()..filterQuality = FilterQuality.medium)
-    ..restore()
-    ..drawRect(
-      picture,
-      Paint()
-        ..color = const Color(0x40321E0A)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = math.max(0.6, fine),
-    );
+  canvas.drawPath(postageOutline(whole.size).shift(whole.topLeft), Paint()..color = paper);
+  paintTurned(canvas, photo, frame, picture);
+  canvas.drawRect(
+    picture,
+    Paint()
+      ..color = const Color(0x40321E0A)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = math.max(0.6, fine),
+  );
 }
 
 /// Photos of a letter, a ticket or a flower: every frame put on one becomes a postage stamp.
@@ -164,7 +94,7 @@ class _PostagePageState extends State<PostagePage> {
       Offset.zero & Size(widget.photo.width.toDouble(), widget.photo.height.toDouble());
 
   /// On the photo, in its dots; the one last touched is the last.
-  late List<PostageFrame> _frames = [_fresh(_photo.center)];
+  late List<TurnedFrame> _frames = [_fresh(_photo.center)];
 
   /// Where the phone found something.
   List<Rect> _things = const [];
@@ -174,7 +104,7 @@ class _PostagePageState extends State<PostagePage> {
   double _fit = 1;
 
   _Grip? _grip;
-  PostageFrame _before = const PostageFrame(Rect.zero);
+  TurnedFrame _before = const TurnedFrame(Rect.zero);
   Offset _from = Offset.zero;
 
   List<ui.Image>? _made;
@@ -207,9 +137,9 @@ class _PostagePageState extends State<PostagePage> {
 
   double get _least => _photo.shortestSide * 0.08;
 
-  PostageFrame _around(Rect thing) {
+  TurnedFrame _around(Rect thing) {
     final box = thing.inflate(thing.shortestSide * 0.08).intersect(_photo.deflate(_edge));
-    return box.width < _least || box.height < _least ? _fresh(thing.center) : PostageFrame(box);
+    return box.width < _least || box.height < _least ? _fresh(thing.center) : TurnedFrame(box);
   }
 
   /// Room for the paper of the stamp, so that its holes are to be seen at the side as well.
@@ -217,9 +147,9 @@ class _PostagePageState extends State<PostagePage> {
 
   Rect get _room => _photo.deflate(_edge);
 
-  PostageFrame _fresh(Offset middle) {
+  TurnedFrame _fresh(Offset middle) {
     final wide = _photo.shortestSide * 0.5;
-    return PostageFrame(Rect.fromCenter(center: middle, width: wide, height: wide * 1.25))
+    return TurnedFrame(Rect.fromCenter(center: middle, width: wide, height: wide * 1.25))
         .inside(_room);
   }
 
@@ -240,7 +170,7 @@ class _PostagePageState extends State<PostagePage> {
       _frames = [
         ..._frames,
         free == null
-            ? PostageFrame(
+            ? TurnedFrame(
                 Rect.fromCenter(
                   center: spots.first,
                   width: small.width * 0.7,
@@ -257,27 +187,20 @@ class _PostagePageState extends State<PostagePage> {
 
   void _remove() => setState(() => _frames = [..._frames]..removeLast());
 
-  static const _quarter = math.pi / 2;
-
-  /// Turned from the nearest quarter: what the slider is for.
-  double get _tilt => _frames.last.turn - (_frames.last.turn / _quarter).round() * _quarter;
-
   void _turnTo(double turn) {
     _touched = true;
-    // Straight is easy to find.
-    final straight = (turn / _quarter).round() * _quarter;
-    final to = (turn - straight).abs() < 0.02 ? straight : turn;
-    if (to == straight && _frames.last.turn != to) unawaited(HapticFeedback.selectionClick());
-    setState(() => _put(PostageFrame(_turnedFrom.box, to).inside(_room)));
+    final to = nearlyStraight(turn);
+    if (to != turn && _frames.last.turn != to) unawaited(HapticFeedback.selectionClick());
+    setState(() => _put(TurnedFrame(_turnedFrom.box, to).inside(_room)));
   }
 
   /// While it's turned, as large as it was before: it only gets smaller where there's no room.
-  late PostageFrame _turnedFrom = _frames.last;
+  late TurnedFrame _turnedFrom = _frames.last;
 
   /// The quarter the slider turns away from.
   double _straight = 0;
 
-  void _put(PostageFrame frame) => _frames = [..._frames.take(_frames.length - 1), frame];
+  void _put(TurnedFrame frame) => _frames = [..._frames.take(_frames.length - 1), frame];
 
   void _down(Offset at, [int fingers = 1]) {
     _touched = true;
@@ -336,11 +259,11 @@ class _PostagePageState extends State<PostagePage> {
         width: box.width * scale,
         height: box.height * scale,
       );
-      _turnedFrom = PostageFrame(next);
+      _turnedFrom = TurnedFrame(next);
       return _turnTo(_before.turn + at.rotation);
     }
     if (grip.x == 0 && grip.y == 0) {
-      return setState(() => _put(PostageFrame(box.shift(by), _before.turn).inside(_room)));
+      return setState(() => _put(TurnedFrame(box.shift(by), _before.turn).inside(_room)));
     }
     final way = _before.along(by);
     var next = _before;
@@ -387,10 +310,10 @@ class _PostagePageState extends State<PostagePage> {
   }
 
   /// As far as [by], or to where a corner would leave the photo.
-  PostageFrame _pulled(PostageFrame from, double by, Rect Function(Rect sides, double by) pull) {
+  TurnedFrame _pulled(TurnedFrame from, double by, Rect Function(Rect sides, double by) pull) {
     final room = _room.inflate(0.01);
-    PostageFrame at(double part) => from.sized(pull(from.box, by * part));
-    bool fits(PostageFrame frame) {
+    TurnedFrame at(double part) => from.sized(pull(from.box, by * part));
+    bool fits(TurnedFrame frame) {
       final it = frame.bounds;
       return it.left >= room.left &&
           it.top >= room.top &&
@@ -524,45 +447,17 @@ class _PostagePageState extends State<PostagePage> {
         style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
       ),
     ),
-    Padding(
-      padding: const EdgeInsets.fromLTRB(8, 0, 20, 0),
-      child: SizedBox(
-        height: 48,
-        child: Row(
-          children: [
-            IconButton(
-              tooltip: tr('Turn'),
-              onPressed: () {
-                _turnedFrom = _frames.last;
-                _turnTo(_frames.last.turn + _quarter);
-              },
-              icon: const Icon(Icons.rotate_90_degrees_cw_outlined),
-            ),
-            Expanded(
-              child: Slider(
-                // Just short of where the next quarter begins.
-                min: -44,
-                max: 44,
-                value: (_tilt * 180 / math.pi).clamp(-44, 44),
-                semanticFormatterCallback: (value) => '${value.round()}°',
-                onChangeStart: (_) {
-                  _turnedFrom = _frames.last;
-                  _straight = _frames.last.turn - _tilt;
-                },
-                onChanged: (value) => _turnTo(_straight + value * math.pi / 180),
-              ),
-            ),
-            SizedBox(
-              width: 40,
-              child: Text(
-                '${(_tilt * 180 / math.pi).round()}°',
-                textAlign: TextAlign.end,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ),
-          ],
-        ),
-      ),
+    TurnRow(
+      tilt: tiltOf(_frames.last.turn),
+      onStart: () {
+        _turnedFrom = _frames.last;
+        _straight = _frames.last.turn - tiltOf(_frames.last.turn);
+      },
+      onTilt: (tilt) => _turnTo(_straight + tilt),
+      onQuarter: () {
+        _turnedFrom = _frames.last;
+        _turnTo(_frames.last.turn + quarterTurn);
+      },
     ),
     _buttons(
       OutlinedButton.icon(
@@ -686,7 +581,7 @@ class _FramesPainter extends CustomPainter {
   const _FramesPainter(this.photo, this.frames, this.fit, this.paper);
 
   final ui.Image photo;
-  final List<PostageFrame> frames;
+  final List<TurnedFrame> frames;
   final double fit;
   final Color paper;
 

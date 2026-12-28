@@ -348,6 +348,8 @@ const portuguese = <String, String>{
       'Arraste um adesivo na fita, até além da borda. Dois dedos mudam o tamanho.',
   'Drag from corner to corner.': 'Arraste de um canto ao outro.',
   'drag me': 'me arraste',
+  'Drag or pinch to choose the part, and turn it if it’s crooked.':
+      'Arraste ou use dois dedos para escolher a parte e gire se estiver torta.',
   'Drag or pinch to choose the part.': 'Arraste ou belisque para escolher a parte.',
   'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.':
       'Ajuste a moldura e os cantos. Gire se a imagem estiver torta: o selo sai reto.',

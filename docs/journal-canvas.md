@@ -45,6 +45,9 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 - Foto utuh (`Photo`) disimpan sebagai file aslinya, `sticker_photo_….png` (isinya biasanya JPEG).
   Potongan dan gayanya hanya angka, jadi selalu bisa diubah lagi. Di layar paling besar 1400 titik,
   dan foto halaman lain dilepas dari memori.
+- Potongan foto bisa diputar (`crop_page.dart`, `turned_frame.dart`, dipakai juga oleh bingkai perangko):
+  dengan geseran, tombol 90° atau dua jari. Hasilnya selalu tegak. Putarannya disimpan di `tilt` (radian),
+  hanya kalau tidak nol; versi lama tanpa `tilt` menampilkan potongannya tanpa putaran.
 - Urutan layar: kartu di home (`journal_paper.dart`: tiga halaman terakhir dan jalan pintas) → rak buku
   → halaman satu buku (tombol halaman baru, lalu yang terbaru; nomornya tetap nomor di buku) → kanvas. Koleksi (`/canvas/things`) dan
   pembuatan stiker, stempel, kertas, washi (`makers.dart`) bisa dibuka tanpa membuka halaman.

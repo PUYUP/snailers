@@ -10,6 +10,7 @@ import '../../ui/packs/motif.dart';
 import 'fonts.dart';
 import 'rolls.dart';
 import 'things.dart';
+import 'turned_frame.dart' show TurnedFrame, paintTurned;
 
 /// The pictures of the sticker book, by name. Null while one is still being read.
 typedef Pictures = ui.Image? Function(String picture);
@@ -160,14 +161,17 @@ void paintPhoto(Canvas canvas, Photo photo, ui.Image? picture) {
     final part = photo.part;
     canvas
       ..save()
-      ..clipRRect(look == PhotoLook.round ? outline : RRect.fromRectAndRadius(inner, Radius.zero))
-      ..drawImageRect(
-        picture,
+      ..clipRRect(look == PhotoLook.round ? outline : RRect.fromRectAndRadius(inner, Radius.zero));
+    paintTurned(
+      canvas,
+      picture,
+      TurnedFrame(
         Rect.fromLTRB(part.left * w, part.top * h, part.right * w, part.bottom * h),
-        inner,
-        Paint()..filterQuality = FilterQuality.medium,
-      )
-      ..restore();
+        photo.tilt,
+      ),
+      inner,
+    );
+    canvas.restore();
   }
   if (look == PhotoLook.corners) {
     final side = math.min(9.0, inner.shortestSide * 0.24);

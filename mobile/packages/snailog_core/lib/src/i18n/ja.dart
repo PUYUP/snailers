@@ -337,6 +337,8 @@ const japanese = <String, String>{
       'テープの上でステッカーを動かせます。端からはみ出してもOK。2本指で大きさを変えます。',
   'Drag from corner to corner.': '角から角へドラッグしてください。',
   'drag me': '動かしてね',
+  'Drag or pinch to choose the part, and turn it if it’s crooked.':
+      '動かしたり広げたりして範囲を選び、傾いていたら回してください。',
   'Drag or pinch to choose the part.': 'ドラッグやピンチで使う部分を選びます。',
   'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.':
       '枠と角を動かして合わせます。絵が傾いていたら枠を回してください。切手はまっすぐに仕上がります。',

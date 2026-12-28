@@ -351,6 +351,8 @@ const german = <String, String>{
       'Zieh einen Sticker auf dem Band, auch über den Rand. Zwei Finger ändern die Größe.',
   'Drag from corner to corner.': 'Ziehe von Ecke zu Ecke.',
   'drag me': 'zieh mich',
+  'Drag or pinch to choose the part, and turn it if it’s crooked.':
+      'Zieh oder zoome zum gewünschten Teil und dreh das Foto, wenn es schief ist.',
   'Drag or pinch to choose the part.': 'Ziehe oder zoome, um den Ausschnitt zu wählen.',
   'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.': 'Zieh den Rahmen und seine Ecken passend. Dreh ihn, wenn das Bild schief ist: Die Marke wird gerade.',
   'Drag the thing to move it. Tap beside it when done.':

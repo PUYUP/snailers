@@ -825,9 +825,11 @@ class CanvasEditor extends ChangeNotifier {
   }
 
   /// Another look or part for the photo that's chosen.
-  void dressPhoto({PhotoLook? look, Rect? part, double? ratio}) {
+  void dressPhoto({PhotoLook? look, Rect? part, double? tilt, double? ratio}) {
     if (single case final Photo photo) {
-      _act(() => _replace({photo.id: photo.dressed(look: look, part: part, ratio: ratio)}));
+      _act(
+        () => _replace({photo.id: photo.dressed(look: look, part: part, tilt: tilt, ratio: ratio)}),
+      );
     }
   }
 

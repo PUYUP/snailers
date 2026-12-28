@@ -348,6 +348,8 @@ const french = <String, String>{
   'Drag a sticker on the tape, over its edge too. Two fingers size it.': 'Faites glisser un sticker sur le ruban, même au-delà du bord. Deux doigts changent sa taille.',
   'Drag from corner to corner.': 'Glisse d’un coin à l’autre.',
   'drag me': 'fais-moi glisser',
+  'Drag or pinch to choose the part, and turn it if it’s crooked.':
+      'Faites glisser ou pincez pour choisir la partie, et tournez si c’est de travers.',
   'Drag or pinch to choose the part.': 'Glisse ou pince pour choisir la partie.',
   'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.': 'Ajustez le cadre et ses coins. Tournez-le si l’image est de travers : le timbre sera bien droit.',
   'Drag the thing to move it. Tap beside it when done.':

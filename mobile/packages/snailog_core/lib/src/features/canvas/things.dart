@@ -360,6 +360,7 @@ class Photo extends Boxed {
     required super.size,
     this.look = PhotoLook.print,
     this.part = whole,
+    this.tilt = 0,
     super.locked,
     super.printed,
     super.group,
@@ -380,6 +381,7 @@ class Photo extends Boxed {
               part[2].toDouble(),
               part[3].toDouble(),
             ),
+      tilt: _number(json['tilt'], 0),
       pose: box.pose,
       size: box.size,
       locked: box.locked,
@@ -396,12 +398,15 @@ class Photo extends Boxed {
   /// What's seen of the photo; all of it is from 0 to 1.
   final Rect part;
 
+  /// How far [part] is turned on the photo, around its middle: a crooked photo lies straight.
+  final double tilt;
+
   /// The picture itself, without its edges.
   Rect get inner => look.within(size);
 
   /// Another look or another part, whose height is [ratio] times its width. The picture stays
   /// in its place and as large as it was.
-  Photo dressed({PhotoLook? look, Rect? part, double? ratio}) {
+  Photo dressed({PhotoLook? look, Rect? part, double? tilt, double? ratio}) {
     final old = inner;
     final long = old.longestSide;
     final fresh = switch (ratio) {
@@ -416,6 +421,7 @@ class Photo extends Boxed {
       picture: picture,
       look: to,
       part: part ?? this.part,
+      tilt: tilt ?? this.tilt,
       pose: Pose(
         pose.outside(old.center - to.within(outer).center),
         turn: pose.turn,
@@ -435,6 +441,7 @@ class Photo extends Boxed {
         picture: picture,
         look: look,
         part: part,
+        tilt: tilt,
         pose: pose ?? this.pose,
         size: size,
         locked: locked ?? this.locked,
@@ -453,6 +460,7 @@ class Photo extends Boxed {
         for (final side in [part.left, part.top, part.right, part.bottom])
           (side * 100000).roundToDouble() / 100000,
       ],
+    if (tilt != 0) 'tilt': (tilt * 100000).roundToDouble() / 100000,
   };
 }
 

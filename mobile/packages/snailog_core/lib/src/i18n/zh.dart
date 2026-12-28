@@ -330,6 +330,7 @@ const chinese = <String, String>{
       '在膠帶上拖動貼紙，也可以超出邊緣。用兩指調整大小。',
   'Drag from corner to corner.': '從一角拖到另一角。',
   'drag me': '拖動我',
+  'Drag or pinch to choose the part, and turn it if it’s crooked.': '拖曳或縮放來選取範圍，歪了就轉正。',
   'Drag or pinch to choose the part.': '拖曳或雙指縮放來選擇範圍。',
   'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.':
       '拖曳外框和邊角來對齊。圖片歪了就轉動外框，做出來的郵票會是正的。',
