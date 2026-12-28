@@ -460,6 +460,7 @@ const thai = <String, String>{
   'Hide password': 'ซ่อนรหัสผ่าน',
   'History': 'ประวัติ',
   'Hold a book to change its cover.': 'กดสมุดค้างไว้เพื่อเปลี่ยนปก',
+  'Hold a card and drag it to where you want it.': 'กดการ์ดค้างไว้ แล้วลากไปวางตรงที่ต้องการ',
   'Hold a page to tear it out.': 'กดค้างที่หน้าเพื่อฉีกออก',
   'Hold and drag a small one to reorder.': 'กดรูปเล็กค้างไว้แล้วลากเพื่อเปลี่ยนลำดับ',
   'Hold one to give it a hashtag.': 'กดค้างเพื่อใส่แฮชแท็ก',
@@ -577,6 +578,7 @@ const thai = <String, String>{
   'Listening… speak now': 'กำลังฟัง… พูดได้เลย',
   'LIVE': 'LIVE',
   'Lock': 'ล็อก',
+  'Log a creation': 'บันทึกผลงาน',
   'Looking for the thing…': 'กำลังหาสิ่งของ…',
   'Lying down': 'แนวนอน',
   'Make': 'ทำ',
@@ -592,6 +594,8 @@ const thai = <String, String>{
   'Moon': 'พระจันทร์',
   'More ink': 'หมึกมาก',
   'More pages in this post?': 'เพิ่มหน้าอื่นในโพสต์นี้ไหม?',
+  'Move down': 'เลื่อนลง',
+  'Move up': 'เลื่อนขึ้น',
   'My collection': 'คอลเลกชันของฉัน',
   'My journals': 'เจอร์นัลของฉัน',
   'My journals, page {page} of {pages}': 'เจอร์นัลของฉัน หน้า {page} จาก {pages}',
@@ -1373,6 +1377,7 @@ const thai = <String, String>{
   'What you change on the page later is shown by itself.':
       'ถ้าแก้หน้านี้ภายหลัง ในฟีดจะเปลี่ยนตามเอง',
   'What you filled in will be lost.': 'สิ่งที่คุณกรอกไว้จะหายไป',
+  'What you make on paper': 'สิ่งที่คุณทำบนกระดาษ',
   'What you report shows here, with what the moderators decided.':
       'สิ่งที่คุณรายงานจะแสดงที่นี่ พร้อมผลการตัดสินของผู้ดูแล',
   'What you spent per shop, what each creation cost, any days you like.':

@@ -474,6 +474,8 @@ const german = <String, String>{
   'Hide password': 'Passwort verbergen',
   'History': 'Verlauf',
   'Hold a book to change its cover.': 'Halte ein Buch gedrückt, um den Einband zu ändern.',
+  'Hold a card and drag it to where you want it.':
+      'Halte eine Karte und zieh sie dorthin, wo du sie haben willst.',
   'Hold a page to tear it out.': 'Halte eine Seite gedrückt, um sie herauszureißen.',
   'Hold and drag a small one to reorder.': 'Halte ein kleines Bild und ziehe es, um es umzuordnen.',
   'Hold one to give it a hashtag.': 'Halte eins gedrückt, um ihm einen Hashtag zu geben.',
@@ -592,6 +594,7 @@ const german = <String, String>{
   'Listening… speak now': 'Ich höre zu… sprich jetzt',
   'LIVE': 'LIVE',
   'Lock': 'Sperren',
+  'Log a creation': 'Werk eintragen',
   'Looking for the thing…': 'Das Motiv wird gesucht …',
   'Lying down': 'Querformat',
   'Make': 'Machen',
@@ -607,6 +610,8 @@ const german = <String, String>{
   'Moon': 'Mond',
   'More ink': 'Mehr Farbe',
   'More pages in this post?': 'Weitere Seiten in diesem Beitrag?',
+  'Move down': 'Nach unten',
+  'Move up': 'Nach oben',
   'My collection': 'Meine Sammlung',
   'My journals': 'Meine Journale',
   'My journals, page {page} of {pages}': 'Meine Journale, Seite {page} von {pages}',
@@ -1399,6 +1404,7 @@ const german = <String, String>{
   'What you change on the page later is shown by itself.':
       'Was du später an der Seite änderst, wird von selbst gezeigt.',
   'What you filled in will be lost.': 'Was du ausgefüllt hast, geht verloren.',
+  'What you make on paper': 'Was du auf Papier machst',
   'What you report shows here, with what the moderators decided.':
       'Was du meldest, siehst du hier, samt Entscheidung der Moderation.',
   'What you spent per shop, what each creation cost, any days you like.':

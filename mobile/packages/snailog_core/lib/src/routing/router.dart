@@ -70,6 +70,9 @@ abstract final class Routes {
   /// Journals to decorate with a finger. Only there with [AppConfig.journalCanvas].
   static const canvas = '/canvas';
 
+  /// A new page in the journal that's in use.
+  static const canvasNew = '/canvas?new=1';
+
   /// Stickers, stamps, washi and paper of one's own; with [make] a new one right away.
   static String canvasThings([OwnKind kind = OwnKind.stickers, bool make = false]) =>
       '/canvas/things?kind=${kind.name}${make ? '&make=1' : ''}';
@@ -174,7 +177,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (AppConfig.journalCanvas)
         GoRoute(
           path: Routes.canvas,
-          builder: (_, _) => const JournalsPage(),
+          builder: (_, state) => JournalsPage(newPage: state.uri.queryParameters['new'] != null),
           routes: [
             GoRoute(
               path: 'things',

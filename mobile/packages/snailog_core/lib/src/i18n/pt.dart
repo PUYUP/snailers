@@ -470,6 +470,7 @@ const portuguese = <String, String>{
   'Hide password': 'Ocultar senha',
   'History': 'Histórico',
   'Hold a book to change its cover.': 'Segure um caderno para mudar a capa.',
+  'Hold a card and drag it to where you want it.': 'Segure um cartão e arraste para onde quiser.',
   'Hold a page to tear it out.': 'Segure uma página para arrancá-la.',
   'Hold and drag a small one to reorder.': 'Segure uma foto pequena e arraste para mudar a ordem.',
   'Hold one to give it a hashtag.': 'Segure um para dar a ele uma hashtag.',
@@ -588,6 +589,7 @@ const portuguese = <String, String>{
   'Listening… speak now': 'Ouvindo… fale agora',
   'LIVE': 'LIVE',
   'Lock': 'Bloquear',
+  'Log a creation': 'Registrar criação',
   'Looking for the thing…': 'Procurando o objeto…',
   'Lying down': 'Horizontal',
   'Make': 'Criar',
@@ -603,6 +605,8 @@ const portuguese = <String, String>{
   'Moon': 'Lua',
   'More ink': 'Mais tinta',
   'More pages in this post?': 'Mais páginas nesta publicação?',
+  'Move down': 'Mover para baixo',
+  'Move up': 'Mover para cima',
   'My collection': 'Minha coleção',
   'My journals': 'Meus journals',
   'My journals, page {page} of {pages}': 'Meus journals, página {page} de {pages}',
@@ -1389,6 +1393,7 @@ const portuguese = <String, String>{
   'What you change on the page later is shown by itself.':
       'O que você mudar depois na página se atualiza sozinho.',
   'What you filled in will be lost.': 'O que você preencheu será perdido.',
+  'What you make on paper': 'O que você faz no papel',
   'What you report shows here, with what the moderators decided.':
       'O que você denuncia aparece aqui, com a decisão da moderação.',
   'What you spent per shop, what each creation cost, any days you like.':

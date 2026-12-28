@@ -1,4 +1,9 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
+import 'package:flutter/services.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,12 +17,16 @@ import 'package:snailog_core/src/features/collection/presentation/tabs.dart';
 import 'package:snailog_core/src/features/feed/application/feed_providers.dart'
     show myProfileProvider;
 import 'package:snailog_core/src/features/home/app_home_page.dart';
+import 'package:snailog_core/src/features/home/home_order.dart';
 import 'package:snailog_core/src/features/home/home_providers.dart';
 import 'package:snailog_core/src/features/live/presentation/live_card.dart';
 import 'package:snailog_core/src/features/modules/presentation/module_scope.dart';
 import 'package:snailog_core/src/features/notifications/application/notifications_providers.dart';
 import 'package:snailog_core/src/routing/router.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
+
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:snailog_core/src/core/storage/preferences.dart';
 
 import 'support/fake_collection.dart';
 import 'support/hobbies.dart';
@@ -65,15 +74,18 @@ Future<void> pumpHome(
   Hobby hobby, {
   int unreadCount = 0,
   FutureOr<Home> Function()? peek,
+  SharedPreferences? preferences,
 }) async {
+  // Tall enough to hold every paper: those out of sight aren't built.
   tester.view
-    ..physicalSize = const Size(1206, 2622)
+    ..physicalSize = const Size(1206, 5700)
     ..devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         hobbyProvider.overrideWithValue(hobby),
+        if (preferences != null) preferencesProvider.overrideWithValue(preferences),
         notificationsApiProvider.overrideWithValue(unread(unreadCount)),
         homeProvider.overrideWith((ref) async => await peek?.call() ?? homePeek(creations: 1)),
         myProfileProvider.overrideWith(
@@ -102,6 +114,10 @@ Future<void> pumpHome(
               Routes.book,
             ])
               GoRoute(path: path, builder: (_, _) => Text('page $path')),
+            GoRoute(
+              path: '/items/new/:kind',
+              builder: (_, state) => Text('new ${state.pathParameters['kind']}'),
+            ),
             GoRoute(path: '/notifications', builder: (_, _) => const Text('inbox')),
             GoRoute(
               path: '/live/sessions/:id',
@@ -236,7 +252,7 @@ void main() {
       journalApp,
       peek: () => homePeek(materials: materials, tools: 11, creations: 24, live: 2),
     );
-    for (final text in ['31', '11', '24', '2 live now', '@ana']) {
+    for (final text in ['31', '11', '24 creations', '2', '@ana']) {
       expect(find.text(text), findsOneWidget);
     }
     expect(find.bySemanticsLabel('Materials, 31'), findsOneWidget);
@@ -257,7 +273,8 @@ void main() {
     const photos = ['https://x.test/1.jpg', 'https://x.test/2.jpg', 'https://x.test/3.jpg'];
     read.complete(homePeek(materials: 3, tools: 3, creations: 3, photos: photos));
     await tester.pumpAndSettle();
-    expect(find.text('3'), findsNWidgets(3));
+    expect(find.text('3'), findsNWidgets(2));
+    expect(find.text('3 creations'), findsOneWidget);
     expect(tester.getRect(find.text('Account')), before);
   });
 
@@ -270,8 +287,12 @@ void main() {
     tester.view.physicalSize = const Size(320 * 3, 568 * 3);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('Materials'), findsOneWidget);
+    Future<void> scrollTo(String label) =>
+        tester.scrollUntilVisible(find.text(label), 150, scrollable: find.byType(Scrollable).first);
+    await scrollTo('Materials');
     expect(find.text('0'), findsNothing); // not known isn't none
+    await scrollTo('Account');
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets("home asks once, for the app's hobby", (tester) async {
@@ -326,7 +347,7 @@ void main() {
     expect(modules.every((m) => m == CollectionItemsListModule.fishing), isTrue);
   });
 
-  testWidgets('the journal book opens from the paper of the stats', (tester) async {
+  testWidgets('the journal book is one of the things of a paper journal', (tester) async {
     final semantics = tester.ensureSemantics();
     await pumpHome(tester, journalApp);
     expect(find.bySemanticsLabel('Journal book'), findsOneWidget);
@@ -334,6 +355,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('page ${Routes.book}'), findsOneWidget);
     semantics.dispose();
+  });
+
+  testWidgets('a creation is logged right from home', (tester) async {
+    await pumpHome(tester, journalApp);
+    await tester.tap(find.text('Log a creation'));
+    await tester.pumpAndSettle();
+    expect(find.text('new creation'), findsOneWidget);
   });
 
   testWidgets('home sums up the stats, and opens them', (tester) async {
@@ -389,6 +417,86 @@ void main() {
     await tester.tap(find.text('Skip'));
     await tester.pumpAndSettle();
     expect(find.text('Three stamps to start'), findsNothing);
-    expect(find.text('My stats'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('My stats'),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
   });
+
+  testWidgets('a paper is held and dragged to another place, and stays there', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await pumpHome(tester, journalApp, preferences: preferences);
+    double top(String label) => tester.getTopLeft(find.text(label)).dy;
+    expect(top('Paper journal'), lessThan(top('Feed')));
+    expect(top('Feed'), lessThan(top('My stats')));
+
+    final hold = await tester.startGesture(tester.getCenter(find.text('Feed')));
+    await tester.pump(const Duration(milliseconds: 700));
+    for (var i = 0; i < 12; i++) {
+      await hold.moveBy(const Offset(0, -50));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await hold.up();
+    await tester.pumpAndSettle();
+    expect(find.text('page /feed'), findsNothing);
+    expect(top('Feed'), lessThan(top('Paper journal')));
+    // A tap is still a tap, and the order is there the next time.
+    await tester.tap(find.text('Tools'));
+    await tester.pumpAndSettle();
+    expect(find.text('page /tools'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await pumpHome(tester, journalApp, preferences: preferences);
+    expect(top('Feed'), lessThan(top('Paper journal')));
+  });
+
+  test('cards out of sight keep their place, new ones get theirs', () async {
+    SharedPreferences.setMockInitialValues({
+      'home_order': ['stats', 'gone', 'feed', 'paper', 'rest'],
+    });
+    final container = ProviderContainer(
+      overrides: [preferencesProvider.overrideWithValue(await SharedPreferences.getInstance())],
+    );
+    addTearDown(container.dispose);
+    const digital = HomeCard.digital;
+    expect(container.read(homeOrderProvider), [
+      HomeCard.stats, HomeCard.feed, HomeCard.paper, digital, HomeCard.rest, //
+    ]);
+    container
+        .read(homeOrderProvider.notifier)
+        .move([HomeCard.stats, HomeCard.feed, HomeCard.paper, HomeCard.rest], 0, 3);
+    expect(container.read(homeOrderProvider), [
+      HomeCard.feed, HomeCard.paper, HomeCard.rest, digital, HomeCard.stats, //
+    ]);
+  });
+
+  testWidgets('how it looks', (tester) async {
+    const shots = String.fromEnvironment('SHOTS');
+    await tester.runAsync(() async {
+      for (final file in ['Caveat', 'PlusJakartaSans']) {
+        final bytes = File('assets/fonts/$file.ttf').readAsBytesSync();
+        await (FontLoader(
+          'packages/snailog_core/$file',
+        )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+      }
+    });
+    await pumpHome(
+      tester,
+      journalApp,
+      peek: () => homePeek(materials: 23, tools: 8, creations: 49),
+    );
+    tester.view
+      ..physicalSize = const Size(720, 2100)
+      ..devicePixelRatio = 2;
+    await tester.pumpAndSettle();
+    final boundary = tester.renderObject<RenderRepaintBoundary>(
+      find.ancestor(of: find.byType(AppHomePage), matching: find.byType(RepaintBoundary)).first,
+    );
+    await tester.runAsync(() async {
+      final image = await boundary.toImage(pixelRatio: 2);
+      final png = await image.toByteData(format: ui.ImageByteFormat.png);
+      File('$shots/home.png').writeAsBytesSync(png!.buffer.asUint8List());
+    });
+  }, skip: const String.fromEnvironment('SHOTS') == '');
 }

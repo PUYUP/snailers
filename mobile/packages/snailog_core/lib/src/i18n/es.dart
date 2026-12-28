@@ -468,6 +468,8 @@ const spanish = <String, String>{
   'Hide password': 'Ocultar contraseña',
   'History': 'Historial',
   'Hold a book to change its cover.': 'Mantén pulsado un cuaderno para cambiar su tapa.',
+  'Hold a card and drag it to where you want it.':
+      'Mantén pulsada una tarjeta y arrástrala a donde quieras.',
   'Hold a page to tear it out.': 'Mantén pulsada una página para arrancarla.',
   'Hold and drag a small one to reorder.':
       'Mantén presionada una foto pequeña y arrástrala para cambiar el orden.',
@@ -586,6 +588,7 @@ const spanish = <String, String>{
   'Listening… speak now': 'Escuchando… habla ahora',
   'LIVE': 'LIVE',
   'Lock': 'Bloquear',
+  'Log a creation': 'Anotar una creación',
   'Looking for the thing…': 'Buscando el objeto…',
   'Lying down': 'Horizontal',
   'Make': 'Crear',
@@ -601,6 +604,8 @@ const spanish = <String, String>{
   'Moon': 'Luna',
   'More ink': 'Más tinta',
   'More pages in this post?': '¿Más páginas en esta publicación?',
+  'Move down': 'Bajar',
+  'Move up': 'Subir',
   'My collection': 'Mi colección',
   'My journals': 'Mis diarios',
   'My journals, page {page} of {pages}': 'Mis diarios, página {page} de {pages}',
@@ -1391,6 +1396,7 @@ const spanish = <String, String>{
   'What you change on the page later is shown by itself.':
       'Lo que cambies después en la página se actualiza solo.',
   'What you filled in will be lost.': 'Perderás lo que escribiste.',
+  'What you make on paper': 'Lo que haces en papel',
   'What you report shows here, with what the moderators decided.':
       'Aquí aparece lo que denuncias y lo que decidió la moderación.',
   'What you spent per shop, what each creation cost, any days you like.':

@@ -338,7 +338,14 @@ void main() {
     await save('u1');
     expect(find.byType(Image), findsNWidgets(3));
     await tester.tap(find.text('Ink stamp'));
-    expect(routes, ['/canvas/things?kind=stamps&make=1']);
+    await tester.tap(find.text('New page'));
+    expect(routes, ['/canvas/things?kind=stamps&make=1', '/canvas?new=1']);
+    await tester.pumpWidget(const SizedBox());
+
+    // That goes past the books, to who sees the new page.
+    await tester.pumpWidget(app(const JournalsPage(newPage: true)));
+    await until(find.text('Who is this page for?'));
+    expect(find.byType(JournalPagesPage), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
 
     await tester.pumpWidget(app(const JournalsPage()));

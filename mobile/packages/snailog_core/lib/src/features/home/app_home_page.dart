@@ -1,18 +1,20 @@
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:snailog_api/api_v1.dart' show StatsSummary;
+import 'package:snailog_api/api_v1.dart' show Home, KindEnum, StatsSummary;
 
 import '../../config/app_config.dart';
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/palette.dart';
 import '../../ui/brand.dart';
+import '../../ui/quick_tile.dart';
 import '../../ui/snail.dart';
 import '../../ui/washi.dart';
-import '../book/book_page.dart' show TinyBook;
 import '../canvas/journal_paper.dart';
 import '../collection/presentation/labels.dart' show formatPrice;
 import '../feed/application/feed_providers.dart' show myProfileProvider;
@@ -24,13 +26,15 @@ import '../stats/stats_words.dart' show spentTime;
 import '../store_talk/new_version.dart';
 import '../store_talk/rating.dart';
 import 'first_steps.dart';
+import 'home_order.dart';
 import 'home_providers.dart';
 import 'live_paper.dart';
 import '../../i18n/tr.dart';
 
 /// Home: a page of a scrapbook, each part of the app a piece of paper held by washi tape,
-/// with a peek at what's in it. No tab bar; each part opens full screen and its Home
-/// button comes back here.
+/// with a peek at what's in it. Journals on paper and digital ones are as large, each with
+/// what goes with it; the papers can be moved up and down. No tab bar; each part opens full
+/// screen and its Home button comes back here.
 class AppHomePage extends ConsumerWidget {
   const AppHomePage({super.key});
 
@@ -57,7 +61,6 @@ class AppHomePage extends ConsumerWidget {
       if (context.mounted) ref.invalidate(homeProvider);
     }
 
-    final live = peek?.live ?? 0;
     final firstSteps =
         peek != null &&
         switch (ref.watch(firstStepsProvider)) {
@@ -85,71 +88,44 @@ class AppHomePage extends ConsumerWidget {
       tilt: 0.5,
       label: tr('My stats'),
       onTap: () => open(Routes.stats),
-      holdsButton: true,
-      child: _StatsPaper(stats: peek?.stats, onBook: () => open(Routes.book)),
+      child: _StatsPaper(stats: peek?.stats),
     );
     final season = yearToRecap(ref.watch(todayProvider)) != null;
-    final papers = [
-      TapedPaper(
-        color: AppTheme.sage,
-        print: PaperPrint.grid,
-        tape: const Color(0xFF8DB36B),
-        pattern: WashiPattern.gingham,
-        tilt: -1.2,
-        label: _spoken(hobby.materialsLabel, peek?.materials.count),
-        onTap: () => open(Routes.materials),
-        child: _CountPaper(
-          label: hobby.materialsLabel,
-          icon: Icons.inventory_2_outlined,
-          count: peek?.materials.count,
-          photos: waiting ? _blanks : peek?.materials.photos ?? const [],
-        ),
+    final paper = TapedPaper(
+      color: AppTheme.peach,
+      print: PaperPrint.lines,
+      tape: const Color(0xFFF2937E),
+      pattern: WashiPattern.gingham,
+      tapeAt: const Alignment(-0.7, 0),
+      tilt: -0.7,
+      label: _spoken(tr('Paper journal'), peek?.creations.count),
+      onTap: () => open(Routes.me),
+      holdsButton: true,
+      child: _PaperJournal(
+        home: peek,
+        photos: peek?.creations.photos ?? const [],
+        hobby: hobby,
+        onOpen: open,
       ),
+    );
+    final digital = TapedPaper(
+      color: AppTheme.sage,
+      print: PaperPrint.dots,
+      tape: const Color(0xFFF5B63F),
+      pattern: WashiPattern.hearts,
+      tapeAt: const Alignment(0.7, 0),
+      tilt: 0.7,
+      label: tr('Digital journal'),
+      onTap: () async {
+        await open(Routes.canvas);
+        if (context.mounted) ref.invalidate(journalPeekProvider);
+      },
+      holdsButton: true,
+      child: JournalPaper(onOpen: open),
+    );
+    final rest = [
       TapedPaper(
         color: AppTheme.lilac,
-        print: PaperPrint.lines,
-        tape: const Color(0xFFA08BE0),
-        pattern: WashiPattern.dots,
-        tapeAt: const Alignment(0.7, 0),
-        tilt: 1,
-        label: _spoken(hobby.toolsLabel, peek?.tools.count),
-        onTap: () => open(Routes.tools),
-        child: _CountPaper(
-          label: hobby.toolsLabel,
-          icon: Icons.handyman_outlined,
-          count: peek?.tools.count,
-          photos: waiting ? _blanks : peek?.tools.photos ?? const [],
-        ),
-      ),
-      TapedPaper(
-        color: AppTheme.rose,
-        tape: const Color(0xFFE5766F),
-        pattern: WashiPattern.hearts,
-        tapeAt: const Alignment(-0.6, 0),
-        tilt: 0.9,
-        label: live > 0 ? tr('Live, {live} now', {'live': live}) : tr('Live'),
-        onTap: () => open(Routes.live),
-        child: _NotePaper(
-          icon: Icons.radio_button_checked,
-          iconColor: live > 0 ? const Color(0xFFC62828) : AppTheme.ink,
-          label: tr('Live'),
-          note: live > 0 ? tr('{live} live now', {'live': live}) : tr('Nobody yet. You?'),
-        ),
-      ),
-      TapedPaper(
-        color: Colors.white,
-        tape: const Color(0xFFF5B63F),
-        pattern: WashiPattern.zigzag,
-        tilt: -1.4,
-        label: _spoken(tr('Paper journal'), peek?.creations.count),
-        onTap: () => open(Routes.me),
-        child: _CreationsPaper(
-          count: peek?.creations.count,
-          photo: peek?.creations.photos.firstOrNull,
-        ),
-      ),
-      TapedPaper(
-        color: AppTheme.peach,
         print: PaperPrint.lines,
         tape: const Color(0xFF6FAFB8),
         pattern: WashiPattern.stripes,
@@ -187,6 +163,42 @@ class AppHomePage extends ConsumerWidget {
       ),
     ];
 
+    // All zeros say nothing: from the first creation on.
+    final counts = !firstSteps || peek.creations.count > 0;
+    final shown = [
+      for (final card in ref.watch(homeOrderProvider))
+        if (switch (card) {
+          HomeCard.digital => AppConfig.journalCanvas,
+          HomeCard.stats => counts,
+          _ => true,
+        })
+          card,
+    ];
+    void move(int from, int to) => ref.read(homeOrderProvider.notifier).move(shown, from, to);
+
+    // What's new now, above what stays.
+    final news = [
+      if (peek != null && peek.liveNow.isNotEmpty)
+        LiveNowPaper(sessions: peek.liveNow, onOpen: open)
+      else if (peek?.replay.firstOrNull case final replay? when replay.photos.isNotEmpty)
+        ReplayPaper(replay: replay, onOpen: open),
+      if (newVersion) const NewVersionPaper(),
+      if (firstSteps) FirstSteps(home: peek, materials: hobby.materialsLabel, onOpen: open),
+      if (season && (peek == null || peek.creations.count > 0)) const YearBanner(),
+    ];
+    // No wider than is good to look at.
+    Widget placed(Widget child) => Align(
+      alignment: Alignment.topCenter,
+      heightFactor: 1,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 640),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(22, 0, 22, 22),
+          child: SizedBox(width: double.infinity, child: child),
+        ),
+      ),
+    );
+
     return Scaffold(
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(84),
@@ -197,72 +209,68 @@ class AppHomePage extends ConsumerWidget {
           ref.refresh(unreadCountProvider.future),
           ref.refresh(homeProvider.future),
         ]),
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(22, 28, 22, 48),
-          children: [
-            LayoutBuilder(
-              builder: (context, constraints) {
-                // The feed across the top; the others in columns of their own, each paper as
-                // tall as what's on it: two on a phone, three on a small tablet, six on a
-                // wide one.
-                const gap = 22.0;
-                final room = math.min(constraints.maxWidth, 1080.0);
-                final columns = room >= 840 ? 6 : (room >= 552 ? 3 : 2);
-                return Center(
-                  child: SizedBox(
-                    width: room,
-                    child: Column(
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.only(top: 28),
+              sliver: SliverList.list(children: [for (final one in news) placed(one)]),
+            ),
+            SliverReorderableList(
+              itemCount: shown.length,
+              onReorderItem: move,
+              onReorderStart: (_) => HapticFeedback.mediumImpact(),
+              proxyDecorator: (child, _, lift) => ScaleTransition(
+                scale: Tween<double>(begin: 1, end: 1.04).animate(lift),
+                child: Material(type: MaterialType.transparency, child: child),
+              ),
+              itemBuilder: (context, index) => ReorderableDelayedDragStartListener(
+                key: ValueKey(shown[index]),
+                index: index,
+                child: Semantics(
+                  container: true,
+                  customSemanticsActions: {
+                    if (index > 0)
+                      CustomSemanticsAction(label: tr('Move up')): () => move(index, index - 1),
+                    if (index < shown.length - 1)
+                      CustomSemanticsAction(label: tr('Move down')): () => move(index, index + 1),
+                  },
+                  child: placed(switch (shown[index]) {
+                    HomeCard.paper => paper,
+                    HomeCard.digital => digital,
+                    HomeCard.feed => feed,
+                    HomeCard.stats => stats,
+                    HomeCard.rest => Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: 22,
-                      children: [
-                        if (peek != null && peek.liveNow.isNotEmpty)
-                          LiveNowPaper(sessions: peek.liveNow, onOpen: open)
-                        else if (peek?.replay.firstOrNull case final replay?
-                            when replay.photos.isNotEmpty)
-                          ReplayPaper(replay: replay, onOpen: open),
-                        if (newVersion) const NewVersionPaper(),
-                        if (firstSteps)
-                          FirstSteps(home: peek, materials: hobby.materialsLabel, onOpen: open),
-                        if (AppConfig.journalCanvas)
-                          TapedPaper(
-                            color: AppTheme.sage,
-                            print: PaperPrint.dots,
-                            tape: const Color(0xFFF5B63F),
-                            pattern: WashiPattern.hearts,
-                            tapeAt: const Alignment(0.7, 0),
-                            tilt: 0.7,
-                            label: tr('Digital journal'),
-                            onTap: () async {
-                              await open(Routes.canvas);
-                              if (context.mounted) ref.invalidate(journalPeekProvider);
-                            },
-                            holdsButton: true,
-                            child: JournalPaper(onOpen: open),
-                          ),
-                        feed,
-                        // All zeros say nothing: from the first creation on.
-                        if (!firstSteps || peek.creations.count > 0) stats,
-                        if (season && (peek == null || peek.creations.count > 0))
-                          const YearBanner(),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          spacing: gap,
-                          children: [
-                            for (var column = 0; column < columns; column++)
-                              Expanded(
-                                child: Column(
-                                  spacing: 22,
-                                  children: [
-                                    for (var i = column; i < papers.length; i += columns) papers[i],
-                                  ],
-                                ),
-                              ),
-                          ],
-                        ),
-                      ],
+                      children: [for (final one in rest) Expanded(child: one)],
                     ),
-                  ),
-                );
-              },
+                  }),
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(22, 0, 22, 40),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: 8,
+                  children: [
+                    Icon(
+                      Icons.swap_vert_rounded,
+                      size: 20,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                    Flexible(
+                      child: Text(
+                        tr('Hold a card and drag it to where you want it.'),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),
@@ -406,10 +414,9 @@ class _FeedPaper extends StatelessWidget {
 
 /// What it all adds up to so far, and the way to the rest of the numbers.
 class _StatsPaper extends StatelessWidget {
-  const _StatsPaper({required this.stats, required this.onBook});
+  const _StatsPaper({required this.stats});
 
   final StatsSummary? stats;
-  final VoidCallback onBook;
 
   @override
   Widget build(BuildContext context) {
@@ -494,153 +501,144 @@ class _StatsPaper extends StatelessWidget {
               ],
             ),
           ),
-          // Nothing made yet is nothing to print.
-          if (stats == null || stats.creations > 0) ...[
-            const SizedBox(height: 10),
-            _BookShortcut(onTap: onBook),
-          ],
         ],
       ),
     );
   }
 }
 
-/// The way to the journal book, on the paper of the stats.
-class _BookShortcut extends StatelessWidget {
-  const _BookShortcut({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    container: true,
-    button: true,
-    child: Material(
-      color: AppTheme.peach.of(context),
-      borderRadius: BorderRadius.circular(14),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 10, 8),
-          child: Row(
-            children: [
-              const SizedBox(width: 27, height: 36, child: FittedBox(child: TinyBook())),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Text(tr('Journal book'), style: _name(context)?.copyWith(fontSize: 16.5)),
-              ),
-              const Icon(Icons.arrow_forward_rounded, size: 20, color: AppTheme.ink),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-/// How many, and the newest few as stickers.
-class _CountPaper extends StatelessWidget {
-  const _CountPaper({
-    required this.label,
-    required this.icon,
-    required this.count,
+/// The journals on paper: a look at the last ones, and all that goes with them.
+class _PaperJournal extends StatelessWidget {
+  const _PaperJournal({
+    required this.home,
     required this.photos,
+    required this.hobby,
+    required this.onOpen,
   });
 
-  final String label;
-  final IconData icon;
-  final int? count;
+  final Home? home;
   final List<String?> photos;
+  final Hobby hobby;
+  final ValueChanged<String> onOpen;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: _paperPadding,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: _Count(count, size: 42),
-              ),
-            ),
-            Icon(icon, size: 26, color: AppTheme.ink),
-          ],
-        ),
-        Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: _name(context)),
-        if (photos.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 44,
-            child: Stack(
+  Widget build(BuildContext context) {
+    final home = this.home;
+    final (made, live) = (home?.creations.count ?? 0, home?.live ?? 0);
+    Widget quick(
+      IconData icon,
+      String label,
+      String route, {
+      int? count,
+      String? spoken,
+      Color color = AppTheme.ink,
+    }) => Expanded(
+      child: QuickTile(
+        icon: icon,
+        iconColor: color,
+        label: label,
+        count: count,
+        spoken: spoken ?? AppHomePage._spoken(label, count),
+        onTap: () => onOpen(route),
+      ),
+    );
+    return Padding(
+      padding: _paperPadding,
+      child: Column(
+        children: [
+          // Read out as the paper's own label.
+          ExcludeSemantics(
+            child: Row(
               children: [
-                for (final (index, photo) in photos.indexed)
-                  Positioned(
-                    left: index * 32,
-                    child: Transform.rotate(
-                      angle: index.isEven ? -0.08 : 0.08,
-                      child: _Sticker(photo: photo),
-                    ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.edit_note_rounded, size: 26, color: AppTheme.ink),
+                      const SizedBox(height: 10),
+                      Text(
+                        tr('Paper journal'),
+                        style: _name(context)?.copyWith(fontSize: 22, height: 1.15),
+                      ),
+                      const SizedBox(height: 2),
+                      // The line keeps its room when the count takes its place, so
+                      // that nothing under this paper moves.
+                      Stack(
+                        children: [
+                          Opacity(
+                            opacity: made == 0 ? 1 : 0,
+                            child: Text(tr('What you make on paper'), style: _small(context)),
+                          ),
+                          if (made > 0)
+                            Text(counted(made, 'creation', 'creations'), style: _small(context)),
+                        ],
+                      ),
+                    ],
                   ),
+                ),
+                const SizedBox(width: 8),
+                SizedBox(
+                  width: 152,
+                  height: 118,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      // The newest on top, at the left.
+                      for (var index = 2; index >= 0; index--)
+                        Positioned(
+                          left: index * 34,
+                          top: const [6.0, 0.0, 12.0][index],
+                          child: Transform.rotate(
+                            angle: const [-0.09, 0.05, 0.12][index],
+                            child: _Polaroid(
+                              photo: photos.elementAtOrNull(index),
+                              width: 84,
+                              height: 100,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
-        ],
-      ],
-    ),
-  );
-}
-
-class _CreationsPaper extends StatelessWidget {
-  const _CreationsPaper({required this.count, required this.photo});
-
-  final int? count;
-  final String? photo;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(10, 20, 10, 14),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // A big polaroid: the paper itself is its white edge.
-        AspectRatio(
-          aspectRatio: 4 / 3,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: photo == null
-                ? ColoredBox(
-                    color: AppTheme.peach.of(context),
-                    child: const Icon(Icons.auto_stories_outlined, size: 36, color: AppTheme.ink),
-                  )
-                : _Photo(photo),
+          const SizedBox(height: 14),
+          StartButton(
+            label: tr('Log a creation'),
+            onTap: () => onOpen(Routes.newItem(KindEnum.creation, module: hobby.module)),
           ),
-        ),
-        const SizedBox(height: 10),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+          const SizedBox(height: 10),
+          Row(
+            spacing: 8,
             children: [
-              Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(tr('Paper journal'), style: _name(context)),
-                ),
+              quick(
+                Icons.inventory_2_outlined,
+                hobby.materialsLabel,
+                Routes.materials,
+                count: home?.materials.count,
               ),
-              const SizedBox(width: 6),
-              _Count(count, size: 22),
+              quick(
+                Icons.handyman_outlined,
+                hobby.toolsLabel,
+                Routes.tools,
+                count: home?.tools.count,
+              ),
+              quick(
+                Icons.radio_button_checked,
+                tr('Live'),
+                Routes.live,
+                count: live > 0 ? live : null,
+                color: live > 0 ? const Color(0xFFC62828) : AppTheme.ink,
+                spoken: live > 0 ? tr('Live, {live} now', {'live': live}) : null,
+              ),
+              quick(Icons.menu_book_rounded, tr('Journal book'), Routes.book),
             ],
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 class _NotePaper extends StatelessWidget {
@@ -648,13 +646,11 @@ class _NotePaper extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.note,
-    this.iconColor = AppTheme.ink,
     this.avatar,
     this.badge = 0,
   });
 
   final IconData icon;
-  final Color iconColor;
 
   /// In place of the icon.
   final Widget? avatar;
@@ -672,7 +668,7 @@ class _NotePaper extends StatelessWidget {
           height: 32,
           child: Row(
             children: [
-              avatar ?? Icon(icon, size: 28, color: iconColor),
+              avatar ?? Icon(icon, size: 28, color: AppTheme.ink),
               const Spacer(),
               if (badge > 0)
                 Badge(
@@ -690,35 +686,6 @@ class _NotePaper extends StatelessWidget {
       ],
     ),
   );
-}
-
-/// A number, counting up to it when it's first known. Its room is kept until then.
-class _Count extends StatelessWidget {
-  const _Count(this.count, {required this.size});
-
-  final int? count;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.headlineMedium?.copyWith(
-      fontSize: size,
-      height: 1.15,
-      fontWeight: FontWeight.w800,
-      color: AppTheme.ink,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
-    final count = this.count;
-    if (count == null) return Text(' ', style: style);
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: count.toDouble()),
-      duration: MediaQuery.disableAnimationsOf(context)
-          ? Duration.zero
-          : const Duration(milliseconds: 700),
-      curve: Curves.easeOutCubic,
-      builder: (_, value, _) => Text('${value.round()}', style: style),
-    );
-  }
 }
 
 class _Photo extends StatelessWidget {

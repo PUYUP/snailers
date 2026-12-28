@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../i18n/tr.dart';
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
+import '../../ui/quick_tile.dart';
 import 'canvas_page.dart' show OwnKind;
 import 'shelf.dart';
 
@@ -45,39 +46,7 @@ class JournalPaper extends ConsumerWidget {
     }
 
     Widget quick(IconData icon, String label, String spoken, String route) => Expanded(
-      child: Semantics(
-        button: true,
-        label: spoken,
-        excludeSemantics: true,
-        onTap: () => open(route),
-        child: Material(
-          color: Colors.white.withValues(alpha: 0.72),
-          borderRadius: BorderRadius.circular(16),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: () => open(route),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-              child: Column(
-                children: [
-                  Icon(icon, size: 24, color: AppTheme.ink),
-                  const SizedBox(height: 4),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      label,
-                      style: theme.bodySmall?.copyWith(
-                        color: AppTheme.ink,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+      child: QuickTile(icon: icon, label: label, spoken: spoken, onTap: () => open(route)),
     );
 
     return Padding(
@@ -131,7 +100,9 @@ class JournalPaper extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
+          StartButton(label: tr('New page'), onTap: () => open(Routes.canvasNew)),
+          const SizedBox(height: 10),
           Row(
             spacing: 8,
             children: [

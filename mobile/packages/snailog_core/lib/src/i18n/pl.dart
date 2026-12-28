@@ -471,6 +471,8 @@ const polish = <String, String>{
   'Hide password': 'Ukryj hasło',
   'History': 'Historia',
   'Hold a book to change its cover.': 'Przytrzymaj zeszyt, aby zmienić jego okładkę.',
+  'Hold a card and drag it to where you want it.':
+      'Przytrzymaj kartę i przeciągnij ją tam, gdzie chcesz.',
   'Hold a page to tear it out.': 'Przytrzymaj stronę, aby ją wyrwać.',
   'Hold and drag a small one to reorder.':
       'Przytrzymaj małe zdjęcie i przeciągnij, aby zmienić kolejność.',
@@ -592,6 +594,7 @@ const polish = <String, String>{
   'Listening… speak now': 'Słucham… mów teraz',
   'LIVE': 'LIVE',
   'Lock': 'Zablokuj',
+  'Log a creation': 'Zapisz pracę',
   'Looking for the thing…': 'Szukam rzeczy na zdjęciu…',
   'Lying down': 'Poziomo',
   'Make': 'Zrób',
@@ -607,6 +610,8 @@ const polish = <String, String>{
   'Moon': 'Księżyc',
   'More ink': 'Więcej tuszu',
   'More pages in this post?': 'Więcej stron w tym poście?',
+  'Move down': 'Przenieś w dół',
+  'Move up': 'Przenieś w górę',
   'My collection': 'Moja kolekcja',
   'My journals': 'Moje journale',
   'My journals, page {page} of {pages}': 'Moje journale, strona {page} z {pages}',
@@ -1391,6 +1396,7 @@ const polish = <String, String>{
   'What you change on the page later is shown by itself.':
       'Późniejsze zmiany na stronie pokażą się same.',
   'What you filled in will be lost.': 'To, co wpisano, zostanie utracone.',
+  'What you make on paper': 'To, co tworzysz na papierze',
   'What you report shows here, with what the moderators decided.':
       'Tu pojawia się to, co zgłaszasz, wraz z decyzją moderatora.',
   'What you spent per shop, what each creation cost, any days you like.':

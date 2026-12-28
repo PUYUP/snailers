@@ -471,6 +471,8 @@ const indonesian = <String, String>{
   'Hide password': 'Sembunyikan kata sandi',
   'History': 'Riwayat',
   'Hold a book to change its cover.': 'Tahan buku untuk mengganti sampulnya.',
+  'Hold a card and drag it to where you want it.':
+      'Tahan sebuah kartu, lalu geser ke tempat yang kamu mau.',
   'Hold a page to tear it out.': 'Tahan sebuah halaman untuk menyobeknya.',
   'Hold and drag a small one to reorder.': 'Tahan dan geser foto kecil untuk mengurutkan.',
   'Hold one to give it a hashtag.': 'Tahan salah satu untuk memberi hashtag.',
@@ -591,6 +593,7 @@ const indonesian = <String, String>{
   'Listening… speak now': 'Mendengarkan… silakan bicara',
   'LIVE': 'LIVE',
   'Lock': 'Kunci',
+  'Log a creation': 'Catat karya',
   'Looking for the thing…': 'Mencari bendanya…',
   'Lying down': 'Mendatar',
   'Make': 'Buat',
@@ -606,6 +609,8 @@ const indonesian = <String, String>{
   'Moon': 'Bulan',
   'More ink': 'Tinta tebal',
   'More pages in this post?': 'Tambah halaman lain di kiriman ini?',
+  'Move down': 'Pindah ke bawah',
+  'Move up': 'Pindah ke atas',
   'My collection': 'Koleksiku',
   'My journals': 'Jurnalku',
   'My journals, page {page} of {pages}': 'Jurnalku, halaman {page} dari {pages}',
@@ -1389,6 +1394,7 @@ const indonesian = <String, String>{
   'What you change on the page later is shown by itself.':
       'Kalau halamannya kamu ubah nanti, yang di feed ikut berubah sendiri.',
   'What you filled in will be lost.': 'Yang sudah kamu isi akan hilang.',
+  'What you make on paper': 'Yang kamu buat di kertas',
   'What you report shows here, with what the moderators decided.':
       'Yang kamu laporkan muncul di sini, bersama keputusan moderator.',
   'What you spent per shop, what each creation cost, any days you like.':

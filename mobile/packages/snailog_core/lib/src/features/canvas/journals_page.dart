@@ -89,7 +89,10 @@ mixin _OnShelf<T extends ConsumerStatefulWidget> on ConsumerState<T>, _Makers<T>
 
 /// All journals on this phone, and what to do with something nice that was just found.
 class JournalsPage extends ConsumerStatefulWidget {
-  const JournalsPage({super.key});
+  const JournalsPage({this.newPage = false, super.key});
+
+  /// To a new page in the journal that's in use, right away.
+  final bool newPage;
 
   @override
   ConsumerState<JournalsPage> createState() => _JournalsPageState();
@@ -103,10 +106,15 @@ class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnSh
     ),
   );
 
-  Future<void> _toBook(Book book) async {
+  @override
+  void _opened() {
+    if (widget.newPage) unawaited(_toBook(_editor!.shelf.current, newPage: true));
+  }
+
+  Future<void> _toBook(Book book, {bool newPage = false}) async {
     await Navigator.push<void>(
       context,
-      MaterialPageRoute(builder: (_) => JournalPagesPage(book.id)),
+      MaterialPageRoute(builder: (_) => JournalPagesPage(book.id, newPage: newPage)),
     );
     if (mounted) setState(() {});
   }
@@ -315,13 +323,16 @@ Future<bool> _sureToTear(BuildContext context, int number, {bool shown = false})
 /// All pages of a journal: first an empty one to begin on, then those there are, the newest
 /// at the end.
 class JournalPagesPage extends ConsumerStatefulWidget {
-  const JournalPagesPage(this.book, {this.open, super.key});
+  const JournalPagesPage(this.book, {this.open, this.newPage = false, super.key});
 
   /// Its id.
   final String book;
 
   /// The page to go to right away.
   final String? open;
+
+  /// To a new one right away.
+  final bool newPage;
 
   @override
   ConsumerState<JournalPagesPage> createState() => _JournalPagesPageState();
@@ -337,8 +348,13 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
   @override
   void _opened() => unawaited(switch (widget.open) {
     final page? => _go(page),
-    null => _look(),
+    null => _begin(),
   });
+
+  Future<void> _begin() async {
+    await _look();
+    if (widget.newPage && mounted) await _new();
+  }
 
   Future<void> _look() async {
     final last = _book?.pages.last;

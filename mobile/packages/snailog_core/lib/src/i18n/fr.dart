@@ -474,6 +474,8 @@ const french = <String, String>{
   'Hide password': 'Masquer le mot de passe',
   'History': 'Historique',
   'Hold a book to change its cover.': 'Appuie longuement sur un carnet pour changer sa couverture.',
+  'Hold a card and drag it to where you want it.':
+      'Maintenez une carte et faites-la glisser où vous voulez.',
   'Hold a page to tear it out.': 'Appuie longuement sur une page pour l’arracher.',
   'Hold and drag a small one to reorder.':
       'Maintiens une petite photo et fais-la glisser pour changer l’ordre.',
@@ -592,6 +594,7 @@ const french = <String, String>{
   'Listening… speak now': 'J’écoute… parle maintenant',
   'LIVE': 'LIVE',
   'Lock': 'Verrouiller',
+  'Log a creation': 'Noter une création',
   'Looking for the thing…': 'Recherche de l’objet…',
   'Lying down': 'Paysage',
   'Make': 'Créer',
@@ -607,6 +610,8 @@ const french = <String, String>{
   'Moon': 'Lune',
   'More ink': 'Plus d’encre',
   'More pages in this post?': 'D’autres pages dans cette publication ?',
+  'Move down': 'Descendre',
+  'Move up': 'Monter',
   'My collection': 'Ma collection',
   'My journals': 'Mes journaux',
   'My journals, page {page} of {pages}': 'Mes journaux, page {page} sur {pages}',
@@ -1400,6 +1405,7 @@ const french = <String, String>{
   'What you change on the page later is shown by itself.':
       'Ce que vous changez ensuite sur la page se met à jour tout seul.',
   'What you filled in will be lost.': 'Ce que tu as rempli sera perdu.',
+  'What you make on paper': 'Ce que vous faites sur papier',
   'What you report shows here, with what the moderators decided.':
       'Tes signalements s’affichent ici, avec la décision de la modération.',
   'What you spent per shop, what each creation cost, any days you like.':

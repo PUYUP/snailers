@@ -469,6 +469,8 @@ const malay = <String, String>{
   'Hide password': 'Sembunyikan kata laluan',
   'History': 'Sejarah',
   'Hold a book to change its cover.': 'Tahan buku untuk menukar kulitnya.',
+  'Hold a card and drag it to where you want it.':
+      'Tahan satu kad dan seret ke tempat yang anda mahu.',
   'Hold a page to tear it out.': 'Tahan sebuah halaman untuk mengoyaknya.',
   'Hold and drag a small one to reorder.':
       'Tekan lama foto kecil dan seret untuk mengubah susunan.',
@@ -589,6 +591,7 @@ const malay = <String, String>{
   'Listening… speak now': 'Mendengar… cakap sekarang',
   'LIVE': 'LIVE',
   'Lock': 'Kunci',
+  'Log a creation': 'Catat karya',
   'Looking for the thing…': 'Mencari bendanya…',
   'Lying down': 'Melintang',
   'Make': 'Buat',
@@ -604,6 +607,8 @@ const malay = <String, String>{
   'Moon': 'Bulan',
   'More ink': 'Lebih dakwat',
   'More pages in this post?': 'Tambah halaman lain dalam siaran ini?',
+  'Move down': 'Alih ke bawah',
+  'Move up': 'Alih ke atas',
   'My collection': 'Koleksi saya',
   'My journals': 'Jurnal saya',
   'My journals, page {page} of {pages}': 'Jurnal saya, halaman {page} daripada {pages}',
@@ -1395,6 +1400,7 @@ const malay = <String, String>{
   'What you change on the page later is shown by itself.':
       'Jika anda ubah halaman ini nanti, yang di feed turut berubah sendiri.',
   'What you filled in will be lost.': 'Apa yang anda isi akan hilang.',
+  'What you make on paper': 'Apa yang anda buat di atas kertas',
   'What you report shows here, with what the moderators decided.':
       'Apa yang anda laporkan muncul di sini, dengan keputusan moderator.',
   'What you spent per shop, what each creation cost, any days you like.':

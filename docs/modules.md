@@ -47,7 +47,13 @@ mobile/
 - `SnailogApp` membungkus semua halaman dengan `ModuleScope`, jadi daftar item, feed, live dan
   item baru otomatis milik hobi app itu. Dio mengirim `X-Snailog-App` di setiap request.
 - **Home** (`/`, `features/home/app_home_page.dart`): halaman scrapbook berisi bagian app, bukan
-  modul: Feed dan My stats (selebar halaman), Materials, Tools, Live, Creations, Notifications, Account. Tiap
+  modul. Dua kartu setara di atas: **Paper journal** (tombol Log a creation; tile Materials, Tools, Live, Journal book)
+  dan **Digital journal** (tombol New page, langsung ke halaman baru di buku yang sedang dipakai; tile
+  Sticker, Ink stamp, Paper, Collection; hanya dengan `JOURNAL_CANVAS`),
+  lalu Feed, My stats, dan sebaris Notifications + Account. Kartu ditahan lalu digeser untuk
+  mengubah urutannya; urutan disimpan di HP itu (`home_order.dart`, kunci `home_order`), dan kartu
+  baru di versi berikutnya masuk di tempat asalnya. Kabar (yang live, versi baru, langkah pertama,
+  Your 2026) tetap di atas dan tidak ikut digeser. Tiap
   bagian selembar kertas yang ditempel washi tape (`ui/washi.dart`: `TapedPaper`, `WashiTape`),
   sedikit miring dan setinggi isinya, dengan intipan isi: jumlah dan foto terbaru, siapa yang live,
   belum dibaca. Intipan itu satu permintaan, `GET /api/v1/home/?module=` (`apps/home`,

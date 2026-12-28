@@ -41,7 +41,7 @@ void main() {
     expect(readable(context, base, width: phone.width), base);
   });
 
-  testWidgets("on a tablet the home grid's parts fit in one row under the feed", (tester) async {
+  testWidgets('on a tablet the papers of home are one column in the middle', (tester) async {
     setScreen(tester, tablet);
     await tester.pumpWidget(
       ProviderScope(
@@ -54,18 +54,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    double topOf(String label) => tester
-        .getCenter(
-          find.descendant(
-            of: find.ancestor(of: find.text(label), matching: find.byType(TapedPaper)),
-            matching: find.byType(WashiTape),
-          ),
-        )
-        .dy;
-    final first = topOf('Materials');
-    for (final label in ['Tools', 'Live', 'Paper journal', 'Notifications', 'Account']) {
-      expect(topOf(label), closeTo(first, 6)); // a little askew
+    for (final paper in tester.widgetList<TapedPaper>(find.byType(TapedPaper)).take(2)) {
+      final box = tester.getRect(find.byWidget(paper));
+      expect(box.width, 640 - 44);
+      expect(box.center.dx, closeTo(tablet.width / 2, 0.01));
     }
-    expect(topOf('Feed'), lessThan(first - 50));
   });
 }

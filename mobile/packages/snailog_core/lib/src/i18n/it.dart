@@ -472,6 +472,8 @@ const italian = <String, String>{
   'Hide password': 'Nascondi password',
   'History': 'Cronologia',
   'Hold a book to change its cover.': 'Tieni premuto un quaderno per cambiarne la copertina.',
+  'Hold a card and drag it to where you want it.':
+      'Tieni premuta una scheda e trascinala dove vuoi.',
   'Hold a page to tear it out.': 'Tieni premuta una pagina per strapparla.',
   'Hold and drag a small one to reorder.':
       'Tieni premuta una foto piccola e trascinala per riordinare.',
@@ -592,6 +594,7 @@ const italian = <String, String>{
   'Listening… speak now': 'In ascolto… parla ora',
   'LIVE': 'LIVE',
   'Lock': 'Blocca',
+  'Log a creation': 'Annota una creazione',
   'Looking for the thing…': 'Cerco l’oggetto…',
   'Lying down': 'Orizzontale',
   'Make': 'Crea',
@@ -607,6 +610,8 @@ const italian = <String, String>{
   'Moon': 'Luna',
   'More ink': 'Più inchiostro',
   'More pages in this post?': 'Altre pagine in questo post?',
+  'Move down': 'Sposta giù',
+  'Move up': 'Sposta su',
   'My collection': 'La mia collezione',
   'My journals': 'I miei journal',
   'My journals, page {page} of {pages}': 'I miei journal, pagina {page} di {pages}',
@@ -1397,6 +1402,7 @@ const italian = <String, String>{
   'What you change on the page later is shown by itself.':
       'Ciò che cambi dopo sulla pagina si aggiorna da solo.',
   'What you filled in will be lost.': 'Ciò che hai scritto andrà perso.',
+  'What you make on paper': 'Quello che fai su carta',
   'What you report shows here, with what the moderators decided.':
       'Ciò che segnali appare qui, con la decisione della moderazione.',
   'What you spent per shop, what each creation cost, any days you like.':
