@@ -19,6 +19,7 @@ import '../pro/pro_badge.dart';
 import '../pro/pro_status.dart';
 import '../../i18n/tr.dart';
 import 'colour_sheet.dart';
+import 'cover.dart';
 import 'crop_page.dart';
 import 'cut_page.dart';
 import 'editor.dart';
@@ -37,6 +38,22 @@ part 'book_page.dart';
 part 'canvas_drawers.dart';
 part 'journals_page.dart';
 part 'makers.dart';
+
+/// Whether everything on the canvas is open. The try-out can be built to feel what's free:
+/// then it's open to who really is a member, or who tries it as one.
+final canvasProProvider = Provider<bool>((ref) {
+  if (!AppConfig.canvasAsFree) return ref.watch(hasEverythingProvider);
+  return ref.watch(_tryAsProvider) ?? ref.watch(proProvider.select((pro) => pro?.member ?? false));
+});
+
+class _TryAs extends Notifier<bool?> {
+  @override
+  bool? build() => null;
+
+  void use(bool pro) => state = pro;
+}
+
+final _tryAsProvider = NotifierProvider<_TryAs, bool?>(_TryAs.new);
 
 const _colors = [
   Color(0xFF2B211B),
@@ -74,10 +91,13 @@ const _covers = [
 
 /// A journal, open at a page to decorate: washi pulled off the roll, stickers, pens, words.
 class CanvasPage extends ConsumerStatefulWidget {
-  const CanvasPage({this.page, super.key});
+  const CanvasPage({this.page, this.cover, super.key});
 
   /// The one to open; else the one that was open last.
   final String? page;
+
+  /// The id of a book, to decorate its cover instead of a page.
+  final String? cover;
 
   @override
   ConsumerState<CanvasPage> createState() => _CanvasPageState();
@@ -123,7 +143,11 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
         ..book = book.id
         ..page = page!;
     }
-    final editor = CanvasEditor(shelf, pro: _everything(ref.read(hasEverythingProvider)));
+    final editor = CanvasEditor(
+      shelf,
+      pro: ref.read(canvasProProvider),
+      cover: shelf.books.where((book) => book.id == widget.cover).firstOrNull,
+    );
     editor
       ..onRollEmpty = _rollEmpty
       ..onPagesFull = _pagesFull
@@ -204,7 +228,7 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
     if (_editor case final editor? when editor.ready) {
       final CanvasEditor(:shelf, :book) = editor;
       unawaited(editor.save());
-      unawaited(shelf.thumbs.of(shelf.page, book));
+      unawaited(shelf.thumbs.of(editor.cover?.front ?? shelf.page, book));
     }
   }
 
@@ -232,7 +256,7 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
 
   Future<void> _keepLayout() async {
     final editor = _editor!;
-    if (!editor.pro) {
+    if (!_pro) {
       return _needsPro(
         tr('Layouts of your own'),
         tr('With PRO a page you set out can be saved as a layout, to use again and again.'),
@@ -374,7 +398,7 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     final room = MediaQuery.viewPaddingOf(context);
-    ref.listen(hasEverythingProvider, (_, pro) => editor.pro = _everything(pro));
+    ref.listen(canvasProProvider, (_, pro) => editor.use(() => editor.pro = pro, keepChoice: true));
     return PopScope(
       canPop: !_writing,
       onPopInvokedWithResult: (popped, _) {
@@ -478,7 +502,8 @@ class _TopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final last = editor.pageIndex == editor.pageCount - 1;
+    final page = editor.cover == null;
+    final last = page && editor.pageIndex == editor.pageCount - 1;
     Widget button(IconData icon, String label, VoidCallback? onTap) => IconButton(
       tooltip: label,
       onPressed: onTap,
@@ -500,31 +525,40 @@ class _TopBar extends StatelessWidget {
                 MaterialLocalizations.of(context).backButtonTooltip,
                 () => Navigator.maybePop(context),
               ),
-              button(
-                Icons.chevron_left_rounded,
-                tr('Page before'),
-                editor.pageIndex > 0 ? () => editor.turn(-1) : null,
-              ),
-              Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: _Pill(
-                    icon: Icons.menu_book_rounded,
-                    label: '${editor.pageIndex + 1}/${editor.pageCount}',
-                    spoken: tr('My journals, page {page} of {pages}', {
-                      'page': editor.pageIndex + 1,
-                      'pages': editor.pageCount,
-                    }),
-                    onTap: onBooks,
+              if (!page)
+                Expanded(
+                  child: Text(
+                    tr('Cover'),
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                   ),
                 ),
-              ),
-              button(
-                last ? Icons.add_rounded : Icons.chevron_right_rounded,
-                last ? tr('Add a page') : tr('Next page'),
-                () => editor.turn(1),
-              ),
-              button(Icons.dashboard_customize_outlined, tr('Paper and layouts'), onPaper),
+              if (page) ...[
+                button(
+                  Icons.chevron_left_rounded,
+                  tr('Page before'),
+                  editor.pageIndex > 0 ? () => editor.turn(-1) : null,
+                ),
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: _Pill(
+                      icon: Icons.menu_book_rounded,
+                      label: '${editor.pageIndex + 1}/${editor.pageCount}',
+                      spoken: tr('My journals, page {page} of {pages}', {
+                        'page': editor.pageIndex + 1,
+                        'pages': editor.pageCount,
+                      }),
+                      onTap: onBooks,
+                    ),
+                  ),
+                ),
+                button(
+                  last ? Icons.add_rounded : Icons.chevron_right_rounded,
+                  last ? tr('Add a page') : tr('Next page'),
+                  () => editor.turn(1),
+                ),
+                button(Icons.dashboard_customize_outlined, tr('Paper and layouts'), onPaper),
+              ],
               button(Icons.undo_rounded, tr('Undo'), editor.canUndo ? editor.undo : null),
               button(Icons.redo_rounded, tr('Redo'), editor.canRedo ? editor.redo : null),
             ],
@@ -2451,7 +2485,10 @@ class _PaperSheetState extends State<_PaperSheet> {
                   label: label,
                   on: editor.pro == pro,
                   field: true,
-                  onTap: () => editor.use(() => editor.pro = pro),
+                  onTap: () {
+                    ProviderScope.containerOf(context).read(_tryAsProvider.notifier).use(pro);
+                    editor.use(() => editor.pro = pro);
+                  },
                 ),
             ]),
           ],
@@ -2542,7 +2579,10 @@ class _BooksSheetState extends State<_BooksSheet> {
   Future<void> _make() async {
     await _editor.save();
     if (!mounted) return;
-    if (await _toCover() == null) return;
+    final before = _shelf.book;
+    await _toCover();
+    // Made, and maybe left with the back button.
+    if (_shelf.book == before) return;
     await _editor.load();
     if (mounted) Navigator.pop(context);
   }

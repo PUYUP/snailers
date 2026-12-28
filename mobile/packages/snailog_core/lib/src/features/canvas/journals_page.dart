@@ -45,8 +45,7 @@ mixin _OnShelf<T extends ConsumerStatefulWidget> on ConsumerState<T>, _Makers<T>
     if (!mounted) return;
     setState(
       () =>
-          _editor = CanvasEditor(shelf, pro: _everything(ref.read(hasEverythingProvider)))
-            ..onPagesFull = _pagesFull,
+          _editor = CanvasEditor(shelf, pro: ref.read(canvasProProvider))..onPagesFull = _pagesFull,
     );
     _opened();
   }
@@ -72,7 +71,7 @@ mixin _OnShelf<T extends ConsumerStatefulWidget> on ConsumerState<T>, _Makers<T>
   }
 
   Widget _whenOpen(Widget Function(CanvasEditor editor) build) {
-    ref.listen(hasEverythingProvider, (_, pro) => _editor?.pro = _everything(pro));
+    ref.listen(canvasProProvider, (_, pro) => _editor?.pro = pro);
     return switch (_editor) {
       final editor? => build(editor),
       null => const Center(child: CircularProgressIndicator()),
@@ -105,10 +104,12 @@ class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnSh
   }
 
   Future<void> _newBook() async {
-    final editor = _editor!;
+    final editor = _editor!..pro = ref.read(canvasProProvider);
     if (!editor.room(1)) return _pagesFull();
     final book = await _toCover();
-    if (book != null && mounted) await _toBook(book);
+    if (!mounted) return;
+    // It can have been made and left with the back button.
+    book == null ? setState(() {}) : await _toBook(book);
   }
 
   Future<void> _change(Book book) async {
@@ -176,7 +177,7 @@ class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnSh
                       alignment: Alignment.bottomCenter,
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: _Cover(editor, book, scale: 0.92, named: true),
+                        child: _Cover(editor, book, scale: 0.92),
                       ),
                     ),
                   ),
@@ -304,7 +305,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
   Future<void> _new() async {
     if (_busy || !_read) return;
     if (_blank case final blank?) return _go(blank);
-    final editor = _editor!;
+    final editor = _editor!..pro = ref.read(canvasProProvider);
     if (!editor.room(1)) return _pagesFull();
     _busy = true;
     final book = _book!;
@@ -481,6 +482,11 @@ class _PageThumb extends StatefulWidget {
 class _PageThumbState extends State<_PageThumb> {
   File? _file;
 
+  /// Nothing on it: paper, or the cover that's under it.
+  Widget get _bare => widget.page.startsWith(Book.frontMark)
+      ? const SizedBox()
+      : ColoredBox(color: const Paper().color);
+
   @override
   void initState() {
     super.initState();
@@ -507,9 +513,9 @@ class _PageThumbState extends State<_PageThumb> {
       file,
       fit: BoxFit.cover,
       gaplessPlayback: true,
-      errorBuilder: (_, _, _) => ColoredBox(color: const Paper().color),
+      errorBuilder: (_, _, _) => _bare,
     ),
-    null => ColoredBox(color: const Paper().color),
+    null => _bare,
   };
 }
 

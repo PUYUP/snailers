@@ -3,6 +3,8 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/painting.dart' show FileImage;
+
 import '../../ui/packs/motif.dart';
 import 'fonts.dart';
 import 'page_painter.dart' show paintPaper;
@@ -89,7 +91,10 @@ class Thumbs {
       final scale = _wide / size.width;
       final recorder = ui.PictureRecorder();
       final canvas = ui.Canvas(recorder)..scale(scale);
-      paintPaper(canvas, size.page, leaf.paper, (id) => pictures[id]);
+      // What's on a cover goes over it, whatever that looks like by then.
+      if (!page.startsWith(Book.frontMark)) {
+        paintPaper(canvas, size.page, leaf.paper, (id) => pictures[id]);
+      }
       canvas.clipRect(ui.Offset.zero & size.page);
       for (final thing in leaf.things) {
         paintThing(canvas, thing, (id) => pictures[id]);
@@ -135,6 +140,7 @@ class Thumbs {
   void forget([String? page]) {
     for (final one in _all()) {
       if (page != null && !one.uri.pathSegments.last.startsWith('thumb_${page}_')) continue;
+      unawaited(FileImage(one).evict());
       try {
         one.deleteSync();
       } on FileSystemException {

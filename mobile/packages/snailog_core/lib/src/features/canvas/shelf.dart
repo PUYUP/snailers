@@ -229,6 +229,10 @@ class Book {
   final BookSize size;
   Cover cover;
 
+  /// The page with what was stuck on its cover: not one of its pages.
+  String get front => '$frontMark$id';
+  static const frontMark = 'front_';
+
   /// The ids of its pages, in order. Never none.
   final List<String> pages;
 }
@@ -604,19 +608,28 @@ class Shelf {
       page = next.pages[math.min(index, next.pages.length - 1)];
     }
     await save();
-    if (!books.contains(from)) await _dropCover(from.cover);
+    if (!books.contains(from)) {
+      await _dropCover(from.cover);
+      for (final MapEntry(:key, :value) in (_onPages.remove(from.front) ?? const {}).entries) {
+        _gone[key] = (_gone[key] ?? 0) + value;
+      }
+      thumbs.forget(from.front);
+      await save();
+      final front = _leafFile(from.front);
+      if (await front.exists()) await front.delete();
+    }
     thumbs.forget(torn);
     final file = _leafFile(torn);
     if (await file.exists()) await file.delete();
   }
 
   /// How much is left on [roll]; no end to it for an endless one, or with PRO. [open] is what's
-  /// on the open page now.
-  double left(String roll, {required Map<String, double> open, required bool pro}) {
+  /// on the open page now, or on the one called [on].
+  double left(String roll, {required Map<String, double> open, required bool pro, String? on}) {
     if (pro || endlessRolls.contains(roll)) return double.infinity;
     var used = (_gone[roll] ?? 0) + (open[roll] ?? 0);
     for (final MapEntry(:key, :value) in _onPages.entries) {
-      if (key != page) used += value[roll] ?? 0;
+      if (key != (on ?? page)) used += value[roll] ?? 0;
     }
     return math.max(0, CanvasLimits.freeRoll - used);
   }

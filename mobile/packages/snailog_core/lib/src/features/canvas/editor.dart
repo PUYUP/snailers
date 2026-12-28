@@ -41,7 +41,7 @@ typedef _State = ({List<Thing> things, Paper paper});
 /// The open page and what fingers do to it. Fingers come in screen points, things lie in
 /// millimetres; [scale] and [origin] are the view between them.
 class CanvasEditor extends ChangeNotifier {
-  CanvasEditor(this.shelf, {required this.pro}) {
+  CanvasEditor(this.shelf, {required this.pro, this.cover}) {
     for (final roll in motifStickers.keys) {
       _motifs.add(roll);
     }
@@ -53,6 +53,10 @@ class CanvasEditor extends ChangeNotifier {
 
   final Shelf shelf;
   bool pro;
+
+  /// The book whose cover this is about, instead of a page.
+  final Book? cover;
+  String get _open => cover?.front ?? shelf.page;
 
   /// Called when something is used up: a roll, or the pages.
   void Function(String roll)? onRollEmpty;
@@ -67,7 +71,7 @@ class CanvasEditor extends ChangeNotifier {
   Paper paper = const Paper();
   bool ready = false;
 
-  BookSize get book => shelf.current.size;
+  BookSize get book => (cover ?? shelf.current).size;
   int get pageIndex => shelf.current.pages.indexOf(shelf.page);
   int get pageCount => shelf.current.pages.length;
 
@@ -120,7 +124,7 @@ class CanvasEditor extends ChangeNotifier {
 
   Future<void> load() async {
     ready = false;
-    final page = shelf.page;
+    final page = _open;
     final leaf = await shelf.read(page);
     _page = page;
     things = leaf.things;
@@ -295,10 +299,11 @@ class CanvasEditor extends ChangeNotifier {
   final Map<String, Future<void>> _reading = {};
 
   /// The pictures on this page that must come from a file and aren't here yet.
-  Set<String> get _needed =>
-      picturesOn(Leaf(paper: paper, things: things))
-          .where((id) => !motifStickers.containsKey(id) && !_pictures.containsKey(id))
-          .toSet();
+  Set<String> get _needed => {
+    ...picturesOn(Leaf(paper: paper, things: things)),
+    ?cover?.cover.photo,
+    ?cover?.cover.sticker,
+  }.where((id) => !motifStickers.containsKey(id) && !_pictures.containsKey(id)).toSet();
   final Map<String, ({ByteData bytes, int width, int height})> _seeThrough = {};
 
   ui.Image? picture(String id) {
@@ -539,7 +544,7 @@ class CanvasEditor extends ChangeNotifier {
   }
 
   double left(String roll) =>
-      shelf.left(roll, open: ready ? _tapeNow : shelf.tapeOn(shelf.page), pro: pro);
+      shelf.left(roll, open: ready ? _tapeNow : shelf.tapeOn(_open), pro: pro, on: _open);
   Map<String, double> get _tapeNow => Leaf(things: things).tape;
 
   // ---- what's chosen

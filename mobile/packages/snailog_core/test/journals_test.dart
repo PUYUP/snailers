@@ -20,6 +20,13 @@ import 'package:snailog_core/src/ui/washi.dart';
 /// Where to leave pictures of the screen, to look at: `--dart-define=SHOTS=/some/folder`.
 const _shots = String.fromEnvironment('SHOTS');
 
+class _Member extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void join() => state = true;
+}
+
 void main() {
   setUpAll(() async {
     for (final (family, file) in [
@@ -123,6 +130,87 @@ void main() {
     expect(shelf.knownTags, ['cat', 'bark']);
     await shelf.retag('a', const []);
     expect((await Shelf.open(folder)).tags.keys, ['paper:b']);
+  });
+
+  test('washi on a cover counts, also when the book is gone', () async {
+    final shelf = await Shelf.open(folder);
+    final roll = allRolls[2].id;
+    final book = Book(
+      id: 'b',
+      name: 'B',
+      size: BookSize.a6,
+      cover: const Cover(color: Color(0xFF123456)),
+      pages: ['only'],
+    );
+    await shelf.addBook(book);
+    final all = shelf.left(roll, open: const {}, pro: false);
+    final editor = CanvasEditor(shelf, pro: false, cover: book)..roomIs(const Size(360, 440));
+    await editor.load();
+    editor.things = [
+      Tape(id: 't', roll: roll, width: 15, seed: 1, line: const [Offset(0, 9), Offset(100, 9)]),
+    ];
+    await editor.save();
+    expect(editor.left(roll), closeTo(all - 100, 0.5));
+    expect((await shelf.read('only')).isEmpty, isTrue);
+    editor.dispose();
+    final again = await Shelf.open(folder);
+    await again.tear('only');
+    expect(again.books.map((one) => one.id), isNot(contains('b')));
+    expect(again.left(roll, open: const {}, pro: false), closeTo(all - 100, 0.5));
+    expect((await again.read('front_b')).isEmpty, isTrue);
+  });
+
+  testWidgets('who becomes a member on another page has everything right away', (tester) async {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (_) async => folder.path,
+    );
+    await tester.runAsync(() async {
+      final shelf = await Shelf.open();
+      for (final id in ['a', 'b']) {
+        await shelf.keepPaper(PhotoPaper(id: id, average: const Color(0xFF887766), strength: 0.4));
+      }
+    });
+    final member = NotifierProvider<_Member, bool>(_Member.new);
+    final container = ProviderContainer(
+      overrides: [hasEverythingProvider.overrideWith((ref) => ref.watch(member))],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: const CollectionThingsPage(kind: OwnKind.papers),
+        ),
+      ),
+    );
+    Future<void> settle() async {
+      for (var i = 0; i < 10; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    await settle();
+    await tester.tap(find.text('Make from a photo'));
+    await settle();
+    expect(find.text('You made your 2 papers'), findsOneWidget);
+    // The PRO page over it, and bought there.
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator).first)..pop();
+    unawaited(
+      navigator.push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('PRO')))),
+    );
+    await settle();
+    container.read(member.notifier).join();
+    await settle();
+    navigator.pop();
+    await settle();
+    await tester.tap(find.text('Make from a photo'));
+    await settle();
+    expect(find.text('You made your 2 papers'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await settle();
   });
 
   testWidgets('from the journals to a book, its pages, and a new one', (tester) async {
@@ -245,11 +333,38 @@ void main() {
     await show(find.text('Name on the cover'));
     await tester.tap(find.bySemanticsLabel('Sticker').at(2));
     await settle(3);
-    await show(find.text('All over'));
-    await tester.tap(find.text('All over'));
-    await settle(3);
     await save('u8');
-    await tester.tap(find.text('Make the book'));
+    // As a page: the book is there then, and what's put on it is on its cover.
+    for (
+      var i = 0;
+      i < 8 && find.text('Decorate like a page').hitTestable().evaluate().isEmpty;
+      i++
+    ) {
+      await tester.drag(find.byType(ListView).first, const Offset(0, 150));
+      await settle(1);
+    }
+    await tester.tap(find.text('Decorate like a page'));
+    await until(find.text('Pens'));
+    expect(find.text('Cover'), findsOneWidget);
+    expect(find.byTooltip('Add a page'), findsNothing);
+    final deco = (tester.state(find.byType(CanvasPage)) as dynamic).editorForTest as CanvasEditor;
+    deco
+      ..addSticker(allStickers[9], 1)
+      ..addSticker(allStickers[4], 1);
+    expect(deco.things, hasLength(2));
+    await settle(3);
+    await save('ub');
+    await tester.tap(find.byTooltip('Back'));
+    await until(find.text('Edit the book'));
+    await until(find.descendant(of: find.byType(Scaffold).last, matching: find.byType(Image)));
+    await settle();
+    await save('uc');
+    final garden = shelf.books.last;
+    expect(garden.pages, hasLength(1), reason: 'the cover is no page');
+    late Leaf front;
+    await work(() async => front = await shelf.read(garden.front));
+    expect(front.things, hasLength(2));
+    await tester.tap(find.text('Keep'));
     await until(find.text('New page'));
     expect(shelf.current.name, 'Garden');
     expect(shelf.current.size, BookSize.b6);

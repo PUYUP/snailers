@@ -56,6 +56,10 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   dan label nama. Halaman yang sama untuk buku baru dan mengubah; ukuran buku tidak bisa diubah lagi.
   Foto disimpan dua kali: yang terlihat di sampul dan aslinya, supaya posisinya bisa digeser lagi.
   Keduanya dihapus saat sampul diganti.
+  Hiasannya halaman tersendiri (`Book.front`, `CanvasPage(cover: …)`) di editor yang sama; tidak dihitung
+  sebagai halaman buku, tetapi washi di situ tetap terpakai. Latar sampul digambar `cover.dart`.
+- PRO di kanvas selalu lewat `canvasProProvider`. Dengan `CANVAS_AS_FREE` batasnya terasa, kecuali untuk
+  yang benar-benar berlangganan; "Trying out as" di lembar kertas mengalahkan keduanya.
 - Kolom hashtag (`tag_spot.dart`) ada di pembuatan stiker, stempel, kertas, dan washi; bentuknya sama
   dengan form karya (`TagStickers`). Hashtag yang pernah dipakai tinggal diketuk.
 - Hashtag stiker, stempel, dan washi ada di `shelf.json` (`tags`); milik washi diawali `washi:`,
@@ -89,7 +93,7 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 > home page and take the photo. It's kept in your collection until you need it.
 >
 > **Can I change the cover of my journal?** Yes. Hold the book, or open it and tap the pencil. Pick a
-> colour, a photo or a pattern, and put a sticker on it.
+> colour, a photo or a pattern. Tap Decorate like a page to put stickers, washi and words on it.
 >
 > **How do I find a sticker among so many?** Tap See more and pick a kind at the top. Hold a sticker
 > or a roll of washi to give it a hashtag of your own.

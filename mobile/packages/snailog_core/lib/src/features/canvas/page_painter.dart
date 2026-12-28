@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart' hide Ink;
 
+import 'cover.dart';
 import 'editor.dart';
 import 'paint.dart';
 import 'paper_photo.dart' show paperPart;
@@ -185,7 +186,7 @@ class _Layer {
     required double scale,
     required Offset origin,
   }) {
-    final view = (dots, scale, origin, editor.book, editor.paper, drawnAgain);
+    final view = (dots, scale, origin, editor.book, editor.paper, editor.cover?.cover, drawnAgain);
     final same = view == _view && _image != null;
     if (same && listEquals(things, _things)) return;
 
@@ -199,7 +200,9 @@ class _Layer {
     }
 
     final page = editor.book.page;
-    final sheet = RRect.fromRectAndRadius(Offset.zero & page, const Radius.circular(2.5));
+    final sheet = editor.cover == null
+        ? RRect.fromRectAndRadius(Offset.zero & page, const Radius.circular(2.5))
+        : coverShape(page);
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
     final added = same ? _added(things) : null;
@@ -239,7 +242,11 @@ class _Layer {
       );
       var count = 0;
       onPage(canvas, () {
-        paintPaper(canvas, page, editor.paper, editor.picture);
+        if (editor.cover case final book?) {
+          paintCover(canvas, page, book.cover, book.name, editor.picture);
+        } else {
+          paintPaper(canvas, page, editor.paper, editor.picture);
+        }
         canvas.clipRRect(sheet);
         for (final thing in things) {
           if (!reachOf(thing).overlaps(seen)) continue;

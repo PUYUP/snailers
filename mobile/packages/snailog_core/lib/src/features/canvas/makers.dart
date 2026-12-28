@@ -5,8 +5,8 @@ part of 'canvas_page.dart';
 mixin _Makers<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   CanvasEditor get _maker;
 
-  /// The try-out can be built to feel what's free, while PRO isn't on sale yet.
-  bool _everything(bool pro) => pro && !AppConfig.canvasAsFree;
+  /// What's open right now: someone can have become a member a moment ago, on another page.
+  bool get _pro => _maker.pro = ref.read(canvasProProvider);
 
   Future<void> _pagesFull() => _needsPro(
     tr('All 20 free pages are used'),
@@ -63,7 +63,7 @@ mixin _Makers<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   /// A photo of something stamped or drawn, as a stamp to use.
   Future<String?> _newStamp() async {
     final editor = _maker;
-    if (!editor.pro && editor.shelf.stamps.length >= CanvasLimits.freeStamps) {
+    if (!_pro && editor.shelf.stamps.length >= CanvasLimits.freeStamps) {
       await _needsPro(
         tr('You made your 2 stamps'),
         tr(
@@ -93,7 +93,7 @@ mixin _Makers<T extends ConsumerStatefulWidget> on ConsumerState<T> {
 
   Future<String?> _newWashi([OwnWashi? old]) async {
     final editor = _maker;
-    if (old == null && !editor.pro && editor.shelf.washi.length >= CanvasLimits.freeWashi) {
+    if (old == null && !_pro && editor.shelf.washi.length >= CanvasLimits.freeWashi) {
       await _needsPro(
         tr('You made your 2 washi'),
         tr('With PRO you can make as many as you like. Hold one of yours to change it.'),
@@ -109,7 +109,7 @@ mixin _Makers<T extends ConsumerStatefulWidget> on ConsumerState<T> {
 
   Future<String?> _newPaper([PhotoPaper? old]) async {
     final editor = _maker;
-    if (old == null && !editor.pro && editor.shelf.papers.length >= CanvasLimits.freePapers) {
+    if (old == null && !_pro && editor.shelf.papers.length >= CanvasLimits.freePapers) {
       await _needsPro(
         tr('You made your 2 papers'),
         tr('With PRO you can make as many as you like. Hold one of yours to change it.'),

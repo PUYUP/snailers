@@ -13,6 +13,8 @@ class _BookPage extends ConsumerStatefulWidget {
 }
 
 class _BookPageState extends ConsumerState<_BookPage> with _Makers {
+  /// The one there is; a new one becomes that once it's decorated.
+  late Book? _book = widget.old;
   late final _name = TextEditingController(text: widget.old?.name);
   late BookSize _size = widget.old?.size ?? BookSize.a5;
   late Cover _cover = widget.old?.cover ?? Cover(color: _covers[1]);
@@ -146,13 +148,31 @@ class _BookPageState extends ConsumerState<_BookPage> with _Makers {
   }
 
   Future<void> _keep() async {
-    if (_busy) return;
+    final book = await _made();
+    if (book != null && mounted) Navigator.pop(context, book);
+  }
+
+  /// All that a page can have, on the cover.
+  Future<void> _decorate() async {
+    FocusScope.of(context).unfocus();
+    final book = await _made();
+    if (book == null || !mounted) return;
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(builder: (_) => CanvasPage(cover: book.id)),
+    );
+    if (mounted) setState(() {});
+  }
+
+  /// The book as it's filled in here, on the shelf; null if that didn't work.
+  Future<Book?> _made() async {
+    if (_busy) return null;
     setState(() => _busy = true);
     final typed = _name.text.trim();
     try {
       final cover = await _printed();
       final Book book;
-      if (widget.old case final old?) {
+      if (_book case final old?) {
         book = old;
         await _maker.shelf.dress(old, name: typed.isEmpty ? old.name : typed, cover: cover);
       } else {
@@ -165,12 +185,21 @@ class _BookPageState extends ConsumerState<_BookPage> with _Makers {
         );
         await _maker.shelf.addBook(book);
       }
-      if (mounted) Navigator.pop(context, book);
+      if (!mounted) return null;
+      setState(() {
+        _book = book;
+        _cover = cover;
+        _bytes = null;
+        _moved = false;
+        _busy = false;
+      });
+      return book;
     } on Object {
-      if (!mounted) return;
+      if (!mounted) return null;
       setState(() => _busy = false);
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(tr('That didn’t work. Try again in a moment.'))));
+      return null;
     }
   }
 
@@ -179,7 +208,7 @@ class _BookPageState extends ConsumerState<_BookPage> with _Makers {
     setState(() {
       // One from all there are.
       if (sticker != null && !_stickers.contains(sticker)) _stickers.insert(0, sticker);
-      _cover = _cover.withSticker(sticker, scattered: _cover.scattered);
+      _cover = _cover.withSticker(sticker, scattered: true);
     });
   }
 
@@ -210,14 +239,13 @@ class _BookPageState extends ConsumerState<_BookPage> with _Makers {
           builder: (_, _) => _Cover(
             _maker,
             Book(
-              id: '',
+              id: _book?.id ?? '',
               name: _name.text.trim().isEmpty ? tr('New journal') : _name.text,
               size: _size,
               cover: _cover,
               pages: const [],
             ),
             scale: scale,
-            named: true,
             photo: _image,
             part: _image == null ? null : _part,
           ),
@@ -231,7 +259,7 @@ class _BookPageState extends ConsumerState<_BookPage> with _Makers {
     final editor = _maker;
     final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.old == null ? tr('New book') : tr('Edit the book'))),
+      appBar: AppBar(title: Text(_book == null ? tr('New book') : tr('Edit the book'))),
       body: SafeArea(
         child: Column(
           children: [
@@ -269,8 +297,16 @@ class _BookPageState extends ConsumerState<_BookPage> with _Makers {
                       ),
                     ),
                   ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                    child: FilledButton.tonalIcon(
+                      onPressed: _busy ? null : _decorate,
+                      icon: const Icon(Icons.auto_awesome_outlined),
+                      label: Text(tr('Decorate like a page')),
+                    ),
+                  ),
                   // The pages are laid out for the size it has.
-                  if (widget.old == null) ...[
+                  if (_book == null) ...[
                     _title(tr('Size')),
                     _row([
                       for (final size in BookSize.values)
@@ -324,7 +360,7 @@ class _BookPageState extends ConsumerState<_BookPage> with _Makers {
                         ),
                     ], inset: 20),
                   ],
-                  _title(tr('Sticker')),
+                  _title(tr('Sticker all over')),
                   _row(
                     [
                       _Pill(
@@ -363,21 +399,6 @@ class _BookPageState extends ConsumerState<_BookPage> with _Makers {
                     height: 84,
                     inset: 20,
                   ),
-                  if (_cover.sticker != null)
-                    _row([
-                      for (final (scattered, label) in [
-                        (false, tr('One large')),
-                        (true, tr('All over')),
-                      ])
-                        _Pill(
-                          label: label,
-                          on: scattered == _cover.scattered,
-                          field: true,
-                          onTap: () => setState(
-                            () => _cover = _cover.withSticker(_cover.sticker, scattered: scattered),
-                          ),
-                        ),
-                    ], inset: 20),
                   SwitchListTile(
                     contentPadding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
                     title: Text(tr('Name on the cover')),
@@ -393,7 +414,7 @@ class _BookPageState extends ConsumerState<_BookPage> with _Makers {
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: _busy ? null : _keep,
-                  child: Text(widget.old == null ? tr('Make the book') : tr('Keep')),
+                  child: Text(_book == null ? tr('Make the book') : tr('Keep')),
                 ),
               ),
             ),
@@ -404,233 +425,84 @@ class _BookPageState extends ConsumerState<_BookPage> with _Makers {
   }
 }
 
-/// A book from the front; [scale] is points to a millimetre.
+/// A book from the front, with all that was stuck on it; [scale] is points to a millimetre.
 class _Cover extends StatelessWidget {
-  const _Cover(
-    this.editor,
-    this.book, {
-    this.scale = 0.44,
-    this.named = false,
-    this.photo,
-    this.part,
-  });
+  const _Cover(this.editor, this.book, {this.scale = 0.44, this.photo, this.part});
 
   final CanvasEditor editor;
   final Book book;
   final double scale;
-
-  /// Large enough for its name to be read.
-  final bool named;
 
   /// While it's being made: the whole photo, and the part of it that's on the cover.
   final ui.Image? photo;
   final Rect? part;
 
   @override
-  Widget build(BuildContext context) {
-    final cover = book.cover;
-    final (w, h) = (book.size.width * scale, book.size.height * scale);
-    final hasPhoto = photo != null || cover.photo != null;
-    // A photo leaves the spine in the colour of the book.
-    final spine = hasPhoto ? w * 0.1 : 0.0;
-    return Container(
-      width: w,
-      height: h,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: cover.color,
-        borderRadius: const BorderRadius.horizontal(
-          left: Radius.circular(3),
-          right: Radius.circular(7),
+  Widget build(BuildContext context) => SizedBox.fromSize(
+    size: book.size.page * scale,
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        ListenableBuilder(
+          listenable: editor,
+          builder: (_, _) {
+            final Book(:cover, :name) = book;
+            return CustomPaint(
+              painter: _CoverPainter(
+                cover,
+                name,
+                scale: scale,
+                pictures: editor.picture,
+                // Read here, so that it's painted again once they're there.
+                here: (
+                  photo ?? (cover.photo == null ? null : editor.picture(cover.photo!)),
+                  cover.sticker == null ? null : editor.picture(cover.sticker!),
+                  part,
+                ),
+                photo: photo,
+                part: part,
+              ),
+            );
+          },
         ),
-        boxShadow: const [BoxShadow(color: Color(0x554A3420), blurRadius: 6, offset: Offset(0, 3))],
-      ),
-      child: Stack(
-        children: [
-          if (photo case final photo?)
-            Positioned.fill(child: CustomPaint(painter: _CoverPhoto(photo, part!)))
-          else if (cover.photo case final photo?)
-            Positioned.fill(
-              child: Image.file(
-                editor.shelf.stickerFile(photo),
-                fit: BoxFit.cover,
-                cacheWidth: 700,
-                gaplessPlayback: true,
-                errorBuilder: (_, _, _) => const SizedBox(),
-              ),
-            ),
-          Positioned.fill(
-            child: ListenableBuilder(
-              listenable: editor,
-              builder: (_, _) => CustomPaint(
-                painter: _CoverPainter(
-                  cover,
-                  sticker: switch (cover.sticker) {
-                    final id? => editor.picture(id),
-                    null => null,
-                  },
-                  plain: hasPhoto,
-                ),
-              ),
-            ),
+        ClipRRect(
+          borderRadius: BorderRadius.horizontal(
+            left: Radius.circular(3 * scale),
+            right: Radius.circular(7 * scale),
           ),
-          if (spine > 0)
-            Positioned(
-              left: 0,
-              top: 0,
-              bottom: 0,
-              width: spine,
-              child: ColoredBox(color: cover.color),
-            ),
-          Positioned(
-            left: spine,
-            top: 0,
-            bottom: 0,
-            width: 6,
-            child: const ColoredBox(color: Color(0x29000000)),
-          ),
-          const Positioned(
-            right: 8,
-            top: 0,
-            bottom: 0,
-            width: 3,
-            child: ColoredBox(color: Color(0x471E0F05)),
-          ),
-          if (cover.named)
-            Positioned(
-              left: w * (named ? 0.17 : 0.26),
-              top: h * 0.22,
-              width: w * (named ? 0.64 : 0.48),
-              height: h * (named ? 0.24 : 0.16),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: const Color(0xEBFFFAF0),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-                child: named
-                    ? Padding(
-                        padding: const EdgeInsets.all(5),
-                        child: Center(
-                          child: Text(
-                            book.name,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
-                            textScaler: TextScaler.noScaling,
-                            style: TextStyle(
-                              fontSize: math.min(16, 13 * scale / 0.92),
-                              height: 1.15,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF3C230F),
-                            ),
-                          ),
-                        ),
-                      )
-                    : null,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CoverPhoto extends CustomPainter {
-  const _CoverPhoto(this.photo, this.part);
-
-  final ui.Image photo;
-  final Rect part;
-
-  @override
-  void paint(Canvas canvas, Size size) => canvas.drawImageRect(
-    photo,
-    part,
-    Offset.zero & size,
-    Paint()..filterQuality = FilterQuality.medium,
+          child: _PageThumb(editor.shelf, book.front, book.size),
+        ),
+      ],
+    ),
   );
-
-  @override
-  bool shouldRepaint(_CoverPhoto old) => old.part != part || !identical(old.photo, photo);
 }
 
-/// The pattern of a cover, and the sticker on it.
 class _CoverPainter extends CustomPainter {
-  const _CoverPainter(this.cover, {required this.sticker, required this.plain});
+  const _CoverPainter(
+    this.cover,
+    this.name, {
+    required this.scale,
+    required this.pictures,
+    required this.here,
+    this.photo,
+    this.part,
+  });
 
   final Cover cover;
-  final ui.Image? sticker;
-
-  /// Without the pattern: there's a photo.
-  final bool plain;
+  final String name;
+  final double scale;
+  final Pictures pictures;
+  final Object here;
+  final ui.Image? photo;
+  final Rect? part;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.clipRect(Offset.zero & size);
-    final step = size.width / 9;
-    final ink = Paint()
-      ..isAntiAlias = true
-      ..color = cover.color.computeLuminance() > 0.5
-          ? const Color(0x33462A0A)
-          : const Color(0x47FFFFFF);
-    if (!plain) {
-      switch (cover.print) {
-        case CoverPrint.none:
-          break;
-        case CoverPrint.dots:
-          for (var row = 0; row * step < size.height + step; row++) {
-            for (var x = row.isEven ? step / 2 : step; x < size.width + step; x += step) {
-              canvas.drawCircle(Offset(x, step / 2 + row * step), step * 0.17, ink);
-            }
-          }
-        case CoverPrint.stripes:
-          for (var x = step / 2; x < size.width; x += step) {
-            canvas.drawRect(Rect.fromLTWH(x, 0, step * 0.42, size.height), ink);
-          }
-        case CoverPrint.checks:
-          for (var x = step / 2; x < size.width; x += step * 1.4) {
-            canvas.drawRect(Rect.fromLTWH(x, 0, step * 0.7, size.height), ink);
-          }
-          for (var y = step / 2; y < size.height; y += step * 1.4) {
-            canvas.drawRect(Rect.fromLTWH(0, y, size.width, step * 0.7), ink);
-          }
-      }
-    }
-    final picture = sticker;
-    if (picture == null) return;
-    void put(Offset middle, double side, double turn) {
-      final whole = Size(picture.width.toDouble(), picture.height.toDouble());
-      final fitted = whole * (side / whole.longestSide);
-      canvas
-        ..save()
-        ..translate(middle.dx, middle.dy)
-        ..rotate(turn)
-        ..drawImageRect(
-          picture,
-          Offset.zero & whole,
-          Rect.fromCenter(center: Offset.zero, width: fitted.width, height: fitted.height),
-          Paint()..filterQuality = FilterQuality.medium,
-        )
-        ..restore();
-    }
-
-    if (!cover.scattered) {
-      // Below the name, or in the middle without one.
-      final side = math.min(size.width * 0.56, size.height * (cover.named ? 0.4 : 0.56));
-      return put(Offset(size.width * 0.49, size.height * (cover.named ? 0.71 : 0.5)), side, -0.05);
-    }
-    final apart = size.width / 3.4;
-    for (var row = 0; (row - 0.5) * apart < size.height; row++) {
-      for (var column = 0; column < 5; column++) {
-        put(
-          Offset((column + (row.isEven ? 0.4 : -0.1)) * apart, (row + 0.35) * apart),
-          apart * 0.56,
-          const [-0.25, 0.18, 0.05, -0.1, 0.3][(row * 2 + column) % 5],
-        );
-      }
-    }
+    canvas.scale(scale);
+    paintCover(canvas, size / scale, cover, name, pictures, photo: photo, part: part);
   }
 
   @override
   bool shouldRepaint(_CoverPainter old) =>
-      !identical(old.cover, cover) || !identical(old.sticker, sticker) || old.plain != plain;
+      !identical(old.cover, cover) || old.name != name || old.scale != scale || old.here != here;
 }
