@@ -1033,6 +1033,10 @@ void main() {
     List<Offset> way(Offset from, Offset to) => [
       for (var i = 1; i <= 12; i++) Offset.lerp(from, to, i / 12)!,
     ];
+    // A busy computer takes longer to open the page.
+    for (var i = 0; i < 100 && find.text('Washi').evaluate().isEmpty; i++) {
+      await settle();
+    }
     await save('h1');
     await tester.tap(find.text('Washi'));
     await tester.pump();

@@ -239,6 +239,8 @@ void main() {
     await tester.pump();
     await tester.pump();
     final time = tester.state<_MakingState>(find.byType(_Making)).time;
+    expect(tester.getSize(find.byType(MakingControls)).height, lessThan(80));
+    expect(tester.getSize(find.byType(MakingPlayer)).height, greaterThan(400));
     await tester.pump(const Duration(seconds: 3));
     expect(time.value, closeTo(0.5, 0.02));
     await tester.tap(find.byTooltip('Pause'));
@@ -734,13 +736,8 @@ class _MakingState extends State<_Making> with SingleTickerProviderStateMixin, P
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: playing
-        ? Column(
-            children: [
-              Expanded(child: MakingPlayer(widget.stages, time: time)),
-              MakingControls(this),
-            ],
-          )
-        : null,
+    // As in the full-screen viewer.
+    bottomNavigationBar: playing ? MakingControls(this) : null,
+    body: playing ? SizedBox.expand(child: MakingPlayer(widget.stages, time: time)) : null,
   );
 }

@@ -287,54 +287,60 @@ class MakingControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: on.time,
-    builder: (context, _) => Row(
-      children: [
-        IconButton(
-          tooltip: on.time.isAnimating ? tr('Pause') : tr('Play'),
-          onPressed: on.time.isAnimating
-              ? () {
-                  on.time.stop();
-                  // Stopping says nothing by itself.
-                  (context as Element).markNeedsBuild();
-                }
-              : on.goOn,
-          icon: Icon(
-            on.time.isAnimating
-                ? Icons.pause_rounded
-                : on.time.isCompleted
-                ? Icons.replay_rounded
-                : Icons.play_arrow_rounded,
+    builder: (context, _) => SizedBox(
+      // A slider is as high as it can be, which would be all of the screen.
+      height: 52,
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: on.time.isAnimating ? tr('Pause') : tr('Play'),
+            onPressed: on.time.isAnimating
+                ? () {
+                    on.time.stop();
+                    // Stopping says nothing by itself.
+                    (context as Element).markNeedsBuild();
+                  }
+                : on.goOn,
+            icon: Icon(
+              on.time.isAnimating
+                  ? Icons.pause_rounded
+                  : on.time.isCompleted
+                  ? Icons.replay_rounded
+                  : Icons.play_arrow_rounded,
+            ),
           ),
-        ),
-        Expanded(
-          child: Slider(
-            value: on.time.value,
-            semanticFormatterCallback: (value) => '${(value * 100).round()}%',
-            onChanged: (value) => on.time.value = value,
+          Expanded(
+            child: Slider(
+              value: on.time.value,
+              semanticFormatterCallback: (value) => '${(value * 100).round()}%',
+              onChanged: (value) => on.time.value = value,
+            ),
           ),
-        ),
-        PopupMenuButton<double>(
-          tooltip: tr('Speed'),
-          initialValue: on.speed,
-          onSelected: on.go,
-          itemBuilder: (_) => [
-            for (final speed in PlaysMaking._speeds)
-              PopupMenuItem(
-                value: speed,
-                child: Text(speed == 1 ? '${_named(speed)}  ${tr('Normal speed')}' : _named(speed)),
-              ),
-          ],
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-            child: Text(_named(on.speed), style: Theme.of(context).textTheme.titleMedium),
+          PopupMenuButton<double>(
+            tooltip: tr('Speed'),
+            initialValue: on.speed,
+            onSelected: on.go,
+            itemBuilder: (_) => [
+              for (final speed in PlaysMaking._speeds)
+                PopupMenuItem(
+                  value: speed,
+                  child: Text(
+                    speed == 1 ? '${_named(speed)}  ${tr('Normal speed')}' : _named(speed),
+                  ),
+                ),
+            ],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+              child: Text(_named(on.speed), style: Theme.of(context).textTheme.titleMedium),
+            ),
           ),
-        ),
-        IconButton(
-          tooltip: tr('Close'),
-          onPressed: on.stopPlaying,
-          icon: const Icon(Icons.close_rounded),
-        ),
-      ],
+          IconButton(
+            tooltip: tr('Close'),
+            onPressed: on.stopPlaying,
+            icon: const Icon(Icons.close_rounded),
+          ),
+        ],
+      ),
     ),
   );
 }
