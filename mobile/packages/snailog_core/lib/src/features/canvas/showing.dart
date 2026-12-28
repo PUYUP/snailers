@@ -70,7 +70,7 @@ extension Showing on Shelf {
     for (final one in [page, for (final other in post.more) other.page]) {
       final leaf = await read(one);
       if (one == page && leaf.isEmpty) return true;
-      final said = 'v2 ${post.making} ${jsonEncode(leaf.toJson())}';
+      final said = 'v3 ${post.making} ${jsonEncode(leaf.toJson())}';
       final mark = sha1.convert(utf8.encode(said)).toString().substring(0, 12);
       final name = '${Post.mark}${page}_$mark';
       names.add(name);

@@ -400,6 +400,15 @@ void main() {
     expect(again.things, hasLength(2));
   });
 
+  test('paper of any kind is few strokes for the graphics chip', () {
+    // A thousand dots one by one, 24 times for the stages of a page, froze a phone.
+    for (final ruling in Ruling.values) {
+      final canvas = _Counting();
+      paintPaper(canvas, BookSize.a5.page, Paper(ruling: ruling), (_) => null);
+      expect(canvas.calls, lessThan(120), reason: ruling.name);
+    }
+  });
+
   test('words keep how they look', () async {
     final editor = await open();
     editor
@@ -1750,4 +1759,12 @@ class _LooksPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_LooksPainter old) => false;
+}
+
+/// Draws nothing, and counts what it's asked to.
+class _Counting implements Canvas {
+  int calls = 0;
+
+  @override
+  void noSuchMethod(Invocation invocation) => calls++;
 }

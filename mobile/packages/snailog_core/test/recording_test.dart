@@ -115,6 +115,59 @@ void main() {
     expect(seen.last.whereType<Tape>(), isEmpty, reason: 'thrown away');
   });
 
+  test('the paper is there from the start, and another one when it was taken', () async {
+    final shelf = await Shelf.open(folder);
+    const first = Paper(color: Color(0xFFDDE8C8), ruling: Ruling.grid);
+    const second = Paper(color: Color(0xFFFFE5A6), ruling: Ruling.lines);
+    shelf.page = await shelf.append(shelf.current, const Leaf(paper: first));
+    final editor = await open(shelf);
+    editor.use(() => editor.tool = Tool.washi);
+    drag(editor, [const Offset(10, 20), const Offset(120, 20)]);
+    editor.usePaper(second);
+    wait(900);
+    drag(editor, [const Offset(10, 60), const Offset(120, 60)]);
+    final recording = (await left(editor))!;
+    final seen = [for (var i = 0; i <= 200; i++) recording.at(i / 200).paper.ruling];
+    expect(seen.first, Ruling.grid);
+    expect(seen.last, Ruling.lines);
+    final change = seen.indexOf(Ruling.lines);
+    expect(change, inExclusiveRange(20, 180));
+    expect(seen.skip(change).toSet(), {Ruling.lines});
+  });
+
+  test('a piece that doesn’t say what paper it began on', () {
+    List<int> piece(List<Map<String, Object?>> events) => gzip.encode(
+      utf8.encode(
+        jsonEncode({
+          'v': 1,
+          'began': 1000,
+          'size': [148, 210],
+          'papers': [
+            {'id': 'paper_x'},
+          ],
+          'events': events,
+        }),
+      ),
+    );
+    const line = {
+      't': 900,
+      'r': ['a'],
+    };
+    expect(
+      Recording.of([
+        piece([line]),
+      ])!.at(0).paper.photo,
+      'paper_x',
+    );
+    // Taken later on: then it wasn't there from the start.
+    final taken = {'t': 2000, 'paper': const Paper(photo: 'paper_x').toJson()};
+    final other = Recording.of([
+      piece([line, taken]),
+    ])!;
+    expect(other.at(0).paper.photo, isNull);
+    expect(other.at(1).paper.photo, 'paper_x');
+  });
+
   test('lines come as they were drawn, and only the new one is written', () async {
     final shelf = await Shelf.open(folder);
     final editor = await open(shelf);

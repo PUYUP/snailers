@@ -51,11 +51,18 @@ void paintPaper(Canvas canvas, Size page, Paper paper, Pictures pictures) {
     case Ruling.none:
       break;
     case Ruling.dots:
-      for (var y = 5.0; y < page.height; y += 5) {
-        for (var x = 5.0; x < page.width; x += 5) {
-          canvas.drawRect(Rect.fromCircle(center: Offset(x, y), radius: 0.22), ink);
-        }
-      }
+      // All at once: a thousand by themselves, for each stage of a page, is more than the
+      // graphics chip of a phone gets done in time. It gives up then, and the screen freezes.
+      canvas.drawPoints(
+        ui.PointMode.points,
+        [
+          for (var y = 5.0; y < page.height; y += 5)
+            for (var x = 5.0; x < page.width; x += 5) Offset(x, y),
+        ],
+        ink
+          ..strokeWidth = 0.44
+          ..strokeCap = StrokeCap.square,
+      );
     case Ruling.lines:
       for (var y = 20.0; y < page.height - 6; y += 7.5) {
         canvas.drawLine(Offset(0, y), Offset(page.width, y), ink);

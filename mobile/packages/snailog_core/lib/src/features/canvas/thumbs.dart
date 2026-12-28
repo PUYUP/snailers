@@ -119,33 +119,48 @@ class Thumbs {
       int parts(Thing thing) => thing is Ink ? math.max(1, thing.strokes.length) : 1;
       final all = leaf.things.fold(0, (sum, thing) => sum + parts(thing));
       const count = stagesAcross * stagesDown;
-      final recorder = ui.PictureRecorder();
-      final canvas = ui.Canvas(recorder);
-      for (var stage = 0; stage < count; stage++) {
-        canvas
-          ..save()
-          ..translate(stage % stagesAcross * wide, stage ~/ stagesAcross * high)
-          ..clipRect(ui.Rect.fromLTWH(0, 0, wide, high))
-          ..scale(wide / size.width)
-          ..drawRect(ui.Offset.zero & size.page, _behind);
-        paintPaper(canvas, size.page, leaf.paper, (id) => pictures[id]);
-        canvas.clipRect(ui.Offset.zero & size.page);
-        var left = (all * stage / (count - 1)).ceil();
-        for (final thing in leaf.things) {
-          if (left <= 0) break;
-          final some = thing is Ink && left < thing.strokes.length
-              ? thing.keeping(thing.strokes.sublist(0, left))
-              : thing;
-          paintThing(canvas, some, (id) => pictures[id]);
-          left -= parts(thing);
+      final sheet = ui.PictureRecorder();
+      final together = ui.Canvas(sheet);
+      final drawn = <ui.Image>[];
+      try {
+        for (var stage = 0; stage < count; stage++) {
+          final recorder = ui.PictureRecorder();
+          final canvas = ui.Canvas(recorder)
+            ..scale(wide / size.width)
+            ..drawRect(ui.Offset.zero & size.page, _behind);
+          paintPaper(canvas, size.page, leaf.paper, (id) => pictures[id]);
+          canvas.clipRect(ui.Offset.zero & size.page);
+          var left = (all * stage / (count - 1)).ceil();
+          for (final thing in leaf.things) {
+            if (left <= 0) break;
+            final some = thing is Ink && left < thing.strokes.length
+                ? thing.keeping(thing.strokes.sublist(0, left))
+                : thing;
+            paintThing(canvas, some, (id) => pictures[id]);
+            left -= parts(thing);
+          }
+          // Each by itself: all of a full page at once is too much for the graphics chip.
+          final image = await _imageOf(recorder.endRecording(), wide, high);
+          drawn.add(image);
+          together.drawImage(
+            image,
+            ui.Offset(stage % stagesAcross * wide, stage ~/ stagesAcross * high),
+            ui.Paint(),
+          );
         }
-        canvas.restore();
+        return await _imageOf(sheet.endRecording(), wide * stagesAcross, high * stagesDown);
+      } finally {
+        for (final image in drawn) {
+          image.dispose();
+        }
       }
-      final drawn = recorder.endRecording();
-      final image = await drawn.toImage((wide * stagesAcross).round(), (high * stagesDown).round());
-      drawn.dispose();
-      return image;
     });
+  }
+
+  Future<ui.Image> _imageOf(ui.Picture picture, double wide, double high) async {
+    final image = await picture.toImage(wide.round(), high.round());
+    picture.dispose();
+    return image;
   }
 
   /// What's on [page], with its pictures read at the size for a page [wide] dots across.

@@ -21,6 +21,8 @@ import 'thumbs.dart' show picturesOn;
 /// A piece is written for each time a page is open. In it `events`, each at its `t` in
 /// milliseconds since the piece `began`, says what's another than before:
 ///
+/// What it began on is the piece's own `paper`.
+///
 ///     all: true    from here on it's only what is said here
 ///     s: [thing]   new, or changed otherwise than below
 ///     p: {id: pose}, l: {id: line}   moved, turned or sized
@@ -57,6 +59,7 @@ class Recorder {
 
   List<Thing> _things = const [];
   Paper _paper = const Paper();
+  Paper _first = const Paper();
   int? _handDown;
 
   final Set<String> _pictures = {};
@@ -94,6 +97,8 @@ class Recorder {
     _pictures.clear();
     _washi.clear();
     _papers.clear();
+    _first = _paper;
+    _seen(const []);
     _shelf.recording.add(_key);
   }
 
@@ -189,6 +194,7 @@ class Recorder {
       'page': _page,
       'began': _began,
       'size': [size.width, size.height],
+      'paper': _first.toJson(),
       'pictures': [..._pictures],
       'washi': [for (final id in _washi) ?ownWashi[id]?.toJson()],
       'papers': [for (final id in _papers) ?photoPapers[id]?.toJson()],
@@ -350,7 +356,7 @@ class Recording {
 
     final moments = <_Moment>[];
     var things = <Thing>[];
-    var paper = const Paper();
+    var paper = _firstPaper(all);
     var (at, last) = (0.0, 0);
     Size? size;
     final pictures = <String>{};
@@ -369,6 +375,7 @@ class Recording {
       for (final one in _list(piece['papers'])) {
         if (_made(one, PhotoPaper.fromJson) case final own?) papers[own.id] = own;
       }
+      if (_made(piece['paper'], Paper.fromJson) case final own?) paper = own;
       for (final event in _list(piece['events'])) {
         if (event is! Map<String, Object?>) continue;
         try {
@@ -416,6 +423,17 @@ class Recording {
     return moments.isEmpty || size == null
         ? null
         : Recording._(moments, size, pictures, washi, papers, fonts);
+  }
+
+  /// What the page was on from the start. The first pieces ever written don't say; if the
+  /// paper was never changed after that, it's the only one they name.
+  static Paper _firstPaper(List<Map<String, Object?>> pieces) {
+    for (final piece in pieces) {
+      if (piece['paper'] != null) break;
+      if (_list(piece['events']).any((one) => one is Map && one['paper'] != null)) break;
+      if (_list(piece['papers']) case [{'id': final String photo}]) return Paper(photo: photo);
+    }
+    return const Paper();
   }
 
   static const _pause = 350;
