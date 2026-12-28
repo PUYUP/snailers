@@ -344,14 +344,14 @@ const polish = <String, String>{
   'Download PDF': 'Pobierz PDF',
   'Draft': 'Szkic',
   'Drafts': 'Szkice',
-  'Drag a frame to what you like, and its corners to make it fit.':
-      'Przesuń ramkę na to, co ci się podoba, i dopasuj ją za rogi.',
   'Drag a little further.': 'Przeciągnij trochę dalej.',
   'Drag a sticker on the tape, over its edge too. Two fingers size it.':
       'Przeciągnij naklejkę po taśmie, także poza jej brzeg. Dwoma palcami zmienisz rozmiar.',
   'Drag from corner to corner.': 'Przeciągnij od rogu do rogu.',
   'drag me': 'przeciągnij mnie',
   'Drag or pinch to choose the part.': 'Przesuń lub uszczypnij, aby wybrać fragment.',
+  'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.':
+      'Dopasuj ramkę i jej rogi. Obróć ją, jeśli obrazek jest krzywy: znaczek wyjdzie prosty.',
   'Drag the thing to move it. Tap beside it when done.':
       'Przeciągnij, aby przesunąć. Dotknij obok, gdy skończysz.',
   'Drag to look, tap a thing to change it.':

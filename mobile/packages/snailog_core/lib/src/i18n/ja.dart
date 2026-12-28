@@ -332,13 +332,14 @@ const japanese = <String, String>{
   'Download PDF': 'PDFをダウンロード',
   'Draft': '下書き',
   'Drafts': '下書き',
-  'Drag a frame to what you like, and its corners to make it fit.': '枠を好きなところへ動かし、角を引いて合わせてください。',
   'Drag a little further.': 'もう少し先までドラッグしてください。',
   'Drag a sticker on the tape, over its edge too. Two fingers size it.':
       'テープの上でステッカーを動かせます。端からはみ出してもOK。2本指で大きさを変えます。',
   'Drag from corner to corner.': '角から角へドラッグしてください。',
   'drag me': '動かしてね',
   'Drag or pinch to choose the part.': 'ドラッグやピンチで使う部分を選びます。',
+  'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.':
+      '枠と角を動かして合わせます。絵が傾いていたら枠を回してください。切手はまっすぐに仕上がります。',
   'Drag the thing to move it. Tap beside it when done.': 'ドラッグで動かします。終わったら横をタップ。',
   'Drag to look, tap a thing to change it.': 'ドラッグで見る、タップで変更。',
   'Draw': '描く',

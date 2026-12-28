@@ -340,13 +340,13 @@ const spanish = <String, String>{
   'Download PDF': 'Descargar PDF',
   'Draft': 'Borrador',
   'Drafts': 'Borradores',
-  'Drag a frame to what you like, and its corners to make it fit.':
-      'Arrastra el marco a lo que te guste y ajusta con las esquinas.',
   'Drag a little further.': 'Arrastra un poco más.',
   'Drag a sticker on the tape, over its edge too. Two fingers size it.': 'Arrastra una pegatina por la cinta, también más allá del borde. Dos dedos cambian su tamaño.',
   'Drag from corner to corner.': 'Arrastra de esquina a esquina.',
   'drag me': 'arrástrame',
   'Drag or pinch to choose the part.': 'Arrastra o pellizca para elegir la parte.',
+  'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.':
+      'Ajusta el marco y sus esquinas. Gíralo si la imagen está torcida: el sello saldrá recto.',
   'Drag the thing to move it. Tap beside it when done.':
       'Arrástralo para moverlo. Toca al lado cuando termines.',
   'Drag to look, tap a thing to change it.': 'Arrastra para mirar, toca algo para cambiarlo.',

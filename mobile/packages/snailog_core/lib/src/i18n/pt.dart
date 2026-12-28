@@ -343,14 +343,14 @@ const portuguese = <String, String>{
   'Download PDF': 'Baixar PDF',
   'Draft': 'Rascunho',
   'Drafts': 'Rascunhos',
-  'Drag a frame to what you like, and its corners to make it fit.':
-      'Arraste a moldura para o que você gosta e ajuste pelos cantos.',
   'Drag a little further.': 'Arraste um pouco mais.',
   'Drag a sticker on the tape, over its edge too. Two fingers size it.':
       'Arraste um adesivo na fita, até além da borda. Dois dedos mudam o tamanho.',
   'Drag from corner to corner.': 'Arraste de um canto ao outro.',
   'drag me': 'me arraste',
   'Drag or pinch to choose the part.': 'Arraste ou belisque para escolher a parte.',
+  'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.':
+      'Ajuste a moldura e os cantos. Gire se a imagem estiver torta: o selo sai reto.',
   'Drag the thing to move it. Tap beside it when done.':
       'Arraste para mover. Toque ao lado quando terminar.',
   'Drag to look, tap a thing to change it.': 'Arraste para olhar, toque em algo para mudar.',

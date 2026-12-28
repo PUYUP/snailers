@@ -332,14 +332,14 @@ const korean = <String, String>{
   'Download PDF': 'PDF 다운로드',
   'Draft': '초안',
   'Drafts': '임시 저장',
-  'Drag a frame to what you like, and its corners to make it fit.':
-      '틀을 마음에 드는 곳으로 옮기고 모서리를 끌어 맞추세요.',
   'Drag a little further.': '조금 더 끄세요.',
   'Drag a sticker on the tape, over its edge too. Two fingers size it.':
       '테이프 위에서 스티커를 끌어 보세요. 가장자리를 넘어도 돼요. 두 손가락으로 크기를 바꿔요.',
   'Drag from corner to corner.': '모서리에서 모서리로 끄세요.',
   'drag me': '끌어 봐요',
   'Drag or pinch to choose the part.': '끌거나 오므려서 쓸 부분을 고르세요.',
+  'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.':
+      '틀과 모서리를 끌어 맞추세요. 그림이 기울었다면 틀을 돌리세요. 우표는 똑바로 나와요.',
   'Drag the thing to move it. Tap beside it when done.': '끌어서 옮기세요. 다 됐으면 옆을 탭하세요.',
   'Drag to look, tap a thing to change it.': '끌어서 보고, 탭해서 바꾸세요.',
   'Draw': '그리기',

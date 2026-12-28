@@ -344,13 +344,12 @@ const french = <String, String>{
   'Download PDF': 'Télécharger le PDF',
   'Draft': 'Brouillon',
   'Drafts': 'Brouillons',
-  'Drag a frame to what you like, and its corners to make it fit.':
-      'Glissez le cadre sur ce qui vous plaît, puis tirez les coins pour l’ajuster.',
   'Drag a little further.': 'Glisse un peu plus loin.',
   'Drag a sticker on the tape, over its edge too. Two fingers size it.': 'Faites glisser un sticker sur le ruban, même au-delà du bord. Deux doigts changent sa taille.',
   'Drag from corner to corner.': 'Glisse d’un coin à l’autre.',
   'drag me': 'fais-moi glisser',
   'Drag or pinch to choose the part.': 'Glisse ou pince pour choisir la partie.',
+  'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.': 'Ajustez le cadre et ses coins. Tournez-le si l’image est de travers : le timbre sera bien droit.',
   'Drag the thing to move it. Tap beside it when done.':
       'Glisse l’élément pour le déplacer. Touche à côté quand c’est fini.',
   'Drag to look, tap a thing to change it.':

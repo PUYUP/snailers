@@ -344,14 +344,13 @@ const indonesian = <String, String>{
   'Download PDF': 'Unduh PDF',
   'Draft': 'Draf',
   'Drafts': 'Draf',
-  'Drag a frame to what you like, and its corners to make it fit.':
-      'Geser bingkai ke bagian yang kamu suka, lalu tarik sudutnya sampai pas.',
   'Drag a little further.': 'Tarik lebih panjang.',
   'Drag a sticker on the tape, over its edge too. Two fingers size it.':
       'Geser stiker di washi, boleh sampai lewat tepinya. Dua jari untuk ukurannya.',
   'Drag from corner to corner.': 'Tarik dari sudut ke sudut.',
   'drag me': 'geser aku',
   'Drag or pinch to choose the part.': 'Geser atau cubit untuk memilih bagiannya.',
+  'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.': 'Geser bingkai dan sudutnya sampai pas. Putar kalau gambarnya miring: perangkonya tetap jadi tegak.',
   'Drag the thing to move it. Tap beside it when done.':
       'Geser bendanya untuk memindah. Ketuk di luar benda kalau sudah.',
   'Drag to look, tap a thing to change it.': 'Geser untuk melihat, ketuk benda untuk mengubah.',

@@ -255,6 +255,137 @@ void main() {
     });
   });
 
+  test('a turned frame stays on the photo, and a side pulled out leaves the other', () {
+    const room = Rect.fromLTWH(0, 0, 900, 1200);
+    for (final turn in [-2.0, -0.6, 0.0, 0.4, math.pi / 2, 3.0]) {
+      for (final spot in const [Offset.zero, Offset(450, 600), Offset(890, 1190)]) {
+        final frame = PostageFrame(
+          Rect.fromCenter(center: spot, width: 700, height: 1100),
+          turn,
+        ).inside(room);
+        final it = frame.bounds;
+        expect(room.inflate(0.01).contains(it.topLeft), isTrue, reason: '$turn $spot');
+        expect(room.inflate(0.01).contains(it.bottomRight), isTrue, reason: '$turn $spot');
+        expect(frame.box.width / frame.box.height, closeTo(7 / 11, 0.001));
+      }
+    }
+    const frame = PostageFrame(Rect.fromLTWH(300, 400, 200, 300), 0.5);
+    final wider = frame.sized(const Rect.fromLTRB(300, 400, 560, 700));
+    // The corner across, turned as it is, on the photo.
+    Offset corner(PostageFrame of) {
+      final from = of.box.topLeft - of.center;
+      return of.center +
+          Offset(
+            from.dx * math.cos(of.turn) - from.dy * math.sin(of.turn),
+            from.dx * math.sin(of.turn) + from.dy * math.cos(of.turn),
+          );
+    }
+
+    expect((corner(wider) - corner(frame)).distance, lessThan(0.001));
+  });
+
+  testWidgets('a crooked picture becomes a straight stamp', (tester) async {
+    tester.view
+      ..physicalSize = const Size(1080, 2340)
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    // A red card, 20 degrees off.
+    const off = 20 * math.pi / 180;
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder)
+      ..drawColor(const Color(0xFFCFB08A), BlendMode.src)
+      ..translate(450, 600)
+      ..rotate(off)
+      ..drawRect(
+        Rect.fromCenter(center: Offset.zero, width: 460, height: 580),
+        Paint()..color = const Color(0xFFB4483A),
+      )
+      ..drawRect(
+        const Rect.fromLTWH(-150, -200, 300, 60),
+        Paint()..color = const Color(0xFFFFFFFF),
+      );
+    final photo = recorder.endRecording().toImageSync(900, 1200);
+    final shot = GlobalKey();
+    List<CutOut>? made;
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: shot,
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async => made = await Navigator.push<List<CutOut>>(
+                context,
+                MaterialPageRoute(builder: (_) => PostagePage(photo)),
+              ),
+              child: const Text('go'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+    final slider = tester.widget<Slider>(find.byType(Slider));
+    slider.onChangeStart!(0);
+    slider.onChanged!(20);
+    await tester.pump();
+    expect(find.text('20°'), findsOneWidget);
+    await tester.runAsync(() async {
+      final page = shot.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      await _save('postage5', await page.toImage(pixelRatio: 2));
+    });
+    await tester.tap(find.text('Make the stamp'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Keep them'));
+    for (var i = 0; i < 40 && made == null; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.runAsync(() async {
+      final codec = await ui.instantiateImageCodec(Uint8List.fromList(made!.single.png));
+      final image = (await codec.getNextFrame()).image;
+      await _save('postage6', image);
+      final pixels = (await image.toByteData())!;
+      // The frame is a little smaller than the card: red up to every corner of the picture.
+      final inset = (image.width * 0.14).round();
+      for (final x in [inset, image.width - inset]) {
+        for (final y in [inset, image.height - inset]) {
+          expect(pixels.getUint32((y * image.width + x) * 4), 0xB4483AFF, reason: '$x $y');
+        }
+      }
+    });
+
+    // With two fingers as well; and a quarter with the button.
+    made = null;
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+    final middle = tester.getCenter(
+      find
+          .byWidgetPredicate(
+            (one) => one is CustomPaint && one.size.width > 100 && one.painter != null,
+          )
+          .last,
+    );
+    final a = await tester.startGesture(middle + const Offset(-120, 0), pointer: 7);
+    final b = await tester.startGesture(middle + const Offset(120, 0), pointer: 8);
+    for (var i = 1; i <= 30; i++) {
+      final way = Offset(math.cos(i * math.pi / 180), math.sin(i * math.pi / 180)) * 120;
+      await a.moveTo(middle - way);
+      await b.moveTo(middle + way);
+    }
+    await a.up();
+    await b.up();
+    await tester.pump();
+    final degrees = tester.widget<Slider>(find.byType(Slider)).value;
+    // The first bit goes to telling a turn from a tap.
+    expect(degrees, inInclusiveRange(15, 30));
+    await tester.tap(find.byTooltip('Turn'));
+    await tester.pump();
+    expect(tester.widget<Slider>(find.byType(Slider)).value, closeTo(degrees, 0.01));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a postage stamp is a sticker with a place of its own', (tester) async {
     final folder = Directory.systemTemp.createTempSync('postage');
     addTearDown(() => folder.existsSync() ? folder.deleteSync(recursive: true) : null);

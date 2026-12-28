@@ -344,14 +344,13 @@ const italian = <String, String>{
   'Download PDF': 'Scarica PDF',
   'Draft': 'Bozza',
   'Drafts': 'Bozze',
-  'Drag a frame to what you like, and its corners to make it fit.':
-      'Trascina la cornice su ciò che ti piace e regola gli angoli.',
   'Drag a little further.': 'Trascina un po’ di più.',
   'Drag a sticker on the tape, over its edge too. Two fingers size it.':
       'Trascina un adesivo sul nastro, anche oltre il bordo. Due dita ne cambiano la misura.',
   'Drag from corner to corner.': 'Trascina da un angolo all’altro.',
   'drag me': 'trascinami',
   'Drag or pinch to choose the part.': 'Trascina o pizzica per scegliere la parte.',
+  'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.': 'Adatta la cornice e i suoi angoli. Girala se l’immagine è storta: il francobollo verrà dritto.',
   'Drag the thing to move it. Tap beside it when done.':
       'Trascinala per spostarla. Tocca accanto quando hai finito.',
   'Drag to look, tap a thing to change it.': 'Trascina per guardare, tocca una cosa per cambiarla.',

@@ -343,14 +343,14 @@ const malay = <String, String>{
   'Download PDF': 'Muat turun PDF',
   'Draft': 'Draf',
   'Drafts': 'Draf',
-  'Drag a frame to what you like, and its corners to make it fit.':
-      'Seret bingkai ke bahagian yang anda suka, kemudian tarik bucunya hingga muat.',
   'Drag a little further.': 'Seret sedikit lagi.',
   'Drag a sticker on the tape, over its edge too. Two fingers size it.':
       'Seret pelekat di atas pita, boleh melepasi tepinya. Dua jari untuk saiznya.',
   'Drag from corner to corner.': 'Seret dari penjuru ke penjuru.',
   'drag me': 'seret saya',
   'Drag or pinch to choose the part.': 'Seret atau cubit untuk memilih bahagiannya.',
+  'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.':
+      'Laraskan bingkai dan bucunya. Putar jika gambar senget: setem tetap jadi tegak.',
   'Drag the thing to move it. Tap beside it when done.':
       'Seret benda untuk mengalihnya. Ketik di sebelahnya apabila selesai.',
   'Drag to look, tap a thing to change it.': 'Seret untuk melihat, ketik benda untuk mengubahnya.',

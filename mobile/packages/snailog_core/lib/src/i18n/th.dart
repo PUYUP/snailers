@@ -339,14 +339,14 @@ const thai = <String, String>{
   'Download PDF': 'ดาวน์โหลด PDF',
   'Draft': 'ฉบับร่าง',
   'Drafts': 'แบบร่าง',
-  'Drag a frame to what you like, and its corners to make it fit.':
-      'ลากกรอบไปยังส่วนที่ชอบ แล้วลากมุมให้พอดี',
   'Drag a little further.': 'ลากให้ไกลขึ้นอีกนิด',
   'Drag a sticker on the tape, over its edge too. Two fingers size it.':
       'ลากสติกเกอร์บนเทปได้ แม้เลยขอบออกไป ใช้สองนิ้วปรับขนาด',
   'Drag from corner to corner.': 'ลากจากมุมหนึ่งไปอีกมุม',
   'drag me': 'ลากฉันสิ',
   'Drag or pinch to choose the part.': 'ลากหรือจีบนิ้วเพื่อเลือกส่วนที่ใช้',
+  'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.':
+      'ลากกรอบและมุมให้พอดี ถ้าภาพเอียงให้หมุนกรอบ แสตมป์จะออกมาตรง',
   'Drag the thing to move it. Tap beside it when done.': 'ลากเพื่อย้าย เสร็จแล้วแตะด้านข้าง',
   'Drag to look, tap a thing to change it.': 'ลากเพื่อดู แตะสิ่งของเพื่อแก้ไข',
   'Draw': 'วาด',

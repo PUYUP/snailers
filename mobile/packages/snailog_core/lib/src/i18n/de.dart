@@ -346,14 +346,13 @@ const german = <String, String>{
   'Download PDF': 'PDF herunterladen',
   'Draft': 'Entwurf',
   'Drafts': 'Entwürfe',
-  'Drag a frame to what you like, and its corners to make it fit.':
-      'Zieh den Rahmen auf das, was dir gefällt, und an den Ecken, bis er passt.',
   'Drag a little further.': 'Ziehe etwas weiter.',
   'Drag a sticker on the tape, over its edge too. Two fingers size it.':
       'Zieh einen Sticker auf dem Band, auch über den Rand. Zwei Finger ändern die Größe.',
   'Drag from corner to corner.': 'Ziehe von Ecke zu Ecke.',
   'drag me': 'zieh mich',
   'Drag or pinch to choose the part.': 'Ziehe oder zoome, um den Ausschnitt zu wählen.',
+  'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.': 'Zieh den Rahmen und seine Ecken passend. Dreh ihn, wenn das Bild schief ist: Die Marke wird gerade.',
   'Drag the thing to move it. Tap beside it when done.':
       'Ziehe es, um es zu bewegen. Tippe daneben, wenn du fertig bist.',
   'Drag to look, tap a thing to change it.': 'Ziehen zum Ansehen, Antippen zum Ändern.',

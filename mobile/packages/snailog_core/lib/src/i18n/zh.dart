@@ -325,13 +325,14 @@ const chinese = <String, String>{
   'Download PDF': '下載 PDF',
   'Draft': '草稿',
   'Drafts': '草稿',
-  'Drag a frame to what you like, and its corners to make it fit.': '把框拖到喜歡的地方，再拉四角調整。',
   'Drag a little further.': '再拖遠一點。',
   'Drag a sticker on the tape, over its edge too. Two fingers size it.':
       '在膠帶上拖動貼紙，也可以超出邊緣。用兩指調整大小。',
   'Drag from corner to corner.': '從一角拖到另一角。',
   'drag me': '拖動我',
   'Drag or pinch to choose the part.': '拖曳或雙指縮放來選擇範圍。',
+  'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.':
+      '拖曳外框和邊角來對齊。圖片歪了就轉動外框，做出來的郵票會是正的。',
   'Drag the thing to move it. Tap beside it when done.': '拖曳物件來移動。完成後點一下旁邊。',
   'Drag to look, tap a thing to change it.': '拖曳瀏覽，點一下物件來修改。',
   'Draw': '畫',

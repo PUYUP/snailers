@@ -42,13 +42,83 @@ Path postageOutline(Size size) {
 /// The paper around the picture of a stamp.
 double _paperAround(Size picture) => picture.shortestSide * 0.09 + picture.longestSide * 0.01;
 
-/// [part] of [photo] as a stamp, its picture lying in [picture].
-void paintPostage(Canvas canvas, ui.Image photo, Rect part, Rect picture, Color paper) {
+/// A frame on the photo, in its dots: [box] as it would lie straight, turned around its middle.
+@immutable
+class PostageFrame {
+  const PostageFrame(this.box, [this.turn = 0]);
+
+  final Rect box;
+  final double turn;
+
+  Offset get center => box.center;
+
+  Offset _turned(Offset from, double by) => Offset(
+    from.dx * math.cos(by) - from.dy * math.sin(by),
+    from.dx * math.sin(by) + from.dy * math.cos(by),
+  );
+
+  /// A spot of the photo as seen from the frame: there it's straight.
+  Offset inward(Offset spot) => center + _turned(spot - center, -turn);
+
+  /// The way [by] on the photo, along the sides of the frame.
+  Offset along(Offset by) => _turned(by, -turn);
+
+  bool contains(Offset spot) => box.contains(inward(spot));
+
+  /// What it takes of the photo, with all its corners.
+  Rect get bounds {
+    final (c, s) = (math.cos(turn).abs(), math.sin(turn).abs());
+    return Rect.fromCenter(
+      center: center,
+      width: box.width * c + box.height * s,
+      height: box.width * s + box.height * c,
+    );
+  }
+
+  /// With other sides, as seen from the frame; the side across stays where it is on the photo.
+  PostageFrame sized(Rect sides) => PostageFrame(
+    Rect.fromCenter(
+      center: center + _turned(sides.center - center, turn),
+      width: sides.width,
+      height: sides.height,
+    ),
+    turn,
+  );
+
+  /// Not outside [room]: smaller when it has to be, and moved.
+  PostageFrame inside(Rect room) {
+    final around = bounds;
+    final scale = math.min(1.0, math.min(room.width / around.width, room.height / around.height));
+    final small = PostageFrame(
+      Rect.fromCenter(center: center, width: box.width * scale, height: box.height * scale),
+      turn,
+    );
+    final it = small.bounds;
+    return PostageFrame(
+      small.box.shift(
+        Offset(
+          math.max(0, room.left - it.left) - math.max(0, it.right - room.right),
+          math.max(0, room.top - it.top) - math.max(0, it.bottom - room.bottom),
+        ),
+      ),
+      turn,
+    );
+  }
+}
+
+/// What [frame] has of [photo] as a stamp, its picture lying straight in [picture].
+void paintPostage(Canvas canvas, ui.Image photo, PostageFrame frame, Rect picture, Color paper) {
   final whole = picture.inflate(_paperAround(picture.size));
   final fine = picture.shortestSide / 180;
   canvas
     ..drawPath(postageOutline(whole.size).shift(whole.topLeft), Paint()..color = paper)
-    ..drawImageRect(photo, part, picture, Paint()..filterQuality = FilterQuality.medium)
+    ..save()
+    ..clipRect(picture)
+    ..translate(picture.center.dx, picture.center.dy)
+    ..scale(picture.width / frame.box.width, picture.height / frame.box.height)
+    ..rotate(-frame.turn)
+    ..drawImage(photo, -frame.center, Paint()..filterQuality = FilterQuality.medium)
+    ..restore()
     ..drawRect(
       picture,
       Paint()
@@ -94,7 +164,7 @@ class _PostagePageState extends State<PostagePage> {
       Offset.zero & Size(widget.photo.width.toDouble(), widget.photo.height.toDouble());
 
   /// On the photo, in its dots; the one last touched is the last.
-  late List<Rect> _frames = [_fresh(_photo.center)];
+  late List<PostageFrame> _frames = [_fresh(_photo.center)];
 
   /// Where the phone found something.
   List<Rect> _things = const [];
@@ -104,7 +174,7 @@ class _PostagePageState extends State<PostagePage> {
   double _fit = 1;
 
   _Grip? _grip;
-  Rect _before = Rect.zero;
+  PostageFrame _before = const PostageFrame(Rect.zero);
   Offset _from = Offset.zero;
 
   List<ui.Image>? _made;
@@ -137,27 +207,20 @@ class _PostagePageState extends State<PostagePage> {
 
   double get _least => _photo.shortestSide * 0.08;
 
-  Rect _around(Rect thing) {
+  PostageFrame _around(Rect thing) {
     final box = thing.inflate(thing.shortestSide * 0.08).intersect(_photo.deflate(_edge));
-    return box.width < _least || box.height < _least ? _fresh(thing.center) : box;
+    return box.width < _least || box.height < _least ? _fresh(thing.center) : PostageFrame(box);
   }
 
   /// Room for the paper of the stamp, so that its holes are to be seen at the side as well.
   double get _edge => _photo.shortestSide * 0.02;
 
-  Rect _fresh(Offset middle) {
-    final wide = _photo.shortestSide * 0.5;
-    return _inside(Rect.fromCenter(center: middle, width: wide, height: wide * 1.25));
-  }
+  Rect get _room => _photo.deflate(_edge);
 
-  Rect _inside(Rect frame) {
-    final room = _photo.deflate(_edge);
-    return frame.shift(
-      Offset(
-        math.max(0, room.left - frame.left) - math.max(0, frame.right - room.right),
-        math.max(0, room.top - frame.top) - math.max(0, frame.bottom - room.bottom),
-      ),
-    );
+  PostageFrame _fresh(Offset middle) {
+    final wide = _photo.shortestSide * 0.5;
+    return PostageFrame(Rect.fromCenter(center: middle, width: wide, height: wide * 1.25))
+        .inside(_room);
   }
 
   void _add() {
@@ -173,17 +236,17 @@ class _PostagePageState extends State<PostagePage> {
     unawaited(HapticFeedback.selectionClick());
     setState(() {
       _touched = true;
-      final small = _fresh(spots.first);
+      final small = _fresh(spots.first).box;
       _frames = [
         ..._frames,
         free == null
-            ? _inside(
+            ? PostageFrame(
                 Rect.fromCenter(
                   center: spots.first,
                   width: small.width * 0.7,
                   height: small.height * 0.7,
                 ),
-              )
+              ).inside(_room)
             : _around(free),
       ];
     });
@@ -194,17 +257,46 @@ class _PostagePageState extends State<PostagePage> {
 
   void _remove() => setState(() => _frames = [..._frames]..removeLast());
 
-  void _down(Offset at) {
+  static const _quarter = math.pi / 2;
+
+  /// Turned from the nearest quarter: what the slider is for.
+  double get _tilt => _frames.last.turn - (_frames.last.turn / _quarter).round() * _quarter;
+
+  void _turnTo(double turn) {
+    _touched = true;
+    // Straight is easy to find.
+    final straight = (turn / _quarter).round() * _quarter;
+    final to = (turn - straight).abs() < 0.02 ? straight : turn;
+    if (to == straight && _frames.last.turn != to) unawaited(HapticFeedback.selectionClick());
+    setState(() => _put(PostageFrame(_turnedFrom.box, to).inside(_room)));
+  }
+
+  /// While it's turned, as large as it was before: it only gets smaller where there's no room.
+  late PostageFrame _turnedFrom = _frames.last;
+
+  /// The quarter the slider turns away from.
+  double _straight = 0;
+
+  void _put(PostageFrame frame) => _frames = [..._frames.take(_frames.length - 1), frame];
+
+  void _down(Offset at, [int fingers = 1]) {
     _touched = true;
     final chosen = _frames.last;
+    _before = chosen;
+    _from = at;
+    if (fingers > 1) {
+      _grip = (x: 0, y: 0);
+      return;
+    }
     _grip = null;
+    final here = chosen.inward(at / _fit) * _fit;
     // The sides and corners of the one that's chosen; near enough for a finger.
     const near = 26.0;
     final box = Rect.fromLTRB(
-      chosen.left * _fit,
-      chosen.top * _fit,
-      chosen.right * _fit,
-      chosen.bottom * _fit,
+      chosen.box.left * _fit,
+      chosen.box.top * _fit,
+      chosen.box.right * _fit,
+      chosen.box.bottom * _fit,
     );
     int side(double at, double low, double high) {
       final (a, b) = ((at - low).abs(), (at - high).abs());
@@ -219,8 +311,8 @@ class _PostagePageState extends State<PostagePage> {
           : 0;
     }
 
-    if (box.inflate(near).contains(at)) {
-      final grip = (x: side(at.dx, box.left, box.right), y: side(at.dy, box.top, box.bottom));
+    if (box.inflate(near).contains(here)) {
+      final grip = (x: side(here.dx, box.left, box.right), y: side(here.dy, box.top, box.bottom));
       if (grip.x != 0 || grip.y != 0) _grip = grip;
     }
     if (_grip == null) {
@@ -230,49 +322,89 @@ class _PostagePageState extends State<PostagePage> {
       _grip = (x: 0, y: 0);
     }
     _before = _frames.last;
-    _from = at;
   }
 
   void _move(ScaleUpdateDetails at) {
     final grip = _grip;
     if (grip == null) return;
-    final Rect next;
+    final by = (at.localFocalPoint - _from) / _fit;
+    final box = _before.box;
     if (at.pointerCount > 1) {
-      final scale = at.scale.clamp(
-        _least / _before.shortestSide,
-        math.min(
-          (_photo.width - _edge * 2) / _before.width,
-          (_photo.height - _edge * 2) / _before.height,
-        ),
+      final scale = math.max(at.scale, _least / box.shortestSide);
+      final next = Rect.fromCenter(
+        center: box.center + by,
+        width: box.width * scale,
+        height: box.height * scale,
       );
-      next = _inside(
-        Rect.fromCenter(
-          center: _before.center + (at.localFocalPoint - _from) / _fit,
-          width: _before.width * scale,
-          height: _before.height * scale,
-        ),
-      );
-    } else {
-      final by = (at.localFocalPoint - _from) / _fit;
-      final room = _photo.deflate(_edge);
-      next = grip.x == 0 && grip.y == 0
-          ? _inside(_before.shift(by))
-          : Rect.fromLTRB(
-              grip.x < 0
-                  ? (_before.left + by.dx).clamp(room.left, _before.right - _least)
-                  : _before.left,
-              grip.y < 0
-                  ? (_before.top + by.dy).clamp(room.top, _before.bottom - _least)
-                  : _before.top,
-              grip.x > 0
-                  ? (_before.right + by.dx).clamp(_before.left + _least, room.right)
-                  : _before.right,
-              grip.y > 0
-                  ? (_before.bottom + by.dy).clamp(_before.top + _least, room.bottom)
-                  : _before.bottom,
-            );
+      _turnedFrom = PostageFrame(next);
+      return _turnTo(_before.turn + at.rotation);
     }
-    setState(() => _frames = [..._frames.take(_frames.length - 1), next]);
+    if (grip.x == 0 && grip.y == 0) {
+      return setState(() => _put(PostageFrame(box.shift(by), _before.turn).inside(_room)));
+    }
+    final way = _before.along(by);
+    var next = _before;
+    // Each side on its own: one that can't go further doesn't hold the other.
+    if (grip.x != 0) {
+      next = _pulled(
+        next,
+        way.dx,
+        (sides, by) => grip.x < 0
+            ? Rect.fromLTRB(
+                math.min(sides.left + by, sides.right - _least),
+                sides.top,
+                sides.right,
+                sides.bottom,
+              )
+            : Rect.fromLTRB(
+                sides.left,
+                sides.top,
+                math.max(sides.right + by, sides.left + _least),
+                sides.bottom,
+              ),
+      );
+    }
+    if (grip.y != 0) {
+      next = _pulled(
+        next,
+        way.dy,
+        (sides, by) => grip.y < 0
+            ? Rect.fromLTRB(
+                sides.left,
+                math.min(sides.top + by, sides.bottom - _least),
+                sides.right,
+                sides.bottom,
+              )
+            : Rect.fromLTRB(
+                sides.left,
+                sides.top,
+                sides.right,
+                math.max(sides.bottom + by, sides.top + _least),
+              ),
+      );
+    }
+    setState(() => _put(next));
+  }
+
+  /// As far as [by], or to where a corner would leave the photo.
+  PostageFrame _pulled(PostageFrame from, double by, Rect Function(Rect sides, double by) pull) {
+    final room = _room.inflate(0.01);
+    PostageFrame at(double part) => from.sized(pull(from.box, by * part));
+    bool fits(PostageFrame frame) {
+      final it = frame.bounds;
+      return it.left >= room.left &&
+          it.top >= room.top &&
+          it.right <= room.right &&
+          it.bottom <= room.bottom;
+    }
+
+    if (fits(at(1))) return at(1);
+    var (low, high) = (0.0, 1.0);
+    for (var i = 0; i < 20; i++) {
+      final middle = (low + high) / 2;
+      fits(at(middle)) ? low = middle : high = middle;
+    }
+    return at(low);
   }
 
   void _make() {
@@ -280,15 +412,15 @@ class _PostagePageState extends State<PostagePage> {
     // From left to right and down, as they lie on the photo.
     final frames = [..._frames]
       ..sort((a, b) {
-        final row = (a.center.dy - b.center.dy).abs() < math.min(a.height, b.height) / 2;
-        return row ? a.left.compareTo(b.left) : a.top.compareTo(b.top);
+        final row = (a.center.dy - b.center.dy).abs() < math.min(a.box.height, b.box.height) / 2;
+        return row ? a.center.dx.compareTo(b.center.dx) : a.center.dy.compareTo(b.center.dy);
       });
     setState(
       () => _made = [
         for (final frame in frames)
           () {
-            final scale = (560 / frame.longestSide).clamp(0.2, 2.0);
-            final picture = Offset.zero & frame.size * scale;
+            final scale = (560 / frame.box.longestSide).clamp(0.2, 2.0);
+            final picture = Offset.zero & frame.box.size * scale;
             final around = _paperAround(picture.size) + 2;
             final recorder = ui.PictureRecorder();
             final canvas = Canvas(recorder)..translate(around, around);
@@ -367,7 +499,7 @@ class _PostagePageState extends State<PostagePage> {
               child: GestureDetector(
                 dragStartBehavior: DragStartBehavior.down,
                 onTapDown: (at) => _down(at.localPosition),
-                onScaleStart: (at) => _down(at.localFocalPoint),
+                onScaleStart: (at) => _down(at.localFocalPoint, at.pointerCount),
                 onScaleUpdate: _move,
                 child: Semantics(
                   label: tr('{count} frames', {'count': _frames.length}),
@@ -385,9 +517,51 @@ class _PostagePageState extends State<PostagePage> {
     Padding(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
       child: Text(
-        tr('Drag a frame to what you like, and its corners to make it fit.'),
+        tr(
+          'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.',
+        ),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+      ),
+    ),
+    Padding(
+      padding: const EdgeInsets.fromLTRB(8, 0, 20, 0),
+      child: SizedBox(
+        height: 48,
+        child: Row(
+          children: [
+            IconButton(
+              tooltip: tr('Turn'),
+              onPressed: () {
+                _turnedFrom = _frames.last;
+                _turnTo(_frames.last.turn + _quarter);
+              },
+              icon: const Icon(Icons.rotate_90_degrees_cw_outlined),
+            ),
+            Expanded(
+              child: Slider(
+                // Just short of where the next quarter begins.
+                min: -44,
+                max: 44,
+                value: (_tilt * 180 / math.pi).clamp(-44, 44),
+                semanticFormatterCallback: (value) => '${value.round()}°',
+                onChangeStart: (_) {
+                  _turnedFrom = _frames.last;
+                  _straight = _frames.last.turn - _tilt;
+                },
+                onChanged: (value) => _turnTo(_straight + value * math.pi / 180),
+              ),
+            ),
+            SizedBox(
+              width: 40,
+              child: Text(
+                '${(_tilt * 180 / math.pi).round()}°',
+                textAlign: TextAlign.end,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+          ],
+        ),
       ),
     ),
     _buttons(
@@ -512,7 +686,7 @@ class _FramesPainter extends CustomPainter {
   const _FramesPainter(this.photo, this.frames, this.fit, this.paper);
 
   final ui.Image photo;
-  final List<Rect> frames;
+  final List<PostageFrame> frames;
   final double fit;
   final Color paper;
 
@@ -521,9 +695,17 @@ class _FramesPainter extends CustomPainter {
     paintImage(canvas: canvas, rect: Offset.zero & size, image: photo, fit: BoxFit.fill);
     canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0x73000000));
     for (final (index, frame) in frames.indexed) {
-      final box = Rect.fromPoints(frame.topLeft * fit, frame.bottomRight * fit);
+      final box = Rect.fromPoints(frame.box.topLeft * fit, frame.box.bottomRight * fit);
+      canvas
+        ..save()
+        ..translate(box.center.dx, box.center.dy)
+        ..rotate(frame.turn)
+        ..translate(-box.center.dx, -box.center.dy);
       paintPostage(canvas, photo, frame, box, paper);
-      if (index < frames.length - 1) continue;
+      if (index < frames.length - 1) {
+        canvas.restore();
+        continue;
+      }
       final line = Paint()
         ..color = const Color(0xFFFFBB2C)
         ..style = PaintingStyle.stroke
@@ -556,6 +738,7 @@ class _FramesPainter extends CustomPainter {
         grip(box.centerLeft, const Size(9, 24));
         grip(box.centerRight, const Size(9, 24));
       }
+      canvas.restore();
     }
   }
 
