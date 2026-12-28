@@ -41,6 +41,8 @@ const spanish = <String, String>{
   'A private {toLowerCase}': 'Privado: {toLowerCase}',
   'A quiet year': 'Un año tranquilo',
   'A shape by hand': 'Una forma a mano',
+  'A snail needs {time} to crawl along all that washi.':
+      'Un caracol tarda {time} en recorrer todo ese washi.',
   'a sticker sheet': 'una hoja de stickers',
   'a year': 'al año',
   'A {toLowerCase} is used without counting.': '{toLowerCase}: se usa sin contar.',
@@ -399,6 +401,7 @@ const spanish = <String, String>{
   'follower': 'seguidor',
   'followers': 'seguidores',
   'Following': 'Siguiendo',
+  'Fonts': 'Tipos de letra',
   'For everyone in the feed, once you show it.': 'Para todos en el feed, cuando la muestres.',
   'For example, {example}': 'Por ejemplo, {example}',
   'for someone': 'para alguien',
@@ -450,6 +453,7 @@ const spanish = <String, String>{
   'Halloween': 'Halloween',
   'Hand': 'Mano',
   'Handle': 'Usuario',
+  'Handmade': 'Hecho a mano',
   'Handwritten': 'Manuscrita',
   'Harassment or hate': 'Acoso u odio',
   'Hard': 'Dura',
@@ -632,6 +636,7 @@ const spanish = <String, String>{
   'Other photo': 'Otra foto',
   'Outline': 'Contorno',
   'Page {number}': 'Página {number}',
+  'Pages': 'Páginas',
   'Pages in this post: {count}': 'Páginas en esta publicación: {count}',
   'Pages made with it stay as they are.': 'Las páginas hechas con ella se quedan como están.',
   'Pages: {count}': 'Páginas: {count}',
@@ -691,6 +696,7 @@ const spanish = <String, String>{
   'Show it in the feed': 'Mostrarla en el feed',
   'Show it now': 'Mostrar ahora',
   'Show this page in the feed?': '¿Mostrar esta página en el feed?',
+  'Show what was used': 'Mostrar lo que se usó',
   'Size': 'Tamaño',
   'Smaller': 'Más pequeño',
   'Snip, snip…': 'Chis, chas…',
@@ -716,6 +722,7 @@ const spanish = <String, String>{
   'Tap a sticker to stick it on.': 'Toca un sticker para pegarlo.',
   'Tap a thing to move or change it, or pick a tool below.':
       'Toca algo para moverlo o cambiarlo, o elige una herramienta abajo.',
+  'Tap one to find it on the page.': 'Toca uno para encontrarlo en la página.',
   'Tap the dots to choose who sees a page, or to tear it out.':
       'Toca los puntos para elegir quién ve una página, o para arrancarla.',
   'Tap the page to write.': 'Toca la página para escribir.',
@@ -1379,6 +1386,7 @@ const spanish = <String, String>{
       'Aquí aparece lo que la gente hace y comparte, y cuándo está en vivo.',
   'What to do with this page': 'Qué hacer con esta página',
   'What to show': 'Qué mostrar',
+  'What was used': 'Lo que se usó',
   'What would you show off?': '¿Qué te gustaría presumir?',
   'What you change on the page later is shown by itself.':
       'Lo que cambies después en la página se actualiza solo.',
@@ -1397,6 +1405,8 @@ const spanish = <String, String>{
   'Where to find it, the price you saw…': 'Dónde encontrarlo, el precio que viste…',
   'Which days?': '¿Qué días?',
   'Which design?': '¿Qué diseño?',
+  'Which washi, stickers, stamps and pens, and how much.':
+      'Qué washis, stickers, sellos y plumas, y cuánto.',
   'Who can see it': 'Quién puede verla',
   'Who is this page for?': '¿Para quién es esta página?',
   'Whole photo': 'Foto entera',
@@ -1413,6 +1423,8 @@ const spanish = <String, String>{
   'With PRO you can make as many as you like. Hold one of yours to change it.':
       'Con PRO puedes hacer todos los que quieras. Mantén pulsado uno tuyo para cambiarlo.',
   'With PRO you can make as many as you like. Or hold one of yours to delete it and make another.': 'Con PRO puedes hacer todos los que quieras. O mantén pulsado uno tuyo para borrarlo y hacer otro.',
+  'With PRO you see the washi, stickers, stamps and colours you use the most.':
+      'Con PRO ves los washis, stickers, sellos y colores que más usas.',
   'With PRO your journals have no end. The pages you have stay yours.':
       'Con PRO tus diarios no tienen fin. Las páginas que tienes siguen siendo tuyas.',
   'With PRO, no washi ever runs out.': 'Con PRO, ningún washi se acaba.',
@@ -1453,6 +1465,7 @@ const spanish = <String, String>{
   'You won’t see it anymore, and they won’t know it was you.':
       'Ya no lo verás, y no sabrá que fuiste tú.',
   'Your changes on this page will be lost.': 'Perderás los cambios de esta página.',
+  'Your colours': 'Tus colores',
   'Your drawer': 'Tu cajón',
   'Your email is never shown to anyone.': 'Tu correo nunca se muestra a nadie.',
   'your favourite pen': 'tu bolígrafo favorito',

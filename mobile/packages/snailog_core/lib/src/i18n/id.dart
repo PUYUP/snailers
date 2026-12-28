@@ -42,6 +42,8 @@ const indonesian = <String, String>{
   'A private {toLowerCase}': 'Satu {toLowerCase} privat',
   'A quiet year': 'Tahun yang tenang',
   'A shape by hand': 'Bentuk buatan tangan',
+  'A snail needs {time} to crawl along all that washi.':
+      'Siput butuh {time} untuk merayapi semua washi itu.',
   'a sticker sheet': 'selembar stiker',
   'a year': 'per tahun',
   'A {toLowerCase} is used without counting.': '{toLowerCase} dipakai tanpa dihitung.',
@@ -401,6 +403,7 @@ const indonesian = <String, String>{
   'follower': 'pengikut',
   'followers': 'pengikut',
   'Following': 'Diikuti',
+  'Fonts': 'Font',
   'For everyone in the feed, once you show it.':
       'Untuk semua orang di feed, setelah kamu tampilkan.',
   'For example, {example}': 'Misalnya, {example}',
@@ -453,6 +456,7 @@ const indonesian = <String, String>{
   'Halloween': 'Halloween',
   'Hand': 'Geser',
   'Handle': 'Handle',
+  'Handmade': 'Buatan sendiri',
   'Handwritten': 'Tulisan tangan',
   'Harassment or hate': 'Pelecehan atau kebencian',
   'Hard': 'Tegas',
@@ -637,6 +641,7 @@ const indonesian = <String, String>{
   'Other photo': 'Ganti foto',
   'Outline': 'Garis tepi',
   'Page {number}': 'Halaman {number}',
+  'Pages': 'Halaman',
   'Pages in this post: {count}': 'Halaman di kiriman ini: {count}',
   'Pages made with it stay as they are.': 'Halaman yang sudah memakainya tetap ada.',
   'Pages: {count}': '{count} halaman',
@@ -694,6 +699,7 @@ const indonesian = <String, String>{
   'Show it in the feed': 'Tampilkan di feed',
   'Show it now': 'Tampilkan sekarang',
   'Show this page in the feed?': 'Tampilkan halaman ini di feed?',
+  'Show what was used': 'Tampilkan yang dipakai',
   'Size': 'Ukuran',
   'Smaller': 'Lebih kecil',
   'Snip, snip…': 'Kres, kres…',
@@ -720,6 +726,7 @@ const indonesian = <String, String>{
   'Tap a sticker to stick it on.': 'Ketuk stiker untuk menempelnya.',
   'Tap a thing to move or change it, or pick a tool below.':
       'Ketuk benda untuk memindah atau mengubahnya, atau pilih alat di bawah.',
+  'Tap one to find it on the page.': 'Ketuk salah satu untuk menemukannya di halaman.',
   'Tap the dots to choose who sees a page, or to tear it out.':
       'Ketuk titik-titik untuk memilih siapa yang bisa melihat, atau merobek halamannya.',
   'Tap the page to write.': 'Ketuk halaman untuk menulis.',
@@ -1377,6 +1384,7 @@ const indonesian = <String, String>{
       'Karya yang dibagikan orang dan kabar live mereka muncul di sini.',
   'What to do with this page': 'Pilihan untuk halaman ini',
   'What to show': 'Yang ditampilkan',
+  'What was used': 'Yang dipakai',
   'What would you show off?': 'Mau pamer apa?',
   'What you change on the page later is shown by itself.':
       'Kalau halamannya kamu ubah nanti, yang di feed ikut berubah sendiri.',
@@ -1395,6 +1403,8 @@ const indonesian = <String, String>{
   'Where to find it, the price you saw…': 'Belinya di mana, harganya berapa…',
   'Which days?': 'Hari apa saja?',
   'Which design?': 'Desain yang mana?',
+  'Which washi, stickers, stamps and pens, and how much.':
+      'Washi, stiker, stempel, dan pena apa saja, dan seberapa banyak.',
   'Who can see it': 'Siapa yang bisa melihat',
   'Who is this page for?': 'Halaman ini untuk siapa?',
   'Whole photo': 'Foto utuh',
@@ -1411,6 +1421,7 @@ const indonesian = <String, String>{
   'With PRO you can make as many as you like. Hold one of yours to change it.':
       'Dengan PRO, kamu bisa membuat sebanyak yang kamu mau. Tahan buatanmu untuk mengubahnya.',
   'With PRO you can make as many as you like. Or hold one of yours to delete it and make another.': 'Dengan PRO, kamu bisa membuat sebanyak yang kamu mau. Atau tahan buatanmu untuk menghapusnya, lalu buat yang lain.',
+  'With PRO you see the washi, stickers, stamps and colours you use the most.': 'Dengan PRO, kamu bisa melihat washi, stiker, stempel, dan warna yang paling sering kamu pakai.',
   'With PRO your journals have no end. The pages you have stay yours.':
       'Dengan PRO, jurnalmu tanpa batas halaman. Halaman yang sudah ada tetap milikmu.',
   'With PRO, no washi ever runs out.': 'Dengan PRO, semua washi tidak pernah habis.',
@@ -1451,6 +1462,7 @@ const indonesian = <String, String>{
   'You won’t see it anymore, and they won’t know it was you.':
       'Kamu tidak akan melihatnya lagi, dan pembuatnya tidak akan tahu itu kamu.',
   'Your changes on this page will be lost.': 'Perubahanmu di halaman ini akan hilang.',
+  'Your colours': 'Warna-warnamu',
   'Your drawer': 'Lacimu',
   'Your email is never shown to anyone.': 'Emailmu tidak pernah diperlihatkan ke siapa pun.',
   'your favourite pen': 'pulpen favoritmu',

@@ -597,7 +597,9 @@ def test_several_pages_in_one_post(me: APIClient, other: APIClient) -> None:
 def test_how_it_was_made(me: APIClient, other: APIClient) -> None:
     kept = show(me, public=True, making=True)
     bring_page(me)
-    assert shown_pages(other) == [{"recorded": False, "making": None, "layout": {}}]
+    assert shown_pages(other) == [
+        {"recorded": False, "making": None, "layout": {}, "used": [], "swatches": None}
+    ]
     stages = jpeg(Image.new("RGB", (240, 160)), 60)
     assert bring(me, "shown_p1_a_m", stages, "image/jpeg") == 204
     assert shown_pages(other)[0]["making"]
@@ -622,6 +624,9 @@ def test_how_it_was_made(me: APIClient, other: APIClient) -> None:
         },
         {"layouts": [{"width": 1, "things": []}]},
         {"making": "yes"},
+        {"used": [[{"kind": "washi"}]]},
+        {"used": [[{"kind": "washi", "id": "a", "amount": "much"}]]},
+        {"used": [[{"kind": "washi", "id": "a"}] * 121]},
     ],
 )
 def test_nonsense_in_a_post(me: APIClient, data: dict[str, Any]) -> None:
@@ -633,6 +638,27 @@ def test_a_layout_says_nothing_else(me: APIClient) -> None:
     layout = {"width": 1, "height": 1, "things": [{**EMPTY_FRAME, "text": "secret", "line": 5}]}
     kept = show(me, public=True, layouts=[layout])
     assert "secret" not in str(kept["data"])
+
+
+def test_what_a_page_was_made_with(me: APIClient, other: APIClient) -> None:
+    rows = [
+        {"kind": "washi", "id": "/2", "amount": 124.5},
+        {"kind": "pen", "id": "brush", "says": "secret"},
+    ]
+    kept = show(me, public=True, used=[rows])
+    assert "secret" not in str(kept["data"])
+    bring_page(me)
+    (page,) = shown_pages(other)
+    assert page["used"] == [rows[0], {"kind": "pen", "id": "brush", "amount": None}]
+    assert page["swatches"] is None  # still on its way
+    look = jpeg(Image.new("RGB", (80, 10)), 60)
+    assert bring(me, "shown_p1_a_u", look, "image/jpeg") == 204
+    assert shown_pages(other)[0]["swatches"]
+    # It isn't for others after all.
+    show(me, kept["revision"], public=True, used=[rows], unlisted=True)
+    (page,) = shown_pages(other)
+    assert (page["used"], page["swatches"]) == ([], None)
+    assert not Picture.objects.filter(key="shown_p1_a_u", removed_at=None).exists()
 
 
 def test_only_one_kind_in_the_feed(me: APIClient, other: APIClient) -> None:

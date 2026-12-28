@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui' as ui;
 
 import 'package:crypto/crypto.dart' show sha1;
 import 'package:flutter/foundation.dart' show listEquals;
@@ -8,6 +9,7 @@ import '../../core/uuid.dart';
 import 'recording.dart' show Recordings;
 import 'shelf.dart';
 import 'things.dart';
+import 'used.dart';
 
 /// Pages of a journal in the feed: the pages themselves and a few words, nothing else. What
 /// others see are pictures of them, made here and brought to the server with the other
@@ -36,6 +38,7 @@ extension Showing on Shelf {
     required List<String> tags,
     List<String>? more,
     bool? making,
+    bool? unlisted,
     bool now = true,
   }) {
     final post = posts[page] ?? const Post();
@@ -50,6 +53,8 @@ extension Showing on Shelf {
         tags: tags,
         creation: post.creation ?? (now ? newUuid() : null),
         making: making,
+        unlisted: unlisted,
+        used: unlisted ?? false ? const [] : null,
         more: more == null
             ? null
             : [
@@ -68,6 +73,7 @@ extension Showing on Shelf {
     final had = post.names;
     final names = <String>[];
     final layouts = <Map<String, Object?>?>[];
+    final used = <List<Map<String, Object?>>>[];
     for (final one in [page, for (final other in post.more) other.page]) {
       final leaf = await read(one);
       if (one == page && leaf.isEmpty) return true;
@@ -80,6 +86,21 @@ extension Showing on Shelf {
       final name = '${Post.mark}${page}_$mark';
       names.add(name);
       layouts.add(layoutOf(leaf, size));
+      if (!post.unlisted) {
+        final all = [...(await useOf(one)).used.take(Swatches.most)];
+        used.add([for (final one in all) one.toJson()]);
+        if (!had.contains(name) || post.used.isEmpty) {
+          final (picture, :whole) = await thumbs.swatches(all);
+          try {
+            if (!whole) return false;
+            final png = await picture.toByteData(format: ui.ImageByteFormat.png);
+            await stickerFile('$name${Post.swatches}')
+                .writeAsBytes(png!.buffer.asUint8List(), flush: true);
+          } finally {
+            picture.dispose();
+          }
+        }
+      }
       if (had.contains(name)) continue;
       final (picture, :whole) = await thumbs.draw(one, size, 1600);
       try {
@@ -91,11 +112,15 @@ extension Showing on Shelf {
         picture.dispose();
       }
     }
-    if (listEquals(names, had)) return true;
+    if (listEquals(names, had) && post.used.isNotEmpty != post.unlisted) return true;
     // Torn out, made private, or with other pages in the meantime: then once more.
     final now = posts[page];
     if (now == null || !now.isShown) return true;
-    if (now.making != post.making || !listEquals(now.more, post.more)) return false;
+    if (now.making != post.making ||
+        now.unlisted != post.unlisted ||
+        !listEquals(now.more, post.more)) {
+      return false;
+    }
     await this.post(
       page,
       now.but(
@@ -104,6 +129,7 @@ extension Showing on Shelf {
           for (final (index, one) in now.more.indexed) (page: one.page, photo: names[index + 1]),
         ],
         layouts: layouts,
+        used: used,
       ),
     );
     return true;

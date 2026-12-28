@@ -42,6 +42,8 @@ const malay = <String, String>{
   'A private {toLowerCase}': '{toLowerCase} peribadi',
   'A quiet year': 'Tahun yang tenang',
   'A shape by hand': 'Bentuk lukisan tangan',
+  'A snail needs {time} to crawl along all that washi.':
+      'Seekor siput perlu {time} untuk merayap di sepanjang semua washi itu.',
   'a sticker sheet': 'sehelai pelekat',
   'a year': 'setahun',
   'A {toLowerCase} is used without counting.': '{toLowerCase} digunakan tanpa dikira.',
@@ -399,6 +401,7 @@ const malay = <String, String>{
   'follower': 'pengikut',
   'followers': 'pengikut',
   'Following': 'Mengikuti',
+  'Fonts': 'Fon',
   'For everyone in the feed, once you show it.':
       'Untuk semua orang di feed, selepas anda paparkan.',
   'For example, {example}': 'Contohnya, {example}',
@@ -451,6 +454,7 @@ const malay = <String, String>{
   'Halloween': 'Halloween',
   'Hand': 'Tangan',
   'Handle': 'Nama pengguna',
+  'Handmade': 'Buatan sendiri',
   'Handwritten': 'Tulisan tangan',
   'Harassment or hate': 'Gangguan atau kebencian',
   'Hard': 'Tegas',
@@ -636,6 +640,7 @@ const malay = <String, String>{
   'Other photo': 'Foto lain',
   'Outline': 'Garis luar',
   'Page {number}': 'Halaman {number}',
+  'Pages': 'Halaman',
   'Pages in this post: {count}': 'Halaman dalam siaran ini: {count}',
   'Pages made with it stay as they are.': 'Halaman yang menggunakannya kekal seperti asal.',
   'Pages: {count}': '{count} halaman',
@@ -694,6 +699,7 @@ const malay = <String, String>{
   'Show it in the feed': 'Paparkan di feed',
   'Show it now': 'Paparkan sekarang',
   'Show this page in the feed?': 'Paparkan halaman ini di feed?',
+  'Show what was used': 'Tunjukkan apa yang digunakan',
   'Size': 'Saiz',
   'Smaller': 'Lebih kecil',
   'Snip, snip…': 'Krip, krap…',
@@ -720,6 +726,7 @@ const malay = <String, String>{
   'Tap a sticker to stick it on.': 'Ketik pelekat untuk menampalnya.',
   'Tap a thing to move or change it, or pick a tool below.':
       'Ketik benda untuk mengalih atau mengubahnya, atau pilih alat di bawah.',
+  'Tap one to find it on the page.': 'Ketik salah satu untuk mencarinya pada halaman.',
   'Tap the dots to choose who sees a page, or to tear it out.':
       'Ketik titik-titik untuk memilih siapa yang boleh melihat, atau mengoyak halamannya.',
   'Tap the page to write.': 'Ketik halaman untuk menulis.',
@@ -1383,6 +1390,7 @@ const malay = <String, String>{
       'Apa yang orang buat dan kongsi, serta live mereka, muncul di sini.',
   'What to do with this page': 'Pilihan untuk halaman ini',
   'What to show': 'Yang dipaparkan',
+  'What was used': 'Apa yang digunakan',
   'What would you show off?': 'Apa yang anda mahu pamerkan?',
   'What you change on the page later is shown by itself.':
       'Jika anda ubah halaman ini nanti, yang di feed turut berubah sendiri.',
@@ -1401,6 +1409,8 @@ const malay = <String, String>{
   'Where to find it, the price you saw…': 'Di mana ada, harga yang anda lihat…',
   'Which days?': 'Hari yang mana?',
   'Which design?': 'Corak yang mana?',
+  'Which washi, stickers, stamps and pens, and how much.':
+      'Washi, pelekat, cap dan pen yang mana, dan sebanyak mana.',
   'Who can see it': 'Siapa boleh melihatnya',
   'Who is this page for?': 'Halaman ini untuk siapa?',
   'Whole photo': 'Foto penuh',
@@ -1415,6 +1425,7 @@ const malay = <String, String>{
   'With PRO a page you set out can be saved as a layout, to use again and again.': 'Dengan PRO, halaman yang anda susun boleh disimpan sebagai rangka dan digunakan berkali-kali.',
   'With PRO you can make as many as you like. Hold one of yours to change it.': 'Dengan PRO, anda boleh membuat sebanyak yang anda mahu. Tahan buatan anda untuk mengubahnya.',
   'With PRO you can make as many as you like. Or hold one of yours to delete it and make another.': 'Dengan PRO, anda boleh membuat sebanyak yang anda mahu. Atau tahan buatan anda untuk memadamnya dan buat yang lain.',
+  'With PRO you see the washi, stickers, stamps and colours you use the most.': 'Dengan PRO, anda dapat melihat washi, pelekat, cap dan warna yang paling kerap anda gunakan.',
   'With PRO your journals have no end. The pages you have stay yours.':
       'Dengan PRO, jurnal anda tiada penghujung. Halaman yang ada tetap milik anda.',
   'With PRO, no washi ever runs out.': 'Dengan PRO, tiada washi yang akan habis.',
@@ -1454,6 +1465,7 @@ const malay = <String, String>{
   'You won’t see it anymore, and they won’t know it was you.':
       'Anda tidak akan melihatnya lagi, dan dia tidak akan tahu itu anda.',
   'Your changes on this page will be lost.': 'Perubahan anda di halaman ini akan hilang.',
+  'Your colours': 'Warna anda',
   'Your drawer': 'Laci anda',
   'Your email is never shown to anyone.': 'E-mel anda tidak pernah ditunjukkan kepada sesiapa.',
   'your favourite pen': 'pen kegemaran anda',

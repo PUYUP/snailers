@@ -47,7 +47,17 @@ void main() {
 
   late Directory folder;
   setUp(() => folder = Directory.systemTemp.createTempSync('journals'));
-  tearDown(() => folder.deleteSync(recursive: true));
+  tearDown(() async {
+    // A page that was just left can still be on its way to its file.
+    for (var i = 0; folder.existsSync(); i++) {
+      try {
+        folder.deleteSync(recursive: true);
+      } on FileSystemException {
+        if (i == 20) rethrow;
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+    }
+  });
 
   Leaf leaf(int number) => Leaf(
     things: [
@@ -611,6 +621,7 @@ void main() {
     await shot('post1');
     // Not finished: it keeps what was typed.
     await tester.enterText(find.byType(TextField).first, 'Sunday at the sea');
+    await tester.ensureVisible(find.text('Not yet, it isn’t finished'));
     await tester.tap(find.text('Not yet, it isn’t finished'));
     await settle();
     expect(find.text('Draft'), findsOneWidget);
@@ -622,6 +633,7 @@ void main() {
     await settle();
     expect(find.text('Sunday at the sea'), findsOneWidget);
     await shot('post5');
+    await tester.ensureVisible(find.text('Show it now'));
     await tester.tap(find.text('Show it now'));
     await until(() => shelf.posts[page]?.photo != null);
     await settle();
@@ -738,7 +750,10 @@ void main() {
       await shelf.write(next, leaf(4));
       expect(await shelf.renewShown(page, size), isTrue);
       final two = shelf.posts[page]!;
-      expect((two.names.length, two.pictures.length), (2, 4));
+      // Large, small, and what it was made with.
+      expect((two.names.length, two.pictures.length), (2, 6));
+      expect(two.used, hasLength(2));
+      expect(two.used.first.map((one) => one['kind']), ['washi', 'sticker', 'paper']);
       // They're from before anything was recorded: played as they are, once.
       expect(shelf.recordedPieces(), hasLength(2));
       await shelf.renewShown(page, size);
@@ -751,6 +766,16 @@ void main() {
       expect(two.pictures.every((id) => shelf.stickerFile(id).existsSync()), isTrue);
       await shelf.tear(next);
       expect(shelf.posts[page]!.names, [two.photo]);
+      expect(shelf.posts[page]!.used, hasLength(1));
+      // What it was made with isn't for others after all, and then it is.
+      final looks = shelf.stickerFile('${two.photo}_u');
+      expect(looks.existsSync(), isTrue);
+      await shelf.showPage(page, words: '', tags: [], unlisted: true);
+      expect(await shelf.renewShown(page, size), isTrue);
+      expect((shelf.posts[page]!.used.length, looks.existsSync()), (0, false));
+      await shelf.showPage(page, words: '', tags: [], unlisted: false);
+      expect(await shelf.renewShown(page, size), isTrue);
+      expect((shelf.posts[page]!.used.length, looks.existsSync()), (1, true));
       expect(shelf.stickerFile(two.names.last).existsSync(), isFalse);
       await shelf.showPage(page, words: 'One', tags: ['cat'], making: false);
       await shelf.renewShown(page, size);

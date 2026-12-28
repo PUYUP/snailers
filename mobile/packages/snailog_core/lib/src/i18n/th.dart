@@ -43,6 +43,8 @@ const thai = <String, String>{
   'A private {toLowerCase}': '{toLowerCase}ส่วนตัว',
   'A quiet year': 'ปีที่เงียบสงบ',
   'A shape by hand': 'รูปทรงวาดมือ',
+  'A snail needs {time} to crawl along all that washi.':
+      'หอยทากต้องใช้เวลา {time} เพื่อคลานไปตามวาชิทั้งหมดนั้น',
   'a sticker sheet': 'สติกเกอร์หนึ่งแผ่น',
   'a year': 'ต่อปี',
   'A {toLowerCase} is used without counting.': '{toLowerCase}ใช้โดยไม่นับจำนวน',
@@ -394,6 +396,7 @@ const thai = <String, String>{
   'follower': 'ผู้ติดตาม',
   'followers': 'ผู้ติดตาม',
   'Following': 'กำลังติดตาม',
+  'Fonts': 'แบบอักษร',
   'For everyone in the feed, once you show it.': 'ทุกคนเห็นในฟีด เมื่อคุณกดแสดง',
   'For example, {example}': 'เช่น {example}',
   'for someone': 'ให้ใครสักคน',
@@ -443,6 +446,7 @@ const thai = <String, String>{
   'Halloween': 'ฮาโลวีน',
   'Hand': 'มือ',
   'Handle': 'ชื่อผู้ใช้',
+  'Handmade': 'ทำเอง',
   'Handwritten': 'ลายมือ',
   'Harassment or hate': 'คุกคามหรือสร้างความเกลียดชัง',
   'Hard': 'คมชัด',
@@ -623,6 +627,7 @@ const thai = <String, String>{
   'Other photo': 'รูปอื่น',
   'Outline': 'เส้นขอบ',
   'Page {number}': 'หน้า {number}',
+  'Pages': 'หน้า',
   'Pages in this post: {count}': 'หน้าในโพสต์นี้: {count}',
   'Pages made with it stay as they are.': 'หน้าที่ใช้เลย์เอาต์นี้จะยังเหมือนเดิม',
   'Pages: {count}': '{count} หน้า',
@@ -681,6 +686,7 @@ const thai = <String, String>{
   'Show it in the feed': 'แสดงในฟีด',
   'Show it now': 'แสดงเลย',
   'Show this page in the feed?': 'แสดงหน้านี้ในฟีดไหม?',
+  'Show what was used': 'แสดงสิ่งที่ใช้',
   'Size': 'ขนาด',
   'Smaller': 'เล็กลง',
   'Snip, snip…': 'ฉับ ฉับ…',
@@ -706,6 +712,7 @@ const thai = <String, String>{
   'Tap a sticker to stick it on.': 'แตะสติกเกอร์เพื่อติด',
   'Tap a thing to move or change it, or pick a tool below.':
       'แตะสิ่งของเพื่อย้ายหรือแก้ไข หรือเลือกเครื่องมือด้านล่าง',
+  'Tap one to find it on the page.': 'แตะเพื่อดูว่าอยู่ตรงไหนของหน้า',
   'Tap the dots to choose who sees a page, or to tear it out.':
       'แตะจุดเพื่อเลือกว่าใครเห็นหน้านี้ หรือฉีกออก',
   'Tap the page to write.': 'แตะหน้ากระดาษเพื่อเขียน',
@@ -1361,6 +1368,7 @@ const thai = <String, String>{
       'สิ่งที่คนอื่นทำและแชร์ รวมถึงไลฟ์ จะแสดงที่นี่',
   'What to do with this page': 'ทำอะไรกับหน้านี้',
   'What to show': 'สิ่งที่จะแสดง',
+  'What was used': 'สิ่งที่ใช้',
   'What would you show off?': 'อยากอวดอะไร?',
   'What you change on the page later is shown by itself.':
       'ถ้าแก้หน้านี้ภายหลัง ในฟีดจะเปลี่ยนตามเอง',
@@ -1379,6 +1387,8 @@ const thai = <String, String>{
   'Where to find it, the price you saw…': 'หาได้ที่ไหน ราคาที่เห็น…',
   'Which days?': 'วันไหน?',
   'Which design?': 'ลายไหน?',
+  'Which washi, stickers, stamps and pens, and how much.':
+      'วาชิ สติกเกอร์ ตราประทับ และปากกาอะไรบ้าง และใช้ไปเท่าไร',
   'Who can see it': 'ใครดูได้',
   'Who is this page for?': 'หน้านี้ให้ใครดู?',
   'Whole photo': 'ทั้งรูป',
@@ -1396,6 +1406,8 @@ const thai = <String, String>{
       'เมื่อมี PRO ทำได้เท่าที่ต้องการ กดค้างที่ของคุณเพื่อแก้ไข',
   'With PRO you can make as many as you like. Or hold one of yours to delete it and make another.':
       'เมื่อมี PRO ทำได้เท่าที่ต้องการ หรือกดค้างที่ของคุณเพื่อลบแล้วทำอันใหม่',
+  'With PRO you see the washi, stickers, stamps and colours you use the most.':
+      'เมื่อมี PRO คุณจะเห็นวาชิ สติกเกอร์ ตราประทับ และสีที่คุณใช้บ่อยที่สุด',
   'With PRO your journals have no end. The pages you have stay yours.':
       'เมื่อมี PRO เจอร์นัลของคุณไม่มีวันหมด หน้าที่มีอยู่ยังเป็นของคุณ',
   'With PRO, no washi ever runs out.': 'เมื่อมี PRO วาชิไม่มีวันหมด',
@@ -1437,6 +1449,7 @@ const thai = <String, String>{
   'You won’t see it anymore, and they won’t know it was you.':
       'คุณจะไม่เห็นสิ่งนี้อีก และเขาจะไม่รู้ว่าเป็นคุณ',
   'Your changes on this page will be lost.': 'การเปลี่ยนแปลงในหน้านี้จะหายไป',
+  'Your colours': 'สีของคุณ',
   'Your drawer': 'ลิ้นชักของคุณ',
   'Your email is never shown to anyone.': 'อีเมลของคุณจะไม่แสดงให้ใครเห็น',
   'your favourite pen': 'ปากกาโปรดของคุณ',

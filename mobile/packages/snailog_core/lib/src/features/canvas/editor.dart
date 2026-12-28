@@ -577,6 +577,19 @@ class CanvasEditor extends ChangeNotifier {
     };
   }
 
+  /// Shows where all are that [wanted] says yes to: they're chosen, with the whole page in sight.
+  void find(bool Function(Thing thing) wanted) {
+    fit();
+    use(() {
+      tool = Tool.hand;
+      selecting = false;
+      chosen = {
+        for (final thing in things)
+          if (wanted(thing)) thing.id,
+      };
+    }, keepChoice: true);
+  }
+
   /// The box around all that's chosen.
   Rect? get chosenBounds {
     final all = chosenThings;

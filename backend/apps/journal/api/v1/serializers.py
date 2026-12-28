@@ -95,6 +95,15 @@ class PageKeptSerializer(serializers.Serializer[Any]):
     )
 
 
+class UsedSerializer(serializers.Serializer[Any]):
+    # Not an enum: a newer app may count kinds this one doesn't know, which it skips.
+    kind = serializers.CharField(help_text="washi, sticker, stamp, pen, paper, font, ...")
+    id = serializers.CharField(help_text="As the app knows it; of one's own it's any id.")
+    amount = serializers.FloatField(
+        allow_null=True, help_text="Millimetres of washi, else how many; null: just used."
+    )
+
+
 class ShownPageSerializer(serializers.Serializer[Any]):
     recorded = serializers.BooleanField(
         help_text="There's a recording of how it was made (`shown/{id}/recordings/{at}/`)."
@@ -106,6 +115,13 @@ class ShownPageSerializer(serializers.Serializer[Any]):
     layout = serializers.DictField(
         help_text="`width`, `height` and `things`: empty frames where there's something on it, "
         "as the app keeps them. Empty: there's nothing to copy."
+    )
+    used = UsedSerializer(
+        many=True, help_text="What it was made with; empty if that isn't for others to see."
+    )
+    swatches = serializers.URLField(
+        allow_null=True,
+        help_text="How those look, in one picture: squares, 8 across, in the order of `used`.",
     )
 
 

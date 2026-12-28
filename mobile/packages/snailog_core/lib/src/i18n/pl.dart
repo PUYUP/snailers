@@ -41,6 +41,8 @@ const polish = <String, String>{
   'A private {toLowerCase}': 'Prywatne: {toLowerCase}',
   'A quiet year': 'Spokojny rok',
   'A shape by hand': 'Kształt odręczny',
+  'A snail needs {time} to crawl along all that washi.':
+      'Ślimak potrzebuje {time}, żeby przepełznąć po całym tym washi.',
   'a sticker sheet': 'arkusz naklejek',
   'a year': 'rocznie',
   'A {toLowerCase} is used without counting.': '{toLowerCase}: używane bez liczenia.',
@@ -403,6 +405,7 @@ const polish = <String, String>{
   'follower': 'obserwujący',
   'followers': 'obserwujących',
   'Following': 'Obserwowani',
+  'Fonts': 'Czcionki',
   'For everyone in the feed, once you show it.': 'Dla wszystkich w feed, gdy ją pokażesz.',
   'For example, {example}': 'Na przykład {example}',
   'for someone': 'dla kogoś',
@@ -454,6 +457,7 @@ const polish = <String, String>{
   'Halloween': 'Halloween',
   'Hand': 'Ręka',
   'Handle': 'Nazwa użytkownika',
+  'Handmade': 'Własnej roboty',
   'Handwritten': 'Odręczne',
   'Harassment or hate': 'Nękanie lub nienawiść',
   'Hard': 'Ostry',
@@ -638,6 +642,7 @@ const polish = <String, String>{
   'Other photo': 'Inne zdjęcie',
   'Outline': 'Obrys',
   'Page {number}': 'Strona {number}',
+  'Pages': 'Strony',
   'Pages in this post: {count}': 'Strony w tym poście: {count}',
   'Pages made with it stay as they are.': 'Strony z tym szablonem zostają bez zmian.',
   'Pages: {count}': 'Strony: {count}',
@@ -696,6 +701,7 @@ const polish = <String, String>{
   'Show it in the feed': 'Pokaż w feed',
   'Show it now': 'Pokaż teraz',
   'Show this page in the feed?': 'Pokazać tę stronę w feed?',
+  'Show what was used': 'Pokaż, czego użyto',
   'Size': 'Rozmiar',
   'Smaller': 'Mniejsze',
   'Snip, snip…': 'Ciach, ciach…',
@@ -721,6 +727,7 @@ const polish = <String, String>{
   'Tap a sticker to stick it on.': 'Dotknij naklejki, aby ją przykleić.',
   'Tap a thing to move or change it, or pick a tool below.':
       'Dotknij rzeczy, aby ją przesunąć lub zmienić, albo wybierz narzędzie poniżej.',
+  'Tap one to find it on the page.': 'Dotknij, aby znaleźć to na stronie.',
   'Tap the dots to choose who sees a page, or to tear it out.':
       'Dotknij kropek, aby wybrać, kto widzi stronę, albo ją wyrwać.',
   'Tap the page to write.': 'Dotknij strony, aby pisać.',
@@ -1379,6 +1386,7 @@ const polish = <String, String>{
       'Tu pojawia się to, co ludzie tworzą i udostępniają, oraz ich live.',
   'What to do with this page': 'Co zrobić z tą stroną',
   'What to show': 'Co pokazać',
+  'What was used': 'Czego użyto',
   'What would you show off?': 'Czym chcesz się pochwalić?',
   'What you change on the page later is shown by itself.':
       'Późniejsze zmiany na stronie pokażą się same.',
@@ -1397,6 +1405,8 @@ const polish = <String, String>{
   'Where to find it, the price you saw…': 'Gdzie to jest, widziana cena…',
   'Which days?': 'Które dni?',
   'Which design?': 'Który wzór?',
+  'Which washi, stickers, stamps and pens, and how much.':
+      'Jakie washi, naklejki, stemple i pisaki, i ile.',
   'Who can see it': 'Kto może to zobaczyć',
   'Who is this page for?': 'Dla kogo jest ta strona?',
   'Whole photo': 'Całe zdjęcie',
@@ -1413,6 +1423,8 @@ const polish = <String, String>{
   'With PRO you can make as many as you like. Hold one of yours to change it.':
       'Z PRO możesz zrobić ich tyle, ile chcesz. Przytrzymaj własne, aby je zmienić.',
   'With PRO you can make as many as you like. Or hold one of yours to delete it and make another.': 'Z PRO możesz zrobić ich tyle, ile chcesz. Możesz też przytrzymać własny, usunąć go i zrobić inny.',
+  'With PRO you see the washi, stickers, stamps and colours you use the most.':
+      'Z PRO zobaczysz, których washi, naklejek, stempli i kolorów używasz najczęściej.',
   'With PRO your journals have no end. The pages you have stay yours.':
       'Z PRO twoje journale nie mają końca. Strony, które masz, zostają twoje.',
   'With PRO, no washi ever runs out.': 'Z PRO żadne washi się nie kończy.',
@@ -1452,6 +1464,7 @@ const polish = <String, String>{
   'You won’t see it anymore, and they won’t know it was you.':
       'Nie zobaczysz tego więcej, a ta osoba nie dowie się, że to Ty.',
   'Your changes on this page will be lost.': 'Zmiany na tej stronie zostaną utracone.',
+  'Your colours': 'Twoje kolory',
   'Your drawer': 'Twoja szuflada',
   'Your email is never shown to anyone.': 'Twój e-mail nigdy nie jest nikomu pokazywany.',
   'your favourite pen': 'Twój ulubiony długopis',

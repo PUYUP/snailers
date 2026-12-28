@@ -109,6 +109,7 @@ export 'journal/models/recording.dart';
 export 'journal/models/recording_write_request.dart';
 export 'journal/models/shown_page.dart';
 export 'journal/models/shown_pages.dart';
+export 'journal/models/used.dart';
 export 'live/live_client.dart';
 export 'live/models/live_list_module.dart';
 export 'live/models/live_list_state.dart';

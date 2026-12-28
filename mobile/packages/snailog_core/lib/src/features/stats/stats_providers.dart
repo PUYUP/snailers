@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snailog_api/api_v1.dart';
 
+import '../../config/app_config.dart';
 import '../../core/network/api_providers.dart';
+import '../canvas/shelf.dart';
+import '../canvas/used.dart';
 import '../modules/hobbies.dart';
 import '../../i18n/tr.dart';
 
@@ -61,3 +64,16 @@ final statsProvider = FutureProvider.autoDispose.family<Stats, StatsRange>(
         utcOffset: DateTime.now().timeZoneOffset.inMinutes,
       ),
 );
+
+/// What the digital journals on this phone add up to; null when there's nothing in them.
+final journalSumProvider = FutureProvider.autoDispose.family<JournalSum?, StatsRange>((
+  ref,
+  range,
+) async {
+  if (!AppConfig.journalCanvas || ref.watch(hobbyProvider).module != ModuleEnum.journaling) {
+    return null;
+  }
+  final shelf = await Shelf.open();
+  final sum = await shelf.sum(from: range.start, to: range.end);
+  return sum.used.isEmpty ? null : sum;
+});

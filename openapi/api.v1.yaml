@@ -5668,10 +5668,23 @@ components:
           additionalProperties: {}
           description: '`width`, `height` and `things`: empty frames where there''s
             something on it, as the app keeps them. Empty: there''s nothing to copy.'
+        used:
+          type: array
+          items:
+            $ref: '#/components/schemas/Used'
+          description: What it was made with; empty if that isn't for others to see.
+        swatches:
+          type: string
+          format: uri
+          nullable: true
+          description: 'How those look, in one picture: squares, 8 across, in the
+            order of `used`.'
       required:
       - layout
       - making
       - recorded
+      - swatches
+      - used
     ShownPages:
       type: object
       properties:
@@ -6260,6 +6273,24 @@ components:
           description: When it happened (device clock). Defaults to now.
         note:
           type: string
+    Used:
+      type: object
+      properties:
+        kind:
+          type: string
+          description: washi, sticker, stamp, pen, paper, font, ...
+        id:
+          type: string
+          description: As the app knows it; of one's own it's any id.
+        amount:
+          type: number
+          format: double
+          nullable: true
+          description: 'Millimetres of washi, else how many; null: just used.'
+      required:
+      - amount
+      - id
+      - kind
     User:
       type: object
       properties:

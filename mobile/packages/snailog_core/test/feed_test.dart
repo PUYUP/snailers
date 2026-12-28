@@ -11,6 +11,7 @@ import 'package:snailog_core/src/core/network/api_providers.dart';
 import 'package:snailog_core/src/features/canvas/recording.dart';
 import 'package:snailog_core/src/features/canvas/recording_player.dart';
 import 'package:snailog_core/src/features/canvas/things.dart' show Frame, Pose;
+import 'package:snailog_core/src/features/canvas/used_view.dart';
 import 'package:snailog_core/src/features/collection/presentation/item_steps.dart';
 import 'package:snailog_core/src/features/feed/application/feed_providers.dart';
 import 'package:snailog_core/src/features/feed/presentation/activity_list.dart';
@@ -193,8 +194,8 @@ void main() {
       feedItemJson(kind: 'page', photos: [photo(1), photo(2), photo(3)]),
     );
     const shown = [
-      ShownPage(recorded: true, making: null, layout: {}),
-      ShownPage(recorded: false, making: null, layout: {}),
+      ShownPage(recorded: true, making: null, layout: {}, used: [], swatches: null),
+      ShownPage(recorded: false, making: null, layout: {}, used: [], swatches: null),
     ];
     await pump(tester, fakeFeed(), FeedCard(item: item), shown: shown);
     await tester.tap(find.widgetWithText(FilledButton, 'Enlarge'));
@@ -255,8 +256,8 @@ void main() {
       ),
     );
     for (final about in [
-      const ShownPage(recorded: true, making: null, layout: {}),
-      const ShownPage(recorded: false, making: null, layout: {}),
+      const ShownPage(recorded: true, making: null, layout: {}, used: [], swatches: null),
+      const ShownPage(recorded: false, making: null, layout: {}, used: [], swatches: null),
     ]) {
       final answer = Completer<List<ShownPage>>();
       await tester.pumpWidget(
@@ -280,6 +281,53 @@ void main() {
       final button = find.text('See it being made').hitTestable();
       expect(button, about.recorded ? findsOneWidget : findsNothing);
     }
+  });
+
+  testWidgets('others see what a page was made with', (tester) async {
+    final photo = {
+      'id': 'p',
+      'image': 'https://x.test/1.jpg',
+      'thumbnail': 'https://x.test/1s.jpg',
+      'aspect_ratio': 0.7,
+      'caption': '',
+    };
+    const page = ShownPage(
+      recorded: false,
+      making: null,
+      layout: {},
+      swatches: 'https://x.test/u.png',
+      used: [
+        Used(kind: 'washi', id: '/2', amount: 124),
+        Used(kind: 'hologram', id: 'x', amount: 2), // from a newer app
+        Used(kind: 'sticker', id: 'theirs', amount: 2),
+        Used(kind: 'pen', id: 'brush', amount: null),
+      ],
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          shownPagesProvider.overrideWith((ref, id) async => [page]),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: PageViewer(
+            item: FeedItem.fromJson(feedItemJson(kind: 'page', photos: [photo])),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('See it being made').hitTestable(), findsNothing);
+    await tester.tap(find.text('What was used').hitTestable());
+    await tester.pumpAndSettle();
+    for (final text in ['12.4 cm', '2×', 'Handmade', 'Brush']) {
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
+    // Each still has its own place in the picture.
+    expect(
+      [for (final one in tester.widgetList<Swatch>(find.byType(Swatch))) one.index],
+      [0, 2, 3],
+    );
   });
 
   testWidgets('how a page was made: stopped, moved and at another speed', (tester) async {

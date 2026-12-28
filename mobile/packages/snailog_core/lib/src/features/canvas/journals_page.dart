@@ -437,10 +437,24 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
             title: tr('Page {number}', {'number': number}),
           ),
         ),
+        onUsed: () => unawaited(_usedOn(page, number)),
         onTear: () => unawaited(_tear(page, number)),
       ),
     );
     if (mounted) chosen?.call();
+  }
+
+  Future<void> _usedOn(String page, int number) async {
+    final use = await _shelf.useOf(page);
+    if (!mounted) return;
+    await _showUsed(context, _shelf, tr('Page {number}', {'number': number}), use.used);
+  }
+
+  /// The same, of all its pages.
+  Future<void> _usedInBook() async {
+    final book = _book!;
+    final used = await _shelf.usedInBook(book);
+    if (mounted) await _showUsed(context, _shelf, book.name, used);
   }
 
   Future<void> _takeOut(String host, String page) async {
@@ -503,6 +517,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
         making: before.creation != null || before.making
             ? before.making
             : _shelf.posts.values.any((post) => post.making),
+        unlisted: before.unlisted,
       ),
     );
     if (said == null || !mounted) return;
@@ -512,6 +527,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
       tags: said.tags,
       more: said.more,
       making: said.making,
+      unlisted: said.unlisted,
       now: said.now,
     );
     if (!mounted) return;
@@ -552,12 +568,18 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
       backgroundColor: _table(context),
       title: Text(_editor == null ? '' : _book?.name ?? ''),
       actions: [
-        if (_editor != null && _book != null)
+        if (_editor != null && _book != null) ...[
+          IconButton(
+            tooltip: tr('What was used'),
+            icon: const Icon(Icons.checklist_rounded),
+            onPressed: _usedInBook,
+          ),
           IconButton(
             tooltip: tr('Edit the book'),
             icon: const Icon(Icons.edit_outlined),
             onPressed: _change,
           ),
+        ],
         const SizedBox(width: 8),
       ],
     ),

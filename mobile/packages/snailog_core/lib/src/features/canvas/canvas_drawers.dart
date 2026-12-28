@@ -30,28 +30,6 @@ class _More extends StatelessWidget {
   );
 }
 
-String _formLabel(FrameForm form) => switch (form) {
-  FrameForm.box => tr('Box'),
-  FrameForm.circle => tr('Circle'),
-  FrameForm.heart => tr('Heart'),
-  FrameForm.star => tr('Star'),
-  FrameForm.cloud => tr('Cloud'),
-  FrameForm.banner => tr('Banner'),
-  FrameForm.tag => tr('Tag'),
-  FrameForm.bubble => tr('Bubble'),
-  FrameForm.arrow => tr('Arrow'),
-  FrameForm.flower => tr('Flower'),
-  FrameForm.ticket => tr('Ticket'),
-  FrameForm.stamp => tr('Stamp'),
-  FrameForm.burst => tr('Burst'),
-  FrameForm.moon => tr('Moon'),
-  FrameForm.drop => tr('Drop'),
-  FrameForm.leaf => tr('Leaf'),
-  FrameForm.triangle => tr('Triangle'),
-  FrameForm.diamond => tr('Diamond'),
-  FrameForm.hexagon => tr('Hexagon'),
-};
-
 class _FormPick extends StatelessWidget {
   const _FormPick(this.form, {required this.color, required this.onTap, this.blend});
 
@@ -64,7 +42,7 @@ class _FormPick extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = form.size;
     return _Pick(
-      label: _formLabel(form),
+      label: formLabel(form),
       onTap: onTap,
       child: CustomPaint(
         size: size * (40 / size.longestSide),

@@ -12,6 +12,8 @@ import '../../../ui/book_turn.dart';
 import '../../../core/network/api_providers.dart';
 import '../../canvas/canvas_page.dart' show useLayout;
 import '../../canvas/recording_player.dart';
+import '../../canvas/used.dart';
+import '../../canvas/used_view.dart';
 import '../application/feed_providers.dart';
 
 /// The pages of a digital journal over the whole screen, to look at from close by: straight
@@ -196,6 +198,7 @@ class PageExtras extends ConsumerWidget {
         copy: AppConfig.journalCanvas && shown.layout.isNotEmpty
             ? () => unawaited(useLayout(context, ref, shown.layout))
             : null,
+        used: shown.used.isEmpty ? null : () => unawaited(_showUsed(context, shown)),
       ),
     };
     final room = keepsRoom || on.playing || (asked.isLoading && !asked.hasValue);
@@ -212,7 +215,11 @@ class PageExtras extends ConsumerWidget {
               maintainSize: true,
               maintainAnimation: true,
               maintainState: true,
-              child: _buttons(watch: () {}, copy: AppConfig.journalCanvas ? () {} : null),
+              child: _buttons(
+                watch: () {},
+                copy: AppConfig.journalCanvas ? () {} : null,
+                used: () {},
+              ),
             ),
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 200),
@@ -223,7 +230,31 @@ class PageExtras extends ConsumerWidget {
     );
   }
 
-  static Widget _buttons({VoidCallback? watch, VoidCallback? copy}) => Wrap(
+  static Future<void> _showUsed(BuildContext context, ShownPage shown) => UsedSheet.open(
+    context,
+    UsedSheet(
+      title: tr('Digital journal'),
+      rows: [
+        for (final one in shown.used)
+          // One of a newer version isn't known here.
+          switch (UsedKind.values.asNameMap()[one.kind]) {
+            final kind? => (
+              kind: kind,
+              id: one.id,
+              amount: one.amount?.toDouble(),
+              name: usedName(kind, one.id),
+            ),
+            null => null,
+          },
+      ],
+      picture: switch (shown.swatches) {
+        final url? => NetworkImage(url),
+        null => null,
+      },
+    ),
+  );
+
+  static Widget _buttons({VoidCallback? watch, VoidCallback? copy, VoidCallback? used}) => Wrap(
     alignment: WrapAlignment.center,
     spacing: 10,
     runSpacing: 4,
@@ -239,6 +270,12 @@ class PageExtras extends ConsumerWidget {
           onPressed: copy,
           icon: const Icon(Icons.dashboard_customize_outlined),
           label: Text(tr('Use this layout')),
+        ),
+      if (used != null)
+        TextButton.icon(
+          onPressed: used,
+          icon: const Icon(Icons.checklist_rounded),
+          label: Text(tr('What was used')),
         ),
     ],
   );

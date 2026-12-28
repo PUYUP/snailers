@@ -1130,6 +1130,8 @@ void main() {
     await tester.tap(find.byTooltip('Paper and layouts'));
     await settle();
     await save('a7');
+    await tester.ensureVisible(find.text('Week'));
+    await tester.pump();
     await tester.tap(find.text('Week'));
     await settle();
     // Every file written is a wait of its own.

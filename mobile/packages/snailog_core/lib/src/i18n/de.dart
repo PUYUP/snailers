@@ -41,6 +41,8 @@ const german = <String, String>{
   'A private {toLowerCase}': 'Privat: {toLowerCase}',
   'A quiet year': 'Ein ruhiges Jahr',
   'A shape by hand': 'Eine Form von Hand',
+  'A snail needs {time} to crawl along all that washi.':
+      'Eine Schnecke braucht {time}, um an all dem Washi entlangzukriechen.',
   'a sticker sheet': 'ein Stickerbogen',
   'a year': 'pro Jahr',
   'A {toLowerCase} is used without counting.': '{toLowerCase} wird ohne Zählen benutzt.',
@@ -405,6 +407,7 @@ const german = <String, String>{
   'follower': 'Follower',
   'followers': 'Follower',
   'Following': 'Folge ich',
+  'Fonts': 'Schriften',
   'For everyone in the feed, once you show it.': 'Für alle im Feed, sobald du sie zeigst.',
   'For example, {example}': 'Zum Beispiel {example}',
   'for someone': 'für jemanden',
@@ -456,6 +459,7 @@ const german = <String, String>{
   'Halloween': 'Halloween',
   'Hand': 'Hand',
   'Handle': 'Handle',
+  'Handmade': 'Selbst gemacht',
   'Handwritten': 'Handschrift',
   'Harassment or hate': 'Belästigung oder Hass',
   'Hard': 'Hart',
@@ -638,6 +642,7 @@ const german = <String, String>{
   'Other photo': 'Anderes Foto',
   'Outline': 'Umriss',
   'Page {number}': 'Seite {number}',
+  'Pages': 'Seiten',
   'Pages in this post: {count}': 'Seiten in diesem Beitrag: {count}',
   'Pages made with it stay as they are.': 'Seiten, die damit gemacht sind, bleiben, wie sie sind.',
   'Pages: {count}': 'Seiten: {count}',
@@ -697,6 +702,7 @@ const german = <String, String>{
   'Show it in the feed': 'Im Feed zeigen',
   'Show it now': 'Jetzt zeigen',
   'Show this page in the feed?': 'Diese Seite im Feed zeigen?',
+  'Show what was used': 'Zeigen, was verwendet wurde',
   'Size': 'Größe',
   'Smaller': 'Kleiner',
   'Snip, snip…': 'Schnipp, schnapp…',
@@ -723,6 +729,7 @@ const german = <String, String>{
   'Tap a sticker to stick it on.': 'Tippe auf einen Sticker, um ihn aufzukleben.',
   'Tap a thing to move or change it, or pick a tool below.':
       'Tippe etwas an, um es zu bewegen oder zu ändern, oder wähle unten ein Werkzeug.',
+  'Tap one to find it on the page.': 'Tippe eins an, um es auf der Seite zu finden.',
   'Tap the dots to choose who sees a page, or to tear it out.':
       'Tippe auf die Punkte, um zu wählen, wer eine Seite sieht, oder um sie herauszureißen.',
   'Tap the page to write.': 'Tippe auf die Seite, um zu schreiben.',
@@ -1387,6 +1394,7 @@ const german = <String, String>{
       'Was andere machen und teilen und wann sie live gehen, siehst du hier.',
   'What to do with this page': 'Was mit dieser Seite geschehen soll',
   'What to show': 'Was gezeigt wird',
+  'What was used': 'Was verwendet wurde',
   'What would you show off?': 'Was würdest du gern zeigen?',
   'What you change on the page later is shown by itself.':
       'Was du später an der Seite änderst, wird von selbst gezeigt.',
@@ -1405,6 +1413,8 @@ const german = <String, String>{
   'Where to find it, the price you saw…': 'Wo es das gibt, welchen Preis du gesehen hast…',
   'Which days?': 'Welche Tage?',
   'Which design?': 'Welches Design?',
+  'Which washi, stickers, stamps and pens, and how much.':
+      'Welche Washis, Sticker, Stempel und Stifte, und wie viel davon.',
   'Who can see it': 'Wer es sehen kann',
   'Who is this page for?': 'Für wen ist diese Seite?',
   'Whole photo': 'Ganzes Foto',
@@ -1420,6 +1430,8 @@ const german = <String, String>{
       'Mit PRO kannst du eine gestaltete Seite als Vorlage speichern und immer wieder benutzen.',
   'With PRO you can make as many as you like. Hold one of yours to change it.': 'Mit PRO kannst du so viele machen, wie du magst. Halte ein eigenes gedrückt, um es zu ändern.',
   'With PRO you can make as many as you like. Or hold one of yours to delete it and make another.': 'Mit PRO kannst du so viele machen, wie du magst. Oder halte einen eigenen gedrückt, lösche ihn und mach einen anderen.',
+  'With PRO you see the washi, stickers, stamps and colours you use the most.':
+      'Mit PRO siehst du, welche Washis, Sticker, Stempel und Farben du am meisten verwendest.',
   'With PRO your journals have no end. The pages you have stay yours.':
       'Mit PRO haben deine Journale kein Ende. Deine vorhandenen Seiten bleiben dir.',
   'With PRO, no washi ever runs out.': 'Mit PRO geht kein Washi je aus.',
@@ -1460,6 +1472,7 @@ const german = <String, String>{
   'You won’t see it anymore, and they won’t know it was you.':
       'Du siehst es nicht mehr, und die Person erfährt nicht, dass du es warst.',
   'Your changes on this page will be lost.': 'Deine Änderungen auf dieser Seite gehen verloren.',
+  'Your colours': 'Deine Farben',
   'Your drawer': 'Deine Schublade',
   'Your email is never shown to anyone.': 'Deine E-Mail wird niemandem gezeigt.',
   'your favourite pen': 'dein Lieblingsstift',

@@ -12,6 +12,7 @@ import 'paint.dart';
 import 'rolls.dart';
 import 'shelf.dart';
 import 'things.dart';
+import 'used.dart' show Swatches, Used;
 
 /// A sticker that comes with the app, as a picture of its own.
 ui.Image? motifPicture(String id) => switch (motifStickers[id]) {
@@ -115,23 +116,57 @@ class Thumbs {
     Future<T> Function(Leaf leaf, Map<String, ui.Image> pictures, bool whole) use,
   ) async {
     final leaf = await _shelf.read(page);
+    return _having(
+      picturesOn(leaf),
+      [for (final words in leaf.things.whereType<Words>()) words.style],
+      wide * 1.2,
+      (pictures, whole) => use(leaf, pictures, whole),
+    );
+  }
+
+  /// How each of [all] looks, in one picture; `whole` when nothing was missing.
+  Future<(ui.Image, {bool whole})> swatches(List<Used> all) => _having(
+    Swatches.picturesOf(all),
+    [
+      for (final one in all)
+        if (one.look case Words(:final style)) style,
+    ],
+    Swatches.side * 1.5,
+    (pictures, whole) async {
+      final recorder = ui.PictureRecorder();
+      Swatches.paint(ui.Canvas(recorder), all, (id) => pictures[id]);
+      final drawn = recorder.endRecording();
+      final size = Swatches.sizeFor(all.length);
+      final image = await drawn.toImage(size.width.round(), math.max(1, size.height.round()));
+      drawn.dispose();
+      return (image, whole: whole);
+    },
+  );
+
+  /// [names] of pictures, the longest side at most [longest] dots, and the fonts of [styles].
+  Future<T> _having<T>(
+    Iterable<String> names,
+    Iterable<WordStyle> styles,
+    double longest,
+    Future<T> Function(Map<String, ui.Image> pictures, bool whole) use,
+  ) async {
     final pictures = <String, ui.Image>{};
     var whole = true;
     try {
-      for (final id in picturesOn(leaf)) {
-        final picture = motifPicture(id) ?? await _read(id, wide * 1.2);
+      for (final id in names) {
+        final picture = motifPicture(id) ?? await _read(id, longest);
         if (picture != null) pictures[id] = picture;
         // On its way from the server: drawn again when it's there.
         whole &= picture != null || _shelf.stickerFile(id).existsSync();
       }
-      for (final words in leaf.things.whereType<Words>()) {
+      for (final style in styles) {
         // One that isn't on the phone yet doesn't hold up the rest: it's drawn again later.
         whole &= await fetchFont(
-          words.style.font,
-          bold: words.style.bold,
+          style.font,
+          bold: style.bold,
         ).timeout(const Duration(seconds: 3), onTimeout: () => false);
       }
-      return await use(leaf, pictures, whole);
+      return await use(pictures, whole);
     } finally {
       for (final picture in pictures.values) {
         picture.dispose();

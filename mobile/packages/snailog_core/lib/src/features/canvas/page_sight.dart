@@ -188,6 +188,7 @@ class _PageSheet extends StatelessWidget {
     required this.onSight,
     required this.onTakeOut,
     required this.onWatch,
+    required this.onUsed,
     required this.onTear,
   });
 
@@ -200,6 +201,7 @@ class _PageSheet extends StatelessWidget {
   final ValueChanged<bool> onSight;
   final VoidCallback onTakeOut;
   final VoidCallback onWatch;
+  final VoidCallback onUsed;
   final VoidCallback onTear;
 
   @override
@@ -293,6 +295,12 @@ class _PageSheet extends StatelessWidget {
             onPressed: () => done(onWatch),
             icon: const Icon(Icons.play_arrow_rounded),
             label: Text(tr('Watch how I made it')),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () => done(onUsed),
+            icon: const Icon(Icons.checklist_rounded),
+            label: Text(tr('What was used')),
           ),
           const SizedBox(height: 8),
           TextButton.icon(
@@ -413,6 +421,7 @@ class _PostSheet extends StatefulWidget {
     required this.known,
     required this.others,
     required this.making,
+    required this.unlisted,
   });
 
   final Shelf shelf;
@@ -427,12 +436,20 @@ class _PostSheet extends StatefulWidget {
 
   /// To begin with.
   final bool making;
+  final bool unlisted;
 
   @override
   State<_PostSheet> createState() => _PostSheetState();
 }
 
-typedef _Said = ({String words, List<String> tags, List<String> more, bool making, bool now});
+typedef _Said = ({
+  String words,
+  List<String> tags,
+  List<String> more,
+  bool making,
+  bool unlisted,
+  bool now,
+});
 
 class _PostSheetState extends State<_PostSheet> {
   late final Post _post = widget.shelf.posts[widget.page] ?? const Post();
@@ -440,6 +457,7 @@ class _PostSheetState extends State<_PostSheet> {
   late List<String> _tags = _post.tags;
   late final Set<String> _more = {for (final one in _post.more) one.page};
   late bool _making = widget.making;
+  late bool _unlisted = widget.unlisted;
 
   @override
   void dispose() {
@@ -458,6 +476,7 @@ class _PostSheetState extends State<_PostSheet> {
           if (_more.contains(page)) page,
       ],
       making: _making,
+      unlisted: _unlisted,
       now: now,
     ));
   }
@@ -470,8 +489,7 @@ class _PostSheetState extends State<_PostSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final shown = _post.creation != null;
-    return SingleChildScrollView(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom + 20),
+    final about = SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -580,9 +598,29 @@ class _PostSheetState extends State<_PostSheet> {
               ),
             ),
           ),
-          const SizedBox(height: 8),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.fromLTRB(20, 4, 12, 0),
+            child: SwitchListTile(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              contentPadding: EdgeInsets.zero,
+              value: !_unlisted,
+              onChanged: (listed) => setState(() => _unlisted = !listed),
+              title: Text(tr('Show what was used'), style: theme.textTheme.titleMedium),
+              subtitle: Text(tr('Which washi, stickers, stamps and pens, and how much.')),
+            ),
+          ),
+        ],
+      ),
+    );
+    // What it's all for stays in sight.
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(child: about),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

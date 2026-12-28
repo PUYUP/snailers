@@ -41,6 +41,8 @@ const portuguese = <String, String>{
   'A private {toLowerCase}': 'Privado: {toLowerCase}',
   'A quiet year': 'Um ano tranquilo',
   'A shape by hand': 'Uma forma à mão',
+  'A snail needs {time} to crawl along all that washi.':
+      'Um caracol leva {time} para percorrer todo esse washi.',
   'a sticker sheet': 'uma cartela de adesivos',
   'a year': 'por ano',
   'A {toLowerCase} is used without counting.': '{toLowerCase}: usado sem contar.',
@@ -402,6 +404,7 @@ const portuguese = <String, String>{
   'follower': 'seguidor',
   'followers': 'seguidores',
   'Following': 'Seguindo',
+  'Fonts': 'Fontes',
   'For everyone in the feed, once you show it.': 'Para todos no feed, quando você mostrar.',
   'For example, {example}': 'Por exemplo, {example}',
   'for someone': 'para alguém',
@@ -453,6 +456,7 @@ const portuguese = <String, String>{
   'Halloween': 'Halloween',
   'Hand': 'Mão',
   'Handle': 'Usuário',
+  'Handmade': 'Feito à mão',
   'Handwritten': 'Manuscrita',
   'Harassment or hate': 'Assédio ou ódio',
   'Hard': 'Dura',
@@ -634,6 +638,7 @@ const portuguese = <String, String>{
   'Other photo': 'Outra foto',
   'Outline': 'Contorno',
   'Page {number}': 'Página {number}',
+  'Pages': 'Páginas',
   'Pages in this post: {count}': 'Páginas nesta publicação: {count}',
   'Pages made with it stay as they are.': 'As páginas feitas com ele ficam como estão.',
   'Pages: {count}': 'Páginas: {count}',
@@ -692,6 +697,7 @@ const portuguese = <String, String>{
   'Show it in the feed': 'Mostrar no feed',
   'Show it now': 'Mostrar agora',
   'Show this page in the feed?': 'Mostrar esta página no feed?',
+  'Show what was used': 'Mostrar o que foi usado',
   'Size': 'Tamanho',
   'Smaller': 'Menor',
   'Snip, snip…': 'Tic, tic…',
@@ -718,6 +724,7 @@ const portuguese = <String, String>{
   'Tap a sticker to stick it on.': 'Toque em um adesivo para colar.',
   'Tap a thing to move or change it, or pick a tool below.':
       'Toque em algo para mover ou mudar, ou escolha uma ferramenta abaixo.',
+  'Tap one to find it on the page.': 'Toque em um para encontrá-lo na página.',
   'Tap the dots to choose who sees a page, or to tear it out.':
       'Toque nos pontos para escolher quem vê uma página, ou para arrancá-la.',
   'Tap the page to write.': 'Toque na página para escrever.',
@@ -1377,6 +1384,7 @@ const portuguese = <String, String>{
       'O que as pessoas criam e compartilham, e as lives delas, aparece aqui.',
   'What to do with this page': 'O que fazer com esta página',
   'What to show': 'O que mostrar',
+  'What was used': 'O que foi usado',
   'What would you show off?': 'O que você gostaria de exibir?',
   'What you change on the page later is shown by itself.':
       'O que você mudar depois na página se atualiza sozinho.',
@@ -1395,6 +1403,8 @@ const portuguese = <String, String>{
   'Where to find it, the price you saw…': 'Onde encontrar, o preço que você viu…',
   'Which days?': 'Quais dias?',
   'Which design?': 'Qual desenho?',
+  'Which washi, stickers, stamps and pens, and how much.':
+      'Quais washis, adesivos, carimbos e canetas, e quanto.',
   'Who can see it': 'Quem pode ver',
   'Who is this page for?': 'Para quem é esta página?',
   'Whole photo': 'Foto inteira',
@@ -1412,6 +1422,8 @@ const portuguese = <String, String>{
       'Com o PRO você faz quantas quiser. Segure uma das suas para mudar.',
   'With PRO you can make as many as you like. Or hold one of yours to delete it and make another.':
       'Com o PRO você faz quantos quiser. Ou segure um dos seus para excluir e fazer outro.',
+  'With PRO you see the washi, stickers, stamps and colours you use the most.':
+      'Com o PRO você vê os washis, adesivos, carimbos e cores que mais usa.',
   'With PRO your journals have no end. The pages you have stay yours.':
       'Com o PRO seus journals não têm fim. As páginas que você tem continuam suas.',
   'With PRO, no washi ever runs out.': 'Com o PRO, nenhuma washi acaba.',
@@ -1451,6 +1463,7 @@ const portuguese = <String, String>{
   'You won’t see it anymore, and they won’t know it was you.':
       'Você não verá mais, e a pessoa não vai saber que foi você.',
   'Your changes on this page will be lost.': 'As alterações desta página serão perdidas.',
+  'Your colours': 'Suas cores',
   'Your drawer': 'Sua gaveta',
   'Your email is never shown to anyone.': 'Seu e-mail nunca é mostrado a ninguém.',
   'your favourite pen': 'sua caneta favorita',

@@ -41,6 +41,8 @@ import 'skeletons.dart';
 import 'stamp_page.dart';
 import 'tag_spot.dart';
 import 'things.dart';
+import 'used.dart';
+import 'used_view.dart';
 
 part 'book_page.dart';
 part 'canvas_drawers.dart';
@@ -398,6 +400,23 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
     _editor!.dressPhoto(part: crop.part, ratio: crop.ratio);
   }
 
+  /// What's on the page now, and where.
+  Future<void> _used() {
+    final editor = _editor!;
+    return _showUsed(
+      context,
+      editor.shelf,
+      tr('Page {number}', {'number': editor.pageIndex + 1}),
+      usedOn(Leaf(paper: editor.paper, things: editor.things)),
+      onFind: (row) {
+        Navigator.pop(context);
+        editor.find(
+          (thing) => usesOf(thing).any((one) => one.kind == row.kind && one.id == row.id),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final editor = _editor;
@@ -441,8 +460,14 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
                   editor: editor,
                   onBooks: () => _sheet((_) => _BooksSheet(editor)),
                   onAdd: _addPage,
-                  onPaper: () =>
-                      _sheet((_) => _PaperSheet(editor, onKeep: _keepLayout, onPhoto: _makePaper)),
+                  onPaper: () => _sheet(
+                    (_) => _PaperSheet(
+                      editor,
+                      onKeep: _keepLayout,
+                      onPhoto: _makePaper,
+                      onUsed: () => unawaited(_used()),
+                    ),
+                  ),
                 ),
               ),
               Positioned(
@@ -496,6 +521,31 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
 }
 
 // ---- around the page
+
+/// A list of [used], with how each of them looks.
+Future<void> _showUsed(
+  BuildContext context,
+  Shelf shelf,
+  String title,
+  List<Used> used, {
+  ValueChanged<UsedRow>? onFind,
+}) => UsedSheet.open(
+  context,
+  UsedSheet(
+    title: title,
+    rows: [
+      for (final one in used)
+        (
+          kind: one.kind,
+          id: one.id,
+          amount: one.amount,
+          name: usedName(one.kind, one.id, tags: shelf.tags),
+        ),
+    ],
+    draw: () async => (await shelf.thumbs.swatches(used)).$1,
+    onFind: onFind,
+  ),
+);
 
 /// The table the book lies on.
 Color _table(BuildContext context) => Theme.of(context).brightness == Brightness.dark
@@ -1841,34 +1891,7 @@ class _LinePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Wide ones are drawn smaller, or the wave in them can't be seen.
-    final scale = switch (nib) {
-      Nib.paint => 1.1,
-      Nib.sponge => 1.2,
-      Nib.stamp => size.height / Nib.stamp.size,
-      Nib.marker || Nib.soft => 2.0,
-      _ => 3.0,
-    };
-    canvas.scale(scale);
-    final (w, h) = (size.width / scale, size.height / scale);
-    paintStroke(
-      canvas,
-      pictures: pictures,
-      Stroke(
-        nib: nib,
-        color: color,
-        // The tips of a brush are long.
-        size: nib == Nib.brush ? 0.55 : 1,
-        print: print,
-        points: [
-          if (nib == Nib.stamp)
-            Offset(w / 2, h / 2)
-          else
-            for (var i = 0; i <= 24; i++)
-              Offset(w * (0.1 + 0.8 * i / 24), h * (0.5 - 0.2 * math.sin(i / 24 * math.pi * 2))),
-        ],
-      ),
-    );
+    paintNib(canvas, size, nib, color, print: print, pictures: pictures);
   }
 
   @override
@@ -1886,23 +1909,23 @@ class _PenTray extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _row(height: 86, inset: 6, [
-    for (final (nib, label) in [
-      (Nib.pencil, tr('Pencil')),
-      (Nib.pen, tr('Pen')),
-      (Nib.fountain, tr('Fountain')),
-      (Nib.brush, tr('Brush')),
-      (Nib.paint, tr('Paint')),
-      (Nib.marker, tr('Marker')),
-      (Nib.crayon, tr('Crayon')),
-      (Nib.sponge, tr('Sponge')),
-      (Nib.stamp, tr('Ink stamp')),
-      (Nib.dashes, tr('Dashes')),
-      (Nib.neon, 'Neon'),
-      (Nib.soft, tr('Blurry')),
-      (Nib.glossy, tr('3D')),
+    for (final nib in const [
+      Nib.pencil,
+      Nib.pen,
+      Nib.fountain,
+      Nib.brush,
+      Nib.paint,
+      Nib.marker,
+      Nib.crayon,
+      Nib.sponge,
+      Nib.stamp,
+      Nib.dashes,
+      Nib.neon,
+      Nib.soft,
+      Nib.glossy,
     ])
       _PenPick(
-        label: label,
+        label: nibLabel(nib),
         on: !editor.erasing && editor.nib == nib,
         onTap: () {
           editor.use(
@@ -2295,9 +2318,15 @@ class _LastScrapPainter extends CustomPainter {
 
 /// The paper of this page, and pages laid out ahead.
 class _PaperSheet extends StatefulWidget {
-  const _PaperSheet(this.editor, {required this.onKeep, required this.onPhoto});
+  const _PaperSheet(
+    this.editor, {
+    required this.onKeep,
+    required this.onPhoto,
+    required this.onUsed,
+  });
 
   final CanvasEditor editor;
+  final VoidCallback onUsed;
   final VoidCallback onKeep;
   final void Function([PhotoPaper? old]) onPhoto;
 
@@ -2340,8 +2369,24 @@ class _PaperSheetState extends State<_PaperSheet> {
         padding: const EdgeInsets.only(bottom: 24),
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
-            child: Text(tr('Paper'), style: _heading(context)),
+            padding: const EdgeInsets.fromLTRB(20, 0, 12, 4),
+            child: Row(
+              children: [
+                Expanded(child: Text(tr('Paper'), style: _heading(context))),
+                TextButton.icon(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    widget.onUsed();
+                  },
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(48, 40),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  icon: const Icon(Icons.checklist_rounded),
+                  label: Text(tr('What was used')),
+                ),
+              ],
+            ),
           ),
           _ColorRow(
             colors: _papers,
@@ -2349,14 +2394,9 @@ class _PaperSheetState extends State<_PaperSheet> {
             onColor: (color) => editor.usePaper(editor.paper.withColor(color)),
           ),
           _row([
-            for (final (ruling, label) in [
-              (Ruling.none, tr('Plain')),
-              (Ruling.dots, tr('Dots')),
-              (Ruling.lines, tr('Lines')),
-              (Ruling.grid, tr('Grid')),
-            ])
+            for (final ruling in Ruling.values)
               _Pill(
-                label: label,
+                label: rulingLabel(ruling),
                 on: editor.paper.ruling == ruling,
                 field: true,
                 onTap: () => editor.usePaper(editor.paper.withRuling(ruling)),

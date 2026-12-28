@@ -1,9 +1,10 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:snailog_api/api_v1.dart';
+import 'package:snailog_api/api_v1.dart' hide Used;
 
 import '../../i18n/dates.dart';
 import '../../core/network/api_errors.dart';
@@ -16,15 +17,21 @@ import '../../ui/washi.dart';
 import '../collection/presentation/collection_widgets.dart';
 import '../collection/presentation/item_steps.dart' show itemBar;
 import '../collection/presentation/labels.dart';
+import '../live/presentation/live_tab.dart' show duration;
 import '../modules/hobbies.dart';
 import '../pro/pro_badge.dart';
 import '../pro/pro_status.dart';
+import '../canvas/shelf.dart';
+import '../canvas/used.dart';
+import '../canvas/used_view.dart';
 import 'stats_charts.dart';
 import 'stats_providers.dart';
 import 'stats_share_page.dart';
 import 'stats_words.dart';
 import 'year_page.dart';
 import '../../i18n/tr.dart';
+
+part 'stats_digital.dart';
 
 /// What the hobby adds up to: the time, the money, the creations and the favourites, of all
 /// time or of any days they pick, and a picture of it to share.
@@ -228,6 +235,7 @@ class _Sheets extends ConsumerWidget {
     final hobby = ref.watch(hobbyProvider);
     final colors = Theme.of(context).colorScheme;
     final empty = _empty(stats);
+    final digital = ref.watch(journalSumProvider(range)).value;
     return DottedPage(
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -246,7 +254,9 @@ class _Sheets extends ConsumerWidget {
           if (range.preset == StatsPreset.all && !empty)
             if (yearToRecap(ref.watch(todayProvider)) != null)
               const Padding(padding: EdgeInsets.only(bottom: 34), child: YearBanner()),
-          if (empty)
+          if (empty && digital != null)
+            _Digital(digital)
+          else if (empty)
             Column(
               children: [
                 SizedBox(height: 24),
@@ -266,6 +276,7 @@ class _Sheets extends ConsumerWidget {
                   stats: stats,
                   labels: (materials: hobby.materialsLabel, tools: hobby.toolsLabel),
                 ),
+              if (digital != null) _Digital(digital, key: ValueKey(range)),
               if (stats.purchases > 0) _Money(stats: stats),
               if (stats.creationCosts.isNotEmpty) _Costs(stats: stats),
               if (stats.activeDays > 0) _Rhythm(stats: stats),

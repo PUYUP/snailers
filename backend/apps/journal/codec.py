@@ -298,7 +298,7 @@ PAPER = Shape(
     {}, {"color": ("paper_color", color), "ruling": ("ruling", word), "photo": ("paper_photo", key)}
 )
 
-MORE_PAGES, BOXES = 9, 200  # in a post; on a page of it
+MORE_PAGES, BOXES, USED = 9, 200, 120  # in a post; on a page of it; what it was made with
 
 
 def more_pages(value: Any) -> list[Json]:
@@ -345,6 +345,23 @@ def layouts(value: Any) -> list[Json | None]:
     if len(json.dumps(value)) > 200_000:
         raise Wrong("less")
     return many(layout, most=MORE_PAGES + 1)(value)
+
+
+def used(value: Any) -> list[list[Json] | None]:
+    """What each page of a post was made with: so much of what, and never what it says."""
+
+    def row(one: Any) -> Json:
+        if not isinstance(one, dict):
+            raise Wrong("an object")
+        kept: Json = {"kind": word(one.get("kind")), "id": key(one.get("id"))}
+        if one.get("amount") is not None:
+            kept["amount"] = number(one["amount"])
+        return kept
+
+    def page(one: Any) -> list[Json] | None:
+        return None if one is None else many(row, most=USED)(one)
+
+    return many(page, most=MORE_PAGES + 1)(value)
 
 
 KINDS: dict[str, tuple[type[models.Model], Shape]] = {
@@ -404,6 +421,8 @@ KINDS: dict[str, tuple[type[models.Model], Shape]] = {
                 "more": ("more", more_pages),
                 "layouts": ("layouts", layouts),
                 "making": ("making", yes),
+                "used": ("used", used),
+                "unlisted": ("unlisted", yes),
             },
         ),
     ),

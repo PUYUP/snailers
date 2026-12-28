@@ -129,8 +129,28 @@ Jurnal digital berdiri sendiri, terpisah dari Karyaku, tetapi bisa masuk feed.
     akhiran `_m`) tidak dibuat atau dipakai lagi; server masih mengenalnya.
 - **Pakai tata letak ini**: yang dikirim ke server hanya kotak kosong dari foto, bingkai dan teks;
   isinya tidak pernah ikut. Halaman barunya dihitung dalam batas 20 halaman.
+- **Yang dipakai**: tombol di bawah halaman membuka daftarnya (lihat di bawah). Menyala sejak awal;
+  pemiliknya bisa mematikannya saat membagikan (`unlisted`). Ke server hanya terkirim jenis, id dan
+  jumlahnya (`used`) serta satu gambar kecil berisi rupanya (akhiran `_u`), jadi orang lain tidak
+  mendapat file stiker aslinya. Hashtag pribadi tidak ikut.
+- Ruang untuk tombol-tombol di bawah halaman ada sejak awal, supaya halamannya tidak melompat.
 - Reaksi langsung terlihat sebelum server menjawab, sama di semua tempat, dan dikirim berurutan
   (`ReactionsNow`).
+
+## Yang dipakai
+
+Dihitung di HP dari isi halaman (`used.dart`), jadi halaman lama ikut dan tidak perlu internet.
+
+- Washi dalam cm (ukuran halaman dalam milimeter asli), stiker, stempel, foto dan bentuk dalam jumlah;
+  pena, font dan kertas hanya disebut. Garis kerangka dan tata letak tidak dihitung. Stempel tanggal
+  dengan tanggal lain tetap satu stempel.
+- Yang dihitung adalah yang menempel sekarang. Sisa gulungan tetap dihitung seperti biasa, termasuk
+  dari halaman yang sudah disobek.
+- **Per halaman**: di kanvas lewat lembar Kertas, atau lewat titik tiga di daftar halaman. Di kanvas,
+  mengetuk satu benda memilih semua yang sama di halaman. **Per buku**: ikon daftar di atas daftar
+  halaman; sampulnya ikut dihitung.
+- **Statistikku**: jumlah halaman dan panjang washi untuk semua; grafik per bulan, yang paling sering
+  dipakai dan warna dengan PRO. Bulannya dibaca dari id halaman, yang diawali waktu pembuatannya.
 
 ## Sebelum dirilis
 
@@ -183,6 +203,10 @@ Jurnal digital berdiri sendiri, terpisah dari Karyaku, tetapi bisa masuk feed.
 >
 > **Can others see how I made a page?** Only if you turn on Show how it was made. Then they see
 > everything you did, also what you undid, threw away or covered. Tap Watch it first to check.
+>
+> **What did I use on a page?** Open the page's three dots and tap What was used. You see the washi in
+> centimetres, and how many stickers and stamps. Others can see that too, unless you turn off Show
+> what was used when you share the page.
 >
 > **I like how someone arranged their page.** Tap Use this layout. You get a new page with empty
 > frames in the same places. Nothing of theirs is copied.

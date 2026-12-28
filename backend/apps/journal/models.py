@@ -270,6 +270,10 @@ class Post(Kept):
     # Whether others can see how it was made: its `Recording`, or from before there were any
     # a picture of its stages, `<key>_m`.
     making = models.BooleanField(default=False)
+    # What each page was made with, counted by the app: a list of rows for each, or null. How
+    # they look is in one picture for each page, `<key>_u`.
+    used = models.JSONField(default=list, blank=True)
+    unlisted = models.BooleanField(default=False)  # others don't see what was used
     shown_as = models.UUIDField(null=True, blank=True)  # the id the app chose for the item
     creation = models.ForeignKey(
         "collection.Item", on_delete=models.SET_NULL, null=True, related_name="journal_pages"

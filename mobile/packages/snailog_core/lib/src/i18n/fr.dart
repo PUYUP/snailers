@@ -41,6 +41,8 @@ const french = <String, String>{
   'A private {toLowerCase}': 'Privé : {toLowerCase}',
   'A quiet year': 'Une année calme',
   'A shape by hand': 'Une forme à la main',
+  'A snail needs {time} to crawl along all that washi.':
+      'Un escargot met {time} à parcourir tout ce washi.',
   'a sticker sheet': 'une planche de stickers',
   'a year': 'par an',
   'A {toLowerCase} is used without counting.': '{toLowerCase} : s’utilise sans compter.',
@@ -404,6 +406,7 @@ const french = <String, String>{
   'follower': 'abonné',
   'followers': 'abonnés',
   'Following': 'Suivi',
+  'Fonts': 'Polices',
   'For everyone in the feed, once you show it.':
       'Pour tout le monde dans le fil, dès que vous la montrez.',
   'For example, {example}': 'Par exemple, {example}',
@@ -456,6 +459,7 @@ const french = <String, String>{
   'Halloween': 'Halloween',
   'Hand': 'Main',
   'Handle': 'Identifiant',
+  'Handmade': 'Fait maison',
   'Handwritten': 'Manuscrite',
   'Harassment or hate': 'Harcèlement ou haine',
   'Hard': 'Net',
@@ -638,6 +642,7 @@ const french = <String, String>{
   'Other photo': 'Autre photo',
   'Outline': 'Contour',
   'Page {number}': 'Page {number}',
+  'Pages': 'Pages',
   'Pages in this post: {count}': 'Pages dans cette publication : {count}',
   'Pages made with it stay as they are.': 'Les pages faites avec restent telles quelles.',
   'Pages: {count}': 'Pages : {count}',
@@ -696,6 +701,7 @@ const french = <String, String>{
   'Show it in the feed': 'La montrer dans le fil',
   'Show it now': 'La montrer maintenant',
   'Show this page in the feed?': 'Montrer cette page dans le fil ?',
+  'Show what was used': 'Montrer ce qui a servi',
   'Size': 'Taille',
   'Smaller': 'Plus petit',
   'Snip, snip…': 'Clic, clic…',
@@ -722,6 +728,7 @@ const french = <String, String>{
   'Tap a sticker to stick it on.': 'Touche un sticker pour le coller.',
   'Tap a thing to move or change it, or pick a tool below.':
       'Touche un élément pour le déplacer ou le modifier, ou choisis un outil en bas.',
+  'Tap one to find it on the page.': 'Touchez-en un pour le trouver sur la page.',
   'Tap the dots to choose who sees a page, or to tear it out.':
       'Touchez les points pour choisir qui voit une page, ou pour l’arracher.',
   'Tap the page to write.': 'Touche la page pour écrire.',
@@ -1388,6 +1395,7 @@ const french = <String, String>{
       'Ce que les gens créent et partagent, et leurs directs, s’affiche ici.',
   'What to do with this page': 'Que faire de cette page',
   'What to show': 'Quoi afficher',
+  'What was used': 'Ce qui a servi',
   'What would you show off?': 'Que voudrais-tu montrer ?',
   'What you change on the page later is shown by itself.':
       'Ce que vous changez ensuite sur la page se met à jour tout seul.',
@@ -1406,6 +1414,8 @@ const french = <String, String>{
   'Where to find it, the price you saw…': 'Où le trouver, le prix que tu as vu…',
   'Which days?': 'Quels jours ?',
   'Which design?': 'Quel motif ?',
+  'Which washi, stickers, stamps and pens, and how much.':
+      'Quels washis, stickers, tampons et stylos, et combien.',
   'Who can see it': 'Qui peut la voir',
   'Who is this page for?': 'À qui s’adresse cette page ?',
   'Whole photo': 'Photo entière',
@@ -1421,6 +1431,8 @@ const french = <String, String>{
       'Avec PRO, une page que tu as composée peut servir de modèle, encore et encore.',
   'With PRO you can make as many as you like. Hold one of yours to change it.': 'Avec PRO, tu peux en faire autant que tu veux. Appuie longuement sur l’un des tiens pour le modifier.',
   'With PRO you can make as many as you like. Or hold one of yours to delete it and make another.': 'Avec PRO, tu peux en faire autant que tu veux. Ou appuie longuement sur l’un des tiens pour le supprimer et en faire un autre.',
+  'With PRO you see the washi, stickers, stamps and colours you use the most.':
+      'Avec PRO, vous voyez les washis, stickers, tampons et couleurs que vous utilisez le plus.',
   'With PRO your journals have no end. The pages you have stay yours.':
       'Avec PRO, tes journaux n’ont pas de fin. Tes pages restent à toi.',
   'With PRO, no washi ever runs out.': 'Avec PRO, aucun washi ne s’épuise.',
@@ -1461,6 +1473,7 @@ const french = <String, String>{
   'You won’t see it anymore, and they won’t know it was you.':
       'Tu ne le verras plus, et la personne ne saura pas que c’était toi.',
   'Your changes on this page will be lost.': 'Tes modifications sur cette page seront perdues.',
+  'Your colours': 'Vos couleurs',
   'Your drawer': 'Ton tiroir',
   'Your email is never shown to anyone.': 'Ton e-mail n’est jamais montré à personne.',
   'your favourite pen': 'ton stylo préféré',

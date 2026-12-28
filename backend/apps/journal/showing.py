@@ -22,8 +22,8 @@ from apps.users.models import User
 type Count = Callable[[], int]  # the next revision of the journal
 
 # The app names the picture of a page `shown_<first page of the post>_<what's on it>`, a small
-# one with `_s` behind it, and the stages of its making with `_m`.
-SHOWN, SMALL, MAKING = "shown_", "_s", "_m"
+# one with `_s` behind it, the stages of its making with `_m`, and what it was made with `_u`.
+SHOWN, SMALL, MAKING, USED = "shown_", "_s", "_m", "_u"
 UNNAMED = "Digital journal"
 
 
@@ -63,7 +63,10 @@ def show(post: Post, count: Count) -> None:
 def arrived(owner: User, name: str, count: Count) -> None:
     """A picture is here: perhaps a page was waiting for it."""
     if name.startswith(SHOWN):
-        page = name.removeprefix(SHOWN).removesuffix(SMALL).removesuffix(MAKING).rpartition("_")[0]
+        bare = name.removeprefix(SHOWN)
+        for ending in (SMALL, MAKING, USED):
+            bare = bare.removesuffix(ending)
+        page = bare.rpartition("_")[0]
         for post in Post.objects.filter(owner=owner, key=page, removed_at=None):
             show(post, count)
 
@@ -89,6 +92,8 @@ def _pictures(post: Post) -> dict[str, Picture]:
     wanted = names + [name + SMALL for name in names]
     if post.making:
         wanted += [name + MAKING for name in names]
+    if post.used and not post.unlisted:
+        wanted += [name + USED for name in names]
     return {
         one.key: one
         for one in Picture.objects.filter(owner=post.owner, key__in=wanted, removed_at=None)
@@ -105,7 +110,7 @@ def _photos(post: Post) -> list[tuple[Picture, Picture]]:
 
 def pages_of(item: Item, request: HttpRequest | None = None) -> list[dict[str, Any]]:
     """What can be done with each page of a post, in the order of its photos: see how it was
-    made, and set out a page like it."""
+    made and with what, and set out a page like it."""
     post = Post.objects.filter(creation=item, removed_at=None).select_related("owner").first()
     if post is None:
         return []
@@ -114,6 +119,8 @@ def pages_of(item: Item, request: HttpRequest | None = None) -> list[dict[str, A
     if shown != [here[name].file.name for name in names if name in here]:
         return []  # what's shown is still as it was before
     layouts = [*post.layouts, *([None] * len(names))]
+    used = [] if post.unlisted else post.used
+    used = [*used, *([None] * len(names))]
     recorded = _recorded(post)
     return [
         {
@@ -122,6 +129,10 @@ def pages_of(item: Item, request: HttpRequest | None = None) -> list[dict[str, A
             if (making := here.get(name + MAKING))
             else None,
             "layout": layouts[at] or {},
+            "used": [{"amount": None, **row} for row in used[at] or []],
+            "swatches": signed_url(swatches.file, request)
+            if used[at] and (swatches := here.get(name + USED))
+            else None,
         }
         for at, name in enumerate(names)
     ]

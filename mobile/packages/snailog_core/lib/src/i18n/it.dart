@@ -42,6 +42,8 @@ const italian = <String, String>{
   'A private {toLowerCase}': 'Privato: {toLowerCase}',
   'A quiet year': 'Un anno tranquillo',
   'A shape by hand': 'Una forma a mano',
+  'A snail needs {time} to crawl along all that washi.':
+      'Una lumaca impiega {time} per percorrere tutto quel washi.',
   'a sticker sheet': 'un foglio di sticker',
   'a year': 'all’anno',
   'A {toLowerCase} is used without counting.': '{toLowerCase}: si usa senza contare.',
@@ -403,6 +405,7 @@ const italian = <String, String>{
   'follower': 'follower',
   'followers': 'follower',
   'Following': 'Seguiti',
+  'Fonts': 'Caratteri',
   'For everyone in the feed, once you show it.': 'Per tutti nel feed, quando la mostri.',
   'For example, {example}': 'Per esempio, {example}',
   'for someone': 'per qualcuno',
@@ -454,6 +457,7 @@ const italian = <String, String>{
   'Halloween': 'Halloween',
   'Hand': 'Mano',
   'Handle': 'Nome utente',
+  'Handmade': 'Fatto a mano',
   'Handwritten': 'A mano',
   'Harassment or hate': 'Molestie o odio',
   'Hard': 'Netta',
@@ -638,6 +642,7 @@ const italian = <String, String>{
   'Other photo': 'Altra foto',
   'Outline': 'Contorno',
   'Page {number}': 'Pagina {number}',
+  'Pages': 'Pagine',
   'Pages in this post: {count}': 'Pagine in questo post: {count}',
   'Pages made with it stay as they are.': 'Le pagine fatte con questo restano come sono.',
   'Pages: {count}': 'Pagine: {count}',
@@ -697,6 +702,7 @@ const italian = <String, String>{
   'Show it in the feed': 'Mostrala nel feed',
   'Show it now': 'Mostra ora',
   'Show this page in the feed?': 'Mostrare questa pagina nel feed?',
+  'Show what was used': 'Mostra cosa è stato usato',
   'Size': 'Dimensione',
   'Smaller': 'Più piccolo',
   'Snip, snip…': 'Zac, zac…',
@@ -723,6 +729,7 @@ const italian = <String, String>{
   'Tap a sticker to stick it on.': 'Tocca uno sticker per attaccarlo.',
   'Tap a thing to move or change it, or pick a tool below.':
       'Tocca una cosa per spostarla o cambiarla, o scegli uno strumento qui sotto.',
+  'Tap one to find it on the page.': 'Toccane uno per trovarlo nella pagina.',
   'Tap the dots to choose who sees a page, or to tear it out.':
       'Tocca i puntini per scegliere chi vede una pagina, o per strapparla.',
   'Tap the page to write.': 'Tocca la pagina per scrivere.',
@@ -1385,6 +1392,7 @@ const italian = <String, String>{
       'Ciò che le persone creano e condividono, e le loro live, appare qui.',
   'What to do with this page': 'Cosa fare con questa pagina',
   'What to show': 'Cosa mostrare',
+  'What was used': 'Cosa è stato usato',
   'What would you show off?': 'Cosa vorresti mettere in mostra?',
   'What you change on the page later is shown by itself.':
       'Ciò che cambi dopo sulla pagina si aggiorna da solo.',
@@ -1403,6 +1411,8 @@ const italian = <String, String>{
   'Where to find it, the price you saw…': 'Dove si trova, il prezzo che hai visto…',
   'Which days?': 'Quali giorni?',
   'Which design?': 'Quale disegno?',
+  'Which washi, stickers, stamps and pens, and how much.':
+      'Quali washi, sticker, timbri e penne, e quanto.',
   'Who can see it': 'Chi può vederla',
   'Who is this page for?': 'Per chi è questa pagina?',
   'Whole photo': 'Foto intera',
@@ -1419,6 +1429,8 @@ const italian = <String, String>{
   'With PRO you can make as many as you like. Hold one of yours to change it.':
       'Con PRO puoi farne quanti vuoi. Tieni premuto uno dei tuoi per cambiarlo.',
   'With PRO you can make as many as you like. Or hold one of yours to delete it and make another.': 'Con PRO puoi farne quanti vuoi. Oppure tieni premuto uno dei tuoi per eliminarlo e farne un altro.',
+  'With PRO you see the washi, stickers, stamps and colours you use the most.':
+      'Con PRO vedi i washi, gli sticker, i timbri e i colori che usi di più.',
   'With PRO your journals have no end. The pages you have stay yours.':
       'Con PRO i tuoi journal non finiscono mai. Le pagine che hai restano tue.',
   'With PRO, no washi ever runs out.': 'Con PRO nessun washi finisce mai.',
@@ -1458,6 +1470,7 @@ const italian = <String, String>{
   'You won’t see it anymore, and they won’t know it was you.':
       'Non lo vedrai più, e non saprà che sei stato tu.',
   'Your changes on this page will be lost.': 'Le modifiche a questa pagina andranno perse.',
+  'Your colours': 'I tuoi colori',
   'Your drawer': 'Il tuo cassetto',
   'Your email is never shown to anyone.': 'La tua email non viene mai mostrata a nessuno.',
   'your favourite pen': 'la tua penna preferita',

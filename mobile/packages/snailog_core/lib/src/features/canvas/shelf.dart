@@ -12,6 +12,7 @@ import 'colour_sheet.dart';
 import 'recording.dart';
 import 'rolls.dart' show OwnWashi, endlessRolls, ownWashi;
 import 'things.dart';
+import 'used.dart' show PageUse;
 import 'thumbs.dart';
 
 part 'shelf_kept.dart';
@@ -327,6 +328,8 @@ class Post {
     this.more = const [],
     this.layouts = const [],
     this.making = false,
+    this.used = const [],
+    this.unlisted = false,
   });
 
   factory Post.fromJson(Map<String, Object?> json) => Post(
@@ -343,10 +346,16 @@ class Post {
       for (final one in json['layouts'] as List<Object?>? ?? const []) one as Map<String, Object?>?,
     ],
     making: json['making'] as bool? ?? false,
+    used: [
+      for (final one in json['used'] as List<Object?>? ?? const [])
+        [...(one as List<Object?>? ?? const []).cast<Map<String, Object?>>()],
+    ],
+    unlisted: json['unlisted'] as bool? ?? false,
   );
 
-  /// What the names of its pictures begin with; the small one of a page ends with [small].
-  static const mark = 'shown_', small = '_s';
+  /// What the names of its pictures begin with; the small one of a page ends with [small],
+  /// that of what it was made with with [swatches].
+  static const mark = 'shown_', small = '_s', swatches = '_u';
 
   /// Pages in one post, after the first.
   static const mostMore = 9;
@@ -370,6 +379,12 @@ class Post {
   /// Whether others can see how it was made.
   final bool making;
 
+  /// What each of the pages was made with (`Used.toJson`).
+  final List<List<Map<String, Object?>>> used;
+
+  /// Whether that's for nobody else.
+  final bool unlisted;
+
   /// In the feed, or on its way there.
   bool get isShown => public && creation != null;
   bool get isNothing => !public && words.isEmpty && tags.isEmpty && creation == null;
@@ -381,7 +396,7 @@ class Post {
   ];
 
   List<String> get pictures => [
-    for (final name in names) ...[name, '$name$small'],
+    for (final name in names) ...[name, '$name$small', if (used.isNotEmpty) '$name$swatches'],
   ];
 
   Post but({
@@ -393,6 +408,8 @@ class Post {
     List<({String page, String? photo})>? more,
     List<Map<String, Object?>?>? layouts,
     bool? making,
+    List<List<Map<String, Object?>>>? used,
+    bool? unlisted,
   }) => Post(
     public: public ?? this.public,
     words: words ?? this.words,
@@ -402,6 +419,8 @@ class Post {
     more: more ?? this.more,
     layouts: layouts ?? this.layouts,
     making: making ?? this.making,
+    used: used ?? this.used,
+    unlisted: unlisted ?? this.unlisted,
   );
 
   /// Without the page called [page], which isn't the first one.
@@ -413,6 +432,10 @@ class Post {
             more: [...more]..removeAt(at),
             layouts: [
               for (final (index, one) in layouts.indexed)
+                if (index != at + 1) one,
+            ],
+            used: [
+              for (final (index, one) in used.indexed)
                 if (index != at + 1) one,
             ],
           );
@@ -431,6 +454,8 @@ class Post {
       ],
     if (layouts.isNotEmpty) 'layouts': layouts,
     if (making) 'making': true,
+    if (used.isNotEmpty) 'used': used,
+    if (unlisted) 'unlisted': true,
   };
 }
 
@@ -472,6 +497,9 @@ class Shelf {
 
   /// What's on each page of every roll, so not every page has to be read to know.
   final Map<String, Map<String, double>> _onPages = {};
+
+  /// What pages are made with, as it was last counted (`used.dart`).
+  final Map<String, (int?, PageUse)> uses = {};
 
   /// There's one of it in the app, whichever pages show what's on it.
   static final Map<String, Future<Shelf>> _shelves = {};
