@@ -17,9 +17,12 @@ typedef CutOut = ({List<int> png, double ratio});
 /// Cutting a sticker out of a photo: the phone finds the things in it, or else a finger goes
 /// around one.
 class CutPage extends StatefulWidget {
-  const CutPage(this.photo, {super.key});
+  const CutPage(this.photo, {this.bare = false, super.key});
 
   final ui.Image photo;
+
+  /// Only the thing itself, without a white edge: not to be a sticker.
+  final bool bare;
 
   @override
   State<CutPage> createState() => _CutPageState();
@@ -28,7 +31,7 @@ class CutPage extends StatefulWidget {
 class _CutPageState extends State<CutPage> with TickerProviderStateMixin {
   List<Offset> _line = [];
   ui.Image? _cut;
-  double _edge = 14;
+  late double _edge = widget.bare ? 0 : 14;
   bool _busy = false;
 
   bool _looking = true;
@@ -228,7 +231,7 @@ class _CutPageState extends State<CutPage> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(tr('Photo to sticker'))),
+      appBar: AppBar(title: Text(widget.bare ? tr('Cut out the thing') : tr('Photo to sticker'))),
       body: SafeArea(
         child: Column(
           children: [
@@ -290,6 +293,8 @@ class _CutPageState extends State<CutPage> with TickerProviderStateMixin {
                     ? tr('Snip, snip…')
                     : _cut == null
                     ? tr('Go around the thing with your finger, as close as you can.')
+                    : widget.bare
+                    ? tr('That’s cut out.')
                     : tr('Done! How wide a white edge?'),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
@@ -320,15 +325,16 @@ class _CutPageState extends State<CutPage> with TickerProviderStateMixin {
                 ),
               ),
             if (_cut != null && _snipping == null) ...[
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Slider(
-                  value: _edge,
-                  max: 30,
-                  onChanged: (value) => setState(() => _edge = value),
-                  onChangeEnd: (_) => _make(_box!),
+              if (!widget.bare)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Slider(
+                    value: _edge,
+                    max: 30,
+                    onChanged: (value) => setState(() => _edge = value),
+                    onChangeEnd: (_) => _make(_box!),
+                  ),
                 ),
-              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
                 child: Row(
@@ -346,7 +352,7 @@ class _CutPageState extends State<CutPage> with TickerProviderStateMixin {
                     Expanded(
                       child: FilledButton(
                         onPressed: _busy ? null : _keep,
-                        child: Text(tr('Keep sticker')),
+                        child: Text(widget.bare ? tr('Done') : tr('Keep sticker')),
                       ),
                     ),
                   ],

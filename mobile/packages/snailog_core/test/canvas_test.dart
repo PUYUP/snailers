@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Ink;
 import 'package:snailog_core/src/features/canvas/canvas_page.dart';
+import 'package:snailog_core/src/features/canvas/colour_sheet.dart';
 import 'package:snailog_core/src/features/canvas/crop_page.dart';
 import 'package:snailog_core/src/features/canvas/cut_moves.dart';
 import 'package:snailog_core/src/features/canvas/cut_page.dart';
@@ -647,6 +648,72 @@ void main() {
     expect(inkedPart(Uint8List(side * side * 4), side, side), isNull);
   });
 
+  /// A coin: round, with a ring and a star raised on it, lit from the left.
+  void coin(Canvas canvas, double side) {
+    final middle = Offset(side / 2, side / 2);
+    canvas.drawCircle(
+      middle,
+      side * 0.46,
+      Paint()
+        ..shader = ui.Gradient.linear(Offset.zero, Offset(side, 0), const [
+          Color(0xFFD8D4CC),
+          Color(0xFFA39E94),
+        ]),
+    );
+    final raised = Paint()
+      ..color = const Color(0xFF6E6960)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = side * 0.018;
+    final star = Path()
+      ..addPolygon([
+        for (var i = 0; i < 10; i++)
+          middle +
+              Offset.fromDirection(i * math.pi / 5 - math.pi / 2, side * (i.isEven ? 0.26 : 0.11)),
+      ], true);
+    canvas
+      ..drawCircle(middle, side * 0.38, raised)
+      ..drawPath(star, raised);
+  }
+
+  test('a coin becomes a round stamp, with what is on it', () async {
+    const side = 400;
+    final recorder = ui.PictureRecorder();
+    coin(Canvas(recorder), side.toDouble());
+    final image = recorder.endRecording().toImageSync(side, side);
+    final data = await image.toByteData(format: ui.ImageByteFormat.rawStraightRgba);
+    final ink = inkOf((pixels: data!.buffer.asUint8List(), width: side, height: side));
+    int at(double x, double y) => ink[((y * side).round() * side + (x * side).round()) * 4 + 3];
+    for (final (x, y) in const [(0.05, 0.05), (0.95, 0.05), (0.05, 0.95), (0.95, 0.95)]) {
+      expect(at(x, y), 0, reason: 'nothing around it');
+    }
+    // Its edge, all around.
+    for (var i = 0; i < 24; i++) {
+      final spot = const Offset(0.5, 0.5) + Offset.fromDirection(i * math.pi / 12, 0.453);
+      expect(at(spot.dx, spot.dy), 255);
+    }
+    // The ring on it has more ink than the metal beside it, on the light and on the dark side.
+    for (final x in const [0.12, 0.88]) {
+      expect(at(x, 0.5), greaterThan(at(x < 0.5 ? 0.2 : 0.8, 0.5) + 60));
+    }
+  });
+
+  test('colours are read from their code, and kept the newest first', () async {
+    expect(colourOf('#c0ffee'), const Color(0xFFC0FFEE));
+    expect(colourOf('FA3'), const Color(0xFFFFAA33));
+    expect(colourOf('12'), isNull);
+    expect(codeOf(const Color(0xFF00102A)), '00102A');
+    final editor = await open();
+    ownColours
+      ..add(const Color(0xFF112233))
+      ..add(const Color(0xFF445566))
+      ..add(const Color(0xFF112233));
+    await editor.shelf.save();
+    ownColours.value = const [];
+    await open();
+    expect(ownColours.value, const [Color(0xFF112233), Color(0xFF445566)]);
+    ownColours.value = const [];
+  });
+
   test('a stamp of ones own is kept, and stamped in any colour', () async {
     final editor = await open(tool: Tool.pens);
     final recorder = ui.PictureRecorder();
@@ -1118,6 +1185,27 @@ void main() {
       await pull(Offset(x, y), [Offset(x + 1, y)]);
     }
     await save('s2');
+    // A colour of one's own: for the stamp just made, and in front from then on.
+    await tester.tap(find.text('Adjust'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Mix a colour'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(
+      tester.getTopLeft(find.byKey(const Key('colour-square'))) + const Offset(250, 40),
+    );
+    await tester.tapAt(
+      tester.getTopLeft(find.byKey(const Key('colour-hue'))) + const Offset(240, 20),
+    );
+    await tester.pump();
+    await save('p1');
+    await tester.tap(find.text('Use this colour'));
+    await tester.pumpAndSettle();
+    await save('p2');
+    final mixed = ownColours.value.single;
+    final screen = tester.state(find.byType(CanvasPage)) as dynamic;
+    // ignore: avoid_dynamic_calls
+    final stamped = (screen.editorForTest as CanvasEditor).single! as Ink;
+    expect(stamped.strokes.single.color, mixed);
     // Hundreds of them: by kind, behind the first ten.
     await take('Ink stamp');
     await save('s3');
@@ -1472,6 +1560,21 @@ void main() {
         ),
       ),
     );
+    // The phone finds the coin in it.
+    const channel = MethodChannel('snailog/things_in_photo');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    late Uint8List pixels;
+    await tester.runAsync(() async {
+      final data = await draw((canvas) => coin(canvas, 240), 240, 240).toByteData();
+      pixels = data!.buffer.asUint8List();
+    });
+    messenger.setMockMethodCallHandler(
+      channel,
+      (_) async => [
+        {'x': 30, 'y': 30, 'width': 240, 'height': 240, 'pixels': pixels},
+      ],
+    );
     await tester.tap(find.text('make'));
     Future<void> wait(bool Function() done) async {
       for (var i = 0; i < 60 && !done(); i++) {
@@ -1487,6 +1590,13 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 400));
     await save('t3');
+    await tester.tap(find.text('Cut out the thing'));
+    await wait(() => find.text('Done').evaluate().isNotEmpty);
+    expect(find.byType(Slider), findsNothing, reason: 'no white edge on a stamp');
+    await tester.tap(find.text('Done'));
+    await wait(() => find.text('It keeps the shape of the thing.').evaluate().isNotEmpty);
+    await tester.pump(const Duration(milliseconds: 500));
+    await save('t4');
     await tester.tap(find.text('Keep'));
     await wait(() => stamp != null);
     expect(stamp, isNotNull);

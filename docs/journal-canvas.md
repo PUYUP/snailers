@@ -42,7 +42,10 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   dan foto halaman lain dilepas dari memori.
 - Stempel langsung terpilih setelah ditempel, jadi sentuhan berikutnya mengubahnya, bukan menempel
   lagi. Stempel dari foto (`stamp_page.dart`): tinta dikenali dari yang lebih gelap daripada kertas di
-  sekitarnya; yang disimpan hanya bentuk tintanya, sehingga warnanya bebas.
+  sekitarnya; yang disimpan hanya bentuk tintanya, sehingga warnanya bebas. Untuk benda (koin, daun)
+  ada "Potong benda": memakai pemotong stiker tanpa tepi putih, lalu tepi dan reliefnya jadi tinta.
+- Warna buatan sendiri (`colour_sheet.dart`, `ownColours`) ada di depan setiap deretan warna, yang
+  terbaru dulu, paling banyak 30. Ditahan berarti diubah atau dihapus.
 - Hashtag stiker, stempel, dan washi ada di `shelf.json` (`tags`); milik washi diawali `washi:` dan
   milik stempel `stamp:`, karena ketiganya bisa punya id yang sama.
 
@@ -74,7 +77,8 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 > or a roll of washi to give it a hashtag of your own.
 >
 > **Can I use a stamp I have on paper?** Yes. Pick Ink stamp among the pens, tap Make and photograph
-> its print. Only the ink stays, and you can stamp it in any colour.
+> its print. Only the ink stays, and you can stamp it in any colour. For a thing, like a coin or a
+> leaf, tap Cut out the thing: the stamp gets its shape.
 >
 > **Why did my washi run out?** Two kinds never do. Every other roll has 2 metres. With PRO, none of
 > them runs out.

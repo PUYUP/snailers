@@ -7,6 +7,7 @@ import 'dart:ui';
 import 'package:path_provider/path_provider.dart';
 
 import '../../i18n/tr.dart';
+import 'colour_sheet.dart';
 import 'rolls.dart' show OwnWashi, endlessRolls, ownWashi;
 import 'things.dart';
 
@@ -217,6 +218,9 @@ class Shelf {
   final List<Layout> layouts = [];
   final List<PhotoPaper> papers = [];
 
+  /// As they were read; from then on they're in [ownColours].
+  List<Color> _colours = const [];
+
   /// Words that stickers and washi were given, by their id, to find them again.
   final Map<String, Set<String>> tags = {};
 
@@ -239,6 +243,10 @@ class Shelf {
     photoPapers
       ..clear()
       ..addAll({for (final one in shelf.papers) one.id: one});
+    ownColours
+      ..onChange = null
+      ..value = shelf._colours
+      ..onChange = shelf.save;
     ownWashi
       ..clear()
       ..addAll({for (final one in shelf.washi) one.id: one});
@@ -268,6 +276,9 @@ class Shelf {
         final sticker = one! as Map<String, Object?>;
         stickers.add(CutSticker(sticker['id']! as String, (sticker['ratio']! as num).toDouble()));
       }
+      _colours = [
+        for (final one in json['colours'] as List<Object?>? ?? const []) Color(one! as int),
+      ];
       stamps.addAll((json['stamps'] as List<Object?>? ?? const []).cast<String>());
       for (final one in json['washi'] as List<Object?>? ?? const []) {
         washi.add(OwnWashi.fromJson(one! as Map<String, Object?>));
@@ -356,6 +367,8 @@ class Shelf {
     'stickers': [
       for (final sticker in stickers) {'id': sticker.id, 'ratio': sticker.ratio},
     ],
+    if (ownColours.value.isNotEmpty)
+      'colours': [for (final one in ownColours.value) one.toARGB32()],
     if (stamps.isNotEmpty) 'stamps': stamps,
     'washi': [for (final one in washi) one.toJson()],
     if (tags.isNotEmpty)

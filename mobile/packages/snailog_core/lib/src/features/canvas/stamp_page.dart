@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../i18n/tr.dart';
+import 'cut_page.dart';
 import 'paper_photo.dart';
 
 /// How much ink there is on every dot of a photo of something printed or drawn: black that is
@@ -80,6 +81,81 @@ Uint8List inkOn(({Uint8List pixels, int width, int height}) photo) {
   return out;
 }
 
+/// How much ink there would be on every dot of a thing that was cut out of a photo, were it a
+/// stamp: where it's darker than what's around it on the thing, and all along its edge, so that
+/// a coin is round. What's see-through stays so.
+@visibleForTesting
+Uint8List inkOf(({Uint8List pixels, int width, int height}) thing) {
+  final (:pixels, :width, :height) = thing;
+  final count = width * height;
+  final light = Float64List(count);
+  final counts = Int32List(256);
+  var there = 0;
+  bool on(int i) => pixels[i * 4 + 3] > 127;
+  for (var i = 0; i < count; i++) {
+    if (!on(i)) continue;
+    light[i] = pixels[i * 4] * 0.3 + pixels[i * 4 + 1] * 0.59 + pixels[i * 4 + 2] * 0.11;
+    counts[light[i].round().clamp(0, 255)]++;
+    there++;
+  }
+  final out = Uint8List(pixels.length);
+  if (there == 0) return out;
+  double lightest(double part) {
+    var seen = 0;
+    for (var i = 0; i < 256; i++) {
+      seen += counts[i];
+      if (seen >= there * part) return i.toDouble();
+    }
+    return 255;
+  }
+
+  final (dark, bright) = (lightest(0.04), lightest(0.96));
+  final range = math.max(24, bright - dark);
+  // Sums of all above and left of each dot: the light around any of them is four of these.
+  final row = width + 1;
+  final sums = Float64List(row * (height + 1));
+  final dots = Int32List(row * (height + 1));
+  for (var y = 0; y < height; y++) {
+    for (var x = 0; x < width; x++) {
+      final (at, i) = ((y + 1) * row + x + 1, y * width + x);
+      sums[at] = sums[at - 1] + sums[at - row] - sums[at - row - 1] + light[i];
+      dots[at] = dots[at - 1] + dots[at - row] - dots[at - row - 1] + (on(i) ? 1 : 0);
+    }
+  }
+  (double, int) around(int x, int y, int reach) {
+    final (left, right) = (math.max(0, x - reach), math.min(width, x + reach + 1));
+    final (top, bottom) = (math.max(0, y - reach), math.min(height, y + reach + 1));
+    final (a, b, c, d) = (
+      top * row + left,
+      top * row + right,
+      bottom * row + left,
+      bottom * row + right,
+    );
+    return (sums[d] - sums[b] - sums[c] + sums[a], dots[d] - dots[b] - dots[c] + dots[a]);
+  }
+
+  final side = math.max(width, height);
+  final near = math.max(3, side ~/ 22);
+  final edge = math.max(1, side ~/ 60);
+  final whole = (edge * 2 + 1) * (edge * 2 + 1);
+  for (var y = 0; y < height; y++) {
+    for (var x = 0; x < width; x++) {
+      final i = y * width + x;
+      if (!on(i)) continue;
+      final (_, full) = around(x, y, edge);
+      if (full < whole) {
+        out[i * 4 + 3] = 255;
+        continue;
+      }
+      final (sum, all) = around(x, y, near);
+      final relief = (0.5 - (light[i] - sum / all) / (range * 0.5)).clamp(0.0, 1.0);
+      final tone = (1 - (light[i] - dark) / range).clamp(0.0, 1.0);
+      out[i * 4 + 3] = ((tone * 0.4 + relief * 0.6 - 0.22) * 255).round().clamp(0, 255);
+    }
+  }
+  return out;
+}
+
 /// Where the ink is in [dots] (RGBA), leaving out a speck here and there; null if there's none.
 @visibleForTesting
 ui.Rect? inkedPart(Uint8List dots, int width, int height) {
@@ -133,6 +209,12 @@ class StampPage extends StatefulWidget {
 
 class _StampPageState extends State<StampPage> {
   ui.Image? _ink;
+
+  /// The photo it came from, to go back to or to cut from.
+  late ui.Image _photo = widget.photo;
+
+  /// A thing cut out of the photo, instead of ink on paper.
+  bool _thing = false;
   double _more = 0.55;
   double _zoom = 1;
   Offset _middle = const Offset(0.5, 0.5);
@@ -146,14 +228,18 @@ class _StampPageState extends State<StampPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(_use(widget.photo));
+    unawaited(_use(_photo));
   }
 
-  Future<void> _use(ui.Image photo) async {
-    final bytes = (await photo.toByteData())!.buffer.asUint8List();
+  Future<void> _use(ui.Image photo, {bool thing = false}) async {
+    final data = await photo.toByteData(format: ui.ImageByteFormat.rawStraightRgba);
+    final bytes = data!.buffer.asUint8List();
     final size = (width: photo.width, height: photo.height);
-    photo.dispose();
-    final dots = await compute(inkOn, (pixels: bytes, width: size.width, height: size.height));
+    final dots = await compute(thing ? inkOf : inkOn, (
+      pixels: bytes,
+      width: size.width,
+      height: size.height,
+    ));
     final read = Completer<ui.Image>();
     ui.decodeImageFromPixels(dots, size.width, size.height, ui.PixelFormat.rgba8888, read.complete);
     final ink = await read.future;
@@ -161,6 +247,7 @@ class _StampPageState extends State<StampPage> {
     final old = _ink;
     setState(() {
       _ink = ink;
+      _thing = thing;
       _zoom = 1;
       _middle = const Offset(0.5, 0.5);
       _busy = false;
@@ -173,8 +260,41 @@ class _StampPageState extends State<StampPage> {
     final photo = await widget.onPhoto();
     if (photo == null) return;
     if (!mounted) return photo.dispose();
-    setState(() => _busy = true);
+    final old = _photo;
+    setState(() {
+      _photo = photo;
+      _busy = true;
+    });
+    old.dispose();
     await _use(photo);
+  }
+
+  Future<void> _paper() async {
+    setState(() => _busy = true);
+    await _use(_photo);
+  }
+
+  Future<void> _cutOut() async {
+    final cut = await Navigator.push<CutOut>(
+      context,
+      MaterialPageRoute(builder: (_) => CutPage(_photo, bare: true)),
+    );
+    if (cut == null || !mounted) return;
+    setState(() => _busy = true);
+    final codec = await ui.instantiateImageCodec(Uint8List.fromList(cut.png));
+    final thing = (await codec.getNextFrame()).image;
+    codec.dispose();
+    // All of it in a square, whatever its shape.
+    final side = math.max(thing.width, thing.height) + 8;
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder)
+        .drawImage(thing, Offset((side - thing.width) / 2, (side - thing.height) / 2), Paint());
+    final drawn = recorder.endRecording();
+    final square = await drawn.toImage(side, side);
+    drawn.dispose();
+    thing.dispose();
+    await _use(square, thing: true);
+    square.dispose();
   }
 
   Future<ui.Image> _draw(Rect part, int width, int height) async {
@@ -232,6 +352,7 @@ class _StampPageState extends State<StampPage> {
   @override
   void dispose() {
     _ink?.dispose();
+    _photo.dispose();
     super.dispose();
   }
 
@@ -280,10 +401,35 @@ class _StampPageState extends State<StampPage> {
               ),
             ),
             Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+              child: Wrap(
+                spacing: 8,
+                alignment: WrapAlignment.center,
+                children: [
+                  ChoiceChip(
+                    label: Text(tr('Ink on paper')),
+                    selected: !_thing,
+                    onSelected: (_) {
+                      if (!_busy && _thing) unawaited(_paper());
+                    },
+                  ),
+                  ChoiceChip(
+                    label: Text(tr('Cut out the thing')),
+                    selected: _thing,
+                    onSelected: (_) {
+                      if (!_busy && ink != null) unawaited(_cutOut());
+                    },
+                  ),
+                ],
+              ),
+            ),
+            Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Text(
                 _empty
                     ? tr('No ink to be seen here. Move closer, or slide to more ink.')
+                    : _thing
+                    ? tr('It keeps the shape of the thing.')
                     : tr('Pinch until only the stamp is in view.'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
