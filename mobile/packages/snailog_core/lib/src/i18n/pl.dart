@@ -680,6 +680,7 @@ const polish = <String, String>{
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'Nic tu jeszcze nie nagrano. Popracuj nad tą stroną, a potem to obejrzysz.',
   'On how many pages?': 'Na ilu stronach?',
+  'On my profile': 'Na moim profilu',
   'Once there was a drawer full of stickers.': 'Dawno temu była sobie szuflada pełna naklejek.',
   'Every one of them too pretty to use.': 'Wszystkie zbyt ładne, by ich użyć.',
   'One colour': 'Jeden kolor',
@@ -1606,6 +1607,8 @@ const polish = <String, String>{
   '{count} days left': 'Pozostało dni: {count}',
   '{count} frames': 'Ramki: {count}',
   '{count} moments': 'Chwile: {count}',
+  '{count} more: type a few letters to find them.':
+      'Pozostało: {count}. Wpisz kilka liter, aby je znaleźć.',
   '{count} pages': 'Strony: {count}',
   '{count} pages, A5, ready to print': 'Strony: {count}, A5, gotowe do druku',
   '{count} people': 'Osoby: {count}',

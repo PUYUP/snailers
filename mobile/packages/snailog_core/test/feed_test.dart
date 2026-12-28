@@ -194,8 +194,8 @@ void main() {
       feedItemJson(kind: 'page', photos: [photo(1), photo(2), photo(3)]),
     );
     const shown = [
-      ShownPage(recorded: true, making: null, layout: {}, used: [], swatches: null),
-      ShownPage(recorded: false, making: null, layout: {}, used: [], swatches: null),
+      ShownPage(recorded: true, minutes: 0, making: null, layout: {}, used: [], swatches: null),
+      ShownPage(recorded: false, minutes: 0, making: null, layout: {}, used: [], swatches: null),
     ];
     await pump(tester, fakeFeed(), FeedCard(item: item), shown: shown);
     await tester.tap(find.widgetWithText(FilledButton, 'Enlarge'));
@@ -256,8 +256,22 @@ void main() {
       ),
     );
     for (final about in [
-      const ShownPage(recorded: true, making: null, layout: {}, used: [], swatches: null),
-      const ShownPage(recorded: false, making: null, layout: {}, used: [], swatches: null),
+      const ShownPage(
+        recorded: true,
+        minutes: 0,
+        making: null,
+        layout: {},
+        used: [],
+        swatches: null,
+      ),
+      const ShownPage(
+        recorded: false,
+        minutes: 0,
+        making: null,
+        layout: {},
+        used: [],
+        swatches: null,
+      ),
     ]) {
       final answer = Completer<List<ShownPage>>();
       await tester.pumpWidget(
@@ -293,6 +307,7 @@ void main() {
     };
     const page = ShownPage(
       recorded: false,
+      minutes: 75,
       making: null,
       layout: {},
       swatches: 'https://x.test/u.png',
@@ -318,6 +333,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('See it being made').hitTestable(), findsNothing);
+    expect(find.text('Took 1 h 15 m').hitTestable(), findsOneWidget);
     await tester.tap(find.text('What was used').hitTestable());
     await tester.pumpAndSettle();
     for (final text in ['12.4 cm', '2×', 'Handmade', 'Brush']) {

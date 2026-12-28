@@ -229,6 +229,15 @@ void main() {
     // ignore: avoid_dynamic_calls
     expect((state.editorForTest as CanvasEditor).chosen, {'t0', 't1'});
     await save('used2');
+    // The clock begins with the first change.
+    expect(find.text('0:01'), findsNothing);
+    // ignore: avoid_dynamic_calls
+    final editor = state.editorForTest as CanvasEditor..addSticker(allStickers.first, 1);
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 1100)));
+    await tester.pump(const Duration(seconds: 1));
+    expect(editor.counting, isTrue);
+    expect(find.textContaining(RegExp(r'^0:0[1-3]$')), findsOneWidget);
+    await save('clock');
     await tester.pumpWidget(const SizedBox());
     await settle();
   });

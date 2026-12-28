@@ -194,6 +194,7 @@ class JournalKeeper {
       await _write();
       await _bringPictures();
       await _bringRecordings();
+      await _learnTimes();
       await _fetchPictures();
     } finally {
       if (!_closed) await _write();
@@ -696,6 +697,25 @@ class JournalKeeper {
       } on FormatException {
         _refused['recording $key'] = true; // broken off while it was written
       }
+    }
+  }
+
+  bool _timed = false;
+
+  /// How long someone was at each page is counted here and there; what was done on another
+  /// phone only there.
+  Future<void> _learnTimes() async {
+    if (_timed || _closed) return;
+    try {
+      final told = await _server.journalTimesRetrieve();
+      if (_closed) return;
+      _timed = true;
+      final all = {for (final one in told.pieces) one.key: one.seconds};
+      if (all.entries.every((one) => shelf.times[one.key] == one.value)) return;
+      await shelf.learnTimes(all);
+      shelf.arrived.value++;
+    } on DioException catch (error) {
+      debugPrint('journal: times not told: ${error.message}'); // the next time
     }
   }
 

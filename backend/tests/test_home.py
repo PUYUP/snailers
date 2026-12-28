@@ -121,4 +121,4 @@ def test_home_takes_the_same_queries_however_much_there_is(ana):
     for i in range(3):
         add(ana, "consumable", f"More {i}")
         take_photo(ana, creation(ana, f"Page {i}"))
-    assert count() == before <= 20
+    assert count() == before <= 21

@@ -212,6 +212,10 @@ class _TagsPageState extends ConsumerState<TagsPage> {
     super.dispose();
   }
 
+  /// Of those that are followed; the others come with a tap.
+  static const _few = 15;
+  bool _allFollowed = false;
+
   static String _plain(String text) => text.trim().replaceAll('#', '').trim().toLowerCase();
 
   void _type(String text) {
@@ -281,7 +285,16 @@ class _TagsPageState extends ConsumerState<TagsPage> {
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: [for (final (index, tag) in followed.indexed) TagChip(tag.name, index: index)],
+          children: [
+            for (final (index, tag) in followed.indexed.take(_allFollowed ? followed.length : _few))
+              TagChip(tag.name, index: index),
+            if (!_allFollowed && followed.length > _few)
+              ActionChip(
+                label: Text('+${followed.length - _few}'),
+                tooltip: tr('See more'),
+                onPressed: () => setState(() => _allFollowed = true),
+              ),
+          ],
         ),
       ],
       _title(tr('Busy this week')),

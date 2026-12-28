@@ -14,6 +14,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.collection.models import Item
+from apps.core.api.pagination import CursorPagination
 from apps.feed.api.v1.serializers import ReportSerializer
 from apps.feed.api.v1.views import send_report
 from apps.feed.queries import openable_creations
@@ -33,11 +34,13 @@ from apps.journal.api.v1.serializers import (
     RecordingSerializer,
     RecordingWriteSerializer,
     ShowMadeSerializer,
+    ShownMadeThingsSerializer,
     ShownPagesSerializer,
     TakenThingsSerializer,
     TakeSerializer,
+    TimesSerializer,
 )
-from apps.journal.models import KEY_LENGTH, Made, Taking
+from apps.journal.models import KEY_LENGTH, Made, Recording, Taking
 from apps.users.models import User
 
 MAX_BODY = 9 * 1024 * 1024  # a little less than what gets here at all (deploy/Caddyfile)
@@ -159,6 +162,16 @@ class RecordingView(APIView):
 
 
 @extend_schema(tags=["journal"])
+class TimesView(APIView):
+    @extend_schema(
+        summary="How long I was at each piece of my recordings", responses=TimesSerializer
+    )
+    def get(self, request: Request) -> Response:
+        pieces = Recording.objects.filter(owner=_me(request), seconds__gt=0)
+        return Response(TimesSerializer({"pieces": pieces.values("key", "seconds")}).data)
+
+
+@extend_schema(tags=["journal"])
 class RecordingPieceView(APIView):
     @extend_schema(
         summary="Keep a piece of how a page was made",
@@ -215,20 +228,36 @@ class PicturesKeptView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+class MadePagination(CursorPagination):
+    ordering = ("-shown_at", "-id")  # type: ignore[assignment]
+    page_size = 30
+
+
 @extend_schema(tags=["journal"])
 class MadeView(APIView):
     @extend_schema(
         summary="What someone made themselves and shows on their profile",
-        parameters=[OpenApiParameter("handle", str, description="Whose; mine without it.")],
+        parameters=[
+            OpenApiParameter("handle", str, description="Whose; mine without it."),
+            OpenApiParameter("kind", str, enum=Made.Kind.values, description="Only these."),
+            OpenApiParameter("cursor", str, description="`next` of the page before."),
+        ],
         responses=MadeThingsSerializer,
     )
     def get(self, request: Request) -> Response:
         owner = me = _me(request)
         if handle := request.query_params.get("handle", "").lstrip("@").lower():
             owner = get_object_or_404(User, is_active=True, profile__handle=handle)
-        things = made.looks(made.of(owner, me), request)
-        context = {"request": request}
-        return Response(MadeThingsSerializer({"things": things}, context=context).data)
+        pages = MadePagination()
+        some = pages.paginate_queryset(
+            made.of(owner, me, request.query_params.get("kind", "")), request, view=self
+        )
+        page = {
+            "things": made.looks(some or [], request),
+            "next": pages.get_next_link(),
+            "counts": made.counts(owner, me),
+        }
+        return Response(MadeThingsSerializer(page, context={"request": request}).data)
 
     @extend_schema(
         summary="Show something I made, or change who may use it",
@@ -248,6 +277,17 @@ class MadeThingView(APIView):
         one = get_object_or_404(Made, pk=pk, owner=_me(request))
         made.hide(one.owner, [one.key])
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@extend_schema(tags=["journal"])
+class ShownMadeView(APIView):
+    @extend_schema(
+        summary="All of mine that's shown, without how it looks",
+        responses=ShownMadeThingsSerializer,
+    )
+    def get(self, request: Request) -> Response:
+        me = _me(request)
+        return Response(ShownMadeThingsSerializer({"things": made.of(me, me)}).data)
 
 
 @extend_schema(tags=["journal"])

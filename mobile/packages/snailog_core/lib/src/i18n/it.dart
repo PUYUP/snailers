@@ -680,6 +680,7 @@ const italian = <String, String>{
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'Qui non è ancora stato registrato nulla. Lavora su questa pagina e poi potrai guardarlo.',
   'On how many pages?': 'Su quante pagine?',
+  'On my profile': 'Sul mio profilo',
   'Once there was a drawer full of stickers.': 'C’era una volta un cassetto pieno di sticker.',
   'Every one of them too pretty to use.': 'Tutti troppo belli per essere usati.',
   'One colour': 'Un colore',
@@ -1611,6 +1612,8 @@ const italian = <String, String>{
   '{count} days left': 'Mancano {count} giorni',
   '{count} frames': '{count} cornici',
   '{count} moments': '{count} momenti',
+  '{count} more: type a few letters to find them.':
+      'Altri {count}: scrivi qualche lettera per trovarli.',
   '{count} pages': '{count} pagine',
   '{count} pages, A5, ready to print': '{count} pagine, A5, pronte da stampare',
   '{count} people': '{count} persone',

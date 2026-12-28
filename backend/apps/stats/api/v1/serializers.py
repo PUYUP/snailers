@@ -71,7 +71,8 @@ class StatsSerializer(serializers.Serializer[Any]):
     end = serializers.DateField()
     minutes = serializers.IntegerField(
         help_text="Spent making: as written on a creation, or else measured in its live "
-        "session, where a pause counts for at most 30 minutes."
+        "session, where a pause counts for at most 30 minutes. With the pages of digital "
+        "journals, where one counts for at most a minute."
     )
     minutes_before = serializers.IntegerField(allow_null=True)
     timed = serializers.IntegerField(help_text="How many creations those minutes are from.")

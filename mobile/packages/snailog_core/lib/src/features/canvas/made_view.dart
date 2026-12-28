@@ -2,11 +2,43 @@ part of 'canvas_page.dart';
 
 final journalApiProvider = Provider<JournalClient>((ref) => ref.watch(snailogApiProvider).journal);
 
-/// What someone made themselves and shows on their profile; mine for null.
-final madeProvider = FutureProvider.autoDispose.family<List<Made>, String?>(
-  (ref, handle) async =>
-      (await ref.watch(journalApiProvider).journalMadeRetrieve(handle: handle)).things,
-);
+/// Of whom (null: me), and only this kind of thing (null: all).
+typedef MadeQuery = ({String? handle, MadeKindEnum? kind});
+
+/// What someone made themselves and shows on their profile, the newest there first.
+class MadeController extends PagedController<Made> {
+  MadeController(this.query);
+
+  final MadeQuery query;
+
+  /// How many there are of each kind.
+  Map<MadeKindEnum, int> counts = const {};
+
+  @override
+  Future<(List<Made>, String?)> fetchPage(String? cursor) async {
+    final page = await ref
+        .read(journalApiProvider)
+        .journalMadeRetrieve(
+          handle: query.handle,
+          kind: switch (query.kind) {
+            null => null,
+            final kind => JournalMadeRetrieveKind.fromJson(kind.toJson()),
+          },
+          cursor: cursor,
+        );
+    counts = {for (final one in page.counts) one.kind: one.count};
+    return (page.things, page.next);
+  }
+}
+
+final madeProvider = AsyncNotifierProvider.autoDispose
+    .family<MadeController, Paged<Made>, MadeQuery>(MadeController.new);
+
+/// All of mine that's shown, by its key.
+final shownMadeProvider = FutureProvider.autoDispose<Map<String, ShownMade>>((ref) async {
+  final shown = await ref.watch(journalApiProvider).journalMadeShownRetrieve();
+  return {for (final one in shown.things) one.key: one};
+});
 
 /// Who made what I took, by what it's called on my shelf.
 final takenProvider = FutureProvider.autoDispose<Map<String, String>>((ref) async {
@@ -27,7 +59,7 @@ final madePictureProvider = Provider<Future<Uint8List> Function(String url)>((re
   return (url) async => Uint8List.fromList((await storage.get<List<int>>(url)).data!);
 });
 
-const _madeKinds = [
+const _madeKinds = <MadeKindEnum>[
   MadeKindEnum.washi,
   MadeKindEnum.postage,
   MadeKindEnum.sticker,
@@ -47,66 +79,6 @@ String _madeOne(MadeKindEnum kind) => switch (kind) {
   MadeKindEnum.stamp => tr('Ink stamp'),
   _ => tr('Sticker'),
 };
-
-/// The pictures of what's shown, each fetched once it's painted.
-class _MadePictures extends ChangeNotifier {
-  _MadePictures(this._fetch);
-
-  final Future<Uint8List> Function(String url) _fetch;
-  final Map<String, String> _urls = {};
-  final Map<String, ui.Image> _here = {};
-  final Set<String> _asked = {};
-  bool _closed = false;
-
-  // Sharp enough for the large one in the sheet, small enough for hundreds of them.
-  static const _longest = 480;
-
-  void know(Iterable<Made> things) {
-    for (final one in things) {
-      for (final picture in one.pictures) {
-        _urls[picture.name] = picture.url;
-      }
-    }
-  }
-
-  ui.Image? call(String id) {
-    if (_here[id] case final image?) return image;
-    if (motifPicture(id) case final image?) return _here[id] = image;
-    if (_urls[id] case final url? when _asked.add(id)) unawaited(_get(id, url));
-    return null;
-  }
-
-  Future<void> _get(String id, String url) async {
-    try {
-      final bytes = await _fetch(url);
-      final codec = await ui.instantiateImageCodecWithSize(
-        await ui.ImmutableBuffer.fromUint8List(bytes),
-        getTargetSize: (width, height) {
-          final scale = _longest / math.max(width, height);
-          return scale >= 1
-              ? const ui.TargetImageSize()
-              : ui.TargetImageSize(width: math.max(1, (width * scale).round()));
-        },
-      );
-      final image = (await codec.getNextFrame()).image;
-      if (_closed) return image.dispose();
-      _here[id] = image;
-      drawnAgain++;
-      notifyListeners();
-    } on Object catch (error) {
-      debugPrint('A picture of something made didn’t come: $error');
-    }
-  }
-
-  @override
-  void dispose() {
-    _closed = true;
-    for (final image in _here.values) {
-      image.dispose();
-    }
-    super.dispose();
-  }
-}
 
 /// How something of one's own looks: a strip of the washi, the print of a stamp.
 class _MadeFace extends StatelessWidget {
@@ -183,6 +155,7 @@ class _MadeTile extends StatelessWidget {
     required this.onTap,
     this.mark,
     this.dim = false,
+    super.key,
   });
 
   final Widget face;
@@ -230,36 +203,77 @@ class _MadeTile extends StatelessWidget {
   }
 }
 
-/// Kind by kind, each on its own shelf.
-List<Widget> _madeSlivers<T>(
-  BuildContext context,
-  Iterable<T> all, {
-  required MadeKindEnum Function(T one) kindOf,
-  required Widget Function(T one) tile,
+/// To see one kind only: those that are there, with how many.
+class _MadeKinds extends StatelessWidget {
+  const _MadeKinds({
+    required this.counts,
+    required this.kind,
+    required this.onKind,
+    this.shown,
+    this.onlyShown = false,
+    this.onShown,
+  });
+
+  final Map<MadeKindEnum, int> counts;
+  final MadeKindEnum? kind;
+  final ValueChanged<MadeKindEnum?> onKind;
+
+  /// How many are on the profile, as a choice of its own.
+  final int? shown;
+  final bool onlyShown;
+  final VoidCallback? onShown;
+
+  @override
+  Widget build(BuildContext context) {
+    final kinds = [..._madeKinds.where((one) => (counts[one] ?? 0) > 0 || one == kind)];
+    final before = shown == null ? 1 : 2;
+    return FilterTabs(
+      labels: [
+        tr('All'),
+        if (shown != null) tr('On my profile'),
+        for (final one in kinds) _madeLabel(one),
+      ],
+      counts: [
+        counts.values.fold<int>(0, (sum, one) => sum + one),
+        ?shown,
+        for (final one in kinds) counts[one] ?? 0,
+      ],
+      selected: onlyShown
+          ? 1
+          : kind == null
+          ? 0
+          : before + kinds.indexOf(kind!),
+      onSelected: (index) => index == 0
+          ? onKind(null)
+          : index < before
+          ? onShown!()
+          : onKind(kinds[index - before]),
+    );
+  }
+}
+
+/// Washi by itself lies in long strips; among other things each has a square.
+Widget _madeGrid(
+  BuildContext context, {
+  required MadeKindEnum? kind,
+  required int count,
+  required Widget Function(int index) tile,
 }) {
   final beside = math.max(20.0, (MediaQuery.sizeOf(context).width - readableRow) / 2 + 20);
-  return [
-    for (final kind in _madeKinds)
-      if ([...all.where((one) => kindOf(one) == kind)] case final some when some.isNotEmpty) ...[
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(beside + 4, 18, beside, 10),
-          sliver: SliverToBoxAdapter(child: Text(_madeLabel(kind), style: _heading(context))),
-        ),
-        SliverPadding(
-          padding: EdgeInsets.symmetric(horizontal: beside),
-          sliver: SliverGrid.builder(
-            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: kind == MadeKindEnum.washi ? 240 : 124,
-              mainAxisExtent: kind == MadeKindEnum.washi ? 76 : 112,
-              mainAxisSpacing: 10,
-              crossAxisSpacing: 10,
-            ),
-            itemCount: some.length,
-            itemBuilder: (_, index) => tile(some[index]),
-          ),
-        ),
-      ],
-  ];
+  final long = kind == MadeKindEnum.washi;
+  return SliverPadding(
+    padding: EdgeInsets.fromLTRB(beside, 6, beside, 0),
+    sliver: SliverGrid.builder(
+      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: long ? 240 : 124,
+        mainAxisExtent: long ? 76 : 112,
+        mainAxisSpacing: 10,
+        crossAxisSpacing: 10,
+      ),
+      itemCount: count,
+      itemBuilder: (_, index) => tile(index),
+    ),
+  );
 }
 
 /// The stickers, stamps and washi someone made, under the head of their page.
@@ -275,15 +289,40 @@ class MadeView extends ConsumerStatefulWidget {
 }
 
 class _MadeViewState extends ConsumerState<MadeView> {
-  late final _pictures = _MadePictures(ref.read(madePictureProvider));
+  final Map<String, String> _urls = {};
+  late final _pictures = SmallPictures(
+    (id) async {
+      if (id.contains('/')) return _fromTheApp(id);
+      final url = _urls[id];
+      return url == null ? null : ref.read(madePictureProvider)(url);
+    },
+    longest: 360,
+    most: 120,
+  );
 
-  String? get _whose => widget.mine ? null : widget.handle;
+  static Future<Uint8List?> _fromTheApp(String id) async {
+    final picture = motifPicture(id);
+    final png = await picture?.toByteData(format: ui.ImageByteFormat.png);
+    picture?.dispose();
+    return png?.buffer.asUint8List();
+  }
+
+  MadeKindEnum? _kind;
+
+  /// As last told: they stay while another kind is on its way.
+  Map<MadeKindEnum, int> _counts = const {};
+
+  MadeQuery get _query => (handle: widget.mine ? null : widget.handle, kind: _kind);
 
   @override
   void dispose() {
     _pictures.dispose();
     super.dispose();
   }
+
+  void _more() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted) unawaited(ref.read(madeProvider(_query).notifier).loadMore());
+  });
 
   Widget _face(Made one) => _MadeFace(one.kind, one.key, pictures: _pictures.call, news: _pictures);
 
@@ -293,7 +332,12 @@ class _MadeViewState extends ConsumerState<MadeView> {
     useSafeArea: true,
     showDragHandle: true,
     builder: (_) => widget.mine
-        ? _ShowSheet(one.kind, one.key, face: _face(one), made: one)
+        ? _ShowSheet(
+            one.kind,
+            one.key,
+            face: _face(one),
+            shown: ShownMade(id: one.id, key: one.key, usable: one.usable, times: one.times ?? 0),
+          )
         : _TakeSheet(one, handle: widget.handle, face: _face(one)),
   );
 
@@ -304,17 +348,20 @@ class _MadeViewState extends ConsumerState<MadeView> {
 
   @override
   Widget build(BuildContext context) {
-    final things = ref.watch(madeProvider(_whose));
-    if (things.value case final things?) {
-      _pictures.know(things);
+    final page = ref.watch(madeProvider(_query));
+    final things = page.value?.items;
+    if (things != null) {
+      _counts = ref.read(madeProvider(_query).notifier).counts;
       for (final one in things) {
+        for (final picture in one.pictures) {
+          _urls[picture.name] = picture.url;
+        }
         if (one.kind != MadeKindEnum.washi) continue;
         othersWashi[one.key] = OwnWashi.fromJson({...one.look, 'id': one.key});
       }
     }
-    final theme = Theme.of(context);
     return RefreshIndicator(
-      onRefresh: () => ref.refresh(madeProvider(_whose).future),
+      onRefresh: () => ref.refresh(madeProvider(_query).future),
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
@@ -334,7 +381,7 @@ class _MadeViewState extends ConsumerState<MadeView> {
                           tr(
                             'Only what you choose is seen here. You decide for each one whether others may use it.',
                           ),
-                          style: theme.textTheme.bodyLarge,
+                          style: Theme.of(context).textTheme.bodyLarge,
                         ),
                         FilledButton.icon(
                           onPressed: _choose,
@@ -345,17 +392,40 @@ class _MadeViewState extends ConsumerState<MadeView> {
                     ),
                   ),
                 ),
+              if (_counts.length > 1 || _kind != null)
+                ReadableWidth(
+                  max: readableRow,
+                  child: _MadeKinds(
+                    counts: _counts,
+                    kind: _kind,
+                    onKind: (kind) => setState(() => _kind = kind),
+                  ),
+                )
+              else
+                const SizedBox(height: 10),
             ],
           ),
-          if (things.value case final things?)
-            if (things.isEmpty && !widget.mine)
-              SliverToBoxAdapter(child: QuietMessage(title: tr('Nothing shared yet')))
-            else
-              ..._madeSlivers(
-                context,
-                things,
-                kindOf: (one) => one.kind,
-                tile: (one) => _MadeTile(
+          if (things == null)
+            SliverToBoxAdapter(
+              child: AsyncSection(
+                value: page,
+                onRetry: () => ref.invalidate(madeProvider(_query)),
+                builder: (_) => const SizedBox.shrink(),
+              ),
+            )
+          else if (things.isEmpty && !widget.mine)
+            SliverToBoxAdapter(child: QuietMessage(title: tr('Nothing shared yet')))
+          else ...[
+            _madeGrid(
+              context,
+              kind: _kind,
+              count: things.length,
+              tile: (index) {
+                // The last of them is nearly in sight.
+                if (index >= things.length - 6 && page.value!.hasMore) _more();
+                final one = things[index];
+                return _MadeTile(
+                  key: ValueKey(one.id),
                   face: _face(one),
                   label: _madeOne(one.kind),
                   mark: !one.usable
@@ -364,16 +434,22 @@ class _MadeViewState extends ConsumerState<MadeView> {
                       ? Icons.group_outlined
                       : Icons.add_rounded,
                   onTap: () => _open(one),
-                ),
-              )
-          else
-            SliverToBoxAdapter(
-              child: AsyncSection(
-                value: things,
-                onRetry: () => ref.invalidate(madeProvider(_whose)),
-                builder: (_) => const SizedBox.shrink(),
-              ),
+                );
+              },
             ),
+            if (page.value!.hasMore)
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.all(28),
+                  child: Center(
+                    child: SizedBox.square(
+                      dimension: 20,
+                      child: CircularProgressIndicator(strokeWidth: 1.6),
+                    ),
+                  ),
+                ),
+              ),
+          ],
           const SliverToBoxAdapter(child: SizedBox(height: 40)),
         ],
       ),
@@ -509,14 +585,14 @@ class _TakeSheetState extends ConsumerState<_TakeSheet> {
 
 /// Something of my own: for nobody, to look at, or for others to use as well.
 class _ShowSheet extends ConsumerStatefulWidget {
-  const _ShowSheet(this.kind, this.id, {required this.face, this.made});
+  const _ShowSheet(this.kind, this.id, {required this.face, this.shown});
 
   final MadeKindEnum kind;
   final String id;
   final Widget face;
 
   /// As it's shown now; null when it isn't.
-  final Made? made;
+  final ShownMade? shown;
 
   @override
   ConsumerState<_ShowSheet> createState() => _ShowSheetState();
@@ -527,13 +603,13 @@ class _ShowSheetState extends ConsumerState<_ShowSheet> {
 
   /// [usable] null: not shown.
   Future<void> _set(bool? usable) async {
-    final made = widget.made;
+    final shown = widget.shown;
     if (_busy) return;
-    if (usable == made?.usable) return Navigator.pop(context);
+    if (usable == shown?.usable) return Navigator.pop(context);
     setState(() => _busy = true);
     final ok = await runAction(context, () async {
       final api = ref.read(journalApiProvider);
-      if (usable == null) return api.journalMadeDestroy(id: made!.id);
+      if (usable == null) return api.journalMadeDestroy(id: shown!.id);
       // Made a moment ago: it has to be there first.
       await ref.read(journalSyncProvider.notifier).now();
       await api.journalMadeUpdate(
@@ -544,16 +620,17 @@ class _ShowSheetState extends ConsumerState<_ShowSheet> {
     if (!ok) return setState(() => _busy = false);
     ref
       ..invalidate(madeProvider)
+      ..invalidate(shownMadeProvider)
       ..invalidate(authorProvider);
     Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
-    final made = widget.made;
+    final shown = widget.shown;
     final theme = Theme.of(context);
     Widget choice(IconData icon, String title, String text, {required bool? usable}) {
-      final on = usable == made?.usable;
+      final on = usable == shown?.usable;
       return Semantics(
         selected: on,
         child: ListTile(
@@ -577,7 +654,7 @@ class _ShowSheetState extends ConsumerState<_ShowSheet> {
         spacing: 6,
         children: [
           _MadeLarge(widget.kind, widget.face),
-          if (made?.times case final times?)
+          if (shown?.times case final times?)
             Padding(
               padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
               child: Text(switch (times) {
@@ -620,63 +697,103 @@ class ShowMadePage extends ConsumerStatefulWidget {
 }
 
 class _ShowMadePageState extends ConsumerState<ShowMadePage> with _Makers, _OnShelf {
+  MadeKindEnum? _kind;
+  bool _onlyShown = false;
+
+  void _see(MadeKindEnum? kind, {bool onlyShown = false}) => setState(() {
+    _kind = kind;
+    _onlyShown = onlyShown;
+  });
+
   @override
   Widget build(BuildContext context) {
-    final things = ref.watch(madeProvider(null));
+    final known = ref.watch(shownMadeProvider);
     return Scaffold(
       appBar: AppBar(title: Text(tr('Choose what to show'))),
       body: _whenOpen((editor) {
-        final shown = {for (final one in things.value ?? const <Made>[]) one.key: one};
+        final shown = known.value;
+        if (shown == null) {
+          return AsyncSection(
+            value: known,
+            onRetry: () => ref.invalidate(shownMadeProvider),
+            builder: (_) => const SizedBox.shrink(),
+          );
+        }
         final shelf = editor.shelf;
         final all = [
           for (final one in shelf.washi) (MadeKindEnum.washi, one.id),
           for (final one in shelf.stickers.reversed)
-            (one.isPostage ? MadeKindEnum.postage : MadeKindEnum.sticker, one.id),
+            if (one.isPostage) (MadeKindEnum.postage, one.id),
+          for (final one in shelf.stickers.reversed)
+            if (!one.isPostage) (MadeKindEnum.sticker, one.id),
           for (final id in shelf.stamps) (MadeKindEnum.stamp, id),
         ].where((one) => !isTaken(one.$2)).toList();
-        if (things.value == null) {
-          return AsyncSection(
-            value: things,
-            onRetry: () => ref.invalidate(madeProvider(null)),
-            builder: (_) => const SizedBox.shrink(),
-          );
-        }
         if (all.isEmpty) {
           return QuietMessage(
             title: tr('Nothing made yet'),
             body: tr('Make a sticker, a stamp or washi in your digital journal, and show it here.'),
           );
         }
-        Widget face((MadeKindEnum, String) one) =>
-            _MadeFace(one.$1, one.$2, pictures: editor.picture, news: editor);
-        return CustomScrollView(
-          slivers: [
-            ..._madeSlivers(
-              context,
-              all,
-              kindOf: (one) => one.$1,
-              tile: (one) => _MadeTile(
-                face: face(one),
-                label: _madeOne(one.$1),
-                dim: !shown.containsKey(one.$2),
-                mark: switch (shown[one.$2]?.usable) {
-                  null => null,
-                  true => Icons.group_outlined,
-                  false => Icons.visibility_outlined,
-                },
-                onTap: () => showModalBottomSheet<void>(
-                  context: context,
-                  isScrollControlled: true,
-                  useSafeArea: true,
-                  showDragHandle: true,
-                  builder: (_) => _ShowSheet(one.$1, one.$2, face: face(one), made: shown[one.$2]),
-                ),
-              ),
+        final counts = <MadeKindEnum, int>{};
+        for (final (kind, _) in all) {
+          counts[kind] = (counts[kind] ?? 0) + 1;
+        }
+        final seen = [
+          for (final one in all)
+            if (_onlyShown ? shown.containsKey(one.$2) : _kind == null || one.$1 == _kind) one,
+        ];
+        return Column(
+          children: [
+            _MadeKinds(
+              counts: counts,
+              kind: _kind,
+              onKind: _see,
+              shown: all.where((one) => shown.containsKey(one.$2)).length,
+              onlyShown: _onlyShown,
+              onShown: () => _see(null, onlyShown: true),
             ),
-            const SliverToBoxAdapter(child: SizedBox(height: 40)),
+            Expanded(
+              child: seen.isEmpty
+                  ? QuietMessage(title: tr('Nothing shared yet'))
+                  : CustomScrollView(
+                      // Another kind starts at its top.
+                      key: ValueKey((_kind, _onlyShown)),
+                      slivers: [
+                        _madeGrid(
+                          context,
+                          kind: _kind,
+                          count: seen.length,
+                          tile: (index) => _tile(editor, seen[index], shown[seen[index].$2]),
+                        ),
+                        const SliverToBoxAdapter(child: SizedBox(height: 40)),
+                      ],
+                    ),
+            ),
           ],
         );
       }),
+    );
+  }
+
+  Widget _tile(CanvasEditor editor, (MadeKindEnum, String) one, ShownMade? shown) {
+    Widget face(Pictures pictures) => _MadeFace(one.$1, one.$2, pictures: pictures, news: editor);
+    return _MadeTile(
+      key: ValueKey(one.$2),
+      face: face(editor.small),
+      label: _madeOne(one.$1),
+      dim: shown == null,
+      mark: switch (shown?.usable) {
+        null => null,
+        true => Icons.group_outlined,
+        false => Icons.visibility_outlined,
+      },
+      onTap: () => showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        showDragHandle: true,
+        builder: (_) => _ShowSheet(one.$1, one.$2, face: face(editor.picture), shown: shown),
+      ),
     );
   }
 }

@@ -17,7 +17,7 @@ from apps.journal.codec import KINDS
 from apps.journal.models import Made, Picture, Stamp, Sticker, Taking, Washi
 from apps.users.models import User
 
-MOST = 300  # shown at a time
+MOST = 1000  # shown at a time
 TAKEN = "_took"  # how the app ends the names of what it took from someone
 POSTAGE = "post_"  # ... and begins those of postage stamps
 
@@ -55,8 +55,15 @@ def seen_by(viewer: User) -> QuerySet[Made]:
     )
 
 
-def of(owner: User, viewer: User) -> QuerySet[Made]:
-    return seen_by(viewer).filter(owner=owner).order_by("-shown_at", "-pk")[:MOST]
+def of(owner: User, viewer: User, kind: str = "") -> QuerySet[Made]:
+    things = seen_by(viewer).filter(owner=owner)
+    return things.filter(kind=kind) if kind else things
+
+
+def counts(owner: User, viewer: User) -> list[dict[str, Any]]:
+    """How many of each kind, of those there are."""
+    kinds = open_to(viewer).filter(owner=owner).values("kind").order_by()
+    return [{"kind": one["kind"], "count": one["n"]} for one in kinds.annotate(n=Count("pk"))]
 
 
 def _pictures_in(kind: str, row: Any) -> list[str]:

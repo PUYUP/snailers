@@ -680,6 +680,7 @@ const german = <String, String>{
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'Hier wurde noch nichts aufgenommen. Gestalte die Seite weiter, danach kannst du es ansehen.',
   'On how many pages?': 'Auf wie vielen Seiten?',
+  'On my profile': 'In meinem Profil',
   'Once there was a drawer full of stickers.': 'Es war einmal eine Schublade voller Sticker.',
   'Every one of them too pretty to use.': 'Jeder zu schön, um ihn zu benutzen.',
   'One colour': 'Eine Farbe',
@@ -1611,6 +1612,8 @@ const german = <String, String>{
   '{count} days left': 'Noch {count} Tage',
   '{count} frames': '{count} Rahmen',
   '{count} moments': '{count} Momente',
+  '{count} more: type a few letters to find them.':
+      '{count} weitere: Tippe ein paar Buchstaben, um sie zu finden.',
   '{count} pages': '{count} Seiten',
   '{count} pages, A5, ready to print': '{count} Seiten, A5, druckfertig',
   '{count} people': '{count} Personen',

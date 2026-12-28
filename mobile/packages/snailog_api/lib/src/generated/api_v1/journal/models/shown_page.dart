@@ -7,6 +7,9 @@ class ShownPage {
     /// There's a recording of how it was made (`shown/{id}/recordings/{at}/`).
     required this.recorded,
 
+    /// Spent on it, without the pauses; 0 when that isn't known or shown.
+    required this.minutes,
+
     /// Its stages in one picture, 6 across and 4 down; null if they aren't shown.
     required this.making,
 
@@ -30,6 +33,7 @@ class ShownPage {
     }
     return ShownPage(
       recorded: json["recorded"] as bool,
+      minutes: json["minutes"] as int,
       making: json["making"] as String?,
       layout: (json["layout"] as Map<String, Object?>).map((key, item) => MapEntry(key, item)),
       used: (json["used"] as List<Object?>)
@@ -46,6 +50,9 @@ class ShownPage {
   /// There's a recording of how it was made (`shown/{id}/recordings/{at}/`).
   final bool recorded;
 
+  /// Spent on it, without the pauses; 0 when that isn't known or shown.
+  final int minutes;
+
   /// Its stages in one picture, 6 across and 4 down; null if they aren't shown.
   final String? making;
 
@@ -58,7 +65,7 @@ class ShownPage {
   /// How those look, in one picture: squares, 8 across, in the order of `used`.
   final String? swatches;
 
-  static const _knownKeys = <String>{"recorded", "making", "layout", "used", "swatches"};
+  static const _knownKeys = <String>{"recorded", "minutes", "making", "layout", "used", "swatches"};
 
   final Map<String, Object?> additionalProperties;
 
@@ -66,6 +73,7 @@ class ShownPage {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "recorded": this.recorded,
+    "minutes": this.minutes,
     "making": this.making,
     "layout": this.layout.map((key, item) => MapEntry(key, item)),
     "used": this.used.map((item) => item.toJson()).toList(),

@@ -298,6 +298,9 @@ class Recording(models.Model):
     began = models.BigIntegerField()  # milliseconds since 1970, by the clock of the phone
     data = models.BinaryField()  # JSON, gzipped
     size = models.PositiveIntegerField()  # of `data`, in bytes
+    seconds = models.PositiveIntegerField(
+        default=0, help_text="Spent on the page, without the pauses (`recordings.seconds_in`)."
+    )
     # The pictures that are to be seen in it, also those that were taken away again.
     pictures = ArrayField(models.CharField(max_length=KEY_LENGTH), default=list, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

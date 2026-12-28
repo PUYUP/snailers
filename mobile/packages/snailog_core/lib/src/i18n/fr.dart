@@ -678,6 +678,7 @@ const french = <String, String>{
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'Rien n’a encore été enregistré ici. Travaillez sur cette page, puis regardez.',
   'On how many pages?': 'Sur combien de pages ?',
+  'On my profile': 'Sur mon profil',
   'Once there was a drawer full of stickers.': 'Il était une fois un tiroir plein de stickers.',
   'Every one of them too pretty to use.': 'Tous trop jolis pour être utilisés.',
   'One colour': 'Une couleur',
@@ -1610,6 +1611,8 @@ const french = <String, String>{
   '{count} days left': 'Encore {count} jours',
   '{count} frames': '{count} cadres',
   '{count} moments': '{count} moments',
+  '{count} more: type a few letters to find them.':
+      '{count} de plus : tapez quelques lettres pour les trouver.',
   '{count} pages': '{count} pages',
   '{count} pages, A5, ready to print': '{count} pages, A5, prêtes à imprimer',
   '{count} people': '{count} personnes',

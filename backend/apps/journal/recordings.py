@@ -23,6 +23,31 @@ MAX_PIECE = 3 * 1024 * 1024  # gzipped
 MAX_OPENED = 24 * 1024 * 1024
 MAX_PAGE = 24 * 1024 * 1024  # all pieces of a page together, gzipped
 AT_ONCE = 6 * 1024 * 1024  # in one answer
+LONGEST_PAUSE = 60_000  # milliseconds without a change, until the clock stands still
+
+
+def seconds_in(events: Sequence[Any]) -> int:
+    """How long someone was at it: from the first change to the last one, where a pause counts
+    for a minute at most, but not what the hand was drawing meanwhile. The app counts the same
+    way (`secondsIn` in recording.dart)."""
+    spent, last = 0, None
+    for event in events:
+        # What was there before it was recorded is no change.
+        if not isinstance(event, dict) or event.get("all") is True:
+            continue
+        at, hand = _number(event.get("t")), _number(event.get("w"))
+        if last is None:
+            spent += min(hand, at)
+        else:
+            gap = max(0, at - last)
+            hand = min(hand, gap)
+            spent += hand + min(gap - hand, LONGEST_PAUSE)
+        last = at
+    return min(spent, 7 * 24 * 3_600_000) // 1000
+
+
+def _number(value: Any) -> int:
+    return max(0, int(value)) if isinstance(value, int) else 0
 
 
 def keep(
@@ -30,7 +55,7 @@ def keep(
 ) -> None:
     """One more piece. What's here already stays as it is, and of a page that was torn out
     nothing is kept."""
-    _check(data)
+    events = _check(data)
     with writing(owner):  # one after the other, and after the page itself
         if Recording.objects.filter(owner=owner, key=key).exists():
             return
@@ -46,22 +71,25 @@ def keep(
             began=began,
             data=data,
             size=len(data),
+            seconds=seconds_in(events),
             pictures=list(names),
         )
 
 
-def _check(data: bytes) -> None:
-    """Whether another phone can read it, without filling up its memory."""
+def _check(data: bytes) -> list[Any]:
+    """What happens in it, if another phone can read it, without filling up its memory."""
     wrong = ValidationError({"data": ["Not a recording."]})
     if len(data) > MAX_PIECE:
         raise ValidationError({"data": ["Too large."]})
     opener = zlib.decompressobj(wbits=31)
     try:
         opened = opener.decompress(data, MAX_OPENED)
-        if not opener.eof or not isinstance(json.loads(opened).get("events"), list):
-            raise wrong
+        events = json.loads(opened).get("events") if opener.eof else None
     except (zlib.error, ValueError, AttributeError, RecursionError) as error:
         raise wrong from error
+    if not isinstance(events, list):
+        raise wrong
+    return events
 
 
 def of_page(

@@ -108,6 +108,9 @@ class ShownPageSerializer(serializers.Serializer[Any]):
     recorded = serializers.BooleanField(
         help_text="There's a recording of how it was made (`shown/{id}/recordings/{at}/`)."
     )
+    minutes = serializers.IntegerField(
+        help_text="Spent on it, without the pauses; 0 when that isn't known or shown."
+    )
     making = serializers.URLField(
         allow_null=True,
         help_text="Its stages in one picture, 6 across and 4 down; null if they aren't shown.",
@@ -183,6 +186,15 @@ class RecordingSerializer(serializers.Serializer[Any]):
     more = serializers.BooleanField(help_text="There are more after the last one of these.")
 
 
+class PieceTimeSerializer(serializers.Serializer[Any]):
+    key = serializers.CharField()
+    seconds = serializers.IntegerField(help_text="Spent on the page, without the pauses.")
+
+
+class TimesSerializer(serializers.Serializer[Any]):
+    pieces = PieceTimeSerializer(many=True)
+
+
 class RecordingWriteSerializer(serializers.Serializer[Any]):
     began = serializers.IntegerField(
         min_value=0, max_value=1 << 52, help_text="In milliseconds since 1970."
@@ -218,8 +230,26 @@ class MadeSerializer(serializers.Serializer[Any]):
         return made.times if made.owner_id == self.context["request"].user.pk else None
 
 
+class MadeCountSerializer(serializers.Serializer[Any]):
+    kind = serializers.ChoiceField(Made.Kind.choices)
+    count = serializers.IntegerField()
+
+
 class MadeThingsSerializer(serializers.Serializer[Any]):
-    things = MadeSerializer(many=True, help_text="The newest there first.")
+    things = MadeSerializer(many=True, help_text="A page of them, the newest there first.")
+    next = serializers.CharField(allow_null=True, help_text="Where the next page begins.")
+    counts = MadeCountSerializer(many=True, help_text="Of all there are, by kind.")
+
+
+class ShownMadeSerializer(serializers.Serializer[Any]):
+    id = serializers.UUIDField()
+    key = serializers.CharField()
+    usable = serializers.BooleanField()
+    times = serializers.IntegerField(help_text="How many took it.")
+
+
+class ShownMadeThingsSerializer(serializers.Serializer[Any]):
+    things = ShownMadeSerializer(many=True)
 
 
 class ShowMadeSerializer(serializers.Serializer[Any]):

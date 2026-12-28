@@ -21,6 +21,9 @@ class PretendServer implements HttpClientAdapter {
   final List<Json> pageWrites = [];
   final Map<String, Map<String, Json>> recordings = {};
 
+  /// The seconds in pieces of recordings.
+  final Map<String, int> times = {};
+
   late final Dio dio = Dio(BaseOptions(baseUrl: 'http://pretend'))..httpClientAdapter = this;
   late final JournalClient client = JournalClient(dio);
 
@@ -113,6 +116,14 @@ class PretendServer implements HttpClientAdapter {
       (recordings[page] ??= {}).putIfAbsent(key, () => body);
       return (204, null);
     }(),
+    ('GET', ['times', _]) => (
+      200,
+      {
+        'pieces': [
+          for (final MapEntry(:key, :value) in times.entries) {'key': key, 'seconds': value},
+        ],
+      },
+    ),
     ('GET', ['recordings', final page, _]) => (
       200,
       {

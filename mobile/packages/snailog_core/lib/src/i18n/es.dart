@@ -673,6 +673,7 @@ const spanish = <String, String>{
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'Aquí aún no se ha grabado nada. Trabaja en esta página y luego podrás verlo.',
   'On how many pages?': '¿En cuántas páginas?',
+  'On my profile': 'En mi perfil',
   'Once there was a drawer full of stickers.': 'Había una vez un cajón lleno de stickers.',
   'Every one of them too pretty to use.': 'Todos demasiado bonitos para usarlos.',
   'One colour': 'Un color',
@@ -1606,6 +1607,8 @@ const spanish = <String, String>{
   '{count} days left': 'Quedan {count} días',
   '{count} frames': '{count} marcos',
   '{count} moments': '{count} momentos',
+  '{count} more: type a few letters to find them.':
+      '{count} más: escribe unas letras para encontrarlos.',
   '{count} pages': '{count} páginas',
   '{count} pages, A5, ready to print': '{count} páginas, A5, listas para imprimir',
   '{count} people': '{count} personas',

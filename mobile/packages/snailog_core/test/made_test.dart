@@ -11,6 +11,7 @@ import 'package:snailog_api/api_v1.dart';
 import 'package:snailog_core/src/features/canvas/canvas_page.dart';
 import 'package:snailog_core/src/features/canvas/rolls.dart';
 import 'package:snailog_core/src/features/canvas/shelf.dart';
+import 'package:snailog_core/src/features/canvas/small_pictures.dart';
 import 'package:snailog_core/src/features/feed/application/feed_providers.dart';
 import 'package:snailog_core/src/features/feed/presentation/author_page.dart';
 import 'package:snailog_core/src/features/home/home_order.dart' show hasDigitalProvider;
@@ -122,8 +123,38 @@ void main() {
       const MethodChannel('plugins.flutter.io/path_provider'),
       (_) async => folder.path,
     );
-    when(() => api.journalMadeRetrieve(handle: any(named: 'handle')))
-        .thenAnswer((_) async => MadeThings.fromJson({'things': things}));
+    when(
+      () => api.journalMadeRetrieve(
+        handle: any(named: 'handle'),
+        kind: any(named: 'kind'),
+        cursor: any(named: 'cursor'),
+      ),
+    ).thenAnswer((call) async {
+      final kind = (call.namedArguments[#kind] as JournalMadeRetrieveKind?)?.toJson();
+      final from = int.parse(call.namedArguments[#cursor] as String? ?? '0');
+      final all = [...things.where((one) => kind == null || one['kind'] == kind)];
+      return MadeThings.fromJson({
+        'things': [...all.skip(from).take(30)],
+        'next': all.length > from + 30 ? 'https://api.test/made/?cursor=${from + 30}' : null,
+        'counts': [
+          for (final one in {for (final thing in things) thing['kind']})
+            {'kind': one, 'count': things.where((thing) => thing['kind'] == one).length},
+        ],
+      });
+    });
+    when(() => api.journalMadeShownRetrieve()).thenAnswer(
+      (_) async => ShownMadeThings.fromJson({
+        'things': [
+          for (final one in things)
+            {
+              'id': one['id'],
+              'key': one['key'],
+              'usable': one['usable'],
+              'times': one['times'] ?? 0,
+            },
+        ],
+      }),
+    );
     final feed = fakeFeed();
     when(() => feed.feedAuthorsRetrieve(handle: any(named: 'handle'))).thenAnswer(
       (call) async => AuthorProfile.fromJson({
@@ -262,5 +293,104 @@ void main() {
             as ShowMadeRequest;
     expect((sent.kind, sent.usable), (MadeKindEnum.postage, true));
     expect(sent.key, startsWith('post_'));
+  });
+
+  testWidgets('with hundreds of them they come a page at a time, kind by kind', (tester) async {
+    things = [
+      for (var i = 0; i < 200; i++) _made('sticker', 'cat$i'),
+      for (var i = 0; i < 40; i++) _made('washi', 'own_$i', look: _look, pictures: ['cat']),
+    ];
+    await open(tester, mine: false);
+    int asked() => verify(
+      () => api.journalMadeRetrieve(
+        handle: any(named: 'handle'),
+        kind: any(named: 'kind'),
+        cursor: any(named: 'cursor'),
+      ),
+    ).callCount;
+    expect(asked(), 1);
+    expect(find.textContaining('240'), findsWidgets);
+    await save(tester, 'm6');
+    for (var i = 0; i < 6; i++) {
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
+      await settle(tester);
+    }
+    expect(asked(), greaterThan(1));
+    for (var i = 0; i < 8; i++) {
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, 1500));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await settle(tester);
+    await tester.tap(find.textContaining('Washi').first);
+    await settle(tester);
+    expect(find.bySemanticsLabel('Sticker'), findsNothing);
+    expect(find.bySemanticsLabel('Washi'), findsWidgets);
+    await save(tester, 'm7');
+  });
+
+  testWidgets('hundreds of my own to choose from', (tester) async {
+    await tester.runAsync(() async => png = await draw());
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (_) async => folder.path,
+    );
+    await tester.runAsync(() async {
+      final shelf = await Shelf.open();
+      for (var i = 0; i < 150; i++) {
+        await shelf.addSticker(png, 1);
+      }
+      for (var i = 0; i < 30; i++) {
+        await shelf.addStamp(png);
+      }
+    });
+    await open(tester, mine: true);
+    await tester.tap(find.textContaining('Made by me'));
+    await settle(tester);
+    await tester.tap(find.text('Choose what to show'));
+    await settle(tester);
+    await settle(tester);
+    // Only what's in sight is there.
+    expect(find.bySemanticsLabel('Sticker').evaluate().length, lessThan(60));
+    await save(tester, 'm8');
+    await tester.ensureVisible(find.textContaining('Stamps').first);
+    await settle(tester);
+    await tester.tap(find.textContaining('Stamps').first);
+    await settle(tester);
+    expect(find.bySemanticsLabel('Ink stamp'), findsWidgets);
+    expect(find.bySemanticsLabel('Sticker'), findsNothing);
+    await tester.ensureVisible(find.textContaining('On my profile'));
+    await settle(tester);
+    await tester.tap(find.textContaining('On my profile'));
+    await settle(tester);
+    expect(find.text('Nothing shared yet'), findsOneWidget);
+  });
+
+  test('small pictures: only the last ones looked at stay', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final bytes = await draw();
+    var read = 0;
+    final small = SmallPictures(
+      (id) async {
+        read++;
+        return bytes;
+      },
+      longest: 40,
+      most: 10,
+    );
+    Future<void> look(String id) async {
+      small(id);
+      for (var i = 0; i < 200 && small(id) == null; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+    }
+
+    for (var i = 0; i < 30; i++) {
+      await look('$i');
+    }
+    expect((small.count, read), (10, 30));
+    expect(small('29')!.width, 40);
+    await look('0');
+    expect((small.count, read), (10, 31));
+    small.dispose();
   });
 }

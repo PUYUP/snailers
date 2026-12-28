@@ -72,8 +72,7 @@ class _StickerPick extends StatelessWidget {
         padding: const EdgeInsets.all(5),
         child: ListenableBuilder(
           listenable: editor,
-          builder: (_, _) =>
-              RawImage(image: editor.picture(id), filterQuality: FilterQuality.medium),
+          builder: (_, _) => RawImage(image: editor.small(id), filterQuality: FilterQuality.medium),
         ),
       ),
     ),
@@ -82,6 +81,80 @@ class _StickerPick extends StatelessWidget {
 
 double _ratioOf(CanvasEditor editor, String sticker) =>
     editor.shelf.stickers.where((one) => one.id == sticker).firstOrNull?.ratio ?? 1;
+
+/// Of [all] the ones with [typed] in them, those that begin with it first; [always] stay.
+List<String> _tagsLike(String typed, List<String> all, {Set<String> always = const {}}) {
+  final word = Shelf.cleanTag(typed);
+  if (word.isEmpty) return all;
+  return [
+    ...all.where(always.contains),
+    ...all.where((tag) => !always.contains(tag) && tag.startsWith(word)),
+    ...all.where((tag) => !always.contains(tag) && !tag.startsWith(word) && tag.contains(word)),
+  ];
+}
+
+Widget _moreTags(BuildContext context, int count) => Text(
+  tr('{count} more: type a few letters to find them.', {'count': count}),
+  style: Theme.of(context).textTheme.bodyMedium,
+);
+
+/// One hashtag out of many, found by typing.
+class _FindTag extends StatefulWidget {
+  const _FindTag(this.tags);
+
+  /// With how many things have it.
+  final Map<String, int> tags;
+
+  static Future<String?> of(BuildContext context, Map<String, int> tags) =>
+      showModalBottomSheet<String>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        showDragHandle: true,
+        builder: (_) => _FindTag(tags),
+      );
+
+  @override
+  State<_FindTag> createState() => _FindTagState();
+}
+
+class _FindTagState extends State<_FindTag> {
+  String _typed = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final found = _tagsLike(_typed, [...widget.tags.keys]);
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.6,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: TextField(
+                onChanged: (text) => setState(() => _typed = text),
+                decoration: InputDecoration(prefixText: '#', hintText: tr('Search hashtags')),
+              ),
+            ),
+            Expanded(
+              child: ListView.builder(
+                padding: const EdgeInsets.only(bottom: 24),
+                itemCount: found.length,
+                itemBuilder: (context, index) => ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                  title: Text('#${found[index]}'),
+                  trailing: Text('${widget.tags[found[index]]}'),
+                  onTap: () => Navigator.pop(context, found[index]),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 /// Everything of one kind, group by group, with a row on top to see one group only: those
 /// that come with the app, and the hashtags someone gave.
@@ -115,6 +188,8 @@ class _AllSheet extends StatefulWidget {
 }
 
 class _AllSheetState extends State<_AllSheet> {
+  static const _mostTags = 12;
+
   late String? _kind = widget.kind;
 
   @override
@@ -129,6 +204,10 @@ class _AllSheetState extends State<_AllSheet> {
       widget.onKind?.call(next);
     }
 
+    // The most used hashtags are in the row; the others are found by typing.
+    final tags = [...kinds.where((one) => one.$1.startsWith('#'))];
+    final far = {...tags.skip(_mostTags).map((one) => one.$1)};
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -140,8 +219,21 @@ class _AllSheetState extends State<_AllSheet> {
         if (kinds.length > 1 || (kinds.length == 1 && kinds.single.$1.startsWith('#')))
           _row([
             _Pill(label: tr('All'), on: kind == null, field: true, onTap: () => show(null)),
+            if (far.isNotEmpty)
+              _Pill(
+                icon: Icons.search_rounded,
+                spoken: tr('Search hashtags'),
+                field: true,
+                onTap: () async {
+                  final tag = await _FindTag.of(context, {
+                    for (final (label, all) in tags) label.substring(1): all.length,
+                  });
+                  if (tag != null && mounted) show('#$tag');
+                },
+              ),
             for (final (label, _) in kinds)
-              _Pill(label: label, on: label == kind, field: true, onTap: () => show(label)),
+              if (!far.contains(label) || label == kind)
+                _Pill(label: label, on: label == kind, field: true, onTap: () => show(label)),
           ], inset: 20),
         if (widget.tip case final tip?)
           Padding(
@@ -370,7 +462,7 @@ Future<void> _stampSheet(BuildContext context, CanvasEditor editor, String id) =
       Nib.stamp,
       editor.inks[Nib.stamp]!,
       print: _dateStamps.contains(id) ? '$id:${stampedDay(DateTime.now())}' : id,
-      pictures: editor.picture,
+      pictures: editor.small,
       age: drawnAgain,
     ),
   ),
@@ -410,7 +502,7 @@ Future<void> _rollSheet(BuildContext context, CanvasEditor editor, String id) =>
   _rollTag(id),
   face: CustomPaint(
     size: const Size(48, 48),
-    painter: _RollPainter(id, 1, pictures: editor.picture, age: drawnAgain),
+    painter: _RollPainter(id, 1, pictures: editor.small, age: drawnAgain),
   ),
 );
 
@@ -422,7 +514,7 @@ Future<void> _stickerSheet(BuildContext context, CanvasEditor editor, String id)
     id,
     face: SizedBox.square(
       dimension: 72,
-      child: RawImage(image: editor.picture(id), filterQuality: FilterQuality.medium),
+      child: RawImage(image: editor.small(id), filterQuality: FilterQuality.medium),
     ),
     onDelete: own == null
         ? null
@@ -454,7 +546,8 @@ class _TagSheetState extends State<_TagSheet> {
     final here = tags[widget.id] ?? const <String>{};
     return [
       ...here,
-      ...({for (final all in tags.values) ...all}.difference(here).toList()..sort()),
+      for (final tag in widget.editor.shelf.knownTags)
+        if (!here.contains(tag)) tag,
     ];
   }();
 
@@ -463,6 +556,9 @@ class _TagSheetState extends State<_TagSheet> {
     _typed.dispose();
     super.dispose();
   }
+
+  /// Those it has, and of the others the ones used most, or like what's being typed.
+  static const _most = 12;
 
   void _tag(String word) {
     unawaited(widget.editor.shelf.tag(widget.id, word));
@@ -474,7 +570,7 @@ class _TagSheetState extends State<_TagSheet> {
 
   void _add() {
     final word = Shelf.cleanTag(_typed.text);
-    _typed.clear();
+    setState(_typed.clear);
     final has = widget.editor.shelf.tags[widget.id] ?? const <String>{};
     if (word.isNotEmpty && !has.contains(word)) _tag(word);
   }
@@ -482,6 +578,8 @@ class _TagSheetState extends State<_TagSheet> {
   @override
   Widget build(BuildContext context) {
     final has = widget.editor.shelf.tags[widget.id] ?? const <String>{};
+    final like = _tagsLike(_typed.text, _all, always: has);
+    final seen = [...like.take(math.max(_most, has.length))];
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(20, 0, 20, 16 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(
@@ -506,12 +604,12 @@ class _TagSheetState extends State<_TagSheet> {
             ],
           ),
           if (isTaken(widget.id)) _MadeBy(widget.id.split(':').last),
-          if (_all.isNotEmpty)
+          if (seen.isNotEmpty)
             Wrap(
               spacing: 8,
               runSpacing: 4,
               children: [
-                for (final tag in _all)
+                for (final tag in seen)
                   FilterChip(
                     label: Text('#$tag'),
                     selected: has.contains(tag),
@@ -519,10 +617,12 @@ class _TagSheetState extends State<_TagSheet> {
                   ),
               ],
             ),
+          if (like.length > seen.length) _moreTags(context, like.length - seen.length),
           TextField(
             controller: _typed,
             maxLength: 24,
             textInputAction: TextInputAction.done,
+            onChanged: (_) => setState(() {}),
             onSubmitted: (_) => _add(),
             // Stays open for the next one.
             onEditingComplete: () {},

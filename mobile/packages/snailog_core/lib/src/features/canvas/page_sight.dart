@@ -235,6 +235,10 @@ class _PageSheet extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     _SightMark(post),
+                    if (shelf.secondsOn(page) case final seconds when seconds > 0) ...[
+                      const SizedBox(height: 6),
+                      _TimeTaken(seconds),
+                    ],
                     if (post.words.isNotEmpty) ...[
                       const SizedBox(height: 8),
                       Text(
@@ -468,11 +472,22 @@ class _PostSheetState extends State<_PostSheet> {
   late List<String> _tags = _post.tags;
   late final Set<String> _more = {for (final one in _post.more) one.page};
   late bool _making = widget.making;
+
+  /// Among hundreds of pages it begins at those around this one.
+  late final _pages = ScrollController(
+    initialScrollOffset: () {
+      final book = widget.shelf.books.where((one) => one.pages.contains(widget.page)).firstOrNull;
+      final number = (book?.pages.indexOf(widget.page) ?? -1) + 1;
+      final before = widget.others.where((one) => one.$1 < number).length;
+      return math.max(0, before - 2) * 72.0;
+    }(),
+  );
   late bool _unlisted = widget.unlisted;
 
   @override
   void dispose() {
     _words.dispose();
+    _pages.dispose();
     super.dispose();
   }
 
@@ -563,6 +578,7 @@ class _PostSheetState extends State<_PostSheet> {
             SizedBox(
               height: 62 * widget.size.height / widget.size.width + 6,
               child: ListView.separated(
+                controller: _pages,
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 3),
                 itemCount: widget.others.length,

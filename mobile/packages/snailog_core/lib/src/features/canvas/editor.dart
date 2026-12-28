@@ -14,6 +14,7 @@ import 'paint.dart';
 import 'recording.dart';
 import 'rolls.dart';
 import 'shelf.dart';
+import 'small_pictures.dart';
 import 'skeletons.dart';
 import 'things.dart';
 import 'thumbs.dart';
@@ -163,6 +164,10 @@ class CanvasEditor extends ChangeNotifier {
   }
 
   Recorder? _recorder;
+
+  /// How long someone was at this page, and whether that's being counted right now.
+  Duration get spent => _recorder?.spent ?? Duration.zero;
+  bool get counting => _recorder?.running ?? false;
 
   /// The page that [things] are of, and what was on it when it was last written.
   String _page = '';
@@ -316,6 +321,20 @@ class CanvasEditor extends ChangeNotifier {
     return null;
   }
 
+  /// The same in small, for lists: there can be hundreds in them.
+  ui.Image? small(String id) => _pictures[id] ?? (id.contains('/') ? picture(id) : _small(id));
+
+  late final SmallPictures _small = SmallPictures((id) async {
+    final file = shelf.stickerFile(id);
+    if (!file.existsSync()) await shelf.onMissing?.call(id);
+    return file.existsSync() ? file.readAsBytes() : null;
+  })..addListener(_smallCame);
+
+  void _smallCame() {
+    drawnAgain++;
+    notifyListeners();
+  }
+
   static const _longest = 1400;
 
   /// Photos of other pages, which would fill the memory of the phone in a while.
@@ -370,6 +389,7 @@ class CanvasEditor extends ChangeNotifier {
   void forgetPicture(String id) {
     _pictures.remove(id);
     _reading.remove(id);
+    _small.forget(id);
     drawnAgain++;
     notifyListeners();
   }
@@ -1698,6 +1718,7 @@ class CanvasEditor extends ChangeNotifier {
   void dispose() {
     _hold?.cancel();
     _recorder?.dispose();
+    _small.dispose();
     if (_saving != null) unawaited(save());
     if (_page.isNotEmpty) shelf.release(_page);
     hand.dispose();

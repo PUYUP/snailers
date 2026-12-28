@@ -649,6 +649,7 @@ const japanese = <String, String>{
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'まだ何も記録されていません。このページを作ると、あとで見られます。',
   'On how many pages?': '何ページに使いますか？',
+  'On my profile': 'プロフィールにあるもの',
   'Once there was a drawer full of stickers.': 'むかし、シールでいっぱいの引き出しがありました。',
   'Every one of them too pretty to use.': 'どれもかわいくて、もったいなくて使えません。',
   'One colour': '1色',
@@ -1542,6 +1543,7 @@ const japanese = <String, String>{
   '{count} days left': 'あと{count}日',
   '{count} frames': '枠 {count} 個',
   '{count} moments': '{count}場面',
+  '{count} more: type a few letters to find them.': 'ほかに{count}件あります。何文字か入力すると見つかります。',
   '{count} pages': '{count}ページ',
   '{count} pages, A5, ready to print': '{count}ページ、A5、印刷用',
   '{count} people': '{count}人',

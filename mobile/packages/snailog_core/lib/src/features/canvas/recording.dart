@@ -31,6 +31,7 @@ import 'thumbs.dart' show picturesOn;
 ///     o: [id]      the order, if it isn't that of before with the new ones on top
 ///     paper        other paper
 ///     w            how long the hand was at it, for a line or a strip that was drawn
+///     end: true    nothing changed; the page was left, or left alone for a while
 class Recorder {
   Recorder(this._editor) {
     _editor
@@ -53,6 +54,10 @@ class Recorder {
   String _key = '';
   int _began = 0;
   int _last = 0;
+
+  /// When something last changed in this piece, and how long someone was at it until then.
+  int? _changed;
+  int _spent = 0;
   final _events = StringBuffer();
   DateTime _written = DateTime(0);
   int _writtenLength = 0;
@@ -91,6 +96,8 @@ class Recorder {
     _began = clock().millisecondsSinceEpoch;
     _key = _keyOf(_page, _began);
     _last = 0;
+    _changed = null;
+    _spent = 0;
     _handDown = null;
     _writtenLength = 0;
     _events.clear();
@@ -149,6 +156,7 @@ class Recorder {
       if (now - down > 120) event['w'] = now - down;
     }
     _seen(fresh);
+    _count(now, event['w'] as int? ?? 0);
     _last = now;
     _say(event, now);
     if (_events.length > _longest) {
@@ -159,6 +167,38 @@ class Recorder {
       _anew();
     }
   }
+
+  /// Nothing changed for this long: whoever was at it isn't any more. Choosing a sticker or
+  /// thinking about where to put it takes less.
+  static const pause = 60000;
+
+  /// The server counts the same way (`seconds_in` in recordings.py).
+  void _count(int now, int hand) {
+    if (_changed case final before?) {
+      final gap = math.max(0, now - before);
+      final drawn = math.min(hand, gap);
+      _spent += drawn + math.min(gap - drawn, pause);
+    } else {
+      _spent += math.min(hand, now);
+    }
+    _changed = now;
+  }
+
+  int get _since => switch (_changed) {
+    final at? => clock().millisecondsSinceEpoch - _began - at,
+    null => pause,
+  };
+
+  /// Someone is at it now. Only looking at a page doesn't count.
+  bool get running => _page.isNotEmpty && (_since < pause || (_changed != null && _editor.busy));
+
+  /// How long someone was at this page, all times it was open together.
+  Duration get spent => Duration(
+    milliseconds:
+        _shelf.secondsOn(_page, but: _key) * 1000 +
+        _spent +
+        (_changed == null ? 0 : math.min(_since, pause)),
+  );
 
   static bool _isDrawn(Thing thing) =>
       thing is Tape && thing.line.length > 2 || thing is Ink && thing.strokes.length == 1;
@@ -172,6 +212,13 @@ class Recorder {
   void close() {
     if (_page.isEmpty) return;
     if (_editor.ready && !_editor.busy) _take(clock().millisecondsSinceEpoch - _began);
+    if (_changed case final changed?) {
+      final end = changed + math.min<int>(_since, pause);
+      if (end > changed) {
+        _count(end, 0);
+        _say({'end': true}, end);
+      }
+    }
     final key = _key;
     unawaited(_write().whenComplete(() => _shelf.recording.remove(key)));
     _page = '';
@@ -202,6 +249,7 @@ class Recorder {
         events: '$_events',
       ),
       until: markOf(Leaf(paper: _paper, things: _things)),
+      seconds: _spent ~/ 1000,
     );
   }
 }
@@ -304,8 +352,15 @@ bool _sameButPose(Boxed a, Boxed b) =>
 
 /// Recordings on the phone, a file for each piece.
 extension Recordings on Shelf {
-  Future<void> keepRecording(String page, String key, String json, {required String until}) {
+  Future<void> keepRecording(
+    String page,
+    String key,
+    String json, {
+    required String until,
+    int seconds = 0,
+  }) {
     recordedMarks[page] = until;
+    if (seconds > 0) times[key] = seconds;
     return keeping = keeping.then((_) => _keepRecording(page, key, json));
   }
 
@@ -348,8 +403,29 @@ extension Recordings on Shelf {
       await fresh.writeAsBytes(bytes, flush: true);
       await fresh.rename(file.path);
       await recordedFile.writeAsString(jsonEncode(recordedMarks), flush: true);
+      await _writeTimes();
     } on Object catch (error) {
       debugPrint('journal: recording not kept: $error'); // full? the page itself comes first
+    }
+  }
+
+  /// How long someone was at [page], as far as it was recorded; [but] without that piece.
+  int secondsOn(String page, {String? but}) => times.entries.fold(
+    0,
+    (sum, one) => one.key != but && pageOfPiece(one.key) == page ? sum + one.value : sum,
+  );
+
+  /// Those of pieces made on other phones, or before it was counted, as the server says.
+  Future<void> learnTimes(Map<String, int> told) {
+    times.addAll({...told}..removeWhere((key, _) => recording.contains(key)));
+    return keeping = keeping.then((_) => _writeTimes());
+  }
+
+  Future<void> _writeTimes() async {
+    try {
+      await timesFile.writeAsString(jsonEncode(times), flush: true);
+    } on Object catch (error) {
+      debugPrint('journal: times not kept: $error');
     }
   }
 
@@ -430,7 +506,7 @@ class Recording {
       }
       if (_made(piece['paper'], Paper.fromJson) case final own?) paper = own;
       for (final event in _list(piece['events'])) {
-        if (event is! Map<String, Object?>) continue;
+        if (event is! Map<String, Object?> || event['end'] == true) continue;
         try {
           final before = things;
           final (now, drawn, moved) = _after(things, event);

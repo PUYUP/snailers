@@ -72,6 +72,37 @@ void main() {
   List<Object?> told(List<Thing> things) =>
       jsonDecode(jsonEncode([for (final one in things) one.toJson()])) as List<Object?>;
 
+  test('the clock runs while something changes, and stands still in a pause', () async {
+    final shelf = await Shelf.open(folder);
+    var editor = await open(shelf);
+    wait(10 * 60 * 1000); // only looking at it
+    expect((editor.spent, editor.counting), (Duration.zero, false));
+    editor.addSticker(allStickers[3], 1);
+    wait(20 * 1000);
+    expect((editor.spent, editor.counting), (const Duration(seconds: 20), true));
+    editor.addSticker(allStickers[4], 1);
+    wait(30 * 60 * 1000); // some tea
+    expect((editor.spent, editor.counting), (const Duration(seconds: 80), false));
+    editor.addSticker(allStickers[5], 1);
+    expect((editor.spent, editor.counting), (const Duration(seconds: 80), true));
+    wait(5 * 1000);
+    final page = shelf.page;
+    final played = await left(editor);
+    // Leaving the page takes nothing off, and it adds up the next time.
+    expect(shelf.secondsOn(page), 85);
+    expect(played, isNotNull);
+    editor = await open(shelf);
+    expect((editor.spent, editor.counting), (const Duration(seconds: 85), false));
+    editor.addSticker(allStickers[6], 1);
+    wait(15 * 1000);
+    expect(editor.spent, const Duration(seconds: 100));
+    editor.dispose();
+    await shelf.keeping;
+    expect((await Shelf.open(folder)).secondsOn(page), 100);
+    await shelf.learnTimes({'${page}_other': 60});
+    expect(shelf.secondsOn(page), 160);
+  });
+
   test('all of it is played again: pulled, moved, thrown away, undone', () async {
     final shelf = await Shelf.open(folder);
     final editor = await open(shelf);

@@ -674,6 +674,7 @@ const portuguese = <String, String>{
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'Nada foi gravado aqui ainda. Trabalhe nesta página e depois assista.',
   'On how many pages?': 'Em quantas páginas?',
+  'On my profile': 'No meu perfil',
   'Once there was a drawer full of stickers.': 'Era uma vez uma gaveta cheia de adesivos.',
   'Every one of them too pretty to use.': 'Todos bonitos demais para usar.',
   'One colour': 'Uma cor',
@@ -1601,6 +1602,8 @@ const portuguese = <String, String>{
   '{count} days left': 'Faltam {count} dias',
   '{count} frames': '{count} molduras',
   '{count} moments': '{count} momentos',
+  '{count} more: type a few letters to find them.':
+      'Mais {count}: digite algumas letras para encontrar.',
   '{count} pages': '{count} páginas',
   '{count} pages, A5, ready to print': '{count} páginas, A5, prontas para imprimir',
   '{count} people': '{count} pessoas',

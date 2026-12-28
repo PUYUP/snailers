@@ -7,6 +7,7 @@ from typing import Any
 
 from django.core.files.storage import default_storage
 from django.db import transaction
+from django.db.models import Sum
 from django.http import HttpRequest
 from django.utils import timezone
 
@@ -122,9 +123,12 @@ def pages_of(item: Item, request: HttpRequest | None = None) -> list[dict[str, A
     used = [] if post.unlisted else post.used
     used = [*used, *([None] * len(names))]
     recorded = _recorded(post)
+    keys = [post.key, *(one["page"] for one in post.more)]
+    spent = {} if post.unlisted else _spent(post, keys)
     return [
         {
             "recorded": at < len(recorded) and recorded[at],
+            "minutes": round(spent.get(keys[at], 0) / 60) if at < len(keys) else 0,
             "making": signed_url(making.file, request)
             if (making := here.get(name + MAKING))
             else None,
@@ -136,6 +140,12 @@ def pages_of(item: Item, request: HttpRequest | None = None) -> list[dict[str, A
         }
         for at, name in enumerate(names)
     ]
+
+
+def _spent(post: Post, pages: list[str]) -> dict[str, int]:
+    """The seconds someone was at each of them."""
+    pieces = Recording.objects.filter(owner=post.owner, page__in=pages).order_by()
+    return dict(pieces.values("page").annotate(all=Sum("seconds")).values_list("page", "all"))
 
 
 def _recorded(post: Post) -> list[bool]:

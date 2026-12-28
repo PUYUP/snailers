@@ -663,6 +663,7 @@ const thai = <String, String>{
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'ยังไม่มีการบันทึกที่นี่ ลองแต่งหน้านี้ แล้วกลับมาดูได้',
   'On how many pages?': 'ใช้กับกี่หน้า',
+  'On my profile': 'ในโปรไฟล์ของฉัน',
   'Once there was a drawer full of stickers.': 'กาลครั้งหนึ่ง มีลิ้นชักที่เต็มไปด้วยสติกเกอร์',
   'Every one of them too pretty to use.': 'ทุกชิ้นสวยเกินกว่าจะใช้',
   'One colour': 'สีเดียว',
@@ -1588,6 +1589,8 @@ const thai = <String, String>{
   '{count} days left': 'เหลืออีก {count} วัน',
   '{count} frames': '{count} กรอบ',
   '{count} moments': '{count} ช่วงเวลา',
+  '{count} more: type a few letters to find them.':
+      'มีอีก {count} รายการ พิมพ์ไม่กี่ตัวอักษรเพื่อค้นหา',
   '{count} pages': '{count} หน้า',
   '{count} pages, A5, ready to print': '{count} หน้า ขนาด A5 พร้อมพิมพ์',
   '{count} people': '{count} คน',

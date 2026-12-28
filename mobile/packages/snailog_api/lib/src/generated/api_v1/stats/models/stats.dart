@@ -16,7 +16,7 @@ class Stats {
     required this.start,
     required this.end,
 
-    /// Spent making: as written on a creation, or else measured in its live session, where a pause counts for at most 30 minutes.
+    /// Spent making: as written on a creation, or else measured in its live session, where a pause counts for at most 30 minutes. With the pages of digital journals, where one counts for at most a minute.
     required this.minutes,
     required this.minutesBefore,
 
@@ -156,7 +156,7 @@ class Stats {
 
   final String end;
 
-  /// Spent making: as written on a creation, or else measured in its live session, where a pause counts for at most 30 minutes.
+  /// Spent making: as written on a creation, or else measured in its live session, where a pause counts for at most 30 minutes. With the pages of digital journals, where one counts for at most a minute.
   final int minutes;
 
   final int? minutesBefore;

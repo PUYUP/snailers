@@ -665,11 +665,20 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(22, 0, 22, 4),
                 sliver: SliverToBoxAdapter(
-                  child: Text(
-                    pages.isEmpty
-                        ? tr('Your first page is waiting.')
-                        : tr('Tap the dots to choose who sees a page, or to tear it out.'),
-                    style: Theme.of(context).textTheme.bodyLarge,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 6,
+                    children: [
+                      Text(
+                        pages.isEmpty
+                            ? tr('Your first page is waiting.')
+                            : tr('Tap the dots to choose who sees a page, or to tear it out.'),
+                        style: Theme.of(context).textTheme.bodyLarge,
+                      ),
+                      if (pages.fold(0, (sum, page) => sum + editor.shelf.secondsOn(page))
+                          case final seconds when seconds > 0)
+                        _TimeTaken(seconds),
+                    ],
                   ),
                 ),
               ),
@@ -1018,7 +1027,7 @@ Widget _allPapers(CanvasEditor editor, {required ValueChanged<PhotoPaper> onPape
             paper: Paper(ruling: Ruling.none, photo: paper.id),
           ),
           size: BookSize.a5,
-          pictures: editor.picture,
+          pictures: editor.small,
         );
         final all = {
           for (final (index, paper) in papers.indexed)

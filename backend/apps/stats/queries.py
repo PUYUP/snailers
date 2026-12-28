@@ -15,7 +15,9 @@ from django.utils import timezone
 
 from apps.collection.models import Item, Lot, StockMovement, Usage
 from apps.feed.models import Like
+from apps.journal.models import Recording
 from apps.live.models import LiveSession, LiveUpdate, active_minutes
+from apps.modules.registry import Module
 from apps.pro import plans
 from apps.users.models import User
 
@@ -73,6 +75,7 @@ class Hobby:
 
     def __init__(self, me: User, module: str | None) -> None:
         self.me = me
+        self.module = module
         self.items = Item.objects.filter(owner=me, **({"module": module} if module else {}))
 
     # ------------------------------------------------------------------- rows ----
@@ -118,7 +121,21 @@ class Hobby:
             for at, minutes in written_down.values_list("published_at", "minutes_spent")
             if at is not None
         ]
-        return spent
+        return [*spent, *self._on_pages(period)]
+
+    def _on_pages(self, period: Period) -> list[tuple[dt.datetime, float]]:
+        """The same, of each page of a digital journal: as its recordings measured."""
+        if self.module not in (None, Module.JOURNALING):
+            return []
+        began: dict[str, dt.datetime] = {}
+        seconds: dict[str, int] = defaultdict(int)
+        pieces = Recording.objects.filter(owner=self.me, seconds__gt=0).order_by("began")
+        for page, at, long in pieces.values_list("page", "began", "seconds"):
+            moment = dt.datetime.fromtimestamp(at / 1000, tz=dt.UTC)
+            if period.day(moment) in period:
+                began.setdefault(page, moment)
+                seconds[page] += long
+        return [(began[page], seconds[page] / 60) for page in began]
 
     def purchases(self, period: Period) -> list[Purchase]:
         """Those with a price, on the day written down (else the day they were added)."""

@@ -606,7 +606,14 @@ def test_how_it_was_made(me: APIClient, other: APIClient) -> None:
     kept = show(me, public=True, making=True)
     bring_page(me)
     assert shown_pages(other) == [
-        {"recorded": False, "making": None, "layout": {}, "used": [], "swatches": None}
+        {
+            "recorded": False,
+            "minutes": 0,
+            "making": None,
+            "layout": {},
+            "used": [],
+            "swatches": None,
+        }
     ]
     stages = jpeg(Image.new("RGB", (240, 160)), 60)
     assert bring(me, "shown_p1_a_m", stages, "image/jpeg") == 204
@@ -707,6 +714,32 @@ def _piece(events: Any = (), **more: Any) -> dict[str, Any]:
 
 def _record(client: APIClient, page: str, key: str, piece: dict[str, Any]) -> Any:
     return client.put(f"{JOURNAL}/recordings/{page}/{key}/", piece, format="json")
+
+
+def test_the_time_spent_on_a_page(me: APIClient, other: APIClient) -> None:
+    write(me, "p1", [])
+    day = 1_767_000_000_000
+    minute = 60_000
+    events = [
+        {"t": 0, "all": True},  # was there already
+        {"t": 5 * minute, "w": 2_000},  # looked at first, then a line of two seconds
+        {"t": 5 * minute + 30_000},
+        {"t": 25 * minute + 30_000},  # some tea: a minute of it counts
+        {"t": 28 * minute + 30_000, "w": 3 * minute},  # one long line all the while
+        {"t": 28 * minute + 40_000, "end": True},
+        "nonsense",
+    ]
+    assert _record(me, "p1", "a", _piece(events, began=day)).status_code == 204
+    assert _record(me, "p1", "b", _piece([{"t": 9}], began=day + 9)).status_code == 204
+    seconds = 2 + 30 + 60 + 180 + 10
+    told = call(me, "get", f"{JOURNAL}/times/")
+    assert told == {"pieces": [{"key": "a", "seconds": seconds}]}
+    assert call(other, "get", f"{JOURNAL}/times/") == {"pieces": []}
+    stats = call(me, "get", "/api/v1/stats/")
+    assert (stats["minutes"], stats["timed"], stats["longest"]) == (5, 1, 5)
+    assert call(me, "get", "/api/v1/stats/?module=journaling")["minutes"] == 5
+    assert call(me, "get", "/api/v1/stats/?module=bonsai")["minutes"] == 0
+    assert call(me, "get", "/api/v1/stats/?start=2020-01-01&end=2020-12-31")["minutes"] == 0
 
 
 def test_a_recording_comes_back_in_order_and_goes_with_its_page(me: APIClient) -> None:

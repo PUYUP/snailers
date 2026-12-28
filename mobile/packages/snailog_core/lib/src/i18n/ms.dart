@@ -678,6 +678,7 @@ const malay = <String, String>{
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'Belum ada rakaman di sini. Hias halaman ini, kemudian anda boleh menontonnya.',
   'On how many pages?': 'Pada berapa halaman?',
+  'On my profile': 'Pada profil saya',
   'Once there was a drawer full of stickers.':
       'Pada suatu masa, ada laci yang penuh dengan pelekat.',
   'Every one of them too pretty to use.': 'Semuanya terlalu cantik untuk digunakan.',
@@ -1606,6 +1607,8 @@ const malay = <String, String>{
   '{count} days left': '{count} hari lagi',
   '{count} frames': '{count} bingkai',
   '{count} moments': '{count} momen',
+  '{count} more: type a few letters to find them.':
+      'Ada {count} lagi: taip beberapa huruf untuk mencarinya.',
   '{count} pages': '{count} halaman',
   '{count} pages, A5, ready to print': '{count} halaman, A5, sedia dicetak',
   '{count} people': '{count} orang',

@@ -605,11 +605,16 @@ class Shelf {
   final Set<String> recording = {};
   final Map<String, String> recordedMarks = {};
 
+  /// The seconds someone was at each piece.
+  final Map<String, int> times = {};
+  File get timesFile => File('${_folder.path}/times.json');
+
   /// Recordings are written one after the other: two may be for the same file.
   Future<void> keeping = Future.value();
 
   Future<void> _forgetRecordings(String page) async {
     recordedMarks.remove(page);
+    times.removeWhere((key, _) => pageOfPiece(key) == page);
     for (final key in recordedPieces(page)) {
       await recordingFile(key).delete();
     }
@@ -625,6 +630,13 @@ class Shelf {
       }
     } on Object {
       // Each page is written down anew then.
+    }
+    try {
+      if (timesFile.existsSync()) {
+        times.addAll((jsonDecode(await timesFile.readAsString()) as Map<String, Object?>).cast());
+      }
+    } on Object {
+      // The server knows them too.
     }
     try {
       final json = jsonDecode(await _index.readAsString()) as Map<String, Object?>;

@@ -1704,10 +1704,25 @@ paths:
       summary: What someone made themselves and shows on their profile
       parameters:
       - in: query
+        name: cursor
+        schema:
+          type: string
+        description: '`next` of the page before.'
+      - in: query
         name: handle
         schema:
           type: string
         description: Whose; mine without it.
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - postage
+          - stamp
+          - sticker
+          - washi
+        description: Only these.
       tags:
       - journal
       security:
@@ -1801,6 +1816,21 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/journal/made/shown/:
+    get:
+      operationId: journal_made_shown_retrieve
+      summary: All of mine that's shown, without how it looks
+      tags:
+      - journal
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShownMadeThings'
+          description: ''
   /api/v1/journal/made/taken/:
     get:
       operationId: journal_made_taken_retrieve
@@ -2035,6 +2065,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Recording'
+          description: ''
+  /api/v1/journal/times/:
+    get:
+      operationId: journal_times_retrieve
+      summary: How long I was at each piece of my recordings
+      tags:
+      - journal
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Times'
           description: ''
   /api/v1/live/:
     get:
@@ -4652,6 +4697,16 @@ components:
       - taken
       - times
       - usable
+    MadeCount:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/MadeKindEnum'
+        count:
+          type: integer
+      required:
+      - count
+      - kind
     MadeKindEnum:
       enum:
       - sticker
@@ -4671,8 +4726,19 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Made'
-          description: The newest there first.
+          description: A page of them, the newest there first.
+        next:
+          type: string
+          nullable: true
+          description: Where the next page begins.
+        counts:
+          type: array
+          items:
+            $ref: '#/components/schemas/MadeCount'
+          description: Of all there are, by kind.
       required:
+      - counts
+      - next
       - things
     MadeVideo:
       type: object
@@ -5509,6 +5575,17 @@ components:
       required:
       - data
       - key
+    PieceTime:
+      type: object
+      properties:
+        key:
+          type: string
+        seconds:
+          type: integer
+          description: Spent on the page, without the pauses.
+      required:
+      - key
+      - seconds
     PlannedLive:
       type: object
       description: A live session told of in advance.
@@ -6030,12 +6107,43 @@ components:
       - key
       - kind
       - usable
+    ShownMade:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        key:
+          type: string
+        usable:
+          type: boolean
+        times:
+          type: integer
+          description: How many took it.
+      required:
+      - id
+      - key
+      - times
+      - usable
+    ShownMadeThings:
+      type: object
+      properties:
+        things:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShownMade'
+      required:
+      - things
     ShownPage:
       type: object
       properties:
         recorded:
           type: boolean
           description: There's a recording of how it was made (`shown/{id}/recordings/{at}/`).
+        minutes:
+          type: integer
+          description: Spent on it, without the pauses; 0 when that isn't known or
+            shown.
         making:
           type: string
           format: uri
@@ -6061,6 +6169,7 @@ components:
       required:
       - layout
       - making
+      - minutes
       - recorded
       - swatches
       - used
@@ -6137,7 +6246,8 @@ components:
         minutes:
           type: integer
           description: 'Spent making: as written on a creation, or else measured in
-            its live session, where a pause counts for at most 30 minutes.'
+            its live session, where a pause counts for at most 30 minutes. With the
+            pages of digital journals, where one counts for at most a minute.'
         minutes_before:
           type: integer
           nullable: true
@@ -6486,6 +6596,15 @@ components:
       description: |-
         * `update` - Update
         * `material` - Material
+    Times:
+      type: object
+      properties:
+        pieces:
+          type: array
+          items:
+            $ref: '#/components/schemas/PieceTime'
+      required:
+      - pieces
     TypeEnum:
       enum:
       - created

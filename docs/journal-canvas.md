@@ -266,6 +266,18 @@ biasa untuk hasil buatan, misalnya "49 karya". Panduan di situs masih menyebut "
 begitulah namanya di versi yang sudah terbit; ganti `site/templates/panduan.html` bersama rilis
 berikutnya.
 
+## Lama pengerjaan
+
+- Dihitung dari rekaman, jadi halaman yang sudah direkam ikut punya durasi: dari perubahan pertama
+  sampai yang terakhir. Jeda dihitung paling lama satu menit, goresan panjang dihitung penuh. Hanya
+  melihat halaman tidak dihitung.
+- Aplikasi dan server menghitung dengan cara yang sama: `Recorder._count` dan `recordings.seconds_in`;
+  ubah keduanya bersamaan. Saat halaman ditutup, `end` ditulis di rekaman supaya detik terakhir ikut.
+- `times.json` menyimpan detik per potongan rekaman; yang dibuat di HP lain datang dari `journal/times/`.
+- Terlihat di atas halaman saat dihias (jam kecil), di menu titik tiga, di atas daftar halaman (total
+  buku), di Statistik (bersama jurnal kertas), dan di feed. Mematikan "Yang dipakai" juga
+  menyembunyikan durasinya dari orang lain.
+
 ## Buatanku di profil
 
 - Tab "Buatanku" (di profil orang lain "Buatan sendiri", hanya kalau ada isinya): washi, perangko,
@@ -281,6 +293,17 @@ berikutnya.
 - Bisa dilaporkan; moderator menurunkan barang itu saja, atau menangguhkan orangnya.
 - Untuk teks privasi: stiker yang dipamerkan bisa dilihat semua orang yang punya akun, dan yang boleh
   dipakai tersalin ke jurnal orang lain.
+
+- Filter per jenis dengan jumlahnya, dan 30 per halaman (`MadePagination`). "Pilih yang dipamerkan"
+  punya filter yang sama, ditambah "Di profilku".
+
+## Kalau isinya ratusan
+
+- Gambar di daftar dibaca kecil, dan hanya 240 terakhir yang disimpan di memori (`SmallPictures`,
+  `editor.small`). Ukuran penuh (`editor.picture`) hanya untuk halamannya sendiri.
+- Baris memuat 10, sisanya di "Lainnya", termasuk kertas dari foto dan tata letak sendiri.
+- Hashtag: yang paling sering dipakai tampil dulu (12), sisanya dicari dengan mengetik.
+- Diuji dengan ratusan isi di `test/hundreds_test.dart` dan `test/made_test.dart`.
 
 ## Hashtag di feed
 

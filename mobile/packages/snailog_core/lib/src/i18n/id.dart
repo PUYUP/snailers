@@ -680,6 +680,7 @@ const indonesian = <String, String>{
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'Belum ada yang terekam di sini. Kerjakan halaman ini, lalu kamu bisa menontonnya.',
   'On how many pages?': 'Pasang di berapa halaman?',
+  'On my profile': 'Di profilku',
   'Once there was a drawer full of stickers.': 'Ada laci yang penuh stiker.',
   'Every one of them too pretty to use.': 'Semuanya sayang kalau dipakai.',
   'One colour': 'Satu warna',
@@ -1603,6 +1604,8 @@ const indonesian = <String, String>{
   '{count} days left': '{count} hari lagi',
   '{count} frames': '{count} bingkai',
   '{count} moments': '{count} momen',
+  '{count} more: type a few letters to find them.':
+      'Masih ada {count} lagi: ketik beberapa huruf untuk mencarinya.',
   '{count} pages': '{count} halaman',
   '{count} pages, A5, ready to print': '{count} halaman, A5, siap cetak',
   '{count} people': '{count} orang',

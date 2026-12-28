@@ -641,6 +641,7 @@ const chinese = <String, String>{
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       '這裡還沒有紀錄。先裝飾這一頁，之後就能觀看。',
   'On how many pages?': '要用在幾頁？',
+  'On my profile': '在我的個人檔案',
   'Once there was a drawer full of stickers.': '從前有個抽屜，裝滿了貼紙。',
   'Every one of them too pretty to use.': '每一張都漂亮得捨不得用。',
   'One colour': '單色',
@@ -1526,6 +1527,7 @@ const chinese = <String, String>{
   '{count} days left': '還有 {count} 天',
   '{count} frames': '{count} 個框',
   '{count} moments': '{count} 個時刻',
+  '{count} more: type a few letters to find them.': '還有 {count} 個：輸入幾個字就能找到。',
   '{count} pages': '{count} 頁',
   '{count} pages, A5, ready to print': '{count} 頁，A5，可列印',
   '{count} people': '{count} 人',

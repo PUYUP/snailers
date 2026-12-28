@@ -13,7 +13,15 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart' show XFile;
 import 'package:snailog_api/api_v1.dart'
-    show JournalClient, Made, MadeKindEnum, ReportRequest, ShowMadeRequest, TakeRequest;
+    show
+        JournalClient,
+        JournalMadeRetrieveKind,
+        Made,
+        MadeKindEnum,
+        ReportRequest,
+        ShowMadeRequest,
+        ShownMade,
+        TakeRequest;
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../config/app_config.dart';
@@ -29,8 +37,11 @@ import '../../ui/packs/motif.dart';
 import '../../ui/packs/pack.dart' show PackTape;
 import '../../ui/washi.dart' show WashiPattern, WashiTape;
 import '../book/book_maker.dart' show openBookFileProvider, shareBookProvider;
+import '../collection/application/collection_providers.dart' show Paged, PagedController;
+import '../../ui/controls.dart' show FilterTabs;
 import '../collection/presentation/collection_widgets.dart'
     show AsyncSection, QuietMessage, pickItemPhoto, runAction;
+import '../live/presentation/live_tab.dart' show duration;
 import '../safety/report_sheet.dart';
 import '../../ui/responsive.dart';
 import '../pro/pro_badge.dart';
@@ -46,12 +57,14 @@ import 'page_painter.dart';
 import 'paint.dart';
 import 'paper_photo.dart';
 import 'postage_page.dart';
+import 'recording.dart';
 import 'rolls.dart';
 import 'journal_pdf.dart';
 import 'journal_sync.dart';
 import 'shelf.dart';
 import 'showing.dart';
 import 'skeletons.dart';
+import 'small_pictures.dart';
 import 'stamp_page.dart';
 import 'tag_spot.dart';
 import 'things.dart';
@@ -495,6 +508,8 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
                   ),
                 ),
               ),
+              if (editor.cover == null)
+                Positioned(top: room.top + _TopBar.height + 6, right: 10, child: _Clock(editor)),
               Positioned(
                 left: 0,
                 right: 0,
@@ -666,6 +681,112 @@ class _TopBar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// How long someone was at this page. It goes on by itself, and stands still, with less ink,
+/// when nothing has changed for a while.
+class _Clock extends StatefulWidget {
+  const _Clock(this.editor);
+
+  final CanvasEditor editor;
+
+  @override
+  State<_Clock> createState() => _ClockState();
+}
+
+class _ClockState extends State<_Clock> {
+  late final Timer _every;
+  int _shown = -1;
+  bool _ran = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _every = Timer.periodic(const Duration(seconds: 1), (_) {
+      final (now, runs) = (widget.editor.spent.inSeconds, widget.editor.counting);
+      if (now != _shown || runs != _ran) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _every.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final spent = widget.editor.spent;
+    _shown = spent.inSeconds;
+    _ran = widget.editor.counting;
+    if (_shown == 0 && !_ran) return const SizedBox.shrink();
+    String two(int number) => '$number'.padLeft(2, '0');
+    final seconds = two(_shown % 60);
+    final text = _shown < 3600
+        ? '${_shown ~/ 60}:$seconds'
+        : '${_shown ~/ 3600}:${two(_shown ~/ 60 % 60)}:$seconds';
+    final colors = Theme.of(context).colorScheme;
+    return IgnorePointer(
+      child: Semantics(
+        label: '${tr('Time taken')}: ${duration(spent)}',
+        excludeSemantics: true,
+        child: AnimatedOpacity(
+          duration: const Duration(milliseconds: 300),
+          opacity: _ran ? 0.95 : 0.55,
+          child: DecoratedBox(
+            decoration: ShapeDecoration(
+              color: colors.surfaceContainerLow,
+              shape: const StadiumBorder(),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 4, 11, 4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 4,
+                children: [
+                  Icon(
+                    _ran ? Icons.timer_outlined : Icons.pause_rounded,
+                    size: 16,
+                    color: colors.onSurface,
+                  ),
+                  Text(
+                    text,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: colors.onSurface,
+                      fontFeatures: const [ui.FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// What the clock came to, in words.
+class _TimeTaken extends StatelessWidget {
+  const _TimeTaken(this.seconds);
+
+  final int seconds;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: 6,
+    children: [
+      const Icon(Icons.timer_outlined, size: 18),
+      Flexible(
+        child: Text(
+          tr('Took {spentTime}', {'spentTime': duration(Duration(seconds: seconds))}),
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+      ),
+    ],
+  );
 }
 
 class _Pill extends StatelessWidget {
@@ -1470,7 +1591,7 @@ class _RollPick extends StatelessWidget {
       painter: _RollPainter(
         roll,
         (left / CanvasLimits.freeRoll).clamp(0, 1),
-        pictures: editor.picture,
+        pictures: editor.small,
         age: drawnAgain,
       ),
     ),
@@ -1508,7 +1629,7 @@ List<Widget> _washiSettings(CanvasEditor editor) => [
       _EndPick(
         end,
         roll: editor.single is Tape ? (editor.single! as Tape).roll : editor.roll,
-        pictures: editor.picture,
+        pictures: editor.small,
         first: editor.endAt == 0,
         on: switch (editor.endAt) {
           0 => editor.endsNow.$1 == end,
@@ -2037,7 +2158,7 @@ class _PenTray extends StatelessWidget {
             nib,
             editor.inks[nib]!,
             print: nib == Nib.stamp ? editor.stampPrint : null,
-            pictures: editor.picture,
+            pictures: editor.small,
             age: drawnAgain,
           ),
         ),
@@ -2138,7 +2259,7 @@ class _StampPick extends StatelessWidget {
                   Nib.stamp,
                   editor.inks[Nib.stamp]!,
                   print: date ? '$stamp:${stampedDay(DateTime.now())}' : stamp,
-                  pictures: editor.picture,
+                  pictures: editor.small,
                   age: drawnAgain,
                 ),
               ),
@@ -2433,6 +2554,75 @@ class _PaperSheetState extends State<_PaperSheet> {
   int _count = 1;
   final Map<String, List<Thing>> _things = {};
 
+  /// Of one's own the first ones are in the row, the others one tap further.
+  static const _inRow = 10;
+
+  /// Everything of a row, over this sheet.
+  Future<void> _all(Widget Function(BuildContext context) build) => showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (context) =>
+        SizedBox(height: MediaQuery.sizeOf(context).height * 0.86, child: build(context)),
+  );
+
+  Widget _paper(int index, PhotoPaper paper) {
+    final editor = widget.editor;
+    return _Small(
+      label: tr('Photo {number}', {'number': index + 1}),
+      on: editor.paper.photo == paper.id,
+      onTap: () => editor.usePaper(editor.paper.withPhoto(paper.id)),
+      onLongPress: () {
+        Navigator.pop(context);
+        widget.onPhoto(paper);
+      },
+      child: LeafThumb(
+        leaf: Leaf(
+          paper: Paper(ruling: Ruling.none, photo: paper.id),
+        ),
+        size: editor.book,
+        pictures: editor.small,
+        height: 72,
+      ),
+    );
+  }
+
+  Widget _layout(Layout layout, {VoidCallback? before}) => _Small(
+    label: layout.name,
+    onTap: () {
+      before?.call();
+      Navigator.pop(context);
+      unawaited(widget.editor.layOutOwn(layout, count: _count));
+    },
+    onLongPress: () => _drop(layout),
+    child: LeafThumb(
+      leaf: _leaf(layout.id, () => layout.on(widget.editor.book.page)),
+      size: widget.editor.book,
+      pictures: widget.editor.small,
+    ),
+  );
+
+  Future<void> _allLayouts() => _all(
+    (over) => ListenableBuilder(
+      listenable: widget.editor,
+      builder: (_, _) => _AllSheet(
+        title: tr('Laid out ahead'),
+        width: 130,
+        height: 160,
+        groups: [
+          (
+            '',
+            [
+              for (final layout in widget.editor.shelf.layouts)
+                _layout(layout, before: () => Navigator.pop(over)),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+
   /// How a layout looks on the paper that's chosen now.
   Leaf _leaf(String id, List<Thing> Function() build) =>
       Leaf(paper: widget.editor.paper, things: _things[id] ??= build());
@@ -2451,7 +2641,8 @@ class _PaperSheetState extends State<_PaperSheet> {
     );
     if (sure != true) return;
     await widget.editor.shelf.dropLayout(layout);
-    if (mounted) setState(() {});
+    // The sheet with all of them shows it too.
+    if (mounted) widget.editor.use(() {}, keepChoice: true);
   }
 
   @override
@@ -2516,21 +2707,17 @@ class _PaperSheetState extends State<_PaperSheet> {
                   ),
                 ),
                 for (final (index, paper) in editor.shelf.papers.indexed)
-                  _Small(
-                    label: tr('Photo {number}', {'number': index + 1}),
-                    on: editor.paper.photo == paper.id,
-                    onTap: () => editor.usePaper(editor.paper.withPhoto(paper.id)),
-                    onLongPress: () {
-                      Navigator.pop(context);
-                      widget.onPhoto(paper);
-                    },
-                    child: LeafThumb(
-                      leaf: Leaf(
-                        paper: Paper(ruling: Ruling.none, photo: paper.id),
+                  if (index < _inRow || editor.paper.photo == paper.id) _paper(index, paper),
+                if (editor.shelf.papers.length > _inRow)
+                  _More(
+                    onTap: () => _all(
+                      (over) => _allPapers(
+                        editor,
+                        onPaper: (paper) {
+                          Navigator.pop(over);
+                          editor.usePaper(editor.paper.withPhoto(paper.id));
+                        },
                       ),
-                      size: editor.book,
-                      pictures: editor.picture,
-                      height: 72,
                     ),
                   ),
               ],
@@ -2599,20 +2786,8 @@ class _PaperSheetState extends State<_PaperSheet> {
                     ),
                   ),
                 ),
-                for (final layout in editor.shelf.layouts)
-                  _Small(
-                    label: layout.name,
-                    onTap: () {
-                      Navigator.pop(context);
-                      unawaited(editor.layOutOwn(layout, count: _count));
-                    },
-                    onLongPress: () => _drop(layout),
-                    child: LeafThumb(
-                      leaf: _leaf(layout.id, () => layout.on(editor.book.page)),
-                      size: editor.book,
-                      pictures: editor.picture,
-                    ),
-                  ),
+                for (final layout in editor.shelf.layouts.take(_inRow)) _layout(layout),
+                if (editor.shelf.layouts.length > _inRow) _More(onTap: _allLayouts),
                 for (final skeleton in Skeleton.values)
                   _Small(
                     label: skeleton.label,
@@ -2626,7 +2801,7 @@ class _PaperSheetState extends State<_PaperSheet> {
                         () => skeleton.build(editor.book.page, editor.lines),
                       ),
                       size: editor.book,
-                      pictures: editor.picture,
+                      pictures: editor.small,
                     ),
                   ),
               ],
@@ -2674,7 +2849,12 @@ class _Small extends StatelessWidget {
             children: [
               child,
               const SizedBox(height: 8),
-              Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+              ),
             ],
           ),
         ),
@@ -2759,32 +2939,35 @@ class _BooksSheetState extends State<_BooksSheet> {
         children: [
           SizedBox(
             height: 166,
-            child: ListView(
+            child: ListView.builder(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: [
-                for (final one in _shelf.books)
-                  _Small(
-                    label: one.name,
-                    on: one == book,
-                    onTap: () async {
-                      if (one == book) return;
-                      await _editor.open(one.id, one.pages.first);
-                      setState(() => _group = null);
-                      unawaited(_read());
-                    },
-                    child: _Cover(_editor, one),
-                  ),
-                _Small(
-                  label: tr('New book'),
-                  onTap: _make,
-                  child: const SizedBox(
-                    height: 100,
-                    width: 70,
-                    child: Center(child: _Make(Icons.add_rounded)),
-                  ),
-                ),
-              ],
+              itemCount: _shelf.books.length + 1,
+              itemBuilder: (_, index) {
+                if (index == _shelf.books.length) {
+                  return _Small(
+                    label: tr('New book'),
+                    onTap: _make,
+                    child: const SizedBox(
+                      height: 100,
+                      width: 70,
+                      child: Center(child: _Make(Icons.add_rounded)),
+                    ),
+                  );
+                }
+                final one = _shelf.books[index];
+                return _Small(
+                  label: one.name,
+                  on: one == book,
+                  onTap: () async {
+                    if (one == book) return;
+                    await _editor.open(one.id, one.pages.first);
+                    setState(() => _group = null);
+                    unawaited(_read());
+                  },
+                  child: _Cover(_editor, one),
+                );
+              },
             ),
           ),
           Padding(

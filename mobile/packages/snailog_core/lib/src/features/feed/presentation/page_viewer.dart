@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../config/app_config.dart';
+import '../../live/presentation/live_tab.dart' show duration;
 import '../../../i18n/tr.dart';
 import '../../../routing/router.dart';
 import '../../../ui/book_turn.dart';
@@ -199,6 +200,7 @@ class PageExtras extends ConsumerWidget {
             ? () => unawaited(useLayout(context, shown.layout))
             : null,
         used: shown.used.isEmpty ? null : () => unawaited(_showUsed(context, shown)),
+        minutes: shown.minutes,
       ),
     };
     final room = keepsRoom || on.playing || (asked.isLoading && !asked.hasValue);
@@ -219,6 +221,7 @@ class PageExtras extends ConsumerWidget {
                 watch: () {},
                 copy: AppConfig.journalCanvas ? () {} : null,
                 used: () {},
+                minutes: 90,
               ),
             ),
           AnimatedSwitcher(
@@ -254,7 +257,13 @@ class PageExtras extends ConsumerWidget {
     ),
   );
 
-  static Widget _buttons({VoidCallback? watch, VoidCallback? copy, VoidCallback? used}) => Wrap(
+  static Widget _buttons({
+    VoidCallback? watch,
+    VoidCallback? copy,
+    VoidCallback? used,
+    int minutes = 0,
+  }) => Wrap(
+    crossAxisAlignment: WrapCrossAlignment.center,
     alignment: WrapAlignment.center,
     spacing: 10,
     runSpacing: 4,
@@ -276,6 +285,15 @@ class PageExtras extends ConsumerWidget {
           onPressed: used,
           icon: const Icon(Icons.checklist_rounded),
           label: Text(tr('What was used')),
+        ),
+      if (minutes > 0)
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 6,
+          children: [
+            const Icon(Icons.timer_outlined, size: 18),
+            Text(tr('Took {spentTime}', {'spentTime': duration(Duration(minutes: minutes))})),
+          ],
         ),
     ],
   );

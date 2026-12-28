@@ -3,11 +3,12 @@
 from typing import Any
 
 import pytest
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.feed import services as feed
 from apps.feed.models import Report
-from apps.journal.models import Made, Stamp, Washi
+from apps.journal.models import Made, Picture, Stamp, Sticker, Washi
 from apps.users.models import User
 from tests.test_feed import FEED, call, client_for
 from tests.test_journal import JOURNAL, bring, keep, png
@@ -198,3 +199,34 @@ def test_followers_of_a_hashtag(ana: APIClient, budi: APIClient) -> None:
     assert call(ana, "post", f"{FEED}/tags/washi/follow/", None, 200)["followers"] == 1
     assert call(budi, "post", f"{FEED}/tags/washi/follow/", None, 200)["followers"] == 2
     assert call(ana, "delete", f"{FEED}/tags/washi/follow/", None, 200)["followers"] == 1
+
+
+def test_hundreds_come_page_by_page(ana: APIClient, budi: APIClient) -> None:
+    owner = User.objects.get(email="ana@example.com")
+    for name, kind in (("cat", "sticker"), ("post_1", "postage"), ("own_1", "washi")):
+        show(ana, kind, name)
+    row = Picture.objects.get(owner=owner, key="cat")
+    keys = [f"s{number}" for number in range(100)]
+    Picture.objects.bulk_create(
+        Picture(owner=owner, key=key, revision=1, file=row.file, size=row.size, width=1, height=1)
+        for key in keys
+    )
+    Sticker.objects.bulk_create(Sticker(owner=owner, key=key, revision=1, ratio=1) for key in keys)
+    Made.objects.bulk_create(
+        Made(owner=owner, kind="sticker", key=key, shown_at=timezone.now()) for key in keys
+    )
+    page = call(budi, "get", f"{MADE}?handle=ana&kind=sticker")
+    assert {one["kind"]: one["count"] for one in page["counts"]} == {
+        "sticker": 101,
+        "postage": 1,
+        "washi": 1,
+    }
+    found = [one["key"] for one in page["things"]]
+    assert len(found) == 30
+    while page["next"]:
+        page = call(budi, "get", page["next"])
+        found += [one["key"] for one in page["things"]]
+    assert sorted(found) == sorted([*keys, "cat"])
+    assert [one["key"] for one in call(ana, "get", f"{MADE}?kind=washi")["things"]] == ["own_1"]
+    assert len(call(ana, "get", f"{MADE}shown/")["things"]) == 103
+    assert call(budi, "get", f"{MADE}shown/") == {"things": []}

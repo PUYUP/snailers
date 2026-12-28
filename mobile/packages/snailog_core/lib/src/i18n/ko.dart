@@ -652,6 +652,7 @@ const korean = <String, String>{
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       '아직 기록된 것이 없어요. 이 페이지를 꾸미면 나중에 볼 수 있어요.',
   'On how many pages?': '몇 페이지에 넣을까요?',
+  'On my profile': '내 프로필에 있는 것',
   'Once there was a drawer full of stickers.': '옛날에 스티커로 가득한 서랍이 있었어요.',
   'Every one of them too pretty to use.': '모두 너무 예뻐서 쓸 수가 없었죠.',
   'One colour': '한 가지 색',
@@ -1549,6 +1550,7 @@ const korean = <String, String>{
   '{count} days left': '{count}일 남음',
   '{count} frames': '틀 {count}개',
   '{count} moments': '순간 {count}개',
+  '{count} more: type a few letters to find them.': '{count}개 더 있어요. 몇 글자를 입력해 찾아보세요.',
   '{count} pages': '{count}페이지',
   '{count} pages, A5, ready to print': '{count}쪽, A5, 인쇄용',
   '{count} people': '{count}명',

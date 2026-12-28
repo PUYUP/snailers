@@ -156,7 +156,11 @@ void main() {
     expect(recording.at(1).things.single.id, 'h');
     final calls = server.calls;
     await sync(one);
-    expect(server.calls - calls, lessThan(2), reason: 'not again');
+    // What's new, and how long everything took: that once each time the app starts.
+    server.times['${page}_other'] = 90;
+    await sync(one);
+    expect(server.calls - calls, lessThan(5), reason: 'not again');
+    expect(one.secondsOn(page), 90);
   });
 
   test('everything is on the next phone', () async {
