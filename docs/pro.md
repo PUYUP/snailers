@@ -21,7 +21,7 @@ Anggota = `Membership.until` masih di depan. Bisa diberikan lewat admin (mis. ak
 | Warna app | Honey | semua, dan campuran sendiri |
 | Washi packs | Everyday dan Café, plus pack sebuah momen selama hari-harinya | semua (28) |
 | Buku jurnal | pilih isi dan lihat semua halamannya | + unduh PDF |
-| Jurnal digital | halaman tanpa batas; washi, stempel, kertas, dan perangko terbatas | tanpa batas, + kerangka sendiri dan statistik lengkap ([rincian](journal-canvas.md#hak)) |
+| Jurnal digital | halaman tanpa batas; washi, stempel, kertas, dan perangko terbatas | tanpa batas, + kerangka sendiri, statistik lengkap, dan unduh PDF ([rincian](journal-canvas.md#hak)) |
 
 Creation, foto, material, tool dan live selalu tanpa batas.
 

@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/painting.dart' show FileImage;
 
 import '../../ui/packs/motif.dart';
+import 'cover.dart' show paintCover;
 import 'fonts.dart';
 import 'page_painter.dart' show paintPaper;
 import 'paint.dart';
@@ -86,26 +87,46 @@ class Thumbs {
     return fresh.rename(to);
   }
 
-  /// [page] as a picture, [wide] dots across; `whole` when nothing on it was missing.
-  Future<(ui.Image, {bool whole})> draw(String page, BookSize size, double wide) =>
-      _with(page, wide, (leaf, pictures, whole) async {
-        final scale = wide / size.width;
-        final recorder = ui.PictureRecorder();
-        final canvas = ui.Canvas(recorder)..scale(scale);
-        // What's on a cover goes over it, whatever that looks like by then.
-        if (!page.startsWith(Book.frontMark)) {
-          canvas.drawRect(ui.Offset.zero & size.page, _behind);
-          paintPaper(canvas, size.page, leaf.paper, (id) => pictures[id]);
-        }
-        canvas.clipRect(ui.Offset.zero & size.page);
-        for (final thing in leaf.things) {
-          paintThing(canvas, thing, (id) => pictures[id]);
-        }
-        final drawn = recorder.endRecording();
-        final image = await drawn.toImage(wide.round(), (size.height * scale).round());
-        drawn.dispose();
-        return (image, whole: whole);
-      });
+  /// [page] as a picture, [wide] dots across; `whole` when nothing on it was missing. To
+  /// [print] it its corners aren't round, and what's on a cover has the book [under] it.
+  Future<(ui.Image, {bool whole})> draw(
+    String page,
+    BookSize size,
+    double wide, {
+    bool print = false,
+    Book? under,
+  }) => _with(page, wide, more: [?under?.cover.photo, ?under?.cover.sticker], (
+    leaf,
+    pictures,
+    whole,
+  ) async {
+    final scale = wide / size.width;
+    final recorder = ui.PictureRecorder();
+    final canvas = ui.Canvas(recorder)..scale(scale);
+    // What's on a cover goes over it, whatever that looks like by then.
+    if (under != null) {
+      paintCover(
+        canvas,
+        size.page,
+        under.cover,
+        under.name,
+        (id) => pictures[id],
+        named: under.showsName,
+        flat: true,
+      );
+    } else if (!page.startsWith(Book.frontMark)) {
+      canvas.drawRect(ui.Offset.zero & size.page, _behind);
+      paintPaper(canvas, size.page, leaf.paper, (id) => pictures[id], flat: print);
+    }
+    canvas.clipRect(ui.Offset.zero & size.page);
+    for (final thing in leaf.things) {
+      paintThing(canvas, thing, (id) => pictures[id]);
+    }
+    final drawn = recorder.endRecording();
+    final image = await drawn.toImage(wide.round(), (size.height * scale).round());
+    drawn.dispose();
+    return (image, whole: whole);
+  });
 
   /// Seen only at the round corners of the paper, which would be black in a photo.
   static final _behind = ui.Paint()..color = const ui.Color(0xFFFFFDF6);
@@ -114,11 +135,12 @@ class Thumbs {
   Future<T> _with<T>(
     String page,
     double wide,
-    Future<T> Function(Leaf leaf, Map<String, ui.Image> pictures, bool whole) use,
-  ) async {
+    Future<T> Function(Leaf leaf, Map<String, ui.Image> pictures, bool whole) use, {
+    Iterable<String> more = const [],
+  }) async {
     final leaf = await _shelf.read(page);
     return _having(
-      picturesOn(leaf),
+      {...more, ...picturesOn(leaf)},
       [for (final words in leaf.things.whereType<Words>()) words.style],
       wide * 1.2,
       (pictures, whole) => use(leaf, pictures, whole),

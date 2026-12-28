@@ -322,6 +322,7 @@ const polish = <String, String>{
   'Done': 'Gotowe',
   'Done! How wide a white edge?': 'Gotowe! Jak szeroki biały brzeg?',
   'Dots': 'Kropki',
+  'Download as PDF': 'Pobierz jako PDF',
   'Download PDF': 'Pobierz PDF',
   'Draft': 'Szkic',
   'Drafts': 'Szkice',
@@ -433,6 +434,7 @@ const polish = <String, String>{
   'Friday': 'Piątek',
   'From a photo': 'Ze zdjęcia',
   'From makers you follow': 'Od osób, które obserwujesz',
+  'From page {first} to {last}': 'Od strony {first} do {last}',
   'From snailog': 'Od snailog',
   'From your photos': 'Z twoich zdjęć',
   'Gathering your pages…': 'Zbieramy Twoje strony…',
@@ -643,12 +645,12 @@ const polish = <String, String>{
   'Next pages': 'Następne strony',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Nie widać tu tuszu. Przybliż albo przesuń na więcej tuszu.',
-  'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too.':
-      'Żadne washi się nie kończy. Do tego własne szablony, washi, papiery, stemple i znaczki.',
+  'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.': 'Żadne washi się nie kończy. Do tego własne szablony, washi, papiery, stemple i znaczki. I PDF journala do druku.',
   'None': 'Brak',
   'None of these yet': 'Jeszcze nic takiego tu nie ma',
   'Normal': 'Normalnie',
   'Normal speed': 'Zwykłe tempo',
+  'Not everything on these pages is on this phone yet: {pages}. Check your connection and try again.': 'Nie wszystko z tych stron jest już na tym telefonie: {pages}. Sprawdź połączenie i spróbuj ponownie.',
   'Not yet, it isn’t finished': 'Jeszcze nie, nie jest skończona',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'Nic tu jeszcze nie nagrano. Popracuj nad tą stroną, a potem to obejrzysz.',
@@ -716,6 +718,7 @@ const polish = <String, String>{
   'Round': 'Okrągły',
   'Rounded': 'Zaokrąglone',
   'Rub over the lines to erase.': 'Pocieraj linie, które chcesz wymazać.',
+  'Save as a picture': 'Zapisz jako obraz',
   'Save this page': 'Własny',
   'Saved on this phone. It goes to your account as soon as it can.':
       'Zapisane na tym telefonie. Trafi na twoje konto, gdy tylko się da.',
@@ -741,6 +744,7 @@ const polish = <String, String>{
   'Smaller': 'Mniejsze',
   'Snip, snip…': 'Ciach, ciach…',
   'Solid': 'Kryjące',
+  'Something is missing': 'Czegoś brakuje',
   'Space': 'Odstęp',
   'Spacing': 'Odstępy',
   'Speed': 'Tempo',
@@ -1355,6 +1359,7 @@ const polish = <String, String>{
   'Use a different email': 'Użyj innego e-maila',
   'Use a full link, like https://…': 'Użyj pełnego linku, np. https://…',
   'Use at least 8 characters': 'Użyj co najmniej 8 znaków',
+  'Use it anyway': 'Użyj mimo to',
   'Use more': 'Użyj więcej',
   'Use my mix': 'Użyj mojego miksu',
   'Use my mix with PRO': 'Użyj mojego miksu z PRO',
@@ -1467,6 +1472,7 @@ const polish = <String, String>{
   'With PRO you see the washi, stickers, stamps and colours you use the most.':
       'Z PRO zobaczysz, których washi, naklejek, stempli i kolorów używasz najczęściej.',
   'With PRO, no washi ever runs out.': 'Z PRO żadne washi się nie kończy.',
+  'With the cover': 'Z okładką',
   'Within the rules': 'Zgodne z zasadami',
   'Write': 'Pisz',
   'Write here': 'Pisz tutaj',

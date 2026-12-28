@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'dart:ui' show Size;
 
 /// Writes a PDF whose pages are each one JPEG picture, page by page to [_out] as they come,
 /// so a long book never has to be in memory.
@@ -26,7 +27,15 @@ class PicturePdf {
   int _next = 4;
   int _at = 0;
 
-  void addPage(Uint8List jpeg, {required int pixelWidth, required int pixelHeight}) {
+  /// [paper] is the size of the page, in points.
+  void addPage(
+    Uint8List jpeg, {
+    required int pixelWidth,
+    required int pixelHeight,
+    Size paper = const Size(width, height),
+  }) {
+    final wide = paper.width.toStringAsFixed(2);
+    final high = paper.height.toStringAsFixed(2);
     final (picture, contents, page) = (_next, _next + 1, _next + 2);
     _next += 3;
     _object(
@@ -35,11 +44,11 @@ class PicturePdf {
       '/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>',
       jpeg,
     );
-    final draw = ascii.encode('q $width 0 0 $height 0 0 cm /P Do Q');
+    final draw = ascii.encode('q $wide 0 0 $high 0 0 cm /P Do Q');
     _object(contents, '<< /Length ${draw.length} >>', draw);
     _object(
       page,
-      '<< /Type /Page /Parent $_tree 0 R /MediaBox [0 0 $width $height] '
+      '<< /Type /Page /Parent $_tree 0 R /MediaBox [0 0 $wide $high] '
       '/Resources << /XObject << /P $picture 0 R >> >> /Contents $contents 0 R >>',
     );
     _pages.add(page);

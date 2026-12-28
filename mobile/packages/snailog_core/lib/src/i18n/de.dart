@@ -325,6 +325,7 @@ const german = <String, String>{
   'Done': 'Fertig',
   'Done! How wide a white edge?': 'Fertig! Wie breit soll der weiße Rand sein?',
   'Dots': 'Punkte',
+  'Download as PDF': 'Als PDF laden',
   'Download PDF': 'PDF herunterladen',
   'Draft': 'Entwurf',
   'Drafts': 'Entwürfe',
@@ -435,6 +436,7 @@ const german = <String, String>{
   'Friday': 'Freitag',
   'From a photo': 'Aus einem Foto',
   'From makers you follow': 'Von Leuten, denen du folgst',
+  'From page {first} to {last}': 'Von Seite {first} bis {last}',
   'From snailog': 'Von snailog',
   'From your photos': 'Aus deinen Fotos',
   'Gathering your pages…': 'Deine Seiten werden gesammelt…',
@@ -643,12 +645,12 @@ const german = <String, String>{
   'Next pages': 'Nächste Seiten',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Hier ist keine Farbe zu sehen. Geh näher ran oder schieb zu mehr Farbe.',
-  'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too.':
-      'Kein Washi geht je aus. Auch eigene Vorlagen, Washi, Papiere, Stempel und Briefmarken.',
+  'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.': 'Kein Washi geht je aus. Auch eigene Vorlagen, Washi, Papiere, Stempel und Briefmarken. Und dein Journal als PDF zum Drucken.',
   'None': 'Ohne',
   'None of these yet': 'Davon gibt es noch nichts',
   'Normal': 'Normal',
   'Normal speed': 'Normal',
+  'Not everything on these pages is on this phone yet: {pages}. Check your connection and try again.': 'Noch nicht alles auf diesen Seiten ist auf dem Handy: {pages}. Prüfe deine Verbindung und versuche es noch einmal.',
   'Not yet, it isn’t finished': 'Noch nicht, sie ist nicht fertig',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'Hier wurde noch nichts aufgenommen. Gestalte die Seite weiter, danach kannst du es ansehen.',
@@ -717,6 +719,7 @@ const german = <String, String>{
   'Round': 'Rund',
   'Rounded': 'Abgerundet',
   'Rub over the lines to erase.': 'Reibe über die Striche, die weg sollen.',
+  'Save as a picture': 'Als Bild speichern',
   'Save this page': 'Eigene',
   'Saved on this phone. It goes to your account as soon as it can.':
       'Auf diesem Handy gespeichert. Es kommt in dein Konto, sobald es geht.',
@@ -742,6 +745,7 @@ const german = <String, String>{
   'Smaller': 'Kleiner',
   'Snip, snip…': 'Schnipp, schnapp…',
   'Solid': 'Deckend',
+  'Something is missing': 'Etwas fehlt noch',
   'Space': 'Abstand',
   'Spacing': 'Abstände',
   'Speed': 'Tempo',
@@ -1361,6 +1365,7 @@ const german = <String, String>{
   'Use a different email': 'Andere E-Mail verwenden',
   'Use a full link, like https://…': 'Nimm einen vollständigen Link wie https://…',
   'Use at least 8 characters': 'Mindestens 8 Zeichen',
+  'Use it anyway': 'Trotzdem verwenden',
   'Use more': 'Mehr benutzen',
   'Use my mix': 'Meine Mischung nehmen',
   'Use my mix with PRO': 'Meine Mischung mit PRO nehmen',
@@ -1474,6 +1479,7 @@ const german = <String, String>{
   'With PRO you see the washi, stickers, stamps and colours you use the most.':
       'Mit PRO siehst du, welche Washis, Sticker, Stempel und Farben du am meisten verwendest.',
   'With PRO, no washi ever runs out.': 'Mit PRO geht kein Washi je aus.',
+  'With the cover': 'Mit dem Umschlag',
   'Within the rules': 'Entspricht den Regeln',
   'Write': 'Schreiben',
   'Write here': 'Hier schreiben',

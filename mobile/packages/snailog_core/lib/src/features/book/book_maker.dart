@@ -82,7 +82,7 @@ class _BookMakerState extends ConsumerState<BookMaker> {
 
   Future<void> _make() async {
     BookFile? file;
-    final packing = Queue<Future<_Packed>>();
+    final packing = Queue<Future<PackedPage>>();
     try {
       final open = file = await ref.read(openBookFileProvider)(widget.fileName);
       final pdf = PicturePdf(open.add, title: widget.title);
@@ -99,7 +99,7 @@ class _BookMakerState extends ConsumerState<BookMaker> {
         final drawn = await _draw();
         if (drawn == null) return;
         // Listened to at once: one that fails while others are waited for isn't lost.
-        packing.add(_pack(drawn)..ignore());
+        packing.add(packPage(drawn)..ignore());
         if (packing.length >= _atOnce) await write();
       }
       while (packing.isNotEmpty) {
@@ -169,9 +169,10 @@ class _BookMakerState extends ConsumerState<BookMaker> {
   );
 }
 
-typedef _Packed = ({Uint8List jpeg, int width, int height});
+typedef PackedPage = ({Uint8List jpeg, int width, int height});
 
-Future<_Packed> _pack(ui.Image page) async {
+/// [page] as a JPEG, made beside the rest of the app. The picture itself is gone then.
+Future<PackedPage> packPage(ui.Image page) async {
   final (width, height) = (page.width, page.height);
   try {
     final pixels = (await page.toByteData())!;

@@ -192,6 +192,7 @@ class _PageSheet extends StatelessWidget {
     required this.onTakeOut,
     required this.onWatch,
     required this.onUsed,
+    required this.onPicture,
     required this.onTear,
   });
 
@@ -205,6 +206,7 @@ class _PageSheet extends StatelessWidget {
   final VoidCallback onTakeOut;
   final VoidCallback onWatch;
   final VoidCallback onUsed;
+  final VoidCallback onPicture;
   final VoidCallback onTear;
 
   @override
@@ -304,6 +306,12 @@ class _PageSheet extends StatelessWidget {
             onPressed: () => done(onUsed),
             icon: const Icon(Icons.checklist_rounded),
             label: Text(tr('What was used')),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () => done(onPicture),
+            icon: const Icon(Icons.image_outlined),
+            label: Text(tr('Save as a picture')),
           ),
           const SizedBox(height: 8),
           TextButton.icon(

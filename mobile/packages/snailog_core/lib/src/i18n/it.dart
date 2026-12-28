@@ -323,6 +323,7 @@ const italian = <String, String>{
   'Done': 'Fatto',
   'Done! How wide a white edge?': 'Fatto! Quanto largo il bordo bianco?',
   'Dots': 'Puntini',
+  'Download as PDF': 'Scarica in PDF',
   'Download PDF': 'Scarica PDF',
   'Draft': 'Bozza',
   'Drafts': 'Bozze',
@@ -433,6 +434,7 @@ const italian = <String, String>{
   'Friday': 'Venerdì',
   'From a photo': 'Da una foto',
   'From makers you follow': 'Da chi segui',
+  'From page {first} to {last}': 'Da pagina {first} a {last}',
   'From snailog': 'Da snailog',
   'From your photos': 'Dalle tue foto',
   'Gathering your pages…': 'Raccolgo le tue pagine…',
@@ -643,12 +645,12 @@ const italian = <String, String>{
   'Next pages': 'Pagine successive',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Qui non si vede inchiostro. Avvicinati o scorri verso più inchiostro.',
-  'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too.':
-      'Nessun washi finisce mai. Anche i tuoi modelli, washi, carte, timbri e francobolli.',
+  'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.': 'Nessun washi finisce mai. Anche i tuoi modelli, washi, carte, timbri e francobolli. E un PDF del tuo journal da stampare.',
   'None': 'Nessuno',
   'None of these yet': 'Ancora niente di questo tipo',
   'Normal': 'Normale',
   'Normal speed': 'Velocità normale',
+  'Not everything on these pages is on this phone yet: {pages}. Check your connection and try again.': 'Non tutto quello che c’è su queste pagine è già su questo telefono: {pages}. Controlla la connessione e riprova.',
   'Not yet, it isn’t finished': 'Non ancora, non è finita',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'Qui non è ancora stato registrato nulla. Lavora su questa pagina e poi potrai guardarlo.',
@@ -717,6 +719,7 @@ const italian = <String, String>{
   'Round': 'Rotondo',
   'Rounded': 'Arrotondata',
   'Rub over the lines to erase.': 'Strofina le linee da cancellare.',
+  'Save as a picture': 'Salva come immagine',
   'Save this page': 'Il tuo',
   'Saved on this phone. It goes to your account as soon as it can.':
       'Salvato su questo telefono. Passerà al tuo account appena possibile.',
@@ -742,6 +745,7 @@ const italian = <String, String>{
   'Smaller': 'Più piccolo',
   'Snip, snip…': 'Zac, zac…',
   'Solid': 'Coprente',
+  'Something is missing': 'Manca qualcosa',
   'Space': 'Spazio',
   'Spacing': 'Spaziatura',
   'Speed': 'Velocità',
@@ -1360,6 +1364,7 @@ const italian = <String, String>{
   'Use a different email': 'Usa un’altra email',
   'Use a full link, like https://…': 'Usa un link completo, come https://…',
   'Use at least 8 characters': 'Usa almeno 8 caratteri',
+  'Use it anyway': 'Usalo comunque',
   'Use more': 'Usane ancora',
   'Use my mix': 'Usa il mio mix',
   'Use my mix with PRO': 'Usa il mio mix con PRO',
@@ -1473,6 +1478,7 @@ const italian = <String, String>{
   'With PRO you see the washi, stickers, stamps and colours you use the most.':
       'Con PRO vedi i washi, gli sticker, i timbri e i colori che usi di più.',
   'With PRO, no washi ever runs out.': 'Con PRO nessun washi finisce mai.',
+  'With the cover': 'Con la copertina',
   'Within the rules': 'Rispetta le regole',
   'Write': 'Scrivi',
   'Write here': 'Scrivi qui',

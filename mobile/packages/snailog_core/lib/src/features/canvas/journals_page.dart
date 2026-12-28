@@ -452,6 +452,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
           ),
         ),
         onUsed: () => unawaited(_usedOn(page, number)),
+        onPicture: () => unawaited(_picture(page, number)),
         onTear: () => unawaited(_tear(page, number)),
       ),
     );
@@ -463,6 +464,45 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
     if (!mounted) return;
     await _showUsed(context, _shelf, tr('Page {number}', {'number': number}), use.used);
   }
+
+  /// One page as a picture, to keep or to send on. Free, unlike the PDF of a book.
+  Future<void> _picture(String page, int number) async {
+    final book = _book;
+    if (book == null || _drawing) return;
+    _drawing = true;
+    try {
+      final (picture, :whole) = await JournalPrint.picture(_shelf, page, book.size);
+      if (!mounted) return;
+      if (!whole) {
+        // On its way from the server still.
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(tr('Something is missing'))));
+      }
+      final name = JournalPrint.fileName(book.name, 'jpg', page: number);
+      final all = context.findRenderObject()! as RenderBox;
+      await ref.read(shareBookProvider)(
+        XFile.fromData(picture.jpeg, mimeType: 'image/jpeg', name: name),
+        name,
+        Rect.fromCenter(center: all.size.center(Offset.zero), width: 2, height: 2),
+      );
+    } on Object catch (error) {
+      debugPrint('Making the picture failed: $error');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(tr('That didn’t work. Try again in a moment.'))));
+    } finally {
+      _drawing = false;
+    }
+  }
+
+  bool _drawing = false;
+
+  Future<void> _toPdf() => Navigator.push<void>(
+    context,
+    MaterialPageRoute(
+      builder: (_) => _PdfPage(_editor!, _book!, [..._book!.pages.where((page) => page != _blank)]),
+    ),
+  );
 
   /// The same, of all its pages.
   Future<void> _usedInBook() async {
@@ -583,6 +623,12 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
       title: Text(_editor == null ? '' : _book?.name ?? ''),
       actions: [
         if (_editor != null && _book != null) ...[
+          if (_read && _book!.pages.any((page) => page != _blank))
+            IconButton(
+              tooltip: tr('Download as PDF'),
+              icon: const Icon(Icons.picture_as_pdf_outlined),
+              onPressed: _toPdf,
+            ),
           IconButton(
             tooltip: tr('What was used'),
             icon: const Icon(Icons.checklist_rounded),

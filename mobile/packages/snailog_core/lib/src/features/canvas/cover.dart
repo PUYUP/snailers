@@ -17,6 +17,7 @@ RRect coverShape(Size page) => RRect.fromRectAndCorners(
 
 /// A book from the front as it was made, without what was stuck on it: [page] is its size in
 /// millimetres. While it's being made [photo] is the whole photo, and [part] what's seen of it.
+/// [flat] for the printer: up to the corners, without a shadow.
 void paintCover(
   Canvas canvas,
   Size page,
@@ -26,16 +27,19 @@ void paintCover(
   required bool named,
   ui.Image? photo,
   Rect? part,
+  bool flat = false,
 }) {
   final all = Offset.zero & page;
-  final shape = coverShape(page);
-  canvas
-    ..drawRRect(
+  final shape = flat ? RRect.fromRectAndRadius(all, Radius.zero) : coverShape(page);
+  if (!flat) {
+    canvas.drawRRect(
       shape.shift(const Offset(0, 2)),
       Paint()
         ..color = const Color(0x554A3420)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.6),
-    )
+    );
+  }
+  canvas
     ..save()
     ..clipRRect(shape)
     ..drawRect(all, Paint()..color = cover.color);

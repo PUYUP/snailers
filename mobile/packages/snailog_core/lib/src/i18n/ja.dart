@@ -311,6 +311,7 @@ const japanese = <String, String>{
   'Done': '完了',
   'Done! How wide a white edge?': 'できました！白いふちの太さは？',
   'Dots': 'ドット',
+  'Download as PDF': 'PDFでダウンロード',
   'Download PDF': 'PDFをダウンロード',
   'Draft': '下書き',
   'Drafts': '下書き',
@@ -414,6 +415,7 @@ const japanese = <String, String>{
   'Friday': '金曜日',
   'From a photo': '写真から',
   'From makers you follow': 'フォロー中の人から',
+  'From page {first} to {last}': '{first}ページから{last}ページまで',
   'From snailog': 'snailogから',
   'From your photos': '自分の写真から',
   'Gathering your pages…': 'ページを集めています…',
@@ -612,12 +614,14 @@ const japanese = <String, String>{
   'New paper journal': '新しい紙のジャーナル',
   'Next pages': '次のページ',
   'No ink to be seen here. Move closer, or slide to more ink.': 'インクが見つかりません。近づけるか、インクを濃くしてください。',
-  'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too.':
-      'マステはなくなりません。自分だけのレイアウト、マステ、紙、スタンプ、切手も作れます。',
+  'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.':
+      'マステはなくなりません。自分だけのレイアウト、マステ、紙、スタンプ、切手も作れます。印刷用にジャーナルのPDFも。',
   'None': 'なし',
   'None of these yet': 'まだありません',
   'Normal': '標準',
   'Normal speed': '標準の速さ',
+  'Not everything on these pages is on this phone yet: {pages}. Check your connection and try again.':
+      'このページの一部がまだスマホに届いていません：{pages}。接続を確認して、もう一度お試しください。',
   'Not yet, it isn’t finished': 'まだ完成していない',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'まだ何も記録されていません。このページを作ると、あとで見られます。',
@@ -683,6 +687,7 @@ const japanese = <String, String>{
   'Round': 'まるい形',
   'Rounded': '角丸',
   'Rub over the lines to erase.': '消したい線をこすってください。',
+  'Save as a picture': '画像として保存',
   'Save this page': '自分で作る',
   'Saved on this phone. It goes to your account as soon as it can.':
       'このスマホに保存しました。できるようになり次第、アカウントに保存します。',
@@ -708,6 +713,7 @@ const japanese = <String, String>{
   'Smaller': '小さく',
   'Snip, snip…': 'チョキチョキ…',
   'Solid': '不透明',
+  'Something is missing': 'まだ足りないものがあります',
   'Space': 'すき間',
   'Spacing': '間隔',
   'Speed': '速さ',
@@ -1303,6 +1309,7 @@ const japanese = <String, String>{
   'Use a different email': '別のメールアドレスを使う',
   'Use a full link, like https://…': 'https://… で始まるリンクを入力してください',
   'Use at least 8 characters': '8文字以上にしてください',
+  'Use it anyway': 'このまま使う',
   'Use more': 'もっと使う',
   'Use my mix': 'わたしのミックスを使う',
   'Use my mix with PRO': 'PROでわたしのミックスを使う',
@@ -1411,6 +1418,7 @@ const japanese = <String, String>{
   'With PRO you see the washi, stickers, stamps and colours you use the most.':
       'PROなら、いちばんよく使うマステ、シール、スタンプ、色がわかります。',
   'With PRO, no washi ever runs out.': 'PROなら、どのマステもなくなりません。',
+  'With the cover': '表紙も入れる',
   'Within the rules': 'ルールの範囲内',
   'Write': '書く',
   'Write here': 'ここに書く',

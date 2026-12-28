@@ -311,6 +311,7 @@ const korean = <String, String>{
   'Done': '완료',
   'Done! How wide a white edge?': '완성! 흰 테두리는 얼마나 넓게 할까요?',
   'Dots': '점',
+  'Download as PDF': 'PDF로 내려받기',
   'Download PDF': 'PDF 다운로드',
   'Draft': '초안',
   'Drafts': '임시 저장',
@@ -415,6 +416,7 @@ const korean = <String, String>{
   'Friday': '금요일',
   'From a photo': '사진에서',
   'From makers you follow': '팔로우한 사람의 소식',
+  'From page {first} to {last}': '{first}쪽부터 {last}쪽까지',
   'From snailog': 'snailog 제공',
   'From your photos': '내 사진에서',
   'Gathering your pages…': '페이지를 모으는 중…',
@@ -615,12 +617,14 @@ const korean = <String, String>{
   'Next pages': '다음 페이지',
   'No ink to be seen here. Move closer, or slide to more ink.':
       '잉크가 보이지 않아요. 더 확대하거나 잉크를 진하게 해 보세요.',
-  'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too.':
-      '마스킹 테이프가 떨어지지 않아요. 나만의 레이아웃, 테이프, 종이, 스탬프, 우표도요.',
+  'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.':
+      '마스킹 테이프가 떨어지지 않아요. 나만의 레이아웃, 테이프, 종이, 스탬프, 우표도요. 인쇄할 수 있는 저널 PDF도요.',
   'None': '없음',
   'None of these yet': '아직 없어요',
   'Normal': '보통',
   'Normal speed': '보통 속도',
+  'Not everything on these pages is on this phone yet: {pages}. Check your connection and try again.':
+      '이 페이지에 있는 것 중 일부가 아직 휴대폰에 없어요: {pages}. 연결을 확인하고 다시 시도해 주세요.',
   'Not yet, it isn’t finished': '아직 완성 전이에요',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       '아직 기록된 것이 없어요. 이 페이지를 꾸미면 나중에 볼 수 있어요.',
@@ -686,6 +690,7 @@ const korean = <String, String>{
   'Round': '둥글게',
   'Rounded': '둥글게',
   'Rub over the lines to erase.': '지울 선을 문지르세요.',
+  'Save as a picture': '그림으로 저장',
   'Save this page': '직접 만들기',
   'Saved on this phone. It goes to your account as soon as it can.':
       '이 휴대폰에 저장했어요. 가능해지면 바로 계정에 저장돼요.',
@@ -711,6 +716,7 @@ const korean = <String, String>{
   'Smaller': '작게',
   'Snip, snip…': '싹둑싹둑…',
   'Solid': '불투명',
+  'Something is missing': '빠진 것이 있어요',
   'Space': '간격',
   'Spacing': '간격 조절',
   'Speed': '속도',
@@ -1308,6 +1314,7 @@ const korean = <String, String>{
   'Use a different email': '다른 이메일 사용',
   'Use a full link, like https://…': 'https://…로 시작하는 전체 링크를 써 주세요',
   'Use at least 8 characters': '8자 이상 써 주세요',
+  'Use it anyway': '그래도 사용하기',
   'Use more': '더 사용',
   'Use my mix': '내 믹스 사용',
   'Use my mix with PRO': 'PRO로 내 믹스 사용',
@@ -1417,6 +1424,7 @@ const korean = <String, String>{
   'With PRO you see the washi, stickers, stamps and colours you use the most.':
       'PRO에서는 가장 많이 쓰는 마스킹 테이프, 스티커, 스탬프, 색을 볼 수 있어요.',
   'With PRO, no washi ever runs out.': 'PRO라면 어떤 테이프도 떨어지지 않아요.',
+  'With the cover': '표지도 넣기',
   'Within the rules': '규칙에 맞음',
   'Write': '쓰기',
   'Write here': '여기에 쓰세요',

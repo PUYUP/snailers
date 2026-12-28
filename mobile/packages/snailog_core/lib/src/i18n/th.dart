@@ -318,6 +318,7 @@ const thai = <String, String>{
   'Done': 'เสร็จ',
   'Done! How wide a white edge?': 'เสร็จแล้ว! ขอบขาวกว้างแค่ไหนดี',
   'Dots': 'จุด',
+  'Download as PDF': 'ดาวน์โหลดเป็น PDF',
   'Download PDF': 'ดาวน์โหลด PDF',
   'Draft': 'ฉบับร่าง',
   'Drafts': 'แบบร่าง',
@@ -424,6 +425,7 @@ const thai = <String, String>{
   'Friday': 'วันศุกร์',
   'From a photo': 'จากรูป',
   'From makers you follow': 'จากคนที่คุณติดตาม',
+  'From page {first} to {last}': 'จากหน้า {first} ถึง {last}',
   'From snailog': 'จาก snailog',
   'From your photos': 'จากรูปของคุณ',
   'Gathering your pages…': 'กำลังรวบรวมหน้าของคุณ…',
@@ -627,12 +629,12 @@ const thai = <String, String>{
   'Next pages': 'หน้าถัดไป',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'ไม่เห็นหมึกตรงนี้ ลองซูมเข้า หรือเลื่อนเพิ่มหมึก',
-  'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too.':
-      'วาชิไม่มีวันหมด รวมถึงเลย์เอาต์ วาชิ กระดาษ ตราประทับ และแสตมป์ของคุณเอง',
+  'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.': 'วาชิไม่มีวันหมด รวมถึงเลย์เอาต์ วาชิ กระดาษ ตราประทับ และแสตมป์ของคุณเอง และ PDF ของเจอร์นัลไว้พิมพ์',
   'None': 'ไม่มี',
   'None of these yet': 'ยังไม่มีรายการแบบนี้',
   'Normal': 'ปกติ',
   'Normal speed': 'ความเร็วปกติ',
+  'Not everything on these pages is on this phone yet: {pages}. Check your connection and try again.': 'บางอย่างในหน้าเหล่านี้ยังไม่อยู่ในโทรศัพท์เครื่องนี้: {pages} ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง',
   'Not yet, it isn’t finished': 'ยังก่อน ยังไม่เสร็จ',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'ยังไม่มีการบันทึกที่นี่ ลองแต่งหน้านี้ แล้วกลับมาดูได้',
@@ -700,6 +702,7 @@ const thai = <String, String>{
   'Round': 'โค้งมน',
   'Rounded': 'มุมมน',
   'Rub over the lines to erase.': 'ถูเส้นที่ต้องการลบ',
+  'Save as a picture': 'บันทึกเป็นรูปภาพ',
   'Save this page': 'ทำเอง',
   'Saved on this phone. It goes to your account as soon as it can.':
       'บันทึกไว้ในโทรศัพท์เครื่องนี้แล้ว และจะเข้าบัญชีของคุณทันทีที่ทำได้',
@@ -725,6 +728,7 @@ const thai = <String, String>{
   'Smaller': 'เล็กลง',
   'Snip, snip…': 'ฉับ ฉับ…',
   'Solid': 'ทึบ',
+  'Something is missing': 'ยังมีบางอย่างขาดอยู่',
   'Space': 'ช่องว่าง',
   'Spacing': 'ระยะห่าง',
   'Speed': 'ความเร็ว',
@@ -1336,6 +1340,7 @@ const thai = <String, String>{
   'Use a different email': 'ใช้อีเมลอื่น',
   'Use a full link, like https://…': 'ใช้ลิงก์เต็ม เช่น https://…',
   'Use at least 8 characters': 'ใช้อย่างน้อย 8 ตัว',
+  'Use it anyway': 'ใช้เลย',
   'Use more': 'ใช้เพิ่ม',
   'Use my mix': 'ใช้สีผสมของฉัน',
   'Use my mix with PRO': 'ใช้สีผสมของฉันด้วย PRO',
@@ -1449,6 +1454,7 @@ const thai = <String, String>{
   'With PRO you see the washi, stickers, stamps and colours you use the most.':
       'เมื่อมี PRO คุณจะเห็นวาชิ สติกเกอร์ ตราประทับ และสีที่คุณใช้บ่อยที่สุด',
   'With PRO, no washi ever runs out.': 'เมื่อมี PRO วาชิไม่มีวันหมด',
+  'With the cover': 'รวมปกด้วย',
   'Within the rules': 'ไม่ผิดกฎ',
   'Write': 'เขียน',
   'Write here': 'เขียนตรงนี้',

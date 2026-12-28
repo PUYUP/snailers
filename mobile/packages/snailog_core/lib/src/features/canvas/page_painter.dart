@@ -11,17 +11,23 @@ import 'paper_photo.dart' show paperPart;
 import 'shelf.dart';
 import 'things.dart';
 
-/// The bare paper of a page, the way it lies in a book.
-void paintPaper(Canvas canvas, Size page, Paper paper, Pictures pictures) {
-  final sheet = RRect.fromRectAndRadius(Offset.zero & page, const Radius.circular(2.5));
+/// The bare paper of a page, the way it lies in a book; [flat] for the printer: up to the
+/// corners, without a shadow.
+void paintPaper(Canvas canvas, Size page, Paper paper, Pictures pictures, {bool flat = false}) {
+  final sheet = RRect.fromRectAndRadius(
+    Offset.zero & page,
+    flat ? Radius.zero : const Radius.circular(2.5),
+  );
   final photo = photoPaperOf(paper.photo);
-  canvas
-    ..drawRRect(
+  if (!flat) {
+    canvas.drawRRect(
       sheet.shift(const Offset(0, 1.6)),
       Paint()
         ..color = const Color(0x55462A0A)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.4),
-    )
+    );
+  }
+  canvas
     ..drawRRect(sheet, Paint()..color = photo == null ? paper.color : PhotoPaper.under)
     ..save()
     ..clipRRect(sheet);

@@ -26,6 +26,8 @@ Catatan kelancaran di versi percobaan: `adb logcat | grep canvas`. `canvas ms` a
 | Perangko dari foto | 20 (boleh dihapus, lalu diganti) | tanpa batas |
 | Stiker dari foto | tanpa batas | tanpa batas |
 | Kerangka buatan sendiri | – | ya |
+| Satu halaman jadi gambar | ya | ya |
+| Jurnal jadi PDF | pilih halamannya | + unduh |
 
 Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah PRO berakhir.
 
@@ -80,6 +82,11 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 - Buku yang panjang dilihat 30 halaman sekaligus (`page_groups.dart`), di daftar halaman (yang terbaru
   dulu) dan di lembar buku dalam kanvas; di bawah 31 halaman barisnya tidak ada. Server menerima paling
   banyak 2.000 halaman per buku (`MAX_PAGES_IN_BOOK`).
+- Jurnal jadi PDF (`journal_pdf.dart`, `pdf_page.dart`): ikon PDF di atas daftar halaman; pilih dari
+  halaman berapa sampai berapa, dengan atau tanpa sampul. Dibuat di HP, tiap halaman satu JPEG 258 titik
+  per inci dalam ukuran asli bukunya, warna sampai ke sudut (`flat`), ditulis langsung ke berkas. Halaman
+  terakhir yang masih kosong tidak ikut. Bila ada gambar atau font yang belum sampai di HP, halamannya
+  disebut dulu sebelum PDF-nya diserahkan. Satu halaman jadi gambar: titik tiga di bawah halaman.
 - Kolom hashtag (`tag_spot.dart`) ada di pembuatan stiker, stempel, kertas, dan washi; bentuknya sama
   dengan form karya (`TagStickers`). Hashtag yang pernah dipakai tinggal diketuk.
 - Hashtag stiker, stempel, dan washi ada di `shelf.json` (`tags`); milik washi diawali `washi:`,
@@ -222,6 +229,10 @@ Dihitung di HP dari isi halaman (`used.dart`), jadi halaman lama ikut dan tidak 
 >
 > **Can others see how I made a page?** Only if you turn on Show how it was made. Then they see
 > everything you did, also what you undid, threw away or covered. Tap Watch it first to check.
+>
+> **Can I print my digital journal?** Yes, with PRO. Open the journal and tap the PDF icon at the top.
+> Choose the pages, with or without the cover, and save or send the PDF. Each page has the real size of
+> your book. A single page as a picture is free: tap its three dots, then Save as a picture.
 >
 > **What did I use on a page?** Open the page's three dots and tap What was used. You see the washi in
 > centimetres, and how many stickers and stamps. Others can see that too, unless you turn off Show

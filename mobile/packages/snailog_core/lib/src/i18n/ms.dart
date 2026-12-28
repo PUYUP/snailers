@@ -321,6 +321,7 @@ const malay = <String, String>{
   'Done': 'Selesai',
   'Done! How wide a white edge?': 'Siap! Selebar mana tepi putihnya?',
   'Dots': 'Titik',
+  'Download as PDF': 'Muat turun sebagai PDF',
   'Download PDF': 'Muat turun PDF',
   'Draft': 'Draf',
   'Drafts': 'Draf',
@@ -430,6 +431,7 @@ const malay = <String, String>{
   'Friday': 'Jumaat',
   'From a photo': 'Daripada foto',
   'From makers you follow': 'Daripada orang yang anda ikuti',
+  'From page {first} to {last}': 'Dari halaman {first} hingga {last}',
   'From snailog': 'Daripada snailog',
   'From your photos': 'Daripada foto anda',
   'Gathering your pages…': 'Mengumpul halaman anda…',
@@ -640,12 +642,13 @@ const malay = <String, String>{
   'Next pages': 'Halaman seterusnya',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Tiada dakwat kelihatan di sini. Dekatkan, atau leret ke lebih dakwat.',
-  'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too.':
-      'Washi tidak akan habis. Rangka, washi, kertas, cap dan setem buatan anda juga.',
+  'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.': 'Washi tidak akan habis. Rangka, washi, kertas, cap dan setem buatan anda juga. Dan PDF jurnal anda untuk dicetak.',
   'None': 'Tiada',
   'None of these yet': 'Belum ada yang seperti ini',
   'Normal': 'Biasa',
   'Normal speed': 'Kelajuan biasa',
+  'Not everything on these pages is on this phone yet: {pages}. Check your connection and try again.':
+      'Belum semua isi halaman ini ada pada telefon: {pages}. Semak sambungan anda dan cuba lagi.',
   'Not yet, it isn’t finished': 'Nanti dahulu, belum siap',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'Belum ada rakaman di sini. Hias halaman ini, kemudian anda boleh menontonnya.',
@@ -715,6 +718,7 @@ const malay = <String, String>{
   'Round': 'Bulat',
   'Rounded': 'Bulat',
   'Rub over the lines to erase.': 'Gosok garisan yang mahu dipadam.',
+  'Save as a picture': 'Simpan sebagai gambar',
   'Save this page': 'Buat sendiri',
   'Saved on this phone. It goes to your account as soon as it can.':
       'Disimpan pada telefon ini. Ia masuk ke akaun anda sebaik sahaja boleh.',
@@ -739,6 +743,7 @@ const malay = <String, String>{
   'Smaller': 'Lebih kecil',
   'Snip, snip…': 'Krip, krap…',
   'Solid': 'Pekat',
+  'Something is missing': 'Ada yang belum lengkap',
   'Space': 'Jarak',
   'Spacing': 'Jarak',
   'Speed': 'Kelajuan',
@@ -1358,6 +1363,7 @@ const malay = <String, String>{
   'Use a different email': 'Guna e-mel lain',
   'Use a full link, like https://…': 'Guna pautan penuh, seperti https://…',
   'Use at least 8 characters': 'Guna sekurang-kurangnya 8 aksara',
+  'Use it anyway': 'Guna juga',
   'Use more': 'Guna lagi',
   'Use my mix': 'Guna campuran saya',
   'Use my mix with PRO': 'Guna campuran saya dengan PRO',
@@ -1468,6 +1474,7 @@ const malay = <String, String>{
   'With PRO you can make as many as you like. Or hold one of yours to delete it and make another.': 'Dengan PRO, anda boleh membuat sebanyak yang anda mahu. Atau tahan buatan anda untuk memadamnya dan buat yang lain.',
   'With PRO you see the washi, stickers, stamps and colours you use the most.': 'Dengan PRO, anda dapat melihat washi, pelekat, cap dan warna yang paling kerap anda gunakan.',
   'With PRO, no washi ever runs out.': 'Dengan PRO, tiada washi yang akan habis.',
+  'With the cover': 'Dengan kulitnya',
   'Within the rules': 'Mematuhi peraturan',
   'Write': 'Tulis',
   'Write here': 'Tulis di sini',
