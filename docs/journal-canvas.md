@@ -123,7 +123,7 @@ Jurnal digital berdiri sendiri, terpisah dari Karyaku, tetapi bisa masuk feed.
   - Orang lain hanya bisa memutarnya kalau pemiliknya menyalakan sakelarnya, karena yang dibuang dan
     dibatalkan ikut terlihat. Pemiliknya bisa menonton dulu (`making_page.dart`).
   - Jeda berpikir dipotong. Sampai 30 detik kerja diputar apa adanya; lebih lama dari itu dipercepat
-    (20 menit kerja menjadi sekitar 1¾ menit). Bisa dijeda, digeser, 0,5×, 1×, 2× atau 4×.
+    (20 menit kerja menjadi sekitar 1¾ menit). Bisa dijeda, digeser, 0,1×, 0,25×, 0,5×, 1×, 2× atau 4×.
   - Halaman dari sebelum ada rekaman mendapat satu rekaman dari isinya (`recordAsItIs`, saat
     prosesnya ditampilkan): benda demi benda, setajam halamannya. Lembar 24 tahap (`making`,
     akhiran `_m`) tidak dibuat atau dipakai lagi; server masih mengenalnya.

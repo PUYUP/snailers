@@ -236,7 +236,7 @@ class PagePicture extends StatelessWidget {
 mixin PlaysMaking<T extends StatefulWidget> on State<T>, SingleTickerProviderStateMixin<T> {
   /// As it was chosen the last time.
   static double _speed = 1;
-  static const _speeds = [0.5, 1.0, 2.0, 4.0];
+  static const _speeds = [0.1, 0.25, 0.5, 1.0, 2.0, 4.0];
   Duration _length = const Duration(seconds: 6);
 
   late final AnimationController time = AnimationController(vsync: this, duration: _long);

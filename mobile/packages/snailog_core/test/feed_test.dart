@@ -259,6 +259,25 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 750));
     expect(time.value, closeTo(0.75, 0.02));
+    // Very slowly, to see each movement.
+    Future<void> at(String speed) async {
+      await tester.tap(find.byTooltip('Speed'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(speed).last);
+      await tester.pumpAndSettle();
+    }
+
+    await tester.pumpAndSettle();
+    await at('0.25×');
+    await at('0.1×');
+    await tester.tap(find.byTooltip('Play'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 3));
+    expect(time.value, closeTo(0.05, 0.01));
+    await tester.tap(find.byTooltip('Pause'));
+    await at('2×');
+    await tester.tap(find.byTooltip('Play'));
+    await tester.pump();
     await tester.tapAt(tester.getCenter(find.byType(Slider)));
     await tester.pump(const Duration(milliseconds: 100));
     expect(time.value, closeTo(0.5, 0.05));
