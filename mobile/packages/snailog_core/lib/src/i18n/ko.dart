@@ -126,7 +126,8 @@ const korean = <String, String>{
   'Anyone can see it. Private materials stay hidden.': '누구나 볼 수 있어요. 비공개 재료는 보이지 않아요.',
   'Anyone with the link can see it. Private materials stay hidden.':
       '링크가 있는 사람은 볼 수 있어요. 비공개 재료는 보이지 않아요.',
-  'Anyone with this link sees your public creations and your drawer.': '이 링크로 공개한 작품과 서랍을 볼 수 있어요.',
+  'Anyone with this link sees your profile: your public journals, your drawer, and what you show of your own.':
+      '이 링크가 있으면 누구나 내 프로필을 볼 수 있어요: 공개 저널, 서랍, 보여 주기로 한 직접 만든 것.',
   'Anything counts, old or new. Snap it, and stick on what you used.':
       '오래된 것도 새것도 좋아요. 사진을 찍고 쓴 것을 붙여 보세요.',
   'Appearance': '화면',
@@ -194,7 +195,6 @@ const korean = <String, String>{
   'Burst': '뾰족뾰족',
   'Busiest around {top}:00': '{top}시쯤 가장 바빠요',
   'Busy this week': '이번 주 인기',
-  'Butter': '버터',
   'Buying isn’t allowed on this phone or with this store account.': '이 휴대폰이나 스토어 계정에서는 구매할 수 없어요.',
   'by @{handle}': '@{handle}',
   'By creating an account you agree to the ': '계정을 만들면 다음에 동의하게 돼요: ',
@@ -568,7 +568,6 @@ const korean = <String, String>{
   'Keep them': '보관하기',
   'Keep this washi': '이 테이프 저장',
   'Kitchen': '주방',
-  'Kraft': '크라프트',
   'Label': '라벨',
   'Laid out ahead': '레이아웃',
   'Language': '언어',
@@ -607,7 +606,6 @@ const korean = <String, String>{
   'likes received': '받은 좋아요',
   'Likes, collects, new followers and news from people you follow land here.':
       '좋아요, 저장, 새 팔로워, 팔로우한 사람의 소식이 여기로 와요.',
-  'Lilac': '라일락',
   'lime': '라임',
   'Lines': '줄',
   'Link copied': '링크 복사됨',
@@ -1137,10 +1135,8 @@ const korean = <String, String>{
   'Retired': '은퇴',
   'Rhythm': '리듬',
   'roll': '롤',
-  'Rose': '로즈',
   'rubber stamps': '도장',
   'Running low': '거의 다 씀',
-  'Sage': '세이지',
   'Sakura': '벚꽃',
   'Saturday': '토요일',
   'Save': '저장',
@@ -1287,6 +1283,7 @@ const korean = <String, String>{
   'The video couldn’t be made just now.': '지금은 동영상을 만들 수 없었어요.',
   'The {bought} {last} you bought already carry it, so they are added to stock.':
       '구매한 {bought}{last}에 이미 들어 있어서 재고에 추가돼요.',
+  'Then one with just a finger.': '이번엔 손가락 하나로 한 페이지.',
   'There’s no running snailog PRO on this store account.': '이 스토어 계정에는 이용 중인 snailog PRO가 없어요.',
   'They run out as you use them': '쓰면 없어지는 것',
   'They take it along for their own pages, with your name.': '자기 페이지에 쓰려고 가져갈 수 있고, 내 이름이 함께 남아요.',
@@ -1336,6 +1333,7 @@ const korean = <String, String>{
   'To the front': '맨 앞으로',
   'Today': '오늘',
   'today': '오늘',
+  'Today was nice.': '오늘 참 좋았다.',
   'tomorrow': '내일',
   'Too many attempts. Please wait a moment and try again.': '시도가 너무 많아요. 잠시 후 다시 시도해 주세요.',
   'took {duration}': '{duration} 걸림',
@@ -1431,6 +1429,8 @@ const korean = <String, String>{
   'Washi is free. PRO adds the others, and new ones as they come.':
       '기본 테이프는 무료예요. PRO에서는 나머지와 새로 나오는 것도 쓸 수 있어요.',
   'washi tape': '마스킹 테이프',
+  'Washi, stickers, photos and ink: a digital journal, for anywhere.':
+      '와시, 스티커, 사진, 잉크까지. 어디서나 쓰는 디지털 저널.',
   'Watch': '보기',
   'Watch how I made it': '내가 만든 과정 보기',
   'Watch how it came together': '만들어진 과정 보기',
@@ -1601,7 +1601,6 @@ const korean = <String, String>{
   '{h} h': '{h}시간',
   '{h} h {m} m': '{h}시간 {m}분',
   '{kind} at {time}': '{kind}, {time}',
-  '{label} cover': '{label} 표지',
   '{label}, the cover': '{label}, 표지',
   '{length} of {all} moments': '순간 {all}개 중 {length}개',
   '{length} packs of tape and paper, from Batik to Birthday. Each creation keeps the one it was made in.':

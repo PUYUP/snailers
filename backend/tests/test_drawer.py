@@ -172,7 +172,7 @@ def test_the_page_on_the_web_is_off_until_its_maker_turns_it_on(ana, budi, setti
     page = anyone.get("/u/journal/Ana/")
     html = page.content.decode()
     assert "Public page" in html
-    assert "Teal pen" in html
+    assert "Teal pen" in anyone.get("/u/journal/ana/?show=drawer").content.decode()
     for hidden in ("Secret page", "Unlisted page", "Sensitive page", "ana@example.com"):
         assert hidden not in html
     assert page["X-Robots-Tag"] == "noindex"

@@ -44,7 +44,7 @@
         <img class="phone" loading="lazy" src="/img/pick.webp" width="786" height="1704" alt="Daftar barang untuk dipilih, dengan sisa masing-masing">
       </div>
       <ol>
-        <li>Di Beranda, buka <b>Karya</b> (Creations), lalu ketuk tombol tambah. Halaman lama juga boleh.</li>
+        <li>Di Beranda, buka {% if digital %}<b>Jurnal fisik</b> (Paper journal){% else %}<b>Karya</b> (Creations){% endif %}, lalu ketuk tombol tambah. Halaman lama juga boleh.</li>
         <li>Beri nama dan foto.</li>
         <li>Di <b>Bahan</b>, ketuk <b>Tambah bahan atau alat</b> (Add material or tool) dan pilih yang kamu pakai. Sisanya berkurang sendiri.</li>
         <li>Di <b>Hias</b> (Dress it up), pilih washi untuk menghiasnya.</li>
@@ -53,7 +53,21 @@
       <p><b>Awalnya semua privat.</b> Kalau ingin halamanmu muncul di Feed, pilih <b>Publik</b> (Public) di langkah <b>Berbagi</b>.</p>
     </section>
 
-    <section class="tape-a">
+    {% if digital %}<section class="tape-b">
+      <h2>3. Hias halaman dengan jari</h2>
+      <div class="shots">
+        <img class="phone" loading="lazy" src="/img/canvas.webp" width="786" height="1704" alt="Halaman jurnal digital dengan washi, stiker dan tulisan tangan">
+      </div>
+      <ol>
+        <li>Di Beranda, buka <b>Jurnal digital</b> (Digital journal), lalu buat halaman baru.</li>
+        <li>Pilih <b>Washi</b> dan tarik jarimu di halaman. Pilih <b>Stiker</b> (Stickers) untuk menempel stiker atau foto.</li>
+        <li>Ketuk benda yang sudah ditempel untuk menggeser, memutar atau membesarkannya.</li>
+        <li>Selesai? Tekan kembali saja. Halamannya tersimpan sendiri.</li>
+      </ol>
+      <p>Punya sedikit waktu? Foto dulu barang yang kamu suka lewat <b>Stiker</b> di Beranda. Nanti tinggal ditempel.</p>
+    </section>
+
+    {% endif %}<section class="tape-a">
       <h2>Isi Beranda, satu per satu</h2>
       <dl>
         <dt>Feed</dt><dd>Halaman buatan orang lain. Beri stiker, simpan yang kamu suka, dan ikuti pembuatnya.</dd>
@@ -62,7 +76,8 @@
         <dt>Bahan (Materials)</dt><dd>Barang yang habis dipakai, sisanya, daftar keinginan, dan yang hampir habis.</dd>
         <dt>Alat (Tools)</dt><dd>Barang yang dipakai berulang, dan seberapa sering.</dd>
         <dt>Live</dt><dd>Membuat jurnal sambil ditonton. snailog hanya mengambil foto berkala, tanpa video dan tanpa suara. Kamu juga bisa menonton orang lain.</dd>
-        <dt>Karya (Creations)</dt><dd>Semua halaman buatanmu, termasuk draf.</dd>
+        {% if digital %}<dt>Jurnal fisik (Paper journal)</dt><dd>Semua halaman yang kamu buat di kertas, termasuk draf.</dd>
+        <dt>Jurnal digital (Digital journal)</dt><dd>Buku di HP-mu yang dihias pakai jari.</dd>{% else %}<dt>Karya (Creations)</dt><dd>Semua halaman buatanmu, termasuk draf.</dd>{% endif %}
         <dt>Notifikasi (Notifications)</dt><dd>Kabar untukmu: siapa yang memberi stiker, mengikutimu, atau sedang live.</dd>
         <dt>Akun (Account)</dt><dd>Profil, tampilan, bahasa, notifikasi, PRO, dan pengaturan lain.</dd>
       </dl>
@@ -71,6 +86,7 @@
     <section class="tape-b">
       <h2>Yang sering ditanyakan</h2>
       <details open><summary>Apakah gratis?</summary><p>Ya. Halaman, foto, bahan, alat, dan live gratis tanpa batas. PRO hanya tambahan, seperti semua washi dan video tanpa logo.</p></details>
+      <details><summary>Kalau PRO tidak diperpanjang, apakah jurnalku hilang?</summary><p>Tidak. Semua yang kamu buat selama PRO tetap ada dan tetap bisa dibuka. Yang berhenti hanya fasilitas tambahannya, sampai kamu berlangganan lagi.</p></details>
       <details><summary>Apakah orang lain melihat harga belanjaanku?</summary><p>Tidak, kecuali kamu sendiri yang memilih membagikannya di laci.</p></details>
       <details><summary>Harus memperlihatkan wajah saat live?</summary><p>Tidak. Arahkan kamera ke mejamu saja. Suara tidak pernah disiarkan.</p></details>
     </section>

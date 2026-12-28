@@ -129,8 +129,8 @@ const thai = <String, String>{
   'Anyone can see it. Private materials stay hidden.': 'ใครก็ดูได้ วัสดุส่วนตัวยังซ่อนอยู่',
   'Anyone with the link can see it. Private materials stay hidden.':
       'ใครที่มีลิงก์ก็ดูได้ วัสดุส่วนตัวยังซ่อนอยู่',
-  'Anyone with this link sees your public creations and your drawer.':
-      'ใครที่มีลิงก์นี้จะเห็นผลงานสาธารณะและลิ้นชักของคุณ',
+  'Anyone with this link sees your profile: your public journals, your drawer, and what you show of your own.':
+      'ใครที่มีลิงก์นี้จะเห็นโปรไฟล์ของคุณ: สมุดบันทึกสาธารณะ ลิ้นชัก และของทำเองที่คุณโชว์',
   'Anything counts, old or new. Snap it, and stick on what you used.':
       'อะไรก็ได้ เก่าหรือใหม่ ถ่ายรูปไว้ แล้วติดสิ่งที่คุณใช้',
   'Appearance': 'รูปลักษณ์',
@@ -198,7 +198,6 @@ const thai = <String, String>{
   'Burst': 'ระเบิด',
   'Busiest around {top}:00': 'คึกคักที่สุดราว {top}:00',
   'Busy this week': 'กำลังมาแรงสัปดาห์นี้',
-  'Butter': 'เนย',
   'Buying isn’t allowed on this phone or with this store account.':
       'โทรศัพท์หรือบัญชีนี้ไม่อนุญาตให้ซื้อ',
   'by @{handle}': 'โดย @{handle}',
@@ -582,7 +581,6 @@ const thai = <String, String>{
   'Keep them': 'เก็บไว้',
   'Keep this washi': 'เก็บวาชินี้',
   'Kitchen': 'ครัว',
-  'Kraft': 'คราฟต์',
   'Label': 'ฉลาก',
   'Laid out ahead': 'เลย์เอาต์',
   'Language': 'ภาษา',
@@ -621,7 +619,6 @@ const thai = <String, String>{
   'likes received': 'ถูกใจที่ได้รับ',
   'Likes, collects, new followers and news from people you follow land here.':
       'ถูกใจ การเก็บไว้ ผู้ติดตามใหม่ และข่าวจากคนที่คุณติดตามจะมาอยู่ที่นี่',
-  'Lilac': 'ไลแล็ก',
   'lime': 'เขียวมะนาว',
   'Lines': 'เส้น',
   'Link copied': 'คัดลอกลิงก์แล้ว',
@@ -1162,10 +1159,8 @@ const thai = <String, String>{
   'Retired': 'เลิกใช้',
   'Rhythm': 'จังหวะ',
   'roll': 'ม้วน',
-  'Rose': 'กุหลาบ',
   'rubber stamps': 'ตรายาง',
   'Running low': 'ใกล้หมด',
-  'Sage': 'เซจ',
   'Sakura': 'ซากุระ',
   'Saturday': 'วันเสาร์',
   'Save': 'บันทึก',
@@ -1313,6 +1308,7 @@ const thai = <String, String>{
   'The video couldn’t be made just now.': 'ตอนนี้สร้างวิดีโอไม่ได้',
   'The {bought} {last} you bought already carry it, so they are added to stock.':
       '{bought} {last}ที่คุณซื้อมีสิ่งนี้อยู่แล้ว จึงเข้าสต็อกไปเลย',
+  'Then one with just a finger.': 'แล้วก็อีกหน้า ด้วยนิ้วเดียว',
   'There’s no running snailog PRO on this store account.':
       'ไม่มี snailog PRO ที่ใช้งานอยู่ในบัญชีนี้',
   'They run out as you use them': 'ใช้แล้วหมดไป',
@@ -1366,6 +1362,7 @@ const thai = <String, String>{
   'To the front': 'ไปข้างหน้าสุด',
   'Today': 'วันนี้',
   'today': 'วันนี้',
+  'Today was nice.': 'วันนี้ดีจัง',
   'tomorrow': 'พรุ่งนี้',
   'Too many attempts. Please wait a moment and try again.':
       'ลองหลายครั้งเกินไป รอสักครู่แล้วลองใหม่',
@@ -1462,6 +1459,8 @@ const thai = <String, String>{
   'Washi is free. PRO adds the others, and new ones as they come.':
       'วาชิพื้นฐานฟรี PRO ได้แบบที่เหลือและแบบใหม่ที่จะมา',
   'washi tape': 'วาชิเทป',
+  'Washi, stickers, photos and ink: a digital journal, for anywhere.':
+      'วาชิ สติกเกอร์ รูปถ่าย และหมึก: สมุดบันทึกดิจิทัล ทำได้ทุกที่',
   'Watch': 'ดู',
   'Watch how I made it': 'ดูตอนที่ฉันทำ',
   'Watch how it came together': 'ดูว่าค่อยๆ เกิดขึ้นอย่างไร',
@@ -1642,7 +1641,6 @@ const thai = <String, String>{
   '{h} h': '{h} ชม.',
   '{h} h {m} m': '{h} ชม. {m} นาที',
   '{kind} at {time}': '{kind}, {time}',
-  '{label} cover': 'ปก {label}',
   '{label}, the cover': '{label}, ปก',
   '{length} of {all} moments': '{length} จาก {all} ช่วงเวลา',
   '{length} packs of tape and paper, from Batik to Birthday. Each creation keeps the one it was made in.':

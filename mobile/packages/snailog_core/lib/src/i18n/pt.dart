@@ -130,8 +130,7 @@ const portuguese = <String, String>{
       'Qualquer pessoa pode ver. Materiais privados continuam ocultos.',
   'Anyone with the link can see it. Private materials stay hidden.':
       'Quem tiver o link pode ver. Materiais privados continuam ocultos.',
-  'Anyone with this link sees your public creations and your drawer.':
-      'Quem tem este link vê suas criações públicas e sua gaveta.',
+  'Anyone with this link sees your profile: your public journals, your drawer, and what you show of your own.': 'Quem tiver este link vê seu perfil: seus diários públicos, sua gaveta e o que você mostra feito por você.',
   'Anything counts, old or new. Snap it, and stick on what you used.':
       'Vale tudo, antigo ou novo. Fotografe e cole o que você usou.',
   'Appearance': 'Aparência',
@@ -199,7 +198,6 @@ const portuguese = <String, String>{
   'Burst': 'Explosão',
   'Busiest around {top}:00': 'Mais movimento por volta das {top}h',
   'Busy this week': 'Em alta esta semana',
-  'Butter': 'Manteiga',
   'Buying isn’t allowed on this phone or with this store account.':
       'Compras não são permitidas neste celular ou com esta conta.',
   'by @{handle}': 'de @{handle}',
@@ -592,7 +590,6 @@ const portuguese = <String, String>{
   'Keep them': 'Guardar',
   'Keep this washi': 'Guardar esta washi',
   'Kitchen': 'Cozinha',
-  'Kraft': 'Kraft',
   'Label': 'Rótulo',
   'Laid out ahead': 'Modelos',
   'Language': 'Idioma',
@@ -631,7 +628,6 @@ const portuguese = <String, String>{
   'likes received': 'curtidas recebidas',
   'Likes, collects, new followers and news from people you follow land here.':
       'Curtidas, itens guardados, novos seguidores e novidades de quem você segue chegam aqui.',
-  'Lilac': 'Lilás',
   'lime': 'lima',
   'Lines': 'Linhas',
   'Link copied': 'Link copiado',
@@ -1177,10 +1173,8 @@ const portuguese = <String, String>{
   'Retired': 'Aposentadas',
   'Rhythm': 'Ritmo',
   'roll': 'rolo',
-  'Rose': 'Rosa',
   'rubber stamps': 'carimbos',
   'Running low': 'Acabando',
-  'Sage': 'Sálvia',
   'Sakura': 'Sakura',
   'Saturday': 'Sábado',
   'Save': 'Salvar',
@@ -1328,6 +1322,7 @@ const portuguese = <String, String>{
   'The video couldn’t be made just now.': 'Não foi possível fazer o vídeo agora.',
   'The {bought} {last} you bought already carry it, so they are added to stock.':
       'Os {bought} {last} que você comprou já trazem isso, então entram no estoque.',
+  'Then one with just a finger.': 'Depois, uma só com o dedo.',
   'There’s no running snailog PRO on this store account.': 'Não há snailog PRO ativo nesta conta.',
   'They run out as you use them': 'Eles acabam conforme você usa',
   'They take it along for their own pages, with your name.':
@@ -1380,6 +1375,7 @@ const portuguese = <String, String>{
   'To the front': 'Para a frente',
   'Today': 'Hoje',
   'today': 'hoje',
+  'Today was nice.': 'Hoje foi bom.',
   'tomorrow': 'amanhã',
   'Too many attempts. Please wait a moment and try again.':
       'Muitas tentativas. Espere um momento e tente de novo.',
@@ -1476,6 +1472,8 @@ const portuguese = <String, String>{
   'Washi is free. PRO adds the others, and new ones as they come.':
       'O washi básico é grátis. O PRO traz os outros, e os novos que vierem.',
   'washi tape': 'washi tape',
+  'Washi, stickers, photos and ink: a digital journal, for anywhere.':
+      'Washi, adesivos, fotos e tinta: um diário digital para qualquer lugar.',
   'Watch': 'Assistir',
   'Watch how I made it': 'Ver como eu fiz',
   'Watch how it came together': 'Veja como ela tomou forma',
@@ -1655,7 +1653,6 @@ const portuguese = <String, String>{
   '{h} h': '{h} h',
   '{h} h {m} m': '{h} h {m} min',
   '{kind} at {time}': '{kind}, {time}',
-  '{label} cover': 'Capa {label}',
   '{label}, the cover': '{label}, a capa',
   '{length} of {all} moments': '{length} de {all} momentos',
   '{length} packs of tape and paper, from Batik to Birthday. Each creation keeps the one it was made in.':

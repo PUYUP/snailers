@@ -13,7 +13,9 @@ import '../../theme/app_theme.dart';
 import '../../ui/snail.dart';
 import '../../ui/washi.dart';
 import '../auth/presentation/auth_ui.dart' show AuthLink;
+import '../home/home_order.dart' show hasDigitalProvider;
 import '../modules/hobbies.dart';
+import 'digital_scene.dart';
 import 'scenes.dart';
 import 'welcomed.dart';
 
@@ -32,7 +34,9 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
   int _page = 0;
 
   /// The page with the languages, after the story.
-  static const _last = 3;
+  int get _last => _digital ? 4 : 3;
+
+  late final bool _digital = ref.read(hasDigitalProvider);
 
   @override
   void didChangeDependencies() {
@@ -121,6 +125,14 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
                           'Made live, as slowly as a snail. Someone watched and sent stickers.',
                         ),
                       ),
+                      if (_digital)
+                        _StoryPage(
+                          scene: const DigitalScene(),
+                          title: tr('Then one with just a finger.'),
+                          words: tr(
+                            'Washi, stickers, photos and ink: a digital journal, for anywhere.',
+                          ),
+                        ),
                       _StoryPage(
                         scene: const YearScene(),
                         title: tr('Then a whole year of them.'),

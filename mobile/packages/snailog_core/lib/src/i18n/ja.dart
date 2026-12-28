@@ -126,7 +126,8 @@ const japanese = <String, String>{
   'Anyone can see it. Private materials stay hidden.': '誰でも見られます。非公開の素材は表示されません。',
   'Anyone with the link can see it. Private materials stay hidden.':
       'リンクを知っている人が見られます。非公開の素材は表示されません。',
-  'Anyone with this link sees your public creations and your drawer.': 'このリンクから、公開中の作品と引き出しが見られます。',
+  'Anyone with this link sees your profile: your public journals, your drawer, and what you show of your own.':
+      'このリンクを知っている人は、あなたのプロフィール（公開ジャーナル、引き出し、見せている手作り）を見られます。',
   'Anything counts, old or new. Snap it, and stick on what you used.':
       '新しくても古くても大丈夫。写真を撮って、使ったものを貼りつけましょう。',
   'Appearance': '外観',
@@ -194,7 +195,6 @@ const japanese = <String, String>{
   'Burst': 'ギザギザ',
   'Busiest around {top}:00': 'いちばん使うのは{top}時ごろ',
   'Busy this week': '今週にぎわっているタグ',
-  'Butter': 'バター',
   'Buying isn’t allowed on this phone or with this store account.': 'この端末またはストアアカウントでは購入できません。',
   'by @{handle}': '@{handle}',
   'By creating an account you agree to the ': 'アカウントを作成すると、次に同意したことになります：',
@@ -568,7 +568,6 @@ const japanese = <String, String>{
   'Keep them': '保存する',
   'Keep this washi': 'このマステを保存',
   'Kitchen': 'キッチン',
-  'Kraft': 'クラフト',
   'Label': 'ラベル',
   'Laid out ahead': 'レイアウト',
   'Language': '言語',
@@ -607,7 +606,6 @@ const japanese = <String, String>{
   'likes received': 'もらったいいね',
   'Likes, collects, new followers and news from people you follow land here.':
       'いいね、保存、新しいフォロワー、フォロー中の人のお知らせがここに届きます。',
-  'Lilac': 'ライラック',
   'lime': 'ライム',
   'Lines': '罫線',
   'Link copied': 'リンクをコピーしました',
@@ -1134,10 +1132,8 @@ const japanese = <String, String>{
   'Retired': '引退',
   'Rhythm': 'リズム',
   'roll': 'ロール',
-  'Rose': 'ローズ',
   'rubber stamps': 'スタンプ',
   'Running low': '残りわずか',
-  'Sage': 'セージ',
   'Sakura': '桜',
   'Saturday': '土曜日',
   'Save': '保存',
@@ -1284,6 +1280,7 @@ const japanese = <String, String>{
   'The video couldn’t be made just now.': 'いまは動画を作れませんでした。',
   'The {bought} {last} you bought already carry it, so they are added to stock.':
       '購入した{bought}{last}にはすでに含まれているため、在庫に追加されます。',
+  'Then one with just a finger.': '次は、指だけで一ページ。',
   'There’s no running snailog PRO on this store account.': 'このストアアカウントに有効なsnailog PROはありません。',
   'They run out as you use them': '使うとなくなるもの',
   'They take it along for their own pages, with your name.': '自分のページ用にもらえます。あなたの名前も残ります。',
@@ -1332,6 +1329,7 @@ const japanese = <String, String>{
   'To the front': '前面へ',
   'Today': '今日',
   'today': '今日',
+  'Today was nice.': '今日はいい日。',
   'tomorrow': '明日',
   'Too many attempts. Please wait a moment and try again.': '試行回数が多すぎます。少し待ってからお試しください。',
   'took {duration}': '{duration}かかりました',
@@ -1427,6 +1425,8 @@ const japanese = <String, String>{
   'Washi is free. PRO adds the others, and new ones as they come.':
       '基本のマステは無料。PROならほかの柄と、これから増える柄も使えます。',
   'washi tape': 'マステ',
+  'Washi, stickers, photos and ink: a digital journal, for anywhere.':
+      'マステ、シール、写真、インク。どこでも作れるデジタルジャーナル。',
   'Watch': '見る',
   'Watch how I made it': '作った過程を見る',
   'Watch how it came together': 'できあがるまでを見る',
@@ -1596,7 +1596,6 @@ const japanese = <String, String>{
   '{h} h': '{h}時間',
   '{h} h {m} m': '{h}時間{m}分',
   '{kind} at {time}': '{kind}、{time}',
-  '{label} cover': '{label}の表紙',
   '{label}, the cover': '{label}、表紙',
   '{length} of {all} moments': '{all}場面中{length}場面',
   '{length} packs of tape and paper, from Batik to Birthday. Each creation keeps the one it was made in.':

@@ -1,5 +1,7 @@
 import 'dart:io';
+import 'dart:ui' show ImageByteFormat;
 
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +14,8 @@ import 'package:snailog_core/src/core/storage/preferences.dart';
 import 'package:snailog_core/src/features/auth/application/auth_controller.dart';
 import 'package:snailog_core/src/features/auth/data/auth_repository.dart';
 import 'package:snailog_core/src/features/auth/data/google_accounts.dart';
+import 'package:snailog_core/src/features/home/home_order.dart' show hasDigitalProvider;
+import 'package:snailog_core/src/features/welcome/digital_scene.dart';
 import 'package:snailog_core/src/features/welcome/scenes.dart';
 import 'package:snailog_core/src/i18n/tr.dart';
 
@@ -24,6 +28,15 @@ class _NoGoogle extends Fake implements GoogleAccounts {
   bool get canSignIn => false;
 }
 
+Future<void> loadFonts(WidgetTester tester) => tester.runAsync(() async {
+  for (final font in ['PlusJakartaSans', 'Caveat']) {
+    final bytes = File('assets/fonts/$font.ttf').readAsBytesSync();
+    await (FontLoader(
+      'packages/snailog_core/$font',
+    )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+  }
+});
+
 void main() {
   tearDown(() => appLanguage = AppLanguage.english);
 
@@ -33,6 +46,7 @@ void main() {
     Size size = const Size(390, 844),
     double text = 1,
     bool still = false,
+    bool digital = false,
   }) async {
     tester.view
       ..physicalSize = size
@@ -53,6 +67,7 @@ void main() {
           googleAccountsProvider.overrideWithValue(_NoGoogle()),
           hobbyProvider.overrideWithValue(journalApp),
           preferencesProvider.overrideWithValue(preferences),
+          hasDigitalProvider.overrideWithValue(digital),
         ],
         child: const SnailogApp(),
       ),
@@ -97,6 +112,62 @@ void main() {
     expect(find.text('Halo!'), findsOneWidget);
   });
 
+  testWidgets('with digital journals the story has one too, in every language', (tester) async {
+    await loadFonts(tester);
+    for (final language in AppLanguage.values) {
+      appLanguage = language;
+      await open(
+        tester,
+        remembered: {'language': language.code},
+        size: const Size(360, 640),
+        still: true,
+        digital: true,
+      );
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(find.byType(FilledButton));
+        await tester.pumpAndSettle();
+      }
+      expect(find.byType(DigitalScene), findsOneWidget, reason: language.code);
+      expect(tester.takeException(), isNull, reason: language.code);
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(YearScene), findsOneWidget);
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(HelloScene), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('a finger makes the page bit by bit', (tester) async {
+    await loadFonts(tester);
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: RepaintBoundary(
+          key: key,
+          child: const ColoredBox(
+            color: Color(0xFFF3EFE8),
+            child: Center(child: SizedBox(width: 340, height: 400, child: DigitalScene())),
+          ),
+        ),
+      ),
+    );
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(Duration(milliseconds: i == 0 ? 500 : 800));
+      expect(tester.takeException(), isNull);
+      if (const String.fromEnvironment('SHOTS') case final where when where.isNotEmpty) {
+        await tester.runAsync(() async {
+          final box = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+          final png = await (await box.toImage()).toByteData(format: ImageByteFormat.png);
+          File('$where/scene$i.png').writeAsBytesSync(png!.buffer.asUint8List());
+        });
+      }
+    }
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('a tap ends the opening, and the story can be skipped', (tester) async {
     await open(tester);
     await tester.tap(find.byType(OpeningScene));
@@ -134,14 +205,7 @@ void main() {
       tester,
     ) async {
       // As wide as they are on a phone; the letters of tests are wider.
-      await tester.runAsync(() async {
-        for (final font in ['PlusJakartaSans', 'Caveat']) {
-          final bytes = File('assets/fonts/$font.ttf').readAsBytesSync();
-          await (FontLoader(
-            'packages/snailog_core/$font',
-          )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
-        }
-      });
+      await loadFonts(tester);
       await open(tester, size: size, text: text, still: true);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Skip the story'));

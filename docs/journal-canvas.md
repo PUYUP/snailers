@@ -190,84 +190,32 @@ Dihitung di HP dari isi halaman (`used.dart`), jadi halaman lama ikut dan tidak 
 - [ ] File foto yang sudah dilepas dari halaman tetap ada di HP; belum ada yang membersihkannya.
 - [ ] Diuji di iPhone sungguhan; pemotongnya baru dicoba di Mac.
 - [ ] Terjemahan selain Indonesia ditulis mesin dan belum dibaca penutur aslinya.
-- [ ] Teks di bawah masuk ke situs, bersamaan dengan versi app yang memilikinya.
-- [ ] `JOURNAL_CANVAS=true` di build toko, tanpa `CANVAS_TIMINGS`.
+- [ ] `DIGITAL_OUT = True` saat versinya terbit (lihat "Teks di situs").
+- [x] `JOURNAL_CANVAS=true` di build toko (`make release-android`), tanpa `CANVAS_TIMINGS`.
 
-### Draf halaman depan
+### Teks di situs
 
-> **A journal page, made with your fingers.** Pull washi off the roll and tear it. Turn a photo into a
-> sticker: your phone cuts it out by itself. Dab ink with a sponge, stamp the date, write in the font
-> you like. Or put a whole photo on it, as a print, a polaroid or under a strip of tape.
+Halaman depan, bantuan, panduan, dan kebijakan privasi sudah memuat jurnal digital, tetapi baru tampil
+setelah `DIGITAL_OUT = True` di `backend/apps/core/legal.py`. Nyalakan saat versinya terbit, ubah juga
+`UPDATED`, lalu `make site`, deploy server, dan `make site-deploy`. Melihatnya lebih dulu:
+`DIGITAL=1 make site-preview` (jalankan `make site` lagi sebelum commit). Gambar layarnya dari
+`tool/site_shots.dart`.
 
-### Draf halaman bantuan
+## Profil di web
 
-> **How do I move something on the page?** Tap it, then drag it. Tap beside it when you're done. Until
-> you tap something, dragging only moves the page.
->
-> **How do I put a photo on the page?** Under Stickers, tap Photo and take one or pick one. Then
-> choose how it looks. With Cut out you make a sticker of what's in the photo instead.
->
-> **I found something nice, but I have no time to decorate.** Tap Sticker, Ink stamp or Paper on the
-> home page and take the photo. It's kept in your collection until you need it.
->
-> **Can I change the cover of my journal?** Yes. Hold the book, or open it and tap the pencil. Pick a
-> colour, a photo or a pattern. Tap Decorate like a page to put stickers, washi and words on it.
->
-> **How do I find a sticker among so many?** Tap See more and pick a kind at the top. Hold a sticker
-> or a roll of washi to give it a hashtag of your own.
->
-> **Can I use a stamp I have on paper?** Yes. Pick Ink stamp among the pens, tap Make and photograph
-> its print. Only the ink stays, and you can stamp it in any colour. For a thing, like a coin or a
-> leaf, tap Cut out the thing: the stamp gets its shape.
->
-> **Why did my washi run out?** Two kinds never do. Every other roll has 2 metres. With PRO, none of
-> them runs out.
->
-> **Where is my journal kept?** In your account, and on your phone so it works without internet.
-> Nobody else can see it. On a new phone, sign in and it's all there.
->
-> **Can others see a page of my digital journal?** Only if you want. When you start a page you choose
-> private or public. Leaving a public page you can add a few words and hashtags, and show it in the
-> feed. Tap the dots below a page to change your mind.
->
-> **Can I show several pages at once?** Yes. Choose them under More pages in this post. Others turn
-> them like the pages of a book.
->
-> **Can others see how I made a page?** Only if you turn on Show how it was made. Then they see
-> everything you did, also what you undid, threw away or covered. Tap Watch it first to check.
->
-> **Can I print my digital journal?** Yes, with PRO. Open the journal and tap the PDF icon at the top.
-> Choose the pages, with or without the cover, and save or send the PDF. Each page has the real size of
-> your book. A single page as a picture is free: tap its three dots, then Save as a picture.
->
-> **What did I use on a page?** Open the page's three dots and tap What was used. You see the washi in
-> centimetres, and how many stickers and stamps. Others can see that too, unless you turn off Show
-> what was used when you share the page.
->
-> **I like how someone arranged their page.** Tap Use this layout. You get a new page with empty
-> frames in the same places. Nothing of theirs is copied.
-
-### Draf kebijakan privasi
-
-> **Journal pages.** The pages you decorate, the photos on them, and the stickers, stamps and paper you
-> make from photos are kept in your account on our server, so you can go on with them on another
-> phone. Only you can see them, unless you make a page public and show it in the feed. How you
-> made a page is recorded with it, also what you took away again; others see that only if you turn it
-> on for that page. Photos
-> are sent without the place where they were taken. All of it is deleted with your account. Things are
-> cut out of photos on the phone itself; on Android, Google Play services downloads the model for that
-> once.
->
-> **Fonts.** The first time you pick a font, the app downloads it from Google Fonts. Google then sees
-> your IP address and which font was asked for.
+- `snailog.com/journal/@nama` meniru profil di aplikasi (`apps/feed/web.py`): tab Jurnal fisik, Jurnal
+  digital, Buatan sendiri, dan Laci, dengan filter dan halaman. Isi yang ditandai sensitif tidak tampil.
+- Washi buatan sendiri digambar server sebagai SVG (`apps/journal/drawn.py`). Kalau `paintPrint` di
+  aplikasi berubah, ubah keduanya.
+- Washi, kertas, dan stiker bawaan digambar aplikasi ke `site/static/looks/` dan `apps/feed/looks.json`:
+  jalankan `make web-looks` setelah menambah pack, lalu `make site-deploy`.
 
 ## Nama menu: Jurnal fisik
 
 Menu, judul, tab profil, saringan, dan badge yang dulu bernama "Karya" (Creations) sekarang
 "Jurnal fisik" (Paper journal), pasangan "Jurnal digital". "Karya" masih dipakai sebagai kata
-biasa untuk hasil buatan, misalnya "49 karya". Panduan di situs masih menyebut "Karya", karena
-begitulah namanya di versi yang sudah terbit; ganti `site/templates/panduan.html` bersama rilis
-berikutnya.
+biasa untuk hasil buatan, misalnya "49 karya". Panduan di situs berganti bersama
+`DIGITAL_OUT`.
 
 ## Lama pengerjaan
 

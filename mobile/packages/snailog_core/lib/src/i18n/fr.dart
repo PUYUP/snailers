@@ -130,8 +130,7 @@ const french = <String, String>{
       'Tout le monde peut la voir. Les matériaux privés restent cachés.',
   'Anyone with the link can see it. Private materials stay hidden.':
       'Toute personne ayant le lien peut la voir. Les matériaux privés restent cachés.',
-  'Anyone with this link sees your public creations and your drawer.':
-      'Avec ce lien, on voit tes créations publiques et ton tiroir.',
+  'Anyone with this link sees your profile: your public journals, your drawer, and what you show of your own.': 'Toute personne ayant ce lien voit votre profil : vos journaux publics, votre tiroir et vos créations que vous montrez.',
   'Anything counts, old or new. Snap it, and stick on what you used.':
       'Tout compte, ancien ou nouveau. Prends-la en photo et colle ce que tu as utilisé.',
   'Appearance': 'Apparence',
@@ -199,7 +198,6 @@ const french = <String, String>{
   'Burst': 'Éclat',
   'Busiest around {top}:00': 'Plus actif vers {top} h',
   'Busy this week': 'Populaires cette semaine',
-  'Butter': 'Beurre',
   'Buying isn’t allowed on this phone or with this store account.':
       'Les achats ne sont pas autorisés sur ce téléphone ou avec ce compte.',
   'by @{handle}': 'par @{handle}',
@@ -597,7 +595,6 @@ const french = <String, String>{
   'Keep them': 'Garder',
   'Keep this washi': 'Garder ce washi',
   'Kitchen': 'Cuisine',
-  'Kraft': 'Kraft',
   'Label': 'Étiquette',
   'Laid out ahead': 'Modèles',
   'Language': 'Langue',
@@ -635,7 +632,6 @@ const french = <String, String>{
   'Likes and stickers': 'J’aime et stickers',
   'likes received': 'j’aime reçus',
   'Likes, collects, new followers and news from people you follow land here.': 'Les j’aime, les créations gardées, les nouveaux abonnés et les nouvelles des gens que tu suis arrivent ici.',
-  'Lilac': 'Lilas',
   'lime': 'citron vert',
   'Lines': 'Lignes',
   'Link copied': 'Lien copié',
@@ -1185,10 +1181,8 @@ const french = <String, String>{
   'Retired': 'Retirés',
   'Rhythm': 'Rythme',
   'roll': 'rouleau',
-  'Rose': 'Rose',
   'rubber stamps': 'tampons',
   'Running low': 'Bientôt épuisés',
-  'Sage': 'Sauge',
   'Sakura': 'Sakura',
   'Saturday': 'Samedi',
   'Save': 'Enregistrer',
@@ -1336,6 +1330,7 @@ const french = <String, String>{
   'The video couldn’t be made just now.': 'La vidéo n’a pas pu être faite pour l’instant.',
   'The {bought} {last} you bought already carry it, so they are added to stock.':
       'Les {bought} {last} achetés le contiennent déjà, ils sont donc ajoutés au stock.',
+  'Then one with just a finger.': 'Puis une, juste avec le doigt.',
   'There’s no running snailog PRO on this store account.': 'Aucun snailog PRO actif sur ce compte.',
   'They run out as you use them': 'Ils s’épuisent quand tu les utilises',
   'They take it along for their own pages, with your name.':
@@ -1388,6 +1383,7 @@ const french = <String, String>{
   'To the front': 'Au premier plan',
   'Today': 'Aujourd’hui',
   'today': 'aujourd’hui',
+  'Today was nice.': 'Belle journée.',
   'tomorrow': 'demain',
   'Too many attempts. Please wait a moment and try again.':
       'Trop d’essais. Attends un instant et réessaie.',
@@ -1486,6 +1482,8 @@ const french = <String, String>{
   'Washi is free. PRO adds the others, and new ones as they come.':
       'Le washi de base est gratuit. PRO ajoute les autres, et les nouveaux à venir.',
   'washi tape': 'washi',
+  'Washi, stickers, photos and ink: a digital journal, for anywhere.':
+      'Washi, stickers, photos et encre : un journal numérique, partout avec vous.',
   'Watch': 'Regarder',
   'Watch how I made it': 'Revoir comment je l’ai faite',
   'Watch how it came together': 'Voir comment elle a pris forme',
@@ -1663,7 +1661,6 @@ const french = <String, String>{
   '{h} h': '{h} h',
   '{h} h {m} m': '{h} h {m} min',
   '{kind} at {time}': '{kind} à {time}',
-  '{label} cover': 'Couverture {label}',
   '{label}, the cover': '{label}, la couverture',
   '{length} of {all} moments': '{length} moments sur {all}',
   '{length} packs of tape and paper, from Batik to Birthday. Each creation keeps the one it was made in.': '{length} packs de ruban et de papier, de Batik à Anniversaire. Chaque création garde le sien.',

@@ -143,7 +143,12 @@ class _SharePageSheetState extends ConsumerState<SharePageSheet> {
       ];
     }
     return [
-      Text(tr('Anyone with this link sees your public creations and your drawer.'), style: quiet),
+      Text(
+        tr(
+          'Anyone with this link sees your profile: your public journals, your drawer, and what you show of your own.',
+        ),
+        style: quiet,
+      ),
       const SizedBox(height: 20),
       address,
       const SizedBox(height: 20),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,8 +11,11 @@ import '../../theme/app_theme.dart';
 import '../../theme/palette.dart';
 import '../../ui/responsive.dart';
 import '../../ui/washi.dart';
+import '../canvas/colour_sheet.dart' show ColourRow;
+import '../canvas/shelf.dart' show Shelf;
 import '../collection/presentation/item_steps.dart' show itemBar;
 import '../feed/application/feed_providers.dart' show myProfileProvider;
+import '../home/home_order.dart' show hasDigitalProvider;
 import 'book_choice.dart';
 import 'book_pages.dart';
 import 'look_inside_page.dart';
@@ -31,6 +35,13 @@ class _BookPageState extends ConsumerState<BookPage> {
 
   /// The month offered beside its whole year.
   BookSpan? _month;
+
+  @override
+  void initState() {
+    super.initState();
+    // The colours they mixed are kept with their digital journals.
+    if (ref.read(hasDigitalProvider)) unawaited(Shelf.open().then((_) {}, onError: (_) {}));
+  }
 
   void _pick(BookSpan span) => setState(() {
     _picked = span;
@@ -93,17 +104,10 @@ class _BookPageState extends ConsumerState<BookPage> {
                 ),
               ),
               const SizedBox(height: 28),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 6,
-                children: [
-                  for (final cover in BookCover.values)
-                    _Swatch(
-                      cover: cover,
-                      chosen: cover == choices.cover,
-                      onTap: () => change(choices.copyWith(cover: cover)),
-                    ),
-                ],
+              ColourRow(
+                chosen: choices.cover,
+                colors: bookCoverColours,
+                onColor: (color) => change(choices.copyWith(cover: color)),
               ),
               const SizedBox(height: 18),
               Wrap(
@@ -371,47 +375,6 @@ class _EdgesPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_EdgesPainter old) => false;
-}
-
-class _Swatch extends StatelessWidget {
-  const _Swatch({required this.cover, required this.chosen, required this.onTap});
-
-  final BookCover cover;
-  final bool chosen;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Semantics(
-      button: true,
-      selected: chosen,
-      label: tr('{label} cover', {'label': cover.label}),
-      child: InkResponse(
-        onTap: onTap,
-        radius: 28,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          width: 50,
-          height: 50,
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: chosen ? colors.onSurface : Colors.transparent, width: 3),
-          ),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: cover.color,
-              shape: BoxShape.circle,
-              boxShadow: const [
-                BoxShadow(color: Color(0x294A301C), blurRadius: 8, offset: Offset(0, 3)),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _Turn extends StatelessWidget {

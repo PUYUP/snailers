@@ -129,8 +129,7 @@ const spanish = <String, String>{
       'Cualquiera puede verla. Los materiales privados siguen ocultos.',
   'Anyone with the link can see it. Private materials stay hidden.':
       'Cualquiera con el enlace puede verla. Los materiales privados siguen ocultos.',
-  'Anyone with this link sees your public creations and your drawer.':
-      'Quien tenga este enlace ve tus creaciones públicas y tu cajón.',
+  'Anyone with this link sees your profile: your public journals, your drawer, and what you show of your own.': 'Quien tenga este enlace ve tu perfil: tus diarios públicos, tu cajón y lo que muestras hecho por ti.',
   'Anything counts, old or new. Snap it, and stick on what you used.':
       'Todo cuenta, viejo o nuevo. Tómale una foto y pega lo que usaste.',
   'Appearance': 'Apariencia',
@@ -198,7 +197,6 @@ const spanish = <String, String>{
   'Burst': 'Estallido',
   'Busiest around {top}:00': 'Más actividad hacia las {top}:00',
   'Busy this week': 'Populares esta semana',
-  'Butter': 'Mantequilla',
   'Buying isn’t allowed on this phone or with this store account.':
       'No se permiten compras en este teléfono o con esta cuenta.',
   'by @{handle}': 'de @{handle}',
@@ -592,7 +590,6 @@ const spanish = <String, String>{
   'Keep them': 'Guardar',
   'Keep this washi': 'Guardar este washi',
   'Kitchen': 'Cocina',
-  'Kraft': 'Kraft',
   'Label': 'Etiqueta',
   'Laid out ahead': 'Plantillas',
   'Language': 'Idioma',
@@ -630,7 +627,6 @@ const spanish = <String, String>{
   'Likes and stickers': 'Me gusta y stickers',
   'likes received': 'me gusta recibidos',
   'Likes, collects, new followers and news from people you follow land here.': 'Aquí llegan los me gusta, lo guardado, los nuevos seguidores y las novedades de quienes sigues.',
-  'Lilac': 'Lila',
   'lime': 'lima',
   'Lines': 'Líneas',
   'Link copied': 'Enlace copiado',
@@ -1180,10 +1176,8 @@ const spanish = <String, String>{
   'Retired': 'Retiradas',
   'Rhythm': 'Ritmo',
   'roll': 'rollo',
-  'Rose': 'Rosa',
   'rubber stamps': 'sellos de goma',
   'Running low': 'Por acabarse',
-  'Sage': 'Salvia',
   'Sakura': 'Sakura',
   'Saturday': 'Sábado',
   'Save': 'Guardar',
@@ -1331,6 +1325,7 @@ const spanish = <String, String>{
   'The video couldn’t be made just now.': 'El video no se pudo hacer por ahora.',
   'The {bought} {last} you bought already carry it, so they are added to stock.':
       'Los {bought} {last} que compraste ya lo traen, así que se suman a tus existencias.',
+  'Then one with just a finger.': 'Luego, otra solo con el dedo.',
   'There’s no running snailog PRO on this store account.':
       'No hay un snailog PRO activo en esta cuenta.',
   'They run out as you use them': 'Se acaban al usarlos',
@@ -1384,6 +1379,7 @@ const spanish = <String, String>{
   'To the front': 'Al frente',
   'Today': 'Hoy',
   'today': 'hoy',
+  'Today was nice.': 'Hoy fue bonito.',
   'tomorrow': 'mañana',
   'Too many attempts. Please wait a moment and try again.':
       'Demasiados intentos. Espera un momento e inténtalo de nuevo.',
@@ -1481,6 +1477,8 @@ const spanish = <String, String>{
   'Washi is free. PRO adds the others, and new ones as they come.':
       'El washi básico es gratis. PRO suma los demás, y los nuevos que lleguen.',
   'washi tape': 'washi tape',
+  'Washi, stickers, photos and ink: a digital journal, for anywhere.':
+      'Washi, stickers, fotos y tinta: un diario digital para cualquier lugar.',
   'Watch': 'Mirar',
   'Watch how I made it': 'Ver cómo la hice',
   'Watch how it came together': 'Mira cómo tomó forma',
@@ -1660,7 +1658,6 @@ const spanish = <String, String>{
   '{h} h': '{h} h',
   '{h} h {m} m': '{h} h {m} min',
   '{kind} at {time}': '{kind}, {time}',
-  '{label} cover': 'Portada {label}',
   '{label}, the cover': '{label}, la portada',
   '{length} of {all} moments': '{length} de {all} momentos',
   '{length} packs of tape and paper, from Batik to Birthday. Each creation keeps the one it was made in.':

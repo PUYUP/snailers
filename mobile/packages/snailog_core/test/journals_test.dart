@@ -529,14 +529,17 @@ void main() {
     // All that was collected.
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(app(const CollectionThingsPage(kind: OwnKind.stamps)));
-    await until(find.text('All stamps'));
+    await until(find.byType(ChoiceChip));
     await settle();
+    // The buttons on top say what it is already; how it works is still told.
+    expect(find.text('All stamps'), findsNothing);
+    expect(find.text('Hold one to give it a hashtag.'), findsOneWidget);
     await save('u5');
     for (final (kind, title) in const [
       ('Washi', 'Make your own washi'),
       ('Paper', 'Make from a photo'),
       ('Postage stamps', 'Put a frame on a photo, and what’s in it becomes a stamp.'),
-      ('Stickers', 'All stickers'),
+      ('Stickers', 'Make from a photo'),
     ]) {
       await tester.ensureVisible(find.widgetWithText(ChoiceChip, kind));
       await settle(2);

@@ -19,6 +19,28 @@
       <details><summary>Which notifications do I get?</summary><p>You choose, under Home, Account, Notification settings. Until you follow three makers, snailog also tells you about someone new who is live: once a day at most, between 9 AM and 9 PM. You can turn that off.</p></details>
       <details><summary>Can I end without publishing?</summary><p>Yes. The page then stays a draft that only you can see.</p></details>
     </section>
+    {% if digital %}<section>
+      <h2>Digital journal</h2>
+      <details><summary>What is a digital journal?</summary><p>A book on your phone that you decorate with your finger: washi, stickers, photos, stamps, ink and words. On Home it sits beside your paper journal. You can have as many books and pages as you like.</p></details>
+      <details><summary>How do I move something on the page?</summary><p>Tap it, then drag it. Tap beside it when you're done. Until you tap something, dragging only moves the page.</p></details>
+      <details><summary>How do I put a photo on the page?</summary><p>Under Stickers, tap Photo and take one or pick one. Then choose how it looks. Crop also turns a crooked photo straight. With Cut out you make a sticker of what's in the photo instead.</p></details>
+      <details><summary>How do I make my own washi, stamps and paper?</summary><p>Open My collection, or tap Make in the drawer you're in. Washi can be plain, printed or with your own stickers. A stamp, a postage stamp or paper starts from a photo.</p></details>
+      <details><summary>I have no time to decorate now</summary><p>Tap Sticker, Ink stamp or Paper on Home and take the photo. It waits in your collection until you need it.</p></details>
+      <details><summary>Why did my washi run out?</summary><p>Two kinds never do. Every other roll has 2 metres. With PRO, none of them runs out.</p></details>
+      <details><summary>Can I start from a layout?</summary><p>Yes. Tap the paper button on an empty page and pick one: a week, habits, a recipe, a trip and more. To borrow one from a page in the feed, tap Use this layout there. You get empty frames in the same places, and nothing of theirs is copied.</p></details>
+      <details><summary>Where is it kept?</summary><p>In your account, and on your phone so it works without internet. On a new phone, sign in and it's all there.</p></details>
+      <details><summary>Can others see my pages?</summary><p>Only if you want. When you start a page you choose private or public. Leaving a public page, you can add a few words and hashtags, and more pages for the same post. To change your mind, tap the dots below the page.</p></details>
+      <details><summary>Can others see how I made a page?</summary><p>Only if you turn on Show how it was made. Then they see everything you did, also what you undid, threw away or covered. Watch it first to check.</p></details>
+      <details><summary>How do I make a video of it?</summary><p>Open the page's three dots, tap Watch, then Video. It lasts 15 or 30 seconds and is made on your phone. Without PRO it has a small snailog logo.</p></details>
+      <details><summary>How does the clock on a page count?</summary><p>It counts while you work, and pauses when you do nothing for a while. Looking at a page doesn't count.</p></details>
+      <details><summary>Can I print it?</summary><p>Yes, with PRO. Open the journal and tap the PDF icon at the top. Each page has the real size of your book. A single page as a picture is free: tap its three dots, then Save as a picture.</p></details>
+      <details><summary>Can others use what I made?</summary><p>Only what you pick. On your profile, under Made by me, choose what to show and whether others may use it. What they took stays in their journals, also when you stop showing it.</p></details>
+    </section>
+    <section>
+      <h2>Hashtags and challenges</h2>
+      <details><summary>How do I follow a hashtag?</summary><p>Tap it anywhere, then Follow. New pages with it show up among those of the people you follow.</p></details>
+      <details><summary>What is the weekly challenge?</summary><p>A theme for everyone, new every Monday. Share a page with its hashtag that week and you're in. Nobody wins: it's for the fun of it.</p></details>
+    </section>{% endif %}
     <section>
       <h2>Washi packs</h2>
       <details><summary>What is a washi pack?</summary><p>Four rolls of washi tape and a sheet of paper that belong together. You pick one when you add a creation or go live, and everyone sees the creation in it. To change it later, open the creation, then Edit, then “Dress it up”.</p></details>
@@ -37,14 +59,14 @@
       <details><summary>How do I show my pens and washi to others?</summary><p>Open Materials or Tools and tap the strip at the top. Tap what you want in your drawer, star up to four favorites, and save. It appears on your page, under Drawer.</p></details>
       <details><summary>What do others see of it?</summary><p>The photos, the name, your words, how often you used it and the public pages it was used on. Not how many you have left. What you paid and where you bought it stay private, unless you chose to share those with that item.</p></details>
       <details><summary>What does “I want one too” do?</summary><p>It puts the same thing on your own wishlist.</p></details>
-      <details><summary>Can I put a link to my page in my bio?</summary><p>Yes. Open Home, Account and tap “Share my profile”. Turn the page on, and you get a link like snailog.com/journal/@you. Anyone who has it sees your public creations and your drawer, also without the app. Sensitive ones are left out, and you can turn it off at any time.</p></details>
+      <details><summary>Can I put a link to my page in my bio?</summary><p>Yes. Open Home, Account and tap “Share my profile”. Turn the page on, and you get a link like snailog.com/journal/@you. {% if digital %}Anyone who has it sees your profile as it is in the app: your public journals, what you made yourself and show, and your drawer.{% else %}Anyone who has it sees your public creations and your drawer, also without the app.{% endif %} Sensitive ones are left out, and you can turn it off at any time.</p></details>
     </section>
     <section>
       <h2>snailog PRO</h2>
       <details><summary>What do I get?</summary><p>30 videos of live sessions a month without our logo instead of 2 with it, all washi packs, every look for shared pictures, more colors for the app, your journal book as a PDF, and more detail in your stats. Pages, photos, materials, tools and live sessions are free, without a limit.</p></details>
       <details><summary>How do I get it?</summary><p>Open Home, Account, snailog PRO, and choose a month or a year. You pay with Google Play, in your own currency. The year starts with 7 free days if you never had PRO before.</p></details>
       <details><summary>How do I stop it?</summary><p>In Google Play: your picture, Payments &amp; subscriptions, Subscriptions, snailog. PRO lasts until the end of the time you paid for. Deleting the app or your account doesn't stop it, so do this first.</p></details>
-      <details><summary>What happens to my things when it ends?</summary><p>They all stay. Pages keep the washi they wear and videos stay as they are. Only what PRO adds stops working until you take it again.</p></details>
+      <details><summary>What happens to my things when it ends?</summary><p>They all stay. Pages keep the washi they wear and videos stay as they are. {% if digital %}Your digital journals stay too, with every page, washi, sticker and layout you made, and you can go on decorating them. {% endif %}Only what PRO adds stops working until you take it again.</p></details>
       <details><summary>I paid, but the app doesn't show it</summary><p>Open Home, Account, snailog PRO and tap “Restore purchase”, on the phone and with the Google account you paid with. Still nothing? <a href="/contact/">Write to us</a>.</p></details>
     </section>
     <section>

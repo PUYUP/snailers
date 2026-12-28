@@ -106,6 +106,9 @@ class BookPageView extends StatelessWidget {
   );
 }
 
+/// What can be read on a cover of that colour.
+Color _inkOn(Color cover) => cover.computeLuminance() < 0.24 ? BookLeaf._white : AppTheme.ink;
+
 TextStyle _plain(BuildContext context) =>
     Theme.of(context).textTheme.bodyMedium!
         .copyWith(fontSize: 12, height: 1.55, letterSpacing: 0, color: AppTheme.ink);
@@ -158,9 +161,9 @@ List<BookLeaf> layBook(
   if (leaves.length.isEven) add(const _Notes());
   leaves.add(
     BookLeaf(
-      paper: choices.cover.color,
+      paper: choices.cover,
       dots: false,
-      child: _Back(maker: maker),
+      child: _Back(maker: maker, ink: _inkOn(choices.cover)),
     ),
   );
   return leaves;
@@ -172,9 +175,10 @@ BookLeaf bookCover({
   required BookChoices choices,
   required String maker,
 }) => BookLeaf(
-  paper: choices.cover.color,
+  paper: choices.cover,
   dots: false,
   child: _Cover(
+    ink: _inkOn(choices.cover),
     span: span,
     maker: maker,
     creation: creations.where((one) => one.photos.isNotEmpty).lastOrNull,
@@ -536,11 +540,17 @@ Widget _tape(BuildContext context, int which, {required double width, double tur
 }
 
 class _Cover extends StatelessWidget {
-  const _Cover({required this.span, required this.maker, required this.creation});
+  const _Cover({
+    required this.span,
+    required this.maker,
+    required this.creation,
+    required this.ink,
+  });
 
   final BookSpan span;
   final String maker;
   final BookCreation? creation;
+  final Color ink;
 
   @override
   Widget build(BuildContext context) {
@@ -573,7 +583,7 @@ class _Cover extends StatelessWidget {
                 children: [
                   FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(span.title, style: _hand(50)),
+                    child: Text(span.title, style: _hand(50).copyWith(color: ink)),
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -581,7 +591,8 @@ class _Cover extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: _plain(context).copyWith(fontSize: 13, fontWeight: FontWeight.w700),
+                    style: _plain(context)
+                        .copyWith(fontSize: 13, fontWeight: FontWeight.w700, color: ink),
                   ),
                 ],
               ),
@@ -1253,9 +1264,10 @@ class _Notes extends StatelessWidget {
 }
 
 class _Back extends StatelessWidget {
-  const _Back({required this.maker});
+  const _Back({required this.maker, required this.ink});
 
   final String maker;
+  final Color ink;
 
   @override
   Widget build(BuildContext context) => Stack(
@@ -1274,7 +1286,7 @@ class _Back extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: _hand(27),
+              style: _hand(27).copyWith(color: ink),
             ),
           ],
         ),
@@ -1286,7 +1298,7 @@ class _Back extends StatelessWidget {
         child: Text(
           'snailog',
           textAlign: TextAlign.center,
-          style: _plain(context).copyWith(fontWeight: FontWeight.w800),
+          style: _plain(context).copyWith(fontWeight: FontWeight.w800, color: ink),
         ),
       ),
     ],

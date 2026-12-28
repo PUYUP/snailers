@@ -10,6 +10,10 @@ from django.utils.formats import date_format
 
 # Change it together with the words in templates/legal/.
 UPDATED = dt.date(2026, 12, 26)
+# Whether the app in the store has the digital journal (1.3.0). Turn it on when that version is
+# out: privacy, and on snailog.com the front page, help and guide then tell about it too. Set
+# `UPDATED` to that day.
+DIGITAL_OUT = False
 
 
 def _page(request: HttpRequest, name: str) -> HttpResponse:
@@ -21,6 +25,7 @@ def _page(request: HttpRequest, name: str) -> HttpResponse:
             "operator": settings.LEGAL_OPERATOR,
             "support_email": settings.SUPPORT_EMAIL,
             "pro_on_sale": settings.PRO_ON_SALE,
+            "digital": DIGITAL_OUT,
         },
     )
 

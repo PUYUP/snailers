@@ -17,7 +17,7 @@ import '../packs/pack_views.dart' show PackPreview;
 import '../pro/journal_drawing.dart';
 
 /// How far a part of a scene is, 0 to 1, when the whole is at [t].
-double _part(double t, double from, double to, [Curve curve = Curves.easeOutCubic]) =>
+double part(double t, double from, double to, [Curve curve = Curves.easeOutCubic]) =>
     curve.transform(((t - from) / (to - from)).clamp(0, 1));
 
 /// Plays once, from when it's first shown; stands finished where motion is turned off.
@@ -81,12 +81,12 @@ class OpeningScene extends StatelessWidget {
         final middle = (box.maxWidth - _snail) / 2;
         final x =
             -_snail +
-            (middle + _snail) * _part(t, 0, 0.42, Curves.easeOutSine) +
-            (box.maxWidth - middle + 20) * _part(t, 0.74, 1, Curves.easeInSine);
+            (middle + _snail) * part(t, 0, 0.42, Curves.easeOutSine) +
+            (box.maxWidth - middle + 20) * part(t, 0.74, 1, Curves.easeInSine);
         final walking = t < 0.42 || t > 0.74;
         final bob = walking ? math.sin(t * math.pi * 26).abs() * 4 : 0.0;
         final ground = box.maxHeight * 0.56;
-        final name = _part(t, 0.38, 0.6, Curves.easeOutBack);
+        final name = part(t, 0.38, 0.6, Curves.easeOutBack);
         return Stack(
           clipBehavior: Clip.hardEdge,
           children: [
@@ -127,8 +127,9 @@ class OpeningScene extends StatelessWidget {
 /// The size every scene is drawn at.
 const sceneSize = Size(320, 300);
 
-class _Scene extends StatelessWidget {
-  const _Scene({required this.length, required this.builder});
+/// Draws at [sceneSize], as large as there's room for. Plays once.
+class Scene extends StatelessWidget {
+  const Scene({required this.length, required this.builder, super.key});
 
   final Duration length;
   final Widget Function(BuildContext context, double t) builder;
@@ -175,14 +176,14 @@ class DrawerScene extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) => _Scene(
+  Widget build(BuildContext context) => Scene(
     length: const Duration(milliseconds: 2600),
     builder: (context, t) => Stack(
       clipBehavior: Clip.none,
       children: [
         for (final (index, (motif, ink, x, y, turn)) in _stickers.indexed)
           () {
-            final fall = _part(t, index * 0.05, index * 0.05 + 0.36, Curves.bounceOut);
+            final fall = part(t, index * 0.05, index * 0.05 + 0.36, Curves.bounceOut);
             return Positioned(
               left: x,
               top: y - 330 * (1 - fall),
@@ -201,7 +202,7 @@ class DrawerScene extends StatelessWidget {
           right: 6,
           top: 8,
           child: Transform.scale(
-            scale: _part(t, 0.08, 0.24, Curves.easeOutBack),
+            scale: part(t, 0.08, 0.24, Curves.easeOutBack),
             child: Transform.rotate(
               angle: 0.1,
               child: Container(
@@ -212,7 +213,7 @@ class DrawerScene extends StatelessWidget {
                   boxShadow: paperShadow,
                 ),
                 child: Text(
-                  '× ${(214 * _part(t, 0.1, 0.96, Curves.easeInOut)).round()}',
+                  '× ${(214 * part(t, 0.1, 0.96, Curves.easeInOut)).round()}',
                   style: AppTheme.handwritten(fontSize: 30, color: AppTheme.ink),
                 ),
               ),
@@ -303,7 +304,7 @@ class PageScene extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) => _Scene(
+  Widget build(BuildContext context) => Scene(
     length: const Duration(milliseconds: 3600),
     builder: (context, t) {
       final step = 1 + (t * 5).floor().clamp(0, 3);
@@ -338,7 +339,7 @@ class PageScene extends StatelessWidget {
           Align(
             alignment: const Alignment(-0.56, -0.95),
             child: Transform.scale(
-              scale: _part(t, 0.04, 0.14, Curves.easeOutBack),
+              scale: part(t, 0.04, 0.14, Curves.easeOutBack),
               child: const _Live(),
             ),
           ),
@@ -346,7 +347,7 @@ class PageScene extends StatelessWidget {
             Align(
               alignment: place,
               child: Transform.scale(
-                scale: _part(t, at, at + 0.12, Curves.easeOutBack),
+                scale: part(t, at, at + 0.12, Curves.easeOutBack),
                 child: FittedBox(fit: BoxFit.scaleDown, child: WordSticker(sticker)),
               ),
             ),
@@ -391,14 +392,14 @@ class YearScene extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) => _Scene(
+  Widget build(BuildContext context) => Scene(
     length: const Duration(milliseconds: 2200),
     builder: (context, t) => Stack(
       clipBehavior: Clip.none,
       children: [
         for (final (index, (pack, month, place, turn)) in _pages.indexed)
           () {
-            final dealt = _part(t, index * 0.24, index * 0.24 + 0.46, Curves.easeOutBack);
+            final dealt = part(t, index * 0.24, index * 0.24 + 0.46, Curves.easeOutBack);
             return Align(
               child: Transform.translate(
                 offset: Offset(place.dx + 320 * (1 - dealt), place.dy + 40 * (1 - dealt)),
@@ -427,13 +428,13 @@ class HelloScene extends StatelessWidget {
   final String hello;
 
   @override
-  Widget build(BuildContext context) => _Scene(
+  Widget build(BuildContext context) => Scene(
     length: const Duration(milliseconds: 900),
     builder: (context, t) => Stack(
       clipBehavior: Clip.none,
       children: [
         Positioned(
-          left: 30 - 200 * (1 - _part(t, 0, 0.7)),
+          left: 30 - 200 * (1 - part(t, 0, 0.7)),
           bottom: 18,
           child: const Snail(width: 172),
         ),
@@ -442,7 +443,7 @@ class HelloScene extends StatelessWidget {
           right: -16,
           top: 34,
           child: Transform.scale(
-            scale: _part(t, 0.6, 1, Curves.easeOutBack),
+            scale: part(t, 0.6, 1, Curves.easeOutBack),
             alignment: Alignment.bottomLeft,
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 260),

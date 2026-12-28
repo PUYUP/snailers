@@ -19,6 +19,7 @@
         <li><b>Your account:</b> your email address and a scrambled form of your password. If you continue with Google, it tells us your email address, and we keep that and the number Google knows you by instead of a password. Others never see your email.</li>
         <li><b>Your profile:</b> the name, @handle, picture and words about yourself that you fill in. Everyone on snailog can see these.</li>
         <li><b>What you add:</b> materials, tools, creations, photos, notes, purchases and prices, time spent, and your live sessions.</li>
+        {% if digital %}<li><b>Your digital journals:</b> the pages you decorate, the photos on them, the stickers, stamps, washi and paper you make, and how long you worked on a page. How you made a page is recorded with it, also what you took away again.</li>{% endif %}
         <li><b>What you do with others' creations:</b> likes, collected creations, stickers, follows, blocks and reports.</li>
         <li><b>Technical records:</b> your phone's notification address if you allow notifications, and short-lived server logs, including IP addresses, that keep the service safe and working. When the app or a server fails, we get a report of what went wrong, with the kind of phone and the version of the app, but not who you are.</li>
       </ul>
@@ -30,8 +31,8 @@
       <ul>
         <li><b>Private:</b> only you.</li>
         <li><b>Link only:</b> anyone who has the link.</li>
-        <li><b>Public:</b> everyone, in the feed, and materials and tools in your drawer. While you are live, people can follow along.</li>
-        <li><b>Your page on the web:</b> off until you turn it on. Then anyone with its link sees your name, picture, words about yourself and what you made public, without an account.</li>
+        <li><b>Public:</b> everyone, in the feed, and materials and tools in your drawer. {% if digital %}A page of a digital journal is private unless you make it public; how you made it is seen only if you turn that on for the page. Stickers, stamps and washi you made are seen only if you put them on your profile. If you let others use one, a copy goes into their journals and stays there. {% endif %}While you are live, people can follow along.</li>
+        <li><b>Your page on the web:</b> off until you turn it on. Then anyone with its link sees your name, picture, words about yourself{% if digital %}, how many follow you, what you made yourself and show{% endif %} and what you made public, without an account.</li>
       </ul>
       <p>Private materials used in a public creation are only counted, never named. Others see how often you used a material or tool in your drawer. Prices and shops stay yours unless you choose to share them.</p>
     </section>
@@ -39,12 +40,14 @@
     <section>
       <h2>Camera, photos and microphone</h2>
       <p>The camera and your photos are used only when you add a picture or go live. The microphone is used only while you speak a note; your phone or browser turns it into text, which may happen on Apple's or Google's servers. We receive the text once you post it, never the sound.</p>
+      {% if digital %}<p>Cutting something out of a photo and making a video of a page happen on your phone. On Android, Google Play services downloads what's needed for cutting out once.</p>{% endif %}
     </section>
 
     <section>
       <h2>Who helps us run it</h2>
       <p>Companies that host our servers and photos, deliver our email and notifications (Google Firebase) and report crashes process data for us, only to do that work. We may have to hand over data when the law requires it.</p>
       {% if pro_on_sale %}<p>If you buy snailog PRO, the store (such as Google Play) handles the payment: we never see your card. RevenueCat tells us whether your subscription is running. It knows you by a random number, not by your name or email address.</p>{% endif %}
+      {% if digital %}<p>The first time you pick a font in a digital journal, the app downloads it from Google Fonts. Google then sees your IP address and which font was asked for.</p>{% endif %}
     </section>
 
     <section id="delete">

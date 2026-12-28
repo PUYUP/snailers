@@ -3,48 +3,161 @@
   <meta property="og:title" content="{{ maker.name }} on snailog">
   <meta property="og:description" content="{{ maker.bio|default:"Pages, pens, stickers and washi." }}">
   <meta property="og:url" content="{{ maker.url }}">
-  {% if maker.creations.0.photo %}<meta property="og:image" content="{{ maker.creations.0.photo }}">{% elif maker.drawer.0.photo %}<meta property="og:image" content="{{ maker.drawer.0.photo }}">{% endif %}{% endblock %}
+  {% if maker.cover %}<meta property="og:image" content="{{ maker.cover }}">{% endif %}{% endblock %}
 {% block style %}
-    .maker { display: flex; align-items: center; gap: 18px; }
-    .maker img, .maker span { flex: none; width: 84px; height: 84px; border-radius: 50%; object-fit: cover; }
-    .maker span { display: grid; place-items: center; background: #e0d8ff; color: #2b211b; font-size: 34px; font-weight: 800; }
+    .maker { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+    .maker > div { flex: 1; min-width: 0; }
+    .maker img, .maker > span { flex: none; width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
+    .maker > span { display: grid; place-items: center; background: #e0d8ff; color: #2b211b; font-size: 30px; font-weight: 800; }
+    h1 { font-size: 23px; }
     .handle { margin: 2px 0 0; color: var(--quiet); }
-    .bio { margin: 18px 0 0; font-size: 17px; overflow-wrap: anywhere; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px 18px; }
-    .drawer { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 20px 14px; }
-    .grid a:nth-child(even) .print { transform: rotate(1deg); }
-    .print img, .print i { display: block; width: 100%; aspect-ratio: 1; border-radius: 4px; object-fit: cover; background: #dde5bf; }
-    .name { display: block; margin: 9px 3px 0; font-size: 14.5px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+    .maker .get { margin: 0; padding: 11px 22px; }
+    .bio { margin: 0 0 14px; font-size: 17px; overflow-wrap: anywhere; }
+    .chips { display: flex; gap: 8px; margin: 6px -20px 0; padding: 6px 20px; overflow-x: auto; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chips a { flex: none; padding: 10px 16px; border: 1px solid var(--rule); border-radius: 24px; background: var(--card); font-weight: 600; font-size: 15px; }
+    .chips a small { font-size: 13px; opacity: .7; margin-left: 3px; }
+    .chips .on { background: #ffbb2c; border-color: #ffbb2c; color: #2b211b; }
+    .chips.few a { padding: 7px 13px; font-size: 14px; }
+
+    .card { position: relative; margin: 30px 0 0; padding: 20px; border-radius: 22px; background: var(--card); overflow-wrap: anywhere; }
+    .dressed { --quiet: #6a5f56; --ink: #2b211b; --rule: #0000001f; --card: #fffaf2; color: #2b211b; background-size: 68px 108px; }
+    .strip { position: absolute; top: -13px; left: 50%; width: 116px; margin-left: -58px; transform: rotate(-3deg); }
+    .card:nth-child(even) .strip { transform: rotate(2.3deg); }
+    .who { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 14px; }
+    .who img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+    .sides { display: grid; grid-template-columns: 7fr 3fr; gap: 14px; }
+    .photos { position: relative; }
+    .rail { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: 14px; scrollbar-width: none; }
+    .rail::-webkit-scrollbar { display: none; }
+    .rail a { flex: 0 0 100%; scroll-snap-align: start; }
+    .rail img, .rail i { display: block; width: 100%; height: 100%; object-fit: cover; background: #dde5bf; }
+    .badge, .count { position: absolute; padding: 4px 11px; border-radius: 20px; font-size: 12.5px; font-weight: 700; pointer-events: none; }
+    .badge { left: 10px; top: 10px; display: flex; align-items: center; gap: 5px; padding-left: 9px; background: #fffaf2; color: #2b211b; }
+    .badge.page { background: #2b211b; color: #fffaf2; }
+    .badge.live { background: #ffbb2c; }
+    .count { right: 10px; bottom: 10px; background: #2b211bb3; color: #fff; }
+    .card svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
+    .badge svg { width: 15px; height: 15px; }
+    .with { font-size: 13px; line-height: 1.3; color: var(--quiet); }
+    .with > a, .with > div { display: block; margin-bottom: 12px; }
+    .with img, .with i { display: block; width: 52px; height: 52px; margin-bottom: 6px; border-radius: 12px; object-fit: cover; background: #dde5bf; }
+    .with b { float: right; margin-left: 6px; color: var(--ink); }
+    .card h2 { margin: 14px 0 0; font: 700 17px/1.35 Jakarta, system-ui, sans-serif; }
+    .said { margin: 4px 0 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: pre-line; }
+    .page .said { -webkit-line-clamp: 4; font-size: 17px; margin-top: 14px; }
+    .tags { margin: 6px 0 0; font-weight: 600; font-size: 14.5px; }
+    .joined { display: inline-block; margin: 10px 0 0; padding: 4px 12px; border-radius: 14px; background: #ffe5a6; color: #2b211b; font-size: 13.5px; font-weight: 700; }
+    .acts { display: flex; align-items: center; gap: 20px; margin-top: 14px; font-size: 14.5px; }
+    .acts span { display: flex; align-items: center; gap: 7px; min-height: 28px; }
+    .acts img { width: 38px; height: 38px; margin: -5px -13px -5px -5px; }
+    .acts img:last-of-type { margin-right: 0; }
+
+    .made { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; margin-top: 16px; }
+    .made.long { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+    .made div { position: relative; display: grid; place-items: center; height: 112px; padding: 10px; border-radius: 18px; background: #fbf5e9; }
+    .made.long div { height: 76px; }
+    .made img { width: 100%; height: 92px; object-fit: contain; }
+    .made .stamp { filter: url(#ink); }
+    .made svg { width: 100%; height: auto; max-height: 100%; filter: drop-shadow(0 1px 1.5px #321e0a40); }
+
+    .pocket { display: grid; grid-template-columns: repeat(4, 1fr); height: 212px; margin-top: 12px; border-radius: 18px; background: #c98f5f; overflow: hidden; box-shadow: 0 5px 14px rgba(74, 52, 32, .16); }
+    .pocket.p1, .pocket.p2, .pocket.p3 { grid-template-columns: repeat(3, 1fr); }
+    .pocket a { position: relative; padding: 18px 7px 0; min-width: 0; }
+    .pocket img, .pocket i { display: block; width: 100%; height: 156px; padding: 5px; border-radius: 9px; background: #fffaf2; object-fit: cover; box-shadow: 0 4px 10px #2b1a0e40; transform: rotate(-2.6deg); }
+    .pocket a:nth-child(even) img { transform: rotate(2deg); }
+    .pocket b { position: absolute; inset: auto 0 0; height: 70px; padding: 8px 6px 4px; display: grid; place-items: center; text-align: center; background: linear-gradient(90deg, #fff3dc99 50%, #0000 0) 4px 4px / 10px 2px repeat-x #84492a; color: #fff3dc; font: 600 20px/1 Caveat, cursive; overflow: hidden; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 20px 16px; margin-top: 16px; }
+    .grid img, .grid i { display: block; width: 100%; aspect-ratio: 1; border-radius: 14px; object-fit: cover; background: #dde5bf; }
+    .name { display: block; margin: 7px 2px 0; font-size: 14.5px; font-weight: 700; line-height: 1.25; }
+    h2.hand { margin: 18px 0 0; font-size: 28px; }
+
+    .turn { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 34px; color: var(--quiet); font-size: 14.5px; }
+    .turn a { padding: 11px 20px; border: 1px solid var(--rule); border-radius: 24px; background: var(--card); color: var(--ink); font-weight: 700; }
     .empty { margin-top: 46px; color: var(--quiet); }
+    .defs { position: absolute; width: 0; height: 0; }
     {% endblock %}
 {% block page %}
+    <svg class="defs" aria-hidden="true">
+      <filter id="ink"><feColorMatrix values="0 0 0 0 .17 0 0 0 0 .13 0 0 0 0 .11 0 0 0 .9 0"/></filter>
+      {% for name, outline in tears %}<clipPath id="{{ name }}"><path d="{{ outline }}"/></clipPath>{% endfor %}
+      <symbol id="heart" viewBox="0 0 24 24"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/></symbol>
+      <symbol id="keep" viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15-5-2.18L7 18V5h10v13z"/></symbol>
+      <symbol id="draw" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></symbol>
+      <symbol id="book" viewBox="0 0 24 24"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/></symbol>
+      <symbol id="live" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"/></symbol>
+    </svg>
     <div class="maker">
       {% if maker.avatar %}<img src="{{ maker.avatar }}" alt="">{% else %}<span aria-hidden="true">{{ maker.name|slice:":1"|upper }}</span>{% endif %}
       <div>
         <h1>{{ maker.name }}</h1>
-        <p class="handle">@{{ maker.handle }}</p>
+        <p class="handle">@{{ maker.handle }} · {{ maker.followers }} follower{{ maker.followers|pluralize }}</p>
       </div>
+      <a class="get" href="{{ app.url }}">Follow</a>
     </div>
     {% if maker.bio %}<p class="bio">{{ maker.bio }}</p>{% endif %}
-    <a class="get" href="{{ app.url }}">Follow @{{ maker.handle }} on snailog</a>
 
-    {% if maker.creations %}
-    <h2>Paper journal</h2>
-    <div class="grid">
-      {% for one in maker.creations %}
-      <a href="{{ one.url }}"><span class="print">{% if one.photo %}<img src="{{ one.photo }}" alt="" loading="lazy">{% else %}<i></i>{% endif %}</span><span class="name">{{ one.name }}</span></a>
-      {% endfor %}
+    {% if show.tabs %}<nav class="chips" aria-label="What to see">
+      {% for one in show.tabs %}<a href="?{{ one.query }}"{% if one.on %} class="on" aria-current="page"{% endif %}>{{ one.label }} <small>{{ one.count }}</small></a>{% endfor %}
+    </nav>{% endif %}
+
+    {% if show.favorites %}
+    <h2 class="hand">Favorites</h2>
+    <div class="pocket p{{ show.favorites|length }}">
+      {% for one in show.favorites %}<a href="{{ one.url }}">{% if one.photo %}<img src="{{ one.photo }}" alt="">{% else %}<i></i>{% endif %}<b>{{ one.name|truncatechars:28 }}</b></a>{% endfor %}
     </div>
     {% endif %}
 
-    {% if maker.drawer %}
-    <h2>In the drawer</h2>
-    <div class="grid drawer">
-      {% for one in maker.drawer %}
-      <a href="{{ one.url }}"><span class="print">{% if one.photo %}<img src="{{ one.photo }}" alt="" loading="lazy">{% else %}<i></i>{% endif %}</span><span class="name">{{ one.name }}</span></a>
-      {% endfor %}
-    </div>
-    {% endif %}
+    {% if show.chips %}<nav class="chips few" aria-label="Which ones">
+      {% for one in show.chips %}<a href="?show={{ show.tab }}&amp;{{ one.query }}"{% if one.on %} class="on" aria-current="true"{% endif %}>{{ one.label }} <small>{{ one.count }}</small></a>{% endfor %}
+    </nav>{% endif %}
 
-    {% if not maker.creations and not maker.drawer %}<p class="empty">Nothing shared yet.</p>{% endif %}
+    {% if show.cards %}<div>
+      {% for one in show.cards %}
+      <article class="card{% if one.page %} page{% endif %}{% if one.pack %} dressed{% endif %}"{% if one.pack %} style="background-color: {{ one.paper }}; background-image: url({{ site }}/looks/paper-{{ one.pack }}.png)"{% endif %}>
+        {% if one.pack %}<img class="strip" src="{{ site }}/looks/tape-{{ one.pack }}.png" alt="">{% endif %}
+        <p class="who">{% if maker.avatar %}<img src="{{ maker.avatar }}" alt="">{% endif %}<span><b>{{ maker.name }}</b> <span class="quiet">· {{ one.when }}</span></span></p>
+        <div{% if not one.page %} class="sides"{% endif %}>
+          <div class="photos">
+            <div class="rail" style="aspect-ratio: {{ one.ratio|stringformat:".4f" }}">
+              {% for photo in one.photos %}<a href="{{ one.url }}"><img src="{{ photo.thumbnail }}" alt="{{ photo.caption|default:one.name }}" loading="lazy"></a>{% empty %}<a href="{{ one.url }}"><i></i></a>{% endfor %}
+            </div>
+            {% if one.live %}<span class="badge live"><svg><use href="#live"/></svg>Live</span>{% elif one.page %}<span class="badge page"><svg><use href="#draw"/></svg>Digital journal</span>{% else %}<span class="badge"><svg><use href="#book"/></svg>Paper journal</span>{% endif %}
+            {% if one.photos|length > 1 %}<span class="count">{{ one.photos|length }} photos</span>{% endif %}
+          </div>
+          {% if not one.page %}<div class="with">
+            {% for it in one.used %}<a href="{{ it.url }}">{% if it.photo %}<img src="{{ it.photo }}" alt="" loading="lazy">{% else %}<i></i>{% endif %}{% if not it.tool and it.count %}<b>{{ it.count }}</b>{% endif %}{{ it.name|truncatechars:40 }}</a>{% endfor %}
+            {% if one.more %}<div>+{{ one.more }} more</div>{% endif %}
+            {% if one.hidden %}<div>+{{ one.hidden }} private</div>{% endif %}
+            {% if not one.used and not one.hidden %}<div>No materials listed</div>{% endif %}
+          </div>{% endif %}
+        </div>
+        {% if not one.page %}<h2><a href="{{ one.url }}">{{ one.name }}</a></h2>{% endif %}
+        {% if one.words %}<p class="said">{{ one.words }}</p>{% endif %}
+        {% if one.challenge %}<p class="joined">{{ one.challenge }}</p>{% endif %}
+        {% if one.tags %}<p class="tags">{% for tag in one.tags %}#{{ tag }} {% endfor %}</p>{% endif %}
+        <div class="acts">
+          <span title="Likes"><svg role="img" aria-label="Likes"><use href="#heart"/></svg>{{ one.likes|default:"" }}</span>
+          <span title="Collected"><svg role="img" aria-label="Collected"><use href="#keep"/></svg>{{ one.collects|default:"" }}</span>
+          {% if one.stuck %}<span title="Stickers">{% for kind in one.stickers %}<img src="{{ site }}/looks/stuck-{{ kind }}.png" alt="">{% endfor %}{{ one.stuck }}</span>{% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>{% endif %}
+
+    {% if show.made %}<div class="made{% if show.kind == "washi" %} long{% endif %}">
+      {% for one in show.made %}<div role="img" aria-label="{{ one.label }}">{% if one.photo %}<img{% if one.kind == "stamp" %} class="stamp"{% endif %} src="{{ one.photo }}" alt="" loading="lazy">{% elif show.kind == "washi" %}{{ one.long }}{% else %}{{ one.short }}{% endif %}</div>{% endfor %}
+    </div>{% endif %}
+
+    {% if show.gear %}<div class="grid">
+      {% for one in show.gear %}<a href="{{ one.url }}">{% if one.photo %}<img src="{{ one.photo }}" alt="" loading="lazy">{% else %}<i></i>{% endif %}<span class="name">{{ one.name }}</span></a>{% endfor %}
+    </div>{% endif %}
+
+    {% if show.pages > 1 %}<nav class="turn" aria-label="More">
+      {% if show.newer %}<a href="?{{ show.newer }}">Newer</a>{% else %}<span></span>{% endif %}
+      <span>{{ show.page }} of {{ show.pages }}</span>
+      {% if show.older %}<a href="?{{ show.older }}">Older</a>{% else %}<span></span>{% endif %}
+    </nav>{% endif %}
+
+    {% if not show.tabs %}<p class="empty">Nothing shared yet.</p>{% endif %}
 {% endblock %}

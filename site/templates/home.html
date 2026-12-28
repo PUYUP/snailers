@@ -4,13 +4,13 @@
 <section class="hero">
   <div class="words">
     <h1>A journal for the things you make</h1>
-    <p>Keep your pages, stickers, washi and pens together. See what you used, what's left, and how every page came to be.</p>
+    {% if digital %}<p>Make a page on paper, or on your phone with just a finger. snailog keeps your pages, stickers, washi and pens together, and how every page came to be.</p>{% else %}<p>Keep your pages, stickers, washi and pens together. See what you used, what's left, and how every page came to be.</p>{% endif %}
     {% include "get.html" %}
   </div>
   <div class="fan">
     <img class="phone" src="/img/materials.webp" width="786" height="1704" alt="The Materials screen: sticker sheets and rolls of washi with how much is left of each">
     <img class="phone" src="/img/home.webp" width="786" height="1704" alt="The home screen: the feed, time spent, and boxes for materials and tools">
-    <img class="phone" src="/img/year.webp" width="786" height="1704" alt="The first page of a year in review: My journal year 2026">
+    {% if digital %}<img class="phone" src="/img/canvas.webp" width="786" height="1704" alt="A page of a digital journal called Sunday, slowly, with washi, stickers and handwriting, and the tools below it">{% else %}<img class="phone" src="/img/year.webp" width="786" height="1704" alt="The first page of a year in review: My journal year 2026">{% endif %}
   </div>
 </section>
 
@@ -31,7 +31,23 @@
   </div>
 </section>
 
-<section class="band sage">
+{% if digital %}<section class="band rose">
+  <figure class="taped"><img class="phone" loading="lazy" src="/img/canvas.webp" width="786" height="1704" alt="Decorating a page: washi with flowers, a coffee cup sticker, dabs of ink and handwriting, with washi, stickers, shapes, pens and text to choose from"></figure>
+  <div>
+    <p class="hand">no desk? no problem</p>
+    <h2>Decorate a page with your finger</h2>
+    <p>Pull washi off the roll and tear it. Dab ink with a sponge, stamp the date, write in the font you like. Your digital journal sits right beside the one on paper.</p>
+    <ul>
+      <li>Turn a photo into a sticker, a postage stamp, an ink stamp or paper. Your phone cuts it out by itself.</li>
+      <li>Make your own washi: checks, stripes, dots, or your own stickers in a row.</li>
+      <li>Start from 15 layouts, from a week to a recipe, or from an empty page.</li>
+      <li>Save how you made it as a short video, and see how long it took.</li>
+      <li>Private until you show a page. Then others see it in the feed, with what you used.</li>
+    </ul>
+  </div>
+</section>
+
+{% endif %}<section class="band sage">
   <figure class="taped"><img class="phone" loading="lazy" src="/img/material.webp" width="786" height="1704" alt="A sticker sheet in snailog: 40 of 60 left, counted per design, with a chart of when it was used"></figure>
   <div>
     <p class="hand">so you never buy it twice</p>
@@ -80,7 +96,9 @@
     <h2>Find ideas in other people's pages</h2>
     <p>Every page in the feed shows the materials and tools behind it. Collect the ones you like and follow the people who make them.</p>
     <ul>
-      <li>Someone live is the first thing you see, and you can follow them while you watch.</li>
+{% if digital %}<li>Follow hashtags, and join a new challenge every week.</li>
+      <li>See the washi, stickers and stamps people made themselves, and use the ones they share.</li>
+      {% endif %}<li>Someone live is the first thing you see, and you can follow them while you watch.</li>
       <li>Report, hide or block from the menu next to every page, and see what came of your reports.</li>
       <li>Sensitive photos stay blurred until you choose to look.</li>
     </ul>
@@ -125,6 +143,7 @@
       <ul>
         <li>As many pages, photos, materials and tools as you want</li>
         <li>As many live sessions as you want</li>
+        {% if digital %}<li>Digital journals with as many pages as you want, and videos of how you made them</li>{% endif %}
         <li>2 videos of a live session a month</li>
         <li>The feed, your drawer and your page on the web</li>
         <li>Your stats and your year in review</li>
@@ -138,7 +157,8 @@
         <li>30 videos a month, without our logo</li>
         <li>All 28 washi packs and every look for a shared picture</li>
         <li>More colors for the app, and your own mix</li>
-        <li>Your journal book as a PDF to print</li>
+        <li>Your journal book as a PDF to print{% if digital %}, digital journals too{% endif %}</li>
+        {% if digital %}<li>Washi that never runs out, and as many of your own washi, papers, stamps and layouts as you like</li>{% endif %}
         <li>What each page cost, spending per shop, and any dates you pick</li>
       </ul>
       <p class="price"><b>Rp19.000</b> a month or <b>Rp149.000</b> a year in Indonesia. Elsewhere, the app shows the price in your own currency.</p>

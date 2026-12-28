@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
+import '../../core/storage/preferences.dart';
 import '../../i18n/dates.dart';
 import '../modules/hobbies.dart';
 import '../stats/stats_providers.dart';
@@ -21,26 +22,27 @@ extension BookSpanDays on BookSpan {
   String get days => month == null ? '$year' : monthOfYear(year, month!);
 }
 
-/// The colour of the cover.
-enum BookCover {
-  sage('Sage', Color(0xFFDDE5BF)),
-  butter('Butter', Color(0xFFFFE5A6)),
-  lilac('Lilac', Color(0xFFE0D8FF)),
-  rose('Rose', Color(0xFFFFD3CF)),
-  kraft('Kraft', Color(0xFFD9B892));
-
-  const BookCover(this._label, this.color);
-
-  final String _label;
-  String get label => tr(_label);
-  final Color color;
-}
+/// Colours for the cover, beside those someone mixes.
+const bookCoverColours = [
+  Color(0xFFDDE5BF),
+  Color(0xFFFFE5A6),
+  Color(0xFFE0D8FF),
+  Color(0xFFFFD3CF),
+  Color(0xFFD9B892),
+  Color(0xFFCFE6EA),
+  Color(0xFFF2937E),
+  Color(0xFF8DB36B),
+  Color(0xFF6FAFB8),
+  Color(0xFF84492A),
+  Color(0xFF2C3566),
+  Color(0xFF2B211B),
+];
 
 /// What goes in it.
 @immutable
 class BookChoices {
   const BookChoices({
-    this.cover = BookCover.sage,
+    this.cover = const Color(0xFFDDE5BF),
     this.stories = true,
     this.madeWith = true,
     this.live = true,
@@ -48,7 +50,8 @@ class BookChoices {
     this.private = true,
   });
 
-  final BookCover cover;
+  /// Its colour, any there is.
+  final Color cover;
   final bool stories;
   final bool madeWith;
   final bool live;
@@ -58,7 +61,7 @@ class BookChoices {
   final bool private;
 
   BookChoices copyWith({
-    BookCover? cover,
+    Color? cover,
     bool? stories,
     bool? madeWith,
     bool? live,
@@ -76,9 +79,19 @@ class BookChoices {
 
 class BookChoicesController extends Notifier<BookChoices> {
   @override
-  BookChoices build() => const BookChoices();
+  BookChoices build() {
+    final cover = ref.watch(preferencesProvider)?.getInt(_cover);
+    return BookChoices(cover: cover == null ? bookCoverColours.first : Color(cover));
+  }
 
-  void change(BookChoices choices) => state = choices;
+  static const _cover = 'book_cover';
+
+  void change(BookChoices choices) {
+    if (choices.cover != state.cover) {
+      ref.read(preferencesProvider)?.setInt(_cover, choices.cover.toARGB32());
+    }
+    state = choices;
+  }
 }
 
 final bookChoicesProvider = NotifierProvider<BookChoicesController, BookChoices>(

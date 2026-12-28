@@ -131,8 +131,7 @@ const indonesian = <String, String>{
       'Semua orang bisa melihat. Bahan privat tetap tersembunyi.',
   'Anyone with the link can see it. Private materials stay hidden.':
       'Siapa pun yang punya link bisa melihat. Bahan privat tetap tersembunyi.',
-  'Anyone with this link sees your public creations and your drawer.':
-      'Siapa pun yang punya link ini bisa melihat karya publik dan lacimu.',
+  'Anyone with this link sees your profile: your public journals, your drawer, and what you show of your own.': 'Siapa pun yang punya tautan ini bisa melihat profilmu: jurnal publikmu, lacimu, dan buatanmu yang kamu pamerkan.',
   'Anything counts, old or new. Snap it, and stick on what you used.':
       'Apa pun boleh, lama atau baru. Foto, lalu tempelkan bahan yang dipakai.',
   'Appearance': 'Tampilan',
@@ -200,7 +199,6 @@ const indonesian = <String, String>{
   'Burst': 'Ledakan',
   'Busiest around {top}:00': 'Paling sibuk sekitar jam {top}.00',
   'Busy this week': 'Ramai minggu ini',
-  'Butter': 'Mentega',
   'Buying isn’t allowed on this phone or with this store account.':
       'HP atau akun toko ini tidak diizinkan membeli.',
   'by @{handle}': 'oleh @{handle}',
@@ -595,7 +593,6 @@ const indonesian = <String, String>{
   'Keep them': 'Simpan',
   'Keep this washi': 'Simpan washi',
   'Kitchen': 'Dapur',
-  'Kraft': 'Kraft',
   'Label': 'Label',
   'Laid out ahead': 'Kerangka',
   'Language': 'Bahasa',
@@ -635,7 +632,6 @@ const indonesian = <String, String>{
   'likes received': 'suka diterima',
   'Likes, collects, new followers and news from people you follow land here.':
       'Suka, simpanan, pengikut baru, dan kabar dari orang yang kamu ikuti muncul di sini.',
-  'Lilac': 'Lila',
   'lime': 'hijau limau',
   'Lines': 'Garis',
   'Link copied': 'Link disalin',
@@ -1181,10 +1177,8 @@ const indonesian = <String, String>{
   'Retired': 'Pensiun',
   'Rhythm': 'Ritme',
   'roll': 'rol',
-  'Rose': 'Mawar',
   'rubber stamps': 'stempel',
   'Running low': 'Hampir habis',
-  'Sage': 'Sage',
   'Sakura': 'Sakura',
   'Saturday': 'Sabtu',
   'Save': 'Simpan',
@@ -1331,6 +1325,7 @@ const indonesian = <String, String>{
   'The video couldn’t be made just now.': 'Videonya belum bisa dibuat sekarang.',
   'The {bought} {last} you bought already carry it, so they are added to stock.':
       '{bought} {last} yang sudah kamu beli juga memuatnya, jadi ikut ditambahkan ke stok.',
+  'Then one with just a finger.': 'Lalu satu lagi, cukup pakai jari.',
   'There’s no running snailog PRO on this store account.':
       'Tidak ada snailog PRO yang aktif di akun toko ini.',
   'They run out as you use them': 'Habis kalau dipakai',
@@ -1384,6 +1379,7 @@ const indonesian = <String, String>{
   'To the front': 'Ke depan',
   'Today': 'Hari ini',
   'today': 'hari ini',
+  'Today was nice.': 'Hari ini asyik.',
   'tomorrow': 'besok',
   'Too many attempts. Please wait a moment and try again.':
       'Terlalu sering mencoba. Tunggu sebentar, lalu coba lagi.',
@@ -1479,6 +1475,8 @@ const indonesian = <String, String>{
   'Washi is free. PRO adds the others, and new ones as they come.':
       'Washi gratis. PRO menambah yang lain, juga yang baru nanti.',
   'washi tape': 'washi tape',
+  'Washi, stickers, photos and ink: a digital journal, for anywhere.':
+      'Washi, stiker, foto, dan tinta: jurnal digital, di mana saja.',
   'Watch': 'Tonton',
   'Watch how I made it': 'Tonton proses pembuatannya',
   'Watch how it came together': 'Lihat proses pembuatannya',
@@ -1656,7 +1654,6 @@ const indonesian = <String, String>{
   '{h} h': '{h} jam',
   '{h} h {m} m': '{h} jam {m} mnt',
   '{kind} at {time}': '{kind} pukul {time}',
-  '{label} cover': 'Sampul {label}',
   '{label}, the cover': '{label}, sampulnya',
   '{length} of {all} moments': '{length} dari {all} momen',
   '{length} packs of tape and paper, from Batik to Birthday. Each creation keeps the one it was made in.': '{length} paket washi dan kertas, dari Batik sampai Ulang tahun. Tiap karya menyimpan paketnya sendiri.',

@@ -107,7 +107,7 @@ _prod-env:
 
 release-android: _prod-env ## The bundle to upload to Google Play
 	@test -f $(APP_DIR)/android/key.properties || { echo "no key to sign it with: make upload-key"; exit 1; }
-	cd $(APP_DIR) && flutter build appbundle --release --dart-define-from-file=env/prod.json
+	cd $(APP_DIR) && flutter build appbundle --release --dart-define-from-file=env/prod.json --dart-define=JOURNAL_CANVAS=true
 
 release-web: _prod-env ## The web app, in build/web: any static host will do
 	cd $(APP_DIR) && flutter build web --release --dart-define-from-file=env/prod.json
@@ -138,7 +138,9 @@ fmt: ## Auto-format everything
 check: lint test check-sync ## Everything CI runs
 
 # ---------------------------------------------------------- snailog.com --
-.PHONY: site site-preview site-deploy
+.PHONY: site site-preview site-deploy web-looks
+web-looks: ## Draw the app's washi, papers and stickers for the pages on the web
+	cd $(CORE) && flutter test tool/web_looks.dart
 site: ## Build snailog.com (site/) into site/public
 	cd $(BACKEND) && uv run python ../site/build.py
 site-preview: site ## snailog.com on http://localhost:4100

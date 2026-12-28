@@ -208,13 +208,16 @@ class _AllSheetState extends State<_AllSheet> {
     final tags = [...kinds.where((one) => one.$1.startsWith('#'))];
     final far = {...tags.skip(_mostTags).map((one) => one.$1)};
 
+    // There the buttons on top say it already.
+    final named = context.findAncestorWidgetOfExactType<CollectionThingsPage>() != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
-          child: Text(widget.title, style: _heading(context)),
-        ),
+        if (!named)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+            child: Text(widget.title, style: _heading(context)),
+          ),
         // With one kind there's still what isn't of it.
         if (kinds.length > 1 || (kinds.length == 1 && kinds.single.$1.startsWith('#')))
           _row([

@@ -130,8 +130,7 @@ const german = <String, String>{
       'Alle können es sehen. Private Materialien bleiben verborgen.',
   'Anyone with the link can see it. Private materials stay hidden.':
       'Alle mit dem Link können es sehen. Private Materialien bleiben verborgen.',
-  'Anyone with this link sees your public creations and your drawer.':
-      'Alle mit diesem Link sehen deine öffentlichen Werke und deine Schublade.',
+  'Anyone with this link sees your profile: your public journals, your drawer, and what you show of your own.': 'Wer diesen Link hat, sieht dein Profil: deine öffentlichen Journale, deine Schublade und was du von deinen eigenen Sachen zeigst.',
   'Anything counts, old or new. Snap it, and stick on what you used.':
       'Alles zählt, alt oder neu. Fotografiere es und klebe dazu, was du benutzt hast.',
   'Appearance': 'Darstellung',
@@ -199,7 +198,6 @@ const german = <String, String>{
   'Burst': 'Zacken',
   'Busiest around {top}:00': 'Am meisten los gegen {top} Uhr',
   'Busy this week': 'Diese Woche beliebt',
-  'Butter': 'Butter',
   'Buying isn’t allowed on this phone or with this store account.':
       'Auf diesem Handy oder mit diesem Store-Konto sind keine Käufe erlaubt.',
   'by @{handle}': 'von @{handle}',
@@ -597,7 +595,6 @@ const german = <String, String>{
   'Keep them': 'Behalten',
   'Keep this washi': 'Washi behalten',
   'Kitchen': 'Küche',
-  'Kraft': 'Kraftpapier',
   'Label': 'Etikett',
   'Laid out ahead': 'Vorlagen',
   'Language': 'Sprache',
@@ -636,7 +633,6 @@ const german = <String, String>{
   'likes received': 'Likes bekommen',
   'Likes, collects, new followers and news from people you follow land here.':
       'Likes, Gemerktes, neue Follower und Neues von Leuten, denen du folgst, landen hier.',
-  'Lilac': 'Flieder',
   'lime': 'Limette',
   'Lines': 'Linien',
   'Link copied': 'Link kopiert',
@@ -1187,10 +1183,8 @@ const german = <String, String>{
   'Retired': 'Ausgemustert',
   'Rhythm': 'Rhythmus',
   'roll': 'Rolle',
-  'Rose': 'Rose',
   'rubber stamps': 'Stempel',
   'Running low': 'Geht zur Neige',
-  'Sage': 'Salbei',
   'Sakura': 'Sakura',
   'Saturday': 'Samstag',
   'Save': 'Speichern',
@@ -1339,6 +1333,7 @@ const german = <String, String>{
   'The video couldn’t be made just now.': 'Das Video konnte gerade nicht erstellt werden.',
   'The {bought} {last} you bought already carry it, so they are added to stock.':
       'Die gekauften {bought} {last} enthalten es schon, also kommen sie in den Bestand.',
+  'Then one with just a finger.': 'Dann eine nur mit dem Finger.',
   'There’s no running snailog PRO on this store account.':
       'In diesem Store-Konto läuft kein snailog PRO.',
   'They run out as you use them': 'Sie werden beim Benutzen weniger',
@@ -1391,6 +1386,7 @@ const german = <String, String>{
   'To the front': 'Nach vorn',
   'Today': 'Heute',
   'today': 'heute',
+  'Today was nice.': 'Heute war schön.',
   'tomorrow': 'morgen',
   'Too many attempts. Please wait a moment and try again.':
       'Zu viele Versuche. Warte einen Moment und versuche es noch einmal.',
@@ -1488,6 +1484,8 @@ const german = <String, String>{
   'Washi is free. PRO adds the others, and new ones as they come.':
       'Das Standard-Washi ist kostenlos. PRO bringt die anderen und alle neuen.',
   'washi tape': 'Washi-Tape',
+  'Washi, stickers, photos and ink: a digital journal, for anywhere.':
+      'Washi, Sticker, Fotos und Tinte: ein digitales Journal für überall.',
   'Watch': 'Ansehen',
   'Watch how I made it': 'Ansehen, wie ich sie gemacht habe',
   'Watch how it came together': 'Ansehen, wie es entstanden ist',
@@ -1665,7 +1663,6 @@ const german = <String, String>{
   '{h} h': '{h} Std.',
   '{h} h {m} m': '{h} Std. {m} Min.',
   '{kind} at {time}': '{kind} um {time}',
-  '{label} cover': 'Cover: {label}',
   '{label}, the cover': '{label}, das Cover',
   '{length} of {all} moments': '{length} von {all} Momenten',
   '{length} packs of tape and paper, from Batik to Birthday. Each creation keeps the one it was made in.':

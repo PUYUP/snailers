@@ -4,6 +4,7 @@ Privacy and terms are the backend's own pages (backend/templates/legal/) in this
 clothes, so the app, the server and the site never say different things.
 """
 
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -58,7 +59,7 @@ def main() -> None:
     django.setup()
     from django.utils.formats import date_format
 
-    from apps.core.legal import UPDATED
+    from apps.core.legal import DIGITAL_OUT, UPDATED
 
     base = {
         "site": SITE,
@@ -66,6 +67,8 @@ def main() -> None:
         "operator": OPERATOR,
         "play_url": PLAY_URL,
         "pro_on_sale": True,  # what the privacy page and the terms say about it
+        # `make site DIGITAL=1` to look at it before.
+        "digital": DIGITAL_OUT or os.environ.get("DIGITAL") == "1",
         "updated": date_format(UPDATED, "j F Y"),
         "year": UPDATED.year,
     }

@@ -23,6 +23,9 @@
     li:last-child { border-bottom: 0; }
     li a { text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
     li .quiet { font-size: 14px; }
+    .used { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 16px 12px; margin-top: 14px; text-align: center; font-size: 13.5px; line-height: 1.3; overflow-wrap: anywhere; }
+    .used i { display: block; aspect-ratio: 1; margin-bottom: 6px; border-radius: 16px; background: #fbf5e9; background-blend-mode: normal; }
+    .used b, .used span { display: block; }
     {% endblock %}
 {% block page %}
     <h1>{{ item.name }}</h1>
@@ -39,6 +42,14 @@
     </div>
     {% endif %}
     <a class="get" href="{{ app.url }}">See it in snailog</a>
+
+    {% for page in pages %}{% if page.used %}
+    <h2>What was used{% if pages|length > 1 %} on page {{ forloop.counter }}{% endif %}</h2>
+    {% if page.minutes %}<p class="quiet">Made in {{ page.minutes }}</p>{% endif %}
+    <div class="used">
+      {% for one in page.used %}<div>{% if one.at %}<i style="background: url({{ page.swatches }}) {{ one.at }} #fbf5e9"></i>{% else %}<i></i>{% endif %}<b>{{ one.name }}</b>{% if one.amount %}<span class="quiet">{{ one.amount }}</span>{% endif %}</div>{% endfor %}
+    </div>
+    {% endif %}{% endfor %}
 
     {% if item.materials or item.hidden_materials %}
     <h2>Made with</h2>

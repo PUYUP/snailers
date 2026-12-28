@@ -130,8 +130,7 @@ const polish = <String, String>{
       'Każdy może to zobaczyć. Prywatne materiały pozostają ukryte.',
   'Anyone with the link can see it. Private materials stay hidden.':
       'Każdy, kto ma link, może to zobaczyć. Prywatne materiały pozostają ukryte.',
-  'Anyone with this link sees your public creations and your drawer.':
-      'Każdy, kto ma ten link, widzi Twoje publiczne prace i szufladę.',
+  'Anyone with this link sees your profile: your public journals, your drawer, and what you show of your own.': 'Każdy, kto ma ten link, widzi twój profil: publiczne dzienniki, szufladę i pokazane własne wyroby.',
   'Anything counts, old or new. Snap it, and stick on what you used.':
       'Cokolwiek, stare lub nowe. Zrób zdjęcie i przyklej to, czego użyto.',
   'Appearance': 'Wygląd',
@@ -199,7 +198,6 @@ const polish = <String, String>{
   'Burst': 'Wybuch',
   'Busiest around {top}:00': 'Największy ruch około {top}:00',
   'Busy this week': 'Popularne w tym tygodniu',
-  'Butter': 'Masło',
   'Buying isn’t allowed on this phone or with this store account.':
       'Zakupy nie są dozwolone na tym telefonie lub koncie.',
   'by @{handle}': 'autor: @{handle}',
@@ -599,7 +597,6 @@ const polish = <String, String>{
   'Keep them': 'Zachowaj',
   'Keep this washi': 'Zachowaj to washi',
   'Kitchen': 'Kuchnia',
-  'Kraft': 'Kraft',
   'Label': 'Etykieta',
   'Laid out ahead': 'Szablony',
   'Language': 'Język',
@@ -638,7 +635,6 @@ const polish = <String, String>{
   'likes received': 'polubienia',
   'Likes, collects, new followers and news from people you follow land here.':
       'Tu trafiają polubienia, zachowania, nowi obserwujący i wieści od osób, które obserwujesz.',
-  'Lilac': 'Bez',
   'lime': 'limonkowy',
   'Lines': 'Linie',
   'Link copied': 'Link skopiowany',
@@ -1184,10 +1180,8 @@ const polish = <String, String>{
   'Retired': 'Wycofane',
   'Rhythm': 'Rytm',
   'roll': 'rolka',
-  'Rose': 'Róża',
   'rubber stamps': 'pieczątki',
   'Running low': 'Kończą się',
-  'Sage': 'Szałwia',
   'Sakura': 'Sakura',
   'Saturday': 'Sobota',
   'Save': 'Zapisz',
@@ -1335,6 +1329,7 @@ const polish = <String, String>{
   'The video couldn’t be made just now.': 'Nie udało się teraz zrobić filmu.',
   'The {bought} {last} you bought already carry it, so they are added to stock.':
       'Kupione {bought} {last} już to zawierają, więc trafią do zapasu.',
+  'Then one with just a finger.': 'Potem jedna samym palcem.',
   'There’s no running snailog PRO on this store account.':
       'Na tym koncie nie ma aktywnego snailog PRO.',
   'They run out as you use them': 'Zużywają się podczas używania',
@@ -1388,6 +1383,7 @@ const polish = <String, String>{
   'To the front': 'Na wierzch',
   'Today': 'Dzisiaj',
   'today': 'dzisiaj',
+  'Today was nice.': 'Dziś było miło.',
   'tomorrow': 'jutro',
   'Too many attempts. Please wait a moment and try again.':
       'Za dużo prób. Poczekaj chwilę i spróbuj ponownie.',
@@ -1483,6 +1479,8 @@ const polish = <String, String>{
   'Washi is free. PRO adds the others, and new ones as they come.':
       'Podstawowe washi są za darmo. PRO daje pozostałe i te, które dopiero będą.',
   'washi tape': 'washi tape',
+  'Washi, stickers, photos and ink: a digital journal, for anywhere.':
+      'Washi, naklejki, zdjęcia i tusz: cyfrowy dziennik, wszędzie.',
   'Watch': 'Oglądaj',
   'Watch how I made it': 'Obejrzyj, jak ją robię',
   'Watch how it came together': 'Zobacz, jak powstawało',
@@ -1661,7 +1659,6 @@ const polish = <String, String>{
   '{h} h': '{h} godz.',
   '{h} h {m} m': '{h} godz. {m} min',
   '{kind} at {time}': '{kind}, {time}',
-  '{label} cover': 'Okładka: {label}',
   '{label}, the cover': '{label}, okładka',
   '{length} of {all} moments': '{length} z {all} chwil',
   '{length} packs of tape and paper, from Batik to Birthday. Each creation keeps the one it was made in.':

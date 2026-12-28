@@ -1,6 +1,6 @@
 // snailog.com is only files, but for what people share: snailog.com/journal/@handle and
 // snailog.com/journal/p/<id> show what the server has at /u/journal/handle/ (backend/apps/feed/web.py)
-// and /s/<id>/. wrangler.jsonc sends only /<hobby>/@… and /<hobby>/p/… here.
+// and /s/<id>/, with the tab or page that's asked for. wrangler.jsonc sends only /<hobby>/@… and /<hobby>/p/… here.
 const API = "https://api.snailog.com";
 
 function source(path) {
@@ -15,7 +15,7 @@ export default {
     const url = new URL(request.url);
     const path = source(decodeURIComponent(url.pathname));
     if (path && (request.method === "GET" || request.method === "HEAD")) {
-      const page = await fetch(API + path, {
+      const page = await fetch(API + path + url.search, {
         method: request.method,
         headers: { Accept: "text/html" },
       }).catch(() => null);

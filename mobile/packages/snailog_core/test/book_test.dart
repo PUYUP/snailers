@@ -8,7 +8,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:snailog_api/api_v1.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:snailog_core/src/core/storage/preferences.dart';
 import 'package:snailog_core/src/features/book/book_choice.dart';
+import 'package:snailog_core/src/features/canvas/colour_sheet.dart';
 import 'package:snailog_core/src/features/book/book_file.dart';
 import 'package:snailog_core/src/features/book/book_maker.dart';
 import 'package:snailog_core/src/features/book/book_page.dart';
@@ -225,6 +228,8 @@ void main() {
     late List<(XFile, String)> shared;
     late _Kept file;
 
+    SharedPreferences? kept;
+
     Future<void> pump(
       WidgetTester tester, {
       List<BookCreation> creations = const [],
@@ -254,6 +259,7 @@ void main() {
             bookClockProvider.overrideWithValue(() => DateTime(2026, 12, 26)),
             bookProvider.overrideWith((ref, span) async => creations),
             hasEverythingProvider.overrideWithValue(everything),
+            preferencesProvider.overrideWithValue(kept),
             myProfileProvider.overrideWith(
               (ref) async => const Profile(
                 handle: 'nala',
@@ -329,9 +335,39 @@ void main() {
       expect(shared, isEmpty);
     });
 
+    testWidgets('the cover has any colour, and keeps it', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      kept = await SharedPreferences.getInstance();
+      addTearDown(() => kept = null);
+      addTearDown(() => ownColours.value = const []);
+      BookLeaf cover() => tester.widget<ClosedBook>(find.byType(ClosedBook)).leaf;
+      Color? title() => tester.widget<Text>(find.text('December').first).style?.color;
+      await pump(tester, creations: [made('Card')]);
+      expect(cover().paper, bookCoverColours.first);
+      expect(title(), AppTheme.ink);
+      await tester.tap(find.bySemanticsLabel('Mix a colour'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '101840');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Use this colour'));
+      await tester.pumpAndSettle();
+      expect(cover().paper, const Color(0xFF101840));
+      expect(title(), isNot(AppTheme.ink)); // light on dark
+      await tester.pumpWidget(const SizedBox());
+      await pump(tester, creations: [made('Card')]);
+      expect(cover().paper, const Color(0xFF101840));
+      if (const String.fromEnvironment('SHOTS') case final where when where.isNotEmpty) {
+        await expectLater(find.byType(MaterialApp), matchesGoldenFile('$where/cover.png'));
+      }
+    });
+
     testWidgets('private ones can be left out', (tester) async {
       await pump(tester, creations: [made('Mine', private: true)]);
-      await tester.scrollUntilVisible(find.text('Private creations'), 200);
+      await tester.scrollUntilVisible(
+        find.text('Private creations'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.ensureVisible(find.text('Private creations'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Private creations'));
