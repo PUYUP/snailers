@@ -355,6 +355,7 @@ const spanish = <String, String>{
       'Cada toque pone una en la cinta ({count}/{most})',
   'Each time it helps you make something, add it to that creation.':
       'Cada vez que te ayude a hacer algo, agrégalo a esa creación.',
+  'Earlier': 'Anteriores',
   'Earlier moment': 'Momento anterior',
   'Early bird': 'Madruga',
   'Easter': 'Pascua',
@@ -575,6 +576,7 @@ const spanish = <String, String>{
   'Laid out ahead': 'Plantillas',
   'Language': 'Idioma',
   'Larger': 'Más grande',
+  'Last 7 days': 'Últimos 7 días',
   'Last day': 'Último día',
   'Last end': 'Extremo final',
   'Lasts {aboutDays}': 'Dura {aboutDays}',
@@ -1372,6 +1374,7 @@ const spanish = <String, String>{
   'Unlike': 'Ya no me gusta',
   'Unlimited creations, photos, materials and tools. Live sessions too. If you stop PRO, everything you made stays yours.': 'Creaciones, fotos, materiales y herramientas sin límite. Los vivos también. Si dejas PRO, todo lo que hiciste sigue siendo tuyo.',
   'Unlock': 'Desbloquear',
+  'Unread': 'Sin leer',
   'until {formatShortMonthDay}': 'hasta el {formatShortMonthDay}',
   'Up and down': 'En zigzag',
   'Up to {count} postage stamps are free': 'Hasta {count} sellos postales gratis',

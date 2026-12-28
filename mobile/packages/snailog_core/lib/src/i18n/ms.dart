@@ -358,6 +358,7 @@ const malay = <String, String>{
       'Sekali ketik, satu pelekat di pita ({count}/{most})',
   'Each time it helps you make something, add it to that creation.':
       'Setiap kali ia membantu anda membuat sesuatu, tambah ia pada karya itu.',
+  'Earlier': 'Sebelumnya',
   'Earlier moment': 'Momen sebelumnya',
   'Early bird': 'Bangun awal',
   'Easter': 'Easter',
@@ -578,6 +579,7 @@ const malay = <String, String>{
   'Laid out ahead': 'Rangka',
   'Language': 'Bahasa',
   'Larger': 'Lebih besar',
+  'Last 7 days': '7 hari lepas',
   'Last day': 'Hari terakhir',
   'Last end': 'Hujung akhir',
   'Lasts {aboutDays}': 'Tahan {aboutDays}',
@@ -1379,6 +1381,7 @@ const malay = <String, String>{
   'Unlike': 'Batal suka',
   'Unlimited creations, photos, materials and tools. Live sessions too. If you stop PRO, everything you made stays yours.': 'Karya, foto, bahan dan alat tanpa had. Live juga. Jika PRO anda tamat, semua yang anda buat tetap milik anda.',
   'Unlock': 'Buka kunci',
+  'Unread': 'Belum dibaca',
   'until {formatShortMonthDay}': 'hingga {formatShortMonthDay}',
   'Up and down': 'Naik turun',
   'Up to {count} postage stamps are free': 'Percuma sehingga {count} setem',

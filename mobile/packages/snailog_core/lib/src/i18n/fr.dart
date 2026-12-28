@@ -360,6 +360,7 @@ const french = <String, String>{
       'Chaque appui en pose un sur le ruban ({count}/{most})',
   'Each time it helps you make something, add it to that creation.':
       'Chaque fois qu’il t’aide à créer quelque chose, ajoute-le à cette création.',
+  'Earlier': 'Plus ancien',
   'Earlier moment': 'Moment précédent',
   'Early bird': 'Lève-tôt',
   'Easter': 'Pâques',
@@ -581,6 +582,7 @@ const french = <String, String>{
   'Laid out ahead': 'Modèles',
   'Language': 'Langue',
   'Larger': 'Plus grand',
+  'Last 7 days': '7 derniers jours',
   'Last day': 'Dernier jour',
   'Last end': 'Dernier bout',
   'Lasts {aboutDays}': 'Dure {aboutDays}',
@@ -1379,6 +1381,7 @@ const french = <String, String>{
   'Unlike': 'Je n’aime plus',
   'Unlimited creations, photos, materials and tools. Live sessions too. If you stop PRO, everything you made stays yours.': 'Créations, photos, matériaux et outils illimités. Les directs aussi. Si tu arrêtes PRO, tout ce que tu as fait reste à toi.',
   'Unlock': 'Déverrouiller',
+  'Unread': 'Non lu',
   'until {formatShortMonthDay}': 'jusqu’au {formatShortMonthDay}',
   'Up and down': 'En vague',
   'Up to {count} postage stamps are free': 'Jusqu’à {count} timbres gratuits',

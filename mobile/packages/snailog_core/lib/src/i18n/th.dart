@@ -352,6 +352,7 @@ const thai = <String, String>{
   'Each tap puts one on the tape ({count}/{most})': 'แตะหนึ่งครั้ง วางหนึ่งชิ้น ({count}/{most})',
   'Each time it helps you make something, add it to that creation.':
       'ทุกครั้งที่มันช่วยคุณทำอะไร ให้เพิ่มลงในผลงานนั้น',
+  'Earlier': 'ก่อนหน้านี้',
   'Earlier moment': 'ช่วงก่อนหน้า',
   'Early bird': 'คนตื่นเช้า',
   'Easter': 'อีสเตอร์',
@@ -565,6 +566,7 @@ const thai = <String, String>{
   'Laid out ahead': 'เลย์เอาต์',
   'Language': 'ภาษา',
   'Larger': 'ใหญ่ขึ้น',
+  'Last 7 days': '7 วันที่ผ่านมา',
   'Last day': 'วันสุดท้าย',
   'Last end': 'ปลายสุดท้าย',
   'Lasts {aboutDays}': 'ใช้ได้ {aboutDays}',
@@ -1355,6 +1357,7 @@ const thai = <String, String>{
   'Unlimited creations, photos, materials and tools. Live sessions too. If you stop PRO, everything you made stays yours.':
       'ผลงาน รูป วัสดุ และเครื่องมือไม่จำกัด ไลฟ์ด้วย ถ้า PRO หมดลง ทุกสิ่งที่คุณทำยังเป็นของคุณ',
   'Unlock': 'ปลดล็อก',
+  'Unread': 'ยังไม่ได้อ่าน',
   'until {formatShortMonthDay}': 'ถึง {formatShortMonthDay}',
   'Up and down': 'ขึ้นลง',
   'Up to {count} postage stamps are free': 'แสตมป์ฟรีสูงสุด {count} ดวง',

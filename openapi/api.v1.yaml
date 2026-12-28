@@ -4662,6 +4662,14 @@ components:
         item_mine:
           type: boolean
           description: The item is the reader's own.
+        item_page:
+          type: boolean
+          description: 'The item is a page of a digital journal: it opens in the feed,
+            also mine.'
+        item_thumbnail:
+          type: string
+          nullable: true
+          description: Its cover, signed. Null without one, or when it's marked sensitive.
         live_session_id:
           type: string
           format: uuid
@@ -4680,6 +4688,8 @@ components:
       - item_id
       - item_mine
       - item_name
+      - item_page
+      - item_thumbnail
       - live_session_id
       - module
       - read

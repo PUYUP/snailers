@@ -2,7 +2,9 @@
 
 from django.utils.translation import gettext as _
 
+from apps.collection.models import Item
 from apps.feed.models import Sticker
+from apps.journal.showing import UNNAMED
 from apps.notifications.models import Notification
 
 
@@ -12,9 +14,17 @@ def actor_name(notification: Notification) -> str:
     return notification.actor.name or _("A collector")
 
 
+def is_page(notification: Notification) -> bool:
+    """About a page of a digital journal."""
+    return notification.item is not None and notification.item.kind == Item.Kind.PAGE
+
+
 def sentence(notification: Notification) -> str:
     who = actor_name(notification)
     what = f"“{notification.item.name}”" if notification.item else _("your creation")
+    if is_page(notification) and notification.item and notification.item.name == UNNAMED:
+        # A page of a digital journal nobody wrote anything about.
+        what = _("a journal page")
     match notification.type:
         case Notification.Type.LIKED:
             return _("%(who)s liked %(what)s") % {"who": who, "what": what}

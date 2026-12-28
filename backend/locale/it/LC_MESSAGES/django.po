@@ -392,6 +392,9 @@ msgstr "Il tuo codice per una nuova password"
 msgid "Your sign-up code"
 msgstr "Il tuo codice di registrazione"
 
+msgid "a journal page"
+msgstr "una pagina di diario"
+
 msgid "your creation"
 msgstr "la tua creazione"
 

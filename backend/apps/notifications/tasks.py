@@ -53,6 +53,7 @@ def send_push(notification_ids: list[str]) -> int:
             "type": notification.type,
             "module": notification.module or "",
             "item_id": str(notification.item_id or ""),
+            "item_page": "1" if texts.is_page(notification) else "",
             "live_session_id": str(notification.live_session_id or ""),
             "actor_handle": _handle(notification),
         }

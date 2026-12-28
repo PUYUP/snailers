@@ -392,6 +392,9 @@ msgstr "新しいパスワード用のコード"
 msgid "Your sign-up code"
 msgstr "登録用のコード"
 
+msgid "a journal page"
+msgstr "ジャーナルのページ"
+
 msgid "your creation"
 msgstr "あなたの作品"
 

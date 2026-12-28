@@ -137,6 +137,7 @@ class PushService {
       itemId: value('item_id'),
       // Likes, collects and takedowns are about the reader's own items.
       itemMine: const {'liked', 'collected', 'taken_down'}.contains(value('type')),
+      itemPage: value('item_page') != null,
       liveSessionId: value('live_session_id'),
       actorHandle: value('actor_handle'),
     );

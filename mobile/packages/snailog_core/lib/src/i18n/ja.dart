@@ -342,6 +342,7 @@ const japanese = <String, String>{
   'Duplicate': '複製',
   'Each tap puts one on the tape ({count}/{most})': '1回タップで1枚貼ります（{count}/{most}）',
   'Each time it helps you make something, add it to that creation.': '何かを作るのに使うたび、その作品に追加してください。',
+  'Earlier': 'それ以前',
   'Earlier moment': '前の場面',
   'Early bird': '早起きさん',
   'Easter': 'イースター',
@@ -550,6 +551,7 @@ const japanese = <String, String>{
   'Laid out ahead': 'レイアウト',
   'Language': '言語',
   'Larger': '大きく',
+  'Last 7 days': '過去7日間',
   'Last day': '最終日',
   'Last end': 'おわりの端',
   'Lasts {aboutDays}': '残り{aboutDays}分',
@@ -1320,6 +1322,7 @@ const japanese = <String, String>{
   'Unlimited creations, photos, materials and tools. Live sessions too. If you stop PRO, everything you made stays yours.':
       '作品、写真、素材、道具は無制限。ライブも。PROをやめても、作ったものはすべてあなたのものです。',
   'Unlock': 'ロック解除',
+  'Unread': '未読',
   'until {formatShortMonthDay}': '{formatShortMonthDay}まで',
   'Up and down': '上下に',
   'Up to {count} postage stamps are free': '切手は {count} 枚まで無料',

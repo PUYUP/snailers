@@ -392,6 +392,9 @@ msgstr "Ton code pour un nouveau mot de passe"
 msgid "Your sign-up code"
 msgstr "Ton code d’inscription"
 
+msgid "a journal page"
+msgstr "une page de journal"
+
 msgid "your creation"
 msgstr "ta création"
 

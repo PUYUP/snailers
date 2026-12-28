@@ -335,6 +335,7 @@ const chinese = <String, String>{
   'Duplicate': '複製',
   'Each tap puts one on the tape ({count}/{most})': '點一下放一張（{count}/{most}）',
   'Each time it helps you make something, add it to that creation.': '每次用它做東西時，就加到那件作品。',
+  'Earlier': '更早',
   'Earlier moment': '較早的時刻',
   'Early bird': '早起的人',
   'Easter': '復活節',
@@ -542,6 +543,7 @@ const chinese = <String, String>{
   'Laid out ahead': '版型',
   'Language': '語言',
   'Larger': '放大',
+  'Last 7 days': '過去 7 天',
   'Last day': '最後一天',
   'Last end': '末端',
   'Lasts {aboutDays}': '可用{aboutDays}',
@@ -1307,6 +1309,7 @@ const chinese = <String, String>{
   'Unlimited creations, photos, materials and tools. Live sessions too. If you stop PRO, everything you made stays yours.':
       '作品、照片、材料和工具都沒有數量限制，直播也是。停用 PRO 後，你做的一切仍屬於你。',
   'Unlock': '解除鎖定',
+  'Unread': '未讀',
   'until {formatShortMonthDay}': '至 {formatShortMonthDay}',
   'Up and down': '上下交錯',
   'Up to {count} postage stamps are free': '郵票最多 {count} 張免費',

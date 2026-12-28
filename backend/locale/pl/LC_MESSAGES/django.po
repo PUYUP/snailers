@@ -392,6 +392,9 @@ msgstr "Twój kod do nowego hasła"
 msgid "Your sign-up code"
 msgstr "Twój kod rejestracyjny"
 
+msgid "a journal page"
+msgstr "stronę dziennika"
+
 msgid "your creation"
 msgstr "Twoja praca"
 

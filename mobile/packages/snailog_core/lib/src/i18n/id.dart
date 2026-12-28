@@ -360,6 +360,7 @@ const indonesian = <String, String>{
       'Sekali ketuk, satu stiker di washi ({count}/{most})',
   'Each time it helps you make something, add it to that creation.':
       'Setiap kali kamu memakainya, tambahkan ke karya itu.',
+  'Earlier': 'Sebelumnya',
   'Earlier moment': 'Momen sebelumnya',
   'Early bird': 'Bangun pagi',
   'Easter': 'Paskah',
@@ -579,6 +580,7 @@ const indonesian = <String, String>{
   'Laid out ahead': 'Kerangka',
   'Language': 'Bahasa',
   'Larger': 'Lebih besar',
+  'Last 7 days': '7 hari terakhir',
   'Last day': 'Hari terakhir',
   'Last end': 'Ujung akhir',
   'Lasts {aboutDays}': 'Cukup untuk {aboutDays}',
@@ -1374,6 +1376,7 @@ const indonesian = <String, String>{
   'Unlike': 'Batal suka',
   'Unlimited creations, photos, materials and tools. Live sessions too. If you stop PRO, everything you made stays yours.': 'Karya, foto, bahan, dan alat tanpa batas. Live juga. Kalau kamu berhenti PRO, semua karyamu tetap milikmu.',
   'Unlock': 'Buka kunci',
+  'Unread': 'Belum dibaca',
   'until {formatShortMonthDay}': 'sampai {formatShortMonthDay}',
   'Up and down': 'Naik turun',
   'Up to {count} postage stamps are free': 'Gratis sampai {count} perangko',

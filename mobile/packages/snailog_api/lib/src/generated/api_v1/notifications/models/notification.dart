@@ -34,6 +34,12 @@ class Notification {
 
     /// The item is the reader's own.
     required this.itemMine,
+
+    /// The item is a page of a digital journal: it opens in the feed, also mine.
+    required this.itemPage,
+
+    /// Its cover, signed. Null without one, or when it's marked sensitive.
+    required this.itemThumbnail,
     required this.liveSessionId,
     required this.read,
     required this.createdAt,
@@ -59,6 +65,9 @@ class Notification {
     if (!json.containsKey("item_name")) {
       throw ArgumentError("Missing required property: item_name");
     }
+    if (!json.containsKey("item_thumbnail")) {
+      throw ArgumentError("Missing required property: item_thumbnail");
+    }
     if (!json.containsKey("live_session_id")) {
       throw ArgumentError("Missing required property: live_session_id");
     }
@@ -73,6 +82,8 @@ class Notification {
       itemId: json["item_id"] as String?,
       itemName: json["item_name"] as String?,
       itemMine: json["item_mine"] as bool,
+      itemPage: json["item_page"] as bool,
+      itemThumbnail: json["item_thumbnail"] as String?,
       liveSessionId: json["live_session_id"] as String?,
       read: json["read"] as bool,
       createdAt: DateTime.parse(json["created_at"] as String).toUtc(),
@@ -118,6 +129,12 @@ class Notification {
   /// The item is the reader's own.
   final bool itemMine;
 
+  /// The item is a page of a digital journal: it opens in the feed, also mine.
+  final bool itemPage;
+
+  /// Its cover, signed. Null without one, or when it's marked sensitive.
+  final String? itemThumbnail;
+
   final String? liveSessionId;
 
   final bool read;
@@ -135,6 +152,8 @@ class Notification {
     "item_id",
     "item_name",
     "item_mine",
+    "item_page",
+    "item_thumbnail",
     "live_session_id",
     "read",
     "created_at",
@@ -155,6 +174,8 @@ class Notification {
     "item_id": this.itemId,
     "item_name": this.itemName,
     "item_mine": this.itemMine,
+    "item_page": this.itemPage,
+    "item_thumbnail": this.itemThumbnail,
     "live_session_id": this.liveSessionId,
     "read": this.read,
     "created_at": this.createdAt.toUtc().toIso8601String(),

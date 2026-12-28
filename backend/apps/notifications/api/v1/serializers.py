@@ -25,6 +25,12 @@ class NotificationSerializer(serializers.Serializer[Any]):
     item_id = serializers.UUIDField(allow_null=True)
     item_name = serializers.CharField(source="item.name", allow_null=True, default=None)
     item_mine = serializers.SerializerMethodField(help_text="The item is the reader's own.")
+    item_page = serializers.SerializerMethodField(
+        help_text="The item is a page of a digital journal: it opens in the feed, also mine."
+    )
+    item_thumbnail = serializers.SerializerMethodField(
+        help_text="Its cover, signed. Null without one, or when it's marked sensitive."
+    )
     live_session_id = serializers.UUIDField(allow_null=True)
     read = serializers.SerializerMethodField()
     created_at = serializers.DateTimeField()
@@ -51,6 +57,17 @@ class NotificationSerializer(serializers.Serializer[Any]):
         return notification.item is not None and (
             notification.item.owner_id == notification.recipient_id
         )
+
+    def get_item_page(self, notification: Notification) -> bool:
+        return texts.is_page(notification)
+
+    @extend_schema_field(serializers.CharField(allow_null=True))
+    def get_item_thumbnail(self, notification: Notification) -> str | None:
+        item = notification.item
+        photo = next(iter(item.photos.all()), None) if item and not item.sensitive else None
+        if photo is None:
+            return None
+        return signed_url(photo.thumbnail or photo.image, self.context.get("request"))
 
     def get_read(self, notification: Notification) -> bool:
         return notification.read_at is not None

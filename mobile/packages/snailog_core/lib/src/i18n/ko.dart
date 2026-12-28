@@ -343,6 +343,7 @@ const korean = <String, String>{
   'Duplicate': '복제',
   'Each tap puts one on the tape ({count}/{most})': '한 번 누르면 하나씩 붙어요 ({count}/{most})',
   'Each time it helps you make something, add it to that creation.': '무언가를 만들 때 쓸 때마다 그 작품에 추가하세요.',
+  'Earlier': '이전',
   'Earlier moment': '이전 순간',
   'Early bird': '아침형',
   'Easter': '부활절',
@@ -552,6 +553,7 @@ const korean = <String, String>{
   'Laid out ahead': '레이아웃',
   'Language': '언어',
   'Larger': '크게',
+  'Last 7 days': '최근 7일',
   'Last day': '마지막 날',
   'Last end': '마지막 끝',
   'Lasts {aboutDays}': '{aboutDays} 쓸 수 있어요',
@@ -1326,6 +1328,7 @@ const korean = <String, String>{
   'Unlimited creations, photos, materials and tools. Live sessions too. If you stop PRO, everything you made stays yours.':
       '작품, 사진, 재료, 도구는 무제한. 라이브도요. PRO를 그만둬도 만든 것은 모두 내 것이에요.',
   'Unlock': '잠금 해제',
+  'Unread': '읽지 않음',
   'until {formatShortMonthDay}': '{formatShortMonthDay}까지',
   'Up and down': '위아래로',
   'Up to {count} postage stamps are free': '우표는 {count}장까지 무료',

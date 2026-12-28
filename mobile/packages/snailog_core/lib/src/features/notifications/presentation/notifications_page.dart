@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart' hide Notification;
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../routing/router.dart';
+import '../../../theme/app_theme.dart';
+import '../../../theme/palette.dart';
 import '../../collection/presentation/collection_widgets.dart';
 import '../../feed/presentation/activity_list.dart' show PagedCards;
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar, timeAgo;
@@ -39,6 +41,9 @@ class NotificationsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final page = ref.watch(notificationsProvider(module));
+    final items = page.value?.items ?? const <Notification>[];
+    final places = _placesOf(items);
     return Scaffold(
       appBar: AppBar(
         title: Text(tr('Notifications')),
@@ -56,11 +61,13 @@ class NotificationsPage extends ConsumerWidget {
             onPressed: () => context.push(Routes.notificationSettings),
             icon: const Icon(Icons.tune_rounded),
           ),
+          const SizedBox(width: 8),
         ],
       ),
       body: PagedCards<Notification>(
-        page: ref.watch(notificationsProvider(module)),
+        page: page,
         header: const [],
+        gap: 0,
         emptyTitle: tr('Nothing new'),
         emptyBody: tr('Likes, collects, new followers and news from people you follow land here.'),
         onRefresh: () {
@@ -69,10 +76,76 @@ class NotificationsPage extends ConsumerWidget {
         },
         onRetry: () => ref.invalidate(notificationsProvider(module)),
         onLoadMore: () => ref.read(notificationsProvider(module).notifier).loadMore(),
-        card: (context, notification) => _NotificationTile(notification: notification),
+        card: (context, notification) {
+          final place = places[notification.id]!;
+          final row = _NotificationRow(notification, first: place.first, last: place.last);
+          if (!place.first) return row;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 20, 24, 10),
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    place.when.label,
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ),
+              row,
+            ],
+          );
+        },
       ),
     );
   }
+}
+
+/// How long ago, roughly: those of the same time are on one sheet.
+enum _When {
+  today,
+  yesterday,
+  week,
+  earlier;
+
+  static _When of(DateTime at) {
+    final (now, then) = (DateTime.now(), at.toLocal());
+    final days = DateTime.utc(
+      now.year,
+      now.month,
+      now.day,
+    ).difference(DateTime.utc(then.year, then.month, then.day)).inDays;
+    return switch (days) {
+      < 1 => today,
+      1 => yesterday,
+      < 7 => week,
+      _ => earlier,
+    };
+  }
+
+  String get label => switch (this) {
+    today => tr('Today'),
+    yesterday => tr('Yesterday'),
+    week => tr('Last 7 days'),
+    earlier => tr('Earlier'),
+  };
+}
+
+typedef _Place = ({_When when, bool first, bool last});
+
+/// Where each is on its sheet, by its id.
+Map<String, _Place> _placesOf(List<Notification> items) {
+  final when = [for (final one in items) _When.of(one.createdAt)];
+  return {
+    for (final (index, one) in items.indexed)
+      one.id: (
+        when: when[index],
+        first: index == 0 || when[index - 1] != when[index],
+        last: index == items.length - 1 || when[index + 1] != when[index],
+      ),
+  };
 }
 
 /// Where a notification leads; null when there's nothing to open.
@@ -80,6 +153,7 @@ String? notificationRoute({
   required NotificationTypeEnum type,
   String? itemId,
   bool itemMine = false,
+  bool itemPage = false,
   String? liveSessionId,
   String? actorHandle,
 }) => switch (type) {
@@ -99,13 +173,37 @@ String? notificationRoute({
     Routes.liveComing,
   NotificationTypeEnumKnown(value: NotificationTypeEnumValue.followingPublished) =>
     itemId == null ? null : Routes.feedItem(itemId),
-  _ => itemId == null ? null : (itemMine ? Routes.item(itemId) : Routes.feedItem(itemId)),
+  _ =>
+    itemId == null ? null : (itemMine && !itemPage ? Routes.item(itemId) : Routes.feedItem(itemId)),
 };
 
-class _NotificationTile extends ConsumerWidget {
-  const _NotificationTile({required this.notification});
+/// What it's about, small: a sign and the colour behind it.
+(IconData, Color) _signOf(NotificationTypeEnum type) => switch (type) {
+  NotificationTypeEnumKnown(:final value) => switch (value) {
+    NotificationTypeEnumValue.liked => (Icons.favorite_rounded, AppTheme.rose),
+    NotificationTypeEnumValue.collected => (Icons.bookmark_rounded, AppTheme.butter),
+    NotificationTypeEnumValue.stickered => (Icons.emoji_emotions_rounded, AppTheme.peach),
+    NotificationTypeEnumValue.followed => (Icons.person_add_alt_1_rounded, AppTheme.lilac),
+    NotificationTypeEnumValue.takenDown => (Icons.shield_rounded, AppTheme.rose),
+    NotificationTypeEnumValue.followingPublished => (Icons.auto_stories_rounded, AppTheme.sage),
+    NotificationTypeEnumValue.followingWentLive ||
+    NotificationTypeEnumValue.remindedLive ||
+    NotificationTypeEnumValue.discoveredLive => (Icons.sensors_rounded, AppTheme.rose),
+    NotificationTypeEnumValue.followingPlannedLive ||
+    NotificationTypeEnumValue.plannedLiveOff ||
+    NotificationTypeEnumValue.plannedLiveSoon => (Icons.event_rounded, AppTheme.butter),
+  },
+  _ => (Icons.notifications_rounded, AppTheme.butter),
+};
+
+class _NotificationRow extends ConsumerWidget {
+  const _NotificationRow(this.notification, {required this.first, required this.last});
 
   final Notification notification;
+
+  /// On its sheet.
+  final bool first;
+  final bool last;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -115,29 +213,150 @@ class _NotificationTile extends ConsumerWidget {
       type: notification.type,
       itemId: notification.itemId,
       itemMine: notification.itemMine,
+      itemPage: notification.itemPage,
       liveSessionId: notification.liveSessionId,
       actorHandle: notification.actorHandle,
     );
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-      tileColor: notification.read ? null : colors.secondaryContainer.withValues(alpha: 0.45),
-      leading: notification.actorName == null
-          ? CircleAvatar(
-              backgroundColor: colors.surfaceContainerLow,
-              child: Icon(Icons.shield_outlined, color: colors.onSurfaceVariant),
-            )
-          : AuthorAvatar(name: notification.actorName!, url: notification.actorAvatar, size: 40),
-      title: Text(
-        notification.text,
-        style: notification.read ? null : const TextStyle(fontWeight: FontWeight.w600),
+    const round = Radius.circular(24);
+    final corners = BorderRadius.vertical(
+      top: first ? round : Radius.zero,
+      bottom: last ? round : Radius.zero,
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Material(
+        color: colors.surfaceContainerLow,
+        borderRadius: corners,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () async {
+            if (!notification.read) {
+              ref.read(notificationsActionsProvider).markRead([notification.id]).ignore();
+            }
+            if (route != null) await context.push(route);
+          },
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(16, first ? 16 : 11, 14, last ? 16 : 11),
+            child: Row(
+              children: [
+                _who(context),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text.rich(
+                        _sentence(),
+                        maxLines: 4,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyLarge,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        timeAgo(context, notification.createdAt),
+                        style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                ),
+                if (notification.itemThumbnail case final url?) ...[
+                  const SizedBox(width: 12),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.network(
+                      url,
+                      width: 50,
+                      height: 50,
+                      fit: BoxFit.cover,
+                      excludeFromSemantics: true,
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                    ),
+                  ),
+                ],
+                // Always as much room, so nothing moves when it's read.
+                SizedBox(
+                  width: 20,
+                  child: notification.read
+                      ? null
+                      : Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: Semantics(
+                            label: tr('Unread'),
+                            child: Container(
+                              width: 10,
+                              height: 10,
+                              decoration: BoxDecoration(
+                                color: colors.primary,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ),
+                        ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
-      subtitle: Text(timeAgo(context, notification.createdAt)),
-      onTap: () async {
-        if (!notification.read) {
-          ref.read(notificationsActionsProvider).markRead([notification.id]).ignore();
-        }
-        if (route != null) await context.push(route);
-      },
+    );
+  }
+
+  /// Who did it in bold, wherever the language puts the name.
+  TextSpan _sentence() {
+    final text = notification.text;
+    final name = notification.actorName ?? '';
+    final at = name.isEmpty ? -1 : text.indexOf(name);
+    if (at < 0) return TextSpan(text: text);
+    return TextSpan(
+      children: [
+        TextSpan(text: text.substring(0, at)),
+        TextSpan(
+          text: name,
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ),
+        TextSpan(text: text.substring(at + name.length)),
+      ],
+    );
+  }
+
+  Widget _who(BuildContext context) {
+    final (icon, color) = _signOf(notification.type);
+    final behind = color.of(context);
+    // From snailog itself: only the sign.
+    if (notification.actorName == null) {
+      return Container(
+        width: 46,
+        height: 46,
+        margin: const EdgeInsets.only(right: 4),
+        decoration: BoxDecoration(color: behind, shape: BoxShape.circle),
+        child: Icon(icon, color: AppTheme.ink, size: 24),
+      );
+    }
+    return SizedBox(
+      width: 50,
+      height: 50,
+      child: Stack(
+        children: [
+          AuthorAvatar(name: notification.actorName!, url: notification.actorAvatar, size: 46),
+          Positioned(
+            right: 0,
+            bottom: 0,
+            child: Container(
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                color: behind,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.surfaceContainerLow,
+                  width: 2,
+                ),
+              ),
+              child: Icon(icon, size: 13, color: AppTheme.ink),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

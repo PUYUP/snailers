@@ -392,6 +392,9 @@ msgstr "รหัสสำหรับตั้งรหัสผ่านให
 msgid "Your sign-up code"
 msgstr "รหัสสมัครของคุณ"
 
+msgid "a journal page"
+msgstr "หน้าสมุดบันทึก"
+
 msgid "your creation"
 msgstr "ผลงานของคุณ"
 

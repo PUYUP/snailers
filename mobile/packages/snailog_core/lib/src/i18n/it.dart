@@ -360,6 +360,7 @@ const italian = <String, String>{
       'Ogni tocco ne mette uno sul nastro ({count}/{most})',
   'Each time it helps you make something, add it to that creation.':
       'Ogni volta che ti aiuta a creare qualcosa, aggiungilo a quella creazione.',
+  'Earlier': 'Meno recenti',
   'Earlier moment': 'Momento precedente',
   'Early bird': 'Mattiniero',
   'Easter': 'Pasqua',
@@ -581,6 +582,7 @@ const italian = <String, String>{
   'Laid out ahead': 'Modelli',
   'Language': 'Lingua',
   'Larger': 'Più grande',
+  'Last 7 days': 'Ultimi 7 giorni',
   'Last day': 'Ultimo giorno',
   'Last end': 'Ultima estremità',
   'Lasts {aboutDays}': 'Dura {aboutDays}',
@@ -1380,6 +1382,7 @@ const italian = <String, String>{
   'Unlike': 'Non mi piace più',
   'Unlimited creations, photos, materials and tools. Live sessions too. If you stop PRO, everything you made stays yours.': 'Creazioni, foto, materiali e strumenti illimitati. Anche le live. Se lasci PRO, tutto ciò che hai fatto resta tuo.',
   'Unlock': 'Sblocca',
+  'Unread': 'Non letta',
   'until {formatShortMonthDay}': 'fino al {formatShortMonthDay}',
   'Up and down': 'Su e giù',
   'Up to {count} postage stamps are free': 'Fino a {count} francobolli gratis',

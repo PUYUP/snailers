@@ -360,6 +360,7 @@ const polish = <String, String>{
       'Każde dotknięcie kładzie jedną na taśmie ({count}/{most})',
   'Each time it helps you make something, add it to that creation.':
       'Za każdym razem, gdy pomoże Ci coś zrobić, dodaj to do tej pracy.',
+  'Earlier': 'Wcześniej',
   'Earlier moment': 'Wcześniejsza chwila',
   'Early bird': 'Ranny ptaszek',
   'Easter': 'Wielkanoc',
@@ -581,6 +582,7 @@ const polish = <String, String>{
   'Laid out ahead': 'Szablony',
   'Language': 'Język',
   'Larger': 'Większe',
+  'Last 7 days': 'Ostatnie 7 dni',
   'Last day': 'Ostatni dzień',
   'Last end': 'Koniec',
   'Lasts {aboutDays}': 'Starcza na {aboutDays}',
@@ -1375,6 +1377,7 @@ const polish = <String, String>{
   'Unlike': 'Cofnij polubienie',
   'Unlimited creations, photos, materials and tools. Live sessions too. If you stop PRO, everything you made stays yours.': 'Prace, zdjęcia, materiały i narzędzia bez limitu. Live też. Jeśli PRO się skończy, wszystko, co powstało, zostaje Twoje.',
   'Unlock': 'Odblokuj',
+  'Unread': 'Nieprzeczytane',
   'until {formatShortMonthDay}': 'do {formatShortMonthDay}',
   'Up and down': 'Góra-dół',
   'Up to {count} postage stamps are free': 'Do {count} znaczków za darmo',

@@ -358,6 +358,7 @@ const portuguese = <String, String>{
   'Each tap puts one on the tape ({count}/{most})': 'Cada toque põe um na fita ({count}/{most})',
   'Each time it helps you make something, add it to that creation.':
       'Sempre que ajudar você a fazer algo, adicione àquela criação.',
+  'Earlier': 'Anteriores',
   'Earlier moment': 'Momento anterior',
   'Early bird': 'Madruga cedo',
   'Easter': 'Páscoa',
@@ -575,6 +576,7 @@ const portuguese = <String, String>{
   'Laid out ahead': 'Modelos',
   'Language': 'Idioma',
   'Larger': 'Maior',
+  'Last 7 days': 'Últimos 7 dias',
   'Last day': 'Último dia',
   'Last end': 'Ponta final',
   'Lasts {aboutDays}': 'Dura {aboutDays}',
@@ -1369,6 +1371,7 @@ const portuguese = <String, String>{
   'Unlike': 'Descurtir',
   'Unlimited creations, photos, materials and tools. Live sessions too. If you stop PRO, everything you made stays yours.': 'Criações, fotos, materiais e ferramentas ilimitados. Lives também. Se você parar o PRO, tudo o que fez continua seu.',
   'Unlock': 'Desbloquear',
+  'Unread': 'Não lida',
   'until {formatShortMonthDay}': 'até {formatShortMonthDay}',
   'Up and down': 'Sobe e desce',
   'Up to {count} postage stamps are free': 'Até {count} selos postais grátis',

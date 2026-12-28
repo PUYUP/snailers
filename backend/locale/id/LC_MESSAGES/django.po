@@ -392,6 +392,9 @@ msgstr "Kode untuk kata sandi barumu"
 msgid "Your sign-up code"
 msgstr "Kode pendaftaranmu"
 
+msgid "a journal page"
+msgstr "halaman jurnal"
+
 msgid "your creation"
 msgstr "karyamu"
 

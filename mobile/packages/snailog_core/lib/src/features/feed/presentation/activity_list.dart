@@ -25,6 +25,7 @@ class PagedCards<T> extends StatelessWidget {
     required this.onLoadMore,
     required this.card,
     this.emptyBody,
+    this.gap = 8,
     super.key,
   });
 
@@ -35,6 +36,9 @@ class PagedCards<T> extends StatelessWidget {
   final Future<void> Function() onRefresh;
   final VoidCallback onRetry;
   final VoidCallback onLoadMore;
+
+  /// Above and below each card.
+  final double gap;
 
   /// The card for one row, or null to leave it out (a kind this build doesn't know).
   final Widget? Function(BuildContext context, T row) card;
@@ -89,7 +93,7 @@ class PagedCards<T> extends StatelessWidget {
       return card == null
           ? const SizedBox.shrink()
           : Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
+              padding: EdgeInsets.symmetric(vertical: gap),
               child: ReadableWidth(max: 680, child: card),
             );
     },

@@ -7,12 +7,14 @@ from unittest import mock
 import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.collection import services as collection
-from apps.collection.models import Item
+from apps.collection.models import Item, ItemPhoto
 from apps.notifications import push
 from apps.notifications.models import Device, Notification
+from apps.users.models import User
 from tests.test_auth_flow import PASSWORD
 from tests.test_feed import FEED, call, client_for, creation
 
@@ -294,3 +296,22 @@ def test_pushes_go_to_the_app_of_their_hobby(ana, budi, fcm, django_capture_on_c
         call(budi, "post", f"{FEED}/{page['id']}/like/")  # a journaling notice
         call(budi, "post", f"{FEED}/authors/ana/follow/")  # a general one
     assert sorted(sent) == ["catch-phone", "journal-phone", "journal-phone"]
+
+
+@pytest.mark.django_db
+def test_a_notice_shows_what_it_is_about(ana, budi):
+    page = Item.objects.create(
+        owner=User.objects.get(email="ana@example.com"),
+        kind=Item.Kind.PAGE,
+        name="Digital journal",
+        visibility=Item.Visibility.PUBLIC,
+        published_at=timezone.now(),
+    )
+    ItemPhoto.objects.create(item=page, image="a.webp", thumbnail="a-small.webp")
+    call(budi, "post", f"/api/v1/feed/{page.pk}/like/")
+    (notice,) = call(ana, "get", f"{NOTIFICATIONS}/")["results"]
+    assert notice["text"] == "Budi liked a journal page"
+    assert notice["item_page"] is True
+    assert notice["item_thumbnail"].startswith("http")
+    Item.objects.update(sensitive=True)
+    assert call(ana, "get", f"{NOTIFICATIONS}/")["results"][0]["item_thumbnail"] is None

@@ -362,6 +362,7 @@ const german = <String, String>{
       'Jeder Tipp setzt einen aufs Band ({count}/{most})',
   'Each time it helps you make something, add it to that creation.':
       'Jedes Mal, wenn es dir bei etwas hilft, füge es diesem Werk hinzu.',
+  'Earlier': 'Früher',
   'Earlier moment': 'Früherer Moment',
   'Early bird': 'Frühaufsteher',
   'Easter': 'Ostern',
@@ -581,6 +582,7 @@ const german = <String, String>{
   'Laid out ahead': 'Vorlagen',
   'Language': 'Sprache',
   'Larger': 'Größer',
+  'Last 7 days': 'Letzte 7 Tage',
   'Last day': 'Letzter Tag',
   'Last end': 'Ende',
   'Lasts {aboutDays}': 'Reicht {aboutDays}',
@@ -1381,6 +1383,7 @@ const german = <String, String>{
   'Unlike': 'Gefällt mir nicht mehr',
   'Unlimited creations, photos, materials and tools. Live sessions too. If you stop PRO, everything you made stays yours.': 'Unbegrenzt Werke, Fotos, Materialien und Werkzeuge. Live-Sessions auch. Wenn du PRO beendest, bleibt alles deins.',
   'Unlock': 'Entsperren',
+  'Unread': 'Ungelesen',
   'until {formatShortMonthDay}': 'bis {formatShortMonthDay}',
   'Up and down': 'Auf und ab',
   'Up to {count} postage stamps are free': 'Bis zu {count} Briefmarken sind gratis',

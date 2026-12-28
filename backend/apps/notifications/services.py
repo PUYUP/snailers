@@ -135,7 +135,9 @@ def inbox(
         notifications = notifications.filter(module=module)
     elif app is not None:
         notifications = notifications.filter(module__in=[app, ""])
-    return notifications.select_related("actor", "actor__profile", "item")
+    return notifications.select_related("actor", "actor__profile", "item").prefetch_related(
+        "item__photos"
+    )
 
 
 def unread_counts(user: User, *, app: str | None = None) -> tuple[int, dict[str, int]]:

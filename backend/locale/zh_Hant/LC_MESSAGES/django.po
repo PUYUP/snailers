@@ -392,6 +392,9 @@ msgstr "你的新密碼驗證碼"
 msgid "Your sign-up code"
 msgstr "你的註冊驗證碼"
 
+msgid "a journal page"
+msgstr "一頁手帳"
+
 msgid "your creation"
 msgstr "你的作品"
 
