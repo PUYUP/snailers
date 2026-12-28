@@ -346,15 +346,17 @@ void paintTape(Canvas canvas, Tape tape, Pictures pictures, {bool onRoll = false
     ..save()
     ..clipPath(outline)
     ..drawPath(outline, Paint()..color = look.color.withValues(alpha: 0.93));
-  final own = washiOf(tape.roll);
-  final rows = tape.width > 20 && own == null ? 2 : 1;
-  final box = tape.width / rows * (own == null ? 0.86 : own.size);
-  final step = own == null ? box : box + tape.width * own.gap;
+  if (washiOf(tape.roll) case final own?) {
+    _paintOwn(canvas, own, tape, pictures);
+    canvas.restore();
+    return;
+  }
+  final rows = tape.width > 20 ? 2 : 1;
+  final box = tape.width / rows * 0.86;
   final line = tape.line;
   var (at, done) = (1, 0.0);
   final length = tape.length;
-  var count = 0;
-  for (var goal = step / 2; goal < length + step / 2; goal += step, count++) {
+  for (var goal = box / 2; goal < length + box / 2; goal += box) {
     while (at < line.length - 1 && done + (line[at] - line[at - 1]).distance < goal) {
       done += (line[at] - line[at - 1]).distance;
       at++;
@@ -368,11 +370,6 @@ void paintTape(Canvas canvas, Tape tape, Pictures pictures, {bool onRoll = false
       ..save()
       ..translate(spot.dx, spot.dy)
       ..rotate(angle);
-    if (own != null) {
-      _paintOwn(canvas, own, count, box, tape.width, pictures);
-      canvas.restore();
-      continue;
-    }
     for (var row = 0; row < rows; row++) {
       canvas
         ..save()
@@ -390,35 +387,61 @@ void paintTape(Canvas canvas, Tape tape, Pictures pictures, {bool onRoll = false
   canvas.restore();
 }
 
-/// The [index]th picture of a washi of one's own, where the canvas is.
-void _paintOwn(
-  Canvas canvas,
-  OwnWashi own,
-  int index,
-  double box,
-  double width,
-  Pictures pictures,
-) {
-  if (own.pictures.isEmpty) return;
-  final picture = pictures(own.pictures[index % own.pictures.length]);
-  if (picture == null) return;
-  final up = index.isEven ? -1 : 1;
-  switch (own.lay) {
-    case Lay.straight:
-      break;
-    case Lay.zigzag:
-      canvas.translate(0, up * width * 0.13);
-    case Lay.tilted:
-      canvas.rotate(up * 0.26);
+/// The stickers of a washi of one's own along [tape], which is what it's cut off by.
+void _paintOwn(Canvas canvas, OwnWashi own, Tape tape, Pictures pictures) {
+  final (:spots, :repeat) = own.laid;
+  if (repeat <= 0) return;
+  final line = tape.line;
+  final far = [0.0];
+  for (var i = 1; i < line.length; i++) {
+    far.add(far.last + (line[i] - line[i - 1]).distance);
   }
+  final (wide, length) = (tape.width, far.last);
+  final round = repeat * wide;
+  for (final spot in spots) {
+    // How far it can reach past either end and still be seen.
+    final reach = own.byHand ? spot.size * wide * 0.75 : 0.0;
+    final first = spot.at.dx * wide;
+    final beyond = length + (own.byHand ? reach : (own.size + own.gap) * wide / 2);
+    var at = 1;
+    for (
+      var goal = first + ((-reach - first) / round).ceil() * round;
+      goal < beyond;
+      goal += round
+    ) {
+      while (at < line.length - 1 && far[at] < goal) {
+        at++;
+      }
+      final way = line[at] - line[at - 1];
+      final part = way.distance;
+      final on = part == 0 ? line[at] : line[at - 1] + way * ((goal - far[at - 1]) / part);
+      canvas
+        ..save()
+        ..translate(on.dx, on.dy)
+        ..rotate(line.length == 2 ? way.direction : directionAt(line, at))
+        ..translate(0, spot.at.dy * wide);
+      paintSpot(canvas, spot, wide, pictures);
+      canvas.restore();
+    }
+  }
+}
+
+/// One sticker of a washi that's [wide], its middle where the canvas is.
+void paintSpot(Canvas canvas, WashiSpot spot, double wide, Pictures pictures) {
+  final picture = pictures(spot.picture);
+  if (picture == null) return;
   final (w, h) = (picture.width.toDouble(), picture.height.toDouble());
-  final fit = box / math.max(w, h);
-  canvas.drawImageRect(
-    picture,
-    Rect.fromLTWH(0, 0, w, h),
-    Rect.fromCenter(center: Offset.zero, width: w * fit, height: h * fit),
-    Paint()..filterQuality = FilterQuality.medium,
-  );
+  final fit = spot.size * wide / math.max(w, h);
+  canvas
+    ..save()
+    ..rotate(spot.turn)
+    ..drawImageRect(
+      picture,
+      Rect.fromLTWH(0, 0, w, h),
+      Rect.fromCenter(center: Offset.zero, width: w * fit, height: h * fit),
+      Paint()..filterQuality = FilterQuality.medium,
+    )
+    ..restore();
 }
 
 /// A strip that's still being pulled, and the roll it comes from.

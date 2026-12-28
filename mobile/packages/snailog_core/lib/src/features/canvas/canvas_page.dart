@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart' show Uint8List;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -53,6 +54,7 @@ part 'page_groups.dart';
 part 'page_sight.dart';
 part 'making_page.dart';
 part 'use_layout.dart';
+part 'washi_maker.dart';
 
 const _colors = [
   Color(0xFF2B211B),

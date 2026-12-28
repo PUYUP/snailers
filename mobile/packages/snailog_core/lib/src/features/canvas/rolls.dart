@@ -1,7 +1,8 @@
 import '../../ui/packs/motif.dart';
 import '../../ui/packs/pack.dart';
 
-import 'dart:ui' show Color;
+import 'dart:math' as math;
+import 'dart:ui' show Color, Offset;
 
 /// The washi and stickers there are to decorate with: those of the washi packs.
 class Roll {
@@ -46,6 +47,53 @@ PackTape tapeOf(String id) =>
 /// How the pictures on a washi of one's own lie along it.
 enum Lay { straight, zigzag, tilted }
 
+/// One sticker on a washi of one's own, where someone put it. All in widths of the strip.
+class WashiSpot {
+  const WashiSpot(this.picture, this.at, {this.size = 0.8, this.turn = 0});
+
+  factory WashiSpot.fromJson(Map<String, Object?> json) => WashiSpot(
+    json['picture']! as String,
+    Offset((json['x']! as num).toDouble(), (json['y']! as num).toDouble()),
+    size: (json['size']! as num).toDouble(),
+    turn: (json['turn'] as num? ?? 0).toDouble(),
+  );
+
+  static const least = 0.2;
+  static const most = 2.0;
+
+  final String picture;
+
+  /// Its middle: along the strip, and across from the middle of it. At 0.5 half of it is cut off.
+  final Offset at;
+
+  /// Of its longest side.
+  final double size;
+  final double turn;
+
+  WashiSpot but({Offset? at, double? size, double? turn}) =>
+      WashiSpot(picture, at ?? this.at, size: size ?? this.size, turn: turn ?? this.turn);
+
+  /// The same, of a size that can be used, and with some of it still on the strip.
+  WashiSpot get kept {
+    final size = this.size.clamp(least, most);
+    final edge = 0.5 + size * 0.3;
+    return WashiSpot(
+      picture,
+      Offset(at.dx, at.dy.clamp(-edge, edge)),
+      size: size,
+      turn: math.atan2(math.sin(turn), math.cos(turn)),
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+    'picture': picture,
+    'x': at.dx,
+    'y': at.dy,
+    'size': size,
+    if (turn != 0) 'turn': turn,
+  };
+}
+
 /// Washi someone made: any number of stickers, one after another along the strip.
 class OwnWashi {
   const OwnWashi({
@@ -55,6 +103,8 @@ class OwnWashi {
     this.size = 0.8,
     this.gap = 0.15,
     this.lay = Lay.straight,
+    this.spots = const [],
+    this.repeat = 0,
   });
 
   factory OwnWashi.fromJson(Map<String, Object?> json) => OwnWashi(
@@ -64,6 +114,11 @@ class OwnWashi {
     size: (json['size']! as num).toDouble(),
     gap: (json['gap']! as num).toDouble(),
     lay: Lay.values.asNameMap()[json['lay']] ?? Lay.straight,
+    spots: [
+      for (final spot in json['spots'] as List<Object?>? ?? const [])
+        WashiSpot.fromJson((spot! as Map).cast<String, Object?>()),
+    ],
+    repeat: (json['repeat'] as num? ?? 0).toDouble(),
   );
 
   final String id;
@@ -75,6 +130,33 @@ class OwnWashi {
   final double gap;
   final Lay lay;
 
+  /// Where each lies when someone put them there; none when they lie by [lay]. After [repeat]
+  /// widths of the strip it all begins again.
+  final List<WashiSpot> spots;
+  final double repeat;
+
+  bool get byHand => spots.isNotEmpty && repeat > 0;
+
+  /// Where the stickers lie, by hand or not.
+  ({List<WashiSpot> spots, double repeat}) get laid {
+    if (byHand) return (spots: spots, repeat: repeat);
+    final step = size + gap;
+    // One goes up and the next down, also when it begins again.
+    final count = pictures.length * (lay != Lay.straight && pictures.length.isOdd ? 2 : 1);
+    return (
+      spots: [
+        for (var i = 0; i < count; i++)
+          WashiSpot(
+            pictures[i % pictures.length],
+            Offset((i + 0.5) * step, lay == Lay.zigzag ? (i.isEven ? -0.13 : 0.13) : 0),
+            size: size,
+            turn: lay == Lay.tilted ? (i.isEven ? -0.26 : 0.26) : 0,
+          ),
+      ],
+      repeat: count * step,
+    );
+  }
+
   Map<String, Object?> toJson() => {
     'id': id,
     'color': color.toARGB32(),
@@ -82,6 +164,8 @@ class OwnWashi {
     'size': size,
     'gap': gap,
     'lay': lay.name,
+    if (byHand) 'spots': [for (final spot in spots) spot.toJson()],
+    if (byHand) 'repeat': repeat,
   };
 }
 
