@@ -83,6 +83,7 @@ class CollectionClient {
     /// * `consumable` - Consumable
     /// * `durable` - Durable
     /// * `creation` - Creation
+    /// * `page` - Page
     models.CollectionItemsListKind? kind,
 
     /// Materials that run out soon
@@ -727,6 +728,7 @@ class CollectionClient {
     /// * `consumable` - Consumable
     /// * `durable` - Durable
     /// * `creation` - Creation
+    /// * `page` - Page
     models.CollectionItemsCountRetrieveKind? kind,
 
     /// Materials that run out soon

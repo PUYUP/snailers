@@ -2,13 +2,6 @@ part of 'shelf.dart';
 
 typedef Json = Map<String, Object?>;
 
-({String creation, String? photo}) _postOf(Json data) =>
-    (creation: data['creation']! as String, photo: data['photo'] as String?);
-Json _postData(({String creation, String? photo}) post) => {
-  'creation': post.creation,
-  'photo': ?post.photo,
-};
-
 /// The shelf as the server knows it: what's on it one by one, each by its kind and its id.
 /// Pages come and go by themselves.
 extension KeptShelf on Shelf {
@@ -28,7 +21,7 @@ extension KeptShelf on Shelf {
         'colors': [for (final one in ownColours.value) one.toARGB32()],
       },
     for (final MapEntry(:key, :value) in tags.entries) 'tags $key': {'words': _words(value)},
-    for (final MapEntry(:key, :value) in posts.entries) 'post $key': _postData(value),
+    for (final MapEntry(:key, :value) in posts.entries) 'post $key': value.toJson(),
     for (final MapEntry(:key, :value) in _gone.entries) 'roll $key': {'used': value},
   };
 
@@ -43,7 +36,7 @@ extension KeptShelf on Shelf {
       'colors': [for (final one in _colors(data)) one.toARGB32()],
     },
     'tags' => {'words': _words(_strings(data['words']))},
-    'post' => _postData(_postOf(data)),
+    'post' => Post.fromJson(data).toJson(),
     'roll' => {'used': _double(data['used'])},
     _ => const {},
   };
@@ -153,7 +146,7 @@ extension KeptShelf on Shelf {
       case 'tags':
         data == null ? tags.remove(id) : tags[id] = {..._strings(data['words'])};
       case 'post':
-        data == null ? posts.remove(id) : posts[id] = _postOf(data);
+        data == null ? posts.remove(id) : posts[id] = Post.fromJson(data);
       case 'roll':
         data == null ? _gone.remove(id) : _gone[id] = _double(data['used']);
     }

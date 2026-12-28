@@ -12,6 +12,7 @@ import 'package:snailog_core/src/features/canvas/journal_keeper.dart';
 import 'package:snailog_core/src/features/canvas/merge.dart';
 import 'package:snailog_core/src/features/canvas/rolls.dart';
 import 'package:snailog_core/src/features/canvas/shelf.dart';
+import 'package:snailog_core/src/features/canvas/showing.dart';
 import 'package:snailog_core/src/features/canvas/things.dart';
 
 import 'support/journal_server.dart';
@@ -69,6 +70,30 @@ void main() {
   }
 
   String told(Leaf leaf) => jsonEncode(leaf.toJson());
+
+  test('a page for others goes there with its picture, and only there', () async {
+    final one = await phone('one');
+    final page = await one.append(one.current, Leaf(things: [heart('h')]));
+    await one.showPage(page, words: 'At the sea', tags: ['beach']);
+    final photo = 'shown_${page}_0123456789ab';
+    for (final id in [photo, '${photo}_s']) {
+      await one.stickerFile(id).writeAsBytes(img.encodeJpg(img.Image(width: 64, height: 90)));
+    }
+    await one.post(page, one.posts[page]!.but(photo: photo));
+    expect(await sync(one), isTrue);
+    if (_address.isEmpty) expect(server.files.keys, containsAll([photo, '${photo}_s']));
+    final post = one.posts[page]!.toJson();
+    final two = await phone('two');
+    expect(await sync(two), isTrue);
+    expect(two.posts[page]!.toJson(), post);
+    expect(two.stickerFile(photo).existsSync(), isFalse);
+    await two.letSee(page, everyone: false);
+    await two.tear(two.current.pages.first);
+    await sync(two);
+    final again = await phone('one');
+    expect(await sync(again), isTrue);
+    expect(again.isPublic(page), isFalse);
+  });
 
   test('everything is on the next phone', () async {
     final one = await phone('one');

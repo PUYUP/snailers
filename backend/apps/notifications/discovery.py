@@ -41,7 +41,7 @@ def worth_telling(session: LiveSession) -> bool:
     theirs = Item.objects.filter(owner=session.owner)
     return (
         theirs.filter(
-            kind=Item.Kind.CREATION,
+            kind__in=Item.MADE,
             published_at__isnull=False,
             visibility=Item.Visibility.PUBLIC,
         ).exists()

@@ -25,6 +25,7 @@ const spanish = <String, String>{
   '7 pages in a row with the same layout, for 7 days say.':
       '7 páginas seguidas con la misma plantilla, por ejemplo para 7 días.',
   'a day off': 'un día libre',
+  'A few words about it, if you like': 'Unas palabras sobre ella, si quieres',
   'A journal without end': 'Un diario sin fin',
   'a month': 'al mes',
   'A month or a year as a book: a PDF in A5 for the printer or a gift. Looking inside is free.': 'Un mes o un año en forma de libro: un PDF en A5 para imprimir o regalar. Mirarlo por dentro es gratis.',
@@ -46,6 +47,7 @@ const spanish = <String, String>{
   'About': 'Acerca de',
   'about a day': 'cerca de un día',
   'about once a month': 'cerca de una vez al mes',
+  'About this page': 'Sobre esta página',
   'about {about} times a month': 'unas {about} veces al mes',
   'about {few} days': 'unos {few} días',
   'about {money} of materials in each creation': 'unos {money} de materiales en cada creación',
@@ -71,7 +73,6 @@ const spanish = <String, String>{
       'Agrega algo que te encante usar. La cuenta baja a medida que lo gastas.',
   'Add photo': 'Agregar foto',
   'Add purchase': 'Agregar compra',
-  'Add to my creations': 'Añadir a mis creaciones',
   'Add to wishlist': 'Agregar a deseos',
   'Add to {toLowerCase}': 'Agregar a {toLowerCase}',
   'Add your materials and tools first.': 'Primero agrega tus materiales y herramientas.',
@@ -293,6 +294,7 @@ const spanish = <String, String>{
   'Delete your account?': '¿Eliminar tu cuenta?',
   'Delete “{name}”?': '¿Eliminar «{name}»?',
   'Deleting…': 'Eliminando…',
+  'Description and hashtags': 'Descripción y hashtags',
   'Description changed': 'Descripción cambiada',
   'Design': 'Diseño',
   'Design “{x}” added{x2}': 'Diseño “{x}” agregado{x2}',
@@ -316,6 +318,7 @@ const spanish = <String, String>{
   'Done! How wide a white edge?': '¡Listo! ¿Qué ancho de borde blanco?',
   'Dots': 'Puntos',
   'Download PDF': 'Descargar PDF',
+  'Draft': 'Borrador',
   'Drafts': 'Borradores',
   'Drag a little further.': 'Arrastra un poco más.',
   'Drag from corner to corner.': 'Arrastra de esquina a esquina.',
@@ -355,6 +358,7 @@ const spanish = <String, String>{
   'End without publishing (keep it as a draft)': 'Terminar sin publicar (queda como borrador)',
   'ended': 'terminó',
   'ended {ago} ago': 'terminó hace {ago}',
+  'Enlarge': 'Ampliar',
   'Enter a valid email address': 'Escribe un correo válido',
   'Enter the password again': 'Escribe la contraseña otra vez',
   'Enter the {length}-character code from the email':
@@ -369,6 +373,8 @@ const spanish = <String, String>{
   'every month': 'cada mes',
   'Every share look': 'Todos los estilos para compartir',
   'Everyday': 'Diario',
+  'Everyone can see this page. The rest of the book stays yours.':
+      'Todos pueden ver esta página. El resto del cuaderno sigue siendo tuyo.',
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.': 'Todos ven las fotos, el nombre, tus palabras y cuántas veces lo usaste. Nunca el precio, la tienda ni cuántos te quedan. Marca hasta cuatro favoritos.',
   'Everything in this session': 'Todo lo de esta sesión',
   'Everything is saved to your account.': 'Todo está guardado en tu cuenta.',
@@ -395,6 +401,7 @@ const spanish = <String, String>{
   'follower': 'seguidor',
   'followers': 'seguidores',
   'Following': 'Siguiendo',
+  'For everyone in the feed, once you show it.': 'Para todos en el feed, cuando la muestres.',
   'For example, {example}': 'Por ejemplo, {example}',
   'for someone': 'para alguien',
   'For the title': 'Para el título',
@@ -489,7 +496,6 @@ const spanish = <String, String>{
   'in the last 30 days': 'en los últimos 30 días',
   'in the last year': 'en el último año',
   'In use': 'En uso',
-  'In your creations': 'En tus creaciones',
   'Incorrect email or password.': 'Correo o contraseña incorrectos.',
   'India': 'India',
   'indigo': 'índigo',
@@ -500,15 +506,18 @@ const spanish = <String, String>{
       'Llegó despacio, pero llegó. Actualizar es más rápido.',
   'It goes back into stock.': 'Vuelve a tus existencias.',
   'It keeps the shape of the thing.': 'Conserva la forma del objeto.',
+  'It leaves the feed as well.': 'También sale del feed.',
+  'It leaves the feed. Its likes stay for when it’s back.':
+      'Sale del feed. Los me gusta se guardan por si vuelve.',
   'It stays with this creation.': 'Se queda con esta creación.',
   'It was made private or removed, or you hid it.': 'Se hizo privado, se quitó o lo ocultaste.',
   'Italic': 'Cursiva',
   'Its materials, at what you paid for them.': 'Sus materiales, al precio que pagaste.',
   'Its removal is noted in the history.': 'Quedará anotado en el historial.',
   'It’s in your collection.': 'Ya está en tu colección.',
+  'It’s on its way to the feed.': 'Va camino al feed.',
   'It’s on your wishlist.': 'Está en tus deseos.',
   'It’s ready!': '¡Está listo!',
-  'It’s shown as it is now.': 'Ya se muestra como está ahora.',
   'It’s taken off Coming up, and the one person waiting is told.':
       'Se quita de Próximamente y se avisa a la persona que espera.',
   'It’s taken off Coming up, and the {waiting} people waiting are told.':
@@ -580,6 +589,8 @@ const spanish = <String, String>{
   'Make a stamp from a photo': 'Hacer un sello con una foto',
   'Make a sticker from a photo': 'Hacer un sticker de una foto',
   'Make from a photo': 'Hacer con una foto',
+  'Make it private': 'Hacerla privada',
+  'Make it public': 'Hacerla pública',
   'Make the book': 'Crear el cuaderno',
   'Make your own washi': 'Hacer tu propio washi',
   'Marker': 'Marcador',
@@ -603,6 +614,7 @@ const spanish = <String, String>{
   'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi, stamps and paper too.': 'Ningún washi se acaba y hay tantas páginas como quieras. También tus propias plantillas, washi, sellos y papeles.',
   'None': 'Nada',
   'Normal': 'Normal',
+  'Not yet, it isn’t finished': 'Aún no, no está terminada',
   'On how many pages?': '¿En cuántas páginas?',
   'Once there was a drawer full of stickers.': 'Había una vez un cajón lleno de stickers.',
   'Every one of them too pretty to use.': 'Todos demasiado bonitos para usarlos.',
@@ -611,6 +623,7 @@ const spanish = <String, String>{
   'Made live, as slowly as a snail. Someone watched and sent stickers.':
       'Hecha en vivo, lenta como un caracol. Alguien miró y mandó stickers.',
   'One page': 'Una página',
+  'Only you see it.': 'Solo tú la ves.',
   'Only {rest} cm left.': 'Solo quedan {rest} cm.',
   'Open box': 'Marco',
   'Other photo': 'Otra foto',
@@ -643,8 +656,6 @@ const spanish = <String, String>{
   'Press, move it to its place, and let go.': 'Presiona, llévalo a su sitio y suelta.',
   'Print': 'Impresa',
   'Printed': 'De imprenta',
-  'Private, or in the feed for everyone: you choose.':
-      'Privada, o en el feed para todos: tú eliges.',
   'Pull a longer strip on the page.': 'Tira una tira más larga sobre la página.',
   'Pull washi on the page.': 'Tira del washi sobre la página.',
   'Pull washi on the page. {left} left.': 'Tira del washi sobre la página. Quedan {left}.',
@@ -660,7 +671,7 @@ const spanish = <String, String>{
       'Guardado en este teléfono. Pasará a tu cuenta en cuanto se pueda.',
   'Saving to your account…': 'Guardando en tu cuenta…',
   'Schedule': 'Horario',
-  'See it in my creations': 'Verla en mis creaciones',
+  'See it in the feed': 'Verla en el feed',
   'See more': 'Ver más',
   'Select': 'Elegir',
   'Set out the boxes now, fill them any time. “Save this page” keeps the page that’s open.':
@@ -668,13 +679,13 @@ const spanish = <String, String>{
   'Settings': 'Ajustes',
   'Shadow': 'Sombra',
   'Shapes': 'Formas',
-  'Show it as it is now': 'Mostrarla como está ahora',
+  'Show it in the feed': 'Mostrarla en el feed',
+  'Show it now': 'Mostrar ahora',
+  'Show this page in the feed?': '¿Mostrar esta página en el feed?',
   'Size': 'Tamaño',
   'Smaller': 'Más pequeño',
   'Snip, snip…': 'Chis, chas…',
   'Solid': 'Opaco',
-  'Something on the page is still on its way. Try again in a moment.':
-      'Algo de la página aún está en camino. Inténtalo de nuevo en un momento.',
   'Space': 'Espacio',
   'Spacing': 'Espaciado',
   'Sponge': 'Esponja',
@@ -694,8 +705,8 @@ const spanish = <String, String>{
   'Tap a sticker to stick it on.': 'Toca un sticker para pegarlo.',
   'Tap a thing to move or change it, or pick a tool below.':
       'Toca algo para moverlo o cambiarlo, o elige una herramienta abajo.',
-  'Tap the dots to show a page to others, or to tear it out.':
-      'Toca los puntos para mostrar una página a otros o arrancarla.',
+  'Tap the dots to choose who sees a page, or to tear it out.':
+      'Toca los puntos para elegir quién ve una página, o para arrancarla.',
   'Tap the page to write.': 'Toca la página para escribir.',
   'Tap things, or drag a box around them.': 'Toca cosas o traza un cuadro alrededor.',
   'Taped': 'Con cinta',
@@ -1354,13 +1365,11 @@ const spanish = <String, String>{
       'Aquí aparece lo que la gente hace y comparte, y cuándo está en vivo.',
   'What to do with this page': 'Qué hacer con esta página',
   'What would you show off?': '¿Qué te gustaría presumir?',
-  'What you changed on the page since is only seen after this.':
-      'Lo que has cambiado en la página desde entonces solo se ve después de esto.',
+  'What you change on the page later is shown by itself.':
+      'Lo que cambies después en la página se actualiza solo.',
   'What you filled in will be lost.': 'Perderás lo que escribiste.',
   'What you report shows here, with what the moderators decided.':
       'Aquí aparece lo que denuncias y lo que decidió la moderación.',
-  'What you showed of it stays in your creations.':
-      'Lo que mostraste de ella se queda en tus creaciones.',
   'What you spent per shop, what each creation cost, any days you like.':
       'Lo que gastaste por tienda, lo que costó cada creación, los días que quieras.',
   'What\'s on it is gone for good.': 'Lo que tiene se pierde para siempre.',
@@ -1374,7 +1383,7 @@ const spanish = <String, String>{
   'Which days?': '¿Qué días?',
   'Which design?': '¿Qué diseño?',
   'Who can see it': 'Quién puede verla',
-  'Who can see it is set there.': 'Allí eliges quién puede verla.',
+  'Who is this page for?': '¿Para quién es esta página?',
   'Whole photo': 'Foto entera',
   'Why': 'Por qué',
   'Why (optional)': 'Por qué (opcional)',
@@ -1410,6 +1419,7 @@ const spanish = <String, String>{
   'You are already signed in.': 'Ya iniciaste sesión.',
   'You buy a sheet with 20 stickers, and add it here.':
       'Compras una hoja con 20 stickers y la agregas aquí.',
+  'You can change it later.': 'Puedes cambiarlo después.',
   'You decorate a page and use 3 of them. Add them to that creation.':
       'Decoras una página y usas 3. Agrégalos a esa creación.',
   'You get it in the snailog app from Google Play. After that it works here too.':

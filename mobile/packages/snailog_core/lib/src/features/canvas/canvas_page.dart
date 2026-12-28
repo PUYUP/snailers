@@ -3,24 +3,18 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:dio/dio.dart' show DioException;
 import 'package:flutter/foundation.dart' show Uint8List;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:material_ui/material_ui.dart';
-import 'package:snailog_api/api_v1.dart' show KindEnum, ModuleEnum, PatchedPhotoUpdateRequest;
 
 import '../../config/app_config.dart';
 import '../../routing/router.dart' show Routes;
 import '../../ui/packs/motif.dart';
 import '../../ui/packs/pack.dart' show PackTape;
-import '../collection/application/collection_providers.dart'
-    show collectionActionsProvider, itemProvider;
-import '../collection/presentation/add_item_page.dart';
-import '../collection/presentation/collection_widgets.dart' show pickItemPhoto, runAction;
+import '../collection/presentation/collection_widgets.dart' show pickItemPhoto;
 import '../pro/pro_badge.dart';
 import '../pro/pro_status.dart';
 import '../../i18n/tr.dart';
@@ -36,6 +30,7 @@ import 'paper_photo.dart';
 import 'rolls.dart';
 import 'journal_sync.dart';
 import 'shelf.dart';
+import 'showing.dart';
 import 'skeletons.dart';
 import 'stamp_page.dart';
 import 'tag_spot.dart';
@@ -45,6 +40,7 @@ part 'book_page.dart';
 part 'canvas_drawers.dart';
 part 'journals_page.dart';
 part 'makers.dart';
+part 'page_sight.dart';
 
 /// Whether everything on the canvas is open. The try-out can be built to feel what's free:
 /// then it's open to who really is a member, or who tries it as one.
@@ -237,6 +233,18 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
       unawaited(editor.save());
       unawaited(shelf.thumbs.of(editor.cover?.front ?? shelf.page, book));
     }
+  }
+
+  /// A new page at the end of the book.
+  Future<void> _addPage() async {
+    final editor = _editor!..pro = _pro;
+    if (!editor.room(1)) return _pagesFull();
+    final everyone = await _askSight(context);
+    if (everyone == null || !mounted) return;
+    await editor.turn(1);
+    if (!everyone) return;
+    await editor.shelf.letSee(editor.shelf.page, everyone: true);
+    if (mounted) setState(() {});
   }
 
   Future<void> _makeWashi([OwnWashi? old]) async {
@@ -437,6 +445,7 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
                 child: _TopBar(
                   editor: editor,
                   onBooks: () => _sheet((_) => _BooksSheet(editor)),
+                  onAdd: _addPage,
                   onPaper: () =>
                       _sheet((_) => _PaperSheet(editor, onKeep: _keepLayout, onPhoto: _makePaper)),
                 ),
@@ -499,18 +508,27 @@ Color _table(BuildContext context) => Theme.of(context).brightness == Brightness
     : const Color(0xFFFFD88A);
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.editor, required this.onBooks, required this.onPaper});
+  const _TopBar({
+    required this.editor,
+    required this.onBooks,
+    required this.onAdd,
+    required this.onPaper,
+  });
 
   static const height = 48.0;
 
   final CanvasEditor editor;
   final VoidCallback onBooks;
+
+  /// A new page after the last one.
+  final VoidCallback onAdd;
   final VoidCallback onPaper;
 
   @override
   Widget build(BuildContext context) {
     final page = editor.cover == null;
     final last = page && editor.pageIndex == editor.pageCount - 1;
+    final public = editor.shelf.isPublic(editor.shelf.page);
     Widget button(IconData icon, String label, VoidCallback? onTap) => IconButton(
       tooltip: label,
       onPressed: onTap,
@@ -549,12 +567,15 @@ class _TopBar extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: _Pill(
-                      icon: Icons.menu_book_rounded,
+                      icon: public ? Icons.public_rounded : Icons.lock_outline_rounded,
                       label: '${editor.pageIndex + 1}/${editor.pageCount}',
-                      spoken: tr('My journals, page {page} of {pages}', {
-                        'page': editor.pageIndex + 1,
-                        'pages': editor.pageCount,
-                      }),
+                      spoken: [
+                        tr('My journals, page {page} of {pages}', {
+                          'page': editor.pageIndex + 1,
+                          'pages': editor.pageCount,
+                        }),
+                        public ? tr('Public') : tr('Private'),
+                      ].join(', '),
                       onTap: onBooks,
                     ),
                   ),
@@ -562,7 +583,7 @@ class _TopBar extends StatelessWidget {
                 button(
                   last ? Icons.add_rounded : Icons.chevron_right_rounded,
                   last ? tr('Add a page') : tr('Next page'),
-                  () => editor.turn(1),
+                  last ? onAdd : () => editor.turn(1),
                 ),
                 button(Icons.dashboard_customize_outlined, tr('Paper and layouts'), onPaper),
               ],

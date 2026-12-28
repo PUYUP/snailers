@@ -54,6 +54,10 @@ Future<Uint8List> cleanPicture(Uint8List file, {bool seeThrough = false}) async 
   }
 }
 
+/// [picture] as a JPEG, not longer than [side].
+Future<Uint8List> jpegOf(ui.Image picture, int side) =>
+    _jpeg(picture, side, square: false, quality: 88);
+
 Future<ui.Image> _open(Uint8List file) async {
   try {
     // Read at the size it's needed: a full camera photo doesn't fit in every phone's

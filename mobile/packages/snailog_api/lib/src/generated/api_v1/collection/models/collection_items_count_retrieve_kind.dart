@@ -3,7 +3,8 @@
 enum CollectionItemsCountRetrieveKindValue {
   consumable("consumable"),
   creation("creation"),
-  durable("durable");
+  durable("durable"),
+  page("page");
 
   const CollectionItemsCountRetrieveKindValue(this.value);
   final String value;
@@ -19,6 +20,9 @@ sealed class CollectionItemsCountRetrieveKind {
   );
   static const durable = CollectionItemsCountRetrieveKindKnown(
     CollectionItemsCountRetrieveKindValue.durable,
+  );
+  static const page = CollectionItemsCountRetrieveKindKnown(
+    CollectionItemsCountRetrieveKindValue.page,
   );
   factory CollectionItemsCountRetrieveKind.fromJson(Object? json) {
     if (!(json is String)) {

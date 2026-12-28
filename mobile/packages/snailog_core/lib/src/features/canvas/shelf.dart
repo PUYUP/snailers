@@ -310,6 +310,65 @@ abstract final class CanvasLimits {
 String freshId() =>
     '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}${math.Random().nextInt(1 << 20).toRadixString(36)}';
 
+/// Who can see a page, and what's said about it in the feed.
+class Post {
+  const Post({
+    this.public = false,
+    this.words = '',
+    this.tags = const [],
+    this.creation,
+    this.photo,
+  });
+
+  factory Post.fromJson(Map<String, Object?> json) => Post(
+    public: json['public'] as bool? ?? false,
+    words: json['words'] as String? ?? '',
+    tags: [...(json['tags'] as List<Object?>? ?? const []).cast<String>()],
+    creation: json['creation'] as String?,
+    photo: json['photo'] as String?,
+  );
+
+  /// What the names of its two pictures begin with, and what that of the small one ends with.
+  static const mark = 'shown_', small = '_s';
+
+  final bool public;
+  final String words;
+  final List<String> tags;
+
+  /// What it's called on the server; null until it's shown for the first time.
+  final String? creation;
+
+  /// The page as it was last shown: the name of a picture.
+  final String? photo;
+
+  /// In the feed, or on its way there.
+  bool get isShown => public && creation != null;
+  bool get isNothing => !public && words.isEmpty && tags.isEmpty && creation == null;
+
+  List<String> get pictures => switch (photo) {
+    final photo? when photo.startsWith(mark) => [photo, '$photo$small'],
+    _ => const [],
+  };
+
+  Post but({bool? public, String? words, List<String>? tags, String? creation, String? photo}) =>
+      Post(
+        public: public ?? this.public,
+        words: words ?? this.words,
+        tags: tags ?? this.tags,
+        creation: creation ?? this.creation,
+        photo: photo ?? this.photo,
+      );
+
+  /// What isn't there is left out, as on the server.
+  Map<String, Object?> toJson() => {
+    if (public) 'public': true,
+    if (words.isNotEmpty) 'words': words,
+    if (tags.isNotEmpty) 'tags': tags,
+    'creation': ?creation,
+    'photo': ?photo,
+  };
+}
+
 /// The journals on this device: which books there are, and their pages, a file each. All of
 /// it is in the database of the server as well (see `journal_keeper.dart`); this is what makes
 /// it work without internet.
@@ -333,8 +392,8 @@ class Shelf {
   /// Words that stickers and washi were given, by their id, to find them again.
   final Map<String, Set<String>> tags = {};
 
-  /// Pages that were shown: the creation each became, and the photo of it there.
-  final Map<String, ({String creation, String? photo})> posts = {};
+  /// Pages that aren't private, or weren't, by their id. More in `showing.dart`.
+  final Map<String, Post> posts = {};
 
   /// The page last open.
   String book = '';
@@ -467,7 +526,7 @@ class Shelf {
       }
       for (final MapEntry(:key, :value)
           in (json['posts'] as Map<String, Object?>? ?? const {}).entries) {
-        posts[key] = _postOf(value! as Map<String, Object?>);
+        posts[key] = Post.fromJson(value! as Map<String, Object?>);
       }
       for (final one in json['papers'] as List<Object?>? ?? const []) {
         papers.add(PhotoPaper.fromJson(one! as Map<String, Object?>));
@@ -558,7 +617,7 @@ class Shelf {
         for (final MapEntry(:key, :value) in tags.entries) key: [...value],
       },
     if (posts.isNotEmpty)
-      'posts': {for (final MapEntry(:key, :value) in posts.entries) key: _postData(value)},
+      'posts': {for (final MapEntry(:key, :value) in posts.entries) key: value.toJson()},
     'papers': [for (final one in papers) one.toJson()],
     'layouts': [
       for (final layout in layouts)
@@ -673,7 +732,7 @@ class Shelf {
     final from = books.firstWhere((book) => book.pages.contains(torn));
     final index = from.pages.indexOf(torn);
     from.pages.removeAt(index);
-    posts.remove(torn);
+    final shown = posts.remove(torn)?.pictures ?? const [];
     if (from.pages.isEmpty) {
       books.length > 1 ? books.remove(from) : from.pages.add(freshId());
     }
@@ -694,8 +753,9 @@ class Shelf {
       if (await front.exists()) await front.delete();
     }
     thumbs.forget(torn);
-    final file = _leafFile(torn);
-    if (await file.exists()) await file.delete();
+    for (final file in [_leafFile(torn), ...shown.map(stickerFile)]) {
+      if (await file.exists()) await file.delete();
+    }
   }
 
   /// How much is left on [roll]; no end to it for an endless one, or with PRO. [open] is what's
@@ -728,10 +788,16 @@ class Shelf {
     await save();
   }
 
-  /// [page] is the creation called [creation] now, for others or only for oneself.
-  Future<void> show(String page, {required String creation, String? photo}) {
-    posts[page] = (creation: creation, photo: photo);
-    return save();
+  /// Who can see [page], and what's said about it.
+  Future<void> post(String page, Post now) async {
+    final before = posts[page]?.pictures ?? const [];
+    now.isNothing ? posts.remove(page) : posts[page] = now;
+    await save();
+    for (final id in before) {
+      if (now.pictures.contains(id)) continue;
+      final file = stickerFile(id);
+      if (await file.exists()) await file.delete();
+    }
   }
 
   Future<void> keepLayout(Layout layout) {

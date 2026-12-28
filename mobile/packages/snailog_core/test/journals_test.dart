@@ -13,9 +13,8 @@ import 'package:snailog_core/src/features/canvas/editor.dart';
 import 'package:snailog_core/src/features/canvas/journal_paper.dart';
 import 'package:snailog_core/src/features/canvas/rolls.dart';
 import 'package:snailog_core/src/features/canvas/shelf.dart';
+import 'package:snailog_core/src/features/canvas/showing.dart';
 import 'package:snailog_core/src/features/canvas/things.dart';
-import 'package:snailog_core/src/features/collection/application/collection_providers.dart';
-import 'package:snailog_core/src/features/collection/presentation/add_item_page.dart';
 import 'package:snailog_core/src/features/pro/pro_status.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
 import 'package:snailog_core/src/ui/washi.dart';
@@ -458,9 +457,15 @@ void main() {
     await save('u3');
     // The empty one first, the newest at the end.
     expect(find.text('1'), findsOneWidget);
+    expect(find.text('Private'), findsWidgets);
     await tester.tap(find.text('New page'));
+    await until(find.text('Who is this page for?'));
+    await settle();
+    await save('ud');
+    await tester.tap(find.text('Only you see it.'));
     await until(find.text('Pens'));
     expect(shelf.current.pages, hasLength(6));
+    expect(shelf.posts, isEmpty);
     expect(shelf.page, shelf.current.pages.last);
     final canvas = tester.state(find.byType(CanvasPage)) as dynamic;
     // ignore: avoid_dynamic_calls
@@ -494,6 +499,9 @@ void main() {
     await tester.drag(find.byType(CustomScrollView), const Offset(0, 900));
     await settle();
     await tester.tap(find.text('New page'));
+    await until(find.text('Who is this page for?'));
+    await settle();
+    await tester.tap(find.text('Only you see it.'));
     await until(find.text('Pens'));
     expect(shelf.current.pages, hasLength(7));
     expect(shelf.page, shelf.current.pages.last);
@@ -519,7 +527,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a page becomes a creation with the form of a journal on paper', (tester) async {
+  testWidgets('a public page: marked, and into the feed with a few words', (tester) async {
     tester.view
       ..physicalSize = const Size(720, 1560)
       ..devicePixelRatio = 2;
@@ -529,38 +537,42 @@ void main() {
       (_) async => folder.path,
     );
     late final Shelf shelf;
-    late final String page;
     await tester.runAsync(() async {
       shelf = await Shelf.open();
-      page = await shelf.append(shelf.current, leaf(2));
+      await shelf.append(shelf.current, leaf(2));
+      await shelf.tear(shelf.current.pages.first);
     });
     final router = GoRouter(
       routes: [
         GoRoute(path: '/', builder: (_, _) => JournalPagesPage(shelf.book)),
         GoRoute(
-          path: '/items/:id',
-          builder: (_, state) => Scaffold(body: Text('creation ${state.pathParameters['id']}')),
+          path: '/feed/items/:id',
+          builder: (_, state) => Scaffold(body: Text('feed ${state.pathParameters['id']}')),
         ),
       ],
     );
     final key = GlobalKey();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          hasEverythingProvider.overrideWithValue(true),
-          itemProvider.overrideWith((ref, id) => throw StateError('offline')),
-        ],
+        overrides: [hasEverythingProvider.overrideWithValue(true)],
         child: RepaintBoundary(
           key: key,
           child: MaterialApp.router(theme: AppTheme.light(), routerConfig: router),
         ),
       ),
     );
-    Future<void> settle() async {
-      for (var i = 0; i < 14; i++) {
+    Future<void> settle([int times = 14]) async {
+      for (var i = 0; i < times; i++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
         await tester.pump(const Duration(milliseconds: 100));
       }
+    }
+
+    Future<void> until(bool Function() done) async {
+      for (var i = 0; i < 100 && !done(); i++) {
+        await settle(1);
+      }
+      expect(done(), isTrue);
     }
 
     Future<void> shot(String name) async {
@@ -574,31 +586,96 @@ void main() {
     }
 
     await settle();
+    await tester.tap(find.text('New page'));
+    await settle();
+    await tester.tap(find.text('Public'));
+    await until(() => find.text('Pens').evaluate().isNotEmpty);
+    final page = shelf.page;
+    expect(shelf.isPublic(page), isTrue);
+    expect(find.byIcon(Icons.public_rounded), findsOneWidget);
+    // ignore: avoid_dynamic_calls
+    ((tester.state(find.byType(CanvasPage)) as dynamic).editorForTest as CanvasEditor).addSticker(
+      allStickers[7],
+      1,
+    );
+    await tester.pump();
+    await tester.tap(find.byTooltip('Back'));
+    await until(() => find.text('Show this page in the feed?').evaluate().isNotEmpty);
+    await settle();
     await shot('post1');
+    // Not finished: it keeps what was typed.
+    await tester.enterText(find.byType(TextField).first, 'Sunday at the sea');
+    await tester.tap(find.text('Not yet, it isn’t finished'));
+    await settle();
+    expect(find.text('Draft'), findsOneWidget);
+    expect(shelf.posts[page]!.creation, isNull);
+    await shot('post2');
     await tester.tap(find.byTooltip('What to do with this page').last);
     await settle();
-    await shot('post2');
-    await tester.tap(find.text('Add to my creations'));
+    await tester.tap(find.text('Show it in the feed'));
     await settle();
-    final form = tester.widget<AddItemPage>(find.byType(AddItemPage));
-    expect(form.name, contains('Daily journal'));
-    expect(form.photo!.bytes, isNotEmpty);
+    expect(find.text('Sunday at the sea'), findsOneWidget);
+    await shot('post5');
+    await tester.tap(find.text('Show it now'));
+    await until(() => shelf.posts[page]?.photo != null);
+    await settle();
+    final post = shelf.posts[page]!;
+    expect((post.isShown, post.words), (true, 'Sunday at the sea'));
+    expect(post.pictures.every((id) => shelf.stickerFile(id).existsSync()), isTrue);
+    expect(find.text('Public'), findsOneWidget);
+    expect(find.text('Private'), findsOneWidget);
     await shot('post3');
-    await tester.runAsync(() => form.onAdded!('c1'));
-    await settle();
-    expect(find.text('creation c1'), findsOneWidget);
-    expect(shelf.posts[page]!.creation, 'c1');
-    router.pop();
+
+    await tester.tap(find.byTooltip('What to do with this page').last);
     await settle();
     await shot('post4');
+    await tester.tap(find.text('See it in the feed'));
+    await settle();
+    expect(find.text('feed ${post.creation}'), findsOneWidget);
+    router.pop();
+    await settle();
     await tester.tap(find.byTooltip('What to do with this page').last);
     await settle();
-    await shot('post5');
-    expect(find.text('Show it as it is now'), findsOneWidget);
-    await tester.tap(find.text('See it in my creations'));
+    await tester.tap(find.text('Make it private'));
     await settle();
-    expect(find.text('creation c1'), findsOneWidget);
+    expect(shelf.isPublic(page), isFalse);
+    // Back again without a question, as the same one.
+    await tester.tap(find.byTooltip('What to do with this page').last);
+    await settle();
+    await tester.tap(find.text('Make it public'));
+    await settle();
+    expect(shelf.posts[page]!.toJson(), post.toJson());
     await tester.pumpWidget(const SizedBox());
     await settle();
+  });
+
+  testWidgets('what others see is the page as it is now', (tester) async {
+    await tester.runAsync(() async {
+      final shelf = await Shelf.open(folder);
+      final size = shelf.current.size;
+      final page = await shelf.append(shelf.current, leaf(1));
+      expect(await shelf.renewShown(page, size), isTrue);
+      expect(shelf.posts, isEmpty, reason: 'private');
+      await shelf.showPage(page, words: 'One', tags: ['cat']);
+      expect(await shelf.renewShown(page, size), isTrue);
+      final first = shelf.posts[page]!;
+      final bytes = shelf.stickerFile(first.photo!).readAsBytesSync();
+      expect(bytes.take(2), [0xFF, 0xD8]);
+      expect(first.photo, startsWith('shown_${page}_'));
+      await shelf.renewShown(page, size);
+      expect(shelf.posts[page]!.photo, first.photo, reason: 'nothing changed');
+      await shelf.write(page, leaf(3));
+      await shelf.renewShown(page, size);
+      final second = shelf.posts[page]!;
+      expect(second.photo, isNot(first.photo));
+      expect((second.creation, second.words), (first.creation, 'One'));
+      expect(shelf.stickerFile(first.photo!).existsSync(), isFalse);
+      // Kept, and gone with the page.
+      final again = await Shelf.open(folder);
+      expect(again.posts[page]!.toJson(), second.toJson());
+      await again.tear(page);
+      expect(again.posts, isEmpty);
+      expect(again.stickerFile(second.photo!).existsSync(), isFalse);
+    });
   });
 }

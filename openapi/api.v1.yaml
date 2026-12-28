@@ -83,10 +83,12 @@ paths:
           - consumable
           - creation
           - durable
+          - page
         description: |-
           * `consumable` - Consumable
           * `durable` - Durable
           * `creation` - Creation
+          * `page` - Page
       - in: query
         name: low
         schema:
@@ -550,10 +552,12 @@ paths:
           - consumable
           - creation
           - durable
+          - page
         description: |-
           * `consumable` - Consumable
           * `durable` - Durable
           * `creation` - Creation
+          * `page` - Page
       - in: query
         name: low
         schema:
@@ -3141,6 +3145,16 @@ components:
         id:
           type: string
           format: uuid
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/KindEnum'
+          description: |-
+            A creation, or the page of a digital journal.
+
+            * `consumable` - Consumable
+            * `durable` - Durable
+            * `creation` - Creation
+            * `page` - Page
         module:
           $ref: '#/components/schemas/ModuleEnum'
         name:
@@ -3207,6 +3221,7 @@ components:
       - description
       - hidden_materials
       - id
+      - kind
       - like_count
       - liked
       - live_session_id
@@ -3862,11 +3877,13 @@ components:
       - consumable
       - durable
       - creation
+      - page
       type: string
       description: |-
         * `consumable` - Consumable
         * `durable` - Durable
         * `creation` - Creation
+        * `page` - Page
     LiveSession:
       type: object
       properties:
@@ -5300,12 +5317,14 @@ components:
     ReportAboutEnum:
       enum:
       - creation
+      - page
       - material
       - tool
       - person
       type: string
       description: |-
         * `creation` - Creation
+        * `page` - Page
         * `material` - Material
         * `tool` - Tool
         * `person` - Person

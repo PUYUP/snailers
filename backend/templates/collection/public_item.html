@@ -26,7 +26,7 @@
     {% endblock %}
 {% block page %}
     <h1>{{ item.name }}</h1>
-    <p class="by quiet">{% if item.kind == "consumable" %}Material{% elif item.kind == "durable" %}Tool{% else %}Creation{% endif %} · {% if owner_url %}<a href="{{ owner_url }}">{{ item.owner_name }}</a>{% else %}{{ item.owner_name }}{% endif %}</p>
+    <p class="by quiet">{% if item.kind == "consumable" %}Material{% elif item.kind == "durable" %}Tool{% elif item.kind == "page" %}Digital journal{% else %}Creation{% endif %} · {% if owner_url %}<a href="{{ owner_url }}">{{ item.owner_name }}</a>{% else %}{{ item.owner_name }}{% endif %}</p>
     {% if item.description %}<p class="lead">{{ item.description }}</p>{% endif %}
     {% if item.tags %}<p class="quiet">{% for tag in item.tags %}#{{ tag }} {% endfor %}</p>{% endif %}
 

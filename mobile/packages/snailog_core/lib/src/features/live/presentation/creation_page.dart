@@ -6,6 +6,7 @@ import '../../collection/application/collection_providers.dart' show itemProvide
 import '../../collection/presentation/collection_widgets.dart' show AsyncSection;
 import '../../collection/presentation/item_detail_page.dart';
 import '../../feed/application/feed_providers.dart' show feedItemProvider;
+import '../../feed/presentation/page_detail.dart';
 import 'creation_detail.dart';
 import 'live_session_page.dart';
 
@@ -26,6 +27,10 @@ class CreationPage extends ConsumerWidget {
       AsyncData(value: FeedItem(:final liveSessionId?)) => LiveSessionPage(
         sessionId: liveSessionId,
         momentId: usageId,
+      ),
+      AsyncData(:final value) when value.kind == KindEnum.page => PageDetail(
+        key: ValueKey(value.id),
+        item: value,
       ),
       AsyncData(:final value) => CreationDetail(
         key: ValueKey(value.id),
@@ -57,6 +62,8 @@ class ItemPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final item = ref.watch(itemProvider(itemId)).value;
+    // Reactions to it lead here; it's changed in the journal it's from.
+    if (item?.kind == KindEnum.page) return CreationPage(creationId: itemId);
     if (item != null && item.kind == KindEnum.creation && !item.archived) {
       if (item.liveSessionId case final session?) {
         return LiveSessionPage(sessionId: session, momentId: usageId);

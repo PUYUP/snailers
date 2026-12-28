@@ -68,9 +68,9 @@ def maker_page(request: HttpRequest, hobby: str, handle: str) -> HttpResponse:
         user__is_active=True,
     )
     public = _public(profile, module.slug)
-    creations = public.filter(kind=Item.Kind.CREATION).order_by("-published_at")
+    creations = public.filter(kind__in=Item.MADE).order_by("-published_at")
     gear = (
-        public.exclude(kind=Item.Kind.CREATION)
+        public.exclude(kind__in=Item.MADE)
         .filter(status=Item.Status.ACTIVE)
         .order_by("favorite", "-shown_at")  # the favorites first: nulls come last
     )

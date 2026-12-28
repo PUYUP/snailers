@@ -76,7 +76,7 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 | `Lettering`, `Stroke` | gaya sebuah teks; tiap goresan pena (titik-titiknya satu daftar) |
 | `Sticker`, `Stamp`, `Washi`, `Paper`, `Layout`, `Palette`, `Tagging`, `RollUse` | koleksi buatan sendiri |
 | `Picture` | file gambar: HP → R2 langsung, tanpa lewat VPS, tanpa data lokasi |
-| `Post` | halaman yang sudah jadi karya (`collection.Item`) |
+| `Post` | siapa yang bisa melihat halaman, deskripsi dan hashtagnya, dan `Item`-nya di feed |
 | `Shelf` | nomor perubahan terakhir pemiliknya (`revision`) |
 
 - Setiap baris dikenal lewat id dari app (`key`). App bertanya "apa yang berubah sejak nomor N"
@@ -95,10 +95,22 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 
 ## Ke feed
 
-Di daftar halaman: titik tiga → **Masukkan ke karyaku**. Halamannya jadi foto di formulir karya yang
-sama dengan jurnal fisik; privat, lewat link, atau publik dipilih di situ (bawaannya privat). Perubahan
-di halaman baru terlihat setelah **Tampilkan versi terbarunya**, supaya catatan pribadi yang ditambahkan
-belakangan tidak ikut tampil.
+Jurnal digital berdiri sendiri, terpisah dari Karyaku, tetapi bisa masuk feed.
+
+- **Privat atau publik** dipilih saat halaman baru dimulai, dari daftar halaman maupun dari tombol `+`
+  di halaman terakhir. Tandanya ada di bawah tiap halaman: Privat, Draf (publik, belum ditampilkan),
+  Publik. Di halaman yang terbuka, gembok atau bola dunia ada di sebelah nomornya.
+- Keluar dari halaman publik yang belum tampil: satu lembar berisi deskripsi singkat dan hashtag, lalu
+  **Tampilkan sekarang** atau **Nanti saja**. Tidak ada isian lain dan tidak ada foto tambahan.
+- Perubahan di halaman publik ikut tampil sendiri begitu halamannya ditinggalkan (`showing.dart`:
+  gambar `shown_<halaman>_<isi>` dan versi kecilnya, dibuat hanya kalau isinya berubah).
+- Titik tiga: lihat di feed, ubah deskripsi dan hashtag, jadikan privat atau publik, robek. Jadi privat:
+  hilang dari feed, love-nya tersimpan. Disobek: hilang untuk seterusnya, gambarnya ikut dihapus.
+- Di server (`apps/journal/showing.py`) halaman yang tampil adalah `Item` berjenis `page`: love, koleksi,
+  stiker, lapor, tautan, dan notifikasi berlaku sama. Ia tidak pernah muncul di daftar karya, dan nama
+  bukunya tidak ikut terkirim ke orang lain.
+- Feed memberi badge: **Live**, **Karya**, atau **Jurnal digital**. Halaman detailnya sendiri
+  (`page_detail.dart`): halamannya utuh, bisa diperbesar.
 
 ## Sebelum dirilis
 
@@ -142,15 +154,15 @@ belakangan tidak ikut tampil.
 > **Where is my journal kept?** In your account, and on your phone so it works without internet.
 > Nobody else can see it. On a new phone, sign in and it's all there.
 >
-> **Can I show a page to others?** Yes. Open the book, tap the dots below the page and choose Add to
-> my creations. It becomes a creation like any other: private, for who has the link, or in the feed.
-> What you change on the page later is only seen once you choose Show it as it is now.
+> **Can others see a page of my digital journal?** Only if you want. When you start a page you choose
+> private or public. Leaving a public page you can add a few words and hashtags, and show it in the
+> feed. Tap the dots below a page to change your mind.
 
 ### Draf kebijakan privasi
 
 > **Journal pages.** The pages you decorate, the photos on them, and the stickers, stamps and paper you
 > make from photos are kept in your account on our server, so you can go on with them on another
-> phone. Only you can see them, unless you add a page to your creations and share it there. Photos
+> phone. Only you can see them, unless you make a page public and show it in the feed. Photos
 > are sent without the place where they were taken. All of it is deleted with your account. Things are
 > cut out of photos on the phone itself; on Android, Google Play services downloads the model for that
 > once.

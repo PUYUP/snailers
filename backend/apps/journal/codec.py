@@ -344,7 +344,16 @@ KINDS: dict[str, tuple[type[models.Model], Shape]] = {
     "tags": (Tagging, Shape({"words": ("words", many(text(40), most=100))})),
     "post": (
         Post,
-        Shape({}, {"creation": ("creation_id", identity), "photo": ("photo", key)}),
+        Shape(
+            {},
+            {
+                "public": ("public", yes),
+                "words": ("words", text(500)),
+                "tags": ("tags", many(text(50), most=20)),
+                "creation": ("shown_as", identity),
+                "photo": ("photo", key),
+            },
+        ),
     ),
     "roll": (RollUse, Shape({"used": ("used", number)})),
 }

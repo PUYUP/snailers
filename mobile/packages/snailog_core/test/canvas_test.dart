@@ -1129,6 +1129,9 @@ void main() {
     await tester.tapAt(const Offset(180, 20));
     await settle();
     await tester.tap(find.byTooltip('Add a page'));
+    await settle();
+    await tester.tap(find.text('Private'));
+    await settle();
     for (var i = 0; i < 20 && find.text('3/3').evaluate().isEmpty; i++) {
       await settle();
     }
@@ -1159,6 +1162,9 @@ void main() {
     await save('b2');
     // Ink dabbed on, and stamps.
     await tester.tap(find.byTooltip('Add a page'));
+    await settle();
+    await tester.tap(find.text('Private'));
+    await settle();
     for (var i = 0; i < 20 && find.text('4/4').evaluate().isEmpty; i++) {
       await settle();
     }

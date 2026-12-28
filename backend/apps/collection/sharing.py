@@ -27,16 +27,14 @@ def is_shared(item: Item) -> bool:
         item.visibility != Item.Visibility.PRIVATE
         and item.archived_at is None
         and item.taken_down_at is None
-        and (item.kind != Item.Kind.CREATION or item.published_at is not None)
+        and (item.kind not in Item.MADE or item.published_at is not None)
     )
 
 
 def in_drawer(item: Item) -> bool:
     """A material or tool with a page of its own in the app, for everyone."""
     return (
-        item.kind != Item.Kind.CREATION
-        and item.visibility == Item.Visibility.PUBLIC
-        and is_shared(item)
+        item.kind not in Item.MADE and item.visibility == Item.Visibility.PUBLIC and is_shared(item)
     )
 
 
@@ -116,7 +114,7 @@ def public_item(item: Item, request: HttpRequest) -> dict[str, Any]:
 def shared_items() -> QuerySet[Item]:
     """Items others may see (the query form of `is_shared`)."""
     return Item.objects.filter(
-        Q(published_at__isnull=False) | ~Q(kind=Item.Kind.CREATION),
+        Q(published_at__isnull=False) | ~Q(kind__in=Item.MADE),
         archived_at__isnull=True,
         taken_down_at__isnull=True,
         owner__is_active=True,

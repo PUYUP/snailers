@@ -15,6 +15,7 @@ class FeedMaterial {
     /// * `consumable` - Consumable
     /// * `durable` - Durable
     /// * `creation` - Creation
+    /// * `page` - Page
     required this.kind,
 
     /// Design used, if any.
@@ -72,6 +73,7 @@ class FeedMaterial {
   /// * `consumable` - Consumable
   /// * `durable` - Durable
   /// * `creation` - Creation
+  /// * `page` - Page
   final KindEnum kind;
 
   /// Design used, if any.

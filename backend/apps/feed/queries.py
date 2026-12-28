@@ -33,7 +33,7 @@ def reachable_creations(viewer: User) -> QuerySet[Item]:
     someone they blocked or who blocked them, and not hidden or reported by them."""
     return (
         shared_items()
-        .filter(kind=Item.Kind.CREATION)
+        .filter(kind__in=Item.MADE)
         .exclude(owner__in=Block.objects.filter(blocker=viewer).values("blocked"))
         .exclude(owner__in=Block.objects.filter(blocked=viewer).values("blocker"))
         .exclude(pk__in=Hide.objects.filter(user=viewer).values("item"))
@@ -44,7 +44,7 @@ def reachable_gear(viewer: User) -> QuerySet[Item]:
     """Shared materials and tools the viewer may see, by the same rules."""
     return (
         shared_items()
-        .exclude(kind=Item.Kind.CREATION)
+        .exclude(kind__in=Item.MADE)
         .exclude(owner__in=Block.objects.filter(blocker=viewer).values("blocked"))
         .exclude(owner__in=Block.objects.filter(blocked=viewer).values("blocker"))
         .exclude(pk__in=Hide.objects.filter(user=viewer).values("item"))
@@ -89,7 +89,7 @@ def openable_creations(viewer: User) -> QuerySet[Item]:
         Q(pk__in=reachable_creations(viewer).values("pk"))
         | Q(
             owner=viewer,
-            kind=Item.Kind.CREATION,
+            kind__in=Item.MADE,
             published_at__isnull=False,
             archived_at__isnull=True,
         )

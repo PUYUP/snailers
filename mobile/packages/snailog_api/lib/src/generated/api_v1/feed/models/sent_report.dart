@@ -9,6 +9,7 @@ class SentReport {
     required this.id,
 
     /// * `creation` - Creation
+    /// * `page` - Page
     /// * `material` - Material
     /// * `tool` - Tool
     /// * `person` - Person
@@ -59,6 +60,7 @@ class SentReport {
   final int id;
 
   /// * `creation` - Creation
+  /// * `page` - Page
   /// * `material` - Material
   /// * `tool` - Tool
   /// * `person` - Person

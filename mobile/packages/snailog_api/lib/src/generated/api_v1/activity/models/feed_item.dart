@@ -3,6 +3,7 @@
 import 'author.dart';
 import 'feed_material.dart';
 import 'feed_photo.dart';
+import 'kind_enum.dart';
 import 'module_enum.dart';
 import 'sticker.dart';
 
@@ -11,6 +12,14 @@ class FeedItem {
     /// Those on it, most first.
     required this.stickers,
     required this.id,
+
+    /// A creation, or the page of a digital journal.
+    ///
+    /// * `consumable` - Consumable
+    /// * `durable` - Durable
+    /// * `creation` - Creation
+    /// * `page` - Page
+    required this.kind,
 
     /// * `journaling` - Journaling
     /// * `stop_motion` - Stop motion
@@ -73,6 +82,7 @@ class FeedItem {
           .map((item) => Sticker.fromJson(item as Map<String, Object?>))
           .toList(),
       id: json["id"] as String,
+      kind: KindEnum.fromJson(json["kind"]),
       module: ModuleEnum.fromJson(json["module"]),
       name: json["name"] as String,
       description: json["description"] as String,
@@ -108,6 +118,14 @@ class FeedItem {
   final List<Sticker> stickers;
 
   final String id;
+
+  /// A creation, or the page of a digital journal.
+  ///
+  /// * `consumable` - Consumable
+  /// * `durable` - Durable
+  /// * `creation` - Creation
+  /// * `page` - Page
+  final KindEnum kind;
 
   /// * `journaling` - Journaling
   /// * `stop_motion` - Stop motion
@@ -163,6 +181,7 @@ class FeedItem {
   static const _knownKeys = <String>{
     "stickers",
     "id",
+    "kind",
     "module",
     "name",
     "description",
@@ -190,6 +209,7 @@ class FeedItem {
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "stickers": this.stickers.map((item) => item.toJson()).toList(),
     "id": this.id,
+    "kind": this.kind.toJson(),
     "module": this.module.toJson(),
     "name": this.name,
     "description": this.description,

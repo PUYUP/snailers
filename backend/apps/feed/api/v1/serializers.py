@@ -228,6 +228,9 @@ class _StickersMixin(serializers.Serializer[Any]):
 
 class FeedItemSerializer(_StickersMixin):
     id = serializers.UUIDField()
+    kind = serializers.ChoiceField(
+        Item.Kind.choices, help_text="A creation, or the page of a digital journal."
+    )
     module = serializers.ChoiceField(Module.choices)
     name = serializers.CharField()
     description = serializers.CharField()
@@ -339,6 +342,7 @@ class ReportState(TextChoices):
 
 class ReportAbout(TextChoices):
     CREATION = "creation"
+    PAGE = "page"
     MATERIAL = "material"
     TOOL = "tool"
     PERSON = "person"
@@ -360,6 +364,7 @@ class SentReportSerializer(serializers.ModelSerializer[Report]):
             return ReportAbout.PERSON
         return {
             Item.Kind.CREATION: ReportAbout.CREATION,
+            Item.Kind.PAGE: ReportAbout.PAGE,
             Item.Kind.CONSUMABLE: ReportAbout.MATERIAL,
         }.get(Item.Kind(report.item.kind), ReportAbout.TOOL)
 

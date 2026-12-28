@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/services.dart';
@@ -80,6 +81,7 @@ class _FeedCardState extends ConsumerState<FeedCard> {
   bool _revealed = false;
 
   FeedItem get _item => widget.item;
+  bool get _isPage => _item.kind == KindEnum.page;
   bool get _mine => _item.author.handle != null && _item.author.handle == widget.myHandle;
 
   void _open() => context.push(switch (_item.liveSessionId) {
@@ -180,12 +182,19 @@ class _FeedCardState extends ConsumerState<FeedCard> {
           LayoutBuilder(
             builder: (context, box) {
               const gap = 14.0;
-              final photos = _Photos(
-                item: _item,
-                blurred: _item.sensitive && !_revealed,
-                onReveal: () => setState(() => _revealed = true),
-                onTap: _open,
+              final photos = Stack(
+                children: [
+                  _Photos(
+                    item: _item,
+                    blurred: _item.sensitive && !_revealed,
+                    onReveal: () => setState(() => _revealed = true),
+                    onTap: _open,
+                  ),
+                  Positioned(left: 10, top: 10, child: IgnorePointer(child: FeedBadge(_item))),
+                ],
               );
+              // A page of a digital journal is all there is to it.
+              if (_isPage) return KeyedSubtree(key: const Key('feed-photos'), child: photos);
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -201,17 +210,18 @@ class _FeedCardState extends ConsumerState<FeedCard> {
             },
           ),
           const SizedBox(height: 14),
-          GestureDetector(
-            onTap: _open,
-            child: Text(_item.name, style: theme.textTheme.titleMedium),
-          ),
+          if (!_isPage)
+            GestureDetector(
+              onTap: _open,
+              child: Text(_item.name, style: theme.textTheme.titleMedium),
+            ),
           if (_item.description.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
               _item.description,
-              maxLines: 2,
+              maxLines: _isPage ? 4 : 2,
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium,
+              style: _isPage ? theme.textTheme.bodyLarge : theme.textTheme.bodyMedium,
             ),
           ],
           if (_item.tags.isNotEmpty) ...[
@@ -221,6 +231,40 @@ class _FeedCardState extends ConsumerState<FeedCard> {
           const SizedBox(height: 4),
           ReactionBar(item: _item),
         ],
+      ),
+    );
+  }
+}
+
+/// What it is, at a glance: made live, a creation, or the page of a digital journal.
+class FeedBadge extends StatelessWidget {
+  const FeedBadge(this.item, {super.key});
+
+  final FeedItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final (icon, label, ground, ink) = item.liveSessionId != null
+        ? (Icons.radio_button_checked, tr('Live'), colors.primary, colors.onPrimary)
+        : item.kind == KindEnum.page
+        ? (Icons.draw_rounded, tr('Digital journal'), colors.onSurface, colors.surface)
+        : (Icons.auto_stories_rounded, tr('Creation'), colors.surface, colors.onSurface);
+    return DecoratedBox(
+      decoration: ShapeDecoration(color: ground, shape: const StadiumBorder()),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(9, 4, 11, 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 15, color: ink),
+            const SizedBox(width: 5),
+            Text(
+              label,
+              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: ink),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -497,7 +541,11 @@ class _PhotosState extends State<_Photos> {
       ],
     );
     return AspectRatio(
-      aspectRatio: printRatio(photos.firstOrNull?.aspectRatio.toDouble()),
+      aspectRatio: switch (photos.firstOrNull?.aspectRatio.toDouble()) {
+        // The whole page, but for a very long one.
+        final ratio? when widget.item.kind == KindEnum.page => math.max(ratio, 0.6),
+        final ratio => printRatio(ratio),
+      },
       child: stack,
     );
   }

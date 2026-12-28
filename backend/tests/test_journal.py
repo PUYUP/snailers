@@ -8,7 +8,8 @@ from django.core.files.storage import default_storage
 from PIL import Image, PngImagePlugin
 from rest_framework.test import APIClient
 
-from apps.journal.models import Book, Lettering, Page, Picture, Shelf, Stroke, Thing
+from apps.collection.models import Item
+from apps.journal.models import Book, Lettering, Page, Picture, Post, Shelf, Stroke, Thing
 from apps.journal.services import erase_owner_journal
 from tests.device import jpeg, put
 from tests.test_feed import call, client_for, creation
@@ -335,22 +336,6 @@ def test_nobody_elses(me: APIClient) -> None:
     assert call(me, "get", f"{JOURNAL}/pages/p1/")["things"] == THINGS
 
 
-def test_a_page_that_was_shown(me: APIClient) -> None:
-    item = creation(me, "Halaman 1", visibility="private")
-    post = {"kind": "post", "key": "p1", "data": {"creation": item["id"], "photo": "x"}}
-    (kept,) = keep(me, post)
-    assert kept["saved"]
-    assert kept["data"] == post["data"]
-    assert changed(me)["changes"][0]["data"] == post["data"]
-    for wrong in (item["id"][:-3], "00000000-0000-7000-8000-000000000000"):
-        post["data"] = {"creation": wrong}
-        again = {"base": kept["revision"], **post}
-        call(me, "post", f"{JOURNAL}/changes/", {"changes": [again]}, 400)
-    other = client_for("b@example.com", "b")
-    post["data"] = {"creation": item["id"]}
-    call(other, "post", f"{JOURNAL}/changes/", {"changes": [{"base": 0, **post}]}, 400)
-
-
 # ------------------------------------------------------------------------- pictures ----
 
 
@@ -429,3 +414,131 @@ def test_leaving(me: APIClient, django_capture_on_commit_callbacks: Any) -> None
     assert not default_storage.exists(file)
     for model in (Shelf, Book, Page, Thing, Stroke, Picture):
         assert not model.objects.exists()
+
+
+# ------------------------------------------------------------------- shown to others ----
+
+SHOWN_AS = "0193f6c5-0000-7000-8000-000000000001"
+
+
+def show(
+    client: APIClient, base: int = 0, photo: str = "shown_p1_a", page: str = "p1", **data: Any
+) -> dict[str, Any]:
+    data = {"creation": SHOWN_AS, "photo": photo, **data}
+    (kept,) = keep(client, {"kind": "post", "key": page, "base": base, "data": data})
+    assert kept["saved"]
+    return kept
+
+
+def bring_page(
+    client: APIClient, name: str = "shown_p1_a", size: tuple[int, int] = (60, 80)
+) -> None:
+    content = jpeg(Image.new("RGB", size), 60)
+    for one in (name, f"{name}_s"):
+        assert bring(client, one, content, "image/jpeg") == 204
+
+
+def in_feed(client: APIClient) -> list[dict[str, Any]]:
+    found: list[dict[str, Any]] = call(client, "get", "/api/v1/feed/")["results"]
+    return found
+
+
+@pytest.fixture
+def other() -> APIClient:
+    return client_for("b@example.com", "b")
+
+
+def test_a_public_page_is_in_the_feed(me: APIClient, other: APIClient) -> None:
+    keep(me, book(pages=("p1",), name="Very secret"))
+    kept = show(me, public=True, words="Sunday\nat the sea", tags=["Beach", "#washi"])
+    assert kept["data"]["public"] is True
+    assert in_feed(other) == []  # its picture isn't here yet
+    bring_page(me)
+    (page,) = in_feed(other)
+    assert (page["id"], page["kind"], page["name"]) == (SHOWN_AS, "page", "Sunday")
+    assert page["description"] == "Sunday\nat the sea"
+    assert page["tags"] == ["beach", "washi"]
+    assert [round(one["aspect_ratio"], 2) for one in page["photos"]] == [0.75]
+    assert "secret" not in str(page)
+    news = call(other, "get", "/api/v1/activity/")["results"]
+    assert [one["type"] for one in news] == ["published"]
+    # All that's done with a creation.
+    call(other, "post", f"/api/v1/feed/{SHOWN_AS}/like/")
+    call(other, "post", f"/api/v1/feed/{SHOWN_AS}/collect/")
+    seen = call(other, "get", f"/api/v1/feed/{SHOWN_AS}/")
+    assert (seen["like_count"], seen["collect_count"]) == (1, 1)
+    call(other, "post", f"/api/v1/feed/{SHOWN_AS}/report/", {"reason": "spam"}, 204)
+    assert in_feed(other) == []
+
+
+def test_it_is_none_of_the_creations(me: APIClient) -> None:
+    show(me, public=True)
+    bring_page(me)
+    items = "/api/v1/collection/items/"
+    assert call(me, "get", items)["results"] == []
+    call(me, "patch", f"{items}{SHOWN_AS}/", {"name": "x"}, 404)
+    call(me, "post", items, {"kind": "page", "name": "x"}, 400)
+
+
+def test_private_again_and_public(me: APIClient, other: APIClient) -> None:
+    revision = show(me, public=True)["revision"]
+    bring_page(me)
+    call(other, "post", f"/api/v1/feed/{SHOWN_AS}/like/")
+    first = in_feed(other)[0]["published_at"]
+    now = {one["key"]: one for one in changed(me)["changes"]}["p1"]
+    assert now["revision"] == revision  # the phone has nothing to fetch
+    revision = show(me, revision, public=False)["revision"]
+    assert in_feed(other) == []
+    call(other, "get", f"/api/v1/feed/{SHOWN_AS}/", status=404)
+    show(me, revision, public=True)
+    (page,) = in_feed(other)
+    assert (page["published_at"], page["like_count"]) == (first, 1)
+
+
+def test_a_private_page_is_nowhere(me: APIClient) -> None:
+    show(me, words="Only for me")
+    bring_page(me)
+    assert not Item.objects.exists()
+
+
+def test_the_page_as_it_is_now(
+    me: APIClient, other: APIClient, django_capture_on_commit_callbacks: Any
+) -> None:
+    revision = show(me, public=True)["revision"]
+    bring_page(me)
+    before = str(Picture.objects.get(key="shown_p1_a").file)
+    revision = show(me, revision, photo="shown_p1_b", public=True)["revision"]
+    assert in_feed(other)[0]["photos"][0]["aspect_ratio"] == 0.75  # until the new one is here
+    with django_capture_on_commit_callbacks(execute=True):
+        bring_page(me, "shown_p1_b", (80, 60))
+    (photo,) = in_feed(other)[0]["photos"]
+    assert round(photo["aspect_ratio"], 2) == 1.33
+    assert not default_storage.exists(before)
+    gone = {one["key"] for one in changed(me)["changes"] if one["removed"]}
+    assert gone == {"shown_p1_a", "shown_p1_a_s"}
+    # As it was at first, after all.
+    show(me, revision, photo="shown_p1_a", public=True)
+    bring_page(me)
+    assert in_feed(other)[0]["photos"][0]["aspect_ratio"] == 0.75
+
+
+def test_a_shown_page_is_torn_out(me: APIClient, other: APIClient) -> None:
+    keep(me, book(pages=("p1", "p2")))
+    write(me, "p1", THINGS)
+    show(me, public=True)
+    bring_page(me)
+    revision = {one["key"]: one["revision"] for one in changed(me)["changes"]}["p1"]
+    page = {one["kind"]: one for one in changed(me)["changes"]}["page"]
+    assert revision
+    keep(me, {"kind": "page", "key": "p1", "base": page["revision"], "removed": True})
+    assert in_feed(other) == []
+    assert not Picture.objects.filter(removed_at=None).exists()
+    assert Post.objects.get().removed_at
+
+
+def test_an_id_of_someone_else(me: APIClient, other: APIClient) -> None:
+    item = creation(other, "Theirs")
+    show(me, public=True, creation=item["id"])
+    bring_page(me)
+    assert [one["name"] for one in in_feed(me)] == ["Theirs"]
+    assert Post.objects.get().creation is None

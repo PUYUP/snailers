@@ -337,6 +337,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
       _blank = leaf.isEmpty ? last : null;
       _read = true;
     });
+    unawaited(_renew());
   }
 
   @override
@@ -355,19 +356,32 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
     if (!mounted) return;
     if (_book == null) return Navigator.pop(context);
     await _look();
+    if (!mounted) return;
+    // The one that was open last: it can be another than the one it began with.
+    final last = _shelf.page;
+    final post = _shelf.posts[last];
+    if (post == null || !post.public || post.isShown) return;
+    if (last != _blank && _book!.pages.contains(last)) await _say(last);
   }
 
   bool _busy = false;
   Future<void> _new() async {
     if (_busy || !_read) return;
-    if (_blank case final blank?) return _go(blank);
     final editor = _editor!..pro = ref.read(canvasProProvider);
-    if (!editor.room(1)) return _pagesFull();
+    if (_blank == null && !editor.room(1)) return _pagesFull();
+    final everyone = await _askSight(context);
+    if (everyone == null || !mounted || _busy) return;
+    if (_blank case final blank?) {
+      await _sight(blank, everyone: everyone);
+      if (mounted) await _go(blank);
+      return;
+    }
     _busy = true;
     final book = _book!;
     // On the paper of the page before it.
     final before = await editor.shelf.read(book.pages.last);
     final page = await editor.shelf.append(book, Leaf(paper: before.paper));
+    if (everyone) await _sight(page, everyone: true);
     _busy = false;
     if (mounted) await _go(page);
   }
@@ -387,7 +401,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
 
   /// What can be done with a page from here.
   Future<void> _options(String page, int number) async {
-    final shown = _editor!.shelf.posts.containsKey(page);
+    final post = _shelf.posts[page] ?? const Post();
     final chosen = await showModalBottomSheet<VoidCallback>(
       context: context,
       showDragHandle: true,
@@ -403,30 +417,39 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (shown) ...[
+              if (post.isShown) ...[
                 option(
-                  Icons.photo_library_outlined,
-                  tr('See it in my creations'),
-                  tr('Who can see it is set there.'),
-                  () => unawaited(_openPost(page)),
+                  Icons.public_rounded,
+                  tr('See it in the feed'),
+                  null,
+                  () => unawaited(context.push(Routes.feedItem(post.creation!))),
                 ),
                 option(
-                  Icons.sync_rounded,
-                  tr('Show it as it is now'),
-                  tr('What you changed on the page since is only seen after this.'),
-                  () => unawaited(_renew(page)),
+                  Icons.edit_outlined,
+                  tr('Description and hashtags'),
+                  null,
+                  () => unawaited(_say(page)),
                 ),
               ] else
                 option(
                   Icons.public_rounded,
-                  tr('Add to my creations'),
-                  tr('Private, or in the feed for everyone: you choose.'),
-                  () => unawaited(_show(page, number)),
+                  post.public ? tr('Show it in the feed') : tr('Make it public'),
+                  tr('Everyone can see this page. The rest of the book stays yours.'),
+                  () => unawaited(_makePublic(page)),
+                ),
+              if (post.public)
+                option(
+                  Icons.lock_outline_rounded,
+                  tr('Make it private'),
+                  post.isShown
+                      ? tr('It leaves the feed. Its likes stay for when it’s back.')
+                      : null,
+                  () => unawaited(_sight(page, everyone: false)),
                 ),
               option(
                 Icons.delete_outline_rounded,
                 tr('Tear out'),
-                shown ? tr('What you showed of it stays in your creations.') : null,
+                post.isShown ? tr('It leaves the feed as well.') : null,
                 () => unawaited(_tear(page, number)),
               ),
               const SizedBox(height: 8),
@@ -438,101 +461,79 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
     if (mounted) chosen?.call();
   }
 
-  /// The page as a photo, large enough to read.
-  Future<({XFile file, Uint8List bytes})?> _photographed(String page) async {
-    final (picture, :whole) = await _editor!.shelf.thumbs.draw(page, _book!.size, 1600);
-    final png = await picture.toByteData(format: ui.ImageByteFormat.png);
-    picture.dispose();
-    if (!mounted || png == null) return null;
-    if (!whole) {
-      _say(tr('Something on the page is still on its way. Try again in a moment.'));
-      return null;
-    }
-    final bytes = png.buffer.asUint8List();
-    final file = File('${Directory.systemTemp.path}/journal_page.png');
-    await file.writeAsBytes(bytes, flush: true);
-    return mounted ? (file: XFile(file.path), bytes: bytes) : null;
+  Shelf get _shelf => _editor!.shelf;
+
+  Future<void> _sight(String page, {required bool everyone}) async {
+    await _shelf.letSee(page, everyone: everyone);
+    if (mounted) setState(() {});
   }
 
-  void _say(String text) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
-
-  Future<void> _openPost(String page) async {
-    final post = _editor!.shelf.posts[page];
-    if (post != null) await context.push(Routes.item(post.creation));
+  /// One that was in the feed before is back there as it was; else it's asked what to say.
+  Future<void> _makePublic(String page) async {
+    if (_shelf.posts[page]?.creation == null) return _say(page);
+    await _sight(page, everyone: true);
+    await _renew();
   }
 
-  /// The same form as for a journal on paper: its name, what it was made with, hashtags, and
-  /// who can see it.
-  Future<void> _show(String page, int number) async {
-    if (_busy) return;
-    _busy = true;
-    final book = _book!;
-    final ({XFile file, Uint8List bytes})? photo;
-    try {
-      photo = await _photographed(page);
-    } finally {
-      _busy = false;
-    }
-    if (photo == null || !mounted) return;
-    final navigator = Navigator.of(context);
-    final id = await navigator.push<String>(
-      MaterialPageRoute(
-        builder: (context) => AddItemPage(
-          kind: KindEnum.creation,
-          module: ModuleEnum.journaling,
-          name: '${book.name}, ${small(tr('Page {number}', {'number': number}))}',
-          photo: photo,
-          onAdded: (id) async => navigator.pop(id),
+  /// A few words and hashtags, and it's in the feed.
+  Future<void> _say(String page) async {
+    final book = _book;
+    if (book == null) return;
+    final before = _shelf.posts[page] ?? const Post();
+    final used = {for (final post in _shelf.posts.values) ...post.tags};
+    final said = await showModalBottomSheet<_Said>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) => _PostSheet(
+        post: before,
+        known: [...used, ..._shelf.knownTags.where((tag) => !used.contains(tag))],
+        face: Material(
+          elevation: 3,
+          clipBehavior: Clip.antiAlias,
+          borderRadius: BorderRadius.circular(4),
+          child: AspectRatio(
+            aspectRatio: book.size.width / book.size.height,
+            child: _PageThumb(_shelf, page, book.size),
+          ),
         ),
       ),
     );
-    if (id == null || !mounted) return;
-    final shelf = _editor!.shelf;
-    await shelf.show(page, creation: id);
+    if (said == null || !mounted) return;
+    if (!said.now) {
+      await _shelf.post(page, before.but(public: true, words: said.words, tags: said.tags));
+      if (mounted) setState(() {});
+      return;
+    }
+    await _shelf.showPage(page, words: said.words, tags: said.tags);
     if (!mounted) return;
     setState(() {});
-    await _openPost(page);
-    if (!mounted) return;
-    // Which of its photos is the page, to renew that one later.
-    try {
-      final item = await ref.read(itemProvider(id).future);
-      if (item.photos.firstOrNull case final first?) {
-        await shelf.show(page, creation: id, photo: first.id);
-      }
-    } on Object {
-      // Then a new one is put with the others.
+    if (before.creation == null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(tr('It’s on its way to the feed.'))));
     }
+    await _renew();
   }
 
-  Future<void> _renew(String page) async {
-    if (_busy) return;
-    _busy = true;
+  bool _renewing = false, _again = false;
+
+  /// What others see of this book is the way it is now.
+  Future<void> _renew() async {
+    _again = true;
+    if (_renewing) return;
+    _renewing = true;
     try {
-      final post = _editor!.shelf.posts[page]!;
-      final photo = await _photographed(page);
-      if (photo == null || !mounted) return;
-      final actions = ref.read(collectionActionsProvider);
-      final done = await runAction(context, () async {
-        final fresh = await actions.addPhoto(post.creation, photo.file);
-        await _editor!.shelf.show(page, creation: post.creation, photo: fresh.id);
-        await actions.updatePhoto(
-          post.creation,
-          fresh.id,
-          const PatchedPhotoUpdateRequest(position: 0),
-        );
-        if (post.photo case final old?) {
-          try {
-            await actions.removePhoto(post.creation, old);
-          } on DioException catch (error) {
-            // Taken off there already.
-            if (error.response?.statusCode != 404) rethrow;
-          }
+      while (_again && mounted) {
+        _again = false;
+        final book = _book;
+        for (final page in [...?book?.pages]) {
+          if (!mounted) return;
+          await _shelf.renewShown(page, book!.size);
         }
-      });
-      if (done && mounted) _say(tr('It’s shown as it is now.'));
+      }
     } finally {
-      _busy = false;
+      _renewing = false;
     }
   }
 
@@ -570,7 +571,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
                   child: Text(
                     pages.isEmpty
                         ? tr('Your first page is waiting.')
-                        : tr('Tap the dots to show a page to others, or to tear it out.'),
+                        : tr('Tap the dots to choose who sees a page, or to tear it out.'),
                     style: Theme.of(context).textTheme.bodyLarge,
                   ),
                 ),
@@ -593,7 +594,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
                           label: '$index',
                           spoken: tr('Page {number}', {'number': index}),
                           onTap: () => _go(pages[index - 1]),
-                          shown: editor.shelf.posts.containsKey(pages[index - 1]),
+                          mark: _SightMark(editor.shelf.posts[pages[index - 1]]),
                           onLongPress: () => _options(pages[index - 1], index),
                           child: _PageThumb(editor.shelf, pages[index - 1], size),
                         ),
@@ -614,7 +615,7 @@ class _PageTile extends StatelessWidget {
     required this.child,
     this.spoken,
     this.onLongPress,
-    this.shown = false,
+    this.mark,
   });
 
   final String label;
@@ -624,8 +625,8 @@ class _PageTile extends StatelessWidget {
   /// Also behind the dots.
   final VoidCallback? onLongPress;
 
-  /// It's one of the creations, too.
-  final bool shown;
+  /// Who can see it.
+  final Widget? mark;
   final Widget child;
 
   @override
@@ -665,8 +666,10 @@ class _PageTile extends StatelessWidget {
             ),
             SizedBox(
               height: 40,
-              child: Stack(
-                alignment: Alignment.center,
+              child: Row(
+                mainAxisAlignment: mark == null
+                    ? MainAxisAlignment.center
+                    : MainAxisAlignment.start,
                 children: [
                   ExcludeSemantics(
                     child: Text(
@@ -676,29 +679,20 @@ class _PageTile extends StatelessWidget {
                       style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                     ),
                   ),
-                  if (shown)
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Icon(
-                        Icons.photo_library_outlined,
-                        size: 18,
-                        color: Theme.of(context).colorScheme.primary,
-                        semanticLabel: tr('In your creations'),
-                      ),
+                  if (mark case final mark?) ...[
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Align(alignment: Alignment.centerLeft, child: mark),
                     ),
+                  ],
                   if (onLongPress case final more?)
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: IconButton(
-                        tooltip: tr('What to do with this page'),
-                        onPressed: more,
-                        icon: const Icon(Icons.more_horiz_rounded, size: 22),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints.tightFor(width: 44, height: 40),
-                        style: IconButton.styleFrom(
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                      ),
+                    IconButton(
+                      tooltip: tr('What to do with this page'),
+                      onPressed: more,
+                      icon: const Icon(Icons.more_horiz_rounded, size: 22),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints.tightFor(width: 44, height: 40),
+                      style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                     ),
                 ],
               ),

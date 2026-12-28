@@ -16,6 +16,7 @@ from rest_framework.exceptions import ValidationError
 
 from apps.core import uploads
 from apps.core.media import signed_url
+from apps.journal import showing
 from apps.journal.models import Picture
 from apps.journal.services import MAX_KEPT, writing
 from apps.users.models import User
@@ -32,7 +33,8 @@ def start(
 ) -> list[dict[str, Any]]:
     """Where to put each; null for one that's here already."""
     names = [one["name"] for one in wanted]
-    here = set(Picture.objects.filter(owner=owner, key__in=names).values_list("key", flat=True))
+    mine = Picture.objects.filter(owner=owner, removed_at=None)
+    here = set(mine.filter(key__in=names).values_list("key", flat=True))
     answer = []
     for one in wanted:
         name, size, kind = one["name"], one["size"], one["content_type"]
@@ -62,7 +64,9 @@ def _claim(owner: User, token: str) -> None:
     if data["o"] != str(owner.pk):
         raise refused
     mine = Picture.objects.filter(owner=owner)
-    if mine.filter(key=data["n"]).exists():  # the answer didn't arrive the last time
+    if mine.filter(
+        key=data["n"], removed_at=None
+    ).exists():  # the answer didn't arrive the last time
         return
     start_of_it, size = uploads.head(data["f"])
     shape = (png_shape if data["t"] == PNG else uploads.jpeg_shape)(start_of_it)
@@ -74,16 +78,20 @@ def _claim(owner: User, token: str) -> None:
     file = uploads.move(data["f"], f"journal/{uuid.uuid7().hex}.{ending}")
     try:
         with writing(owner) as turn:
-            Picture.objects.create(
+            Picture.objects.update_or_create(  # it can have been here before
                 owner=owner,
                 key=data["n"],
-                revision=turn.next(),
-                file=file,
-                content_type=data["t"],
-                size=size,
-                width=shape[0],
-                height=shape[1],
+                defaults={
+                    "revision": turn.next(),
+                    "removed_at": None,
+                    "file": file,
+                    "content_type": data["t"],
+                    "size": size,
+                    "width": shape[0],
+                    "height": shape[1],
+                },
             )
+            showing.arrived(owner, data["n"], turn.next)
     except BaseException:
         default_storage.delete(file)
         raise
@@ -95,7 +103,7 @@ def addresses(
     """Where to get them; those that aren't here are left out."""
     return [
         {"name": one.key, "url": signed_url(one.file, request), "size": one.size}
-        for one in Picture.objects.filter(owner=owner, key__in=names)
+        for one in Picture.objects.filter(owner=owner, key__in=names, removed_at=None)
     ]
 
 

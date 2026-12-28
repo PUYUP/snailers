@@ -40,6 +40,10 @@ class Item(PublicModel):
         CONSUMABLE = "consumable"  # used up: stickers, washi tape, paper
         DURABLE = "durable"  # used many times: pens, glue, scissors
         CREATION = "creation"  # made from other items: a journal page
+        PAGE = "page"  # of a digital journal, shown to others: kept by `apps.journal` alone
+
+    # What people make and show, in the feed; the rest is what it's made with.
+    MADE = (Kind.CREATION, Kind.PAGE)
 
     class Status(models.TextChoices):
         ACTIVE = "active"

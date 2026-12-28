@@ -581,9 +581,15 @@ class JournalKeeper {
     for (final page in _pages.values) ...page.pictures,
   }.where(_name.hasMatch).toSet();
 
+  /// Pages as others see them. They only go there: this phone draws its own.
+  Iterable<String> get _shown => [
+    for (final post in shelf.posts.values)
+      if (post.isShown) ...post.pictures,
+  ];
+
   Future<void> _bringPictures() async {
     final waiting = [
-      for (final id in _needed)
+      for (final id in {..._needed, ..._shown})
         if (!_pictures.contains(id) && !_refused.containsKey('picture $id'))
           if (shelf.stickerFile(id).existsSync()) id,
     ];
@@ -643,6 +649,7 @@ class JournalKeeper {
   /// with what it was taken.
   Future<(Uint8List, String)> _clean(String id) async {
     final bytes = await shelf.stickerFile(id).readAsBytes();
+    if (id.startsWith(Post.mark)) return (bytes, 'image/jpeg'); // drawn by ourselves
     if (!isPng(bytes)) return (await cleanPicture(bytes), 'image/jpeg');
     if (isPlainPng(bytes)) return (bytes, 'image/png');
     return (await cleanPicture(bytes, seeThrough: true), 'image/png');

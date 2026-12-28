@@ -21,6 +21,7 @@ class Item {
     /// * `consumable` - Consumable
     /// * `durable` - Durable
     /// * `creation` - Creation
+    /// * `page` - Page
     required this.kind,
     required this.name,
     required this.description,
@@ -147,6 +148,7 @@ class Item {
   /// * `consumable` - Consumable
   /// * `durable` - Durable
   /// * `creation` - Creation
+  /// * `page` - Page
   final KindEnum kind;
 
   final String name;

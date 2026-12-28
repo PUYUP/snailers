@@ -3,7 +3,8 @@
 enum KindEnumValue {
   consumable("consumable"),
   durable("durable"),
-  creation("creation");
+  creation("creation"),
+  page("page");
 
   const KindEnumValue(this.value);
   final String value;
@@ -14,6 +15,7 @@ sealed class KindEnum {
   static const consumable = KindEnumKnown(KindEnumValue.consumable);
   static const durable = KindEnumKnown(KindEnumValue.durable);
   static const creation = KindEnumKnown(KindEnumValue.creation);
+  static const page = KindEnumKnown(KindEnumValue.page);
   factory KindEnum.fromJson(Object? json) {
     if (!(json is String)) {
       throw ArgumentError.value(json, "KindEnum");

@@ -9,7 +9,7 @@ from django.db import models, transaction
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
-from apps.collection.models import Item
+from apps.journal import showing
 from apps.journal.codec import (
     GIVEN,
     KINDS,
@@ -21,7 +21,7 @@ from apps.journal.codec import (
     refuse,
     thing_data,
 )
-from apps.journal.models import Book, Kept, Lettering, Page, Picture, Shelf, Stroke, Thing
+from apps.journal.models import Book, Kept, Lettering, Page, Picture, Post, Shelf, Stroke, Thing
 from apps.users.models import User
 
 FRONT = "front_"  # and the key of its book: the page with what's on the cover
@@ -91,19 +91,19 @@ def _keep_one(turn: Turn, change: Json) -> Json:
     try:
         columns = shape.take(data, aside=("pages",) if kind == "book" else ())
         for column in shape.columns:  # what isn't there any more
-            nullable = column.endswith("_id") or cast(Any, model._meta.get_field(column)).null
-            setattr(row, column, None if nullable else "")
+            field = cast(Any, model._meta.get_field(column))
+            setattr(row, column, None if field.null else field.get_default())
         for column, value in columns.items():
             setattr(row, column, value)
     except Wrong as error:
         raise refuse(f"{kind} {key}", error) from error
-    if kind == "post" and not Item.objects.filter(owner=turn.owner, pk=row.creation_id).exists():
-        raise refuse(f"post {key}", Wrong("creation: one of your own"))
     row.removed_at = None
     row.revision = turn.next()
     row.save()
     if kind == "book":
         _bind(turn, row, pages)
+    if kind == "post":
+        showing.show(row, turn.next)
     return _told(kind, row, saved=True)
 
 
@@ -113,6 +113,8 @@ def _throw_away(turn: Turn, row: Any) -> None:
     if isinstance(row, Book):
         for page in row.pages.filter(removed_at=None):
             _clear(turn, page)
+    if isinstance(row, Post):
+        showing.take_back(row, turn.next)
 
 
 def _bind(turn: Turn, book: Book, keys: Any) -> None:
@@ -157,6 +159,8 @@ def _clear(turn: Turn, page: Page) -> None:
     page.things.all().delete()
     page.removed_at, page.revision = timezone.now(), turn.next()
     page.save(update_fields=["removed_at", "revision", "updated_at"])
+    for post in Post.objects.filter(owner=turn.owner, key=page.key, removed_at=None):
+        _throw_away(turn, post)
 
 
 def _told(kind: str, row: Any, *, saved: bool) -> Json:

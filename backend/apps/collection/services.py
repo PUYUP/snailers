@@ -92,6 +92,8 @@ def create_item(
 ) -> Item:
     """`materials` (creations only): [{material, part?, quantity?, note?, id?}], used in
     the same transaction: if one can't be used (e.g. not enough left), nothing is saved."""
+    if kind == Item.Kind.PAGE:
+        raise ValidationError({"kind": ["A page is made in the digital journal."]})
     parts, materials = list(parts), list(materials)
     info = modules.get(module)
     if info is None or not info.is_available:
@@ -120,7 +122,7 @@ def create_item(
     if id is not None:
         item.id = id
     item.save()
-    _set_tags(item, tags)
+    set_tags(item, tags)
 
     if parts:
         ItemPart.objects.bulk_create(
@@ -210,7 +212,7 @@ def update_item(
 
     if "tags" in changes:
         old = sorted(t.name for t in item.tags.all())
-        _set_tags(item, changes["tags"])
+        set_tags(item, changes["tags"])
         new = sorted(t.name for t in item.tags.all())
         if old != new:
             diff["tags"] = {"old": old, "new": new}
@@ -232,7 +234,7 @@ def _shown(items: Iterable[Item], actor: User) -> None:
     new = [
         item
         for item in items
-        if item.kind != Item.Kind.CREATION
+        if item.kind not in Item.MADE
         and item.visibility == Item.Visibility.PUBLIC
         and item.status != Item.Status.WANTED
         and item.archived_at is None
@@ -260,7 +262,7 @@ def arrange_drawer(
     wanted = public | private | set(favorites or ())
     mine = {
         item.pk: item
-        for item in Item.objects.filter(owner=owner, pk__in=wanted).exclude(kind=Item.Kind.CREATION)
+        for item in Item.objects.filter(owner=owner, pk__in=wanted).exclude(kind__in=Item.MADE)
     }
     if len(mine) != len(wanted):
         raise ValidationError(_("One of these isn't a material or tool of yours."))
@@ -316,7 +318,7 @@ def normalize_tag(name: str) -> str:
     return name.strip().lstrip("#").strip().lower()
 
 
-def _set_tags(item: Item, names: Iterable[str]) -> None:
+def set_tags(item: Item, names: Iterable[str]) -> None:
     item.tags.set(sorted({n for n in map(normalize_tag, names) if n}))
 
 

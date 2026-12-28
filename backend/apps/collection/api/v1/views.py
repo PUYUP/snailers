@@ -186,6 +186,8 @@ class ItemViewSet(
             "tags", "parts", "photos"
         )
         queryset = queryset.select_related("live_session")
+        if self.action != "retrieve":  # those of the digital journal have their own place
+            queryset = queryset.exclude(kind=Item.Kind.PAGE)
         if self.action == "retrieve":
             queryset = queryset.prefetch_related("lots")
         if self.action in ("list", "retrieve"):

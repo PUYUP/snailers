@@ -254,13 +254,19 @@ class Tagging(Kept):
 
 
 class Post(Kept):
-    """A page that was shown: the creation it became, with its picture, which is private or
-    in the feed as its owner sets there. The key is that of the page."""
+    """Who can see a page (its key is that of the page), and what's said about it. A page
+    without one is private. Once it's public and its picture is here, it's in the feed as an
+    `Item` of its own kind (`apps.journal.showing`)."""
 
+    public = models.BooleanField(default=False)
+    words = models.TextField(blank=True)
+    tags = ArrayField(models.CharField(max_length=50), default=list, blank=True)
+    # The page as it was last shown: the key of a `Picture`; a small one is `<key>_s`.
+    photo = models.CharField(max_length=KEY_LENGTH, blank=True)
+    shown_as = models.UUIDField(null=True, blank=True)  # the id the app chose for the item
     creation = models.ForeignKey(
         "collection.Item", on_delete=models.SET_NULL, null=True, related_name="journal_pages"
     )
-    photo = models.CharField(max_length=KEY_LENGTH, blank=True)  # of the creation
 
 
 class RollUse(Kept):

@@ -14,6 +14,7 @@ extension KindLabels on KindEnum {
     KindEnumKnown(value: KindEnumValue.consumable) => tr('Material'),
     KindEnumKnown(value: KindEnumValue.durable) => tr('Tool'),
     KindEnumKnown(value: KindEnumValue.creation) => tr('Creation'),
+    KindEnumKnown(value: KindEnumValue.page) => tr('Digital journal'),
     KindEnumUnknown(:final rawValue) => rawValue,
   };
 
@@ -21,6 +22,7 @@ extension KindLabels on KindEnum {
     KindEnumKnown(value: KindEnumValue.consumable) => tr('Materials'),
     KindEnumKnown(value: KindEnumValue.durable) => tr('Tools'),
     KindEnumKnown(value: KindEnumValue.creation) => tr('Creations'),
+    KindEnumKnown(value: KindEnumValue.page) => tr('Digital journal'),
     KindEnumUnknown(:final rawValue) => rawValue,
   };
 
@@ -34,13 +36,14 @@ extension KindLabels on KindEnum {
     KindEnumKnown(value: KindEnumValue.creation) => tr(
       'Made from your materials: a journal page, a card.',
     ),
-    KindEnumUnknown() => '',
+    KindEnumKnown(value: KindEnumValue.page) || KindEnumUnknown() => '',
   };
 
   IconData get icon => switch (this) {
     KindEnumKnown(value: KindEnumValue.consumable) => Icons.style_outlined,
     KindEnumKnown(value: KindEnumValue.durable) => Icons.edit_outlined,
     KindEnumKnown(value: KindEnumValue.creation) => Icons.auto_stories_outlined,
+    KindEnumKnown(value: KindEnumValue.page) => Icons.draw_outlined,
     KindEnumUnknown() => Icons.category_outlined,
   };
 
@@ -58,6 +61,7 @@ extension KindLabels on KindEnum {
     KindEnumKnown(value: KindEnumValue.consumable) => 'material',
     KindEnumKnown(value: KindEnumValue.durable) => 'tool',
     KindEnumKnown(value: KindEnumValue.creation) => 'creation',
+    KindEnumKnown(value: KindEnumValue.page) => 'page',
     KindEnumUnknown(:final rawValue) => rawValue,
   };
 

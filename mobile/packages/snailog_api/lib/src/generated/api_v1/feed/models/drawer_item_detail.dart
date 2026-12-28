@@ -15,6 +15,7 @@ class DrawerItemDetail {
     /// * `consumable` - Consumable
     /// * `durable` - Durable
     /// * `creation` - Creation
+    /// * `page` - Page
     required this.kind,
 
     /// Blur until the viewer chooses to see it.
@@ -84,6 +85,7 @@ class DrawerItemDetail {
   /// * `consumable` - Consumable
   /// * `durable` - Durable
   /// * `creation` - Creation
+  /// * `page` - Page
   final KindEnum kind;
 
   /// Blur until the viewer chooses to see it.

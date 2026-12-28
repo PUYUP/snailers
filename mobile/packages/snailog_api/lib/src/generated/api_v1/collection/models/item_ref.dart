@@ -10,6 +10,7 @@ class ItemRef {
     /// * `consumable` - Consumable
     /// * `durable` - Durable
     /// * `creation` - Creation
+    /// * `page` - Page
     required this.kind,
 
     /// What one unit is, e.g. 'sheet'.
@@ -44,6 +45,7 @@ class ItemRef {
   /// * `consumable` - Consumable
   /// * `durable` - Durable
   /// * `creation` - Creation
+  /// * `page` - Page
   final KindEnum kind;
 
   /// What one unit is, e.g. 'sheet'.

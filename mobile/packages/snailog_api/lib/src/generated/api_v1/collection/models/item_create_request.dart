@@ -48,6 +48,7 @@ class ItemCreateRequest {
     /// * `consumable` - Consumable
     /// * `durable` - Durable
     /// * `creation` - Creation
+    /// * `page` - Page
     required this.kind,
     required this.name,
 
@@ -150,6 +151,7 @@ class ItemCreateRequest {
   /// * `consumable` - Consumable
   /// * `durable` - Durable
   /// * `creation` - Creation
+  /// * `page` - Page
   final KindEnum kind;
 
   final String name;

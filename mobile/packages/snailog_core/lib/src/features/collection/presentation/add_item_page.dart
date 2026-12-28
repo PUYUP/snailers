@@ -47,28 +47,13 @@ class _Design {
 /// A new material, tool or creation, a step at a time. The label it will hang under in the
 /// collection takes shape at the top while it's filled in.
 class AddItemPage extends ConsumerStatefulWidget {
-  const AddItemPage({
-    required this.kind,
-    required this.module,
-    this.wishlist = false,
-    this.name = '',
-    this.photo,
-    this.onAdded,
-    super.key,
-  });
+  const AddItemPage({required this.kind, required this.module, this.wishlist = false, super.key});
 
   final KindEnum kind;
   final ModuleEnum module;
 
   /// Not owned yet: no purchase to record.
   final bool wishlist;
-
-  /// To begin with: a page of a digital journal has both already.
-  final String name;
-  final ({XFile file, Uint8List bytes})? photo;
-
-  /// Called with its id in place of opening it, if someone waits for it.
-  final Future<void> Function(String id)? onAdded;
 
   @override
   ConsumerState<AddItemPage> createState() => _AddItemPageState();
@@ -77,11 +62,11 @@ class AddItemPage extends ConsumerStatefulWidget {
 class _AddItemPageState extends ConsumerState<AddItemPage> {
   final _formKey = GlobalKey<FormState>();
   final _scroll = ScrollController();
-  late final _name = TextEditingController(text: widget.name);
+  final _name = TextEditingController();
   final _notes = TextEditingController();
   final _purchase = PurchaseDraft();
   final _designs = <_Design>[];
-  late final _photos = <_NewPhoto>[?widget.photo];
+  final _photos = <_NewPhoto>[];
   final _usages = <UsageDraft>[];
   List<String> _tags = const [];
   VisibilityEnum _visibility = VisibilityEnum.private;
@@ -245,7 +230,6 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
     setState(() => _busy = false);
     if (createdId case final id? when ok) {
       celebrate(context);
-      if (widget.onAdded case final onAdded?) return onAdded(id);
       // A creation without photos opens where they can still be added.
       context.pushReplacement(
         _creation && _photos.isEmpty ? Routes.manageItem(id) : Routes.item(id),

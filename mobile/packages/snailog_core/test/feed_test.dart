@@ -10,6 +10,7 @@ import 'package:snailog_core/src/features/feed/presentation/activity_list.dart';
 import 'package:snailog_core/src/features/feed/presentation/feed_card.dart';
 import 'package:snailog_core/src/features/live/presentation/creation_page.dart';
 import 'package:snailog_core/src/features/feed/presentation/feed_tab.dart';
+import 'package:snailog_core/src/features/feed/presentation/page_detail.dart';
 import 'package:snailog_core/src/features/profile/presentation/home_page.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
 import 'package:snailog_core/src/ui/stickers.dart';
@@ -110,6 +111,59 @@ void main() {
     final photos = tester.getSize(find.byKey(const Key('feed-photos')));
     final width = tester.getSize(find.byType(FeedCard)).width - 72; // margin + padding
     expect(photos.width, closeTo((width - 14) * 0.7, 1));
+  });
+
+  testWidgets('a badge says what it is', (tester) async {
+    for (final (kind, session, says) in [
+      ('creation', null, 'Creation'),
+      ('creation', 's1', 'Live'),
+      ('page', null, 'Digital journal'),
+    ]) {
+      final item = FeedItem.fromJson(feedItemJson(kind: kind, liveSessionId: session));
+      await pump(tester, fakeFeed(), FeedCard(key: UniqueKey(), item: item));
+      expect(
+        find.descendant(of: find.byType(FeedBadge), matching: find.text(says)),
+        findsOneWidget,
+      );
+    }
+  });
+
+  testWidgets('a page of a digital journal is only that page, with all reactions', (tester) async {
+    final json = feedItemJson(
+      kind: 'page',
+      name: 'Cats everywhere',
+      photos: [
+        {
+          'id': 'p',
+          'image': 'https://x.test/1.jpg',
+          'thumbnail': 'https://x.test/1s.jpg',
+          'aspect_ratio': 0.7,
+          'caption': '',
+        },
+      ],
+    );
+    final item = FeedItem.fromJson(json);
+    await pump(tester, fakeFeed(), FeedCard(item: item));
+    expect(find.text('No materials listed'), findsNothing);
+    expect(find.text('Cats everywhere'), findsOneWidget, reason: 'not as a name as well');
+    final width = tester.getSize(find.byType(FeedCard)).width - 72;
+    final photo = tester.getSize(find.byKey(const Key('feed-photos')));
+    expect(photo.width, closeTo(width, 1));
+    expect(photo.width / photo.height, closeTo(0.7, 0.01));
+
+    final api = fakeFeed();
+    when(() => api.feedRetrieve(id: item.id)).thenAnswer((_) async => FeedItem.fromJson(json));
+    await tester.pumpWidget(const SizedBox());
+    await pump(tester, api, CreationPage(creationId: item.id));
+    expect(find.byType(PageDetail), findsOneWidget);
+    expect(find.text('Digital journal'), findsOneWidget);
+    expect(find.text('Cats everywhere'), findsOneWidget);
+    expect(find.text('#kucing'), findsOneWidget);
+    expect(find.byType(ReactionBar), findsOneWidget);
+    expect(find.textContaining('aterials'), findsNothing);
+    await tester.tap(find.byTooltip('Enlarge'));
+    await tester.pumpAndSettle();
+    expect(find.byType(InteractiveViewer), findsOneWidget);
   });
 
   testWidgets('a creation not made live shows its photos, then what went into it', (tester) async {

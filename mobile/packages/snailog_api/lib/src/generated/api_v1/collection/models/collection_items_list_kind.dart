@@ -3,7 +3,8 @@
 enum CollectionItemsListKindValue {
   consumable("consumable"),
   creation("creation"),
-  durable("durable");
+  durable("durable"),
+  page("page");
 
   const CollectionItemsListKindValue(this.value);
   final String value;
@@ -14,6 +15,7 @@ sealed class CollectionItemsListKind {
   static const consumable = CollectionItemsListKindKnown(CollectionItemsListKindValue.consumable);
   static const creation = CollectionItemsListKindKnown(CollectionItemsListKindValue.creation);
   static const durable = CollectionItemsListKindKnown(CollectionItemsListKindValue.durable);
+  static const page = CollectionItemsListKindKnown(CollectionItemsListKindValue.page);
   factory CollectionItemsListKind.fromJson(Object? json) {
     if (!(json is String)) {
       throw ArgumentError.value(json, "CollectionItemsListKind");

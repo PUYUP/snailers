@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:snailog_api/api_v1.dart';
 
+import '../../../core/uuid.dart';
 import '../../../core/network/photo_upload.dart';
 import 'live_providers.dart';
 import 'outbox_store.dart';
@@ -42,7 +43,7 @@ class LiveOutbox extends Notifier<Outbox> {
   Future<void> add(String sessionId, {String? note, XFile? photo}) async {
     final at = DateTime.now();
     final moment = PendingMoment(
-      id: _uuid(),
+      id: newUuid(),
       sessionId: sessionId,
       at: at,
       note: note,
@@ -157,21 +158,6 @@ class LiveOutbox extends Notifier<Outbox> {
     if (error is! DioException) return false;
     final status = error.response?.statusCode;
     return status == null || status >= 500 || const {401, 408, 429}.contains(status);
-  }
-
-  static String _uuid() {
-    final random = math.Random.secure();
-    final bytes = List.generate(16, (_) => random.nextInt(256));
-    bytes[6] = bytes[6] & 0x0f | 0x40;
-    bytes[8] = bytes[8] & 0x3f | 0x80;
-    final hex = [for (final byte in bytes) byte.toRadixString(16).padLeft(2, '0')].join();
-    return [
-      hex.substring(0, 8),
-      hex.substring(8, 12),
-      hex.substring(12, 16),
-      hex.substring(16, 20),
-      hex.substring(20),
-    ].join('-');
   }
 }
 

@@ -9,6 +9,7 @@ class PublicMaterial {
     /// * `consumable` - Consumable
     /// * `durable` - Durable
     /// * `creation` - Creation
+    /// * `page` - Page
     required this.kind,
     required this.partName,
     required this.quantity,
@@ -46,6 +47,7 @@ class PublicMaterial {
   /// * `consumable` - Consumable
   /// * `durable` - Durable
   /// * `creation` - Creation
+  /// * `page` - Page
   final KindEnum kind;
 
   final String? partName;
