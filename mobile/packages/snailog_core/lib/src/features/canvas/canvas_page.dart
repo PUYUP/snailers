@@ -2604,23 +2604,51 @@ class _PaperSheetState extends State<_PaperSheet> {
     ),
   );
 
+  Widget _ready(Skeleton skeleton, {VoidCallback? before}) => _Small(
+    label: skeleton.label,
+    onTap: () {
+      before?.call();
+      Navigator.pop(context);
+      unawaited(widget.editor.layOut(skeleton, count: _count));
+    },
+    child: LeafThumb(
+      leaf: _leaf(
+        '${skeleton.name} ${widget.editor.paper.isDark}',
+        () => skeleton.build(widget.editor.book.page, widget.editor.lines),
+      ),
+      size: widget.editor.book,
+      pictures: widget.editor.small,
+    ),
+  );
+
   Future<void> _allLayouts() => _all(
     (over) => ListenableBuilder(
       listenable: widget.editor,
-      builder: (_, _) => _AllSheet(
-        title: tr('Laid out ahead'),
-        width: 130,
-        height: 160,
-        groups: [
+      builder: (_, _) {
+        final groups = [
           (
-            '',
+            tr('Your own'),
             [
               for (final layout in widget.editor.shelf.layouts)
                 _layout(layout, before: () => Navigator.pop(over)),
             ],
           ),
-        ],
-      ),
+          (
+            tr('From snailog'),
+            [
+              for (final skeleton in Skeleton.values)
+                _ready(skeleton, before: () => Navigator.pop(over)),
+            ],
+          ),
+        ];
+        return _AllSheet(
+          title: tr('Laid out ahead'),
+          width: 130,
+          height: 160,
+          kinds: groups,
+          groups: groups,
+        );
+      },
     ),
   );
 
@@ -2789,22 +2817,8 @@ class _PaperSheetState extends State<_PaperSheet> {
                 ),
                 for (final layout in editor.shelf.layouts.take(_inRow)) _layout(layout),
                 if (editor.shelf.layouts.length > _inRow) _More(onTap: _allLayouts),
-                for (final skeleton in Skeleton.values)
-                  _Small(
-                    label: skeleton.label,
-                    onTap: () {
-                      Navigator.pop(context);
-                      unawaited(editor.layOut(skeleton, count: _count));
-                    },
-                    child: LeafThumb(
-                      leaf: _leaf(
-                        '${skeleton.name} ${editor.paper.isDark}',
-                        () => skeleton.build(editor.book.page, editor.lines),
-                      ),
-                      size: editor.book,
-                      pictures: editor.small,
-                    ),
-                  ),
+                for (final skeleton in Skeleton.values.take(_inRow)) _ready(skeleton),
+                _More(onTap: _allLayouts),
               ],
             ),
           ),

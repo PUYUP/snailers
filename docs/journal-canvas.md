@@ -297,6 +297,14 @@ berikutnya.
 - Filter per jenis dengan jumlahnya, dan 30 per halaman (`MadePagination`). "Pilih yang dipamerkan"
   punya filter yang sama, ditambah "Di profilku".
 
+## Template siap pakai
+
+- 15 tata letak bawaan ditambah halaman kosong (`skeletons.dart`), gratis untuk semua: minggu, hari, kebiasaan, bulan,
+  resep, menu seminggu, belanja, perjalanan, film, buku, suasana hati, syukur, impian, ulang tahun, dan
+  pengeluaran. Digambar dari ukuran bukunya dan bahasa aplikasi, terkunci, dan mengikuti warna kertas.
+- `test/skeletons_test.dart` memeriksa semuanya di setiap ukuran buku dan 13 bahasa. Lihat gambarnya
+  dengan `--dart-define=SHOTS=...` sebelum menambah yang baru.
+
 ## Video cara halaman dibuat
 
 - Dari layar "Tonton" sebuah halaman, tombol "Video": tegak 9:16 (720×1280, 30 gambar per detik), 15 atau

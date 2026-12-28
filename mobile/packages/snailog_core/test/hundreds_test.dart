@@ -109,6 +109,8 @@ void main() {
     await settle();
     await save('h3');
     expect(find.text('Mine 11'), findsOneWidget);
+    await tester.ensureVisible(find.text('Mine 11'));
+    await settle();
     await tester.tap(find.text('Mine 11'));
     await settle();
     expect(find.text('Mine 0', skipOffstage: false), findsNothing);
