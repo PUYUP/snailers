@@ -59,9 +59,8 @@ class CanvasEditor extends ChangeNotifier {
   final Book? cover;
   String get _open => cover?.front ?? shelf.page;
 
-  /// Called when something is used up: a roll, or the pages.
+  /// Called when a roll is used up.
   void Function(String roll)? onRollEmpty;
-  VoidCallback? onPagesFull;
 
   /// A tap where words are to be typed.
   void Function(Words words, {required bool fresh})? onWrite;
@@ -201,18 +200,12 @@ class CanvasEditor extends ChangeNotifier {
     await load();
   }
 
-  bool room(int pages) => pro || shelf.pageCount + pages <= CanvasLimits.freePages;
-
   /// To the next page or the one before; past the last one there's a new one.
   Future<void> turn(int by) async {
     final pages = shelf.current.pages;
     final to = pageIndex + by;
     if (to < 0) return;
     if (to < pages.length) return open(shelf.book, pages[to]);
-    if (!room(1)) {
-      onPagesFull?.call();
-      return;
-    }
     await save();
     final [fresh] = await shelf.insert([Leaf(paper: paper)]);
     await open(shelf.book, fresh);
@@ -236,10 +229,6 @@ class CanvasEditor extends ChangeNotifier {
 
   Future<void> _layOut(String label, List<Thing> Function() build, int count) async {
     final fresh = things.isEmpty ? count - 1 : count;
-    if (fresh > 0 && !room(fresh)) {
-      onPagesFull?.call();
-      return;
-    }
     final here = things.isEmpty;
     if (here) {
       _remember();

@@ -91,7 +91,6 @@ const french = <String, String>{
   'After': 'Après',
   'Again': 'Encore',
   'All': 'Tout',
-  'All 20 free pages are used': 'Les 20 pages gratuites sont utilisées',
   'All caught up': 'Tout est lu',
   'All fonts': 'Toutes les polices',
   'All of {days} is private.': 'Tout est privé sur {days}.',
@@ -635,9 +634,11 @@ const french = <String, String>{
   'New journal': 'Nouveau journal',
   'New page': 'Nouvelle page',
   'New paper journal': 'Nouveau journal papier',
+  'Next pages': 'Pages suivantes',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Aucune encre visible ici. Rapproche-toi ou augmente l’encre.',
-  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi, stamps and paper too.': 'Aucun washi ne s’épuise, et autant de pages que tu veux. Tes propres modèles, washi, tampons et papiers aussi.',
+  'No washi ever runs out. Your own layouts, washi, stamps and paper too.':
+      'Aucun washi ne s’épuise. Vos propres modèles, washi, tampons et papiers aussi.',
   'None': 'Aucun',
   'None of these yet': 'Rien de ce genre pour l’instant',
   'Normal': 'Normal',
@@ -669,7 +670,6 @@ const french = <String, String>{
   'Paper and layouts': 'Papier et modèles',
   'Paper from a photo': 'Papier d’après une photo',
   'Paper journal': 'Journal papier',
-  'Paper {number}': 'Papier {number}',
   'Pattern': 'Motif',
   'Pause': 'Pause',
   'Peeled off. Move it, or drop it off the page.':
@@ -694,6 +694,7 @@ const french = <String, String>{
   'Postage': 'Timbre',
   'Postage stamps': 'Timbres-poste',
   'Press, move it to its place, and let go.': 'Appuie, amène-le à sa place et relâche.',
+  'Previous pages': 'Pages précédentes',
   'Print': 'Tirage',
   'Printed': 'Imprimée',
   'Pull a longer strip on the page.': 'Tire une bande plus longue sur la page.',
@@ -1445,6 +1446,7 @@ const french = <String, String>{
   'Where to find it, the price you saw…': 'Où le trouver, le prix que tu as vu…',
   'Which days?': 'Quels jours ?',
   'Which design?': 'Quel motif ?',
+  'Which pages?': 'Quelles pages ?',
   'Which washi, stickers, stamps and pens, and how much.':
       'Quels washis, stickers, tampons et stylos, et combien.',
   'Who can see it': 'Qui peut la voir',
@@ -1464,8 +1466,6 @@ const french = <String, String>{
   'With PRO you can make as many as you like. Or hold one of yours to delete it and make another.': 'Avec PRO, tu peux en faire autant que tu veux. Ou appuie longuement sur l’un des tiens pour le supprimer et en faire un autre.',
   'With PRO you see the washi, stickers, stamps and colours you use the most.':
       'Avec PRO, vous voyez les washis, stickers, tampons et couleurs que vous utilisez le plus.',
-  'With PRO your journals have no end. The pages you have stay yours.':
-      'Avec PRO, tes journaux n’ont pas de fin. Tes pages restent à toi.',
   'With PRO, no washi ever runs out.': 'Avec PRO, aucun washi ne s’épuise.',
   'Within the rules': 'Conforme aux règles',
   'Write': 'Écrire',
@@ -1545,7 +1545,6 @@ const french = <String, String>{
   '{count} creations': '{count} créations',
   '{count} frames': '{count} cadres',
   '{count} moments': '{count} moments',
-  '{count} of {most} pages used.': '{count} pages sur {most} utilisées.',
   '{count} pages': '{count} pages',
   '{count} pages, A5, ready to print': '{count} pages, A5, prêtes à imprimer',
   '{count} photos added': '{count} photos ajoutées',
@@ -1584,6 +1583,7 @@ const french = <String, String>{
   '{n}m': '{n} min',
   '{n}s': '{n} s',
   '{pages} new pages this month': '{pages} nouvelles pages ce mois-ci',
+  '{pages} of {all}': '{pages} sur {all}',
   '{paid}, renewed by itself until you stop it.':
       '{paid}, renouvelé tout seul jusqu’à ce que tu l’arrêtes.',
   '{part} from': '{part} de',

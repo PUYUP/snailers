@@ -8,11 +8,6 @@ mixin _Makers<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   /// What's open right now: someone can have become a member a moment ago, on another page.
   bool get _pro => _maker.pro = ref.read(hasEverythingProvider);
 
-  Future<void> _pagesFull() => _needsPro(
-    tr('All 20 free pages are used'),
-    tr('With PRO your journals have no end. The pages you have stay yours.'),
-  );
-
   Future<void> _needsPro(String title, String text) => _sheet(
     (context) => _ProSheet(
       title: title,

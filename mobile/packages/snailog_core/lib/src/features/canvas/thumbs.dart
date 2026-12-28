@@ -48,12 +48,13 @@ class Thumbs {
 
   Future<void> _busy = Future.value();
 
-  /// The page called [page] in small; null for one with nothing on it yet.
-  Future<File?> of(String page, BookSize size) async {
+  /// The page called [page] in small; null for one with nothing on it yet, and for one that
+  /// isn't [wanted] any more when its turn comes: someone went past it.
+  Future<File?> of(String page, BookSize size, {bool Function()? wanted}) async {
     await _shelf.written;
     // One that's there needn't wait for the others that are drawn.
     if (_made(page) case final file? when file.existsSync()) return file;
-    final made = _busy.then((_) => _of(page, size));
+    final made = _busy.then((_) => wanted?.call() ?? true ? _of(page, size) : null);
     _busy = made.then((_) {}, onError: (Object _) {});
     return made;
   }

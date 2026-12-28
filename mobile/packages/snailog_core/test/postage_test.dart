@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Ink;
+import 'package:snailog_core/src/features/canvas/colour_sheet.dart';
 import 'package:snailog_core/src/features/canvas/cut_page.dart';
 import 'package:snailog_core/src/features/canvas/editor.dart';
 import 'package:snailog_core/src/features/canvas/paint.dart';
@@ -213,6 +214,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(RawImage), findsNWidgets(2));
     await look('postage2');
+    // Its paper in any colour, one's own as well.
+    await tester.tap(find.bySemanticsLabel('Mix a colour'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Colour code'), '3A6EA5');
+    await tester.pump();
+    await tester.tap(find.text('Use this colour'));
+    await tester.pumpAndSettle();
+    expect(ownColours.value, contains(const Color(0xFF3A6EA5)));
+    await look('postage4');
     // Back is to the frames, which are still there.
     await tester.tap(find.text('Change the frames'));
     await tester.pumpAndSettle();
@@ -232,6 +242,8 @@ void main() {
       int alpha(int x, int y) => pixels.getUint8((y * image.width + x) * 4 + 3);
       expect(alpha(0, 0), 0);
       expect(alpha(image.width ~/ 2, image.height ~/ 2), 255);
+      // The paper, between the holes and the picture.
+      expect(pixels.getUint32((image.height ~/ 2 * image.width + 22) * 4), 0x3A6EA5FF);
       // Holes along the side.
       final side = [for (var y = 0; y < image.height; y++) alpha(4, y) > 128];
       var changes = 0;

@@ -550,6 +550,75 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a book of many pages is looked through some at a time', (tester) async {
+    tester.view
+      ..physicalSize = const Size(720, 1560)
+      ..devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (_) async => folder.path,
+    );
+    Future<void> settle([int times = 8]) async {
+      for (var i = 0; i < times; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pump(const Duration(milliseconds: 150));
+      }
+    }
+
+    late Shelf shelf;
+    await tester.runAsync(() async {
+      shelf = await Shelf.open();
+      await shelf.write(shelf.current.pages.first, leaf(1));
+      await shelf.insert([for (var i = 1; i < 312; i++) leaf(i % 20)]);
+    });
+    expect(shelf.current.pages, hasLength(312));
+    final shot = GlobalKey();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [hasEverythingProvider.overrideWithValue(false)],
+        child: RepaintBoundary(
+          key: shot,
+          child: MaterialApp(theme: AppTheme.light(), home: JournalPagesPage(shelf.current.id)),
+        ),
+      ),
+    );
+    for (var i = 0; i < 100 && find.text('New page').evaluate().isEmpty; i++) {
+      await settle(1);
+    }
+    expect(find.text('283–312 of 312'), findsOneWidget);
+    expect(find.text('312'), findsOneWidget);
+    await settle(20);
+    if (_shots.isNotEmpty) {
+      await tester.runAsync(() async {
+        final page = shot.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+        final image = await page.toImage(pixelRatio: 2);
+        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+        File('$_shots/many.png').writeAsBytesSync(bytes!.buffer.asUint8List());
+      });
+    }
+    await tester.tap(find.byTooltip('Next pages'));
+    await settle(2);
+    expect(find.text('253–282 of 312'), findsOneWidget);
+    expect(find.text('282'), findsOneWidget);
+    expect(find.text('New page'), findsNothing);
+    // To the oldest at once.
+    await tester.tap(find.text('253–282 of 312'));
+    await settle(4);
+    await tester.tap(find.text('1–12'));
+    await settle(4);
+    expect(find.text('1–12 of 312'), findsOneWidget);
+    expect(find.text('12'), findsOneWidget);
+    expect(
+      tester
+          .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.chevron_right_rounded))
+          .onPressed,
+      isNull,
+    );
+    await tester.pumpWidget(const SizedBox());
+    await settle();
+  });
+
   testWidgets('a public page: marked, and into the feed with a few words', (tester) async {
     tester.view
       ..physicalSize = const Size(720, 1560)
@@ -849,10 +918,8 @@ void main() {
           theme: AppTheme.light(),
           home: Scaffold(
             body: Consumer(
-              builder: (context, ref, _) => TextButton(
-                onPressed: () => useLayout(context, ref, layout),
-                child: const Text('go'),
-              ),
+              builder: (context, ref, _) =>
+                  TextButton(onPressed: () => useLayout(context, layout), child: const Text('go')),
             ),
           ),
         ),

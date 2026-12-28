@@ -196,7 +196,7 @@ class PageExtras extends ConsumerWidget {
       final shown => _buttons(
         watch: shown.recorded ? on.play : null,
         copy: AppConfig.journalCanvas && shown.layout.isNotEmpty
-            ? () => unawaited(useLayout(context, ref, shown.layout))
+            ? () => unawaited(useLayout(context, shown.layout))
             : null,
         used: shown.used.isEmpty ? null : () => unawaited(_showUsed(context, shown)),
       ),

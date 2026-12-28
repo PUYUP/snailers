@@ -19,7 +19,7 @@ Catatan kelancaran di versi percobaan: `adb logcat | grep canvas`. `canvas ms` a
 | | Gratis | PRO |
 |---|---|---|
 | Washi | dua jenis tanpa batas, lainnya 2 m sekali | tidak pernah habis |
-| Halaman | 20, dari semua buku | tanpa batas |
+| Halaman | tanpa batas | tanpa batas |
 | Washi buatan sendiri | 2 | tanpa batas |
 | Kertas dari foto | 2 | tanpa batas |
 | Stempel dari foto | 2 (boleh dihapus, lalu diganti) | tanpa batas |
@@ -71,6 +71,9 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   akhir dipilih sendiri-sendiri; berlaku untuk washi yang terpilih dan yang ditarik berikutnya.
   Disimpan sebagai `ends` di bendanya, hanya bila tidak keduanya sobek. Server menyimpannya di `extra`.
   Potongannya masuk ke dalam panjang washi, jadi hitungan rol tidak berubah.
+- Buku yang panjang dilihat 30 halaman sekaligus (`page_groups.dart`), di daftar halaman (yang terbaru
+  dulu) dan di lembar buku dalam kanvas; di bawah 31 halaman barisnya tidak ada. Server menerima paling
+  banyak 2.000 halaman per buku (`MAX_PAGES_IN_BOOK`).
 - Kolom hashtag (`tag_spot.dart`) ada di pembuatan stiker, stempel, kertas, dan washi; bentuknya sama
   dengan form karya (`TagStickers`). Hashtag yang pernah dipakai tinggal diketuk.
 - Hashtag stiker, stempel, dan washi ada di `shelf.json` (`tags`); milik washi diawali `washi:`,
@@ -138,7 +141,7 @@ Jurnal digital berdiri sendiri, terpisah dari Karyaku, tetapi bisa masuk feed.
     prosesnya ditampilkan): benda demi benda, setajam halamannya. Lembar 24 tahap (`making`,
     akhiran `_m`) tidak dibuat atau dipakai lagi; server masih mengenalnya.
 - **Pakai tata letak ini**: yang dikirim ke server hanya kotak kosong dari foto, bingkai dan teks;
-  isinya tidak pernah ikut. Halaman barunya dihitung dalam batas 20 halaman.
+  isinya tidak pernah ikut.
 - **Yang dipakai**: tombol di bawah halaman membuka daftarnya (lihat di bawah). Menyala sejak awal;
   pemiliknya bisa mematikannya saat membagikan (`unlisted`). Ke server hanya terkirim jenis, id dan
   jumlahnya (`used`) serta satu gambar kecil berisi rupanya (akhiran `_u`), jadi orang lain tidak

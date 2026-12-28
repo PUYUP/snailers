@@ -49,6 +49,7 @@ part 'book_page.dart';
 part 'canvas_drawers.dart';
 part 'journals_page.dart';
 part 'makers.dart';
+part 'page_groups.dart';
 part 'page_sight.dart';
 part 'making_page.dart';
 part 'use_layout.dart';
@@ -148,7 +149,6 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
     );
     editor
       ..onRollEmpty = _rollEmpty
-      ..onPagesFull = _pagesFull
       ..onWrite = _write;
     await editor.load();
     if (!mounted) return editor.dispose();
@@ -233,7 +233,6 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
   /// A new page at the end of the book.
   Future<void> _addPage() async {
     final editor = _editor!..pro = _pro;
-    if (!editor.room(1)) return _pagesFull();
     final everyone = await _askSight(context);
     if (everyone == null || !mounted) return;
     await editor.turn(1);
@@ -1786,7 +1785,6 @@ class _PhotoLookPainter extends CustomPainter {
       old.age != age;
 }
 
-/// Colours to pick from: a way to mix one, then those someone mixed, then [colors].
 class _ColorRow extends StatelessWidget {
   const _ColorRow({required this.chosen, required this.onColor, this.colors = _colors});
 
@@ -1794,85 +1792,8 @@ class _ColorRow extends StatelessWidget {
   final List<Color> colors;
   final ValueChanged<Color> onColor;
 
-  Future<void> _mix(BuildContext context, Color start, {bool own = false}) async {
-    final color = await mixColour(context, start, own: own);
-    if (color != null) onColor(color);
-  }
-
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: ownColours,
-    builder: (context, own, _) {
-      final all = [...own, ...colors.where((one) => !own.contains(one))];
-      // One from before, that's nowhere in the row any more.
-      if (chosen case final chosen? when !all.contains(chosen)) all.insert(0, chosen);
-      return _row([
-        Semantics(
-          button: true,
-          label: tr('Mix a colour'),
-          excludeSemantics: true,
-          onTap: () => _mix(context, chosen ?? all.first),
-          child: GestureDetector(
-            onTap: () => _mix(context, chosen ?? all.first),
-            child: Container(
-              width: 44,
-              height: 44,
-              padding: const EdgeInsets.all(4),
-              child: const DecoratedBox(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: SweepGradient(
-                    colors: [
-                      Color(0xFFF2766B),
-                      Color(0xFFF5C93F),
-                      Color(0xFF8CC474),
-                      Color(0xFF62B6CB),
-                      Color(0xFFA08BE0),
-                      Color(0xFFF2766B),
-                    ],
-                  ),
-                ),
-                child: Center(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(color: Color(0xFFFFFFFF), shape: BoxShape.circle),
-                    child: Icon(Icons.add_rounded, size: 22, color: Color(0xFF3C230F)),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        for (final (index, color) in all.indexed)
-          Semantics(
-            button: true,
-            selected: color == chosen,
-            label: tr('Colour {number}', {'number': index + 1}),
-            child: GestureDetector(
-              onTap: () => onColor(color),
-              onLongPress: own.contains(color) ? () => _mix(context, color, own: true) : null,
-              child: Container(
-                width: 44,
-                height: 44,
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: color == chosen
-                      ? Border.all(color: Theme.of(context).colorScheme.primary, width: 3)
-                      : null,
-                ),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: color,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0x383C230F)),
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ]);
-    },
-  );
+  Widget build(BuildContext context) => ColourRow(chosen: chosen, colors: colors, onColor: onColor);
 }
 
 class _FrameTray extends StatelessWidget {
@@ -2750,6 +2671,7 @@ class _BooksSheet extends StatefulWidget {
 
 class _BooksSheetState extends State<_BooksSheet> {
   bool _ready = false;
+  int? _group;
 
   CanvasEditor get _editor => widget.editor;
   Shelf get _shelf => widget.editor.shelf;
@@ -2800,6 +2722,12 @@ class _BooksSheetState extends State<_BooksSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final book = _shelf.current;
+    final count = book.pages.length;
+    // It begins where the page is that's open.
+    final group = _PageGroups.within(
+      _group ?? math.max(0, book.pages.indexOf(_shelf.page)) ~/ _PageGroups.each,
+      count,
+    );
     return SingleChildScrollView(
       padding: EdgeInsets.only(bottom: 24 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(
@@ -2818,18 +2746,14 @@ class _BooksSheetState extends State<_BooksSheet> {
                     onTap: () async {
                       if (one == book) return;
                       await _editor.open(one.id, one.pages.first);
-                      setState(() {});
+                      setState(() => _group = null);
                       unawaited(_read());
                     },
                     child: _Cover(_editor, one),
                   ),
                 _Small(
                   label: tr('New book'),
-                  onTap: () {
-                    if (_editor.room(1)) return unawaited(_make());
-                    Navigator.pop(context);
-                    _editor.onPagesFull?.call();
-                  },
+                  onTap: _make,
                   child: const SizedBox(
                     height: 100,
                     width: 70,
@@ -2856,22 +2780,24 @@ class _BooksSheetState extends State<_BooksSheet> {
             padding: const EdgeInsets.fromLTRB(20, 2, 20, 10),
             child: Text(
               [
-                _editor.pro
-                    ? tr('Pages: {count}.', {'count': book.pages.length})
-                    : tr('{count} of {most} pages used.', {
-                        'count': _shelf.pageCount,
-                        'most': CanvasLimits.freePages,
-                      }),
+                tr('Pages: {count}.', {'count': book.pages.length}),
                 tr('Hold a page to tear it out.'),
               ].join(' '),
               style: theme.textTheme.bodyLarge,
             ),
           ),
+          if (count > _PageGroups.each)
+            _PageGroups(
+              count: count,
+              group: group,
+              onGroup: (group) => setState(() => _group = group),
+            ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Wrap(
               children: [
-                for (final (index, page) in book.pages.indexed)
+                for (final (index, page)
+                    in book.pages.indexed.skip(group * _PageGroups.each).take(_PageGroups.each))
                   _Small(
                     label: '${index + 1}',
                     on: page == _shelf.page,

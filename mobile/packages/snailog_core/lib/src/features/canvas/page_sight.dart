@@ -112,15 +112,18 @@ class _SightMark extends StatelessWidget {
             Icon(public ? Icons.public_rounded : Icons.lock_rounded, size: 14, color: ink),
             const SizedBox(width: 4),
             Flexible(
-              child: Text(
-                !public
-                    ? tr('Private')
-                    : shown
-                    ? tr('Public')
-                    : tr('Draft'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: ink),
+              // Smaller beside the number of page 312, never cut off.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  !public
+                      ? tr('Private')
+                      : shown
+                      ? tr('Public')
+                      : tr('Draft'),
+                  maxLines: 1,
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: ink),
+                ),
               ),
             ),
           ],

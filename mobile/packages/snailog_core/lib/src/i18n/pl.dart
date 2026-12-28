@@ -91,7 +91,6 @@ const polish = <String, String>{
   'After': 'Po',
   'Again': 'Jeszcze raz',
   'All': 'Wszystko',
-  'All 20 free pages are used': 'Wszystkie 20 darmowych stron jest zajęte',
   'All caught up': 'Wszystko przeczytane',
   'All fonts': 'Wszystkie czcionki',
   'All of {days} is private.': 'Wszystko z okresu {days} jest prywatne.',
@@ -635,9 +634,11 @@ const polish = <String, String>{
   'New journal': 'Nowy journal',
   'New page': 'Nowa strona',
   'New paper journal': 'Nowy papierowy journal',
+  'Next pages': 'Następne strony',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Nie widać tu tuszu. Przybliż albo przesuń na więcej tuszu.',
-  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi, stamps and paper too.': 'Żadne washi się nie kończy, a stron jest tyle, ile chcesz. Do tego własne szablony, washi, stemple i papiery.',
+  'No washi ever runs out. Your own layouts, washi, stamps and paper too.':
+      'Żadne washi się nie kończy. Do tego własne szablony, washi, stemple i papiery.',
   'None': 'Brak',
   'None of these yet': 'Jeszcze nic takiego tu nie ma',
   'Normal': 'Normalnie',
@@ -669,7 +670,6 @@ const polish = <String, String>{
   'Paper and layouts': 'Papier i szablony',
   'Paper from a photo': 'Papier ze zdjęcia',
   'Paper journal': 'Papierowy journal',
-  'Paper {number}': 'Papier {number}',
   'Pattern': 'Wzór',
   'Pause': 'Wstrzymaj',
   'Peeled off. Move it, or drop it off the page.': 'Odklejone. Przesuń albo upuść poza stroną.',
@@ -693,6 +693,7 @@ const polish = <String, String>{
   'Postage': 'Znaczek',
   'Postage stamps': 'Znaczki',
   'Press, move it to its place, and let go.': 'Naciśnij, przesuń na miejsce i puść.',
+  'Previous pages': 'Poprzednie strony',
   'Print': 'Odbitka',
   'Printed': 'Drukowane',
   'Pull a longer strip on the page.': 'Pociągnij dłuższy pasek po stronie.',
@@ -1436,6 +1437,7 @@ const polish = <String, String>{
   'Where to find it, the price you saw…': 'Gdzie to jest, widziana cena…',
   'Which days?': 'Które dni?',
   'Which design?': 'Który wzór?',
+  'Which pages?': 'Które strony?',
   'Which washi, stickers, stamps and pens, and how much.':
       'Jakie washi, naklejki, stemple i pisaki, i ile.',
   'Who can see it': 'Kto może to zobaczyć',
@@ -1456,8 +1458,6 @@ const polish = <String, String>{
   'With PRO you can make as many as you like. Or hold one of yours to delete it and make another.': 'Z PRO możesz zrobić ich tyle, ile chcesz. Możesz też przytrzymać własny, usunąć go i zrobić inny.',
   'With PRO you see the washi, stickers, stamps and colours you use the most.':
       'Z PRO zobaczysz, których washi, naklejek, stempli i kolorów używasz najczęściej.',
-  'With PRO your journals have no end. The pages you have stay yours.':
-      'Z PRO twoje journale nie mają końca. Strony, które masz, zostają twoje.',
   'With PRO, no washi ever runs out.': 'Z PRO żadne washi się nie kończy.',
   'Within the rules': 'Zgodne z zasadami',
   'Write': 'Pisz',
@@ -1537,7 +1537,6 @@ const polish = <String, String>{
   '{count} creations': 'Prace: {count}',
   '{count} frames': 'Ramki: {count}',
   '{count} moments': 'Chwile: {count}',
-  '{count} of {most} pages used.': 'Zajęte strony: {count} z {most}.',
   '{count} pages': 'Strony: {count}',
   '{count} pages, A5, ready to print': 'Strony: {count}, A5, gotowe do druku',
   '{count} photos added': 'Dodano zdjęcia: {count}',
@@ -1577,6 +1576,7 @@ const polish = <String, String>{
   '{n}m': '{n} min',
   '{n}s': '{n} s',
   '{pages} new pages this month': 'Nowe strony w tym miesiącu: {pages}',
+  '{pages} of {all}': '{pages} z {all}',
   '{paid}, renewed by itself until you stop it.':
       '{paid}, odnawia się samo, dopóki nie zrezygnujesz.',
   '{part} from': '{part} z',

@@ -312,10 +312,8 @@ void main() {
     expect(editor.things, hasLength(2));
   });
 
-  test('skeletons are laid out on several pages, as many as are free', () async {
+  test('skeletons are laid out on as many pages as one likes', () async {
     final editor = await open();
-    var full = false;
-    editor.onPagesFull = () => full = true;
     await editor.layOut(Skeleton.week, count: 7);
     expect(editor.pageCount, 7);
     expect(editor.pageIndex, 0);
@@ -338,10 +336,8 @@ void main() {
     await editor.layOut(Skeleton.day, count: 7);
     expect(editor.shelf.pageCount, 14);
     await editor.layOut(Skeleton.day, count: 7);
-    expect(full, isTrue);
-    expect(editor.shelf.pageCount, 14);
-    editor.pro = true;
-    await editor.layOut(Skeleton.day, count: 7);
+    // Free as well: more than the twenty there once were.
+    expect(editor.pro, isFalse);
     expect(editor.shelf.pageCount, 21);
   });
 

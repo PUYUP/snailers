@@ -46,11 +46,7 @@ mixin _OnShelf<T extends ConsumerStatefulWidget> on ConsumerState<T>, _Makers<T>
   Future<void> _open() async {
     final shelf = await Shelf.open();
     if (!mounted) return;
-    setState(
-      () =>
-          _editor = CanvasEditor(shelf, pro: ref.read(hasEverythingProvider))
-            ..onPagesFull = _pagesFull,
-    );
+    setState(() => _editor = CanvasEditor(shelf, pro: ref.read(hasEverythingProvider)));
     shelf.arrived.addListener(_arrived);
     _opened();
   }
@@ -123,8 +119,6 @@ class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnSh
   }
 
   Future<void> _newBook() async {
-    final editor = _editor!..pro = ref.read(hasEverythingProvider);
-    if (!editor.room(1)) return _pagesFull();
     final book = await _toCover();
     if (!mounted) return;
     // It can have been made and left with the back button.
@@ -151,14 +145,6 @@ class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnSh
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(tr('My journals'), style: _heading(context)),
-                  if (!editor.pro)
-                    Text(
-                      tr('{count} of {most} pages used.', {
-                        'count': shelf.pageCount,
-                        'most': CanvasLimits.freePages,
-                      }),
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
                   Text(
                     tr('Hold a book to change its cover.'),
                     style: Theme.of(context).textTheme.bodyLarge,
@@ -348,6 +334,9 @@ class JournalPagesPage extends ConsumerStatefulWidget {
 }
 
 class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Makers, _OnShelf {
+  /// Which pages of a long book are seen, the newest first.
+  int _group = 0;
+
   /// The last page, if nothing is on it: then it's the empty one at the start.
   String? _blank;
   bool _read = false;
@@ -405,9 +394,9 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
   Future<void> _new() async {
     if (_busy || !_read) return;
     final editor = _editor!..pro = ref.read(hasEverythingProvider);
-    if (_blank == null && !editor.room(1)) return _pagesFull();
     final everyone = await _askSight(context);
     if (everyone == null || !mounted || _busy) return;
+    _group = 0; // where the new one is
     if (_blank case final blank?) {
       await _sight(blank, everyone: everyone);
       if (mounted) await _go(blank);
@@ -613,12 +602,19 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
       if (book == null || !_read) return const Center(child: CircularProgressIndicator());
       final pages = [...book.pages.where((page) => page != _blank)];
       final size = book.size;
-      return LayoutBuilder(
+      final group = _PageGroups.within(_group, pages.length);
+      // How many are newer than those seen here; at the very front is the empty one.
+      final newer = group * _PageGroups.each;
+      final here = math.min(_PageGroups.each, pages.length - newer);
+      final empty = group == 0 ? 1 : 0;
+      final list = LayoutBuilder(
         builder: (context, box) {
           const label = 40.0;
           final across = math.max(2, (box.maxWidth / 210).floor());
           final wide = (box.maxWidth - 24) / across - 20;
           return CustomScrollView(
+            // Others begin at their top.
+            key: ValueKey(group),
             slivers: [
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(22, 0, 22, 4),
@@ -638,17 +634,17 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
                     crossAxisCount: across,
                     mainAxisExtent: wide * size.height / size.width + label + 16,
                   ),
-                  itemCount: pages.length + 1,
+                  itemCount: here + empty,
                   // The newest first; its number is still its place in the book.
                   itemBuilder: (context, index) {
-                    if (index == 0) {
+                    if (index < empty) {
                       return _PageTile(
                         label: tr('New page'),
                         onTap: _new,
                         child: const Center(child: _Make(Icons.add_rounded)),
                       );
                     }
-                    final number = pages.length - index + 1;
+                    final number = pages.length - newer - (index - empty);
                     final page = pages[number - 1];
                     return _PageTile(
                       key: ValueKey(page),
@@ -665,6 +661,24 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
             ],
           );
         },
+      );
+      if (pages.length <= _PageGroups.each) return list;
+      return Column(
+        children: [
+          Expanded(child: list),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: _PageGroups(
+                count: pages.length,
+                group: group,
+                newestFirst: true,
+                onGroup: (group) => setState(() => _group = group),
+              ),
+            ),
+          ),
+        ],
       );
     }),
   );
@@ -803,7 +817,11 @@ class _PageThumbState extends State<_PageThumb> {
 
   Future<void> _read() async {
     final page = widget.page;
-    final file = await widget.shelf.thumbs.of(page, widget.size);
+    final file = await widget.shelf.thumbs.of(
+      page,
+      widget.size,
+      wanted: () => mounted && page == widget.page,
+    );
     if (mounted && page == widget.page && file?.path != _file?.path) setState(() => _file = file);
   }
 

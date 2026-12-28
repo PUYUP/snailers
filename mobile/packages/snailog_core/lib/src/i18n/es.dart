@@ -90,7 +90,6 @@ const spanish = <String, String>{
   'After': 'Después',
   'Again': 'Otra vez',
   'All': 'Todo',
-  'All 20 free pages are used': 'Ya usaste las 20 páginas gratis',
   'All caught up': 'Todo al día',
   'All fonts': 'Todas las letras',
   'All of {days} is private.': 'Todo lo de {days} es privado.',
@@ -629,9 +628,11 @@ const spanish = <String, String>{
   'New journal': 'Diario nuevo',
   'New page': 'Página nueva',
   'New paper journal': 'Nuevo journal en papel',
+  'Next pages': 'Páginas siguientes',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Aquí no se ve tinta. Acércate o desliza hacia más tinta.',
-  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi, stamps and paper too.': 'Ningún washi se acaba y hay tantas páginas como quieras. También tus propias plantillas, washi, sellos y papeles.',
+  'No washi ever runs out. Your own layouts, washi, stamps and paper too.':
+      'Ningún washi se acaba. También tus propias plantillas, washi, sellos y papeles.',
   'None': 'Nada',
   'None of these yet': 'Todavía no hay nada de esto',
   'Normal': 'Normal',
@@ -663,7 +664,6 @@ const spanish = <String, String>{
   'Paper and layouts': 'Papel y plantillas',
   'Paper from a photo': 'Papel de una foto',
   'Paper journal': 'Journal en papel',
-  'Paper {number}': 'Papel {number}',
   'Pattern': 'Estampado',
   'Pause': 'Pausar',
   'Peeled off. Move it, or drop it off the page.':
@@ -688,6 +688,7 @@ const spanish = <String, String>{
   'Postage': 'Postal',
   'Postage stamps': 'Sellos postales',
   'Press, move it to its place, and let go.': 'Presiona, llévalo a su sitio y suelta.',
+  'Previous pages': 'Páginas anteriores',
   'Print': 'Impresa',
   'Printed': 'De imprenta',
   'Pull a longer strip on the page.': 'Tira una tira más larga sobre la página.',
@@ -1436,6 +1437,7 @@ const spanish = <String, String>{
   'Where to find it, the price you saw…': 'Dónde encontrarlo, el precio que viste…',
   'Which days?': '¿Qué días?',
   'Which design?': '¿Qué diseño?',
+  'Which pages?': '¿Qué páginas?',
   'Which washi, stickers, stamps and pens, and how much.':
       'Qué washis, stickers, sellos y plumas, y cuánto.',
   'Who can see it': 'Quién puede verla',
@@ -1456,8 +1458,6 @@ const spanish = <String, String>{
   'With PRO you can make as many as you like. Or hold one of yours to delete it and make another.': 'Con PRO puedes hacer todos los que quieras. O mantén pulsado uno tuyo para borrarlo y hacer otro.',
   'With PRO you see the washi, stickers, stamps and colours you use the most.':
       'Con PRO ves los washis, stickers, sellos y colores que más usas.',
-  'With PRO your journals have no end. The pages you have stay yours.':
-      'Con PRO tus diarios no tienen fin. Las páginas que tienes siguen siendo tuyas.',
   'With PRO, no washi ever runs out.': 'Con PRO, ningún washi se acaba.',
   'Within the rules': 'Cumple las normas',
   'Write': 'Escribir',
@@ -1538,7 +1538,6 @@ const spanish = <String, String>{
   '{count} creations': '{count} creaciones',
   '{count} frames': '{count} marcos',
   '{count} moments': '{count} momentos',
-  '{count} of {most} pages used.': '{count} de {most} páginas usadas.',
   '{count} pages': '{count} páginas',
   '{count} pages, A5, ready to print': '{count} páginas, A5, listas para imprimir',
   '{count} photos added': '{count} fotos agregadas',
@@ -1578,6 +1577,7 @@ const spanish = <String, String>{
   '{n}m': '{n} min',
   '{n}s': '{n} s',
   '{pages} new pages this month': '{pages} páginas nuevas este mes',
+  '{pages} of {all}': '{pages} de {all}',
   '{paid}, renewed by itself until you stop it.': '{paid}, se renueva solo hasta que lo detengas.',
   '{part} from': '{part} de',
   '{perUnit} per {x}': '{perUnit} por {x}',

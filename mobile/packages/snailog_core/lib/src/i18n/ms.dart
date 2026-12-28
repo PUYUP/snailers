@@ -92,7 +92,6 @@ const malay = <String, String>{
   'After': 'Selepas',
   'Again': 'Sekali lagi',
   'All': 'Semua',
-  'All 20 free pages are used': 'Semua 20 halaman percuma sudah digunakan',
   'All caught up': 'Semua sudah dibaca',
   'All fonts': 'Semua fon',
   'All of {days} is private.': 'Semua dalam {days} adalah peribadi.',
@@ -632,9 +631,11 @@ const malay = <String, String>{
   'New journal': 'Jurnal baharu',
   'New page': 'Halaman baharu',
   'New paper journal': 'Jurnal fizikal baharu',
+  'Next pages': 'Halaman seterusnya',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Tiada dakwat kelihatan di sini. Dekatkan, atau leret ke lebih dakwat.',
-  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi, stamps and paper too.': 'Washi tidak akan habis dan halamannya sebanyak yang anda mahu. Rangka, washi, cap dan kertas buatan anda juga.',
+  'No washi ever runs out. Your own layouts, washi, stamps and paper too.':
+      'Washi tidak akan habis. Rangka, washi, cap dan kertas buatan anda juga.',
   'None': 'Tiada',
   'None of these yet': 'Belum ada yang seperti ini',
   'Normal': 'Biasa',
@@ -667,7 +668,6 @@ const malay = <String, String>{
   'Paper and layouts': 'Kertas dan rangka',
   'Paper from a photo': 'Kertas daripada foto',
   'Paper journal': 'Jurnal fizikal',
-  'Paper {number}': 'Kertas {number}',
   'Pattern': 'Corak',
   'Pause': 'Jeda',
   'Peeled off. Move it, or drop it off the page.':
@@ -692,6 +692,7 @@ const malay = <String, String>{
   'Postage': 'Setem',
   'Postage stamps': 'Setem',
   'Press, move it to its place, and let go.': 'Tekan, alihkan ke tempatnya, kemudian lepaskan.',
+  'Previous pages': 'Halaman sebelumnya',
   'Print': 'Cetakan',
   'Printed': 'Cetak',
   'Pull a longer strip on the page.': 'Tarik jalur yang lebih panjang di halaman.',
@@ -1440,6 +1441,7 @@ const malay = <String, String>{
   'Where to find it, the price you saw…': 'Di mana ada, harga yang anda lihat…',
   'Which days?': 'Hari yang mana?',
   'Which design?': 'Corak yang mana?',
+  'Which pages?': 'Halaman yang mana?',
   'Which washi, stickers, stamps and pens, and how much.':
       'Washi, pelekat, cap dan pen yang mana, dan sebanyak mana.',
   'Who can see it': 'Siapa boleh melihatnya',
@@ -1457,8 +1459,6 @@ const malay = <String, String>{
   'With PRO you can make as many as you like. Hold one of yours to change it.': 'Dengan PRO, anda boleh membuat sebanyak yang anda mahu. Tahan buatan anda untuk mengubahnya.',
   'With PRO you can make as many as you like. Or hold one of yours to delete it and make another.': 'Dengan PRO, anda boleh membuat sebanyak yang anda mahu. Atau tahan buatan anda untuk memadamnya dan buat yang lain.',
   'With PRO you see the washi, stickers, stamps and colours you use the most.': 'Dengan PRO, anda dapat melihat washi, pelekat, cap dan warna yang paling kerap anda gunakan.',
-  'With PRO your journals have no end. The pages you have stay yours.':
-      'Dengan PRO, jurnal anda tiada penghujung. Halaman yang ada tetap milik anda.',
   'With PRO, no washi ever runs out.': 'Dengan PRO, tiada washi yang akan habis.',
   'Within the rules': 'Mematuhi peraturan',
   'Write': 'Tulis',
@@ -1537,7 +1537,6 @@ const malay = <String, String>{
   '{count} creations': '{count} karya',
   '{count} frames': '{count} bingkai',
   '{count} moments': '{count} momen',
-  '{count} of {most} pages used.': '{count} daripada {most} halaman digunakan.',
   '{count} pages': '{count} halaman',
   '{count} pages, A5, ready to print': '{count} halaman, A5, sedia dicetak',
   '{count} photos added': '{count} foto ditambah',
@@ -1576,6 +1575,7 @@ const malay = <String, String>{
   '{n}m': '{n} min',
   '{n}s': '{n} s',
   '{pages} new pages this month': '{pages} halaman baharu bulan ini',
+  '{pages} of {all}': '{pages} daripada {all}',
   '{paid}, renewed by itself until you stop it.':
       '{paid}, diperbaharui sendiri sehingga anda menghentikannya.',
   '{part} from': '{part} daripada',

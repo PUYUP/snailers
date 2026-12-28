@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../i18n/tr.dart';
+import 'colour_sheet.dart';
 import 'cut_page.dart' show CutOut;
 import 'tag_spot.dart';
 import 'things_in_photo.dart';
@@ -459,37 +460,14 @@ class _PostagePageState extends State<PostagePage> {
       ),
     ),
     Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-      child: Wrap(
-        children: [
-          for (final (index, color) in PostagePage.papers.indexed)
-            Semantics(
-              button: true,
-              selected: color == _paper,
-              label: tr('Paper {number}', {'number': index + 1}),
-              child: InkResponse(
-                radius: 26,
-                onTap: () {
-                  _paper = color;
-                  _make();
-                },
-                child: Padding(
-                  padding: const EdgeInsets.all(4),
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: color,
-                      shape: BoxShape.circle,
-                      border: color == _paper
-                          ? Border.all(color: Theme.of(context).colorScheme.primary, width: 3)
-                          : Border.all(color: const Color(0x383C230F)),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
+      padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+      child: ColourRow(
+        chosen: _paper,
+        colors: PostagePage.papers,
+        onColor: (color) {
+          _paper = color;
+          _make();
+        },
       ),
     ),
     Align(

@@ -91,7 +91,6 @@ const german = <String, String>{
   'After': 'Danach',
   'Again': 'Noch einmal',
   'All': 'Alle',
-  'All 20 free pages are used': 'Alle 20 kostenlosen Seiten sind benutzt',
   'All caught up': 'Alles gelesen',
   'All fonts': 'Alle Schriften',
   'All of {days} is private.': 'Alles aus {days} ist privat.',
@@ -635,9 +634,11 @@ const german = <String, String>{
   'New journal': 'Neues Journal',
   'New page': 'Neue Seite',
   'New paper journal': 'Neues Papierjournal',
+  'Next pages': 'Nächste Seiten',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Hier ist keine Farbe zu sehen. Geh näher ran oder schieb zu mehr Farbe.',
-  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi, stamps and paper too.': 'Kein Washi geht je aus, und es gibt so viele Seiten, wie du magst. Auch eigene Vorlagen, Washi, Stempel und Papiere.',
+  'No washi ever runs out. Your own layouts, washi, stamps and paper too.':
+      'Kein Washi geht je aus. Auch eigene Vorlagen, Washi, Stempel und Papiere.',
   'None': 'Ohne',
   'None of these yet': 'Davon gibt es noch nichts',
   'Normal': 'Normal',
@@ -669,7 +670,6 @@ const german = <String, String>{
   'Paper and layouts': 'Papier und Vorlagen',
   'Paper from a photo': 'Papier aus einem Foto',
   'Paper journal': 'Papierjournal',
-  'Paper {number}': 'Papier {number}',
   'Pattern': 'Muster',
   'Pause': 'Pause',
   'Peeled off. Move it, or drop it off the page.':
@@ -694,6 +694,7 @@ const german = <String, String>{
   'Postage': 'Briefmarke',
   'Postage stamps': 'Briefmarken',
   'Press, move it to its place, and let go.': 'Drücken, an die Stelle schieben und loslassen.',
+  'Previous pages': 'Vorherige Seiten',
   'Print': 'Abzug',
   'Printed': 'Druckschrift',
   'Pull a longer strip on the page.': 'Ziehe einen längeren Streifen auf der Seite.',
@@ -1444,6 +1445,7 @@ const german = <String, String>{
   'Where to find it, the price you saw…': 'Wo es das gibt, welchen Preis du gesehen hast…',
   'Which days?': 'Welche Tage?',
   'Which design?': 'Welches Design?',
+  'Which pages?': 'Welche Seiten?',
   'Which washi, stickers, stamps and pens, and how much.':
       'Welche Washis, Sticker, Stempel und Stifte, und wie viel davon.',
   'Who can see it': 'Wer es sehen kann',
@@ -1463,8 +1465,6 @@ const german = <String, String>{
   'With PRO you can make as many as you like. Or hold one of yours to delete it and make another.': 'Mit PRO kannst du so viele machen, wie du magst. Oder halte einen eigenen gedrückt, lösche ihn und mach einen anderen.',
   'With PRO you see the washi, stickers, stamps and colours you use the most.':
       'Mit PRO siehst du, welche Washis, Sticker, Stempel und Farben du am meisten verwendest.',
-  'With PRO your journals have no end. The pages you have stay yours.':
-      'Mit PRO haben deine Journale kein Ende. Deine vorhandenen Seiten bleiben dir.',
   'With PRO, no washi ever runs out.': 'Mit PRO geht kein Washi je aus.',
   'Within the rules': 'Entspricht den Regeln',
   'Write': 'Schreiben',
@@ -1544,7 +1544,6 @@ const german = <String, String>{
   '{count} creations': '{count} Werke',
   '{count} frames': '{count} Rahmen',
   '{count} moments': '{count} Momente',
-  '{count} of {most} pages used.': '{count} von {most} Seiten benutzt.',
   '{count} pages': '{count} Seiten',
   '{count} pages, A5, ready to print': '{count} Seiten, A5, druckfertig',
   '{count} photos added': '{count} Fotos hinzugefügt',
@@ -1584,6 +1583,7 @@ const german = <String, String>{
   '{n}m': '{n} Min.',
   '{n}s': '{n} Sek.',
   '{pages} new pages this month': '{pages} neue Seiten diesen Monat',
+  '{pages} of {all}': '{pages} von {all}',
   '{paid}, renewed by itself until you stop it.': '{paid}, verlängert sich, bis du kündigst.',
   '{part} from': '{part} von',
   '{perUnit} per {x}': '{perUnit} pro {x}',

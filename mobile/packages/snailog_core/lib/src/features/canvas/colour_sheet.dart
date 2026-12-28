@@ -54,6 +54,105 @@ Future<Color?> mixColour(BuildContext context, Color start, {bool own = false}) 
       builder: (_) => _ColourSheet(start, own: own),
     );
 
+/// Colours to pick from: a way to mix one, then those someone mixed, then [colors].
+class ColourRow extends StatelessWidget {
+  const ColourRow({required this.chosen, required this.onColor, required this.colors, super.key});
+
+  final Color? chosen;
+  final List<Color> colors;
+  final ValueChanged<Color> onColor;
+
+  Future<void> _mix(BuildContext context, Color start, {bool own = false}) async {
+    final color = await mixColour(context, start, own: own);
+    if (color != null) onColor(color);
+  }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: ownColours,
+    builder: (context, own, _) {
+      final all = [...own, ...colors.where((one) => !own.contains(one))];
+      // One from before, that's nowhere in the row any more.
+      if (chosen case final chosen? when !all.contains(chosen)) all.insert(0, chosen);
+      final row = [
+        Semantics(
+          button: true,
+          label: tr('Mix a colour'),
+          excludeSemantics: true,
+          onTap: () => _mix(context, chosen ?? all.first),
+          child: GestureDetector(
+            onTap: () => _mix(context, chosen ?? all.first),
+            child: Container(
+              width: 44,
+              height: 44,
+              padding: const EdgeInsets.all(4),
+              child: const DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: SweepGradient(
+                    colors: [
+                      Color(0xFFF2766B),
+                      Color(0xFFF5C93F),
+                      Color(0xFF8CC474),
+                      Color(0xFF62B6CB),
+                      Color(0xFFA08BE0),
+                      Color(0xFFF2766B),
+                    ],
+                  ),
+                ),
+                child: Center(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(color: Color(0xFFFFFFFF), shape: BoxShape.circle),
+                    child: Icon(Icons.add_rounded, size: 22, color: Color(0xFF3C230F)),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        for (final (index, color) in all.indexed)
+          Semantics(
+            button: true,
+            selected: color == chosen,
+            label: tr('Colour {number}', {'number': index + 1}),
+            child: GestureDetector(
+              onTap: () => onColor(color),
+              onLongPress: own.contains(color) ? () => _mix(context, color, own: true) : null,
+              child: Container(
+                width: 44,
+                height: 44,
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: color == chosen
+                      ? Border.all(color: Theme.of(context).colorScheme.primary, width: 3)
+                      : null,
+                ),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: color,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: const Color(0x383C230F)),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ];
+      return SizedBox(
+        height: 50,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          itemCount: row.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 6),
+          itemBuilder: (_, index) => Center(child: row[index]),
+        ),
+      );
+    },
+  );
+}
+
 class _ColourSheet extends StatefulWidget {
   const _ColourSheet(this.start, {required this.own});
 

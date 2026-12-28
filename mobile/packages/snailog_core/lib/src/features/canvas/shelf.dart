@@ -301,7 +301,6 @@ class Layout {
 
 /// How much there is of everything for free, and with PRO.
 abstract final class CanvasLimits {
-  static const freePages = 20;
   static const freeRoll = 2000.0;
 
   /// Paper that can be made from photos.

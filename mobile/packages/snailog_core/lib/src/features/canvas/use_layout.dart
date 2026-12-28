@@ -2,24 +2,9 @@ part of 'canvas_page.dart';
 
 /// Sets out a new page like one that was seen in the feed: [layout] is where there was
 /// something on it, not what.
-Future<void> useLayout(BuildContext context, WidgetRef ref, Map<String, Object?> layout) async {
-  final pro = ref.read(hasEverythingProvider);
+Future<void> useLayout(BuildContext context, Map<String, Object?> layout) async {
   final shelf = await Shelf.open();
   if (!context.mounted) return;
-  if (!pro && shelf.pageCount + 1 > CanvasLimits.freePages) {
-    return showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheet) => _ProSheet(
-        title: tr('All 20 free pages are used'),
-        text: tr('With PRO your journals have no end. The pages you have stay yours.'),
-        onPro: () {
-          Navigator.pop(sheet);
-          unawaited(context.push(Routes.pro));
-        },
-      ),
-    );
-  }
   final book = shelf.books.length == 1
       ? shelf.books.single
       : await showModalBottomSheet<Book>(
