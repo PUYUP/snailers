@@ -1279,7 +1279,6 @@ const polish = <String, String>{
   'Try going live': 'Wypróbuj live',
   'Try other words.': 'Spróbuj innych słów.',
   'Try {trialDays} days for free': 'Wypróbuj za darmo, dni: {trialDays}',
-  'Trying out as': 'Wypróbuj jako',
   'Trying this!': 'Muszę spróbować!',
   'Tuesday': 'Wtorek',
   'Tuesday night journal': 'Journal we wtorkowy wieczór',

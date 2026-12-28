@@ -1235,7 +1235,6 @@ const korean = <String, String>{
   'Try going live': '라이브 해 보기',
   'Try other words.': '다른 단어로 찾아보세요.',
   'Try {trialDays} days for free': '{trialDays}일 무료 체험',
-  'Trying out as': '체험 모드',
   'Trying this!': '따라 해 볼래요!',
   'Tuesday': '화요일',
   'Tuesday night journal': '화요일 밤의 저널',

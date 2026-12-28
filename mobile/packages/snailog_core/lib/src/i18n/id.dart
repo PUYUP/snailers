@@ -1277,7 +1277,6 @@ const indonesian = <String, String>{
   'Try going live': 'Coba live',
   'Try other words.': 'Coba kata lain.',
   'Try {trialDays} days for free': 'Coba {trialDays} hari gratis',
-  'Trying out as': 'Mode percobaan',
   'Trying this!': 'Mau coba!',
   'Tuesday': 'Selasa',
   'Tuesday night journal': 'Jurnal Selasa malam',

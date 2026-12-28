@@ -6,7 +6,7 @@ mixin _Makers<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   CanvasEditor get _maker;
 
   /// What's open right now: someone can have become a member a moment ago, on another page.
-  bool get _pro => _maker.pro = ref.read(canvasProProvider);
+  bool get _pro => _maker.pro = ref.read(hasEverythingProvider);
 
   Future<void> _pagesFull() => _needsPro(
     tr('All 20 free pages are used'),

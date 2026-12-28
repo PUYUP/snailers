@@ -1282,7 +1282,6 @@ const malay = <String, String>{
   'Try going live': 'Cuba live',
   'Try other words.': 'Cuba perkataan lain.',
   'Try {trialDays} days for free': 'Cuba {trialDays} hari secara percuma',
-  'Trying out as': 'Cuba sebagai',
   'Trying this!': 'Nak cuba!',
   'Tuesday': 'Selasa',
   'Tuesday night journal': 'Jurnal malam Selasa',

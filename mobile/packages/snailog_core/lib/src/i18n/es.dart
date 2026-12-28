@@ -1277,7 +1277,6 @@ const spanish = <String, String>{
   'Try going live': 'Prueba el vivo',
   'Try other words.': 'Prueba con otras palabras.',
   'Try {trialDays} days for free': 'Probar {trialDays} días gratis',
-  'Trying out as': 'Probar como',
   'Trying this!': '¡Lo voy a probar!',
   'Tuesday': 'Martes',
   'Tuesday night journal': 'Diario del martes por la noche',

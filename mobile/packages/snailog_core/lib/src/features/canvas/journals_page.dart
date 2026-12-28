@@ -45,7 +45,8 @@ mixin _OnShelf<T extends ConsumerStatefulWidget> on ConsumerState<T>, _Makers<T>
     if (!mounted) return;
     setState(
       () =>
-          _editor = CanvasEditor(shelf, pro: ref.read(canvasProProvider))..onPagesFull = _pagesFull,
+          _editor = CanvasEditor(shelf, pro: ref.read(hasEverythingProvider))
+            ..onPagesFull = _pagesFull,
     );
     shelf.arrived.addListener(_arrived);
     _opened();
@@ -78,7 +79,7 @@ mixin _OnShelf<T extends ConsumerStatefulWidget> on ConsumerState<T>, _Makers<T>
   }
 
   Widget _whenOpen(Widget Function(CanvasEditor editor) build) {
-    ref.listen(canvasProProvider, (_, pro) => _editor?.pro = pro);
+    ref.listen(hasEverythingProvider, (_, pro) => _editor?.pro = pro);
     return switch (_editor) {
       final editor? => build(editor),
       null => const Center(child: CircularProgressIndicator()),
@@ -111,7 +112,7 @@ class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnSh
   }
 
   Future<void> _newBook() async {
-    final editor = _editor!..pro = ref.read(canvasProProvider);
+    final editor = _editor!..pro = ref.read(hasEverythingProvider);
     if (!editor.room(1)) return _pagesFull();
     final book = await _toCover();
     if (!mounted) return;
@@ -378,7 +379,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
   bool _busy = false;
   Future<void> _new() async {
     if (_busy || !_read) return;
-    final editor = _editor!..pro = ref.read(canvasProProvider);
+    final editor = _editor!..pro = ref.read(hasEverythingProvider);
     if (_blank == null && !editor.room(1)) return _pagesFull();
     final everyone = await _askSight(context);
     if (everyone == null || !mounted || _busy) return;
@@ -591,20 +592,27 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
                     mainAxisExtent: wide * size.height / size.width + label + 16,
                   ),
                   itemCount: pages.length + 1,
-                  itemBuilder: (context, index) => index == 0
-                      ? _PageTile(
-                          label: tr('New page'),
-                          onTap: _new,
-                          child: const Center(child: _Make(Icons.add_rounded)),
-                        )
-                      : _PageTile(
-                          label: '$index',
-                          spoken: tr('Page {number}', {'number': index}),
-                          onTap: () => _go(pages[index - 1]),
-                          mark: _SightMark(editor.shelf.postWith(pages[index - 1])),
-                          onLongPress: () => _options(pages[index - 1], index),
-                          child: _PageThumb(editor.shelf, pages[index - 1], size),
-                        ),
+                  // The newest first; its number is still its place in the book.
+                  itemBuilder: (context, index) {
+                    if (index == 0) {
+                      return _PageTile(
+                        label: tr('New page'),
+                        onTap: _new,
+                        child: const Center(child: _Make(Icons.add_rounded)),
+                      );
+                    }
+                    final number = pages.length - index + 1;
+                    final page = pages[number - 1];
+                    return _PageTile(
+                      key: ValueKey(page),
+                      label: '$number',
+                      spoken: tr('Page {number}', {'number': number}),
+                      onTap: () => _go(page),
+                      mark: _SightMark(editor.shelf.postWith(page)),
+                      onLongPress: () => _options(page, number),
+                      child: _PageThumb(editor.shelf, page, size),
+                    );
+                  },
                 ),
               ),
             ],
@@ -623,6 +631,7 @@ class _PageTile extends StatelessWidget {
     this.spoken,
     this.onLongPress,
     this.mark,
+    super.key,
   });
 
   final String label;

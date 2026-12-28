@@ -1260,7 +1260,6 @@ const thai = <String, String>{
   'Try going live': 'ลองไลฟ์',
   'Try other words.': 'ลองใช้คำอื่น',
   'Try {trialDays} days for free': 'ลองฟรี {trialDays} วัน',
-  'Trying out as': 'ลองใช้แบบ',
   'Trying this!': 'อยากลองบ้าง!',
   'Tuesday': 'วันอังคาร',
   'Tuesday night journal': 'เจอร์นัลคืนวันอังคาร',

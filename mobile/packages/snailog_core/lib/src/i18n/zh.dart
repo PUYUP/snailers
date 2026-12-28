@@ -1218,7 +1218,6 @@ const chinese = <String, String>{
   'Try going live': '試試直播',
   'Try other words.': '試試別的字。',
   'Try {trialDays} days for free': '免費試用 {trialDays} 天',
-  'Trying out as': '試用模式',
   'Trying this!': '我也要試！',
   'Tuesday': '星期二',
   'Tuesday night journal': '週二晚上的手帳',

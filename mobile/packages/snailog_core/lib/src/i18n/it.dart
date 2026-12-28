@@ -1284,7 +1284,6 @@ const italian = <String, String>{
   'Try going live': 'Prova una live',
   'Try other words.': 'Prova altre parole.',
   'Try {trialDays} days for free': 'Prova gratis per {trialDays} giorni',
-  'Trying out as': 'Prova come',
   'Trying this!': 'Lo provo!',
   'Tuesday': 'Martedì',
   'Tuesday night journal': 'Journal del martedì sera',

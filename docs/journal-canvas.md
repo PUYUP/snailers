@@ -9,7 +9,7 @@ tanpa internet.
 | `--dart-define` | Guna |
 |---|---|
 | `JOURNAL_CANVAS=true` | Fiturnya ada. Bawaannya mati, jadi versi toko belum memilikinya. |
-| `CANVAS_AS_FREE=true` | Versi percobaan: batas gratis terasa, ada pilihan Gratis/PRO di lembar kertas, dan lama gambar dicatat. |
+| `CANVAS_TIMINGS=true` | Versi percobaan: lama gambar dicatat di log. |
 
 Catatan kelancaran di versi percobaan: `adb logcat | grep canvas`. `canvas ms` adalah ringkasan tiap
 120 gambar; `canvas slow` adalah satu gambar yang lebih dari 60 ms, beserta apa yang sedang digambar.
@@ -42,7 +42,7 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   Potongan dan gayanya hanya angka, jadi selalu bisa diubah lagi. Di layar paling besar 1400 titik,
   dan foto halaman lain dilepas dari memori.
 - Urutan layar: kartu di home (`journal_paper.dart`: tiga halaman terakhir dan jalan pintas) → rak buku
-  → halaman satu buku (kosong di depan, terbaru di akhir) → kanvas. Koleksi (`/canvas/things`) dan
+  → halaman satu buku (tombol halaman baru, lalu yang terbaru; nomornya tetap nomor di buku) → kanvas. Koleksi (`/canvas/things`) dan
   pembuatan stiker, stempel, kertas, washi (`makers.dart`) bisa dibuka tanpa membuka halaman.
 - Halaman kecil (`thumbs.dart`) disimpan sebagai `thumb_<halaman>_<waktu ubah>.png` dan digambar satu per
   satu, hanya bila halamannya berubah. `Shelf.open()` memberi satu rak yang sama untuk semua layar.
@@ -60,8 +60,7 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   Hiasannya halaman tersendiri (`Book.front`, `CanvasPage(cover: …)`) di editor yang sama; tidak dihitung
   sebagai halaman buku, tetapi washi di situ tetap terpakai. Latar sampul digambar `cover.dart`.
   Label nama hilang sendiri selama sampul dihias (`Book.showsName`), kecuali dinyalakan lewat sakelarnya.
-- PRO di kanvas selalu lewat `canvasProProvider`. Dengan `CANVAS_AS_FREE` batasnya terasa, kecuali untuk
-  yang benar-benar berlangganan; "Trying out as" di lembar kertas mengalahkan keduanya.
+- PRO di kanvas mengikuti langganan yang sebenarnya (`hasEverythingProvider`), seperti di bagian lain app.
 - Kolom hashtag (`tag_spot.dart`) ada di pembuatan stiker, stempel, kertas, dan washi; bentuknya sama
   dengan form karya (`TagStickers`). Hashtag yang pernah dipakai tinggal diketuk.
 - Hashtag stiker, stempel, dan washi ada di `shelf.json` (`tags`); milik washi diawali `washi:`,
@@ -139,7 +138,7 @@ Jurnal digital berdiri sendiri, terpisah dari Karyaku, tetapi bisa masuk feed.
 - [ ] Diuji di iPhone sungguhan; pemotongnya baru dicoba di Mac.
 - [ ] Terjemahan selain Indonesia ditulis mesin dan belum dibaca penutur aslinya.
 - [ ] Teks di bawah masuk ke situs, bersamaan dengan versi app yang memilikinya.
-- [ ] `JOURNAL_CANVAS=true` di build toko, tanpa `CANVAS_AS_FREE`.
+- [ ] `JOURNAL_CANVAS=true` di build toko, tanpa `CANVAS_TIMINGS`.
 
 ### Draf halaman depan
 

@@ -50,22 +50,6 @@ part 'page_sight.dart';
 part 'making_page.dart';
 part 'use_layout.dart';
 
-/// Whether everything on the canvas is open. The try-out can be built to feel what's free:
-/// then it's open to who really is a member, or who tries it as one.
-final canvasProProvider = Provider<bool>((ref) {
-  if (!AppConfig.canvasAsFree) return ref.watch(hasEverythingProvider);
-  return ref.watch(_tryAsProvider) ?? ref.watch(proProvider.select((pro) => pro?.member ?? false));
-});
-
-class _TryAs extends Notifier<bool?> {
-  @override
-  bool? build() => null;
-
-  void use(bool pro) => state = pro;
-}
-
-final _tryAsProvider = NotifierProvider<_TryAs, bool?>(_TryAs.new);
-
 const _colors = [
   Color(0xFF2B211B),
   Color(0xFFD9574A),
@@ -142,7 +126,7 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
         }
       },
     );
-    if (AppConfig.canvasAsFree) SchedulerBinding.instance.addTimingsCallback(_timed);
+    if (AppConfig.canvasTimings) SchedulerBinding.instance.addTimingsCallback(_timed);
   }
 
   Future<void> _open() async {
@@ -156,7 +140,7 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
     }
     final editor = CanvasEditor(
       shelf,
-      pro: ref.read(canvasProProvider),
+      pro: ref.read(hasEverythingProvider),
       cover: shelf.books.where((book) => book.id == widget.cover).firstOrNull,
     );
     editor
@@ -196,7 +180,7 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
 
   @override
   void dispose() {
-    if (AppConfig.canvasAsFree) SchedulerBinding.instance.removeTimingsCallback(_timed);
+    if (AppConfig.canvasTimings) SchedulerBinding.instance.removeTimingsCallback(_timed);
     _lifecycle.dispose();
     unawaited(_editor?.save());
     _editor?.dispose();
@@ -421,7 +405,10 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     final room = MediaQuery.viewPaddingOf(context);
-    ref.listen(canvasProProvider, (_, pro) => editor.use(() => editor.pro = pro, keepChoice: true));
+    ref.listen(
+      hasEverythingProvider,
+      (_, pro) => editor.use(() => editor.pro = pro, keepChoice: true),
+    );
     return PopScope(
       canPop: !_writing,
       onPopInvokedWithResult: (popped, _) {
@@ -2510,24 +2497,6 @@ class _PaperSheetState extends State<_PaperSheet> {
               ],
             ),
           ),
-          if (AppConfig.canvasAsFree) ...[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 2),
-              child: Text(tr('Trying out as'), style: _heading(context)),
-            ),
-            _row([
-              for (final (pro, label) in [(false, tr('Free')), (true, 'PRO')])
-                _Pill(
-                  label: label,
-                  on: editor.pro == pro,
-                  field: true,
-                  onTap: () {
-                    ProviderScope.containerOf(context).read(_tryAsProvider.notifier).use(pro);
-                    editor.use(() => editor.pro = pro);
-                  },
-                ),
-            ]),
-          ],
         ],
       ),
     );

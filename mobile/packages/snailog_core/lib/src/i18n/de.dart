@@ -1285,7 +1285,6 @@ const german = <String, String>{
   'Try going live': 'Probier live aus',
   'Try other words.': 'Versuche andere Wörter.',
   'Try {trialDays} days for free': '{trialDays} Tage kostenlos testen',
-  'Trying out as': 'Ausprobieren als',
   'Trying this!': 'Probier ich aus!',
   'Tuesday': 'Dienstag',
   'Tuesday night journal': 'Dienstagabend-Journal',

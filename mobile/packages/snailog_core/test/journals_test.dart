@@ -459,8 +459,10 @@ void main() {
     await until(find.byType(Image));
     await settle(30);
     await save('u3');
-    // The empty one first, the newest at the end.
-    expect(find.text('1'), findsOneWidget);
+    // The empty one first, then the newest.
+    Offset at(String label) => tester.getTopLeft(find.text(label));
+    expect(at('5').dy, moreOrLessEquals(at('New page').dy, epsilon: 4));
+    expect(at('4').dy, greaterThan(at('5').dy));
     expect(find.text('Private'), findsWidgets);
     await tester.tap(find.text('New page'));
     await until(find.text('Who is this page for?'));
@@ -477,9 +479,8 @@ void main() {
     await tester.pump();
     await tester.tap(find.byTooltip('Back'));
     await settle(14);
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
-    await settle(2);
-    expect(find.text('6'), findsOneWidget);
+    // There at once, without going through all of them.
+    expect(find.text('6').hitTestable(), findsOneWidget);
     // With what was put on it.
     final thumb = find.descendant(
       of: find.ancestor(of: find.text('6'), matching: find.byType(Column)).first,
@@ -497,11 +498,8 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(app(JournalPagesPage(shelf.current.id)));
     await until(find.text('New page'));
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
-    await settle();
+    expect(find.text('6'), findsOneWidget);
     expect(find.text('7'), findsNothing);
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, 900));
-    await settle();
     await tester.tap(find.text('New page'));
     await until(find.text('Who is this page for?'));
     await settle();
@@ -617,7 +615,7 @@ void main() {
     expect(find.text('Draft'), findsOneWidget);
     expect(shelf.posts[page]!.creation, isNull);
     await shot('post2');
-    await tester.tap(find.byTooltip('What to do with this page').last);
+    await tester.tap(find.byTooltip('What to do with this page').first);
     await settle();
     await tester.tap(find.text('Show it in the feed'));
     await settle();
@@ -633,7 +631,7 @@ void main() {
     expect(find.text('Private'), findsOneWidget);
     await shot('post3');
 
-    await tester.tap(find.byTooltip('What to do with this page').last);
+    await tester.tap(find.byTooltip('What to do with this page').first);
     await settle();
     await shot('post4');
     await tester.tap(find.text('See it in the feed'));
@@ -643,7 +641,7 @@ void main() {
     await settle();
 
     // How it was made, to look at first.
-    await tester.tap(find.byTooltip('What to do with this page').last);
+    await tester.tap(find.byTooltip('What to do with this page').first);
     await settle();
     await tester.ensureVisible(find.text('Watch how I made it'));
     await tester.tap(find.text('Watch how I made it'));
@@ -654,7 +652,7 @@ void main() {
     await settle();
 
     // With another page, and how they were made.
-    await tester.tap(find.byTooltip('What to do with this page').last);
+    await tester.tap(find.byTooltip('What to do with this page').first);
     await settle();
     await tester.tap(find.text('Edit the post'));
     await settle();
@@ -673,12 +671,12 @@ void main() {
     expect(shelf.isPublic(other), isTrue);
     expect(find.text('Public'), findsNWidgets(2));
     await shot('post7');
-    await tester.tap(find.byTooltip('What to do with this page').last);
+    await tester.tap(find.byTooltip('What to do with this page').first);
     await settle();
     await shot('post8');
     await tester.tapAt(const Offset(180, 20));
     await settle();
-    await tester.tap(find.byTooltip('What to do with this page').first);
+    await tester.tap(find.byTooltip('What to do with this page').last);
     await settle();
     await tester.tap(find.text('Take it out of this post'));
     await settle();
@@ -688,13 +686,13 @@ void main() {
       () => shelf.posts[page]!.pictures.every((id) => shelf.stickerFile(id).existsSync()),
     );
     post = shelf.posts[page]!;
-    await tester.tap(find.byTooltip('What to do with this page').last);
+    await tester.tap(find.byTooltip('What to do with this page').first);
     await settle();
     await tester.tap(find.text('Private').last);
     await settle();
     expect(shelf.isPublic(page), isFalse);
     // Back again without a question, as the same one.
-    await tester.tap(find.byTooltip('What to do with this page').last);
+    await tester.tap(find.byTooltip('What to do with this page').first);
     await settle();
     await tester.tap(find.text('Public').last);
     await settle();

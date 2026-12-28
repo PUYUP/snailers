@@ -3,7 +3,7 @@ part of 'canvas_page.dart';
 /// Sets out a new page like one that was seen in the feed: [layout] is where there was
 /// something on it, not what.
 Future<void> useLayout(BuildContext context, WidgetRef ref, Map<String, Object?> layout) async {
-  final pro = ref.read(canvasProProvider);
+  final pro = ref.read(hasEverythingProvider);
   final shelf = await Shelf.open();
   if (!context.mounted) return;
   if (!pro && shelf.pageCount + 1 > CanvasLimits.freePages) {

@@ -1231,7 +1231,6 @@ const japanese = <String, String>{
   'Try going live': 'ライブをしてみよう',
   'Try other words.': 'ほかの言葉をお試しください。',
   'Try {trialDays} days for free': '{trialDays}日間無料で試す',
-  'Trying out as': 'お試しモード',
   'Trying this!': 'やってみる！',
   'Tuesday': '火曜日',
   'Tuesday night journal': '火曜の夜のジャーナル',

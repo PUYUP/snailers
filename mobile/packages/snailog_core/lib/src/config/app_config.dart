@@ -42,6 +42,6 @@ abstract final class AppConfig {
   /// this device. Off in what goes to the store.
   static const journalCanvas = bool.fromEnvironment('JOURNAL_CANVAS');
 
-  /// The canvas as it is without PRO, to try its limits.
-  static const canvasAsFree = bool.fromEnvironment('CANVAS_AS_FREE');
+  /// How long the canvas takes to draw is written to the log.
+  static const canvasTimings = bool.fromEnvironment('CANVAS_TIMINGS');
 }
