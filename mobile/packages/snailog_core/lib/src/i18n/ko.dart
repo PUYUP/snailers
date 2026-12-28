@@ -362,10 +362,10 @@ const korean = <String, String>{
   'Everyday': '일상',
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.':
       '사진, 이름, 남긴 말, 사용 횟수가 모두에게 보여요. 가격, 가게, 남은 수는 보이지 않아요. 즐겨찾기는 4개까지예요.',
-  'Everything goes on one by one. What’s hidden under something is seen, too.':
-      '하나씩 차례로 붙어요. 아래에 가려진 것도 보여요.',
   'Everything in this session': '이 세션의 모든 것',
   'Everything is saved to your account.': '모두 계정에 저장되었어요.',
+  'Everything you did on it can be seen, also what you undid, threw away or covered.':
+      '되돌리거나 버리거나 가린 것까지, 이 페이지에서 한 모든 일이 보여요.',
   'Faint': '흐리게',
   'Favorite': '즐겨찾기',
   'Favorites': '즐겨찾기',
@@ -459,6 +459,7 @@ const korean = <String, String>{
   'How did it go? (optional)': '어땠나요? (선택)',
   'How is it doing?': '어떻게 되고 있나요?',
   'how it came together': '만들어진 과정',
+  'How it was made': '만든 과정',
   'How live ones came together': '라이브 작품이 만들어진 과정',
   'How long did it take?': '얼마나 걸렸나요?',
   'How many': '몇 개',
@@ -597,6 +598,8 @@ const korean = <String, String>{
   'Normal': '보통',
   'Normal speed': '보통 속도',
   'Not yet, it isn’t finished': '아직 완성 전이에요',
+  'Nothing was recorded here yet. Work on this page, and you can watch it after.':
+      '아직 기록된 것이 없어요. 이 페이지를 꾸미면 나중에 볼 수 있어요.',
   'On how many pages?': '몇 페이지에 넣을까요?',
   'Once there was a drawer full of stickers.': '옛날에 스티커로 가득한 서랍이 있었어요.',
   'Every one of them too pretty to use.': '모두 너무 예뻐서 쓸 수가 없었죠.',
@@ -1305,8 +1308,10 @@ const korean = <String, String>{
       '기본 테이프는 무료예요. PRO에서는 나머지와 새로 나오는 것도 쓸 수 있어요.',
   'washi tape': '마스킹 테이프',
   'Watch': '보기',
+  'Watch how I made it': '내가 만든 과정 보기',
   'Watch how it came together': '만들어진 과정 보기',
   'Watch how it came together: {by}': '만들어진 과정 보기: {by}',
+  'Watch it first': '먼저 보기',
   'We sent a verification code to your email address. Enter it below.':
       '이메일로 인증 코드를 보냈어요. 아래에 입력해 주세요.',
   'Wednesday': '수요일',
@@ -1332,6 +1337,7 @@ const korean = <String, String>{
   'What people make and share, and when they go live, shows here.':
       '사람들이 만들고 공유한 것과 라이브 소식이 여기에 보여요.',
   'What to do with this page': '이 페이지로 할 일',
+  'What to show': '표시할 항목',
   'What would you show off?': '무엇을 자랑하고 싶나요?',
   'What you change on the page later is shown by itself.': '나중에 페이지를 바꾸면 피드에도 저절로 반영돼요.',
   'What you filled in will be lost.': '입력한 내용이 사라져요.',

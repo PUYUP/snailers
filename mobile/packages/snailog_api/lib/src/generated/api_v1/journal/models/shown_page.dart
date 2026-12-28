@@ -2,6 +2,9 @@
 
 class ShownPage {
   const ShownPage({
+    /// There's a recording of how it was made (`shown/{id}/recordings/{at}/`).
+    required this.recorded,
+
     /// Its stages in one picture, 6 across and 4 down; null if they aren't shown.
     required this.making,
 
@@ -15,6 +18,7 @@ class ShownPage {
       throw ArgumentError("Missing required property: making");
     }
     return ShownPage(
+      recorded: json["recorded"] as bool,
       making: json["making"] as String?,
       layout: (json["layout"] as Map<String, Object?>).map((key, item) => MapEntry(key, item)),
       additionalProperties: {
@@ -24,19 +28,23 @@ class ShownPage {
     );
   }
 
+  /// There's a recording of how it was made (`shown/{id}/recordings/{at}/`).
+  final bool recorded;
+
   /// Its stages in one picture, 6 across and 4 down; null if they aren't shown.
   final String? making;
 
   /// `width`, `height` and `things`: empty frames where there's something on it, as the app keeps them. Empty: there's nothing to copy.
   final Map<String, Object?> layout;
 
-  static const _knownKeys = <String>{"making", "layout"};
+  static const _knownKeys = <String>{"recorded", "making", "layout"};
 
   final Map<String, Object?> additionalProperties;
 
   Map<String, Object?> toJson() => {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
+    "recorded": this.recorded,
     "making": this.making,
     "layout": this.layout.map((key, item) => MapEntry(key, item)),
   };

@@ -187,6 +187,7 @@ class _PageSheet extends StatelessWidget {
     required this.onSay,
     required this.onSight,
     required this.onTakeOut,
+    required this.onWatch,
     required this.onTear,
   });
 
@@ -198,6 +199,7 @@ class _PageSheet extends StatelessWidget {
   final VoidCallback onSay;
   final ValueChanged<bool> onSight;
   final VoidCallback onTakeOut;
+  final VoidCallback onWatch;
   final VoidCallback onTear;
 
   @override
@@ -286,6 +288,12 @@ class _PageSheet extends StatelessWidget {
               child: Text(tr('Take it out of this post')),
             ),
           ],
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: () => done(onWatch),
+            icon: const Icon(Icons.play_arrow_rounded),
+            label: Text(tr('Watch how I made it')),
+          ),
           const SizedBox(height: 8),
           TextButton.icon(
             onPressed: () => done(onTear),
@@ -547,11 +555,32 @@ class _PostSheetState extends State<_PostSheet> {
               onChanged: (making) => setState(() => _making = making),
               title: Text(tr('Show how it was made'), style: theme.textTheme.titleMedium),
               subtitle: Text(
-                tr('Everything goes on one by one. What’s hidden under something is seen, too.'),
+                tr(
+                  'Everything you did on it can be seen, also what you undid, threw away or covered.',
+                ),
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: TextButton.icon(
+                onPressed: () => unawaited(
+                  _MakingPage.open(
+                    context,
+                    widget.shelf,
+                    widget.page,
+                    widget.size,
+                    title: tr('How it was made'),
+                  ),
+                ),
+                icon: const Icon(Icons.play_arrow_rounded),
+                label: Text(tr('Watch it first')),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Column(

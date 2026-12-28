@@ -379,10 +379,10 @@ const french = <String, String>{
   'Every share look': 'Tous les styles de partage',
   'Everyday': 'Quotidien',
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.': 'Tout le monde voit les photos, le nom, tes mots et le nombre d’utilisations. Jamais le prix, la boutique ou ce qu’il te reste. Jusqu’à quatre favoris.',
-  'Everything goes on one by one. What’s hidden under something is seen, too.':
-      'Tout apparaît l’un après l’autre. Ce qui est caché dessous se voit aussi.',
   'Everything in this session': 'Tout dans cette session',
   'Everything is saved to your account.': 'Tout est enregistré sur ton compte.',
+  'Everything you did on it can be seen, also what you undid, threw away or covered.':
+      'Tout ce que vous avez fait se voit, même ce que vous avez annulé, jeté ou recouvert.',
   'Faint': 'Léger',
   'Favorite': 'Favori',
   'Favorites': 'Favoris',
@@ -483,6 +483,7 @@ const french = <String, String>{
   'How did it go? (optional)': 'Comment ça s’est passé ? (facultatif)',
   'How is it doing?': 'Comment ça va ?',
   'how it came together': 'comment elle a pris forme',
+  'How it was made': 'Comment elle a été faite',
   'How live ones came together': 'Comment les créations en direct ont pris forme',
   'How long did it take?': 'Combien de temps as-tu mis ?',
   'How many': 'Combien',
@@ -622,6 +623,8 @@ const french = <String, String>{
   'Normal': 'Normal',
   'Normal speed': 'Vitesse normale',
   'Not yet, it isn’t finished': 'Pas encore, elle n’est pas finie',
+  'Nothing was recorded here yet. Work on this page, and you can watch it after.':
+      'Rien n’a encore été enregistré ici. Travaillez sur cette page, puis regardez.',
   'On how many pages?': 'Sur combien de pages ?',
   'Once there was a drawer full of stickers.': 'Il était une fois un tiroir plein de stickers.',
   'Every one of them too pretty to use.': 'Tous trop jolis pour être utilisés.',
@@ -1357,8 +1360,10 @@ const french = <String, String>{
       'Le washi de base est gratuit. PRO ajoute les autres, et les nouveaux à venir.',
   'washi tape': 'washi',
   'Watch': 'Regarder',
+  'Watch how I made it': 'Revoir comment je l’ai faite',
   'Watch how it came together': 'Voir comment elle a pris forme',
   'Watch how it came together: {by}': 'Voir comment elle a pris forme : {by}',
+  'Watch it first': 'Regarder d’abord',
   'We sent a verification code to your email address. Enter it below.':
       'On t’a envoyé un code de vérification par e-mail. Saisis-le ci-dessous.',
   'Wednesday': 'Mercredi',
@@ -1384,6 +1389,7 @@ const french = <String, String>{
   'What people make and share, and when they go live, shows here.':
       'Ce que les gens créent et partagent, et leurs directs, s’affiche ici.',
   'What to do with this page': 'Que faire de cette page',
+  'What to show': 'Quoi afficher',
   'What would you show off?': 'Que voudrais-tu montrer ?',
   'What you change on the page later is shown by itself.':
       'Ce que vous changez ensuite sur la page se met à jour tout seul.',

@@ -427,6 +427,15 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
         onSay: () => unawaited(_say(host)),
         onSight: (everyone) => unawaited(everyone ? _makePublic(page) : _makePrivate(page)),
         onTakeOut: () => unawaited(_takeOut(host, page)),
+        onWatch: () => unawaited(
+          _MakingPage.open(
+            context,
+            _shelf,
+            page,
+            _book!.size,
+            title: tr('Page {number}', {'number': number}),
+          ),
+        ),
         onTear: () => unawaited(_tear(page, number)),
       ),
     );

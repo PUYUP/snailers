@@ -36,7 +36,7 @@ void paintThing(Canvas canvas, Thing thing, Pictures pictures) {
 /// Whether it can look otherwise later on: when its picture has been read, its font fetched.
 bool _waits(Thing thing) => switch (thing) {
   Sticker() || Photo() || Words() => true,
-  Tape(:final roll) => ownWashi.containsKey(roll),
+  Tape(:final roll) => washiOf(roll) != null,
   Ink(:final strokes) => strokes.any((one) => one.ownPrint != null),
   _ => false,
 };
@@ -301,7 +301,7 @@ void paintTape(Canvas canvas, Tape tape, Pictures pictures, {bool onRoll = false
     ..save()
     ..clipPath(outline)
     ..drawPath(outline, Paint()..color = look.color.withValues(alpha: 0.93));
-  final own = ownWashi[tape.roll];
+  final own = washiOf(tape.roll);
   final rows = tape.width > 20 && own == null ? 2 : 1;
   final box = tape.width / rows * (own == null ? 0.86 : own.size);
   final step = own == null ? box : box + tape.width * own.gap;

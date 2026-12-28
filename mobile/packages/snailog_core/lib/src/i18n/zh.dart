@@ -355,10 +355,10 @@ const chinese = <String, String>{
   'Everyday': '日常',
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.':
       '大家會看到照片、名稱、你寫的話和使用次數，不會看到價格、店家或剩餘數量。最多可標記四個最愛。',
-  'Everything goes on one by one. What’s hidden under something is seen, too.':
-      '所有東西會一樣一樣貼上，藏在下面的也會被看到。',
   'Everything in this session': '這場直播的一切',
   'Everything is saved to your account.': '全部都已儲存到你的帳號。',
+  'Everything you did on it can be seen, also what you undid, threw away or covered.':
+      '你在這一頁做過的一切都看得到，包括復原、丟掉或蓋住的東西。',
   'Faint': '淡',
   'Favorite': '最愛',
   'Favorites': '最愛',
@@ -450,6 +450,7 @@ const chinese = <String, String>{
   'How did it go? (optional)': '過程如何？（選填）',
   'How is it doing?': '狀況如何？',
   'how it came together': '製作過程',
+  'How it was made': '製作過程',
   'How live ones came together': '直播作品的製作過程',
   'How long did it take?': '花了多久？',
   'How many': '數量',
@@ -587,6 +588,8 @@ const chinese = <String, String>{
   'Normal': '一般',
   'Normal speed': '正常速度',
   'Not yet, it isn’t finished': '先不要，還沒完成',
+  'Nothing was recorded here yet. Work on this page, and you can watch it after.':
+      '這裡還沒有紀錄。先裝飾這一頁，之後就能觀看。',
   'On how many pages?': '要用在幾頁？',
   'Once there was a drawer full of stickers.': '從前有個抽屜，裝滿了貼紙。',
   'Every one of them too pretty to use.': '每一張都漂亮得捨不得用。',
@@ -1287,8 +1290,10 @@ const chinese = <String, String>{
   'Washi is free. PRO adds the others, and new ones as they come.': '基本款免費。PRO 可使用其他款式和之後的新款。',
   'washi tape': '紙膠帶',
   'Watch': '觀看',
+  'Watch how I made it': '看我怎麼做的',
   'Watch how it came together': '看製作過程',
   'Watch how it came together: {by}': '看製作過程：{by}',
+  'Watch it first': '先看看',
   'We sent a verification code to your email address. Enter it below.': '驗證碼已寄到你的電子郵件，請在下方輸入。',
   'Wednesday': '星期三',
   'week': '週',
@@ -1312,6 +1317,7 @@ const chinese = <String, String>{
   'What is it, and how did it go?': '這是什麼，過程如何？',
   'What people make and share, and when they go live, shows here.': '大家做的、分享的和直播消息會出現在這裡。',
   'What to do with this page': '這一頁要怎麼處理',
+  'What to show': '要顯示什麼',
   'What would you show off?': '你想展示什麼？',
   'What you change on the page later is shown by itself.': '之後在頁面上的更改會自動更新。',
   'What you filled in will be lost.': '你填寫的內容會消失。',

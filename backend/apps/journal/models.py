@@ -267,7 +267,8 @@ class Post(Kept):
     more = models.JSONField(default=list, blank=True)
     # Where there's something on each page, for others to set out a page like it; or null.
     layouts = models.JSONField(default=list, blank=True)
-    # Whether others can see how it was made: a picture of its stages, `<key>_m`.
+    # Whether others can see how it was made: its `Recording`, or from before there were any
+    # a picture of its stages, `<key>_m`.
     making = models.BooleanField(default=False)
     shown_as = models.UUIDField(null=True, blank=True)  # the id the app chose for the item
     creation = models.ForeignKey(
@@ -280,3 +281,29 @@ class RollUse(Kept):
     still on a page is counted there."""
 
     used = models.FloatField()
+
+
+class Recording(models.Model):
+    """How a page was made, all of it: one piece for each time it was open on a phone. The
+    app writes it and the app plays it; here it's kept as it came, and never changes."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    page = models.CharField(max_length=KEY_LENGTH)
+    key = models.CharField(max_length=KEY_LENGTH)
+    began = models.BigIntegerField()  # milliseconds since 1970, by the clock of the phone
+    data = models.BinaryField()  # JSON, gzipped
+    size = models.PositiveIntegerField()  # of `data`, in bytes
+    # The pictures that are to be seen in it, also those that were taken away again.
+    pictures = ArrayField(models.CharField(max_length=KEY_LENGTH), default=list, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["began", "id"]
+        constraints = [
+            models.UniqueConstraint(fields=["owner", "key"], name="recording_key_of_owner")
+        ]
+        indexes = [models.Index(fields=["owner", "page", "began"], name="recording_of_page")]
+
+    def __str__(self) -> str:
+        return self.key

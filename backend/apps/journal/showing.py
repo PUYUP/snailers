@@ -15,7 +15,7 @@ from apps.activity.models import Activity
 from apps.collection.models import Item, ItemPhoto
 from apps.collection.services import set_tags
 from apps.core.media import signed_url
-from apps.journal.models import Picture, Post
+from apps.journal.models import Picture, Post, Recording
 from apps.modules.registry import Module
 from apps.users.models import User
 
@@ -114,8 +114,10 @@ def pages_of(item: Item, request: HttpRequest | None = None) -> list[dict[str, A
     if shown != [here[name].file.name for name in names if name in here]:
         return []  # what's shown is still as it was before
     layouts = [*post.layouts, *([None] * len(names))]
+    recorded = _recorded(post)
     return [
         {
+            "recorded": at < len(recorded) and recorded[at],
             "making": signed_url(making.file, request)
             if (making := here.get(name + MAKING))
             else None,
@@ -123,6 +125,16 @@ def pages_of(item: Item, request: HttpRequest | None = None) -> list[dict[str, A
         }
         for at, name in enumerate(names)
     ]
+
+
+def _recorded(post: Post) -> list[bool]:
+    """Whether there's a recording of each page that others can see."""
+    pages = [post.key, *(one["page"] for one in post.more)]
+    if not post.making:
+        return [False] * len(pages)
+    mine = Recording.objects.filter(owner=post.owner, page__in=pages)
+    here = set(mine.order_by().values_list("page", flat=True).distinct())
+    return [page in here for page in pages]
 
 
 def _put(item: Item, photos: list[tuple[Picture, Picture]]) -> None:

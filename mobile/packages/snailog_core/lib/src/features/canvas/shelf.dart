@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../i18n/tr.dart';
 import 'colour_sheet.dart';
+import 'recording.dart';
 import 'rolls.dart' show OwnWashi, endlessRolls, ownWashi;
 import 'things.dart';
 import 'thumbs.dart';
@@ -64,6 +65,11 @@ class PhotoPaper {
 /// Those of the shelf that's open.
 final Map<String, PhotoPaper> photoPapers = {};
 
+/// Those of pages of others, while they're looked at.
+final Map<String, PhotoPaper> othersPapers = {};
+
+PhotoPaper? photoPaperOf(String? id) => photoPapers[id] ?? othersPapers[id];
+
 /// The paper of a page.
 class Paper {
   const Paper({this.color = const Color(0xFFFFFDF7), this.ruling = Ruling.dots, this.photo});
@@ -81,7 +87,7 @@ class Paper {
   final String? photo;
 
   /// As it looks from afar.
-  Color get look => photoPapers[photo]?.color ?? color;
+  Color get look => photoPaperOf(photo)?.color ?? color;
 
   bool get isDark => look.computeLuminance() < 0.3;
 
@@ -548,9 +554,32 @@ class Shelf {
 
   File get _index => File('${_folder.path}/shelf.json');
   File _leafFile(String page) => File('${_folder.path}/page_$page.json');
+
+  /// How pages were made (`recording.dart`): a file for each piece, those that are still being
+  /// written, and what was on each page at the end of its last one.
+  File recordingFile(String key) => File('${_folder.path}/recording_$key.gz');
+  File get recordedFile => File('${_folder.path}/recorded.json');
+  final Set<String> recording = {};
+  final Map<String, String> recordedMarks = {};
+
+  Future<void> _forgetRecordings(String page) async {
+    recordedMarks.remove(page);
+    for (final key in recordedPieces(page)) {
+      await recordingFile(key).delete();
+    }
+  }
+
   File stickerFile(String id) => File('${_folder.path}/sticker_$id.png');
 
   Future<void> _read() async {
+    try {
+      if (recordedFile.existsSync()) {
+        final marks = jsonDecode(await recordedFile.readAsString()) as Map<String, Object?>;
+        recordedMarks.addAll(marks.cast());
+      }
+    } on Object {
+      // Each page is written down anew then.
+    }
     try {
       final json = jsonDecode(await _index.readAsString()) as Map<String, Object?>;
       for (final one in json['books']! as List<Object?>) {
@@ -819,6 +848,7 @@ class Shelf {
       if (await front.exists()) await front.delete();
     }
     thumbs.forget(torn);
+    await _forgetRecordings(torn);
     for (final file in [_leafFile(torn), ...shown.map(stickerFile)]) {
       if (await file.exists()) await file.delete();
     }

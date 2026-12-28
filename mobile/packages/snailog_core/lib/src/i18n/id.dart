@@ -377,10 +377,9 @@ const indonesian = <String, String>{
   'Every share look': 'Semua gaya berbagi',
   'Everyday': 'Sehari-hari',
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.': 'Orang lain melihat foto, nama, catatanmu, dan seberapa sering dipakai. Harga, toko, dan sisanya tidak pernah terlihat. Beri bintang sampai empat favorit.',
-  'Everything goes on one by one. What’s hidden under something is seen, too.':
-      'Semuanya ditempel satu per satu. Yang tertutup di bawahnya ikut terlihat.',
   'Everything in this session': 'Semua di sesi ini',
   'Everything is saved to your account.': 'Semuanya tersimpan di akunmu.',
+  'Everything you did on it can be seen, also what you undid, threw away or covered.': 'Semua yang kamu lakukan di halaman ini terlihat, termasuk yang dibatalkan, dibuang, atau tertutup.',
   'Faint': 'Samar',
   'Favorite': 'Favorit',
   'Favorites': 'Favorit',
@@ -480,6 +479,7 @@ const indonesian = <String, String>{
   'How did it go? (optional)': 'Gimana prosesnya? (opsional)',
   'How is it doing?': 'Gimana kondisinya?',
   'how it came together': 'proses pembuatannya',
+  'How it was made': 'Proses pembuatannya',
   'How live ones came together': 'Proses karya yang dibuat live',
   'How long did it take?': 'Berapa lama membuatnya?',
   'How many': 'Berapa',
@@ -623,6 +623,8 @@ const indonesian = <String, String>{
   'Normal': 'Biasa',
   'Normal speed': 'Kecepatan normal',
   'Not yet, it isn’t finished': 'Nanti saja, belum selesai',
+  'Nothing was recorded here yet. Work on this page, and you can watch it after.':
+      'Belum ada yang terekam di sini. Kerjakan halaman ini, lalu kamu bisa menontonnya.',
   'On how many pages?': 'Pasang di berapa halaman?',
   'Once there was a drawer full of stickers.': 'Ada laci yang penuh stiker.',
   'Every one of them too pretty to use.': 'Semuanya sayang kalau dipakai.',
@@ -1348,8 +1350,10 @@ const indonesian = <String, String>{
       'Washi gratis. PRO menambah yang lain, juga yang baru nanti.',
   'washi tape': 'washi tape',
   'Watch': 'Tonton',
+  'Watch how I made it': 'Tonton proses pembuatannya',
   'Watch how it came together': 'Lihat proses pembuatannya',
   'Watch how it came together: {by}': 'Lihat proses pembuatannya: {by}',
+  'Watch it first': 'Tonton dulu',
   'We sent a verification code to your email address. Enter it below.':
       'Kami sudah mengirim kode ke emailmu. Isi di bawah ini.',
   'Wednesday': 'Rabu',
@@ -1375,6 +1379,7 @@ const indonesian = <String, String>{
   'What people make and share, and when they go live, shows here.':
       'Karya yang dibagikan orang dan kabar live mereka muncul di sini.',
   'What to do with this page': 'Pilihan untuk halaman ini',
+  'What to show': 'Yang ditampilkan',
   'What would you show off?': 'Mau pamer apa?',
   'What you change on the page later is shown by itself.':
       'Kalau halamannya kamu ubah nanti, yang di feed ikut berubah sendiri.',

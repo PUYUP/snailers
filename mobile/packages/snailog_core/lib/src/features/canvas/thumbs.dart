@@ -28,7 +28,7 @@ Set<String> picturesOn(Leaf leaf) => {
   for (final thing in leaf.things)
     ...switch (thing) {
       Sticker(:final picture) || Photo(:final picture) => [picture],
-      Tape(:final roll) => ownWashi[roll]?.pictures ?? const <String>[],
+      Tape(:final roll) => washiOf(roll)?.pictures ?? const <String>[],
       Ink(:final strokes) => [for (final stroke in strokes) ?stroke.ownPrint],
       _ => const <String>[],
     },

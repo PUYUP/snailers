@@ -1,16 +1,32 @@
 """The digital journal: what the app sends comes back the same, wherever it's asked for."""
 
+import base64
+import gzip
 import io
+import json
 from typing import Any
 
 import pytest
 from django.core.files.storage import default_storage
+from django.utils import timezone
 from PIL import Image, PngImagePlugin
 from rest_framework.test import APIClient
 
 from apps.collection.models import Item
-from apps.journal.models import Book, Lettering, Page, Picture, Post, Shelf, Stroke, Thing
+from apps.journal import recordings
+from apps.journal.models import (
+    Book,
+    Lettering,
+    Page,
+    Picture,
+    Post,
+    Recording,
+    Shelf,
+    Stroke,
+    Thing,
+)
 from apps.journal.services import erase_owner_journal
+from apps.users.models import User
 from tests.device import jpeg, put
 from tests.test_feed import call, client_for, creation
 
@@ -581,7 +597,7 @@ def test_several_pages_in_one_post(me: APIClient, other: APIClient) -> None:
 def test_how_it_was_made(me: APIClient, other: APIClient) -> None:
     kept = show(me, public=True, making=True)
     bring_page(me)
-    assert shown_pages(other) == [{"making": None, "layout": {}}]
+    assert shown_pages(other) == [{"recorded": False, "making": None, "layout": {}}]
     stages = jpeg(Image.new("RGB", (240, 160)), 60)
     assert bring(me, "shown_p1_a_m", stages, "image/jpeg") == 204
     assert shown_pages(other)[0]["making"]
@@ -645,3 +661,100 @@ def test_only_one_kind_in_the_feed(me: APIClient, other: APIClient) -> None:
     call(other, "get", "/api/v1/feed/?show=nope", status=400)
     author = call(other, "get", f"/api/v1/feed/authors/{me.user.profile.handle}/")  # type: ignore[attr-defined]
     assert (author["creations"], author["pages"]) == (1, 1)
+
+
+# ------------------------------------------------------------------- how it was made ----
+
+
+def _piece(events: Any = (), **more: Any) -> dict[str, Any]:
+    data = gzip.compress(json.dumps({"events": list(events)}).encode())
+    return {"began": 5, "data": base64.b64encode(data).decode(), "pictures": [], **more}
+
+
+def _record(client: APIClient, page: str, key: str, piece: dict[str, Any]) -> Any:
+    return client.put(f"{JOURNAL}/recordings/{page}/{key}/", piece, format="json")
+
+
+def test_a_recording_comes_back_in_order_and_goes_with_its_page(me: APIClient) -> None:
+    write(me, "p1", [])
+    assert _record(me, "p1", "b", _piece([[2]], began=20)).status_code == 204
+    first = _piece([[1]], began=10)
+    assert _record(me, "p1", "a", first).status_code == 204
+    assert _record(me, "p1", "a", _piece([[9]])).status_code == 204  # stays as it was
+    told = me.get(f"{JOURNAL}/recordings/p1/").json()
+    assert [one["key"] for one in told["pieces"]] == ["a", "b"]
+    assert told["pieces"][0]["data"] == first["data"]
+    assert told["more"] is False
+    after = me.get(f"{JOURNAL}/recordings/p1/", {"after": "a"}).json()
+    assert [one["key"] for one in after["pieces"]] == ["b"]
+
+    page = Page.objects.get(owner__email="a@example.com", key="p1")
+    me.post(
+        f"{JOURNAL}/changes/",
+        {"changes": [{"kind": "page", "key": "p1", "base": page.revision, "removed": True}]},
+        format="json",
+    )
+    assert not Recording.objects.exists()
+    assert _record(me, "p1", "c", _piece()).status_code == 204
+    assert not Recording.objects.exists()
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        "%%%",
+        base64.b64encode(b"no").decode(),
+        base64.b64encode(gzip.compress(b"[]")).decode(),
+        base64.b64encode(gzip.compress(b'{"events": 1}')).decode(),
+        base64.b64encode(gzip.compress(b'{"events": []}')[:-9]).decode(),
+        base64.b64encode(gzip.compress(b" " * (25 << 20) + b'{"events": []}')).decode(),
+    ],
+)
+def test_only_a_recording_is_kept(me: APIClient, data: str) -> None:
+    assert _record(me, "p1", "a", _piece(data=data)).status_code == 400
+
+
+def test_a_long_recording_comes_in_parts_and_has_an_end(
+    me: APIClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    size = len(base64.b64decode(_piece()["data"]))
+    monkeypatch.setattr(recordings, "AT_ONCE", size)
+    monkeypatch.setattr(recordings, "MAX_PAGE", size * 2)
+    for number, key in enumerate("ab"):
+        _record(me, "p1", key, _piece(began=number))
+    assert _record(me, "p1", "c", _piece()).status_code == 400
+    told = me.get(f"{JOURNAL}/recordings/p1/").json()
+    assert ([one["key"] for one in told["pieces"]], told["more"]) == (["a"], True)
+    told = me.get(f"{JOURNAL}/recordings/p1/", {"after": "a"}).json()
+    assert ([one["key"] for one in told["pieces"]], told["more"]) == (["b"], False)
+
+
+def test_others_see_how_it_was_made_only_when_they_may(me: APIClient) -> None:
+    user, other = User.objects.get(email="a@example.com"), client_for("other@example.com")
+    item = Item.objects.create(
+        owner=user,
+        module="journaling",
+        kind=Item.Kind.PAGE,
+        name="A page",
+        visibility=Item.Visibility.PUBLIC,
+        published_at=timezone.now(),
+    )
+    post = Post.objects.create(
+        owner=user, key="p1", public=True, creation=item, more=[{"page": "p2"}]
+    )
+    thrown = Picture.objects.create(
+        owner=user, key="photo_x", file="journal/x.jpg", size=3, width=1, height=1
+    )
+    _record(me, "p2", "a", _piece(pictures=["photo_x", "photo_gone"]))
+    address = f"{JOURNAL}/shown/{item.pk}/recordings"
+    assert other.get(f"{address}/1/").status_code == 404
+    post.making = True
+    post.save()
+    told = other.get(f"{address}/1/").json()
+    assert [one["key"] for one in told["pieces"]] == ["a"]
+    assert [one["name"] for one in told["pictures"]] == [thrown.key]
+    assert other.get(f"{address}/0/").json()["pieces"] == []
+    assert other.get(f"{address}/2/").status_code == 404
+    assert other.get(f"{JOURNAL}/recordings/p2/").json()["pieces"] == []
+    Item.objects.filter(pk=item.pk).update(visibility=Item.Visibility.PRIVATE)
+    assert other.get(f"{address}/1/").status_code == 404

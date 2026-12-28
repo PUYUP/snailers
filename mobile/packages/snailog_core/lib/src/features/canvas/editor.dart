@@ -11,6 +11,7 @@ import 'package:flutter/painting.dart';
 import '../../i18n/tr.dart';
 import 'fonts.dart';
 import 'paint.dart';
+import 'recording.dart';
 import 'rolls.dart';
 import 'shelf.dart';
 import 'skeletons.dart';
@@ -123,6 +124,7 @@ class CanvasEditor extends ChangeNotifier {
   final List<FrameForm> recentForms = [];
 
   Future<void> load() async {
+    _recorder?.close();
     ready = false;
     final page = _open;
     // Held from before it's read, so nothing else is written on it from then on.
@@ -156,8 +158,12 @@ class CanvasEditor extends ChangeNotifier {
     ready = true;
     unawaited(_fetchFonts());
     if (_space != null) fit();
+    // What's on a cover isn't recorded.
+    if (cover == null) (_recorder ??= Recorder(this)).begin(page, leaf);
     notifyListeners();
   }
+
+  Recorder? _recorder;
 
   /// The page that [things] are of, and what was on it when it was last written.
   String _page = '';
@@ -182,6 +188,7 @@ class CanvasEditor extends ChangeNotifier {
       _kept = now;
       await shelf.write(page, Leaf(paper: now.paper, things: now.things));
     }
+    _recorder?.keep();
     await shelf.save();
   }
 
@@ -1649,6 +1656,7 @@ class CanvasEditor extends ChangeNotifier {
   @override
   void dispose() {
     _hold?.cancel();
+    _recorder?.dispose();
     if (_saving != null) unawaited(save());
     if (_page.isNotEmpty) shelf.release(_page);
     hand.dispose();

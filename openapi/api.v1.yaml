@@ -1695,6 +1695,62 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/journal/recordings/{page}/:
+    get:
+      operationId: journal_recordings_retrieve
+      summary: How a page of mine was made
+      parameters:
+      - in: query
+        name: after
+        schema:
+          type: string
+        description: The `key` of the last piece that came.
+      - in: path
+        name: page
+        schema:
+          type: string
+        required: true
+      tags:
+      - journal
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recording'
+          description: ''
+  /api/v1/journal/recordings/{page}/{key}/:
+    put:
+      operationId: journal_recordings_update
+      description: One for each time it was open. A piece never changes under its
+        key.
+      summary: Keep a piece of how a page was made
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: page
+        schema:
+          type: string
+        required: true
+      tags:
+      - journal
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecordingWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/journal/shown/{id}/:
     get:
       operationId: journal_shown_retrieve
@@ -1717,6 +1773,40 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ShownPages'
+          description: ''
+  /api/v1/journal/shown/{id}/recordings/{at}/:
+    get:
+      operationId: journal_shown_recordings_retrieve
+      description: '`at`: which of its photos, from 0. In pieces; ask for the next
+        while there''s `more`.'
+      summary: How a page in the feed was made
+      parameters:
+      - in: query
+        name: after
+        schema:
+          type: string
+        description: The `key` of the last piece that came.
+      - in: path
+        name: at
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - journal
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recording'
           description: ''
   /api/v1/live/:
     get:
@@ -5047,6 +5137,17 @@ components:
             $ref: '#/components/schemas/PictureRequest'
       required:
       - pictures
+    Piece:
+      type: object
+      properties:
+        key:
+          type: string
+        data:
+          type: string
+          description: 'As the app sent it: JSON, gzipped, in base64.'
+      required:
+      - data
+      - key
     PlannedLive:
       type: object
       description: A live session told of in advance.
@@ -5341,6 +5442,51 @@ components:
       - like_count
       - liked
       - stickers
+    Recording:
+      type: object
+      properties:
+        pieces:
+          type: array
+          items:
+            $ref: '#/components/schemas/Piece'
+        pictures:
+          type: array
+          items:
+            $ref: '#/components/schemas/PictureFile'
+          description: All that are to be seen in them.
+        more:
+          type: boolean
+          description: There are more after the last one of these.
+      required:
+      - more
+      - pictures
+      - pieces
+    RecordingWriteRequest:
+      type: object
+      properties:
+        began:
+          type: integer
+          maximum: 4503599627370496
+          minimum: 0
+          format: int64
+          description: In milliseconds since 1970.
+        data:
+          type: string
+          minLength: 1
+          description: JSON, gzipped, in base64.
+          maxLength: 4194308
+        pictures:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 80
+            pattern: ^[A-Za-z0-9_]+$
+          maxItems: 600
+      required:
+      - began
+      - data
+      - pictures
     Replay:
       type: object
       description: A finished session to watch come together, photo by photo.
@@ -5508,6 +5654,9 @@ components:
     ShownPage:
       type: object
       properties:
+        recorded:
+          type: boolean
+          description: There's a recording of how it was made (`shown/{id}/recordings/{at}/`).
         making:
           type: string
           format: uri
@@ -5522,6 +5671,7 @@ components:
       required:
       - layout
       - making
+      - recorded
     ShownPages:
       type: object
       properties:

@@ -16,10 +16,12 @@ import 'package:snailog_api/api_v1.dart'
         PictureAddress,
         PictureRequest,
         PictureTokensRequest,
-        PicturesRequest;
+        PicturesRequest,
+        RecordingWriteRequest;
 
 import '../../core/network/photo_upload.dart';
 import 'merge.dart';
+import 'recording.dart';
 import 'shelf.dart';
 import 'things.dart';
 import 'thumbs.dart' show picturesOn;
@@ -126,6 +128,7 @@ class JournalKeeper {
       }
       _toFetch.addAll((json['fetch']! as Json).cast());
       _pictures.addAll((json['pictures']! as List<Object?>).cast());
+      _recordings.addAll((json['recordings'] as List<Object?>? ?? const []).cast());
       if (json['knows'] != _knows) {
         for (final MapEntry(:key, :value) in _pages.entries) {
           if (value.things.containsValue(_KeptPage.unknown)) _toFetch[key] = value.revision;
@@ -149,6 +152,7 @@ class JournalKeeper {
     _pages.clear();
     _toFetch.clear();
     _pictures.clear();
+    _recordings.clear();
   }
 
   Future<void> _write() async {
@@ -161,6 +165,7 @@ class JournalKeeper {
       'pages': _pages,
       'fetch': _toFetch,
       'pictures': [..._pictures],
+      'recordings': [..._recordings],
     });
     final fresh = File('${shelf.keptFile.path}.new');
     await fresh.writeAsString(text, flush: true);
@@ -188,6 +193,7 @@ class JournalKeeper {
       }
       await _write();
       await _bringPictures();
+      await _bringRecordings();
       await _fetchPictures();
     } finally {
       if (!_closed) await _write();
@@ -589,7 +595,7 @@ class JournalKeeper {
 
   Future<void> _bringPictures() async {
     final waiting = [
-      for (final id in {..._needed, ..._shown})
+      for (final id in {..._needed, ..._shown, ..._inRecordings})
         if (!_pictures.contains(id) && !_refused.containsKey('picture $id'))
           if (shelf.stickerFile(id).existsSync()) id,
     ];
@@ -641,6 +647,54 @@ class JournalKeeper {
         if (!_wontHave(error)) rethrow;
         debugPrint('journal: picture ${address.name} refused: ${error.response?.data}');
         _refused['picture ${address.name}'] = true;
+      }
+    }
+  }
+
+  /// Pieces that are on the server, and what's seen in those that aren't yet.
+  final Set<String> _recordings = {};
+  final Set<String> _inRecordings = {};
+
+  List<String> get _piecesToBring => [
+    for (final key in shelf.recordedPieces())
+      if (!_recordings.contains(key) && !shelf.recording.contains(key))
+        if (!_refused.containsKey('recording $key')) key,
+  ];
+
+  /// How pages were made goes there too, a piece at a time; it only comes back to be played.
+  Future<void> _bringRecordings() async {
+    for (final key in _piecesToBring) {
+      if (_closed) return;
+      final file = shelf.recordingFile(key);
+      if (!file.existsSync()) continue; // torn out meanwhile
+      try {
+        final bytes = await file.readAsBytes();
+        final piece = jsonDecode(utf8.decode(gzip.decode(bytes))) as Json;
+        // Also those that aren't on a page any more.
+        final names = {
+          for (final name in piece['pictures'] as List<Object?>? ?? const [])
+            if (name is String && _name.hasMatch(name)) name,
+        };
+        _inRecordings
+          ..clear()
+          ..addAll(names);
+        await _bringPictures();
+        await _server.journalRecordingsUpdate(
+          page: pageOfPiece(key),
+          key: key,
+          body: RecordingWriteRequest(
+            began: (piece['began']! as num).toInt(),
+            data: base64Encode(bytes),
+            pictures: [...names.take(600)],
+          ),
+        );
+        _recordings.add(key);
+      } on DioException catch (error) {
+        if (!_wontHave(error)) rethrow;
+        debugPrint('journal: recording $key refused: ${error.response?.data}');
+        _refused['recording $key'] = true;
+      } on FormatException {
+        _refused['recording $key'] = true; // broken off while it was written
       }
     }
   }

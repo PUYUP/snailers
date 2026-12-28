@@ -381,10 +381,9 @@ const german = <String, String>{
   'Every share look': 'Alle Stile zum Teilen',
   'Everyday': 'Alltag',
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.': 'Alle sehen Fotos, Namen, deine Worte und wie oft du es benutzt hast. Nie den Preis, den Laden oder wie viele übrig sind. Markiere bis zu vier Favoriten.',
-  'Everything goes on one by one. What’s hidden under something is seen, too.':
-      'Alles kommt nacheinander auf die Seite. Auch was darunter versteckt ist, ist dann zu sehen.',
   'Everything in this session': 'Alles aus dieser Session',
   'Everything is saved to your account.': 'Alles ist in deinem Konto gespeichert.',
+  'Everything you did on it can be seen, also what you undid, threw away or covered.': 'Alles, was du darauf gemacht hast, ist zu sehen – auch was du rückgängig gemacht, weggeworfen oder überklebt hast.',
   'Faint': 'Zart',
   'Favorite': 'Favorit',
   'Favorites': 'Favoriten',
@@ -483,6 +482,7 @@ const german = <String, String>{
   'How did it go? (optional)': 'Wie lief es? (optional)',
   'How is it doing?': 'Wie läuft es?',
   'how it came together': 'wie es entstanden ist',
+  'How it was made': 'So ist sie entstanden',
   'How live ones came together': 'Wie Live-Werke entstanden sind',
   'How long did it take?': 'Wie lange hat es gedauert?',
   'How many': 'Wie viele',
@@ -624,6 +624,8 @@ const german = <String, String>{
   'Normal': 'Normal',
   'Normal speed': 'Normal',
   'Not yet, it isn’t finished': 'Noch nicht, sie ist nicht fertig',
+  'Nothing was recorded here yet. Work on this page, and you can watch it after.':
+      'Hier wurde noch nichts aufgenommen. Gestalte die Seite weiter, danach kannst du es ansehen.',
   'On how many pages?': 'Auf wie vielen Seiten?',
   'Once there was a drawer full of stickers.': 'Es war einmal eine Schublade voller Sticker.',
   'Every one of them too pretty to use.': 'Jeder zu schön, um ihn zu benutzen.',
@@ -1358,8 +1360,10 @@ const german = <String, String>{
       'Das Standard-Washi ist kostenlos. PRO bringt die anderen und alle neuen.',
   'washi tape': 'Washi-Tape',
   'Watch': 'Ansehen',
+  'Watch how I made it': 'Ansehen, wie ich sie gemacht habe',
   'Watch how it came together': 'Ansehen, wie es entstanden ist',
   'Watch how it came together: {by}': 'Ansehen, wie es entstanden ist: {by}',
+  'Watch it first': 'Erst ansehen',
   'We sent a verification code to your email address. Enter it below.':
       'Wir haben dir einen Bestätigungscode per E-Mail geschickt. Gib ihn unten ein.',
   'Wednesday': 'Mittwoch',
@@ -1385,6 +1389,7 @@ const german = <String, String>{
   'What people make and share, and when they go live, shows here.':
       'Was andere machen und teilen und wann sie live gehen, siehst du hier.',
   'What to do with this page': 'Was mit dieser Seite geschehen soll',
+  'What to show': 'Was gezeigt wird',
   'What would you show off?': 'Was würdest du gern zeigen?',
   'What you change on the page later is shown by itself.':
       'Was du später an der Seite änderst, wird von selbst gezeigt.',

@@ -369,10 +369,10 @@ const thai = <String, String>{
   'Every share look': 'ทุกสไตล์การแชร์',
   'Everyday': 'ประจำวัน',
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.': 'ทุกคนเห็นรูป ชื่อ ข้อความของคุณ และจำนวนครั้งที่ใช้ แต่ไม่เห็นราคา ร้าน หรือจำนวนที่เหลือ เลือกของโปรดได้สี่ชิ้น',
-  'Everything goes on one by one. What’s hidden under something is seen, too.':
-      'ทุกอย่างจะติดลงทีละชิ้น สิ่งที่ซ่อนอยู่ข้างใต้ก็จะเห็นด้วย',
   'Everything in this session': 'ทุกอย่างในเซสชันนี้',
   'Everything is saved to your account.': 'ทุกอย่างบันทึกอยู่ในบัญชีของคุณแล้ว',
+  'Everything you did on it can be seen, also what you undid, threw away or covered.':
+      'ทุกอย่างที่คุณทำบนหน้านี้จะเห็นได้ รวมถึงสิ่งที่เลิกทำ ทิ้ง หรือปิดทับไว้',
   'Faint': 'จาง',
   'Favorite': 'ของโปรด',
   'Favorites': 'ของโปรด',
@@ -468,6 +468,7 @@ const thai = <String, String>{
   'How did it go? (optional)': 'เป็นอย่างไรบ้าง? (ไม่บังคับ)',
   'How is it doing?': 'เป็นไงบ้าง?',
   'how it came together': 'กว่าจะเป็นชิ้นนี้',
+  'How it was made': 'ขั้นตอนการทำ',
   'How live ones came together': 'ผลงานไลฟ์ค่อยๆ เป็นรูปเป็นร่างอย่างไร',
   'How long did it take?': 'คุณใช้เวลานานเท่าไร?',
   'How many': 'จำนวน',
@@ -607,6 +608,8 @@ const thai = <String, String>{
   'Normal': 'ปกติ',
   'Normal speed': 'ความเร็วปกติ',
   'Not yet, it isn’t finished': 'ยังก่อน ยังไม่เสร็จ',
+  'Nothing was recorded here yet. Work on this page, and you can watch it after.':
+      'ยังไม่มีการบันทึกที่นี่ ลองแต่งหน้านี้ แล้วกลับมาดูได้',
   'On how many pages?': 'ใช้กับกี่หน้า',
   'Once there was a drawer full of stickers.': 'กาลครั้งหนึ่ง มีลิ้นชักที่เต็มไปด้วยสติกเกอร์',
   'Every one of them too pretty to use.': 'ทุกชิ้นสวยเกินกว่าจะใช้',
@@ -1330,8 +1333,10 @@ const thai = <String, String>{
       'วาชิพื้นฐานฟรี PRO ได้แบบที่เหลือและแบบใหม่ที่จะมา',
   'washi tape': 'วาชิเทป',
   'Watch': 'ดู',
+  'Watch how I made it': 'ดูตอนที่ฉันทำ',
   'Watch how it came together': 'ดูว่าค่อยๆ เกิดขึ้นอย่างไร',
   'Watch how it came together: {by}': 'ดูว่าค่อยๆ เกิดขึ้นอย่างไร: {by}',
+  'Watch it first': 'ดูก่อน',
   'We sent a verification code to your email address. Enter it below.':
       'เราส่งรหัสยืนยันทางอีเมลแล้ว ใส่รหัสด้านล่าง',
   'Wednesday': 'วันพุธ',
@@ -1357,6 +1362,7 @@ const thai = <String, String>{
   'What people make and share, and when they go live, shows here.':
       'สิ่งที่คนอื่นทำและแชร์ รวมถึงไลฟ์ จะแสดงที่นี่',
   'What to do with this page': 'ทำอะไรกับหน้านี้',
+  'What to show': 'สิ่งที่จะแสดง',
   'What would you show off?': 'อยากอวดอะไร?',
   'What you change on the page later is shown by itself.':
       'ถ้าแก้หน้านี้ภายหลัง ในฟีดจะเปลี่ยนตามเอง',

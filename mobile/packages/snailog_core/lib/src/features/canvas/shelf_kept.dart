@@ -202,6 +202,7 @@ extension KeptShelf on Shelf {
     unawaited(
       _next(() async {
         if (await file.exists()) await file.delete();
+        await _forgetRecordings(page);
       }),
     );
   }

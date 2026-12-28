@@ -1,3 +1,5 @@
+import base64
+import binascii
 from typing import Any
 
 from rest_framework import serializers
@@ -5,6 +7,7 @@ from rest_framework import serializers
 from apps.journal.codec import KINDS, MAX_THINGS
 from apps.journal.models import KEY_LENGTH
 from apps.journal.pictures import AT_ONCE, ENDINGS, MAX_BYTES
+from apps.journal.recordings import MAX_PIECE, MOST_PICTURES
 
 NAME = r"^[A-Za-z0-9_]+$"  # it's the name of a file on the phone
 
@@ -93,6 +96,9 @@ class PageKeptSerializer(serializers.Serializer[Any]):
 
 
 class ShownPageSerializer(serializers.Serializer[Any]):
+    recorded = serializers.BooleanField(
+        help_text="There's a recording of how it was made (`shown/{id}/recordings/{at}/`)."
+    )
     making = serializers.URLField(
         allow_null=True,
         help_text="Its stages in one picture, 6 across and 4 down; null if they aren't shown.",
@@ -143,3 +149,37 @@ class PictureFileSerializer(serializers.Serializer[Any]):
 
 class PictureFilesSerializer(serializers.Serializer[Any]):
     pictures = PictureFileSerializer(many=True)
+
+
+class PieceSerializer(serializers.Serializer[Any]):
+    key = serializers.CharField()
+    data = serializers.SerializerMethodField(  # type: ignore[assignment]
+        help_text="As the app sent it: JSON, gzipped, in base64."
+    )
+
+    def get_data(self, piece: dict[str, Any]) -> str:
+        return base64.b64encode(piece["data"]).decode()
+
+
+class RecordingSerializer(serializers.Serializer[Any]):
+    pieces = PieceSerializer(many=True)
+    pictures = PictureFileSerializer(many=True, help_text="All that are to be seen in them.")
+    more = serializers.BooleanField(help_text="There are more after the last one of these.")
+
+
+class RecordingWriteSerializer(serializers.Serializer[Any]):
+    began = serializers.IntegerField(
+        min_value=0, max_value=1 << 52, help_text="In milliseconds since 1970."
+    )
+    data = serializers.CharField(  # type: ignore[assignment]
+        max_length=MAX_PIECE * 4 // 3 + 4, help_text="JSON, gzipped, in base64."
+    )
+    pictures = serializers.ListField(
+        child=serializers.RegexField(NAME, max_length=KEY_LENGTH), max_length=MOST_PICTURES
+    )
+
+    def validate_data(self, data: str) -> bytes:
+        try:
+            return base64.b64decode(data, validate=True)
+        except (binascii.Error, ValueError) as error:
+            raise serializers.ValidationError("Not base64.") from error

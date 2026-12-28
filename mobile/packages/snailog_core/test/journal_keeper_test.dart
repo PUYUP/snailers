@@ -10,6 +10,7 @@ import 'package:snailog_api/api_v1.dart' show JournalClient, PageWriteRequest;
 import 'package:snailog_core/src/features/canvas/colour_sheet.dart';
 import 'package:snailog_core/src/features/canvas/journal_keeper.dart';
 import 'package:snailog_core/src/features/canvas/merge.dart';
+import 'package:snailog_core/src/features/canvas/recording.dart';
 import 'package:snailog_core/src/features/canvas/rolls.dart';
 import 'package:snailog_core/src/features/canvas/shelf.dart';
 import 'package:snailog_core/src/features/canvas/showing.dart';
@@ -104,6 +105,58 @@ void main() {
     final again = await phone('one');
     expect(await sync(again), isTrue);
     expect(again.isPublic(page), isFalse);
+  });
+
+  test('how a page was made goes there, with what was thrown away', () async {
+    final one = await phone('one');
+    final page = one.page;
+    await one.stickerFile('photo_gone').writeAsBytes(png());
+    final gone = Photo(
+      id: 'p',
+      picture: 'photo_gone',
+      pose: const Pose(Offset(60, 60)),
+      size: const Size(40, 30),
+    );
+    final events = [
+      {
+        't': 10,
+        's': [gone.toJson()],
+      },
+      {
+        't': 900,
+        'r': ['p'],
+        's': [heart('h').toJson()],
+      },
+    ];
+    await one.write(page, Leaf(things: [heart('h')]));
+    await one.save();
+    final key = '${page}_abc';
+    await one.keepRecording(
+      page,
+      key,
+      jsonEncode({
+        'v': 1,
+        'began': 1000,
+        'size': [148, 210],
+        'pictures': ['photo_gone'],
+        'events': events,
+      }),
+      until: 'x',
+    );
+    // Still being written: later.
+    one.recording.add(key);
+    expect(await sync(one), isTrue);
+    expect((await client.journalRecordingsRetrieve(page: page)).pieces, isEmpty);
+    one.recording.clear();
+    expect(await sync(one), isTrue);
+    final there = await client.journalRecordingsRetrieve(page: page);
+    expect(there.pieces.single.key, key);
+    expect(there.pictures.single.name, 'photo_gone');
+    final recording = Recording.of([base64Decode(there.pieces.single.data)])!;
+    expect(recording.at(1).things.single.id, 'h');
+    final calls = server.calls;
+    await sync(one);
+    expect(server.calls - calls, lessThan(2), reason: 'not again');
   });
 
   test('everything is on the next phone', () async {

@@ -36,9 +36,6 @@ class _PageDetailState extends ConsumerState<PageDetail>
 
   FeedItem get _item => widget.item;
 
-  String? get _making =>
-      ref.read(shownPagesProvider(_item.id)).value?.elementAtOrNull(_page)?.making;
-
   Future<void> _share() => CreationSharePage.open(
     context,
     name: _item.description.isEmpty ? tr('Digital journal') : _item.name,
@@ -102,9 +99,7 @@ class _PageDetailState extends ConsumerState<PageDetail>
                   builder: (context, index) => _Page(
                     pages[index],
                     blurred: _blurred,
-                    making: playing && index == _page ? _making : null,
-                    time: time,
-                    onFailed: stopPlaying,
+                    playing: playing && index == _page ? playerOf(ref, _item, index) : null,
                     onReveal: () => setState(() => _revealed = true),
                     onEnlarge: () =>
                         unawaited(PageViewer.open(context, _item, first: index, about: false)),
@@ -184,18 +179,14 @@ class _Page extends StatelessWidget {
     required this.blurred,
     required this.onReveal,
     required this.onEnlarge,
-    required this.time,
-    required this.onFailed,
-    this.making,
+    this.playing,
   });
 
   final FeedPhoto photo;
   final bool blurred;
   final VoidCallback onReveal;
   final VoidCallback onEnlarge;
-  final AnimationController time;
-  final VoidCallback onFailed;
-  final String? making;
+  final Widget? playing;
 
   @override
   Widget build(BuildContext context) => AspectRatio(
@@ -211,7 +202,7 @@ class _Page extends StatelessWidget {
           ImageFiltered(
             enabled: blurred,
             imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-            child: PagePicture(photo, making: making, time: time, onFailed: onFailed),
+            child: PagePicture(photo, playing: playing),
           ),
           if (blurred)
             Center(

@@ -377,10 +377,10 @@ const portuguese = <String, String>{
   'Every share look': 'Todos os estilos para compartilhar',
   'Everyday': 'Dia a dia',
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.': 'Todos veem as fotos, o nome, suas palavras e quantas vezes você usou. Nunca o preço, a loja ou quantos restam. Marque até quatro favoritos.',
-  'Everything goes on one by one. What’s hidden under something is seen, too.':
-      'Tudo aparece um por um. O que está escondido por baixo também se vê.',
   'Everything in this session': 'Tudo desta sessão',
   'Everything is saved to your account.': 'Está tudo salvo na sua conta.',
+  'Everything you did on it can be seen, also what you undid, threw away or covered.':
+      'Tudo o que você fez pode ser visto, também o que desfez, jogou fora ou cobriu.',
   'Faint': 'Suave',
   'Favorite': 'Favorito',
   'Favorites': 'Favoritos',
@@ -478,6 +478,7 @@ const portuguese = <String, String>{
   'How did it go? (optional)': 'Como foi? (opcional)',
   'How is it doing?': 'Como está?',
   'how it came together': 'como ela tomou forma',
+  'How it was made': 'Como foi feita',
   'How live ones came together': 'Como as criações ao vivo tomaram forma',
   'How long did it take?': 'Quanto tempo levou?',
   'How many': 'Quantos',
@@ -619,6 +620,8 @@ const portuguese = <String, String>{
   'Normal': 'Normal',
   'Normal speed': 'Velocidade normal',
   'Not yet, it isn’t finished': 'Ainda não, não está pronta',
+  'Nothing was recorded here yet. Work on this page, and you can watch it after.':
+      'Nada foi gravado aqui ainda. Trabalhe nesta página e depois assista.',
   'On how many pages?': 'Em quantas páginas?',
   'Once there was a drawer full of stickers.': 'Era uma vez uma gaveta cheia de adesivos.',
   'Every one of them too pretty to use.': 'Todos bonitos demais para usar.',
@@ -1347,8 +1350,10 @@ const portuguese = <String, String>{
       'O washi básico é grátis. O PRO traz os outros, e os novos que vierem.',
   'washi tape': 'washi tape',
   'Watch': 'Assistir',
+  'Watch how I made it': 'Ver como eu fiz',
   'Watch how it came together': 'Veja como ela tomou forma',
   'Watch how it came together: {by}': 'Veja como ela tomou forma: {by}',
+  'Watch it first': 'Assistir antes',
   'We sent a verification code to your email address. Enter it below.':
       'Enviamos um código de verificação para seu e-mail. Digite-o abaixo.',
   'Wednesday': 'Quarta-feira',
@@ -1374,6 +1379,7 @@ const portuguese = <String, String>{
   'What people make and share, and when they go live, shows here.':
       'O que as pessoas criam e compartilham, e as lives delas, aparece aqui.',
   'What to do with this page': 'O que fazer com esta página',
+  'What to show': 'O que mostrar',
   'What would you show off?': 'O que você gostaria de exibir?',
   'What you change on the page later is shown by itself.':
       'O que você mudar depois na página se atualiza sozinho.',

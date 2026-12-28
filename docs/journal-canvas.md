@@ -117,9 +117,16 @@ Jurnal digital berdiri sendiri, terpisah dari Karyaku, tetapi bisa masuk feed.
   tab sendiri.
 - **Beberapa halaman dalam satu kiriman**: halaman pertama ditambah paling banyak 9 lainnya dari buku
   yang sama, dibalik seperti buku (`book_turn.dart`). Halaman yang ikut tidak punya kiriman sendiri.
-- **Proses pembuatan**: hanya kalau pemiliknya menyalakan sakelarnya, karena yang tertutup stiker
-  ikut terlihat; setelah itu semua orang bisa memutarnya. 24 tahap dalam satu gambar (6 × 4), dibuat
-  di HP, urut dari lapisan terbawah. Bisa dijeda, digeser, dan diputar 0,5×, 1×, 2× atau 4×.
+- **Rekaman pembuatan** (`recording.dart`): semua yang dilakukan di halaman dicatat selama dibuka,
+  termasuk menggeser, memutar, membuang, undo dan redo. Bukan video, melainkan perubahan tiap benda,
+  jadi kecil dan tetap tajam. Satu file per kali buka, disimpan di HP lalu di server
+  (`Recording`); tidak pernah berubah setelah selesai. Hilang bersama halamannya.
+  - Orang lain hanya bisa memutarnya kalau pemiliknya menyalakan sakelarnya, karena yang dibuang dan
+    dibatalkan ikut terlihat. Pemiliknya bisa menonton dulu (`making_page.dart`).
+  - Jeda berpikir dipotong. Sampai 30 detik kerja diputar apa adanya; lebih lama dari itu dipercepat
+    (20 menit kerja menjadi sekitar 1¾ menit). Bisa dijeda, digeser, 0,5×, 1×, 2× atau 4×.
+  - Halaman dari sebelum ada rekaman: isinya muncul satu per satu, lalu rekamannya berjalan. Kalau
+    belum ada rekaman sama sekali: 24 tahap dalam satu gambar (6 × 4).
 - **Pakai tata letak ini**: yang dikirim ke server hanya kotak kosong dari foto, bingkai dan teks;
   isinya tidak pernah ikut. Halaman barunya dihitung dalam batas 20 halaman.
 - Reaksi langsung terlihat sebelum server menjawab, sama di semua tempat, dan dikirim berurutan
@@ -174,8 +181,8 @@ Jurnal digital berdiri sendiri, terpisah dari Karyaku, tetapi bisa masuk feed.
 > **Can I show several pages at once?** Yes. Choose them under More pages in this post. Others turn
 > them like the pages of a book.
 >
-> **Can others see how I made a page?** Only if you turn on Show how it was made. Things you covered
-> with something else are seen for a moment then.
+> **Can others see how I made a page?** Only if you turn on Show how it was made. Then they see
+> everything you did, also what you undid, threw away or covered. Tap Watch it first to check.
 >
 > **I like how someone arranged their page.** Tap Use this layout. You get a new page with empty
 > frames in the same places. Nothing of theirs is copied.
@@ -184,7 +191,9 @@ Jurnal digital berdiri sendiri, terpisah dari Karyaku, tetapi bisa masuk feed.
 
 > **Journal pages.** The pages you decorate, the photos on them, and the stickers, stamps and paper you
 > make from photos are kept in your account on our server, so you can go on with them on another
-> phone. Only you can see them, unless you make a page public and show it in the feed. Photos
+> phone. Only you can see them, unless you make a page public and show it in the feed. How you
+> made a page is recorded with it, also what you took away again; others see that only if you turn it
+> on for that page. Photos
 > are sent without the place where they were taken. All of it is deleted with your account. Things are
 > cut out of photos on the phone itself; on Android, Google Play services downloads the model for that
 > once.

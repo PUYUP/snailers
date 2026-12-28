@@ -14,7 +14,7 @@ import 'things.dart';
 /// The bare paper of a page, the way it lies in a book.
 void paintPaper(Canvas canvas, Size page, Paper paper, Pictures pictures) {
   final sheet = RRect.fromRectAndRadius(Offset.zero & page, const Radius.circular(2.5));
-  final photo = photoPapers[paper.photo];
+  final photo = photoPaperOf(paper.photo);
   canvas
     ..drawRRect(
       sheet.shift(const Offset(0, 1.6)),

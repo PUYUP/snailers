@@ -38,7 +38,7 @@ final _tapes = {for (final roll in allRolls) roll.id: roll.tape};
 
 PackTape tapeOf(String id) =>
     _tapes[id] ??
-    switch (ownWashi[id]) {
+    switch (washiOf(id)) {
       final own? => PackTape(own.color, const Motif([]), const Color(0xFFFFFFFF)),
       _ => WashiPack.everyday.tapes.first,
     };
@@ -87,6 +87,11 @@ class OwnWashi {
 
 /// Those of the shelf that's open, by the id of their roll.
 final Map<String, OwnWashi> ownWashi = {};
+
+/// Those on pages of others, while they're looked at.
+final Map<String, OwnWashi> othersWashi = {};
+
+OwnWashi? washiOf(String roll) => ownWashi[roll] ?? othersWashi[roll];
 
 /// The packs that have washi or stickers, with their ids.
 List<(String, List<Roll>)> get rollsByPack => [

@@ -14,6 +14,8 @@ import 'models/picture_addresses.dart' as models show PictureAddresses;
 import 'models/picture_files.dart' as models show PictureFiles;
 import 'models/picture_tokens_request.dart' as models show PictureTokensRequest;
 import 'models/pictures_request.dart' as models show PicturesRequest;
+import 'models/recording.dart' as models show Recording;
+import 'models/recording_write_request.dart' as models show RecordingWriteRequest;
 import 'models/shown_pages.dart' as models show ShownPages;
 
 class JournalClient {
@@ -299,6 +301,100 @@ class JournalClient {
     );
   }
 
+  /// How a page of mine was made
+  Future<models.Recording> journalRecordingsRetrieve({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// The `key` of the last piece that came.
+    String? after,
+    required String page,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(page))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/journal/recordings/" + Uri.encodeComponent(page) + "/",
+      options: _options,
+      queryParameters: <String, Object?>{if (after != null) "after": after},
+      cancelToken: cancelToken,
+    );
+    return models.Recording.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Keep a piece of how a page was made
+  ///
+  /// One for each time it was open. A piece never changes under its key.
+  Future<void> journalRecordingsUpdate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String key,
+    required String page,
+    required models.RecordingWriteRequest body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(page))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(key))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "PUT",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 204),
+    );
+    await _transport.request<dynamic>(
+      "/api/v1/journal/recordings/" +
+          Uri.encodeComponent(page) +
+          "/" +
+          Uri.encodeComponent(key) +
+          "/",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+  }
+
   /// What can be done with the pages of a digital journal in the feed
   ///
   /// One for each of its photos, in their order; none if there's nothing.
@@ -336,5 +432,56 @@ class JournalClient {
       cancelToken: cancelToken,
     );
     return models.ShownPages.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// How a page in the feed was made
+  ///
+  /// `at`: which of its photos, from 0. In pieces; ask for the next while there's `more`.
+  Future<models.Recording> journalShownRecordingsRetrieve({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// The `key` of the last piece that came.
+    String? after,
+    required int at,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(at.toString()))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/journal/shown/" +
+          Uri.encodeComponent(id) +
+          "/recordings/" +
+          Uri.encodeComponent(at.toString()) +
+          "/",
+      options: _options,
+      queryParameters: <String, Object?>{if (after != null) "after": after},
+      cancelToken: cancelToken,
+    );
+    return models.Recording.fromJson(response.data as Map<String, Object?>);
   }
 }

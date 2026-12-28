@@ -19,6 +19,7 @@ class PretendServer implements HttpClientAdapter {
   final Map<String, (int, Json, Map<String, Json>)> pages = {};
   final Map<String, Uint8List> files = {};
   final List<Json> pageWrites = [];
+  final Map<String, Map<String, Json>> recordings = {};
 
   late final Dio dio = Dio(BaseOptions(baseUrl: 'http://pretend'))..httpClientAdapter = this;
   late final JournalClient client = JournalClient(dio);
@@ -108,6 +109,26 @@ class PretendServer implements HttpClientAdapter {
       }
       return (204, null);
     }(),
+    ('PUT', ['recordings', final page, final key, _]) => () {
+      (recordings[page] ??= {}).putIfAbsent(key, () => body);
+      return (204, null);
+    }(),
+    ('GET', ['recordings', final page, _]) => (
+      200,
+      {
+        'pieces': [
+          for (final MapEntry(:key, :value) in (recordings[page] ?? const {}).entries)
+            {'key': key, 'data': value['data']},
+        ],
+        'pictures': [
+          for (final piece in (recordings[page] ?? const {}).values)
+            for (final name in piece['pictures']! as List<Object?>)
+              if (files[name] case final file?)
+                {'name': name, 'url': 'http://pretend/files/$name', 'size': file.length},
+        ],
+        'more': false,
+      },
+    ),
     _ => throw UnsupportedError('${options.method} $path'),
   };
 

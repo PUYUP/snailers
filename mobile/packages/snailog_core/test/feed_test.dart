@@ -187,8 +187,8 @@ void main() {
       feedItemJson(kind: 'page', photos: [photo(1), photo(2), photo(3)]),
     );
     const shown = [
-      ShownPage(making: 'https://x.test/m.jpg', layout: {}),
-      ShownPage(making: null, layout: {}),
+      ShownPage(recorded: false, making: 'https://x.test/m.jpg', layout: {}),
+      ShownPage(recorded: false, making: null, layout: {}),
     ];
     await pump(tester, fakeFeed(), FeedCard(item: item), shown: shown);
     await tester.tap(find.widgetWithText(FilledButton, 'Enlarge'));
@@ -274,10 +274,9 @@ void main() {
     final api = fakeFeed();
     final activity = fakeActivity(activities: [activityJson()]);
     await pump(tester, api, const FeedTab(), activity: activity);
-    final chip = find.widgetWithText(ChoiceChip, 'Digital journal');
-    await tester.ensureVisible(chip);
+    await tester.tap(find.byKey(const Key('feed-show')));
     await tester.pumpAndSettle();
-    await tester.tap(chip);
+    await tester.tap(find.text('Digital journal'));
     await tester.pumpAndSettle();
     verify(
       () => activity.activityList(
@@ -288,6 +287,8 @@ void main() {
         show2: ActivityListShow.page,
       ),
     ).called(1);
+    await tester.ensureVisible(find.widgetWithText(TextButton, 'Collected'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(TextButton, 'Collected'));
     await tester.pumpAndSettle();
     verify(
@@ -738,6 +739,10 @@ class _MakingState extends State<_Making> with SingleTickerProviderStateMixin, P
   Widget build(BuildContext context) => Scaffold(
     // As in the full-screen viewer.
     bottomNavigationBar: playing ? MakingControls(this) : null,
-    body: playing ? SizedBox.expand(child: MakingPlayer(widget.stages, time: time)) : null,
+    body: playing
+        ? SizedBox.expand(
+            child: MakingPlayer(widget.stages, time: time, onReady: begins, onFailed: cantPlay),
+          )
+        : null,
   );
 }

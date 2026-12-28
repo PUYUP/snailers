@@ -10,7 +10,9 @@ import '../../../config/app_config.dart';
 import '../../../i18n/tr.dart';
 import '../../../routing/router.dart';
 import '../../../ui/book_turn.dart';
+import '../../../core/network/api_providers.dart';
 import '../../canvas/canvas_page.dart' show useLayout;
+import '../../canvas/recording_player.dart';
 import '../application/feed_providers.dart';
 
 /// The pages of a digital journal over the whole screen, to look at from close by: straight
@@ -48,8 +50,6 @@ class _PageViewerState extends ConsumerState<PageViewer>
   @override
   Widget build(BuildContext context) {
     final photos = widget.item.photos;
-    final shown = ref.watch(shownPagesProvider(widget.item.id)).value ?? const [];
-    final making = shown.elementAtOrNull(_page)?.making;
     return Scaffold(
       appBar: AppBar(
         title: photos.length > 1 ? Text('${_page + 1} / ${photos.length}') : null,
@@ -86,9 +86,7 @@ class _PageViewerState extends ConsumerState<PageViewer>
             aspectRatio: photos[index].aspectRatio.toDouble(),
             child: PagePicture(
               photos[index],
-              making: playing && index == _page ? making : null,
-              time: time,
-              onFailed: stopPlaying,
+              playing: playing && index == _page ? playerOf(ref, widget.item, index) : null,
             ),
           ),
         ),
@@ -187,7 +185,7 @@ class PageExtras extends ConsumerWidget {
       spacing: 10,
       runSpacing: 4,
       children: [
-        if (shown.making != null)
+        if (shown.recorded || shown.making != null)
           FilledButton.tonalIcon(
             onPressed: on.play,
             icon: const Icon(Icons.play_arrow_rounded),
@@ -204,14 +202,14 @@ class PageExtras extends ConsumerWidget {
   }
 }
 
-/// A page, or with [making] how it came about, once.
+/// A page, or how it's made while that's [playing].
 class PagePicture extends StatelessWidget {
-  const PagePicture(this.photo, {this.making, this.time, this.onFailed, super.key});
+  const PagePicture(this.photo, {this.playing, super.key});
 
   final FeedPhoto photo;
-  final String? making;
-  final AnimationController? time;
-  final VoidCallback? onFailed;
+
+  /// What's to be seen in place of it.
+  final Widget? playing;
 
   @override
   Widget build(BuildContext context) => Stack(
@@ -229,8 +227,7 @@ class PagePicture extends StatelessWidget {
         semanticLabel: tr('Digital journal'),
         errorBuilder: (_, _, _) => const SizedBox(),
       ),
-      if ((making, time) case (final making?, final time?))
-        MakingPlayer(NetworkImage(making), key: ValueKey(making), time: time, onFailed: onFailed),
+      ?playing,
     ],
   );
 }
@@ -241,12 +238,12 @@ mixin PlaysMaking<T extends StatefulWidget> on State<T>, SingleTickerProviderSta
   /// As it was chosen the last time.
   static double _speed = 1;
   static const _speeds = [0.5, 1.0, 2.0, 4.0];
-  static const _normal = Duration(seconds: 6);
+  Duration _length = const Duration(seconds: 6);
 
   late final AnimationController time = AnimationController(vsync: this, duration: _long);
   bool playing = false;
 
-  static Duration get _long => _normal * (1 / _speed);
+  Duration get _long => _length * (1 / _speed);
   double get speed => _speed;
 
   @override
@@ -260,6 +257,20 @@ mixin PlaysMaking<T extends StatefulWidget> on State<T>, SingleTickerProviderSta
     time.value = 0;
     playing = true;
   });
+
+  /// It's here, and lasts this long at the normal speed.
+  void begins(Duration length) {
+    _length = length;
+    time.duration = _long;
+    goOn();
+  }
+
+  void cantPlay([Object? _]) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(tr('That can’t be played now. Try again later.'))));
+    stopPlaying();
+  }
 
   void stopPlaying() {
     time.stop();
@@ -275,11 +286,43 @@ mixin PlaysMaking<T extends StatefulWidget> on State<T>, SingleTickerProviderSta
   });
 }
 
+/// Plays page [index] of [item]: as it was recorded, or in its stages if it's from before that.
+extension PlayerOf on PlaysMaking {
+  Widget? playerOf(WidgetRef ref, FeedItem item, int index) {
+    final shown = ref.read(shownPagesProvider(item.id)).value?.elementAtOrNull(index);
+    if (shown == null) return null;
+    final key = ValueKey('${item.id} $index');
+    if (shown.recorded) {
+      final server = ref.read(snailogApiProvider).journal;
+      return RecordingPlayer(
+        key: key,
+        load: () => Playable.shown(server, item.id, index),
+        time: time,
+        onReady: begins,
+        onNothing: cantPlay,
+      );
+    }
+    return switch (shown.making) {
+      final making? => MakingPlayer(
+        NetworkImage(making),
+        key: key,
+        time: time,
+        onReady: begins,
+        onFailed: cantPlay,
+      ),
+      null => null,
+    };
+  }
+}
+
 /// Under a page that's being played: stop and go on, to any moment, and how fast.
 class MakingControls extends StatelessWidget {
-  const MakingControls(this.on, {super.key});
+  const MakingControls(this.on, {this.onClose, super.key});
 
   final PlaysMaking on;
+
+  /// In place of only stopping it.
+  final VoidCallback? onClose;
 
   static String _named(double speed) =>
       '${speed == speed.roundToDouble() ? speed.round() : speed}×';
@@ -336,7 +379,7 @@ class MakingControls extends StatelessWidget {
           ),
           IconButton(
             tooltip: tr('Close'),
-            onPressed: on.stopPlaying,
+            onPressed: onClose ?? on.stopPlaying,
             icon: const Icon(Icons.close_rounded),
           ),
         ],
@@ -348,11 +391,18 @@ class MakingControls extends StatelessWidget {
 /// The stages of a page, which are all in one picture, 6 across and 4 down, at the moment
 /// [time] is at.
 class MakingPlayer extends StatefulWidget {
-  const MakingPlayer(this.stages, {required this.time, this.onFailed, super.key});
+  const MakingPlayer(
+    this.stages, {
+    required this.time,
+    required this.onReady,
+    required this.onFailed,
+    super.key,
+  });
 
   final ImageProvider stages;
   final AnimationController time;
-  final VoidCallback? onFailed;
+  final ValueChanged<Duration> onReady;
+  final VoidCallback onFailed;
 
   static const across = 6, down = 4;
 
@@ -376,14 +426,11 @@ class _MakingPlayerState extends State<MakingPlayer> {
     if (!mounted) return image.dispose();
     _image?.dispose();
     setState(() => _image = image);
-    unawaited(widget.time.forward());
+    widget.onReady(const Duration(seconds: 6));
   }
 
   void _failed(Object _, StackTrace? _) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(tr('That can’t be played now. Try again later.'))));
-    widget.onFailed?.call();
+    if (mounted) widget.onFailed();
   }
 
   @override

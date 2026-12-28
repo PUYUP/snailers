@@ -76,12 +76,22 @@ class _FeedTabState extends ConsumerState<FeedTab> {
             header: [
               HeaderLayout.room,
               if (profile != null && profile.handle == null) const _HandleBanner(),
-              FilterTabs(
-                labels: [tr('Latest'), tr('Collected')],
-                selected: _segment.index,
-                onSelected: (index) => setState(() => _segment = FeedSegment.values[index]),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilterTabs(
+                      labels: [tr('Latest'), tr('Collected')],
+                      selected: _segment.index,
+                      onSelected: (index) => setState(() => _segment = FeedSegment.values[index]),
+                    ),
+                  ),
+                  Padding(
+                    // As far down as the tabs beside it.
+                    padding: const EdgeInsets.only(top: 4, bottom: 8, right: 20),
+                    child: _ShowOnly(_show, onSelected: (show) => setState(() => _show = show)),
+                  ),
+                ],
               ),
-              _ShowOnly(_show, onSelected: (show) => setState(() => _show = show)),
               if (_segment == FeedSegment.latest && _tag == null && _show == FeedShow.all)
                 const MakersToFollow(),
             ],
@@ -133,28 +143,78 @@ class _ShowOnly extends StatelessWidget {
   final FeedShow show;
   final ValueChanged<FeedShow> onSelected;
 
+  static String _named(FeedShow show) => switch (show) {
+    FeedShow.live => tr('Live'),
+    FeedShow.creation => tr('Creations'),
+    FeedShow.page => tr('Digital journal'),
+    _ => tr('All'),
+  };
+
+  static IconData _icon(FeedShow show) => switch (show) {
+    FeedShow.live => Icons.radio_button_checked,
+    FeedShow.creation => Icons.auto_stories_rounded,
+    FeedShow.page => Icons.draw_rounded,
+    _ => Icons.dynamic_feed_rounded,
+  };
+
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-    child: Row(
-      spacing: 8,
-      children: [
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final on = show != FeedShow.all;
+    // On a narrow phone only its icon, the one on the cards, so the tabs keep their room.
+    final short = on && MediaQuery.sizeOf(context).width < 400;
+    final ink = on ? colors.onPrimaryContainer : colors.onSurfaceVariant;
+    return PopupMenuButton<FeedShow>(
+      key: const Key('feed-show'),
+      tooltip: tr('What to show'),
+      initialValue: show,
+      onSelected: onSelected,
+      position: PopupMenuPosition.under,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      itemBuilder: (_) => [
         for (final one in FeedShow.toChoose)
-          ChoiceChip(
-            showCheckmark: false,
-            label: Text(switch (one) {
-              FeedShow.live => tr('Live'),
-              FeedShow.creation => tr('Creations'),
-              FeedShow.page => tr('Digital journal'),
-              _ => tr('All'),
-            }),
-            selected: one == show,
-            onSelected: (_) => onSelected(one),
+          PopupMenuItem(
+            value: one,
+            child: Row(
+              children: [Icon(_icon(one), size: 20), const SizedBox(width: 12), Text(_named(one))],
+            ),
           ),
       ],
-    ),
-  );
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: on ? colors.primaryContainer : null,
+          shape: StadiumBorder(
+            side: BorderSide(color: on ? colors.primaryContainer : colors.outlineVariant),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
+          child: SizedBox(
+            height: 44,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (short)
+                  Icon(_icon(show), size: 20, color: ink, semanticLabel: _named(show))
+                else
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 124),
+                    child: Text(
+                      _named(show),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall!.copyWith(fontSize: 16, color: ink),
+                    ),
+                  ),
+                Icon(Icons.arrow_drop_down_rounded, color: ink),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _HandleBanner extends StatelessWidget {

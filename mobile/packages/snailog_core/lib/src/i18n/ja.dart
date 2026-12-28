@@ -362,10 +362,10 @@ const japanese = <String, String>{
   'Everyday': 'いつもの',
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.':
       '写真、名前、ひとこと、使った回数がみんなに見えます。価格、お店、残りの数は見えません。お気に入りは4つまで。',
-  'Everything goes on one by one. What’s hidden under something is seen, too.':
-      'ひとつずつ貼られていきます。下に隠れているものも見えます。',
   'Everything in this session': 'このセッションのすべて',
   'Everything is saved to your account.': 'すべてアカウントに保存されています。',
+  'Everything you did on it can be seen, also what you undid, threw away or covered.':
+      '取り消したもの、捨てたもの、隠したものも含めて、したことがすべて見えます。',
   'Faint': 'うすく',
   'Favorite': 'お気に入り',
   'Favorites': 'お気に入り',
@@ -458,6 +458,7 @@ const japanese = <String, String>{
   'How did it go? (optional)': 'どうでしたか？（任意）',
   'How is it doing?': '調子はどうですか？',
   'how it came together': 'できあがるまで',
+  'How it was made': 'できるまで',
   'How live ones came together': 'ライブ作品ができあがるまで',
   'How long did it take?': 'どのくらいかかりましたか？',
   'How many': 'いくつ',
@@ -595,6 +596,8 @@ const japanese = <String, String>{
   'Normal': '標準',
   'Normal speed': '標準の速さ',
   'Not yet, it isn’t finished': 'まだ完成していない',
+  'Nothing was recorded here yet. Work on this page, and you can watch it after.':
+      'まだ何も記録されていません。このページを作ると、あとで見られます。',
   'On how many pages?': '何ページに使いますか？',
   'Once there was a drawer full of stickers.': 'むかし、シールでいっぱいの引き出しがありました。',
   'Every one of them too pretty to use.': 'どれもかわいくて、もったいなくて使えません。',
@@ -1301,8 +1304,10 @@ const japanese = <String, String>{
       '基本のマステは無料。PROならほかの柄と、これから増える柄も使えます。',
   'washi tape': 'マステ',
   'Watch': '見る',
+  'Watch how I made it': '作った過程を見る',
   'Watch how it came together': 'できあがるまでを見る',
   'Watch how it came together: {by}': 'できあがるまでを見る：{by}',
+  'Watch it first': '先に見てみる',
   'We sent a verification code to your email address. Enter it below.':
       '確認コードをメールでお送りしました。下に入力してください。',
   'Wednesday': '水曜日',
@@ -1327,6 +1332,7 @@ const japanese = <String, String>{
   'What is it, and how did it go?': 'どんな作品で、どうでしたか？',
   'What people make and share, and when they go live, shows here.': 'みんなの作品とライブのお知らせがここに出ます。',
   'What to do with this page': 'このページの操作',
+  'What to show': '表示するもの',
   'What would you show off?': '何を見せたいですか？',
   'What you change on the page later is shown by itself.': 'あとでページを変えると、公開中のページも自動で変わります。',
   'What you filled in will be lost.': '入力した内容は失われます。',

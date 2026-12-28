@@ -62,7 +62,7 @@ double _short(double value) => (value * 100).roundToDouble() / 100;
 List<double> _flat(Iterable<Offset> points) => [
   for (final point in points) ...[_short(point.dx), _short(point.dy)],
 ];
-List<Offset> _points(Object? flat) {
+List<Offset> pointsOf(Object? flat) {
   final all = (flat! as List<Object?>).cast<num>();
   return [
     for (var i = 0; i + 1 < all.length; i += 2) Offset(all[i].toDouble(), all[i + 1].toDouble()),
@@ -96,7 +96,7 @@ class Tape extends Thing {
     roll: json['roll']! as String,
     width: _number(json['width'], 15),
     seed: (json['seed'] as num?)?.toInt() ?? 1,
-    line: _points(json['line']),
+    line: pointsOf(json['line']),
     locked: json['lock'] == true,
     printed: json['print'] == true,
     group: json['group'] as String?,
@@ -170,7 +170,7 @@ class Tape extends Thing {
 class Pose {
   const Pose(this.at, {this.turn = 0, this.scale = 1});
 
-  factory Pose._read(Object? json) {
+  factory Pose.fromJson(Object? json) {
     final [x, y, turn, scale] = (json! as List<Object?>).cast<num>();
     return Pose(Offset(x.toDouble(), y.toDouble()), turn: turn.toDouble(), scale: scale.toDouble());
   }
@@ -217,6 +217,8 @@ sealed class Boxed extends Thing {
     ];
   }
 
+  Boxed posed(Pose pose) => _with(pose: pose);
+
   /// The same with another pose, or other marks.
   Boxed _with({Pose? pose, String? id, bool? locked, bool? printed, String? Function()? group});
 
@@ -242,7 +244,7 @@ _Box _box(Map<String, Object?> json) {
   final [w, h] = (json['size']! as List<Object?>).cast<num>();
   return (
     id: json['id']! as String,
-    pose: Pose._read(json['pose']),
+    pose: Pose.fromJson(json['pose']),
     size: Size(w.toDouble(), h.toDouble()),
     locked: json['lock'] == true,
     printed: json['print'] == true,
@@ -470,7 +472,7 @@ class Stroke {
     nib: Nib.values.asNameMap()[json['nib']] ?? Nib.pen,
     color: Color(json['color']! as int),
     size: _number(json['size'], 1),
-    points: _points(json['points']),
+    points: pointsOf(json['points']),
     pressures: switch (json['press']) {
       final List<Object?> all => [for (final one in all) _number(one, 0.5)],
       _ => null,
@@ -507,6 +509,17 @@ class Stroke {
   );
 
   double get width => nib.size * size;
+
+  /// Its first [count] points.
+  Stroke upTo(int count) => Stroke(
+    nib: nib,
+    color: color,
+    size: size,
+    points: points.sublist(0, math.min(count, points.length)),
+    pressures: pressures?.sublist(0, math.min(count, pressures!.length)),
+    seed: seed,
+    print: print,
+  );
 
   Stroke shifted(Offset by) => Stroke(
     nib: nib,
@@ -698,7 +711,7 @@ class Frame extends Boxed {
         (final Color to, final Lean lean) => (to: to, lean: lean),
         _ => null,
       },
-      drawn: json['drawn'] == null ? null : _points(json['drawn']),
+      drawn: json['drawn'] == null ? null : pointsOf(json['drawn']),
       corner: _number(json['corner'], 1.6),
       locked: box.locked,
       printed: box.printed,

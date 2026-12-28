@@ -378,10 +378,10 @@ const italian = <String, String>{
   'Every share look': 'Tutti gli stili di condivisione',
   'Everyday': 'Quotidiano',
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.': 'Tutti vedono foto, nome, le tue parole e quante volte l’hai usato. Mai il prezzo, il negozio o quanti ne restano. Fino a quattro preferiti.',
-  'Everything goes on one by one. What’s hidden under something is seen, too.':
-      'Tutto appare un po’ alla volta. Si vede anche ciò che è nascosto sotto.',
   'Everything in this session': 'Tutto in questa sessione',
   'Everything is saved to your account.': 'È tutto salvato nel tuo account.',
+  'Everything you did on it can be seen, also what you undid, threw away or covered.':
+      'Si vede tutto ciò che hai fatto, anche quello che hai annullato, buttato via o coperto.',
   'Faint': 'Tenue',
   'Favorite': 'Preferito',
   'Favorites': 'Preferiti',
@@ -481,6 +481,7 @@ const italian = <String, String>{
   'How did it go? (optional)': 'Com’è andata? (facoltativo)',
   'How is it doing?': 'Come va?',
   'how it came together': 'come ha preso forma',
+  'How it was made': 'Come è stata fatta',
   'How live ones came together': 'Come hanno preso forma le creazioni in live',
   'How long did it take?': 'Quanto tempo ci hai messo?',
   'How many': 'Quanti',
@@ -623,6 +624,8 @@ const italian = <String, String>{
   'Normal': 'Normale',
   'Normal speed': 'Velocità normale',
   'Not yet, it isn’t finished': 'Non ancora, non è finita',
+  'Nothing was recorded here yet. Work on this page, and you can watch it after.':
+      'Qui non è ancora stato registrato nulla. Lavora su questa pagina e poi potrai guardarlo.',
   'On how many pages?': 'Su quante pagine?',
   'Once there was a drawer full of stickers.': 'C’era una volta un cassetto pieno di sticker.',
   'Every one of them too pretty to use.': 'Tutti troppo belli per essere usati.',
@@ -1355,8 +1358,10 @@ const italian = <String, String>{
       'Il washi base è gratis. PRO aggiunge gli altri, e quelli nuovi che verranno.',
   'washi tape': 'washi tape',
   'Watch': 'Guarda',
+  'Watch how I made it': 'Guarda come l’ho fatta',
   'Watch how it came together': 'Guarda come ha preso forma',
   'Watch how it came together: {by}': 'Guarda come ha preso forma: {by}',
+  'Watch it first': 'Guardalo prima',
   'We sent a verification code to your email address. Enter it below.':
       'Ti abbiamo mandato un codice di verifica via email. Inseriscilo qui sotto.',
   'Wednesday': 'Mercoledì',
@@ -1382,6 +1387,7 @@ const italian = <String, String>{
   'What people make and share, and when they go live, shows here.':
       'Ciò che le persone creano e condividono, e le loro live, appare qui.',
   'What to do with this page': 'Cosa fare con questa pagina',
+  'What to show': 'Cosa mostrare',
   'What would you show off?': 'Cosa vorresti mettere in mostra?',
   'What you change on the page later is shown by itself.':
       'Ciò che cambi dopo sulla pagina si aggiorna da solo.',

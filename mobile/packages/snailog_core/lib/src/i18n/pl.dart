@@ -378,10 +378,10 @@ const polish = <String, String>{
   'Every share look': 'Wszystkie style udostępniania',
   'Everyday': 'Codzienny',
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.': 'Wszyscy widzą zdjęcie, nazwę, Twoje słowa i liczbę użyć. Nigdy cenę, sklep ani ile zostało. Oznacz do czterech ulubionych.',
-  'Everything goes on one by one. What’s hidden under something is seen, too.':
-      'Wszystko pojawia się po kolei. Widać też to, co jest ukryte pod spodem.',
   'Everything in this session': 'Wszystko z tej sesji',
   'Everything is saved to your account.': 'Wszystko jest zapisane na twoim koncie.',
+  'Everything you did on it can be seen, also what you undid, threw away or covered.':
+      'Widać wszystko, co na niej zrobiono, także to, co cofnięto, wyrzucono lub zakryto.',
   'Faint': 'Delikatny',
   'Favorite': 'Ulubione',
   'Favorites': 'Ulubione',
@@ -480,6 +480,7 @@ const polish = <String, String>{
   'How did it go? (optional)': 'Jak wyszło? (opcjonalnie)',
   'How is it doing?': 'Jak idzie?',
   'how it came together': 'jak to powstawało',
+  'How it was made': 'Jak powstała',
   'How live ones came together': 'Jak powstawały prace na żywo',
   'How long did it take?': 'Ile to trwało?',
   'How many': 'Ile',
@@ -622,6 +623,8 @@ const polish = <String, String>{
   'Normal': 'Normalnie',
   'Normal speed': 'Zwykłe tempo',
   'Not yet, it isn’t finished': 'Jeszcze nie, nie jest skończona',
+  'Nothing was recorded here yet. Work on this page, and you can watch it after.':
+      'Nic tu jeszcze nie nagrano. Popracuj nad tą stroną, a potem to obejrzysz.',
   'On how many pages?': 'Na ilu stronach?',
   'Once there was a drawer full of stickers.': 'Dawno temu była sobie szuflada pełna naklejek.',
   'Every one of them too pretty to use.': 'Wszystkie zbyt ładne, by ich użyć.',
@@ -1348,8 +1351,10 @@ const polish = <String, String>{
       'Podstawowe washi są za darmo. PRO daje pozostałe i te, które dopiero będą.',
   'washi tape': 'washi tape',
   'Watch': 'Oglądaj',
+  'Watch how I made it': 'Obejrzyj, jak ją robię',
   'Watch how it came together': 'Zobacz, jak powstawało',
   'Watch how it came together: {by}': 'Zobacz, jak powstawało: {by}',
+  'Watch it first': 'Najpierw obejrzyj',
   'We sent a verification code to your email address. Enter it below.':
       'Wysłaliśmy kod weryfikacyjny e-mailem. Wpisz go poniżej.',
   'Wednesday': 'Środa',
@@ -1375,6 +1380,7 @@ const polish = <String, String>{
   'What people make and share, and when they go live, shows here.':
       'Tu pojawia się to, co ludzie tworzą i udostępniają, oraz ich live.',
   'What to do with this page': 'Co zrobić z tą stroną',
+  'What to show': 'Co pokazać',
   'What would you show off?': 'Czym chcesz się pochwalić?',
   'What you change on the page later is shown by itself.':
       'Późniejsze zmiany na stronie pokażą się same.',

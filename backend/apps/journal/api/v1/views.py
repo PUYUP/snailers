@@ -14,7 +14,7 @@ from rest_framework.views import APIView
 
 from apps.collection.models import Item
 from apps.feed.queries import openable_creations
-from apps.journal import pictures, services, showing
+from apps.journal import pictures, recordings, services, showing
 from apps.journal.api.v1.serializers import (
     ChangesSerializer,
     KeepAllSerializer,
@@ -26,6 +26,8 @@ from apps.journal.api.v1.serializers import (
     PictureFilesSerializer,
     PicturesSerializer,
     PictureTokensSerializer,
+    RecordingSerializer,
+    RecordingWriteSerializer,
     ShownPagesSerializer,
 )
 from apps.journal.models import KEY_LENGTH
@@ -115,6 +117,61 @@ class ShownView(APIView):
         items = openable_creations(_me(request)).filter(kind=Item.Kind.PAGE)
         found = showing.pages_of(get_object_or_404(items, pk=pk), request)
         return Response(ShownPagesSerializer({"pages": found}).data)
+
+
+AFTER = OpenApiParameter("after", str, description="The `key` of the last piece that came.")
+
+
+@extend_schema(tags=["journal"])
+class ShownRecordingView(APIView):
+    @extend_schema(
+        summary="How a page in the feed was made",
+        description="`at`: which of its photos, from 0. In pieces; ask for the next while "
+        "there's `more`.",
+        parameters=[AFTER],
+        responses=RecordingSerializer,
+    )
+    def get(self, request: Request, pk: uuid.UUID, at: int) -> Response:
+        items = openable_creations(_me(request)).filter(kind=Item.Kind.PAGE)
+        after = request.query_params.get("after", "")
+        found = recordings.shown(get_object_or_404(items, pk=pk), at, after=after, request=request)
+        if found is None:
+            raise NotFound
+        return Response(RecordingSerializer(found).data)
+
+
+@extend_schema(tags=["journal"])
+class RecordingView(APIView):
+    @extend_schema(
+        summary="How a page of mine was made", parameters=[AFTER], responses=RecordingSerializer
+    )
+    def get(self, request: Request, page: str) -> Response:
+        after = request.query_params.get("after", "")
+        found = recordings.of_page(_me(request), page, after=after, request=request)
+        return Response(RecordingSerializer(found).data)
+
+
+@extend_schema(tags=["journal"])
+class RecordingPieceView(APIView):
+    @extend_schema(
+        summary="Keep a piece of how a page was made",
+        description="One for each time it was open. A piece never changes under its key.",
+        request=RecordingWriteSerializer,
+        responses={204: None},
+    )
+    def put(self, request: Request, page: str, key: str) -> Response:
+        if max(len(page), len(key)) > KEY_LENGTH:
+            raise NotFound
+        sent = _read(RecordingWriteSerializer, request)
+        recordings.keep(
+            _me(request),
+            page,
+            key,
+            began=sent["began"],
+            data=sent["data"],
+            names=sent["pictures"],
+        )
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 @extend_schema(tags=["journal"])

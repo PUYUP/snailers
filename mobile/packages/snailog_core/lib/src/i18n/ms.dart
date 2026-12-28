@@ -375,10 +375,9 @@ const malay = <String, String>{
   'Every share look': 'Semua gaya perkongsian',
   'Everyday': 'Harian',
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.': 'Semua orang melihat gambar, nama, kata-kata anda dan berapa kali anda menggunakannya. Harga, kedai atau baki tidak pernah ditunjukkan. Tandakan sehingga empat kegemaran.',
-  'Everything goes on one by one. What’s hidden under something is seen, too.':
-      'Semuanya ditampal satu demi satu. Yang tersembunyi di bawahnya turut kelihatan.',
   'Everything in this session': 'Semua dalam sesi ini',
   'Everything is saved to your account.': 'Semuanya disimpan dalam akaun anda.',
+  'Everything you did on it can be seen, also what you undid, threw away or covered.': 'Semua yang anda buat pada halaman ini kelihatan, termasuk yang dibatalkan, dibuang atau ditutup.',
   'Faint': 'Samar',
   'Favorite': 'Kegemaran',
   'Favorites': 'Kegemaran',
@@ -479,6 +478,7 @@ const malay = <String, String>{
   'How did it go? (optional)': 'Bagaimana hasilnya? (pilihan)',
   'How is it doing?': 'Bagaimana setakat ini?',
   'how it came together': 'bagaimana ia terbentuk',
+  'How it was made': 'Cara ia dibuat',
   'How live ones came together': 'Bagaimana karya live terbentuk',
   'How long did it take?': 'Berapa lama anda membuatnya?',
   'How many': 'Berapa banyak',
@@ -621,6 +621,8 @@ const malay = <String, String>{
   'Normal': 'Biasa',
   'Normal speed': 'Kelajuan biasa',
   'Not yet, it isn’t finished': 'Nanti dahulu, belum siap',
+  'Nothing was recorded here yet. Work on this page, and you can watch it after.':
+      'Belum ada rakaman di sini. Hias halaman ini, kemudian anda boleh menontonnya.',
   'On how many pages?': 'Pada berapa halaman?',
   'Once there was a drawer full of stickers.':
       'Pada suatu masa, ada laci yang penuh dengan pelekat.',
@@ -1354,8 +1356,10 @@ const malay = <String, String>{
       'Washi asas percuma. PRO membawa yang lain, dan yang baharu nanti.',
   'washi tape': 'washi tape',
   'Watch': 'Tonton',
+  'Watch how I made it': 'Tonton cara saya membuatnya',
   'Watch how it came together': 'Lihat bagaimana ia terbentuk',
   'Watch how it came together: {by}': 'Lihat bagaimana ia terbentuk: {by}',
+  'Watch it first': 'Tonton dahulu',
   'We sent a verification code to your email address. Enter it below.':
       'Kami telah menghantar kod pengesahan melalui e-mel. Masukkannya di bawah.',
   'Wednesday': 'Rabu',
@@ -1381,6 +1385,7 @@ const malay = <String, String>{
   'What people make and share, and when they go live, shows here.':
       'Apa yang orang buat dan kongsi, serta live mereka, muncul di sini.',
   'What to do with this page': 'Pilihan untuk halaman ini',
+  'What to show': 'Yang dipaparkan',
   'What would you show off?': 'Apa yang anda mahu pamerkan?',
   'What you change on the page later is shown by itself.':
       'Jika anda ubah halaman ini nanti, yang di feed turut berubah sendiri.',

@@ -21,7 +21,18 @@ from apps.journal.codec import (
     refuse,
     thing_data,
 )
-from apps.journal.models import Book, Kept, Lettering, Page, Picture, Post, Shelf, Stroke, Thing
+from apps.journal.models import (
+    Book,
+    Kept,
+    Lettering,
+    Page,
+    Picture,
+    Post,
+    Recording,
+    Shelf,
+    Stroke,
+    Thing,
+)
 from apps.users.models import User
 
 FRONT = "front_"  # and the key of its book: the page with what's on the cover
@@ -157,6 +168,7 @@ def _remove_page(turn: Turn, change: Json) -> Json:
 
 def _clear(turn: Turn, page: Page) -> None:
     page.things.all().delete()
+    Recording.objects.filter(owner=turn.owner, page=page.key).delete()
     page.removed_at, page.revision = timezone.now(), turn.next()
     page.save(update_fields=["removed_at", "revision", "updated_at"])
     for post in Post.objects.filter(owner=turn.owner, key=page.key, removed_at=None):

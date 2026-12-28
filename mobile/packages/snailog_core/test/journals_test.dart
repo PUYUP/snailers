@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide Ink;
+import 'package:snailog_api/api_v1.dart' show SnailogApiV1;
+import 'package:snailog_core/src/core/network/api_providers.dart';
 import 'package:snailog_core/src/features/canvas/canvas_page.dart';
 import 'package:snailog_core/src/features/canvas/editor.dart';
 import 'package:snailog_core/src/features/canvas/journal_paper.dart';
@@ -18,6 +20,8 @@ import 'package:snailog_core/src/features/canvas/things.dart';
 import 'package:snailog_core/src/features/pro/pro_status.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
 import 'package:snailog_core/src/ui/washi.dart';
+
+import 'support/journal_server.dart';
 
 /// Where to leave pictures of the screen, to look at: `--dart-define=SHOTS=/some/folder`.
 const _shots = String.fromEnvironment('SHOTS');
@@ -554,7 +558,10 @@ void main() {
     final key = GlobalKey();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [hasEverythingProvider.overrideWithValue(true)],
+        overrides: [
+          hasEverythingProvider.overrideWithValue(true),
+          snailogApiProvider.overrideWithValue(SnailogApiV1(PretendServer().dio)),
+        ],
         child: RepaintBoundary(
           key: key,
           child: MaterialApp.router(theme: AppTheme.light(), routerConfig: router),
@@ -633,6 +640,17 @@ void main() {
     await settle();
     expect(find.text('feed ${post.creation}'), findsOneWidget);
     router.pop();
+    await settle();
+
+    // How it was made, to look at first.
+    await tester.tap(find.byTooltip('What to do with this page').last);
+    await settle();
+    await tester.ensureVisible(find.text('Watch how I made it'));
+    await tester.tap(find.text('Watch how I made it'));
+    await until(() => find.byTooltip('Pause').evaluate().isNotEmpty);
+    await settle(8);
+    await shot('watch');
+    await tester.tap(find.byTooltip('Close').last);
     await settle();
 
     // With another page, and how they were made.

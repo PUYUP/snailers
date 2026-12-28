@@ -13,6 +13,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../config/app_config.dart';
 import '../../routing/router.dart' show Routes;
 import '../../theme/app_theme.dart';
+import 'recording_player.dart';
+import '../feed/presentation/page_viewer.dart' show MakingControls, PlaysMaking;
+import '../../core/network/api_providers.dart';
 import '../../theme/palette.dart';
 import '../../ui/packs/motif.dart';
 import '../../ui/packs/pack.dart' show PackTape;
@@ -44,6 +47,7 @@ part 'canvas_drawers.dart';
 part 'journals_page.dart';
 part 'makers.dart';
 part 'page_sight.dart';
+part 'making_page.dart';
 part 'use_layout.dart';
 
 /// Whether everything on the canvas is open. The try-out can be built to feel what's free:
