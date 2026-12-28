@@ -111,6 +111,19 @@ Jurnal digital berdiri sendiri, terpisah dari Karyaku, tetapi bisa masuk feed.
   bukunya tidak ikut terkirim ke orang lain.
 - Feed memberi badge: **Live**, **Karya**, atau **Jurnal digital**. Halaman detailnya sendiri
   (`page_detail.dart`): halamannya utuh, bisa diperbesar.
+- Di kartu feed ada tombol **Perbesar**: langsung ke layar penuh (`page_viewer.dart`), tanpa lewat
+  halaman detail.
+- Saringan di feed: Semua, Live, Karya, Jurnal digital (`?show=`). Di profil, Jurnal digital punya
+  tab sendiri.
+- **Beberapa halaman dalam satu kiriman**: halaman pertama ditambah paling banyak 9 lainnya dari buku
+  yang sama, dibalik seperti buku (`book_turn.dart`). Halaman yang ikut tidak punya kiriman sendiri.
+- **Proses pembuatan**: hanya kalau pemiliknya menyalakan sakelarnya, karena yang tertutup stiker
+  ikut terlihat; setelah itu semua orang bisa memutarnya. 24 tahap dalam satu gambar (6 × 4), dibuat
+  di HP, urut dari lapisan terbawah. Bisa dijeda, digeser, dan diputar 0,5×, 1×, 2× atau 4×.
+- **Pakai tata letak ini**: yang dikirim ke server hanya kotak kosong dari foto, bingkai dan teks;
+  isinya tidak pernah ikut. Halaman barunya dihitung dalam batas 20 halaman.
+- Reaksi langsung terlihat sebelum server menjawab, sama di semua tempat, dan dikirim berurutan
+  (`ReactionsNow`).
 
 ## Sebelum dirilis
 
@@ -157,6 +170,15 @@ Jurnal digital berdiri sendiri, terpisah dari Karyaku, tetapi bisa masuk feed.
 > **Can others see a page of my digital journal?** Only if you want. When you start a page you choose
 > private or public. Leaving a public page you can add a few words and hashtags, and show it in the
 > feed. Tap the dots below a page to change your mind.
+>
+> **Can I show several pages at once?** Yes. Choose them under More pages in this post. Others turn
+> them like the pages of a book.
+>
+> **Can others see how I made a page?** Only if you turn on Show how it was made. Things you covered
+> with something else are seen for a moment then.
+>
+> **I like how someone arranged their page.** Tap Use this layout. You get a new page with empty
+> frames in the same places. Nothing of theirs is copied.
 
 ### Draf kebijakan privasi
 

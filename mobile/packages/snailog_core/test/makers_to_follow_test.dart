@@ -34,6 +34,7 @@ void main() {
     );
     when(() => api.feedAuthorsFollowCreate(handle: 'nala')).thenAnswer(
       (_) async => AuthorProfile.fromJson(const {
+        'pages': 0,
         'drawer': 0,
         'drawer_tags': <Object>[],
         'favorites': <Object>[],

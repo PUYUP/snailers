@@ -207,6 +207,7 @@ void main() {
     var following = false;
     when(() => api.feedAuthorsRetrieve(handle: 'ana')).thenAnswer(
       (_) async => AuthorProfile.fromJson({
+        'pages': 0,
         'drawer': 0,
         'drawer_tags': <Object>[],
         'favorites': <Object>[],
@@ -224,6 +225,7 @@ void main() {
     when(() => api.feedAuthorsFollowCreate(handle: 'ana')).thenAnswer((_) async {
       following = true;
       return AuthorProfile.fromJson({
+        'pages': 0,
         'drawer': 0,
         'drawer_tags': <Object>[],
         'favorites': <Object>[],

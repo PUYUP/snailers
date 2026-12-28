@@ -398,6 +398,7 @@ void main() {
     final feed = await pump(tester, api, const LiveSessionPage(sessionId: sessionId));
     when(() => feed.feedAuthorsFollowCreate(handle: 'budi')).thenAnswer(
       (_) async => AuthorProfile.fromJson(const {
+        'pages': 0,
         'drawer': 0,
         'drawer_tags': <Object>[],
         'favorites': <Object>[],

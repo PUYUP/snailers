@@ -1,41 +1,82 @@
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart' show sha1;
+import 'package:flutter/foundation.dart' show listEquals;
 
 import '../../core/network/photo_upload.dart' show jpegOf;
 import '../../core/uuid.dart';
 import 'shelf.dart';
+import 'things.dart';
 
-/// Pages of a journal in the feed: the page itself and a few words, nothing else. What others
-/// see is a picture of the page, made here and brought to the server with the other pictures
-/// of the journal; the server does the rest (`apps/journal/showing.py`).
+/// Pages of a journal in the feed: the pages themselves and a few words, nothing else. What
+/// others see are pictures of them, made here and brought to the server with the other
+/// pictures of the journal; the server does the rest (`apps/journal/showing.py`).
 extension Showing on Shelf {
+  /// The first page of the post that [page] goes with, if it's not a first one itself.
+  String? hostOf(String page) => posts.entries
+      .where((one) => one.value.more.any((other) => other.page == page))
+      .firstOrNull
+      ?.key;
+
+  /// The post [page] is in, by itself or with others.
+  Post? postWith(String page) => posts[hostOf(page) ?? page];
+
   /// Whether [page] is meant for others; it's in the feed once it was shown, too.
-  bool isPublic(String page) => posts[page]?.public ?? false;
+  bool isPublic(String page) => postWith(page)?.public ?? false;
 
   /// Who can see [page]. What was said about it stays for when it's public again.
   Future<void> letSee(String page, {required bool everyone}) =>
       post(page, (posts[page] ?? const Post()).but(public: everyone));
 
-  /// Into the feed with [page], or other words for one that's there.
-  Future<void> showPage(String page, {required String words, required List<String> tags}) {
+  /// Into the feed with [page] and the pages in [more], or other words for one that's there.
+  Future<void> showPage(
+    String page, {
+    required String words,
+    required List<String> tags,
+    List<String>? more,
+    bool? making,
+    bool now = true,
+  }) {
     final post = posts[page] ?? const Post();
+    for (final one in more ?? const <String>[]) {
+      posts.remove(one); // it was going to be one by itself
+    }
     return this.post(
       page,
-      post.but(public: true, words: words, tags: tags, creation: post.creation ?? newUuid()),
+      post.but(
+        public: true,
+        words: words,
+        tags: tags,
+        creation: post.creation ?? (now ? newUuid() : null),
+        making: making,
+        more: more == null
+            ? null
+            : [
+                for (final one in more)
+                  (page: one, photo: post.more.where((old) => old.page == one).firstOrNull?.photo),
+              ],
+      ),
     );
   }
 
-  /// Makes the picture of [page] others see the way the page is now. Whether it is: false
-  /// while something on it is still on its way to this phone.
+  /// Makes the pictures others see of the post that begins with [page] the way its pages are
+  /// now. Whether they are: false while something on one is still on its way to this phone.
   Future<bool> renewShown(String page, BookSize size) async {
-    if (posts[page] case final post? when post.isShown) {
-      final leaf = await read(page);
-      if (leaf.isEmpty) return true;
-      final mark = sha1.convert(utf8.encode(jsonEncode(leaf.toJson()))).toString().substring(0, 12);
+    final post = posts[page];
+    if (post == null || !post.isShown) return true;
+    final had = post.names;
+    final names = <String>[];
+    final layouts = <Map<String, Object?>?>[];
+    for (final one in [page, for (final other in post.more) other.page]) {
+      final leaf = await read(one);
+      if (one == page && leaf.isEmpty) return true;
+      final said = 'v2 ${post.making} ${jsonEncode(leaf.toJson())}';
+      final mark = sha1.convert(utf8.encode(said)).toString().substring(0, 12);
       final name = '${Post.mark}${page}_$mark';
-      if (post.photo == name) return true;
-      final (picture, :whole) = await thumbs.draw(page, size, 1600);
+      names.add(name);
+      layouts.add(layoutOf(leaf, size));
+      if (had.contains(name)) continue;
+      final (picture, :whole) = await thumbs.draw(one, size, 1600);
       try {
         if (!whole) return false;
         await stickerFile(name).writeAsBytes(await jpegOf(picture, 2400), flush: true);
@@ -44,11 +85,57 @@ extension Showing on Shelf {
       } finally {
         picture.dispose();
       }
-      // Torn out, or made private in the meantime.
-      final now = posts[page];
-      if (now == null || !now.isShown) return true;
-      await this.post(page, now.but(photo: name));
+      if (post.making) {
+        final stages = await thumbs.stages(one, size);
+        await stickerFile('$name${Post.stages}')
+            .writeAsBytes(await jpegOf(stages, 2400), flush: true);
+        stages.dispose();
+      }
     }
+    if (listEquals(names, had)) return true;
+    // Torn out, made private, or with other pages in the meantime: then once more.
+    final now = posts[page];
+    if (now == null || !now.isShown) return true;
+    if (now.making != post.making || !listEquals(now.more, post.more)) return false;
+    await this.post(
+      page,
+      now.but(
+        photo: names.first,
+        more: [
+          for (final (index, one) in now.more.indexed) (page: one.page, photo: names[index + 1]),
+        ],
+        layouts: layouts,
+      ),
+    );
     return true;
   }
+}
+
+/// All that's kept of a frame, here and on the server.
+const _box = {'kind', 'id', 'pose', 'size', 'form', 'corner', 'drawn'};
+
+/// Where there's something on [leaf], as empty frames: nothing of what it is, or says. Null
+/// when there's nothing to copy.
+Map<String, Object?>? layoutOf(Leaf leaf, BookSize size) {
+  final frames = [
+    for (final thing in leaf.things)
+      ?switch (thing) {
+        Photo(:final id, :final pose, :final size) => Frame(id: id, pose: pose, size: size),
+        Frame(:final id, :final pose, :final size, :final form, :final drawn, :final corner) =>
+          Frame(id: id, pose: pose, size: size, form: form, drawn: drawn, corner: corner),
+        Words(:final id, :final text, :final pose, :final size) when text.trim().isNotEmpty =>
+          Frame(id: id, pose: pose, size: size, corner: 0.8),
+        _ => null,
+      },
+  ];
+  return frames.isEmpty
+      ? null
+      : {
+          'width': size.width,
+          'height': size.height,
+          'things': [
+            for (final one in frames.take(200))
+              one.toJson()..removeWhere((key, _) => !_box.contains(key)),
+          ],
+        };
 }

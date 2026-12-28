@@ -28,6 +28,7 @@ from apps.feed.api.v1.serializers import (
     SentReportSerializer,
     SuggestedAuthorSerializer,
 )
+from apps.feed.filters import SHOW_PARAMETER, items_that_show
 from apps.feed.models import Block, Collect, Follow, Hide, Like, Report, Sticker
 from apps.modules.filters import MODULE_PARAMETER, by_module, module_of
 from apps.users.models import User
@@ -73,6 +74,7 @@ class CollectedPagination(CursorPagination):
             OpenApiParameter("author", str, description="Only this maker's (@handle)."),
             OpenApiParameter("tag", str, description="Only with this hashtag."),
             MODULE_PARAMETER,
+            SHOW_PARAMETER,
         ],
     ),
     retrieve=extend_schema(summary="One shared creation, as a feed card"),
@@ -86,7 +88,7 @@ class FeedViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
     def get_queryset(self) -> QuerySet[Item]:
         me = _me(self.request)
         if self.action == "list":
-            items = by_module(queries.feed(me), self.request)
+            items = by_module(queries.feed(me), self.request).filter(items_that_show(self.request))
             if handle := self.request.query_params.get("author"):
                 items = items.filter(owner__profile__handle=handle.lstrip("@").lower())
             if tag := self.request.query_params.get("tag"):
@@ -99,6 +101,7 @@ class FeedViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
 
     @extend_schema(
         summary="Creations I collected, most recent first",
+        parameters=[SHOW_PARAMETER],
         responses=FeedItemSerializer(many=True),
     )
     @action(detail=False, methods=["get"], pagination_class=CollectedPagination)
@@ -107,7 +110,7 @@ class FeedViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
         mine = Collect.objects.filter(user=me, item=OuterRef("pk"))
         items = queries.for_cards(
             queries.reachable_creations(me)
-            .filter(collects__user=me)
+            .filter(items_that_show(request), collects__user=me)
             .annotate(collected_at=Subquery(mine.values("created_at")[:1])),
             me,
         )
@@ -264,7 +267,18 @@ class AuthorViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet[User]):
             .annotate(
                 creations=Count(
                     "collection_items",
-                    filter=Q(collection_items__in=queries.feed(me)),
+                    filter=Q(
+                        collection_items__in=queries.feed(me),
+                        collection_items__kind=Item.Kind.CREATION,
+                    ),
+                    distinct=True,
+                ),
+                pages=Count(
+                    "collection_items",
+                    filter=Q(
+                        collection_items__in=queries.feed(me),
+                        collection_items__kind=Item.Kind.PAGE,
+                    ),
                     distinct=True,
                 ),
                 follower_count=Count("followers", distinct=True),

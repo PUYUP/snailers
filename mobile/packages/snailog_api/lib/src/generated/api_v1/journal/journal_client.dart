@@ -14,6 +14,7 @@ import 'models/picture_addresses.dart' as models show PictureAddresses;
 import 'models/picture_files.dart' as models show PictureFiles;
 import 'models/picture_tokens_request.dart' as models show PictureTokensRequest;
 import 'models/pictures_request.dart' as models show PicturesRequest;
+import 'models/shown_pages.dart' as models show ShownPages;
 
 class JournalClient {
   JournalClient(this._transport);
@@ -296,5 +297,44 @@ class JournalClient {
       data: convert.jsonEncode(body),
       cancelToken: cancelToken,
     );
+  }
+
+  /// What can be done with the pages of a digital journal in the feed
+  ///
+  /// One for each of its photos, in their order; none if there's nothing.
+  Future<models.ShownPages> journalShownRetrieve({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/journal/shown/" + Uri.encodeComponent(id) + "/",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.ShownPages.fromJson(response.data as Map<String, Object?>);
   }
 }

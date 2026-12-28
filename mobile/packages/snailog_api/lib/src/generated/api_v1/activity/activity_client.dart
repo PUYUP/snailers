@@ -3,6 +3,7 @@
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
 import 'models/activity_list_module.dart' as models show ActivityListModule;
+import 'models/activity_list_show.dart' as models show ActivityListShow;
 import 'models/paginated_activity_list.dart' as models show PaginatedActivityList;
 
 class ActivityClient {
@@ -39,6 +40,9 @@ class ActivityClient {
 
     /// Number of results to return per page.
     int? pageSize,
+
+    /// Only what was made live, creations that weren't, pages of digital journals, or (`made`) all creations, live or not. Without it: everything.
+    models.ActivityListShow? show2,
   }) async {
     final _options = (options ?? Options()).copyWith(
       method: "GET",
@@ -55,6 +59,7 @@ class ActivityClient {
         if (cursor != null) "cursor": cursor,
         if (module != null) "module": module.toJson(),
         if (pageSize != null) "page_size": pageSize,
+        if (show2 != null) "show": show2.toJson(),
       },
       cancelToken: cancelToken,
     );

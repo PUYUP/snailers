@@ -24,6 +24,7 @@ class FeedTab extends ConsumerStatefulWidget {
 
 class _FeedTabState extends ConsumerState<FeedTab> {
   FeedSegment _segment = FeedSegment.latest;
+  FeedShow _show = FeedShow.all;
   String? _tag;
   bool _searching = false;
 
@@ -33,6 +34,7 @@ class _FeedTabState extends ConsumerState<FeedTab> {
     author: null,
     tag: _tag,
     module: _segment == FeedSegment.latest ? ModuleScope.moduleOf(context) : null,
+    show: _show,
   );
 
   @override
@@ -79,9 +81,12 @@ class _FeedTabState extends ConsumerState<FeedTab> {
                 selected: _segment.index,
                 onSelected: (index) => setState(() => _segment = FeedSegment.values[index]),
               ),
-              if (_segment == FeedSegment.latest && _tag == null) const MakersToFollow(),
+              _ShowOnly(_show, onSelected: (show) => setState(() => _show = show)),
+              if (_segment == FeedSegment.latest && _tag == null && _show == FeedShow.all)
+                const MakersToFollow(),
             ],
             emptyTitle: switch (_segment) {
+              _ when _show != FeedShow.all && _tag == null => tr('None of these yet'),
               FeedSegment.latest =>
                 _tag == null ? tr('Nothing shared yet') : tr('Nothing with #{tag}', {'tag': _tag}),
               FeedSegment.collected => tr('Nothing collected'),
@@ -106,7 +111,7 @@ class _FeedTabState extends ConsumerState<FeedTab> {
     required String emptyBody,
   }) => _segment == FeedSegment.latest && _tag == null
       ? ActivityList(
-          query: (module: ModuleScope.moduleOf(context), author: null),
+          query: (module: ModuleScope.moduleOf(context), author: null, show: _show),
           myHandle: myHandle,
           header: header,
           emptyTitle: emptyTitle,
@@ -119,6 +124,37 @@ class _FeedTabState extends ConsumerState<FeedTab> {
           emptyTitle: emptyTitle,
           emptyBody: emptyBody,
         );
+}
+
+/// Everything, or only one of the kinds the badges on the cards tell apart.
+class _ShowOnly extends StatelessWidget {
+  const _ShowOnly(this.show, {required this.onSelected});
+
+  final FeedShow show;
+  final ValueChanged<FeedShow> onSelected;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+    child: Row(
+      spacing: 8,
+      children: [
+        for (final one in FeedShow.toChoose)
+          ChoiceChip(
+            showCheckmark: false,
+            label: Text(switch (one) {
+              FeedShow.live => tr('Live'),
+              FeedShow.creation => tr('Creations'),
+              FeedShow.page => tr('Digital journal'),
+              _ => tr('All'),
+            }),
+            selected: one == show,
+            onSelected: (_) => onSelected(one),
+          ),
+      ],
+    ),
+  );
 }
 
 class _HandleBanner extends StatelessWidget {

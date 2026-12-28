@@ -292,12 +292,17 @@ class _Found extends StatelessWidget {
   );
 }
 
-Future<bool> _sureToTear(BuildContext context, int number) async =>
+Future<bool> _sureToTear(BuildContext context, int number, {bool shown = false}) async =>
     await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(tr('Tear out page {number}?', {'number': number})),
-        content: Text(tr('What\'s on it is gone for good.')),
+        content: Text(
+          [
+            tr('What\'s on it is gone for good.'),
+            if (shown) tr('It leaves the feed as well.'),
+          ].join(' '),
+        ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Cancel'))),
           FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('Tear out'))),
@@ -309,10 +314,13 @@ Future<bool> _sureToTear(BuildContext context, int number) async =>
 /// All pages of a journal: first an empty one to begin on, then those there are, the newest
 /// at the end.
 class JournalPagesPage extends ConsumerStatefulWidget {
-  const JournalPagesPage(this.book, {super.key});
+  const JournalPagesPage(this.book, {this.open, super.key});
 
   /// Its id.
   final String book;
+
+  /// The page to go to right away.
+  final String? open;
 
   @override
   ConsumerState<JournalPagesPage> createState() => _JournalPagesPageState();
@@ -326,7 +334,10 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
   Book? get _book => _editor!.shelf.books.where((one) => one.id == widget.book).firstOrNull;
 
   @override
-  void _opened() => unawaited(_look());
+  void _opened() => unawaited(switch (widget.open) {
+    final page? => _go(page),
+    null => _look(),
+  });
 
   Future<void> _look() async {
     final last = _book?.pages.last;
@@ -359,7 +370,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
     if (!mounted) return;
     // The one that was open last: it can be another than the one it began with.
     final last = _shelf.page;
-    final post = _shelf.posts[last];
+    final post = _shelf.posts[_shelf.hostOf(last) ?? last];
     if (post == null || !post.public || post.isShown) return;
     if (last != _blank && _book!.pages.contains(last)) await _say(last);
   }
@@ -392,7 +403,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
   }
 
   Future<void> _tear(String page, int number) async {
-    if (!await _sureToTear(context, number)) return;
+    if (!await _sureToTear(context, number, shown: _shelf.postWith(page)?.isShown ?? false)) return;
     await _editor!.shelf.tear(page);
     if (!mounted) return;
     if (_book == null) return Navigator.pop(context);
@@ -401,64 +412,40 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
 
   /// What can be done with a page from here.
   Future<void> _options(String page, int number) async {
-    final post = _shelf.posts[page] ?? const Post();
+    final host = _shelf.hostOf(page) ?? page;
     final chosen = await showModalBottomSheet<VoidCallback>(
       context: context,
+      isScrollControlled: true,
       showDragHandle: true,
       useSafeArea: true,
-      builder: (context) {
-        Widget option(IconData icon, String title, String? text, VoidCallback then) => ListTile(
-          leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
-          title: Text(title),
-          subtitle: text == null ? null : Text(text),
-          onTap: () => Navigator.pop(context, then),
-        );
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (post.isShown) ...[
-                option(
-                  Icons.public_rounded,
-                  tr('See it in the feed'),
-                  null,
-                  () => unawaited(context.push(Routes.feedItem(post.creation!))),
-                ),
-                option(
-                  Icons.edit_outlined,
-                  tr('Description and hashtags'),
-                  null,
-                  () => unawaited(_say(page)),
-                ),
-              ] else
-                option(
-                  Icons.public_rounded,
-                  post.public ? tr('Show it in the feed') : tr('Make it public'),
-                  tr('Everyone can see this page. The rest of the book stays yours.'),
-                  () => unawaited(_makePublic(page)),
-                ),
-              if (post.public)
-                option(
-                  Icons.lock_outline_rounded,
-                  tr('Make it private'),
-                  post.isShown
-                      ? tr('It leaves the feed. Its likes stay for when it’s back.')
-                      : null,
-                  () => unawaited(_sight(page, everyone: false)),
-                ),
-              option(
-                Icons.delete_outline_rounded,
-                tr('Tear out'),
-                post.isShown ? tr('It leaves the feed as well.') : null,
-                () => unawaited(_tear(page, number)),
-              ),
-              const SizedBox(height: 8),
-            ],
-          ),
-        );
-      },
+      builder: (_) => _PageSheet(
+        shelf: _shelf,
+        page: page,
+        number: number,
+        size: _book!.size,
+        onSee: () => unawaited(context.push(Routes.feedItem(_shelf.posts[host]!.creation!))),
+        onSay: () => unawaited(_say(host)),
+        onSight: (everyone) => unawaited(everyone ? _makePublic(page) : _makePrivate(page)),
+        onTakeOut: () => unawaited(_takeOut(host, page)),
+        onTear: () => unawaited(_tear(page, number)),
+      ),
     );
     if (mounted) chosen?.call();
+  }
+
+  Future<void> _takeOut(String host, String page) async {
+    await _shelf.post(host, _shelf.posts[host]!.without(page));
+    if (mounted) setState(() {});
+    await _renew();
+  }
+
+  Future<void> _makePrivate(String page) async {
+    final shown = _shelf.posts[page]?.isShown ?? false;
+    await _sight(page, everyone: false);
+    if (!shown || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(tr('It leaves the feed. Its likes stay for when it’s back.'))),
+    );
   }
 
   Shelf get _shelf => _editor!.shelf;
@@ -481,34 +468,45 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
     if (book == null) return;
     final before = _shelf.posts[page] ?? const Post();
     final used = {for (final post in _shelf.posts.values) ...post.tags};
+    bool free(String other) =>
+        other != page &&
+        other != _blank &&
+        switch (_shelf.hostOf(other)) {
+          null => _shelf.posts[other]?.creation == null,
+          final host => host == page,
+        };
     final said = await showModalBottomSheet<_Said>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
       builder: (_) => _PostSheet(
-        post: before,
+        shelf: _shelf,
+        page: page,
+        size: book.size,
         known: [...used, ..._shelf.knownTags.where((tag) => !used.contains(tag))],
-        face: Material(
-          elevation: 3,
-          clipBehavior: Clip.antiAlias,
-          borderRadius: BorderRadius.circular(4),
-          child: AspectRatio(
-            aspectRatio: book.size.width / book.size.height,
-            child: _PageThumb(_shelf, page, book.size),
-          ),
-        ),
+        others: [
+          for (final (index, other) in book.pages.indexed)
+            if (free(other)) (index + 1, other),
+        ],
+        // As it was chosen the last time.
+        making: before.creation != null || before.making
+            ? before.making
+            : _shelf.posts.values.any((post) => post.making),
       ),
     );
     if (said == null || !mounted) return;
-    if (!said.now) {
-      await _shelf.post(page, before.but(public: true, words: said.words, tags: said.tags));
-      if (mounted) setState(() {});
-      return;
-    }
-    await _shelf.showPage(page, words: said.words, tags: said.tags);
+    await _shelf.showPage(
+      page,
+      words: said.words,
+      tags: said.tags,
+      more: said.more,
+      making: said.making,
+      now: said.now,
+    );
     if (!mounted) return;
     setState(() {});
+    if (!said.now) return;
     if (before.creation == null) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(tr('It’s on its way to the feed.'))));
@@ -594,7 +592,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
                           label: '$index',
                           spoken: tr('Page {number}', {'number': index}),
                           onTap: () => _go(pages[index - 1]),
-                          mark: _SightMark(editor.shelf.posts[pages[index - 1]]),
+                          mark: _SightMark(editor.shelf.postWith(pages[index - 1])),
                           onLongPress: () => _options(pages[index - 1], index),
                           child: _PageThumb(editor.shelf, pages[index - 1], size),
                         ),

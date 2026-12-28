@@ -16,6 +16,9 @@ class AuthorProfile {
 
     /// Public creations.
     required this.creations,
+
+    /// Of digital journals, in the feed.
+    required this.pages,
     required this.followerCount,
     required this.followingCount,
 
@@ -52,6 +55,7 @@ class AuthorProfile {
       avatar: json["avatar"] as String?,
       bio: json["bio"] as String,
       creations: json["creations"] as int,
+      pages: json["pages"] as int,
       followerCount: json["follower_count"] as int,
       followingCount: json["following_count"] as int,
       isFollowing: json["is_following"] as bool,
@@ -83,6 +87,9 @@ class AuthorProfile {
   /// Public creations.
   final int creations;
 
+  /// Of digital journals, in the feed.
+  final int pages;
+
   final int followerCount;
 
   final int followingCount;
@@ -108,6 +115,7 @@ class AuthorProfile {
     "avatar",
     "bio",
     "creations",
+    "pages",
     "follower_count",
     "following_count",
     "is_following",
@@ -127,6 +135,7 @@ class AuthorProfile {
     "avatar": this.avatar,
     "bio": this.bio,
     "creations": this.creations,
+    "pages": this.pages,
     "follower_count": this.followerCount,
     "following_count": this.followingCount,
     "is_following": this.isFollowing,

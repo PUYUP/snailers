@@ -1,7 +1,10 @@
-"""Journal REST API v1: my own digital journal, to nobody else (docs/journal-canvas.md)."""
+"""Journal REST API v1: my own digital journal, and what others show of theirs
+(docs/journal-canvas.md)."""
 
+import uuid
 from typing import Any, cast
 
+from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
 from rest_framework.exceptions import APIException, NotFound, ValidationError
@@ -9,7 +12,9 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.journal import pictures, services
+from apps.collection.models import Item
+from apps.feed.queries import openable_creations
+from apps.journal import pictures, services, showing
 from apps.journal.api.v1.serializers import (
     ChangesSerializer,
     KeepAllSerializer,
@@ -21,6 +26,7 @@ from apps.journal.api.v1.serializers import (
     PictureFilesSerializer,
     PicturesSerializer,
     PictureTokensSerializer,
+    ShownPagesSerializer,
 )
 from apps.journal.models import KEY_LENGTH
 from apps.users.models import User
@@ -96,6 +102,19 @@ class PageView(APIView):
             raise NotFound
         kept = services.write_page(_me(request), key, **_read(PageWriteSerializer, request))
         return Response(PageKeptSerializer(kept).data)
+
+
+@extend_schema(tags=["journal"])
+class ShownView(APIView):
+    @extend_schema(
+        summary="What can be done with the pages of a digital journal in the feed",
+        description="One for each of its photos, in their order; none if there's nothing.",
+        responses=ShownPagesSerializer,
+    )
+    def get(self, request: Request, pk: uuid.UUID) -> Response:
+        items = openable_creations(_me(request)).filter(kind=Item.Kind.PAGE)
+        found = showing.pages_of(get_object_or_404(items, pk=pk), request)
+        return Response(ShownPagesSerializer({"pages": found}).data)
 
 
 @extend_schema(tags=["journal"])

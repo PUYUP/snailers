@@ -298,6 +298,55 @@ PAPER = Shape(
     {}, {"color": ("paper_color", color), "ruling": ("ruling", word), "photo": ("paper_photo", key)}
 )
 
+MORE_PAGES, BOXES = 9, 200  # in a post; on a page of it
+
+
+def more_pages(value: Any) -> list[Json]:
+    """The pages after the first one in a post."""
+    pages = []
+    for one in objects(MORE_PAGES)(value):
+        page = {"page": _named(one.get("page"))}
+        if one.get("photo") is not None:
+            page["photo"] = key(one["photo"])
+        pages.append(page)
+    if len({page["page"] for page in pages}) != len(pages):
+        raise Wrong("different pages")
+    return pages
+
+
+def layouts(value: Any) -> list[Json | None]:
+    """Where something is on each page of a post: only boxes, never what was in them."""
+
+    def box(one: Any) -> Json:
+        if not isinstance(one, dict) or one.get("kind") != "frame":
+            raise Wrong("only frames")
+        kept: Json = {
+            "kind": "frame",
+            "id": _named(one.get("id")),
+            "pose": four(one.get("pose")),
+            "size": many(number, exactly=2)(one.get("size")),
+        }
+        for name, check in {"form": word, "corner": number, "drawn": points}.items():
+            if one.get(name) is not None:
+                kept[name] = check(one[name])
+        return kept
+
+    def layout(one: Any) -> Json | None:
+        if one is None:
+            return None
+        if not isinstance(one, dict):
+            raise Wrong("an object")
+        return {
+            "width": number(one.get("width")),
+            "height": number(one.get("height")),
+            "things": many(box, most=BOXES)(one.get("things")),
+        }
+
+    if len(json.dumps(value)) > 200_000:
+        raise Wrong("less")
+    return many(layout, most=MORE_PAGES + 1)(value)
+
+
 KINDS: dict[str, tuple[type[models.Model], Shape]] = {
     "book": (
         Book,
@@ -352,6 +401,9 @@ KINDS: dict[str, tuple[type[models.Model], Shape]] = {
                 "tags": ("tags", many(text(50), most=20)),
                 "creation": ("shown_as", identity),
                 "photo": ("photo", key),
+                "more": ("more", more_pages),
+                "layouts": ("layouts", layouts),
+                "making": ("making", yes),
             },
         ),
     ),

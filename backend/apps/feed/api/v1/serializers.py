@@ -73,6 +73,7 @@ class DrawerTagSerializer(serializers.Serializer[Any]):
 class AuthorProfileSerializer(AuthorSerializer):
     bio = serializers.SerializerMethodField()
     creations = serializers.IntegerField(help_text="Public creations.")
+    pages = serializers.IntegerField(help_text="Of digital journals, in the feed.")
     follower_count = serializers.IntegerField()
     following_count = serializers.IntegerField()
     is_following = serializers.BooleanField(help_text="I follow them.")

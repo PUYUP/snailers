@@ -11,7 +11,9 @@ import 'models/drawer_item_detail.dart' as models show DrawerItemDetail;
 import 'models/feed_authors_suggested_list_module.dart'
     as models
     show FeedAuthorsSuggestedListModule;
+import 'models/feed_collected_list_show.dart' as models show FeedCollectedListShow;
 import 'models/feed_list_module.dart' as models show FeedListModule;
+import 'models/feed_list_show.dart' as models show FeedListShow;
 import 'models/feed_stickers_create_sticker.dart' as models show FeedStickersCreateSticker;
 import 'models/feed_stickers_destroy_sticker.dart' as models show FeedStickersDestroySticker;
 import 'models/paginated_drawer_item_list.dart' as models show PaginatedDrawerItemList;
@@ -56,6 +58,9 @@ class FeedClient {
     /// Number of results to return per page.
     int? pageSize,
 
+    /// Only what was made live, creations that weren't, pages of digital journals, or (`made`) all creations, live or not. Without it: everything.
+    models.FeedListShow? show2,
+
     /// Only with this hashtag.
     String? tag,
   }) async {
@@ -74,6 +79,7 @@ class FeedClient {
         if (cursor != null) "cursor": cursor,
         if (module != null) "module": module.toJson(),
         if (pageSize != null) "page_size": pageSize,
+        if (show2 != null) "show": show2.toJson(),
         if (tag != null) "tag": tag,
       },
       cancelToken: cancelToken,
@@ -782,6 +788,9 @@ class FeedClient {
 
     /// Number of results to return per page.
     int? pageSize,
+
+    /// Only what was made live, creations that weren't, pages of digital journals, or (`made`) all creations, live or not. Without it: everything.
+    models.FeedCollectedListShow? show2,
   }) async {
     final _options = (options ?? Options()).copyWith(
       method: "GET",
@@ -796,6 +805,7 @@ class FeedClient {
       queryParameters: <String, Object?>{
         if (cursor != null) "cursor": cursor,
         if (pageSize != null) "page_size": pageSize,
+        if (show2 != null) "show": show2.toJson(),
       },
       cancelToken: cancelToken,
     );

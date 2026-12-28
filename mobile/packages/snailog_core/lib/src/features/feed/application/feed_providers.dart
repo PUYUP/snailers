@@ -17,9 +17,26 @@ enum FeedSegment { latest, collected }
 
 /// Which cards a feed list shows. A record, so equal queries share a provider.
 /// [module]: one hobby's feed (latest only; what I collected spans every hobby).
-typedef FeedQuery = ({FeedSegment segment, String? author, String? tag, ModuleEnum? module});
+typedef FeedQuery = ({
+  FeedSegment segment,
+  String? author,
+  String? tag,
+  ModuleEnum? module,
+  FeedShow show,
+});
 
-const FeedQuery latestFeed = (segment: FeedSegment.latest, author: null, tag: null, module: null);
+/// Of everything in the feed, only... [made]: creations, live or not.
+enum FeedShow {
+  all,
+  live,
+  creation,
+  page,
+  made;
+
+  static const toChoose = [all, live, creation, page];
+
+  String? get _asked => this == all ? null : name;
+}
 
 class FeedController extends PagedController<FeedItem> {
   FeedController(this.query);
@@ -28,9 +45,17 @@ class FeedController extends PagedController<FeedItem> {
 
   @override
   Future<(List<FeedItem>, String?)> fetchPage(String? cursor) async {
+    final asked = _Asked();
     final api = ref.read(feedApiProvider);
     final page = query.segment == FeedSegment.collected
-        ? await api.feedCollectedList(cursor: cursor, pageSize: 12)
+        ? await api.feedCollectedList(
+            cursor: cursor,
+            pageSize: 12,
+            show2: switch (query.show._asked) {
+              null => null,
+              final show => FeedCollectedListShow.fromJson(show),
+            },
+          )
         : await api.feedList(
             cursor: cursor,
             pageSize: 12,
@@ -40,7 +65,12 @@ class FeedController extends PagedController<FeedItem> {
               null => null,
               final module => FeedListModule.fromJson(module.toJson()),
             },
+            show2: switch (query.show._asked) {
+              null => null,
+              final show => FeedListShow.fromJson(show),
+            },
           );
+    page.results.forEach(asked.of);
     return (page.results, page.next);
   }
 }
@@ -49,7 +79,7 @@ final feedProvider = AsyncNotifierProvider.autoDispose
     .family<FeedController, Paged<FeedItem>, FeedQuery>(FeedController.new);
 
 /// Which part of the shared activity stream: one hobby's (its feed), one person's.
-typedef ActivityQuery = ({ModuleEnum? module, String? author});
+typedef ActivityQuery = ({ModuleEnum? module, String? author, FeedShow show});
 
 class ActivityController extends PagedController<Activity> {
   ActivityController(this.query);
@@ -58,6 +88,7 @@ class ActivityController extends PagedController<Activity> {
 
   @override
   Future<(List<Activity>, String?)> fetchPage(String? cursor) async {
+    final asked = _Asked();
     final page = await ref
         .read(activityApiProvider)
         .activityList(
@@ -68,7 +99,14 @@ class ActivityController extends PagedController<Activity> {
             null => null,
             final module => ActivityListModule.fromJson(module.toJson()),
           },
+          show2: switch (query.show._asked) {
+            null => null,
+            final show => ActivityListShow.fromJson(show),
+          },
         );
+    for (final one in page.results) {
+      asked.of(one.creation);
+    }
     return (page.results, page.next);
   }
 }
@@ -76,8 +114,71 @@ class ActivityController extends PagedController<Activity> {
 final activityProvider = AsyncNotifierProvider.autoDispose
     .family<ActivityController, Paged<Activity>, ActivityQuery>(ActivityController.new);
 
-final feedItemProvider = FutureProvider.autoDispose.family<FeedItem, String>(
-  (ref, id) => ref.watch(feedApiProvider).feedRetrieve(id: id),
+final feedItemProvider = FutureProvider.autoDispose.family<FeedItem, String>((ref, id) async {
+  final asked = _Asked();
+  final item = await ref.watch(feedApiProvider).feedRetrieve(id: id);
+  asked.of(item);
+  return item;
+});
+
+/// What can be done with the pages of a digital journal in the feed: one for each photo.
+final shownPagesProvider = FutureProvider.autoDispose.family<List<ShownPage>, String>(
+  (ref, id) async =>
+      (await ref.watch(snailogApiProvider).journal.journalShownRetrieve(id: id)).pages,
+);
+
+/// When items were asked for, to know whether a reaction came after that.
+class _Asked {
+  final _at = DateTime.now();
+  static final _when = Expando<DateTime>();
+
+  void of(FeedItem item) => _when[item] = _at;
+}
+
+/// The reactions to an item as they are after one of mine, wherever it's shown: in the feed, on
+/// its own page and in what I collected. Shown before the server has answered, and one after
+/// the other, so that no tap is lost.
+class ReactionsNow extends Notifier<Map<String, (Reactions, DateTime)>> {
+  final Map<String, Future<void>> _last = {};
+  final Map<String, int> _waiting = {};
+
+  @override
+  Map<String, (Reactions, DateTime)> build() => const {};
+
+  /// Those of [item]: mine, unless it was asked for after that.
+  static Reactions of(FeedItem item, Map<String, (Reactions, DateTime)> now) {
+    final asked = _Asked._when[item];
+    return switch (now[item.id]) {
+      (final reactions, final at) when asked == null || at.isAfter(asked) => reactions,
+      _ => FeedActions._reactionsOf(item),
+    };
+  }
+
+  void _put(String id, Reactions reactions) => state = {...state, id: (reactions, DateTime.now())};
+
+  /// [to] right away, then what the server says to [act]. Throws when it can't be reached; all
+  /// is as before then.
+  Future<void> react(FeedItem item, Reactions to, Future<Reactions> Function() act) {
+    final id = item.id;
+    final before = of(item, state);
+    _put(id, to);
+    _waiting[id] = (_waiting[id] ?? 0) + 1;
+    final done = (_last[id] ?? Future<void>.value()).catchError((_) {}).then((_) async {
+      Reactions? after;
+      try {
+        after = await act();
+      } finally {
+        _waiting[id] = _waiting[id]! - 1;
+        // Not while another is on its way: it's shown already.
+        if (_waiting[id] == 0) _put(id, after ?? before);
+      }
+    });
+    return _last[id] = done;
+  }
+}
+
+final reactionsNowProvider = NotifierProvider<ReactionsNow, Map<String, (Reactions, DateTime)>>(
+  ReactionsNow.new,
 );
 
 final authorProvider = FutureProvider.autoDispose.family<AuthorProfile, String>(
@@ -123,9 +224,17 @@ class FeedActions {
         : await _api
               .feedCollectDestroy(id: item.id)
               .then((_) => _api.feedRetrieve(id: item.id).then(_reactionsOf));
-    _ref.invalidate(
-      feedProvider((segment: FeedSegment.collected, author: null, tag: null, module: null)),
-    );
+    for (final show in FeedShow.toChoose) {
+      _ref.invalidate(
+        feedProvider((
+          segment: FeedSegment.collected,
+          author: null,
+          tag: null,
+          module: null,
+          show: show,
+        )),
+      );
+    }
     return reactions;
   }
 

@@ -29,6 +29,25 @@ def stream(viewer: User) -> QuerySet[Activity]:
     )
 
 
+def that_show(activities: QuerySet[Activity], what: str | None) -> QuerySet[Activity]:
+    """Only those about something made live, creations, or pages of digital journals."""
+    live = [Activity.Type.WENT_LIVE, Activity.Type.FINISHED_LIVE]
+    match what:
+        case "live":
+            return activities.filter(type__in=live)
+        case "creation":
+            return activities.filter(
+                type=Activity.Type.PUBLISHED,
+                item__kind=Item.Kind.CREATION,
+            )
+        case "made":
+            return activities.filter(item__kind=Item.Kind.CREATION)
+        case "page":
+            return activities.filter(item__kind=Item.Kind.PAGE)
+        case _:
+            return activities
+
+
 def for_cards(activities: QuerySet[Activity], viewer: User) -> QuerySet[Activity]:
     """Each activity with its item as a feed card, in a fixed number of queries (and one
     more for each card of things new in a drawer)."""

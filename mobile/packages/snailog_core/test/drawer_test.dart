@@ -29,6 +29,7 @@ AuthorProfile _budi({int drawer = 1, String? webUrl}) => AuthorProfile.fromJson(
   'follower_count': 1,
   'following_count': 0,
   'is_following': false,
+  'pages': 0,
   'drawer': drawer,
   'drawer_tags': <Object>[],
   'favorites': <Object>[],
@@ -91,6 +92,24 @@ void main() {
     await tester.tap(find.byTooltip('Share this profile'));
     await tester.pumpAndSettle();
     expect(shared, [url]);
+  });
+
+  testWidgets('pages of digital journals have a tab of their own', (tester) async {
+    when(() => api.feedAuthorsRetrieve(handle: 'budi'))
+        .thenAnswer((_) async => AuthorProfile.fromJson({..._budi().toJson(), 'pages': 3}));
+    await open(tester, const AuthorPage(handle: 'budi'));
+    await tester.tap(find.textContaining('Digital journal'));
+    await tester.pumpAndSettle();
+    verify(
+      () => api.feedList(
+        cursor: any(named: 'cursor'),
+        pageSize: any(named: 'pageSize'),
+        author: 'budi',
+        tag: any(named: 'tag'),
+        module: any(named: 'module'),
+        show2: FeedListShow.page,
+      ),
+    ).called(1);
   });
 
   testWidgets('without a drawer or a page on the web there’s nothing extra', (tester) async {

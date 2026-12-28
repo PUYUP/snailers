@@ -130,25 +130,308 @@ class _SightMark extends StatelessWidget {
   }
 }
 
-/// What's said about a page in the feed: the only thing there is to fill in.
-class _PostSheet extends StatefulWidget {
-  const _PostSheet({required this.post, required this.known, required this.face});
+/// A page held by a strip of washi, a little askew.
+class _TapedPage extends StatelessWidget {
+  const _TapedPage(this.shelf, this.page, this.size, {this.width = 92});
 
-  final Post post;
+  final Shelf shelf;
+  final String page;
+  final BookSize size;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(6, 12, 6, 4),
+    child: Transform.rotate(
+      angle: -0.045,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.topCenter,
+        children: [
+          SizedBox(
+            width: width,
+            child: Material(
+              elevation: 4,
+              shadowColor: const Color(0x884A3420),
+              clipBehavior: Clip.antiAlias,
+              borderRadius: BorderRadius.circular(5),
+              child: AspectRatio(
+                aspectRatio: size.width / size.height,
+                child: _PageThumb(shelf, page, size),
+              ),
+            ),
+          ),
+          Positioned(
+            top: -10,
+            child: WashiTape(
+              color: const Color(0xFFF5B63F),
+              pattern: WashiPattern.hearts,
+              width: width * 0.62,
+              height: 20,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// What can be done with a page, from the list. Each choice closes it first.
+class _PageSheet extends StatelessWidget {
+  const _PageSheet({
+    required this.shelf,
+    required this.page,
+    required this.number,
+    required this.size,
+    required this.onSee,
+    required this.onSay,
+    required this.onSight,
+    required this.onTakeOut,
+    required this.onTear,
+  });
+
+  final Shelf shelf;
+  final String page;
+  final int number;
+  final BookSize size;
+  final VoidCallback onSee;
+  final VoidCallback onSay;
+  final ValueChanged<bool> onSight;
+  final VoidCallback onTakeOut;
+  final VoidCallback onTear;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final host = shelf.hostOf(page);
+    final post = shelf.postWith(page) ?? const Post();
+    void done(VoidCallback then) => Navigator.pop(context, then);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(22, 0, 22, 18),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              _TapedPage(shelf, page, size),
+              const SizedBox(width: 18),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tr('Page {number}', {'number': number}),
+                      style: AppTheme.handwritten(fontSize: 34, color: theme.colorScheme.onSurface),
+                    ),
+                    const SizedBox(height: 4),
+                    _SightMark(post),
+                    if (post.words.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        post.words,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyLarge,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          if (host == null) ...[
+            _SightSwitch(
+              everyone: post.public,
+              onChanged: (everyone) => done(() => onSight(everyone)),
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (post.isShown)
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _PaperButton(
+                      icon: Icons.dynamic_feed_rounded,
+                      label: tr('See it in the feed'),
+                      color: AppTheme.sage,
+                      onTap: () => done(onSee),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _PaperButton(
+                      icon: Icons.edit_note_rounded,
+                      label: tr('Edit the post'),
+                      color: AppTheme.lilac,
+                      onTap: () => done(onSay),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else if (post.public)
+            FilledButton.icon(
+              onPressed: () => done(onSay),
+              icon: const Icon(Icons.dynamic_feed_rounded),
+              label: Text(tr('Show it in the feed')),
+            ),
+          if (host != null) ...[
+            const SizedBox(height: 12),
+            OutlinedButton(
+              onPressed: () => done(onTakeOut),
+              child: Text(tr('Take it out of this post')),
+            ),
+          ],
+          const SizedBox(height: 8),
+          TextButton.icon(
+            onPressed: () => done(onTear),
+            style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
+            icon: const Icon(Icons.content_cut_rounded, size: 20),
+            label: Text(tr('Tear out')),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Private or public, with the one it is standing out.
+class _SightSwitch extends StatelessWidget {
+  const _SightSwitch({required this.everyone, required this.onChanged});
+
+  final bool everyone;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    Widget side(IconData icon, String label, {required bool value}) {
+      final on = value == everyone;
+      final ink = on ? colors.onPrimary : colors.onSurfaceVariant;
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: on,
+          child: Material(
+            color: on ? colors.primary : Colors.transparent,
+            shape: const StadiumBorder(),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: on ? null : () => onChanged(value),
+              child: SizedBox(
+                height: 48,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(icon, size: 20, color: ink),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: ink),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return DecoratedBox(
+      decoration: ShapeDecoration(color: colors.surface, shape: const StadiumBorder()),
+      child: Padding(
+        padding: const EdgeInsets.all(5),
+        child: Row(
+          children: [
+            side(Icons.lock_rounded, tr('Private'), value: false),
+            side(Icons.public_rounded, tr('Public'), value: true),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PaperButton extends StatelessWidget {
+  const _PaperButton({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: color.of(context),
+    borderRadius: BorderRadius.circular(22),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, size: 28),
+            const SizedBox(height: 10),
+            Text(label, style: Theme.of(context).textTheme.titleMedium),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// What's said about a page in the feed, and which others go with it.
+class _PostSheet extends StatefulWidget {
+  const _PostSheet({
+    required this.shelf,
+    required this.page,
+    required this.size,
+    required this.known,
+    required this.others,
+    required this.making,
+  });
+
+  final Shelf shelf;
+
+  /// The first one of the post.
+  final String page;
+  final BookSize size;
   final List<String> known;
 
-  /// The page.
-  final Widget face;
+  /// Pages of the book that can go with it, with their numbers.
+  final List<(int, String)> others;
+
+  /// To begin with.
+  final bool making;
 
   @override
   State<_PostSheet> createState() => _PostSheetState();
 }
 
-typedef _Said = ({String words, List<String> tags, bool now});
+typedef _Said = ({String words, List<String> tags, List<String> more, bool making, bool now});
 
 class _PostSheetState extends State<_PostSheet> {
-  late final _words = TextEditingController(text: widget.post.words);
-  late List<String> _tags = widget.post.tags;
+  late final Post _post = widget.shelf.posts[widget.page] ?? const Post();
+  late final _words = TextEditingController(text: _post.words);
+  late List<String> _tags = _post.tags;
+  late final Set<String> _more = {for (final one in _post.more) one.page};
+  late bool _making = widget.making;
 
   @override
   void dispose() {
@@ -159,12 +442,26 @@ class _PostSheetState extends State<_PostSheet> {
   Future<void> _done({required bool now}) async {
     await tagsTyped(context);
     if (!mounted) return;
-    Navigator.pop<_Said>(context, (words: _words.text.trim(), tags: _tags, now: now));
+    Navigator.pop<_Said>(context, (
+      words: _words.text.trim(),
+      tags: _tags,
+      more: [
+        for (final (_, page) in widget.others)
+          if (_more.contains(page)) page,
+      ],
+      making: _making,
+      now: now,
+    ));
   }
+
+  void _pick(String page) => setState(() {
+    if (!_more.remove(page) && _more.length < Post.mostMore) _more.add(page);
+  });
 
   @override
   Widget build(BuildContext context) {
-    final shown = widget.post.creation != null;
+    final theme = Theme.of(context);
+    final shown = _post.creation != null;
     return SingleChildScrollView(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom + 20),
       child: Column(
@@ -175,8 +472,8 @@ class _PostSheetState extends State<_PostSheet> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(width: 84, child: widget.face),
-                const SizedBox(width: 16),
+                _TapedPage(widget.shelf, widget.page, widget.size, width: 78),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -188,7 +485,7 @@ class _PostSheetState extends State<_PostSheet> {
                       const SizedBox(height: 4),
                       Text(
                         tr('What you change on the page later is shown by itself.'),
-                        style: Theme.of(context).textTheme.bodyLarge,
+                        style: theme.textTheme.bodyLarge,
                       ),
                     ],
                   ),
@@ -212,6 +509,48 @@ class _PostSheetState extends State<_PostSheet> {
             known: widget.known,
             onChanged: (tags) => setState(() => _tags = tags),
           ),
+          if (widget.others.isNotEmpty) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
+              child: Text(
+                _more.isEmpty
+                    ? tr('More pages in this post?')
+                    : tr('Pages in this post: {count}', {'count': _more.length + 1}),
+                style: theme.textTheme.titleMedium,
+              ),
+            ),
+            SizedBox(
+              height: 62 * widget.size.height / widget.size.width + 6,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 3),
+                itemCount: widget.others.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 10),
+                itemBuilder: (_, index) {
+                  final (number, page) = widget.others[index];
+                  return _PagePick(
+                    number: number,
+                    on: _more.contains(page),
+                    onTap: () => _pick(page),
+                    child: _PageThumb(widget.shelf, page, widget.size),
+                  );
+                },
+              ),
+            ),
+          ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 12, 0),
+            child: SwitchListTile(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              contentPadding: EdgeInsets.zero,
+              value: _making,
+              onChanged: (making) => setState(() => _making = making),
+              title: Text(tr('Show how it was made'), style: theme.textTheme.titleMedium),
+              subtitle: Text(
+                tr('Everything goes on one by one. What’s hidden under something is seen, too.'),
+              ),
+            ),
+          ),
           const SizedBox(height: 12),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -231,6 +570,67 @@ class _PostSheetState extends State<_PostSheet> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// A page to go with a post, or not.
+class _PagePick extends StatelessWidget {
+  const _PagePick({
+    required this.number,
+    required this.on,
+    required this.onTap,
+    required this.child,
+  });
+
+  final int number;
+  final bool on;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      selected: on,
+      label: tr('Page {number}', {'number': number}),
+      excludeSemantics: true,
+      onTap: onTap,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 62,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
+          foregroundDecoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: on ? colors.primary : colors.outlineVariant,
+              width: on ? 3 : 1.4,
+            ),
+          ),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              child,
+              Align(
+                alignment: Alignment.bottomRight,
+                child: Padding(
+                  padding: const EdgeInsets.all(5),
+                  child: CircleAvatar(
+                    radius: 11,
+                    backgroundColor: on ? colors.primary : colors.surfaceContainerLow,
+                    child: on
+                        ? Icon(Icons.check_rounded, size: 15, color: colors.onPrimary)
+                        : Text('$number', style: TextStyle(fontSize: 11, color: colors.onSurface)),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -1,35 +1,39 @@
 """Pages of a journal that others can see: each is an item in the feed, so everything people
 do with a creation (like, collect, stickers, report, share) works for it as well. It's never
-among its owner's creations, and holds one picture: the page."""
+among its owner's creations, and its photos are the pages of the post, nothing else."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
+from typing import Any
 
 from django.core.files.storage import default_storage
 from django.db import transaction
+from django.http import HttpRequest
 from django.utils import timezone
 
 from apps.activity import services as activity
 from apps.activity.models import Activity
 from apps.collection.models import Item, ItemPhoto
 from apps.collection.services import set_tags
+from apps.core.media import signed_url
 from apps.journal.models import Picture, Post
 from apps.modules.registry import Module
 from apps.users.models import User
 
 type Count = Callable[[], int]  # the next revision of the journal
 
-# The app names a picture of a page `shown_<page>_<what's on it>`, and a small one with this.
-SHOWN, SMALL = "shown_", "_s"
+# The app names the picture of a page `shown_<first page of the post>_<what's on it>`, a small
+# one with `_s` behind it, and the stages of its making with `_m`.
+SHOWN, SMALL, MAKING = "shown_", "_s", "_m"
 UNNAMED = "Digital journal"
 
 
 def show(post: Post, count: Count) -> None:
     """Makes the item what `post` says. A page that was never public has none, and one whose
     picture is still on its way gets it later (`arrived`)."""
-    item, photo = post.creation, _photo(post)
+    item, photos = post.creation, _photos(post)
     new = item is None
     if item is None:
-        if not (post.public and post.shown_as and photo):
+        if not (post.public and post.shown_as and photos):
             return
         if Item.objects.filter(pk=post.shown_as).exists():
             return  # not one the app made for this page
@@ -47,9 +51,9 @@ def show(post: Post, count: Count) -> None:
     item.archived_at = None
     item.save()
     set_tags(item, post.tags)
-    if photo:
-        _put(item, *photo)
-        _throw_away(post, count, but=post.photo)
+    if photos:
+        _put(item, photos)
+        _throw_away(post, count, but=_pictures(post).keys())
     if new:
         Post.objects.filter(pk=post.pk).update(creation=item)
         post.creation = item
@@ -59,8 +63,8 @@ def show(post: Post, count: Count) -> None:
 def arrived(owner: User, name: str, count: Count) -> None:
     """A picture is here: perhaps a page was waiting for it."""
     if name.startswith(SHOWN):
-        names = {name, name.removesuffix(SMALL)}
-        for post in Post.objects.filter(owner=owner, photo__in=names, removed_at=None):
+        page = name.removeprefix(SHOWN).removesuffix(SMALL).removesuffix(MAKING).rpartition("_")[0]
+        for post in Post.objects.filter(owner=owner, key=page, removed_at=None):
             show(post, count)
 
 
@@ -73,30 +77,68 @@ def take_back(post: Post, count: Count) -> None:
     _throw_away(post, count)
 
 
-def _photo(post: Post) -> tuple[Picture, Picture] | None:
-    if not post.photo.startswith(SHOWN):
-        return None
-    here = {
+def names_of(post: Post) -> list[str]:
+    """What the pictures of its pages are called, in their order; none while one isn't made."""
+    names = [post.photo, *(one.get("photo", "") for one in post.more)]
+    return names if all(name.startswith(SHOWN) for name in names) else []
+
+
+def _pictures(post: Post) -> dict[str, Picture]:
+    """All that belong to it, by their names."""
+    names = names_of(post)
+    wanted = names + [name + SMALL for name in names]
+    if post.making:
+        wanted += [name + MAKING for name in names]
+    return {
         one.key: one
-        for one in Picture.objects.filter(
-            owner=post.owner, key__in=[post.photo, post.photo + SMALL], removed_at=None
-        )
+        for one in Picture.objects.filter(owner=post.owner, key__in=wanted, removed_at=None)
     }
-    large, small = here.get(post.photo), here.get(post.photo + SMALL)
-    return (large, small) if large and small else None
 
 
-def _put(item: Item, large: Picture, small: Picture) -> None:
-    """The files stay those of the journal; the photo only points to them."""
-    if item.photos.filter(image=large.file.name).exists():
+def _photos(post: Post) -> list[tuple[Picture, Picture]]:
+    """Large and small, of each page; none as long as one is still on its way."""
+    names, here = names_of(post), _pictures(post)
+    if not all(name in here and name + SMALL in here for name in names):
+        return []
+    return [(here[name], here[name + SMALL]) for name in names]
+
+
+def pages_of(item: Item, request: HttpRequest | None = None) -> list[dict[str, Any]]:
+    """What can be done with each page of a post, in the order of its photos: see how it was
+    made, and set out a page like it."""
+    post = Post.objects.filter(creation=item, removed_at=None).select_related("owner").first()
+    if post is None:
+        return []
+    names, here = names_of(post), _pictures(post)
+    shown = list(item.photos.values_list("image", flat=True))
+    if shown != [here[name].file.name for name in names if name in here]:
+        return []  # what's shown is still as it was before
+    layouts = [*post.layouts, *([None] * len(names))]
+    return [
+        {
+            "making": signed_url(making.file, request)
+            if (making := here.get(name + MAKING))
+            else None,
+            "layout": layouts[at] or {},
+        }
+        for at, name in enumerate(names)
+    ]
+
+
+def _put(item: Item, photos: list[tuple[Picture, Picture]]) -> None:
+    """The files stay those of the journal; the photos only point to them."""
+    now = [large.file.name for large, _ in photos]
+    if list(item.photos.values_list("image", flat=True)) == now:
         return
     _drop_photos(item)
-    ItemPhoto.objects.create(
-        item=item,
-        image=large.file.name,
-        thumbnail=small.file.name,
-        aspect_ratio=large.width / large.height,
-    )
+    for at, (large, small) in enumerate(photos):
+        ItemPhoto.objects.create(
+            item=item,
+            image=large.file.name,
+            thumbnail=small.file.name,
+            aspect_ratio=large.width / large.height,
+            position=at,
+        )
 
 
 def _drop_photos(item: Item) -> None:
@@ -107,12 +149,12 @@ def _drop_photos(item: Item) -> None:
         _delete(names - set(Picture.objects.filter(file__in=names).values_list("file", flat=True)))
 
 
-def _throw_away(post: Post, count: Count, but: str | None = None) -> None:
-    """The pictures of the page as it was before."""
+def _throw_away(post: Post, count: Count, but: Iterable[str] = ()) -> None:
+    """The pictures of its pages as they were before."""
     old = Picture.objects.filter(
         owner=post.owner, key__startswith=f"{SHOWN}{post.key}_", removed_at=None
     )
-    for picture in old.exclude(key__in=[but, f"{but}{SMALL}"]):
+    for picture in old.exclude(key__in=list(but)):
         _delete({picture.file.name})
         picture.removed_at, picture.revision = timezone.now(), count()
         picture.save(update_fields=["removed_at", "revision", "updated_at"])

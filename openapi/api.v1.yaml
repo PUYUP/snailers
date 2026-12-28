@@ -38,6 +38,17 @@ paths:
         description: Number of results to return per page.
         schema:
           type: integer
+      - in: query
+        name: show
+        schema:
+          type: string
+          enum:
+          - creation
+          - live
+          - made
+          - page
+        description: 'Only what was made live, creations that weren''t, pages of digital
+          journals, or (`made`) all creations, live or not. Without it: everything.'
       tags:
       - activity
       security:
@@ -891,6 +902,17 @@ paths:
         schema:
           type: integer
       - in: query
+        name: show
+        schema:
+          type: string
+          enum:
+          - creation
+          - live
+          - made
+          - page
+        description: 'Only what was made live, creations that weren''t, pages of digital
+          journals, or (`made`) all creations, live or not. Without it: everything.'
+      - in: query
         name: tag
         schema:
           type: string
@@ -1316,6 +1338,17 @@ paths:
         description: Number of results to return per page.
         schema:
           type: integer
+      - in: query
+        name: show
+        schema:
+          type: string
+          enum:
+          - creation
+          - live
+          - made
+          - page
+        description: 'Only what was made live, creations that weren''t, pages of digital
+          journals, or (`made`) all creations, live or not. Without it: everything.'
       tags:
       - feed
       security:
@@ -1662,6 +1695,29 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/journal/shown/{id}/:
+    get:
+      operationId: journal_shown_retrieve
+      description: One for each of its photos, in their order; none if there's nothing.
+      summary: What can be done with the pages of a digital journal in the feed
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - journal
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShownPages'
+          description: ''
   /api/v1/live/:
     get:
       operationId: live_list
@@ -2708,6 +2764,9 @@ components:
         creations:
           type: integer
           description: Public creations.
+        pages:
+          type: integer
+          description: Of digital journals, in the feed.
         follower_count:
           type: integer
         following_count:
@@ -2746,6 +2805,7 @@ components:
       - handle
       - is_following
       - name
+      - pages
       - web_url
     AvatarRequest:
       type: object
@@ -5445,6 +5505,32 @@ components:
       required:
       - place
       - total
+    ShownPage:
+      type: object
+      properties:
+        making:
+          type: string
+          format: uri
+          nullable: true
+          description: Its stages in one picture, 6 across and 4 down; null if they
+            aren't shown.
+        layout:
+          type: object
+          additionalProperties: {}
+          description: '`width`, `height` and `things`: empty frames where there''s
+            something on it, as the app keeps them. Empty: there''s nothing to copy.'
+      required:
+      - layout
+      - making
+    ShownPages:
+      type: object
+      properties:
+        pages:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShownPage'
+      required:
+      - pages
     StartRequest:
       type: object
       properties:

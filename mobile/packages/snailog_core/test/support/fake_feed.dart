@@ -20,12 +20,14 @@ MockFeedClient fakeFeed({List<Map<String, Object?>> items = const []}) {
       author: any(named: 'author'),
       tag: any(named: 'tag'),
       module: any(named: 'module'),
+      show2: any(named: 'show2'),
     ),
   ).thenAnswer((_) async => page());
   when(
     () => api.feedCollectedList(
       cursor: any(named: 'cursor'),
       pageSize: any(named: 'pageSize'),
+      show2: any(named: 'show2'),
     ),
   ).thenAnswer((_) async => page());
   when(() => api.feedAuthorsSuggestedList(module: any(named: 'module')))
@@ -100,6 +102,7 @@ MockActivityClient fakeActivity({List<Map<String, Object?>> activities = const [
       pageSize: any(named: 'pageSize'),
       author: any(named: 'author'),
       module: any(named: 'module'),
+      show2: any(named: 'show2'),
     ),
   ).thenAnswer(
     (_) async => PaginatedActivityList(

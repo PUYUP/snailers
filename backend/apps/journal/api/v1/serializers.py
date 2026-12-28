@@ -92,6 +92,21 @@ class PageKeptSerializer(serializers.Serializer[Any]):
     )
 
 
+class ShownPageSerializer(serializers.Serializer[Any]):
+    making = serializers.URLField(
+        allow_null=True,
+        help_text="Its stages in one picture, 6 across and 4 down; null if they aren't shown.",
+    )
+    layout = serializers.DictField(
+        help_text="`width`, `height` and `things`: empty frames where there's something on it, "
+        "as the app keeps them. Empty: there's nothing to copy."
+    )
+
+
+class ShownPagesSerializer(serializers.Serializer[Any]):
+    pages = ShownPageSerializer(many=True)
+
+
 class PictureSerializer(serializers.Serializer[Any]):
     name = serializers.RegexField(NAME, max_length=KEY_LENGTH)
     size = serializers.IntegerField(min_value=1, max_value=MAX_BYTES, help_text="In bytes.")

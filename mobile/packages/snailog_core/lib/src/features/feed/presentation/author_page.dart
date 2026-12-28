@@ -13,7 +13,9 @@ import 'feed_tab.dart';
 import 'share_page_sheet.dart';
 import '../../../i18n/tr.dart';
 
-/// A maker's public profile: their creations, and the drawer with the materials and tools
+enum _Tab { creations, pages, drawer }
+
+/// A maker's public profile: their creations, the pages of their digital journals, and the drawer with the materials and tools
 /// they show.
 class AuthorPage extends ConsumerStatefulWidget {
   const AuthorPage({required this.handle, this.drawer = false, super.key});
@@ -28,7 +30,7 @@ class AuthorPage extends ConsumerStatefulWidget {
 }
 
 class _AuthorPageState extends ConsumerState<AuthorPage> {
-  late bool? _drawer = widget.drawer ? true : null;
+  late _Tab? _tab = widget.drawer ? _Tab.drawer : null;
 
   String get handle => widget.handle;
 
@@ -63,33 +65,57 @@ class _AuthorPageState extends ConsumerState<AuthorPage> {
         builder: (author) {
           final mine = handle == myHandle;
           // An empty drawer is only of interest to its maker.
-          final tabs = mine || author.drawer > 0;
-          final drawer = tabs && (_drawer ?? (author.creations == 0 && author.drawer > 0));
+          final tabs = [
+            _Tab.creations,
+            if (author.pages > 0) _Tab.pages,
+            if (mine || author.drawer > 0) _Tab.drawer,
+          ];
+          int count(_Tab tab) => switch (tab) {
+            _Tab.creations => author.creations,
+            _Tab.pages => author.pages,
+            _Tab.drawer => author.drawer,
+          };
+          final tab = tabs.contains(_tab)
+              ? _tab!
+              : tabs.firstWhere((one) => count(one) > 0, orElse: () => tabs.first);
           final header = [
             ReadableWidth(
               max: readableRow,
               child: _head(author, muted: muted, mine: mine),
             ),
-            if (tabs)
+            if (tabs.length > 1)
               ReadableWidth(
                 max: readableRow,
                 child: Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: FilterTabs(
-                    labels: [tr('Creations'), tr('Drawer')],
-                    counts: [author.creations, author.drawer],
-                    selected: drawer ? 1 : 0,
-                    onSelected: (index) => setState(() => _drawer = index == 1),
+                    labels: [
+                      for (final one in tabs)
+                        switch (one) {
+                          _Tab.creations => tr('Creations'),
+                          _Tab.pages => tr('Digital journal'),
+                          _Tab.drawer => tr('Drawer'),
+                        },
+                    ],
+                    counts: [...tabs.map(count)],
+                    selected: tabs.indexOf(tab),
+                    onSelected: (index) => setState(() => _tab = tabs[index]),
                   ),
                 ),
               )
             else
               const Divider(indent: 20, endIndent: 20),
           ];
-          return drawer
+          return tab == _Tab.drawer
               ? DrawerView(author: author, header: header, mine: mine)
               : FeedList(
-                  query: (segment: FeedSegment.latest, author: handle, tag: null, module: null),
+                  query: (
+                    segment: FeedSegment.latest,
+                    author: handle,
+                    tag: null,
+                    module: null,
+                    show: tab == _Tab.pages ? FeedShow.page : FeedShow.made,
+                  ),
                   myHandle: myHandle,
                   emptyTitle: tr('Nothing shared yet'),
                   header: header,

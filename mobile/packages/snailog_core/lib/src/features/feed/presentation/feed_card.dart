@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
@@ -13,6 +14,7 @@ import '../../../ui/stickers.dart';
 import '../../collection/presentation/collection_widgets.dart';
 import '../application/feed_providers.dart';
 import '../../safety/report_sheet.dart';
+import 'page_viewer.dart';
 import 'used_item.dart';
 import '../../../ui/packs/pack.dart';
 import '../../../i18n/tr.dart';
@@ -88,6 +90,8 @@ class _FeedCardState extends ConsumerState<FeedCard> {
     final session? => Routes.liveSession(session),
     null => Routes.feedItem(_item.id),
   });
+
+  void _enlarge(int index) => unawaited(PageViewer.open(context, _item, first: index));
 
   void _openAuthor() {
     final handle = _item.author.handle;
@@ -188,7 +192,8 @@ class _FeedCardState extends ConsumerState<FeedCard> {
                     item: _item,
                     blurred: _item.sensitive && !_revealed,
                     onReveal: () => setState(() => _revealed = true),
-                    onTap: _open,
+                    // A page is there to be looked at: right away, from close by.
+                    onTap: (index) => _isPage ? _enlarge(index) : _open(),
                   ),
                   Positioned(left: 10, top: 10, child: IgnorePointer(child: FeedBadge(_item))),
                 ],
@@ -217,11 +222,14 @@ class _FeedCardState extends ConsumerState<FeedCard> {
             ),
           if (_item.description.isNotEmpty) ...[
             const SizedBox(height: 4),
-            Text(
-              _item.description,
-              maxLines: _isPage ? 4 : 2,
-              overflow: TextOverflow.ellipsis,
-              style: _isPage ? theme.textTheme.bodyLarge : theme.textTheme.bodyMedium,
+            GestureDetector(
+              onTap: _open,
+              child: Text(
+                _item.description,
+                maxLines: _isPage ? 4 : 2,
+                overflow: TextOverflow.ellipsis,
+                style: _isPage ? theme.textTheme.bodyLarge : theme.textTheme.bodyMedium,
+              ),
             ),
           ],
           if (_item.tags.isNotEmpty) ...[
@@ -281,30 +289,39 @@ class ReactionBar extends ConsumerStatefulWidget {
 }
 
 class _ReactionBarState extends ConsumerState<ReactionBar> {
-  late Reactions _reactions = Reactions(
-    likeCount: widget.item.likeCount,
-    collectCount: widget.item.collectCount,
-    liked: widget.item.liked,
-    collected: widget.item.collected,
-    stickers: widget.item.stickers,
-  );
-  bool _busy = false;
-
   FeedItem get _item => widget.item;
+  Reactions get _reactions => ReactionsNow.of(_item, ref.read(reactionsNowProvider));
 
-  Future<void> _react(Future<Reactions> Function(FeedActions actions) action) async {
-    if (_busy) return;
-    setState(() => _busy = true);
+  /// [to] is seen at once; what the server makes of it follows.
+  Future<void> _react(Reactions to, Future<Reactions> Function(FeedActions actions) action) async {
+    final actions = ref.read(feedActionsProvider);
     try {
-      final reactions = await action(ref.read(feedActionsProvider));
-      if (mounted) setState(() => _reactions = reactions);
+      await ref.read(reactionsNowProvider.notifier).react(_item, to, () => action(actions));
     } on Object catch (error) {
-      if (mounted) {
-        await runAction(context, () => Future<void>.error(error));
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) await runAction(context, () => Future<void>.error(error));
     }
+  }
+
+  void _like() {
+    final now = _reactions;
+    final on = !now.liked;
+    unawaited(
+      _react(
+        now.but(liked: on, likeCount: now.likeCount + (on ? 1 : -1)),
+        (a) => a.like(_item, on: on),
+      ),
+    );
+  }
+
+  void _collect() {
+    final now = _reactions;
+    final on = !now.collected;
+    unawaited(
+      _react(
+        now.but(collected: on, collectCount: now.collectCount + (on ? 1 : -1)),
+        (a) => a.collect(_item, on: on),
+      ),
+    );
   }
 
   Future<void> _stickers(Map<StickerEnumValue, int> counts, Set<StickerEnumValue> mine) async {
@@ -335,7 +352,9 @@ class _ReactionBarState extends ConsumerState<ReactionBar> {
         ),
       ),
     );
-    if (picked != null) await _react((a) => a.stick(_item, picked, on: !mine.contains(picked)));
+    if (picked == null || !mounted) return;
+    final on = !mine.contains(picked);
+    await _react(_reactions.withSticker(picked, on: on), (a) => a.stick(_item, picked, on: on));
   }
 
   /// The most used ones as small stickers and how many there are, or a blank one to start.
@@ -403,19 +422,24 @@ class _ReactionBarState extends ConsumerState<ReactionBar> {
   }
 
   @override
-  Widget build(BuildContext context) => Row(
+  Widget build(BuildContext context) {
+    ref.watch(reactionsNowProvider.select((now) => now[_item.id]));
+    return _row(context);
+  }
+
+  Widget _row(BuildContext context) => Row(
     children: [
       _Reaction(
         tooltip: _reactions.liked ? tr('Unlike') : tr('Like'),
         icon: _reactions.liked ? Icons.favorite : Icons.favorite_border,
         count: _reactions.likeCount,
-        onPressed: () => _react((a) => a.like(_item, on: !_reactions.liked)),
+        onPressed: _like,
       ),
       _Reaction(
         tooltip: _reactions.collected ? tr('Remove from collected') : tr('Collect'),
         icon: _reactions.collected ? Icons.bookmark : Icons.bookmark_border,
         count: _reactions.collectCount,
-        onPressed: () => _react((a) => a.collect(_item, on: !_reactions.collected)),
+        onPressed: _collect,
       ),
       Expanded(
         child: Align(
@@ -438,6 +462,35 @@ class _ReactionBarState extends ConsumerState<ReactionBar> {
         ),
     ],
   );
+}
+
+extension on Reactions {
+  Reactions but({
+    int? likeCount,
+    bool? liked,
+    int? collectCount,
+    bool? collected,
+    List<Sticker>? stickers,
+  }) => Reactions(
+    likeCount: math.max(0, likeCount ?? this.likeCount),
+    liked: liked ?? this.liked,
+    collectCount: math.max(0, collectCount ?? this.collectCount),
+    collected: collected ?? this.collected,
+    stickers: stickers ?? this.stickers,
+  );
+
+  /// With [sticker] of mine on it, or without.
+  Reactions withSticker(StickerEnumValue sticker, {required bool on}) {
+    final had = stickers.where((one) => knownSticker(one.sticker) == sticker).firstOrNull;
+    final count = (had?.count ?? 0) + (on ? 1 : -1);
+    return but(
+      stickers: [
+        for (final one in stickers)
+          if (one != had) one,
+        if (count > 0) Sticker(sticker: StickerEnumKnown(sticker), count: count, mine: on),
+      ]..sort((a, b) => b.count.compareTo(a.count)),
+    );
+  }
 }
 
 class _Reaction extends StatelessWidget {
@@ -469,13 +522,19 @@ class _Reaction extends StatelessWidget {
 
 /// Photo prints, swipeable, in the shape of the first one; blurred behind a "tap to view" for sensitive creations.
 class _Photos extends StatefulWidget {
-  const _Photos({required this.item, required this.blurred, required this.onReveal, this.onTap});
+  const _Photos({
+    required this.item,
+    required this.blurred,
+    required this.onReveal,
+    required this.onTap,
+  });
 
   final FeedItem item;
   final bool blurred;
   final VoidCallback onReveal;
 
-  final VoidCallback? onTap;
+  /// With which of them it was.
+  final ValueChanged<int> onTap;
 
   @override
   State<_Photos> createState() => _PhotosState();
@@ -496,7 +555,7 @@ class _PhotosState extends State<_Photos> {
               count: photos.length,
               onChanged: (page) => setState(() => _page = page),
               builder: (_, index) => GestureDetector(
-                onTap: widget.onTap,
+                onTap: () => widget.onTap(index),
                 child: ItemThumb(photoUrl: photos[index].thumbnail, kind: KindEnum.creation),
               ),
             ),
@@ -530,6 +589,20 @@ class _PhotosState extends State<_Photos> {
       fit: StackFit.expand,
       children: [
         content,
+        if (widget.item.kind == KindEnum.page && photos.isNotEmpty && !widget.blurred)
+          Positioned(
+            left: 10,
+            bottom: 10,
+            child: FilledButton.icon(
+              onPressed: () => widget.onTap(_page),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(0, 44),
+                padding: const EdgeInsets.fromLTRB(12, 0, 16, 0),
+              ),
+              icon: const Icon(Icons.zoom_out_map_rounded, size: 20),
+              label: Text(tr('Enlarge')),
+            ),
+          ),
         if (photos.length > 1 && !widget.blurred)
           Positioned(
             right: 10,

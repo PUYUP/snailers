@@ -1,5 +1,8 @@
+import 'dart:async';
+import 'dart:ui' as ui show Image;
 import 'dart:ui' show PointerDeviceKind;
 
+import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,8 +14,10 @@ import 'package:snailog_core/src/features/feed/presentation/feed_card.dart';
 import 'package:snailog_core/src/features/live/presentation/creation_page.dart';
 import 'package:snailog_core/src/features/feed/presentation/feed_tab.dart';
 import 'package:snailog_core/src/features/feed/presentation/page_detail.dart';
+import 'package:snailog_core/src/features/feed/presentation/page_viewer.dart';
 import 'package:snailog_core/src/features/profile/presentation/home_page.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
+import 'package:snailog_core/src/ui/book_turn.dart';
 import 'package:snailog_core/src/ui/stickers.dart';
 import 'package:snailog_core/src/ui/tab_header.dart';
 import 'package:snailog_api/api_v1.dart';
@@ -26,6 +31,7 @@ Future<void> pump(
   Profile? me,
   MockActivityClient? activity,
   bool hasPassword = true,
+  List<ShownPage> shown = const [],
 }) async {
   tester.view
     ..physicalSize = const Size(1206, 2622)
@@ -35,6 +41,7 @@ Future<void> pump(
     ProviderScope(
       overrides: [
         feedApiProvider.overrideWithValue(api),
+        shownPagesProvider.overrideWith((ref, id) async => shown),
         activityApiProvider.overrideWithValue(activity ?? fakeActivity()),
         myProfileProvider.overrideWith((ref) async => me ?? profile()),
         meProvider.overrideWith(
@@ -164,6 +171,131 @@ void main() {
     await tester.tap(find.byTooltip('Enlarge'));
     await tester.pumpAndSettle();
     expect(find.byType(InteractiveViewer), findsOneWidget);
+  });
+
+  testWidgets('pages of one post: from the feed right up close, turned, and played', (
+    tester,
+  ) async {
+    Map<String, Object?> photo(int number) => {
+      'id': 'p$number',
+      'image': 'https://x.test/$number.jpg',
+      'thumbnail': 'https://x.test/${number}s.jpg',
+      'aspect_ratio': 0.7,
+      'caption': '',
+    };
+    final item = FeedItem.fromJson(
+      feedItemJson(kind: 'page', photos: [photo(1), photo(2), photo(3)]),
+    );
+    const shown = [
+      ShownPage(making: 'https://x.test/m.jpg', layout: {}),
+      ShownPage(making: null, layout: {}),
+    ];
+    await pump(tester, fakeFeed(), FeedCard(item: item), shown: shown);
+    await tester.tap(find.widgetWithText(FilledButton, 'Enlarge'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PageViewer), findsOneWidget);
+    expect(find.text('1 / 3'), findsOneWidget);
+    // Its stages can't be had here: it says so, and it's the page again.
+    await tester.tap(find.text('See it being made'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pumpAndSettle();
+    expect(find.byType(MakingPlayer), findsNothing);
+    expect(find.textContaining('Try again later'), findsOneWidget);
+
+    final book = find.byType(BookTurn);
+    await tester.drag(book, const Offset(-250, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('2 / 3'), findsOneWidget);
+    expect(find.text('See it being made'), findsNothing);
+    await tester.drag(book, const Offset(250, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 3'), findsOneWidget);
+    await tester.drag(book, const Offset(250, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 3'), findsOneWidget, reason: 'nothing before the first');
+
+    // Up close a finger moves the page, and doesn't turn it.
+    Future<void> twice() async {
+      await tester.tap(book);
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.tap(book);
+      await tester.pumpAndSettle();
+    }
+
+    await twice();
+    await tester.drag(book, const Offset(-250, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 3'), findsOneWidget);
+    await twice();
+    await tester.drag(book, const Offset(-250, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('2 / 3'), findsOneWidget);
+  });
+
+  testWidgets('how a page was made: stopped, moved and at another speed', (tester) async {
+    final stages = (await tester.runAsync(() => createTestImage(width: 60, height: 80)))!;
+    await tester.pumpWidget(MaterialApp(theme: AppTheme.light(), home: _Making(_Stages(stages))));
+    await tester.pump();
+    await tester.pump();
+    final time = tester.state<_MakingState>(find.byType(_Making)).time;
+    await tester.pump(const Duration(seconds: 3));
+    expect(time.value, closeTo(0.5, 0.02));
+    await tester.tap(find.byTooltip('Pause'));
+    await tester.pump(const Duration(seconds: 3));
+    expect(time.value, closeTo(0.5, 0.02));
+    await tester.tap(find.byTooltip('Speed'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('2×'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Play'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 750));
+    expect(time.value, closeTo(0.75, 0.02));
+    await tester.tapAt(tester.getCenter(find.byType(Slider)));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(time.value, closeTo(0.5, 0.05));
+    expect(time.isAnimating, isFalse, reason: 'it stays where it was put');
+    await tester.tap(find.byTooltip('Play'));
+    await tester.pumpAndSettle();
+    expect(time.isCompleted, isTrue);
+    await tester.tap(find.byTooltip('Play'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(time.value, closeTo(0.1, 0.02), reason: 'from the beginning again');
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.byType(MakingPlayer), findsNothing);
+  });
+
+  testWidgets('only one kind of the feed', (tester) async {
+    final api = fakeFeed();
+    final activity = fakeActivity(activities: [activityJson()]);
+    await pump(tester, api, const FeedTab(), activity: activity);
+    final chip = find.widgetWithText(ChoiceChip, 'Digital journal');
+    await tester.ensureVisible(chip);
+    await tester.pumpAndSettle();
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+    verify(
+      () => activity.activityList(
+        cursor: any(named: 'cursor'),
+        pageSize: any(named: 'pageSize'),
+        author: any(named: 'author'),
+        module: any(named: 'module'),
+        show2: ActivityListShow.page,
+      ),
+    ).called(1);
+    await tester.tap(find.widgetWithText(TextButton, 'Collected'));
+    await tester.pumpAndSettle();
+    verify(
+      () => api.feedCollectedList(
+        cursor: any(named: 'cursor'),
+        pageSize: any(named: 'pageSize'),
+        show2: FeedCollectedListShow.page,
+      ),
+    ).called(1);
+    expect(find.text('None of these yet'), findsOneWidget);
   });
 
   testWidgets('a creation not made live shows its photos, then what went into it', (tester) async {
@@ -336,6 +468,59 @@ void main() {
     expect(find.byIcon(Icons.favorite), findsOneWidget);
   });
 
+  testWidgets('no tap is lost, and every place that shows it says the same', (tester) async {
+    final api = fakeFeed();
+    final item = FeedItem.fromJson(feedItemJson(likeCount: 4));
+    final same = FeedItem.fromJson(feedItemJson(likeCount: 4));
+    final liked = Completer<Reactions>();
+    const after = Reactions(
+      likeCount: 5,
+      collectCount: 1,
+      liked: true,
+      collected: true,
+      stickers: [],
+    );
+    when(() => api.feedLikeCreate(id: item.id)).thenAnswer((_) => liked.future);
+    when(() => api.feedCollectCreate(id: item.id)).thenAnswer((_) async => after);
+    await pump(
+      tester,
+      api,
+      Column(
+        children: [
+          FeedCard(item: item),
+          ReactionBar(item: same),
+        ],
+      ),
+    );
+    await tester.tap(find.byIcon(Icons.favorite_border).first);
+    await tester.pump();
+    expect(find.byIcon(Icons.favorite), findsNWidgets(2), reason: 'before the server answered');
+    await tester.tap(find.byIcon(Icons.bookmark_border).first);
+    await tester.pump();
+    expect(find.text('5'), findsNWidgets(2));
+    expect(find.text('1'), findsNWidgets(2));
+    verifyNever(() => api.feedCollectCreate(id: item.id));
+    liked.complete(
+      const Reactions(likeCount: 5, collectCount: 0, liked: true, collected: false, stickers: []),
+    );
+    await tester.pumpAndSettle();
+    verify(() => api.feedCollectCreate(id: item.id)).called(1);
+    expect(find.text('5'), findsNWidgets(2));
+    expect(find.text('1'), findsNWidgets(2));
+  });
+
+  testWidgets('a like that didn’t arrive is taken back', (tester) async {
+    final api = fakeFeed();
+    final item = FeedItem.fromJson(feedItemJson(likeCount: 4));
+    when(() => api.feedLikeCreate(id: item.id)).thenAnswer((_) async => throw Exception('away'));
+    await pump(tester, api, FeedCard(item: item));
+    await tester.tap(find.byIcon(Icons.favorite_border));
+    await tester.pumpAndSettle();
+    expect(find.text('4'), findsOneWidget);
+    expect(find.byIcon(Icons.favorite_border), findsOneWidget);
+    expect(find.byType(SnackBar), findsOneWidget);
+  });
+
   testWidgets('a sticker is stuck on, and peeled off again', (tester) async {
     final api = fakeFeed();
     Map<String, Object?> stuck(String kind, int count, {bool mine = false}) => {
@@ -446,6 +631,7 @@ void main() {
       () => api.feedCollectedList(
         cursor: any(named: 'cursor'),
         pageSize: any(named: 'pageSize'),
+        show2: any(named: 'show2'),
       ),
     ).called(1);
   });
@@ -515,4 +701,46 @@ void main() {
     await pump(tester, fakeFeed(), const FeedTab(), me: profile(handle: null));
     expect(find.textContaining('Pick your @handle'), findsOneWidget);
   });
+}
+
+class _Stages extends ImageProvider<_Stages> {
+  const _Stages(this.image);
+
+  final ui.Image image;
+
+  @override
+  Future<_Stages> obtainKey(ImageConfiguration _) => SynchronousFuture(this);
+
+  @override
+  ImageStreamCompleter loadImage(_Stages key, ImageDecoderCallback decode) =>
+      OneFrameImageStreamCompleter(SynchronousFuture(ImageInfo(image: image)));
+}
+
+class _Making extends StatefulWidget {
+  const _Making(this.stages);
+
+  final ImageProvider stages;
+
+  @override
+  State<_Making> createState() => _MakingState();
+}
+
+class _MakingState extends State<_Making> with SingleTickerProviderStateMixin, PlaysMaking {
+  @override
+  void initState() {
+    super.initState();
+    playing = true;
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: playing
+        ? Column(
+            children: [
+              Expanded(child: MakingPlayer(widget.stages, time: time)),
+              MakingControls(this),
+            ],
+          )
+        : null,
+  );
 }

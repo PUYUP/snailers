@@ -263,6 +263,12 @@ class Post(Kept):
     tags = ArrayField(models.CharField(max_length=50), default=list, blank=True)
     # The page as it was last shown: the key of a `Picture`; a small one is `<key>_s`.
     photo = models.CharField(max_length=KEY_LENGTH, blank=True)
+    # The pages after it, in the same post: [{"page": key, "photo": key of its picture}, ...].
+    more = models.JSONField(default=list, blank=True)
+    # Where there's something on each page, for others to set out a page like it; or null.
+    layouts = models.JSONField(default=list, blank=True)
+    # Whether others can see how it was made: a picture of its stages, `<key>_m`.
+    making = models.BooleanField(default=False)
     shown_as = models.UUIDField(null=True, blank=True)  # the id the app chose for the item
     creation = models.ForeignKey(
         "collection.Item", on_delete=models.SET_NULL, null=True, related_name="journal_pages"

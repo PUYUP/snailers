@@ -12,8 +12,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../config/app_config.dart';
 import '../../routing/router.dart' show Routes;
+import '../../theme/app_theme.dart';
+import '../../theme/palette.dart';
 import '../../ui/packs/motif.dart';
 import '../../ui/packs/pack.dart' show PackTape;
+import '../../ui/washi.dart' show WashiPattern, WashiTape;
 import '../collection/presentation/collection_widgets.dart' show pickItemPhoto;
 import '../pro/pro_badge.dart';
 import '../pro/pro_status.dart';
@@ -41,6 +44,7 @@ part 'canvas_drawers.dart';
 part 'journals_page.dart';
 part 'makers.dart';
 part 'page_sight.dart';
+part 'use_layout.dart';
 
 /// Whether everything on the canvas is open. The try-out can be built to feel what's free:
 /// then it's open to who really is a member, or who tries it as one.

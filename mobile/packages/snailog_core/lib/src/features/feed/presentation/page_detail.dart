@@ -8,10 +8,12 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../../../i18n/tr.dart';
 import '../../../routing/router.dart';
+import '../../../ui/book_turn.dart';
 import '../../../ui/responsive.dart';
 import '../../share/creation_share_page.dart';
 import '../application/feed_providers.dart';
 import 'feed_card.dart';
+import 'page_viewer.dart';
 
 /// The page of a digital journal: the page itself, large, whose it is and what they say about
 /// it. Nothing it was made with and no other photos: this is all of it.
@@ -24,10 +26,18 @@ class PageDetail extends ConsumerStatefulWidget {
   ConsumerState<PageDetail> createState() => _PageDetailState();
 }
 
-class _PageDetailState extends ConsumerState<PageDetail> {
+class _PageDetailState extends ConsumerState<PageDetail>
+    with SingleTickerProviderStateMixin, PlaysMaking {
   bool _revealed = false;
+  int _page = 0;
+  final _book = GlobalKey<BookTurnState>();
+
+  bool get _blurred => _item.sensitive && !_item.mine && !_revealed;
 
   FeedItem get _item => widget.item;
+
+  String? get _making =>
+      ref.read(shownPagesProvider(_item.id)).value?.elementAtOrNull(_page)?.making;
 
   Future<void> _share() => CreationSharePage.open(
     context,
@@ -79,12 +89,53 @@ class _PageDetailState extends ConsumerState<PageDetail> {
         child: ListView(
           padding: readable(context, const EdgeInsets.fromLTRB(20, 8, 20, 28), max: 620),
           children: [
-            if (_item.photos.firstOrNull case final page?)
-              _Page(
-                page,
-                blurred: _item.sensitive && !_item.mine && !_revealed,
-                onReveal: () => setState(() => _revealed = true),
+            if (_item.photos case final pages when pages.isNotEmpty) ...[
+              AspectRatio(
+                aspectRatio: pages.first.aspectRatio.toDouble(),
+                child: BookTurn(
+                  key: _book,
+                  count: pages.length,
+                  onChanged: (page) {
+                    stopPlaying();
+                    setState(() => _page = page);
+                  },
+                  builder: (context, index) => _Page(
+                    pages[index],
+                    blurred: _blurred,
+                    making: playing && index == _page ? _making : null,
+                    time: time,
+                    onFailed: stopPlaying,
+                    onReveal: () => setState(() => _revealed = true),
+                    onEnlarge: () =>
+                        unawaited(PageViewer.open(context, _item, first: index, about: false)),
+                  ),
+                ),
               ),
+              if (pages.length > 1)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IconButton(
+                      tooltip: tr('Page before'),
+                      onPressed: _page == 0 ? null : () => _book.currentState?.turn(-1),
+                      icon: const Icon(Icons.chevron_left_rounded),
+                    ),
+                    Text('${_page + 1} / ${pages.length}', style: theme.textTheme.titleMedium),
+                    IconButton(
+                      tooltip: tr('Next page'),
+                      onPressed: _page == pages.length - 1
+                          ? null
+                          : () => _book.currentState?.turn(1),
+                      icon: const Icon(Icons.chevron_right_rounded),
+                    ),
+                  ],
+                ),
+              if (!_blurred)
+                Padding(
+                  padding: EdgeInsets.only(top: pages.length > 1 ? 2 : 14),
+                  child: PageExtras(item: _item, page: _page, on: this),
+                ),
+            ],
             const SizedBox(height: 20),
             InkWell(
               borderRadius: BorderRadius.circular(14),
@@ -128,46 +179,23 @@ class _PageDetailState extends ConsumerState<PageDetail> {
 
 /// The page as it lies in its book; larger still when it's tapped.
 class _Page extends StatelessWidget {
-  const _Page(this.photo, {required this.blurred, required this.onReveal});
+  const _Page(
+    this.photo, {
+    required this.blurred,
+    required this.onReveal,
+    required this.onEnlarge,
+    required this.time,
+    required this.onFailed,
+    this.making,
+  });
 
   final FeedPhoto photo;
   final bool blurred;
   final VoidCallback onReveal;
-
-  static Widget _picture(FeedPhoto photo) => Stack(
-    fit: StackFit.expand,
-    children: [
-      // The small one is here already, from the feed.
-      Image.network(
-        photo.thumbnail,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => const SizedBox(),
-      ),
-      Image.network(
-        photo.image,
-        fit: BoxFit.cover,
-        semanticLabel: tr('Digital journal'),
-        errorBuilder: (_, _, _) => const SizedBox(),
-      ),
-    ],
-  );
-
-  void _enlarge(BuildContext context) => unawaited(
-    Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        fullscreenDialog: true,
-        builder: (context) => Scaffold(
-          appBar: AppBar(),
-          body: InteractiveViewer(
-            maxScale: 6,
-            child: Center(
-              child: AspectRatio(aspectRatio: photo.aspectRatio.toDouble(), child: _picture(photo)),
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
+  final VoidCallback onEnlarge;
+  final AnimationController time;
+  final VoidCallback onFailed;
+  final String? making;
 
   @override
   Widget build(BuildContext context) => AspectRatio(
@@ -183,7 +211,7 @@ class _Page extends StatelessWidget {
           ImageFiltered(
             enabled: blurred,
             imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-            child: _picture(photo),
+            child: PagePicture(photo, making: making, time: time, onFailed: onFailed),
           ),
           if (blurred)
             Center(
@@ -198,7 +226,7 @@ class _Page extends StatelessWidget {
               type: MaterialType.transparency,
               child: Tooltip(
                 message: tr('Enlarge'),
-                child: InkWell(onTap: () => _enlarge(context)),
+                child: InkWell(onTap: onEnlarge),
               ),
             ),
         ],

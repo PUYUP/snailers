@@ -28,7 +28,7 @@ ENTITIES: dict[str, dict[str, Any]] = {
     "tags": {"words": ["musim hujan", "kopi"]},
     "roll": {"used": 812.5},
 }
-BOX = {"pose": [10.0, 20.0, 0.5, 1.5], "size": [30.0, 40.0]}
+BOX: dict[str, Any] = {"pose": [10.0, 20.0, 0.5, 1.5], "size": [30.0, 40.0]}
 THINGS: list[dict[str, Any]] = [
     {
         "id": "tape",
@@ -542,3 +542,106 @@ def test_an_id_of_someone_else(me: APIClient, other: APIClient) -> None:
     bring_page(me)
     assert [one["name"] for one in in_feed(me)] == ["Theirs"]
     assert Post.objects.get().creation is None
+
+
+EMPTY_FRAME: dict[str, Any] = {
+    "kind": "frame",
+    "id": "f",
+    "pose": [70, 50, 0, 1],
+    "size": [40, 30],
+    "corner": 1.6,
+}
+
+
+def shown_pages(client: APIClient) -> list[dict[str, Any]]:
+    found: list[dict[str, Any]] = call(client, "get", f"{JOURNAL}/shown/{SHOWN_AS}/")["pages"]
+    return found
+
+
+def test_several_pages_in_one_post(me: APIClient, other: APIClient) -> None:
+    layout = {"width": 148, "height": 210, "things": [EMPTY_FRAME]}
+    more = [{"page": "p2", "photo": "shown_p1_b"}, {"page": "p3", "photo": "shown_p1_c"}]
+    kept = show(me, public=True, more=more, layouts=[layout, None, None])
+    assert kept["data"]["more"] == more
+    bring_page(me)
+    bring_page(me, "shown_p1_c", (90, 60))
+    assert in_feed(other) == []  # one is still on its way
+    bring_page(me, "shown_p1_b", (60, 60))
+    (page,) = in_feed(other)
+    assert [round(one["aspect_ratio"], 2) for one in page["photos"]] == [0.75, 1, 1.5]
+    pages = shown_pages(other)
+    assert [len(one["layout"].get("things", [])) for one in pages] == [1, 0, 0]
+    # One less, in another order; the picture that's left over goes.
+    show(me, kept["revision"], public=True, more=more[1:])
+    (page,) = in_feed(other)
+    assert [round(one["aspect_ratio"], 2) for one in page["photos"]] == [0.75, 1.5]
+    assert not Picture.objects.filter(key="shown_p1_b", removed_at=None).exists()
+
+
+def test_how_it_was_made(me: APIClient, other: APIClient) -> None:
+    kept = show(me, public=True, making=True)
+    bring_page(me)
+    assert shown_pages(other) == [{"making": None, "layout": {}}]
+    stages = jpeg(Image.new("RGB", (240, 160)), 60)
+    assert bring(me, "shown_p1_a_m", stages, "image/jpeg") == 204
+    assert shown_pages(other)[0]["making"]
+    kept = show(me, kept["revision"], public=True)  # not any more
+    assert shown_pages(other)[0]["making"] is None
+    assert not Picture.objects.filter(key="shown_p1_a_m", removed_at=None).exists()
+    show(me, kept["revision"], public=False)
+    call(other, "get", f"{JOURNAL}/shown/{SHOWN_AS}/", status=404)
+    assert len(shown_pages(me)) == 1
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {"more": [{"page": "a"}, {"page": "a"}]},
+        {"more": [{"photo": "x"}]},
+        {"more": [{"page": str(at)} for at in range(10)]},
+        {
+            "layouts": [
+                {"width": 1, "height": 1, "things": [{**EMPTY_FRAME, "kind": "words", "text": "x"}]}
+            ]
+        },
+        {"layouts": [{"width": 1, "things": []}]},
+        {"making": "yes"},
+    ],
+)
+def test_nonsense_in_a_post(me: APIClient, data: dict[str, Any]) -> None:
+    change = {"kind": "post", "key": "p1", "base": 0, "data": data}
+    call(me, "post", f"{JOURNAL}/changes/", {"changes": [change]}, 400)
+
+
+def test_a_layout_says_nothing_else(me: APIClient) -> None:
+    layout = {"width": 1, "height": 1, "things": [{**EMPTY_FRAME, "text": "secret", "line": 5}]}
+    kept = show(me, public=True, layouts=[layout])
+    assert "secret" not in str(kept["data"])
+
+
+def test_only_one_kind_in_the_feed(me: APIClient, other: APIClient) -> None:
+    show(me, public=True)
+    bring_page(me)
+    creation(me, "On paper")
+    draft = call(me, "post", "/api/v1/live/", {"name": "Live one"}, 201)
+    assert draft
+
+    def kinds(url: str) -> list[str]:
+        rows = call(other, "get", url)["results"]
+        return [(one.get("creation") or one)["name"] for one in rows]
+
+    for what, names in {
+        "page": ["Digital journal"],
+        "creation": ["On paper"],
+        "made": ["On paper"],
+    }.items():
+        assert kinds(f"/api/v1/feed/?show={what}") == names
+    assert kinds("/api/v1/activity/?show=page") == ["Digital journal"]
+    assert kinds("/api/v1/activity/?show=creation") == ["On paper"]
+    assert "On paper" not in kinds("/api/v1/activity/?show=live")
+    call(other, "post", f"/api/v1/feed/{SHOWN_AS}/collect/")
+    assert kinds("/api/v1/feed/collected/?show=page") == ["Digital journal"]
+    assert kinds("/api/v1/feed/collected/?show=creation") == []
+    call(other, "get", "/api/v1/feed/?show=nope", status=400)
+    author = call(other, "get", f"/api/v1/feed/authors/{me.user.profile.handle}/")  # type: ignore[attr-defined]
+    assert (author["creations"], author["pages"]) == (1, 1)

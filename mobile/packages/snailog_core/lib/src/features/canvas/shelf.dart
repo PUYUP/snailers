@@ -318,6 +318,9 @@ class Post {
     this.tags = const [],
     this.creation,
     this.photo,
+    this.more = const [],
+    this.layouts = const [],
+    this.making = false,
   });
 
   factory Post.fromJson(Map<String, Object?> json) => Post(
@@ -326,10 +329,22 @@ class Post {
     tags: [...(json['tags'] as List<Object?>? ?? const []).cast<String>()],
     creation: json['creation'] as String?,
     photo: json['photo'] as String?,
+    more: [
+      for (final one in json['more'] as List<Object?>? ?? const [])
+        if (one case {'page': final String page}) (page: page, photo: one['photo'] as String?),
+    ],
+    layouts: [
+      for (final one in json['layouts'] as List<Object?>? ?? const []) one as Map<String, Object?>?,
+    ],
+    making: json['making'] as bool? ?? false,
   );
 
-  /// What the names of its two pictures begin with, and what that of the small one ends with.
-  static const mark = 'shown_', small = '_s';
+  /// What the names of its pictures begin with; the small one of a page ends with [small], the
+  /// stages of its making with [stages].
+  static const mark = 'shown_', small = '_s', stages = '_m';
+
+  /// Pages in one post, after the first.
+  static const mostMore = 9;
 
   final bool public;
   final String words;
@@ -341,23 +356,62 @@ class Post {
   /// The page as it was last shown: the name of a picture.
   final String? photo;
 
+  /// The pages that go with it in the same post, in their order.
+  final List<({String page, String? photo})> more;
+
+  /// Where there's something on each of the pages, for others to set out one like it.
+  final List<Map<String, Object?>?> layouts;
+
+  /// Whether others can see how it was made.
+  final bool making;
+
   /// In the feed, or on its way there.
   bool get isShown => public && creation != null;
   bool get isNothing => !public && words.isEmpty && tags.isEmpty && creation == null;
 
-  List<String> get pictures => switch (photo) {
-    final photo? when photo.startsWith(mark) => [photo, '$photo$small'],
-    _ => const [],
-  };
+  /// Of the pages, as far as they were made.
+  List<String> get names => [
+    for (final name in [photo, for (final one in more) one.photo])
+      if (name != null && name.startsWith(mark)) name,
+  ];
 
-  Post but({bool? public, String? words, List<String>? tags, String? creation, String? photo}) =>
-      Post(
-        public: public ?? this.public,
-        words: words ?? this.words,
-        tags: tags ?? this.tags,
-        creation: creation ?? this.creation,
-        photo: photo ?? this.photo,
-      );
+  List<String> get pictures => [
+    for (final name in names) ...[name, '$name$small', if (making) '$name$stages'],
+  ];
+
+  Post but({
+    bool? public,
+    String? words,
+    List<String>? tags,
+    String? creation,
+    String? photo,
+    List<({String page, String? photo})>? more,
+    List<Map<String, Object?>?>? layouts,
+    bool? making,
+  }) => Post(
+    public: public ?? this.public,
+    words: words ?? this.words,
+    tags: tags ?? this.tags,
+    creation: creation ?? this.creation,
+    photo: photo ?? this.photo,
+    more: more ?? this.more,
+    layouts: layouts ?? this.layouts,
+    making: making ?? this.making,
+  );
+
+  /// Without the page called [page], which isn't the first one.
+  Post without(String page) {
+    final at = more.indexWhere((one) => one.page == page);
+    return at < 0
+        ? this
+        : but(
+            more: [...more]..removeAt(at),
+            layouts: [
+              for (final (index, one) in layouts.indexed)
+                if (index != at + 1) one,
+            ],
+          );
+  }
 
   /// What isn't there is left out, as on the server.
   Map<String, Object?> toJson() => {
@@ -366,6 +420,12 @@ class Post {
     if (tags.isNotEmpty) 'tags': tags,
     'creation': ?creation,
     'photo': ?photo,
+    if (more.isNotEmpty)
+      'more': [
+        for (final one in more) {'page': one.page, 'photo': ?one.photo},
+      ],
+    if (layouts.isNotEmpty) 'layouts': layouts,
+    if (making) 'making': true,
   };
 }
 
@@ -732,7 +792,13 @@ class Shelf {
     final from = books.firstWhere((book) => book.pages.contains(torn));
     final index = from.pages.indexOf(torn);
     from.pages.removeAt(index);
-    final shown = posts.remove(torn)?.pictures ?? const [];
+    final shown = [...?posts.remove(torn)?.pictures];
+    for (final one in [...posts.entries]) {
+      final left = one.value.without(torn);
+      if (identical(left, one.value)) continue;
+      posts[one.key] = left;
+      shown.addAll(one.value.pictures.where((name) => !left.pictures.contains(name)));
+    }
     if (from.pages.isEmpty) {
       books.length > 1 ? books.remove(from) : from.pages.add(freshId());
     }

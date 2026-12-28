@@ -569,7 +569,7 @@ void main() {
     }
 
     Future<void> until(bool Function() done) async {
-      for (var i = 0; i < 100 && !done(); i++) {
+      for (var i = 0; i < 500 && !done(); i++) {
         await settle(1);
       }
       expect(done(), isTrue);
@@ -619,7 +619,7 @@ void main() {
     await tester.tap(find.text('Show it now'));
     await until(() => shelf.posts[page]?.photo != null);
     await settle();
-    final post = shelf.posts[page]!;
+    var post = shelf.posts[page]!;
     expect((post.isShown, post.words), (true, 'Sunday at the sea'));
     expect(post.pictures.every((id) => shelf.stickerFile(id).existsSync()), isTrue);
     expect(find.text('Public'), findsOneWidget);
@@ -634,15 +634,51 @@ void main() {
     expect(find.text('feed ${post.creation}'), findsOneWidget);
     router.pop();
     await settle();
+
+    // With another page, and how they were made.
     await tester.tap(find.byTooltip('What to do with this page').last);
     await settle();
-    await tester.tap(find.text('Make it private'));
+    await tester.tap(find.text('Edit the post'));
+    await settle();
+    await tester.ensureVisible(find.text('Show how it was made'));
+    await tester.tap(find.text('Show how it was made'));
+    await tester.tap(find.bySemanticsLabel('Page 1'));
+    await settle(3);
+    expect(find.text('Pages in this post: 2'), findsOneWidget);
+    await shot('post6');
+    await tester.ensureVisible(find.text('Save'));
+    await tester.tap(find.text('Save'));
+    await until(() => shelf.posts[page]!.names.length == 2);
+    await settle();
+    final other = shelf.current.pages.first;
+    expect(shelf.posts.keys, [page]);
+    expect(shelf.isPublic(other), isTrue);
+    expect(find.text('Public'), findsNWidgets(2));
+    await shot('post7');
+    await tester.tap(find.byTooltip('What to do with this page').last);
+    await settle();
+    await shot('post8');
+    await tester.tapAt(const Offset(180, 20));
+    await settle();
+    await tester.tap(find.byTooltip('What to do with this page').first);
+    await settle();
+    await tester.tap(find.text('Take it out of this post'));
+    await settle();
+    expect(shelf.posts[page]!.more, isEmpty);
+    expect(shelf.isPublic(other), isFalse);
+    await until(
+      () => shelf.posts[page]!.pictures.every((id) => shelf.stickerFile(id).existsSync()),
+    );
+    post = shelf.posts[page]!;
+    await tester.tap(find.byTooltip('What to do with this page').last);
+    await settle();
+    await tester.tap(find.text('Private').last);
     await settle();
     expect(shelf.isPublic(page), isFalse);
     // Back again without a question, as the same one.
     await tester.tap(find.byTooltip('What to do with this page').last);
     await settle();
-    await tester.tap(find.text('Make it public'));
+    await tester.tap(find.text('Public').last);
     await settle();
     expect(shelf.posts[page]!.toJson(), post.toJson());
     await tester.pumpWidget(const SizedBox());
@@ -670,12 +706,124 @@ void main() {
       expect(second.photo, isNot(first.photo));
       expect((second.creation, second.words), (first.creation, 'One'));
       expect(shelf.stickerFile(first.photo!).existsSync(), isFalse);
+      // With another page and how they were made; the frames say only where something is.
+      final next = await shelf.append(
+        shelf.current,
+        const Leaf(
+          things: [Photo(id: 'p', picture: 'none', pose: Pose(Offset(60, 60)), size: Size(80, 60))],
+        ),
+      );
+      await shelf.letSee(next, everyone: true);
+      await shelf.showPage(page, words: 'Two', tags: [], more: [next], making: true);
+      expect(shelf.posts.keys, [page]);
+      expect(shelf.hostOf(next), page);
+      final stages = await shelf.thumbs.stages(page, size);
+      expect(stages.width / 6 / (stages.height / 4), closeTo(size.width / size.height, 0.02));
+      if (_shots.isNotEmpty) {
+        final png = await stages.toByteData(format: ui.ImageByteFormat.png);
+        File('$_shots/stages.png').writeAsBytesSync(png!.buffer.asUint8List());
+      }
+      stages.dispose();
+      expect(await shelf.renewShown(page, size), isFalse, reason: 'its photo isn’t here');
+      await shelf.write(next, leaf(4));
+      expect(await shelf.renewShown(page, size), isTrue);
+      final two = shelf.posts[page]!;
+      expect((two.names.length, two.pictures.length), (2, 6));
+      expect(two.layouts, [null, null]);
+      expect(two.pictures.every((id) => shelf.stickerFile(id).existsSync()), isTrue);
+      await shelf.tear(next);
+      expect(shelf.posts[page]!.names, [two.photo]);
+      expect(shelf.stickerFile(two.names.last).existsSync(), isFalse);
+      await shelf.showPage(page, words: 'One', tags: ['cat'], making: false);
+      await shelf.renewShown(page, size);
+      final last = shelf.posts[page]!;
       // Kept, and gone with the page.
       final again = await Shelf.open(folder);
-      expect(again.posts[page]!.toJson(), second.toJson());
+      expect(again.posts[page]!.toJson(), last.toJson());
       await again.tear(page);
       expect(again.posts, isEmpty);
-      expect(again.stickerFile(second.photo!).existsSync(), isFalse);
+      expect(again.stickerFile(last.photo!).existsSync(), isFalse);
     });
+  });
+
+  test('a layout has where things are, and nothing of what they are', () {
+    final layout = layoutOf(
+      Leaf(
+        things: [
+          ...leaf(1).things,
+          const Photo(id: 'p', picture: 'secret', pose: Pose(Offset(60, 60)), size: Size(80, 60)),
+          const Words(
+            id: 'w',
+            text: 'Dear diary',
+            style: WordStyle(),
+            pose: Pose(Offset(70, 120)),
+            size: Size(60, 20),
+          ),
+        ],
+      ),
+      BookSize.a5,
+    )!;
+    final things = layout['things']! as List<Object?>;
+    expect(things.length, 2);
+    expect(things.toString(), isNot(anyOf(contains('secret'), contains('diary'))));
+    expect(Leaf.fromJson({'things': things}).things.whereType<Frame>().length, 2);
+  });
+
+  testWidgets('a page set out like one from the feed', (tester) async {
+    tester.view
+      ..physicalSize = const Size(720, 1560)
+      ..devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (_) async => folder.path,
+    );
+    late final Shelf shelf;
+    await tester.runAsync(() async {
+      shelf = await Shelf.open();
+      await shelf.append(shelf.current, leaf(2));
+    });
+    final before = shelf.pageCount;
+    final layout = {
+      'width': 148.0,
+      'height': 210.0,
+      'things': [const Frame(id: 'a', pose: Pose(Offset(74, 60)), size: Size(100, 70)).toJson()],
+    };
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [hasEverythingProvider.overrideWithValue(true)],
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: Scaffold(
+            body: Consumer(
+              builder: (context, ref, _) => TextButton(
+                onPressed: () => useLayout(context, ref, layout),
+                child: const Text('go'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    Future<void> until(bool Function() done) async {
+      for (var i = 0; i < 100 && !done(); i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(done(), isTrue);
+    }
+
+    await tester.tap(find.text('go'));
+    await until(() => find.text('Private').evaluate().isNotEmpty);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Private'));
+    await until(() => find.text('Pens').evaluate().isNotEmpty);
+    expect(shelf.pageCount, before + 1);
+    late final Leaf made;
+    await tester.runAsync(() async => made = await shelf.read(shelf.current.pages.last));
+    expect(made.things.single, isA<Frame>());
+    expect(shelf.isPublic(shelf.current.pages.last), isFalse);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
   });
 }

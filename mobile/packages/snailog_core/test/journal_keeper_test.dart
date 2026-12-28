@@ -74,14 +74,25 @@ void main() {
   test('a page for others goes there with its picture, and only there', () async {
     final one = await phone('one');
     final page = await one.append(one.current, Leaf(things: [heart('h')]));
-    await one.showPage(page, words: 'At the sea', tags: ['beach']);
-    final photo = 'shown_${page}_0123456789ab';
-    for (final id in [photo, '${photo}_s']) {
+    final other = await one.append(one.current, Leaf(things: [words('w', 'Dear diary')]));
+    await one.showPage(page, words: 'At the sea', tags: ['beach'], more: [other], making: true);
+    final photo = 'shown_${page}_0123456789ab', second = 'shown_${page}_ba9876543210';
+    final all = [
+      for (final name in [photo, second]) ...[name, '${name}_s', '${name}_m'],
+    ];
+    for (final id in all) {
       await one.stickerFile(id).writeAsBytes(img.encodeJpg(img.Image(width: 64, height: 90)));
     }
-    await one.post(page, one.posts[page]!.but(photo: photo));
+    await one.post(
+      page,
+      one.posts[page]!.but(
+        photo: photo,
+        more: [(page: other, photo: second)],
+        layouts: [null, layoutOf(await one.read(other), one.current.size)],
+      ),
+    );
     expect(await sync(one), isTrue);
-    if (_address.isEmpty) expect(server.files.keys, containsAll([photo, '${photo}_s']));
+    if (_address.isEmpty) expect(server.files.keys, containsAll(all));
     final post = one.posts[page]!.toJson();
     final two = await phone('two');
     expect(await sync(two), isTrue);
