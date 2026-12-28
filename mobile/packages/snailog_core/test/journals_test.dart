@@ -550,6 +550,45 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('twenty postage stamps are free, more with PRO', (tester) async {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (_) async => folder.path,
+    );
+    await tester.runAsync(() async {
+      final shelf = await Shelf.open();
+      for (var i = 0; i < CanvasLimits.freePostage; i++) {
+        await shelf.addSticker([1], 1, postage: true);
+      }
+    });
+    Future<void> settle() async {
+      for (var i = 0; i < 12; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    for (final pro in [false, true]) {
+      await tester.pumpWidget(
+        ProviderScope(
+          key: ValueKey(pro),
+          overrides: [hasEverythingProvider.overrideWithValue(pro)],
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            home: const CollectionThingsPage(kind: OwnKind.postage),
+          ),
+        ),
+      );
+      await settle();
+      await tester.tap(find.text('Make from a photo'));
+      await settle();
+      // A member goes on to the camera.
+      expect(find.text('Up to 20 postage stamps are free'), pro ? findsNothing : findsOneWidget);
+    }
+    await tester.pumpWidget(const SizedBox());
+    await settle();
+  });
+
   testWidgets('a book of many pages is looked through some at a time', (tester) async {
     tester.view
       ..physicalSize = const Size(720, 1560)

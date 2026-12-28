@@ -637,8 +637,8 @@ const polish = <String, String>{
   'Next pages': 'Następne strony',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Nie widać tu tuszu. Przybliż albo przesuń na więcej tuszu.',
-  'No washi ever runs out. Your own layouts, washi, stamps and paper too.':
-      'Żadne washi się nie kończy. Do tego własne szablony, washi, stemple i papiery.',
+  'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too.':
+      'Żadne washi się nie kończy. Do tego własne szablony, washi, papiery, stemple i znaczki.',
   'None': 'Brak',
   'None of these yet': 'Jeszcze nic takiego tu nie ma',
   'Normal': 'Normalnie',
@@ -1338,6 +1338,7 @@ const polish = <String, String>{
   'Unlock': 'Odblokuj',
   'until {formatShortMonthDay}': 'do {formatShortMonthDay}',
   'Up and down': 'Góra-dół',
+  'Up to {count} postage stamps are free': 'Do {count} znaczków za darmo',
   'Update': 'Aktualizuj',
   'Uploading…': 'Przesyłanie…',
   'Upright': 'Pionowo',

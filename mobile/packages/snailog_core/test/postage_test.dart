@@ -270,4 +270,25 @@ void main() {
       expect(shelf.stickers, containsAll([stamp, cut]));
     });
   });
+
+  testWidgets('no more frames than there are free stamps left', (tester) async {
+    var (left, full) = (2, 0);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: PostagePage(_photo(), room: () => left, onFull: () => full++),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.text('Another frame'));
+    await tester.pump();
+    expect((find.text('Make 2 stamps').evaluate().length, full), (1, 0));
+    await tester.tap(find.text('Another frame'));
+    await tester.pump();
+    expect((find.text('Make 2 stamps').evaluate().length, full), (1, 1));
+    left = PostagePage.most; // a member now
+    await tester.tap(find.text('Another frame'));
+    await tester.pump();
+    expect((find.text('Make 3 stamps').evaluate().length, full), (1, 1));
+  });
 }

@@ -634,8 +634,8 @@ const malay = <String, String>{
   'Next pages': 'Halaman seterusnya',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Tiada dakwat kelihatan di sini. Dekatkan, atau leret ke lebih dakwat.',
-  'No washi ever runs out. Your own layouts, washi, stamps and paper too.':
-      'Washi tidak akan habis. Rangka, washi, cap dan kertas buatan anda juga.',
+  'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too.':
+      'Washi tidak akan habis. Rangka, washi, kertas, cap dan setem buatan anda juga.',
   'None': 'Tiada',
   'None of these yet': 'Belum ada yang seperti ini',
   'Normal': 'Biasa',
@@ -1341,6 +1341,7 @@ const malay = <String, String>{
   'Unlock': 'Buka kunci',
   'until {formatShortMonthDay}': 'hingga {formatShortMonthDay}',
   'Up and down': 'Naik turun',
+  'Up to {count} postage stamps are free': 'Percuma sehingga {count} setem',
   'Update': 'Kemas kini',
   'Uploading…': 'Memuat naik…',
   'Upright': 'Menegak',

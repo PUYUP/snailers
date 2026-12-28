@@ -637,8 +637,7 @@ const french = <String, String>{
   'Next pages': 'Pages suivantes',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Aucune encre visible ici. Rapproche-toi ou augmente l’encre.',
-  'No washi ever runs out. Your own layouts, washi, stamps and paper too.':
-      'Aucun washi ne s’épuise. Vos propres modèles, washi, tampons et papiers aussi.',
+  'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too.': 'Aucun washi ne s’épuise. Vos propres modèles, washi, papiers, tampons et timbres-poste aussi.',
   'None': 'Aucun',
   'None of these yet': 'Rien de ce genre pour l’instant',
   'Normal': 'Normal',
@@ -1344,6 +1343,7 @@ const french = <String, String>{
   'Unlock': 'Déverrouiller',
   'until {formatShortMonthDay}': 'jusqu’au {formatShortMonthDay}',
   'Up and down': 'En vague',
+  'Up to {count} postage stamps are free': 'Jusqu’à {count} timbres gratuits',
   'Update': 'Mettre à jour',
   'Uploading…': 'Envoi…',
   'Upright': 'Portrait',

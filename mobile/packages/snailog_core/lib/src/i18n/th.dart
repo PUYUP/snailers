@@ -621,8 +621,8 @@ const thai = <String, String>{
   'Next pages': 'หน้าถัดไป',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'ไม่เห็นหมึกตรงนี้ ลองซูมเข้า หรือเลื่อนเพิ่มหมึก',
-  'No washi ever runs out. Your own layouts, washi, stamps and paper too.':
-      'วาชิไม่มีวันหมด รวมถึงเลย์เอาต์ วาชิ ตราประทับ และกระดาษของคุณเอง',
+  'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too.':
+      'วาชิไม่มีวันหมด รวมถึงเลย์เอาต์ วาชิ กระดาษ ตราประทับ และแสตมป์ของคุณเอง',
   'None': 'ไม่มี',
   'None of these yet': 'ยังไม่มีรายการแบบนี้',
   'Normal': 'ปกติ',
@@ -1319,6 +1319,7 @@ const thai = <String, String>{
   'Unlock': 'ปลดล็อก',
   'until {formatShortMonthDay}': 'ถึง {formatShortMonthDay}',
   'Up and down': 'ขึ้นลง',
+  'Up to {count} postage stamps are free': 'แสตมป์ฟรีสูงสุด {count} ดวง',
   'Update': 'อัปเดต',
   'Uploading…': 'กำลังอัปโหลด…',
   'Upright': 'แนวตั้ง',

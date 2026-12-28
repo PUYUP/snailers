@@ -637,8 +637,8 @@ const italian = <String, String>{
   'Next pages': 'Pagine successive',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Qui non si vede inchiostro. Avvicinati o scorri verso più inchiostro.',
-  'No washi ever runs out. Your own layouts, washi, stamps and paper too.':
-      'Nessun washi finisce mai. Anche i tuoi modelli, washi, timbri e carte.',
+  'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too.':
+      'Nessun washi finisce mai. Anche i tuoi modelli, washi, carte, timbri e francobolli.',
   'None': 'Nessuno',
   'None of these yet': 'Ancora niente di questo tipo',
   'Normal': 'Normale',
@@ -1343,6 +1343,7 @@ const italian = <String, String>{
   'Unlock': 'Sblocca',
   'until {formatShortMonthDay}': 'fino al {formatShortMonthDay}',
   'Up and down': 'Su e giù',
+  'Up to {count} postage stamps are free': 'Fino a {count} francobolli gratis',
   'Update': 'Aggiorna',
   'Uploading…': 'Caricamento…',
   'Upright': 'Verticale',

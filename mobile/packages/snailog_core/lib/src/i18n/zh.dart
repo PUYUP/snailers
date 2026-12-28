@@ -598,8 +598,8 @@ const chinese = <String, String>{
   'New paper journal': '新的紙本手帳',
   'Next pages': '後面的頁',
   'No ink to be seen here. Move closer, or slide to more ink.': '這裡看不到墨跡。請放大，或增加墨量。',
-  'No washi ever runs out. Your own layouts, washi, stamps and paper too.':
-      '紙膠帶永遠用不完。還有自己的版型、紙膠帶、印章和紙張。',
+  'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too.':
+      '紙膠帶永遠用不完。還有自己的版型、紙膠帶、紙張、印章和郵票。',
   'None': '無',
   'None of these yet': '這裡還沒有內容',
   'Normal': '一般',
@@ -1273,6 +1273,7 @@ const chinese = <String, String>{
   'Unlock': '解除鎖定',
   'until {formatShortMonthDay}': '至 {formatShortMonthDay}',
   'Up and down': '上下交錯',
+  'Up to {count} postage stamps are free': '郵票最多 {count} 張免費',
   'Update': '更新',
   'Uploading…': '上傳中…',
   'Upright': '直向',

@@ -632,8 +632,8 @@ const portuguese = <String, String>{
   'Next pages': 'Próximas páginas',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Nenhuma tinta visível aqui. Aproxime ou deslize para mais tinta.',
-  'No washi ever runs out. Your own layouts, washi, stamps and paper too.':
-      'Nenhuma washi acaba. Seus próprios modelos, washi, carimbos e papéis também.',
+  'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too.':
+      'Nenhuma washi acaba. Seus próprios modelos, washi, papéis, carimbos e selos também.',
   'None': 'Nenhum',
   'None of these yet': 'Ainda não há nada deste tipo',
   'Normal': 'Normal',
@@ -1334,6 +1334,7 @@ const portuguese = <String, String>{
   'Unlock': 'Desbloquear',
   'until {formatShortMonthDay}': 'até {formatShortMonthDay}',
   'Up and down': 'Sobe e desce',
+  'Up to {count} postage stamps are free': 'Até {count} selos postais grátis',
   'Update': 'Atualizar',
   'Uploading…': 'Enviando…',
   'Upright': 'Vertical',

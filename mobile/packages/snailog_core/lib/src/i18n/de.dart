@@ -637,8 +637,8 @@ const german = <String, String>{
   'Next pages': 'Nächste Seiten',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Hier ist keine Farbe zu sehen. Geh näher ran oder schieb zu mehr Farbe.',
-  'No washi ever runs out. Your own layouts, washi, stamps and paper too.':
-      'Kein Washi geht je aus. Auch eigene Vorlagen, Washi, Stempel und Papiere.',
+  'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too.':
+      'Kein Washi geht je aus. Auch eigene Vorlagen, Washi, Papiere, Stempel und Briefmarken.',
   'None': 'Ohne',
   'None of these yet': 'Davon gibt es noch nichts',
   'Normal': 'Normal',
@@ -1344,6 +1344,7 @@ const german = <String, String>{
   'Unlock': 'Entsperren',
   'until {formatShortMonthDay}': 'bis {formatShortMonthDay}',
   'Up and down': 'Auf und ab',
+  'Up to {count} postage stamps are free': 'Bis zu {count} Briefmarken sind gratis',
   'Update': 'Aktualisieren',
   'Uploading…': 'Wird hochgeladen…',
   'Upright': 'Hochformat',

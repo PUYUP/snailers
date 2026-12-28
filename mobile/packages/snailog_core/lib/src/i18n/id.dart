@@ -636,8 +636,8 @@ const indonesian = <String, String>{
   'Next pages': 'Halaman berikutnya',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Tidak ada tinta yang terlihat. Dekatkan, atau geser ke tinta lebih banyak.',
-  'No washi ever runs out. Your own layouts, washi, stamps and paper too.':
-      'Washi tidak pernah habis. Kerangka, washi, stempel, dan kertas buatanmu juga.',
+  'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too.':
+      'Washi tidak pernah habis. Kerangka, washi, kertas, stempel, dan perangko buatanmu juga.',
   'None': 'Tanpa',
   'None of these yet': 'Belum ada yang seperti ini',
   'Normal': 'Biasa',
@@ -1336,6 +1336,7 @@ const indonesian = <String, String>{
   'Unlock': 'Buka kunci',
   'until {formatShortMonthDay}': 'sampai {formatShortMonthDay}',
   'Up and down': 'Naik turun',
+  'Up to {count} postage stamps are free': 'Gratis sampai {count} perangko',
   'Update': 'Perbarui',
   'Uploading…': 'Mengunggah…',
   'Upright': 'Tegak',

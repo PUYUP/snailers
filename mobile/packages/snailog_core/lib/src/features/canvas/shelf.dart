@@ -312,6 +312,9 @@ abstract final class CanvasLimits {
   /// Stamps that can be made from photos.
   static const freeStamps = 2;
 
+  /// Postage stamps that can be made from photos.
+  static const freePostage = 20;
+
   /// From here on it's told that a roll is nearly finished.
   static const nearlyOut = 300.0;
 }

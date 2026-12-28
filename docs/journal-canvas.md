@@ -23,7 +23,8 @@ Catatan kelancaran di versi percobaan: `adb logcat | grep canvas`. `canvas ms` a
 | Washi buatan sendiri | 2 | tanpa batas |
 | Kertas dari foto | 2 | tanpa batas |
 | Stempel dari foto | 2 (boleh dihapus, lalu diganti) | tanpa batas |
-| Perangko dan stiker dari foto | tanpa batas | tanpa batas |
+| Perangko dari foto | 20 (boleh dihapus, lalu diganti) | tanpa batas |
+| Stiker dari foto | tanpa batas | tanpa batas |
 | Kerangka buatan sendiri | – | ya |
 
 Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah PRO berakhir.
@@ -66,7 +67,7 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   perangko. Bingkai pertama menempel sendiri di benda yang ditemukan HP, kecuali jari lebih dulu; yang
   berikutnya di benda lain yang belum berbingkai. Perangko disimpan sebagai stiker dengan id berawalan
   `post_` (`CutSticker.isPostage`): menempel, menyinkronkan, dan menghitung pemakaian berlaku sama, dan
-  hanya tempatnya di koleksi yang berbeda. Gratis tanpa batas, seperti stiker dari foto.
+  hanya tempatnya di koleksi yang berbeda. Gratis sampai 20; bingkainya tidak bisa lebih dari sisanya.
 - Ujung washi (`TapeEnd`): sobek, lurus, miring ke dua arah, pita, runcing, bulat, zigzag. Ujung awal dan
   akhir dipilih sendiri-sendiri; berlaku untuk washi yang terpilih dan yang ditarik berikutnya.
   Disimpan sebagai `ends` di bendanya, hanya bila tidak keduanya sobek. Server menyimpannya di `extra`.

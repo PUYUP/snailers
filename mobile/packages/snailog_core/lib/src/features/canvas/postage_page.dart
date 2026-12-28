@@ -60,12 +60,16 @@ void paintPostage(Canvas canvas, ui.Image photo, Rect part, Rect picture, Color 
 
 /// Photos of a letter, a ticket or a flower: every frame put on one becomes a postage stamp.
 class PostagePage extends StatefulWidget {
-  const PostagePage(this.photo, {this.known = const [], super.key});
+  const PostagePage(this.photo, {this.known = const [], this.room, this.onFull, super.key});
 
   final ui.Image photo;
 
   /// Hashtags used before.
   final List<String> known;
+
+  /// How many can still be made, and what to say when there are as many frames.
+  final int Function()? room;
+  final VoidCallback? onFull;
 
   static const most = 12;
 
@@ -157,6 +161,7 @@ class _PostagePageState extends State<PostagePage> {
   }
 
   void _add() {
+    if (_frames.length >= (widget.room?.call() ?? PostagePage.most)) return widget.onFull?.call();
     // Around the next thing without one, else beside the last.
     final free = _things
         .where((thing) => !_frames.any((frame) => frame.contains(thing.center)))

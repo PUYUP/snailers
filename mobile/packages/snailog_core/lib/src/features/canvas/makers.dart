@@ -57,11 +57,26 @@ mixin _Makers<T extends ConsumerStatefulWidget> on ConsumerState<T> {
 
   /// Postage stamps out of one photo: one for each frame that was put on it.
   Future<List<CutSticker>?> _newPostage() async {
+    int room() => _pro
+        ? PostagePage.most
+        : CanvasLimits.freePostage - _maker.shelf.stickers.where((one) => one.isPostage).length;
+    Future<void> full() => _needsPro(
+      tr('Up to {count} postage stamps are free', {'count': CanvasLimits.freePostage}),
+      tr(
+        'With PRO you can make as many as you like. Or hold one of yours to delete it and make another.',
+      ),
+    );
+    if (room() < 1) {
+      await full();
+      return null;
+    }
     final photo = await _photo(1500);
     if (photo == null || !mounted) return null;
     final made = await Navigator.push<List<CutOut>>(
       context,
-      MaterialPageRoute(builder: (_) => PostagePage(photo, known: _maker.shelf.knownTags)),
+      MaterialPageRoute(
+        builder: (_) => PostagePage(photo, known: _maker.shelf.knownTags, room: room, onFull: full),
+      ),
     );
     if (made == null || made.isEmpty || !mounted) return null;
     final shelf = _maker.shelf;

@@ -609,8 +609,8 @@ const korean = <String, String>{
   'Next pages': '다음 페이지',
   'No ink to be seen here. Move closer, or slide to more ink.':
       '잉크가 보이지 않아요. 더 확대하거나 잉크를 진하게 해 보세요.',
-  'No washi ever runs out. Your own layouts, washi, stamps and paper too.':
-      '마스킹 테이프가 떨어지지 않아요. 나만의 레이아웃, 테이프, 스탬프, 종이도요.',
+  'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too.':
+      '마스킹 테이프가 떨어지지 않아요. 나만의 레이아웃, 테이프, 종이, 스탬프, 우표도요.',
   'None': '없음',
   'None of these yet': '아직 없어요',
   'Normal': '보통',
@@ -1291,6 +1291,7 @@ const korean = <String, String>{
   'Unlock': '잠금 해제',
   'until {formatShortMonthDay}': '{formatShortMonthDay}까지',
   'Up and down': '위아래로',
+  'Up to {count} postage stamps are free': '우표는 {count}장까지 무료',
   'Update': '업데이트',
   'Uploading…': '업로드 중…',
   'Upright': '세로',

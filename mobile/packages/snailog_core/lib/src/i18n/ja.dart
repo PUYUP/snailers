@@ -606,8 +606,8 @@ const japanese = <String, String>{
   'New paper journal': '新しい紙のジャーナル',
   'Next pages': '次のページ',
   'No ink to be seen here. Move closer, or slide to more ink.': 'インクが見つかりません。近づけるか、インクを濃くしてください。',
-  'No washi ever runs out. Your own layouts, washi, stamps and paper too.':
-      'マステはなくなりません。自分だけのレイアウト、マステ、スタンプ、紙も作れます。',
+  'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too.':
+      'マステはなくなりません。自分だけのレイアウト、マステ、紙、スタンプ、切手も作れます。',
   'None': 'なし',
   'None of these yet': 'まだありません',
   'Normal': '標準',
@@ -1286,6 +1286,7 @@ const japanese = <String, String>{
   'Unlock': 'ロック解除',
   'until {formatShortMonthDay}': '{formatShortMonthDay}まで',
   'Up and down': '上下に',
+  'Up to {count} postage stamps are free': '切手は {count} 枚まで無料',
   'Update': '更新',
   'Uploading…': 'アップロード中…',
   'Upright': '縦長',
