@@ -33,7 +33,24 @@ class _MakingPageState extends ConsumerState<_MakingPage>
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(widget.title)),
+    appBar: AppBar(
+      title: Text(widget.title),
+      actions: [
+        if (!_nothing)
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: FilledButton.tonalIcon(
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 42)),
+              onPressed: () {
+                time.stop();
+                unawaited(FilmPage.open(context, widget.shelf, widget.page));
+              },
+              icon: const Icon(Icons.movie_creation_outlined, size: 20),
+              label: const Text('Video'),
+            ),
+          ),
+      ],
+    ),
     bottomNavigationBar: _nothing
         ? null
         : SafeArea(

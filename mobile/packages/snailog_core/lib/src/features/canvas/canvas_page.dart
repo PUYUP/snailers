@@ -52,6 +52,7 @@ import 'cover.dart';
 import 'crop_page.dart';
 import 'cut_page.dart';
 import 'editor.dart';
+import 'film_page.dart' show FilmPage;
 import 'fonts.dart';
 import 'page_painter.dart';
 import 'paint.dart';

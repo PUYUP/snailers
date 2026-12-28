@@ -297,6 +297,16 @@ berikutnya.
 - Filter per jenis dengan jumlahnya, dan 30 per halaman (`MadePagination`). "Pilih yang dipamerkan"
   punya filter yang sama, ditambah "Di profilku".
 
+## Video cara halaman dibuat
+
+- Dari layar "Tonton" sebuah halaman, tombol "Video": tegak 9:16 (720×1280, 30 gambar per detik), 15 atau
+  30 detik, tanpa suara. Dua detik terakhir halaman jadinya diam. Rekaman yang pendek tidak dimolorkan.
+- Digambar dari rekaman yang sama (`film.dart`) dan disusun di HP (`Film.kt`, `Film.swift`, saluran
+  `snailog/film`): tidak lewat server, tanpa batas jumlah. Gambar yang sama tidak digambar ulang.
+- Gratis dengan logo snailog kecil, PRO tanpa logo. Hanya untuk halaman sendiri.
+- Filenya satu di folder sementara (`snailog_film.mp4`), ditimpa oleh video berikutnya.
+- Versi iOS sudah ditulis dan lolos pemeriksaan tipe, belum pernah dijalankan.
+
 ## Kalau isinya ratusan
 
 - Gambar di daftar dibaca kecil, dan hanya 240 terakhir yang disimpan di memori (`SmallPictures`,

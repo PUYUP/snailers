@@ -7,5 +7,6 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         ThingsInPhoto(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        Film(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 }

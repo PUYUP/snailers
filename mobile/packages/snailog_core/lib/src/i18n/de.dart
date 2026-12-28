@@ -577,6 +577,7 @@ const german = <String, String>{
   'Keep': 'Behalten',
   'Keep editing': 'Weiter bearbeiten',
   'Keep it': 'Behalten',
+  'Keep snailog open until it’s done.': 'Lass snailog offen, bis es fertig ist.',
   'Keep sticker': 'Sticker behalten',
   'Keep them': 'Behalten',
   'Keep this washi': 'Washi behalten',
@@ -643,8 +644,10 @@ const german = <String, String>{
   'Make from a photo': 'Aus einem Foto machen',
   'Make the book': 'Buch anlegen',
   'Make the stamp': 'Briefmarke machen',
+  'Make the video': 'Video erstellen',
   'Make your own washi': 'Eigenes Washi machen',
   'Make {count} stamps': '{count} Briefmarken machen',
+  'Making the video… {percent}%': 'Video wird erstellt… {percent} %',
   'Marker': 'Textmarker',
   'Medium': 'Mittel',
   'Mix a colour': 'Farbe mischen',
@@ -823,6 +826,8 @@ const german = <String, String>{
   'That’s cut out.': 'Ausgeschnitten.',
   'The font couldn\'t be fetched. The first time it needs the internet.':
       'Die Schrift konnte nicht geladen werden. Beim ersten Mal braucht sie Internet.',
+  'The video couldn’t be made. Try again.':
+      'Das Video konnte nicht erstellt werden. Versuch es noch einmal.',
   'Then a whole year of them.': 'Dann ein ganzes Jahr davon.',
   'Every page kept, and you know how many stickers are left.':
       'Jede Seite bleibt, und du weißt, wie viele Sticker übrig sind.',
@@ -1446,6 +1451,7 @@ const german = <String, String>{
   'Valentine': 'Valentinstag',
   'Verification code': 'Bestätigungscode',
   'Verify': 'Bestätigen',
+  'Video of this page': 'Video dieser Seite',
   'Videos this month': 'Videos diesen Monat',
   'Vintage': 'Vintage',
   'Voice input isn’t available here.': 'Spracheingabe ist hier nicht verfügbar.',
@@ -1532,6 +1538,7 @@ const german = <String, String>{
   'With PRO, no washi ever runs out.': 'Mit PRO geht kein Washi je aus.',
   'With the cover': 'Mit dem Umschlag',
   'Within the rules': 'Entspricht den Regeln',
+  'Without the snailog logo? That’s in PRO.': 'Ohne snailog-Logo? Das gibt es mit PRO.',
   'Write': 'Schreiben',
   'Write here': 'Hier schreiben',
   'Write or draw anywhere.': 'Schreibe oder zeichne, wo du magst.',
