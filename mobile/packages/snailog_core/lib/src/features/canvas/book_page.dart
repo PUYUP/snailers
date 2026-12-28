@@ -244,6 +244,7 @@ class _BookPageState extends ConsumerState<_BookPage> with _Makers {
               size: _size,
               cover: _cover,
               pages: const [],
+              decorated: _book?.decorated ?? false,
             ),
             scale: scale,
             photo: _image,
@@ -402,7 +403,7 @@ class _BookPageState extends ConsumerState<_BookPage> with _Makers {
                   SwitchListTile(
                     contentPadding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
                     title: Text(tr('Name on the cover')),
-                    value: _cover.named,
+                    value: _cover.named ?? !(_book?.decorated ?? false),
                     onChanged: (named) => setState(() => _cover = _cover.withName(named)),
                   ),
                 ],
@@ -446,11 +447,12 @@ class _Cover extends StatelessWidget {
         ListenableBuilder(
           listenable: editor,
           builder: (_, _) {
-            final Book(:cover, :name) = book;
+            final Book(:cover, :name, :showsName) = book;
             return CustomPaint(
               painter: _CoverPainter(
                 cover,
                 name,
+                named: showsName,
                 scale: scale,
                 pictures: editor.picture,
                 // Read here, so that it's painted again once they're there.
@@ -481,6 +483,7 @@ class _CoverPainter extends CustomPainter {
   const _CoverPainter(
     this.cover,
     this.name, {
+    required this.named,
     required this.scale,
     required this.pictures,
     required this.here,
@@ -490,6 +493,7 @@ class _CoverPainter extends CustomPainter {
 
   final Cover cover;
   final String name;
+  final bool named;
   final double scale;
   final Pictures pictures;
   final Object here;
@@ -499,10 +503,14 @@ class _CoverPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.scale(scale);
-    paintCover(canvas, size / scale, cover, name, pictures, photo: photo, part: part);
+    paintCover(canvas, size / scale, cover, name, pictures, photo: photo, part: part, named: named);
   }
 
   @override
   bool shouldRepaint(_CoverPainter old) =>
-      !identical(old.cover, cover) || old.name != name || old.scale != scale || old.here != here;
+      !identical(old.cover, cover) ||
+      old.name != name ||
+      old.named != named ||
+      old.scale != scale ||
+      old.here != here;
 }

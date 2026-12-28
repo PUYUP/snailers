@@ -135,7 +135,7 @@ class Cover {
     this.print = CoverPrint.none,
     this.sticker,
     this.scattered = false,
-    this.named = true,
+    this.named,
     this.photo,
     this.source,
     this.part = const Rect.fromLTWH(0, 0, 1, 1),
@@ -146,7 +146,7 @@ class Cover {
     print: CoverPrint.values.asNameMap()[json['print']] ?? CoverPrint.none,
     sticker: json['sticker'] as String?,
     scattered: json['scattered'] as bool? ?? false,
-    named: json['named'] as bool? ?? true,
+    named: json['named'] as bool?,
     photo: json['photo'] as String?,
     source: json['source'] as String?,
     part: switch (json['part']) {
@@ -167,8 +167,9 @@ class Cover {
   final String? sticker;
   final bool scattered;
 
-  /// With the name of the book on a label.
-  final bool named;
+  /// With the name of the book on a label. Null: only while nothing is stuck on it, as then
+  /// people write their own.
+  final bool? named;
 
   /// The picture on it as it's seen, and the whole photo with the [part] of it that was
   /// chosen (0 to 1), to choose again.
@@ -206,7 +207,7 @@ class Cover {
     if (print != CoverPrint.none) 'print': print.name,
     'sticker': ?sticker,
     if (scattered) 'scattered': true,
-    if (!named) 'named': false,
+    'named': ?named,
     if (photo != null) ...{
       'photo': photo,
       'source': source,
@@ -222,12 +223,17 @@ class Book {
     required this.size,
     required this.cover,
     required this.pages,
+    this.decorated = false,
   });
 
   final String id;
   String name;
   final BookSize size;
   Cover cover;
+
+  /// Whether something is stuck on its cover.
+  bool decorated;
+  bool get showsName => cover.named ?? !decorated;
 
   /// The page with what was stuck on its cover: not one of its pages.
   String get front => '$frontMark$id';
@@ -426,6 +432,9 @@ class Shelf {
         _onPages[key] = lengths(value);
       }
       books.removeWhere((book) => book.pages.isEmpty);
+      for (final book in books) {
+        book.decorated = !(await read(book.front)).isEmpty;
+      }
       final open = books.firstWhere((book) => book.id == json['book'], orElse: () => books.first);
       book = open.id;
       page = open.pages.contains(json['page']) ? json['page']! as String : open.pages.first;
@@ -542,6 +551,9 @@ class Shelf {
 
   Future<void> write(String page, Leaf leaf) {
     _onPages[page] = leaf.tape;
+    for (final book in books) {
+      if (book.front == page) book.decorated = !leaf.isEmpty;
+    }
     return _write(_leafFile(page), leaf.toJson());
   }
 

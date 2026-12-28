@@ -132,6 +132,22 @@ void main() {
     expect((await Shelf.open(folder)).tags.keys, ['paper:b']);
   });
 
+  test('the name leaves a cover that is decorated, and returns when it is bare again', () async {
+    final shelf = await Shelf.open(folder);
+    final book = shelf.current;
+    expect(book.showsName, isTrue);
+    await shelf.write(book.front, leaf(2));
+    await shelf.save();
+    expect(book.showsName, isFalse);
+    // One that was decorated before too.
+    final again = (await Shelf.open(folder)).current;
+    expect(again.showsName, isFalse);
+    again.cover = again.cover.withName(true);
+    expect(again.showsName, isTrue);
+    await shelf.write(book.front, const Leaf());
+    expect(book.showsName, isTrue);
+  });
+
   test('washi on a cover counts, also when the book is gone', () async {
     final shelf = await Shelf.open(folder);
     final roll = allRolls[2].id;
@@ -364,6 +380,16 @@ void main() {
     late Leaf front;
     await work(() async => front = await shelf.read(garden.front));
     expect(front.things, hasLength(2));
+    // The label makes room for words of one's own; it's back if it's asked for.
+    expect(garden.showsName, isFalse);
+    await show(find.text('Name on the cover'));
+    bool label() => tester.widget<Switch>(find.byType(Switch)).value;
+    expect(label(), isFalse);
+    await tester.tap(find.byType(Switch));
+    await settle(2);
+    expect(label(), isTrue);
+    await tester.tap(find.byType(Switch));
+    await settle(2);
     await tester.tap(find.text('Keep'));
     await until(find.text('New page'));
     expect(shelf.current.name, 'Garden');

@@ -243,7 +243,15 @@ class _Layer {
       var count = 0;
       onPage(canvas, () {
         if (editor.cover case final book?) {
-          paintCover(canvas, page, book.cover, book.name, editor.picture);
+          paintCover(
+            canvas,
+            page,
+            book.cover,
+            book.name,
+            editor.picture,
+            // Room for words of one's own, already before there are any.
+            named: book.cover.named ?? false,
+          );
         } else {
           paintPaper(canvas, page, editor.paper, editor.picture);
         }

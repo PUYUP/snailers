@@ -23,6 +23,7 @@ void paintCover(
   Cover cover,
   String name,
   Pictures pictures, {
+  required bool named,
   ui.Image? photo,
   Rect? part,
 }) {
@@ -55,7 +56,7 @@ void paintCover(
     _paintPrint(canvas, page, cover);
   }
   if (cover.sticker case final id?) {
-    if (pictures(id) case final picture?) _paintSticker(canvas, page, cover, picture);
+    if (pictures(id) case final picture?) _paintSticker(canvas, page, cover, picture, named: named);
   }
   // A photo leaves the spine in the colour of the book.
   final spine = hasPhoto ? page.width * 0.1 : 0.0;
@@ -66,7 +67,7 @@ void paintCover(
       Rect.fromLTWH(page.width - 12, 0, 3.2, page.height),
       Paint()..color = const Color(0x471E0F05),
     );
-  if (cover.named) _paintName(canvas, page, name);
+  if (named) _paintName(canvas, page, name);
   canvas.restore();
 }
 
@@ -132,7 +133,7 @@ void _paintPrint(Canvas canvas, Size size, Cover cover) {
   }
 }
 
-void _paintSticker(Canvas canvas, Size size, Cover cover, ui.Image picture) {
+void _paintSticker(Canvas canvas, Size size, Cover cover, ui.Image picture, {required bool named}) {
   void put(Offset middle, double side, double turn) {
     final whole = Size(picture.width.toDouble(), picture.height.toDouble());
     final fitted = whole * (side / whole.longestSide);
@@ -151,8 +152,8 @@ void _paintSticker(Canvas canvas, Size size, Cover cover, ui.Image picture) {
 
   if (!cover.scattered) {
     // Below the name, or in the middle without one.
-    final side = math.min(size.width * 0.56, size.height * (cover.named ? 0.4 : 0.56));
-    return put(Offset(size.width * 0.49, size.height * (cover.named ? 0.71 : 0.5)), side, -0.05);
+    final side = math.min(size.width * 0.56, size.height * (named ? 0.4 : 0.56));
+    return put(Offset(size.width * 0.49, size.height * (named ? 0.71 : 0.5)), side, -0.05);
   }
   final apart = size.width / 3.4;
   for (var row = 0; (row - 0.5) * apart < size.height; row++) {

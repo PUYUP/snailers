@@ -167,7 +167,7 @@ class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnSh
                 final book = shelf.books[index];
                 return _Small(
                   // Without a label on it, its name is nowhere else.
-                  label: book.cover.named
+                  label: book.showsName
                       ? tr('Pages: {count}', {'count': book.pages.length})
                       : book.name,
                   onTap: () => _toBook(book),

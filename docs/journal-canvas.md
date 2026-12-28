@@ -58,6 +58,7 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   Keduanya dihapus saat sampul diganti.
   Hiasannya halaman tersendiri (`Book.front`, `CanvasPage(cover: …)`) di editor yang sama; tidak dihitung
   sebagai halaman buku, tetapi washi di situ tetap terpakai. Latar sampul digambar `cover.dart`.
+  Label nama hilang sendiri selama sampul dihias (`Book.showsName`), kecuali dinyalakan lewat sakelarnya.
 - PRO di kanvas selalu lewat `canvasProProvider`. Dengan `CANVAS_AS_FREE` batasnya terasa, kecuali untuk
   yang benar-benar berlangganan; "Trying out as" di lembar kertas mengalahkan keduanya.
 - Kolom hashtag (`tag_spot.dart`) ada di pembuatan stiker, stempel, kertas, dan washi; bentuknya sama
