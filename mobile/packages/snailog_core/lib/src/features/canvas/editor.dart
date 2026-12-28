@@ -8,7 +8,6 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter/painting.dart';
 
-import '../../ui/packs/motif.dart';
 import '../../i18n/tr.dart';
 import 'fonts.dart';
 import 'paint.dart';
@@ -16,6 +15,7 @@ import 'rolls.dart';
 import 'shelf.dart';
 import 'skeletons.dart';
 import 'things.dart';
+import 'thumbs.dart';
 
 /// The hand moves the page, and nothing on it: only what was tapped first can be moved.
 enum Tool { hand, washi, stickers, frames, pens, words }
@@ -120,9 +120,12 @@ class CanvasEditor extends ChangeNotifier {
 
   Future<void> load() async {
     ready = false;
-    final leaf = await shelf.read(shelf.page);
+    final page = shelf.page;
+    final leaf = await shelf.read(page);
+    _page = page;
     things = leaf.things;
     paper = leaf.paper;
+    _kept = (things: things, paper: paper);
     chosen = {};
     _undo.clear();
     _redo.clear();
@@ -149,6 +152,10 @@ class CanvasEditor extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The page that [things] are of, and what was on it when it was last written.
+  String _page = '';
+  _State? _kept;
+
   Timer? _saving;
   void _later() {
     _saving?.cancel();
@@ -162,7 +169,12 @@ class CanvasEditor extends ChangeNotifier {
     _saving?.cancel();
     _saving = null;
     if (!ready) return;
-    await shelf.write(shelf.page, Leaf(paper: paper, things: things));
+    // Its own page, also when another one was opened in the meantime.
+    final (page, now) = (_page, (things: things, paper: paper));
+    if (!identical(_kept?.things, now.things) || !identical(_kept?.paper, now.paper)) {
+      _kept = now;
+      await shelf.write(page, Leaf(paper: now.paper, things: now.things));
+    }
     await shelf.save();
   }
 
@@ -283,25 +295,16 @@ class CanvasEditor extends ChangeNotifier {
   final Map<String, Future<void>> _reading = {};
 
   /// The pictures on this page that must come from a file and aren't here yet.
-  Set<String> get _needed => {
-    ?paper.photo,
-    for (final thing in things)
-      ...switch (thing) {
-        Sticker(:final picture) || Photo(:final picture) => [picture],
-        Tape(:final roll) => ownWashi[roll]?.pictures ?? const <String>[],
-        Ink(:final strokes) => [for (final stroke in strokes) ?stroke.ownPrint],
-        _ => const <String>[],
-      },
-  }.where((id) => !motifStickers.containsKey(id) && !_pictures.containsKey(id)).toSet();
+  Set<String> get _needed =>
+      picturesOn(Leaf(paper: paper, things: things))
+          .where((id) => !motifStickers.containsKey(id) && !_pictures.containsKey(id))
+          .toSet();
   final Map<String, ({ByteData bytes, int width, int height})> _seeThrough = {};
 
   ui.Image? picture(String id) {
     if (_pictures[id] case final picture?) return picture;
-    if (motifStickers[id] case (final Motif motif, final Color ink)) {
-      final picture = _pictures[id] = cutOut((canvas) {
-        canvas.scale(200 / Motif.size);
-        motif.paint(canvas, ink);
-      }, const Size(200, 200));
+    if (motifPicture(id) case final picture?) {
+      _pictures[id] = picture;
       unawaited(_mapOf(id, picture));
       return picture;
     }
@@ -535,7 +538,8 @@ class CanvasEditor extends ChangeNotifier {
     notifyListeners();
   }
 
-  double left(String roll) => shelf.left(roll, open: _tapeNow, pro: pro);
+  double left(String roll) =>
+      shelf.left(roll, open: ready ? _tapeNow : shelf.tapeOn(shelf.page), pro: pro);
   Map<String, double> get _tapeNow => Leaf(things: things).tape;
 
   // ---- what's chosen

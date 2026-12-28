@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -31,6 +32,8 @@ import 'stamp_page.dart';
 import 'things.dart';
 
 part 'canvas_drawers.dart';
+part 'journals_page.dart';
+part 'makers.dart';
 
 const _colors = [
   Color(0xFF2B211B),
@@ -68,14 +71,20 @@ const _covers = [
 
 /// A journal, open at a page to decorate: washi pulled off the roll, stickers, pens, words.
 class CanvasPage extends ConsumerStatefulWidget {
-  const CanvasPage({super.key});
+  const CanvasPage({this.page, super.key});
+
+  /// The one to open; else the one that was open last.
+  final String? page;
 
   @override
   ConsumerState<CanvasPage> createState() => _CanvasPageState();
 }
 
-class _CanvasPageState extends ConsumerState<CanvasPage> {
+class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
   CanvasEditor? _editor;
+
+  @override
+  CanvasEditor get _maker => _editor!;
 
   @visibleForTesting
   CanvasEditor get editorForTest => _editor!;
@@ -102,12 +111,15 @@ class _CanvasPageState extends ConsumerState<CanvasPage> {
     if (AppConfig.canvasAsFree) SchedulerBinding.instance.addTimingsCallback(_timed);
   }
 
-  /// The try-out can be built to feel what's free, while PRO isn't on sale yet.
-  bool _everything(bool pro) => pro && !AppConfig.canvasAsFree;
-
   Future<void> _open() async {
     final shelf = await Shelf.open();
     if (!mounted) return;
+    final page = widget.page;
+    if (shelf.books.where((book) => book.pages.contains(page)).firstOrNull case final book?) {
+      shelf
+        ..book = book.id
+        ..page = page!;
+    }
     final editor = CanvasEditor(shelf, pro: _everything(ref.read(hasEverythingProvider)));
     editor
       ..onRollEmpty = _rollEmpty
@@ -184,35 +196,35 @@ class _CanvasPageState extends ConsumerState<CanvasPage> {
     ),
   );
 
-  Future<void> _pagesFull() => _needsPro(
-    tr('All 20 free pages are used'),
-    tr('With PRO your journals have no end. The pages you have stay yours.'),
-  );
-
-  Future<void> _needsPro(String title, String text) => _sheet(
-    (context) => _ProSheet(
-      title: title,
-      text: text,
-      onPro: () {
-        Navigator.pop(context);
-        unawaited(this.context.push(Routes.pro));
-      },
-    ),
-  );
+  /// The page is on its way out: it's kept right now, for what shows it next.
+  void _leave() {
+    if (_editor case final editor? when editor.ready) {
+      final CanvasEditor(:shelf, :book) = editor;
+      unawaited(editor.save());
+      unawaited(shelf.thumbs.of(shelf.page, book));
+    }
+  }
 
   Future<void> _makeWashi([OwnWashi? old]) async {
-    final editor = _editor!;
-    if (old == null && !editor.pro && editor.shelf.washi.length >= CanvasLimits.freeWashi) {
-      return _needsPro(
-        tr('You made your 2 washi'),
-        tr('With PRO you can make as many as you like. Hold one of yours to change it.'),
-      );
-    }
-    final id = await Navigator.push<String>(
-      context,
-      MaterialPageRoute(builder: (_) => _WashiMaker(editor, old: old)),
-    );
-    if (id != null && mounted) editor.use(() => editor.roll = id);
+    final id = await _newWashi(old);
+    if (id != null && mounted) _editor!.use(() => _editor!.roll = id);
+  }
+
+  Future<void> _makeStamp() async {
+    final id = await _newStamp();
+    if (id == null || !mounted) return;
+    _picked(_editor!.recentStamps, id);
+    _editor!.use(() => _editor!.stamp = id);
+  }
+
+  Future<void> _fromPhoto() async {
+    final sticker = await _newSticker();
+    if (sticker != null && mounted) _editor!.addSticker(sticker.id, sticker.ratio);
+  }
+
+  Future<void> _makePaper([PhotoPaper? old]) async {
+    final id = await _newPaper(old);
+    if (id != null && mounted) _editor!.usePaper(_editor!.paper.withPhoto(id));
   }
 
   Future<void> _keepLayout() async {
@@ -327,16 +339,6 @@ class _CanvasPageState extends ConsumerState<CanvasPage> {
     });
   }
 
-  Future<ui.Image?> _photo(int width) async {
-    final file = await pickItemPhoto(context);
-    if (file == null || !mounted) return null;
-    final codec = await ui.instantiateImageCodec(await file.readAsBytes(), targetWidth: width);
-    final photo = (await codec.getNextFrame()).image;
-    if (mounted) return photo;
-    photo.dispose();
-    return null;
-  }
-
   /// A photo as it is, on the page; how it looks is chosen there.
   Future<void> _wholePhoto() async {
     final file = await pickItemPhoto(context);
@@ -362,74 +364,6 @@ class _CanvasPageState extends ConsumerState<CanvasPage> {
     _editor!.dressPhoto(part: crop.part, ratio: crop.ratio);
   }
 
-  /// A photo of something stamped or drawn, as a stamp to use.
-  Future<void> _makeStamp() async {
-    final editor = _editor!;
-    if (!editor.pro && editor.shelf.stamps.length >= CanvasLimits.freeStamps) {
-      return _needsPro(
-        tr('You made your 2 stamps'),
-        tr(
-          'With PRO you can make as many as you like. Or hold one of yours to delete it and make another.',
-        ),
-      );
-    }
-    final photo = await _photo(900);
-    if (photo == null || !mounted) return;
-    final png = await Navigator.push<List<int>>(
-      context,
-      MaterialPageRoute(
-        builder: (_) =>
-            StampPage(photo, color: editor.inks[Nib.stamp]!, onPhoto: () => _photo(900)),
-      ),
-    );
-    if (png == null || !mounted) return;
-    final id = await editor.shelf.addStamp(png);
-    _picked(editor.recentStamps, id);
-    editor.use(() => editor.stamp = id);
-  }
-
-  Future<void> _fromPhoto() async {
-    final photo = await _photo(1100);
-    if (photo == null || !mounted) return;
-    final cut = await Navigator.push<CutOut>(
-      context,
-      MaterialPageRoute(builder: (_) => CutPage(photo)),
-    );
-    if (cut == null || !mounted) return;
-    final sticker = await _editor!.shelf.addSticker(cut.png, cut.ratio);
-    _editor!.addSticker(sticker.id, sticker.ratio);
-  }
-
-  Future<void> _makePaper([PhotoPaper? old]) async {
-    final editor = _editor!;
-    if (old == null && !editor.pro && editor.shelf.papers.length >= CanvasLimits.freePapers) {
-      return _needsPro(
-        tr('You made your 2 papers'),
-        tr('With PRO you can make as many as you like. Hold one of yours to change it.'),
-      );
-    }
-    final photo = old == null ? await _photo(1300) : null;
-    if ((old == null && photo == null) || !mounted) return;
-    final id = await Navigator.push<String>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => _PaperMaker(editor, photo: photo, old: old, onPhoto: () => _photo(1300)),
-      ),
-    );
-    if (id != null && mounted) editor.usePaper(editor.paper.withPhoto(id));
-  }
-
-  Future<void> _sheet(Widget Function(BuildContext context) build) => showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: true,
-    builder: (context) => ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.86),
-      child: build(context),
-    ),
-  );
-
   @override
   Widget build(BuildContext context) {
     final editor = _editor;
@@ -441,7 +375,7 @@ class _CanvasPageState extends ConsumerState<CanvasPage> {
     return PopScope(
       canPop: !_writing,
       onPopInvokedWithResult: (popped, _) {
-        if (!popped) _written();
+        popped ? _leave() : _written();
       },
       child: ListenableBuilder(
         listenable: editor,
@@ -2580,11 +2514,8 @@ class _BooksSheet extends StatefulWidget {
 }
 
 class _BooksSheetState extends State<_BooksSheet> {
-  final Map<String, Leaf> _leaves = {};
-  final _name = TextEditingController();
   bool _making = false;
-  BookSize _size = BookSize.a5;
-  Color _cover = _covers[1];
+  bool _ready = false;
 
   CanvasEditor get _editor => widget.editor;
   Shelf get _shelf => widget.editor.shelf;
@@ -2595,60 +2526,24 @@ class _BooksSheetState extends State<_BooksSheet> {
     unawaited(_read());
   }
 
-  @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
-  }
-
+  /// The page that's open as it is now, before all of them are shown.
   Future<void> _read() async {
     await _editor.save();
-    for (final page in [..._shelf.current.pages]) {
-      if (_leaves.containsKey(page) && page != _shelf.page) continue;
-      final leaf = await _shelf.read(page);
-      if (!mounted) return;
-      setState(() => _leaves[page] = leaf);
-    }
+    if (mounted) setState(() => _ready = true);
   }
 
-  Future<void> _make() async {
-    if (!_editor.room(1)) {
-      Navigator.pop(context);
-      _editor.onPagesFull?.call();
-      return;
-    }
-    final name = _name.text.trim();
+  Future<void> _make(Book book) async {
     await _editor.save();
-    await _shelf.addBook(
-      Book(
-        id: freshId(),
-        name: name.isEmpty ? tr('New journal') : name,
-        size: _size,
-        color: _cover,
-        pages: [freshId()],
-      ),
-    );
+    await _shelf.addBook(book);
     await _editor.load();
     if (mounted) Navigator.pop(context);
   }
 
   Future<void> _tear(String page, int number) async {
-    final sure = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(tr('Tear out page {number}?', {'number': number})),
-        content: Text(tr('What\'s on it is gone for good.')),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('Tear out'))),
-        ],
-      ),
-    );
-    if (sure != true) return;
+    if (!await _sureToTear(context, number)) return;
     await _editor.save();
     final open = page == _shelf.page;
     await _shelf.tear(page);
-    _leaves.remove(page);
     if (open) await _editor.load();
     if (mounted) unawaited(_read());
   }
@@ -2682,7 +2577,11 @@ class _BooksSheetState extends State<_BooksSheet> {
                   ),
                 _Small(
                   label: tr('New book'),
-                  onTap: () => setState(() => _making = !_making),
+                  onTap: () {
+                    if (_editor.room(1)) return setState(() => _making = !_making);
+                    Navigator.pop(context);
+                    _editor.onPagesFull?.call();
+                  },
                   child: const SizedBox(
                     height: 100,
                     width: 70,
@@ -2695,38 +2594,7 @@ class _BooksSheetState extends State<_BooksSheet> {
           if (_making)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: Column(
-                spacing: 8,
-                children: [
-                  TextField(
-                    controller: _name,
-                    maxLength: 24,
-                    decoration: InputDecoration(labelText: tr('Name of the book'), counterText: ''),
-                  ),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      for (final size in BookSize.values)
-                        _Pill(
-                          label: size.label,
-                          on: size == _size,
-                          field: true,
-                          onTap: () => setState(() => _size = size),
-                        ),
-                    ],
-                  ),
-                  _ColorRow(
-                    colors: _covers,
-                    chosen: _cover,
-                    onColor: (color) => setState(() => _cover = color),
-                  ),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(onPressed: _make, child: Text(tr('Make the book'))),
-                  ),
-                ],
-              ),
+              child: _NewBook(onMade: _make),
             ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
@@ -2760,10 +2628,10 @@ class _BooksSheetState extends State<_BooksSheet> {
                       if (page != _shelf.page) unawaited(_editor.open(book.id, page));
                     },
                     onLongPress: () => _tear(page, index + 1),
-                    child: LeafThumb(
-                      leaf: _leaves[page] ?? const Leaf(),
-                      size: book.size,
-                      pictures: _editor.picture,
+                    child: SizedBox(
+                      width: 112 * book.size.width / book.size.height,
+                      height: 112,
+                      child: _ready ? _PageThumb(_shelf, page, book.size) : const SizedBox(),
                     ),
                   ),
               ],
@@ -2776,13 +2644,19 @@ class _BooksSheetState extends State<_BooksSheet> {
 }
 
 class _Cover extends StatelessWidget {
-  const _Cover(this.book);
+  const _Cover(this.book, {this.scale = 0.44, this.named = false});
 
   final Book book;
 
+  /// Points to a millimetre.
+  final double scale;
+
+  /// With its name on the label.
+  final bool named;
+
   @override
   Widget build(BuildContext context) {
-    final (w, h) = (book.size.width * 0.44, book.size.height * 0.44);
+    final (w, h) = (book.size.width * scale, book.size.height * scale);
     return Container(
       width: w,
       height: h,
@@ -2811,15 +2685,35 @@ class _Cover extends StatelessWidget {
             child: ColoredBox(color: Color(0x471E0F05)),
           ),
           Positioned(
-            left: w * 0.26,
+            left: w * (named ? 0.17 : 0.26),
             top: h * 0.22,
-            width: w * 0.48,
-            height: h * 0.16,
+            width: w * (named ? 0.64 : 0.48),
+            height: h * (named ? 0.24 : 0.16),
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: const Color(0xEBFFFAF0),
                 borderRadius: BorderRadius.circular(2),
               ),
+              child: named
+                  ? Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Center(
+                        child: Text(
+                          book.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          textScaler: TextScaler.noScaling,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            height: 1.15,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF3C230F),
+                          ),
+                        ),
+                      ),
+                    )
+                  : null,
             ),
           ),
         ],

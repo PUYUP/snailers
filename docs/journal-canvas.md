@@ -40,6 +40,12 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 - Foto utuh (`Photo`) disimpan sebagai file aslinya, `sticker_photo_….png` (isinya biasanya JPEG).
   Potongan dan gayanya hanya angka, jadi selalu bisa diubah lagi. Di layar paling besar 1400 titik,
   dan foto halaman lain dilepas dari memori.
+- Urutan layar: kartu di home (`journal_paper.dart`: tiga halaman terakhir dan jalan pintas) → rak buku
+  → halaman satu buku (kosong di depan, terbaru di akhir) → kanvas. Koleksi (`/canvas/things`) dan
+  pembuatan stiker, stempel, kertas, washi (`makers.dart`) bisa dibuka tanpa membuka halaman.
+- Halaman kecil (`thumbs.dart`) disimpan sebagai `thumb_<halaman>_<waktu ubah>.png` dan digambar satu per
+  satu, hanya bila halamannya berubah. `Shelf.open()` memberi satu rak yang sama untuk semua layar.
+- Halaman terakhir yang masih kosong tidak ikut di daftar: "Halaman baru" membuka yang itu.
 - Stempel langsung terpilih setelah ditempel, jadi sentuhan berikutnya mengubahnya, bukan menempel
   lagi. Stempel dari foto (`stamp_page.dart`): tinta dikenali dari yang lebih gelap daripada kertas di
   sekitarnya; yang disimpan hanya bentuk tintanya, sehingga warnanya bebas. Untuk benda (koin, daun)
@@ -72,6 +78,9 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 >
 > **How do I put a photo on the page?** Under Stickers, tap Photo and take one or pick one. Then
 > choose how it looks. With Cut out you make a sticker of what's in the photo instead.
+>
+> **I found something nice, but I have no time to decorate.** Tap Sticker, Ink stamp or Paper on the
+> home page and take the photo. It's kept in your collection until you need it.
 >
 > **How do I find a sticker among so many?** Tap See more and pick a kind at the top. Hold a sticker
 > or a roll of washi to give it a hashtag of your own.

@@ -69,6 +69,10 @@ abstract final class Routes {
 
   /// Journals to decorate with a finger. Only there with [AppConfig.journalCanvas].
   static const canvas = '/canvas';
+
+  /// Stickers, stamps, washi and paper of one's own; with [make] a new one right away.
+  static String canvasThings([OwnKind kind = OwnKind.stickers, bool make = false]) =>
+      '/canvas/things?kind=${kind.name}${make ? '&make=1' : ''}';
   static const signIn = '/sign-in';
   static const signUp = '/sign-up';
   static const verifyEmail = '/verify-email';
@@ -168,7 +172,19 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.stats, builder: (_, _) => const StatsPage()),
       GoRoute(path: Routes.book, builder: (_, _) => const BookPage()),
       if (AppConfig.journalCanvas)
-        GoRoute(path: Routes.canvas, builder: (_, _) => const CanvasPage()),
+        GoRoute(
+          path: Routes.canvas,
+          builder: (_, _) => const JournalsPage(),
+          routes: [
+            GoRoute(
+              path: 'things',
+              builder: (_, state) => CollectionThingsPage(
+                kind: OwnKind.values.asNameMap()[state.uri.queryParameters['kind']],
+                make: state.uri.queryParameters['make'] != null,
+              ),
+            ),
+          ],
+        ),
       GoRoute(
         path: '/stats/year/:year',
         redirect: (_, state) =>

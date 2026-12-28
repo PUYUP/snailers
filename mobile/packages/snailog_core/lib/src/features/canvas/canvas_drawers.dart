@@ -227,7 +227,11 @@ List<(String, List<String>)> _byTag(
 void _keepKind(CanvasEditor editor, Tool tool, String? kind) =>
     kind == null ? editor.lastKind.remove(tool) : editor.lastKind[tool] = kind;
 
-Widget _allRolls(CanvasEditor editor, {required ValueChanged<String> onRoll}) => ListenableBuilder(
+Widget _allRolls(
+  CanvasEditor editor, {
+  required ValueChanged<String> onRoll,
+  bool collection = false,
+}) => ListenableBuilder(
   listenable: editor,
   builder: (context, _) {
     final names = {
@@ -239,20 +243,12 @@ Widget _allRolls(CanvasEditor editor, {required ValueChanged<String> onRoll}) =>
       id,
       name: names[id]!,
       left: editor.left(id),
-      on: id == editor.roll,
+      on: !collection && id == editor.roll,
       onTap: () {
-        Navigator.pop(context);
+        if (!collection) Navigator.pop(context);
         onRoll(id);
       },
-      onLongPress: () => _tagSheet(
-        context,
-        editor,
-        _rollTag(id),
-        face: CustomPaint(
-          size: const Size(48, 48),
-          painter: _RollPainter(id, 1, pictures: editor.picture, age: drawnAgain),
-        ),
-      ),
+      onLongPress: () => _rollSheet(context, editor, id),
     );
     return _AllSheet(
       title: tr('All washi'),
@@ -388,6 +384,16 @@ Future<void> _tagSheet(
   useSafeArea: true,
   showDragHandle: true,
   builder: (_) => _TagSheet(editor, id, face: face, onDelete: onDelete),
+);
+
+Future<void> _rollSheet(BuildContext context, CanvasEditor editor, String id) => _tagSheet(
+  context,
+  editor,
+  _rollTag(id),
+  face: CustomPaint(
+    size: const Size(48, 48),
+    painter: _RollPainter(id, 1, pictures: editor.picture, age: drawnAgain),
+  ),
 );
 
 Future<void> _stickerSheet(BuildContext context, CanvasEditor editor, String id) {

@@ -10,6 +10,7 @@ import '../../i18n/tr.dart';
 import 'colour_sheet.dart';
 import 'rolls.dart' show OwnWashi, endlessRolls, ownWashi;
 import 'things.dart';
+import 'thumbs.dart';
 
 /// The books there are, by the size of their pages in millimetres.
 enum BookSize {
@@ -234,9 +235,22 @@ class Shelf {
   /// What's on each page of every roll, so not every page has to be read to know.
   final Map<String, Map<String, double>> _onPages = {};
 
+  /// There's one of it in the app, whichever pages show what's on it.
+  static final Map<String, Future<Shelf>> _shelves = {};
+
   static Future<Shelf> open([Directory? folder]) async {
-    final place =
-        folder ?? Directory('${(await getApplicationDocumentsDirectory()).path}/journal_canvas');
+    if (folder != null) return _openIn(folder);
+    final path = '${(await getApplicationDocumentsDirectory()).path}/journal_canvas';
+    try {
+      return await (_shelves[path] ??= _openIn(Directory(path)));
+    } on Object {
+      // The next one may have better luck.
+      unawaited(_shelves.remove(path));
+      rethrow;
+    }
+  }
+
+  static Future<Shelf> _openIn(Directory place) async {
     await place.create(recursive: true);
     final shelf = Shelf._(place);
     await shelf._read();
@@ -252,6 +266,9 @@ class Shelf {
       ..addAll({for (final one in shelf.washi) one.id: one});
     return shelf;
   }
+
+  /// Its pages in small.
+  late final Thumbs thumbs = Thumbs(this, _folder);
 
   File get _index => File('${_folder.path}/shelf.json');
   File _leafFile(String page) => File('${_folder.path}/page_$page.json');
@@ -391,6 +408,27 @@ class Shelf {
     'tape': _onPages,
   });
 
+  /// When [page] was last written; null when there's nothing on it yet.
+  int? changedAt(String page) {
+    final file = _leafFile(page);
+    return file.existsSync() ? file.lastModifiedSync().millisecondsSinceEpoch : null;
+  }
+
+  /// How much of each roll is on [page], as it was last written.
+  Map<String, double> tapeOn(String page) => _onPages[page] ?? const {};
+
+  /// A new page at the end of [book], with [leaf] on it.
+  Future<String> append(Book book, [Leaf leaf = const Leaf()]) async {
+    final id = freshId();
+    book.pages.add(id);
+    await write(id, leaf);
+    await save();
+    return id;
+  }
+
+  /// When all that was given to be written is.
+  Future<void> get written => _writing;
+
   Future<Leaf> read(String page) async {
     await _writing;
     final file = _leafFile(page);
@@ -446,6 +484,7 @@ class Shelf {
       page = next.pages[math.min(index, next.pages.length - 1)];
     }
     await save();
+    thumbs.forget(torn);
     final file = _leafFile(torn);
     if (await file.exists()) await file.delete();
   }
@@ -466,6 +505,7 @@ class Shelf {
     final index = washi.indexWhere((other) => other.id == one.id);
     index < 0 ? washi.insert(0, one) : washi[index] = one;
     ownWashi[one.id] = one;
+    if (index >= 0) thumbs.forget();
     return save();
   }
 
@@ -475,6 +515,7 @@ class Shelf {
     final index = papers.indexWhere((other) => other.id == one.id);
     index < 0 ? papers.insert(0, one) : papers[index] = one;
     photoPapers[one.id] = one;
+    if (index >= 0) thumbs.forget();
     await save();
   }
 

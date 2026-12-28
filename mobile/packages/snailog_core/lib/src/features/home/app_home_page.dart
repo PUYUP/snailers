@@ -13,6 +13,7 @@ import '../../ui/brand.dart';
 import '../../ui/snail.dart';
 import '../../ui/washi.dart';
 import '../book/book_page.dart' show TinyBook;
+import '../canvas/journal_paper.dart';
 import '../collection/presentation/labels.dart' show formatPrice;
 import '../feed/application/feed_providers.dart' show myProfileProvider;
 import '../feed/presentation/feed_card.dart' show AuthorAvatar;
@@ -229,13 +230,13 @@ class AppHomePage extends ConsumerWidget {
                             pattern: WashiPattern.hearts,
                             tapeAt: const Alignment(0.7, 0),
                             tilt: 0.7,
-                            label: tr('My journals'),
-                            onTap: () => open(Routes.canvas),
-                            child: _NotePaper(
-                              icon: Icons.auto_stories_outlined,
-                              label: tr('My journals'),
-                              note: tr('Decorate a page by hand'),
-                            ),
+                            label: tr('Digital journal'),
+                            onTap: () async {
+                              await open(Routes.canvas);
+                              if (context.mounted) ref.invalidate(journalPeekProvider);
+                            },
+                            holdsButton: true,
+                            child: JournalPaper(onOpen: open),
                           ),
                         feed,
                         // All zeros say nothing: from the first creation on.
