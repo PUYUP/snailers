@@ -51,10 +51,13 @@ mixin _Makers<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     if (photo == null || !mounted) return null;
     final cut = await Navigator.push<CutOut>(
       context,
-      MaterialPageRoute(builder: (_) => CutPage(photo)),
+      MaterialPageRoute(builder: (_) => CutPage(photo, known: _maker.shelf.knownTags)),
     );
     if (cut == null || !mounted) return null;
-    return _maker.shelf.addSticker(cut.png, cut.ratio);
+    final shelf = _maker.shelf;
+    final sticker = await shelf.addSticker(cut.png, cut.ratio);
+    if (cut.tags.isNotEmpty) await shelf.retag(sticker.id, cut.tags);
+    return sticker;
   }
 
   /// A photo of something stamped or drawn, as a stamp to use.
@@ -71,15 +74,21 @@ mixin _Makers<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     }
     final photo = await _photo(900);
     if (photo == null || !mounted) return null;
-    final png = await Navigator.push<List<int>>(
+    final made = await Navigator.push<MadeStamp>(
       context,
       MaterialPageRoute(
-        builder: (_) =>
-            StampPage(photo, color: editor.inks[Nib.stamp]!, onPhoto: () => _photo(900)),
+        builder: (_) => StampPage(
+          photo,
+          color: editor.inks[Nib.stamp]!,
+          known: editor.shelf.knownTags,
+          onPhoto: () => _photo(900),
+        ),
       ),
     );
-    if (png == null || !mounted) return null;
-    return editor.shelf.addStamp(png);
+    if (made == null || !mounted) return null;
+    final id = await editor.shelf.addStamp(made.png);
+    if (made.tags.isNotEmpty) await editor.shelf.retag(_stampTag(id), made.tags);
+    return id;
   }
 
   Future<String?> _newWashi([OwnWashi? old]) async {

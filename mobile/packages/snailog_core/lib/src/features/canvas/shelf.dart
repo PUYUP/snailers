@@ -125,19 +125,109 @@ class Leaf {
   };
 }
 
+/// What's printed on the cover of a book.
+enum CoverPrint { none, dots, stripes, checks }
+
+/// How a book looks from the front.
+class Cover {
+  const Cover({
+    required this.color,
+    this.print = CoverPrint.none,
+    this.sticker,
+    this.scattered = false,
+    this.named = true,
+    this.photo,
+    this.source,
+    this.part = const Rect.fromLTWH(0, 0, 1, 1),
+  });
+
+  factory Cover.fromJson(Map<String, Object?> json, Color color) => Cover(
+    color: color,
+    print: CoverPrint.values.asNameMap()[json['print']] ?? CoverPrint.none,
+    sticker: json['sticker'] as String?,
+    scattered: json['scattered'] as bool? ?? false,
+    named: json['named'] as bool? ?? true,
+    photo: json['photo'] as String?,
+    source: json['source'] as String?,
+    part: switch (json['part']) {
+      [final num left, final num top, final num right, final num bottom] => Rect.fromLTRB(
+        left.toDouble(),
+        top.toDouble(),
+        right.toDouble(),
+        bottom.toDouble(),
+      ),
+      _ => const Rect.fromLTWH(0, 0, 1, 1),
+    },
+  );
+
+  final Color color;
+  final CoverPrint print;
+
+  /// The id of a sticker on it: one large, or [scattered] all over.
+  final String? sticker;
+  final bool scattered;
+
+  /// With the name of the book on a label.
+  final bool named;
+
+  /// The picture on it as it's seen, and the whole photo with the [part] of it that was
+  /// chosen (0 to 1), to choose again.
+  final String? photo;
+  final String? source;
+  final Rect part;
+
+  Cover _with({
+    Color? color,
+    CoverPrint? print,
+    bool? named,
+    (String?, bool)? sticker,
+    (String?, String?, Rect)? photo,
+  }) => Cover(
+    color: color ?? this.color,
+    print: print ?? this.print,
+    named: named ?? this.named,
+    sticker: sticker == null ? this.sticker : sticker.$1,
+    scattered: sticker?.$2 ?? scattered,
+    photo: photo == null ? this.photo : photo.$1,
+    source: photo == null ? source : photo.$2,
+    part: photo?.$3 ?? part,
+  );
+
+  Cover withColor(Color color) => _with(color: color);
+  Cover withPrint(CoverPrint print) => _with(print: print);
+  Cover withName(bool named) => _with(named: named);
+  Cover withSticker(String? sticker, {required bool scattered}) =>
+      _with(sticker: (sticker, scattered));
+  Cover withPhoto(String photo, {required String source, required Rect part}) =>
+      _with(photo: (photo, source, part));
+  Cover withoutPhoto() => _with(photo: (null, null, const Rect.fromLTWH(0, 0, 1, 1)));
+
+  Map<String, Object?> toJson() => {
+    if (print != CoverPrint.none) 'print': print.name,
+    'sticker': ?sticker,
+    if (scattered) 'scattered': true,
+    if (!named) 'named': false,
+    if (photo != null) ...{
+      'photo': photo,
+      'source': source,
+      'part': [part.left, part.top, part.right, part.bottom],
+    },
+  };
+}
+
 class Book {
   Book({
     required this.id,
     required this.name,
     required this.size,
-    required this.color,
+    required this.cover,
     required this.pages,
   });
 
   final String id;
   String name;
   final BookSize size;
-  final Color color;
+  Cover cover;
 
   /// The ids of its pages, in order. Never none.
   final List<String> pages;
@@ -284,7 +374,10 @@ class Shelf {
             id: book['id']! as String,
             name: book['name']! as String,
             size: BookSize.values.asNameMap()[book['size']] ?? BookSize.a5,
-            color: Color(book['color']! as int),
+            cover: Cover.fromJson(
+              book['cover'] as Map<String, Object?>? ?? const {},
+              Color(book['color']! as int),
+            ),
             pages: [...(book['pages']! as List<Object?>).cast<String>()],
           ),
         );
@@ -344,7 +437,7 @@ class Shelf {
             id: freshId(),
             name: tr('Daily journal'),
             size: BookSize.a5,
-            color: const Color(0xFFC9654F),
+            cover: const Cover(color: Color(0xFFC9654F)),
             pages: [freshId()],
           ),
         );
@@ -377,7 +470,8 @@ class Shelf {
           'id': book.id,
           'name': book.name,
           'size': book.size.name,
-          'color': book.color.toARGB32(),
+          'color': book.cover.color.toARGB32(),
+          'cover': book.cover.toJson(),
           'pages': book.pages,
         },
     ],
@@ -466,6 +560,32 @@ class Shelf {
     await save();
   }
 
+  /// A photo for a cover. The name it got.
+  Future<String> addCover(List<int> bytes) async {
+    final id = 'cover_${freshId()}';
+    await stickerFile(id).writeAsBytes(bytes, flush: true);
+    return id;
+  }
+
+  /// Another name or cover for [book].
+  Future<void> dress(Book book, {required String name, required Cover cover}) async {
+    final before = book.cover;
+    book
+      ..name = name
+      ..cover = cover;
+    await save();
+    await _dropCover(before, keep: cover);
+  }
+
+  /// Pictures of a cover are on that one book only, so they needn't stay.
+  Future<void> _dropCover(Cover cover, {Cover? keep}) async {
+    for (final id in [?cover.photo, ?cover.source]) {
+      if (id == keep?.photo || id == keep?.source) continue;
+      final file = stickerFile(id);
+      if (await file.exists()) await file.delete();
+    }
+  }
+
   /// Tears a page out; its washi is gone with it. A book without pages is gone too, but for
   /// the last one, which gets a new page.
   Future<void> tear(String torn) async {
@@ -484,6 +604,7 @@ class Shelf {
       page = next.pages[math.min(index, next.pages.length - 1)];
     }
     await save();
+    if (!books.contains(from)) await _dropCover(from.cover);
     thumbs.forget(torn);
     final file = _leafFile(torn);
     if (await file.exists()) await file.delete();
@@ -567,6 +688,28 @@ class Shelf {
     if (!all.remove(clean)) all.add(clean);
     if (all.isEmpty) tags.remove(id);
     return save();
+  }
+
+  /// Exactly [words] on what's called [id].
+  Future<void> retag(String id, Iterable<String> words) {
+    final clean = {
+      for (final word in words)
+        if (cleanTag(word) case final tag when tag.isNotEmpty) tag,
+    };
+    clean.isEmpty ? tags.remove(id) : tags[id] = clean;
+    return save();
+  }
+
+  /// Every hashtag there is, the most used first.
+  List<String> get knownTags {
+    final used = <String, int>{};
+    for (final tag in tags.values.expand((all) => all)) {
+      used[tag] = (used[tag] ?? 0) + 1;
+    }
+    return [...used.keys]..sort((a, b) {
+      final more = used[b]!.compareTo(used[a]!);
+      return more != 0 ? more : a.compareTo(b);
+    });
   }
 
   static String cleanTag(String word) {

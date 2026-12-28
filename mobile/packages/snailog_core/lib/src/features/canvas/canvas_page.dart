@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show Uint8List;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,8 +30,10 @@ import 'rolls.dart';
 import 'shelf.dart';
 import 'skeletons.dart';
 import 'stamp_page.dart';
+import 'tag_spot.dart';
 import 'things.dart';
 
+part 'book_page.dart';
 part 'canvas_drawers.dart';
 part 'journals_page.dart';
 part 'makers.dart';
@@ -2514,7 +2517,6 @@ class _BooksSheet extends StatefulWidget {
 }
 
 class _BooksSheetState extends State<_BooksSheet> {
-  bool _making = false;
   bool _ready = false;
 
   CanvasEditor get _editor => widget.editor;
@@ -2532,11 +2534,22 @@ class _BooksSheetState extends State<_BooksSheet> {
     if (mounted) setState(() => _ready = true);
   }
 
-  Future<void> _make(Book book) async {
+  Future<Book?> _toCover([Book? old]) => Navigator.push<Book>(
+    context,
+    MaterialPageRoute(builder: (_) => _BookPage(_editor, old: old)),
+  );
+
+  Future<void> _make() async {
     await _editor.save();
-    await _shelf.addBook(book);
+    if (!mounted) return;
+    if (await _toCover() == null) return;
     await _editor.load();
     if (mounted) Navigator.pop(context);
+  }
+
+  Future<void> _change() async {
+    await _toCover(_shelf.current);
+    if (mounted) setState(() {});
   }
 
   Future<void> _tear(String page, int number) async {
@@ -2573,12 +2586,12 @@ class _BooksSheetState extends State<_BooksSheet> {
                       setState(() {});
                       unawaited(_read());
                     },
-                    child: _Cover(one),
+                    child: _Cover(_editor, one),
                   ),
                 _Small(
                   label: tr('New book'),
                   onTap: () {
-                    if (_editor.room(1)) return setState(() => _making = !_making);
+                    if (_editor.room(1)) return unawaited(_make());
                     Navigator.pop(context);
                     _editor.onPagesFull?.call();
                   },
@@ -2591,14 +2604,18 @@ class _BooksSheetState extends State<_BooksSheet> {
               ],
             ),
           ),
-          if (_making)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: _NewBook(onMade: _make),
-            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-            child: Text(book.name, style: _heading(context)),
+            child: Row(
+              children: [
+                Expanded(child: Text(book.name, style: _heading(context))),
+                IconButton(
+                  tooltip: tr('Edit the book'),
+                  icon: const Icon(Icons.edit_outlined),
+                  onPressed: _change,
+                ),
+              ],
+            ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 2, 20, 10),
@@ -2635,85 +2652,6 @@ class _BooksSheetState extends State<_BooksSheet> {
                     ),
                   ),
               ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Cover extends StatelessWidget {
-  const _Cover(this.book, {this.scale = 0.44, this.named = false});
-
-  final Book book;
-
-  /// Points to a millimetre.
-  final double scale;
-
-  /// With its name on the label.
-  final bool named;
-
-  @override
-  Widget build(BuildContext context) {
-    final (w, h) = (book.size.width * scale, book.size.height * scale);
-    return Container(
-      width: w,
-      height: h,
-      decoration: BoxDecoration(
-        color: book.color,
-        borderRadius: const BorderRadius.horizontal(
-          left: Radius.circular(3),
-          right: Radius.circular(7),
-        ),
-        boxShadow: const [BoxShadow(color: Color(0x554A3420), blurRadius: 6, offset: Offset(0, 3))],
-      ),
-      child: Stack(
-        children: [
-          const Positioned(
-            left: 0,
-            top: 0,
-            bottom: 0,
-            width: 6,
-            child: ColoredBox(color: Color(0x29000000)),
-          ),
-          const Positioned(
-            right: 8,
-            top: 0,
-            bottom: 0,
-            width: 3,
-            child: ColoredBox(color: Color(0x471E0F05)),
-          ),
-          Positioned(
-            left: w * (named ? 0.17 : 0.26),
-            top: h * 0.22,
-            width: w * (named ? 0.64 : 0.48),
-            height: h * (named ? 0.24 : 0.16),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: const Color(0xEBFFFAF0),
-                borderRadius: BorderRadius.circular(2),
-              ),
-              child: named
-                  ? Padding(
-                      padding: const EdgeInsets.all(5),
-                      child: Center(
-                        child: Text(
-                          book.name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          textScaler: TextScaler.noScaling,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            height: 1.15,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF3C230F),
-                          ),
-                        ),
-                      ),
-                    )
-                  : null,
             ),
           ),
         ],

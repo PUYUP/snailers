@@ -112,6 +112,7 @@ class _AllSheet extends StatefulWidget {
     required this.title,
     required this.groups,
     this.kinds = const [],
+    this.width = 74,
     this.height = 84,
     this.kind,
     this.onKind,
@@ -123,6 +124,7 @@ class _AllSheet extends StatefulWidget {
 
   /// To see only a part of it: one's own, by hashtag, by pack.
   final List<(String, List<Widget>)> kinds;
+  final double width;
   final double height;
 
   /// The group looked through the last time.
@@ -156,7 +158,8 @@ class _AllSheetState extends State<_AllSheet> {
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
           child: Text(widget.title, style: _heading(context)),
         ),
-        if (kinds.length > 1)
+        // With one kind there's still what isn't of it.
+        if (kinds.length > 1 || (kinds.length == 1 && kinds.single.$1.startsWith('#')))
           _row([
             _Pill(label: tr('All'), on: kind == null, field: true, onTap: () => show(null)),
             for (final (label, _) in kinds)
@@ -187,7 +190,7 @@ class _AllSheetState extends State<_AllSheet> {
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   sliver: SliverGrid.builder(
                     gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                      maxCrossAxisExtent: 74,
+                      maxCrossAxisExtent: widget.width,
                       mainAxisExtent: widget.height,
                     ),
                     itemCount: all.length,
@@ -370,6 +373,7 @@ Future<void> _stampSheet(BuildContext context, CanvasEditor editor, String id) =
 
 /// A roll and a sticker can have the same id: this is how the hashtags of a roll are kept.
 String _rollTag(String id) => 'washi:$id';
+String _paperTag(String id) => 'paper:$id';
 
 /// The hashtags of a sticker or a washi, [face] in small. One of one's own can be thrown away.
 Future<void> _tagSheet(
@@ -719,6 +723,7 @@ class _WashiMakerState extends State<_WashiMaker> {
   late double _size = widget.old?.size ?? 0.8;
   late double _gap = widget.old?.gap ?? 0.15;
   late Lay _lay = widget.old?.lay ?? Lay.straight;
+  late List<String> _tags = [...?widget.editor.shelf.tags[_rollTag(_id)]];
 
   OwnWashi get _made =>
       OwnWashi(id: _id, color: _color, pictures: _pictures, size: _size, gap: _gap, lay: _lay);
@@ -728,7 +733,9 @@ class _WashiMakerState extends State<_WashiMaker> {
   });
 
   Future<void> _keep() async {
+    await tagsTyped(context);
     await widget.editor.shelf.keepWashi(_made);
+    await widget.editor.shelf.retag(_rollTag(_id), _tags);
     drawnAgain++;
     if (mounted) Navigator.pop(context, _id);
   }
@@ -813,6 +820,11 @@ class _WashiMakerState extends State<_WashiMaker> {
                               ],
                             ),
                           ),
+                        TagSpot(
+                          tags: _tags,
+                          known: editor.shelf.knownTags,
+                          onChanged: (tags) => setState(() => _tags = tags),
+                        ),
                         _title(
                           tr('Pick stickers, mix them if you like ({count}/{most})', {
                             'count': _pictures.length,
@@ -1150,6 +1162,9 @@ class _PaperMakerState extends State<_PaperMaker> {
   ui.Image? _image;
   Color _average = const Color(0xFFFFFFFF);
   late double _strength = widget.old?.strength ?? 0.35;
+  late List<String> _tags = [
+    if (widget.old case final old?) ...?widget.editor.shelf.tags[_paperTag(old.id)],
+  ];
   double _zoom = 1;
   Offset _middle = const Offset(0.5, 0.5);
   bool _fresh = false;
@@ -1199,6 +1214,7 @@ class _PaperMakerState extends State<_PaperMaker> {
 
   Future<void> _keep() async {
     setState(() => _busy = true);
+    await tagsTyped(context);
     final editor = widget.editor;
     final id = widget.old?.id ?? 'paper_${freshId()}';
     List<int>? png;
@@ -1225,6 +1241,7 @@ class _PaperMakerState extends State<_PaperMaker> {
       PhotoPaper(id: id, average: _average, strength: _strength),
       png: png,
     );
+    await editor.shelf.retag(_paperTag(id), _tags);
     png == null ? drawnAgain++ : editor.forgetPicture(id);
     if (mounted) Navigator.pop(context, id);
   }
@@ -1281,7 +1298,7 @@ class _PaperMakerState extends State<_PaperMaker> {
               color: Theme.of(context).colorScheme.surfaceContainerLow,
               borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+                padding: const EdgeInsets.symmetric(vertical: 14),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -1290,41 +1307,52 @@ class _PaperMakerState extends State<_PaperMaker> {
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                     ),
-                    Row(
-                      children: [
-                        Text(
-                          tr('Faint'),
-                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-                        ),
-                        Expanded(
-                          child: Slider(
-                            value: _strength,
-                            min: 0.1,
-                            onChanged: (value) => setState(() => _strength = value),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Row(
+                        children: [
+                          Text(
+                            tr('Faint'),
+                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                           ),
-                        ),
-                        Text(
-                          tr('Real'),
-                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-                        ),
-                      ],
+                          Expanded(
+                            child: Slider(
+                              value: _strength,
+                              min: 0.1,
+                              onChanged: (value) => setState(() => _strength = value),
+                            ),
+                          ),
+                          Text(
+                            tr('Real'),
+                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                          ),
+                        ],
+                      ),
                     ),
-                    Row(
-                      spacing: 12,
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: _busy ? null : _another,
-                            child: Text(tr('Other photo')),
+                    TagSpot(
+                      tags: _tags,
+                      known: widget.editor.shelf.knownTags,
+                      onChanged: (tags) => setState(() => _tags = tags),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+                      child: Row(
+                        spacing: 12,
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: _busy ? null : _another,
+                              child: Text(tr('Other photo')),
+                            ),
                           ),
-                        ),
-                        Expanded(
-                          child: FilledButton(
-                            onPressed: _busy || image == null ? null : _keep,
-                            child: Text(tr('Keep')),
+                          Expanded(
+                            child: FilledButton(
+                              onPressed: _busy || image == null ? null : _keep,
+                              child: Text(tr('Keep')),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),

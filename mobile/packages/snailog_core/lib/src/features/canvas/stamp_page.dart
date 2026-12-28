@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../i18n/tr.dart';
 import 'cut_page.dart';
 import 'paper_photo.dart';
+import 'tag_spot.dart';
 
 /// How much ink there is on every dot of a photo of something printed or drawn: black that is
 /// the less see-through the darker it is than the paper around it. A shadow over the paper
@@ -192,16 +193,27 @@ ColorFilter inkFilter(double more, Color color) {
   ]);
 }
 
-/// A photo of something stamped, printed or drawn, made into a stamp. Gives its PNG: black
-/// where there's ink.
+/// The PNG of a stamp, black where there's ink, and the hashtags it got.
+typedef MadeStamp = ({List<int> png, List<String> tags});
+
+/// A photo of something stamped, printed or drawn, made into a stamp.
 class StampPage extends StatefulWidget {
-  const StampPage(this.photo, {required this.color, required this.onPhoto, super.key});
+  const StampPage(
+    this.photo, {
+    required this.color,
+    required this.onPhoto,
+    this.known = const [],
+    super.key,
+  });
 
   final ui.Image photo;
 
   /// Of the ink that's on the pad now.
   final Color color;
   final Future<ui.Image?> Function() onPhoto;
+
+  /// Hashtags used before.
+  final List<String> known;
 
   @override
   State<StampPage> createState() => _StampPageState();
@@ -215,6 +227,7 @@ class _StampPageState extends State<StampPage> {
 
   /// A thing cut out of the photo, instead of ink on paper.
   bool _thing = false;
+  List<String> _tags = const [];
   double _more = 0.55;
   double _zoom = 1;
   Offset _middle = const Offset(0.5, 0.5);
@@ -315,6 +328,7 @@ class _StampPageState extends State<StampPage> {
 
   Future<void> _keep() async {
     setState(() => _busy = true);
+    await tagsTyped(context);
     // Small first, to see where the ink is: the empty edge isn't part of the stamp.
     const side = 340;
     final part = _part;
@@ -346,7 +360,8 @@ class _StampPageState extends State<StampPage> {
     );
     final png = await image.toByteData(format: ui.ImageByteFormat.png);
     image.dispose();
-    if (mounted && png != null) Navigator.pop<List<int>>(context, png.buffer.asUint8List());
+    if (!mounted || png == null) return;
+    Navigator.pop<MadeStamp>(context, (png: png.buffer.asUint8List(), tags: _tags));
   }
 
   @override
@@ -359,6 +374,8 @@ class _StampPageState extends State<StampPage> {
   @override
   Widget build(BuildContext context) {
     final ink = _ink;
+    // The keyboard takes half the page.
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
     const bold = TextStyle(fontSize: 14, fontWeight: FontWeight.w600);
     return Scaffold(
       appBar: AppBar(title: Text(tr('Photo to stamp'))),
@@ -400,29 +417,30 @@ class _StampPageState extends State<StampPage> {
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-              child: Wrap(
-                spacing: 8,
-                alignment: WrapAlignment.center,
-                children: [
-                  ChoiceChip(
-                    label: Text(tr('Ink on paper')),
-                    selected: !_thing,
-                    onSelected: (_) {
-                      if (!_busy && _thing) unawaited(_paper());
-                    },
-                  ),
-                  ChoiceChip(
-                    label: Text(tr('Cut out the thing')),
-                    selected: _thing,
-                    onSelected: (_) {
-                      if (!_busy && ink != null) unawaited(_cutOut());
-                    },
-                  ),
-                ],
+            if (!typing)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+                child: Wrap(
+                  spacing: 8,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    ChoiceChip(
+                      label: Text(tr('Ink on paper')),
+                      selected: !_thing,
+                      onSelected: (_) {
+                        if (!_busy && _thing) unawaited(_paper());
+                      },
+                    ),
+                    ChoiceChip(
+                      label: Text(tr('Cut out the thing')),
+                      selected: _thing,
+                      onSelected: (_) {
+                        if (!_busy && ink != null) unawaited(_cutOut());
+                      },
+                    ),
+                  ],
+                ),
               ),
-            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Text(
@@ -435,22 +453,32 @@ class _StampPageState extends State<StampPage> {
                 style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Row(
-                children: [
-                  Text(tr('Less ink'), style: bold),
-                  Expanded(
-                    child: Slider(
-                      value: _more,
-                      onChanged: (value) => setState(() {
-                        _more = value;
-                        _empty = false;
-                      }),
+            if (!typing)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Row(
+                  children: [
+                    Text(tr('Less ink'), style: bold),
+                    Expanded(
+                      child: Slider(
+                        value: _more,
+                        onChanged: (value) => setState(() {
+                          _more = value;
+                          _empty = false;
+                        }),
+                      ),
                     ),
-                  ),
-                  Text(tr('More ink'), style: bold),
-                ],
+                    Text(tr('More ink'), style: bold),
+                  ],
+                ),
+              ),
+            Align(
+              key: const ValueKey('tags'),
+              alignment: Alignment.centerLeft,
+              child: TagSpot(
+                tags: _tags,
+                known: widget.known,
+                onChanged: (tags) => setState(() => _tags = tags),
               ),
             ),
             Padding(

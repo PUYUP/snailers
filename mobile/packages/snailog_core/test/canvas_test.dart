@@ -1536,13 +1536,13 @@ void main() {
       ui.decodeImageFromPixels(stamped(300), 300, 300, ui.PixelFormat.rgba8888, read.complete);
       print = await read.future;
     });
-    List<int>? stamp;
+    MadeStamp? stamp;
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light(),
         home: Builder(
           builder: (context) => TextButton(
-            onPressed: () async => stamp = await Navigator.push<List<int>>(
+            onPressed: () async => stamp = await Navigator.push<MadeStamp>(
               context,
               MaterialPageRoute(
                 builder: (_) => RepaintBoundary(
@@ -1550,6 +1550,7 @@ void main() {
                   child: StampPage(
                     print,
                     color: const Color(0xFF4F7FA8),
+                    known: const ['coin', 'travel'],
                     onPhoto: () async => null,
                   ),
                 ),
@@ -1596,10 +1597,16 @@ void main() {
     await tester.tap(find.text('Done'));
     await wait(() => find.text('It keeps the shape of the thing.').evaluate().isNotEmpty);
     await tester.pump(const Duration(milliseconds: 500));
+    // Its hashtags right away: one used before, and one still being typed.
+    await tester.tap(find.text('#coin'));
+    await tester.pump();
+    await tester.tap(find.text('Hashtag'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), 'Old Money');
     await save('t4');
     await tester.tap(find.text('Keep'));
     await wait(() => stamp != null);
-    expect(stamp, isNotNull);
+    expect(stamp!.tags, ['coin', 'old', 'money']);
     await tester.pumpAndSettle();
 
     await tester.pumpWidget(over(_LooksPainter(photo)));
@@ -1663,12 +1670,21 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Thing 2'));
     await tester.pump();
     expect(wide(), 372, reason: 'both, as far apart as they were');
+    await tester.tap(find.text('Hashtag'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), '#cat');
+    // The keyboard is there: what's made and the button have to fit all the same.
+    tester.view.viewInsets = const FakeViewPadding(bottom: 600);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    tester.view.resetViewInsets();
+    await tester.pump();
     await tester.tap(find.text('Keep sticker'));
     for (var i = 0; i < 8 && kept == null; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
       await tester.pump(const Duration(milliseconds: 300));
     }
-    expect(kept, isNotNull);
+    expect(kept!.tags, ['cat']);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 

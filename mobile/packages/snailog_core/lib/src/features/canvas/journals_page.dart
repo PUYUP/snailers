@@ -59,6 +59,12 @@ mixin _OnShelf<T extends ConsumerStatefulWidget> on ConsumerState<T>, _Makers<T>
     if (mounted) setState(() {});
   }
 
+  /// A new book, or another cover for [old].
+  Future<Book?> _toCover([Book? old]) => Navigator.push<Book>(
+    context,
+    MaterialPageRoute(builder: (_) => _BookPage(_editor!, old: old)),
+  );
+
   @override
   void dispose() {
     _editor?.dispose();
@@ -101,19 +107,13 @@ class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnSh
   Future<void> _newBook() async {
     final editor = _editor!;
     if (!editor.room(1)) return _pagesFull();
-    final book = await showModalBottomSheet<Book>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (context) => SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(16, 0, 16, 20 + MediaQuery.viewInsetsOf(context).bottom),
-        child: _NewBook(onMade: (book) => Navigator.pop(context, book)),
-      ),
-    );
-    if (book == null || !mounted) return;
-    await editor.shelf.addBook(book);
-    if (mounted) await _toBook(book);
+    final book = await _toCover();
+    if (book != null && mounted) await _toBook(book);
+  }
+
+  Future<void> _change(Book book) async {
+    await _toCover(book);
+    if (mounted) setState(() {});
   }
 
   @override
@@ -139,6 +139,10 @@ class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnSh
                       }),
                       style: Theme.of(context).textTheme.bodyLarge,
                     ),
+                  Text(
+                    tr('Hold a book to change its cover.'),
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
                 ],
               ),
             ),
@@ -161,14 +165,18 @@ class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnSh
                 }
                 final book = shelf.books[index];
                 return _Small(
-                  label: tr('Pages: {count}', {'count': book.pages.length}),
+                  // Without a label on it, its name is nowhere else.
+                  label: book.cover.named
+                      ? tr('Pages: {count}', {'count': book.pages.length})
+                      : book.name,
                   onTap: () => _toBook(book),
+                  onLongPress: () => _change(book),
                   child: Expanded(
                     child: Align(
                       alignment: Alignment.bottomCenter,
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: _Cover(book, scale: 0.92, named: true),
+                        child: _Cover(editor, book, scale: 0.92, named: true),
                       ),
                     ),
                   ),
@@ -234,79 +242,6 @@ class _Found extends StatelessWidget {
         ),
       ),
     ),
-  );
-}
-
-/// What a new book is called, how large it is and its colour.
-class _NewBook extends StatefulWidget {
-  const _NewBook({required this.onMade});
-
-  final ValueChanged<Book> onMade;
-
-  @override
-  State<_NewBook> createState() => _NewBookState();
-}
-
-class _NewBookState extends State<_NewBook> {
-  final _name = TextEditingController();
-  BookSize _size = BookSize.a5;
-  Color _cover = _covers[1];
-  bool _made = false;
-
-  @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
-  }
-
-  void _make() {
-    if (_made) return;
-    _made = true;
-    final name = _name.text.trim();
-    widget.onMade(
-      Book(
-        id: freshId(),
-        name: name.isEmpty ? tr('New journal') : name,
-        size: _size,
-        color: _cover,
-        pages: [freshId()],
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    spacing: 8,
-    children: [
-      TextField(
-        controller: _name,
-        maxLength: 24,
-        decoration: InputDecoration(labelText: tr('Name of the book'), counterText: ''),
-      ),
-      Wrap(
-        spacing: 6,
-        runSpacing: 6,
-        children: [
-          for (final size in BookSize.values)
-            _Pill(
-              label: size.label,
-              on: size == _size,
-              field: true,
-              onTap: () => setState(() => _size = size),
-            ),
-        ],
-      ),
-      _ColorRow(
-        colors: _covers,
-        chosen: _cover,
-        onColor: (color) => setState(() => _cover = color),
-      ),
-      SizedBox(
-        width: double.infinity,
-        child: FilledButton(onPressed: _make, child: Text(tr('Make the book'))),
-      ),
-    ],
   );
 }
 
@@ -380,6 +315,11 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
     if (mounted) await _go(page);
   }
 
+  Future<void> _change() async {
+    await _toCover(_book);
+    if (mounted) setState(() {});
+  }
+
   Future<void> _tear(String page, int number) async {
     if (!await _sureToTear(context, number)) return;
     await _editor!.shelf.tear(page);
@@ -394,6 +334,15 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
     appBar: AppBar(
       backgroundColor: _table(context),
       title: Text(_editor == null ? '' : _book?.name ?? ''),
+      actions: [
+        if (_editor != null && _book != null)
+          IconButton(
+            tooltip: tr('Edit the book'),
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: _change,
+          ),
+        const SizedBox(width: 8),
+      ],
     ),
     body: _whenOpen((editor) {
       final book = _book;
@@ -683,30 +632,45 @@ class _CollectionThingsPageState extends ConsumerState<CollectionThingsPage>
   );
 }
 
+/// Paper made from photos, by hashtag.
 Widget _allPapers(CanvasEditor editor, {required ValueChanged<PhotoPaper> onPaper}) =>
     ListenableBuilder(
       listenable: editor,
-      builder: (context, _) => GridView.extent(
-        maxCrossAxisExtent: 130,
-        childAspectRatio: 0.68,
-        padding: const EdgeInsets.fromLTRB(14, 0, 14, 32),
-        children: [
-          for (final (index, paper) in editor.shelf.papers.indexed)
-            _Small(
+      builder: (context, _) {
+        final papers = editor.shelf.papers;
+        Widget face(PhotoPaper paper) => LeafThumb(
+          leaf: Leaf(
+            paper: Paper(ruling: Ruling.none, photo: paper.id),
+          ),
+          size: BookSize.a5,
+          pictures: editor.picture,
+        );
+        final all = {
+          for (final (index, paper) in papers.indexed)
+            paper.id: _Small(
               label: tr('Photo {number}', {'number': index + 1}),
               onTap: () => onPaper(paper),
-              child: Expanded(
-                child: FittedBox(
-                  child: LeafThumb(
-                    leaf: Leaf(
-                      paper: Paper(ruling: Ruling.none, photo: paper.id),
-                    ),
-                    size: BookSize.a5,
-                    pictures: editor.picture,
-                  ),
-                ),
+              onLongPress: () => _tagSheet(
+                context,
+                editor,
+                _paperTag(paper.id),
+                face: SizedBox(width: 52, height: 72, child: FittedBox(child: face(paper))),
               ),
+              child: Expanded(child: FittedBox(child: face(paper))),
             ),
-        ],
-      ),
+        };
+        return _AllSheet(
+          title: tr('Paper'),
+          tip: papers.isEmpty ? null : tr('Hold one to give it a hashtag.'),
+          width: 130,
+          height: 186,
+          kinds: [
+            for (final (tag, ids) in _byTag(editor, all.keys, _paperTag))
+              (tag, [for (final id in ids) all[id]!]),
+          ],
+          groups: [
+            ('', [...all.values]),
+          ],
+        );
+      },
     );

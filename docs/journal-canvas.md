@@ -52,8 +52,14 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   ada "Potong benda": memakai pemotong stiker tanpa tepi putih, lalu tepi dan reliefnya jadi tinta.
 - Warna buatan sendiri (`colour_sheet.dart`, `ownColours`) ada di depan setiap deretan warna, yang
   terbaru dulu, paling banyak 30. Ditahan berarti diubah atau dihapus.
-- Hashtag stiker, stempel, dan washi ada di `shelf.json` (`tags`); milik washi diawali `washi:` dan
-  milik stempel `stamp:`, karena ketiganya bisa punya id yang sama.
+- Sampul buku (`Cover` di `shelf.dart`, halamannya `book_page.dart`): warna, foto atau motif, stiker,
+  dan label nama. Halaman yang sama untuk buku baru dan mengubah; ukuran buku tidak bisa diubah lagi.
+  Foto disimpan dua kali: yang terlihat di sampul dan aslinya, supaya posisinya bisa digeser lagi.
+  Keduanya dihapus saat sampul diganti.
+- Kolom hashtag (`tag_spot.dart`) ada di pembuatan stiker, stempel, kertas, dan washi; bentuknya sama
+  dengan form karya (`TagStickers`). Hashtag yang pernah dipakai tinggal diketuk.
+- Hashtag stiker, stempel, dan washi ada di `shelf.json` (`tags`); milik washi diawali `washi:`,
+  stempel `stamp:`, dan kertas `paper:`, karena semuanya bisa punya id yang sama.
 
 ## Sebelum dirilis
 
@@ -81,6 +87,9 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 >
 > **I found something nice, but I have no time to decorate.** Tap Sticker, Ink stamp or Paper on the
 > home page and take the photo. It's kept in your collection until you need it.
+>
+> **Can I change the cover of my journal?** Yes. Hold the book, or open it and tap the pencil. Pick a
+> colour, a photo or a pattern, and put a sticker on it.
 >
 > **How do I find a sticker among so many?** Tap See more and pick a kind at the top. Hold a sticker
 > or a roll of washi to give it a hashtag of your own.

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -89,6 +90,41 @@ void main() {
     editor.dispose();
   });
 
+  test('a cover is kept with its photo, and the pictures it had go', () async {
+    final shelf = await Shelf.open(folder);
+    final book = shelf.current;
+    final (photo, source) = (await shelf.addCover([1]), await shelf.addCover([2]));
+    final cover = const Cover(color: Color(0xFF123456), print: CoverPrint.dots, named: false)
+        .withSticker('heart', scattered: true)
+        .withPhoto(photo, source: source, part: const Rect.fromLTRB(0.1, 0, 0.9, 1));
+    await shelf.dress(book, name: 'Trips', cover: cover);
+    final again = (await Shelf.open(folder)).current;
+    expect(again.name, 'Trips');
+    expect(again.cover.toJson(), cover.toJson());
+    expect(again.cover.color, const Color(0xFF123456));
+    final other = await shelf.addCover([3]);
+    await shelf.dress(
+      book,
+      name: 'Trips',
+      cover: cover.withPhoto(other, source: source, part: const Rect.fromLTWH(0, 0, 1, 1)),
+    );
+    expect(shelf.stickerFile(photo).existsSync(), isFalse);
+    expect(shelf.stickerFile(source).existsSync(), isTrue);
+    await shelf.dress(book, name: 'Trips', cover: book.cover.withoutPhoto());
+    expect(shelf.stickerFile(source).existsSync(), isFalse);
+    expect(shelf.stickerFile(other).existsSync(), isFalse);
+  });
+
+  test('hashtags given at once', () async {
+    final shelf = await Shelf.open(folder);
+    await shelf.retag('a', ['#Cat', 'cat', ' ']);
+    await shelf.retag('paper:b', ['cat', 'bark']);
+    expect(shelf.tags['a'], {'cat'});
+    expect(shelf.knownTags, ['cat', 'bark']);
+    await shelf.retag('a', const []);
+    expect((await Shelf.open(folder)).tags.keys, ['paper:b']);
+  });
+
   testWidgets('from the journals to a book, its pages, and a new one', (tester) async {
     tester.view
       ..physicalSize = const Size(720, 1560)
@@ -111,6 +147,16 @@ void main() {
         await settle(1);
       }
       expect(found, findsWidgets);
+    }
+
+    // The shelf writes in the time of the test, which stands still during `runAsync`.
+    Future<void> work(Future<void> Function() what) async {
+      var done = false;
+      unawaited(what().whenComplete(() => done = true));
+      for (var i = 0; i < 100 && !done; i++) {
+        await settle(1);
+      }
+      expect(done, isTrue);
     }
 
     Future<void> save(String name) async {
@@ -178,6 +224,89 @@ void main() {
     await until(find.text('New book'));
     await settle();
     await save('u2');
+    // A new one, with a cover of one's own.
+    await tester.tap(find.text('New book'));
+    await until(find.text('Make the book'));
+    await settle();
+    await tester.enterText(find.byType(TextField), 'Garden');
+    await tester.tap(find.text('B6'));
+    await settle(3);
+    await save('u7');
+    Future<void> show(Finder what) async {
+      for (var i = 0; i < 12 && what.hitTestable().evaluate().isEmpty; i++) {
+        await tester.drag(find.byType(ListView).first, const Offset(0, -90));
+        await settle(1);
+      }
+      expect(what.hitTestable(), findsWidgets);
+    }
+
+    await show(find.text('Checks'));
+    await tester.tap(find.text('Checks'));
+    await show(find.text('Name on the cover'));
+    await tester.tap(find.bySemanticsLabel('Sticker').at(2));
+    await settle(3);
+    await show(find.text('All over'));
+    await tester.tap(find.text('All over'));
+    await settle(3);
+    await save('u8');
+    await tester.tap(find.text('Make the book'));
+    await until(find.text('New page'));
+    expect(shelf.current.name, 'Garden');
+    expect(shelf.current.size, BookSize.b6);
+    expect(shelf.current.cover.print, CoverPrint.checks);
+    expect(shelf.current.cover.scattered, isTrue);
+
+    // The other one gets a photo, moved a little.
+    final daily = shelf.books.first;
+    late String source;
+    late String photo;
+    await work(() async {
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder)..drawColor(const Color(0xFF9CC4D8), BlendMode.src);
+      canvas
+        ..drawCircle(const Offset(620, 200), 90, Paint()..color = const Color(0xFFF5C84B))
+        ..drawRect(const Rect.fromLTWH(0, 420, 900, 280), Paint()..color = const Color(0xFF5C8F62));
+      final image = await recorder.endRecording().toImage(900, 700);
+      final png = (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
+      (source, photo) = (await shelf.addCover(png), await shelf.addCover(png));
+      await shelf.dress(
+        daily,
+        name: daily.name,
+        cover: daily.cover.withPhoto(
+          photo,
+          source: source,
+          part: const Rect.fromLTRB(0.3, 0, 0.848, 1),
+        ),
+      );
+    });
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(app(JournalPagesPage(daily.id)));
+    await until(find.byTooltip('Edit the book'));
+    await tester.tap(find.byTooltip('Edit the book'));
+    await until(find.text('Drag or pinch to choose the part.'));
+    expect(find.text('Checks'), findsNothing, reason: 'under a photo no pattern');
+    await tester.dragFrom(const Offset(180, 200), const Offset(40, 0));
+    await settle(3);
+    await save('u9');
+    await tester.tap(find.text('Keep'));
+    for (var i = 0; i < 60 && daily.cover.photo == photo; i++) {
+      await settle(1);
+    }
+    await settle(12);
+    expect(daily.cover.photo, isNot(photo));
+    expect(daily.cover.source, source);
+    expect(daily.cover.part.left, lessThan(0.3));
+    expect(shelf.stickerFile(photo).existsSync(), isFalse);
+    await work(() => shelf.dress(daily, name: daily.name, cover: daily.cover.withName(true)));
+    shelf
+      ..book = daily.id
+      ..page = daily.pages.first;
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(app(const JournalsPage()));
+    await until(find.text('New book'));
+    await settle(12);
+    await save('ua');
+
     await tester.tap(find.text('Pages: 5'));
     await until(find.text('New page'));
     await until(find.byType(Image));
@@ -207,11 +336,11 @@ void main() {
     await settle();
     await save('u4');
     late Leaf last;
-    await tester.runAsync(() async => last = await shelf.read(shelf.current.pages.last));
+    await work(() async => last = await shelf.read(shelf.current.pages.last));
     expect(last.things, hasLength(1));
 
     // An empty last page isn't there twice: it's the new one.
-    await tester.runAsync(() => shelf.append(shelf.current));
+    await work(() => shelf.append(shelf.current));
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(app(JournalPagesPage(shelf.current.id)));
     await until(find.text('New page'));

@@ -8,21 +8,25 @@ import 'package:material_ui/material_ui.dart';
 import '../../i18n/tr.dart';
 import 'cut_moves.dart';
 import 'paint.dart';
+import 'tag_spot.dart';
 import 'things.dart' show smoothLine;
 import 'things_in_photo.dart';
 
-/// A sticker as cut: a PNG, and how high it is to its width.
-typedef CutOut = ({List<int> png, double ratio});
+/// A sticker as cut: a PNG, how high it is to its width, and the hashtags it got.
+typedef CutOut = ({List<int> png, double ratio, List<String> tags});
 
 /// Cutting a sticker out of a photo: the phone finds the things in it, or else a finger goes
 /// around one.
 class CutPage extends StatefulWidget {
-  const CutPage(this.photo, {this.bare = false, super.key});
+  const CutPage(this.photo, {this.bare = false, this.known = const [], super.key});
 
   final ui.Image photo;
 
   /// Only the thing itself, without a white edge: not to be a sticker.
   final bool bare;
+
+  /// Hashtags used before.
+  final List<String> known;
 
   @override
   State<CutPage> createState() => _CutPageState();
@@ -31,6 +35,7 @@ class CutPage extends StatefulWidget {
 class _CutPageState extends State<CutPage> with TickerProviderStateMixin {
   List<Offset> _line = [];
   ui.Image? _cut;
+  List<String> _tags = const [];
   late double _edge = widget.bare ? 0 : 14;
   bool _busy = false;
 
@@ -207,12 +212,14 @@ class _CutPageState extends State<CutPage> with TickerProviderStateMixin {
 
   Future<void> _keep() async {
     setState(() => _busy = true);
+    await tagsTyped(context);
     final cut = _cut!;
     final bytes = await cut.toByteData(format: ui.ImageByteFormat.png);
     if (!mounted || bytes == null) return;
     Navigator.pop<CutOut>(context, (
       png: bytes.buffer.asUint8List(),
       ratio: cut.height / cut.width,
+      tags: _tags,
     ));
   }
 
@@ -333,6 +340,15 @@ class _CutPageState extends State<CutPage> with TickerProviderStateMixin {
                     max: 30,
                     onChanged: (value) => setState(() => _edge = value),
                     onChangeEnd: (_) => _make(_box!),
+                  ),
+                ),
+              if (!widget.bare)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TagSpot(
+                    tags: _tags,
+                    known: widget.known,
+                    onChanged: (tags) => setState(() => _tags = tags),
                   ),
                 ),
               Padding(
