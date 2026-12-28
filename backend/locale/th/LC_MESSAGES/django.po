@@ -400,3 +400,21 @@ msgstr "ผลงานของคุณ"
 
 msgid "You can't follow more hashtags than this."
 msgstr "ติดตามแฮชแท็กเพิ่มไม่ได้แล้ว"
+
+msgid "This isn't saved yet. Try again in a moment."
+msgstr "ยังไม่ได้บันทึก ลองใหม่อีกครั้งในอีกสักครู่"
+
+msgid "Someone else made this."
+msgstr "สิ่งนี้คนอื่นเป็นคนทำ"
+
+msgid "There's a sticker of someone else on it: it can only be shown."
+msgstr "มีสติกเกอร์ของคนอื่นอยู่ จึงแสดงให้ดูได้อย่างเดียว"
+
+msgid "A moderator took this down."
+msgstr "ผู้ดูแลนำสิ่งนี้ออกแล้ว"
+
+msgid "You can't show more than this."
+msgstr "แสดงได้ไม่เกินเท่านี้"
+
+msgid "This can only be looked at."
+msgstr "สิ่งนี้ดูได้อย่างเดียว"

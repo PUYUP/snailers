@@ -4,6 +4,7 @@
 import uuid
 from typing import Any, cast
 
+from django.db.models import F
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
@@ -13,12 +14,15 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.collection.models import Item
+from apps.feed.api.v1.serializers import ReportSerializer
+from apps.feed.api.v1.views import send_report
 from apps.feed.queries import openable_creations
-from apps.journal import pictures, recordings, services, showing
+from apps.journal import made, pictures, recordings, services, showing
 from apps.journal.api.v1.serializers import (
     ChangesSerializer,
     KeepAllSerializer,
     KeptAllSerializer,
+    MadeThingsSerializer,
     PageKeptSerializer,
     PageSerializer,
     PageWriteSerializer,
@@ -28,9 +32,12 @@ from apps.journal.api.v1.serializers import (
     PictureTokensSerializer,
     RecordingSerializer,
     RecordingWriteSerializer,
+    ShowMadeSerializer,
     ShownPagesSerializer,
+    TakenThingsSerializer,
+    TakeSerializer,
 )
-from apps.journal.models import KEY_LENGTH
+from apps.journal.models import KEY_LENGTH, Made, Taking
 from apps.users.models import User
 
 MAX_BODY = 9 * 1024 * 1024  # a little less than what gets here at all (deploy/Caddyfile)
@@ -206,3 +213,68 @@ class PicturesKeptView(APIView):
     def post(self, request: Request) -> Response:
         pictures.claim(_me(request), _read(PictureTokensSerializer, request)["tokens"])
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@extend_schema(tags=["journal"])
+class MadeView(APIView):
+    @extend_schema(
+        summary="What someone made themselves and shows on their profile",
+        parameters=[OpenApiParameter("handle", str, description="Whose; mine without it.")],
+        responses=MadeThingsSerializer,
+    )
+    def get(self, request: Request) -> Response:
+        owner = me = _me(request)
+        if handle := request.query_params.get("handle", "").lstrip("@").lower():
+            owner = get_object_or_404(User, is_active=True, profile__handle=handle)
+        things = made.looks(made.of(owner, me), request)
+        context = {"request": request}
+        return Response(MadeThingsSerializer({"things": things}, context=context).data)
+
+    @extend_schema(
+        summary="Show something I made, or change who may use it",
+        request=ShowMadeSerializer,
+        responses={204: None},
+    )
+    def put(self, request: Request) -> Response:
+        sent = _read(ShowMadeSerializer, request)
+        made.show(_me(request), sent["kind"], sent["key"], usable=sent["usable"])
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@extend_schema(tags=["journal"])
+class MadeThingView(APIView):
+    @extend_schema(summary="Show it no longer; who took it keeps it", responses={204: None})
+    def delete(self, request: Request, pk: uuid.UUID) -> Response:
+        one = get_object_or_404(Made, pk=pk, owner=_me(request))
+        made.hide(one.owner, [one.key])
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@extend_schema(tags=["journal"])
+class TakeMadeView(APIView):
+    @extend_schema(
+        summary="Take it to use on my pages", request=TakeSerializer, responses={204: None}
+    )
+    def post(self, request: Request, pk: uuid.UUID) -> Response:
+        me = _me(request)
+        key = _read(TakeSerializer, request)["key"]
+        made.take(me, get_object_or_404(made.seen_by(me), pk=pk), key)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@extend_schema(tags=["journal"])
+class ReportMadeView(APIView):
+    @extend_schema(
+        summary="Report it to moderators", request=ReportSerializer, responses={204: None}
+    )
+    def post(self, request: Request, pk: uuid.UUID) -> Response:
+        return send_report(request, get_object_or_404(made.seen_by(_me(request)), pk=pk))
+
+
+@extend_schema(tags=["journal"])
+class TakenView(APIView):
+    @extend_schema(summary="Who made what I took", responses=TakenThingsSerializer)
+    def get(self, request: Request) -> Response:
+        mine = Taking.objects.filter(user=_me(request), made__owner__profile__handle__isnull=False)
+        things = mine.values("key", handle=F("made__owner__profile__handle"))
+        return Response(TakenThingsSerializer({"things": things}).data)

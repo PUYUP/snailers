@@ -90,6 +90,11 @@ class JournalSync extends Notifier<JournalKept> {
     _in(_soon);
   }
 
+  /// Everything that isn't there yet goes to the server right now.
+  Future<void> now() async {
+    if (_next != null || state != JournalKept.saved) await _run();
+  }
+
   void _in(Duration time) {
     _next?.cancel();
     _next = Timer(time, () => unawaited(_run()));

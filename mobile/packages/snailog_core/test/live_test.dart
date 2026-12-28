@@ -400,6 +400,7 @@ void main() {
       (_) async => AuthorProfile.fromJson(const {
         'pages': 0,
         'drawer': 0,
+        'made': 0,
         'drawer_tags': <Object>[],
         'favorites': <Object>[],
         'web_url': null,

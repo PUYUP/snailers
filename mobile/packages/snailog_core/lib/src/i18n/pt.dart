@@ -13,6 +13,7 @@ const portuguese = <String, String>{
   '1 new page this month': '1 página nova este mês',
   '1 person': '1 pessoa',
   '1 person takes part': '1 pessoa participa',
+  '1 person took it.': '1 pessoa pegou.',
   '1 post': '1 publicação',
   '1 thing done': '1 coisa feita',
   '1 year': '1 ano',
@@ -226,6 +227,7 @@ const portuguese = <String, String>{
   'Choose a photo': 'Escolher uma foto',
   'Choose another': 'Escolher outra',
   'Choose from library': 'Escolher da galeria',
+  'Choose what to show': 'Escolher o que mostrar',
   'Choose which design of each material you used.':
       'Escolha qual desenho de cada material você usou.',
   'Christmas': 'Natal',
@@ -537,6 +539,7 @@ const portuguese = <String, String>{
   'It came slowly, but it came. Updating is quicker.':
       'Veio devagar, mas veio. Atualizar é mais rápido.',
   'It goes back into stock.': 'Volta para o estoque.',
+  'It isn’t on your profile.': 'Não aparece no seu perfil.',
   'It keeps the shape of the thing.': 'Mantém a forma do objeto.',
   'It leaves the feed as well.': 'Também sai do feed.',
   'It leaves the feed. Its likes stay for when it’s back.':
@@ -624,9 +627,13 @@ const portuguese = <String, String>{
   'Long stripes': 'Listras compridas',
   'Looking for the thing…': 'Procurando o objeto…',
   'Lying down': 'Horizontal',
+  'Made by @{handle}': 'Feito por @{handle}',
+  'Made by me': 'Feito por mim',
   'Make': 'Criar',
   'Make a stamp from a photo': 'Fazer um carimbo com uma foto',
   'Make a sticker from a photo': 'Fazer um adesivo de uma foto',
+  'Make a sticker, a stamp or washi in your digital journal, and show it here.':
+      'Faça um adesivo, um carimbo ou washi no seu diário digital e mostre aqui.',
   'Make from a photo': 'Fazer com uma foto',
   'Make the book': 'Criar o caderno',
   'Make the stamp': 'Criar o selo',
@@ -657,6 +664,7 @@ const portuguese = <String, String>{
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Nenhuma tinta visível aqui. Aproxime ou deslize para mais tinta.',
   'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.': 'Nenhuma washi acaba. Seus próprios modelos, washi, papéis, carimbos e selos também. E um PDF do seu journal para imprimir.',
+  'Nobody took it yet.': 'Ninguém pegou ainda.',
   'None': 'Nenhum',
   'None of these yet': 'Ainda não há nada deste tipo',
   'Normal': 'Normal',
@@ -674,10 +682,15 @@ const portuguese = <String, String>{
       'Feita ao vivo, devagar como um caracol. Alguém assistiu e mandou adesivos.',
   'One more colour': 'Mais uma cor',
   'One page': 'Uma página',
+  'Only for me': 'Só para mim',
+  'Only to look at': 'Só para olhar',
+  'Only what you choose is seen here. You decide for each one whether others may use it.': 'Aqui só aparece o que você escolher. Em cada item, você decide se outras pessoas podem usar.',
   'Only you see it.': 'Só você vê.',
   'Only {rest} cm left.': 'Só restam {rest} cm.',
   'Open box': 'Moldura',
   'Other photo': 'Outra foto',
+  'Others may use it': 'Outras pessoas podem usar',
+  'Others see it on your profile.': 'Outras pessoas veem no seu perfil.',
   'Outline': 'Contorno',
   'Page {number}': 'Página {number}',
   'Pages': 'Páginas',
@@ -775,6 +788,10 @@ const portuguese = <String, String>{
   'Sunday morning, rain': 'Manhã de domingo, chuva',
   'Tag': 'Etiqueta',
   'Take a photo now, decorate with it later.': 'Tire a foto agora e decore depois.',
+  'Take it': 'Pegar',
+  'Take it again': 'Pegar de novo',
+  'Take it along for your own pages. It’s free, and who made it stays with it.':
+      'Pegue para as suas próprias páginas. É grátis, e o nome de quem fez continua junto.',
   'Take it out of this post': 'Tirar desta publicação',
   'Take off': 'Descolar',
   'Take this colour out': 'Tirar esta cor',
@@ -1283,6 +1300,8 @@ const portuguese = <String, String>{
       'Os {bought} {last} que você comprou já trazem isso, então entram no estoque.',
   'There’s no running snailog PRO on this store account.': 'Não há snailog PRO ativo nesta conta.',
   'They run out as you use them': 'Eles acabam conforme você usa',
+  'They take it along for their own pages, with your name.':
+      'Elas pegam para as próprias páginas, com o seu nome.',
   'They won’t know it was you. Block them too if you don’t want to see them.':
       'A pessoa não vai saber que foi você. Bloqueie também se não quiser vê-la.',
   'Thick': 'Grosso',
@@ -1299,6 +1318,7 @@ const portuguese = <String, String>{
   'This is the cover now': 'Esta é a capa agora',
   'This item no longer exists.': 'Este item não existe mais.',
   'This month': 'Este mês',
+  'This one is only to look at.': 'Este é só para olhar.',
   'This photo can’t be opened.': 'Não foi possível abrir esta foto.',
   'This session': 'Esta sessão',
   'This verification has expired. Please sign in again.':
@@ -1532,6 +1552,7 @@ const portuguese = <String, String>{
   'You made your 2 stamps': 'Seus 2 carimbos estão prontos',
   'You made your 2 washi': 'Suas 2 washi estão prontas',
   'You take part': 'Você está participando',
+  'You took this one before.': 'Você já pegou este antes.',
   'You used all 2 m. What you stuck on stays in your journal.':
       'Você usou os 2 m. O que você colou fica no seu journal.',
   'You won’t see each other’s creations or drawers. You can unblock them in Account, Blocked and reported.': 'Vocês não verão as criações nem as gavetas um do outro. Dá para desbloquear em Conta, Bloqueados e denunciados.',
@@ -1584,6 +1605,7 @@ const portuguese = <String, String>{
   '{count} pages, A5, ready to print': '{count} páginas, A5, prontas para imprimir',
   '{count} people': '{count} pessoas',
   '{count} people take part': '{count} pessoas participam',
+  '{count} people took it.': '{count} pessoas pegaram.',
   '{count} photos added': '{count} fotos adicionadas',
   '{count} posts': '{count} publicações',
   '{count} things done': '{count} coisas feitas',

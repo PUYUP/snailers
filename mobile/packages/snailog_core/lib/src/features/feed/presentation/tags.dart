@@ -83,6 +83,12 @@ String _used(FeedTag tag) => [
   tag.posts == 1 ? tr('1 post') : tr('{count} posts', {'count': tag.posts}),
 ].join('  ·  ');
 
+/// On its own page it's about who follows it: that goes up at once when someone does.
+String _followed(FeedTag tag) => [
+  '${tag.followers} ${tag.followers == 1 ? tr('follower') : tr('followers')}',
+  tag.posts == 1 ? tr('1 post') : tr('{count} posts', {'count': tag.posts}),
+].join('  ·  ');
+
 /// Everything shared with one hashtag, and following it.
 class TagPage extends ConsumerWidget {
   const TagPage(this.name, {super.key});
@@ -126,7 +132,7 @@ class TagPage extends ConsumerWidget {
                               ),
                             ),
                             Text(
-                              tag == null ? '' : _used(tag),
+                              tag == null ? '' : _followed(tag),
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),
@@ -300,7 +306,10 @@ class _TagsPageState extends ConsumerState<TagsPage> {
       const SizedBox(height: 12),
       // What was typed itself can be opened too, and followed before anyone uses it.
       if (!found.any((tag) => tag.name == _typed))
-        _TagRow(FeedTag(name: _typed, people: 0, posts: 0, following: false), index: 3),
+        _TagRow(
+          FeedTag(name: _typed, people: 0, posts: 0, followers: 0, following: false),
+          index: 3,
+        ),
       for (final (index, tag) in found.indexed) _TagRow(tag, index: index),
     ];
   }

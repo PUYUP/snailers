@@ -319,6 +319,7 @@ SPECTACULAR_SETTINGS = {
         "VideoStateEnum": "apps.live.api.v1.serializers.VideoState",
         "ReportReasonEnum": "apps.feed.models.Report.Reason",
         "ReportStateEnum": "apps.feed.api.v1.serializers.ReportState",
+        "MadeKindEnum": "apps.journal.models.Made.Kind",
         "ReportAboutEnum": "apps.feed.api.v1.serializers.ReportAbout",
         "StatusEnum": "apps.collection.models.Item.Status",
     },

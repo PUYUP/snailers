@@ -13,6 +13,7 @@ from rest_framework.exceptions import ValidationError
 from apps.core.media import signed_url
 from apps.feed import services
 from apps.feed.models import Challenge, ChallengeWeek, QuietTag, Report
+from apps.journal.models import Made, Picture, Washi
 from apps.live.models import LiveUpdate
 from apps.users.models import User
 
@@ -55,7 +56,7 @@ class ReportAdmin(admin.ModelAdmin):
     list_display = ("look", "subject", "about", "reason", "person", "created_at", "outcome")
     list_display_links = ("look", "subject")
     list_filter = (StateFilter, "reason")
-    list_select_related = ("item", "person")
+    list_select_related = ("item", "made", "person")
     search_fields = ("subject", "note", "person__email", "person__profile__handle")
     fields = (
         "about",
@@ -88,19 +89,34 @@ class ReportAdmin(admin.ModelAdmin):
 
     @admin.display(description="")
     def look(self, report: Report) -> SafeString | str:
+        if report.made:
+            return self._made(report, 56)
         if report.item is None:
             profile = getattr(report.person, "profile", None)
             return _pictures([profile.avatar], 56) if profile and profile.avatar else "—"
         photo = next(iter(report.item.photos.all()), None)
         return _pictures([photo.thumbnail or photo.image], 56) if photo else "—"
 
+    def _made(self, report: Report, height: int) -> SafeString | str:
+        if report.made is None:
+            return "—"
+        names = [report.made.key]
+        washi = Washi.objects.filter(owner=report.person_id, key=report.made.key).first()
+        if washi and report.made.kind == Made.Kind.WASHI:
+            names = washi.pictures
+        kept = Picture.objects.filter(owner=report.person_id, key__in=names)
+        return _pictures([picture.file for picture in kept], height) or "—"
+
     @admin.display
     def about(self, report: Report) -> str:
-        return report.item.get_kind_display() if report.item else "Person"
+        about = report.item or report.made
+        return about.get_kind_display() if about else "Person"
 
     @admin.display
     def pictures(self, report: Report) -> SafeString | str:
         """Everything others saw: its photos, and those of the live session."""
+        if report.made:
+            return self._made(report, 260)
         if report.item is None:
             return self.look(report)
         files = [photo.image for photo in report.item.photos.all()]
@@ -141,14 +157,14 @@ class ReportAdmin(admin.ModelAdmin):
         else:
             messages.success(request, done)
 
-    @admin.action(description="Take down the creation, material or tool; suspend a person")
+    @admin.action(description="Take down what was reported; suspend a person")
     def agree(self, request: HttpRequest, reports: QuerySet[Report]) -> None:
-        chosen = list(reports.select_related("item", "person"))
+        chosen = list(reports.select_related("item", "made", "person"))
         self._run(request, lambda: services.act_on(chosen, cast(User, request.user)), "Done.")
 
     @admin.action(description="Take it down and suspend whose it is")
     def suspend_person(self, request: HttpRequest, reports: QuerySet[Report]) -> None:
-        chosen = list(reports.select_related("item", "person"))
+        chosen = list(reports.select_related("item", "made", "person"))
         moderator = cast(User, request.user)
         self._run(
             request,

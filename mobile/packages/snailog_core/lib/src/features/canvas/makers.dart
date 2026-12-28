@@ -59,7 +59,8 @@ mixin _Makers<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   Future<List<CutSticker>?> _newPostage() async {
     int room() => _pro
         ? PostagePage.most
-        : CanvasLimits.freePostage - _maker.shelf.stickers.where((one) => one.isPostage).length;
+        : CanvasLimits.freePostage -
+              _maker.shelf.stickers.where((one) => one.isPostage && !isTaken(one.id)).length;
     Future<void> full() => _needsPro(
       tr('Up to {count} postage stamps are free', {'count': CanvasLimits.freePostage}),
       tr(
@@ -92,7 +93,8 @@ mixin _Makers<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   /// A photo of something stamped or drawn, as a stamp to use.
   Future<String?> _newStamp() async {
     final editor = _maker;
-    if (!_pro && editor.shelf.stamps.length >= CanvasLimits.freeStamps) {
+    if (!_pro &&
+        editor.shelf.stamps.where((id) => !isTaken(id)).length >= CanvasLimits.freeStamps) {
       await _needsPro(
         tr('You made your 2 stamps'),
         tr(
@@ -122,7 +124,9 @@ mixin _Makers<T extends ConsumerStatefulWidget> on ConsumerState<T> {
 
   Future<String?> _newWashi([OwnWashi? old]) async {
     final editor = _maker;
-    if (old == null && !_pro && editor.shelf.washi.length >= CanvasLimits.freeWashi) {
+    if (old == null &&
+        !_pro &&
+        editor.shelf.washi.where((one) => !isTaken(one.id)).length >= CanvasLimits.freeWashi) {
       await _needsPro(
         tr('You made your 2 washi'),
         tr('With PRO you can make as many as you like. Hold one of yours to change it.'),

@@ -505,6 +505,7 @@ class _TagSheetState extends State<_TagSheet> {
                 ),
             ],
           ),
+          if (isTaken(widget.id)) _MadeBy(widget.id.split(':').last),
           if (_all.isNotEmpty)
             Wrap(
               spacing: 8,

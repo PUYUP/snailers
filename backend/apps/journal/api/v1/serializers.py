@@ -5,7 +5,7 @@ from typing import Any
 from rest_framework import serializers
 
 from apps.journal.codec import KINDS, MAX_THINGS
-from apps.journal.models import KEY_LENGTH
+from apps.journal.models import KEY_LENGTH, Made
 from apps.journal.pictures import AT_ONCE, ENDINGS, MAX_BYTES
 from apps.journal.recordings import MAX_PIECE, MOST_PICTURES
 
@@ -199,3 +199,45 @@ class RecordingWriteSerializer(serializers.Serializer[Any]):
             return base64.b64decode(data, validate=True)
         except (binascii.Error, ValueError) as error:
             raise serializers.ValidationError("Not base64.") from error
+
+
+class MadeSerializer(serializers.Serializer[Any]):
+    id = serializers.UUIDField(source="made.id")
+    kind = serializers.ChoiceField(Made.Kind.choices, source="made.kind")
+    key = serializers.CharField(source="made.key", help_text="What its maker's app calls it.")
+    look = serializers.DictField(help_text="As the app of its maker keeps it.")
+    pictures = PictureFileSerializer(many=True, help_text="Those that don't come with the app.")
+    usable = serializers.BooleanField(source="made.usable", help_text="Others may take it.")
+    taken = serializers.BooleanField(source="made.taken", help_text="I did.")
+    times = serializers.SerializerMethodField(
+        help_text="How many took it: only for its maker, otherwise null."
+    )
+
+    def get_times(self, one: dict[str, Any]) -> int | None:
+        made = one["made"]
+        return made.times if made.owner_id == self.context["request"].user.pk else None
+
+
+class MadeThingsSerializer(serializers.Serializer[Any]):
+    things = MadeSerializer(many=True, help_text="The newest there first.")
+
+
+class ShowMadeSerializer(serializers.Serializer[Any]):
+    kind = serializers.ChoiceField(Made.Kind.choices)
+    key = serializers.CharField(max_length=KEY_LENGTH)
+    usable = serializers.BooleanField(help_text="Others may take it for their pages.")
+
+
+class TakeSerializer(serializers.Serializer[Any]):
+    key = serializers.RegexField(
+        NAME, max_length=KEY_LENGTH, help_text="What my app calls it; ends with _took."
+    )
+
+
+class TakenSerializer(serializers.Serializer[Any]):
+    key = serializers.CharField(help_text="What my app calls it.")
+    handle = serializers.CharField(help_text="Who made it.")
+
+
+class TakenThingsSerializer(serializers.Serializer[Any]):
+    things = TakenSerializer(many=True)

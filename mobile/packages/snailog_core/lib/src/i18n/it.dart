@@ -13,6 +13,7 @@ const italian = <String, String>{
   '1 new page this month': '1 pagina nuova questo mese',
   '1 person': '1 persona',
   '1 person takes part': 'Partecipa 1 persona',
+  '1 person took it.': '1 persona l’ha preso.',
   '1 post': '1 post',
   '1 thing done': '1 cosa fatta',
   '1 year': '1 anno',
@@ -227,6 +228,7 @@ const italian = <String, String>{
   'Choose a photo': 'Scegli una foto',
   'Choose another': 'Scegline un’altra',
   'Choose from library': 'Scegli dalla galleria',
+  'Choose what to show': 'Scegli cosa mostrare',
   'Choose which design of each material you used.':
       'Scegli quale disegno di ogni materiale hai usato.',
   'Christmas': 'Natale',
@@ -542,6 +544,7 @@ const italian = <String, String>{
   'It came slowly, but it came. Updating is quicker.':
       'È arrivata piano, ma è arrivata. Aggiornare è più veloce.',
   'It goes back into stock.': 'Torna tra le scorte.',
+  'It isn’t on your profile.': 'Non è sul tuo profilo.',
   'It keeps the shape of the thing.': 'Mantiene la forma dell’oggetto.',
   'It leaves the feed as well.': 'Esce anche dal feed.',
   'It leaves the feed. Its likes stay for when it’s back.':
@@ -630,9 +633,13 @@ const italian = <String, String>{
   'Long stripes': 'Righe lunghe',
   'Looking for the thing…': 'Cerco l’oggetto…',
   'Lying down': 'Orizzontale',
+  'Made by @{handle}': 'Fatto da @{handle}',
+  'Made by me': 'Fatto da me',
   'Make': 'Crea',
   'Make a stamp from a photo': 'Crea un timbro da una foto',
   'Make a sticker from a photo': 'Fai uno sticker da una foto',
+  'Make a sticker, a stamp or washi in your digital journal, and show it here.':
+      'Crea un adesivo, un timbro o del washi nel tuo diario digitale e mostralo qui.',
   'Make from a photo': 'Crea da una foto',
   'Make the book': 'Crea il quaderno',
   'Make the stamp': 'Crea il francobollo',
@@ -663,6 +670,7 @@ const italian = <String, String>{
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Qui non si vede inchiostro. Avvicinati o scorri verso più inchiostro.',
   'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.': 'Nessun washi finisce mai. Anche i tuoi modelli, washi, carte, timbri e francobolli. E un PDF del tuo journal da stampare.',
+  'Nobody took it yet.': 'Nessuno l’ha ancora preso.',
   'None': 'Nessuno',
   'None of these yet': 'Ancora niente di questo tipo',
   'Normal': 'Normale',
@@ -680,10 +688,16 @@ const italian = <String, String>{
       'Fatta in live, lenta come una lumaca. Qualcuno ha guardato e mandato sticker.',
   'One more colour': 'Un altro colore',
   'One page': 'Una pagina',
+  'Only for me': 'Solo per me',
+  'Only to look at': 'Solo da guardare',
+  'Only what you choose is seen here. You decide for each one whether others may use it.':
+      'Qui si vede solo ciò che scegli. Per ogni cosa decidi se gli altri possono usarla.',
   'Only you see it.': 'La vedi solo tu.',
   'Only {rest} cm left.': 'Restano solo {rest} cm.',
   'Open box': 'Cornice',
   'Other photo': 'Altra foto',
+  'Others may use it': 'Gli altri possono usarlo',
+  'Others see it on your profile.': 'Gli altri lo vedono sul tuo profilo.',
   'Outline': 'Contorno',
   'Page {number}': 'Pagina {number}',
   'Pages': 'Pagine',
@@ -783,6 +797,10 @@ const italian = <String, String>{
   'Sunday morning, rain': 'Domenica mattina, pioggia',
   'Tag': 'Etichetta',
   'Take a photo now, decorate with it later.': 'Scatta ora la foto, decora più tardi.',
+  'Take it': 'Prendilo',
+  'Take it again': 'Prendilo di nuovo',
+  'Take it along for your own pages. It’s free, and who made it stays with it.':
+      'Prendilo per le tue pagine. È gratis e resta scritto chi l’ha fatto.',
   'Take it out of this post': 'Toglila da questo post',
   'Take off': 'Stacca',
   'Take this colour out': 'Togli questo colore',
@@ -1294,6 +1312,8 @@ const italian = <String, String>{
   'There’s no running snailog PRO on this store account.':
       'Nessun snailog PRO attivo con questo account.',
   'They run out as you use them': 'Finiscono man mano che li usi',
+  'They take it along for their own pages, with your name.':
+      'Lo prendono per le loro pagine, con il tuo nome.',
   'They won’t know it was you. Block them too if you don’t want to see them.':
       'Non saprà che sei stato tu. Blocca anche la persona se non vuoi vederla.',
   'Thick': 'Spesso',
@@ -1310,6 +1330,7 @@ const italian = <String, String>{
   'This is the cover now': 'Ora è questa la copertina',
   'This item no longer exists.': 'Questo oggetto non esiste più.',
   'This month': 'Questo mese',
+  'This one is only to look at.': 'Questo è solo da guardare.',
   'This photo can’t be opened.': 'Impossibile aprire questa foto.',
   'This session': 'Questa sessione',
   'This verification has expired. Please sign in again.':
@@ -1542,6 +1563,7 @@ const italian = <String, String>{
   'You made your 2 stamps': 'Hai fatto i tuoi 2 timbri',
   'You made your 2 washi': 'Hai fatto i tuoi 2 washi',
   'You take part': 'Partecipi',
+  'You took this one before.': 'Lo hai già preso.',
   'You used all 2 m. What you stuck on stays in your journal.':
       'Hai usato tutti i 2 m. Quello che hai attaccato resta nel tuo journal.',
   'You won’t see each other’s creations or drawers. You can unblock them in Account, Blocked and reported.': 'Non vedrete più le creazioni e i cassetti a vicenda. Puoi sbloccare in Account, Bloccati e segnalati.',
@@ -1593,6 +1615,7 @@ const italian = <String, String>{
   '{count} pages, A5, ready to print': '{count} pagine, A5, pronte da stampare',
   '{count} people': '{count} persone',
   '{count} people take part': 'Partecipano {count} persone',
+  '{count} people took it.': '{count} persone l’hanno preso.',
   '{count} photos added': '{count} foto aggiunte',
   '{count} posts': '{count} post',
   '{count} things done': '{count} cose fatte',

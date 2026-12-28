@@ -100,6 +100,14 @@ class Report(_Reaction):
     item = models.ForeignKey(
         Item, on_delete=models.CASCADE, null=True, blank=True, related_name="reports"
     )
+    made = models.ForeignKey(
+        "journal.Made",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="reports",
+        help_text="Something of their own on their profile: a sticker, washi, ...",
+    )
     person = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,

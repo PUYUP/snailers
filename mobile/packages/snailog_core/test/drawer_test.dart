@@ -31,6 +31,7 @@ AuthorProfile _budi({int drawer = 1, String? webUrl}) => AuthorProfile.fromJson(
   'is_following': false,
   'pages': 0,
   'drawer': drawer,
+  'made': 0,
   'drawer_tags': <Object>[],
   'favorites': <Object>[],
   'web_url': webUrl,

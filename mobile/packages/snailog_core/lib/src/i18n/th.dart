@@ -13,6 +13,7 @@ const thai = <String, String>{
   '1 new page this month': 'หน้าใหม่ 1 หน้าเดือนนี้',
   '1 person': '1 คน',
   '1 person takes part': 'เข้าร่วม 1 คน',
+  '1 person took it.': 'มี 1 คนหยิบไป',
   '1 post': '1 โพสต์',
   '1 thing done': 'ทำแล้ว 1 ชิ้น',
   '1 year': '1 ปี',
@@ -224,6 +225,7 @@ const thai = <String, String>{
   'Choose a photo': 'เลือกรูป',
   'Choose another': 'เลือกรูปอื่น',
   'Choose from library': 'เลือกจากแกลเลอรี',
+  'Choose what to show': 'เลือกสิ่งที่จะแสดง',
   'Choose which design of each material you used.': 'เลือกลายของวัสดุแต่ละอย่างที่คุณใช้',
   'Christmas': 'คริสต์มาส',
   'Circle': 'วงกลม',
@@ -526,6 +528,7 @@ const thai = <String, String>{
   'Ink stamp': 'ตราประทับ',
   'It came slowly, but it came. Updating is quicker.': 'มาช้าหน่อย แต่มาถึงแล้ว อัปเดตเร็วกว่า',
   'It goes back into stock.': 'กลับเข้าสต็อก',
+  'It isn’t on your profile.': 'ไม่แสดงในโปรไฟล์ของคุณ',
   'It keeps the shape of the thing.': 'คงรูปทรงของสิ่งของไว้',
   'It leaves the feed as well.': 'จะหายไปจากฟีดด้วย',
   'It leaves the feed. Its likes stay for when it’s back.':
@@ -613,9 +616,13 @@ const thai = <String, String>{
   'Long stripes': 'ลายทางยาว',
   'Looking for the thing…': 'กำลังหาสิ่งของ…',
   'Lying down': 'แนวนอน',
+  'Made by @{handle}': 'ทำโดย @{handle}',
+  'Made by me': 'ฉันทำเอง',
   'Make': 'ทำ',
   'Make a stamp from a photo': 'สร้างตราประทับจากรูป',
   'Make a sticker from a photo': 'ทำสติกเกอร์จากรูป',
+  'Make a sticker, a stamp or washi in your digital journal, and show it here.':
+      'ทำสติกเกอร์ ตราประทับ หรือวาชิในสมุดบันทึกดิจิทัล แล้วนำมาแสดงที่นี่',
   'Make from a photo': 'สร้างจากรูป',
   'Make the book': 'สร้างเล่ม',
   'Make the stamp': 'ทำแสตมป์',
@@ -646,6 +653,7 @@ const thai = <String, String>{
   'No ink to be seen here. Move closer, or slide to more ink.':
       'ไม่เห็นหมึกตรงนี้ ลองซูมเข้า หรือเลื่อนเพิ่มหมึก',
   'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.': 'วาชิไม่มีวันหมด รวมถึงเลย์เอาต์ วาชิ กระดาษ ตราประทับ และแสตมป์ของคุณเอง และ PDF ของเจอร์นัลไว้พิมพ์',
+  'Nobody took it yet.': 'ยังไม่มีใครหยิบไป',
   'None': 'ไม่มี',
   'None of these yet': 'ยังไม่มีรายการแบบนี้',
   'Normal': 'ปกติ',
@@ -663,10 +671,16 @@ const thai = <String, String>{
       'ทำแบบไลฟ์ ช้าๆ เหมือนหอยทาก มีคนดูและส่งสติกเกอร์มาให้',
   'One more colour': 'เพิ่มอีกสี',
   'One page': 'หนึ่งหน้า',
+  'Only for me': 'เฉพาะฉัน',
+  'Only to look at': 'ดูได้อย่างเดียว',
+  'Only what you choose is seen here. You decide for each one whether others may use it.':
+      'ที่นี่จะเห็นเฉพาะสิ่งที่คุณเลือก และคุณกำหนดได้ทีละชิ้นว่าคนอื่นใช้ได้หรือไม่',
   'Only you see it.': 'มีแค่คุณที่เห็น',
   'Only {rest} cm left.': 'เหลืออีกแค่ {rest} ซม.',
   'Open box': 'กรอบเปล่า',
   'Other photo': 'รูปอื่น',
+  'Others may use it': 'คนอื่นใช้ได้',
+  'Others see it on your profile.': 'คนอื่นเห็นได้ในโปรไฟล์ของคุณ',
   'Outline': 'เส้นขอบ',
   'Page {number}': 'หน้า {number}',
   'Pages': 'หน้า',
@@ -765,6 +779,10 @@ const thai = <String, String>{
   'Sunday morning, rain': 'เช้าวันอาทิตย์ ฝนตก',
   'Tag': 'ป้าย',
   'Take a photo now, decorate with it later.': 'ถ่ายรูปไว้ก่อน ค่อยเอามาตกแต่งทีหลัง',
+  'Take it': 'หยิบไปใช้',
+  'Take it again': 'หยิบอีกครั้ง',
+  'Take it along for your own pages. It’s free, and who made it stays with it.':
+      'หยิบไปใช้ในหน้าของคุณได้ฟรี และชื่อคนทำจะยังติดอยู่ด้วย',
   'Take it out of this post': 'เอาออกจากโพสต์นี้',
   'Take off': 'ลอกออก',
   'Take this colour out': 'เอาสีนี้ออก',
@@ -1268,6 +1286,8 @@ const thai = <String, String>{
   'There’s no running snailog PRO on this store account.':
       'ไม่มี snailog PRO ที่ใช้งานอยู่ในบัญชีนี้',
   'They run out as you use them': 'ใช้แล้วหมดไป',
+  'They take it along for their own pages, with your name.':
+      'คนอื่นหยิบไปใช้ในหน้าของตัวเองได้ โดยมีชื่อคุณติดไปด้วย',
   'They won’t know it was you. Block them too if you don’t want to see them.':
       'เขาจะไม่รู้ว่าเป็นคุณ บล็อกเขาด้วยถ้าไม่อยากเห็น',
   'Thick': 'หนา',
@@ -1284,6 +1304,7 @@ const thai = <String, String>{
   'This is the cover now': 'ตอนนี้รูปนี้คือปก',
   'This item no longer exists.': 'ไม่มีของชิ้นนี้แล้ว',
   'This month': 'เดือนนี้',
+  'This one is only to look at.': 'ชิ้นนี้ดูได้อย่างเดียว',
   'This photo can’t be opened.': 'เปิดรูปนี้ไม่ได้',
   'This session': 'เซสชันนี้',
   'This verification has expired. Please sign in again.':
@@ -1518,6 +1539,7 @@ const thai = <String, String>{
   'You made your 2 stamps': 'คุณทำตราประทับครบ 2 แบบแล้ว',
   'You made your 2 washi': 'คุณทำวาชิครบ 2 แบบแล้ว',
   'You take part': 'คุณเข้าร่วมแล้ว',
+  'You took this one before.': 'คุณเคยหยิบชิ้นนี้ไปแล้ว',
   'You used all 2 m. What you stuck on stays in your journal.':
       'คุณใช้ครบ 2 ม. แล้ว ที่ติดไว้ยังอยู่ในเจอร์นัลของคุณ',
   'You won’t see each other’s creations or drawers. You can unblock them in Account, Blocked and reported.':
@@ -1570,6 +1592,7 @@ const thai = <String, String>{
   '{count} pages, A5, ready to print': '{count} หน้า ขนาด A5 พร้อมพิมพ์',
   '{count} people': '{count} คน',
   '{count} people take part': 'เข้าร่วม {count} คน',
+  '{count} people took it.': 'มี {count} คนหยิบไป',
   '{count} photos added': 'เพิ่มรูปแล้ว {count} รูป',
   '{count} posts': '{count} โพสต์',
   '{count} things done': 'ทำแล้ว {count} ชิ้น',

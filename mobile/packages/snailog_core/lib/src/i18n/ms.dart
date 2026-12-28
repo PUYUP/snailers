@@ -13,6 +13,7 @@ const malay = <String, String>{
   '1 new page this month': '1 halaman baharu bulan ini',
   '1 person': '1 orang',
   '1 person takes part': '1 orang menyertai',
+  '1 person took it.': '1 orang telah mengambilnya.',
   '1 post': '1 siaran',
   '1 thing done': '1 benda dibuat',
   '1 year': '1 tahun',
@@ -227,6 +228,7 @@ const malay = <String, String>{
   'Choose a photo': 'Pilih foto',
   'Choose another': 'Pilih yang lain',
   'Choose from library': 'Pilih daripada galeri',
+  'Choose what to show': 'Pilih apa yang dipamerkan',
   'Choose which design of each material you used.': 'Pilih corak setiap bahan yang anda guna.',
   'Christmas': 'Krismas',
   'Circle': 'Bulatan',
@@ -539,6 +541,7 @@ const malay = <String, String>{
   'It came slowly, but it came. Updating is quicker.':
       'Lambat sampai, tapi sampai juga. Mengemas kini lebih cepat.',
   'It goes back into stock.': 'Ia kembali ke stok.',
+  'It isn’t on your profile.': 'Tidak dipaparkan pada profil anda.',
   'It keeps the shape of the thing.': 'Bentuknya mengikut objek itu.',
   'It leaves the feed as well.': 'Di feed juga turut hilang.',
   'It leaves the feed. Its likes stay for when it’s back.':
@@ -627,9 +630,13 @@ const malay = <String, String>{
   'Long stripes': 'Jalur memanjang',
   'Looking for the thing…': 'Mencari bendanya…',
   'Lying down': 'Melintang',
+  'Made by @{handle}': 'Dibuat oleh @{handle}',
+  'Made by me': 'Buatan saya',
   'Make': 'Buat',
   'Make a stamp from a photo': 'Buat cap daripada foto',
   'Make a sticker from a photo': 'Buat pelekat daripada foto',
+  'Make a sticker, a stamp or washi in your digital journal, and show it here.':
+      'Buat pelekat, cap atau washi dalam jurnal digital anda, kemudian pamerkan di sini.',
   'Make from a photo': 'Buat daripada foto',
   'Make the book': 'Buat buku',
   'Make the stamp': 'Buat setem',
@@ -660,6 +667,7 @@ const malay = <String, String>{
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Tiada dakwat kelihatan di sini. Dekatkan, atau leret ke lebih dakwat.',
   'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.': 'Washi tidak akan habis. Rangka, washi, kertas, cap dan setem buatan anda juga. Dan PDF jurnal anda untuk dicetak.',
+  'Nobody took it yet.': 'Belum ada sesiapa mengambilnya.',
   'None': 'Tiada',
   'None of these yet': 'Belum ada yang seperti ini',
   'Normal': 'Biasa',
@@ -679,10 +687,15 @@ const malay = <String, String>{
       'Dibuat secara live, perlahan seperti siput. Ada yang menonton dan menghantar pelekat.',
   'One more colour': 'Tambah warna',
   'One page': 'Satu halaman',
+  'Only for me': 'Hanya untuk saya',
+  'Only to look at': 'Hanya untuk dilihat',
+  'Only what you choose is seen here. You decide for each one whether others may use it.': 'Hanya yang anda pilih kelihatan di sini. Bagi setiap satu, anda tentukan sama ada orang lain boleh menggunakannya.',
   'Only you see it.': 'Hanya anda yang melihatnya.',
   'Only {rest} cm left.': 'Tinggal {rest} cm sahaja.',
   'Open box': 'Bingkai',
   'Other photo': 'Foto lain',
+  'Others may use it': 'Orang lain boleh menggunakannya',
+  'Others see it on your profile.': 'Orang lain melihatnya pada profil anda.',
   'Outline': 'Garis luar',
   'Page {number}': 'Halaman {number}',
   'Pages': 'Halaman',
@@ -781,6 +794,10 @@ const malay = <String, String>{
   'Sunday morning, rain': 'Pagi Ahad, hujan',
   'Tag': 'Tag',
   'Take a photo now, decorate with it later.': 'Ambil foto sekarang, hias kemudian.',
+  'Take it': 'Ambil',
+  'Take it again': 'Ambil lagi',
+  'Take it along for your own pages. It’s free, and who made it stays with it.':
+      'Ambil untuk halaman anda sendiri. Percuma, dan nama pembuatnya kekal tercatat.',
   'Take it out of this post': 'Keluarkan daripada siaran ini',
   'Take off': 'Tanggalkan',
   'Take this colour out': 'Buang warna ini',
@@ -1294,6 +1311,8 @@ const malay = <String, String>{
   'There’s no running snailog PRO on this store account.':
       'Tiada snailog PRO aktif pada akaun ini.',
   'They run out as you use them': 'Habis apabila anda menggunakannya',
+  'They take it along for their own pages, with your name.':
+      'Mereka boleh mengambilnya untuk halaman mereka, dengan nama anda.',
   'They won’t know it was you. Block them too if you don’t want to see them.':
       'Dia tidak akan tahu itu anda. Sekat juga jika anda tidak mahu melihatnya.',
   'Thick': 'Tebal',
@@ -1310,6 +1329,7 @@ const malay = <String, String>{
   'This is the cover now': 'Ini kulitnya sekarang',
   'This item no longer exists.': 'Barang ini sudah tidak wujud.',
   'This month': 'Bulan ini',
+  'This one is only to look at.': 'Yang ini hanya untuk dilihat.',
   'This photo can’t be opened.': 'Foto ini tidak dapat dibuka.',
   'This session': 'Sesi ini',
   'This verification has expired. Please sign in again.':
@@ -1538,6 +1558,7 @@ const malay = <String, String>{
   'You made your 2 stamps': '2 cap anda sudah siap',
   'You made your 2 washi': '2 washi anda sudah siap',
   'You take part': 'Anda sertai',
+  'You took this one before.': 'Anda pernah mengambil yang ini.',
   'You used all 2 m. What you stuck on stays in your journal.':
       'Anda sudah guna semua 2 m. Yang ditampal kekal dalam jurnal anda.',
   'You won’t see each other’s creations or drawers. You can unblock them in Account, Blocked and reported.': 'Anda berdua tidak akan melihat karya dan laci masing-masing lagi. Anda boleh menyahsekat di Akaun, Disekat dan dilaporkan.',
@@ -1589,6 +1610,7 @@ const malay = <String, String>{
   '{count} pages, A5, ready to print': '{count} halaman, A5, sedia dicetak',
   '{count} people': '{count} orang',
   '{count} people take part': '{count} orang menyertai',
+  '{count} people took it.': '{count} orang telah mengambilnya.',
   '{count} photos added': '{count} foto ditambah',
   '{count} posts': '{count} siaran',
   '{count} things done': '{count} benda dibuat',

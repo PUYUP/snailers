@@ -14,6 +14,7 @@ const indonesian = <String, String>{
   '1 new page this month': '1 halaman baru bulan ini',
   '1 person': '1 orang',
   '1 person takes part': '1 orang ikut',
+  '1 person took it.': '1 orang sudah mengambilnya.',
   '1 post': '1 kiriman',
   '1 thing done': '1 kegiatan',
   '1 year': '1 tahun',
@@ -228,6 +229,7 @@ const indonesian = <String, String>{
   'Choose a photo': 'Pilih foto',
   'Choose another': 'Pilih yang lain',
   'Choose from library': 'Pilih dari galeri',
+  'Choose what to show': 'Pilih yang dipamerkan',
   'Choose which design of each material you used.':
       'Pilih desain mana yang kamu pakai dari tiap bahan.',
   'Christmas': 'Natal',
@@ -540,6 +542,7 @@ const indonesian = <String, String>{
   'It came slowly, but it came. Updating is quicker.':
       'Datangnya pelan, tapi sampai. Memperbaruinya lebih cepat.',
   'It goes back into stock.': 'Kembali ke stok.',
+  'It isn’t on your profile.': 'Tidak tampil di profilmu.',
   'It keeps the shape of the thing.': 'Bentuknya mengikuti bendanya.',
   'It leaves the feed as well.': 'Di feed juga ikut hilang.',
   'It leaves the feed. Its likes stay for when it’s back.':
@@ -629,9 +632,13 @@ const indonesian = <String, String>{
   'Long stripes': 'Garis memanjang',
   'Looking for the thing…': 'Mencari bendanya…',
   'Lying down': 'Mendatar',
+  'Made by @{handle}': 'Dibuat oleh @{handle}',
+  'Made by me': 'Buatanku',
   'Make': 'Buat',
   'Make a stamp from a photo': 'Buat stempel dari foto',
   'Make a sticker from a photo': 'Buat stiker dari foto',
+  'Make a sticker, a stamp or washi in your digital journal, and show it here.':
+      'Buat stiker, stempel, atau washi di jurnal digitalmu, lalu pamerkan di sini.',
   'Make from a photo': 'Buat dari foto',
   'Make the book': 'Buat buku',
   'Make the stamp': 'Buat perangkonya',
@@ -662,6 +669,7 @@ const indonesian = <String, String>{
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Tidak ada tinta yang terlihat. Dekatkan, atau geser ke tinta lebih banyak.',
   'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.': 'Washi tidak pernah habis. Kerangka, washi, kertas, stempel, dan perangko buatanmu juga. Dan PDF jurnalmu untuk dicetak.',
+  'Nobody took it yet.': 'Belum ada yang mengambilnya.',
   'None': 'Tanpa',
   'None of these yet': 'Belum ada yang seperti ini',
   'Normal': 'Biasa',
@@ -680,10 +688,15 @@ const indonesian = <String, String>{
       'Dibuat sambil live, sepelan siput. Ada yang menonton dan mengirim stiker.',
   'One more colour': 'Tambah warna',
   'One page': '1 halaman',
+  'Only for me': 'Hanya untukku',
+  'Only to look at': 'Hanya untuk dilihat',
+  'Only what you choose is seen here. You decide for each one whether others may use it.': 'Hanya yang kamu pilih yang terlihat di sini. Untuk tiap buatan, kamu yang menentukan apakah orang lain boleh memakainya.',
   'Only you see it.': 'Hanya kamu yang melihatnya.',
   'Only {rest} cm left.': 'Sisa {rest} cm lagi.',
   'Open box': 'Kotak garis',
   'Other photo': 'Ganti foto',
+  'Others may use it': 'Boleh dipakai orang lain',
+  'Others see it on your profile.': 'Orang lain melihatnya di profilmu.',
   'Outline': 'Garis tepi',
   'Page {number}': 'Halaman {number}',
   'Pages': 'Halaman',
@@ -781,6 +794,10 @@ const indonesian = <String, String>{
   'Sunday morning, rain': 'Minggu pagi, hujan',
   'Tag': 'Label',
   'Take a photo now, decorate with it later.': 'Foto sekarang, dipakai menghias nanti.',
+  'Take it': 'Ambil',
+  'Take it again': 'Ambil lagi',
+  'Take it along for your own pages. It’s free, and who made it stays with it.':
+      'Ambil untuk halamanmu sendiri. Gratis, dan nama pembuatnya tetap tercatat.',
   'Take it out of this post': 'Keluarkan dari kiriman ini',
   'Take off': 'Lepas',
   'Take this colour out': 'Hapus warna ini',
@@ -1288,6 +1305,8 @@ const indonesian = <String, String>{
   'There’s no running snailog PRO on this store account.':
       'Tidak ada snailog PRO yang aktif di akun toko ini.',
   'They run out as you use them': 'Habis kalau dipakai',
+  'They take it along for their own pages, with your name.':
+      'Mereka bisa mengambilnya untuk halaman mereka, dengan namamu tercatat.',
   'They won’t know it was you. Block them too if you don’t want to see them.':
       'Orangnya tidak akan tahu itu kamu. Blokir juga kalau kamu tidak mau melihatnya.',
   'Thick': 'Tebal',
@@ -1304,6 +1323,7 @@ const indonesian = <String, String>{
   'This is the cover now': 'Ini sampulnya sekarang',
   'This item no longer exists.': 'Barang ini sudah tidak ada.',
   'This month': 'Bulan ini',
+  'This one is only to look at.': 'Yang ini hanya untuk dilihat.',
   'This photo can’t be opened.': 'Foto ini tidak bisa dibuka.',
   'This session': 'Sesi ini',
   'This verification has expired. Please sign in again.':
@@ -1535,6 +1555,7 @@ const indonesian = <String, String>{
   'You made your 2 stamps': '2 stempel buatanmu sudah jadi',
   'You made your 2 washi': '2 washi buatanmu sudah jadi',
   'You take part': 'Kamu ikut',
+  'You took this one before.': 'Kamu sudah pernah mengambil ini.',
   'You used all 2 m. What you stuck on stays in your journal.':
       '2 m sudah kamu pakai. Yang tertempel tetap di jurnalmu.',
   'You won’t see each other’s creations or drawers. You can unblock them in Account, Blocked and reported.': 'Kalian tidak bisa saling melihat karya dan laci. Buka blokirnya di Akun, Diblokir dan dilaporkan.',
@@ -1586,6 +1607,7 @@ const indonesian = <String, String>{
   '{count} pages, A5, ready to print': '{count} halaman, A5, siap cetak',
   '{count} people': '{count} orang',
   '{count} people take part': '{count} orang ikut',
+  '{count} people took it.': '{count} orang sudah mengambilnya.',
   '{count} photos added': '{count} foto ditambahkan',
   '{count} posts': '{count} kiriman',
   '{count} things done': '{count} kegiatan',

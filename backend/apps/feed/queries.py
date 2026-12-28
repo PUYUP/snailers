@@ -137,6 +137,15 @@ def tags_in_feed(
     ][:most]
 
 
+def add_followers(tags: list[dict[str, Any]]) -> None:
+    """How many follow each: people see it change when they do."""
+    names = [tag["name"] for tag in tags]
+    counted = TagFollow.objects.filter(name__in=names).values("name").annotate(n=Count("pk"))
+    followers = dict(counted.values_list("name", "n"))
+    for tag in tags:
+        tag["followers"] = followers.get(tag["name"], 0)
+
+
 def one_tag(viewer: User, name: str) -> dict[str, Any]:
     """The same of one, also when nobody uses it."""
     counted = (

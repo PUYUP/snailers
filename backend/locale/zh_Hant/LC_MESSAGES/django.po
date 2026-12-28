@@ -400,3 +400,21 @@ msgstr "你的作品"
 
 msgid "You can't follow more hashtags than this."
 msgstr "無法再追蹤更多主題標籤了。"
+
+msgid "This isn't saved yet. Try again in a moment."
+msgstr "這個還沒儲存好，請稍後再試。"
+
+msgid "Someone else made this."
+msgstr "這是別人做的。"
+
+msgid "There's a sticker of someone else on it: it can only be shown."
+msgstr "上面有別人的貼紙，所以只能展示。"
+
+msgid "A moderator took this down."
+msgstr "管理員已將它下架。"
+
+msgid "You can't show more than this."
+msgstr "無法再展示更多了。"
+
+msgid "This can only be looked at."
+msgstr "這個只能觀看。"

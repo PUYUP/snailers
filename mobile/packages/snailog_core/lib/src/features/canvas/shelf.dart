@@ -322,6 +322,17 @@ abstract final class CanvasLimits {
 String freshId() =>
     '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}${math.Random().nextInt(1 << 20).toRadixString(36)}';
 
+/// What was made by someone else ends with this: it doesn't count for what's free, and it
+/// isn't one's own to show.
+const _took = '_took';
+bool isTaken(String id) => id.endsWith(_took);
+
+/// What to call something here that's called [id] by who made it.
+String takenId(String id) {
+  final kind = ['post_', 'stamp_', 'own_'].where(id.startsWith).firstOrNull ?? '';
+  return '$kind${freshId()}$_took';
+}
+
 /// Who can see a page, and what's said about it in the feed.
 class Post {
   const Post({
@@ -955,6 +966,33 @@ class Shelf {
     stamps.insert(0, id);
     await save();
     return id;
+  }
+
+  /// Something someone else made, called [id] from now on (see [takenId]): [data] as they keep
+  /// it, and its [pictures] by the names they have there.
+  Future<void> addTaken(
+    String kind,
+    String id,
+    Map<String, Object?> data,
+    Map<String, List<int>> pictures,
+  ) async {
+    final names = {for (final name in pictures.keys) name: kind == 'washi' ? takenId(name) : id};
+    for (final MapEntry(:key, :value) in pictures.entries) {
+      await stickerFile(names[key]!).writeAsBytes(value, flush: true);
+    }
+    take(kind, id, {
+      ...data,
+      if (kind == 'washi') ...{
+        'pictures': [for (final name in data['pictures']! as List<Object?>) names[name] ?? name],
+        if (data['spots'] case final List<Object?> spots)
+          'spots': [
+            for (final spot in spots.cast<Map<String, Object?>>())
+              {...spot, 'picture': names[spot['picture']] ?? spot['picture']},
+          ],
+      },
+    });
+    await save();
+    arrived.value++;
   }
 
   /// Its picture stays, for the pages it's on.

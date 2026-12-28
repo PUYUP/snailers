@@ -5,7 +5,9 @@ import 'package:snailog_api/api_v1.dart';
 import '../../../ui/controls.dart';
 import '../../../ui/responsive.dart';
 import '../../collection/presentation/collection_widgets.dart';
+import '../../canvas/canvas_page.dart' show MadeView;
 import '../../drawer/drawer_view.dart';
+import '../../home/home_order.dart' show hasDigitalProvider;
 import '../../safety/report_sheet.dart';
 import '../application/feed_providers.dart';
 import 'feed_card.dart';
@@ -13,7 +15,7 @@ import 'feed_tab.dart';
 import 'share_page_sheet.dart';
 import '../../../i18n/tr.dart';
 
-enum _Tab { creations, pages, drawer }
+enum _Tab { creations, pages, made, drawer }
 
 /// A maker's public profile: their creations, the pages of their digital journals, and the drawer with the materials and tools
 /// they show.
@@ -68,16 +70,20 @@ class _AuthorPageState extends ConsumerState<AuthorPage> {
           final tabs = [
             _Tab.creations,
             if (author.pages > 0) _Tab.pages,
+            if (ref.watch(hasDigitalProvider) && (mine || author.made > 0)) _Tab.made,
             if (mine || author.drawer > 0) _Tab.drawer,
           ];
           int count(_Tab tab) => switch (tab) {
             _Tab.creations => author.creations,
             _Tab.pages => author.pages,
+            _Tab.made => author.made,
             _Tab.drawer => author.drawer,
           };
           final tab = tabs.contains(_tab)
               ? _tab!
               : tabs.firstWhere((one) => count(one) > 0, orElse: () => tabs.first);
+          // It stays here when the last thing on it is taken off.
+          _tab ??= tab;
           final header = [
             ReadableWidth(
               max: readableRow,
@@ -94,6 +100,7 @@ class _AuthorPageState extends ConsumerState<AuthorPage> {
                         switch (one) {
                           _Tab.creations => tr('Paper journal'),
                           _Tab.pages => tr('Digital journal'),
+                          _Tab.made => mine ? tr('Made by me') : tr('Handmade'),
                           _Tab.drawer => tr('Drawer'),
                         },
                     ],
@@ -106,6 +113,7 @@ class _AuthorPageState extends ConsumerState<AuthorPage> {
             else
               const Divider(indent: 20, endIndent: 20),
           ];
+          if (tab == _Tab.made) return MadeView(handle: handle, header: header, mine: mine);
           return tab == _Tab.drawer
               ? DrawerView(author: author, header: header, mine: mine)
               : FeedList(

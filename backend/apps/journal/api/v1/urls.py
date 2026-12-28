@@ -21,6 +21,11 @@ urlpatterns = [
         views.RecordingPieceView.as_view(),
         name="recording-piece",
     ),
+    path("journal/made/", views.MadeView.as_view(), name="made"),
+    path("journal/made/taken/", views.TakenView.as_view(), name="taken"),
+    path("journal/made/<uuid:pk>/", views.MadeThingView.as_view(), name="made-thing"),
+    path("journal/made/<uuid:pk>/take/", views.TakeMadeView.as_view(), name="take-made"),
+    path("journal/made/<uuid:pk>/report/", views.ReportMadeView.as_view(), name="report-made"),
     path("journal/pictures/", views.PicturesView.as_view(), name="pictures"),
     path("journal/pictures/kept/", views.PicturesKeptView.as_view(), name="pictures-kept"),
 ]

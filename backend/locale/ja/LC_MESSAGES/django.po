@@ -400,3 +400,21 @@ msgstr "あなたの作品"
 
 msgid "You can't follow more hashtags than this."
 msgstr "これ以上ハッシュタグをフォローできません。"
+
+msgid "This isn't saved yet. Try again in a moment."
+msgstr "まだ保存されていません。少ししてからもう一度お試しください。"
+
+msgid "Someone else made this."
+msgstr "これはほかの人が作ったものです。"
+
+msgid "There's a sticker of someone else on it: it can only be shown."
+msgstr "ほかの人のステッカーが入っているため、見せることだけできます。"
+
+msgid "A moderator took this down."
+msgstr "モデレーターがこれを取り下げました。"
+
+msgid "You can't show more than this."
+msgstr "これ以上は見せられません。"
+
+msgid "This can only be looked at."
+msgstr "これは見るだけのものです。"

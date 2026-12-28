@@ -266,6 +266,22 @@ biasa untuk hasil buatan, misalnya "49 karya". Panduan di situs masih menyebut "
 begitulah namanya di versi yang sudah terbit; ganti `site/templates/panduan.html` bersama rilis
 berikutnya.
 
+## Buatanku di profil
+
+- Tab "Buatanku" (di profil orang lain "Buatan sendiri", hanya kalau ada isinya): washi, perangko,
+  stiker, dan stempel buatan sendiri. Semuanya privat sampai dipilih satu per satu: hanya dilihat, atau
+  boleh dipakai orang lain.
+- Server tidak menyimpan salinan: `Made` hanya menunjuk ke barang pemiliknya (`apps/journal/made.py`).
+  Washi yang diubah ikut berubah di profil; yang dihapus hilang dari profil.
+- Yang diambil (`Taking`) menjadi milik si pengambil, dengan nama berakhiran `_took`: tidak memakan
+  jatah gratis, tidak bisa dipamerkan sebagai buatan sendiri, dan tetap ada walau pembuatnya berhenti
+  memamerkan. Washi sendiri yang memakai stiker ambilan hanya bisa dipamerkan untuk dilihat.
+- "Dibuat oleh @nama" ada di lembar hashtag barang ambilan. Hanya pembuatnya yang melihat berapa orang
+  yang mengambil.
+- Bisa dilaporkan; moderator menurunkan barang itu saja, atau menangguhkan orangnya.
+- Untuk teks privasi: stiker yang dipamerkan bisa dilihat semua orang yang punya akun, dan yang boleh
+  dipakai tersalin ke jurnal orang lain.
+
 ## Hashtag di feed
 
 - Setiap hashtag bisa diketuk (`TagWords`) dan punya halaman (`/feed/tags/<nama>`). Halaman pencarian

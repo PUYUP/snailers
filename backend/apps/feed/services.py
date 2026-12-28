@@ -15,6 +15,8 @@ from rest_framework.exceptions import ValidationError
 from apps.collection import services as collection
 from apps.collection.models import Item
 from apps.feed.models import Block, Collect, Follow, Hide, Like, Report, Sticker, TagFollow
+from apps.journal import made as made_things
+from apps.journal.models import Made
 from apps.notifications import services as notifications
 from apps.notifications.models import Notification
 from apps.users.models import User
@@ -105,20 +107,27 @@ def unblock(user: User, target: User) -> None:
 
 @transaction.atomic
 def report(
-    user: User, target: Item | User, *, reason: str, note: str = "", site: str = ""
+    user: User, target: Item | Made | User, *, reason: str, note: str = "", site: str = ""
 ) -> Report:
     """Flag something shared (which also hides it for them) or a person. Reporting the same
     again before anyone looked changes the first report. `site`: this server's address, for
     the link in the moderators' email."""
-    item, person = (target, target.owner) if isinstance(target, Item) else (None, target)
+    item = target if isinstance(target, Item) else None
+    made = target if isinstance(target, Made) else None
+    person = target if isinstance(target, User) else target.owner
     if person.pk == user.pk:
         raise ValidationError(_("You can't report what's yours."))
-    still_open = Report.objects.filter(item=item, person=person, resolved_at__isnull=True)
+    still_open = Report.objects.filter(
+        item=item, made=made, person=person, resolved_at__isnull=True
+    )
     known = still_open.exists()
     subject = item.name if item else person.name or "A collector"
-    made, _created = still_open.update_or_create(
+    if made:
+        subject = f"{made.get_kind_display()} of {subject}"
+    sent, _created = still_open.update_or_create(
         user=user,
         item=item,
+        made=made,
         person=person,
         defaults={"reason": reason, "note": note, "subject": subject[:200]},
     )
@@ -126,8 +135,8 @@ def report(
         Hide.objects.get_or_create(user=user, item=item)
     # Once for each thing, not for everyone who reports it. A child's safety always.
     if not known or reason == Report.Reason.CHILD_SAFETY:
-        transaction.on_commit(lambda: _tell_moderators(made, site), robust=True)
-    return made
+        transaction.on_commit(lambda: _tell_moderators(sent, site), robust=True)
+    return sent
 
 
 def _tell_moderators(report: Report, site: str) -> None:
@@ -135,7 +144,8 @@ def _tell_moderators(report: Report, site: str) -> None:
     if not settings.SUPPORT_EMAIL:
         return
     urgent = "URGENT: " if report.reason == Report.Reason.CHILD_SAFETY else ""
-    what = report.item.get_kind_display().lower() if report.item else "person"
+    about = report.item or report.made
+    what = about.get_kind_display().lower() if about else "person"
     why = report.get_reason_display().lower()
     link = site + reverse("admin:feed_report_change", args=[report.pk])
     EmailMessage(
@@ -152,7 +162,9 @@ def act_on(reports: Iterable[Report], moderator: User, *, suspending: bool = Fal
     for one in reports:
         if one.item:
             collection.take_down(one.item, moderator, reason=one.reason)
-        if suspending or one.item is None:
+        if one.made:
+            made_things.take_down(one.made)
+        if suspending or (one.item is None and one.made is None):
             suspend(one.person)
         _resolve(one, Report.Outcome.REMOVED)
 
@@ -167,7 +179,7 @@ def dismiss(reports: Iterable[Report]) -> None:
 def _resolve(one: Report, outcome: Report.Outcome) -> None:
     """This one and every other open report of the same."""
     Report.objects.filter(
-        Q(pk=one.pk) | Q(item=one.item, person=one.person, resolved_at__isnull=True)
+        Q(pk=one.pk) | Q(item=one.item, made=one.made, person=one.person, resolved_at__isnull=True)
     ).update(resolved_at=timezone.now(), outcome=outcome)
 
 

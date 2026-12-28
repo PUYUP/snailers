@@ -413,7 +413,7 @@ def test_following_hashtags_and_people_makes_a_feed(ana, budi):
     assert feed_names(budi, "?following=true") == []
 
     seen = call(budi, "post", f"{FEED}/tags/%23Hujan/follow/")
-    assert seen == {"name": "hujan", "people": 1, "posts": 1, "following": True}
+    assert seen == {"name": "hujan", "people": 1, "posts": 1, "followers": 1, "following": True}
     call(budi, "post", f"{FEED}/tags/hujan/follow/")
     call(budi, "post", f"{FEED}/tags/手帳/follow/")
     assert feed_names(budi, "?following=true") == ["Rain"]

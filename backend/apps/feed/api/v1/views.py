@@ -34,6 +34,8 @@ from apps.feed.api.v1.serializers import (
 )
 from apps.feed.filters import SHOW_PARAMETER, items_that_show
 from apps.feed.models import Block, Collect, Follow, Hide, Like, Report, Sticker, TagFollow
+from apps.journal import made
+from apps.journal.models import Made
 from apps.modules.filters import MODULE_PARAMETER, by_module, module_of
 from apps.users.models import User
 
@@ -42,7 +44,7 @@ def _me(request: Request) -> User:
     return cast(User, request.user)
 
 
-def send_report(request: Request, target: Item | User) -> Response:
+def send_report(request: Request, target: Item | Made | User) -> Response:
     serializer = ReportSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
     services.report(
@@ -290,6 +292,11 @@ class AuthorViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet[User]):
                     ),
                     distinct=True,
                 ),
+                made=Count(
+                    "made_things",
+                    filter=Q(made_things__in=made.open_to(me).values("pk")),
+                    distinct=True,
+                ),
                 follower_count=Count("followers", distinct=True),
                 following_count=Count("following", distinct=True),
                 is_following=Exists(Follow.objects.filter(follower=me, followed=OuterRef("pk"))),
@@ -379,9 +386,13 @@ class TagViewSet(viewsets.GenericViewSet[Item]):
     def _answer(
         self, tags: dict[str, Any] | Iterable[dict[str, Any]], *, many: bool = False
     ) -> Response:
+        found = [tags] if isinstance(tags, dict) else list(tags)
+        queries.add_followers(found)
         followed = TagFollow.objects.filter(user=_me(self.request)).values_list("name", flat=True)
         context = {"request": self.request, "followed": set(followed)}
-        return Response(FeedTagSerializer(tags, many=many, context=context).data)
+        return Response(
+            FeedTagSerializer(found if many else found[0], many=many, context=context).data
+        )
 
     @extend_schema(
         summary="The busy hashtags of these days, those that begin with something, or mine",

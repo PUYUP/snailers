@@ -1698,6 +1698,124 @@ paths:
               schema:
                 $ref: '#/components/schemas/KeptAll'
           description: ''
+  /api/v1/journal/made/:
+    get:
+      operationId: journal_made_retrieve
+      summary: What someone made themselves and shows on their profile
+      parameters:
+      - in: query
+        name: handle
+        schema:
+          type: string
+        description: Whose; mine without it.
+      tags:
+      - journal
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MadeThings'
+          description: ''
+    put:
+      operationId: journal_made_update
+      summary: Show something I made, or change who may use it
+      tags:
+      - journal
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShowMadeRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/journal/made/{id}/:
+    delete:
+      operationId: journal_made_destroy
+      summary: Show it no longer; who took it keeps it
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - journal
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/journal/made/{id}/report/:
+    post:
+      operationId: journal_made_report_create
+      summary: Report it to moderators
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - journal
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/journal/made/{id}/take/:
+    post:
+      operationId: journal_made_take_create
+      summary: Take it to use on my pages
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - journal
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TakeRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/journal/made/taken/:
+    get:
+      operationId: journal_made_taken_retrieve
+      summary: Who made what I took
+      tags:
+      - journal
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TakenThings'
+          description: ''
   /api/v1/journal/pages/{key}/:
     get:
       operationId: journal_pages_retrieve
@@ -2967,6 +3085,9 @@ components:
         pages:
           type: integer
           description: Of digital journals, in the feed.
+        made:
+          type: integer
+          description: Stickers, stamps and washi of their own on their profile.
         follower_count:
           type: integer
         following_count:
@@ -3004,6 +3125,7 @@ components:
       - following_count
       - handle
       - is_following
+      - made
       - name
       - pages
       - web_url
@@ -3608,9 +3730,13 @@ components:
           description: How many use it.
         posts:
           type: integer
+        followers:
+          type: integer
+          description: How many follow it, whoever uses it.
         following:
           type: boolean
       required:
+      - followers
       - following
       - name
       - people
@@ -4487,6 +4613,67 @@ components:
       required:
       - lot
       - quantity
+    Made:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/MadeKindEnum'
+        key:
+          type: string
+          description: What its maker's app calls it.
+        look:
+          type: object
+          additionalProperties: {}
+          description: As the app of its maker keeps it.
+        pictures:
+          type: array
+          items:
+            $ref: '#/components/schemas/PictureFile'
+          description: Those that don't come with the app.
+        usable:
+          type: boolean
+          description: Others may take it.
+        taken:
+          type: boolean
+          description: I did.
+        times:
+          type: integer
+          nullable: true
+          description: 'How many took it: only for its maker, otherwise null.'
+      required:
+      - id
+      - key
+      - kind
+      - look
+      - pictures
+      - taken
+      - times
+      - usable
+    MadeKindEnum:
+      enum:
+      - sticker
+      - postage
+      - stamp
+      - washi
+      type: string
+      description: |-
+        * `sticker` - Sticker
+        * `postage` - Postage
+        * `stamp` - Stamp
+        * `washi` - Washi
+    MadeThings:
+      type: object
+      properties:
+        things:
+          type: array
+          items:
+            $ref: '#/components/schemas/Made'
+          description: The newest there first.
+      required:
+      - things
     MadeVideo:
       type: object
       properties:
@@ -5698,6 +5885,7 @@ components:
       enum:
       - creation
       - page
+      - made
       - material
       - tool
       - person
@@ -5705,6 +5893,7 @@ components:
       description: |-
         * `creation` - Creation
         * `page` - Page
+        * `made` - Made
         * `material` - Material
         * `tool` - Tool
         * `person` - Person
@@ -5825,6 +6014,22 @@ components:
       required:
       - place
       - total
+    ShowMadeRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/MadeKindEnum'
+        key:
+          type: string
+          minLength: 1
+          maxLength: 80
+        usable:
+          type: boolean
+          description: Others may take it for their pages.
+      required:
+      - key
+      - kind
+      - usable
     ShownPage:
       type: object
       properties:
@@ -6186,6 +6391,38 @@ components:
       required:
       - count
       - name
+    TakeRequest:
+      type: object
+      properties:
+        key:
+          type: string
+          minLength: 1
+          description: What my app calls it; ends with _took.
+          maxLength: 80
+          pattern: ^[A-Za-z0-9_]+$
+      required:
+      - key
+    Taken:
+      type: object
+      properties:
+        key:
+          type: string
+          description: What my app calls it.
+        handle:
+          type: string
+          description: Who made it.
+      required:
+      - handle
+      - key
+    TakenThings:
+      type: object
+      properties:
+        things:
+          type: array
+          items:
+            $ref: '#/components/schemas/Taken'
+      required:
+      - things
     TimelineEntry:
       type: object
       description: |-

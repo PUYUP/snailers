@@ -311,3 +311,51 @@ class Recording(models.Model):
 
     def __str__(self) -> str:
         return self.key
+
+
+# ------------------------------------------------------------------- shown on a profile ----
+
+
+class Made(models.Model):
+    """A sticker, postage stamp, ink stamp or washi of someone's own, on their profile for
+    others to see. How it looks is never copied: it's read from what they keep, so a washi
+    changed later is changed here, and one thrown away is gone here too."""
+
+    class Kind(models.TextChoices):
+        STICKER = "sticker"
+        POSTAGE = "postage"  # kept as a sticker
+        STAMP = "stamp"
+        WASHI = "washi"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="made_things"
+    )
+    kind = models.CharField(max_length=10, choices=Kind.choices)
+    key = models.CharField(max_length=KEY_LENGTH)
+    usable = models.BooleanField(default=False, help_text="Others may take it for their pages.")
+    # Null once it isn't shown any more: who took it still knows whose it is.
+    shown_at = models.DateTimeField(null=True, blank=True)
+    taken_down_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["owner", "key"], name="made_once_shown")]
+        indexes = [models.Index(fields=["owner", "-shown_at"], name="made_on_profile")]
+
+    def __str__(self) -> str:
+        return f"{self.kind} of {self.owner_id}"
+
+
+class Taking(models.Model):
+    """Someone took a thing of another to use on their pages; there it's called `key`."""
+
+    made = models.ForeignKey(Made, on_delete=models.CASCADE, related_name="takings")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    key = models.CharField(max_length=KEY_LENGTH)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["made", "user"], name="taken_once")]
+
+    def __str__(self) -> str:
+        return f"{self.user_id} took {self.made_id}"

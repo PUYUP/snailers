@@ -36,8 +36,13 @@ void main() {
   late bool joined;
   final shot = GlobalKey();
 
-  FeedTag tag(String name, int people, int posts) =>
-      FeedTag(name: name, people: people, posts: posts, following: followed.contains(name));
+  FeedTag tag(String name, int people, int posts) => FeedTag(
+    name: name,
+    people: people,
+    posts: posts,
+    followers: followed.contains(name) ? 8 : 7,
+    following: followed.contains(name),
+  );
 
   Future<void> open(WidgetTester tester, String at) async {
     tester.view
@@ -123,7 +128,7 @@ void main() {
     await tester.tap(find.text('#kucing'));
     await tester.pumpAndSettle();
     expect(find.byType(TagPage), findsOneWidget);
-    expect(find.text('12 people  ·  30 posts'), findsOneWidget);
+    expect(find.text('7 followers  ·  30 posts'), findsOneWidget);
     expect(find.byType(FeedCard), findsOneWidget);
     await save(tester, 't1');
     await tester.tap(find.text('Follow'));

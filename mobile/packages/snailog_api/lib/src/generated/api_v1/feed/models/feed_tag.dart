@@ -9,6 +9,9 @@ class FeedTag {
     /// How many use it.
     required this.people,
     required this.posts,
+
+    /// How many follow it, whoever uses it.
+    required this.followers,
     required this.following,
     this.additionalProperties = const {},
   });
@@ -17,6 +20,7 @@ class FeedTag {
     name: json["name"] as String,
     people: json["people"] as int,
     posts: json["posts"] as int,
+    followers: json["followers"] as int,
     following: json["following"] as bool,
     additionalProperties: {
       for (final entry in json.entries)
@@ -32,9 +36,12 @@ class FeedTag {
 
   final int posts;
 
+  /// How many follow it, whoever uses it.
+  final int followers;
+
   final bool following;
 
-  static const _knownKeys = <String>{"name", "people", "posts", "following"};
+  static const _knownKeys = <String>{"name", "people", "posts", "followers", "following"};
 
   final Map<String, Object?> additionalProperties;
 
@@ -44,6 +51,7 @@ class FeedTag {
     "name": this.name,
     "people": this.people,
     "posts": this.posts,
+    "followers": this.followers,
     "following": this.following,
   };
 }

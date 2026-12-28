@@ -400,3 +400,21 @@ msgstr "la tua creazione"
 
 msgid "You can't follow more hashtags than this."
 msgstr "Non puoi seguire altri hashtag."
+
+msgid "This isn't saved yet. Try again in a moment."
+msgstr "Non è ancora salvato. Riprova tra un attimo."
+
+msgid "Someone else made this."
+msgstr "L’ha fatto qualcun altro."
+
+msgid "There's a sticker of someone else on it: it can only be shown."
+msgstr "C’è un adesivo di qualcun altro: si può solo mostrare."
+
+msgid "A moderator took this down."
+msgstr "Un moderatore l’ha rimosso."
+
+msgid "You can't show more than this."
+msgstr "Non puoi mostrarne altri."
+
+msgid "This can only be looked at."
+msgstr "Si può solo guardare."

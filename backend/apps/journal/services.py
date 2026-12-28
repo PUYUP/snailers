@@ -9,7 +9,7 @@ from django.db import models, transaction
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
-from apps.journal import showing
+from apps.journal import made, showing
 from apps.journal.codec import (
     GIVEN,
     KINDS,
@@ -30,8 +30,11 @@ from apps.journal.models import (
     Post,
     Recording,
     Shelf,
+    Stamp,
+    Sticker,
     Stroke,
     Thing,
+    Washi,
 )
 from apps.users.models import User
 
@@ -126,6 +129,8 @@ def _throw_away(turn: Turn, row: Any) -> None:
             _clear(turn, page)
     if isinstance(row, Post):
         showing.take_back(row, turn.next)
+    if isinstance(row, Sticker | Stamp | Washi):
+        made.hide(turn.owner, [row.key])
 
 
 def _bind(turn: Turn, book: Book, keys: Any) -> None:

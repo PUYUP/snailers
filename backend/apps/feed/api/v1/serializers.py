@@ -74,6 +74,9 @@ class AuthorProfileSerializer(AuthorSerializer):
     bio = serializers.SerializerMethodField()
     creations = serializers.IntegerField(help_text="Public creations.")
     pages = serializers.IntegerField(help_text="Of digital journals, in the feed.")
+    made = serializers.IntegerField(
+        help_text="Stickers, stamps and washi of their own on their profile."
+    )
     follower_count = serializers.IntegerField()
     following_count = serializers.IntegerField()
     is_following = serializers.BooleanField(help_text="I follow them.")
@@ -357,6 +360,7 @@ class ReportState(TextChoices):
 class ReportAbout(TextChoices):
     CREATION = "creation"
     PAGE = "page"
+    MADE = "made"
     MATERIAL = "material"
     TOOL = "tool"
     PERSON = "person"
@@ -374,6 +378,8 @@ class SentReportSerializer(serializers.ModelSerializer[Report]):
 
     @extend_schema_field(serializers.ChoiceField(ReportAbout.choices))
     def get_about(self, report: Report) -> str:
+        if report.made_id:
+            return ReportAbout.MADE
         if report.item is None:
             return ReportAbout.PERSON
         return {
@@ -399,6 +405,7 @@ class FeedTagSerializer(serializers.Serializer[Any]):
     name = serializers.CharField(help_text="Without the #.")
     people = serializers.IntegerField(help_text="How many use it.")
     posts = serializers.IntegerField()
+    followers = serializers.IntegerField(help_text="How many follow it, whoever uses it.")
     following = serializers.SerializerMethodField()
 
     def get_following(self, tag: dict[str, Any]) -> bool:

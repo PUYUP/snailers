@@ -13,6 +13,7 @@ const polish = <String, String>{
   '1 new page this month': '1 nowa strona w tym miesiącu',
   '1 person': '1 osoba',
   '1 person takes part': 'Bierze udział 1 osoba',
+  '1 person took it.': 'Wzięła to 1 osoba.',
   '1 post': '1 post',
   '1 thing done': '1 zrobiona rzecz',
   '1 year': '1 rok',
@@ -226,6 +227,7 @@ const polish = <String, String>{
   'Choose a photo': 'Wybierz zdjęcie',
   'Choose another': 'Wybierz inne',
   'Choose from library': 'Wybierz z galerii',
+  'Choose what to show': 'Wybierz, co pokazać',
   'Choose which design of each material you used.':
       'Wybierz, który wzór każdego materiału został użyty.',
   'Christmas': 'Boże Narodzenie',
@@ -541,6 +543,7 @@ const polish = <String, String>{
   'It came slowly, but it came. Updating is quicker.':
       'Dotarło powoli, ale dotarło. Aktualizacja jest szybsza.',
   'It goes back into stock.': 'Wraca do zapasu.',
+  'It isn’t on your profile.': 'Nie widać tego na twoim profilu.',
   'It keeps the shape of the thing.': 'Zachowuje kształt przedmiotu.',
   'It leaves the feed as well.': 'Znika też z feed.',
   'It leaves the feed. Its likes stay for when it’s back.':
@@ -630,9 +633,13 @@ const polish = <String, String>{
   'Long stripes': 'Paski wzdłuż',
   'Looking for the thing…': 'Szukam rzeczy na zdjęciu…',
   'Lying down': 'Poziomo',
+  'Made by @{handle}': 'Autor: @{handle}',
+  'Made by me': 'Moje dzieła',
   'Make': 'Zrób',
   'Make a stamp from a photo': 'Zrób stempel ze zdjęcia',
   'Make a sticker from a photo': 'Zrób naklejkę ze zdjęcia',
+  'Make a sticker, a stamp or washi in your digital journal, and show it here.':
+      'Zrób naklejkę, pieczątkę lub washi w cyfrowym dzienniku i pokaż je tutaj.',
   'Make from a photo': 'Zrób ze zdjęcia',
   'Make the book': 'Utwórz zeszyt',
   'Make the stamp': 'Zrób znaczek',
@@ -663,6 +670,7 @@ const polish = <String, String>{
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Nie widać tu tuszu. Przybliż albo przesuń na więcej tuszu.',
   'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.': 'Żadne washi się nie kończy. Do tego własne szablony, washi, papiery, stemple i znaczki. I PDF journala do druku.',
+  'Nobody took it yet.': 'Nikt jeszcze tego nie wziął.',
   'None': 'Brak',
   'None of these yet': 'Jeszcze nic takiego tu nie ma',
   'Normal': 'Normalnie',
@@ -680,10 +688,16 @@ const polish = <String, String>{
       'Robiona na żywo, powoli jak ślimak. Ktoś oglądał i wysyłał naklejki.',
   'One more colour': 'Jeszcze jeden kolor',
   'One page': 'Jedna strona',
+  'Only for me': 'Tylko dla mnie',
+  'Only to look at': 'Tylko do oglądania',
+  'Only what you choose is seen here. You decide for each one whether others may use it.':
+      'Widać tu tylko to, co wybierzesz. Przy każdej rzeczy decydujesz, czy inni mogą jej używać.',
   'Only you see it.': 'Widzisz ją tylko ty.',
   'Only {rest} cm left.': 'Zostało tylko {rest} cm.',
   'Open box': 'Sama ramka',
   'Other photo': 'Inne zdjęcie',
+  'Others may use it': 'Inni mogą tego używać',
+  'Others see it on your profile.': 'Inni widzą to na twoim profilu.',
   'Outline': 'Obrys',
   'Page {number}': 'Strona {number}',
   'Pages': 'Strony',
@@ -782,6 +796,10 @@ const polish = <String, String>{
   'Sunday morning, rain': 'Niedzielny poranek, deszcz',
   'Tag': 'Zawieszka',
   'Take a photo now, decorate with it later.': 'Zrób zdjęcie teraz, ozdabiaj później.',
+  'Take it': 'Weź',
+  'Take it again': 'Weź ponownie',
+  'Take it along for your own pages. It’s free, and who made it stays with it.':
+      'Weź to na własne strony. Jest za darmo, a przy tym zostaje informacja, kto to zrobił.',
   'Take it out of this post': 'Usuń z tego posta',
   'Take off': 'Odklej',
   'Take this colour out': 'Usuń ten kolor',
@@ -1289,6 +1307,8 @@ const polish = <String, String>{
   'There’s no running snailog PRO on this store account.':
       'Na tym koncie nie ma aktywnego snailog PRO.',
   'They run out as you use them': 'Zużywają się podczas używania',
+  'They take it along for their own pages, with your name.':
+      'Mogą wziąć to na własne strony, z twoim podpisem.',
   'They won’t know it was you. Block them too if you don’t want to see them.':
       'Ta osoba nie dowie się, że to Ty. Zablokuj ją też, jeśli nie chcesz jej widzieć.',
   'Thick': 'Grube',
@@ -1305,6 +1325,7 @@ const polish = <String, String>{
   'This is the cover now': 'To jest teraz okładka',
   'This item no longer exists.': 'Ta rzecz już nie istnieje.',
   'This month': 'Ten miesiąc',
+  'This one is only to look at.': 'To jest tylko do oglądania.',
   'This photo can’t be opened.': 'Nie można otworzyć tego zdjęcia.',
   'This session': 'Ta sesja',
   'This verification has expired. Please sign in again.':
@@ -1536,6 +1557,7 @@ const polish = <String, String>{
   'You made your 2 stamps': 'Twoje 2 stemple są gotowe',
   'You made your 2 washi': 'Twoje 2 washi są gotowe',
   'You take part': 'Bierzesz udział',
+  'You took this one before.': 'To już kiedyś wzięto do kolekcji.',
   'You used all 2 m. What you stuck on stays in your journal.':
       'Wykorzystano całe 2 m. To, co przyklejone, zostaje w journalu.',
   'You won’t see each other’s creations or drawers. You can unblock them in Account, Blocked and reported.': 'Nie będziecie widzieć swoich prac ani szuflad. Odblokujesz w: Konto, Zablokowani i zgłoszeni.',
@@ -1588,6 +1610,7 @@ const polish = <String, String>{
   '{count} pages, A5, ready to print': 'Strony: {count}, A5, gotowe do druku',
   '{count} people': 'Osoby: {count}',
   '{count} people take part': 'Biorących udział: {count}',
+  '{count} people took it.': 'Liczba osób, które to wzięły: {count}.',
   '{count} photos added': 'Dodano zdjęcia: {count}',
   '{count} posts': 'Posty: {count}',
   '{count} things done': 'Zrobione rzeczy: {count}',

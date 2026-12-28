@@ -400,3 +400,21 @@ msgstr "karya anda"
 
 msgid "You can't follow more hashtags than this."
 msgstr "Anda tidak boleh mengikuti lebih banyak hashtag lagi."
+
+msgid "This isn't saved yet. Try again in a moment."
+msgstr "Ini belum disimpan. Cuba lagi sebentar nanti."
+
+msgid "Someone else made this."
+msgstr "Ini dibuat oleh orang lain."
+
+msgid "There's a sticker of someone else on it: it can only be shown."
+msgstr "Ada pelekat orang lain padanya, jadi ia hanya boleh dipamerkan."
+
+msgid "A moderator took this down."
+msgstr "Moderator telah menurunkannya."
+
+msgid "You can't show more than this."
+msgstr "Anda tidak boleh memamerkan lebih banyak lagi."
+
+msgid "This can only be looked at."
+msgstr "Ini hanya boleh dilihat."

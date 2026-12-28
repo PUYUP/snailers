@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:dio/dio.dart' show BaseOptions, Dio, ResponseType;
 import 'package:flutter/foundation.dart' show Uint8List;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
@@ -11,12 +12,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart' show XFile;
+import 'package:snailog_api/api_v1.dart'
+    show JournalClient, Made, MadeKindEnum, ReportRequest, ShowMadeRequest, TakeRequest;
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../config/app_config.dart';
 import '../../routing/router.dart' show Routes;
 import '../../theme/app_theme.dart';
 import 'recording_player.dart';
+import '../feed/application/feed_providers.dart' show authorProvider;
 import '../feed/presentation/challenge.dart' show JoinChallenge;
 import '../feed/presentation/page_viewer.dart' show MakingControls, PlaysMaking;
 import '../../core/network/api_providers.dart';
@@ -25,7 +29,10 @@ import '../../ui/packs/motif.dart';
 import '../../ui/packs/pack.dart' show PackTape;
 import '../../ui/washi.dart' show WashiPattern, WashiTape;
 import '../book/book_maker.dart' show openBookFileProvider, shareBookProvider;
-import '../collection/presentation/collection_widgets.dart' show pickItemPhoto;
+import '../collection/presentation/collection_widgets.dart'
+    show AsyncSection, QuietMessage, pickItemPhoto, runAction;
+import '../safety/report_sheet.dart';
+import '../../ui/responsive.dart';
 import '../pro/pro_badge.dart';
 import '../pro/pro_status.dart';
 import '../../i18n/tr.dart';
@@ -48,6 +55,7 @@ import 'skeletons.dart';
 import 'stamp_page.dart';
 import 'tag_spot.dart';
 import 'things.dart';
+import 'thumbs.dart' show motifPicture;
 import 'used.dart';
 import 'used_view.dart';
 
@@ -58,6 +66,7 @@ part 'makers.dart';
 part 'page_groups.dart';
 part 'page_sight.dart';
 part 'pdf_page.dart';
+part 'made_view.dart';
 part 'making_page.dart';
 part 'use_layout.dart';
 part 'washi_maker.dart';
