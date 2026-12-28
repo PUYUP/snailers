@@ -109,11 +109,11 @@ Jurnal digital berdiri sendiri, terpisah dari Karyaku, tetapi bisa masuk feed.
 - Di server (`apps/journal/showing.py`) halaman yang tampil adalah `Item` berjenis `page`: love, koleksi,
   stiker, lapor, tautan, dan notifikasi berlaku sama. Ia tidak pernah muncul di daftar karya, dan nama
   bukunya tidak ikut terkirim ke orang lain.
-- Feed memberi badge: **Live**, **Karya**, atau **Jurnal digital**. Halaman detailnya sendiri
+- Feed memberi badge: **Live**, **Jurnal fisik**, atau **Jurnal digital**. Halaman detailnya sendiri
   (`page_detail.dart`): halamannya utuh, bisa diperbesar.
 - Di kartu feed ada tombol **Perbesar**: langsung ke layar penuh (`page_viewer.dart`), tanpa lewat
   halaman detail.
-- Saringan di feed: Semua, Live, Karya, Jurnal digital (`?show=`). Di profil, Jurnal digital punya
+- Saringan di feed: Semua, Live, Jurnal fisik, Jurnal digital (`?show=`). Di profil, Jurnal digital punya
   tab sendiri.
 - **Beberapa halaman dalam satu kiriman**: halaman pertama ditambah paling banyak 9 lainnya dari buku
   yang sama, dibalik seperti buku (`book_turn.dart`). Halaman yang ikut tidak punya kiriman sendiri.
@@ -200,3 +200,11 @@ Jurnal digital berdiri sendiri, terpisah dari Karyaku, tetapi bisa masuk feed.
 >
 > **Fonts.** The first time you pick a font, the app downloads it from Google Fonts. Google then sees
 > your IP address and which font was asked for.
+
+## Nama menu: Jurnal fisik
+
+Menu, judul, tab profil, saringan, dan badge yang dulu bernama "Karya" (Creations) sekarang
+"Jurnal fisik" (Paper journal), pasangan "Jurnal digital". "Karya" masih dipakai sebagai kata
+biasa untuk hasil buatan, misalnya "49 karya". Panduan di situs masih menyebut "Karya", karena
+begitulah namanya di versi yang sudah terbit; ganti `site/templates/panduan.html` bersama rilis
+berikutnya.

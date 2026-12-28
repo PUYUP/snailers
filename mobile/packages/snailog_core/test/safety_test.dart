@@ -75,7 +75,7 @@ void main() {
     for (final words in ['In review', 'Removed', 'Within the rules']) {
       expect(find.text(words), findsOneWidget);
     }
-    expect(find.textContaining('Creation by @budi · 2h\nSomeone else’s work'), findsOneWidget);
+    expect(find.textContaining('Paper journal by @budi · 2h\nSomeone else’s work'), findsOneWidget);
     expect(find.textContaining('@budi · 2h\nPretends to be someone else'), findsOneWidget);
   });
 

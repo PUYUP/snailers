@@ -58,9 +58,9 @@ const polish = <String, String>{
   'active day': 'aktywny dzień',
   'active days': 'aktywne dni',
   'Add': 'Dodaj',
-  'Add a creation': 'Dodaj pracę',
   'Add a design': 'Dodaj wzór',
   'Add a page': 'Dodaj stronę',
+  'Add a paper journal': 'Dodaj papierowy journal',
   'Add a photo': 'Dodaj zdjęcie',
   'Add a photo to something in your drawer first.':
       'Najpierw dodaj zdjęcie do czegoś w swojej szufladzie.',
@@ -265,9 +265,7 @@ const polish = <String, String>{
   'Create an account': 'Utwórz konto',
   'Create an account to catalogue your stationery.':
       'Utwórz konto, aby skatalogować swoją papeterię.',
-  'Creation': 'Praca',
   'creation': 'praca',
-  'Creations': 'Prace',
   'creations': 'prace',
   'Creations you start live stay here until you finish them.':
       'Prace zaczęte na żywo czekają tutaj, aż je skończysz.',
@@ -532,8 +530,8 @@ const polish = <String, String>{
   'January': 'Styczeń',
   'Japan': 'Japonia',
   'Journal book': 'Książka z journala',
-  'Journal pages, cards, collages: record what you make and what went into it.':
-      'Strony journala, kartki, kolaże: zapisuj, co tworzysz i z czego.',
+  'Journal pages, cards, collages you make on paper: take a photo, and note what went into it.':
+      'Strony journala, kartki i kolaże robione na papierze: zrób zdjęcie i zapisz, czego użyto.',
   'Journaling': 'Journaling',
   'July': 'Lipiec',
   'June': 'Czerwiec',
@@ -615,6 +613,7 @@ const polish = <String, String>{
   'New book': 'Nowy zeszyt',
   'New journal': 'Nowy journal',
   'New page': 'Nowa strona',
+  'New paper journal': 'Nowy papierowy journal',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Nie widać tu tuszu. Przybliż albo przesuń na więcej tuszu.',
   'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi, stamps and paper too.': 'Żadne washi się nie kończy, a stron jest tyle, ile chcesz. Do tego własne szablony, washi, stemple i papiery.',
@@ -647,6 +646,7 @@ const polish = <String, String>{
   'Paper': 'Papier',
   'Paper and layouts': 'Papier i szablony',
   'Paper from a photo': 'Papier ze zdjęcia',
+  'Paper journal': 'Papierowy journal',
   'Pattern': 'Wzór',
   'Pause': 'Wstrzymaj',
   'Peeled off. Move it, or drop it off the page.': 'Odklejone. Przesuń albo upuść poza stroną.',
@@ -825,7 +825,6 @@ const polish = <String, String>{
   'Name': 'Nazwa',
   'Name it': 'Nazwij',
   'Neighbors': 'Sąsiednie',
-  'New creation': 'Nowa praca',
   'New creations': 'Nowe prace',
   'New followers': 'Nowi obserwujący',
   'New here?': 'Pierwszy raz tutaj?',

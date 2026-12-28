@@ -125,7 +125,7 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
     return Scaffold(
       appBar: itemBar(
         context,
-        title: tr('Creation'),
+        title: tr('Paper journal'),
         actions: [
           if (item.mine) ...[
             if (item.photos.isNotEmpty)

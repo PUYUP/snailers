@@ -145,7 +145,7 @@ class _ShowOnly extends StatelessWidget {
 
   static String _named(FeedShow show) => switch (show) {
     FeedShow.live => tr('Live'),
-    FeedShow.creation => tr('Creations'),
+    FeedShow.creation => tr('Paper journal'),
     FeedShow.page => tr('Digital journal'),
     _ => tr('All'),
   };

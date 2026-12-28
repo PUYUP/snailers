@@ -167,7 +167,7 @@ void main() {
       Finder onCard(String text) =>
           find.descendant(of: find.byType(ItemCard), matching: find.text(text));
       expect(onCard('Used up'), findsOneWidget);
-      expect(onCard('Creation'), findsNWidgets(2));
+      expect(onCard('Paper journal'), findsNWidgets(2));
       expect(onCard('Made live'), findsOneWidget);
       // How often in all; not on a creation, nor on what's only wished for.
       expect(onCard('Used 13×'), findsOneWidget);
@@ -399,7 +399,7 @@ void main() {
       ).thenAnswer((_) async => Usage.fromJson(usageJson(reversedAt: '2026-11-19T21:00:00Z')));
 
       await pump(tester, api, const ItemDetailPage(itemId: journalId));
-      expect(find.text('Edit creation'), findsOneWidget);
+      expect(find.text('Edit paper journal'), findsOneWidget);
       await open(tester, 'Materials');
       expect(find.text('Cats & Friends'), findsOneWidget);
       expect(find.text('×5'), findsOneWidget);
@@ -1126,9 +1126,9 @@ void main() {
       expect(find.text('/items/new/material?wishlist=1'), findsOneWidget);
     });
 
-    testWidgets('Creations is only that: no profile or settings', (tester) async {
+    testWidgets('Paper journal is only that: no profile or settings', (tester) async {
       await pumpRouter(tester, emptyCollection(), const MeTab());
-      expect(find.text('Creations'), findsOneWidget);
+      expect(find.text('Paper journal'), findsOneWidget);
       expect(find.text('Finished'), findsOneWidget);
       expect(find.text('Edit profile'), findsNothing);
       expect(find.byTooltip('Settings'), findsNothing);
@@ -1226,7 +1226,7 @@ void main() {
         (_) async => ItemDetail.fromJson(detailJson(itemJson(id: journalId, kind: 'creation'))),
       );
       await pumpRouter(tester, api, const ItemFormPage.create(kind: KindEnum.creation));
-      expect(find.text('New creation'), findsOneWidget);
+      expect(find.text('New paper journal'), findsOneWidget);
       await tester.enterText(find.byKey(const Key('name')), 'Tuesday night');
       await tester.enterText(find.byKey(const Key('time-m')), '90');
       await tester.ensureVisible(find.text('+15 m'));

@@ -60,9 +60,9 @@ const thai = <String, String>{
   'active day': 'วันที่ทำ',
   'active days': 'วันที่ทำ',
   'Add': 'เพิ่ม',
-  'Add a creation': 'เพิ่มผลงาน',
   'Add a design': 'เพิ่มลาย',
   'Add a page': 'เพิ่มหน้า',
+  'Add a paper journal': 'เพิ่มเจอร์นัลกระดาษ',
   'Add a photo': 'เพิ่มรูป',
   'Add a photo to something in your drawer first.': 'เพิ่มรูปให้ของในลิ้นชักก่อน',
   'Add another photo': 'เพิ่มอีกรูป',
@@ -261,9 +261,7 @@ const thai = <String, String>{
   'Create an account': 'สร้างบัญชี',
   'Create an account to catalogue your stationery.':
       'สร้างบัญชีเพื่อเริ่มจัดเก็บเครื่องเขียนของคุณ',
-  'Creation': 'ผลงาน',
   'creation': 'ผลงาน',
-  'Creations': 'ผลงาน',
   'creations': 'ผลงาน',
   'Creations you start live stay here until you finish them.':
       'ผลงานที่คุณเริ่มแบบไลฟ์จะเก็บไว้ที่นี่จนกว่าจะเสร็จ',
@@ -518,8 +516,8 @@ const thai = <String, String>{
   'January': 'มกราคม',
   'Japan': 'ญี่ปุ่น',
   'Journal book': 'หนังสือเจอร์นัล',
-  'Journal pages, cards, collages: record what you make and what went into it.':
-      'หน้าเจอร์นัล การ์ด คอลลาจ: บันทึกสิ่งที่คุณทำและของที่ใช้',
+  'Journal pages, cards, collages you make on paper: take a photo, and note what went into it.':
+      'หน้าเจอร์นัล การ์ด หรือคอลลาจที่คุณทำบนกระดาษ ถ่ายรูปแล้วจดว่าใช้อะไรไปบ้าง',
   'Journaling': 'การทำเจอร์นัล',
   'July': 'กรกฎาคม',
   'June': 'มิถุนายน',
@@ -600,6 +598,7 @@ const thai = <String, String>{
   'New book': 'เล่มใหม่',
   'New journal': 'เจอร์นัลใหม่',
   'New page': 'หน้าใหม่',
+  'New paper journal': 'เจอร์นัลกระดาษใหม่',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'ไม่เห็นหมึกตรงนี้ ลองซูมเข้า หรือเลื่อนเพิ่มหมึก',
   'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi, stamps and paper too.': 'วาชิไม่มีวันหมด และมีหน้าได้เท่าที่ต้องการ รวมถึงเลย์เอาต์ วาชิ ตราประทับ และกระดาษของคุณเอง',
@@ -632,6 +631,7 @@ const thai = <String, String>{
   'Paper': 'กระดาษ',
   'Paper and layouts': 'กระดาษและเลย์เอาต์',
   'Paper from a photo': 'กระดาษจากรูป',
+  'Paper journal': 'เจอร์นัลกระดาษ',
   'Pattern': 'ลวดลาย',
   'Pause': 'หยุดชั่วคราว',
   'Peeled off. Move it, or drop it off the page.': 'ลอกออกแล้ว ย้ายได้ หรือปล่อยนอกหน้ากระดาษ',
@@ -808,7 +808,6 @@ const thai = <String, String>{
   'Name': 'ชื่อ',
   'Name it': 'ตั้งชื่อ',
   'Neighbors': 'สีข้างเคียง',
-  'New creation': 'ผลงานใหม่',
   'New creations': 'ผลงานใหม่',
   'New followers': 'ผู้ติดตามใหม่',
   'New here?': 'เพิ่งมาใหม่?',

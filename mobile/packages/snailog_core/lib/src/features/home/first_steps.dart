@@ -107,7 +107,7 @@ class _FirstStepsState extends ConsumerState<FirstSteps> {
         icon: Icons.auto_stories_outlined,
         title: tr('Now show what you made'),
         body: tr('Anything counts, old or new. Snap it, and stick on what you used.'),
-        button: tr('Add a creation'),
+        button: tr('Add a paper journal'),
         route: Routes.newItem(KindEnum.creation),
       ),
       (

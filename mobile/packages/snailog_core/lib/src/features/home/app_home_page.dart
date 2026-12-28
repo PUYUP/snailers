@@ -141,7 +141,7 @@ class AppHomePage extends ConsumerWidget {
         tape: const Color(0xFFF5B63F),
         pattern: WashiPattern.zigzag,
         tilt: -1.4,
-        label: _spoken(tr('Creations'), peek?.creations.count),
+        label: _spoken(tr('Paper journal'), peek?.creations.count),
         onTap: () => open(Routes.me),
         child: _CreationsPaper(
           count: peek?.creations.count,
@@ -630,7 +630,7 @@ class _CreationsPaper extends StatelessWidget {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(tr('Creations'), style: _name(context)),
+                  child: Text(tr('Paper journal'), style: _name(context)),
                 ),
               ),
               const SizedBox(width: 6),

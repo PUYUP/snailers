@@ -122,7 +122,7 @@ void main() {
 
   testWidgets('a badge says what it is', (tester) async {
     for (final (kind, session, says) in [
-      ('creation', null, 'Creation'),
+      ('creation', null, 'Paper journal'),
       ('creation', 's1', 'Live'),
       ('page', null, 'Digital journal'),
     ]) {

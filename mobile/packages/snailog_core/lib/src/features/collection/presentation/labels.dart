@@ -13,7 +13,7 @@ extension KindLabels on KindEnum {
   String get label => switch (this) {
     KindEnumKnown(value: KindEnumValue.consumable) => tr('Material'),
     KindEnumKnown(value: KindEnumValue.durable) => tr('Tool'),
-    KindEnumKnown(value: KindEnumValue.creation) => tr('Creation'),
+    KindEnumKnown(value: KindEnumValue.creation) => tr('Paper journal'),
     KindEnumKnown(value: KindEnumValue.page) => tr('Digital journal'),
     KindEnumUnknown(:final rawValue) => rawValue,
   };
@@ -21,7 +21,7 @@ extension KindLabels on KindEnum {
   String get plural => switch (this) {
     KindEnumKnown(value: KindEnumValue.consumable) => tr('Materials'),
     KindEnumKnown(value: KindEnumValue.durable) => tr('Tools'),
-    KindEnumKnown(value: KindEnumValue.creation) => tr('Creations'),
+    KindEnumKnown(value: KindEnumValue.creation) => tr('Paper journal'),
     KindEnumKnown(value: KindEnumValue.page) => tr('Digital journal'),
     KindEnumUnknown(:final rawValue) => rawValue,
   };

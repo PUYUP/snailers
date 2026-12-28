@@ -29,7 +29,7 @@
     <a class="get" href="{{ app.url }}">Follow @{{ maker.handle }} on snailog</a>
 
     {% if maker.creations %}
-    <h2>Creations</h2>
+    <h2>Paper journal</h2>
     <div class="grid">
       {% for one in maker.creations %}
       <a href="{{ one.url }}"><span class="print">{% if one.photo %}<img src="{{ one.photo }}" alt="" loading="lazy">{% else %}<i></i>{% endif %}</span><span class="name">{{ one.name }}</span></a>

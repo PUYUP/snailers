@@ -257,7 +257,7 @@ class FeedBadge extends StatelessWidget {
         ? (Icons.radio_button_checked, tr('Live'), colors.primary, colors.onPrimary)
         : item.kind == KindEnum.page
         ? (Icons.draw_rounded, tr('Digital journal'), colors.onSurface, colors.surface)
-        : (Icons.auto_stories_rounded, tr('Creation'), colors.surface, colors.onSurface);
+        : (Icons.auto_stories_rounded, tr('Paper journal'), colors.surface, colors.onSurface);
     return DecoratedBox(
       decoration: ShapeDecoration(color: ground, shape: const StadiumBorder()),
       child: Padding(

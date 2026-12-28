@@ -49,6 +49,7 @@ void main() {
     for (final editor in editors) {
       await editor.save();
       editor.dispose();
+      await editor.shelf.keeping;
     }
     editors.clear();
     folder.deleteSync(recursive: true);

@@ -59,9 +59,9 @@ const indonesian = <String, String>{
   'active day': 'hari aktif',
   'active days': 'hari aktif',
   'Add': 'Tambah',
-  'Add a creation': 'Tambah karya',
   'Add a design': 'Tambah desain',
   'Add a page': 'Tambah halaman',
+  'Add a paper journal': 'Tambah jurnal fisik',
   'Add a photo': 'Tambah foto',
   'Add a photo to something in your drawer first.':
       'Beri foto dulu pada salah satu barang di lacimu.',
@@ -267,9 +267,7 @@ const indonesian = <String, String>{
   'Create an account': 'Buat akun',
   'Create an account to catalogue your stationery.':
       'Buat akun untuk mencatat alat tulis dan karyamu.',
-  'Creation': 'Karya',
   'creation': 'karya',
-  'Creations': 'Karya',
   'creations': 'karya',
   'Creations you start live stay here until you finish them.':
       'Karya yang kamu mulai secara live ada di sini sampai selesai.',
@@ -531,8 +529,7 @@ const indonesian = <String, String>{
   'January': 'Januari',
   'Japan': 'Jepang',
   'Journal book': 'Buku jurnal',
-  'Journal pages, cards, collages: record what you make and what went into it.':
-      'Halaman jurnal, kartu, kolase: catat yang kamu buat dan bahan yang dipakai.',
+  'Journal pages, cards, collages you make on paper: take a photo, and note what went into it.': 'Halaman jurnal, kartu, atau kolase yang kamu buat di kertas: foto hasilnya, lalu catat bahan yang dipakai.',
   'Journaling': 'Jurnal',
   'July': 'Juli',
   'June': 'Juni',
@@ -615,6 +612,7 @@ const indonesian = <String, String>{
   'New book': 'Buku baru',
   'New journal': 'Jurnal baru',
   'New page': 'Halaman baru',
+  'New paper journal': 'Jurnal fisik baru',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Tidak ada tinta yang terlihat. Dekatkan, atau geser ke tinta lebih banyak.',
   'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi, stamps and paper too.': 'Washi tidak pernah habis dan halamannya sebanyak yang kamu mau. Kerangka, washi, stempel, dan kertas buatanmu juga.',
@@ -647,6 +645,7 @@ const indonesian = <String, String>{
   'Paper': 'Kertas',
   'Paper and layouts': 'Kertas dan kerangka',
   'Paper from a photo': 'Kertas dari foto',
+  'Paper journal': 'Jurnal fisik',
   'Pattern': 'Motif',
   'Pause': 'Jeda',
   'Peeled off. Move it, or drop it off the page.': 'Terkelupas. Geser, atau buang ke luar kertas.',
@@ -825,7 +824,6 @@ const indonesian = <String, String>{
   'Name': 'Nama',
   'Name it': 'Beri nama',
   'Neighbors': 'Tetangga',
-  'New creation': 'Karya baru',
   'New creations': 'Karya baru',
   'New followers': 'Pengikut baru',
   'New here?': 'Baru di sini?',

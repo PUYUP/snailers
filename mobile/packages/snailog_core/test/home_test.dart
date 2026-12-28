@@ -125,7 +125,7 @@ void main() {
       'Materials',
       'Tools',
       'Live',
-      'Creations',
+      'Paper journal',
       'Notifications',
       'Account',
     ]) {
@@ -360,7 +360,7 @@ void main() {
     home = homePeek(materials: 1, beenLive: false);
     await again();
     expect(find.bySemanticsLabel('Stocked, done'), findsOneWidget);
-    expect(find.text('Add a creation'), findsOneWidget);
+    expect(find.text('Add a paper journal'), findsOneWidget);
 
     home = homePeek(materials: 1, creations: 1, beenLive: false);
     await again();

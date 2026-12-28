@@ -19,7 +19,7 @@ import '../../i18n/tr.dart';
 
 enum _Fact {
   time('Time'),
-  creations('Creations'),
+  creations('Paper journal'),
   favourites('Favourites'),
   streak('Streak'),
   rhythm('Rhythm'),

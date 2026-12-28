@@ -562,6 +562,9 @@ class Shelf {
   final Set<String> recording = {};
   final Map<String, String> recordedMarks = {};
 
+  /// Recordings are written one after the other: two may be for the same file.
+  Future<void> keeping = Future.value();
+
   Future<void> _forgetRecordings(String page) async {
     recordedMarks.remove(page);
     for (final key in recordedPieces(page)) {

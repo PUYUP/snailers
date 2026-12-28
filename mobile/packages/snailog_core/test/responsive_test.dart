@@ -63,7 +63,7 @@ void main() {
         )
         .dy;
     final first = topOf('Materials');
-    for (final label in ['Tools', 'Live', 'Creations', 'Notifications', 'Account']) {
+    for (final label in ['Tools', 'Live', 'Paper journal', 'Notifications', 'Account']) {
       expect(topOf(label), closeTo(first, 6)); // a little askew
     }
     expect(topOf('Feed'), lessThan(first - 50));

@@ -92,7 +92,7 @@ class _AuthorPageState extends ConsumerState<AuthorPage> {
                     labels: [
                       for (final one in tabs)
                         switch (one) {
-                          _Tab.creations => tr('Creations'),
+                          _Tab.creations => tr('Paper journal'),
                           _Tab.pages => tr('Digital journal'),
                           _Tab.drawer => tr('Drawer'),
                         },

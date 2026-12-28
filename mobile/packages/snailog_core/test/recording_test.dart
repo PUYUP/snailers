@@ -60,9 +60,7 @@ void main() {
     final CanvasEditor(:shelf) = editor;
     await editor.save();
     editor.dispose();
-    for (var i = 0; i < 100 && shelf.recording.isNotEmpty; i++) {
-      await Future<void>.delayed(const Duration(milliseconds: 10));
-    }
+    await shelf.keeping;
     return Recording.of([
       for (final key in shelf.recordedPieces(shelf.page))
         shelf.recordingFile(key).readAsBytesSync(),

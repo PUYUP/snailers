@@ -543,7 +543,7 @@ class _Tiles extends StatelessWidget {
 enum _Measure {
   time('Time', Color(0xFFD9730D)),
   money('Money', Color(0xFF4F8A4B)),
-  creations('Creations', Color(0xFF7C68C8));
+  creations('Paper journal', Color(0xFF7C68C8));
 
   const _Measure(this._label, this.color);
 

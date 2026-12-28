@@ -274,8 +274,12 @@ bool _sameButPose(Boxed a, Boxed b) =>
 
 /// Recordings on the phone, a file for each piece.
 extension Recordings on Shelf {
-  Future<void> keepRecording(String page, String key, String json, {required String until}) async {
+  Future<void> keepRecording(String page, String key, String json, {required String until}) {
     recordedMarks[page] = until;
+    return keeping = keeping.then((_) => _keepRecording(page, key, json));
+  }
+
+  Future<void> _keepRecording(String page, String key, String json) async {
     final file = recordingFile(key);
     try {
       final bytes = await Isolate.run(() => gzip.encode(utf8.encode(json)));
@@ -285,7 +289,7 @@ extension Recordings on Shelf {
       await fresh.writeAsBytes(bytes, flush: true);
       await fresh.rename(file.path);
       await recordedFile.writeAsString(jsonEncode(recordedMarks), flush: true);
-    } on FileSystemException catch (error) {
+    } on Object catch (error) {
       debugPrint('journal: recording not kept: $error'); // full? the page itself comes first
     }
   }

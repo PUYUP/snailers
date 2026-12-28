@@ -58,9 +58,9 @@ const french = <String, String>{
   'active day': 'jour actif',
   'active days': 'jours actifs',
   'Add': 'Ajouter',
-  'Add a creation': 'Ajouter une création',
   'Add a design': 'Ajouter un motif',
   'Add a page': 'Ajouter une page',
+  'Add a paper journal': 'Ajouter un journal papier',
   'Add a photo': 'Ajouter une photo',
   'Add a photo to something in your drawer first.':
       'Ajoute d’abord une photo à un objet de ton tiroir.',
@@ -266,9 +266,7 @@ const french = <String, String>{
   'Create an account': 'Créer un compte',
   'Create an account to catalogue your stationery.':
       'Crée un compte pour répertorier ta papeterie.',
-  'Creation': 'Création',
   'creation': 'création',
-  'Creations': 'Créations',
   'creations': 'créations',
   'Creations you start live stay here until you finish them.':
       'Les créations commencées en direct restent ici jusqu’à ce que tu les termines.',
@@ -534,7 +532,7 @@ const french = <String, String>{
   'January': 'Janvier',
   'Japan': 'Japon',
   'Journal book': 'Livre-journal',
-  'Journal pages, cards, collages: record what you make and what went into it.': 'Pages de journal, cartes, collages : garde une trace de ce que tu fais et de ce qu’il y a dedans.',
+  'Journal pages, cards, collages you make on paper: take a photo, and note what went into it.': 'Pages de journal, cartes, collages faits sur papier : prenez une photo et notez ce que vous avez utilisé.',
   'Journaling': 'Journaling',
   'July': 'Juillet',
   'June': 'Juin',
@@ -615,6 +613,7 @@ const french = <String, String>{
   'New book': 'Nouveau carnet',
   'New journal': 'Nouveau journal',
   'New page': 'Nouvelle page',
+  'New paper journal': 'Nouveau journal papier',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Aucune encre visible ici. Rapproche-toi ou augmente l’encre.',
   'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi, stamps and paper too.': 'Aucun washi ne s’épuise, et autant de pages que tu veux. Tes propres modèles, washi, tampons et papiers aussi.',
@@ -647,6 +646,7 @@ const french = <String, String>{
   'Paper': 'Papier',
   'Paper and layouts': 'Papier et modèles',
   'Paper from a photo': 'Papier d’après une photo',
+  'Paper journal': 'Journal papier',
   'Pattern': 'Motif',
   'Pause': 'Pause',
   'Peeled off. Move it, or drop it off the page.':
@@ -827,7 +827,6 @@ const french = <String, String>{
   'Name': 'Nom',
   'Name it': 'Donne-lui un nom',
   'Neighbors': 'Voisines',
-  'New creation': 'Nouvelle création',
   'New creations': 'Nouvelles créations',
   'New followers': 'Nouveaux abonnés',
   'New here?': 'Première visite ?',

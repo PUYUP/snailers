@@ -59,9 +59,9 @@ const italian = <String, String>{
   'active day': 'giorno attivo',
   'active days': 'giorni attivi',
   'Add': 'Aggiungi',
-  'Add a creation': 'Aggiungi una creazione',
   'Add a design': 'Aggiungi un disegno',
   'Add a page': 'Aggiungi una pagina',
+  'Add a paper journal': 'Aggiungi un journal cartaceo',
   'Add a photo': 'Aggiungi una foto',
   'Add a photo to something in your drawer first.':
       'Prima aggiungi una foto a qualcosa nel tuo cassetto.',
@@ -266,9 +266,7 @@ const italian = <String, String>{
   'Create an account': 'Crea un account',
   'Create an account to catalogue your stationery.':
       'Crea un account per catalogare la tua cancelleria.',
-  'Creation': 'Creazione',
   'creation': 'creazione',
-  'Creations': 'Creazioni',
   'creations': 'creazioni',
   'Creations you start live stay here until you finish them.':
       'Le creazioni iniziate in live restano qui finché non le finisci.',
@@ -533,8 +531,7 @@ const italian = <String, String>{
   'January': 'Gennaio',
   'Japan': 'Giappone',
   'Journal book': 'Libro del journal',
-  'Journal pages, cards, collages: record what you make and what went into it.':
-      'Pagine di journal, biglietti, collage: annota ciò che fai e cosa c’è dentro.',
+  'Journal pages, cards, collages you make on paper: take a photo, and note what went into it.': 'Pagine di journal, biglietti e collage che fai su carta: scatta una foto e annota cosa hai usato.',
   'Journaling': 'Journaling',
   'July': 'Luglio',
   'June': 'Giugno',
@@ -616,6 +613,7 @@ const italian = <String, String>{
   'New book': 'Nuovo quaderno',
   'New journal': 'Nuovo journal',
   'New page': 'Nuova pagina',
+  'New paper journal': 'Nuovo journal cartaceo',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Qui non si vede inchiostro. Avvicinati o scorri verso più inchiostro.',
   'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi, stamps and paper too.': 'Nessun washi finisce mai e ci sono tutte le pagine che vuoi. Anche i tuoi modelli, washi, timbri e carte.',
@@ -648,6 +646,7 @@ const italian = <String, String>{
   'Paper': 'Carta',
   'Paper and layouts': 'Carta e modelli',
   'Paper from a photo': 'Carta da una foto',
+  'Paper journal': 'Journal cartaceo',
   'Pattern': 'Motivo',
   'Pause': 'Pausa',
   'Peeled off. Move it, or drop it off the page.':
@@ -828,7 +827,6 @@ const italian = <String, String>{
   'Name': 'Nome',
   'Name it': 'Dagli un nome',
   'Neighbors': 'Vicini',
-  'New creation': 'Nuova creazione',
   'New creations': 'Nuove creazioni',
   'New followers': 'Nuovi follower',
   'New here?': 'È la prima volta?',

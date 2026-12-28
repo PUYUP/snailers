@@ -215,7 +215,7 @@ class _TinyHome extends StatelessWidget {
                   ),
                   Expanded(
                     child: Text(
-                      tr('New creation'),
+                      tr('New paper journal'),
                       textAlign: TextAlign.center,
                       style: title.copyWith(fontSize: 15, color: theme.colorScheme.primary),
                     ),

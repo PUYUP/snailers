@@ -58,9 +58,9 @@ const german = <String, String>{
   'active day': 'aktiver Tag',
   'active days': 'aktive Tage',
   'Add': 'Hinzufügen',
-  'Add a creation': 'Werk hinzufügen',
   'Add a design': 'Design hinzufügen',
   'Add a page': 'Seite hinzufügen',
+  'Add a paper journal': 'Papierjournal hinzufügen',
   'Add a photo': 'Foto hinzufügen',
   'Add a photo to something in your drawer first.':
       'Gib zuerst etwas in deiner Schublade ein Foto.',
@@ -269,9 +269,7 @@ const german = <String, String>{
   'Create an account': 'Konto erstellen',
   'Create an account to catalogue your stationery.':
       'Erstelle ein Konto, um deine Schreibwaren zu erfassen.',
-  'Creation': 'Werk',
   'creation': 'Werk',
-  'Creations': 'Werke',
   'creations': 'Werke',
   'Creations you start live stay here until you finish them.':
       'Live begonnene Werke bleiben hier, bis du sie abschließt.',
@@ -533,8 +531,7 @@ const german = <String, String>{
   'January': 'Januar',
   'Japan': 'Japan',
   'Journal book': 'Journalbuch',
-  'Journal pages, cards, collages: record what you make and what went into it.':
-      'Journalseiten, Karten, Collagen: Halte fest, was du machst und was darin steckt.',
+  'Journal pages, cards, collages you make on paper: take a photo, and note what went into it.': 'Journalseiten, Karten, Collagen, die du auf Papier machst: Mach ein Foto und halte fest, was drinsteckt.',
   'Journaling': 'Journaling',
   'July': 'Juli',
   'June': 'Juni',
@@ -616,6 +613,7 @@ const german = <String, String>{
   'New book': 'Neues Buch',
   'New journal': 'Neues Journal',
   'New page': 'Neue Seite',
+  'New paper journal': 'Neues Papierjournal',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Hier ist keine Farbe zu sehen. Geh näher ran oder schieb zu mehr Farbe.',
   'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi, stamps and paper too.': 'Kein Washi geht je aus, und es gibt so viele Seiten, wie du magst. Auch eigene Vorlagen, Washi, Stempel und Papiere.',
@@ -648,6 +646,7 @@ const german = <String, String>{
   'Paper': 'Papier',
   'Paper and layouts': 'Papier und Vorlagen',
   'Paper from a photo': 'Papier aus einem Foto',
+  'Paper journal': 'Papierjournal',
   'Pattern': 'Muster',
   'Pause': 'Pause',
   'Peeled off. Move it, or drop it off the page.':
@@ -829,7 +828,6 @@ const german = <String, String>{
   'Name': 'Name',
   'Name it': 'Benennen',
   'Neighbors': 'Nachbarn',
-  'New creation': 'Neues Werk',
   'New creations': 'Neue Werke',
   'New followers': 'Neue Follower',
   'New here?': 'Neu hier?',

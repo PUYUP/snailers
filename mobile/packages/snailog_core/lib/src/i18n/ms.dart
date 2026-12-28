@@ -59,9 +59,9 @@ const malay = <String, String>{
   'active day': 'hari aktif',
   'active days': 'hari aktif',
   'Add': 'Tambah',
-  'Add a creation': 'Tambah karya',
   'Add a design': 'Tambah corak',
   'Add a page': 'Tambah halaman',
+  'Add a paper journal': 'Tambah jurnal fizikal',
   'Add a photo': 'Tambah foto',
   'Add a photo to something in your drawer first.':
       'Tambah foto pada sesuatu dalam laci anda dahulu.',
@@ -265,9 +265,7 @@ const malay = <String, String>{
   'Create an account': 'Cipta akaun',
   'Create an account to catalogue your stationery.':
       'Cipta akaun untuk mula menyusun alat tulis anda.',
-  'Creation': 'Karya',
   'creation': 'karya',
-  'Creations': 'Karya',
   'creations': 'karya',
   'Creations you start live stay here until you finish them.':
       'Karya yang anda mula secara live disimpan di sini sehingga siap.',
@@ -530,8 +528,7 @@ const malay = <String, String>{
   'January': 'Januari',
   'Japan': 'Jepun',
   'Journal book': 'Buku jurnal',
-  'Journal pages, cards, collages: record what you make and what went into it.':
-      'Halaman jurnal, kad, kolaj: catat apa yang anda buat dan apa yang digunakan.',
+  'Journal pages, cards, collages you make on paper: take a photo, and note what went into it.': 'Halaman jurnal, kad atau kolaj yang anda buat di atas kertas: ambil gambar dan catat bahan yang digunakan.',
   'Journaling': 'Menjurnal',
   'July': 'Julai',
   'June': 'Jun',
@@ -613,6 +610,7 @@ const malay = <String, String>{
   'New book': 'Buku baharu',
   'New journal': 'Jurnal baharu',
   'New page': 'Halaman baharu',
+  'New paper journal': 'Jurnal fizikal baharu',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Tiada dakwat kelihatan di sini. Dekatkan, atau leret ke lebih dakwat.',
   'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi, stamps and paper too.': 'Washi tidak akan habis dan halamannya sebanyak yang anda mahu. Rangka, washi, cap dan kertas buatan anda juga.',
@@ -646,6 +644,7 @@ const malay = <String, String>{
   'Paper': 'Kertas',
   'Paper and layouts': 'Kertas dan rangka',
   'Paper from a photo': 'Kertas daripada foto',
+  'Paper journal': 'Jurnal fizikal',
   'Pattern': 'Corak',
   'Pause': 'Jeda',
   'Peeled off. Move it, or drop it off the page.':
@@ -826,7 +825,6 @@ const malay = <String, String>{
   'Name': 'Nama',
   'Name it': 'Namakan',
   'Neighbors': 'Berjiran',
-  'New creation': 'Karya baharu',
   'New creations': 'Karya baharu',
   'New followers': 'Pengikut baharu',
   'New here?': 'Baru di sini?',
