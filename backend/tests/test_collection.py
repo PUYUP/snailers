@@ -510,7 +510,7 @@ def test_shared_creation_hides_private_materials(shared_journal):
     assert "Jurnal Selasa malam" in html
     assert "Kucing &amp; Kawan" in html
     assert "rahasia" not in html
-    assert "1 private material" in html
+    assert "+1 private" in html
     assert page["X-Robots-Tag"] == "noindex"  # unlisted
 
 

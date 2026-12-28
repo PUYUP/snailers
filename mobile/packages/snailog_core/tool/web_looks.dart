@@ -13,6 +13,7 @@ import 'package:snailog_core/src/features/canvas/shelf.dart';
 import 'package:snailog_core/src/features/canvas/things.dart';
 import 'package:snailog_core/src/features/canvas/thumbs.dart' show motifPicture;
 import 'package:snailog_core/src/features/canvas/used.dart';
+import 'package:snailog_core/src/i18n/tr.dart';
 import 'package:snailog_core/src/ui/packs/motif.dart';
 import 'package:snailog_core/src/ui/packs/pack.dart';
 import 'package:snailog_core/src/ui/stickers.dart';
@@ -149,19 +150,30 @@ void main() {
 
     String hex(Color color) =>
         '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+    Map<String, Map<String, String>> names() => {
+      'washi': {for (final roll in allRolls) roll.id: roll.name},
+      'sticker': {for (final id in motifStickers.keys) id: usedName(UsedKind.sticker, id)},
+      'shape': {for (final form in FrameForm.values) form.name: formLabel(form)},
+      'pen': {for (final nib in Nib.values) nib.name: nibLabel(nib)},
+      'paper': {for (final ruling in Ruling.values) ruling.name: rulingLabel(ruling)},
+    };
+    // What those are in the other languages, by the English one; and the units of materials.
+    final english = {
+      for (final some in names().values) ...some.values,
+      ...const ['Handmade', 'Photo', 'Date', 'sheet', 'roll', 'pack', 'piece', 'box'],
+    };
+    final words = {
+      for (final language in AppLanguage.values.skip(1))
+        language.code.toLowerCase(): {for (final word in english) word: ?textsOf(language)[word]},
+    };
     final data = {
       'papers': {
         for (final pack in WashiPack.all)
           if (!pack.isEveryday) pack.id: hex(pack.paper),
       },
       'shapes': {for (final form in FrameForm.values) form.name: outline(form)},
-      'names': {
-        'washi': {for (final roll in allRolls) roll.id: roll.name},
-        'sticker': {for (final id in motifStickers.keys) id: usedName(UsedKind.sticker, id)},
-        'shape': {for (final form in FrameForm.values) form.name: formLabel(form)},
-        'pen': {for (final nib in Nib.values) nib.name: nibLabel(nib)},
-        'paper': {for (final ruling in Ruling.values) ruling.name: rulingLabel(ruling)},
-      },
+      'names': names(),
+      'words': words,
     };
     File('$repo/backend/apps/feed/looks.json')
         .writeAsStringSync('${const JsonEncoder.withIndent('  ').convert(data)}\n');

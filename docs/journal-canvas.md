@@ -187,7 +187,14 @@ Dihitung di HP dari isi halaman (`used.dart`), jadi halaman lama ikut dan tidak 
 ## Sebelum dirilis
 
 - [x] **Tersimpan di server.** Lihat "Di server" di bawah.
-- [ ] File foto yang sudah dilepas dari halaman tetap ada di HP; belum ada yang membersihkannya.
+- [x] **Foto yang sudah dilepas dari halaman** dihapus dari HP: sekali tiap aplikasi dibuka, hanya yang
+      sudah ada di server, tidak dipakai di mana pun, dan lebih tua dari sehari (`JournalKeeper._clear`).
+- [x] **"Yang baru"** muncul sekali untuk pengguna lama setelah pembaruan (`features/news/whats_new.dart`).
+      Kabar berikutnya: naikkan `News.latest` dan ganti isinya.
+- [x] **Teks, gambar, dan catatan rilis Google Play** di `store/google-play`; dipasang bersama versinya.
+- [x] Versi 1.2.1 dicoba membaca jawaban server yang sekarang: tetap jalan.
+- [ ] Kertas dari foto yang **diubah** setelah tersimpan: gambar barunya belum terkirim ke server, karena
+      namanya sama. HP lain masih melihat potongan yang lama.
 - [ ] Diuji di iPhone sungguhan; pemotongnya baru dicoba di Mac.
 - [ ] Terjemahan selain Indonesia ditulis mesin dan belum dibaca penutur aslinya.
 - [ ] `DIGITAL_OUT = True` saat versinya terbit (lihat "Teks di situs").
@@ -203,6 +210,8 @@ setelah `DIGITAL_OUT = True` di `backend/apps/core/legal.py`. Nyalakan saat vers
 
 ## Profil di web
 
+- Memakai bahasa browser (`Accept-Language`, 13 bahasa), diteruskan oleh `site/worker.js`; nama washi dan
+  kertas bawaan per bahasa ada di `looks.json`.
 - `snailog.com/journal/@nama` meniru profil di aplikasi (`apps/feed/web.py`): tab Jurnal fisik, Jurnal
   digital, Buatan sendiri, dan Laci, dengan filter dan halaman. Isi yang ditandai sensitif tidak tampil.
 - Washi buatan sendiri digambar server sebagai SVG (`apps/journal/drawn.py`). Kalau `paintPrint` di

@@ -1075,23 +1075,25 @@ class _PaperMakerState extends State<_PaperMaker> {
   late List<String> _tags = [
     if (widget.old case final old?) ...?widget.editor.shelf.tags[_paperTag(old.id)],
   ];
-  double _zoom = 1;
-  Offset _middle = const Offset(0.5, 0.5);
+  Framing? _framing;
   bool _fresh = false;
   bool _moved = false;
   bool _busy = false;
 
-  (double, Offset, Offset) _began = (1, Offset.zero, Offset.zero);
-
   Size get _page => widget.editor.book.page;
-  Size get _size => Size(_image!.width.toDouble(), _image!.height.toDouble());
+  double get _shape => _page.width / _page.height;
+  static Framing _onAll(ui.Image photo) =>
+      Framing(Size(photo.width.toDouble(), photo.height.toDouble()), most: 4);
 
   @override
   void initState() {
     super.initState();
     if (widget.photo case final photo?) unawaited(_use(photo));
     if (widget.old case final old?) {
-      _image = widget.editor.picture(old.id)?.clone();
+      if (widget.editor.picture(old.id)?.clone() case final paper?) {
+        _image = paper;
+        _framing = _onAll(paper);
+      }
       _average = old.average;
     }
   }
@@ -1104,8 +1106,7 @@ class _PaperMakerState extends State<_PaperMaker> {
     setState(() {
       _image = made.image;
       _average = made.average;
-      _zoom = 1;
-      _middle = const Offset(0.5, 0.5);
+      _framing = _onAll(made.image);
       _fresh = true;
       _busy = false;
     });
@@ -1120,8 +1121,6 @@ class _PaperMakerState extends State<_PaperMaker> {
     await _use(photo);
   }
 
-  Rect get _part => paperPart(_size, _page, zoom: _zoom, middle: _middle);
-
   Future<void> _keep() async {
     setState(() => _busy = true);
     await tagsTyped(context);
@@ -1130,15 +1129,15 @@ class _PaperMakerState extends State<_PaperMaker> {
     List<int>? png;
     // One there was, only stronger or fainter, keeps its picture.
     if (_fresh || _moved) {
-      final part = _part;
-      final wide = math.min(1080, part.width).round();
+      final frame = _framing!.frame(_shape);
+      final wide = math.min(1080, frame.box.width).round();
       final high = (wide * _page.height / _page.width).round();
       final recorder = ui.PictureRecorder();
-      Canvas(recorder).drawImageRect(
+      paintTurned(
+        Canvas(recorder),
         _image!,
-        part,
+        frame,
         Rect.fromLTWH(0, 0, wide.toDouble(), high.toDouble()),
-        Paint()..filterQuality = FilterQuality.medium,
       );
       final picture = recorder.endRecording();
       final image = await picture.toImage(wide, high);
@@ -1184,19 +1183,18 @@ class _PaperMakerState extends State<_PaperMaker> {
                           )
                         : LayoutBuilder(
                             builder: (context, box) => GestureDetector(
-                              onScaleStart: (at) =>
-                                  _began = (_zoom, _part.center, at.localFocalPoint),
+                              onScaleStart: (at) => _framing!.start(at, _shape),
                               onScaleUpdate: (at) => setState(() {
-                                final (zoom, middle, from) = _began;
                                 _moved = true;
-                                _zoom = (zoom * at.scale).clamp(1.0, 4.0);
-                                final dots = _part.width / box.maxWidth;
-                                final to = middle - (at.localFocalPoint - from) * dots;
-                                _middle = Offset(to.dx / _size.width, to.dy / _size.height);
+                                _framing!.update(at, _shape, box.maxWidth);
                               }),
                               child: CustomPaint(
                                 size: Size.infinite,
-                                painter: _PhotoPaperPainter(image, _part, _strength),
+                                painter: _PhotoPaperPainter(
+                                  image,
+                                  _framing!.frame(_shape),
+                                  _strength,
+                                ),
                               ),
                             ),
                           ),
@@ -1212,11 +1210,16 @@ class _PaperMakerState extends State<_PaperMaker> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      tr('Drag or pinch to choose the part.'),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Text(
+                        tr('Drag or pinch to choose the part, and turn it if it’s crooked.'),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                      ),
                     ),
+                    if (_framing case final framing? when !_busy)
+                      framing.row(() => setState(() => _moved = true)),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       child: Row(
@@ -1276,10 +1279,10 @@ class _PaperMakerState extends State<_PaperMaker> {
 }
 
 class _PhotoPaperPainter extends CustomPainter {
-  const _PhotoPaperPainter(this.image, this.part, this.strength);
+  const _PhotoPaperPainter(this.image, this.frame, this.strength);
 
   final ui.Image image;
-  final Rect part;
+  final TurnedFrame frame;
   final double strength;
 
   @override
@@ -1293,18 +1296,14 @@ class _PhotoPaperPainter extends CustomPainter {
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
       )
       ..clipRRect(sheet)
-      ..drawPaint(Paint()..color = PhotoPaper.under)
-      ..drawImageRect(
-        image,
-        part,
-        Offset.zero & size,
-        Paint()
-          ..filterQuality = FilterQuality.medium
-          ..color = const Color(0xFF000000).withValues(alpha: strength),
-      );
+      ..drawPaint(Paint()..color = PhotoPaper.under);
+    paintTurned(canvas, image, frame, Offset.zero & size, strength: strength);
   }
 
   @override
   bool shouldRepaint(_PhotoPaperPainter old) =>
-      old.image != image || old.part != part || old.strength != strength;
+      old.image != image ||
+      old.frame.box != frame.box ||
+      old.frame.turn != frame.turn ||
+      old.strength != strength;
 }

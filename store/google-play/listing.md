@@ -14,7 +14,7 @@ snailog: Journal & Stationery
 **Short description** (maks 80)
 
 ```
-A journal for the pages you make and the washi, stickers and pens behind them.
+A journal for your pages, on paper or on your phone, with washi and stickers.
 ```
 
 **Full description** (maks 4000)
@@ -27,6 +27,14 @@ KEEP YOUR PAGES
 • Note which washi, stickers, paper and pens you used
 • Dress a page in a washi pack: café, botanical, night sky and more
 • Keep it private, share it by link, or show everyone
+
+DECORATE WITHOUT PAPER
+• Tape down washi, add stickers, write and draw on a page with your finger
+• Turn your photos into stickers, postage stamps, washi and paper
+• Watch a page being made again, and share it as a video
+• Works without internet, and your journals follow you to a new phone
+• Show the washi and stickers you made on your profile
+• Free to use. With snailog PRO no washi runs out, and a journal becomes a PDF
 
 KNOW WHAT YOU HAVE LEFT
 • Materials and tools with photos, amounts, prices and shops
@@ -51,6 +59,7 @@ FIND YOUR PEOPLE
 • A feed of fresh pages from other makers
 • Follow makers and hear when they go live
 • React with stickers, collect the pages you love
+• Follow hashtags, and join the challenge of the week
 
 LOOK BACK
 • Stats: time spent, materials used, your busiest months
@@ -101,11 +110,8 @@ Inggris di atas berarti mengubah semuanya.
 | App category | App, **Lifestyle** |
 | Contact | `hello@snailog.com`, `https://snailog.com` |
 
-**Release notes** 1.0.0
-
-```
-Hello! This is the first snailog. Tell us what you think: hello@snailog.com
-```
+**Release notes**: satu berkas per versi, semua bahasa sekaligus, tinggal ditempel. Yang berikutnya
+[rilis-1.3.0.txt](rilis-1.3.0.txt). Teks, gambar, dan catatan soal jurnal digital baru dipasang bersama 1.3.0.
 
 ## App content
 
@@ -149,7 +155,7 @@ Semua baris di bawah: **collected**, bukan shared, tidak ephemeral.
 | User IDs (@handle) | Required | App functionality, Account management |
 | Purchase history (harga dan toko yang dicatat sendiri) | Optional | App functionality |
 | Photos | Optional | App functionality |
-| Other user-generated content (cerita, catatan, tag) | Optional | App functionality |
+| Other user-generated content (cerita, catatan, tag, isi jurnal digital dan cara halamannya dibuat) | Optional | App functionality |
 | App interactions (follow, like, stiker) | Optional | App functionality |
 | Crash logs, Diagnostics (Sentry) | Optional | Analytics |
 | Device or other IDs (token notifikasi Firebase) | Optional | App functionality |

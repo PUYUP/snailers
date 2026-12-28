@@ -35,14 +35,20 @@ def test_everything_said_to_the_app_is_there_in_each_language(language):
         for node in ast.walk(ast.parse(file.read_text())):
             if (
                 isinstance(node, ast.Call)
-                and getattr(node.func, "id", "") == "_"
+                and getattr(node.func, "id", "") in ("_", "gettext_noop")
                 and isinstance(node.args[0], ast.Constant)
             ):
                 said.add(str(node.args[0].value))
-    for file in Path(settings.BASE_DIR, "templates/account/email").iterdir():
+    templates = Path(settings.BASE_DIR, "templates")
+    for file in [
+        *(templates / "account/email").iterdir(),
+        *(file for name in ("web", "feed", "collection") for file in (templates / name).iterdir()),
+    ]:
         text = file.read_text()
         said.update(re.findall(r'{% translate "(.*?)" %}', text))
-        for block in re.findall(r"{% blocktranslate %}(.*?){% endblocktranslate %}", text, re.S):
+        for block in re.findall(
+            r"{% blocktranslate(?: with [^%]*)? %}(.*?){% endblocktranslate %}", text, re.S
+        ):
             said.add(re.sub(r"{{ (\w+) }}", r"%(\1)s", block))
     assert len(said) > 100
     # Read from the list itself: Django has words of its own for some of them, like "Active".
@@ -64,7 +70,7 @@ def test_errors_and_the_inbox_are_in_the_language_of_the_app(ana, budi):  # noqa
     inbox = f"{NOTIFICATIONS}/"
     assert "Budi liked" in ana.get(inbox).json()["results"][0]["text"]
     assert "Budi menyukai “Tuesday page”" in ana.get(inbox, headers=ID).json()["results"][0]["text"]
-    # What we don't speak is English; and so is the web, whatever the browser prefers.
+    # What we don't speak is English; and so are the legal pages, whatever the browser prefers.
     dutch = ana.get(inbox, headers={"Accept-Language": "nl"})
     assert "Budi liked" in dutch.json()["results"][0]["text"]
     assert "Privacy" in ana.get("/privacy/", headers=ID).content.decode()

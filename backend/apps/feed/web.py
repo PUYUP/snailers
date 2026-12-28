@@ -14,7 +14,8 @@ from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.formats import date_format
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_noop
 
 from apps.collection.models import Item
 from apps.collection.sharing import share_url, shared_items
@@ -31,10 +32,10 @@ from apps.users.models import Profile, User
 FEW = 2  # of what something was made with, in a list
 SHORT, LONG = 60, 78  # of washi, in millimetres: among other things, and by itself
 PLURAL = {
-    Made.Kind.WASHI: "Washi",
-    Made.Kind.POSTAGE: "Postage stamps",
-    Made.Kind.STICKER: "Stickers",
-    Made.Kind.STAMP: "Stamps",
+    Made.Kind.WASHI: gettext_noop("Washi"),
+    Made.Kind.POSTAGE: gettext_noop("Postage stamps"),
+    Made.Kind.STICKER: gettext_noop("Stickers"),
+    Made.Kind.STAMP: gettext_noop("Stamps"),
 }
 
 
@@ -68,10 +69,10 @@ def _when(at: dt.datetime | None) -> str:
     age = timezone.now() - at
     minutes = int(age.total_seconds() // 60)
     if minutes < 60:
-        return f"{minutes}m" if minutes > 0 else "now"
+        return _("%(minutes)sm") % {"minutes": minutes} if minutes > 0 else _("now")
     if minutes < 24 * 60:
-        return f"{minutes // 60}h"
-    return f"{age.days}d" if age.days < 7 else date_format(at, "j M Y")
+        return _("%(hours)sh") % {"hours": minutes // 60}
+    return _("%(days)sd") % {"days": age.days} if age.days < 7 else web.day(at)
 
 
 def _cards(items: Iterable[Item], request: HttpRequest) -> list[dict[str, Any]]:
@@ -147,7 +148,7 @@ def _handmade(things: Iterable[Made], looks_at: str, request: HttpRequest) -> li
         cards.append(
             {
                 "kind": kind,
-                "label": Made.Kind(kind).label,
+                "label": _(PLURAL[Made.Kind(kind)]),
                 "usable": one["made"].usable,
                 "photo": None if washi else urls.get(one["made"].key),
                 "short": drawn.washi(one["look"], urls, looks_at, SHORT) if washi else "",
@@ -178,10 +179,10 @@ def _show(profile: Profile, module: str, request: HttpRequest, looks_at: str) ->
         one["kind"]: one["n"] for one in handmade.values("kind").order_by().annotate(n=Count("pk"))
     }
     tabs = [
-        ("paper", "Paper journal", public.filter(kind=Item.Kind.CREATION).count()),
-        ("digital", "Digital journal", public.filter(kind=Item.Kind.PAGE).count()),
-        ("handmade", "Handmade", sum(kinds.values())),
-        ("drawer", "Drawer", drawer.count()),
+        ("paper", _("Paper journal"), public.filter(kind=Item.Kind.CREATION).count()),
+        ("digital", _("Digital journal"), public.filter(kind=Item.Kind.PAGE).count()),
+        ("handmade", _("Handmade"), sum(kinds.values())),
+        ("drawer", _("Drawer"), drawer.count()),
     ]
     tabs = [one for one in tabs if one[2]]
     here = [key for key, *_ in tabs]
@@ -197,8 +198,8 @@ def _show(profile: Profile, module: str, request: HttpRequest, looks_at: str) ->
     elif tab == "handmade":
         kind_of = asked.get("kind", "")
         kind_of = kind_of if kind_of in kinds else ""
-        named = [(k.value, PLURAL[k], kinds[k]) for k in PLURAL if k in kinds]
-        shown["chips"] = _chips([("", "All", sum(kinds.values())), *named], kind_of, "kind")
+        named = [(k.value, _(PLURAL[k]), kinds[k]) for k in PLURAL if k in kinds]
+        shown["chips"] = _chips([("", _("All"), sum(kinds.values())), *named], kind_of, "kind")
         shown["kind"] = kind_of
         things = (handmade.filter(kind=kind_of) if kind_of else handmade).order_by(
             "-shown_at", "-pk"
@@ -210,7 +211,7 @@ def _show(profile: Profile, module: str, request: HttpRequest, looks_at: str) ->
         tag = tag if tag in {one["name"] for one in tags} else ""
         if tags:
             named = [(one["name"], f"#{one['name']}", one["count"]) for one in tags]
-            shown["chips"] = _chips([("", "All", drawer.count()), *named], tag, "tag")
+            shown["chips"] = _chips([("", _("All"), drawer.count()), *named], tag, "tag")
         favorites = drawer.filter(favorite__isnull=False).order_by("favorite")
         shown["favorites"] = _gear(favorites.prefetch_related("photos")[:4], request)
         things = (drawer.filter(tags__name=tag) if tag else drawer).prefetch_related("photos")

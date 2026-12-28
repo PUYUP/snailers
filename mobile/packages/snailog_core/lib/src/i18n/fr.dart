@@ -348,7 +348,6 @@ const french = <String, String>{
   'drag me': 'fais-moi glisser',
   'Drag or pinch to choose the part, and turn it if it’s crooked.':
       'Faites glisser ou pincez pour choisir la partie, et tournez si c’est de travers.',
-  'Drag or pinch to choose the part.': 'Glisse ou pince pour choisir la partie.',
   'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.': 'Ajustez le cadre et ses coins. Tournez-le si l’image est de travers : le timbre sera bien droit.',
   'Drag the thing to move it. Tap beside it when done.':
       'Glisse l’élément pour le déplacer. Touche à côté quand c’est fini.',
@@ -431,6 +430,8 @@ const french = <String, String>{
   'Flower': 'Fleur',
   'Flowing': 'Liée',
   'Follow': 'Suivre',
+  'Follow hashtags, and join the challenge of the week.':
+      'Suivez des hashtags et participez au défi de la semaine.',
   'Follow people and hashtags, and what they share shows here.':
       'Suivez des personnes et des hashtags : ce qu’ils partagent apparaît ici.',
   'Follow {name}': 'Suivre {name}',
@@ -682,6 +683,7 @@ const french = <String, String>{
   'New journal': 'Nouveau journal',
   'New page': 'Nouvelle page',
   'New paper journal': 'Nouveau journal papier',
+  'New: a journal without paper': 'Nouveau : un journal sans papier',
   'Next pages': 'Pages suivantes',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Aucune encre visible ici. Rapproche-toi ou augmente l’encre.',
@@ -711,6 +713,7 @@ const french = <String, String>{
   'Only you see it.': 'Vous seul·e la voyez.',
   'Only {rest} cm left.': 'Plus que {rest} cm.',
   'Open box': 'Cadre',
+  'Open the digital journal': 'Ouvrir le journal numérique',
   'Other photo': 'Autre photo',
   'Others may use it': 'Les autres peuvent l’utiliser',
   'Others see it on your profile.': 'Les autres le voient sur votre profil.',
@@ -1411,6 +1414,8 @@ const french = <String, String>{
   'Turn': 'Tourner',
   'Turn off this page': 'Désactiver cette page',
   'Turn on': 'Activer',
+  'Turn your photos into stickers, postage stamps, washi and paper.':
+      'Transformez vos photos en stickers, timbres-poste, washi et papier.',
   'Type your email address': 'Saisis ton adresse e-mail',
   'Unblock': 'Débloquer',
   'Underline': 'Souligné',
@@ -1485,6 +1490,8 @@ const french = <String, String>{
   'Washi, stickers, photos and ink: a digital journal, for anywhere.':
       'Washi, stickers, photos et encre : un journal numérique, partout avec vous.',
   'Watch': 'Regarder',
+  'Watch a page being made again, and share it as a video.':
+      'Revoyez une page se faire et partagez-la en vidéo.',
   'Watch how I made it': 'Revoir comment je l’ai faite',
   'Watch how it came together': 'Voir comment elle a pris forme',
   'Watch how it came together: {by}': 'Voir comment elle a pris forme : {by}',
@@ -1615,6 +1622,8 @@ const french = <String, String>{
   'Your own colors': 'Tes propres couleurs',
   'Your own colour': 'Ta propre couleur',
   'Your own washi': 'Ton propre washi',
+  'Your paper journal is still there, just as you left it.':
+      'Votre journal papier est toujours là, tel que vous l’avez laissé.',
   'Your payment is on its way. snailog PRO starts as soon as it has arrived.':
       'Ton paiement est en route. snailog PRO démarre dès son arrivée.',
   'Your photos become a short video. It takes about a minute.':

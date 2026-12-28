@@ -21,11 +21,9 @@ class _BookPageState extends ConsumerState<_BookPage> with _Makers {
 
   /// The whole photo, to move about; [_bytes] is its file, if it's a new one.
   ui.Image? _image;
+  Framing? _framing;
   Uint8List? _bytes;
   bool _moved = false;
-  double _zoom = 1;
-  Offset _middle = const Offset(0.5, 0.5);
-  (double, Offset, Offset) _began = (1, Offset.zero, Offset.zero);
   bool _busy = false;
 
   /// At hand; they stay where they are when one is picked.
@@ -50,8 +48,8 @@ class _BookPageState extends ConsumerState<_BookPage> with _Makers {
     super.dispose();
   }
 
-  Size get _dots => Size(_image!.width.toDouble(), _image!.height.toDouble());
-  Rect get _part => paperPart(_dots, _size.page, zoom: _zoom, middle: _middle);
+  static Size _dots(ui.Image photo) => Size(photo.width.toDouble(), photo.height.toDouble());
+  double get _shape => _size.width / _size.height;
 
   Future<ui.Image> _decoded(Uint8List bytes) async {
     final codec = await ui.instantiateImageCodec(bytes, targetWidth: 1300);
@@ -66,11 +64,12 @@ class _BookPageState extends ConsumerState<_BookPage> with _Makers {
       final photo = await _decoded(await _maker.shelf.stickerFile(source).readAsBytes());
       // Another one was picked in the meantime.
       if (!mounted || _cover.source != source || _image != null) return photo.dispose();
+      final Cover(:part, :tilt) = _cover;
+      final dots = _dots(photo);
       setState(() {
         _image = photo;
-        _zoom = 1;
-        _zoom = (_part.width / (_cover.part.width * photo.width)).clamp(1.0, 6.0);
-        _middle = _cover.part.center;
+        _framing = Framing(dots, middle: part.center.scale(dots.width, dots.height), turn: tilt)
+          ..near(part.width * dots.width, _shape);
       });
     } on Object {
       // The cover as it was made is still there.
@@ -88,8 +87,7 @@ class _BookPageState extends ConsumerState<_BookPage> with _Makers {
       setState(() {
         _image = photo;
         _bytes = bytes;
-        _zoom = 1;
-        _middle = const Offset(0.5, 0.5);
+        _framing = Framing(_dots(photo));
       });
       before?.dispose();
     } on Object {
@@ -103,6 +101,7 @@ class _BookPageState extends ConsumerState<_BookPage> with _Makers {
     final before = _image;
     setState(() {
       _image = null;
+      _framing = null;
       _bytes = null;
       _cover = _cover.withoutPhoto();
     });
@@ -116,15 +115,15 @@ class _BookPageState extends ConsumerState<_BookPage> with _Makers {
     final photo = _image;
     if (photo == null || (_bytes == null && !_moved)) return _cover;
     final shelf = _maker.shelf;
-    final part = _part;
+    final frame = _framing!.frame(_shape);
     const wide = 700;
     final high = (wide * _size.height / _size.width).round();
     final recorder = ui.PictureRecorder();
-    Canvas(recorder).drawImageRect(
+    paintTurned(
+      Canvas(recorder),
       photo,
-      part,
+      frame,
       Rect.fromLTWH(0, 0, wide.toDouble(), high.toDouble()),
-      Paint()..filterQuality = FilterQuality.medium,
     );
     final drawn = recorder.endRecording();
     final image = await drawn.toImage(wide, high);
@@ -135,15 +134,12 @@ class _BookPageState extends ConsumerState<_BookPage> with _Makers {
       final bytes? => await shelf.addCover(bytes),
       null => _cover.source!,
     };
+    final (:part, :tilt) = partOf(frame, _dots(photo));
     return _cover.withPhoto(
       await shelf.addCover(png!.buffer.asUint8List()),
       source: source,
-      part: Rect.fromLTRB(
-        part.left / photo.width,
-        part.top / photo.height,
-        part.right / photo.width,
-        part.bottom / photo.height,
-      ),
+      part: part,
+      tilt: tilt,
     );
   }
 
@@ -221,18 +217,12 @@ class _BookPageState extends ConsumerState<_BookPage> with _Makers {
     final scale = math.min(high / _size.height, 230 / _size.width);
     return Center(
       child: GestureDetector(
-        onScaleStart: _image == null
-            ? null
-            : (at) => _began = (_zoom, _part.center, at.localFocalPoint),
+        onScaleStart: _image == null ? null : (at) => _framing!.start(at, _shape),
         onScaleUpdate: _image == null
             ? null
             : (at) => setState(() {
-                final (zoom, middle, from) = _began;
                 _moved = true;
-                _zoom = (zoom * at.scale).clamp(1.0, 6.0);
-                final dots = _part.width / (_size.width * scale);
-                final to = middle - (at.localFocalPoint - from) * dots;
-                _middle = Offset(to.dx / _dots.width, to.dy / _dots.height);
+                _framing!.update(at, _shape, _size.width * scale);
               }),
         child: ListenableBuilder(
           listenable: _name,
@@ -248,7 +238,7 @@ class _BookPageState extends ConsumerState<_BookPage> with _Makers {
             ),
             scale: scale,
             photo: _image,
-            part: _image == null ? null : _part,
+            frame: _framing?.frame(_shape),
           ),
         ),
       ),
@@ -271,14 +261,17 @@ class _BookPageState extends ConsumerState<_BookPage> with _Makers {
               child: Column(
                 children: [
                   _preview(typing ? 110 : 250),
-                  if (_image != null && !typing)
+                  if (_image != null && !typing) ...[
                     Padding(
-                      padding: const EdgeInsets.only(top: 10),
+                      padding: const EdgeInsets.fromLTRB(24, 10, 24, 0),
                       child: Text(
-                        tr('Drag or pinch to choose the part.'),
+                        tr('Drag or pinch to choose the part, and turn it if it’s crooked.'),
+                        textAlign: TextAlign.center,
                         style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                       ),
                     ),
+                    _framing!.row(() => setState(() => _moved = true)),
+                  ],
                 ],
               ),
             ),
@@ -428,15 +421,15 @@ class _BookPageState extends ConsumerState<_BookPage> with _Makers {
 
 /// A book from the front, with all that was stuck on it; [scale] is points to a millimetre.
 class _Cover extends StatelessWidget {
-  const _Cover(this.editor, this.book, {this.scale = 0.44, this.photo, this.part});
+  const _Cover(this.editor, this.book, {this.scale = 0.44, this.photo, this.frame});
 
   final CanvasEditor editor;
   final Book book;
   final double scale;
 
-  /// While it's being made: the whole photo, and the part of it that's on the cover.
+  /// While it's being made: the whole photo, and what of it is on the cover.
   final ui.Image? photo;
-  final Rect? part;
+  final TurnedFrame? frame;
 
   @override
   Widget build(BuildContext context) => SizedBox.fromSize(
@@ -459,10 +452,11 @@ class _Cover extends StatelessWidget {
                 here: (
                   photo ?? (cover.photo == null ? null : editor.picture(cover.photo!)),
                   cover.sticker == null ? null : editor.picture(cover.sticker!),
-                  part,
+                  frame?.box,
+                  frame?.turn,
                 ),
                 photo: photo,
-                part: part,
+                frame: frame,
               ),
             );
           },
@@ -488,7 +482,7 @@ class _CoverPainter extends CustomPainter {
     required this.pictures,
     required this.here,
     this.photo,
-    this.part,
+    this.frame,
   });
 
   final Cover cover;
@@ -498,12 +492,21 @@ class _CoverPainter extends CustomPainter {
   final Pictures pictures;
   final Object here;
   final ui.Image? photo;
-  final Rect? part;
+  final TurnedFrame? frame;
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.scale(scale);
-    paintCover(canvas, size / scale, cover, name, pictures, photo: photo, part: part, named: named);
+    paintCover(
+      canvas,
+      size / scale,
+      cover,
+      name,
+      pictures,
+      photo: photo,
+      frame: frame,
+      named: named,
+    );
   }
 
   @override

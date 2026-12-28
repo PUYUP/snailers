@@ -11,7 +11,7 @@ snailog: Journal & Papeterie
 **Short description** (maks 80)
 
 ```
-Ein Journal für deine Seiten und das Washi, die Sticker und Stifte dahinter.
+Ein Journal für deine Seiten, auf Papier oder am Handy, mit Washi und Stickern.
 ```
 
 **Full description** (maks 4000)
@@ -24,6 +24,14 @@ BEWAHRE DEINE SEITEN AUF
 • Notiere, welches Washi, welche Sticker, Papiere und Stifte du benutzt hast
 • Schmücke eine Seite mit einem Washi-Paket: Café, Botanik, Nachthimmel und mehr
 • Behalte sie für dich, teile sie per Link oder zeig sie allen
+
+GESTALTE OHNE PAPIER
+• Klebe Washi und Sticker auf, schreib und zeichne mit dem Finger auf die Seite
+• Mach aus deinen Fotos Sticker, Briefmarken, Washi und Papier
+• Sieh noch einmal zu, wie eine Seite entsteht, und teile es als Video
+• Geht ohne Internet, und deine Journale ziehen mit aufs neue Handy
+• Zeig dein eigenes Washi und deine Sticker im Profil
+• Kostenlos nutzbar. Mit snailog PRO geht kein Washi aus, und ein Journal wird zum PDF
 
 WISSE, WAS NOCH DA IST
 • Materialien und Werkzeuge mit Fotos, Mengen, Preisen und Läden
@@ -48,6 +56,7 @@ FINDE GLEICHGESINNTE
 • Ein Feed mit neuen Seiten von anderen
 • Folge ihnen und erfahre, wenn sie live gehen
 • Reagiere mit Stickern und sammle Seiten, die du liebst
+• Folge Hashtags und mach bei der Challenge der Woche mit
 
 BLICK ZURÜCK
 • Statistik: Zeitaufwand, benutzte Materialien, deine vollsten Monate

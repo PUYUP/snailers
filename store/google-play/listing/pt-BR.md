@@ -11,7 +11,7 @@ snailog: Journal e Papelaria
 **Short description** (maks 80)
 
 ```
-Um journal para suas páginas e o washi, os adesivos e as canetas por trás delas.
+Um journal para suas páginas, no papel ou no celular, com washi e adesivos.
 ```
 
 **Full description** (maks 4000)
@@ -24,6 +24,14 @@ GUARDE SUAS PÁGINAS
 • Anote quais washi, adesivos, papéis e canetas você usou
 • Enfeite uma página com um pacote de washi: café, botânico, céu noturno e mais
 • Deixe privada, compartilhe por link ou mostre para todo mundo
+
+DECORE SEM PAPEL
+• Cole washi e adesivos, escreva e desenhe na página com o dedo
+• Transforme suas fotos em adesivos, selos postais, washi e papel
+• Reveja como uma página foi feita e compartilhe em vídeo
+• Funciona sem internet, e seus journals vão com você para o celular novo
+• Mostre no perfil o washi e os adesivos que você fez
+• Grátis para usar. Com o snailog PRO o washi nunca acaba e um journal vira PDF
 
 SAIBA O QUE AINDA TEM
 • Materiais e ferramentas com fotos, quantidades, preços e lojas
@@ -48,6 +56,7 @@ ENCONTRE SUA TURMA
 • Um feed com páginas novas de outras pessoas
 • Siga quem você gosta e saiba quando entrar ao vivo
 • Reaja com adesivos e guarde as páginas que você ama
+• Siga hashtags e participe do desafio da semana
 
 OLHE PARA TRÁS
 • Estatísticas: tempo gasto, materiais usados, seus meses mais cheios

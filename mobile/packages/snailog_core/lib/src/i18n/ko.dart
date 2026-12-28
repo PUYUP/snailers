@@ -338,7 +338,6 @@ const korean = <String, String>{
   'Drag from corner to corner.': '모서리에서 모서리로 끄세요.',
   'drag me': '끌어 봐요',
   'Drag or pinch to choose the part, and turn it if it’s crooked.': '끌거나 오므려 부분을 고르고, 기울었으면 돌리세요.',
-  'Drag or pinch to choose the part.': '끌거나 오므려서 쓸 부분을 고르세요.',
   'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.':
       '틀과 모서리를 끌어 맞추세요. 그림이 기울었다면 틀을 돌리세요. 우표는 똑바로 나와요.',
   'Drag the thing to move it. Tap beside it when done.': '끌어서 옮기세요. 다 됐으면 옆을 탭하세요.',
@@ -415,6 +414,7 @@ const korean = <String, String>{
   'Flower': '꽃',
   'Flowing': '흘림체',
   'Follow': '팔로우',
+  'Follow hashtags, and join the challenge of the week.': '해시태그를 팔로우하고 이번 주 챌린지에 참여해요.',
   'Follow people and hashtags, and what they share shows here.': '사람과 해시태그를 팔로우하면 공유한 것이 여기에 나와요.',
   'Follow {name}': '{name} 팔로우',
   'follower': '팔로워',
@@ -656,6 +656,7 @@ const korean = <String, String>{
   'New journal': '새 저널',
   'New page': '새 페이지',
   'New paper journal': '새 종이 저널',
+  'New: a journal without paper': '새 소식: 종이 없는 저널',
   'Next pages': '다음 페이지',
   'No ink to be seen here. Move closer, or slide to more ink.':
       '잉크가 보이지 않아요. 더 확대하거나 잉크를 진하게 해 보세요.',
@@ -688,6 +689,7 @@ const korean = <String, String>{
   'Only you see it.': '나만 볼 수 있어요.',
   'Only {rest} cm left.': '{rest}cm만 남았어요.',
   'Open box': '테두리 칸',
+  'Open the digital journal': '디지털 저널 열기',
   'Other photo': '다른 사진',
   'Others may use it': '다른 사람도 쓸 수 있음',
   'Others see it on your profile.': '다른 사람이 프로필에서 볼 수 있어요.',
@@ -1360,6 +1362,8 @@ const korean = <String, String>{
   'Turn': '회전',
   'Turn off this page': '이 페이지 끄기',
   'Turn on': '켜기',
+  'Turn your photos into stickers, postage stamps, washi and paper.':
+      '내 사진으로 스티커, 우표, 마스킹 테이프, 종이를 만들어요.',
   'Type your email address': '이메일 주소를 입력하세요',
   'Unblock': '차단 해제',
   'Underline': '밑줄',
@@ -1432,6 +1436,7 @@ const korean = <String, String>{
   'Washi, stickers, photos and ink: a digital journal, for anywhere.':
       '와시, 스티커, 사진, 잉크까지. 어디서나 쓰는 디지털 저널.',
   'Watch': '보기',
+  'Watch a page being made again, and share it as a video.': '페이지를 만든 과정을 다시 보고 영상으로 공유해요.',
   'Watch how I made it': '내가 만든 과정 보기',
   'Watch how it came together': '만들어진 과정 보기',
   'Watch how it came together: {by}': '만들어진 과정 보기: {by}',
@@ -1557,6 +1562,7 @@ const korean = <String, String>{
   'Your own colors': '나만의 색',
   'Your own colour': '나만의 색',
   'Your own washi': '나만의 마스킹 테이프',
+  'Your paper journal is still there, just as you left it.': '종이 저널은 그대로 남아 있어요.',
   'Your payment is on its way. snailog PRO starts as soon as it has arrived.':
       '결제가 진행 중이에요. 도착하는 대로 snailog PRO가 시작돼요.',
   'Your photos become a short video. It takes about a minute.': '사진이 짧은 동영상이 돼요. 1분쯤 걸려요.',

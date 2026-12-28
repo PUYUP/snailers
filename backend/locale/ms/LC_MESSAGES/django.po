@@ -418,3 +418,165 @@ msgstr "Anda tidak boleh memamerkan lebih banyak lagi."
 
 msgid "This can only be looked at."
 msgstr "Ini hanya boleh dilihat."
+
+msgid "Paper journal"
+msgstr "Jurnal fizikal"
+
+msgid "Digital journal"
+msgstr "Jurnal digital"
+
+msgid "Handmade"
+msgstr "Buatan sendiri"
+
+msgid "Drawer"
+msgstr "Laci"
+
+msgid "Favorites"
+msgstr "Kegemaran"
+
+msgid "Washi"
+msgstr "Washi"
+
+msgid "Postage stamps"
+msgstr "Setem"
+
+msgid "Stickers"
+msgstr "Pelekat"
+
+msgid "Stamps"
+msgstr "Cap"
+
+msgid "All"
+msgstr "Semua"
+
+msgid "Follow"
+msgstr "Ikut"
+
+msgid "Likes"
+msgstr "Suka"
+
+msgid "Collected"
+msgstr "Disimpan"
+
+msgid "Live"
+msgstr "Live"
+
+msgid "What was used"
+msgstr "Apa yang digunakan"
+
+msgid "Material"
+msgstr "Bahan"
+
+msgid "Tool"
+msgstr "Alat"
+
+msgid "No materials listed"
+msgstr "Tiada bahan disenaraikan"
+
+msgid "More"
+msgstr "Lagi"
+
+msgid "now"
+msgstr "sekarang"
+
+msgid "follower"
+msgstr "pengikut"
+
+msgid "followers"
+msgstr "pengikut"
+
+#, python-format
+msgid "+%(count)s private"
+msgstr "+%(count)s peribadi"
+
+#, python-format
+msgid "+%(count)s more"
+msgstr "+%(count)s lagi"
+
+#, python-format
+msgid "%(price)s each"
+msgstr "%(price)s setiap satu"
+
+#, python-format
+msgid "%(minutes)sm"
+msgstr "%(minutes)s min"
+
+#, python-format
+msgid "%(hours)sh"
+msgstr "%(hours)s j"
+
+#, python-format
+msgid "%(days)sd"
+msgstr "%(days)s h"
+
+#, python-format
+msgid "%(hours)s h"
+msgstr "%(hours)s j"
+
+#, python-format
+msgid "%(minutes)s min"
+msgstr "%(minutes)s min"
+
+#, python-format
+msgid "Made with <a href=\"%(site)s/\">snailog</a>, a journal for the things you make."
+msgstr "Dibuat dengan <a href=\"%(site)s/\">snailog</a>, jurnal untuk apa yang anda hasilkan."
+
+#, python-format
+msgid "%(name)s on snailog"
+msgstr "%(name)s di snailog"
+
+#, python-format
+msgid "By %(name)s on snailog."
+msgstr "Oleh %(name)s di snailog."
+
+msgid "Pages, pens, stickers and washi."
+msgstr "Halaman, pen, pelekat dan washi."
+
+msgid "What to see"
+msgstr "Apa yang hendak dilihat"
+
+msgid "Which ones"
+msgstr "Yang mana"
+
+#, python-format
+msgid "%(count)s photos"
+msgstr "%(count)s foto"
+
+msgid "Newer"
+msgstr "Lebih baharu"
+
+msgid "Older"
+msgstr "Lebih lama"
+
+#, python-format
+msgid "%(page)s of %(pages)s"
+msgstr "%(page)s daripada %(pages)s"
+
+msgid "Nothing shared yet."
+msgstr "Belum ada yang dikongsi."
+
+msgid "Creation"
+msgstr "Karya"
+
+msgid "Marked as sensitive."
+msgstr "Ditandakan sensitif."
+
+msgid "Show the photos"
+msgstr "Tunjukkan foto"
+
+msgid "See it in snailog"
+msgstr "Lihat di snailog"
+
+#, python-format
+msgid "What was used on page %(number)s"
+msgstr "Apa yang digunakan di halaman %(number)s"
+
+#, python-format
+msgid "Made in %(time)s"
+msgstr "Dibuat dalam %(time)s"
+
+msgid "Made with"
+msgstr "Dibuat dengan"
+
+msgid "Purchases"
+msgstr "Pembelian"

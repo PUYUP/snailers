@@ -1,15 +1,19 @@
 """The pages behind a link, which look like the app: a profile, and a page of a journal."""
 
+import datetime as dt
 import os
 import re
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
 import pytest
-from django.utils import timezone
+from django.conf import settings
+from django.utils import timezone, translation
 from rest_framework.test import APIClient
 
 from apps.collection.models import Item
+from apps.collection.views import _bought
 from apps.journal import drawn
 from apps.journal.models import Made
 from apps.users.models import User
@@ -144,3 +148,48 @@ def test_what_a_page_was_made_with(ana: APIClient) -> None:
     html = APIClient().get(f"/s/{SHOWN_AS}/").content.decode()
     for word in ("What was used", "Café", "12.4 cm", "Handmade", "2×", "Brush"):  # noqa: RUF001
         assert word in html
+
+
+def test_in_the_language_of_the_browser(ana: APIClient) -> None:
+    rows = [{"kind": "washi", "id": "cafe/0", "amount": 124.0}, {"kind": "pen", "id": "brush"}]
+    show_page(ana, public=True, used=[rows])
+    bring_page(ana)
+    creation(ana, "On paper")
+    Item.objects.filter(name="On paper").update(published_at="2026-03-05T10:00Z")
+
+    def see(path: str, language: str) -> str:
+        answer = APIClient().get(path, headers={"Accept-Language": language})
+        assert answer.status_code == 200
+        assert "Accept-Language" in answer["Vary"]
+        return answer.content.decode()
+
+    html = see("/u/journal/ana/", "id-ID,id;q=0.9,en;q=0.8")
+    for word in ('<html lang="id">', "Jurnal fisik", "0 pengikut", "Ikuti", "Maret 2026"):
+        assert word in html
+    assert "Paper journal" not in html
+    html = see(f"/s/{SHOWN_AS}/", "id")
+    for word in ("Yang dipakai", "Kafe", "12,4 cm", "Kuas", "Lihat di snailog"):
+        assert word in html
+    assert "2026年3月5日" in see("/u/journal/ana/", "ja")
+    for code, _name in settings.LANGUAGES:
+        for path in ("/u/journal/ana/", "/u/journal/ana/?show=digital", f"/s/{SHOWN_AS}/"):
+            html = see(path, code)
+            assert f'<html lang="{code}">' in html
+            assert "%(" not in html
+    # What we don't speak is English.
+    assert "Paper journal" in see("/u/journal/ana/", "nl")
+
+
+def test_a_purchase_as_each_language_writes_it() -> None:
+    lot = {"units": 3, "unit_price": Decimal("15000.00"), "currency": "IDR"}
+    lot["acquired_on"] = dt.date(2026, 12, 5)
+    said = {}
+    for code in ("en", "id", "de"):
+        with translation.override(code):
+            one = _bought(lot, "sheet")
+            said[code] = (one["amount"], one["price"], one["day"])
+    assert said == {
+        "en": ("3 sheets", "IDR 15,000", "5 Dec 2026"),
+        "id": ("3 lembar", "IDR 15.000", "5 Des. 2026"),
+        "de": ("3 Bogen", "IDR 15.000", "5. Dezember 2026"),
+    }

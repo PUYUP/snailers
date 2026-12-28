@@ -163,6 +163,39 @@ void main() {
     expect(one.secondsOn(page), 90);
   });
 
+  test('a photo that’s on no page any more leaves the phone, but not the server', () async {
+    final one = await phone('one');
+    Photo photo(String id, String picture) =>
+        Photo(id: id, picture: picture, pose: const Pose(Offset(60, 60)), size: const Size(40, 30));
+    final jpeg = img.encodeJpg(img.Image(width: 64, height: 48));
+    final [stays, goes, fresh, mine] = [for (var i = 0; i < 4; i++) await one.addPhoto(jpeg)];
+    final page = await one.append(
+      one.current,
+      Leaf(things: [photo('a', stays), photo('b', goes), photo('c', fresh)]),
+    );
+    final sticker = await one.addSticker(png(), 0.75);
+    expect(await sync(one), isTrue);
+    await one.write(page, Leaf(things: [photo('a', stays)]));
+    final before = DateTime.now().subtract(const Duration(days: 3));
+    for (final id in [stays, goes, mine, sticker.id]) {
+      one.stickerFile(id).setLastModifiedSync(before);
+    }
+    bool here(String id) => one.stickerFile(id).existsSync();
+    // Someone is still at it: they can take it back.
+    one.hold(page);
+    await sync(one);
+    expect(here(goes), isTrue);
+    one.release(page);
+    final keeper = JournalKeeper(one, client, storage);
+    expect(await keeper.run(), isTrue);
+    expect(here(goes), isFalse);
+    expect(here(stays), isTrue);
+    expect(here(sticker.id), isTrue);
+    expect(here(fresh), isTrue, reason: 'it was there just now');
+    expect(here(mine), isTrue, reason: 'the server doesn’t have it');
+    expect(await keeper.bring(goes), isTrue, reason: 'for how the page was made');
+  });
+
   test('everything is on the next phone', () async {
     final one = await phone('one');
     final book = one.current;

@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
 import '../../i18n/tr.dart';
@@ -72,14 +74,118 @@ class TurnedFrame {
   }
 }
 
-/// What [frame] has of [photo], lying straight in [to].
-void paintTurned(Canvas canvas, ui.Image photo, TurnedFrame frame, Rect to) => canvas
+/// Choosing by finger what's in a frame on a photo of [photo] dots: moved, from nearer, turned.
+/// The frame is always on the photo with all its corners.
+class Framing {
+  Framing(this.photo, {Offset? middle, this.turn = 0, this.most = 6})
+    : middle = middle ?? photo.center(Offset.zero);
+
+  final Size photo;
+
+  /// Of the frame, in dots.
+  Offset middle;
+
+  /// Of the frame on the photo; to the eye it's the photo that turns, the other way.
+  double turn;
+
+  /// How much nearer than the largest frame there can be, and at [most].
+  double zoom = 1;
+  final double most;
+
+  double _straight = 0;
+  ({double zoom, Offset middle, double turn, Offset from}) _began = (
+    zoom: 1,
+    middle: Offset.zero,
+    turn: 0,
+    from: Offset.zero,
+  );
+
+  /// Of the largest frame of this [shape] (width to height).
+  double _widest(double shape) {
+    final (c, s) = (math.cos(turn).abs(), math.sin(turn).abs());
+    return math.min(photo.width / (c + s / shape), photo.height / (s + c / shape));
+  }
+
+  TurnedFrame frame(double shape) {
+    final wide = _widest(shape) / zoom;
+    return TurnedFrame(
+      Rect.fromCenter(center: middle, width: wide, height: wide / shape),
+      turn,
+    ).inside(Offset.zero & photo);
+  }
+
+  /// As near as a frame [wide] dots across is.
+  void near(double wide, double shape) => zoom = (_widest(shape) / wide).clamp(1.0, most);
+
+  void turnTo(double to) {
+    final now = nearlyStraight(to);
+    if (now != to && turn != now) unawaited(HapticFeedback.selectionClick());
+    turn = now;
+  }
+
+  void start(ScaleStartDetails at, double shape) =>
+      _began = (zoom: zoom, middle: frame(shape).center, turn: turn, from: at.localFocalPoint);
+
+  /// The frame is [across] points wide on the screen.
+  void update(ScaleUpdateDetails at, double shape, double across) {
+    final (zoom: near, middle: before, turn: turned, :from) = _began;
+    zoom = (near * at.scale).clamp(1.0, most);
+    if (at.pointerCount > 1) turnTo(turned - at.rotation);
+    final now = frame(shape);
+    middle = before - now.across((at.localFocalPoint - from) * (now.box.width / across));
+  }
+
+  /// With a slider, or a quarter with a button; [onChanged] is called after it.
+  Widget row(VoidCallback onChanged) => TurnRow(
+    tilt: -tiltOf(turn),
+    onStart: () => _straight = turn - tiltOf(turn),
+    onTilt: (tilt) {
+      turnTo(_straight - tilt);
+      onChanged();
+    },
+    onQuarter: () {
+      turnTo(turn - quarterTurn);
+      onChanged();
+    },
+  );
+}
+
+/// The part of a photo that's to be seen, from 0 to 1, and how far it's turned on the photo.
+({Rect part, double tilt}) partOf(TurnedFrame frame, Size photo) {
+  final TurnedFrame(:box, :turn) = frame;
+  final part = Rect.fromLTRB(
+    box.left / photo.width,
+    box.top / photo.height,
+    box.right / photo.width,
+    box.bottom / photo.height,
+  );
+  return (
+    // A hair over the side can come from counting; what's turned can be further out.
+    part: turn == 0 ? part.intersect(const Rect.fromLTRB(0, 0, 1, 1)) : part,
+    tilt: math.atan2(math.sin(turn), math.cos(turn)),
+  );
+}
+
+/// What [frame] has of [photo], lying straight in [to]; as faint as [strength] says.
+void paintTurned(
+  Canvas canvas,
+  ui.Image photo,
+  TurnedFrame frame,
+  Rect to, {
+  double strength = 1,
+}) => canvas
   ..save()
   ..clipRect(to)
   ..translate(to.center.dx, to.center.dy)
   ..scale(to.width / frame.box.width, to.height / frame.box.height)
   ..rotate(-frame.turn)
-  ..drawImage(photo, -frame.center, Paint()..filterQuality = FilterQuality.medium)
+  ..drawImage(
+    photo,
+    -frame.center,
+    Paint()
+      ..filterQuality = FilterQuality.medium
+      ..color = const Color(0xFF000000).withValues(alpha: strength),
+  )
   ..restore();
 
 const quarterTurn = math.pi / 2;

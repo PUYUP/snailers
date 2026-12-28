@@ -19,6 +19,7 @@ import '../collection/presentation/labels.dart' show formatPrice;
 import '../feed/application/feed_providers.dart' show myProfileProvider;
 import '../feed/presentation/feed_card.dart' show AuthorAvatar;
 import '../modules/hobbies.dart';
+import '../news/whats_new.dart';
 import '../notifications/application/notifications_providers.dart';
 import '../stats/year_page.dart';
 import '../stats/stats_words.dart' show spentTime;
@@ -209,80 +210,82 @@ class AppHomePage extends ConsumerWidget {
       ),
     );
 
-    return Scaffold(
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(84),
-        child: SafeArea(bottom: false, child: _Masthead(name: hobby.appName)),
-      ),
-      body: RefreshIndicator(
-        onRefresh: () => Future.wait([
-          ref.refresh(unreadCountProvider.future),
-          ref.refresh(homeProvider.future),
-        ]),
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.only(top: 28),
-              sliver: SliverList.list(children: [for (final one in news) placed(one)]),
-            ),
-            SliverReorderableList(
-              itemCount: shown.length,
-              onReorderItem: move,
-              onReorderStart: (_) => HapticFeedback.mediumImpact(),
-              proxyDecorator: (child, _, lift) => ScaleTransition(
-                scale: Tween<double>(begin: 1, end: 1.04).animate(lift),
-                child: Material(type: MaterialType.transparency, child: child),
+    return TellsNews(
+      child: Scaffold(
+        appBar: PreferredSize(
+          preferredSize: const Size.fromHeight(84),
+          child: SafeArea(bottom: false, child: _Masthead(name: hobby.appName)),
+        ),
+        body: RefreshIndicator(
+          onRefresh: () => Future.wait([
+            ref.refresh(unreadCountProvider.future),
+            ref.refresh(homeProvider.future),
+          ]),
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.only(top: 28),
+                sliver: SliverList.list(children: [for (final one in news) placed(one)]),
               ),
-              itemBuilder: (context, index) => ReorderableDelayedDragStartListener(
-                key: ValueKey(shown[index]),
-                index: index,
-                child: Semantics(
-                  container: true,
-                  customSemanticsActions: {
-                    if (index > 0)
-                      CustomSemanticsAction(label: tr('Move up')): () => move(index, index - 1),
-                    if (index < shown.length - 1)
-                      CustomSemanticsAction(label: tr('Move down')): () => move(index, index + 1),
-                  },
-                  child: placed(switch (shown[index]) {
-                    HomeCard.paper => paper,
-                    HomeCard.digital => digital,
-                    HomeCard.feed => feed,
-                    HomeCard.stats => stats,
-                    HomeCard.rest => Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 22,
-                      children: [for (final one in rest) Expanded(child: one)],
-                    ),
-                  }),
+              SliverReorderableList(
+                itemCount: shown.length,
+                onReorderItem: move,
+                onReorderStart: (_) => HapticFeedback.mediumImpact(),
+                proxyDecorator: (child, _, lift) => ScaleTransition(
+                  scale: Tween<double>(begin: 1, end: 1.04).animate(lift),
+                  child: Material(type: MaterialType.transparency, child: child),
                 ),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(22, 0, 22, 40),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: 8,
-                  children: [
-                    Icon(
-                      Icons.swap_vert_rounded,
-                      size: 20,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                    Flexible(
-                      child: Text(
-                        tr('Hold a card and drag it to where you want it.'),
-                        style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                itemBuilder: (context, index) => ReorderableDelayedDragStartListener(
+                  key: ValueKey(shown[index]),
+                  index: index,
+                  child: Semantics(
+                    container: true,
+                    customSemanticsActions: {
+                      if (index > 0)
+                        CustomSemanticsAction(label: tr('Move up')): () => move(index, index - 1),
+                      if (index < shown.length - 1)
+                        CustomSemanticsAction(label: tr('Move down')): () => move(index, index + 1),
+                    },
+                    child: placed(switch (shown[index]) {
+                      HomeCard.paper => paper,
+                      HomeCard.digital => digital,
+                      HomeCard.feed => feed,
+                      HomeCard.stats => stats,
+                      HomeCard.rest => Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 22,
+                        children: [for (final one in rest) Expanded(child: one)],
                       ),
-                    ),
-                  ],
+                    }),
+                  ),
                 ),
               ),
-            ),
-          ],
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 0, 22, 40),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    spacing: 8,
+                    children: [
+                      Icon(
+                        Icons.swap_vert_rounded,
+                        size: 20,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                      Flexible(
+                        child: Text(
+                          tr('Hold a card and drag it to where you want it.'),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -1369,8 +1369,12 @@ void main() {
     await save('f1');
     await tester.longPress(find.text('Photo 1'));
     await settle();
+    await tester.drag(find.byType(Slider).last, const Offset(60, 0));
+    // Turned, then stronger.
+    await tester.drag(find.byType(Slider).first, const Offset(40, 0));
+    await tester.pump();
+    expect(find.text('0°'), findsNothing);
     await save('f2');
-    await tester.drag(find.byType(Slider), const Offset(60, 0));
     await tester.pump();
     await tester.tap(find.text('Keep'));
     for (var i = 0; i < 20 && find.text('Pens').evaluate().isEmpty; i++) {

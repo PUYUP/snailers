@@ -11,7 +11,7 @@ snailog: Journal i papeteria
 **Short description** (maks 80)
 
 ```
-Journal na Twoje strony oraz washi, naklejki i długopisy, z których powstały.
+Journal na Twoje strony, na papierze lub w telefonie, z washi i naklejkami.
 ```
 
 **Full description** (maks 4000)
@@ -24,6 +24,14 @@ ZACHOWAJ SWOJE STRONY
 • Zapisz użyte washi, naklejki, papier i długopisy
 • Ozdób stronę zestawem washi: kawiarnia, botaniczny, nocne niebo i inne
 • Zostaw ją dla siebie, udostępnij linkiem albo pokaż wszystkim
+
+OZDABIAJ BEZ PAPIERU
+• Przyklejaj washi i naklejki, pisz i rysuj na stronie palcem
+• Zamień swoje zdjęcia w naklejki, znaczki, washi i papier
+• Obejrzyj jeszcze raz, jak powstaje strona, i udostępnij to jako film
+• Działa bez internetu, a Twoje journale przejdą z Tobą na nowy telefon
+• Pokaż na profilu własne washi i naklejki
+• Za darmo. Ze snailog PRO washi nigdy się nie kończy, a journal zmienisz w PDF
 
 WIEDZ, CO CI ZOSTAŁO
 • Materiały i narzędzia ze zdjęciami, ilością, cenami i sklepami
@@ -48,6 +56,7 @@ ZNAJDŹ SWOICH LUDZI
 • Feed z nowymi stronami innych osób
 • Obserwuj ich i dowiaduj się, gdy są na żywo
 • Reaguj naklejkami i zachowuj strony, które kochasz
+• Obserwuj hashtagi i dołącz do wyzwania tygodnia
 
 SPÓJRZ WSTECZ
 • Statystyki: poświęcony czas, użyte materiały, najpełniejsze miesiące

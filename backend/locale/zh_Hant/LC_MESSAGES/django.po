@@ -418,3 +418,165 @@ msgstr "無法再展示更多了。"
 
 msgid "This can only be looked at."
 msgstr "這個只能觀看。"
+
+msgid "Paper journal"
+msgstr "紙本手帳"
+
+msgid "Digital journal"
+msgstr "數位手帳"
+
+msgid "Handmade"
+msgstr "自製"
+
+msgid "Drawer"
+msgstr "抽屜"
+
+msgid "Favorites"
+msgstr "最愛"
+
+msgid "Washi"
+msgstr "紙膠帶"
+
+msgid "Postage stamps"
+msgstr "郵票"
+
+msgid "Stickers"
+msgstr "貼紙"
+
+msgid "Stamps"
+msgstr "印章"
+
+msgid "All"
+msgstr "全部"
+
+msgid "Follow"
+msgstr "追蹤"
+
+msgid "Likes"
+msgstr "讚"
+
+msgid "Collected"
+msgstr "已收藏"
+
+msgid "Live"
+msgstr "直播"
+
+msgid "What was used"
+msgstr "用了哪些"
+
+msgid "Material"
+msgstr "材料"
+
+msgid "Tool"
+msgstr "工具"
+
+msgid "No materials listed"
+msgstr "沒有列出材料"
+
+msgid "More"
+msgstr "更多"
+
+msgid "now"
+msgstr "現在"
+
+msgid "follower"
+msgstr "位追蹤者"
+
+msgid "followers"
+msgstr "位追蹤者"
+
+#, python-format
+msgid "+%(count)s private"
+msgstr "+%(count)s 不公開"
+
+#, python-format
+msgid "+%(count)s more"
+msgstr "還有 %(count)s 項"
+
+#, python-format
+msgid "%(price)s each"
+msgstr "每個 %(price)s"
+
+#, python-format
+msgid "%(minutes)sm"
+msgstr "%(minutes)s 分"
+
+#, python-format
+msgid "%(hours)sh"
+msgstr "%(hours)s 小時"
+
+#, python-format
+msgid "%(days)sd"
+msgstr "%(days)s 天"
+
+#, python-format
+msgid "%(hours)s h"
+msgstr "%(hours)s 小時"
+
+#, python-format
+msgid "%(minutes)s min"
+msgstr "%(minutes)s 分"
+
+#, python-format
+msgid "Made with <a href=\"%(site)s/\">snailog</a>, a journal for the things you make."
+msgstr "以 <a href=\"%(site)s/\">snailog</a> 製作，記錄你親手做的一切。"
+
+#, python-format
+msgid "%(name)s on snailog"
+msgstr "%(name)s 的 snailog"
+
+#, python-format
+msgid "By %(name)s on snailog."
+msgstr "%(name)s 在 snailog 上的作品。"
+
+msgid "Pages, pens, stickers and washi."
+msgstr "手帳頁面、筆、貼紙和紙膠帶。"
+
+msgid "What to see"
+msgstr "想看什麼"
+
+msgid "Which ones"
+msgstr "要看哪些"
+
+#, python-format
+msgid "%(count)s photos"
+msgstr "%(count)s 張照片"
+
+msgid "Newer"
+msgstr "較新"
+
+msgid "Older"
+msgstr "較舊"
+
+#, python-format
+msgid "%(page)s of %(pages)s"
+msgstr "%(page)s / %(pages)s"
+
+msgid "Nothing shared yet."
+msgstr "還沒有分享任何東西。"
+
+msgid "Creation"
+msgstr "作品"
+
+msgid "Marked as sensitive."
+msgstr "已標為敏感內容。"
+
+msgid "Show the photos"
+msgstr "顯示照片"
+
+msgid "See it in snailog"
+msgstr "在 snailog 中查看"
+
+#, python-format
+msgid "What was used on page %(number)s"
+msgstr "第 %(number)s 頁用了哪些"
+
+#, python-format
+msgid "Made in %(time)s"
+msgstr "製作時間 %(time)s"
+
+msgid "Made with"
+msgstr "使用的材料"
+
+msgid "Purchases"
+msgstr "購買"

@@ -1,7 +1,8 @@
 {% extends "web/page.html" %}
+{% load i18n %}
 {% block meta %}<title>{{ maker.name }} (@{{ maker.handle }}) · snailog</title>
-  <meta property="og:title" content="{{ maker.name }} on snailog">
-  <meta property="og:description" content="{{ maker.bio|default:"Pages, pens, stickers and washi." }}">
+  <meta property="og:title" content="{% blocktranslate with name=maker.name %}{{ name }} on snailog{% endblocktranslate %}">
+  <meta property="og:description" content="{% if maker.bio %}{{ maker.bio }}{% else %}{% translate "Pages, pens, stickers and washi." %}{% endif %}">
   <meta property="og:url" content="{{ maker.url }}">
   {% if maker.cover %}<meta property="og:image" content="{{ maker.cover }}">{% endif %}{% endblock %}
 {% block style %}
@@ -91,24 +92,24 @@
       {% if maker.avatar %}<img src="{{ maker.avatar }}" alt="">{% else %}<span aria-hidden="true">{{ maker.name|slice:":1"|upper }}</span>{% endif %}
       <div>
         <h1>{{ maker.name }}</h1>
-        <p class="handle">@{{ maker.handle }} · {{ maker.followers }} follower{{ maker.followers|pluralize }}</p>
+        <p class="handle">@{{ maker.handle }} · {{ maker.followers }} {% if maker.followers == 1 %}{% translate "follower" %}{% else %}{% translate "followers" %}{% endif %}</p>
       </div>
-      <a class="get" href="{{ app.url }}">Follow</a>
+      <a class="get" href="{{ app.url }}">{% translate "Follow" %}</a>
     </div>
     {% if maker.bio %}<p class="bio">{{ maker.bio }}</p>{% endif %}
 
-    {% if show.tabs %}<nav class="chips" aria-label="What to see">
+    {% if show.tabs %}<nav class="chips" aria-label="{% translate "What to see" %}">
       {% for one in show.tabs %}<a href="?{{ one.query }}"{% if one.on %} class="on" aria-current="page"{% endif %}>{{ one.label }} <small>{{ one.count }}</small></a>{% endfor %}
     </nav>{% endif %}
 
     {% if show.favorites %}
-    <h2 class="hand">Favorites</h2>
+    <h2 class="hand">{% translate "Favorites" %}</h2>
     <div class="pocket p{{ show.favorites|length }}">
       {% for one in show.favorites %}<a href="{{ one.url }}">{% if one.photo %}<img src="{{ one.photo }}" alt="">{% else %}<i></i>{% endif %}<b>{{ one.name|truncatechars:28 }}</b></a>{% endfor %}
     </div>
     {% endif %}
 
-    {% if show.chips %}<nav class="chips few" aria-label="Which ones">
+    {% if show.chips %}<nav class="chips few" aria-label="{% translate "Which ones" %}">
       {% for one in show.chips %}<a href="?show={{ show.tab }}&amp;{{ one.query }}"{% if one.on %} class="on" aria-current="true"{% endif %}>{{ one.label }} <small>{{ one.count }}</small></a>{% endfor %}
     </nav>{% endif %}
 
@@ -122,14 +123,14 @@
             <div class="rail" style="aspect-ratio: {{ one.ratio|stringformat:".4f" }}">
               {% for photo in one.photos %}<a href="{{ one.url }}"><img src="{{ photo.thumbnail }}" alt="{{ photo.caption|default:one.name }}" loading="lazy"></a>{% empty %}<a href="{{ one.url }}"><i></i></a>{% endfor %}
             </div>
-            {% if one.live %}<span class="badge live"><svg><use href="#live"/></svg>Live</span>{% elif one.page %}<span class="badge page"><svg><use href="#draw"/></svg>Digital journal</span>{% else %}<span class="badge"><svg><use href="#book"/></svg>Paper journal</span>{% endif %}
-            {% if one.photos|length > 1 %}<span class="count">{{ one.photos|length }} photos</span>{% endif %}
+            {% if one.live %}<span class="badge live"><svg><use href="#live"/></svg>{% translate "Live" %}</span>{% elif one.page %}<span class="badge page"><svg><use href="#draw"/></svg>{% translate "Digital journal" %}</span>{% else %}<span class="badge"><svg><use href="#book"/></svg>{% translate "Paper journal" %}</span>{% endif %}
+            {% if one.photos|length > 1 %}<span class="count">{% blocktranslate with count=one.photos|length %}{{ count }} photos{% endblocktranslate %}</span>{% endif %}
           </div>
           {% if not one.page %}<div class="with">
             {% for it in one.used %}<a href="{{ it.url }}">{% if it.photo %}<img src="{{ it.photo }}" alt="" loading="lazy">{% else %}<i></i>{% endif %}{% if not it.tool and it.count %}<b>{{ it.count }}</b>{% endif %}{{ it.name|truncatechars:40 }}</a>{% endfor %}
-            {% if one.more %}<div>+{{ one.more }} more</div>{% endif %}
-            {% if one.hidden %}<div>+{{ one.hidden }} private</div>{% endif %}
-            {% if not one.used and not one.hidden %}<div>No materials listed</div>{% endif %}
+            {% if one.more %}<div>{% blocktranslate with count=one.more %}+{{ count }} more{% endblocktranslate %}</div>{% endif %}
+            {% if one.hidden %}<div>{% blocktranslate with count=one.hidden %}+{{ count }} private{% endblocktranslate %}</div>{% endif %}
+            {% if not one.used and not one.hidden %}<div>{% translate "No materials listed" %}</div>{% endif %}
           </div>{% endif %}
         </div>
         {% if not one.page %}<h2><a href="{{ one.url }}">{{ one.name }}</a></h2>{% endif %}
@@ -137,9 +138,9 @@
         {% if one.challenge %}<p class="joined">{{ one.challenge }}</p>{% endif %}
         {% if one.tags %}<p class="tags">{% for tag in one.tags %}#{{ tag }} {% endfor %}</p>{% endif %}
         <div class="acts">
-          <span title="Likes"><svg role="img" aria-label="Likes"><use href="#heart"/></svg>{{ one.likes|default:"" }}</span>
-          <span title="Collected"><svg role="img" aria-label="Collected"><use href="#keep"/></svg>{{ one.collects|default:"" }}</span>
-          {% if one.stuck %}<span title="Stickers">{% for kind in one.stickers %}<img src="{{ site }}/looks/stuck-{{ kind }}.png" alt="">{% endfor %}{{ one.stuck }}</span>{% endif %}
+          <span title="{% translate "Likes" %}"><svg role="img" aria-label="{% translate "Likes" %}"><use href="#heart"/></svg>{{ one.likes|default:"" }}</span>
+          <span title="{% translate "Collected" %}"><svg role="img" aria-label="{% translate "Collected" %}"><use href="#keep"/></svg>{{ one.collects|default:"" }}</span>
+          {% if one.stuck %}<span title="{% translate "Stickers" %}">{% for kind in one.stickers %}<img src="{{ site }}/looks/stuck-{{ kind }}.png" alt="">{% endfor %}{{ one.stuck }}</span>{% endif %}
         </div>
       </article>
       {% endfor %}
@@ -153,11 +154,11 @@
       {% for one in show.gear %}<a href="{{ one.url }}">{% if one.photo %}<img src="{{ one.photo }}" alt="" loading="lazy">{% else %}<i></i>{% endif %}<span class="name">{{ one.name }}</span></a>{% endfor %}
     </div>{% endif %}
 
-    {% if show.pages > 1 %}<nav class="turn" aria-label="More">
-      {% if show.newer %}<a href="?{{ show.newer }}">Newer</a>{% else %}<span></span>{% endif %}
-      <span>{{ show.page }} of {{ show.pages }}</span>
-      {% if show.older %}<a href="?{{ show.older }}">Older</a>{% else %}<span></span>{% endif %}
+    {% if show.pages > 1 %}<nav class="turn" aria-label="{% translate "More" %}">
+      {% if show.newer %}<a href="?{{ show.newer }}">{% translate "Newer" %}</a>{% else %}<span></span>{% endif %}
+      <span>{% blocktranslate with page=show.page pages=show.pages %}{{ page }} of {{ pages }}{% endblocktranslate %}</span>
+      {% if show.older %}<a href="?{{ show.older }}">{% translate "Older" %}</a>{% else %}<span></span>{% endif %}
     </nav>{% endif %}
 
-    {% if not show.tabs %}<p class="empty">Nothing shared yet.</p>{% endif %}
+    {% if not show.tabs %}<p class="empty">{% translate "Nothing shared yet." %}</p>{% endif %}
 {% endblock %}

@@ -5,10 +5,13 @@ from typing import Any
 
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
+from django.utils import translation
+from django.utils.formats import number_format
+from django.utils.translation import gettext as _
 
 from apps.collection.models import Item
 from apps.collection.sharing import public_item, share_url, shared_item_or_404
-from apps.feed.looks import used_amount, used_name
+from apps.feed.looks import in_language, used_amount, used_name
 from apps.feed.web import public_page_url
 from apps.journal.showing import pages_of
 from apps.modules import web
@@ -36,16 +39,42 @@ def _pages(item: Item, request: HttpRequest) -> list[dict[str, Any]]:
                 }
             )
         hours, minutes = divmod(page["minutes"], 60)
-        spent = [f"{hours} h"] * bool(hours) + [f"{minutes} min"] * bool(minutes)
+        spent = [
+            text
+            for amount, text in (
+                (hours, _("%(hours)s h") % {"hours": hours}),
+                (minutes, _("%(minutes)s min") % {"minutes": minutes}),
+            )
+            if amount
+        ]
         pages.append({"used": used, "swatches": page["swatches"], "minutes": " ".join(spent)})
     return pages
+
+
+def _bought(lot: dict[str, Any], unit: str) -> dict[str, Any]:
+    """A purchase in words. Only English puts an s behind more of them."""
+    units, price = lot["units"], lot["unit_price"]
+    english = (translation.get_language() or "en").startswith("en")
+    several = english and units != 1 and not unit.endswith("s")
+    written = ""
+    if price is not None:
+        cents = 0 if price == int(price) else 2
+        written = f"{lot['currency']} {number_format(price, cents, force_grouping=True)}"
+    return {
+        **lot,
+        "amount": f"{units} {in_language(unit)}{'s' * several}" if unit else units,
+        "price": written,
+        "day": web.day(lot["acquired_on"]) if lot["acquired_on"] else "",
+    }
 
 
 def public_item_page(request: HttpRequest, pk: Any) -> HttpResponse:
     """The page behind a share link."""
     item = shared_item_or_404(pk)
+    shown = public_item(item, request)
+    bought = [_bought(lot, item.unit) for lot in shown["purchases"]]
     context = {
-        "item": public_item(item, request),
+        "item": {**shown, "purchases": bought},
         "pages": _pages(item, request),
         "owner_url": public_page_url(item.owner, item.module, request),
         **web.links(item.module, share_url(item, request) or ""),

@@ -351,7 +351,6 @@ const german = <String, String>{
   'drag me': 'zieh mich',
   'Drag or pinch to choose the part, and turn it if it’s crooked.':
       'Zieh oder zoome zum gewünschten Teil und dreh das Foto, wenn es schief ist.',
-  'Drag or pinch to choose the part.': 'Ziehe oder zoome, um den Ausschnitt zu wählen.',
   'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.': 'Zieh den Rahmen und seine Ecken passend. Dreh ihn, wenn das Bild schief ist: Die Marke wird gerade.',
   'Drag the thing to move it. Tap beside it when done.':
       'Ziehe es, um es zu bewegen. Tippe daneben, wenn du fertig bist.',
@@ -433,6 +432,8 @@ const german = <String, String>{
   'Flower': 'Blume',
   'Flowing': 'Schwungvoll',
   'Follow': 'Folgen',
+  'Follow hashtags, and join the challenge of the week.':
+      'Folge Hashtags und mach bei der Challenge der Woche mit.',
   'Follow people and hashtags, and what they share shows here.':
       'Folge Menschen und Hashtags, dann erscheint hier, was dazu geteilt wird.',
   'Follow {name}': '{name} folgen',
@@ -684,6 +685,7 @@ const german = <String, String>{
   'New journal': 'Neues Journal',
   'New page': 'Neue Seite',
   'New paper journal': 'Neues Papierjournal',
+  'New: a journal without paper': 'Neu: ein Journal ohne Papier',
   'Next pages': 'Nächste Seiten',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Hier ist keine Farbe zu sehen. Geh näher ran oder schieb zu mehr Farbe.',
@@ -713,6 +715,7 @@ const german = <String, String>{
   'Only you see it.': 'Nur du siehst sie.',
   'Only {rest} cm left.': 'Nur noch {rest} cm.',
   'Open box': 'Rahmen',
+  'Open the digital journal': 'Digitales Journal öffnen',
   'Other photo': 'Anderes Foto',
   'Others may use it': 'Andere dürfen es benutzen',
   'Others see it on your profile.': 'Andere sehen es in deinem Profil.',
@@ -1414,6 +1417,8 @@ const german = <String, String>{
   'Turn': 'Drehen',
   'Turn off this page': 'Diese Seite ausschalten',
   'Turn on': 'Einschalten',
+  'Turn your photos into stickers, postage stamps, washi and paper.':
+      'Mach aus deinen Fotos Sticker, Briefmarken, Washi und Papier.',
   'Type your email address': 'Gib deine E-Mail-Adresse ein',
   'Unblock': 'Nicht mehr blockieren',
   'Underline': 'Unterstrichen',
@@ -1487,6 +1492,8 @@ const german = <String, String>{
   'Washi, stickers, photos and ink: a digital journal, for anywhere.':
       'Washi, Sticker, Fotos und Tinte: ein digitales Journal für überall.',
   'Watch': 'Ansehen',
+  'Watch a page being made again, and share it as a video.':
+      'Sieh noch einmal zu, wie eine Seite entsteht, und teile es als Video.',
   'Watch how I made it': 'Ansehen, wie ich sie gemacht habe',
   'Watch how it came together': 'Ansehen, wie es entstanden ist',
   'Watch how it came together: {by}': 'Ansehen, wie es entstanden ist: {by}',
@@ -1617,6 +1624,8 @@ const german = <String, String>{
   'Your own colors': 'Deine eigenen Farben',
   'Your own colour': 'Deine eigene Farbe',
   'Your own washi': 'Dein eigenes Washi',
+  'Your paper journal is still there, just as you left it.':
+      'Dein Papierjournal ist noch da, genau wie du es verlassen hast.',
   'Your payment is on its way. snailog PRO starts as soon as it has arrived.':
       'Deine Zahlung ist unterwegs. snailog PRO startet, sobald sie da ist.',
   'Your photos become a short video. It takes about a minute.':

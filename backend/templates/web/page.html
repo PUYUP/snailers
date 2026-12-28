@@ -1,5 +1,5 @@
-<!doctype html>
-<html lang="en">
+{% load i18n %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -40,7 +40,7 @@
   <main>
     <a class="home" href="{{ site }}/">{% include "web/brand.html" %}</a>
     {% block page %}{% endblock %}
-    <footer>Made with <a href="{{ site }}/">snailog</a>, a journal for the things you make.</footer>
+    <footer>{% blocktranslate %}Made with <a href="{{ site }}/">snailog</a>, a journal for the things you make.{% endblocktranslate %}</footer>
   </main>
   {% if app %}<script>
     // Inside other apps a link never opens an app by itself; this address does, or the store.

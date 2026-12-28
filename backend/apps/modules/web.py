@@ -1,9 +1,12 @@
 """From a page on the web to the same thing in the app."""
 
+import datetime as dt
 from typing import Any
 from urllib.parse import quote
 
 from django.conf import settings
+from django.utils import translation
+from django.utils.formats import date_format
 
 from apps.modules.registry import BY_SLUG
 
@@ -23,3 +26,9 @@ def links(module: str, address: str) -> dict[str, Any]:
             f"S.browser_fallback_url={quote(get, safe='')};end"
         )
     return {"site": site, "app": app}
+
+
+def day(at: dt.date) -> str:
+    """ "5 Dec 2026", in other languages as they write it."""
+    english = (translation.get_language() or "en").startswith("en")
+    return date_format(at, "j M Y" if english else "DATE_FORMAT")

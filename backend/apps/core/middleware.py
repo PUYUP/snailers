@@ -2,6 +2,7 @@ from collections.abc import Callable
 
 from django.http import HttpRequest, HttpResponse
 from django.utils import translation
+from django.utils.cache import patch_vary_headers
 
 from apps.core import views
 
@@ -33,14 +34,19 @@ class HealthCheckMiddleware:
 class AppLanguageMiddleware:
     """
     Speak the app's language in what the app asks for: errors, the inbox, and the emails
-    with a code. Web pages and the admin are in English, whatever the browser prefers.
+    with a code; and the browser's on the pages that people share (`/u/` and `/s/`). The admin
+    and the legal pages are in English, whatever the browser prefers.
     """
 
     def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
         self.get_response = get_response
 
     def __call__(self, request: HttpRequest) -> HttpResponse:
-        if not request.path_info.startswith(("/api/", "/_allauth/")):
+        shared = request.path_info.startswith(("/u/", "/s/"))
+        if not shared and not request.path_info.startswith(("/api/", "/_allauth/")):
             return self.get_response(request)
         with translation.override(translation.get_language_from_request(request)):
-            return self.get_response(request)
+            response = self.get_response(request)
+        if shared:
+            patch_vary_headers(response, ["Accept-Language"])
+        return response

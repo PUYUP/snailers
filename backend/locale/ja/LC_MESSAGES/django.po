@@ -418,3 +418,165 @@ msgstr "これ以上は見せられません。"
 
 msgid "This can only be looked at."
 msgstr "これは見るだけのものです。"
+
+msgid "Paper journal"
+msgstr "紙のジャーナル"
+
+msgid "Digital journal"
+msgstr "デジタルジャーナル"
+
+msgid "Handmade"
+msgstr "手作り"
+
+msgid "Drawer"
+msgstr "引き出し"
+
+msgid "Favorites"
+msgstr "お気に入り"
+
+msgid "Washi"
+msgstr "マステ"
+
+msgid "Postage stamps"
+msgstr "切手"
+
+msgid "Stickers"
+msgstr "シール"
+
+msgid "Stamps"
+msgstr "スタンプ"
+
+msgid "All"
+msgstr "すべて"
+
+msgid "Follow"
+msgstr "フォロー"
+
+msgid "Likes"
+msgstr "いいね"
+
+msgid "Collected"
+msgstr "保存済み"
+
+msgid "Live"
+msgstr "ライブ"
+
+msgid "What was used"
+msgstr "使ったもの"
+
+msgid "Material"
+msgstr "素材"
+
+msgid "Tool"
+msgstr "道具"
+
+msgid "No materials listed"
+msgstr "素材の記載なし"
+
+msgid "More"
+msgstr "もっと"
+
+msgid "now"
+msgstr "いま"
+
+msgid "follower"
+msgstr "フォロワー"
+
+msgid "followers"
+msgstr "フォロワー"
+
+#, python-format
+msgid "+%(count)s private"
+msgstr "+%(count)s 非公開"
+
+#, python-format
+msgid "+%(count)s more"
+msgstr "ほか%(count)s件"
+
+#, python-format
+msgid "%(price)s each"
+msgstr "1つ%(price)s"
+
+#, python-format
+msgid "%(minutes)sm"
+msgstr "%(minutes)s分"
+
+#, python-format
+msgid "%(hours)sh"
+msgstr "%(hours)s時間"
+
+#, python-format
+msgid "%(days)sd"
+msgstr "%(days)s日"
+
+#, python-format
+msgid "%(hours)s h"
+msgstr "%(hours)s時間"
+
+#, python-format
+msgid "%(minutes)s min"
+msgstr "%(minutes)s分"
+
+#, python-format
+msgid "Made with <a href=\"%(site)s/\">snailog</a>, a journal for the things you make."
+msgstr "作ったものを残すジャーナル、<a href=\"%(site)s/\">snailog</a>で作りました。"
+
+#, python-format
+msgid "%(name)s on snailog"
+msgstr "snailogの%(name)s"
+
+#, python-format
+msgid "By %(name)s on snailog."
+msgstr "%(name)sの作品。snailogで公開中。"
+
+msgid "Pages, pens, stickers and washi."
+msgstr "ページ、ペン、シール、マステ。"
+
+msgid "What to see"
+msgstr "見るもの"
+
+msgid "Which ones"
+msgstr "絞り込み"
+
+#, python-format
+msgid "%(count)s photos"
+msgstr "写真%(count)s枚"
+
+msgid "Newer"
+msgstr "新しい方へ"
+
+msgid "Older"
+msgstr "古い方へ"
+
+#, python-format
+msgid "%(page)s of %(pages)s"
+msgstr "%(page)s / %(pages)s"
+
+msgid "Nothing shared yet."
+msgstr "まだ公開されているものはありません。"
+
+msgid "Creation"
+msgstr "作品"
+
+msgid "Marked as sensitive."
+msgstr "センシティブに設定されています。"
+
+msgid "Show the photos"
+msgstr "写真を表示"
+
+msgid "See it in snailog"
+msgstr "snailogで見る"
+
+#, python-format
+msgid "What was used on page %(number)s"
+msgstr "%(number)sページ目で使ったもの"
+
+#, python-format
+msgid "Made in %(time)s"
+msgstr "制作時間 %(time)s"
+
+msgid "Made with"
+msgstr "使った素材"
+
+msgid "Purchases"
+msgstr "購入"

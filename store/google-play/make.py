@@ -3,7 +3,8 @@
     backend/.venv/bin/python store/google-play/make.py
 
 Needs Google Chrome. New screens: the app at 393x852 (tablet-…: 800x1280), any scale of 2 or
-more, as WebP.
+more, as WebP. The home page and the digital journal come from
+`mobile/packages/snailog_core/tool/site_shots.dart`.
 """
 
 import subprocess
@@ -22,16 +23,16 @@ DOTS = "radial-gradient(#fff 8px,#0000 9px) 0 0/42px 42px {}"
 GINGHAM = "repeating-linear-gradient(90deg,#8fae6b 0 22px,#b4cb98 22px 44px)"
 SCREENS = [
     ("home", "A journal for the things you make", "#ffe5a6", STRIPES),
+    ("canvas", "Make pages without paper, too", "#ffd3cf", GINGHAM),
     ("watch", "Watch pages come together, live", "#dde5bf", DOTS.format("#8e7bd8")),
     ("materials", "Know what you have left", "#cfe6ea", STRIPES),
     ("feed", "See what every page is made with", "#e0d8ff", GINGHAM),
     ("drawer", "Show off your favorite pens", "#ffd3cf", DOTS.format("#6fafb8")),
-    ("washi", "Dress your pages in washi", "#f6d6cb", GINGHAM),
     ("year", "Look back on your year", "#dde5bf", STRIPES),
     ("book", "Turn a month into a book", "#ffe5a6", DOTS.format("#8e7bd8")),
 ]
 # For a 7 and a 10 inch tablet, the same for both: from `screens/tablet-….webp`.
-TABLET = ("home", "watch", "materials", "feed", "drawer", "washi", "stats", "book")
+TABLET = ("home", "canvas", "watch", "materials", "feed", "drawer", "stats", "book")
 STYLE = f"""
 @font-face {{ font-family: Jakarta; src: url(file://{ROOT}/site/static/fonts/PlusJakartaSans.woff2); font-weight: 200 800; }}
 @font-face {{ font-family: Caveat; src: url(file://{ROOT}/site/static/fonts/Caveat.woff2); font-weight: 400 700; }}
@@ -103,7 +104,7 @@ def main() -> None:
     fan = "".join(
         f'<div class=phone style="left:{x}px;top:{y}px;width:210px;height:460px;border-width:6px;'
         f'border-radius:27px;transform:rotate({turn}deg)"><img src="{screen(name)}"></div>'
-        for name, x, y, turn in (("materials", 520, 120, -8), ("feed", 772, 118, 8), ("watch", 646, 62, 0))
+        for name, x, y, turn in (("watch", 520, 120, -8), ("feed", 772, 118, 8), ("canvas", 646, 62, 0))
     )
     draw(
         "feature-graphic.png", 1024, 500, "#ffd97f",

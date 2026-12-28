@@ -149,6 +149,7 @@ class Cover {
     this.photo,
     this.source,
     this.part = const Rect.fromLTWH(0, 0, 1, 1),
+    this.tilt = 0,
   });
 
   factory Cover.fromJson(Map<String, Object?> json, Color color) => Cover(
@@ -168,6 +169,7 @@ class Cover {
       ),
       _ => const Rect.fromLTWH(0, 0, 1, 1),
     },
+    tilt: (json['tilt'] as num? ?? 0).toDouble(),
   );
 
   final Color color;
@@ -182,17 +184,18 @@ class Cover {
   final bool? named;
 
   /// The picture on it as it's seen, and the whole photo with the [part] of it that was
-  /// chosen (0 to 1), to choose again.
+  /// chosen (0 to 1) and how far that's turned on it, to choose again.
   final String? photo;
   final String? source;
   final Rect part;
+  final double tilt;
 
   Cover _with({
     Color? color,
     CoverPrint? print,
     bool? named,
     (String?, bool)? sticker,
-    (String?, String?, Rect)? photo,
+    (String?, String?, Rect, double)? photo,
   }) => Cover(
     color: color ?? this.color,
     print: print ?? this.print,
@@ -202,6 +205,7 @@ class Cover {
     photo: photo == null ? this.photo : photo.$1,
     source: photo == null ? source : photo.$2,
     part: photo?.$3 ?? part,
+    tilt: photo?.$4 ?? tilt,
   );
 
   Cover withColor(Color color) => _with(color: color);
@@ -209,9 +213,9 @@ class Cover {
   Cover withName(bool named) => _with(named: named);
   Cover withSticker(String? sticker, {required bool scattered}) =>
       _with(sticker: (sticker, scattered));
-  Cover withPhoto(String photo, {required String source, required Rect part}) =>
-      _with(photo: (photo, source, part));
-  Cover withoutPhoto() => _with(photo: (null, null, const Rect.fromLTWH(0, 0, 1, 1)));
+  Cover withPhoto(String photo, {required String source, required Rect part, double tilt = 0}) =>
+      _with(photo: (photo, source, part, tilt));
+  Cover withoutPhoto() => _with(photo: (null, null, const Rect.fromLTWH(0, 0, 1, 1), 0));
 
   Map<String, Object?> toJson() => {
     if (print != CoverPrint.none) 'print': print.name,
@@ -222,6 +226,7 @@ class Cover {
       'photo': photo,
       'source': source,
       'part': [part.left, part.top, part.right, part.bottom],
+      if (tilt != 0) 'tilt': tilt,
     },
   };
 }

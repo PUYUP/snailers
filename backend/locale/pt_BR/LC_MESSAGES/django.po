@@ -418,3 +418,165 @@ msgstr "Você não pode mostrar mais do que isso."
 
 msgid "This can only be looked at."
 msgstr "Isto só pode ser visto."
+
+msgid "Paper journal"
+msgstr "Journal de papel"
+
+msgid "Digital journal"
+msgstr "Journal digital"
+
+msgid "Handmade"
+msgstr "Feito à mão"
+
+msgid "Drawer"
+msgstr "Gaveta"
+
+msgid "Favorites"
+msgstr "Favoritos"
+
+msgid "Washi"
+msgstr "Washi"
+
+msgid "Postage stamps"
+msgstr "Selos postais"
+
+msgid "Stickers"
+msgstr "Adesivos"
+
+msgid "Stamps"
+msgstr "Carimbos"
+
+msgid "All"
+msgstr "Tudo"
+
+msgid "Follow"
+msgstr "Seguir"
+
+msgid "Likes"
+msgstr "Curtidas"
+
+msgid "Collected"
+msgstr "Guardadas"
+
+msgid "Live"
+msgstr "Live"
+
+msgid "What was used"
+msgstr "O que foi usado"
+
+msgid "Material"
+msgstr "Material"
+
+msgid "Tool"
+msgstr "Ferramenta"
+
+msgid "No materials listed"
+msgstr "Nenhum material listado"
+
+msgid "More"
+msgstr "Mais"
+
+msgid "now"
+msgstr "agora"
+
+msgid "follower"
+msgstr "seguidor"
+
+msgid "followers"
+msgstr "seguidores"
+
+#, python-format
+msgid "+%(count)s private"
+msgstr "+%(count)s privados"
+
+#, python-format
+msgid "+%(count)s more"
+msgstr "+%(count)s mais"
+
+#, python-format
+msgid "%(price)s each"
+msgstr "%(price)s cada"
+
+#, python-format
+msgid "%(minutes)sm"
+msgstr "%(minutes)s min"
+
+#, python-format
+msgid "%(hours)sh"
+msgstr "%(hours)s h"
+
+#, python-format
+msgid "%(days)sd"
+msgstr "%(days)s d"
+
+#, python-format
+msgid "%(hours)s h"
+msgstr "%(hours)s h"
+
+#, python-format
+msgid "%(minutes)s min"
+msgstr "%(minutes)s min"
+
+#, python-format
+msgid "Made with <a href=\"%(site)s/\">snailog</a>, a journal for the things you make."
+msgstr "Feito com <a href=\"%(site)s/\">snailog</a>, um journal para as coisas que você cria."
+
+#, python-format
+msgid "%(name)s on snailog"
+msgstr "%(name)s no snailog"
+
+#, python-format
+msgid "By %(name)s on snailog."
+msgstr "Por %(name)s no snailog."
+
+msgid "Pages, pens, stickers and washi."
+msgstr "Páginas, canetas, adesivos e washi."
+
+msgid "What to see"
+msgstr "O que ver"
+
+msgid "Which ones"
+msgstr "Quais"
+
+#, python-format
+msgid "%(count)s photos"
+msgstr "%(count)s fotos"
+
+msgid "Newer"
+msgstr "Mais recentes"
+
+msgid "Older"
+msgstr "Mais antigos"
+
+#, python-format
+msgid "%(page)s of %(pages)s"
+msgstr "%(page)s de %(pages)s"
+
+msgid "Nothing shared yet."
+msgstr "Nada compartilhado ainda."
+
+msgid "Creation"
+msgstr "Criação"
+
+msgid "Marked as sensitive."
+msgstr "Marcado como sensível."
+
+msgid "Show the photos"
+msgstr "Mostrar as fotos"
+
+msgid "See it in snailog"
+msgstr "Ver no snailog"
+
+#, python-format
+msgid "What was used on page %(number)s"
+msgstr "O que foi usado na página %(number)s"
+
+#, python-format
+msgid "Made in %(time)s"
+msgstr "Feito em %(time)s"
+
+msgid "Made with"
+msgstr "Feito com"
+
+msgid "Purchases"
+msgstr "Compras"

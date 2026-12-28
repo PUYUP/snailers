@@ -196,6 +196,7 @@ class JournalKeeper {
       await _bringRecordings();
       await _learnTimes();
       await _fetchPictures();
+      await _clear();
     } finally {
       if (!_closed) await _write();
     }
@@ -738,6 +739,35 @@ class JournalKeeper {
     for (var from = 0; from < waiting.length && !_closed; from += 12) {
       await _fetchSome([...waiting.skip(from).take(12)]);
       if (!_closed) shelf.arrived.value++;
+    }
+  }
+
+  /// How long a picture stays on the phone after it came.
+  static const _keepsFor = Duration(days: 1);
+  bool _cleared = false;
+
+  /// Photos that are on no page any more only take room on the phone: once each time the app
+  /// starts they go, if the server has them. How a page was made still shows them, from there.
+  Future<void> _clear() async {
+    if (_cleared || _closed || _unsettled || _behind || shelf.inHand) return;
+    await shelf.written;
+    // Only when it's certain what's on every page.
+    bool known(String page) => switch (shelf.changedAt(page)) {
+      final at? => _pages[page]?.at == at,
+      null => true,
+    };
+    if (shelf.anew || !shelf.allPages.every(known)) return;
+    _cleared = true;
+    final needed = _needed;
+    final before = DateTime.now().subtract(_keepsFor);
+    for (final id in [..._pictures]) {
+      if (needed.contains(id) || id.startsWith(Post.mark)) continue;
+      final file = shelf.stickerFile(id);
+      try {
+        if (file.existsSync() && file.lastModifiedSync().isBefore(before)) file.deleteSync();
+      } on FileSystemException catch (error) {
+        debugPrint('journal: picture $id stays: $error');
+      }
     }
   }
 

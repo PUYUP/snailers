@@ -348,7 +348,6 @@ const malay = <String, String>{
   'drag me': 'seret saya',
   'Drag or pinch to choose the part, and turn it if it’s crooked.':
       'Seret atau cubit untuk memilih bahagiannya, dan putar jika senget.',
-  'Drag or pinch to choose the part.': 'Seret atau cubit untuk memilih bahagiannya.',
   'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.':
       'Laraskan bingkai dan bucunya. Putar jika gambar senget: setem tetap jadi tegak.',
   'Drag the thing to move it. Tap beside it when done.':
@@ -429,6 +428,8 @@ const malay = <String, String>{
   'Flower': 'Bunga',
   'Flowing': 'Bersambung',
   'Follow': 'Ikut',
+  'Follow hashtags, and join the challenge of the week.':
+      'Ikut hashtag dan sertai cabaran minggu ini.',
   'Follow people and hashtags, and what they share shows here.':
       'Ikuti orang dan hashtag, dan siaran mereka akan muncul di sini.',
   'Follow {name}': 'Ikut {name}',
@@ -683,6 +684,7 @@ const malay = <String, String>{
   'New journal': 'Jurnal baharu',
   'New page': 'Halaman baharu',
   'New paper journal': 'Jurnal fizikal baharu',
+  'New: a journal without paper': 'Baharu: jurnal tanpa kertas',
   'Next pages': 'Halaman seterusnya',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Tiada dakwat kelihatan di sini. Dekatkan, atau leret ke lebih dakwat.',
@@ -714,6 +716,7 @@ const malay = <String, String>{
   'Only you see it.': 'Hanya anda yang melihatnya.',
   'Only {rest} cm left.': 'Tinggal {rest} cm sahaja.',
   'Open box': 'Bingkai',
+  'Open the digital journal': 'Buka jurnal digital',
   'Other photo': 'Foto lain',
   'Others may use it': 'Orang lain boleh menggunakannya',
   'Others see it on your profile.': 'Orang lain melihatnya pada profil anda.',
@@ -1414,6 +1417,8 @@ const malay = <String, String>{
   'Turn': 'Putar',
   'Turn off this page': 'Matikan halaman ini',
   'Turn on': 'Hidupkan',
+  'Turn your photos into stickers, postage stamps, washi and paper.':
+      'Tukar foto anda menjadi pelekat, setem, washi dan kertas.',
   'Type your email address': 'Taip e-mel anda',
   'Unblock': 'Nyahsekat',
   'Underline': 'Garis bawah',
@@ -1486,6 +1491,8 @@ const malay = <String, String>{
   'Washi, stickers, photos and ink: a digital journal, for anywhere.':
       'Washi, pelekat, foto dan dakwat: jurnal digital, di mana-mana.',
   'Watch': 'Tonton',
+  'Watch a page being made again, and share it as a video.':
+      'Tonton semula cara halaman dibuat dan kongsikan sebagai video.',
   'Watch how I made it': 'Tonton cara saya membuatnya',
   'Watch how it came together': 'Lihat bagaimana ia terbentuk',
   'Watch how it came together: {by}': 'Lihat bagaimana ia terbentuk: {by}',
@@ -1613,6 +1620,8 @@ const malay = <String, String>{
   'Your own colors': 'Warna anda sendiri',
   'Your own colour': 'Warna anda sendiri',
   'Your own washi': 'Washi buatan anda',
+  'Your paper journal is still there, just as you left it.':
+      'Jurnal fizikal anda masih ada, sama seperti kali terakhir.',
   'Your payment is on its way. snailog PRO starts as soon as it has arrived.':
       'Bayaran anda sedang diproses. snailog PRO bermula sebaik sahaja ia sampai.',
   'Your photos become a short video. It takes about a minute.':

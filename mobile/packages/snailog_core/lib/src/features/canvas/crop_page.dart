@@ -1,8 +1,5 @@
-import 'dart:async';
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
 import '../../i18n/tr.dart';
@@ -35,17 +32,10 @@ class _CropPageState extends State<CropPage> {
     tr('Lying down'): 4 / 3,
   };
   double? _chosen;
-  late double _zoom;
-  late Offset _middle = widget.part.center.scale(_photo.width, _photo.height);
-
-  /// Of the frame on the photo; to the eye it's the photo that turns, the other way.
-  late double _turn = widget.tilt;
-  double _straight = 0;
-  ({double zoom, Offset middle, double turn, Offset from}) _began = (
-    zoom: 1,
-    middle: Offset.zero,
-    turn: 0,
-    from: Offset.zero,
+  late final _framing = Framing(
+    _photo,
+    middle: widget.part.center.scale(_photo.width, _photo.height),
+    turn: widget.tilt,
   );
 
   @override
@@ -57,50 +47,25 @@ class _CropPageState extends State<CropPage> {
       (best, one) =>
           (_shapeOf(one) / now - 1).abs() < (_shapeOf(best) / now - 1).abs() - 0.001 ? one : best,
     );
-    _zoom = (_widest / part.width).clamp(1.0, 6.0);
+    _framing.near(part.width, _shape);
   }
 
   double _shapeOf(double? chosen) {
     if (chosen != null) return chosen;
-    final lying = (_turn / quarterTurn).round().isOdd;
+    final lying = (_framing.turn / quarterTurn).round().isOdd;
     return lying ? _photo.height / _photo.width : _photo.width / _photo.height;
   }
 
   double get _shape => _shapeOf(_chosen);
-
-  /// Of the largest frame that's on the photo with all its corners.
-  double get _widest {
-    final (c, s) = (math.cos(_turn).abs(), math.sin(_turn).abs());
-    return math.min(_photo.width / (c + s / _shape), _photo.height / (s + c / _shape));
-  }
-
-  TurnedFrame get _frame {
-    final wide = _widest / _zoom;
-    return TurnedFrame(
-      Rect.fromCenter(center: _middle, width: wide, height: wide / _shape),
-      _turn,
-    ).inside(Offset.zero & _photo);
-  }
-
-  void _turnTo(double turn) {
-    final to = nearlyStraight(turn);
-    if (to != turn && _turn != to) unawaited(HapticFeedback.selectionClick());
-    setState(() => _turn = to);
-  }
+  TurnedFrame get _frame => _framing.frame(_shape);
 
   void _keep() {
-    final TurnedFrame(:box, :turn) = _frame;
-    final part = Rect.fromLTRB(
-      box.left / _photo.width,
-      box.top / _photo.height,
-      box.right / _photo.width,
-      box.bottom / _photo.height,
-    );
+    final frame = _frame;
+    final (:part, :tilt) = partOf(frame, _photo);
     Navigator.pop<Crop>(context, (
-      // A hair over the side can come from counting; what's turned can be further out.
-      part: turn == 0 ? part.intersect(const Rect.fromLTRB(0, 0, 1, 1)) : part,
-      tilt: math.atan2(math.sin(turn), math.cos(turn)),
-      ratio: box.height / box.width,
+      part: part,
+      tilt: tilt,
+      ratio: frame.box.height / frame.box.width,
     ));
   }
 
@@ -118,22 +83,9 @@ class _CropPageState extends State<CropPage> {
                   aspectRatio: _shape,
                   child: LayoutBuilder(
                     builder: (context, box) => GestureDetector(
-                      onScaleStart: (at) => _began = (
-                        zoom: _zoom,
-                        middle: _frame.center,
-                        turn: _turn,
-                        from: at.localFocalPoint,
-                      ),
-                      onScaleUpdate: (at) {
-                        final (:zoom, :middle, :turn, :from) = _began;
-                        _zoom = (zoom * at.scale).clamp(1.0, 6.0);
-                        if (at.pointerCount > 1) _turnTo(turn - at.rotation);
-                        final frame = _frame;
-                        final dots = frame.box.width / box.maxWidth;
-                        setState(
-                          () => _middle = middle - frame.across((at.localFocalPoint - from) * dots),
-                        );
-                      },
+                      onScaleStart: (at) => _framing.start(at, _shape),
+                      onScaleUpdate: (at) =>
+                          setState(() => _framing.update(at, _shape, box.maxWidth)),
                       child: CustomPaint(
                         size: Size.infinite,
                         painter: _PartPainter(widget.photo, _frame),
@@ -149,12 +101,7 @@ class _CropPageState extends State<CropPage> {
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
           ),
-          TurnRow(
-            tilt: -tiltOf(_turn),
-            onStart: () => _straight = _turn - tiltOf(_turn),
-            onTilt: (tilt) => _turnTo(_straight - tilt),
-            onQuarter: () => _turnTo(_turn - quarterTurn),
-          ),
+          _framing.row(() => setState(() {})),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
@@ -167,7 +114,7 @@ class _CropPageState extends State<CropPage> {
                     selected: shape == _chosen,
                     onSelected: (_) => setState(() {
                       _chosen = shape;
-                      _zoom = 1;
+                      _framing.zoom = 1;
                     }),
                   ),
               ],

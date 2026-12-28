@@ -10,6 +10,7 @@ import 'features/canvas/shelf.dart' show Shelf;
 import 'features/live/application/live_outbox.dart';
 import 'features/modules/hobbies.dart';
 import 'features/modules/presentation/module_scope.dart';
+import 'features/news/whats_new.dart';
 import 'features/notifications/application/push_service.dart';
 import 'features/pro/pro_status.dart';
 import 'features/shared_links/shared_links.dart';
@@ -44,9 +45,12 @@ class _SnailogAppState extends ConsumerState<SnailogApp> with WidgetsBindingObse
     Shelf.account = () => accountOf(ref.read(tokenStorageProvider));
     // Push notifications start once someone is signed in (also when the app opens
     // signed in); signing out stops them (AuthController.signOut).
-    ref.listenManual(authControllerProvider, (_, next) {
+    ref.listenManual(authControllerProvider, (before, next) {
       if (next.value == AuthStatus.signedIn) {
         ref.read(welcomedProvider.notifier).done(); // whoever was here before it, too
+        // Known without having asked: they were signed in when the app was opened.
+        final already = !(before?.hasValue ?? false);
+        ref.read(newsProvider.notifier).signedIn(already: already);
         ref.read(pushServiceProvider).start();
         ref.read(liveOutboxProvider.notifier).resume();
         ref.read(proProvider.notifier).refresh();

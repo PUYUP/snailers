@@ -5,6 +5,7 @@ import 'package:flutter/painting.dart';
 
 import 'paint.dart' show Pictures;
 import 'shelf.dart';
+import 'turned_frame.dart';
 
 /// The outline of a book from the front, on [page] in millimetres.
 RRect coverShape(Size page) => RRect.fromRectAndCorners(
@@ -16,7 +17,7 @@ RRect coverShape(Size page) => RRect.fromRectAndCorners(
 );
 
 /// A book from the front as it was made, without what was stuck on it: [page] is its size in
-/// millimetres. While it's being made [photo] is the whole photo, and [part] what's seen of it.
+/// millimetres. While it's being made [photo] is the whole photo, and [frame] what's seen of it.
 /// [flat] for the printer: up to the corners, without a shadow.
 void paintCover(
   Canvas canvas,
@@ -26,7 +27,7 @@ void paintCover(
   Pictures pictures, {
   required bool named,
   ui.Image? photo,
-  Rect? part,
+  TurnedFrame? frame,
   bool flat = false,
 }) {
   final all = Offset.zero & page;
@@ -46,7 +47,7 @@ void paintCover(
   final hasPhoto = photo != null || cover.photo != null;
   final smooth = Paint()..filterQuality = FilterQuality.medium;
   if (photo != null) {
-    canvas.drawImageRect(photo, part!, all, smooth);
+    paintTurned(canvas, photo, frame!, all);
   } else if (cover.photo case final id?) {
     if (pictures(id) case final picture?) {
       canvas.drawImageRect(

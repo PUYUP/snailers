@@ -418,3 +418,165 @@ msgstr "แสดงได้ไม่เกินเท่านี้"
 
 msgid "This can only be looked at."
 msgstr "สิ่งนี้ดูได้อย่างเดียว"
+
+msgid "Paper journal"
+msgstr "เจอร์นัลกระดาษ"
+
+msgid "Digital journal"
+msgstr "เจอร์นัลดิจิทัล"
+
+msgid "Handmade"
+msgstr "ทำเอง"
+
+msgid "Drawer"
+msgstr "ลิ้นชัก"
+
+msgid "Favorites"
+msgstr "ของโปรด"
+
+msgid "Washi"
+msgstr "วาชิ"
+
+msgid "Postage stamps"
+msgstr "แสตมป์"
+
+msgid "Stickers"
+msgstr "สติกเกอร์"
+
+msgid "Stamps"
+msgstr "ตราประทับ"
+
+msgid "All"
+msgstr "ทั้งหมด"
+
+msgid "Follow"
+msgstr "ติดตาม"
+
+msgid "Likes"
+msgstr "ถูกใจ"
+
+msgid "Collected"
+msgstr "ที่เก็บไว้"
+
+msgid "Live"
+msgstr "ไลฟ์"
+
+msgid "What was used"
+msgstr "สิ่งที่ใช้"
+
+msgid "Material"
+msgstr "วัสดุ"
+
+msgid "Tool"
+msgstr "เครื่องมือ"
+
+msgid "No materials listed"
+msgstr "ไม่มีวัสดุในรายการ"
+
+msgid "More"
+msgstr "เพิ่มเติม"
+
+msgid "now"
+msgstr "ตอนนี้"
+
+msgid "follower"
+msgstr "ผู้ติดตาม"
+
+msgid "followers"
+msgstr "ผู้ติดตาม"
+
+#, python-format
+msgid "+%(count)s private"
+msgstr "+%(count)s ส่วนตัว"
+
+#, python-format
+msgid "+%(count)s more"
+msgstr "+%(count)s เพิ่มเติม"
+
+#, python-format
+msgid "%(price)s each"
+msgstr "ชิ้นละ %(price)s"
+
+#, python-format
+msgid "%(minutes)sm"
+msgstr "%(minutes)s นาที"
+
+#, python-format
+msgid "%(hours)sh"
+msgstr "%(hours)s ชม."
+
+#, python-format
+msgid "%(days)sd"
+msgstr "%(days)s วัน"
+
+#, python-format
+msgid "%(hours)s h"
+msgstr "%(hours)s ชม."
+
+#, python-format
+msgid "%(minutes)s min"
+msgstr "%(minutes)s นาที"
+
+#, python-format
+msgid "Made with <a href=\"%(site)s/\">snailog</a>, a journal for the things you make."
+msgstr "ทำด้วย <a href=\"%(site)s/\">snailog</a> เจอร์นัลสำหรับสิ่งที่คุณสร้าง"
+
+#, python-format
+msgid "%(name)s on snailog"
+msgstr "%(name)s บน snailog"
+
+#, python-format
+msgid "By %(name)s on snailog."
+msgstr "โดย %(name)s บน snailog"
+
+msgid "Pages, pens, stickers and washi."
+msgstr "หน้าเจอร์นัล ปากกา สติกเกอร์ และวาชิ"
+
+msgid "What to see"
+msgstr "อยากดูอะไร"
+
+msgid "Which ones"
+msgstr "อันไหน"
+
+#, python-format
+msgid "%(count)s photos"
+msgstr "%(count)s รูป"
+
+msgid "Newer"
+msgstr "ใหม่กว่า"
+
+msgid "Older"
+msgstr "เก่ากว่า"
+
+#, python-format
+msgid "%(page)s of %(pages)s"
+msgstr "%(page)s จาก %(pages)s"
+
+msgid "Nothing shared yet."
+msgstr "ยังไม่ได้แชร์อะไร"
+
+msgid "Creation"
+msgstr "ผลงาน"
+
+msgid "Marked as sensitive."
+msgstr "ทำเครื่องหมายว่าละเอียดอ่อน"
+
+msgid "Show the photos"
+msgstr "แสดงรูป"
+
+msgid "See it in snailog"
+msgstr "ดูใน snailog"
+
+#, python-format
+msgid "What was used on page %(number)s"
+msgstr "สิ่งที่ใช้ในหน้า %(number)s"
+
+#, python-format
+msgid "Made in %(time)s"
+msgstr "ใช้เวลาทำ %(time)s"
+
+msgid "Made with"
+msgstr "ทำจาก"
+
+msgid "Purchases"
+msgstr "การซื้อ"

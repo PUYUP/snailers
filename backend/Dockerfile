@@ -9,14 +9,10 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=uv.lock,target=uv.lock \
     --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
     uv sync --locked --no-dev --no-install-project
-COPY . .
 
 # ---------- runtime: minimal, non-root ----------
 FROM python:3.14-slim-bookworm AS runtime
-# Release id (CI passes the image tag); reported to Sentry and logs.
-ARG APP_RELEASE=dev
-ENV APP_RELEASE=${APP_RELEASE} \
-    PYTHONUNBUFFERED=1 \
+ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PATH="/app/.venv/bin:$PATH" \
     DJANGO_SETTINGS_MODULE=config.settings.production
@@ -28,11 +24,18 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 RUN groupadd --system app && useradd --system --gid app --home /app app
 WORKDIR /app
-COPY --from=builder --chown=app:app /app /app
+RUN chown app:app /app
+# Apart from the code, which is another one each time: this is most of the image.
+COPY --from=builder --chown=app:app /app/.venv /app/.venv
+COPY --chown=app:app . .
 # collectstatic needs importable settings, not real secrets.
 RUN DJANGO_SECRET_KEY=build DJANGO_ALLOWED_HOSTS=build JWT_PRIVATE_KEY=build \
     DATABASE_URL=postgres://build@localhost/build \
     python manage.py collectstatic --noinput
+# Release id (CI passes the image tag); reported to Sentry and logs. Down here, as it's another
+# one each time: whatever comes after it is built, and kept in the cache, again.
+ARG APP_RELEASE=dev
+ENV APP_RELEASE=${APP_RELEASE}
 USER app
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s \

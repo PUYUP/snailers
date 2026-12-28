@@ -1,7 +1,8 @@
 {% extends "web/page.html" %}
+{% load i18n %}
 {% block meta %}<title>{{ item.name }} · snailog</title>
   <meta property="og:title" content="{{ item.name }}">
-  <meta property="og:description" content="{% if item.description %}{{ item.description|truncatechars:160 }}{% else %}By {{ item.owner_name }} on snailog.{% endif %}">
+  <meta property="og:description" content="{% if item.description %}{{ item.description|truncatechars:160 }}{% else %}{% blocktranslate with name=item.owner_name %}By {{ name }} on snailog.{% endblocktranslate %}{% endif %}">
   {% if item.photos and not item.sensitive %}<meta property="og:image" content="{{ item.photos.0.thumbnail }}">{% endif %}{% endblock %}
 {% block style %}
     .lead { margin: 14px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
@@ -29,30 +30,30 @@
     {% endblock %}
 {% block page %}
     <h1>{{ item.name }}</h1>
-    <p class="by quiet">{% if item.kind == "consumable" %}Material{% elif item.kind == "durable" %}Tool{% elif item.kind == "page" %}Digital journal{% else %}Creation{% endif %} · {% if owner_url %}<a href="{{ owner_url }}">{{ item.owner_name }}</a>{% else %}{{ item.owner_name }}{% endif %}</p>
+    <p class="by quiet">{% if item.kind == "consumable" %}{% translate "Material" %}{% elif item.kind == "durable" %}{% translate "Tool" %}{% elif item.kind == "page" %}{% translate "Digital journal" %}{% else %}{% translate "Creation" %}{% endif %} · {% if owner_url %}<a href="{{ owner_url }}">{{ item.owner_name }}</a>{% else %}{{ item.owner_name }}{% endif %}</p>
     {% if item.description %}<p class="lead">{{ item.description }}</p>{% endif %}
     {% if item.tags %}<p class="quiet">{% for tag in item.tags %}#{{ tag }} {% endfor %}</p>{% endif %}
 
     {% if item.photos %}
-    {% if item.sensitive %}<input type="checkbox" id="look"><label class="sensitive" for="look">Marked as sensitive. <b>Show the photos</b></label>{% endif %}
+    {% if item.sensitive %}<input type="checkbox" id="look"><label class="sensitive" for="look">{% translate "Marked as sensitive." %} <b>{% translate "Show the photos" %}</b></label>{% endif %}
     <div class="photos">
       {% for photo in item.photos %}
       <a class="print" href="{{ photo.image }}"><span class="veil"><img src="{{ photo.thumbnail }}" alt="{{ photo.caption|default:item.name }}" loading="lazy"></span></a>
       {% endfor %}
     </div>
     {% endif %}
-    <a class="get" href="{{ app.url }}">See it in snailog</a>
+    <a class="get" href="{{ app.url }}">{% translate "See it in snailog" %}</a>
 
     {% for page in pages %}{% if page.used %}
-    <h2>What was used{% if pages|length > 1 %} on page {{ forloop.counter }}{% endif %}</h2>
-    {% if page.minutes %}<p class="quiet">Made in {{ page.minutes }}</p>{% endif %}
+    <h2>{% if pages|length > 1 %}{% blocktranslate with number=forloop.counter %}What was used on page {{ number }}{% endblocktranslate %}{% else %}{% translate "What was used" %}{% endif %}</h2>
+    {% if page.minutes %}<p class="quiet">{% blocktranslate with time=page.minutes %}Made in {{ time }}{% endblocktranslate %}</p>{% endif %}
     <div class="used">
       {% for one in page.used %}<div>{% if one.at %}<i style="background: url({{ page.swatches }}) {{ one.at }} #fbf5e9"></i>{% else %}<i></i>{% endif %}<b>{{ one.name }}</b>{% if one.amount %}<span class="quiet">{{ one.amount }}</span>{% endif %}</div>{% endfor %}
     </div>
     {% endif %}{% endfor %}
 
     {% if item.materials or item.hidden_materials %}
-    <h2>Made with</h2>
+    <h2>{% translate "Made with" %}</h2>
     <ul>
       {% for material in item.materials %}
       <li>
@@ -61,18 +62,18 @@
       </li>
       {% endfor %}
       {% if item.hidden_materials %}
-      <li class="quiet">and {{ item.hidden_materials }} private material{{ item.hidden_materials|pluralize }}</li>
+      <li class="quiet">{% blocktranslate with count=item.hidden_materials %}+{{ count }} private{% endblocktranslate %}</li>
       {% endif %}
     </ul>
     {% endif %}
 
     {% if item.purchases %}
-    <h2>Purchases</h2>
+    <h2>{% translate "Purchases" %}</h2>
     <ul>
       {% for lot in item.purchases %}
       <li>
-        {{ lot.units }}{% if item.unit %} {{ item.unit }}{{ lot.units|pluralize }}{% endif %}{% if lot.unit_price is not None %} · {{ lot.currency }} {{ lot.unit_price|floatformat:"-2g" }} each{% endif %}{% if lot.place %} · {% if lot.place_url %}<a href="{{ lot.place_url }}" rel="nofollow noopener">{{ lot.place }}</a>{% else %}{{ lot.place }}{% endif %}{% endif %}
-        {% if lot.acquired_on or lot.reason %}<div class="quiet">{% if lot.acquired_on %}{{ lot.acquired_on|date:"j M Y" }}{% endif %}{% if lot.acquired_on and lot.reason %} · {% endif %}{% if lot.reason %}“{{ lot.reason }}”{% endif %}</div>{% endif %}
+        {{ lot.amount }}{% if lot.unit_price is not None %} · {% blocktranslate with price=lot.price %}{{ price }} each{% endblocktranslate %}{% endif %}{% if lot.place %} · {% if lot.place_url %}<a href="{{ lot.place_url }}" rel="nofollow noopener">{{ lot.place }}</a>{% else %}{{ lot.place }}{% endif %}{% endif %}
+        {% if lot.day or lot.reason %}<div class="quiet">{% if lot.day %}{{ lot.day }}{% endif %}{% if lot.day and lot.reason %} · {% endif %}{% if lot.reason %}“{{ lot.reason }}”{% endif %}</div>{% endif %}
       </li>
       {% endfor %}
     </ul>

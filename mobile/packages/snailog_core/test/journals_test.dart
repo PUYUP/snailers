@@ -18,6 +18,7 @@ import 'package:snailog_core/src/features/canvas/rolls.dart';
 import 'package:snailog_core/src/features/canvas/shelf.dart';
 import 'package:snailog_core/src/features/canvas/showing.dart';
 import 'package:snailog_core/src/features/canvas/things.dart';
+import 'package:snailog_core/src/features/canvas/turned_frame.dart';
 import 'package:snailog_core/src/features/pro/pro_status.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
 import 'package:snailog_core/src/ui/washi.dart';
@@ -448,9 +449,12 @@ void main() {
     await tester.pumpWidget(app(JournalPagesPage(daily.id)));
     await until(find.byTooltip('Edit the book'));
     await tester.tap(find.byTooltip('Edit the book'));
-    await until(find.text('Drag or pinch to choose the part.'));
+    await until(find.text('Drag or pinch to choose the part, and turn it if it’s crooked.'));
     expect(find.text('Checks'), findsNothing, reason: 'under a photo no pattern');
     await tester.dragFrom(const Offset(180, 200), const Offset(40, 0));
+    await settle(3);
+    // Crooked: turned a little, and what's left empty at the corners isn't on the cover.
+    await tester.drag(find.byType(Slider), const Offset(40, 0));
     await settle(3);
     await save('u9');
     await tester.tap(find.text('Keep'));
@@ -460,7 +464,18 @@ void main() {
     await settle(12);
     expect(daily.cover.photo, isNot(photo));
     expect(daily.cover.source, source);
-    expect(daily.cover.part.left, lessThan(0.3));
+    final Cover(:part, :tilt) = daily.cover;
+    expect(tilt, isNot(0));
+    expect(Cover.fromJson(daily.cover.toJson(), daily.cover.color).tilt, tilt);
+    final frame = TurnedFrame(
+      Rect.fromLTRB(part.left * 900, part.top * 700, part.right * 900, part.bottom * 700),
+      tilt,
+    );
+    expect(frame.box.width / frame.box.height, closeTo(148 / 210, 0.001));
+    expect(
+      (Offset.zero & const Size(900, 700)).inflate(0.01).expandToInclude(frame.bounds),
+      (Offset.zero & const Size(900, 700)).inflate(0.01),
+    );
     expect(shelf.stickerFile(photo).existsSync(), isFalse);
     await work(() => shelf.dress(daily, name: daily.name, cover: daily.cover.withName(true)));
     shelf

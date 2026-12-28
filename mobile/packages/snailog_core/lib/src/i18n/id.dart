@@ -349,7 +349,6 @@ const indonesian = <String, String>{
   'drag me': 'geser aku',
   'Drag or pinch to choose the part, and turn it if it’s crooked.':
       'Geser atau cubit untuk memilih bagiannya, dan putar kalau miring.',
-  'Drag or pinch to choose the part.': 'Geser atau cubit untuk memilih bagiannya.',
   'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.': 'Geser bingkai dan sudutnya sampai pas. Putar kalau gambarnya miring: perangkonya tetap jadi tegak.',
   'Drag the thing to move it. Tap beside it when done.':
       'Geser bendanya untuk memindah. Ketuk di luar benda kalau sudah.',
@@ -429,6 +428,8 @@ const indonesian = <String, String>{
   'Flower': 'Bunga',
   'Flowing': 'Sambung',
   'Follow': 'Ikuti',
+  'Follow hashtags, and join the challenge of the week.':
+      'Ikuti hashtag, dan ikut tantangan minggu ini.',
   'Follow people and hashtags, and what they share shows here.':
       'Ikuti orang dan hashtag, nanti kiriman mereka muncul di sini.',
   'Follow {name}': 'Ikuti {name}',
@@ -683,6 +684,7 @@ const indonesian = <String, String>{
   'New journal': 'Jurnal baru',
   'New page': 'Halaman baru',
   'New paper journal': 'Jurnal fisik baru',
+  'New: a journal without paper': 'Baru: jurnal tanpa kertas',
   'Next pages': 'Halaman berikutnya',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Tidak ada tinta yang terlihat. Dekatkan, atau geser ke tinta lebih banyak.',
@@ -713,6 +715,7 @@ const indonesian = <String, String>{
   'Only you see it.': 'Hanya kamu yang melihatnya.',
   'Only {rest} cm left.': 'Sisa {rest} cm lagi.',
   'Open box': 'Kotak garis',
+  'Open the digital journal': 'Buka jurnal digital',
   'Other photo': 'Ganti foto',
   'Others may use it': 'Boleh dipakai orang lain',
   'Others see it on your profile.': 'Orang lain melihatnya di profilmu.',
@@ -1407,6 +1410,8 @@ const indonesian = <String, String>{
   'Turn': 'Putar',
   'Turn off this page': 'Matikan halaman ini',
   'Turn on': 'Aktifkan',
+  'Turn your photos into stickers, postage stamps, washi and paper.':
+      'Ubah fotomu jadi stiker, perangko, washi, dan kertas.',
   'Type your email address': 'Ketik alamat emailmu',
   'Unblock': 'Buka blokir',
   'Underline': 'Garis bawah',
@@ -1478,6 +1483,8 @@ const indonesian = <String, String>{
   'Washi, stickers, photos and ink: a digital journal, for anywhere.':
       'Washi, stiker, foto, dan tinta: jurnal digital, di mana saja.',
   'Watch': 'Tonton',
+  'Watch a page being made again, and share it as a video.':
+      'Putar ulang cara sebuah halaman dibuat, dan bagikan jadi video.',
   'Watch how I made it': 'Tonton proses pembuatannya',
   'Watch how it came together': 'Lihat proses pembuatannya',
   'Watch how it came together: {by}': 'Lihat proses pembuatannya: {by}',
@@ -1608,6 +1615,8 @@ const indonesian = <String, String>{
   'Your own colors': 'Warnamu sendiri',
   'Your own colour': 'Warna buatanmu',
   'Your own washi': 'Washi buatanmu',
+  'Your paper journal is still there, just as you left it.':
+      'Jurnal fisikmu tetap ada, persis seperti terakhir kamu tinggalkan.',
   'Your payment is on its way. snailog PRO starts as soon as it has arrived.':
       'Pembayaranmu sedang diproses. snailog PRO aktif begitu pembayarannya masuk.',
   'Your photos become a short video. It takes about a minute.':

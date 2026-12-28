@@ -11,7 +11,7 @@ snailog: Jurnal & Alat Tulis
 **Short description** (maks 80)
 
 ```
-Jurnal untuk halaman yang kamu buat, dan washi, stiker, serta pena di baliknya.
+Jurnal untuk halamanmu, di kertas atau di HP, lengkap dengan washi dan stiker.
 ```
 
 **Full description** (maks 4000)
@@ -24,6 +24,14 @@ SIMPAN HALAMANMU
 • Catat washi, stiker, kertas, dan pena yang kamu pakai
 • Hias halaman dengan paket washi: kafe, botani, langit malam, dan lainnya
 • Simpan sendiri, bagikan lewat tautan, atau tunjukkan ke semua orang
+
+MENGHIAS TANPA KERTAS
+• Tempel washi dan stiker, tulis, dan gambar di halaman dengan jarimu
+• Ubah fotomu jadi stiker, perangko, washi, dan kertas
+• Putar ulang cara sebuah halaman dibuat, dan bagikan jadi video
+• Bisa tanpa internet, dan jurnalmu ikut pindah ke HP baru
+• Pamerkan washi dan stiker buatanmu di profil
+• Gratis dipakai. Dengan snailog PRO washi tidak pernah habis, dan jurnal bisa jadi PDF
 
 TAHU APA YANG MASIH TERSISA
 • Bahan dan alat lengkap dengan foto, jumlah, harga, dan toko
@@ -48,6 +56,7 @@ TEMUKAN TEMAN SEHOBI
 • Feed berisi halaman baru dari orang lain
 • Ikuti mereka dan dapat kabar saat mereka live
 • Beri stiker, dan simpan halaman yang kamu suka
+• Ikuti hashtag, dan ikut tantangan minggu ini
 
 LIHAT KE BELAKANG
 • Statistik: waktu, bahan terpakai, dan bulan tersibukmu

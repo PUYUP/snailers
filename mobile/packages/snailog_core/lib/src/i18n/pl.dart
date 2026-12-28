@@ -349,7 +349,6 @@ const polish = <String, String>{
   'drag me': 'przeciągnij mnie',
   'Drag or pinch to choose the part, and turn it if it’s crooked.':
       'Przesuń lub zbliż, aby wybrać fragment, i obróć go, jeśli jest krzywy.',
-  'Drag or pinch to choose the part.': 'Przesuń lub uszczypnij, aby wybrać fragment.',
   'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.':
       'Dopasuj ramkę i jej rogi. Obróć ją, jeśli obrazek jest krzywy: znaczek wyjdzie prosty.',
   'Drag the thing to move it. Tap beside it when done.':
@@ -433,6 +432,8 @@ const polish = <String, String>{
   'Flower': 'Kwiat',
   'Flowing': 'Płynne',
   'Follow': 'Obserwuj',
+  'Follow hashtags, and join the challenge of the week.':
+      'Obserwuj hashtagi i dołącz do wyzwania tygodnia.',
   'Follow people and hashtags, and what they share shows here.':
       'Obserwuj ludzi i hashtagi, a ich posty pojawią się tutaj.',
   'Follow {name}': 'Obserwuj: {name}',
@@ -686,6 +687,7 @@ const polish = <String, String>{
   'New journal': 'Nowy journal',
   'New page': 'Nowa strona',
   'New paper journal': 'Nowy papierowy journal',
+  'New: a journal without paper': 'Nowość: journal bez papieru',
   'Next pages': 'Następne strony',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Nie widać tu tuszu. Przybliż albo przesuń na więcej tuszu.',
@@ -716,6 +718,7 @@ const polish = <String, String>{
   'Only you see it.': 'Widzisz ją tylko ty.',
   'Only {rest} cm left.': 'Zostało tylko {rest} cm.',
   'Open box': 'Sama ramka',
+  'Open the digital journal': 'Otwórz cyfrowy journal',
   'Other photo': 'Inne zdjęcie',
   'Others may use it': 'Inni mogą tego używać',
   'Others see it on your profile.': 'Inni widzą to na twoim profilu.',
@@ -1411,6 +1414,8 @@ const polish = <String, String>{
   'Turn': 'Obrót',
   'Turn off this page': 'Wyłącz tę stronę',
   'Turn on': 'Włącz',
+  'Turn your photos into stickers, postage stamps, washi and paper.':
+      'Zamień swoje zdjęcia w naklejki, znaczki, washi i papier.',
   'Type your email address': 'Wpisz swój e-mail',
   'Unblock': 'Odblokuj',
   'Underline': 'Podkreślenie',
@@ -1482,6 +1487,8 @@ const polish = <String, String>{
   'Washi, stickers, photos and ink: a digital journal, for anywhere.':
       'Washi, naklejki, zdjęcia i tusz: cyfrowy dziennik, wszędzie.',
   'Watch': 'Oglądaj',
+  'Watch a page being made again, and share it as a video.':
+      'Obejrzyj jeszcze raz, jak powstaje strona, i udostępnij to jako film.',
   'Watch how I made it': 'Obejrzyj, jak ją robię',
   'Watch how it came together': 'Zobacz, jak powstawało',
   'Watch how it came together: {by}': 'Zobacz, jak powstawało: {by}',
@@ -1612,6 +1619,8 @@ const polish = <String, String>{
   'Your own colors': 'Twoje własne kolory',
   'Your own colour': 'Twój własny kolor',
   'Your own washi': 'Twoje własne washi',
+  'Your paper journal is still there, just as you left it.':
+      'Twój papierowy journal nadal tu jest, dokładnie taki jak wcześniej.',
   'Your payment is on its way. snailog PRO starts as soon as it has arrived.':
       'Płatność jest w drodze. snailog PRO włączy się, gdy dotrze.',
   'Your photos become a short video. It takes about a minute.':

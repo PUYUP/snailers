@@ -11,7 +11,7 @@ snailog: Jurnal & Alat Tulis
 **Short description** (maks 80)
 
 ```
-Jurnal untuk halaman yang anda buat, serta washi, pelekat dan pen di sebaliknya.
+Jurnal untuk halaman anda, di kertas atau telefon, dengan washi dan pelekat.
 ```
 
 **Full description** (maks 4000)
@@ -24,6 +24,14 @@ SIMPAN HALAMAN ANDA
 • Catat washi, pelekat, kertas dan pen yang anda guna
 • Hias halaman dengan pek washi: kafe, botani, langit malam dan banyak lagi
 • Simpan sendiri, kongsi melalui pautan, atau tunjukkan kepada semua
+
+MENGHIAS TANPA KERTAS
+• Tampal washi dan pelekat, tulis dan lukis pada halaman dengan jari anda
+• Tukar foto anda menjadi pelekat, setem, washi dan kertas
+• Tonton semula cara halaman dibuat dan kongsikan sebagai video
+• Boleh tanpa internet, dan jurnal anda ikut ke telefon baharu
+• Tunjukkan washi dan pelekat buatan anda di profil
+• Percuma digunakan. Dengan snailog PRO washi tidak pernah habis, dan jurnal boleh menjadi PDF
 
 TAHU APA YANG MASIH ADA
 • Bahan dan alat dengan foto, jumlah, harga dan kedai
@@ -48,6 +56,7 @@ CARI KAWAN SEHOBI
 • Feed dengan halaman baharu daripada orang lain
 • Ikuti mereka dan terima berita apabila mereka live
 • Beri pelekat, dan simpan halaman yang anda suka
+• Ikut hashtag dan sertai cabaran minggu ini
 
 IMBAS KEMBALI
 • Statistik: masa, bahan yang digunakan dan bulan paling sibuk

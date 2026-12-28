@@ -1,0 +1,120 @@
+<en-US>
+New: a journal without paper
+• Washi, stickers, photos and ink: a digital journal, for anywhere.
+• Turn your photos into stickers, postage stamps, washi and paper.
+• Watch a page being made again, and share it as a video.
+• Follow hashtags, and join the challenge of the week.
+Your paper journal is still there, just as you left it.
+</en-US>
+<id>
+Baru: jurnal tanpa kertas
+• Washi, stiker, foto, dan tinta: jurnal digital, di mana saja.
+• Ubah fotomu jadi stiker, perangko, washi, dan kertas.
+• Putar ulang cara sebuah halaman dibuat, dan bagikan jadi video.
+• Ikuti hashtag, dan ikut tantangan minggu ini.
+Jurnal fisikmu tetap ada, persis seperti terakhir kamu tinggalkan.
+</id>
+<ms>
+Baharu: jurnal tanpa kertas
+• Washi, pelekat, foto dan dakwat: jurnal digital, di mana-mana.
+• Tukar foto anda menjadi pelekat, setem, washi dan kertas.
+• Tonton semula cara halaman dibuat dan kongsikan sebagai video.
+• Ikut hashtag dan sertai cabaran minggu ini.
+Jurnal fizikal anda masih ada, sama seperti kali terakhir.
+</ms>
+<ja-JP>
+新登場：紙のいらないジャーナル
+• マステ、シール、写真、インク。どこでも作れるデジタルジャーナル。
+• 写真からシール、切手、マステ、紙が作れます。
+• ページができるまでをもう一度再生して、動画でシェアできます。
+• ハッシュタグをフォローして、「今週のお題」に参加しましょう。
+紙のジャーナルも、これまでどおり残っています。
+</ja-JP>
+<ko-KR>
+새 소식: 종이 없는 저널
+• 와시, 스티커, 사진, 잉크까지. 어디서나 쓰는 디지털 저널.
+• 내 사진으로 스티커, 우표, 마스킹 테이프, 종이를 만들어요.
+• 페이지를 만든 과정을 다시 보고 영상으로 공유해요.
+• 해시태그를 팔로우하고 이번 주 챌린지에 참여해요.
+종이 저널은 그대로 남아 있어요.
+</ko-KR>
+<zh-TW>
+新功能：不用紙的手帳
+• 紙膠帶、貼紙、照片和墨水：隨處可做的數位手帳。
+• 把照片變成貼紙、郵票、紙膠帶和紙張。
+• 重看一頁是怎麼完成的，並分享成影片。
+• 追蹤主題標籤，參加本週挑戰。
+你的紙本手帳還在，和你離開時一樣。
+</zh-TW>
+<zh-HK>
+新功能：不用紙的手帳
+• 紙膠帶、貼紙、照片和墨水：隨處可做的數位手帳。
+• 把照片變成貼紙、郵票、紙膠帶和紙張。
+• 重看一頁是怎麼完成的，並分享成影片。
+• 追蹤主題標籤，參加本週挑戰。
+你的紙本手帳還在，和你離開時一樣。
+</zh-HK>
+<th>
+ใหม่: เจอร์นัลที่ไม่ต้องใช้กระดาษ
+• วาชิ สติกเกอร์ รูปถ่าย และหมึก: สมุดบันทึกดิจิทัล ทำได้ทุกที่
+• เปลี่ยนรูปของคุณเป็นสติกเกอร์ แสตมป์ วาชิ และกระดาษ
+• ดูการทำหน้าเจอร์นัลย้อนหลัง แล้วแชร์เป็นวิดีโอ
+• ติดตามแฮชแท็ก และร่วมชาเลนจ์ประจำสัปดาห์
+เจอร์นัลกระดาษของคุณยังอยู่เหมือนเดิม
+</th>
+<de-DE>
+Neu: ein Journal ohne Papier
+• Washi, Sticker, Fotos und Tinte: ein digitales Journal für überall.
+• Mach aus deinen Fotos Sticker, Briefmarken, Washi und Papier.
+• Sieh noch einmal zu, wie eine Seite entsteht, und teile es als Video.
+• Folge Hashtags und mach bei der Challenge der Woche mit.
+Dein Papierjournal ist noch da, genau wie du es verlassen hast.
+</de-DE>
+<fr-FR>
+Nouveau : un journal sans papier
+• Washi, stickers, photos et encre : un journal numérique, partout avec toi.
+• Transforme tes photos en stickers, timbres-poste, washi et papier.
+• Revois une page se faire et partage-la en vidéo.
+• Suis des hashtags et participe au défi de la semaine.
+Ton journal papier est toujours là, tel que tu l’as laissé.
+</fr-FR>
+<es-ES>
+Nuevo: un journal sin papel
+• Washi, stickers, fotos y tinta: un diario digital para cualquier lugar.
+• Convierte tus fotos en stickers, sellos postales, washi y papel.
+• Vuelve a ver cómo se hizo una página y compártelo en vídeo.
+• Sigue hashtags y únete al reto de la semana.
+Tu journal en papel sigue ahí, tal como lo dejaste.
+</es-ES>
+<es-419>
+Nuevo: un journal sin papel
+• Washi, stickers, fotos y tinta: un diario digital para cualquier lugar.
+• Convierte tus fotos en stickers, sellos postales, washi y papel.
+• Vuelve a ver cómo se hizo una página y compártelo en video.
+• Sigue hashtags y únete al reto de la semana.
+Tu journal en papel sigue ahí, tal como lo dejaste.
+</es-419>
+<pt-BR>
+Novo: um journal sem papel
+• Washi, adesivos, fotos e tinta: um diário digital para qualquer lugar.
+• Transforme suas fotos em adesivos, selos postais, washi e papel.
+• Reveja como uma página foi feita e compartilhe em vídeo.
+• Siga hashtags e participe do desafio da semana.
+Seu journal de papel continua lá, do jeito que você deixou.
+</pt-BR>
+<it-IT>
+Novità: un journal senza carta
+• Washi, sticker, foto e inchiostro: un diario digitale, ovunque.
+• Trasforma le tue foto in sticker, francobolli, washi e carta.
+• Rivedi come è nata una pagina e condividila come video.
+• Segui gli hashtag e partecipa alla sfida della settimana.
+Il tuo journal cartaceo è ancora lì, proprio come l’hai lasciato.
+</it-IT>
+<pl-PL>
+Nowość: journal bez papieru
+• Washi, naklejki, zdjęcia i tusz: cyfrowy dziennik, wszędzie.
+• Zamień swoje zdjęcia w naklejki, znaczki, washi i papier.
+• Obejrzyj jeszcze raz, jak powstaje strona, i udostępnij to jako film.
+• Obserwuj hashtagi i dołącz do wyzwania tygodnia.
+Twój papierowy journal nadal tu jest, dokładnie taki jak wcześniej.
+</pl-PL>

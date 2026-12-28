@@ -418,3 +418,165 @@ msgstr "더 이상 보여 줄 수 없어요."
 
 msgid "This can only be looked at."
 msgstr "이것은 보기만 할 수 있어요."
+
+msgid "Paper journal"
+msgstr "종이 저널"
+
+msgid "Digital journal"
+msgstr "디지털 저널"
+
+msgid "Handmade"
+msgstr "직접 만듦"
+
+msgid "Drawer"
+msgstr "서랍"
+
+msgid "Favorites"
+msgstr "즐겨찾기"
+
+msgid "Washi"
+msgstr "마스킹 테이프"
+
+msgid "Postage stamps"
+msgstr "우표"
+
+msgid "Stickers"
+msgstr "스티커"
+
+msgid "Stamps"
+msgstr "스탬프"
+
+msgid "All"
+msgstr "전체"
+
+msgid "Follow"
+msgstr "팔로우"
+
+msgid "Likes"
+msgstr "좋아요"
+
+msgid "Collected"
+msgstr "저장됨"
+
+msgid "Live"
+msgstr "라이브"
+
+msgid "What was used"
+msgstr "사용한 것들"
+
+msgid "Material"
+msgstr "재료"
+
+msgid "Tool"
+msgstr "도구"
+
+msgid "No materials listed"
+msgstr "적힌 재료 없음"
+
+msgid "More"
+msgstr "더 보기"
+
+msgid "now"
+msgstr "지금"
+
+msgid "follower"
+msgstr "팔로워"
+
+msgid "followers"
+msgstr "팔로워"
+
+#, python-format
+msgid "+%(count)s private"
+msgstr "+%(count)s 비공개"
+
+#, python-format
+msgid "+%(count)s more"
+msgstr "외 %(count)s개"
+
+#, python-format
+msgid "%(price)s each"
+msgstr "개당 %(price)s"
+
+#, python-format
+msgid "%(minutes)sm"
+msgstr "%(minutes)s분"
+
+#, python-format
+msgid "%(hours)sh"
+msgstr "%(hours)s시간"
+
+#, python-format
+msgid "%(days)sd"
+msgstr "%(days)s일"
+
+#, python-format
+msgid "%(hours)s h"
+msgstr "%(hours)s시간"
+
+#, python-format
+msgid "%(minutes)s min"
+msgstr "%(minutes)s분"
+
+#, python-format
+msgid "Made with <a href=\"%(site)s/\">snailog</a>, a journal for the things you make."
+msgstr "내가 만든 것을 담는 저널, <a href=\"%(site)s/\">snailog</a>로 만들었어요."
+
+#, python-format
+msgid "%(name)s on snailog"
+msgstr "snailog의 %(name)s"
+
+#, python-format
+msgid "By %(name)s on snailog."
+msgstr "snailog에서 %(name)s 님이 만들었어요."
+
+msgid "Pages, pens, stickers and washi."
+msgstr "페이지, 펜, 스티커, 마스킹 테이프."
+
+msgid "What to see"
+msgstr "볼 것"
+
+msgid "Which ones"
+msgstr "어떤 것"
+
+#, python-format
+msgid "%(count)s photos"
+msgstr "사진 %(count)s장"
+
+msgid "Newer"
+msgstr "더 최근"
+
+msgid "Older"
+msgstr "더 이전"
+
+#, python-format
+msgid "%(page)s of %(pages)s"
+msgstr "%(page)s / %(pages)s"
+
+msgid "Nothing shared yet."
+msgstr "아직 공유한 것이 없어요."
+
+msgid "Creation"
+msgstr "작품"
+
+msgid "Marked as sensitive."
+msgstr "민감한 콘텐츠로 표시됐어요."
+
+msgid "Show the photos"
+msgstr "사진 보기"
+
+msgid "See it in snailog"
+msgstr "snailog에서 보기"
+
+#, python-format
+msgid "What was used on page %(number)s"
+msgstr "%(number)s쪽에 사용한 것들"
+
+#, python-format
+msgid "Made in %(time)s"
+msgstr "만드는 데 %(time)s"
+
+msgid "Made with"
+msgstr "사용한 재료"
+
+msgid "Purchases"
+msgstr "구매"

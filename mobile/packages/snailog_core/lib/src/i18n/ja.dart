@@ -339,7 +339,6 @@ const japanese = <String, String>{
   'drag me': '動かしてね',
   'Drag or pinch to choose the part, and turn it if it’s crooked.':
       '動かしたり広げたりして範囲を選び、傾いていたら回してください。',
-  'Drag or pinch to choose the part.': 'ドラッグやピンチで使う部分を選びます。',
   'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.':
       '枠と角を動かして合わせます。絵が傾いていたら枠を回してください。切手はまっすぐに仕上がります。',
   'Drag the thing to move it. Tap beside it when done.': 'ドラッグで動かします。終わったら横をタップ。',
@@ -416,6 +415,7 @@ const japanese = <String, String>{
   'Flower': '花',
   'Flowing': '筆記体',
   'Follow': 'フォロー',
+  'Follow hashtags, and join the challenge of the week.': 'ハッシュタグをフォローして、「今週のお題」に参加しましょう。',
   'Follow people and hashtags, and what they share shows here.': '人やハッシュタグをフォローすると、その投稿がここに出ます。',
   'Follow {name}': '{name}をフォロー',
   'follower': 'フォロワー',
@@ -656,6 +656,7 @@ const japanese = <String, String>{
   'New journal': '新しいジャーナル',
   'New page': '新しいページ',
   'New paper journal': '新しい紙のジャーナル',
+  'New: a journal without paper': '新登場：紙のいらないジャーナル',
   'Next pages': '次のページ',
   'No ink to be seen here. Move closer, or slide to more ink.': 'インクが見つかりません。近づけるか、インクを濃くしてください。',
   'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.':
@@ -687,6 +688,7 @@ const japanese = <String, String>{
   'Only you see it.': '見られるのは自分だけです。',
   'Only {rest} cm left.': '残り{rest}cmです。',
   'Open box': '枠だけ',
+  'Open the digital journal': 'デジタルジャーナルを開く',
   'Other photo': '別の写真',
   'Others may use it': 'ほかの人も使える',
   'Others see it on your profile.': 'ほかの人がプロフィールで見られます。',
@@ -1356,6 +1358,7 @@ const japanese = <String, String>{
   'Turn': '回転',
   'Turn off this page': 'このページを閉じる',
   'Turn on': 'オンにする',
+  'Turn your photos into stickers, postage stamps, washi and paper.': '写真からシール、切手、マステ、紙が作れます。',
   'Type your email address': 'メールアドレスを入力してください',
   'Unblock': 'ブロック解除',
   'Underline': '下線',
@@ -1428,6 +1431,7 @@ const japanese = <String, String>{
   'Washi, stickers, photos and ink: a digital journal, for anywhere.':
       'マステ、シール、写真、インク。どこでも作れるデジタルジャーナル。',
   'Watch': '見る',
+  'Watch a page being made again, and share it as a video.': 'ページができるまでをもう一度再生して、動画でシェアできます。',
   'Watch how I made it': '作った過程を見る',
   'Watch how it came together': 'できあがるまでを見る',
   'Watch how it came together: {by}': 'できあがるまでを見る：{by}',
@@ -1552,6 +1556,7 @@ const japanese = <String, String>{
   'Your own colors': '自分だけの色',
   'Your own colour': '自分だけの色',
   'Your own washi': '自分だけのマステ',
+  'Your paper journal is still there, just as you left it.': '紙のジャーナルも、これまでどおり残っています。',
   'Your payment is on its way. snailog PRO starts as soon as it has arrived.':
       'お支払いを処理中です。届きしだいsnailog PROが始まります。',
   'Your photos become a short video. It takes about a minute.': '写真が短い動画になります。1分ほどかかります。',

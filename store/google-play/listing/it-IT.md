@@ -11,7 +11,7 @@ snailog: Journal e cartoleria
 **Short description** (maks 80)
 
 ```
-Un journal per le tue pagine e per il washi, gli sticker e le penne che usi.
+Un journal per le tue pagine, su carta o sul telefono, con washi e sticker.
 ```
 
 **Full description** (maks 4000)
@@ -24,6 +24,14 @@ CONSERVA LE TUE PAGINE
 • Annota washi, sticker, carta e penne che hai usato
 • Decora una pagina con un pacchetto washi: caffè, botanico, cielo notturno e altri
 • Tienila privata, condividila con un link o mostrala a tutti
+
+DECORA SENZA CARTA
+• Attacca washi e sticker, scrivi e disegna sulla pagina con un dito
+• Trasforma le tue foto in sticker, francobolli, washi e carta
+• Rivedi come è nata una pagina e condividila come video
+• Funziona senza internet, e i tuoi journal ti seguono su un telefono nuovo
+• Mostra sul profilo il washi e gli sticker che hai creato
+• Gratis da usare. Con snailog PRO il washi non finisce mai e un journal diventa un PDF
 
 SAI COSA TI RESTA
 • Materiali e strumenti con foto, quantità, prezzi e negozi
@@ -48,6 +56,7 @@ TROVA CHI È COME TE
 • Un feed di pagine nuove fatte da altri
 • Segui chi ti piace e scopri quando è in live
 • Reagisci con gli sticker e conserva le pagine che ami
+• Segui gli hashtag e partecipa alla sfida della settimana
 
 GUARDA INDIETRO
 • Statistiche: tempo dedicato, materiali usati, i tuoi mesi più pieni

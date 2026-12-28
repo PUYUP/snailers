@@ -344,7 +344,6 @@ const spanish = <String, String>{
   'drag me': 'arrástrame',
   'Drag or pinch to choose the part, and turn it if it’s crooked.':
       'Arrastra o pellizca para elegir la parte, y gírala si está torcida.',
-  'Drag or pinch to choose the part.': 'Arrastra o pellizca para elegir la parte.',
   'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.':
       'Ajusta el marco y sus esquinas. Gíralo si la imagen está torcida: el sello saldrá recto.',
   'Drag the thing to move it. Tap beside it when done.':
@@ -427,6 +426,8 @@ const spanish = <String, String>{
   'Flower': 'Flor',
   'Flowing': 'Enlazada',
   'Follow': 'Seguir',
+  'Follow hashtags, and join the challenge of the week.':
+      'Sigue hashtags y únete al reto de la semana.',
   'Follow people and hashtags, and what they share shows here.':
       'Sigue a personas y hashtags, y aquí verás lo que comparten.',
   'Follow {name}': 'Seguir a {name}',
@@ -678,6 +679,7 @@ const spanish = <String, String>{
   'New journal': 'Diario nuevo',
   'New page': 'Página nueva',
   'New paper journal': 'Nuevo journal en papel',
+  'New: a journal without paper': 'Nuevo: un journal sin papel',
   'Next pages': 'Páginas siguientes',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Aquí no se ve tinta. Acércate o desliza hacia más tinta.',
@@ -708,6 +710,7 @@ const spanish = <String, String>{
   'Only you see it.': 'Solo tú la ves.',
   'Only {rest} cm left.': 'Solo quedan {rest} cm.',
   'Open box': 'Marco',
+  'Open the digital journal': 'Abrir el journal digital',
   'Other photo': 'Otra foto',
   'Others may use it': 'Otras personas pueden usarlo',
   'Others see it on your profile.': 'Otras personas lo ven en tu perfil.',
@@ -1407,6 +1410,8 @@ const spanish = <String, String>{
   'Turn': 'Girar',
   'Turn off this page': 'Desactivar esta página',
   'Turn on': 'Activar',
+  'Turn your photos into stickers, postage stamps, washi and paper.':
+      'Convierte tus fotos en stickers, sellos postales, washi y papel.',
   'Type your email address': 'Escribe tu correo',
   'Unblock': 'Desbloquear',
   'Underline': 'Subrayado',
@@ -1480,6 +1485,8 @@ const spanish = <String, String>{
   'Washi, stickers, photos and ink: a digital journal, for anywhere.':
       'Washi, stickers, fotos y tinta: un diario digital para cualquier lugar.',
   'Watch': 'Mirar',
+  'Watch a page being made again, and share it as a video.':
+      'Vuelve a ver cómo se hizo una página y compártelo en vídeo.',
   'Watch how I made it': 'Ver cómo la hice',
   'Watch how it came together': 'Mira cómo tomó forma',
   'Watch how it came together: {by}': 'Mira cómo tomó forma: {by}',
@@ -1611,6 +1618,8 @@ const spanish = <String, String>{
   'Your own colors': 'Tus propios colores',
   'Your own colour': 'Tu propio color',
   'Your own washi': 'Tu propio washi',
+  'Your paper journal is still there, just as you left it.':
+      'Tu journal en papel sigue ahí, tal como lo dejaste.',
   'Your payment is on its way. snailog PRO starts as soon as it has arrived.':
       'Tu pago está en camino. snailog PRO empieza en cuanto llegue.',
   'Your photos become a short video. It takes about a minute.':

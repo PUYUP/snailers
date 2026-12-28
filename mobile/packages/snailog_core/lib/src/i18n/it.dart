@@ -349,7 +349,6 @@ const italian = <String, String>{
   'drag me': 'trascinami',
   'Drag or pinch to choose the part, and turn it if it’s crooked.':
       'Trascina o pizzica per scegliere la parte e girala se è storta.',
-  'Drag or pinch to choose the part.': 'Trascina o pizzica per scegliere la parte.',
   'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.': 'Adatta la cornice e i suoi angoli. Girala se l’immagine è storta: il francobollo verrà dritto.',
   'Drag the thing to move it. Tap beside it when done.':
       'Trascinala per spostarla. Tocca accanto quando hai finito.',
@@ -431,6 +430,8 @@ const italian = <String, String>{
   'Flower': 'Fiore',
   'Flowing': 'Legato',
   'Follow': 'Segui',
+  'Follow hashtags, and join the challenge of the week.':
+      'Segui gli hashtag e partecipa alla sfida della settimana.',
   'Follow people and hashtags, and what they share shows here.':
       'Segui persone e hashtag: ciò che condividono compare qui.',
   'Follow {name}': 'Segui {name}',
@@ -684,6 +685,7 @@ const italian = <String, String>{
   'New journal': 'Nuovo journal',
   'New page': 'Nuova pagina',
   'New paper journal': 'Nuovo journal cartaceo',
+  'New: a journal without paper': 'Novità: un journal senza carta',
   'Next pages': 'Pagine successive',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Qui non si vede inchiostro. Avvicinati o scorri verso più inchiostro.',
@@ -714,6 +716,7 @@ const italian = <String, String>{
   'Only you see it.': 'La vedi solo tu.',
   'Only {rest} cm left.': 'Restano solo {rest} cm.',
   'Open box': 'Cornice',
+  'Open the digital journal': 'Apri il journal digitale',
   'Other photo': 'Altra foto',
   'Others may use it': 'Gli altri possono usarlo',
   'Others see it on your profile.': 'Gli altri lo vedono sul tuo profilo.',
@@ -1414,6 +1417,8 @@ const italian = <String, String>{
   'Turn': 'Ruota',
   'Turn off this page': 'Disattiva questa pagina',
   'Turn on': 'Attiva',
+  'Turn your photos into stickers, postage stamps, washi and paper.':
+      'Trasforma le tue foto in sticker, francobolli, washi e carta.',
   'Type your email address': 'Scrivi la tua email',
   'Unblock': 'Sblocca',
   'Underline': 'Sottolineato',
@@ -1486,6 +1491,8 @@ const italian = <String, String>{
   'Washi, stickers, photos and ink: a digital journal, for anywhere.':
       'Washi, sticker, foto e inchiostro: un diario digitale, ovunque.',
   'Watch': 'Guarda',
+  'Watch a page being made again, and share it as a video.':
+      'Rivedi come è nata una pagina e condividila come video.',
   'Watch how I made it': 'Guarda come l’ho fatta',
   'Watch how it came together': 'Guarda come ha preso forma',
   'Watch how it came together: {by}': 'Guarda come ha preso forma: {by}',
@@ -1616,6 +1623,8 @@ const italian = <String, String>{
   'Your own colors': 'I tuoi colori',
   'Your own colour': 'Il tuo colore',
   'Your own washi': 'Il tuo washi',
+  'Your paper journal is still there, just as you left it.':
+      'Il tuo journal cartaceo è ancora lì, proprio come l’hai lasciato.',
   'Your payment is on its way. snailog PRO starts as soon as it has arrived.':
       'Il pagamento è in arrivo. snailog PRO parte appena arriva.',
   'Your photos become a short video. It takes about a minute.':

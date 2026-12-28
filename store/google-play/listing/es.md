@@ -11,7 +11,7 @@ snailog: Diario y papelería
 **Short description** (maks 80)
 
 ```
-Un diario para tus páginas y el washi, los stickers y las plumas que usaste.
+Un diario para tus páginas, en papel o en el teléfono, con washi y stickers.
 ```
 
 **Full description** (maks 4000)
@@ -24,6 +24,14 @@ GUARDA TUS PÁGINAS
 • Anota qué washi, stickers, papel y plumas usaste
 • Decora una página con un paquete washi: café, botánico, cielo nocturno y más
 • Mantenla privada, compártela con un enlace o muéstrala a todo el mundo
+
+DECORA SIN PAPEL
+• Pega washi y stickers, escribe y dibuja en la página con el dedo
+• Convierte tus fotos en stickers, sellos postales, washi y papel
+• Vuelve a ver cómo se hizo una página y compártelo en vídeo
+• Funciona sin internet, y tus diarios te siguen a un teléfono nuevo
+• Muestra en tu perfil el washi y los stickers que hiciste
+• Es gratis. Con snailog PRO el washi nunca se acaba y un diario se convierte en PDF
 
 SABE LO QUE TE QUEDA
 • Materiales y herramientas con fotos, cantidades, precios y tiendas
@@ -48,6 +56,7 @@ ENCUENTRA A TU GENTE
 • Un feed con páginas nuevas de otras personas
 • Sigue a quien te guste y entérate cuando esté en vivo
 • Reacciona con stickers y guarda las páginas que te encantan
+• Sigue hashtags y únete al reto de la semana
 
 MIRA ATRÁS
 • Estadísticas: tiempo dedicado, materiales usados, tus meses más activos

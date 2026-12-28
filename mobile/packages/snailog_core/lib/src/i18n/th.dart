@@ -345,7 +345,6 @@ const thai = <String, String>{
   'drag me': 'ลากฉันสิ',
   'Drag or pinch to choose the part, and turn it if it’s crooked.':
       'ลากหรือบีบนิ้วเพื่อเลือกส่วน และหมุนถ้าภาพเอียง',
-  'Drag or pinch to choose the part.': 'ลากหรือจีบนิ้วเพื่อเลือกส่วนที่ใช้',
   'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.':
       'ลากกรอบและมุมให้พอดี ถ้าภาพเอียงให้หมุนกรอบ แสตมป์จะออกมาตรง',
   'Drag the thing to move it. Tap beside it when done.': 'ลากเพื่อย้าย เสร็จแล้วแตะด้านข้าง',
@@ -423,6 +422,8 @@ const thai = <String, String>{
   'Flower': 'ดอกไม้',
   'Flowing': 'ตัวเขียน',
   'Follow': 'ติดตาม',
+  'Follow hashtags, and join the challenge of the week.':
+      'ติดตามแฮชแท็ก และร่วมชาเลนจ์ประจำสัปดาห์',
   'Follow people and hashtags, and what they share shows here.':
       'ติดตามผู้คนและแฮชแท็ก แล้วสิ่งที่แชร์จะมาแสดงที่นี่',
   'Follow {name}': 'ติดตาม {name}',
@@ -669,6 +670,7 @@ const thai = <String, String>{
   'New journal': 'เจอร์นัลใหม่',
   'New page': 'หน้าใหม่',
   'New paper journal': 'เจอร์นัลกระดาษใหม่',
+  'New: a journal without paper': 'ใหม่: เจอร์นัลที่ไม่ต้องใช้กระดาษ',
   'Next pages': 'หน้าถัดไป',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'ไม่เห็นหมึกตรงนี้ ลองซูมเข้า หรือเลื่อนเพิ่มหมึก',
@@ -699,6 +701,7 @@ const thai = <String, String>{
   'Only you see it.': 'มีแค่คุณที่เห็น',
   'Only {rest} cm left.': 'เหลืออีกแค่ {rest} ซม.',
   'Open box': 'กรอบเปล่า',
+  'Open the digital journal': 'เปิดเจอร์นัลดิจิทัล',
   'Other photo': 'รูปอื่น',
   'Others may use it': 'คนอื่นใช้ได้',
   'Others see it on your profile.': 'คนอื่นเห็นได้ในโปรไฟล์ของคุณ',
@@ -1390,6 +1393,8 @@ const thai = <String, String>{
   'Turn': 'หมุน',
   'Turn off this page': 'ปิดหน้านี้',
   'Turn on': 'เปิด',
+  'Turn your photos into stickers, postage stamps, washi and paper.':
+      'เปลี่ยนรูปของคุณเป็นสติกเกอร์ แสตมป์ วาชิ และกระดาษ',
   'Type your email address': 'พิมพ์อีเมลของคุณ',
   'Unblock': 'เลิกบล็อก',
   'Underline': 'ขีดเส้นใต้',
@@ -1462,6 +1467,8 @@ const thai = <String, String>{
   'Washi, stickers, photos and ink: a digital journal, for anywhere.':
       'วาชิ สติกเกอร์ รูปถ่าย และหมึก: สมุดบันทึกดิจิทัล ทำได้ทุกที่',
   'Watch': 'ดู',
+  'Watch a page being made again, and share it as a video.':
+      'ดูการทำหน้าเจอร์นัลย้อนหลัง แล้วแชร์เป็นวิดีโอ',
   'Watch how I made it': 'ดูตอนที่ฉันทำ',
   'Watch how it came together': 'ดูว่าค่อยๆ เกิดขึ้นอย่างไร',
   'Watch how it came together: {by}': 'ดูว่าค่อยๆ เกิดขึ้นอย่างไร: {by}',
@@ -1594,6 +1601,8 @@ const thai = <String, String>{
   'Your own colors': 'สีของคุณเอง',
   'Your own colour': 'สีของคุณเอง',
   'Your own washi': 'วาชิของคุณเอง',
+  'Your paper journal is still there, just as you left it.':
+      'เจอร์นัลกระดาษของคุณยังอยู่เหมือนเดิม',
   'Your payment is on its way. snailog PRO starts as soon as it has arrived.':
       'การชำระเงินกำลังดำเนินการ snailog PRO จะเริ่มเมื่อได้รับแล้ว',
   'Your photos become a short video. It takes about a minute.':

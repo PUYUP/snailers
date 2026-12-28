@@ -17,7 +17,11 @@ export default {
     if (path && (request.method === "GET" || request.method === "HEAD")) {
       const page = await fetch(API + path + url.search, {
         method: request.method,
-        headers: { Accept: "text/html" },
+        headers: {
+          Accept: "text/html",
+          // The server writes the page in the language of the browser.
+          "Accept-Language": request.headers.get("Accept-Language") ?? "en",
+        },
       }).catch(() => null);
       if (page?.ok) return page;
     }

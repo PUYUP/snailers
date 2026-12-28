@@ -5,12 +5,24 @@ import json
 from pathlib import Path
 from typing import Any
 
+from django.utils import translation
+
 LOOKS: dict[str, Any] = json.loads(Path(__file__).with_name("looks.json").read_text("utf-8"))
 OWN = "Handmade"
+WITH_COMMA = {"id", "de", "fr", "es", "pt-br", "it", "pl"}
+
+
+def in_language(word: str) -> str:
+    """A name from the app, or a unit, in the language of whoever looks."""
+    return str(LOOKS["words"].get(translation.get_language() or "", {}).get(word, word))
 
 
 def used_name(kind: str, key: str) -> str:
     """What something on a page is called, as `usedName` does in the app."""
+    return in_language(_used_name(kind, key))
+
+
+def _used_name(kind: str, key: str) -> str:
     names: dict[str, dict[str, str]] = LOOKS["names"]
     match kind:
         case "photo":
@@ -34,4 +46,5 @@ def used_amount(kind: str, amount: float | None) -> str:
         return ""
     if kind != "washi":
         return f"{round(amount)}×"  # noqa: RUF001 (as the app writes it)
-    return f"{amount / 10:.1f} cm" if amount < 1000 else f"{amount / 1000:.2f} m"
+    length = f"{amount / 10:.1f} cm" if amount < 1000 else f"{amount / 1000:.2f} m"
+    return length.replace(".", ",") if translation.get_language() in WITH_COMMA else length

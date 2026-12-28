@@ -70,6 +70,7 @@ import 'stamp_page.dart';
 import 'tag_spot.dart';
 import 'things.dart';
 import 'thumbs.dart' show motifPicture;
+import 'turned_frame.dart';
 import 'used.dart';
 import 'used_view.dart';
 
