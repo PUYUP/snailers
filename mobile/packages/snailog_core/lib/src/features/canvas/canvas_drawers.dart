@@ -105,88 +105,363 @@ class _StickerPick extends StatelessWidget {
 double _ratioOf(CanvasEditor editor, String sticker) =>
     editor.shelf.stickers.where((one) => one.id == sticker).firstOrNull?.ratio ?? 1;
 
-/// Everything of one kind, group by group.
-class _AllSheet extends StatelessWidget {
-  const _AllSheet({required this.title, required this.groups, this.height = 84});
+/// Everything of one kind, group by group, with a row on top to see one group only: those
+/// that come with the app, and the hashtags someone gave.
+class _AllSheet extends StatefulWidget {
+  const _AllSheet({
+    required this.title,
+    required this.groups,
+    this.kinds = const [],
+    this.height = 84,
+    this.kind,
+    this.onKind,
+    this.tip,
+  });
 
   final String title;
   final List<(String, List<Widget>)> groups;
+
+  /// To see only a part of it: one's own, by hashtag, by pack.
+  final List<(String, List<Widget>)> kinds;
   final double height;
 
+  /// The group looked through the last time.
+  final String? kind;
+  final ValueChanged<String?>? onKind;
+  final String? tip;
+
   @override
-  Widget build(BuildContext context) => CustomScrollView(
-    slivers: [
-      SliverPadding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
-        sliver: SliverToBoxAdapter(child: Text(title, style: _heading(context))),
-      ),
-      for (final (label, all) in groups)
-        if (all.isNotEmpty) ...[
-          if (label.isNotEmpty)
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 2),
-              sliver: SliverToBoxAdapter(
-                child: Text(
-                  label,
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
-                ),
-              ),
-            ),
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            sliver: SliverGrid.builder(
-              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 74,
-                mainAxisExtent: height,
-              ),
-              itemCount: all.length,
-              itemBuilder: (_, index) => Center(child: all[index]),
-            ),
-          ),
-        ],
-      const SliverPadding(padding: EdgeInsets.only(bottom: 32)),
-    ],
-  );
+  State<_AllSheet> createState() => _AllSheetState();
 }
 
-Widget _allRolls(CanvasEditor editor, {required ValueChanged<String> onRoll}) => Builder(
-  builder: (context) {
-    Widget pick(String id, String name) => _RollPick(
+class _AllSheetState extends State<_AllSheet> {
+  late String? _kind = widget.kind;
+
+  @override
+  Widget build(BuildContext context) {
+    final kinds = [...widget.kinds.where((one) => one.$2.isNotEmpty)];
+    // The last one may be gone, with its hashtag.
+    final chosen = kinds.where((one) => one.$1 == _kind).firstOrNull;
+    final kind = chosen?.$1;
+    final seen = chosen == null ? widget.groups.where((one) => one.$2.isNotEmpty) : [chosen];
+    void show(String? next) {
+      setState(() => _kind = next);
+      widget.onKind?.call(next);
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+          child: Text(widget.title, style: _heading(context)),
+        ),
+        if (kinds.length > 1)
+          _row([
+            _Pill(label: tr('All'), on: kind == null, field: true, onTap: () => show(null)),
+            for (final (label, _) in kinds)
+              _Pill(label: label, on: label == kind, field: true, onTap: () => show(label)),
+          ], inset: 20),
+        if (widget.tip case final tip?)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
+            child: Text(tip, style: const TextStyle(fontSize: 13)),
+          ),
+        Expanded(
+          child: CustomScrollView(
+            // Another group starts at its top.
+            key: ValueKey(kind),
+            slivers: [
+              for (final (label, all) in seen) ...[
+                if (label.isNotEmpty && kind == null)
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 2),
+                    sliver: SliverToBoxAdapter(
+                      child: Text(
+                        label,
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                  ),
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  sliver: SliverGrid.builder(
+                    gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                      maxCrossAxisExtent: 74,
+                      mainAxisExtent: widget.height,
+                    ),
+                    itemCount: all.length,
+                    itemBuilder: (_, index) => Center(child: all[index]),
+                  ),
+                ),
+              ],
+              const SliverPadding(padding: EdgeInsets.only(bottom: 32)),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// What has each hashtag, of those in [all]; the hashtags most used first.
+List<(String, List<String>)> _byTag(
+  CanvasEditor editor,
+  Iterable<String> all, [
+  String Function(String id)? name,
+]) {
+  final found = <String, List<String>>{};
+  for (final id in all) {
+    for (final tag in editor.shelf.tags[name?.call(id) ?? id] ?? const <String>{}) {
+      (found[tag] ??= []).add(id);
+    }
+  }
+  final tags = [...found.entries]
+    ..sort((a, b) {
+      final more = b.value.length.compareTo(a.value.length);
+      return more != 0 ? more : a.key.compareTo(b.key);
+    });
+  return [for (final MapEntry(:key, :value) in tags) ('#$key', value)];
+}
+
+void _keepKind(CanvasEditor editor, Tool tool, String? kind) =>
+    kind == null ? editor.lastKind.remove(tool) : editor.lastKind[tool] = kind;
+
+Widget _allRolls(CanvasEditor editor, {required ValueChanged<String> onRoll}) => ListenableBuilder(
+  listenable: editor,
+  builder: (context, _) {
+    final names = {
+      for (final own in editor.shelf.washi) own.id: tr('Your own'),
+      for (final roll in allRolls) roll.id: roll.name,
+    };
+    Widget pick(String id) => _RollPick(
       editor,
       id,
-      name: name,
+      name: names[id]!,
       left: editor.left(id),
       on: id == editor.roll,
       onTap: () {
         Navigator.pop(context);
         onRoll(id);
       },
+      onLongPress: () => _tagSheet(
+        context,
+        editor,
+        _rollTag(id),
+        face: CustomPaint(
+          size: const Size(48, 48),
+          painter: _RollPainter(id, 1, pictures: editor.picture, age: drawnAgain),
+        ),
+      ),
     );
     return _AllSheet(
       title: tr('All washi'),
-      groups: [
-        (tr('Your own'), [for (final own in editor.shelf.washi) pick(own.id, tr('Your own'))]),
+      tip: tr('Hold one to give it a hashtag.'),
+      kind: editor.lastKind[Tool.washi],
+      onKind: (kind) => _keepKind(editor, Tool.washi, kind),
+      kinds: [
+        (tr('Your own'), [for (final own in editor.shelf.washi) pick(own.id)]),
+        for (final (tag, ids) in _byTag(editor, names.keys, _rollTag)) (tag, [...ids.map(pick)]),
         for (final (label, rolls) in rollsByPack)
-          (label, [for (final roll in rolls) pick(roll.id, roll.name)]),
+          (label, [for (final roll in rolls) pick(roll.id)]),
+      ],
+      groups: [
+        (tr('Your own'), [for (final own in editor.shelf.washi) pick(own.id)]),
+        (tr('From snailog'), [for (final roll in allRolls) pick(roll.id)]),
       ],
     );
   },
 );
 
-Widget _allStickers(CanvasEditor editor, {required ValueChanged<String> onSticker}) => Builder(
-  builder: (context) {
-    Widget pick(String id) =>
-        SizedBox.square(dimension: 68, child: _StickerPick(editor, id, onTap: () => onSticker(id)));
-    return _AllSheet(
-      title: tr('All stickers'),
-      height: 72,
-      groups: [
-        (tr('From your photos'), [for (final cut in editor.shelf.stickers.reversed) pick(cut.id)]),
-        (tr('From snailog'), [for (final id in allStickers) pick(id)]),
-      ],
+Widget _allStickers(CanvasEditor editor, {required ValueChanged<String> onSticker}) =>
+    ListenableBuilder(
+      listenable: editor,
+      builder: (context, _) {
+        Widget pick(String id) => SizedBox.square(
+          dimension: 68,
+          child: _StickerPick(
+            editor,
+            id,
+            onTap: () => onSticker(id),
+            onLongPress: () => _stickerSheet(context, editor, id),
+          ),
+        );
+        final cut = [for (final one in editor.shelf.stickers.reversed) one.id];
+        return _AllSheet(
+          title: tr('All stickers'),
+          tip: tr('Hold one to give it a hashtag.'),
+          height: 72,
+          kind: editor.lastKind[Tool.stickers],
+          onKind: (kind) => _keepKind(editor, Tool.stickers, kind),
+          kinds: [
+            (tr('From your photos'), [...cut.map(pick)]),
+            for (final (tag, ids) in _byTag(editor, [...cut, ...allStickers]))
+              (tag, [...ids.map(pick)]),
+            for (final (label, ids) in stickersByPack) (label, [...ids.map(pick)]),
+          ],
+          groups: [
+            (tr('From your photos'), [...cut.map(pick)]),
+            (tr('From snailog'), [...allStickers.map(pick)]),
+          ],
+        );
+      },
     );
-  },
+
+/// A roll and a sticker can have the same id: this is how the hashtags of a roll are kept.
+String _rollTag(String id) => 'washi:$id';
+
+/// The hashtags of a sticker or a washi, [face] in small. One of one's own can be thrown away.
+Future<void> _tagSheet(
+  BuildContext context,
+  CanvasEditor editor,
+  String id, {
+  required Widget face,
+  VoidCallback? onDelete,
+}) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  showDragHandle: true,
+  builder: (_) => _TagSheet(editor, id, face: face, onDelete: onDelete),
 );
+
+Future<void> _stickerSheet(BuildContext context, CanvasEditor editor, String id) {
+  final own = editor.shelf.stickers.where((one) => one.id == id).firstOrNull;
+  return _tagSheet(
+    context,
+    editor,
+    id,
+    face: SizedBox.square(
+      dimension: 72,
+      child: RawImage(image: editor.picture(id), filterQuality: FilterQuality.medium),
+    ),
+    onDelete: own == null
+        ? null
+        : () {
+            unawaited(editor.shelf.dropSticker(own));
+            editor.use(() {});
+          },
+  );
+}
+
+class _TagSheet extends StatefulWidget {
+  const _TagSheet(this.editor, this.id, {required this.face, this.onDelete});
+
+  final CanvasEditor editor;
+  final String id;
+  final Widget face;
+  final VoidCallback? onDelete;
+
+  @override
+  State<_TagSheet> createState() => _TagSheetState();
+}
+
+class _TagSheetState extends State<_TagSheet> {
+  final _typed = TextEditingController();
+
+  /// In the order they have on opening, so none jumps away from under the finger.
+  late final List<String> _all = () {
+    final tags = widget.editor.shelf.tags;
+    final here = tags[widget.id] ?? const <String>{};
+    return [
+      ...here,
+      ...({for (final all in tags.values) ...all}.difference(here).toList()..sort()),
+    ];
+  }();
+
+  @override
+  void dispose() {
+    _typed.dispose();
+    super.dispose();
+  }
+
+  void _tag(String word) {
+    unawaited(widget.editor.shelf.tag(widget.id, word));
+    if (!_all.contains(word)) _all.insert(0, word);
+    // The sheet under this one shows them too.
+    widget.editor.use(() {}, keepChoice: true);
+    setState(() {});
+  }
+
+  void _add() {
+    final word = Shelf.cleanTag(_typed.text);
+    _typed.clear();
+    final has = widget.editor.shelf.tags[widget.id] ?? const <String>{};
+    if (word.isNotEmpty && !has.contains(word)) _tag(word);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final has = widget.editor.shelf.tags[widget.id] ?? const <String>{};
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 16 + MediaQuery.viewInsetsOf(context).bottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: [
+          Row(
+            spacing: 14,
+            children: [
+              widget.face,
+              Expanded(child: Text(tr('Hashtags'), style: _heading(context))),
+              if (widget.onDelete case final delete?)
+                IconButton(
+                  tooltip: tr('Delete'),
+                  icon: const Icon(Icons.delete_outline_rounded),
+                  onPressed: () {
+                    Navigator.pop(context);
+                    delete();
+                  },
+                ),
+            ],
+          ),
+          if (_all.isNotEmpty)
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final tag in _all)
+                  FilterChip(
+                    label: Text('#$tag'),
+                    selected: has.contains(tag),
+                    onSelected: (_) => _tag(tag),
+                  ),
+              ],
+            ),
+          TextField(
+            controller: _typed,
+            maxLength: 24,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _add(),
+            // Stays open for the next one.
+            onEditingComplete: () {},
+            decoration: InputDecoration(
+              prefixText: '#',
+              hintText: tr('cat, travel, food…'),
+              counterText: '',
+              suffixIcon: IconButton(
+                tooltip: tr('Add'),
+                icon: const Icon(Icons.add_rounded),
+                onPressed: _add,
+              ),
+            ),
+          ),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: () {
+                _add();
+                Navigator.pop(context);
+              },
+              child: Text(tr('Done')),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 /// All fonts, each showing the words they'd be used for.
 class _FontSheet extends StatefulWidget {

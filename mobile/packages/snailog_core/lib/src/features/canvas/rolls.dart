@@ -99,6 +99,12 @@ final List<String> allStickers = {
   for (final MapEntry(key: id, value: look) in motifStickers.entries.toList().reversed) look: id,
 }.values.toList().reversed.toList();
 
+/// The same, by the pack they come from.
+List<(String, List<String>)> get stickersByPack => [
+  for (final pack in _packs)
+    (pack.label, [...allStickers.where((id) => id.startsWith('${pack.id}/'))]),
+];
+
 /// The stickers that come with the app: what's on the paper of the packs.
 final Map<String, (Motif, Color)> motifStickers = {
   for (final pack in _packs)

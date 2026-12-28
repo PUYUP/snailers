@@ -161,7 +161,7 @@ Rect reachOf(Thing thing) => thing.bounds.inflate(switch (thing) {
   Ink(:final strokes, :final pose) =>
     2 + pose.scale * 3 * strokes.fold(0, (most, one) => math.max(most, one.width)),
   Words(:final style, :final pose) => 3 + pose.scale * style.size * 1.6,
-  Tape() || Sticker() || Frame() => 4,
+  Tape() || Sticker() || Photo() || Frame() => 4,
 });
 
 class _Layer {

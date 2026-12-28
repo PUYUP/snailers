@@ -35,11 +35,18 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   ketukan di tempat kosong kembali ke Geser.
 - Memotong benda dari foto: ML Kit di Android (`ThingsInPhoto.kt`), Vision di iOS 17 ke atas
   (`ThingsInPhoto.swift`), selain itu dilingkari dengan jari. Fotonya tidak keluar dari HP.
+  Selama mencari dan memotong ada animasinya (`cut_moves.dart`); diketuk berarti dilewati.
+- Foto utuh (`Photo`) disimpan sebagai file aslinya, `sticker_photo_….png` (isinya biasanya JPEG).
+  Potongan dan gayanya hanya angka, jadi selalu bisa diubah lagi. Di layar paling besar 1400 titik,
+  dan foto halaman lain dilepas dari memori.
+- Hashtag stiker dan washi ada di `shelf.json` (`tags`); milik washi diawali `washi:`, karena rol
+  dan stiker bisa punya id yang sama.
 
 ## Sebelum dirilis
 
 - [ ] **Cadangan.** Jurnal hilang bila app dihapus atau HP berganti. Putuskan: disimpan di server,
       atau bisa diekspor. Setidaknya harus dikatakan di app.
+- [ ] File foto yang sudah dilepas dari halaman tetap ada di HP; belum ada yang membersihkannya.
 - [ ] Diuji di iPhone sungguhan; pemotongnya baru dicoba di Mac.
 - [ ] Terjemahan selain Indonesia ditulis mesin dan belum dibaca penutur aslinya.
 - [ ] Teks di bawah masuk ke situs, bersamaan dengan versi app yang memilikinya.
@@ -49,12 +56,18 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 
 > **A journal page, made with your fingers.** Pull washi off the roll and tear it. Turn a photo into a
 > sticker: your phone cuts it out by itself. Dab ink with a sponge, stamp the date, write in the font
-> you like.
+> you like. Or put a whole photo on it, as a print, a polaroid or under a strip of tape.
 
 ### Draf halaman bantuan
 
 > **How do I move something on the page?** Tap it, then drag it. Tap beside it when you're done. Until
 > you tap something, dragging only moves the page.
+>
+> **How do I put a photo on the page?** Under Stickers, tap Photo and take one or pick one. Then
+> choose how it looks. With Cut out you make a sticker of what's in the photo instead.
+>
+> **How do I find a sticker among so many?** Tap See more and pick a kind at the top. Hold a sticker
+> or a roll of washi to give it a hashtag of your own.
 >
 > **Why did my washi run out?** Two kinds never do. Every other roll has 2 metres. With PRO, none of
 > them runs out.
@@ -64,7 +77,7 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 
 ### Draf kebijakan privasi
 
-> **Journal pages.** The pages you decorate, and the stickers and paper you make from photos, are kept
+> **Journal pages.** The pages you decorate, the photos on them, and the stickers and paper you make from photos, are kept
 > only on your phone. We don't receive them. Things are cut out of photos on the phone itself; on
 > Android, Google Play services downloads the model for that once.
 >

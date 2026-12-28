@@ -50,6 +50,7 @@ sealed class Thing {
   static Thing? fromJson(Map<String, Object?> json) => switch (json['kind']) {
     'tape' => Tape._read(json),
     'sticker' => Sticker._read(json),
+    'photo' => Photo._read(json),
     'ink' => Ink._read(json),
     'frame' => Frame._read(json),
     'words' => Words._read(json),
@@ -291,6 +292,138 @@ class Sticker extends Boxed {
 
   @override
   Map<String, Object?> toJson() => {'kind': 'sticker', ..._json, 'picture': picture};
+}
+
+/// How a whole photo lies on the page, and the paper around it in millimetres.
+enum PhotoLook {
+  print(3, 3, 3),
+  polaroid(4, 4, 15),
+  taped(3, 6, 3),
+  corners(1.6, 1.6, 1.6),
+  plain(0, 0, 0),
+  round(0, 0, 0);
+
+  const PhotoLook(this.side, this.top, this.bottom);
+
+  final double side;
+  final double top;
+  final double bottom;
+
+  /// With its edges, for a picture of [inner].
+  Size around(Size inner) => Size(inner.width + side * 2, inner.height + top + bottom);
+
+  /// Where the picture is, from the middle of all of it, which is [outer] large.
+  Rect within(Size outer) => Rect.fromLTRB(
+    side - outer.width / 2,
+    top - outer.height / 2,
+    outer.width / 2 - side,
+    outer.height / 2 - bottom,
+  );
+}
+
+/// A whole photo, or the part of it that was chosen.
+class Photo extends Boxed {
+  const Photo({
+    required super.id,
+    required this.picture,
+    required super.pose,
+    required super.size,
+    this.look = PhotoLook.print,
+    this.part = whole,
+    super.locked,
+    super.printed,
+    super.group,
+  });
+
+  factory Photo._read(Map<String, Object?> json) {
+    final box = _box(json);
+    final part = (json['part'] as List<Object?>?)?.cast<num>();
+    return Photo(
+      id: box.id,
+      picture: json['picture']! as String,
+      look: PhotoLook.values.asNameMap()[json['look']] ?? PhotoLook.print,
+      part: part == null
+          ? whole
+          : Rect.fromLTRB(
+              part[0].toDouble(),
+              part[1].toDouble(),
+              part[2].toDouble(),
+              part[3].toDouble(),
+            ),
+      pose: box.pose,
+      size: box.size,
+      locked: box.locked,
+      printed: box.printed,
+      group: box.group,
+    );
+  }
+
+  static const whole = Rect.fromLTRB(0, 0, 1, 1);
+
+  final String picture;
+  final PhotoLook look;
+
+  /// What's seen of the photo; all of it is from 0 to 1.
+  final Rect part;
+
+  /// The picture itself, without its edges.
+  Rect get inner => look.within(size);
+
+  /// Another look or another part, whose height is [ratio] times its width. The picture stays
+  /// in its place and as large as it was.
+  Photo dressed({PhotoLook? look, Rect? part, double? ratio}) {
+    final old = inner;
+    final long = old.longestSide;
+    final fresh = switch (ratio) {
+      null => old.size,
+      > 1 => Size(long / ratio, long),
+      _ => Size(long, long * ratio),
+    };
+    final to = look ?? this.look;
+    final outer = to.around(fresh);
+    return Photo(
+      id: id,
+      picture: picture,
+      look: to,
+      part: part ?? this.part,
+      pose: Pose(
+        pose.outside(old.center - to.within(outer).center),
+        turn: pose.turn,
+        scale: pose.scale,
+      ),
+      size: outer,
+      locked: locked,
+      printed: printed,
+      group: group,
+    );
+  }
+
+  @override
+  Photo _with({Pose? pose, String? id, bool? locked, bool? printed, String? Function()? group}) =>
+      Photo(
+        id: id ?? this.id,
+        picture: picture,
+        look: look,
+        part: part,
+        pose: pose ?? this.pose,
+        size: size,
+        locked: locked ?? this.locked,
+        printed: printed ?? this.printed,
+        group: group == null ? this.group : group(),
+      );
+
+  @override
+  Map<String, Object?> toJson() => {
+    'kind': 'photo',
+    ..._json,
+    'picture': picture,
+    'look': look.name,
+    if (part != whole)
+      'part': [
+        for (final side in [part.left, part.top, part.right, part.bottom])
+          (side * 100000).roundToDouble() / 100000,
+      ],
+  };
 }
 
 /// What a line is drawn with; [size] is how wide it is, in millimetres.

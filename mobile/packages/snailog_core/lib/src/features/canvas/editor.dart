@@ -127,6 +127,7 @@ class CanvasEditor extends ChangeNotifier {
     _redo.clear();
     _lastInk = null;
     message = null;
+    _forgetPhotos();
     // With all its pictures, or it would be painted again for each that comes.
     final reading = [for (final id in _needed) _reading[id] ??= _readPicture(id)];
     if (reading.isNotEmpty) {
@@ -285,7 +286,7 @@ class CanvasEditor extends ChangeNotifier {
     ?paper.photo,
     for (final thing in things)
       ...switch (thing) {
-        Sticker(:final picture) => [picture],
+        Sticker(:final picture) || Photo(:final picture) => [picture],
         Tape(:final roll) => ownWashi[roll]?.pictures ?? const <String>[],
         _ => const <String>[],
       },
@@ -306,19 +307,53 @@ class CanvasEditor extends ChangeNotifier {
     return null;
   }
 
+  static const _longest = 1400;
+
+  /// Photos of other pages, which would fill the memory of the phone in a while.
+  void _forgetPhotos() {
+    final here = {for (final thing in things.whereType<Photo>()) thing.picture};
+    final gone = [
+      for (final id in _reading.keys)
+        if (id.startsWith('photo_') && !here.contains(id) && _pictures.containsKey(id)) id,
+    ];
+    for (final id in gone) {
+      unawaited(_reading.remove(id));
+      _pictures.remove(id)?.dispose();
+    }
+  }
+
   Future<void> _readPicture(String id) async {
     try {
       final File file = shelf.stickerFile(id);
-      final codec = await ui.instantiateImageCodec(await file.readAsBytes());
+      final codec = await ui.instantiateImageCodecWithSize(
+        await ui.ImmutableBuffer.fromUint8List(await file.readAsBytes()),
+        // As sharp as a page can show, and no more: photos take a lot of memory.
+        getTargetSize: (width, height) {
+          final scale = _longest / math.max(width, height);
+          return scale >= 1
+              ? const ui.TargetImageSize()
+              : ui.TargetImageSize(width: (width * scale).round());
+        },
+      );
       final picture = (await codec.getNextFrame()).image;
       _pictures[id] = picture;
       drawnAgain++;
       notifyListeners();
       // Only of stickers it's asked where they're empty.
-      if (!photoPapers.containsKey(id)) await _mapOf(id, picture);
+      if (shelf.stickers.any((one) => one.id == id) ||
+          things.any((thing) => thing is Sticker && thing.picture == id)) {
+        await _mapOf(id, picture);
+      }
     } on Object {
       // Its file is gone or broken: the page works without it.
     }
+  }
+
+  /// The same, once it has been read; null when that can't be done.
+  Future<ui.Image?> pictureOf(String id) async {
+    if (picture(id) case final there?) return there;
+    await _reading[id];
+    return _pictures[id];
   }
 
   /// The picture called [id] is another one now.
@@ -401,7 +436,7 @@ class CanvasEditor extends ChangeNotifier {
       for (final thing in chosenThings)
         switch (thing) {
           Tape() => Tool.washi,
-          Sticker() => Tool.stickers,
+          Sticker() || Photo() => Tool.stickers,
           Frame() => Tool.frames,
           Ink() => Tool.pens,
           Words() => Tool.words,
@@ -671,6 +706,33 @@ class CanvasEditor extends ChangeNotifier {
       size: ratio > 1 ? Size(38 / ratio, 38) : Size(38, 38 * ratio),
     ),
   );
+
+  /// A whole photo, as large as looks well on the page; [ratio] is its height to its width.
+  void addPhoto(String picture, double ratio) {
+    final page = book.page;
+    var wide = math.min(page.width * 0.56, 84.0);
+    if (wide * ratio > page.height * 0.5) wide = page.height * 0.5 / ratio;
+    const look = PhotoLook.print;
+    tool = Tool.stickers;
+    _add(
+      Photo(
+        id: freshId(),
+        picture: picture,
+        pose: Pose(_middle, turn: _tilt * 0.4),
+        size: look.around(Size(wide, wide * ratio)),
+      ),
+    );
+  }
+
+  /// Another look or part for the photo that's chosen.
+  void dressPhoto({PhotoLook? look, Rect? part, double? ratio}) {
+    if (single case final Photo photo) {
+      _act(() => _replace({photo.id: photo.dressed(look: look, part: part, ratio: ratio)}));
+    }
+  }
+
+  /// What was last looked through in the sheet with all of a tool's things.
+  final Map<Tool, String> lastKind = {};
 
   void addFrame(FrameForm form) => _add(
     Frame(

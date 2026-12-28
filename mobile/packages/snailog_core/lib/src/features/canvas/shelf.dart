@@ -211,6 +211,9 @@ class Shelf {
   final List<Layout> layouts = [];
   final List<PhotoPaper> papers = [];
 
+  /// Words that stickers and washi were given, by their id, to find them again.
+  final Map<String, Set<String>> tags = {};
+
   /// The page last open.
   late String book;
   late String page;
@@ -261,6 +264,10 @@ class Shelf {
       }
       for (final one in json['washi'] as List<Object?>? ?? const []) {
         washi.add(OwnWashi.fromJson(one! as Map<String, Object?>));
+      }
+      for (final MapEntry(:key, :value)
+          in (json['tags'] as Map<String, Object?>? ?? const {}).entries) {
+        tags[key] = {...(value! as List<Object?>).cast<String>()};
       }
       for (final one in json['papers'] as List<Object?>? ?? const []) {
         papers.add(PhotoPaper.fromJson(one! as Map<String, Object?>));
@@ -343,6 +350,10 @@ class Shelf {
       for (final sticker in stickers) {'id': sticker.id, 'ratio': sticker.ratio},
     ],
     'washi': [for (final one in washi) one.toJson()],
+    if (tags.isNotEmpty)
+      'tags': {
+        for (final MapEntry(:key, :value) in tags.entries) key: [...value],
+      },
     'papers': [for (final one in papers) one.toJson()],
     'layouts': [
       for (final layout in layouts)
@@ -464,9 +475,32 @@ class Shelf {
     return sticker;
   }
 
+  /// A whole photo for on a page, as the file it came in. The name it got.
+  Future<String> addPhoto(List<int> bytes) async {
+    final id = 'photo_${freshId()}';
+    await stickerFile(id).writeAsBytes(bytes, flush: true);
+    return id;
+  }
+
+  /// [word] on the sticker or washi called [id], or off it if it had it.
+  Future<void> tag(String id, String word) {
+    final clean = cleanTag(word);
+    if (clean.isEmpty) return Future.value();
+    final all = tags.putIfAbsent(id, () => {});
+    if (!all.remove(clean)) all.add(clean);
+    if (all.isEmpty) tags.remove(id);
+    return save();
+  }
+
+  static String cleanTag(String word) {
+    final clean = word.toLowerCase().replaceAll(RegExp(r'[#\s]'), '');
+    return String.fromCharCodes(clean.runes.take(24));
+  }
+
   /// Out of the sticker book. Its picture stays, for the pages it's on.
   Future<void> dropSticker(CutSticker sticker) {
     stickers.remove(sticker);
+    tags.remove(sticker.id);
     return save();
   }
 }

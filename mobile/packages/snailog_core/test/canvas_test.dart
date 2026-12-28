@@ -10,6 +10,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Ink;
 import 'package:snailog_core/src/features/canvas/canvas_page.dart';
+import 'package:snailog_core/src/features/canvas/crop_page.dart';
+import 'package:snailog_core/src/features/canvas/cut_moves.dart';
 import 'package:snailog_core/src/features/canvas/cut_page.dart';
 import 'package:snailog_core/src/features/canvas/editor.dart';
 import 'package:snailog_core/src/features/canvas/page_painter.dart';
@@ -547,6 +549,75 @@ void main() {
     expect(again.paper.photo, 'paper_1');
   });
 
+  test('a whole photo keeps its place in another look, and its part', () async {
+    final editor = await open(tool: null);
+    final picture = (await planks());
+    final png = (await picture.toByteData(format: ui.ImageByteFormat.png))!;
+    final id = await editor.shelf.addPhoto(png.buffer.asUint8List());
+    final read = (await editor.pictureOf(id))!;
+    expect(read.width, lessThanOrEqualTo(1400));
+    editor.addPhoto(id, read.height / read.width);
+    final first = editor.single! as Photo;
+    expect(editor.tool, Tool.stickers);
+    expect(first.inner.height / first.inner.width, closeTo(read.height / read.width, 0.001));
+    final middle = first.pose.outside(first.inner.center);
+    for (final look in PhotoLook.values) {
+      editor.dressPhoto(look: look);
+      final now = editor.single! as Photo;
+      expect((now.pose.outside(now.inner.center) - middle).distance, lessThan(0.001));
+      expect(now.inner.width, closeTo(first.inner.width, 0.001));
+    }
+    editor
+      ..dressPhoto(look: PhotoLook.polaroid)
+      ..dressPhoto(part: const Rect.fromLTRB(0.25, 0, 0.75, 0.5), ratio: 1);
+    await editor.save();
+    final again = await open(tool: null);
+    final kept = again.things.single as Photo;
+    expect(kept.look, PhotoLook.polaroid);
+    expect(kept.part, const Rect.fromLTRB(0.25, 0, 0.75, 0.5));
+    expect(kept.inner.width, closeTo(kept.inner.height, 0.02));
+    expect(again.picture(id), isNotNull, reason: 'there from the start');
+    // A tap finds it, and brings the right drawer.
+    tap(again, kept.pose.at);
+    expect(again.single, isA<Photo>());
+    expect(again.tool, Tool.stickers);
+    // On another page it doesn't take up memory any more, and comes back with its own.
+    await again.turn(1);
+    expect(again.things, isEmpty);
+    await again.turn(-1);
+    expect(again.things.single, isA<Photo>());
+    expect(again.picture(id), isNotNull);
+  });
+
+  test('stickers and washi keep their hashtags apart', () async {
+    final editor = await open();
+    await editor.shelf.tag('/0', '#Kucing Lucu');
+    await editor.shelf.tag('washi:/0', 'biru');
+    await editor.shelf.tag('washi:/0', 'pastel');
+    await editor.shelf.tag('washi:/0', 'pastel');
+    await editor.shelf.tag('/1', '  ');
+    final again = await open();
+    expect(again.shelf.tags, {
+      '/0': {'kucinglucu'},
+      'washi:/0': {'biru'},
+    });
+  });
+
+  test('scissors go once around all there is', () async {
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder)
+      ..drawCircle(const Offset(150, 150), 100, Paint())
+      ..drawRect(const Rect.fromLTWH(290, 290, 6, 6), Paint());
+    final picture = recorder.endRecording().toImageSync(300, 300);
+    final loops = await outlinesOf(picture);
+    expect(loops, hasLength(1), reason: 'no crumbs');
+    for (final point in loops.single) {
+      expect((point - const Offset(150, 150)).distance, closeTo(100, 5));
+    }
+    expect((loops.single.first - loops.single.last).distance, lessThan(1));
+    expect(lengthOf(loops.single), closeTo(2 * math.pi * 100, 40));
+  });
+
   test('stamps stand each on their own, dabs of a sponge belong together', () async {
     final editor = await open(tool: Tool.pens);
     editor.use(() => editor.nib = Nib.sponge);
@@ -964,8 +1035,44 @@ void main() {
     await tester.tap(find.text('See more'));
     await settle();
     await save('d2');
+    // One gets a hashtag, and is found by it.
+    await tester.longPress(find.bySemanticsLabel('Sticker').hitTestable().at(1));
+    await settle();
+    await tester.enterText(find.byType(TextField), 'Kucing');
+    await tester.tap(find.byTooltip('Add'));
+    await tester.pump();
+    await save('d6');
+    await tester.tap(find.text('Done').last);
+    await settle();
+    await tester.tap(find.text('#kucing'));
+    await settle();
+    await save('d7');
+    expect(find.bySemanticsLabel('Sticker').hitTestable(), findsOneWidget);
     await tester.tapAt(const Offset(180, 20));
     await settle();
+
+    // A whole photo, and the looks it can have.
+    final canvas = tester.state(find.byType(CanvasPage)) as dynamic;
+    await tester.runAsync(() async {
+      // ignore: avoid_dynamic_calls
+      final editor = canvas.editorForTest as CanvasEditor;
+      final png = (await (await planks()).toByteData(format: ui.ImageByteFormat.png))!;
+      final id = await editor.shelf.addPhoto(png.buffer.asUint8List());
+      final photo = (await editor.pictureOf(id))!;
+      editor.addPhoto(id, photo.height / photo.width);
+    });
+    await settle();
+    await tester.tap(find.text('Polaroid'));
+    await settle();
+    await save('d8');
+    await tester.tap(find.text('Crop'));
+    await settle();
+    await tester.tap(find.text('Upright'));
+    await tester.pump();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 2));
+    await save('d9');
 
     // Paper from a photo: held, it can be changed.
     late Color average;
@@ -1092,6 +1199,122 @@ void main() {
     });
   });
 
+  testWidgets('a photo: cropped, dressed; and what the scissors look like', (tester) async {
+    tester.view
+      ..physicalSize = const Size(720, 1560)
+      ..devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final shot = GlobalKey();
+    Future<void> save(String name) async {
+      if (_shots.isEmpty) return;
+      await tester.runAsync(() async {
+        final page = shot.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+        final image = await page.toImage(pixelRatio: 2);
+        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+        File('$_shots/$name.png').writeAsBytesSync(bytes!.buffer.asUint8List());
+      });
+    }
+
+    ui.Image draw(void Function(Canvas canvas) paint, int w, int h) {
+      final recorder = ui.PictureRecorder();
+      paint(Canvas(recorder));
+      return recorder.endRecording().toImageSync(w, h);
+    }
+
+    final leaf = Path()
+      ..moveTo(150, 10)
+      ..cubicTo(330, 60, 280, 240, 190, 290)
+      ..lineTo(200, 390)
+      ..lineTo(165, 390)
+      ..lineTo(160, 300)
+      ..cubicTo(20, 270, -20, 120, 150, 10);
+    void thing(Canvas canvas) => canvas.drawPath(leaf, Paint()..color = const Color(0xFF4F9A5B));
+    final photo = draw(
+      (canvas) {
+        canvas
+          ..drawColor(const Color(0xFFCFB08A), BlendMode.src)
+          ..drawRect(
+            const Rect.fromLTWH(0, 600, 800, 400),
+            Paint()..color = const Color(0xFF9C7A55),
+          )
+          ..translate(260, 280);
+        thing(canvas);
+      },
+      800,
+      1000,
+    );
+    final found = draw(thing, 300, 400);
+    final loops = (await tester.runAsync(() => outlinesOf(found)))!;
+    final cut = cutOut(thing, const Size(300, 400));
+    Widget over(CustomPainter painter) => MaterialApp(
+      theme: AppTheme.light(),
+      home: RepaintBoundary(
+        key: shot,
+        child: Scaffold(
+          body: CustomPaint(size: Size.infinite, painter: painter),
+        ),
+      ),
+    );
+    for (final at in [0.1, 0.35, 0.6, 0.8]) {
+      await tester.pumpWidget(
+        over(
+          CuttingPainter(
+            time: AlwaysStoppedAnimation(at),
+            photo: photo,
+            at: const Rect.fromLTWH(20, 150, 320, 400),
+            loops: [
+              for (final loop in loops)
+                [for (final point in loop) const Offset(124, 262) + point * 0.4],
+            ],
+            cut: cut,
+            from: const Rect.fromLTWH(117.6, 255.6, 132.8, 172.8),
+            to: const Rect.fromLTWH(14, 174, 332, 432),
+          ),
+        ),
+      );
+      await save('t${(at * 100).round()}');
+    }
+    await tester.pumpWidget(over(LookingPainter(const AlwaysStoppedAnimation(0.3))));
+    await save('t0');
+
+    Crop? crop;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async => crop = await Navigator.push<Crop>(
+              context,
+              MaterialPageRoute(
+                builder: (_) => RepaintBoundary(
+                  key: shot,
+                  child: CropPage(photo, part: Photo.whole),
+                ),
+              ),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Square'));
+    await tester.pump();
+    await tester.drag(find.byType(AspectRatio), const Offset(0, 900));
+    await tester.pumpAndSettle();
+    await save('t1');
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(crop!.ratio, closeTo(1, 0.001));
+    expect(crop!.part.top, 0);
+    expect(crop!.part.bottom, closeTo(0.8, 0.001));
+
+    await tester.pumpWidget(over(_LooksPainter(photo)));
+    await save('t2');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('things in a photo are found, taken together, or cut out by hand', (tester) async {
     tester.view
       ..physicalSize = const Size(720, 1560)
@@ -1134,7 +1357,7 @@ void main() {
         ),
       );
       await tester.tap(find.text('open'));
-      for (var i = 0; i < 8; i++) {
+      for (var i = 0; i < 40; i++) {
         await tester.pump(const Duration(milliseconds: 100));
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
       }
@@ -1169,6 +1392,43 @@ void main() {
     }
     await finger.up();
     await tester.pump();
+    expect(find.text('Snip, snip…'), findsOneWidget);
+    // Who doesn't want to see it taps.
+    await tester.tapAt(middle);
+    await tester.pump();
     expect(find.text('Again'), findsOneWidget);
   });
+}
+
+class _LooksPainter extends CustomPainter {
+  const _LooksPainter(this.photo);
+
+  final ui.Image photo;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const inner = Size(56, 70);
+    canvas.drawColor(const Color(0xFFF4E8D2), BlendMode.src);
+    for (final (index, look) in PhotoLook.values.indexed) {
+      canvas
+        ..save()
+        ..translate(95 + index % 2 * 170, 130 + index ~/ 2 * 230)
+        ..scale(2);
+      paintPhoto(
+        canvas,
+        Photo(
+          id: '',
+          picture: '',
+          pose: const Pose(Offset.zero),
+          size: look.around(inner),
+          look: look,
+        ),
+        photo,
+      );
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LooksPainter old) => false;
 }

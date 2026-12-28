@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../i18n/tr.dart';
+import 'cut_moves.dart';
 import 'paint.dart';
 import 'things.dart' show smoothLine;
 import 'things_in_photo.dart';
@@ -23,7 +25,7 @@ class CutPage extends StatefulWidget {
   State<CutPage> createState() => _CutPageState();
 }
 
-class _CutPageState extends State<CutPage> {
+class _CutPageState extends State<CutPage> with TickerProviderStateMixin {
   List<Offset> _line = [];
   ui.Image? _cut;
   double _edge = 14;
@@ -34,9 +36,16 @@ class _CutPageState extends State<CutPage> {
   List<Found> _found = const [];
   final Set<int> _taken = {};
 
+  late final _sweep = AnimationController(vsync: this, duration: const Duration(seconds: 2));
+  late final _snip = AnimationController(vsync: this);
+
+  /// What the scissors go along, on the photo; none when they're not at work.
+  List<List<Offset>>? _snipping;
+
   @override
   void initState() {
     super.initState();
+    unawaited(_sweep.repeat());
     unawaited(_look());
   }
 
@@ -47,6 +56,7 @@ class _CutPageState extends State<CutPage> {
         if (mounted) setState(() => _downloading = true);
       },
     );
+    final loops = found.isEmpty ? const <List<Offset>>[] : await outlinesOf(found.first.picture);
     if (!mounted || !_looking) {
       for (final one in found) {
         one.picture.dispose();
@@ -57,7 +67,68 @@ class _CutPageState extends State<CutPage> {
       _looking = false;
       _found = found;
     });
-    if (found.isNotEmpty) _take({0});
+    _sweep.stop();
+    if (found.isEmpty) return;
+    _take({0});
+    _cutAlong([
+      for (final loop in loops) [for (final point in loop) point + found.first.at],
+    ]);
+  }
+
+  /// The sticker is made already; this shows it being cut out.
+  void _cutAlong(List<List<Offset>> loops) {
+    if (loops.isEmpty || _cut == null || MediaQuery.disableAnimationsOf(context)) return;
+    setState(() => _snipping = loops);
+    _snip.duration = cuttingTime(loops, _fit);
+    unawaited(_snip.forward(from: 0).whenComplete(_cutOff));
+  }
+
+  void _cutOff() {
+    if (!mounted || _snipping == null) return;
+    _snip.stop();
+    setState(() => _snipping = null);
+    unawaited(HapticFeedback.mediumImpact());
+  }
+
+  /// The photo on the screen to the photo itself.
+  double _fit = 1;
+
+  Widget _cutting(BoxConstraints box, List<List<Offset>> loops) {
+    final photo = Alignment.center.inscribe(_photo * _fit, Offset.zero & box.biggest);
+    final cut = _cut!;
+    // As the finished one is shown further on.
+    final size = Size(cut.width.toDouble(), cut.height.toDouble());
+    final small = [
+      1.0,
+      340 / size.width,
+      420 / size.height,
+      box.maxWidth / size.width,
+    ].followedBy([box.maxHeight / size.height]).reduce(math.min);
+    final scale = math.min(1.0, 520 / _box!.longestSide);
+    final piece = _box!.topLeft - Offset(_edge + 2, _edge + 2) / scale & size / scale;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _cutOff,
+      child: CustomPaint(
+        size: Size.infinite,
+        painter: CuttingPainter(
+          time: _snip,
+          photo: widget.photo,
+          at: photo,
+          loops: [
+            for (final loop in loops) [for (final point in loop) photo.topLeft + point * _fit],
+          ],
+          cut: cut,
+          from: Rect.fromLTWH(
+            photo.left + piece.left * _fit,
+            photo.top + piece.top * _fit,
+            piece.width * _fit,
+            piece.height * _fit,
+          ),
+          to: Alignment.center.inscribe(size * small, Offset.zero & box.biggest),
+        ),
+      ),
+    );
   }
 
   /// The found things that are on the sticker together.
@@ -78,6 +149,7 @@ class _CutPageState extends State<CutPage> {
   /// By finger, from the start.
   void _byHand() => setState(() {
     _looking = false;
+    _sweep.stop();
     _cut?.dispose();
     _cut = null;
     _taken.clear();
@@ -95,7 +167,12 @@ class _CutPageState extends State<CutPage> {
     box = box.intersect(Offset.zero & _photo);
     if (box.width < 30 || box.height < 30) return setState(() => _line = []);
     _make(box);
+    _cutAlong([_around(box)]);
   }
+
+  /// The line of the finger without its shaking.
+  List<Offset> _around(Rect box) =>
+      smoothLine([..._line, _line.first], step: box.longestSide / 90, rounds: 2);
 
   Rect? _box;
   void _make(Rect box) {
@@ -112,7 +189,7 @@ class _CutPageState extends State<CutPage> {
         }
         return;
       }
-      final around = smoothLine([..._line, _line.first], step: box.longestSide / 90, rounds: 2);
+      final around = _around(box);
       canvas
         ..clipPath(Path()..addPolygon([for (final point in around) point - box.topLeft], true))
         ..drawImage(widget.photo, -box.topLeft, smooth);
@@ -138,6 +215,8 @@ class _CutPageState extends State<CutPage> {
 
   @override
   void dispose() {
+    _sweep.dispose();
+    _snip.dispose();
     _cut?.dispose();
     for (final one in _found) {
       one.picture.dispose();
@@ -156,17 +235,19 @@ class _CutPageState extends State<CutPage> {
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.all(12),
-                child: _cut == null
+                child: _cut == null || _snipping != null
                     ? LayoutBuilder(
                         builder: (context, box) {
-                          final fit = math.min(
+                          final fit = _fit = math.min(
                             box.maxWidth / _photo.width,
                             box.maxHeight / _photo.height,
                           );
+                          if (_snipping case final loops?) return _cutting(box, loops);
                           return Center(
                             child: GestureDetector(
                               onPanStart: (at) => setState(() {
                                 _looking = false;
+                                _sweep.stop();
                                 _line = [at.localPosition / fit];
                               }),
                               onPanUpdate: (at) =>
@@ -176,11 +257,8 @@ class _CutPageState extends State<CutPage> {
                                 size: _photo * fit,
                                 painter: _PhotoPainter(widget.photo, _line, fit),
                                 child: _looking
-                                    ? const ColoredBox(
-                                        color: Color(0x59000000),
-                                        child: Center(
-                                          child: CircularProgressIndicator(color: Colors.white),
-                                        ),
+                                    ? RepaintBoundary(
+                                        child: CustomPaint(painter: LookingPainter(_sweep)),
                                       )
                                     : null,
                               ),
@@ -208,6 +286,8 @@ class _CutPageState extends State<CutPage> {
                     ? _downloading
                           ? tr('Getting the automatic scissors ready. Only this once.')
                           : tr('Looking for the thing…')
+                    : _snipping != null
+                    ? tr('Snip, snip…')
                     : _cut == null
                     ? tr('Go around the thing with your finger, as close as you can.')
                     : tr('Done! How wide a white edge?'),
@@ -220,7 +300,7 @@ class _CutPageState extends State<CutPage> {
                 padding: const EdgeInsets.only(bottom: 16),
                 child: TextButton(onPressed: _byHand, child: Text(tr('Go around it myself'))),
               ),
-            if (_cut != null && _taken.isNotEmpty && _found.length > 1)
+            if (_cut != null && _snipping == null && _taken.isNotEmpty && _found.length > 1)
               SizedBox(
                 height: 76,
                 child: ListView(
@@ -239,7 +319,7 @@ class _CutPageState extends State<CutPage> {
                   ],
                 ),
               ),
-            if (_cut != null) ...[
+            if (_cut != null && _snipping == null) ...[
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Slider(

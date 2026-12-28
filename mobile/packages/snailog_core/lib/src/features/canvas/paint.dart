@@ -35,7 +35,7 @@ void paintThing(Canvas canvas, Thing thing, Pictures pictures) {
 
 /// Whether it can look otherwise later on: when its picture has been read, its font fetched.
 bool _waits(Thing thing) => switch (thing) {
-  Sticker() || Words() => true,
+  Sticker() || Photo() || Words() => true,
   Tape(:final roll) => ownWashi.containsKey(roll),
   _ => false,
 };
@@ -74,6 +74,8 @@ void _paint(Canvas canvas, Thing thing, Pictures pictures) {
           ..restore()
           ..drawImageRect(picture, whole, box, Paint()..filterQuality = FilterQuality.medium);
       }
+    case Photo():
+      paintPhoto(canvas, boxed, pictures(boxed.picture));
     case Ink():
       canvas.drawPicture(
         _inks[boxed.strokes] ??= () {
@@ -107,6 +109,102 @@ void _paint(Canvas canvas, Thing thing, Pictures pictures) {
       _paintWords(canvas, boxed.text, boxed.style, box);
   }
   canvas.restore();
+}
+
+/// A whole photo with what's around it, its middle where the canvas is. While [picture] is
+/// still being read there's paper in its place.
+void paintPhoto(Canvas canvas, Photo photo, ui.Image? picture) {
+  final box = Rect.fromCenter(
+    center: Offset.zero,
+    width: photo.size.width,
+    height: photo.size.height,
+  );
+  final inner = photo.inner;
+  final look = photo.look;
+  // A taped one hangs under its tape.
+  final sheet = switch (look) {
+    PhotoLook.taped => Rect.fromLTRB(box.left, box.top + 3, box.right, box.bottom),
+    PhotoLook.corners => inner,
+    _ => box,
+  };
+  final outline = RRect.fromRectAndRadius(
+    sheet,
+    Radius.circular(switch (look) {
+      PhotoLook.round => inner.shortestSide * 0.1,
+      PhotoLook.print || PhotoLook.polaroid || PhotoLook.taped => 0.6,
+      _ => 0,
+    }),
+  );
+  for (final wide in const [0.5, 1.3, 2.3]) {
+    canvas.drawRRect(
+      outline.shift(const Offset(0, 0.6)),
+      Paint()
+        ..color = const Color(0x12321E0A)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = wide,
+    );
+  }
+  canvas.drawRRect(outline, Paint()..color = const Color(0xFFFFFDF8));
+  if (picture == null) {
+    canvas.drawRect(inner, Paint()..color = const Color(0x1F6B5443));
+  } else {
+    final (w, h) = (picture.width.toDouble(), picture.height.toDouble());
+    final part = photo.part;
+    canvas
+      ..save()
+      ..clipRRect(look == PhotoLook.round ? outline : RRect.fromRectAndRadius(inner, Radius.zero))
+      ..drawImageRect(
+        picture,
+        Rect.fromLTRB(part.left * w, part.top * h, part.right * w, part.bottom * h),
+        inner,
+        Paint()..filterQuality = FilterQuality.medium,
+      )
+      ..restore();
+  }
+  if (look == PhotoLook.corners) {
+    final side = math.min(9.0, inner.shortestSide * 0.24);
+    const out = 1.2;
+    for (final (corner, x, y) in [
+      (inner.topLeft, 1.0, 1.0),
+      (inner.topRight, -1.0, 1.0),
+      (inner.bottomRight, -1.0, -1.0),
+      (inner.bottomLeft, 1.0, -1.0),
+    ]) {
+      final tip = corner - Offset(x, y) * out;
+      final pocket = Path()
+        ..addPolygon([tip, tip + Offset(x * side, 0), tip + Offset(0, y * side)], true);
+      canvas
+        ..drawPath(pocket.shift(const Offset(0, 0.4)), Paint()..color = const Color(0x33321E0A))
+        ..drawPath(pocket, Paint()..color = const Color(0xFF4A3A2E))
+        ..drawLine(
+          tip + Offset(x * (side - 1.4), y * 0.7),
+          tip + Offset(x * 0.7, y * (side - 1.4)),
+          Paint()
+            ..color = const Color(0x40FFFFFF)
+            ..strokeWidth = 0.3,
+        );
+    }
+  }
+  if (look == PhotoLook.taped) {
+    final wide = math.min(26.0, box.width * 0.5);
+    canvas
+      ..save()
+      ..translate(0, box.top + 3.6)
+      ..rotate(-0.05);
+    final strip = Path()
+      ..addPolygon([
+        Offset(-wide / 2, -3.4),
+        Offset(wide / 2, -3.4),
+        for (var i = 1; i < 6; i++) Offset(wide / 2 + (i.isOdd ? 0.9 : 0), -3.4 + i * 6.8 / 6),
+        Offset(wide / 2, 3.4),
+        Offset(-wide / 2, 3.4),
+        for (var i = 5; i > 0; i--) Offset(-wide / 2 - (i.isOdd ? 0.9 : 0), -3.4 + i * 6.8 / 6),
+      ], true);
+    canvas
+      ..drawPath(strip.shift(const Offset(0, 0.4)), Paint()..color = const Color(0x1F321E0A))
+      ..drawPath(strip, Paint()..color = const Color(0xD9F2D9A0))
+      ..restore();
+  }
 }
 
 typedef _Shadow = ({ui.Image image, double scale, double edge});

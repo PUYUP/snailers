@@ -16,6 +16,7 @@ import '../collection/presentation/collection_widgets.dart' show pickItemPhoto;
 import '../pro/pro_badge.dart';
 import '../pro/pro_status.dart';
 import '../../i18n/tr.dart';
+import 'crop_page.dart';
 import 'cut_page.dart';
 import 'editor.dart';
 import 'fonts.dart';
@@ -324,6 +325,31 @@ class _CanvasPageState extends ConsumerState<CanvasPage> {
     return null;
   }
 
+  /// A photo as it is, on the page; how it looks is chosen there.
+  Future<void> _wholePhoto() async {
+    final file = await pickItemPhoto(context);
+    if (file == null || !mounted) return;
+    final editor = _editor!;
+    final id = await editor.shelf.addPhoto(await file.readAsBytes());
+    final photo = await editor.pictureOf(id);
+    if (!mounted) return;
+    if (photo == null) return editor.tell(tr('This photo can’t be opened.'));
+    editor.addPhoto(id, photo.height / photo.width);
+  }
+
+  Future<void> _crop(Photo photo) async {
+    final picture = _editor!.picture(photo.picture)?.clone();
+    if (picture == null) return;
+    final crop = await Navigator.push<Crop>(
+      context,
+      MaterialPageRoute(builder: (_) => CropPage(picture, part: photo.part)),
+    );
+    // Not under the page while it's still sliding away.
+    Timer(const Duration(seconds: 1), picture.dispose);
+    if (crop == null || !mounted) return;
+    _editor!.dressPhoto(part: crop.part, ratio: crop.ratio);
+  }
+
   Future<void> _fromPhoto() async {
     final photo = await _photo(1100);
     if (photo == null || !mounted) return;
@@ -433,7 +459,9 @@ class _CanvasPageState extends ConsumerState<CanvasPage> {
                       editor,
                       settings: _settings,
                       onSettings: () => setState(() => _settings = !_settings),
-                      onPhoto: _fromPhoto,
+                      onPhoto: _wholePhoto,
+                      onCut: _fromPhoto,
+                      onCrop: _crop,
                       onRollEmpty: _rollEmpty,
                       onMore: _more,
                       onMake: _makeWashi,
@@ -856,6 +884,8 @@ class _Dock extends StatelessWidget {
     required this.settings,
     required this.onSettings,
     required this.onPhoto,
+    required this.onCut,
+    required this.onCrop,
     required this.onRollEmpty,
     required this.onMore,
     required this.onMake,
@@ -867,6 +897,8 @@ class _Dock extends StatelessWidget {
   final bool settings;
   final VoidCallback onSettings;
   final VoidCallback onPhoto;
+  final VoidCallback onCut;
+  final ValueChanged<Photo> onCrop;
   final ValueChanged<String> onRollEmpty;
   final VoidCallback onMore;
   final void Function([OwnWashi? old]) onMake;
@@ -920,7 +952,14 @@ class _Dock extends StatelessWidget {
                                 onMore: onMore,
                                 onMake: onMake,
                               ),
-                              Tool.stickers => _StickerTray(editor, onMore: onMore),
+                              Tool.stickers => switch (editor.single) {
+                                final Photo photo => _PhotoTray(
+                                  editor,
+                                  photo,
+                                  onCrop: () => onCrop(photo),
+                                ),
+                                _ => _StickerTray(editor, onMore: onMore, onCut: onCut),
+                              },
                               Tool.frames => _FrameTray(editor, onMore: onMore),
                               Tool.pens => _PenTray(editor, onStamp: settings ? () {} : onSettings),
                               Tool.words => _WordTray(editor, onMore: onMore),
@@ -962,7 +1001,7 @@ class _Dock extends StatelessWidget {
 }
 
 /// The start of the row: how the tool in hand is set, and the way to change that. For
-/// stickers it's a photo to make one from.
+/// stickers it's a photo to put on the page.
 class _Lead extends StatelessWidget {
   const _Lead(this.editor, {required this.open, required this.onTap});
 
@@ -993,7 +1032,7 @@ class _Lead extends StatelessWidget {
     };
     return Semantics(
       button: true,
-      label: photo ? tr('Make a sticker from a photo') : tr('Settings'),
+      label: photo ? tr('Put a photo on the page') : tr('Settings'),
       excludeSemantics: true,
       onTap: onTap,
       child: Material(
@@ -1416,9 +1455,10 @@ class _RollPainter extends CustomPainter {
 }
 
 class _StickerTray extends StatelessWidget {
-  const _StickerTray(this.editor, {required this.onMore});
+  const _StickerTray(this.editor, {required this.onMore, required this.onCut});
 
   final CanvasEditor editor;
+  final VoidCallback onCut;
   final VoidCallback onMore;
 
   @override
@@ -1429,6 +1469,12 @@ class _StickerTray extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.fromLTRB(4, 6, 10, 6),
       children: [
+        _Pick(
+          label: tr('Cut out'),
+          spoken: tr('Make a sticker from a photo'),
+          onTap: onCut,
+          child: const _Make(Icons.content_cut_rounded),
+        ),
         for (final id in all)
           SizedBox(
             width: 66,
@@ -1436,18 +1482,72 @@ class _StickerTray extends StatelessWidget {
               editor,
               id,
               onTap: () => editor.addSticker(id, _ratioOf(editor, id)),
-              onLongPress: cut[id] == null
-                  ? null
-                  : () async {
-                      await editor.shelf.dropSticker(cut[id]!);
-                      editor.use(() {});
-                    },
+              onLongPress: () => _stickerSheet(context, editor, id),
             ),
           ),
         _More(onTap: onMore),
       ],
     );
   }
+}
+
+/// The looks for the photo that's chosen, each showing that photo.
+class _PhotoTray extends StatelessWidget {
+  const _PhotoTray(this.editor, this.photo, {required this.onCrop});
+
+  final CanvasEditor editor;
+  final Photo photo;
+  final VoidCallback onCrop;
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    scrollDirection: Axis.horizontal,
+    padding: const EdgeInsets.fromLTRB(4, 6, 10, 6),
+    children: [
+      _Pick(label: tr('Crop'), onTap: onCrop, child: const _Make(Icons.crop_rounded)),
+      for (final look in PhotoLook.values)
+        _Pick(
+          label: switch (look) {
+            PhotoLook.print => tr('Print'),
+            PhotoLook.polaroid => 'Polaroid',
+            PhotoLook.taped => tr('Taped'),
+            PhotoLook.corners => tr('Corners'),
+            PhotoLook.plain => tr('Plain'),
+            PhotoLook.round => tr('Rounded'),
+          },
+          on: look == photo.look,
+          onTap: () => editor.dressPhoto(look: look),
+          child: CustomPaint(
+            size: const Size(48, 46),
+            painter: _PhotoLookPainter(photo.dressed(look: look), editor.picture, drawnAgain),
+          ),
+        ),
+    ],
+  );
+}
+
+class _PhotoLookPainter extends CustomPainter {
+  const _PhotoLookPainter(this.photo, this.pictures, this.age);
+
+  final Photo photo;
+  final Pictures pictures;
+  final int age;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = math.min(size.width / photo.size.width, size.height / photo.size.height);
+    canvas
+      ..translate(size.width / 2, size.height / 2)
+      ..scale(scale);
+    paintPhoto(canvas, photo, pictures(photo.picture));
+  }
+
+  @override
+  bool shouldRepaint(_PhotoLookPainter old) =>
+      old.photo.look != photo.look ||
+      old.photo.picture != photo.picture ||
+      old.photo.part != photo.part ||
+      old.age != age;
 }
 
 class _ColorRow extends StatelessWidget {
