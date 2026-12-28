@@ -448,10 +448,13 @@ class HandPainter extends CustomPainter {
       );
     }
     if (locked) return;
-    for (final handle in editor.handles) {
+    // The end that's being cut stands out, so it's clear which one that is.
+    final here = single is Tape ? editor.endAt : null;
+    for (final (index, handle) in editor.handles.indexed) {
+      final (color, size) = index == here ? (_brown, 9.0) : (_yellow, 6.0);
       canvas
-        ..drawCircle(editor.toScreen(handle), 6, Paint()..color = _yellow)
-        ..drawCircle(editor.toScreen(handle), 6, _line(1.8));
+        ..drawCircle(editor.toScreen(handle), size, Paint()..color = color)
+        ..drawCircle(editor.toScreen(handle), size, _line(1.8));
     }
   }
 

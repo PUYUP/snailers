@@ -33,6 +33,7 @@ import 'fonts.dart';
 import 'page_painter.dart';
 import 'paint.dart';
 import 'paper_photo.dart';
+import 'postage_page.dart';
 import 'rolls.dart';
 import 'journal_sync.dart';
 import 'shelf.dart';
@@ -256,6 +257,14 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
   Future<void> _fromPhoto() async {
     final sticker = await _newSticker();
     if (sticker != null && mounted) _editor!.addSticker(sticker.id, sticker.ratio);
+  }
+
+  Future<void> _postage() async {
+    final all = await _newPostage();
+    if (all == null || !mounted) return;
+    for (final (index, one) in all.indexed) {
+      _editor!.addSticker(one.id, one.ratio, beside: index);
+    }
   }
 
   Future<void> _makePaper([PhotoPaper? old]) async {
@@ -488,7 +497,7 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
                     if (editor.chosen.isEmpty)
                       _Hint(editor.message ?? _help(editor))
                     else if (!editor.busy)
-                      _Choices(editor),
+                      _Choices(editor, onEnds: () => setState(() => _settings = !_settings)),
                     if (_settings) _SettingsCard(editor, onStamps: _more, onStamp: _makeStamp),
                     _Dock(
                       editor,
@@ -496,6 +505,7 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
                       onSettings: () => setState(() => _settings = !_settings),
                       onPhoto: _wholePhoto,
                       onCut: _fromPhoto,
+                      onPostage: _postage,
                       onCrop: _crop,
                       onRollEmpty: _rollEmpty,
                       onMore: _more,
@@ -902,9 +912,12 @@ class _Floating extends StatelessWidget {
 
 /// What to do with what's chosen.
 class _Choices extends StatelessWidget {
-  const _Choices(this.editor);
+  const _Choices(this.editor, {required this.onEnds});
 
   final CanvasEditor editor;
+
+  /// How the ends of washi are cut.
+  final VoidCallback onEnds;
 
   @override
   Widget build(BuildContext context) {
@@ -921,6 +934,8 @@ class _Choices extends StatelessWidget {
                 children: [
                   if (all.length > 1)
                     _act(null, editor.isGroup ? tr('Ungroup') : tr('Group'), editor.groupOrPart),
+                  if (editor.tool == Tool.washi && !editor.selecting)
+                    _act(Icons.content_cut_rounded, tr('Cut the ends'), onEnds),
                   _act(Icons.copy_rounded, tr('Duplicate'), editor.duplicate),
                   _act(Icons.delete_outline_rounded, tr('Take off'), editor.remove),
                   _act(Icons.arrow_upward_rounded, tr('To the front'), editor.toFront),
@@ -967,6 +982,7 @@ class _Dock extends StatelessWidget {
     required this.onSettings,
     required this.onPhoto,
     required this.onCut,
+    required this.onPostage,
     required this.onCrop,
     required this.onRollEmpty,
     required this.onMore,
@@ -980,6 +996,7 @@ class _Dock extends StatelessWidget {
   final VoidCallback onSettings;
   final VoidCallback onPhoto;
   final VoidCallback onCut;
+  final VoidCallback onPostage;
   final ValueChanged<Photo> onCrop;
   final ValueChanged<String> onRollEmpty;
   final VoidCallback onMore;
@@ -1040,7 +1057,12 @@ class _Dock extends StatelessWidget {
                                   photo,
                                   onCrop: () => onCrop(photo),
                                 ),
-                                _ => _StickerTray(editor, onMore: onMore, onCut: onCut),
+                                _ => _StickerTray(
+                                  editor,
+                                  onMore: onMore,
+                                  onCut: onCut,
+                                  onPostage: onPostage,
+                                ),
                               },
                               Tool.frames => _FrameTray(editor, onMore: onMore),
                               Tool.pens => _PenTray(editor, onStamp: settings ? () {} : onSettings),
@@ -1456,7 +1478,123 @@ List<Widget> _washiSettings(CanvasEditor editor) => [
       onTap: () => editor.use(() => editor.bendy = !editor.bendy),
     ),
   ]),
+  _row([
+    for (final (at, label) in [(null, tr('Both ends')), (0, tr('First end')), (1, tr('Last end'))])
+      _Pill(
+        label: label,
+        on: editor.endAt == at,
+        field: true,
+        onTap: () => editor.use(() => editor.endAt = at, keepChoice: true),
+      ),
+  ]),
+  _row([
+    for (final end in TapeEnd.values)
+      _EndPick(
+        end,
+        roll: editor.single is Tape ? (editor.single! as Tape).roll : editor.roll,
+        pictures: editor.picture,
+        first: editor.endAt == 0,
+        on: switch (editor.endAt) {
+          0 => editor.endsNow.$1 == end,
+          1 => editor.endsNow.$2 == end,
+          _ => editor.endsNow == (end, end),
+        },
+        onTap: () => editor.cutEnds(end),
+      ),
+  ], height: 58),
 ];
+
+/// What the end of a strip can look like, on a piece of the roll in hand.
+class _EndPick extends StatelessWidget {
+  const _EndPick(
+    this.end, {
+    required this.roll,
+    required this.pictures,
+    required this.first,
+    required this.on,
+    required this.onTap,
+  });
+
+  final TapeEnd end;
+  final String roll;
+  final Pictures pictures;
+
+  /// It's for where the strip begins: then that's at the left here as well.
+  final bool first;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      selected: on,
+      label: switch (end) {
+        TapeEnd.torn => tr('Torn'),
+        TapeEnd.straight => tr('Straight'),
+        TapeEnd.slant => tr('Slanted'),
+        TapeEnd.slope => tr('Slanted the other way'),
+        TapeEnd.ribbon => tr('Like a ribbon'),
+        TapeEnd.point => tr('Pointed'),
+        TapeEnd.round => tr('Round'),
+        TapeEnd.teeth => tr('Zigzag'),
+      },
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Center(
+        child: Material(
+          color: colors.surfaceContainerHighest,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: on ? BorderSide(color: colors.primary, width: 2.5) : BorderSide.none,
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: CustomPaint(
+              size: const Size(62, 48),
+              painter: _EndPainter(end, roll, pictures, first: first, age: drawnAgain),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EndPainter extends CustomPainter {
+  const _EndPainter(this.end, this.roll, this.pictures, {required this.first, required this.age});
+
+  final TapeEnd end;
+  final String roll;
+  final Pictures pictures;
+  final bool first;
+  final int age;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final (from, to) = first ? (12.0, size.width + 20) : (-20.0, size.width - 12);
+    final middle = size.height / 2;
+    canvas.clipRect(Offset.zero & size);
+    paintThing(
+      canvas,
+      Tape(
+        id: '',
+        roll: roll,
+        width: 26,
+        seed: 5,
+        line: [Offset(from, middle), Offset(to, middle)],
+        ends: first ? (end, TapeEnd.straight) : (TapeEnd.straight, end),
+      ),
+      pictures,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_EndPainter old) =>
+      old.end != end || old.roll != roll || old.first != first || old.age != age;
+}
 
 /// A roll of washi standing up, seen a little from above; the less is left, the thinner.
 class _RollPainter extends CustomPainter {
@@ -1541,10 +1679,16 @@ class _RollPainter extends CustomPainter {
 }
 
 class _StickerTray extends StatelessWidget {
-  const _StickerTray(this.editor, {required this.onMore, required this.onCut});
+  const _StickerTray(
+    this.editor, {
+    required this.onMore,
+    required this.onCut,
+    required this.onPostage,
+  });
 
   final CanvasEditor editor;
   final VoidCallback onCut;
+  final VoidCallback onPostage;
   final VoidCallback onMore;
 
   @override
@@ -1560,6 +1704,12 @@ class _StickerTray extends StatelessWidget {
           spoken: tr('Make a sticker from a photo'),
           onTap: onCut,
           child: const _Make(Icons.content_cut_rounded),
+        ),
+        _Pick(
+          label: tr('Postage'),
+          spoken: tr('Make from a photo'),
+          onTap: onPostage,
+          child: const _Make(Icons.local_post_office_outlined),
         ),
         for (final id in all)
           SizedBox(

@@ -265,6 +265,9 @@ class CutSticker {
 
   /// Height to width.
   final double ratio;
+
+  /// Postage stamps are stickers in all but where they lie in the collection.
+  bool get isPostage => id.startsWith('post_');
 }
 
 /// A page laid out by the user, to be used again.
@@ -936,8 +939,8 @@ class Shelf {
     return save();
   }
 
-  Future<CutSticker> addSticker(List<int> png, double ratio) async {
-    final sticker = CutSticker(freshId(), ratio);
+  Future<CutSticker> addSticker(List<int> png, double ratio, {bool postage = false}) async {
+    final sticker = CutSticker('${postage ? 'post_' : ''}${freshId()}', ratio);
     await stickerFile(sticker.id).writeAsBytes(png, flush: true);
     stickers.add(sticker);
     await save();

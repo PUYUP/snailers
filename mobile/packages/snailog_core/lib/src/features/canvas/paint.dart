@@ -250,12 +250,49 @@ _Shadow _shadowOf(ui.Image picture) {
 
 math.Random _dice(int seed) => math.Random(seed);
 
-/// The outline of a strip: its sides beside the line, its ends torn (the last one straight
-/// while it's still on the roll).
+/// The points of an end from one side of the strip to the other, in half widths: how far
+/// out of where the strip stops being whole, and how far across (-1 to 1).
+List<Offset> _cutOf(TapeEnd end, double width) => switch (end) {
+  TapeEnd.torn || TapeEnd.straight => const [],
+  TapeEnd.slant => const [Offset(1, -1)],
+  TapeEnd.slope => const [Offset(1, 1)],
+  TapeEnd.ribbon => const [Offset(0.95, -1), Offset(0, 0), Offset(0.95, 1)],
+  TapeEnd.point => const [Offset(1, 0)],
+  TapeEnd.round => [
+    for (var i = 1; i < 16; i++) Offset(math.sin(math.pi * i / 16), -math.cos(math.pi * i / 16)),
+  ],
+  TapeEnd.teeth => () {
+    final count = math.max(3, (width / 2.6).round());
+    // As deep as they're wide, whatever the tape.
+    return [
+      for (var i = 0; i < count; i++) ...[
+        if (i > 0) Offset(0, 2 * i / count - 1),
+        Offset(1.7 / count, (2 * i + 1) / count - 1),
+      ],
+    ];
+  }(),
+};
+
+/// The outline of a strip: its sides beside the line, its ends torn or cut (the last one
+/// straight while it's still on the roll).
 Path tapeOutline(Tape tape, {bool onRoll = false}) {
-  final line = tape.line;
   final half = tape.width / 2;
   final dice = _dice(tape.seed);
+  final (first, last) = (tape.ends.$1, onRoll ? TapeEnd.straight : tape.ends.$2);
+  // What's cut out of an end comes off its length; of a short piece not more than there is.
+  final length = tape.length;
+  final (begin, finish) = (_cutOf(first, tape.width), _cutOf(last, tape.width));
+  double deep(List<Offset> cut) =>
+      math.min(cut.fold(0.0, (most, point) => math.max(most, point.dx)) * half, length * 0.45);
+  final (off, end) = (deep(begin), deep(finish));
+  var line = tape.line;
+  if (end > 0) line = cutLine(line, length - end);
+  if (off > 0) {
+    line = [
+      ...cutLine([...line.reversed], length - end - off).reversed,
+    ];
+  }
+
   final (left, right) = (<Offset>[], <Offset>[]);
   for (var i = 0; i < line.length; i++) {
     final angle = directionAt(line, i);
@@ -272,11 +309,19 @@ Path tapeOutline(Tape tape, {bool onRoll = false}) {
     ];
   }
 
+  List<Offset> ended(TapeEnd way, List<Offset> cut, double deep, Offset a, Offset b, double angle) {
+    if (way == TapeEnd.torn) return torn(a, b, angle);
+    if (cut.isEmpty) return const [];
+    final most = cut.fold(0.0, (most, point) => math.max(most, point.dx));
+    final out = Offset(math.cos(angle), math.sin(angle)) * (deep / most);
+    return [for (final point in cut) Offset.lerp(a, b, (point.dy + 1) / 2)! + out * point.dx];
+  }
+
   return Path()..addPolygon([
     ...left,
-    if (!onRoll) ...torn(left.last, right.last, directionAt(line, line.length - 1)),
+    ...ended(last, finish, end, left.last, right.last, directionAt(line, line.length - 1)),
     ...right.reversed,
-    ...torn(right.first, left.first, directionAt(line, 0) + math.pi),
+    ...ended(first, begin, off, right.first, left.first, directionAt(line, 0) + math.pi),
   ], true);
 }
 

@@ -487,6 +487,32 @@ class CanvasEditor extends ChangeNotifier {
   double tapeWidth = 15;
   bool bendy = false;
 
+  /// How the next strips are cut, and which end is being chosen for: null is both.
+  (TapeEnd, TapeEnd) tapeEnds = tornEnds;
+  int? endAt;
+
+  /// The strip that's chosen, else the next ones.
+  (TapeEnd, TapeEnd) get endsNow => switch (chosenThings.whereType<Tape>().firstOrNull) {
+    final tape? => tape.ends,
+    null => tapeEnds,
+  };
+
+  /// Cuts the strips that are chosen like that, and those still to come.
+  void cutEnds(TapeEnd end) {
+    (TapeEnd, TapeEnd) cut((TapeEnd, TapeEnd) old) => switch (endAt) {
+      0 => (end, old.$2),
+      1 => (old.$1, end),
+      _ => (end, end),
+    };
+    final tapes = [
+      for (final thing in chosenThings)
+        if (thing is Tape && !thing.locked) thing,
+    ];
+    tapeEnds = cut(endsNow);
+    if (tapes.isEmpty) return notifyListeners();
+    _act(() => _replace({for (final tape in tapes) tape.id: tape.cut(cut(tape.ends))}));
+  }
+
   Nib nib = Nib.pencil;
   bool erasing = false;
 
@@ -733,14 +759,26 @@ class CanvasEditor extends ChangeNotifier {
     _changed();
   }
 
-  void addSticker(String picture, double ratio) => _add(
-    Sticker(
-      id: freshId(),
-      picture: picture,
-      pose: Pose(_middle, turn: _tilt),
-      size: ratio > 1 ? Size(38 / ratio, 38) : Size(38, 38 * ratio),
-    ),
-  );
+  /// Of several that come at once, [beside] is the number of this one: they don't cover
+  /// each other.
+  void addSticker(String picture, double ratio, {int beside = 0}) {
+    final page = book.page;
+    // Past the edge it goes on at the other side.
+    double within(double at, double long) => 20 + (at - 20) % math.max(1, long - 40);
+    var spot = _middle;
+    if (beside > 0) {
+      spot += Offset(beside % 3 * 34, beside ~/ 3 * 40);
+      spot = Offset(within(spot.dx, page.width), within(spot.dy, page.height));
+    }
+    _add(
+      Sticker(
+        id: freshId(),
+        picture: picture,
+        pose: Pose(spot, turn: _tilt),
+        size: ratio > 1 ? Size(38 / ratio, 38) : Size(38, 38 * ratio),
+      ),
+    );
+  }
 
   /// A whole photo, as large as looks well on the page; [ratio] is its height to its width.
   void addPhoto(String picture, double ratio) {
@@ -1256,6 +1294,7 @@ class CanvasEditor extends ChangeNotifier {
       width: tapeWidth,
       seed: math.Random().nextInt(1 << 16) + 1,
       line: [_start, _start],
+      ends: tapeEnds,
     );
   }
 

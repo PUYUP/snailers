@@ -535,8 +535,11 @@ void main() {
     for (final (kind, title) in const [
       ('Washi', 'Make your own washi'),
       ('Paper', 'Make from a photo'),
+      ('Postage stamps', 'Put a frame on a photo, and what’s in it becomes a stamp.'),
       ('Stickers', 'All stickers'),
     ]) {
+      await tester.ensureVisible(find.widgetWithText(ChoiceChip, kind));
+      await settle(2);
       await tester.tap(find.widgetWithText(ChoiceChip, kind));
       await settle(3);
       expect(find.text(title), findsOneWidget);

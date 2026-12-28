@@ -78,6 +78,26 @@ Offset carried(Offset point, Offset from, Offset to, double scale, double turn) 
   return Offset(to.dx + dx * cos - dy * sin, to.dy + dx * sin + dy * cos);
 }
 
+/// How the end of a strip of washi is cut.
+enum TapeEnd {
+  torn,
+  straight,
+  slant,
+
+  /// The other way.
+  slope,
+  ribbon,
+  point,
+  round,
+
+  /// With pinking shears.
+  teeth;
+
+  static TapeEnd named(Object? name) => values.asNameMap()[name] ?? torn;
+}
+
+const tornEnds = (TapeEnd.torn, TapeEnd.torn);
+
 /// A strip of washi along a line, as torn off roll [roll].
 class Tape extends Thing {
   const Tape({
@@ -86,6 +106,7 @@ class Tape extends Thing {
     required this.width,
     required this.seed,
     required this.line,
+    this.ends = tornEnds,
     super.locked,
     super.printed,
     super.group,
@@ -97,6 +118,10 @@ class Tape extends Thing {
     width: _number(json['width'], 15),
     seed: (json['seed'] as num?)?.toInt() ?? 1,
     line: pointsOf(json['line']),
+    ends: switch (json['ends']) {
+      [final first, final last] => (TapeEnd.named(first), TapeEnd.named(last)),
+      _ => tornEnds,
+    },
     locked: json['lock'] == true,
     printed: json['print'] == true,
     group: json['group'] as String?,
@@ -109,18 +134,34 @@ class Tape extends Thing {
   final int seed;
   final List<Offset> line;
 
+  /// How it's cut where it begins and where it ends.
+  final (TapeEnd, TapeEnd) ends;
+
   double get length => lengthOf(line);
 
-  Tape along(List<Offset> line) => Tape(
-    id: id,
+  Tape _with({
+    String? id,
+    double? width,
+    List<Offset>? line,
+    (TapeEnd, TapeEnd)? ends,
+    bool? locked,
+    bool? printed,
+    String? Function()? group,
+  }) => Tape(
+    id: id ?? this.id,
     roll: roll,
-    width: width,
+    width: width ?? this.width,
     seed: seed,
-    line: line,
-    locked: locked,
-    printed: printed,
-    group: group,
+    line: line ?? this.line,
+    ends: ends ?? this.ends,
+    locked: locked ?? this.locked,
+    printed: printed ?? this.printed,
+    group: group == null ? this.group : group(),
   );
+
+  Tape along(List<Offset> line) => _with(line: line);
+
+  Tape cut((TapeEnd, TapeEnd) ends) => _with(ends: ends);
 
   @override
   List<Offset> get corners {
@@ -132,28 +173,14 @@ class Tape extends Thing {
   }
 
   @override
-  Tape moved(Offset from, Offset to, {double scale = 1, double turn = 0}) => Tape(
-    id: id,
-    roll: roll,
+  Tape moved(Offset from, Offset to, {double scale = 1, double turn = 0}) => _with(
     width: width * scale,
-    seed: seed,
     line: [for (final point in line) carried(point, from, to, scale, turn)],
-    locked: locked,
-    printed: printed,
-    group: group,
   );
 
   @override
-  Tape marked({String? id, bool? locked, bool? printed, String? Function()? group}) => Tape(
-    id: id ?? this.id,
-    roll: roll,
-    width: width,
-    seed: seed,
-    line: line,
-    locked: locked ?? this.locked,
-    printed: printed ?? this.printed,
-    group: group == null ? this.group : group(),
-  );
+  Tape marked({String? id, bool? locked, bool? printed, String? Function()? group}) =>
+      _with(id: id, locked: locked, printed: printed, group: group);
 
   @override
   Map<String, Object?> toJson() => {
@@ -163,6 +190,7 @@ class Tape extends Thing {
     'width': _short(width),
     'seed': seed,
     'line': _flat(line),
+    if (ends != tornEnds) 'ends': [ends.$1.name, ends.$2.name],
   };
 }
 

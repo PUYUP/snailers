@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart' show Home, KindEnum, StatsSummary;
 
-import '../../config/app_config.dart';
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/palette.dart';
@@ -29,6 +28,7 @@ import 'first_steps.dart';
 import 'home_order.dart';
 import 'home_providers.dart';
 import 'live_paper.dart';
+import 'start_paper.dart';
 import '../../i18n/tr.dart';
 
 /// Home: a page of a scrapbook, each part of the app a piece of paper held by washi tape,
@@ -61,7 +61,16 @@ class AppHomePage extends ConsumerWidget {
       if (context.mounted) ref.invalidate(homeProvider);
     }
 
+    final digitalToo = ref.watch(hasDigitalProvider);
+    // Someone who has nothing yet, neither on paper nor in a digital journal.
+    final asks =
+        digitalToo &&
+        peek != null &&
+        peek.creations.count + peek.materials.count + peek.tools.count == 0 &&
+        ref.watch(firstStepsProvider) == StepsState.unknown &&
+        (ref.watch(journalPeekProvider).value ?? const []).isEmpty;
     final firstSteps =
+        !asks &&
         peek != null &&
         switch (ref.watch(firstStepsProvider)) {
           StepsState.unknown => peek.creations.count == 0,
@@ -164,11 +173,11 @@ class AppHomePage extends ConsumerWidget {
     ];
 
     // All zeros say nothing: from the first creation on.
-    final counts = !firstSteps || peek.creations.count > 0;
+    final counts = !(firstSteps || asks) || peek.creations.count > 0;
     final shown = [
       for (final card in ref.watch(homeOrderProvider))
         if (switch (card) {
-          HomeCard.digital => AppConfig.journalCanvas,
+          HomeCard.digital => digitalToo,
           HomeCard.stats => counts,
           _ => true,
         })
@@ -183,6 +192,7 @@ class AppHomePage extends ConsumerWidget {
       else if (peek?.replay.firstOrNull case final replay? when replay.photos.isNotEmpty)
         ReplayPaper(replay: replay, onOpen: open),
       if (newVersion) const NewVersionPaper(),
+      if (asks) StartPaper(onOpen: open),
       if (firstSteps) FirstSteps(home: peek, materials: hobby.materialsLabel, onOpen: open),
       if (season && (peek == null || peek.creations.count > 0)) const YearBanner(),
     ];

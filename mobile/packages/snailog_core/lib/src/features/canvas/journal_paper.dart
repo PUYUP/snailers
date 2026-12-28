@@ -106,7 +106,7 @@ class JournalPaper extends ConsumerWidget {
           Row(
             spacing: 8,
             children: [
-              for (final kind in const [OwnKind.stickers, OwnKind.stamps, OwnKind.papers])
+              for (final kind in const [OwnKind.stickers, OwnKind.postage, OwnKind.stamps])
                 quick(
                   kind.icon,
                   kind.one,

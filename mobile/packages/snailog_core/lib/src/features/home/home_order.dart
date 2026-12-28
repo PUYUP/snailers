@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../config/app_config.dart';
 import '../../core/storage/preferences.dart';
 
 /// The papers on the home page that can be moved up and down.
@@ -29,9 +30,23 @@ class HomeOrder extends Notifier<List<HomeCard>> {
     final moved = [...shown];
     moved.insert(to, moved.removeAt(from));
     final next = moved.iterator;
-    state = [for (final card in state) shown.contains(card) ? (next..moveNext()).current : card];
+    _keep([for (final card in state) shown.contains(card) ? (next..moveNext()).current : card]);
+  }
+
+  /// [card] goes right above [other], if it was below it.
+  void putFirst(HomeCard card, HomeCard other) {
+    if (state.indexOf(card) < state.indexOf(other)) return;
+    final rest = [...state]..remove(card);
+    _keep(rest..insert(rest.indexOf(other), card));
+  }
+
+  void _keep(List<HomeCard> order) {
+    state = order;
     ref.read(preferencesProvider)?.setStringList(_key, [for (final card in state) card.name]);
   }
 }
+
+/// Whether this version has the digital journal.
+final hasDigitalProvider = Provider<bool>((_) => AppConfig.journalCanvas);
 
 final homeOrderProvider = NotifierProvider<HomeOrder, List<HomeCard>>(HomeOrder.new);

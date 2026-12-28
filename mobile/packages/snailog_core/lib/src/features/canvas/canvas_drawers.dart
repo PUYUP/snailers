@@ -263,7 +263,9 @@ Widget _allStickers(CanvasEditor editor, {required ValueChanged<String> onSticke
             onLongPress: () => _stickerSheet(context, editor, id),
           ),
         );
-        final cut = [for (final one in editor.shelf.stickers.reversed) one.id];
+        final own = editor.shelf.stickers.reversed;
+        final cut = [...own.where((one) => !one.isPostage).map((one) => one.id)];
+        final postage = [...own.where((one) => one.isPostage).map((one) => one.id)];
         return _AllSheet(
           title: tr('All stickers'),
           tip: tr('Hold one to give it a hashtag.'),
@@ -272,13 +274,47 @@ Widget _allStickers(CanvasEditor editor, {required ValueChanged<String> onSticke
           onKind: (kind) => _keepKind(editor, Tool.stickers, kind),
           kinds: [
             (tr('From your photos'), [...cut.map(pick)]),
-            for (final (tag, ids) in _byTag(editor, [...cut, ...allStickers]))
+            (tr('Postage stamps'), [...postage.map(pick)]),
+            for (final (tag, ids) in _byTag(editor, [...cut, ...postage, ...allStickers]))
               (tag, [...ids.map(pick)]),
             for (final (label, ids) in stickersByPack) (label, [...ids.map(pick)]),
           ],
           groups: [
             (tr('From your photos'), [...cut.map(pick)]),
+            (tr('Postage stamps'), [...postage.map(pick)]),
             (tr('From snailog'), [...allStickers.map(pick)]),
+          ],
+        );
+      },
+    );
+
+/// The postage stamps made from photos, by hashtag, the newest first.
+Widget _allPostage(CanvasEditor editor, {required ValueChanged<String> onStamp}) =>
+    ListenableBuilder(
+      listenable: editor,
+      builder: (context, _) {
+        Widget pick(String id) => _StickerPick(
+          editor,
+          id,
+          onTap: () => onStamp(id),
+          onLongPress: () => _stickerSheet(context, editor, id),
+        );
+        final all = [
+          for (final one in editor.shelf.stickers.reversed)
+            if (one.isPostage) one.id,
+        ];
+        return _AllSheet(
+          title: tr('Postage stamps'),
+          tip: all.isEmpty
+              ? tr('Put a frame on a photo, and what’s in it becomes a stamp.')
+              : tr('Hold one to give it a hashtag.'),
+          width: 130,
+          height: 140,
+          kinds: [
+            for (final (tag, ids) in _byTag(editor, all)) (tag, [...ids.map(pick)]),
+          ],
+          groups: [
+            ('', [...all.map(pick)]),
           ],
         );
       },

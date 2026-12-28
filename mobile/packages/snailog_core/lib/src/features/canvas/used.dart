@@ -307,6 +307,7 @@ abstract final class Swatches {
             width: math.min(tape.width, 30),
             seed: tape.seed,
             line: [middle - across, middle + across],
+            ends: tape.ends,
           ),
           pictures,
         );

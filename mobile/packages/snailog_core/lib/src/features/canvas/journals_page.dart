@@ -3,6 +3,7 @@ part of 'canvas_page.dart';
 /// What can be made of one's own, and is kept in the collection.
 enum OwnKind {
   stickers(Icons.content_cut_rounded),
+  postage(Icons.local_post_office_outlined),
   stamps(Icons.approval_rounded),
   papers(Icons.texture_rounded),
   washi(Icons.album_outlined);
@@ -13,6 +14,7 @@ enum OwnKind {
 
   String get label => switch (this) {
     stickers => tr('Stickers'),
+    postage => tr('Postage stamps'),
     stamps => tr('Stamps'),
     papers => tr('Paper'),
     washi => 'Washi',
@@ -21,6 +23,7 @@ enum OwnKind {
   /// For one of them.
   String get one => switch (this) {
     stickers => tr('Sticker'),
+    postage => tr('Postage'),
     stamps => tr('Ink stamp'),
     papers => tr('Paper'),
     washi => 'Washi',
@@ -269,30 +272,36 @@ class _Found extends StatelessWidget {
               style: Theme.of(context).textTheme.bodyLarge,
             ),
             const SizedBox(height: 10),
-            Row(
-              children: [
-                for (final kind in OwnKind.values)
-                  if (kind != OwnKind.washi)
-                    Expanded(
+            LayoutBuilder(
+              builder: (context, box) => Wrap(
+                runSpacing: 4,
+                children: [
+                  for (final kind in OwnKind.values)
+                    SizedBox(
+                      width: (box.maxWidth / 3).floorToDouble(),
                       child: _Pick(
                         label: kind.one,
-                        spoken: tr('Make from a photo'),
+                        spoken: kind == OwnKind.washi
+                            ? tr('Make your own washi')
+                            : tr('Make from a photo'),
                         onTap: () => onMake(kind, make: true),
                         child: _Make(kind.icon),
                       ),
                     ),
-                Expanded(
-                  child: _Pick(
-                    label: tr('Collection'),
-                    onTap: () => onMake(OwnKind.stickers),
-                    child: Icon(
-                      Icons.grid_view_rounded,
-                      size: 32,
-                      color: Theme.of(context).colorScheme.primary,
+                  SizedBox(
+                    width: (box.maxWidth / 3).floorToDouble(),
+                    child: _Pick(
+                      label: tr('Collection'),
+                      onTap: () => onMake(OwnKind.stickers),
+                      child: Icon(
+                        Icons.grid_view_rounded,
+                        size: 32,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),
@@ -841,6 +850,7 @@ class _CollectionThingsPageState extends ConsumerState<CollectionThingsPage>
   Future<bool> _make() async {
     final made = switch (_kind) {
       OwnKind.stickers => (await _newSticker())?.id,
+      OwnKind.postage => (await _newPostage())?.first.id,
       OwnKind.stamps => await _newStamp(),
       OwnKind.papers => await _newPaper(),
       OwnKind.washi => await _newWashi(),
@@ -900,6 +910,10 @@ class _CollectionThingsPageState extends ConsumerState<CollectionThingsPage>
                 OwnKind.stickers => _allStickers(
                   editor,
                   onSticker: (id) => _stickerSheet(context, editor, id),
+                ),
+                OwnKind.postage => _allPostage(
+                  editor,
+                  onStamp: (id) => _stickerSheet(context, editor, id),
                 ),
                 OwnKind.stamps => _allStamps(
                   editor,

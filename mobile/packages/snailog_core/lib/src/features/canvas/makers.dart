@@ -60,6 +60,25 @@ mixin _Makers<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     return sticker;
   }
 
+  /// Postage stamps out of one photo: one for each frame that was put on it.
+  Future<List<CutSticker>?> _newPostage() async {
+    final photo = await _photo(1500);
+    if (photo == null || !mounted) return null;
+    final made = await Navigator.push<List<CutOut>>(
+      context,
+      MaterialPageRoute(builder: (_) => PostagePage(photo, known: _maker.shelf.knownTags)),
+    );
+    if (made == null || made.isEmpty || !mounted) return null;
+    final shelf = _maker.shelf;
+    final all = <CutSticker>[];
+    for (final one in made) {
+      final stamp = await shelf.addSticker(one.png, one.ratio, postage: true);
+      if (one.tags.isNotEmpty) await shelf.retag(stamp.id, one.tags);
+      all.add(stamp);
+    }
+    return all;
+  }
+
   /// A photo of something stamped or drawn, as a stamp to use.
   Future<String?> _newStamp() async {
     final editor = _maker;

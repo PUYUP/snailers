@@ -49,6 +49,7 @@ THINGS: list[dict[str, Any]] = [
     {
         "id": "tape",
         "kind": "tape",
+        "ends": ["straight", "ribbon"],
         "roll": "gingham",
         "width": 15.0,
         "line": [1.0, 2.0, 3.0, 4.0],

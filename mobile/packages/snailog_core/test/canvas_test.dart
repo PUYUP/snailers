@@ -1060,10 +1060,31 @@ void main() {
       for (var i = 0; i < 40; i++) Offset(70 + i * 5, 180 + 30 * (i < 20 ? i / 20 : 2 - i / 20)),
     ]);
     await save('a1');
+    // The strip just laid: one end like a ribbon, the other straight.
+    expect(find.text('Both ends'), findsNothing); // it's away while a strip is pulled
+    await tester.tapAt(const Offset(110, 190));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Cut the ends'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Last end'));
+    await tester.pump();
+    await tester.ensureVisible(find.bySemanticsLabel('Like a ribbon'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Like a ribbon'));
+    await tester.pump();
+    await tester.tap(find.text('First end'));
+    await tester.pump();
+    await tester.drag(find.bySemanticsLabel('Like a ribbon'), const Offset(400, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Straight'));
+    await tester.pump();
+    await save('w1');
+    await tester.tap(find.bySemanticsLabel('Cut the ends'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Stickers'));
     await settle();
     await save('a2');
-    await tester.tap(find.bySemanticsLabel('Sticker').at(3));
+    await tester.tap(find.bySemanticsLabel('Sticker').at(2));
     await settle();
     await tester.tap(find.text('Pens'));
     await tester.pump();
@@ -1271,7 +1292,7 @@ void main() {
     await settle();
     await tester.tap(find.text('Stickers'));
     await tester.pump();
-    await tester.drag(find.bySemanticsLabel('Sticker').at(2), const Offset(-900, 0));
+    await tester.drag(find.bySemanticsLabel('Sticker').at(1), const Offset(-1400, 0));
     await tester.pumpAndSettle();
     await tester.tap(find.text('See more'));
     await settle();

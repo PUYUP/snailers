@@ -17,6 +17,8 @@ import 'package:snailog_core/src/features/collection/presentation/tabs.dart';
 import 'package:snailog_core/src/features/feed/application/feed_providers.dart'
     show myProfileProvider;
 import 'package:snailog_core/src/features/home/app_home_page.dart';
+import 'package:snailog_core/src/config/app_config.dart';
+import 'package:snailog_core/src/features/canvas/journal_paper.dart';
 import 'package:snailog_core/src/features/home/home_order.dart';
 import 'package:snailog_core/src/features/home/home_providers.dart';
 import 'package:snailog_core/src/features/live/presentation/live_card.dart';
@@ -75,6 +77,7 @@ Future<void> pumpHome(
   int unreadCount = 0,
   FutureOr<Home> Function()? peek,
   SharedPreferences? preferences,
+  bool digital = AppConfig.journalCanvas,
 }) async {
   // Tall enough to hold every paper: those out of sight aren't built.
   tester.view
@@ -85,6 +88,8 @@ Future<void> pumpHome(
     ProviderScope(
       overrides: [
         hobbyProvider.overrideWithValue(hobby),
+        hasDigitalProvider.overrideWithValue(digital),
+        if (digital) journalPeekProvider.overrideWith((_) async => const []),
         if (preferences != null) preferencesProvider.overrideWithValue(preferences),
         notificationsApiProvider.overrideWithValue(unread(unreadCount)),
         homeProvider.overrideWith((ref) async => await peek?.call() ?? homePeek(creations: 1)),
@@ -112,6 +117,7 @@ Future<void> pumpHome(
               Routes.me,
               Routes.stats,
               Routes.book,
+              Routes.canvas,
             ])
               GoRoute(path: path, builder: (_, _) => Text('page $path')),
             GoRoute(
@@ -373,9 +379,72 @@ void main() {
     expect(find.text('page ${Routes.stats}'), findsOneWidget);
   });
 
+  testWidgets('who is new is asked where to start, and paper leads to the first steps', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await pumpHome(
+      tester,
+      journalApp,
+      digital: true,
+      preferences: preferences,
+      peek: () => homePeek(beenLive: false),
+    );
+    expect(find.text('Where do you want to start?'), findsOneWidget);
+    expect(find.text('Three stamps to start'), findsNothing);
+    expect(find.text('My stats'), findsNothing);
+    final ways = [
+      for (final way in [
+        'Paper journal, What you make on paper',
+        'Digital journal, Decorate a page by hand',
+      ])
+        tester.getSize(find.bySemanticsLabel(way)),
+    ];
+    expect(ways.first, ways.last);
+    await tester.tap(find.text('Paper journal').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Where do you want to start?'), findsNothing);
+    expect(find.text('Three stamps to start'), findsOneWidget);
+  });
+
+  testWidgets('starting digital opens a page, and its card is the first from then on', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await pumpHome(
+      tester,
+      journalApp,
+      digital: true,
+      preferences: preferences,
+      peek: () => homePeek(beenLive: false),
+    );
+    await tester.tap(find.text('Digital journal').first);
+    await tester.pumpAndSettle();
+    expect(find.text('page /canvas'), findsOneWidget);
+    tester.element(find.text('page /canvas')).pop();
+    await tester.pumpAndSettle();
+    expect(find.text('Where do you want to start?'), findsNothing);
+    expect(find.text('Three stamps to start'), findsNothing);
+    double top(String label) => tester.getTopLeft(find.text(label)).dy;
+    expect(top('Digital journal'), lessThan(top('Paper journal')));
+  });
+
+  testWidgets('who has something already is not asked', (tester) async {
+    await pumpHome(
+      tester,
+      journalApp,
+      digital: true,
+      peek: () => homePeek(materials: 1, beenLive: false),
+    );
+    expect(find.text('Where do you want to start?'), findsNothing);
+    expect(find.text('Three stamps to start'), findsOneWidget);
+  });
+
   testWidgets('a new member is led by three stamps, one after the other', (tester) async {
     var home = homePeek(beenLive: false);
-    await pumpHome(tester, journalApp, peek: () => home);
+    await pumpHome(tester, journalApp, digital: false, peek: () => home);
     expect(find.text('Three stamps to start'), findsOneWidget);
     expect(find.text('My stats'), findsNothing); // all zeros
     expect(find.bySemanticsLabel('Stocked, next'), findsOneWidget);
@@ -410,7 +479,7 @@ void main() {
   ) async {
     tester.platformDispatcher.textScaleFactorTestValue = 1.6;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await pumpHome(tester, journalApp, peek: () => homePeek(beenLive: false));
+    await pumpHome(tester, journalApp, digital: false, peek: () => homePeek(beenLive: false));
     tester.view.physicalSize = const Size(320 * 3, 568 * 3);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
@@ -484,7 +553,10 @@ void main() {
     await pumpHome(
       tester,
       journalApp,
-      peek: () => homePeek(materials: 23, tools: 8, creations: 49),
+      digital: true,
+      peek: () => const bool.fromEnvironment('ASKED')
+          ? homePeek(beenLive: false)
+          : homePeek(materials: 23, tools: 8, creations: 49),
     );
     tester.view
       ..physicalSize = const Size(720, 2100)

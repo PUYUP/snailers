@@ -49,11 +49,13 @@ mobile/
 - **Home** (`/`, `features/home/app_home_page.dart`): halaman scrapbook berisi bagian app, bukan
   modul. Dua kartu setara di atas: **Paper journal** (tombol Log a creation; tile Materials, Tools, Live, Journal book)
   dan **Digital journal** (tombol New page, langsung ke halaman baru di buku yang sedang dipakai; tile
-  Sticker, Ink stamp, Paper, Collection; hanya dengan `JOURNAL_CANVAS`),
+  Sticker, Postage, Ink stamp, Collection; hanya dengan `JOURNAL_CANVAS`),
   lalu Feed, My stats, dan sebaris Notifications + Account. Kartu ditahan lalu digeser untuk
   mengubah urutannya; urutan disimpan di HP itu (`home_order.dart`, kunci `home_order`), dan kartu
   baru di versi berikutnya masuk di tempat asalnya. Kabar (yang live, versi baru, langkah pertama,
-  Your 2026) tetap di atas dan tidak ikut digeser. Tiap
+  Your 2026) tetap di atas dan tidak ikut digeser.
+  Yang belum punya apa-apa ditanya dulu "Where do you want to start?" (`start_paper.dart`): Paper
+  memunculkan tiga cap langkah pertama, Digital membuka halaman pertama; kartu pilihannya naik. Tiap
   bagian selembar kertas yang ditempel washi tape (`ui/washi.dart`: `TapedPaper`, `WashiTape`),
   sedikit miring dan setinggi isinya, dengan intipan isi: jumlah dan foto terbaru, siapa yang live,
   belum dibaca. Intipan itu satu permintaan, `GET /api/v1/home/?module=` (`apps/home`,

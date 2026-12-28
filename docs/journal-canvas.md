@@ -23,6 +23,7 @@ Catatan kelancaran di versi percobaan: `adb logcat | grep canvas`. `canvas ms` a
 | Washi buatan sendiri | 2 | tanpa batas |
 | Kertas dari foto | 2 | tanpa batas |
 | Stempel dari foto | 2 (boleh dihapus, lalu diganti) | tanpa batas |
+| Perangko dan stiker dari foto | tanpa batas | tanpa batas |
 | Kerangka buatan sendiri | – | ya |
 
 Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah PRO berakhir.
@@ -61,6 +62,15 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   sebagai halaman buku, tetapi washi di situ tetap terpakai. Latar sampul digambar `cover.dart`.
   Label nama hilang sendiri selama sampul dihias (`Book.showsName`), kecuali dinyalakan lewat sakelarnya.
 - PRO di kanvas mengikuti langganan yang sebenarnya (`hasEverythingProvider`), seperti di bagian lain app.
+- Perangko dari foto (`postage_page.dart`): sampai 12 bingkai di satu foto, tiap bingkai jadi satu
+  perangko. Bingkai pertama menempel sendiri di benda yang ditemukan HP, kecuali jari lebih dulu; yang
+  berikutnya di benda lain yang belum berbingkai. Perangko disimpan sebagai stiker dengan id berawalan
+  `post_` (`CutSticker.isPostage`): menempel, menyinkronkan, dan menghitung pemakaian berlaku sama, dan
+  hanya tempatnya di koleksi yang berbeda. Gratis tanpa batas, seperti stiker dari foto.
+- Ujung washi (`TapeEnd`): sobek, lurus, miring ke dua arah, pita, runcing, bulat, zigzag. Ujung awal dan
+  akhir dipilih sendiri-sendiri; berlaku untuk washi yang terpilih dan yang ditarik berikutnya.
+  Disimpan sebagai `ends` di bendanya, hanya bila tidak keduanya sobek. Server menyimpannya di `extra`.
+  Potongannya masuk ke dalam panjang washi, jadi hitungan rol tidak berubah.
 - Kolom hashtag (`tag_spot.dart`) ada di pembuatan stiker, stempel, kertas, dan washi; bentuknya sama
   dengan form karya (`TagStickers`). Hashtag yang pernah dipakai tinggal diketuk.
 - Hashtag stiker, stempel, dan washi ada di `shelf.json` (`tags`); milik washi diawali `washi:`,
