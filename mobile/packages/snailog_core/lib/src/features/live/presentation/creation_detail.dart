@@ -6,8 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../routing/router.dart';
-import '../../../theme/app_theme.dart';
-import '../../../theme/palette.dart';
 import '../../../ui/responsive.dart';
 import '../../../ui/snail_trail.dart';
 import '../../../ui/washi.dart';
@@ -24,6 +22,7 @@ import '../../feed/presentation/used_item.dart';
 import '../../share/creation_share_page.dart';
 import '../../../ui/packs/pack.dart';
 import '../../../i18n/tr.dart';
+import '../../feed/presentation/tags.dart' show TagChip;
 
 /// A creation that wasn't made live, for everyone, its maker included: its photos, what
 /// went into it and what the maker wrote, in the steps items are shown in. One made live
@@ -307,28 +306,7 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  for (final (index, tag) in _item.tags.indexed)
-                    DecoratedBox(
-                      decoration: ShapeDecoration(
-                        color: const [
-                          AppTheme.sage,
-                          AppTheme.lilac,
-                          AppTheme.butter,
-                          AppTheme.rose,
-                        ][index % 4].of(context),
-                        shape: const StadiumBorder(),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                        child: Text(
-                          '#$tag',
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            color: AppTheme.ink,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
+                  for (final (index, tag) in _item.tags.indexed) TagChip(tag, index: index),
                 ],
               ),
             ],

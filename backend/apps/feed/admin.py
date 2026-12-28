@@ -12,7 +12,7 @@ from rest_framework.exceptions import ValidationError
 
 from apps.core.media import signed_url
 from apps.feed import services
-from apps.feed.models import Report
+from apps.feed.models import QuietTag, Report
 from apps.live.models import LiveUpdate
 from apps.users.models import User
 
@@ -160,3 +160,11 @@ class ReportAdmin(admin.ModelAdmin):
     def dismiss(self, request: HttpRequest, reports: QuerySet[Report]) -> None:
         services.dismiss(list(reports))
         messages.success(request, "Dismissed.")
+
+
+@admin.register(QuietTag)
+class QuietTagAdmin(admin.ModelAdmin):
+    """Hashtags that aren't among the busy ones, nor found by searching."""
+
+    list_display = ("name", "created_at")
+    search_fields = ("name",)

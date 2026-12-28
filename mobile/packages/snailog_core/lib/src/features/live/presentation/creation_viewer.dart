@@ -23,6 +23,7 @@ import 'stage_layout.dart';
 import 'summary.dart';
 import '../../../ui/packs/pack.dart';
 import '../../../i18n/tr.dart';
+import '../../feed/presentation/tags.dart' show TagWords;
 
 /// The page of a creation made live, for everyone, its maker included: its moments on the
 /// stage, what people do with it, and how many tools, materials, photos and notes it
@@ -710,15 +711,7 @@ class _AboutSheet extends StatelessWidget {
                 const SizedBox(height: 12),
                 Text(item.description, style: theme.textTheme.bodyLarge),
               ],
-              if (item.tags.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Text(
-                  item.tags.map((tag) => '#$tag').join('  '),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
+              if (item.tags.isNotEmpty) ...[const SizedBox(height: 12), TagWords(item.tags)],
             ],
           ),
         ),

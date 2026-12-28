@@ -41,6 +41,7 @@ from apps.collection.models import (
     UsageReversal,
 )
 from apps.core.models import UUIDTaggedItem
+from apps.core.tags import normalize_tag
 from apps.core.uploads import StoredPhoto, claimed
 from apps.modules import registry as modules
 from apps.notifications import services as notifications
@@ -311,11 +312,6 @@ def unwish(user: User, seen: Item) -> None:
         owner=user, wished_from=seen, status=Item.Status.WANTED, archived_at__isnull=True
     ):
         update_item(wish, user, archived=True)
-
-
-def normalize_tag(name: str) -> str:
-    """Hashtags are stored lowercase and without the leading '#'."""
-    return name.strip().lstrip("#").strip().lower()
 
 
 def set_tags(item: Item, names: Iterable[str]) -> None:

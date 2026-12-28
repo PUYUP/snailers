@@ -394,3 +394,6 @@ msgstr "Ton code d’inscription"
 
 msgid "your creation"
 msgstr "ta création"
+
+msgid "You can't follow more hashtags than this."
+msgstr "Vous ne pouvez pas suivre plus de hashtags."

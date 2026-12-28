@@ -4,6 +4,8 @@ import '../../ui/packs/pack.dart';
 import 'dart:math' as math;
 import 'dart:ui' show Color, Offset;
 
+import 'things.dart' show FrameForm;
+
 /// The washi and stickers there are to decorate with: those of the washi packs.
 class Roll {
   const Roll(this.id, this.name, this.tape);
@@ -46,6 +48,53 @@ PackTape tapeOf(String id) =>
 
 /// How the pictures on a washi of one's own lie along it.
 enum Lay { straight, zigzag, tilted }
+
+/// A shape in a colour, which goes on washi as stickers do, by a name like theirs.
+String shapeId(FrameForm form, Color color) =>
+    'shape/${form.name}/${color.toARGB32().toRadixString(16).padLeft(8, '0')}';
+
+(FrameForm, Color)? shapeOf(String id) {
+  final parts = id.split('/');
+  if (parts.length != 3 || parts.first != 'shape') return null;
+  final (form, color) = (FrameForm.values.asNameMap()[parts[1]], int.tryParse(parts[2], radix: 16));
+  return form == null || color == null ? null : (form, Color(color));
+}
+
+/// What can be printed all over a washi of one's own, under the stickers.
+enum Weave { checks, gingham, grid, stripes, lines, slanted, dots, triangles }
+
+/// A [weave] in [colors] on the colour of the tape, with [rows] of it across the strip.
+class WashiPrint {
+  const WashiPrint(this.weave, this.colors, {this.rows = 3});
+
+  static WashiPrint? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final weave = Weave.values.asNameMap()[json['weave']];
+    final colors = [
+      if (json['colors'] case final List<Object?> all)
+        for (final one in all.whereType<int>()) Color(one),
+    ];
+    if (weave == null || colors.isEmpty) return null;
+    final rows = json['rows'];
+    return WashiPrint(weave, colors, rows: rows is num ? rows.toInt().clamp(1, mostRows) : 3);
+  }
+
+  static const mostRows = 8;
+  static const mostColors = 4;
+
+  final Weave weave;
+  final List<Color> colors;
+  final int rows;
+
+  WashiPrint but({Weave? weave, List<Color>? colors, int? rows}) =>
+      WashiPrint(weave ?? this.weave, colors ?? this.colors, rows: rows ?? this.rows);
+
+  Map<String, Object?> toJson() => {
+    'weave': weave.name,
+    'colors': [for (final color in colors) color.toARGB32()],
+    'rows': rows,
+  };
+}
 
 /// One sticker on a washi of one's own, where someone put it. All in widths of the strip.
 class WashiSpot {
@@ -107,6 +156,8 @@ class OwnWashi {
     this.gap = 0.15,
     this.lay = Lay.straight,
     this.spots = const [],
+    this.print,
+    this.shift = 0,
   });
 
   factory OwnWashi.fromJson(Map<String, Object?> json) => OwnWashi(
@@ -120,6 +171,7 @@ class OwnWashi {
       for (final spot in json['spots'] as List<Object?>? ?? const [])
         WashiSpot.fromJson((spot! as Map).cast<String, Object?>()),
     ],
+    print: WashiPrint.fromJson(json['print']),
   );
 
   final String id;
@@ -134,6 +186,24 @@ class OwnWashi {
   /// Where each lies when someone put them there, on a piece of the strip; none when they
   /// lie by [lay].
   final List<WashiSpot> spots;
+
+  /// Under the stickers, all over the strip; plain without.
+  final WashiPrint? print;
+
+  /// How far along the print the strip begins, in widths of it: only while it's being made.
+  final double shift;
+
+  OwnWashi shiftedBy(double shift) => OwnWashi(
+    id: id,
+    color: color,
+    pictures: pictures,
+    size: size,
+    gap: gap,
+    lay: lay,
+    spots: spots,
+    print: print,
+    shift: shift,
+  );
 
   bool get byHand => spots.isNotEmpty;
 
@@ -165,6 +235,7 @@ class OwnWashi {
     'size': size,
     'gap': gap,
     'lay': lay.name,
+    if (print case final print?) 'print': print.toJson(),
     if (byHand) 'spots': [for (final spot in spots) spot.toJson()],
   };
 }

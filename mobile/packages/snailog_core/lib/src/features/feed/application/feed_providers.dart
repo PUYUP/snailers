@@ -25,17 +25,19 @@ typedef FeedQuery = ({
   FeedShow show,
 });
 
-/// Of everything in the feed, only... [made]: creations, live or not.
+/// Of everything in the feed, only... [made]: creations, live or not. [following]: what's from
+/// people and hashtags I follow.
 enum FeedShow {
   all,
   live,
   creation,
   page,
-  made;
+  made,
+  following;
 
   static const toChoose = [all, live, creation, page];
 
-  String? get _asked => this == all ? null : name;
+  String? get _asked => this == all || this == following ? null : name;
 }
 
 class FeedController extends PagedController<FeedItem> {
@@ -61,6 +63,7 @@ class FeedController extends PagedController<FeedItem> {
             pageSize: 12,
             author: query.author,
             tag: query.tag,
+            following: query.show == FeedShow.following ? true : null,
             module: switch (query.module) {
               null => null,
               final module => FeedListModule.fromJson(module.toJson()),
@@ -185,6 +188,21 @@ final authorProvider = FutureProvider.autoDispose.family<AuthorProfile, String>(
   (ref, handle) => ref.watch(feedApiProvider).feedAuthorsRetrieve(handle: handle),
 );
 
+/// A hashtag, and whether I follow it.
+final tagProvider = FutureProvider.autoDispose.family<FeedTag, String>(
+  (ref, name) => ref.watch(feedApiProvider).feedTagsRetrieve(name: name),
+);
+
+/// The hashtags I follow, the newest first.
+final followedTagsProvider = FutureProvider.autoDispose<List<FeedTag>>(
+  (ref) => ref.watch(feedApiProvider).feedTagsList(mine: true),
+);
+
+/// The hashtags that begin with something; the busy ones of these days for nothing.
+final tagsFoundProvider = FutureProvider.autoDispose.family<List<FeedTag>, String>(
+  (ref, begins) => ref.watch(feedApiProvider).feedTagsList(q: begins.isEmpty ? null : begins),
+);
+
 /// Makers of a hobby to follow, for who follows fewer than three; none after that.
 final suggestedMakersProvider = FutureProvider.autoDispose
     .family<List<SuggestedAuthor>, ModuleEnum?>(
@@ -278,6 +296,19 @@ class FeedActions {
       await _api.feedAuthorsFollowDestroy(handle: handle);
     }
     _ref.invalidate(authorProvider(handle));
+  }
+
+  /// See more of a hashtag (`on`), or not anymore.
+  Future<void> followTag(String name, {required bool on}) async {
+    if (on) {
+      await _api.feedTagsFollowCreate(name: name);
+    } else {
+      await _api.feedTagsFollowDestroy(name: name);
+    }
+    _ref
+      ..invalidate(tagProvider(name))
+      ..invalidate(followedTagsProvider)
+      ..invalidate(feedProvider);
   }
 
   Future<void> reportAuthor(String handle, ReportReasonEnum reason, String note) =>

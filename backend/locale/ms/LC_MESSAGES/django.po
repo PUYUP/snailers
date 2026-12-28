@@ -394,3 +394,6 @@ msgstr "Kod pendaftaran anda"
 
 msgid "your creation"
 msgstr "karya anda"
+
+msgid "You can't follow more hashtags than this."
+msgstr "Anda tidak boleh mengikuti lebih banyak hashtag lagi."

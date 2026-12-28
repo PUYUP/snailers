@@ -378,3 +378,15 @@ class SentReportSerializer(serializers.ModelSerializer[Report]):
         if report.resolved_at is None:
             return ReportState.OPEN
         return ReportState(report.outcome or ReportState.KEPT)
+
+
+class FeedTagSerializer(serializers.Serializer[Any]):
+    """A hashtag in the feed."""
+
+    name = serializers.CharField(help_text="Without the #.")
+    people = serializers.IntegerField(help_text="How many use it.")
+    posts = serializers.IntegerField()
+    following = serializers.SerializerMethodField()
+
+    def get_following(self, tag: dict[str, Any]) -> bool:
+        return tag["name"] in self.context["followed"]

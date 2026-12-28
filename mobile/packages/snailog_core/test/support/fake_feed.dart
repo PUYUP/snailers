@@ -19,6 +19,7 @@ MockFeedClient fakeFeed({List<Map<String, Object?>> items = const []}) {
       pageSize: any(named: 'pageSize'),
       author: any(named: 'author'),
       tag: any(named: 'tag'),
+      following: any(named: 'following'),
       module: any(named: 'module'),
       show2: any(named: 'show2'),
     ),

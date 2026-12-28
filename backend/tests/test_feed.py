@@ -1,6 +1,7 @@
 """Public profiles, the feed, reactions, moderation and blocking."""
 
 import io
+from datetime import timedelta
 from typing import Any
 
 import pytest
@@ -9,6 +10,7 @@ from django.core.files.storage import default_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client
 from django.urls import reverse
+from django.utils import timezone
 from PIL import Image
 from rest_framework.exceptions import ValidationError
 from rest_framework.test import APIClient
@@ -16,7 +18,7 @@ from rest_framework.test import APIClient
 from apps.collection import services
 from apps.collection.models import Item, ItemEvent
 from apps.feed import services as feed
-from apps.feed.models import Block, Like, Report
+from apps.feed.models import Block, Like, QuietTag, Report
 from apps.users.models import Profile, User
 from tests.device import uploaded
 from tests.test_auth_flow import AUTH, PASSWORD
@@ -375,3 +377,66 @@ def test_deleting_an_account_removes_its_reactions_and_avatar(
         call(budi, "post", "/api/v1/users/me/delete/", {"password": PASSWORD}, 204)
     assert not Like.objects.exists()
     assert not default_storage.exists(avatar)
+
+
+def tags(client: APIClient, path: str = "") -> list[tuple[str, int, int]]:
+    found = call(client, "get", f"{FEED}/tags/{path}")
+    return [(tag["name"], tag["people"], tag["posts"]) for tag in found]
+
+
+@pytest.mark.django_db
+def test_busy_hashtags_count_people_and_leave_out_what_isnt_for_everyone(ana, budi):
+    for n in range(3):
+        creation(ana, f"Mine {n}", tags=["me"])
+    creation(ana, "Rain", tags=["#Hujan", "washi"])
+    creation(budi, "Rain too", tags=["hujan"])
+    creation(ana, "Secret", visibility="private", tags=["secret"])
+    creation(ana, "Bare", sensitive=True, tags=["bare"])
+    creation(ana, "Rude", tags=["rude", "washi"])
+    QuietTag.objects.create(name="#Rude")
+    old = creation(ana, "Last year", tags=["old"])
+    Item.objects.filter(pk=old["id"]).update(published_at=timezone.now() - timedelta(days=30))
+
+    # Used by two people, before the one used most by one.
+    assert tags(budi) == [("hujan", 2, 2), ("me", 1, 3), ("washi", 1, 2)]
+    assert tags(budi, "?q=%23OL") == [("old", 1, 1)]
+    assert tags(budi, "?q=ru") == tags(budi, "?q=se") == []
+    # Nor from who isn't there for me.
+    call(budi, "post", f"{FEED}/authors/ana/block/", status=204)
+    assert tags(budi) == [("hujan", 1, 1)]
+
+
+@pytest.mark.django_db
+def test_following_hashtags_and_people_makes_a_feed(ana, budi):
+    creation(ana, "Rain", tags=["hujan", "washi"])
+    creation(ana, "Sun", tags=["cerah"])
+    assert feed_names(budi, "?following=true") == []
+
+    seen = call(budi, "post", f"{FEED}/tags/%23Hujan/follow/")
+    assert seen == {"name": "hujan", "people": 1, "posts": 1, "following": True}
+    call(budi, "post", f"{FEED}/tags/hujan/follow/")
+    call(budi, "post", f"{FEED}/tags/手帳/follow/")
+    assert feed_names(budi, "?following=true") == ["Rain"]
+    # Also those nobody uses.
+    assert tags(budi, "?mine=true") == [("手帳", 0, 0), ("hujan", 1, 1)]
+    assert call(ana, "get", f"{FEED}/tags/hujan/")["following"] is False
+
+    # Once, though it's there for two reasons.
+    call(budi, "post", f"{FEED}/tags/washi/follow/")
+    call(budi, "post", f"{FEED}/authors/ana/follow/")
+    assert feed_names(budi, "?following=true") == ["Sun", "Rain"]
+
+    call(budi, "delete", f"{FEED}/authors/ana/follow/")
+    call(budi, "delete", f"{FEED}/tags/hujan/follow/")
+    seen = call(budi, "delete", f"{FEED}/tags/washi/follow/")
+    assert seen["following"] is False
+    assert feed_names(budi, "?following=true") == []
+
+
+@pytest.mark.django_db
+def test_nobody_follows_hashtags_without_end(ana, monkeypatch):
+    monkeypatch.setattr(feed, "MOST_TAGS", 1)
+    call(ana, "post", f"{FEED}/tags/one/follow/")
+    call(ana, "post", f"{FEED}/tags/one/follow/")
+    call(ana, "post", f"{FEED}/tags/two/follow/", status=400)
+    call(ana, "post", f"{FEED}/tags/{'x' * 101}/follow/", status=404)

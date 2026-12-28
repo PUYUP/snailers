@@ -16,6 +16,7 @@ import 'models/feed_list_module.dart' as models show FeedListModule;
 import 'models/feed_list_show.dart' as models show FeedListShow;
 import 'models/feed_stickers_create_sticker.dart' as models show FeedStickersCreateSticker;
 import 'models/feed_stickers_destroy_sticker.dart' as models show FeedStickersDestroySticker;
+import 'models/feed_tag.dart' as models show FeedTag;
 import 'models/paginated_drawer_item_list.dart' as models show PaginatedDrawerItemList;
 import 'models/paginated_feed_item_list.dart' as models show PaginatedFeedItemList;
 import 'models/paginated_sent_report_list.dart' as models show PaginatedSentReportList;
@@ -52,6 +53,9 @@ class FeedClient {
     /// The pagination cursor value.
     String? cursor,
 
+    /// Only from people and hashtags I follow.
+    bool? following,
+
     /// Only this hobby's. Without it: every hobby's.
     models.FeedListModule? module,
 
@@ -77,6 +81,7 @@ class FeedClient {
       queryParameters: <String, Object?>{
         if (author != null) "author": author,
         if (cursor != null) "cursor": cursor,
+        if (following != null) "following": following,
         if (module != null) "module": module.toJson(),
         if (pageSize != null) "page_size": pageSize,
         if (show2 != null) "show": show2.toJson(),
@@ -1065,5 +1070,163 @@ class FeedClient {
       cancelToken: cancelToken,
     );
     return models.PaginatedSentReportList.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// The busy hashtags of these days, those that begin with something, or mine
+  Future<List<models.FeedTag>> feedTagsList({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// Those I follow instead, newest first.
+    bool? mine,
+
+    /// How it begins. Without it: the busy ones.
+    String? q,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/feed/tags/",
+      options: _options,
+      queryParameters: <String, Object?>{if (mine != null) "mine": mine, if (q != null) "q": q},
+      cancelToken: cancelToken,
+    );
+    return (response.data as List<Object?>)
+        .map((item) => models.FeedTag.fromJson(item as Map<String, Object?>))
+        .toList();
+  }
+
+  /// A hashtag: how many use it
+  Future<models.FeedTag> feedTagsRetrieve({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// With or without #.
+    required String name,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(name))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/feed/tags/" + Uri.encodeComponent(name) + "/",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.FeedTag.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Follow a hashtag (POST) or stop (DELETE)
+  Future<models.FeedTag> feedTagsFollowCreate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// With or without #.
+    required String name,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(name))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/feed/tags/" + Uri.encodeComponent(name) + "/follow/",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.FeedTag.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Follow a hashtag (POST) or stop (DELETE)
+  Future<void> feedTagsFollowDestroy({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// With or without #.
+    required String name,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(name))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "DELETE",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 204),
+    );
+    await _transport.request<dynamic>(
+      "/api/v1/feed/tags/" + Uri.encodeComponent(name) + "/follow/",
+      options: _options,
+      cancelToken: cancelToken,
+    );
   }
 }

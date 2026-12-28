@@ -4,10 +4,13 @@ report, follow, block. Reactions point at items; everything goes when either sid
 deleted.
 """
 
+from typing import Any
+
 from django.conf import settings
 from django.db import models
 
 from apps.collection.models import Item
+from apps.core.tags import normalize_tag
 
 
 class _Reaction(models.Model):
@@ -159,3 +162,34 @@ class Follow(models.Model):
 
     def __str__(self) -> str:
         return f"{self.follower_id} follows {self.followed_id}"
+
+
+class TagFollow(models.Model):
+    """A hashtag someone wants to see more of. By its name: it can be followed before anyone
+    used it, and after everyone took it off."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    name = models.CharField(max_length=100)  # as normalize_tag leaves it
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "name"], name="feed_tag_follow_once")
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.user_id} follows #{self.name}"
+
+
+class QuietTag(models.Model):
+    """A hashtag moderators keep out of the busy ones and the search. What has it stays."""
+
+    name = models.CharField(max_length=100, unique=True, help_text="Without the #.")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self) -> str:
+        return f"#{self.name}"
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        self.name = normalize_tag(self.name)
+        super().save(*args, **kwargs)

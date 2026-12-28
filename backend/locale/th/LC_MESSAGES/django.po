@@ -394,3 +394,6 @@ msgstr "รหัสสมัครของคุณ"
 
 msgid "your creation"
 msgstr "ผลงานของคุณ"
+
+msgid "You can't follow more hashtags than this."
+msgstr "ติดตามแฮชแท็กเพิ่มไม่ได้แล้ว"

@@ -1,6 +1,7 @@
 """Feed REST API v1: the public stream of creations and what people do with it."""
 
-from typing import cast
+from collections.abc import Iterable
+from typing import Any, cast
 
 from django.db.models import Count, Exists, OuterRef, Q, QuerySet, Subquery
 from django.shortcuts import get_object_or_404
@@ -14,8 +15,8 @@ from rest_framework.response import Response
 
 from apps.collection import services as collection
 from apps.collection.models import Item
-from apps.collection.services import normalize_tag
 from apps.core.api.pagination import CursorPagination
+from apps.core.tags import normalize_tag
 from apps.feed import queries, services
 from apps.feed.api.v1.serializers import (
     AuthorProfileSerializer,
@@ -23,13 +24,14 @@ from apps.feed.api.v1.serializers import (
     DrawerItemDetailSerializer,
     DrawerItemSerializer,
     FeedItemSerializer,
+    FeedTagSerializer,
     ReactionsSerializer,
     ReportSerializer,
     SentReportSerializer,
     SuggestedAuthorSerializer,
 )
 from apps.feed.filters import SHOW_PARAMETER, items_that_show
-from apps.feed.models import Block, Collect, Follow, Hide, Like, Report, Sticker
+from apps.feed.models import Block, Collect, Follow, Hide, Like, Report, Sticker, TagFollow
 from apps.modules.filters import MODULE_PARAMETER, by_module, module_of
 from apps.users.models import User
 
@@ -73,6 +75,9 @@ class CollectedPagination(CursorPagination):
         parameters=[
             OpenApiParameter("author", str, description="Only this maker's (@handle)."),
             OpenApiParameter("tag", str, description="Only with this hashtag."),
+            OpenApiParameter(
+                "following", bool, description="Only from people and hashtags I follow."
+            ),
             MODULE_PARAMETER,
             SHOW_PARAMETER,
         ],
@@ -93,6 +98,8 @@ class FeedViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
                 items = items.filter(owner__profile__handle=handle.lstrip("@").lower())
             if tag := self.request.query_params.get("tag"):
                 items = items.filter(tags__name=normalize_tag(tag))
+            if self.request.query_params.get("following") in ("true", "1"):
+                items = items.filter(queries.followed_by(me))
         elif self.action == "retrieve":
             items = queries.openable_creations(me)
         else:  # a card opened from a link or a profile may be unlisted
@@ -350,6 +357,64 @@ class AuthorViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet[User]):
         makers = list(queries.suggested_makers(me, module_of(request))[:8])
         context = {"request": request, "taste": queries.taste_of(makers, me)}
         return Response(SuggestedAuthorSerializer(makers, many=True, context=context).data)
+
+
+TAG_NAME = OpenApiParameter("name", str, OpenApiParameter.PATH, description="With or without #.")
+
+
+@extend_schema(tags=["feed"])
+@extend_schema_view(
+    retrieve=extend_schema(summary="A hashtag: how many use it", parameters=[TAG_NAME])
+)
+class TagViewSet(viewsets.GenericViewSet[Item]):
+    queryset = Item.objects.none()  # for schema generation: these are counted, not kept
+    serializer_class = FeedTagSerializer
+    lookup_url_kwarg = "name"
+    lookup_value_regex = "[^/]+"  # any letter of any language
+    pagination_class = None
+    filter_backends = ()
+
+    def _answer(
+        self, tags: dict[str, Any] | Iterable[dict[str, Any]], *, many: bool = False
+    ) -> Response:
+        followed = TagFollow.objects.filter(user=_me(self.request)).values_list("name", flat=True)
+        context = {"request": self.request, "followed": set(followed)}
+        return Response(FeedTagSerializer(tags, many=many, context=context).data)
+
+    @extend_schema(
+        summary="The busy hashtags of these days, those that begin with something, or mine",
+        parameters=[
+            OpenApiParameter("q", str, description="How it begins. Without it: the busy ones."),
+            OpenApiParameter("mine", bool, description="Those I follow instead, newest first."),
+        ],
+        responses=FeedTagSerializer(many=True),
+    )
+    def list(self, request: Request) -> Response:
+        me, params = _me(request), request.query_params
+        if params.get("mine") in ("true", "1"):
+            return self._answer(queries.my_tags(me), many=True)
+        begins = normalize_tag(params.get("q", ""))
+        return self._answer(queries.tags_in_feed(me, begins=begins), many=True)
+
+    def retrieve(self, request: Request, name: str) -> Response:
+        return self._answer(queries.one_tag(_me(request), normalize_tag(name)))
+
+    @extend_schema(
+        summary="Follow a hashtag (POST) or stop (DELETE)",
+        request=None,
+        parameters=[TAG_NAME],
+        responses=FeedTagSerializer,
+    )
+    @action(detail=True, methods=["post", "delete"])
+    def follow(self, request: Request, name: str) -> Response:
+        me, name = _me(request), normalize_tag(name)
+        if not name or len(name) > 100:
+            raise NotFound()
+        if request.method == "POST":
+            services.follow_tag(me, name)
+        else:
+            services.unfollow_tag(me, name)
+        return self._answer(queries.one_tag(me, name))
 
 
 @extend_schema(tags=["feed"])

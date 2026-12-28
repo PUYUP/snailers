@@ -10,6 +10,8 @@ const polish = <String, String>{
   '1 moment': '1 chwila',
   '1 more shop': 'jeszcze 1 sklep',
   '1 new page this month': '1 nowa strona w tym miesiącu',
+  '1 person': '1 osoba',
+  '1 post': '1 post',
   '1 thing done': '1 zrobiona rzecz',
   '1 year': '1 rok',
   '17 August': '17 sierpnia',
@@ -188,6 +190,7 @@ const polish = <String, String>{
   'Bubble': 'Dymek',
   'Burst': 'Wybuch',
   'Busiest around {top}:00': 'Największy ruch około {top}:00',
+  'Busy this week': 'Popularne w tym tygodniu',
   'Butter': 'Masło',
   'Buying isn’t allowed on this phone or with this store account.':
       'Zakupy nie są dozwolone na tym telefonie lub koncie.',
@@ -412,6 +415,8 @@ const polish = <String, String>{
   'Flower': 'Kwiat',
   'Flowing': 'Płynne',
   'Follow': 'Obserwuj',
+  'Follow people and hashtags, and what they share shows here.':
+      'Obserwuj ludzi i hashtagi, a ich posty pojawią się tutaj.',
   'Follow {name}': 'Obserwuj: {name}',
   'follower': 'obserwujący',
   'followers': 'obserwujących',
@@ -444,6 +449,7 @@ const polish = <String, String>{
   'Getting it ready…': 'Przygotowanie…',
   'Getting the automatic scissors ready. Only this once.':
       'Przygotowuję automatyczne nożyczki. Tylko ten jeden raz.',
+  'Gingham': 'Krata vichy',
   'Give it a name': 'Nadaj nazwę',
   'Glow': 'Poświata',
   'Gluing it together…': 'Przyklejamy wszystko…',
@@ -479,6 +485,7 @@ const polish = <String, String>{
   'has {length} new {what}': ' – nowe {what}: {length}',
   'Hashtag': 'Hashtag',
   'Hashtags': 'Hashtagi',
+  'Hashtags you follow': 'Obserwowane hashtagi',
   'Heart': 'Serce',
   'Hexagon': 'Sześciokąt',
   'Hidden from the collection; its history is kept.': 'Ukryte w kolekcji; historia zostaje.',
@@ -613,6 +620,7 @@ const polish = <String, String>{
   'LIVE': 'LIVE',
   'Lock': 'Zablokuj',
   'Log a creation': 'Zapisz pracę',
+  'Long stripes': 'Paski wzdłuż',
   'Looking for the thing…': 'Szukam rzeczy na zdjęciu…',
   'Lying down': 'Poziomo',
   'Make': 'Zrób',
@@ -663,6 +671,7 @@ const polish = <String, String>{
   'One evening, a page.': 'Pewnego wieczoru – jedna strona.',
   'Made live, as slowly as a snail. Someone watched and sent stickers.':
       'Robiona na żywo, powoli jak ślimak. Ktoś oglądał i wysyłał naklejki.',
+  'One more colour': 'Jeszcze jeden kolor',
   'One page': 'Jedna strona',
   'Only you see it.': 'Widzisz ją tylko ty.',
   'Only {rest} cm left.': 'Zostało tylko {rest} cm.',
@@ -693,6 +702,8 @@ const polish = <String, String>{
   'Photo {number}': 'Zdjęcie {number}',
   'Pick a font': 'Wybierz czcionkę',
   'Pick a shape.': 'Wybierz kształt.',
+  'Pick shapes, each in a colour you like ({count}/{most})':
+      'Wybierz kształty, każdy w dowolnym kolorze ({count}/{most})',
   'Pick stickers, mix them if you like ({count}/{most})':
       'Wybierz naklejki, możesz je mieszać ({count}/{most})',
   'Pinch until only the stamp is in view.': 'Powiększ palcami, aż będzie widać tylko stempel.',
@@ -712,6 +723,8 @@ const polish = <String, String>{
   'Put a frame on a photo, and what’s in it becomes a stamp.':
       'Nałóż ramkę na zdjęcie, a to, co w środku, stanie się znaczkiem.',
   'Put a photo on the page': 'Umieść zdjęcie na stronie',
+  'Quiet for now. Put a hashtag on what you share, and it can be here.':
+      'Na razie cicho. Dodaj hashtag do tego, co udostępniasz, a może się tu pojawić.',
   'Real': 'Prawdziwy',
   'Redo': 'Ponów',
   'Redone.': 'Ponowiono.',
@@ -764,6 +777,7 @@ const polish = <String, String>{
   'Take a photo now, decorate with it later.': 'Zrób zdjęcie teraz, ozdabiaj później.',
   'Take it out of this post': 'Usuń z tego posta',
   'Take off': 'Odklej',
+  'Take this colour out': 'Usuń ten kolor',
   'Tap a few things, or drag a box around them.': 'Dotknij kilku rzeczy lub zaznacz je ramką.',
   'Tap a sticker to stick it on.': 'Dotknij naklejki, aby ją przykleić.',
   'Tap a thing to move or change it, or pick a tool below.':
@@ -773,6 +787,7 @@ const polish = <String, String>{
       'Dotknij kropek, aby wybrać, kto widzi stronę, albo ją wyrwać.',
   'Tap the page to write.': 'Dotknij strony, aby pisać.',
   'Tap things, or drag a box around them.': 'Dotykaj rzeczy lub zaznacz je ramką.',
+  'Tape': 'Taśma',
   'Taped': 'Na taśmie',
   'Tear out': 'Wyrwij',
   'Tear out page {number}?': 'Wyrwać stronę {number}?',
@@ -1326,6 +1341,7 @@ const polish = <String, String>{
       'Licz każdy wzór osobno ({unit}), na przykład kota na arkuszu naklejek.',
   'Travel': 'Podróż',
   'Triangle': 'Trójkąt',
+  'Triangles': 'Trójkąty',
   'Try again': 'Spróbuj ponownie',
   'Try going live': 'Wypróbuj live',
   'Try other words.': 'Spróbuj innych słów.',
@@ -1557,7 +1573,9 @@ const polish = <String, String>{
   '{count} moments': 'Chwile: {count}',
   '{count} pages': 'Strony: {count}',
   '{count} pages, A5, ready to print': 'Strony: {count}, A5, gotowe do druku',
+  '{count} people': 'Osoby: {count}',
   '{count} photos added': 'Dodano zdjęcia: {count}',
+  '{count} posts': 'Posty: {count}',
   '{count} things done': 'Zrobione rzeczy: {count}',
   '{field} changed': '{field}: zmieniono',
   '{fold} left': 'Zostało {fold}',

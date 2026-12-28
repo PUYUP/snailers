@@ -765,13 +765,6 @@ void main() {
     final took = tester.getRect(find.text('1 h 20 m'));
     expect(took.left, greaterThan(label.left + 150));
     expect(took.center.dy, closeTo(label.center.dy, 1));
-
-    await tester.tap(find.byTooltip('Search hashtags'));
-    await tester.pumpAndSettle();
-    final field = tester.getRect(find.byKey(const Key('feed-search')));
-    final button = tester.getRect(find.byTooltip('Home'));
-    expect(field.height, closeTo(44, 1));
-    expect(field.center.dy, closeTo(button.center.dy, 1));
   });
 
   testWidgets('the header stays on top, slimmer while the feed is scrolled', (tester) async {

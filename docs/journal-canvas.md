@@ -79,6 +79,9 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   terlihat utuh di atas: tiap ketukan menaruh satu, tanpa digandakan; tempat, ukuran, dan putarannya
   bebas, boleh lewat tepi dan terpotong (`WashiSpot`, dalam lebar pita; paling banyak 24). Potongan itu
   yang berulang sepanjang washi. Disimpan sebagai `spots`; server menyimpannya di `extra`.
+- Washi buatan sendiri boleh polos. Motif di seluruh pita (`WashiPrint`: kotak-kotak, gingham, garis, titik,
+  segitiga…, 1–4 warna) digambar `paintPrint`. Bentuk (`shape/<bentuk>/<warna>`, dari `FrameForm`) dipasang
+  seperti stiker; namanya memuat `/`, jadi tidak pernah diunggah sebagai gambar.
 - Buku yang panjang dilihat 30 halaman sekaligus (`page_groups.dart`), di daftar halaman (yang terbaru
   dulu) dan di lembar buku dalam kanvas; di bawah 31 halaman barisnya tidak ada. Server menerima paling
   banyak 2.000 halaman per buku (`MAX_PAGES_IN_BOOK`).
@@ -262,3 +265,10 @@ Menu, judul, tab profil, saringan, dan badge yang dulu bernama "Karya" (Creation
 biasa untuk hasil buatan, misalnya "49 karya". Panduan di situs masih menyebut "Karya", karena
 begitulah namanya di versi yang sudah terbit; ganti `site/templates/panduan.html` bersama rilis
 berikutnya.
+
+## Hashtag di feed
+
+- Setiap hashtag bisa diketuk (`TagWords`) dan punya halaman (`/feed/tags/<nama>`). Halaman pencarian
+  memuat yang diikuti dan yang ramai.
+- Ramai = jumlah **orang** yang memakainya dalam 7 hari (`BUSY_DAYS`), bukan jumlah kiriman.
+- `QuietTag` di admin menyembunyikan hashtag dari daftar ramai dan pencarian. Paling banyak 100 diikuti.

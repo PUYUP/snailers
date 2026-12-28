@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
@@ -152,6 +153,8 @@ void main() {
     await settle();
     await tester.tap(find.text('Make your own washi'));
     await settle();
+    await tester.tap(find.text('Stickers').last);
+    await settle();
     final picks = find.bySemanticsLabel('Sticker');
     await tester.tap(picks.at(0));
     await tester.tap(picks.at(1));
@@ -201,6 +204,196 @@ void main() {
     expect(own.spots.first.size, greaterThan(0.85));
     expect(own.spots.last.size, 0.8);
     expect(own.spots.last.at.dy, 0);
+    await tester.pumpWidget(const SizedBox());
+    await settle();
+    expect(tester.takeException(), isNull);
+  });
+
+  test('a print and shapes are kept, and what is unknown is left out', () {
+    const print = WashiPrint(Weave.checks, [Color(0xFFD9574A), Color(0xFF4F7FA8)], rows: 4);
+    final id = shapeId(FrameForm.heart, const Color(0xFFD9574A));
+    final own = OwnWashi(id: 'own_5', color: made.color, pictures: [id], print: print);
+    final back = OwnWashi.fromJson(own.toJson());
+    expect(back.toJson(), own.toJson());
+    expect(shapeOf(back.pictures.single), (FrameForm.heart, const Color(0xFFD9574A)));
+    expect(shapeOf('sakura/2'), isNull);
+    expect(shapeOf('shape/nothing/ffd9574a'), isNull);
+    expect(
+      WashiPrint.fromJson({
+        'weave': 'later',
+        'colors': <int>[1],
+      }),
+      isNull,
+    );
+    expect(made.toJson().keys, isNot(contains('print')));
+  });
+
+  testWidgets('checks in two colours, and every print on a bent strip', (tester) async {
+    await tester.runAsync(() async {
+      const tape = Color(0xFFFFFFFF);
+      const red = Color(0xFFFF0000);
+      const blue = Color(0xFF0000FF);
+      ownWashi['own_6'] = const OwnWashi(
+        id: 'own_6',
+        color: tape,
+        pictures: [],
+        print: WashiPrint(Weave.checks, [red, blue], rows: 2),
+      );
+      var recorder = ui.PictureRecorder();
+      paintTape(
+        Canvas(recorder),
+        const Tape(
+          id: 't',
+          roll: 'own_6',
+          width: 20,
+          seed: 4,
+          line: [Offset(0, 20), Offset(100, 20)],
+          ends: (TapeEnd.straight, TapeEnd.straight),
+        ),
+        (_) => null,
+      );
+      final page = await recorder.endRecording().toImage(100, 40);
+      final bytes = (await page.toByteData())!;
+      String at(int x, int y) {
+        final i = (y * 100 + x) * 4;
+        return switch ((bytes.getUint8(i), bytes.getUint8(i + 2))) {
+          (> 200, < 90) => 'red',
+          (< 90, > 200) => 'blue',
+          _ => 'tape',
+        };
+      }
+
+      // Squares of 10, a coloured one next to one of the tape itself.
+      expect(
+        [
+          for (final x in [25, 35, 45, 55, 65]) at(x, 15),
+        ],
+        ['tape', 'blue', 'tape', 'red', 'tape'],
+      );
+      expect(
+        [
+          for (final x in [25, 35, 45, 55, 65]) at(x, 25),
+        ],
+        ['blue', 'tape', 'red', 'tape', 'blue'],
+      );
+
+      recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder)
+        ..scale(6)
+        ..drawColor(const Color(0xFFF2EEE8), BlendMode.src);
+      for (final (index, weave) in Weave.values.indexed) {
+        for (final (side, rows) in [3, 5].indexed) {
+          final id = 'own_p$index$side';
+          ownWashi[id] = OwnWashi(
+            id: id,
+            color: made.color,
+            pictures: [if (side == 1) shapeId(FrameForm.heart, const Color(0xFFFFFFFF))],
+            gap: 1,
+            print: WashiPrint(weave, const [
+              Color(0xFFD9574A),
+              Color(0xFF4F7FA8),
+              Color(0xFF7FA06B),
+            ], rows: rows),
+          );
+          final y = 14.0 + index * 20;
+          paintTape(
+            canvas,
+            Tape(
+              id: id,
+              roll: id,
+              width: 15,
+              seed: 4,
+              line: side == 0
+                  ? [Offset(6, y), Offset(74, y)]
+                  : [for (var i = 0; i <= 60; i++) Offset(84 + i * 1.1, y + 3 * math.sin(i / 10))],
+            ),
+            (_) => null,
+          );
+        }
+      }
+      final all = await recorder.endRecording().toImage(960, 1040);
+      if (_shots.isEmpty) return;
+      final png = await all.toByteData(format: ui.ImageByteFormat.png);
+      File('$_shots/p.png').writeAsBytesSync(png!.buffer.asUint8List());
+    });
+  });
+
+  testWidgets('washi without stickers: plain, checks in colours, shapes', (tester) async {
+    tester.view
+      ..physicalSize = const Size(720, 1560)
+      ..devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (_) async => folder.path,
+    );
+    final shot = GlobalKey();
+    Future<void> settle() async {
+      for (var i = 0; i < 10; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    Future<void> save(String name) => tester.runAsync(() async {
+      if (_shots.isEmpty) return;
+      final page = shot.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final png = await (await page.toImage(pixelRatio: 2))
+          .toByteData(format: ui.ImageByteFormat.png);
+      File('$_shots/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
+    });
+    Future<void> tap(Finder what) async {
+      await tester.ensureVisible(what);
+      await settle();
+      await tester.tap(what);
+      await settle();
+    }
+
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: shot,
+        child: ProviderScope(
+          overrides: [hasEverythingProvider.overrideWithValue(true)],
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            home: const CollectionThingsPage(kind: OwnKind.washi),
+          ),
+        ),
+      ),
+    );
+    await settle();
+    await tester.tap(find.text('Make your own washi'));
+    await settle();
+    await tester.tap(find.text('Keep this washi'));
+    await settle();
+    final plain = ownWashi.values.single;
+    await save('p0');
+    await settle();
+    expect(plain.pictures, isEmpty);
+    expect(plain.print, isNull);
+
+    await tester.tap(find.text('Make your own washi'));
+    await settle();
+    await tap(find.text('Checks'));
+    await tap(find.bySemanticsLabel('One more colour'));
+    await save('p1');
+    await tap(find.text('Shapes'));
+    await tap(find.bySemanticsLabel('Heart'));
+    expect(find.text('Pick shapes, each in a colour you like (1/8)'), findsOneWidget);
+    await save('p2');
+    await tap(find.text('My own way'));
+    await tap(find.bySemanticsLabel('Star'));
+    await save('p3');
+    await tester.tap(find.text('Keep this washi'));
+    await settle();
+    final own = ownWashi.values.last;
+    expect(own.print!.weave, Weave.checks);
+    expect(own.print!.colors, hasLength(2));
+    expect(
+      [for (final one in own.spots) shapeOf(one.picture)!.$1],
+      [FrameForm.heart, FrameForm.star],
+    );
+    await save('p4');
     await tester.pumpWidget(const SizedBox());
     await settle();
     expect(tester.takeException(), isNull);

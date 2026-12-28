@@ -14,7 +14,7 @@ from rest_framework.exceptions import ValidationError
 
 from apps.collection import services as collection
 from apps.collection.models import Item
-from apps.feed.models import Block, Collect, Follow, Hide, Like, Report, Sticker
+from apps.feed.models import Block, Collect, Follow, Hide, Like, Report, Sticker, TagFollow
 from apps.notifications import services as notifications
 from apps.notifications.models import Notification
 from apps.users.models import User
@@ -72,6 +72,20 @@ def follow(user: User, target: User) -> None:
 def unfollow(user: User, target: User) -> None:
     if Follow.objects.filter(follower=user, followed=target).delete()[0]:
         notifications.withdraw(target, Notification.Type.FOLLOWED, actor=user)
+
+
+MOST_TAGS = 100
+
+
+def follow_tag(user: User, name: str) -> None:
+    mine = TagFollow.objects.filter(user=user)
+    if not mine.filter(name=name).exists() and mine.count() >= MOST_TAGS:
+        raise ValidationError(_("You can't follow more hashtags than this."))
+    TagFollow.objects.get_or_create(user=user, name=name)
+
+
+def unfollow_tag(user: User, name: str) -> None:
+    TagFollow.objects.filter(user=user, name=name).delete()
 
 
 @transaction.atomic

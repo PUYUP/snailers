@@ -302,7 +302,7 @@ class CanvasEditor extends ChangeNotifier {
     ...picturesOn(Leaf(paper: paper, things: things)),
     ?cover?.cover.photo,
     ?cover?.cover.sticker,
-  }.where((id) => !motifStickers.containsKey(id) && !_pictures.containsKey(id)).toSet();
+  }.where((id) => !id.contains('/') && !_pictures.containsKey(id)).toSet();
   final Map<String, ({ByteData bytes, int width, int height})> _seeThrough = {};
 
   ui.Image? picture(String id) {

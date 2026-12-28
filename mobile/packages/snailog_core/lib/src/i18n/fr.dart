@@ -10,6 +10,8 @@ const french = <String, String>{
   '1 moment': '1 moment',
   '1 more shop': '1 autre boutique',
   '1 new page this month': '1 nouvelle page ce mois-ci',
+  '1 person': '1 personne',
+  '1 post': '1 publication',
   '1 thing done': '1 chose faite',
   '1 year': '1 an',
   '17 August': '17 août',
@@ -188,6 +190,7 @@ const french = <String, String>{
   'Bubble': 'Bulle',
   'Burst': 'Éclat',
   'Busiest around {top}:00': 'Plus actif vers {top} h',
+  'Busy this week': 'Populaires cette semaine',
   'Butter': 'Beurre',
   'Buying isn’t allowed on this phone or with this store account.':
       'Les achats ne sont pas autorisés sur ce téléphone ou avec ce compte.',
@@ -412,6 +415,8 @@ const french = <String, String>{
   'Flower': 'Fleur',
   'Flowing': 'Liée',
   'Follow': 'Suivre',
+  'Follow people and hashtags, and what they share shows here.':
+      'Suivez des personnes et des hashtags : ce qu’ils partagent apparaît ici.',
   'Follow {name}': 'Suivre {name}',
   'follower': 'abonné',
   'followers': 'abonnés',
@@ -445,6 +450,7 @@ const french = <String, String>{
   'Getting it ready…': 'Préparation…',
   'Getting the automatic scissors ready. Only this once.':
       'Préparation des ciseaux automatiques. Seulement cette fois.',
+  'Gingham': 'Vichy',
   'Give it a name': 'Donne-lui un nom',
   'Glow': 'Lueur',
   'Gluing it together…': 'Collage en cours…',
@@ -480,6 +486,7 @@ const french = <String, String>{
   'has {length} new {what}': ' a {length} nouveaux {what}',
   'Hashtag': 'Hashtag',
   'Hashtags': 'Hashtags',
+  'Hashtags you follow': 'Les hashtags que vous suivez',
   'Heart': 'Cœur',
   'Hexagon': 'Hexagone',
   'Hidden from the collection; its history is kept.':
@@ -612,6 +619,7 @@ const french = <String, String>{
   'LIVE': 'LIVE',
   'Lock': 'Verrouiller',
   'Log a creation': 'Noter une création',
+  'Long stripes': 'Rayures en long',
   'Looking for the thing…': 'Recherche de l’objet…',
   'Lying down': 'Paysage',
   'Make': 'Créer',
@@ -662,6 +670,7 @@ const french = <String, String>{
   'One evening, a page.': 'Un soir, une page.',
   'Made live, as slowly as a snail. Someone watched and sent stickers.':
       'Faite en direct, lente comme un escargot. Quelqu’un a regardé et envoyé des stickers.',
+  'One more colour': 'Une couleur de plus',
   'One page': 'Une page',
   'Only you see it.': 'Vous seul·e la voyez.',
   'Only {rest} cm left.': 'Plus que {rest} cm.',
@@ -693,6 +702,8 @@ const french = <String, String>{
   'Photo {number}': 'Photo {number}',
   'Pick a font': 'Choisir une police',
   'Pick a shape.': 'Choisis une forme.',
+  'Pick shapes, each in a colour you like ({count}/{most})':
+      'Choisissez des formes, chacune dans la couleur de votre choix ({count}/{most})',
   'Pick stickers, mix them if you like ({count}/{most})':
       'Choisis des stickers, mélange-les si tu veux ({count}/{most})',
   'Pinch until only the stamp is in view.': 'Pince jusqu’à ne voir que le tampon.',
@@ -712,6 +723,7 @@ const french = <String, String>{
   'Put a frame on a photo, and what’s in it becomes a stamp.':
       'Posez un cadre sur une photo : son contenu devient un timbre.',
   'Put a photo on the page': 'Mettre une photo sur la page',
+  'Quiet for now. Put a hashtag on what you share, and it can be here.': 'C’est calme pour l’instant. Ajoutez un hashtag à ce que vous partagez : il pourra apparaître ici.',
   'Real': 'Réel',
   'Redo': 'Rétablir',
   'Redone.': 'Rétabli.',
@@ -763,6 +775,7 @@ const french = <String, String>{
   'Take a photo now, decorate with it later.': 'Prends une photo maintenant, décore plus tard.',
   'Take it out of this post': 'La retirer de cette publication',
   'Take off': 'Décoller',
+  'Take this colour out': 'Retirer cette couleur',
   'Tap a few things, or drag a box around them.':
       'Touche quelques éléments ou trace un cadre autour.',
   'Tap a sticker to stick it on.': 'Touche un sticker pour le coller.',
@@ -773,6 +786,7 @@ const french = <String, String>{
       'Touchez les points pour choisir qui voit une page, ou pour l’arracher.',
   'Tap the page to write.': 'Touche la page pour écrire.',
   'Tap things, or drag a box around them.': 'Touche des éléments ou trace un cadre autour.',
+  'Tape': 'Ruban',
   'Taped': 'Scotchée',
   'Tear out': 'Arracher',
   'Tear out page {number}?': 'Arracher la page {number} ?',
@@ -1331,6 +1345,7 @@ const french = <String, String>{
       'Suis chaque motif par {unit} séparément, comme un chat sur une planche de stickers.',
   'Travel': 'Voyage',
   'Triangle': 'Triangle',
+  'Triangles': 'Triangles',
   'Try again': 'Réessayer',
   'Try going live': 'Essaie le direct',
   'Try other words.': 'Essaie d’autres mots.',
@@ -1564,7 +1579,9 @@ const french = <String, String>{
   '{count} moments': '{count} moments',
   '{count} pages': '{count} pages',
   '{count} pages, A5, ready to print': '{count} pages, A5, prêtes à imprimer',
+  '{count} people': '{count} personnes',
   '{count} photos added': '{count} photos ajoutées',
+  '{count} posts': '{count} publications',
   '{count} things done': '{count} choses faites',
   '{field} changed': '{field} modifié',
   '{fold} left': 'Reste {fold}',

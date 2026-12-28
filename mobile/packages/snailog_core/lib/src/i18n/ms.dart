@@ -10,6 +10,8 @@ const malay = <String, String>{
   '1 moment': '1 momen',
   '1 more shop': '1 kedai lagi',
   '1 new page this month': '1 halaman baharu bulan ini',
+  '1 person': '1 orang',
+  '1 post': '1 siaran',
   '1 thing done': '1 benda dibuat',
   '1 year': '1 tahun',
   '17 August': '17 Ogos',
@@ -189,6 +191,7 @@ const malay = <String, String>{
   'Bubble': 'Belon',
   'Burst': 'Letupan',
   'Busiest around {top}:00': 'Paling sibuk sekitar jam {top}:00',
+  'Busy this week': 'Popular minggu ini',
   'Butter': 'Mentega',
   'Buying isn’t allowed on this phone or with this store account.':
       'Pembelian tidak dibenarkan pada telefon atau akaun ini.',
@@ -408,6 +411,8 @@ const malay = <String, String>{
   'Flower': 'Bunga',
   'Flowing': 'Bersambung',
   'Follow': 'Ikut',
+  'Follow people and hashtags, and what they share shows here.':
+      'Ikuti orang dan hashtag, dan siaran mereka akan muncul di sini.',
   'Follow {name}': 'Ikut {name}',
   'follower': 'pengikut',
   'followers': 'pengikut',
@@ -441,6 +446,7 @@ const malay = <String, String>{
   'Getting it ready…': 'Bersedia…',
   'Getting the automatic scissors ready. Only this once.':
       'Menyediakan gunting automatik. Sekali ini sahaja.',
+  'Gingham': 'Gingham',
   'Give it a name': 'Beri nama',
   'Glow': 'Bercahaya',
   'Gluing it together…': 'Menampal semuanya…',
@@ -476,6 +482,7 @@ const malay = <String, String>{
   'has {length} new {what}': ' ada {length} {what} baharu',
   'Hashtag': 'Hashtag',
   'Hashtags': 'Hashtag',
+  'Hashtags you follow': 'Hashtag yang anda ikuti',
   'Heart': 'Hati',
   'Hexagon': 'Heksagon',
   'Hidden from the collection; its history is kept.':
@@ -610,6 +617,7 @@ const malay = <String, String>{
   'LIVE': 'LIVE',
   'Lock': 'Kunci',
   'Log a creation': 'Catat karya',
+  'Long stripes': 'Jalur memanjang',
   'Looking for the thing…': 'Mencari bendanya…',
   'Lying down': 'Melintang',
   'Make': 'Buat',
@@ -662,6 +670,7 @@ const malay = <String, String>{
   'One evening, a page.': 'Suatu malam, satu halaman.',
   'Made live, as slowly as a snail. Someone watched and sent stickers.':
       'Dibuat secara live, perlahan seperti siput. Ada yang menonton dan menghantar pelekat.',
+  'One more colour': 'Tambah warna',
   'One page': 'Satu halaman',
   'Only you see it.': 'Hanya anda yang melihatnya.',
   'Only {rest} cm left.': 'Tinggal {rest} cm sahaja.',
@@ -693,6 +702,8 @@ const malay = <String, String>{
   'Photo {number}': 'Foto {number}',
   'Pick a font': 'Pilih fon',
   'Pick a shape.': 'Pilih bentuk.',
+  'Pick shapes, each in a colour you like ({count}/{most})':
+      'Pilih bentuk, setiap satu dengan warna pilihan anda ({count}/{most})',
   'Pick stickers, mix them if you like ({count}/{most})':
       'Pilih pelekat, boleh dicampur ({count}/{most})',
   'Pinch until only the stamp is in view.': 'Cubit sehingga hanya cap yang kelihatan.',
@@ -712,6 +723,8 @@ const malay = <String, String>{
   'Put a frame on a photo, and what’s in it becomes a stamp.':
       'Letak bingkai pada foto, dan isinya jadi setem.',
   'Put a photo on the page': 'Tampal foto pada halaman',
+  'Quiet for now. Put a hashtag on what you share, and it can be here.':
+      'Masih sunyi. Letak hashtag pada apa yang anda kongsi, dan ia boleh muncul di sini.',
   'Real': 'Asli',
   'Redo': 'Buat semula',
   'Redone.': 'Dibuat semula.',
@@ -763,6 +776,7 @@ const malay = <String, String>{
   'Take a photo now, decorate with it later.': 'Ambil foto sekarang, hias kemudian.',
   'Take it out of this post': 'Keluarkan daripada siaran ini',
   'Take off': 'Tanggalkan',
+  'Take this colour out': 'Buang warna ini',
   'Tap a few things, or drag a box around them.':
       'Ketik beberapa benda, atau seret kotak mengelilinginya.',
   'Tap a sticker to stick it on.': 'Ketik pelekat untuk menampalnya.',
@@ -773,6 +787,7 @@ const malay = <String, String>{
       'Ketik titik-titik untuk memilih siapa yang boleh melihat, atau mengoyak halamannya.',
   'Tap the page to write.': 'Ketik halaman untuk menulis.',
   'Tap things, or drag a box around them.': 'Ketik benda, atau seret kotak mengelilinginya.',
+  'Tape': 'Pita',
   'Taped': 'Dilekat pita',
   'Tear out': 'Koyak',
   'Tear out page {number}?': 'Koyak halaman {number}?',
@@ -1330,6 +1345,7 @@ const malay = <String, String>{
   'Track one design on each {unit} separately, like a cat on a sticker sheet.': 'Kira setiap corak dalam satu {unit} secara berasingan, seperti seekor kucing pada helaian pelekat.',
   'Travel': 'Perjalanan',
   'Triangle': 'Segi tiga',
+  'Triangles': 'Segi tiga',
   'Try again': 'Cuba lagi',
   'Try going live': 'Cuba live',
   'Try other words.': 'Cuba perkataan lain.',
@@ -1558,7 +1574,9 @@ const malay = <String, String>{
   '{count} moments': '{count} momen',
   '{count} pages': '{count} halaman',
   '{count} pages, A5, ready to print': '{count} halaman, A5, sedia dicetak',
+  '{count} people': '{count} orang',
   '{count} photos added': '{count} foto ditambah',
+  '{count} posts': '{count} siaran',
   '{count} things done': '{count} benda dibuat',
   '{field} changed': '{field}: diubah',
   '{fold} left': '{fold} berbaki',

@@ -69,6 +69,7 @@ export 'feed/models/feed_list_module.dart';
 export 'feed/models/feed_list_show.dart';
 export 'feed/models/feed_stickers_create_sticker.dart';
 export 'feed/models/feed_stickers_destroy_sticker.dart';
+export 'feed/models/feed_tag.dart';
 export 'feed/models/paginated_drawer_item_list.dart';
 export 'feed/models/paginated_feed_item_list.dart';
 export 'feed/models/paginated_sent_report_list.dart';

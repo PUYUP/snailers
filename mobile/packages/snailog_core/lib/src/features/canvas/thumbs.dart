@@ -21,8 +21,20 @@ ui.Image? motifPicture(String id) => switch (motifStickers[id]) {
     canvas.scale(200 / Motif.size);
     motif.paint(canvas, ink);
   }, const ui.Size(200, 200)),
-  null => null,
+  null => _shapePicture(id),
 };
+
+ui.Image? _shapePicture(String id) {
+  final shape = shapeOf(id);
+  if (shape == null) return null;
+  final recorder = ui.PictureRecorder();
+  final canvas = ui.Canvas(recorder)..translate(100, 100);
+  paintShape(canvas, shape.$1, shape.$2, 190);
+  final picture = recorder.endRecording();
+  final image = picture.toImageSync(200, 200);
+  picture.dispose();
+  return image;
+}
 
 /// The pictures a page needs, by name.
 Set<String> picturesOn(Leaf leaf) => {

@@ -25,14 +25,12 @@ class FeedTab extends ConsumerStatefulWidget {
 class _FeedTabState extends ConsumerState<FeedTab> {
   FeedSegment _segment = FeedSegment.latest;
   FeedShow _show = FeedShow.all;
-  String? _tag;
-  bool _searching = false;
 
   /// Latest: this hobby's only. Collected spans every hobby.
   FeedQuery get _query => (
     segment: _segment,
     author: null,
-    tag: _tag,
+    tag: null,
     module: _segment == FeedSegment.latest ? ModuleScope.moduleOf(context) : null,
     show: _show,
   );
@@ -48,26 +46,13 @@ class _FeedTabState extends ConsumerState<FeedTab> {
         child: HeaderLayout(
           header: TabHeader(
             leading: const HomeButton(),
-            title: _tag == null ? tr('Feed') : '#$_tag',
-            searchField: !_searching || _tag != null
-                ? null
-                : HeaderSearch(
-                    key: const Key('feed-search'),
-                    hint: tr('#hashtag'),
-                    onSubmitted: (text) => setState(() {
-                      final tag = text.trim().replaceAll('#', '');
-                      _tag = tag.isEmpty ? null : tag;
-                    }),
-                  ),
+            title: tr('Feed'),
             actions: [
               const NotificationsBell(),
               IconButton(
-                tooltip: _searching ? tr('Close search') : tr('Search hashtags'),
-                icon: Icon(_searching ? Icons.close : Icons.search),
-                onPressed: () => setState(() {
-                  _searching = !_searching;
-                  if (!_searching) _tag = null;
-                }),
+                tooltip: tr('Search hashtags'),
+                icon: const Icon(Icons.search),
+                onPressed: () => context.push(Routes.tags),
               ),
             ],
           ),
@@ -82,26 +67,39 @@ class _FeedTabState extends ConsumerState<FeedTab> {
                     child: FilterTabs(
                       labels: [tr('Latest'), tr('Collected')],
                       selected: _segment.index,
-                      onSelected: (index) => setState(() => _segment = FeedSegment.values[index]),
+                      onSelected: (index) => setState(() {
+                        _segment = FeedSegment.values[index];
+                        if (_show == FeedShow.following) _show = FeedShow.all;
+                      }),
                     ),
                   ),
                   Padding(
                     // As far down as the tabs beside it.
                     padding: const EdgeInsets.only(top: 4, bottom: 8, right: 20),
-                    child: _ShowOnly(_show, onSelected: (show) => setState(() => _show = show)),
+                    child: _ShowOnly(
+                      _show,
+                      choices: [
+                        FeedShow.all,
+                        // Of what I collected it says nothing.
+                        if (_segment == FeedSegment.latest) FeedShow.following,
+                        ...FeedShow.toChoose.skip(1),
+                      ],
+                      onSelected: (show) => setState(() => _show = show),
+                    ),
                   ),
                 ],
               ),
-              if (_segment == FeedSegment.latest && _tag == null && _show == FeedShow.all)
-                const MakersToFollow(),
+              if (_segment == FeedSegment.latest && _show == FeedShow.all) const MakersToFollow(),
             ],
             emptyTitle: switch (_segment) {
-              _ when _show != FeedShow.all && _tag == null => tr('None of these yet'),
-              FeedSegment.latest =>
-                _tag == null ? tr('Nothing shared yet') : tr('Nothing with #{tag}', {'tag': _tag}),
+              _ when _show != FeedShow.all => tr('None of these yet'),
+              FeedSegment.latest => tr('Nothing shared yet'),
               FeedSegment.collected => tr('Nothing collected'),
             },
             emptyBody: switch (_segment) {
+              _ when _show == FeedShow.following => tr(
+                'Follow people and hashtags, and what they share shows here.',
+              ),
               FeedSegment.latest => tr(
                 'What people make and share, and when they go live, shows here.',
               ),
@@ -113,13 +111,13 @@ class _FeedTabState extends ConsumerState<FeedTab> {
     );
   }
 
-  /// Latest is this hobby's activity stream; Collected and a #hashtag list creations.
+  /// Latest is this hobby's activity stream; what I collected or follow is a list.
   Widget _list({
     required String? myHandle,
     required List<Widget> header,
     required String emptyTitle,
     required String emptyBody,
-  }) => _segment == FeedSegment.latest && _tag == null
+  }) => _segment == FeedSegment.latest && _show != FeedShow.following
       ? ActivityList(
           query: (module: ModuleScope.moduleOf(context), author: null, show: _show),
           myHandle: myHandle,
@@ -138,15 +136,17 @@ class _FeedTabState extends ConsumerState<FeedTab> {
 
 /// Everything, or only one of the kinds the badges on the cards tell apart.
 class _ShowOnly extends StatelessWidget {
-  const _ShowOnly(this.show, {required this.onSelected});
+  const _ShowOnly(this.show, {required this.choices, required this.onSelected});
 
   final FeedShow show;
+  final List<FeedShow> choices;
   final ValueChanged<FeedShow> onSelected;
 
   static String _named(FeedShow show) => switch (show) {
     FeedShow.live => tr('Live'),
     FeedShow.creation => tr('Paper journal'),
     FeedShow.page => tr('Digital journal'),
+    FeedShow.following => tr('Following'),
     _ => tr('All'),
   };
 
@@ -154,6 +154,7 @@ class _ShowOnly extends StatelessWidget {
     FeedShow.live => Icons.radio_button_checked,
     FeedShow.creation => Icons.auto_stories_rounded,
     FeedShow.page => Icons.draw_rounded,
+    FeedShow.following => Icons.favorite_border_rounded,
     _ => Icons.dynamic_feed_rounded,
   };
 
@@ -173,7 +174,7 @@ class _ShowOnly extends StatelessWidget {
       position: PopupMenuPosition.under,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       itemBuilder: (_) => [
-        for (final one in FeedShow.toChoose)
+        for (final one in choices)
           PopupMenuItem(
             value: one,
             child: Row(

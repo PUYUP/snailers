@@ -394,3 +394,6 @@ msgstr "你的註冊驗證碼"
 
 msgid "your creation"
 msgstr "你的作品"
+
+msgid "You can't follow more hashtags than this."
+msgstr "無法再追蹤更多主題標籤了。"

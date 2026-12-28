@@ -2,6 +2,7 @@
 
 import datetime as dt
 import uuid
+from collections.abc import Iterable
 from typing import Any
 
 from django.contrib.postgres.aggregates import ArrayAgg
@@ -24,7 +25,7 @@ from django.utils import timezone
 
 from apps.collection.models import Item, ItemPhoto, Usage
 from apps.collection.sharing import shared_items
-from apps.feed.models import Block, Collect, Follow, Hide, Like, Sticker
+from apps.feed.models import Block, Collect, Follow, Hide, Like, QuietTag, Sticker, TagFollow
 from apps.users.models import User
 
 
@@ -99,6 +100,67 @@ def openable_creations(viewer: User) -> QuerySet[Item]:
 def feed(viewer: User) -> QuerySet[Item]:
     """The stream: public creations, newest first."""
     return reachable_creations(viewer).filter(visibility=Item.Visibility.PUBLIC)
+
+
+BUSY_DAYS = 7
+
+
+def tags_in_feed(
+    viewer: User, *, begins: str = "", names: Iterable[str] | None = None, most: int = 20
+) -> list[dict[str, Any]]:
+    """The hashtags the viewer finds in the feed, with how many people use each and on how
+    many posts: those that begin with something, those called `names`, or the busy ones of
+    these days, not counting what's marked sensitive. By people, not posts: nobody makes a
+    hashtag busy alone."""
+    items = feed(viewer)
+    quiet: set[str] = set()
+    if names is not None:
+        items = items.filter(tags__name__in=names)
+    else:
+        quiet = set(QuietTag.objects.values_list("name", flat=True))
+        if begins:
+            items = items.filter(tags__name__startswith=begins)
+        else:
+            since = timezone.now() - dt.timedelta(days=BUSY_DAYS)
+            items = items.filter(tags__isnull=False, published_at__gte=since, sensitive=False)
+    counted = (
+        items.order_by()
+        .values("tags__name")
+        .annotate(people=Count("owner", distinct=True), posts=Count("pk", distinct=True))
+        .order_by("-people", "-posts", "tags__name")
+    )
+    # Left out here: excluded in the query, whatever else is on the same post would go too.
+    return [
+        {"name": tag["tags__name"], "people": tag["people"], "posts": tag["posts"]}
+        for tag in counted[: most + len(quiet)]
+        if tag["tags__name"] not in quiet
+    ][:most]
+
+
+def one_tag(viewer: User, name: str) -> dict[str, Any]:
+    """The same of one, also when nobody uses it."""
+    counted = (
+        feed(viewer)
+        .filter(tags__name=name)
+        .aggregate(people=Count("owner", distinct=True), posts=Count("pk", distinct=True))
+    )
+    return {"name": name, **counted}
+
+
+def my_tags(viewer: User) -> list[dict[str, Any]]:
+    """The hashtags they follow, the newest first, also those nobody uses."""
+    mine = TagFollow.objects.filter(user=viewer).order_by("-pk")
+    names = list(mine.values_list("name", flat=True))
+    counted = {tag["name"]: tag for tag in tags_in_feed(viewer, names=names, most=len(names))}
+    return [counted.get(name, {"name": name, "people": 0, "posts": 0}) for name in names]
+
+
+def followed_by(viewer: User) -> Q:
+    """What's from someone they follow, or has a hashtag they follow."""
+    names = TagFollow.objects.filter(user=viewer).values("name")
+    return Q(owner__in=Follow.objects.filter(follower=viewer).values("followed")) | Q(
+        pk__in=Item.objects.filter(tags__name__in=names).values("pk")
+    )
 
 
 def _count(model: type[Like] | type[Collect]) -> Coalesce:

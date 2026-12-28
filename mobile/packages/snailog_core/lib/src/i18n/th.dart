@@ -10,6 +10,8 @@ const thai = <String, String>{
   '1 moment': '1 ช่วงเวลา',
   '1 more shop': 'อีก 1 ร้าน',
   '1 new page this month': 'หน้าใหม่ 1 หน้าเดือนนี้',
+  '1 person': '1 คน',
+  '1 post': '1 โพสต์',
   '1 thing done': 'ทำแล้ว 1 ชิ้น',
   '1 year': '1 ปี',
   '17 August': '17 สิงหาคม',
@@ -187,6 +189,7 @@ const thai = <String, String>{
   'Bubble': 'บอลลูนคำพูด',
   'Burst': 'ระเบิด',
   'Busiest around {top}:00': 'คึกคักที่สุดราว {top}:00',
+  'Busy this week': 'กำลังมาแรงสัปดาห์นี้',
   'Butter': 'เนย',
   'Buying isn’t allowed on this phone or with this store account.':
       'โทรศัพท์หรือบัญชีนี้ไม่อนุญาตให้ซื้อ',
@@ -402,6 +405,8 @@ const thai = <String, String>{
   'Flower': 'ดอกไม้',
   'Flowing': 'ตัวเขียน',
   'Follow': 'ติดตาม',
+  'Follow people and hashtags, and what they share shows here.':
+      'ติดตามผู้คนและแฮชแท็ก แล้วสิ่งที่แชร์จะมาแสดงที่นี่',
   'Follow {name}': 'ติดตาม {name}',
   'follower': 'ผู้ติดตาม',
   'followers': 'ผู้ติดตาม',
@@ -434,6 +439,7 @@ const thai = <String, String>{
   'Getting it ready…': 'กำลังเตรียม…',
   'Getting the automatic scissors ready. Only this once.':
       'กำลังเตรียมกรรไกรอัตโนมัติ แค่ครั้งนี้เท่านั้น',
+  'Gingham': 'ลายสก็อต',
   'Give it a name': 'ตั้งชื่อ',
   'Glow': 'เรืองแสง',
   'Gluing it together…': 'กำลังติดทุกอย่าง…',
@@ -467,6 +473,7 @@ const thai = <String, String>{
   'has {length} new {what}': ' มี{what}ใหม่ {length}',
   'Hashtag': 'แฮชแท็ก',
   'Hashtags': 'แฮชแท็ก',
+  'Hashtags you follow': 'แฮชแท็กที่คุณติดตาม',
   'Heart': 'หัวใจ',
   'Hexagon': 'หกเหลี่ยม',
   'Hidden from the collection; its history is kept.': 'ซ่อนจากคอลเลกชันแล้ว แต่ประวัติยังอยู่',
@@ -596,6 +603,7 @@ const thai = <String, String>{
   'LIVE': 'LIVE',
   'Lock': 'ล็อก',
   'Log a creation': 'บันทึกผลงาน',
+  'Long stripes': 'ลายทางยาว',
   'Looking for the thing…': 'กำลังหาสิ่งของ…',
   'Lying down': 'แนวนอน',
   'Make': 'ทำ',
@@ -646,6 +654,7 @@ const thai = <String, String>{
   'One evening, a page.': 'เย็นวันหนึ่ง หนึ่งหน้า',
   'Made live, as slowly as a snail. Someone watched and sent stickers.':
       'ทำแบบไลฟ์ ช้าๆ เหมือนหอยทาก มีคนดูและส่งสติกเกอร์มาให้',
+  'One more colour': 'เพิ่มอีกสี',
   'One page': 'หนึ่งหน้า',
   'Only you see it.': 'มีแค่คุณที่เห็น',
   'Only {rest} cm left.': 'เหลืออีกแค่ {rest} ซม.',
@@ -676,6 +685,8 @@ const thai = <String, String>{
   'Photo {number}': 'รูป {number}',
   'Pick a font': 'เลือกฟอนต์',
   'Pick a shape.': 'เลือกรูปทรง',
+  'Pick shapes, each in a colour you like ({count}/{most})':
+      'เลือกรูปทรง แต่ละชิ้นใช้สีที่ชอบได้ ({count}/{most})',
   'Pick stickers, mix them if you like ({count}/{most})':
       'เลือกสติกเกอร์ ผสมกันได้ ({count}/{most})',
   'Pinch until only the stamp is in view.': 'จีบนิ้วซูมจนเห็นแค่ตราประทับ',
@@ -695,6 +706,8 @@ const thai = <String, String>{
   'Put a frame on a photo, and what’s in it becomes a stamp.':
       'วางกรอบบนรูป แล้วสิ่งที่อยู่ในกรอบจะกลายเป็นแสตมป์',
   'Put a photo on the page': 'ติดรูปลงบนหน้า',
+  'Quiet for now. Put a hashtag on what you share, and it can be here.':
+      'ตอนนี้ยังเงียบอยู่ ลองใส่แฮชแท็กในสิ่งที่คุณแชร์ แล้วอาจได้มาอยู่ตรงนี้',
   'Real': 'เหมือนจริง',
   'Redo': 'ทำซ้ำ',
   'Redone.': 'ทำซ้ำแล้ว',
@@ -747,6 +760,7 @@ const thai = <String, String>{
   'Take a photo now, decorate with it later.': 'ถ่ายรูปไว้ก่อน ค่อยเอามาตกแต่งทีหลัง',
   'Take it out of this post': 'เอาออกจากโพสต์นี้',
   'Take off': 'ลอกออก',
+  'Take this colour out': 'เอาสีนี้ออก',
   'Tap a few things, or drag a box around them.': 'แตะหลายชิ้น หรือลากกรอบล้อมไว้',
   'Tap a sticker to stick it on.': 'แตะสติกเกอร์เพื่อติด',
   'Tap a thing to move or change it, or pick a tool below.':
@@ -756,6 +770,7 @@ const thai = <String, String>{
       'แตะจุดเพื่อเลือกว่าใครเห็นหน้านี้ หรือฉีกออก',
   'Tap the page to write.': 'แตะหน้ากระดาษเพื่อเขียน',
   'Tap things, or drag a box around them.': 'แตะสิ่งต่าง ๆ หรือลากกรอบล้อมไว้',
+  'Tape': 'เทป',
   'Taped': 'ติดเทป',
   'Tear out': 'ฉีก',
   'Tear out page {number}?': 'ฉีกหน้า {number} ไหม',
@@ -1305,6 +1320,7 @@ const thai = <String, String>{
       'นับแต่ละลายใน{unit}แยกกัน เช่น แมวหนึ่งตัวบนแผ่นสติกเกอร์',
   'Travel': 'ท่องเที่ยว',
   'Triangle': 'สามเหลี่ยม',
+  'Triangles': 'สามเหลี่ยม',
   'Try again': 'ลองใหม่',
   'Try going live': 'ลองไลฟ์',
   'Try other words.': 'ลองใช้คำอื่น',
@@ -1539,7 +1555,9 @@ const thai = <String, String>{
   '{count} moments': '{count} ช่วงเวลา',
   '{count} pages': '{count} หน้า',
   '{count} pages, A5, ready to print': '{count} หน้า ขนาด A5 พร้อมพิมพ์',
+  '{count} people': '{count} คน',
   '{count} photos added': 'เพิ่มรูปแล้ว {count} รูป',
+  '{count} posts': '{count} โพสต์',
   '{count} things done': 'ทำแล้ว {count} ชิ้น',
   '{field} changed': '{field}: เปลี่ยนแล้ว',
   '{fold} left': 'เหลือ {fold}',

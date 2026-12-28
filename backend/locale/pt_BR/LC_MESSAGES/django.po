@@ -394,3 +394,6 @@ msgstr "Seu código de cadastro"
 
 msgid "your creation"
 msgstr "sua criação"
+
+msgid "You can't follow more hashtags than this."
+msgstr "Você não pode seguir mais hashtags."

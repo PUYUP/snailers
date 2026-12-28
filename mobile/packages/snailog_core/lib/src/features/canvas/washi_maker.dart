@@ -1,6 +1,9 @@
 part of 'canvas_page.dart';
 
-/// Making washi out of stickers. They lie in a row by themselves, or each is put once on the
+/// What is worked on: the tape itself, or what's put on it.
+enum _Part { tape, shapes, stickers }
+
+/// Making washi: plain, with a print all over, and with stickers and shapes. Those lie in a row by themselves, or each is put once on the
 /// piece at the top, where a finger moves, sizes and turns it. That piece comes again and again.
 class _WashiMaker extends StatefulWidget {
   const _WashiMaker(this.editor, {this.old});
@@ -32,6 +35,13 @@ class _WashiMakerState extends State<_WashiMaker> {
   ];
   late bool _byHand = widget.old?.byHand ?? false;
   int? _chosen;
+  _Part _part = _Part.tape;
+
+  late WashiPrint? _print = widget.old?.print;
+
+  /// Which of the colours of the print is being changed.
+  int _tone = 0;
+  Color _shapeColor = _colors[1];
 
   /// What's on it, each once.
   List<String> get _used => _byHand ? {for (final one in _spots) one.picture}.toList() : _pictures;
@@ -44,6 +54,7 @@ class _WashiMakerState extends State<_WashiMaker> {
     gap: _gap,
     lay: _lay,
     spots: _byHand ? _spots : const [],
+    print: _print,
   );
 
   WashiSpot? get _one => _byHand && _chosen != null ? _spots.elementAtOrNull(_chosen!) : null;
@@ -86,6 +97,158 @@ class _WashiMakerState extends State<_WashiMaker> {
       _pictures.add(id);
     }
   });
+
+  void _weave(Weave? weave) => setState(() {
+    if (weave == null) {
+      _print = null;
+      _tone = 0;
+    } else {
+      _print = _print?.but(weave: weave) ?? WashiPrint(weave, [_colors[1]]);
+    }
+  });
+
+  void _tint(Color color) => setState(() {
+    _print = _print!.but(
+      colors: [for (final (at, one) in _print!.colors.indexed) at == _tone ? color : one],
+    );
+  });
+
+  void _moreTones() => setState(() {
+    final colors = _print!.colors;
+    // Ones that go together, but aren't like each other.
+    final next = [
+      for (final at in const [1, 8, 5, 3, 9, 7]) _colors[at],
+    ].firstWhere((one) => !colors.contains(one) && one != _color);
+    _print = _print!.but(colors: [...colors, next]);
+    _tone = colors.length;
+  });
+
+  void _lessTones() => setState(() {
+    _print = _print!.but(colors: [..._print!.colors]..removeAt(_tone));
+    _tone = 0;
+  });
+
+  List<Widget> _printing() => [
+    _title(tr('Pattern')),
+    _row([
+      for (final (weave, label) in [
+        (null, tr('Plain')),
+        (Weave.checks, tr('Checks')),
+        (Weave.gingham, tr('Gingham')),
+        (Weave.grid, tr('Grid')),
+        (Weave.stripes, tr('Stripes')),
+        (Weave.lines, tr('Long stripes')),
+        (Weave.slanted, tr('Slanted')),
+        (Weave.dots, tr('Dots')),
+        (Weave.triangles, tr('Triangles')),
+      ])
+        _Pill(label: label, on: _print?.weave == weave, field: true, onTap: () => _weave(weave)),
+    ]),
+    if (_print case final print?) ...[
+      _row([
+        for (final (at, color) in print.colors.indexed)
+          _Tone(
+            color,
+            label: tr('Colour {number}', {'number': at + 1}),
+            on: at == _tone,
+            onTap: () => setState(() => _tone = at),
+          ),
+        if (print.colors.length < WashiPrint.mostColors)
+          _Pill(
+            icon: Icons.add_rounded,
+            spoken: tr('One more colour'),
+            field: true,
+            onTap: _moreTones,
+          ),
+        if (print.colors.length > 1)
+          _Pill(
+            icon: Icons.delete_outline_rounded,
+            spoken: tr('Take this colour out'),
+            field: true,
+            onTap: _lessTones,
+          ),
+      ]),
+      _ColorRow(chosen: print.colors[_tone], onColor: _tint),
+      // The more of them, the smaller.
+      _slider(
+        tr('Size'),
+        (WashiPrint.mostRows + 1 - print.rows).toDouble(),
+        1,
+        WashiPrint.mostRows.toDouble(),
+        (size) => setState(() {
+          _print = print.but(rows: WashiPrint.mostRows + 1 - size.round());
+        }),
+      ),
+    ],
+  ];
+
+  List<Widget> _shapes() {
+    final full = _byHand ? _spots.length >= _mostSpots : _pictures.length >= _most;
+    return [
+      // The one that's chosen has a row of its own, which is for the next one as well.
+      if (_one == null || shapeOf(_one!.picture) == null)
+        _ColorRow(chosen: _shapeColor, onColor: (color) => setState(() => _shapeColor = color)),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+        child: Wrap(
+          spacing: 4,
+          runSpacing: 4,
+          children: [
+            // Those in the row already come off with a tap, whatever colour is chosen now.
+            if (!_byHand)
+              for (final id in _pictures.where((id) => shapeOf(id) != null))
+                Semantics(
+                  button: true,
+                  label: tr('Take off'),
+                  excludeSemantics: true,
+                  onTap: () => _pick(id),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () => _pick(id),
+                    child: Container(
+                      width: 52,
+                      height: 52,
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: Theme.of(context).colorScheme.primary,
+                          width: 2.5,
+                        ),
+                      ),
+                      child: CustomPaint(painter: _ShapePainter(id)),
+                    ),
+                  ),
+                ),
+            for (final form in FrameForm.values)
+              Semantics(
+                button: true,
+                label: formLabel(form),
+                excludeSemantics: true,
+                onTap: full ? null : () => _shape(form),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: full ? null : () => _shape(form),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: CustomPaint(
+                      size: const Size.square(36),
+                      painter: _ShapePainter(shapeId(form, _shapeColor)),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ];
+  }
+
+  void _shape(FrameForm form) {
+    final id = shapeId(form, _shapeColor);
+    // Again in the same colour: it's there already.
+    if (_byHand || !_pictures.contains(id)) _pick(id);
+  }
 
   void _change(WashiSpot Function(WashiSpot one) to) => setState(() {
     final at = _chosen!;
@@ -234,8 +397,26 @@ class _WashiMakerState extends State<_WashiMaker> {
                         ],
                       ),
               ),
+            const SizedBox(height: 8),
+            _row([
+              for (final (part, label) in [
+                (_Part.tape, tr('Tape')),
+                (_Part.shapes, tr('Shapes')),
+                (_Part.stickers, tr('Stickers')),
+              ])
+                _Pill(
+                  label: label,
+                  on: _part == part,
+                  field: true,
+                  onTap: () => setState(() {
+                    _part = part;
+                    _chosen = null;
+                  }),
+                ),
+            ]),
             Expanded(
               child: CustomScrollView(
+                key: ValueKey(_part),
                 slivers: [
                   SliverToBoxAdapter(
                     child: Column(
@@ -257,12 +438,34 @@ class _WashiMakerState extends State<_WashiMaker> {
                             // Straight again is easy to find.
                             (turn) => _change((one) => one.but(turn: turn.abs() < 0.09 ? 0 : turn)),
                           ),
-                        ] else ...[
+                          if (shapeOf(one.picture) case (final form, final color)?)
+                            _ColorRow(
+                              chosen: color,
+                              onColor: (color) {
+                                _shapeColor = color;
+                                _change(
+                                  (one) => WashiSpot(
+                                    shapeId(form, color),
+                                    one.at,
+                                    size: one.size,
+                                    turn: one.turn,
+                                  ),
+                                );
+                              },
+                            ),
+                        ] else if (_part == _Part.tape) ...[
                           _title(tr('Colour of the tape')),
                           _ColorRow(
                             chosen: _color,
                             onColor: (color) => setState(() => _color = color),
                           ),
+                          ..._printing(),
+                          TagSpot(
+                            tags: _tags,
+                            known: editor.shelf.knownTags,
+                            onChanged: (tags) => setState(() => _tags = tags),
+                          ),
+                        ] else ...[
                           _title(tr('Arrangement')),
                           _row([
                             _Pill(
@@ -283,7 +486,7 @@ class _WashiMakerState extends State<_WashiMaker> {
                                 onTap: () => _lie(lay),
                               ),
                           ]),
-                          if (!_byHand) ...[
+                          if (!_byHand && used.isNotEmpty) ...[
                             _slider(tr('Size'), _size, 0.4, 1, (size) {
                               setState(() => _size = size);
                             }),
@@ -292,66 +495,123 @@ class _WashiMakerState extends State<_WashiMaker> {
                             }),
                           ],
                         ],
-                        TagSpot(
-                          tags: _tags,
-                          known: editor.shelf.knownTags,
-                          onChanged: (tags) => setState(() => _tags = tags),
-                        ),
-                        _title(
-                          _byHand
-                              ? tr('Each tap puts one on the tape ({count}/{most})', {
-                                  'count': _spots.length,
-                                  'most': _mostSpots,
-                                })
-                              : tr('Pick stickers, mix them if you like ({count}/{most})', {
-                                  'count': _pictures.length,
-                                  'most': _most,
-                                }),
-                        ),
+                        if (_part != _Part.tape)
+                          _title(
+                            _byHand
+                                ? tr('Each tap puts one on the tape ({count}/{most})', {
+                                    'count': _spots.length,
+                                    'most': _mostSpots,
+                                  })
+                                : _part == _Part.shapes
+                                ? tr('Pick shapes, each in a colour you like ({count}/{most})', {
+                                    'count': _pictures.length,
+                                    'most': _most,
+                                  })
+                                : tr('Pick stickers, mix them if you like ({count}/{most})', {
+                                    'count': _pictures.length,
+                                    'most': _most,
+                                  }),
+                          ),
+                        if (_part == _Part.shapes) ..._shapes(),
                         const SizedBox(height: 6),
                       ],
                     ),
                   ),
-                  SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    sliver: SliverGrid.builder(
-                      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                        maxCrossAxisExtent: 70,
+                  if (_part == _Part.stickers)
+                    SliverPadding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      sliver: SliverGrid.builder(
+                        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                          maxCrossAxisExtent: 70,
+                        ),
+                        itemCount: all.length,
+                        itemBuilder: (context, index) {
+                          final on = used.contains(all[index]);
+                          return DecoratedBox(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
+                              border: on
+                                  ? Border.all(
+                                      color: Theme.of(context).colorScheme.primary,
+                                      width: 2.5,
+                                    )
+                                  : null,
+                            ),
+                            child: _StickerPick(editor, all[index], onTap: () => _pick(all[index])),
+                          );
+                        },
                       ),
-                      itemCount: all.length,
-                      itemBuilder: (context, index) {
-                        final on = used.contains(all[index]);
-                        return DecoratedBox(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(16),
-                            border: on
-                                ? Border.all(
-                                    color: Theme.of(context).colorScheme.primary,
-                                    width: 2.5,
-                                  )
-                                : null,
-                          ),
-                          child: _StickerPick(editor, all[index], onTap: () => _pick(all[index])),
-                        );
-                      },
                     ),
-                  ),
                   const SliverPadding(padding: EdgeInsets.only(bottom: 16)),
                 ],
               ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-              child: FilledButton(
-                onPressed: used.isEmpty ? null : _keep,
-                child: Text(tr('Keep this washi')),
-              ),
+              child: FilledButton(onPressed: _keep, child: Text(tr('Keep this washi'))),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+/// One of the colours of a print.
+class _Tone extends StatelessWidget {
+  const _Tone(this.color, {required this.label, required this.on, required this.onTap});
+
+  final Color color;
+  final String label;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: on,
+    label: label,
+    excludeSemantics: true,
+    onTap: onTap,
+    child: GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 44,
+        height: 44,
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: on ? Theme.of(context).colorScheme.primary : const Color(0x00000000),
+            width: 2.5,
+          ),
+        ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(9),
+            border: Border.all(color: const Color(0x33321E0A)),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _ShapePainter extends CustomPainter {
+  const _ShapePainter(this.id);
+
+  final String id;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final (form, color) = shapeOf(id)!;
+    canvas.translate(size.width / 2, size.height / 2);
+    paintShape(canvas, form, color, size.shortestSide);
+  }
+
+  @override
+  bool shouldRepaint(_ShapePainter old) => old.id != id;
 }
 
 /// The washi being made, large. By itself it goes on past both sides of the screen, and can be
@@ -512,13 +772,13 @@ class _StripPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     // It isn't on the shelf yet, or looks different there.
     final before = ownWashi[made.id];
-    ownWashi[made.id] = made;
     const wide = 15.0;
     final scale = _WashiStrip.wideOn(size.width) / wide;
     final along = byHand ? _WashiStrip.beforePiece(size.width) : moved;
     final repeat = byHand ? WashiSpot.piece : made.laid.repeat;
     // It begins some whole repeats before the screen, so the pattern is where it was.
     final first = repeat <= 0 ? along.floorToDouble() - 1 : ((along / repeat).floor() - 1) * repeat;
+    ownWashi[made.id] = made.shiftedBy(first);
     final from = (first - along) * wide;
     final to = size.width / scale + wide * 2;
     canvas

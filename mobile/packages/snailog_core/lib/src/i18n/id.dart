@@ -11,6 +11,8 @@ const indonesian = <String, String>{
   '1 moment': '1 momen',
   '1 more shop': '1 toko lagi',
   '1 new page this month': '1 halaman baru bulan ini',
+  '1 person': '1 orang',
+  '1 post': '1 kiriman',
   '1 thing done': '1 kegiatan',
   '1 year': '1 tahun',
   '17 August': '17 Agustus',
@@ -189,6 +191,7 @@ const indonesian = <String, String>{
   'Bubble': 'Balon',
   'Burst': 'Ledakan',
   'Busiest around {top}:00': 'Paling sibuk sekitar jam {top}.00',
+  'Busy this week': 'Ramai minggu ini',
   'Butter': 'Mentega',
   'Buying isn’t allowed on this phone or with this store account.':
       'HP atau akun toko ini tidak diizinkan membeli.',
@@ -410,6 +413,8 @@ const indonesian = <String, String>{
   'Flower': 'Bunga',
   'Flowing': 'Sambung',
   'Follow': 'Ikuti',
+  'Follow people and hashtags, and what they share shows here.':
+      'Ikuti orang dan hashtag, nanti kiriman mereka muncul di sini.',
   'Follow {name}': 'Ikuti {name}',
   'follower': 'pengikut',
   'followers': 'pengikut',
@@ -443,6 +448,7 @@ const indonesian = <String, String>{
   'Getting it ready…': 'Menyiapkan…',
   'Getting the automatic scissors ready. Only this once.':
       'Menyiapkan gunting otomatis. Hanya sekali ini.',
+  'Gingham': 'Taplak kotak',
   'Give it a name': 'Beri nama',
   'Glow': 'Menyala',
   'Gluing it together…': 'Sedang dilem…',
@@ -478,6 +484,7 @@ const indonesian = <String, String>{
   'has {length} new {what}': 'punya {length} {what} baru',
   'Hashtag': 'Hashtag',
   'Hashtags': 'Hashtag',
+  'Hashtags you follow': 'Hashtag yang kamu ikuti',
   'Heart': 'Hati',
   'Hexagon': 'Segi enam',
   'Hidden from the collection; its history is kept.':
@@ -612,6 +619,7 @@ const indonesian = <String, String>{
   'LIVE': 'LIVE',
   'Lock': 'Kunci',
   'Log a creation': 'Catat karya',
+  'Long stripes': 'Garis memanjang',
   'Looking for the thing…': 'Mencari bendanya…',
   'Lying down': 'Mendatar',
   'Make': 'Buat',
@@ -663,6 +671,7 @@ const indonesian = <String, String>{
   'One evening, a page.': 'Suatu malam, jadilah satu halaman.',
   'Made live, as slowly as a snail. Someone watched and sent stickers.':
       'Dibuat sambil live, sepelan siput. Ada yang menonton dan mengirim stiker.',
+  'One more colour': 'Tambah warna',
   'One page': '1 halaman',
   'Only you see it.': 'Hanya kamu yang melihatnya.',
   'Only {rest} cm left.': 'Sisa {rest} cm lagi.',
@@ -693,6 +702,8 @@ const indonesian = <String, String>{
   'Photo {number}': 'Foto {number}',
   'Pick a font': 'Pilih font',
   'Pick a shape.': 'Pilih bentuk.',
+  'Pick shapes, each in a colour you like ({count}/{most})':
+      'Pilih bentuk, masing-masing dengan warna sesukamu ({count}/{most})',
   'Pick stickers, mix them if you like ({count}/{most})':
       'Pilih stiker, boleh digabung ({count}/{most})',
   'Pinch until only the stamp is in view.': 'Cubit sampai hanya stempelnya yang terlihat.',
@@ -712,6 +723,8 @@ const indonesian = <String, String>{
   'Put a frame on a photo, and what’s in it becomes a stamp.':
       'Pasang bingkai di foto, dan isinya jadi perangko.',
   'Put a photo on the page': 'Tempel foto di halaman',
+  'Quiet for now. Put a hashtag on what you share, and it can be here.':
+      'Masih sepi. Beri hashtag pada yang kamu bagikan, nanti bisa muncul di sini.',
   'Real': 'Asli',
   'Redo': 'Ulangi',
   'Redone.': 'Diulangi.',
@@ -763,6 +776,7 @@ const indonesian = <String, String>{
   'Take a photo now, decorate with it later.': 'Foto sekarang, dipakai menghias nanti.',
   'Take it out of this post': 'Keluarkan dari kiriman ini',
   'Take off': 'Lepas',
+  'Take this colour out': 'Hapus warna ini',
   'Tap a few things, or drag a box around them.':
       'Ketuk beberapa benda, atau tarik kotak mengelilinginya.',
   'Tap a sticker to stick it on.': 'Ketuk stiker untuk menempelnya.',
@@ -773,6 +787,7 @@ const indonesian = <String, String>{
       'Ketuk titik-titik untuk memilih siapa yang bisa melihat, atau merobek halamannya.',
   'Tap the page to write.': 'Ketuk halaman untuk menulis.',
   'Tap things, or drag a box around them.': 'Ketuk beberapa benda, atau tarik kotak.',
+  'Tape': 'Pita',
   'Taped': 'Diselotip',
   'Tear out': 'Sobek',
   'Tear out page {number}?': 'Sobek halaman {number}?',
@@ -1325,6 +1340,7 @@ const indonesian = <String, String>{
       'Hitung satu desain di tiap {unit} tersendiri, misalnya gambar kucing di lembar stiker.',
   'Travel': 'Jalan-jalan',
   'Triangle': 'Segitiga',
+  'Triangles': 'Segitiga',
   'Try again': 'Coba lagi',
   'Try going live': 'Coba live',
   'Try other words.': 'Coba kata lain.',
@@ -1555,7 +1571,9 @@ const indonesian = <String, String>{
   '{count} moments': '{count} momen',
   '{count} pages': '{count} halaman',
   '{count} pages, A5, ready to print': '{count} halaman, A5, siap cetak',
+  '{count} people': '{count} orang',
   '{count} photos added': '{count} foto ditambahkan',
+  '{count} posts': '{count} kiriman',
   '{count} things done': '{count} kegiatan',
   '{field} changed': '{field} diubah',
   '{fold} left': 'sisa {fold}',

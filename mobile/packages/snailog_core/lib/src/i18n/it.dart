@@ -10,6 +10,8 @@ const italian = <String, String>{
   '1 moment': '1 momento',
   '1 more shop': '1 altro negozio',
   '1 new page this month': '1 pagina nuova questo mese',
+  '1 person': '1 persona',
+  '1 post': '1 post',
   '1 thing done': '1 cosa fatta',
   '1 year': '1 anno',
   '17 August': '17 agosto',
@@ -189,6 +191,7 @@ const italian = <String, String>{
   'Bubble': 'Fumetto',
   'Burst': 'Scoppio',
   'Busiest around {top}:00': 'Più attività verso le {top}:00',
+  'Busy this week': 'Popolari questa settimana',
   'Butter': 'Burro',
   'Buying isn’t allowed on this phone or with this store account.':
       'Gli acquisti non sono consentiti su questo telefono o con questo account.',
@@ -412,6 +415,8 @@ const italian = <String, String>{
   'Flower': 'Fiore',
   'Flowing': 'Legato',
   'Follow': 'Segui',
+  'Follow people and hashtags, and what they share shows here.':
+      'Segui persone e hashtag: ciò che condividono compare qui.',
   'Follow {name}': 'Segui {name}',
   'follower': 'follower',
   'followers': 'follower',
@@ -444,6 +449,7 @@ const italian = <String, String>{
   'Getting it ready…': 'Preparazione…',
   'Getting the automatic scissors ready. Only this once.':
       'Preparo le forbici automatiche. Solo questa volta.',
+  'Gingham': 'Vichy',
   'Give it a name': 'Dagli un nome',
   'Glow': 'Bagliore',
   'Gluing it together…': 'Incollo tutto…',
@@ -479,6 +485,7 @@ const italian = <String, String>{
   'has {length} new {what}': ' ha {length} nuovi {what}',
   'Hashtag': 'Hashtag',
   'Hashtags': 'Hashtag',
+  'Hashtags you follow': 'Hashtag che segui',
   'Heart': 'Cuore',
   'Hexagon': 'Esagono',
   'Hidden from the collection; its history is kept.':
@@ -613,6 +620,7 @@ const italian = <String, String>{
   'LIVE': 'LIVE',
   'Lock': 'Blocca',
   'Log a creation': 'Annota una creazione',
+  'Long stripes': 'Righe lunghe',
   'Looking for the thing…': 'Cerco l’oggetto…',
   'Lying down': 'Orizzontale',
   'Make': 'Crea',
@@ -663,6 +671,7 @@ const italian = <String, String>{
   'One evening, a page.': 'Una sera, una pagina.',
   'Made live, as slowly as a snail. Someone watched and sent stickers.':
       'Fatta in live, lenta come una lumaca. Qualcuno ha guardato e mandato sticker.',
+  'One more colour': 'Un altro colore',
   'One page': 'Una pagina',
   'Only you see it.': 'La vedi solo tu.',
   'Only {rest} cm left.': 'Restano solo {rest} cm.',
@@ -694,6 +703,8 @@ const italian = <String, String>{
   'Photo {number}': 'Foto {number}',
   'Pick a font': 'Scegli un font',
   'Pick a shape.': 'Scegli una forma.',
+  'Pick shapes, each in a colour you like ({count}/{most})':
+      'Scegli le forme, ognuna nel colore che vuoi ({count}/{most})',
   'Pick stickers, mix them if you like ({count}/{most})':
       'Scegli gli sticker, mescolali se vuoi ({count}/{most})',
   'Pinch until only the stamp is in view.': 'Pizzica finché si vede solo il timbro.',
@@ -713,6 +724,8 @@ const italian = <String, String>{
   'Put a frame on a photo, and what’s in it becomes a stamp.':
       'Metti una cornice su una foto: quello che c’è dentro diventa un francobollo.',
   'Put a photo on the page': 'Metti una foto sulla pagina',
+  'Quiet for now. Put a hashtag on what you share, and it can be here.':
+      'Per ora è tutto tranquillo. Metti un hashtag a ciò che condividi e potrà comparire qui.',
   'Real': 'Reale',
   'Redo': 'Ripeti',
   'Redone.': 'Ripetuto.',
@@ -765,6 +778,7 @@ const italian = <String, String>{
   'Take a photo now, decorate with it later.': 'Scatta ora la foto, decora più tardi.',
   'Take it out of this post': 'Toglila da questo post',
   'Take off': 'Stacca',
+  'Take this colour out': 'Togli questo colore',
   'Tap a few things, or drag a box around them.':
       'Tocca alcune cose o traccia un riquadro intorno.',
   'Tap a sticker to stick it on.': 'Tocca uno sticker per attaccarlo.',
@@ -775,6 +789,7 @@ const italian = <String, String>{
       'Tocca i puntini per scegliere chi vede una pagina, o per strapparla.',
   'Tap the page to write.': 'Tocca la pagina per scrivere.',
   'Tap things, or drag a box around them.': 'Tocca le cose o traccia un riquadro intorno.',
+  'Tape': 'Nastro',
   'Taped': 'Con nastro',
   'Tear out': 'Strappa',
   'Tear out page {number}?': 'Strappare la pagina {number}?',
@@ -1331,6 +1346,7 @@ const italian = <String, String>{
       'Conta ogni disegno per {unit} separatamente, come un gatto su un foglio di sticker.',
   'Travel': 'Viaggio',
   'Triangle': 'Triangolo',
+  'Triangles': 'Triangoli',
   'Try again': 'Riprova',
   'Try going live': 'Prova una live',
   'Try other words.': 'Prova altre parole.',
@@ -1562,7 +1578,9 @@ const italian = <String, String>{
   '{count} moments': '{count} momenti',
   '{count} pages': '{count} pagine',
   '{count} pages, A5, ready to print': '{count} pagine, A5, pronte da stampare',
+  '{count} people': '{count} persone',
   '{count} photos added': '{count} foto aggiunte',
+  '{count} posts': '{count} post',
   '{count} things done': '{count} cose fatte',
   '{field} changed': '{field}: modificato',
   '{fold} left': '{fold} rimasti',

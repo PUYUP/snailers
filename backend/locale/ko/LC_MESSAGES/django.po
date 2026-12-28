@@ -394,3 +394,6 @@ msgstr "가입 코드"
 
 msgid "your creation"
 msgstr "내 작품"
+
+msgid "You can't follow more hashtags than this."
+msgstr "해시태그를 더 팔로우할 수 없어요."

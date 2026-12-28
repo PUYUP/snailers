@@ -394,3 +394,6 @@ msgstr "登録用のコード"
 
 msgid "your creation"
 msgstr "あなたの作品"
+
+msgid "You can't follow more hashtags than this."
+msgstr "これ以上ハッシュタグをフォローできません。"

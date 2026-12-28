@@ -885,6 +885,11 @@ paths:
         schema:
           type: string
       - in: query
+        name: following
+        schema:
+          type: boolean
+        description: Only from people and hashtags I follow.
+      - in: query
         name: module
         schema:
           type: string
@@ -1517,6 +1522,96 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedSentReportList'
           description: ''
+  /api/v1/feed/tags/:
+    get:
+      operationId: feed_tags_list
+      summary: The busy hashtags of these days, those that begin with something, or
+        mine
+      parameters:
+      - in: query
+        name: mine
+        schema:
+          type: boolean
+        description: Those I follow instead, newest first.
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: 'How it begins. Without it: the busy ones.'
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FeedTag'
+          description: ''
+  /api/v1/feed/tags/{name}/:
+    get:
+      operationId: feed_tags_retrieve
+      summary: 'A hashtag: how many use it'
+      parameters:
+      - in: path
+        name: name
+        schema:
+          type: string
+        description: 'With or without #.'
+        required: true
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedTag'
+          description: ''
+  /api/v1/feed/tags/{name}/follow/:
+    post:
+      operationId: feed_tags_follow_create
+      summary: Follow a hashtag (POST) or stop (DELETE)
+      parameters:
+      - in: path
+        name: name
+        schema:
+          type: string
+        description: 'With or without #.'
+        required: true
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedTag'
+          description: ''
+    delete:
+      operationId: feed_tags_follow_destroy
+      summary: Follow a hashtag (POST) or stop (DELETE)
+      parameters:
+      - in: path
+        name: name
+        schema:
+          type: string
+        description: 'With or without #.'
+        required: true
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/home/:
     get:
       operationId: home_retrieve
@@ -3451,6 +3546,25 @@ components:
       - caption
       - image
       - thumbnail
+    FeedTag:
+      type: object
+      description: A hashtag in the feed.
+      properties:
+        name:
+          type: string
+          description: 'Without the #.'
+        people:
+          type: integer
+          description: How many use it.
+        posts:
+          type: integer
+        following:
+          type: boolean
+      required:
+      - following
+      - name
+      - people
+      - posts
     Home:
       type: object
       description: A peek into each part of the app, for its home page.

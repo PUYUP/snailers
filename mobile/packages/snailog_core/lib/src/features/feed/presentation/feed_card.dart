@@ -18,6 +18,7 @@ import 'page_viewer.dart';
 import 'used_item.dart';
 import '../../../ui/packs/pack.dart';
 import '../../../i18n/tr.dart';
+import 'tags.dart';
 
 /// "now", "5m", "3h", "2d", then the date.
 String timeAgo(BuildContext context, DateTime at) {
@@ -232,10 +233,7 @@ class _FeedCardState extends ConsumerState<FeedCard> {
               ),
             ),
           ],
-          if (_item.tags.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(_item.tags.map((t) => '#$t').join('  '), style: muted),
-          ],
+          if (_item.tags.isNotEmpty) ...[const SizedBox(height: 4), TagWords(_item.tags)],
           const SizedBox(height: 4),
           ReactionBar(item: _item),
         ],

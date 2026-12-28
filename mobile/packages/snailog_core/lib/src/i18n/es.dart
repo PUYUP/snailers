@@ -10,6 +10,8 @@ const spanish = <String, String>{
   '1 moment': '1 momento',
   '1 more shop': '1 tienda más',
   '1 new page this month': '1 página nueva este mes',
+  '1 person': '1 persona',
+  '1 post': '1 publicación',
   '1 thing done': '1 cosa hecha',
   '1 year': '1 año',
   '17 August': '17 de agosto',
@@ -187,6 +189,7 @@ const spanish = <String, String>{
   'Bubble': 'Globo',
   'Burst': 'Estallido',
   'Busiest around {top}:00': 'Más actividad hacia las {top}:00',
+  'Busy this week': 'Populares esta semana',
   'Butter': 'Mantequilla',
   'Buying isn’t allowed on this phone or with this store account.':
       'No se permiten compras en este teléfono o con esta cuenta.',
@@ -407,6 +410,8 @@ const spanish = <String, String>{
   'Flower': 'Flor',
   'Flowing': 'Enlazada',
   'Follow': 'Seguir',
+  'Follow people and hashtags, and what they share shows here.':
+      'Sigue a personas y hashtags, y aquí verás lo que comparten.',
   'Follow {name}': 'Seguir a {name}',
   'follower': 'seguidor',
   'followers': 'seguidores',
@@ -439,6 +444,7 @@ const spanish = <String, String>{
   'Getting it ready…': 'Preparando…',
   'Getting the automatic scissors ready. Only this once.':
       'Preparando las tijeras automáticas. Solo esta vez.',
+  'Gingham': 'Vichy',
   'Give it a name': 'Ponle un nombre',
   'Glow': 'Brillo',
   'Gluing it together…': 'Pegando todo…',
@@ -474,6 +480,7 @@ const spanish = <String, String>{
   'has {length} new {what}': ' tiene {length} {what} nuevos',
   'Hashtag': 'Hashtag',
   'Hashtags': 'Hashtags',
+  'Hashtags you follow': 'Hashtags que sigues',
   'Heart': 'Corazón',
   'Hexagon': 'Hexágono',
   'Hidden from the collection; its history is kept.':
@@ -606,6 +613,7 @@ const spanish = <String, String>{
   'LIVE': 'LIVE',
   'Lock': 'Bloquear',
   'Log a creation': 'Anotar una creación',
+  'Long stripes': 'Rayas a lo largo',
   'Looking for the thing…': 'Buscando el objeto…',
   'Lying down': 'Horizontal',
   'Make': 'Crear',
@@ -656,6 +664,7 @@ const spanish = <String, String>{
   'One evening, a page.': 'Una noche, una página.',
   'Made live, as slowly as a snail. Someone watched and sent stickers.':
       'Hecha en vivo, lenta como un caracol. Alguien miró y mandó stickers.',
+  'One more colour': 'Un color más',
   'One page': 'Una página',
   'Only you see it.': 'Solo tú la ves.',
   'Only {rest} cm left.': 'Solo quedan {rest} cm.',
@@ -687,6 +696,8 @@ const spanish = <String, String>{
   'Photo {number}': 'Foto {number}',
   'Pick a font': 'Elegir una letra',
   'Pick a shape.': 'Elige una forma.',
+  'Pick shapes, each in a colour you like ({count}/{most})':
+      'Elige formas, cada una del color que quieras ({count}/{most})',
   'Pick stickers, mix them if you like ({count}/{most})':
       'Elige stickers, mézclalos si quieres ({count}/{most})',
   'Pinch until only the stamp is in view.': 'Pellizca hasta que solo se vea el sello.',
@@ -706,6 +717,8 @@ const spanish = <String, String>{
   'Put a frame on a photo, and what’s in it becomes a stamp.':
       'Pon un marco en una foto y lo que haya dentro será un sello.',
   'Put a photo on the page': 'Poner una foto en la página',
+  'Quiet for now. Put a hashtag on what you share, and it can be here.':
+      'Por ahora hay calma. Pon un hashtag en lo que compartas y podrá salir aquí.',
   'Real': 'Real',
   'Redo': 'Rehacer',
   'Redone.': 'Rehecho.',
@@ -758,6 +771,7 @@ const spanish = <String, String>{
   'Take a photo now, decorate with it later.': 'Haz la foto ahora y decora después.',
   'Take it out of this post': 'Quitarla de esta publicación',
   'Take off': 'Despegar',
+  'Take this colour out': 'Quitar este color',
   'Tap a few things, or drag a box around them.': 'Toca varias cosas o traza un cuadro alrededor.',
   'Tap a sticker to stick it on.': 'Toca un sticker para pegarlo.',
   'Tap a thing to move or change it, or pick a tool below.':
@@ -767,6 +781,7 @@ const spanish = <String, String>{
       'Toca los puntos para elegir quién ve una página, o para arrancarla.',
   'Tap the page to write.': 'Toca la página para escribir.',
   'Tap things, or drag a box around them.': 'Toca cosas o traza un cuadro alrededor.',
+  'Tape': 'Cinta',
   'Taped': 'Con cinta',
   'Tear out': 'Arrancar',
   'Tear out page {number}?': '¿Arrancar la página {number}?',
@@ -1323,6 +1338,7 @@ const spanish = <String, String>{
       'Cuenta cada diseño por {unit} por separado, como un gato en una hoja de stickers.',
   'Travel': 'Viaje',
   'Triangle': 'Triángulo',
+  'Triangles': 'Triángulos',
   'Try again': 'Intentar de nuevo',
   'Try going live': 'Prueba el vivo',
   'Try other words.': 'Prueba con otras palabras.',
@@ -1557,7 +1573,9 @@ const spanish = <String, String>{
   '{count} moments': '{count} momentos',
   '{count} pages': '{count} páginas',
   '{count} pages, A5, ready to print': '{count} páginas, A5, listas para imprimir',
+  '{count} people': '{count} personas',
   '{count} photos added': '{count} fotos agregadas',
+  '{count} posts': '{count} publicaciones',
   '{count} things done': '{count} cosas hechas',
   '{field} changed': '{field}: cambiado',
   '{fold} left': 'Quedan {fold}',

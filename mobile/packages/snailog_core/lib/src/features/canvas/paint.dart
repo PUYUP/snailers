@@ -347,6 +347,7 @@ void paintTape(Canvas canvas, Tape tape, Pictures pictures, {bool onRoll = false
     ..clipPath(outline)
     ..drawPath(outline, Paint()..color = look.color.withValues(alpha: 0.93));
   if (washiOf(tape.roll) case final own?) {
+    paintPrint(canvas, own, tape);
     _paintOwn(canvas, own, tape, pictures);
     canvas.restore();
     return;
@@ -387,6 +388,135 @@ void paintTape(Canvas canvas, Tape tape, Pictures pictures, {bool onRoll = false
   canvas.restore();
 }
 
+final _prints = Expando<(OwnWashi, Map<Color, Path>)>();
+
+/// What's printed on a washi of one's own along [tape], which is what it's cut off by.
+void paintPrint(Canvas canvas, OwnWashi own, Tape tape) {
+  final print = own.print;
+  if (print == null) return;
+  // Hundreds of squares: worked out once for a strip, not for every picture on the screen.
+  final kept = _prints[tape];
+  final paths = kept != null && identical(kept.$1, own) ? kept.$2 : _printOf(own, print, tape);
+  _prints[tape] = (own, paths);
+  for (final MapEntry(key: color, value: path) in paths.entries) {
+    canvas.drawPath(path, Paint()..color = color);
+  }
+}
+
+Map<Color, Path> _printOf(OwnWashi own, WashiPrint print, Tape tape) {
+  final paths = <Color, Path>{};
+  final line = tape.line;
+  final far = [0.0];
+  for (var i = 1; i < line.length; i++) {
+    far.add(far.last + (line[i] - line[i - 1]).distance);
+  }
+  final WashiPrint(:weave, :colors, :rows) = print;
+  final cell = tape.width / rows;
+  Color of(int index) => colors[index % colors.length];
+  // Two and two together, also before the beginning.
+  int half(int index) => (index - index % 2) ~/ 2;
+
+  final start = own.shift * rows;
+  const beyond = 1;
+  // On the outside of a bend, columns are further apart.
+  final wider = line.length == 2 ? 0.0 : 0.12;
+  final last = (start + far.last / cell).ceil() + beyond;
+  var at = 1;
+  for (var i = start.floor() - beyond; i < last; i++) {
+    // The middle of this column on the strip, and the way the strip goes there.
+    final goal = (i + 0.5 - start) * cell;
+    while (at < line.length - 1 && far[at] < goal) {
+      at++;
+    }
+    final way = line[at] - line[at - 1];
+    final part = way.distance;
+    final middle = part == 0 ? line[at] : line[at - 1] + way * ((goal - far[at - 1]) / part);
+    final angle = line.length == 2 ? way.direction : directionAt(line, at);
+    final (cos, sin) = (math.cos(angle) * cell, math.sin(angle) * cell);
+    // From the left of the column and the top of the strip, in cells.
+    Offset on(double x, double y) {
+      final (dx, dy) = (x - 0.5, y - rows / 2);
+      return middle + Offset(dx * cos - dy * sin, dx * sin + dy * cos);
+    }
+
+    Path path(Color color) => paths[color] ??= Path();
+    // A little over the next one, or a thin line of the tape shows between two.
+    void box(Color color, double x, double y, double wide, double high) => path(color).addPolygon([
+      on(x, y),
+      on(x + wide + 0.02, y),
+      on(x + wide + 0.02, y + high + 0.02),
+      on(x, y + high + 0.02),
+    ], true);
+
+    switch (weave) {
+      case Weave.checks:
+        for (var j = 0; j < rows; j++) {
+          if ((i + j).isOdd) box(of(half(i + j)), 0, j.toDouble(), 1, 1);
+        }
+      case Weave.gingham:
+        for (var j = 0; j < rows; j++) {
+          final (down, across) = (of(half(i)), of(half(j)));
+          final color = switch ((i.isEven, j.isEven)) {
+            (true, true) => Color.lerp(down, across, 0.5)!,
+            (true, false) => Color.lerp(own.color, down, 0.5)!,
+            (false, true) => Color.lerp(own.color, across, 0.5)!,
+            _ => null,
+          };
+          if (color != null) box(color, 0, j.toDouble(), 1, 1);
+        }
+      case Weave.grid:
+        box(of(i), 0.44, 0, 0.12, rows.toDouble());
+        for (var j = 0; j < rows; j++) {
+          box(of(j), -wider, j + 0.44, 1 + wider * 2, 0.12);
+        }
+      case Weave.stripes:
+        if (i.isOdd) box(of(half(i)), 0, 0, 1, rows.toDouble());
+      case Weave.lines:
+        // The tape is seen on both sides of each.
+        final high = rows / (rows * 2 + 1);
+        for (var j = 0; j < rows; j++) {
+          box(of(j), -wider, (j * 2 + 1) * high, 1 + wider * 2, high);
+        }
+      case Weave.slanted:
+        // Square by square, so they bend with the strip: two halves of each, cut from corner to
+        // corner, and each a little on along its line.
+        final more = 0.04 + wider * 0.7;
+        for (var j = 0; j < rows; j++) {
+          final odd = (i + j).isOdd;
+          path(of(half(i + j + (odd ? 0 : 1)))).addPolygon(
+            odd
+                ? [
+                    on(more, j - more),
+                    on(1 + more, j - more),
+                    on(-more, j + 1 + more),
+                    on(-more, j + more),
+                  ]
+                : [
+                    on(1 + more, j - more),
+                    on(1 + more, j + 1 - more),
+                    on(1 - more, j + 1 + more),
+                    on(-more, j + 1 + more),
+                  ],
+            true,
+          );
+        }
+      case Weave.dots:
+        // Every other column half a row further, also half over the edges.
+        for (var j = 0; j < rows + i % 2; j++) {
+          path(
+            of(half(i) + j),
+          ).addOval(Rect.fromCircle(center: on(0.5, j + (i.isEven ? 0.5 : 0)), radius: cell * 0.3));
+        }
+      case Weave.triangles:
+        for (var j = 0; j < rows; j++) {
+          path(of(i + j))
+              .addPolygon([on(0.5, j + 0.1), on(0.95, j + 0.9), on(0.05, j + 0.9)], true);
+        }
+    }
+  }
+  return paths;
+}
+
 /// The stickers of a washi of one's own along [tape], which is what it's cut off by.
 void _paintOwn(Canvas canvas, OwnWashi own, Tape tape, Pictures pictures) {
   final (:spots, :repeat) = own.laid;
@@ -425,8 +555,33 @@ void _paintOwn(Canvas canvas, OwnWashi own, Tape tape, Pictures pictures) {
   }
 }
 
+/// A shape as large as [side], its middle where the canvas is.
+void paintShape(Canvas canvas, FrameForm form, Color color, double side) {
+  // A box and a circle are as wide as they're high here.
+  final size = switch (form.size) {
+    Size(width: 40, height: 38) => const Size.square(1),
+    final size => size / size.longestSide,
+  };
+  canvas.drawPath(
+    frameOutline(
+      form,
+      Rect.fromCenter(center: Offset.zero, width: size.width * side, height: size.height * side),
+      0,
+    ),
+    Paint()..color = color,
+  );
+}
+
 /// One sticker of a washi that's [wide], its middle where the canvas is.
 void paintSpot(Canvas canvas, WashiSpot spot, double wide, Pictures pictures) {
+  if (shapeOf(spot.picture) case (final form, final color)?) {
+    canvas
+      ..save()
+      ..rotate(spot.turn);
+    paintShape(canvas, form, color, spot.size * wide);
+    canvas.restore();
+    return;
+  }
   final picture = pictures(spot.picture);
   if (picture == null) return;
   final (w, h) = (picture.width.toDouble(), picture.height.toDouble());

@@ -1384,6 +1384,8 @@ void main() {
     await tester.tap(find.text('Make'));
     await settle();
     for (final index in [0, 1, 4]) {
+      await tester.tap(find.text('Stickers').last);
+      await settle();
       await tester.tap(find.bySemanticsLabel('Sticker').at(index));
       await tester.pump();
     }

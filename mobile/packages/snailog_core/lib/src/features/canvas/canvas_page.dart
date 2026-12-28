@@ -1642,6 +1642,13 @@ class _RollPainter extends CustomPainter {
       tape.motif.paint(canvas, tape.ink);
       canvas.restore();
     }
+    if (ownWashi[roll] case final own? when left > 0) {
+      paintPrint(
+        canvas,
+        own,
+        Tape(id: '', roll: roll, width: 32, seed: 0, line: [Offset(-rx, 7), Offset(rx, 7)]),
+      );
+    }
     if (ownWashi[roll] case final own? when left > 0 && own.pictures.isNotEmpty) {
       for (var i = 0; i < 3; i++) {
         final picture = pictures?.call(own.pictures[i % own.pictures.length]);

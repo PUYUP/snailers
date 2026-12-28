@@ -10,6 +10,8 @@ const german = <String, String>{
   '1 moment': '1 Moment',
   '1 more shop': '1 weiterer Laden',
   '1 new page this month': '1 neue Seite diesen Monat',
+  '1 person': '1 Person',
+  '1 post': '1 Beitrag',
   '1 thing done': '1 Sache erledigt',
   '1 year': '1 Jahr',
   '17 August': '17. August',
@@ -188,6 +190,7 @@ const german = <String, String>{
   'Bubble': 'Sprechblase',
   'Burst': 'Zacken',
   'Busiest around {top}:00': 'Am meisten los gegen {top} Uhr',
+  'Busy this week': 'Diese Woche beliebt',
   'Butter': 'Butter',
   'Buying isn’t allowed on this phone or with this store account.':
       'Auf diesem Handy oder mit diesem Store-Konto sind keine Käufe erlaubt.',
@@ -414,6 +417,8 @@ const german = <String, String>{
   'Flower': 'Blume',
   'Flowing': 'Schwungvoll',
   'Follow': 'Folgen',
+  'Follow people and hashtags, and what they share shows here.':
+      'Folge Menschen und Hashtags, dann erscheint hier, was dazu geteilt wird.',
   'Follow {name}': '{name} folgen',
   'follower': 'Follower',
   'followers': 'Follower',
@@ -446,6 +451,7 @@ const german = <String, String>{
   'Getting it ready…': 'Wird vorbereitet…',
   'Getting the automatic scissors ready. Only this once.':
       'Die automatische Schere wird vorbereitet. Nur dieses eine Mal.',
+  'Gingham': 'Vichy',
   'Give it a name': 'Gib ihm einen Namen',
   'Glow': 'Leuchten',
   'Gluing it together…': 'Wird zusammengeklebt…',
@@ -481,6 +487,7 @@ const german = <String, String>{
   'has {length} new {what}': 'hat {length} neue {what}',
   'Hashtag': 'Hashtag',
   'Hashtags': 'Hashtags',
+  'Hashtags you follow': 'Hashtags, denen du folgst',
   'Heart': 'Herz',
   'Hexagon': 'Sechseck',
   'Hidden from the collection; its history is kept.':
@@ -613,6 +620,7 @@ const german = <String, String>{
   'LIVE': 'LIVE',
   'Lock': 'Sperren',
   'Log a creation': 'Werk eintragen',
+  'Long stripes': 'Längsstreifen',
   'Looking for the thing…': 'Das Motiv wird gesucht …',
   'Lying down': 'Querformat',
   'Make': 'Machen',
@@ -663,6 +671,7 @@ const german = <String, String>{
   'One evening, a page.': 'Eines Abends eine Seite.',
   'Made live, as slowly as a snail. Someone watched and sent stickers.':
       'Live gemacht, langsam wie eine Schnecke. Jemand sah zu und schickte Sticker.',
+  'One more colour': 'Noch eine Farbe',
   'One page': 'Eine Seite',
   'Only you see it.': 'Nur du siehst sie.',
   'Only {rest} cm left.': 'Nur noch {rest} cm.',
@@ -694,6 +703,8 @@ const german = <String, String>{
   'Photo {number}': 'Foto {number}',
   'Pick a font': 'Schrift wählen',
   'Pick a shape.': 'Wähle eine Form.',
+  'Pick shapes, each in a colour you like ({count}/{most})':
+      'Wähle Formen, jede in deiner Farbe ({count}/{most})',
   'Pick stickers, mix them if you like ({count}/{most})':
       'Wähle Sticker, gern auch gemischt ({count}/{most})',
   'Pinch until only the stamp is in view.': 'Zoome, bis nur noch der Stempel zu sehen ist.',
@@ -713,6 +724,8 @@ const german = <String, String>{
   'Put a frame on a photo, and what’s in it becomes a stamp.':
       'Leg einen Rahmen auf ein Foto, und was darin ist, wird zur Briefmarke.',
   'Put a photo on the page': 'Foto auf die Seite kleben',
+  'Quiet for now. Put a hashtag on what you share, and it can be here.':
+      'Noch ist es ruhig. Gib dem, was du teilst, einen Hashtag, dann kann er hier stehen.',
   'Real': 'Echt',
   'Redo': 'Wiederholen',
   'Redone.': 'Wiederholt.',
@@ -765,6 +778,7 @@ const german = <String, String>{
   'Take a photo now, decorate with it later.': 'Jetzt fotografieren, später damit gestalten.',
   'Take it out of this post': 'Aus diesem Beitrag nehmen',
   'Take off': 'Abnehmen',
+  'Take this colour out': 'Diese Farbe entfernen',
   'Tap a few things, or drag a box around them.':
       'Tippe mehrere Dinge an oder ziehe einen Rahmen darum.',
   'Tap a sticker to stick it on.': 'Tippe auf einen Sticker, um ihn aufzukleben.',
@@ -775,6 +789,7 @@ const german = <String, String>{
       'Tippe auf die Punkte, um zu wählen, wer eine Seite sieht, oder um sie herauszureißen.',
   'Tap the page to write.': 'Tippe auf die Seite, um zu schreiben.',
   'Tap things, or drag a box around them.': 'Tippe Dinge an oder ziehe einen Rahmen darum.',
+  'Tape': 'Band',
   'Taped': 'Geklebt',
   'Tear out': 'Herausreißen',
   'Tear out page {number}?': 'Seite {number} herausreißen?',
@@ -1332,6 +1347,7 @@ const german = <String, String>{
       'Zähle jedes Design pro {unit} einzeln, etwa eine Katze auf einem Stickerbogen.',
   'Travel': 'Reise',
   'Triangle': 'Dreieck',
+  'Triangles': 'Dreiecke',
   'Try again': 'Noch einmal versuchen',
   'Try going live': 'Probier live aus',
   'Try other words.': 'Versuche andere Wörter.',
@@ -1564,7 +1580,9 @@ const german = <String, String>{
   '{count} moments': '{count} Momente',
   '{count} pages': '{count} Seiten',
   '{count} pages, A5, ready to print': '{count} Seiten, A5, druckfertig',
+  '{count} people': '{count} Personen',
   '{count} photos added': '{count} Fotos hinzugefügt',
+  '{count} posts': '{count} Beiträge',
   '{count} things done': '{count} Sachen erledigt',
   '{field} changed': '{field} geändert',
   '{fold} left': '{fold} übrig',

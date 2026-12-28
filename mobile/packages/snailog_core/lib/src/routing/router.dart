@@ -21,6 +21,7 @@ import '../features/feed/presentation/author_page.dart';
 import '../features/home/app_home_page.dart';
 import '../features/live/presentation/creation_page.dart';
 import '../features/feed/presentation/feed_tab.dart';
+import '../features/feed/presentation/tags.dart';
 import '../features/live/presentation/live_session_page.dart';
 import '../features/live/presentation/live_tab.dart';
 import '../features/live/presentation/live_video_page.dart';
@@ -102,6 +103,10 @@ abstract final class Routes {
   /// What a shared link is about: a creation, a material or a tool.
   static String shared(String id) => '/shared/$id';
   static String feedItem(String id) => '/feed/items/$id';
+
+  /// Finding hashtags, and all that has one of them.
+  static const tags = '/feed/tags';
+  static String tag(String name) => '/feed/tags/${Uri.encodeComponent(name)}';
 
   /// A maker's page; [drawer]: at the materials and tools they show.
   static String author(String handle, {bool drawer = false}) =>
@@ -214,6 +219,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.washi, builder: (_, _) => const PackPage()),
       GoRoute(path: Routes.pro, builder: (_, _) => const ProPage()),
       GoRoute(path: Routes.editProfile, builder: (_, _) => const ProfileEditPage()),
+      GoRoute(path: Routes.tags, builder: (_, _) => const TagsPage()),
+      GoRoute(
+        path: '/feed/tags/:name',
+        builder: (_, state) => TagPage(state.pathParameters['name']!),
+      ),
       GoRoute(
         path: '/feed/items/:id',
         builder: (_, state) => CreationPage(creationId: state.pathParameters['id']!),
