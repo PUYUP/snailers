@@ -68,7 +68,7 @@ class _PageViewerState extends ConsumerState<PageViewer>
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-          child: PageExtras(item: widget.item, page: _page, on: this),
+          child: PageExtras(item: widget.item, page: _page, on: this, keepsRoom: true),
         ),
       ),
       body: BookTurn(
@@ -163,8 +163,15 @@ class _NearState extends State<_Near> with SingleTickerProviderStateMixin {
 }
 
 /// What can be done with a page someone shows: watch how it was made, and set out one like it.
+/// Its room is there before that is known, so the page above it stays where it is.
 class PageExtras extends ConsumerWidget {
-  const PageExtras({required this.item, required this.page, required this.on, super.key});
+  const PageExtras({
+    required this.item,
+    required this.page,
+    required this.on,
+    this.keepsRoom = false,
+    super.key,
+  });
 
   final FeedItem item;
 
@@ -174,31 +181,67 @@ class PageExtras extends ConsumerWidget {
   /// The screen it's played on.
   final PlaysMaking on;
 
+  /// Also when there turns out to be less to do, or nothing.
+  final bool keepsRoom;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final shown = (ref.watch(shownPagesProvider(item.id)).value ?? const []).elementAtOrNull(page);
-    if (shown == null) return const SizedBox.shrink();
-    if (on.playing) return MakingControls(on);
-    return Wrap(
-      alignment: WrapAlignment.center,
-      spacing: 10,
-      runSpacing: 4,
-      children: [
-        if (shown.recorded)
-          FilledButton.tonalIcon(
-            onPressed: on.play,
-            icon: const Icon(Icons.play_arrow_rounded),
-            label: Text(tr('See it being made')),
+    final asked = ref.watch(shownPagesProvider(item.id));
+    final shown = asked.value?.elementAtOrNull(page);
+    final now = switch (shown) {
+      null => const SizedBox.shrink(),
+      _ when on.playing => MakingControls(on),
+      final shown => _buttons(
+        watch: shown.recorded ? on.play : null,
+        copy: AppConfig.journalCanvas && shown.layout.isNotEmpty
+            ? () => unawaited(useLayout(context, ref, shown.layout))
+            : null,
+      ),
+    };
+    final room = keepsRoom || on.playing || (asked.isLoading && !asked.hasValue);
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 200),
+      alignment: Alignment.topCenter,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          // As large as it can get.
+          if (room)
+            Visibility(
+              visible: false,
+              maintainSize: true,
+              maintainAnimation: true,
+              maintainState: true,
+              child: _buttons(watch: () {}, copy: AppConfig.journalCanvas ? () {} : null),
+            ),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 200),
+            child: KeyedSubtree(key: ValueKey((shown == null, on.playing)), child: now),
           ),
-        if (AppConfig.journalCanvas && shown.layout.isNotEmpty)
-          OutlinedButton.icon(
-            onPressed: () => unawaited(useLayout(context, ref, shown.layout)),
-            icon: const Icon(Icons.dashboard_customize_outlined),
-            label: Text(tr('Use this layout')),
-          ),
-      ],
+        ],
+      ),
     );
   }
+
+  static Widget _buttons({VoidCallback? watch, VoidCallback? copy}) => Wrap(
+    alignment: WrapAlignment.center,
+    spacing: 10,
+    runSpacing: 4,
+    children: [
+      if (watch != null)
+        FilledButton.tonalIcon(
+          onPressed: watch,
+          icon: const Icon(Icons.play_arrow_rounded),
+          label: Text(tr('See it being made')),
+        ),
+      if (copy != null)
+        OutlinedButton.icon(
+          onPressed: copy,
+          icon: const Icon(Icons.dashboard_customize_outlined),
+          label: Text(tr('Use this layout')),
+        ),
+    ],
+  );
 }
 
 /// A page, or how it's made while that's [playing].

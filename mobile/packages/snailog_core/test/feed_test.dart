@@ -202,7 +202,7 @@ void main() {
     expect(find.byType(PageViewer), findsOneWidget);
     expect(find.text('1 / 3'), findsOneWidget);
     // Its recording can't be had here: it says so, and it's the page again.
-    await tester.tap(find.text('See it being made'));
+    await tester.tap(find.text('See it being made').hitTestable());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pumpAndSettle();
@@ -213,7 +213,7 @@ void main() {
     await tester.drag(book, const Offset(-250, 0));
     await tester.pumpAndSettle();
     expect(find.text('2 / 3'), findsOneWidget);
-    expect(find.text('See it being made'), findsNothing);
+    expect(find.text('See it being made').hitTestable(), findsNothing);
     await tester.drag(book, const Offset(250, 0));
     await tester.pumpAndSettle();
     expect(find.text('1 / 3'), findsOneWidget);
@@ -237,6 +237,49 @@ void main() {
     await tester.drag(book, const Offset(-250, 0));
     await tester.pumpAndSettle();
     expect(find.text('2 / 3'), findsOneWidget);
+  });
+
+  testWidgets('the page stays where it is when its buttons come', (tester) async {
+    final item = FeedItem.fromJson(
+      feedItemJson(
+        kind: 'page',
+        photos: [
+          {
+            'id': 'p',
+            'image': 'https://x.test/1.jpg',
+            'thumbnail': 'https://x.test/1s.jpg',
+            'aspect_ratio': 0.7,
+            'caption': '',
+          },
+        ],
+      ),
+    );
+    for (final about in [
+      const ShownPage(recorded: true, making: null, layout: {}),
+      const ShownPage(recorded: false, making: null, layout: {}),
+    ]) {
+      final answer = Completer<List<ShownPage>>();
+      await tester.pumpWidget(
+        ProviderScope(
+          key: UniqueKey(),
+          overrides: [shownPagesProvider.overrideWith((ref, id) => answer.future)],
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            home: PageViewer(item: item),
+          ),
+        ),
+      );
+      await tester.pump();
+      final before = tester.getRect(find.byType(PagePicture));
+      expect(find.text('See it being made').hitTestable(), findsNothing);
+      answer.complete([about]);
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(tester.getRect(find.byType(PagePicture)), before);
+      }
+      final button = find.text('See it being made').hitTestable();
+      expect(button, about.recorded ? findsOneWidget : findsNothing);
+    }
   });
 
   testWidgets('how a page was made: stopped, moved and at another speed', (tester) async {
