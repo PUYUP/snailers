@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'config/app_config.dart';
+import 'core/network/api_providers.dart';
 import 'features/auth/application/auth_controller.dart';
+import 'features/canvas/journal_sync.dart';
+import 'features/canvas/shelf.dart' show Shelf;
 import 'features/live/application/live_outbox.dart';
 import 'features/modules/hobbies.dart';
 import 'features/modules/presentation/module_scope.dart';
@@ -38,6 +41,7 @@ class _SnailogAppState extends ConsumerState<SnailogApp> with WidgetsBindingObse
     WidgetsBinding.instance.addObserver(this);
     final router = ref.read(routerProvider);
     ref.read(sharedLinksProvider).deliverTo(router);
+    Shelf.account = () => accountOf(ref.read(tokenStorageProvider));
     // Push notifications start once someone is signed in (also when the app opens
     // signed in); signing out stops them (AuthController.signOut).
     ref.listenManual(authControllerProvider, (_, next) {
@@ -46,6 +50,9 @@ class _SnailogAppState extends ConsumerState<SnailogApp> with WidgetsBindingObse
         ref.read(pushServiceProvider).start();
         ref.read(liveOutboxProvider.notifier).resume();
         ref.read(proProvider.notifier).refresh();
+        ref.read(journalSyncProvider.notifier).start();
+      } else if (next.hasValue) {
+        ref.read(journalSyncProvider.notifier).stop();
       }
     }, fireImmediately: true);
     ref.listenManual(languageProvider, (_, _) {
@@ -59,6 +66,7 @@ class _SnailogAppState extends ConsumerState<SnailogApp> with WidgetsBindingObse
       onResume: () {
         if (ref.read(authControllerProvider).value == AuthStatus.signedIn) {
           ref.read(proProvider.notifier).refresh();
+          ref.read(journalSyncProvider.notifier).start();
         }
       },
     );

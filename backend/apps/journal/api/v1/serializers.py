@@ -1,0 +1,130 @@
+from typing import Any
+
+from rest_framework import serializers
+
+from apps.journal.codec import KINDS, MAX_THINGS
+from apps.journal.models import KEY_LENGTH
+from apps.journal.pictures import AT_ONCE, ENDINGS, MAX_BYTES
+
+NAME = r"^[A-Za-z0-9_]+$"  # it's the name of a file on the phone
+
+
+class ChangeSerializer(serializers.Serializer[Any]):
+    # Not an enum: a newer server may tell of kinds this app doesn't know, which it skips.
+    kind = serializers.CharField(help_text=f"{', '.join(KINDS)}, picture or page.")
+    key = serializers.CharField(help_text="The id the app gave it.")
+    revision = serializers.IntegerField(help_text="When it last changed.")
+    removed = serializers.BooleanField()
+    data = serializers.DictField(  # type: ignore[assignment]
+        help_text="As the app keeps it. Empty for a page: get that by itself."
+    )
+
+
+class ChangesSerializer(serializers.Serializer[Any]):
+    changes = ChangeSerializer(many=True)
+    revision = serializers.IntegerField(help_text="Ask for what's after this the next time.")
+    more = serializers.BooleanField(help_text="There's more after `revision` already.")
+
+
+class KeepSerializer(serializers.Serializer[Any]):
+    kind = serializers.CharField(help_text=f"{', '.join(KINDS)}; or page, to tear it out.")
+    key = serializers.CharField(max_length=KEY_LENGTH)
+    base = serializers.IntegerField(
+        min_value=0, help_text="The revision this change was made on; 0 for something new."
+    )
+    removed = serializers.BooleanField(default=False)
+    data = serializers.DictField(required=False)  # type: ignore[assignment]
+
+    def validate_kind(self, kind: str) -> str:
+        if kind != "page" and kind not in KINDS:
+            raise serializers.ValidationError("Not known here.")
+        return kind
+
+
+class KeepAllSerializer(serializers.Serializer[Any]):
+    changes = KeepSerializer(many=True, max_length=200)  # type: ignore[call-arg]
+
+
+class KeptSerializer(ChangeSerializer):
+    saved = serializers.BooleanField(
+        help_text="False: it changed here since `base`, and this is how it is now."
+    )
+
+
+class KeptAllSerializer(serializers.Serializer[Any]):
+    changes = KeptSerializer(many=True)
+
+
+class PageSerializer(serializers.Serializer[Any]):
+    key = serializers.CharField()
+    revision = serializers.IntegerField()
+    paper = serializers.DictField()
+    things = serializers.ListField(
+        child=serializers.DictField(), help_text="From the lowest to the topmost."
+    )
+
+
+class PageWriteSerializer(serializers.Serializer[Any]):
+    base = serializers.IntegerField(
+        min_value=0, help_text="The revision this change was made on; 0 for a new page."
+    )
+    paper = serializers.DictField()
+    order = serializers.ListField(
+        child=serializers.CharField(max_length=KEY_LENGTH),
+        max_length=MAX_THINGS,
+        help_text="The ids of all things on it, from the lowest to the topmost.",
+    )
+    things = serializers.ListField(
+        child=serializers.DictField(),
+        max_length=MAX_THINGS,
+        help_text="Those that are new or changed.",
+    )
+
+
+class PageKeptSerializer(serializers.Serializer[Any]):
+    key = serializers.CharField()
+    revision = serializers.IntegerField()
+    removed = serializers.BooleanField(help_text="It was torn out in the meantime.")
+    saved = serializers.BooleanField()
+    missing = serializers.ListField(
+        child=serializers.CharField(),
+        help_text="Things in `order` that aren't here: send the page again with them.",
+    )
+
+
+class PictureSerializer(serializers.Serializer[Any]):
+    name = serializers.RegexField(NAME, max_length=KEY_LENGTH)
+    size = serializers.IntegerField(min_value=1, max_value=MAX_BYTES, help_text="In bytes.")
+    content_type = serializers.RegexField(
+        rf"^({'|'.join(ENDINGS)})$", help_text="image/png or image/jpeg, without any metadata."
+    )
+
+
+class PicturesSerializer(serializers.Serializer[Any]):
+    pictures = PictureSerializer(many=True, max_length=AT_ONCE)  # type: ignore[call-arg]
+
+
+class PictureAddressSerializer(serializers.Serializer[Any]):
+    name = serializers.CharField()
+    url = serializers.URLField(
+        allow_null=True, help_text="PUT it here within 15 minutes. Null: it's here already."
+    )
+    token = serializers.CharField(allow_null=True, help_text="Tell this once it's there.")
+
+
+class PictureAddressesSerializer(serializers.Serializer[Any]):
+    pictures = PictureAddressSerializer(many=True)
+
+
+class PictureTokensSerializer(serializers.Serializer[Any]):
+    tokens = serializers.ListField(child=serializers.CharField(), max_length=AT_ONCE)
+
+
+class PictureFileSerializer(serializers.Serializer[Any]):
+    name = serializers.CharField()
+    url = serializers.URLField()
+    size = serializers.IntegerField()
+
+
+class PictureFilesSerializer(serializers.Serializer[Any]):
+    pictures = PictureFileSerializer(many=True)

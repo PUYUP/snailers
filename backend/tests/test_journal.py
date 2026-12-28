@@ -1,0 +1,431 @@
+"""The digital journal: what the app sends comes back the same, wherever it's asked for."""
+
+import io
+from typing import Any
+
+import pytest
+from django.core.files.storage import default_storage
+from PIL import Image, PngImagePlugin
+from rest_framework.test import APIClient
+
+from apps.journal.models import Book, Lettering, Page, Picture, Shelf, Stroke, Thing
+from apps.journal.services import erase_owner_journal
+from tests.device import jpeg, put
+from tests.test_feed import call, client_for, creation
+
+pytestmark = pytest.mark.django_db
+
+JOURNAL = "/api/v1/journal"
+
+ENTITIES: dict[str, dict[str, Any]] = {
+    "sticker": {"ratio": 1.25},
+    "stamp": {},
+    "washi": {"color": 0xFFAA8855, "pictures": ["s1", "s2"], "size": 9.5, "gap": 2.0, "lay": "up"},
+    "paper": {"average": 0xFFEEEEEE, "strength": 0.6},
+    "layout": {"name": "Week", "width": 148.0, "height": 210.0, "things": [{"kind": "frame"}]},
+    "palette": {"colors": [0xFF112233, 0x80FFFFFF]},
+    "tags": {"words": ["musim hujan", "kopi"]},
+    "roll": {"used": 812.5},
+}
+BOX = {"pose": [10.0, 20.0, 0.5, 1.5], "size": [30.0, 40.0]}
+THINGS: list[dict[str, Any]] = [
+    {
+        "id": "tape",
+        "kind": "tape",
+        "roll": "gingham",
+        "width": 15.0,
+        "line": [1.0, 2.0, 3.0, 4.0],
+        "seed": 123456789012,
+        "lock": True,
+    },
+    {"id": "sticker", "kind": "sticker", "picture": "s1", "print": False, "group": "g", **BOX},
+    {
+        "id": "photo",
+        "kind": "photo",
+        "picture": "p1",
+        "look": "polaroid",
+        "part": [0.0, 0.1, 0.9, 1.0],
+        **BOX,
+    },
+    {
+        "id": "ink",
+        "kind": "ink",
+        **BOX,
+        "strokes": [
+            {"nib": "pen", "color": 0xFF000000, "size": 0.7, "seed": 5, "points": [0.0, 1.0]},
+            {
+                "nib": "stamp",
+                "color": 0xFF0000FF,
+                "print": "own_1",
+                "points": [0.0, 1.0, 2.0, 3.0],
+                "press": [0.5, 0.6],
+                "tilt": 3,
+            },
+        ],
+    },
+    {
+        "id": "frame",
+        "kind": "frame",
+        "form": "arch",
+        "line": 0xFF000000,
+        "fill": 0xFFFFFFFF,
+        "blend": 0xFFFF0000,
+        "lean": "down",
+        "corner": 3.0,
+        "drawn": [0.0, 0.0, 1.0, 1.0],
+        **BOX,
+    },
+    {
+        "id": "words",
+        "kind": "words",
+        "text": "Halo\n🐌",
+        "fitted": False,
+        "style": {
+            "font": "Caveat",
+            "letters": 6.0,
+            "color": 0xFF332211,
+            "bold": True,
+            "italic": False,
+            "align": "center",
+            "edge": 0.4,
+            "edgeColor": 0xFFFFFFFF,
+            "shadow": "soft",
+            "glow": 2,
+        },
+        **BOX,
+    },
+    {"id": "future", "kind": "hologram", "lock": True, "beams": [1, {"a": None}], "size": 3},
+]
+
+
+def keep(client: APIClient, *changes: dict[str, Any]) -> list[dict[str, Any]]:
+    changes = tuple({"base": 0, **change} for change in changes)
+    kept = call(client, "post", f"{JOURNAL}/changes/", {"changes": list(changes)})
+    return kept["changes"]
+
+
+def book(key: str = "b1", base: int = 0, pages: tuple[str, ...] = (), **data: Any) -> dict:
+    look = {"name": "Harian", "size": "a5", "color": 0xFF885533, "pages": list(pages)}
+    return {"kind": "book", "key": key, "base": base, "data": look | data}
+
+
+def write(client: APIClient, key: str, things: Any, base: int = 0, **extra: Any) -> dict:
+    body = {"base": base, "paper": {}, "order": [one["id"] for one in things], "things": things}
+    return call(client, "put", f"{JOURNAL}/pages/{key}/", body | extra)
+
+
+def changed(client: APIClient, after: int = 0) -> dict[str, Any]:
+    return call(client, "get", f"{JOURNAL}/changes/?after={after}")
+
+
+@pytest.fixture
+def me() -> APIClient:
+    return client_for("a@example.com", "a")
+
+
+def test_needs_an_account() -> None:
+    assert APIClient().get(f"{JOURNAL}/changes/").status_code == 401
+
+
+def test_everything_comes_back(me: APIClient) -> None:
+    kept = keep(
+        me,
+        book(
+            pages=("p2", "p1"),
+            pattern="dots",
+            sticker="s1",
+            scattered=True,
+            named=False,
+            photo="c1",
+            source="c1_from",
+            part=[0.0, 0.0, 1.0, 0.5],
+            ribbon="red",
+        ),
+        *({"kind": kind, "key": f"{kind}_1", "data": data} for kind, data in ENTITIES.items()),
+    )
+    assert all(one["saved"] for one in kept)
+    answer = changed(me)
+    assert answer["revision"] == len(kept)
+    assert not answer["more"]
+    assert answer["changes"] == [
+        {name: value for name, value in one.items() if name != "saved"} for one in kept
+    ]
+    told = {one["kind"]: one["data"] for one in answer["changes"]}
+    assert {kind: told[kind] for kind in ENTITIES} == ENTITIES
+    assert told["book"]["pages"] == ["p2", "p1"]
+    assert told["book"]["ribbon"] == "red"
+    assert told["book"]["named"] is False
+    assert changed(me, answer["revision"])["changes"] == []
+
+
+def test_a_page_in_its_parts(me: APIClient) -> None:
+    keep(me, book(pages=("p1",)))
+    paper = {"color": 0xFFFFF8E7, "ruling": "dots", "photo": "paper_1", "grain": 2}
+    kept = write(me, "p1", THINGS, paper=paper)
+    assert (kept["saved"], kept["missing"]) == (True, [])
+    page = call(me, "get", f"{JOURNAL}/pages/p1/")
+    assert page["things"] == THINGS
+    assert page["paper"] == paper
+    assert page["revision"] == kept["revision"]
+    assert Thing.objects.get(key="tape").roll == "gingham"
+    assert Lettering.objects.get().font == "Caveat"
+    assert Stroke.objects.count() == 2
+    header = changed(me)["changes"][-1]
+    assert header["kind"] == "page"
+    assert header["data"] == {}
+
+
+def test_only_what_changed_is_sent(me: APIClient) -> None:
+    keep(me, book(pages=("p1",)))
+    first = write(me, "p1", THINGS)
+    untouched = Thing.objects.get(key="photo").pk
+    words = {**THINGS[5], "text": "Baru"}
+    order = ["words", "photo", "ink"]
+    kept = write(me, "p1", [words], base=first["revision"], order=order)
+    assert kept["saved"]
+    page = call(me, "get", f"{JOURNAL}/pages/p1/")
+    assert page["things"] == [words, THINGS[2], THINGS[3]]
+    assert Thing.objects.get(key="photo").pk == untouched
+    assert Lettering.objects.count() == 1
+
+
+def test_a_page_that_changed_meanwhile(me: APIClient) -> None:
+    keep(me, book(pages=("p1",)))
+    first = write(me, "p1", THINGS[:1])
+    second = write(me, "p1", THINGS[:2], base=first["revision"])
+    late = write(me, "p1", THINGS[2:3], base=first["revision"])
+    assert not late["saved"]
+    assert late["revision"] == second["revision"]
+    assert Thing.objects.count() == 2
+
+
+def test_things_that_never_came(me: APIClient) -> None:
+    kept = write(me, "p1", THINGS[:1], order=["tape", "lost"])
+    assert (kept["saved"], kept["missing"]) == (False, ["lost"])
+    assert not Page.objects.exists()
+
+
+def test_something_that_changed_meanwhile(me: APIClient) -> None:
+    (first,) = keep(me, book())
+    (second,) = keep(me, book(base=first["revision"], name="Dari tablet"))
+    (late,) = keep(me, book(base=first["revision"], name="Dari HP"))
+    assert not late["saved"]
+    assert late["data"]["name"] == "Dari tablet"
+    assert late["revision"] == second["revision"]
+
+
+def test_what_is_left_out_is_gone(me: APIClient) -> None:
+    (first,) = keep(me, book(photo="c1", part=[0.0, 0.0, 1.0, 1.0], named=True))
+    (second,) = keep(me, book(base=first["revision"]))
+    assert second["data"].keys() == {"name", "size", "color", "pages"}
+
+
+def test_pages_in_their_order(me: APIClient) -> None:
+    (first,) = keep(me, book(pages=("p1", "p2", "p3")))
+    (second,) = keep(me, book(base=first["revision"], pages=("p3", "p1", "p2")))
+    assert second["data"]["pages"] == ["p3", "p1", "p2"]
+
+
+def test_tearing_out_a_page(me: APIClient) -> None:
+    keep(me, book(pages=("p1", "p2")))
+    kept = write(me, "p1", THINGS)
+    (torn,) = keep(me, {"kind": "page", "key": "p1", "base": kept["revision"], "removed": True})
+    assert (torn["saved"], torn["removed"]) == (True, True)
+    assert not Thing.objects.exists()
+    told = {(one["kind"], one["key"]): one for one in changed(me)["changes"]}
+    assert told["page", "p1"]["removed"]
+    assert told["book", "b1"]["data"]["pages"] == ["p2"]
+    assert me.get(f"{JOURNAL}/pages/p1/").status_code == 404
+    # Another device that hadn't heard yet: gone is gone.
+    late = write(me, "p1", THINGS, base=kept["revision"])
+    assert (late["saved"], late["removed"]) == (False, True)
+
+
+def test_a_page_changed_before_it_was_torn_out_elsewhere(me: APIClient) -> None:
+    first = write(me, "p1", THINGS[:1])
+    write(me, "p1", THINGS[:2], base=first["revision"])
+    (torn,) = keep(me, {"kind": "page", "key": "p1", "base": first["revision"], "removed": True})
+    assert (torn["saved"], torn["removed"]) == (False, False)
+    assert Thing.objects.count() == 2
+
+
+def test_throwing_away_a_book(me: APIClient) -> None:
+    (kept,) = keep(me, book(pages=("p1",)))
+    write(me, "p1", THINGS)
+    write(me, "front_b1", THINGS)
+    assert Page.objects.get(key="front_b1").kind == Page.Kind.FRONT
+    (gone,) = keep(me, {"kind": "book", "key": "b1", "base": kept["revision"], "removed": True})
+    assert (gone["saved"], gone["removed"]) == (True, True)
+    assert not Thing.objects.exists()
+    assert {one["key"] for one in changed(me)["changes"] if one["removed"]} == {
+        "b1",
+        "p1",
+        "front_b1",
+    }
+    (again,) = keep(me, {"kind": "book", "key": "b1", "base": 0, "removed": True})
+    assert again["saved"]
+
+
+def test_the_front_is_no_page_of_the_book(me: APIClient) -> None:
+    write(me, "front_b1", THINGS[:1])  # may come before its book
+    (kept,) = keep(me, book(pages=("p1",)))
+    assert kept["data"]["pages"] == ["p1"]
+    assert Page.objects.get(key="front_b1").book == Book.objects.get()
+
+
+def test_in_parts(me: APIClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("apps.journal.api.v1.views.MOST", 2)
+    keep(me, *({"kind": "stamp", "key": f"s{at}", "data": {}} for at in range(5)))
+    seen, after, more = [], 0, True
+    while more:
+        answer = changed(me, after)
+        seen += [one["key"] for one in answer["changes"]]
+        after, more = answer["revision"], answer["more"]
+    assert seen == ["s0", "s1", "s2", "s3", "s4"]
+    assert after == 5
+
+
+@pytest.mark.parametrize(
+    "thing",
+    [
+        {"id": "", "kind": "ink"},
+        {"id": "a", "kind": "tape", "roll": "x", "width": "wide", "line": [1, 2]},
+        {"id": "a", "kind": "tape", "roll": "x", "width": 3, "line": [1, 2, 3]},
+        {"id": "a", "kind": "sticker", "picture": "x"},
+        {"id": "a", "kind": "words", "text": "a\x00b", **BOX},
+        {"id": "a", "kind": "ink", "strokes": [3], **BOX},
+        {"id": "a", "kind": "hologram", "much": "x" * 30_000},
+    ],
+)
+def test_nonsense_on_a_page(me: APIClient, thing: dict[str, Any]) -> None:
+    body = {"base": 0, "paper": {}, "order": [thing["id"]], "things": [thing]}
+    call(me, "put", f"{JOURNAL}/pages/p1/", body, 400)
+    assert not Page.objects.exists()
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"kind": "spaceship", "key": "a", "data": {}},
+        {"kind": "page", "key": "a", "data": {}},
+        {"kind": "sticker", "key": "a", "data": {}},
+        {"kind": "sticker", "key": "a", "data": {"ratio": None}},
+        {"kind": "book", "key": "a", "data": {"name": "a", "size": "a5", "color": 1}},
+        {"kind": "palette", "key": "own", "data": {"colors": [-1]}},
+    ],
+)
+def test_nonsense_otherwise(me: APIClient, change: dict[str, Any]) -> None:
+    call(me, "post", f"{JOURNAL}/changes/", {"changes": [{"base": 0, **change}]}, 400)
+    assert changed(me)["changes"] == []
+
+
+def test_too_large(me: APIClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("apps.journal.api.v1.views.MAX_BODY", 10)
+    call(me, "post", f"{JOURNAL}/changes/", {"changes": []}, 413)
+
+
+def test_nobody_elses(me: APIClient) -> None:
+    keep(me, book(pages=("p1",)))
+    write(me, "p1", THINGS)
+    other = client_for("b@example.com", "b")
+    assert changed(other) == {"changes": [], "revision": 0, "more": False}
+    assert other.get(f"{JOURNAL}/pages/p1/").status_code == 404
+    keep(other, book(pages=("p1",), name="Punyaku"))  # the same names, but another journal
+    write(other, "p1", THINGS[:1])
+    assert call(me, "get", f"{JOURNAL}/pages/p1/")["things"] == THINGS
+
+
+def test_a_page_that_was_shown(me: APIClient) -> None:
+    item = creation(me, "Halaman 1", visibility="private")
+    post = {"kind": "post", "key": "p1", "data": {"creation": item["id"], "photo": "x"}}
+    (kept,) = keep(me, post)
+    assert kept["saved"]
+    assert kept["data"] == post["data"]
+    assert changed(me)["changes"][0]["data"] == post["data"]
+    for wrong in (item["id"][:-3], "00000000-0000-7000-8000-000000000000"):
+        post["data"] = {"creation": wrong}
+        again = {"base": kept["revision"], **post}
+        call(me, "post", f"{JOURNAL}/changes/", {"changes": [again]}, 400)
+    other = client_for("b@example.com", "b")
+    post["data"] = {"creation": item["id"]}
+    call(other, "post", f"{JOURNAL}/changes/", {"changes": [{"base": 0, **post}]}, 400)
+
+
+# ------------------------------------------------------------------------- pictures ----
+
+
+def png(**extra: Any) -> bytes:
+    buffer = io.BytesIO()
+    Image.new("RGBA", (30, 20), (255, 0, 0, 90)).save(buffer, "PNG", **extra)
+    return buffer.getvalue()
+
+
+def ask(client: APIClient, name: str, content: bytes, kind: str = "image/png") -> dict[str, Any]:
+    wanted = [{"name": name, "size": len(content), "content_type": kind}]
+    return call(client, "post", f"{JOURNAL}/pictures/", {"pictures": wanted}, 201)["pictures"][0]
+
+
+def bring(client: APIClient, name: str, content: bytes, kind: str = "image/png") -> int:
+    to = ask(client, name, content, kind)
+    assert put(to["url"], content, kind) == 200
+    kept = client.post(f"{JOURNAL}/pictures/kept/", {"tokens": [to["token"]]}, format="json")
+    return kept.status_code
+
+
+def test_pictures(me: APIClient) -> None:
+    cut = png()
+    assert bring(me, "sticker_1", cut) == 204
+    photo = jpeg(Image.new("RGB", (60, 40)), 60)
+    assert bring(me, "photo_1", photo, "image/jpeg") == 204
+    told = {one["key"]: one["data"] for one in changed(me)["changes"]}
+    assert told["sticker_1"] == {
+        "content_type": "image/png",
+        "size": len(cut),
+        "width": 30,
+        "height": 20,
+    }
+    assert ask(me, "sticker_1", cut) == {"name": "sticker_1", "url": None, "token": None}
+    found = call(me, "get", f"{JOURNAL}/pictures/?names=sticker_1,photo_1,nothing")["pictures"]
+    assert {one["name"] for one in found} == {"sticker_1", "photo_1"}
+    with default_storage.open(str(Picture.objects.get(key="sticker_1").file)) as file:
+        assert file.read() == cut
+    other = client_for("b@example.com", "b")
+    assert call(other, "get", f"{JOURNAL}/pictures/?names=sticker_1") == {"pictures": []}
+
+
+def test_a_token_told_twice_and_by_another(me: APIClient) -> None:
+    to = ask(me, "s", png())
+    put(to["url"], png(), "image/png")
+    tokens = {"tokens": [to["token"]]}
+    other = client_for("b@example.com", "b")
+    call(other, "post", f"{JOURNAL}/pictures/kept/", tokens, 400)
+    call(me, "post", f"{JOURNAL}/pictures/kept/", tokens, 204)
+    call(me, "post", f"{JOURNAL}/pictures/kept/", tokens, 204)
+    call(me, "post", f"{JOURNAL}/pictures/kept/", {"tokens": ["made up"]}, 400)
+    assert Picture.objects.count() == 1
+
+
+def test_no_picture_at_all(me: APIClient) -> None:
+    assert bring(me, "s", b"hello, I'm no picture") == 400
+    said = PngImagePlugin.PngInfo()
+    said.add_text("Comment", "at home")
+    assert bring(me, "s", png(pnginfo=said)) == 400
+    exif = Image.Exif()
+    exif[0x010E] = "at home"
+    assert bring(me, "s", png(exif=exif)) == 400
+    name = {"name": "../s", "size": 3, "content_type": "image/png"}
+    call(me, "post", f"{JOURNAL}/pictures/", {"pictures": [name]}, 400)
+    assert not Picture.objects.exists()
+
+
+def test_leaving(me: APIClient, django_capture_on_commit_callbacks: Any) -> None:
+    keep(me, book(pages=("p1",)))
+    write(me, "p1", THINGS)
+    bring(me, "s", png())
+    file = str(Picture.objects.get().file)
+    with django_capture_on_commit_callbacks(execute=True):
+        erase_owner_journal(me.user)  # type: ignore[attr-defined]
+        me.user.delete()  # type: ignore[attr-defined]
+    assert not default_storage.exists(file)
+    for model in (Shelf, Book, Page, Thing, Stroke, Picture):
+        assert not model.objects.exists()

@@ -13,6 +13,10 @@ import 'shelf.dart';
 /// The last pages of the journal that's in use, the newest first, in small.
 final journalPeekProvider = FutureProvider.autoDispose<List<File>>((ref) async {
   final shelf = await Shelf.open();
+  if (!ref.mounted) return const [];
+  void again() => ref.invalidateSelf();
+  shelf.arrived.addListener(again);
+  ref.onDispose(() => shelf.arrived.removeListener(again));
   final book = shelf.current;
   final thumbs = <File>[];
   for (final page in book.pages.reversed.take(6)) {

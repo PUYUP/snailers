@@ -15,6 +15,7 @@ dan client Dart **di-generate** dari file itu, bukan ditulis tangan.
 │   │                            api/v1/: /api/v1/collection/... + /api/v1/public/...
 │   ├── apps/feed/               feed karya publik, like/collect, hide/report, block (docs/feed-and-live.md)
 │   ├── apps/live/               sesi live: draft creation, status, timeline, finish (docs/feed-and-live.md)
+│   ├── apps/journal/            jurnal digital: buku, halaman, tiap benda di halaman (docs/journal-canvas.md)
 │   │   (setiap app: REST API di api/<versi>/, didaftarkan di api/urls.py; lihat api-contract.md)
 │   ├── deploy/                  ← SATU-SATUNYA yang dikirim ke server (compose, Caddy, deploy.sh)
 │   └── tests/

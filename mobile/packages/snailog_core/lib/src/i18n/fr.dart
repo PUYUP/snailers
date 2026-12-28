@@ -72,6 +72,7 @@ const french = <String, String>{
       'Ajoute une chose que tu aimes utiliser. Le compte baisse à mesure que tu t’en sers.',
   'Add photo': 'Ajouter une photo',
   'Add purchase': 'Ajouter un achat',
+  'Add to my creations': 'Ajouter à mes créations',
   'Add to wishlist': 'Ajouter à la liste d’envies',
   'Add to {toLowerCase}': 'Ajouter à {toLowerCase}',
   'Add your materials and tools first.': 'Ajoute d’abord tes matériaux et tes outils.',
@@ -375,6 +376,7 @@ const french = <String, String>{
   'Everyday': 'Quotidien',
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.': 'Tout le monde voit les photos, le nom, tes mots et le nombre d’utilisations. Jamais le prix, la boutique ou ce qu’il te reste. Jusqu’à quatre favoris.',
   'Everything in this session': 'Tout dans cette session',
+  'Everything is saved to your account.': 'Tout est enregistré sur ton compte.',
   'Faint': 'Léger',
   'Favorite': 'Favori',
   'Favorites': 'Favoris',
@@ -491,6 +493,7 @@ const french = <String, String>{
   'in the last 30 days': 'ces 30 derniers jours',
   'in the last year': 'cette dernière année',
   'In use': 'Utilisé',
+  'In your creations': 'Dans tes créations',
   'Incorrect email or password.': 'E-mail ou mot de passe incorrect.',
   'India': 'Inde',
   'indigo': 'indigo',
@@ -510,6 +513,7 @@ const french = <String, String>{
   'It’s in your collection.': 'C’est dans ta collection.',
   'It’s on your wishlist.': 'C’est sur ta liste d’envies.',
   'It’s ready!': 'C’est prêt !',
+  'It’s shown as it is now.': 'Elle est montrée telle qu\'elle est maintenant.',
   'It’s taken off Coming up, and the one person waiting is told.':
       'Il disparaît de « Bientôt », et la personne qui attend est prévenue.',
   'It’s taken off Coming up, and the {waiting} people waiting are told.':
@@ -643,6 +647,8 @@ const french = <String, String>{
   'Press, move it to its place, and let go.': 'Appuie, amène-le à sa place et relâche.',
   'Print': 'Tirage',
   'Printed': 'Imprimée',
+  'Private, or in the feed for everyone: you choose.':
+      'Privée, ou dans le fil pour tout le monde : à toi de choisir.',
   'Pull a longer strip on the page.': 'Tire une bande plus longue sur la page.',
   'Pull washi on the page.': 'Tire du washi sur la page.',
   'Pull washi on the page. {left} left.': 'Tire du washi sur la page. Reste {left}.',
@@ -654,17 +660,24 @@ const french = <String, String>{
   'Rounded': 'Arrondi',
   'Rub over the lines to erase.': 'Frotte les traits à effacer.',
   'Save this page': 'À toi',
+  'Saved on this phone. It goes to your account as soon as it can.':
+      'Enregistré sur ce téléphone. Ça ira sur ton compte dès que possible.',
+  'Saving to your account…': 'Enregistrement sur ton compte…',
   'Schedule': 'Emploi du temps',
+  'See it in my creations': 'Voir dans mes créations',
   'See more': 'Voir plus',
   'Select': 'Choisir',
   'Set out the boxes now, fill them any time. “Save this page” keeps the page that’s open.': 'Prépare les cadres maintenant, remplis-les quand tu veux. « À toi » enregistre la page ouverte.',
   'Settings': 'Réglages',
   'Shadow': 'Ombre',
   'Shapes': 'Formes',
+  'Show it as it is now': 'La montrer telle qu\'elle est maintenant',
   'Size': 'Taille',
   'Smaller': 'Plus petit',
   'Snip, snip…': 'Clic, clic…',
   'Solid': 'Opaque',
+  'Something on the page is still on its way. Try again in a moment.':
+      'Un élément de la page est encore en route. Réessaie dans un instant.',
   'Space': 'Espace',
   'Spacing': 'Espacement',
   'Sponge': 'Éponge',
@@ -685,6 +698,8 @@ const french = <String, String>{
   'Tap a sticker to stick it on.': 'Touche un sticker pour le coller.',
   'Tap a thing to move or change it, or pick a tool below.':
       'Touche un élément pour le déplacer ou le modifier, ou choisis un outil en bas.',
+  'Tap the dots to show a page to others, or to tear it out.':
+      'Touche les points pour montrer une page aux autres ou l\'arracher.',
   'Tap the page to write.': 'Touche la page pour écrire.',
   'Tap things, or drag a box around them.': 'Touche des éléments ou trace un cadre autour.',
   'Taped': 'Scotchée',
@@ -1344,10 +1359,15 @@ const french = <String, String>{
   'What is it, and how did it go?': 'Qu’est-ce que c’est, et comment ça s’est passé ?',
   'What people make and share, and when they go live, shows here.':
       'Ce que les gens créent et partagent, et leurs directs, s’affiche ici.',
+  'What to do with this page': 'Que faire de cette page',
   'What would you show off?': 'Que voudrais-tu montrer ?',
+  'What you changed on the page since is only seen after this.':
+      'Ce que tu as changé sur la page depuis ne se voit qu\'après ça.',
   'What you filled in will be lost.': 'Ce que tu as rempli sera perdu.',
   'What you report shows here, with what the moderators decided.':
       'Tes signalements s’affichent ici, avec la décision de la modération.',
+  'What you showed of it stays in your creations.':
+      'Ce que tu en as montré reste dans tes créations.',
   'What you spent per shop, what each creation cost, any days you like.':
       'Tes dépenses par boutique, le coût de chaque création, les jours de ton choix.',
   'What\'s on it is gone for good.': 'Ce qu’il y a dessus sera perdu pour de bon.',
@@ -1361,6 +1381,7 @@ const french = <String, String>{
   'Which days?': 'Quels jours ?',
   'Which design?': 'Quel motif ?',
   'Who can see it': 'Qui peut la voir',
+  'Who can see it is set there.': 'C\'est là que tu choisis qui peut la voir.',
   'Whole photo': 'Photo entière',
   'Why': 'Pourquoi',
   'Why (optional)': 'Pourquoi (facultatif)',

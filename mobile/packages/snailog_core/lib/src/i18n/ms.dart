@@ -73,6 +73,7 @@ const malay = <String, String>{
       'Tambah sesuatu yang anda suka guna. Baki berkurang apabila anda menggunakannya.',
   'Add photo': 'Tambah foto',
   'Add purchase': 'Tambah pembelian',
+  'Add to my creations': 'Tambah ke karya saya',
   'Add to wishlist': 'Tambah ke senarai hajat',
   'Add to {toLowerCase}': 'Tambah ke {toLowerCase}',
   'Add your materials and tools first.': 'Tambah bahan dan alat anda dahulu.',
@@ -371,6 +372,7 @@ const malay = <String, String>{
   'Everyday': 'Harian',
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.': 'Semua orang melihat gambar, nama, kata-kata anda dan berapa kali anda menggunakannya. Harga, kedai atau baki tidak pernah ditunjukkan. Tandakan sehingga empat kegemaran.',
   'Everything in this session': 'Semua dalam sesi ini',
+  'Everything is saved to your account.': 'Semuanya disimpan dalam akaun anda.',
   'Faint': 'Samar',
   'Favorite': 'Kegemaran',
   'Favorites': 'Kegemaran',
@@ -488,6 +490,7 @@ const malay = <String, String>{
   'in the last 30 days': 'dalam 30 hari lalu',
   'in the last year': 'dalam setahun lalu',
   'In use': 'Sedang digunakan',
+  'In your creations': 'Dalam karya anda',
   'Incorrect email or password.': 'E-mel atau kata laluan salah.',
   'India': 'India',
   'indigo': 'nila',
@@ -507,6 +510,7 @@ const malay = <String, String>{
   'It’s in your collection.': 'Sudah masuk koleksi anda.',
   'It’s on your wishlist.': 'Ada dalam senarai hajat anda.',
   'It’s ready!': 'Sudah siap!',
+  'It’s shown as it is now.': 'Versi terkini kini ditunjukkan.',
   'It’s taken off Coming up, and the one person waiting is told.':
       'Ia hilang daripada Akan datang, dan orang yang menunggu diberitahu.',
   'It’s taken off Coming up, and the {waiting} people waiting are told.':
@@ -643,6 +647,8 @@ const malay = <String, String>{
   'Press, move it to its place, and let go.': 'Tekan, alihkan ke tempatnya, kemudian lepaskan.',
   'Print': 'Cetakan',
   'Printed': 'Cetak',
+  'Private, or in the feed for everyone: you choose.':
+      'Peribadi, atau dalam feed untuk semua orang: anda yang pilih.',
   'Pull a longer strip on the page.': 'Tarik jalur yang lebih panjang di halaman.',
   'Pull washi on the page.': 'Tarik washi di halaman.',
   'Pull washi on the page. {left} left.': 'Tarik washi di halaman. Tinggal {left}.',
@@ -654,17 +660,24 @@ const malay = <String, String>{
   'Rounded': 'Bulat',
   'Rub over the lines to erase.': 'Gosok garisan yang mahu dipadam.',
   'Save this page': 'Buat sendiri',
+  'Saved on this phone. It goes to your account as soon as it can.':
+      'Disimpan pada telefon ini. Ia masuk ke akaun anda sebaik sahaja boleh.',
+  'Saving to your account…': 'Menyimpan ke akaun anda…',
   'Schedule': 'Jadual',
+  'See it in my creations': 'Lihat dalam karya saya',
   'See more': 'Lihat lagi',
   'Select': 'Pilih',
   'Set out the boxes now, fill them any time. “Save this page” keeps the page that’s open.': 'Sediakan kotaknya sekarang, isi bila-bila masa. “Buat sendiri” menyimpan halaman yang terbuka.',
   'Settings': 'Tetapan',
   'Shadow': 'Bayang',
   'Shapes': 'Bentuk',
+  'Show it as it is now': 'Tunjukkan versi terkini',
   'Size': 'Saiz',
   'Smaller': 'Lebih kecil',
   'Snip, snip…': 'Krip, krap…',
   'Solid': 'Pekat',
+  'Something on the page is still on its way. Try again in a moment.':
+      'Ada isi halaman yang masih dalam perjalanan. Cuba lagi sebentar nanti.',
   'Space': 'Jarak',
   'Spacing': 'Jarak',
   'Sponge': 'Span',
@@ -685,6 +698,8 @@ const malay = <String, String>{
   'Tap a sticker to stick it on.': 'Ketik pelekat untuk menampalnya.',
   'Tap a thing to move or change it, or pick a tool below.':
       'Ketik benda untuk mengalih atau mengubahnya, atau pilih alat di bawah.',
+  'Tap the dots to show a page to others, or to tear it out.':
+      'Ketik titik untuk menunjukkan halaman kepada orang lain, atau mengoyaknya.',
   'Tap the page to write.': 'Ketik halaman untuk menulis.',
   'Tap things, or drag a box around them.': 'Ketik benda, atau seret kotak mengelilinginya.',
   'Taped': 'Dilekat pita',
@@ -1342,10 +1357,15 @@ const malay = <String, String>{
   'What is it, and how did it go?': 'Apakah ini, dan bagaimana hasilnya?',
   'What people make and share, and when they go live, shows here.':
       'Apa yang orang buat dan kongsi, serta live mereka, muncul di sini.',
+  'What to do with this page': 'Pilihan untuk halaman ini',
   'What would you show off?': 'Apa yang anda mahu pamerkan?',
+  'What you changed on the page since is only seen after this.':
+      'Apa yang anda ubah pada halaman ini hanya kelihatan selepas ini.',
   'What you filled in will be lost.': 'Apa yang anda isi akan hilang.',
   'What you report shows here, with what the moderators decided.':
       'Apa yang anda laporkan muncul di sini, dengan keputusan moderator.',
+  'What you showed of it stays in your creations.':
+      'Apa yang telah anda tunjukkan kekal dalam karya anda.',
   'What you spent per shop, what each creation cost, any days you like.':
       'Perbelanjaan setiap kedai, kos setiap karya, hari pilihan anda.',
   'What\'s on it is gone for good.': 'Isinya akan hilang selama-lamanya.',
@@ -1359,6 +1379,7 @@ const malay = <String, String>{
   'Which days?': 'Hari yang mana?',
   'Which design?': 'Corak yang mana?',
   'Who can see it': 'Siapa boleh melihatnya',
+  'Who can see it is set there.': 'Siapa yang boleh melihatnya ditetapkan di sana.',
   'Whole photo': 'Foto penuh',
   'Why': 'Sebab',
   'Why (optional)': 'Sebab (pilihan)',

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show ValueNotifier, VoidCallback;
 import 'package:path_provider/path_provider.dart';
 
 import '../../i18n/tr.dart';
@@ -11,6 +12,8 @@ import 'colour_sheet.dart';
 import 'rolls.dart' show OwnWashi, endlessRolls, ownWashi;
 import 'things.dart';
 import 'thumbs.dart';
+
+part 'shelf_kept.dart';
 
 /// The books there are, by the size of their pages in millimetres.
 enum BookSize {
@@ -224,6 +227,7 @@ class Book {
     required this.cover,
     required this.pages,
     this.decorated = false,
+    this.fresh = false,
   });
 
   final String id;
@@ -234,6 +238,9 @@ class Book {
   /// Whether something is stuck on its cover.
   bool decorated;
   bool get showsName => cover.named ?? !decorated;
+
+  /// The one that's there to begin with, and nobody has touched yet.
+  bool fresh;
 
   /// The page with what was stuck on its cover: not one of its pages.
   String get front => '$frontMark$id';
@@ -303,8 +310,9 @@ abstract final class CanvasLimits {
 String freshId() =>
     '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}${math.Random().nextInt(1 << 20).toRadixString(36)}';
 
-/// The journals on this device: which books there are, and their pages, a file each. They
-/// stay here for now; nothing goes to the server.
+/// The journals on this device: which books there are, and their pages, a file each. All of
+/// it is in the database of the server as well (see `journal_keeper.dart`); this is what makes
+/// it work without internet.
 class Shelf {
   Shelf._(this._folder);
 
@@ -325,12 +333,18 @@ class Shelf {
   /// Words that stickers and washi were given, by their id, to find them again.
   final Map<String, Set<String>> tags = {};
 
+  /// Pages that were shown: the creation each became, and the photo of it there.
+  final Map<String, ({String creation, String? photo})> posts = {};
+
   /// The page last open.
-  late String book;
-  late String page;
+  String book = '';
+  String page = '';
 
   /// What went on pages that were torn out: used up all the same.
   final Map<String, double> _gone = {};
+
+  /// How often each page was written since the app started.
+  final Map<String, int> _times = {};
 
   /// What's on each page of every roll, so not every page has to be read to know.
   final Map<String, Map<String, double>> _onPages = {};
@@ -338,9 +352,28 @@ class Shelf {
   /// There's one of it in the app, whichever pages show what's on it.
   static final Map<String, Future<Shelf>> _shelves = {};
 
+  /// Whose journals are to be opened: each account on this phone has its own.
+  static Future<String?> Function()? account;
+
+  static Future<String> _place() async {
+    final root = (await getApplicationDocumentsDirectory()).path;
+    final before = Directory('$root/journal_canvas');
+    final owner = await account?.call();
+    if (owner == null) return before.path;
+    final own = Directory('$root/journals/$owner');
+    // From before there were accounts here: of whoever comes first.
+    if (!own.existsSync() && before.existsSync()) {
+      own.parent.createSync(recursive: true);
+      before.renameSync(own.path);
+    }
+    return own.path;
+  }
+
   static Future<Shelf> open([Directory? folder]) async {
     if (folder != null) return _openIn(folder);
-    final path = '${(await getApplicationDocumentsDirectory()).path}/journal_canvas';
+    final path = await _place();
+    // Its washi and colours are to be found from everywhere, so there's one open at a time.
+    _shelves.removeWhere((other, _) => other != path);
     try {
       return await (_shelves[path] ??= _openIn(Directory(path)));
     } on Object {
@@ -367,6 +400,30 @@ class Shelf {
     return shelf;
   }
 
+  /// Rings when something changed that didn't come from the pages that are open: it came
+  /// from another device, or a picture that was still on its way.
+  final ValueNotifier<int> arrived = ValueNotifier(0);
+
+  /// Told of everything that's written, and of a page that's put down.
+  VoidCallback? onWritten;
+
+  /// Gets the picture called this from the server, for a page that needs it now.
+  Future<bool> Function(String id)? onMissing;
+
+  /// The pages that someone has in hand right now.
+  final Map<String, int> _held = {};
+  bool get inHand => _held.isNotEmpty;
+
+  void hold(String page) => _held[page] = (_held[page] ?? 0) + 1;
+  void release(String page) {
+    final others = (_held.remove(page) ?? 1) - 1;
+    if (others > 0) _held[page] = others;
+    onWritten?.call();
+  }
+
+  /// Nothing was here yet, or nothing that could be read.
+  bool anew = false;
+
   /// Its pages in small.
   late final Thumbs thumbs = Thumbs(this, _folder);
 
@@ -389,6 +446,7 @@ class Shelf {
               Color(book['color']! as int),
             ),
             pages: [...(book['pages']! as List<Object?>).cast<String>()],
+            fresh: book['fresh'] == true,
           ),
         );
       }
@@ -406,6 +464,10 @@ class Shelf {
       for (final MapEntry(:key, :value)
           in (json['tags'] as Map<String, Object?>? ?? const {}).entries) {
         tags[key] = {...(value! as List<Object?>).cast<String>()};
+      }
+      for (final MapEntry(:key, :value)
+          in (json['posts'] as Map<String, Object?>? ?? const {}).entries) {
+        posts[key] = _postOf(value! as Map<String, Object?>);
       }
       for (final one in json['papers'] as List<Object?>? ?? const []) {
         papers.add(PhotoPaper.fromJson(one! as Map<String, Object?>));
@@ -443,19 +505,9 @@ class Shelf {
       if (await _index.exists()) {
         await _index.copy('${_index.path}.${DateTime.now().millisecondsSinceEpoch}');
       }
-      books
-        ..clear()
-        ..add(
-          Book(
-            id: freshId(),
-            name: tr('Daily journal'),
-            size: BookSize.a5,
-            cover: const Cover(color: Color(0xFFC9654F)),
-            pages: [freshId()],
-          ),
-        );
-      book = books.first.id;
-      page = books.first.pages.first;
+      anew = true;
+      books.clear();
+      _settle();
     }
   }
 
@@ -466,11 +518,16 @@ class Shelf {
   Future<void> _writing = Future.value();
   Future<void> _write(File file, Object? json) {
     final text = jsonEncode(json);
-    final written = _writing.then((_) async {
+    return _next(() async {
       final fresh = File('${file.path}.new');
       await fresh.writeAsString(text, flush: true);
       await fresh.rename(file.path);
     });
+  }
+
+  Future<void> _next(Future<void> Function() work) {
+    final written = _writing.then((_) => work());
+    onWritten?.call();
     // One that fails (a full phone) doesn't hold up the next.
     _writing = written.then((_) {}, onError: (Object _) {});
     return written;
@@ -486,6 +543,7 @@ class Shelf {
           'color': book.cover.color.toARGB32(),
           'cover': book.cover.toJson(),
           'pages': book.pages,
+          if (book.fresh) 'fresh': true,
         },
     ],
     'stickers': [
@@ -499,6 +557,8 @@ class Shelf {
       'tags': {
         for (final MapEntry(:key, :value) in tags.entries) key: [...value],
       },
+    if (posts.isNotEmpty)
+      'posts': {for (final MapEntry(:key, :value) in posts.entries) key: _postData(value)},
     'papers': [for (final one in papers) one.toJson()],
     'layouts': [
       for (final layout in layouts)
@@ -551,6 +611,7 @@ class Shelf {
 
   Future<void> write(String page, Leaf leaf) {
     _onPages[page] = leaf.tape;
+    _times[page] = (_times[page] ?? 0) + 1;
     for (final book in books) {
       if (book.front == page) book.decorated = !leaf.isEmpty;
     }
@@ -588,7 +649,8 @@ class Shelf {
     final before = book.cover;
     book
       ..name = name
-      ..cover = cover;
+      ..cover = cover
+      ..fresh = false;
     await save();
     await _dropCover(before, keep: cover);
   }
@@ -611,6 +673,7 @@ class Shelf {
     final from = books.firstWhere((book) => book.pages.contains(torn));
     final index = from.pages.indexOf(torn);
     from.pages.removeAt(index);
+    posts.remove(torn);
     if (from.pages.isEmpty) {
       books.length > 1 ? books.remove(from) : from.pages.add(freshId());
     }
@@ -663,6 +726,12 @@ class Shelf {
     photoPapers[one.id] = one;
     if (index >= 0) thumbs.forget();
     await save();
+  }
+
+  /// [page] is the creation called [creation] now, for others or only for oneself.
+  Future<void> show(String page, {required String creation, String? photo}) {
+    posts[page] = (creation: creation, photo: photo);
+    return save();
   }
 
   Future<void> keepLayout(Layout layout) {

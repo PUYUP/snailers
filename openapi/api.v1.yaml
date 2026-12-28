@@ -1507,6 +1507,157 @@ paths:
               schema:
                 $ref: '#/components/schemas/Home'
           description: ''
+  /api/v1/journal/changes/:
+    get:
+      operationId: journal_changes_retrieve
+      summary: What changed in my journals
+      parameters:
+      - in: query
+        name: after
+        schema:
+          type: integer
+        description: The `revision` of the last answer.
+      tags:
+      - journal
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Changes'
+          description: ''
+    post:
+      operationId: journal_changes_create
+      description: Books, stickers, washi and the rest; pages have their own address.
+        Those that changed here in the meantime aren't saved but told as they are
+        now.
+      summary: Keep what I changed
+      tags:
+      - journal
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KeepAllRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KeptAll'
+          description: ''
+  /api/v1/journal/pages/{key}/:
+    get:
+      operationId: journal_pages_retrieve
+      summary: A page with everything on it
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+        required: true
+      tags:
+      - journal
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page'
+          description: ''
+    put:
+      operationId: journal_pages_update
+      summary: Keep a page
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+        required: true
+      tags:
+      - journal
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PageWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageKept'
+          description: ''
+  /api/v1/journal/pictures/:
+    get:
+      operationId: journal_pictures_retrieve
+      summary: Where to get pictures
+      parameters:
+      - in: query
+        name: names
+        schema:
+          type: string
+        description: Up to 50, with commas between.
+      tags:
+      - journal
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PictureFiles'
+          description: ''
+    post:
+      operationId: journal_pictures_create
+      description: They go straight to the storage, and are kept once their tokens
+        are told.
+      summary: Where to put pictures
+      tags:
+      - journal
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PicturesRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PictureAddresses'
+          description: ''
+  /api/v1/journal/pictures/kept/:
+    post:
+      operationId: journal_pictures_kept_create
+      summary: These pictures are there
+      tags:
+      - journal
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PictureTokensRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/live/:
     get:
       operationId: live_list
@@ -2742,6 +2893,48 @@ components:
         * `week` - week
         * `month` - month
         * `year` - year
+    Change:
+      type: object
+      properties:
+        kind:
+          type: string
+          description: book, sticker, stamp, washi, paper, layout, palette, tags,
+            post, roll, picture or page.
+        key:
+          type: string
+          description: The id the app gave it.
+        revision:
+          type: integer
+          description: When it last changed.
+        removed:
+          type: boolean
+        data:
+          type: object
+          additionalProperties: {}
+          description: 'As the app keeps it. Empty for a page: get that by itself.'
+      required:
+      - data
+      - key
+      - kind
+      - removed
+      - revision
+    Changes:
+      type: object
+      properties:
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Change'
+        revision:
+          type: integer
+          description: Ask for what's after this the next time.
+        more:
+          type: boolean
+          description: There's more after `revision` already.
+      required:
+      - changes
+      - more
+      - revision
     CreationCost:
       type: object
       properties:
@@ -3590,6 +3783,80 @@ components:
       - name
       - thumbnail
       - unit
+    KeepAllRequest:
+      type: object
+      properties:
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/KeepRequest'
+      required:
+      - changes
+    KeepRequest:
+      type: object
+      properties:
+        kind:
+          type: string
+          minLength: 1
+          description: book, sticker, stamp, washi, paper, layout, palette, tags,
+            post, roll; or page, to tear it out.
+        key:
+          type: string
+          minLength: 1
+          maxLength: 80
+        base:
+          type: integer
+          minimum: 0
+          description: The revision this change was made on; 0 for something new.
+        removed:
+          type: boolean
+          default: false
+        data:
+          type: object
+          additionalProperties: {}
+      required:
+      - base
+      - key
+      - kind
+    Kept:
+      type: object
+      properties:
+        kind:
+          type: string
+          description: book, sticker, stamp, washi, paper, layout, palette, tags,
+            post, roll, picture or page.
+        key:
+          type: string
+          description: The id the app gave it.
+        revision:
+          type: integer
+          description: When it last changed.
+        removed:
+          type: boolean
+        data:
+          type: object
+          additionalProperties: {}
+          description: 'As the app keeps it. Empty for a page: get that by itself.'
+        saved:
+          type: boolean
+          description: 'False: it changed here since `base`, and this is how it is
+            now.'
+      required:
+      - data
+      - key
+      - kind
+      - removed
+      - revision
+      - saved
+    KeptAll:
+      type: object
+      properties:
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Kept'
+      required:
+      - changes
     KindEnum:
       enum:
       - consumable
@@ -4140,6 +4407,81 @@ components:
         * `planned_live_off` - Planned Live Off
         * `planned_live_soon` - Planned Live Soon
         * `discovered_live` - Discovered Live
+    Page:
+      type: object
+      properties:
+        key:
+          type: string
+        revision:
+          type: integer
+        paper:
+          type: object
+          additionalProperties: {}
+        things:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          description: From the lowest to the topmost.
+      required:
+      - key
+      - paper
+      - revision
+      - things
+    PageKept:
+      type: object
+      properties:
+        key:
+          type: string
+        revision:
+          type: integer
+        removed:
+          type: boolean
+          description: It was torn out in the meantime.
+        saved:
+          type: boolean
+        missing:
+          type: array
+          items:
+            type: string
+          description: 'Things in `order` that aren''t here: send the page again with
+            them.'
+      required:
+      - key
+      - missing
+      - removed
+      - revision
+      - saved
+    PageWriteRequest:
+      type: object
+      properties:
+        base:
+          type: integer
+          minimum: 0
+          description: The revision this change was made on; 0 for a new page.
+        paper:
+          type: object
+          additionalProperties: {}
+        order:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 80
+          description: The ids of all things on it, from the lowest to the topmost.
+          maxItems: 5000
+        things:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          description: Those that are new or changed.
+          maxItems: 5000
+      required:
+      - base
+      - order
+      - paper
+      - things
     PaginatedActivityList:
       type: object
       required:
@@ -4536,6 +4878,98 @@ components:
           maxLength: 300
       required:
       - photo
+    PictureAddress:
+      type: object
+      properties:
+        name:
+          type: string
+        url:
+          type: string
+          format: uri
+          nullable: true
+          description: 'PUT it here within 15 minutes. Null: it''s here already.'
+        token:
+          type: string
+          nullable: true
+          description: Tell this once it's there.
+      required:
+      - name
+      - token
+      - url
+    PictureAddresses:
+      type: object
+      properties:
+        pictures:
+          type: array
+          items:
+            $ref: '#/components/schemas/PictureAddress'
+      required:
+      - pictures
+    PictureFile:
+      type: object
+      properties:
+        name:
+          type: string
+        url:
+          type: string
+          format: uri
+        size:
+          type: integer
+      required:
+      - name
+      - size
+      - url
+    PictureFiles:
+      type: object
+      properties:
+        pictures:
+          type: array
+          items:
+            $ref: '#/components/schemas/PictureFile'
+      required:
+      - pictures
+    PictureRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: ^[A-Za-z0-9_]+$
+        size:
+          type: integer
+          maximum: 12582912
+          minimum: 1
+          description: In bytes.
+        content_type:
+          type: string
+          minLength: 1
+          description: image/png or image/jpeg, without any metadata.
+          pattern: ^(image/jpeg|image/png)$
+      required:
+      - content_type
+      - name
+      - size
+    PictureTokensRequest:
+      type: object
+      properties:
+        tokens:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          maxItems: 50
+      required:
+      - tokens
+    PicturesRequest:
+      type: object
+      properties:
+        pictures:
+          type: array
+          items:
+            $ref: '#/components/schemas/PictureRequest'
+      required:
+      - pictures
     PlannedLive:
       type: object
       description: A live session told of in advance.

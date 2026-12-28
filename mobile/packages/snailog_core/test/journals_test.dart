@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide Ink;
 import 'package:snailog_core/src/features/canvas/canvas_page.dart';
 import 'package:snailog_core/src/features/canvas/editor.dart';
@@ -13,6 +14,8 @@ import 'package:snailog_core/src/features/canvas/journal_paper.dart';
 import 'package:snailog_core/src/features/canvas/rolls.dart';
 import 'package:snailog_core/src/features/canvas/shelf.dart';
 import 'package:snailog_core/src/features/canvas/things.dart';
+import 'package:snailog_core/src/features/collection/application/collection_providers.dart';
+import 'package:snailog_core/src/features/collection/presentation/add_item_page.dart';
 import 'package:snailog_core/src/features/pro/pro_status.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
 import 'package:snailog_core/src/ui/washi.dart';
@@ -514,5 +517,88 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await settle();
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a page becomes a creation with the form of a journal on paper', (tester) async {
+    tester.view
+      ..physicalSize = const Size(720, 1560)
+      ..devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (_) async => folder.path,
+    );
+    late final Shelf shelf;
+    late final String page;
+    await tester.runAsync(() async {
+      shelf = await Shelf.open();
+      page = await shelf.append(shelf.current, leaf(2));
+    });
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => JournalPagesPage(shelf.book)),
+        GoRoute(
+          path: '/items/:id',
+          builder: (_, state) => Scaffold(body: Text('creation ${state.pathParameters['id']}')),
+        ),
+      ],
+    );
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          hasEverythingProvider.overrideWithValue(true),
+          itemProvider.overrideWith((ref, id) => throw StateError('offline')),
+        ],
+        child: RepaintBoundary(
+          key: key,
+          child: MaterialApp.router(theme: AppTheme.light(), routerConfig: router),
+        ),
+      ),
+    );
+    Future<void> settle() async {
+      for (var i = 0; i < 14; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    Future<void> shot(String name) async {
+      if (_shots.isEmpty) return;
+      await tester.runAsync(() async {
+        final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+        final image = await boundary.toImage(pixelRatio: 2);
+        final png = await image.toByteData(format: ui.ImageByteFormat.png);
+        File('$_shots/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
+      });
+    }
+
+    await settle();
+    await shot('post1');
+    await tester.tap(find.byTooltip('What to do with this page').last);
+    await settle();
+    await shot('post2');
+    await tester.tap(find.text('Add to my creations'));
+    await settle();
+    final form = tester.widget<AddItemPage>(find.byType(AddItemPage));
+    expect(form.name, contains('Daily journal'));
+    expect(form.photo!.bytes, isNotEmpty);
+    await shot('post3');
+    await tester.runAsync(() => form.onAdded!('c1'));
+    await settle();
+    expect(find.text('creation c1'), findsOneWidget);
+    expect(shelf.posts[page]!.creation, 'c1');
+    router.pop();
+    await settle();
+    await shot('post4');
+    await tester.tap(find.byTooltip('What to do with this page').last);
+    await settle();
+    await shot('post5');
+    expect(find.text('Show it as it is now'), findsOneWidget);
+    await tester.tap(find.text('See it in my creations'));
+    await settle();
+    expect(find.text('creation c1'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await settle();
   });
 }

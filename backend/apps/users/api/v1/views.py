@@ -12,6 +12,7 @@ from rest_framework.views import APIView
 
 from apps.collection.services import erase_owner_data
 from apps.core.uploads import claimed
+from apps.journal.services import erase_owner_journal
 from apps.live.services import erase_owner_live
 from apps.pro.models import Membership
 from apps.pro.tasks import forget
@@ -68,6 +69,7 @@ class DeleteAccountView(APIView):
         with transaction.atomic():
             erase_owner_live(user)
             erase_owner_data(user)
+            erase_owner_journal(user)
             user.delete()
             if subscribed:
                 transaction.on_commit(lambda: forget.delay(user_id))

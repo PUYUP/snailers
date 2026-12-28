@@ -73,6 +73,7 @@ const thai = <String, String>{
       'เพิ่มของที่ชอบใช้ จำนวนจะลดลงเมื่อคุณใช้',
   'Add photo': 'เพิ่มรูป',
   'Add purchase': 'เพิ่มการซื้อ',
+  'Add to my creations': 'เพิ่มในผลงานของฉัน',
   'Add to wishlist': 'เพิ่มในรายการอยากได้',
   'Add to {toLowerCase}': 'เพิ่มใน{toLowerCase}',
   'Add your materials and tools first.': 'เพิ่มวัสดุและเครื่องมือของคุณก่อน',
@@ -365,6 +366,7 @@ const thai = <String, String>{
   'Everyday': 'ประจำวัน',
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.': 'ทุกคนเห็นรูป ชื่อ ข้อความของคุณ และจำนวนครั้งที่ใช้ แต่ไม่เห็นราคา ร้าน หรือจำนวนที่เหลือ เลือกของโปรดได้สี่ชิ้น',
   'Everything in this session': 'ทุกอย่างในเซสชันนี้',
+  'Everything is saved to your account.': 'ทุกอย่างบันทึกอยู่ในบัญชีของคุณแล้ว',
   'Faint': 'จาง',
   'Favorite': 'ของโปรด',
   'Favorites': 'ของโปรด',
@@ -478,6 +480,7 @@ const thai = <String, String>{
   'in the last 30 days': 'ใน 30 วันที่ผ่านมา',
   'in the last year': 'ในปีที่ผ่านมา',
   'In use': 'กำลังใช้',
+  'In your creations': 'อยู่ในผลงานของคุณ',
   'Incorrect email or password.': 'อีเมลหรือรหัสผ่านไม่ถูกต้อง',
   'India': 'อินเดีย',
   'indigo': 'คราม',
@@ -495,6 +498,7 @@ const thai = <String, String>{
   'It’s in your collection.': 'อยู่ในคอลเลกชันของคุณแล้ว',
   'It’s on your wishlist.': 'อยู่ในรายการอยากได้ของคุณ',
   'It’s ready!': 'เสร็จแล้ว!',
+  'It’s shown as it is now.': 'ตอนนี้แสดงแบบล่าสุดแล้ว',
   'It’s taken off Coming up, and the one person waiting is told.':
       'จะหายไปจากเร็วๆ นี้ และคนที่รออยู่จะได้รับแจ้ง',
   'It’s taken off Coming up, and the {waiting} people waiting are told.':
@@ -628,6 +632,8 @@ const thai = <String, String>{
   'Press, move it to its place, and let go.': 'กดค้าง เลื่อนไปที่ที่ต้องการ แล้วปล่อย',
   'Print': 'รูปอัด',
   'Printed': 'ตัวพิมพ์',
+  'Private, or in the feed for everyone: you choose.':
+      'ส่วนตัว หรืออยู่ในฟีดให้ทุกคนเห็น คุณเลือกเอง',
   'Pull a longer strip on the page.': 'ดึงให้ยาวขึ้นบนหน้ากระดาษ',
   'Pull washi on the page.': 'ดึงวาชิบนหน้ากระดาษ',
   'Pull washi on the page. {left} left.': 'ดึงวาชิบนหน้ากระดาษ เหลือ {left}',
@@ -639,7 +645,11 @@ const thai = <String, String>{
   'Rounded': 'มุมมน',
   'Rub over the lines to erase.': 'ถูเส้นที่ต้องการลบ',
   'Save this page': 'ทำเอง',
+  'Saved on this phone. It goes to your account as soon as it can.':
+      'บันทึกไว้ในโทรศัพท์เครื่องนี้แล้ว และจะเข้าบัญชีของคุณทันทีที่ทำได้',
+  'Saving to your account…': 'กำลังบันทึกลงบัญชีของคุณ…',
   'Schedule': 'ตารางเวลา',
+  'See it in my creations': 'ดูในผลงานของฉัน',
   'See more': 'ดูเพิ่มเติม',
   'Select': 'เลือก',
   'Set out the boxes now, fill them any time. “Save this page” keeps the page that’s open.':
@@ -647,10 +657,13 @@ const thai = <String, String>{
   'Settings': 'การตั้งค่า',
   'Shadow': 'เงา',
   'Shapes': 'รูปทรง',
+  'Show it as it is now': 'แสดงแบบที่เป็นตอนนี้',
   'Size': 'ขนาด',
   'Smaller': 'เล็กลง',
   'Snip, snip…': 'ฉับ ฉับ…',
   'Solid': 'ทึบ',
+  'Something on the page is still on its way. Try again in a moment.':
+      'บางอย่างในหน้านี้ยังมาไม่ถึง ลองอีกครั้งในอีกสักครู่',
   'Space': 'ช่องว่าง',
   'Spacing': 'ระยะห่าง',
   'Sponge': 'ฟองน้ำ',
@@ -670,6 +683,8 @@ const thai = <String, String>{
   'Tap a sticker to stick it on.': 'แตะสติกเกอร์เพื่อติด',
   'Tap a thing to move or change it, or pick a tool below.':
       'แตะสิ่งของเพื่อย้ายหรือแก้ไข หรือเลือกเครื่องมือด้านล่าง',
+  'Tap the dots to show a page to others, or to tear it out.':
+      'แตะจุดเพื่อแสดงหน้านี้ให้คนอื่นเห็น หรือฉีกออก',
   'Tap the page to write.': 'แตะหน้ากระดาษเพื่อเขียน',
   'Tap things, or drag a box around them.': 'แตะสิ่งต่าง ๆ หรือลากกรอบล้อมไว้',
   'Taped': 'ติดเทป',
@@ -1319,10 +1334,14 @@ const thai = <String, String>{
   'What is it, and how did it go?': 'นี่คืออะไร และเป็นอย่างไรบ้าง?',
   'What people make and share, and when they go live, shows here.':
       'สิ่งที่คนอื่นทำและแชร์ รวมถึงไลฟ์ จะแสดงที่นี่',
+  'What to do with this page': 'ทำอะไรกับหน้านี้',
   'What would you show off?': 'อยากอวดอะไร?',
+  'What you changed on the page since is only seen after this.':
+      'สิ่งที่คุณแก้ในหน้านี้หลังจากนั้นจะเห็นได้เมื่อทำขั้นตอนนี้',
   'What you filled in will be lost.': 'สิ่งที่คุณกรอกไว้จะหายไป',
   'What you report shows here, with what the moderators decided.':
       'สิ่งที่คุณรายงานจะแสดงที่นี่ พร้อมผลการตัดสินของผู้ดูแล',
+  'What you showed of it stays in your creations.': 'สิ่งที่คุณแสดงไปแล้วจะยังอยู่ในผลงานของคุณ',
   'What you spent per shop, what each creation cost, any days you like.':
       'ยอดใช้จ่ายแต่ละร้าน ต้นทุนแต่ละผลงาน วันไหนก็ได้',
   'What\'s on it is gone for good.': 'สิ่งที่อยู่บนหน้านี้จะหายไปถาวร',
@@ -1336,6 +1355,7 @@ const thai = <String, String>{
   'Which days?': 'วันไหน?',
   'Which design?': 'ลายไหน?',
   'Who can see it': 'ใครดูได้',
+  'Who can see it is set there.': 'ตั้งค่าว่าใครเห็นได้ที่นั่น',
   'Whole photo': 'ทั้งรูป',
   'Why': 'เหตุผล',
   'Why (optional)': 'เหตุผล (ไม่บังคับ)',

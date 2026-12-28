@@ -72,6 +72,7 @@ const german = <String, String>{
       'Füge etwas hinzu, das du gern benutzt. Es zählt herunter, während du es verbrauchst.',
   'Add photo': 'Foto hinzufügen',
   'Add purchase': 'Kauf hinzufügen',
+  'Add to my creations': 'Zu meinen Werken hinzufügen',
   'Add to wishlist': 'Auf die Wunschliste',
   'Add to {toLowerCase}': 'Zu {toLowerCase} hinzufügen',
   'Add your materials and tools first.': 'Füge zuerst deine Materialien und Werkzeuge hinzu.',
@@ -377,6 +378,7 @@ const german = <String, String>{
   'Everyday': 'Alltag',
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.': 'Alle sehen Fotos, Namen, deine Worte und wie oft du es benutzt hast. Nie den Preis, den Laden oder wie viele übrig sind. Markiere bis zu vier Favoriten.',
   'Everything in this session': 'Alles aus dieser Session',
+  'Everything is saved to your account.': 'Alles ist in deinem Konto gespeichert.',
   'Faint': 'Zart',
   'Favorite': 'Favorit',
   'Favorites': 'Favoriten',
@@ -492,6 +494,7 @@ const german = <String, String>{
   'in the last 30 days': 'in den letzten 30 Tagen',
   'in the last year': 'im letzten Jahr',
   'In use': 'In Gebrauch',
+  'In your creations': 'In deinen Werken',
   'Incorrect email or password.': 'E-Mail oder Passwort falsch.',
   'India': 'Indien',
   'indigo': 'Indigo',
@@ -511,6 +514,7 @@ const german = <String, String>{
   'It’s in your collection.': 'Ist in deiner Sammlung.',
   'It’s on your wishlist.': 'Es steht auf deiner Wunschliste.',
   'It’s ready!': 'Es ist fertig!',
+  'It’s shown as it is now.': 'Jetzt wird der aktuelle Stand gezeigt.',
   'It’s taken off Coming up, and the one person waiting is told.':
       'Es verschwindet aus „Demnächst“, und die wartende Person erfährt es.',
   'It’s taken off Coming up, and the {waiting} people waiting are told.':
@@ -646,6 +650,8 @@ const german = <String, String>{
   'Press, move it to its place, and let go.': 'Drücken, an die Stelle schieben und loslassen.',
   'Print': 'Abzug',
   'Printed': 'Druckschrift',
+  'Private, or in the feed for everyone: you choose.':
+      'Privat oder für alle im Feed: Du entscheidest.',
   'Pull a longer strip on the page.': 'Ziehe einen längeren Streifen auf der Seite.',
   'Pull washi on the page.': 'Ziehe Washi auf die Seite.',
   'Pull washi on the page. {left} left.': 'Ziehe Washi auf die Seite. Noch {left}.',
@@ -657,7 +663,11 @@ const german = <String, String>{
   'Rounded': 'Abgerundet',
   'Rub over the lines to erase.': 'Reibe über die Striche, die weg sollen.',
   'Save this page': 'Eigene',
+  'Saved on this phone. It goes to your account as soon as it can.':
+      'Auf diesem Handy gespeichert. Es kommt in dein Konto, sobald es geht.',
+  'Saving to your account…': 'Wird in deinem Konto gespeichert…',
   'Schedule': 'Zeitplan',
+  'See it in my creations': 'In meinen Werken ansehen',
   'See more': 'Mehr zeigen',
   'Select': 'Auswahl',
   'Set out the boxes now, fill them any time. “Save this page” keeps the page that’s open.':
@@ -665,10 +675,13 @@ const german = <String, String>{
   'Settings': 'Einstellungen',
   'Shadow': 'Schatten',
   'Shapes': 'Formen',
+  'Show it as it is now': 'Den aktuellen Stand zeigen',
   'Size': 'Größe',
   'Smaller': 'Kleiner',
   'Snip, snip…': 'Schnipp, schnapp…',
   'Solid': 'Deckend',
+  'Something on the page is still on its way. Try again in a moment.':
+      'Etwas auf der Seite ist noch unterwegs. Versuch es gleich noch einmal.',
   'Space': 'Abstand',
   'Spacing': 'Abstände',
   'Sponge': 'Schwamm',
@@ -689,6 +702,8 @@ const german = <String, String>{
   'Tap a sticker to stick it on.': 'Tippe auf einen Sticker, um ihn aufzukleben.',
   'Tap a thing to move or change it, or pick a tool below.':
       'Tippe etwas an, um es zu bewegen oder zu ändern, oder wähle unten ein Werkzeug.',
+  'Tap the dots to show a page to others, or to tear it out.':
+      'Tippe auf die Punkte, um eine Seite anderen zu zeigen oder sie herauszureißen.',
   'Tap the page to write.': 'Tippe auf die Seite, um zu schreiben.',
   'Tap things, or drag a box around them.': 'Tippe Dinge an oder ziehe einen Rahmen darum.',
   'Taped': 'Geklebt',
@@ -1346,10 +1361,15 @@ const german = <String, String>{
   'What is it, and how did it go?': 'Was ist es, und wie lief es?',
   'What people make and share, and when they go live, shows here.':
       'Was andere machen und teilen und wann sie live gehen, siehst du hier.',
+  'What to do with this page': 'Was mit dieser Seite geschehen soll',
   'What would you show off?': 'Was würdest du gern zeigen?',
+  'What you changed on the page since is only seen after this.':
+      'Was du seitdem auf der Seite geändert hast, sieht man erst danach.',
   'What you filled in will be lost.': 'Was du ausgefüllt hast, geht verloren.',
   'What you report shows here, with what the moderators decided.':
       'Was du meldest, siehst du hier, samt Entscheidung der Moderation.',
+  'What you showed of it stays in your creations.':
+      'Was du davon gezeigt hast, bleibt in deinen Werken.',
   'What you spent per shop, what each creation cost, any days you like.':
       'Ausgaben pro Laden, Kosten pro Werk, beliebige Tage.',
   'What\'s on it is gone for good.': 'Was darauf ist, ist endgültig weg.',
@@ -1363,6 +1383,7 @@ const german = <String, String>{
   'Which days?': 'Welche Tage?',
   'Which design?': 'Welches Design?',
   'Who can see it': 'Wer es sehen kann',
+  'Who can see it is set there.': 'Wer es sehen kann, stellst du dort ein.',
   'Whole photo': 'Ganzes Foto',
   'Why': 'Warum',
   'Why (optional)': 'Warum (optional)',

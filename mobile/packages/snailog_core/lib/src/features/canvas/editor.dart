@@ -125,8 +125,11 @@ class CanvasEditor extends ChangeNotifier {
   Future<void> load() async {
     ready = false;
     final page = _open;
-    final leaf = await shelf.read(page);
+    // Held from before it's read, so nothing else is written on it from then on.
+    shelf.hold(page);
+    if (_page.isNotEmpty) shelf.release(_page);
     _page = page;
+    final leaf = await shelf.read(page);
     things = leaf.things;
     paper = leaf.paper;
     _kept = (things: things, paper: paper);
@@ -335,6 +338,7 @@ class CanvasEditor extends ChangeNotifier {
   Future<void> _readPicture(String id) async {
     try {
       final File file = shelf.stickerFile(id);
+      if (!file.existsSync()) await shelf.onMissing?.call(id);
       final codec = await ui.instantiateImageCodecWithSize(
         await ui.ImmutableBuffer.fromUint8List(await file.readAsBytes()),
         // As sharp as a page can show, and no more: photos take a lot of memory.
@@ -1646,6 +1650,7 @@ class CanvasEditor extends ChangeNotifier {
   void dispose() {
     _hold?.cancel();
     if (_saving != null) unawaited(save());
+    if (_page.isNotEmpty) shelf.release(_page);
     hand.dispose();
     super.dispose();
   }

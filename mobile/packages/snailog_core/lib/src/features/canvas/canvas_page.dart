@@ -3,18 +3,24 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:dio/dio.dart' show DioException;
 import 'package:flutter/foundation.dart' show Uint8List;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:material_ui/material_ui.dart';
+import 'package:snailog_api/api_v1.dart' show KindEnum, ModuleEnum, PatchedPhotoUpdateRequest;
 
 import '../../config/app_config.dart';
 import '../../routing/router.dart' show Routes;
 import '../../ui/packs/motif.dart';
 import '../../ui/packs/pack.dart' show PackTape;
-import '../collection/presentation/collection_widgets.dart' show pickItemPhoto;
+import '../collection/application/collection_providers.dart'
+    show collectionActionsProvider, itemProvider;
+import '../collection/presentation/add_item_page.dart';
+import '../collection/presentation/collection_widgets.dart' show pickItemPhoto, runAction;
 import '../pro/pro_badge.dart';
 import '../pro/pro_status.dart';
 import '../../i18n/tr.dart';
@@ -28,6 +34,7 @@ import 'page_painter.dart';
 import 'paint.dart';
 import 'paper_photo.dart';
 import 'rolls.dart';
+import 'journal_sync.dart';
 import 'shelf.dart';
 import 'skeletons.dart';
 import 'stamp_page.dart';

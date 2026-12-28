@@ -72,6 +72,7 @@ const polish = <String, String>{
       'Dodaj coś, czego lubisz używać. Licznik maleje, gdy to zużywasz.',
   'Add photo': 'Dodaj zdjęcie',
   'Add purchase': 'Dodaj zakup',
+  'Add to my creations': 'Dodaj do moich prac',
   'Add to wishlist': 'Dodaj do listy życzeń',
   'Add to {toLowerCase}': 'Dodaj do: {toLowerCase}',
   'Add your materials and tools first.': 'Najpierw dodaj swoje materiały i narzędzia.',
@@ -374,6 +375,7 @@ const polish = <String, String>{
   'Everyday': 'Codzienny',
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.': 'Wszyscy widzą zdjęcie, nazwę, Twoje słowa i liczbę użyć. Nigdy cenę, sklep ani ile zostało. Oznacz do czterech ulubionych.',
   'Everything in this session': 'Wszystko z tej sesji',
+  'Everything is saved to your account.': 'Wszystko jest zapisane na twoim koncie.',
   'Faint': 'Delikatny',
   'Favorite': 'Ulubione',
   'Favorites': 'Ulubione',
@@ -490,6 +492,7 @@ const polish = <String, String>{
   'in the last 30 days': 'w ostatnich 30 dniach',
   'in the last year': 'w ostatnim roku',
   'In use': 'W użyciu',
+  'In your creations': 'W twoich pracach',
   'Incorrect email or password.': 'Nieprawidłowy e-mail lub hasło.',
   'India': 'Indie',
   'indigo': 'indygo',
@@ -509,6 +512,7 @@ const polish = <String, String>{
   'It’s in your collection.': 'Jest już w twojej kolekcji.',
   'It’s on your wishlist.': 'Jest na Twojej liście życzeń.',
   'It’s ready!': 'Gotowe!',
+  'It’s shown as it is now.': 'Teraz widać ją w obecnej postaci.',
   'It’s taken off Coming up, and the one person waiting is told.':
       'Znika z „Wkrótce”, a czekająca osoba dostanie wiadomość.',
   'It’s taken off Coming up, and the {waiting} people waiting are told.':
@@ -643,6 +647,8 @@ const polish = <String, String>{
   'Press, move it to its place, and let go.': 'Naciśnij, przesuń na miejsce i puść.',
   'Print': 'Odbitka',
   'Printed': 'Drukowane',
+  'Private, or in the feed for everyone: you choose.':
+      'Prywatnie albo w feedzie dla wszystkich: ty wybierasz.',
   'Pull a longer strip on the page.': 'Pociągnij dłuższy pasek po stronie.',
   'Pull washi on the page.': 'Pociągnij washi po stronie.',
   'Pull washi on the page. {left} left.': 'Pociągnij washi po stronie. Zostało {left}.',
@@ -654,7 +660,11 @@ const polish = <String, String>{
   'Rounded': 'Zaokrąglone',
   'Rub over the lines to erase.': 'Pocieraj linie, które chcesz wymazać.',
   'Save this page': 'Własny',
+  'Saved on this phone. It goes to your account as soon as it can.':
+      'Zapisane na tym telefonie. Trafi na twoje konto, gdy tylko się da.',
+  'Saving to your account…': 'Zapisywanie na twoim koncie…',
   'Schedule': 'Plan dnia',
+  'See it in my creations': 'Zobacz w moich pracach',
   'See more': 'Pokaż więcej',
   'Select': 'Zaznacz',
   'Set out the boxes now, fill them any time. “Save this page” keeps the page that’s open.':
@@ -662,10 +672,13 @@ const polish = <String, String>{
   'Settings': 'Ustawienia',
   'Shadow': 'Cień',
   'Shapes': 'Kształty',
+  'Show it as it is now': 'Pokaż w obecnej postaci',
   'Size': 'Rozmiar',
   'Smaller': 'Mniejsze',
   'Snip, snip…': 'Ciach, ciach…',
   'Solid': 'Kryjące',
+  'Something on the page is still on its way. Try again in a moment.':
+      'Coś na tej stronie jest jeszcze w drodze. Spróbuj ponownie za chwilę.',
   'Space': 'Odstęp',
   'Spacing': 'Odstępy',
   'Sponge': 'Gąbka',
@@ -685,6 +698,8 @@ const polish = <String, String>{
   'Tap a sticker to stick it on.': 'Dotknij naklejki, aby ją przykleić.',
   'Tap a thing to move or change it, or pick a tool below.':
       'Dotknij rzeczy, aby ją przesunąć lub zmienić, albo wybierz narzędzie poniżej.',
+  'Tap the dots to show a page to others, or to tear it out.':
+      'Dotknij kropek, aby pokazać stronę innym albo ją wyrwać.',
   'Tap the page to write.': 'Dotknij strony, aby pisać.',
   'Tap things, or drag a box around them.': 'Dotykaj rzeczy lub zaznacz je ramką.',
   'Taped': 'Na taśmie',
@@ -1337,10 +1352,15 @@ const polish = <String, String>{
   'What is it, and how did it go?': 'Co to jest i jak wyszło?',
   'What people make and share, and when they go live, shows here.':
       'Tu pojawia się to, co ludzie tworzą i udostępniają, oraz ich live.',
+  'What to do with this page': 'Co zrobić z tą stroną',
   'What would you show off?': 'Czym chcesz się pochwalić?',
+  'What you changed on the page since is only seen after this.':
+      'To, co od tamtej pory zmieniło się na stronie, będzie widać dopiero po tym.',
   'What you filled in will be lost.': 'To, co wpisano, zostanie utracone.',
   'What you report shows here, with what the moderators decided.':
       'Tu pojawia się to, co zgłaszasz, wraz z decyzją moderatora.',
+  'What you showed of it stays in your creations.':
+      'To, co już pokazujesz, zostaje w twoich pracach.',
   'What you spent per shop, what each creation cost, any days you like.':
       'Wydatki w każdym sklepie, koszt każdej pracy, dowolne dni.',
   'What\'s on it is gone for good.': 'To, co na niej jest, przepadnie na zawsze.',
@@ -1354,6 +1374,7 @@ const polish = <String, String>{
   'Which days?': 'Które dni?',
   'Which design?': 'Który wzór?',
   'Who can see it': 'Kto może to zobaczyć',
+  'Who can see it is set there.': 'Tam ustawisz, kto może to zobaczyć.',
   'Whole photo': 'Całe zdjęcie',
   'Why': 'Dlaczego',
   'Why (optional)': 'Dlaczego (opcjonalnie)',

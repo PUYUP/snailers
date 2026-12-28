@@ -1,0 +1,364 @@
+"""Between what the app sends (the JSON it keeps on the phone) and the columns here.
+
+Each kind says which name of the app goes into which column, and what it has to be. What
+isn't named goes into `extra` and comes back as it was, so a newer app loses nothing.
+"""
+
+import json
+import math
+import uuid
+from collections.abc import Callable, Iterable
+from typing import Any
+
+from django.db import models
+from rest_framework.exceptions import ValidationError
+
+from apps.journal.models import (
+    KEY_LENGTH,
+    Book,
+    Layout,
+    Lettering,
+    Page,
+    Palette,
+    Paper,
+    Picture,
+    Post,
+    RollUse,
+    Stamp,
+    Sticker,
+    Stroke,
+    Tagging,
+    Thing,
+    Washi,
+)
+
+type Json = dict[str, Any]
+type Check = Callable[[Any], Any]
+
+MAX_THINGS, MAX_STROKES, MAX_NUMBERS = 5_000, 5_000, 40_000
+MAX_TEXT, MAX_EXTRA = 20_000, 20_000
+
+
+class Wrong(ValueError):  # noqa: N818
+    pass
+
+
+# ------------------------------------------------------------------ what it has to be ----
+
+
+def number(value: Any) -> float:
+    if isinstance(value, bool) or not isinstance(value, int | float) or not math.isfinite(value):
+        raise Wrong("a number")
+    if abs(value) > 1e12:
+        raise Wrong("a smaller number")
+    return float(value)
+
+
+def whole(value: Any) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or abs(value) >= 1 << 62:
+        raise Wrong("a whole number")
+    return value
+
+
+def color(value: Any) -> int:
+    value = whole(value)
+    if not 0 <= value <= 0xFFFFFFFF:
+        raise Wrong("a colour")
+    return value
+
+
+def yes(value: Any) -> bool:
+    if not isinstance(value, bool):
+        raise Wrong("true or false")
+    return value
+
+
+def text(longest: int) -> Check:
+    def check(value: Any) -> str:
+        if not isinstance(value, str) or len(value) > longest or "\x00" in value:
+            raise Wrong(f"text of at most {longest}")
+        return value
+
+    return check
+
+
+key, word = text(KEY_LENGTH), text(20)
+
+
+def identity(value: Any) -> uuid.UUID:
+    try:
+        return uuid.UUID(key(value))
+    except ValueError as error:
+        raise Wrong("an id of the server") from error
+
+
+def many(check: Check, *, most: int = MAX_NUMBERS, exactly: int | None = None) -> Check:
+    def all_of(value: Any) -> list[Any]:
+        if not isinstance(value, list) or len(value) > most:
+            raise Wrong(f"a list of at most {most}")
+        if exactly is not None and len(value) != exactly:
+            raise Wrong(f"a list of {exactly}")
+        return [check(one) for one in value]
+
+    return all_of
+
+
+def points(value: Any) -> list[float]:
+    flat = many(number)(value)
+    if len(flat) % 2 or not flat:
+        raise Wrong("points")
+    return flat
+
+
+def objects(most: int) -> Check:
+    def check(value: Any) -> list[Json]:
+        if not isinstance(value, list) or len(value) > most:
+            raise Wrong(f"a list of at most {most}")
+        if not all(isinstance(one, dict) for one in value):
+            raise Wrong("objects")
+        return value
+
+    return check
+
+
+four = many(number, exactly=4)
+
+
+class Shape:
+    """`must` always is there; `may` is left out when it isn't: its column is empty then."""
+
+    def __init__(
+        self, must: dict[str, tuple[str, Check]], may: dict[str, tuple[str, Check]] | None = None
+    ) -> None:
+        self.must, self.may = must, may or {}
+
+    def take(self, data: Any, *, aside: Iterable[str] = ()) -> Json:
+        """The columns for `data`; the caller sees to what's named in `aside`."""
+        if not isinstance(data, dict):
+            raise Wrong("an object")
+        columns: Json = {}
+        for name, (column, check) in (self.must | self.may).items():
+            if name not in data or (data[name] is None and name in self.may):
+                if name in self.must:
+                    raise Wrong(f"{name}: needed")
+                continue
+            try:
+                columns[column] = check(data[name])
+            except Wrong as error:
+                raise Wrong(f"{name}: {error}") from error
+        known = self.must.keys() | self.may.keys() | set(aside)
+        extra = {name: value for name, value in data.items() if name not in known}
+        if extra and len(json.dumps(extra)) > MAX_EXTRA:
+            raise Wrong("too much we don't know")
+        return columns | {"extra": extra}
+
+    def give(self, row: models.Model) -> Json:
+        extra: Json = getattr(row, "extra", {})
+        data = dict(extra)
+        for name, (column, _) in self.must.items():
+            data[name] = getattr(row, column)
+        for name, (column, _) in self.may.items():
+            if (value := getattr(row, column)) is not None and value != "":
+                data[name] = str(value) if isinstance(value, uuid.UUID) else value
+        return data
+
+    @property
+    def columns(self) -> list[str]:
+        return [column for column, _ in (self.must | self.may).values()]
+
+
+# ------------------------------------------------------------------------- a thing ----
+
+_MARKS = {"lock": ("locked", yes), "print": ("printed", yes), "group": ("group", key)}
+
+THINGS: dict[str, Shape] = {
+    "tape": Shape(
+        {"roll": ("roll", key), "width": ("width", number), "line": ("line", points)},
+        {"seed": ("seed", whole), **_MARKS},
+    ),
+    "sticker": Shape({"picture": ("picture", key)}, _MARKS),
+    "photo": Shape(
+        {"picture": ("picture", key)}, {"look": ("look", word), "part": ("part", four), **_MARKS}
+    ),
+    "ink": Shape({}, _MARKS),
+    "frame": Shape(
+        {},
+        {
+            "form": ("form", word),
+            "line": ("line_color", color),
+            "fill": ("fill_color", color),
+            "blend": ("blend_color", color),
+            "lean": ("lean", word),
+            "corner": ("corner", number),
+            "drawn": ("outline", points),
+            **_MARKS,
+        },
+    ),
+    "words": Shape({"text": ("text", text(MAX_TEXT))}, {"fitted": ("fitted", yes), **_MARKS}),
+}
+# A kind of a newer app: its marks, and the rest as it came.
+_OTHER = Shape({}, _MARKS)
+
+LETTERING = Shape(
+    {},
+    {
+        "font": ("font", text(80)),
+        "letters": ("size", number),
+        "color": ("color", color),
+        "bold": ("bold", yes),
+        "italic": ("italic", yes),
+        "underline": ("underline", yes),
+        "strike": ("strike", yes),
+        "align": ("align", word),
+        "rows": ("rows", number),
+        "spacing": ("spacing", number),
+        "opacity": ("opacity", number),
+        "edge": ("edge", number),
+        "edgeColor": ("edge_color", color),
+        "shadow": ("shadow", word),
+        "shadowColor": ("shadow_color", color),
+        "back": ("back", word),
+        "backColor": ("back_color", color),
+    },
+)
+STROKE = Shape(
+    {"nib": ("nib", word), "color": ("color", color), "points": ("points", points)},
+    {
+        "size": ("size", number),
+        "seed": ("seed", whole),
+        "print": ("stamp", key),
+        "press": ("pressures", many(number)),
+    },
+)
+
+
+class ThingRows:
+    """A thing taken apart: its own row, and those that belong to it."""
+
+    def __init__(self, page: Page, position: int, data: Any) -> None:
+        if not isinstance(data, dict):
+            raise Wrong("an object")
+        kind = word(data.get("kind"))
+        shape = THINGS.get(kind, _OTHER)
+        boxed = kind in THINGS and kind != "tape"
+        aside = {"kind", "id"}
+        columns: Json = {}
+        if boxed:
+            aside |= {"pose", "size"}
+            columns = dict(
+                zip(("x", "y", "turn", "scale"), four(data.get("pose")), strict=True)
+            ) | dict(
+                zip(("width", "height"), many(number, exactly=2)(data.get("size")), strict=True)
+            )
+        self.lettering: Lettering | None = None
+        self.strokes: list[Stroke] = []
+        if kind == "words":
+            aside.add("style")
+        if kind == "ink":
+            aside.add("strokes")
+        self.thing = Thing(
+            page=page,
+            position=position,
+            key=_named(data.get("id")),
+            kind=kind,
+            **columns,
+            **shape.take(data, aside=aside),
+        )
+        if kind == "words":
+            self.lettering = Lettering(thing=self.thing, **LETTERING.take(data.get("style", {})))
+        if kind == "ink":
+            self.strokes = [
+                Stroke(thing=self.thing, position=at, **STROKE.take(one))
+                for at, one in enumerate(objects(MAX_STROKES)(data.get("strokes", [])))
+            ]
+
+
+def _named(value: Any) -> str:
+    name: str = key(value)
+    if not name:
+        raise Wrong("an id")
+    return name
+
+
+def thing_data(row: Thing) -> Json:
+    """As the app wrote it. `row` has its lettering and strokes at hand."""
+    data: Json = {"kind": row.kind, "id": row.key} | THINGS.get(row.kind, _OTHER).give(row)
+    if row.kind in THINGS and row.kind != "tape":
+        data |= {"pose": [row.x, row.y, row.turn, row.scale], "size": [row.width, row.height]}
+    if row.kind == "words":
+        data["style"] = LETTERING.give(row.lettering)
+    if row.kind == "ink":
+        data["strokes"] = [STROKE.give(one) for one in row.strokes.all()]
+    return data
+
+
+# --------------------------------------------------------------- everything but pages ----
+
+PAPER = Shape(
+    {}, {"color": ("paper_color", color), "ruling": ("ruling", word), "photo": ("paper_photo", key)}
+)
+
+KINDS: dict[str, tuple[type[models.Model], Shape]] = {
+    "book": (
+        Book,
+        Shape(
+            {"name": ("name", text(100)), "size": ("size", word), "color": ("color", color)},
+            {
+                "pattern": ("pattern", word),
+                "sticker": ("sticker", key),
+                "scattered": ("scattered", yes),
+                "named": ("named", yes),
+                "photo": ("photo", key),
+                "source": ("source", key),
+                "part": ("part", four),
+            },
+        ),
+    ),
+    "sticker": (Sticker, Shape({"ratio": ("ratio", number)})),
+    "stamp": (Stamp, Shape({})),
+    "washi": (
+        Washi,
+        Shape(
+            {
+                "color": ("color", color),
+                "pictures": ("pictures", many(key, most=50)),
+                "size": ("size", number),
+                "gap": ("gap", number),
+                "lay": ("lay", word),
+            }
+        ),
+    ),
+    "paper": (Paper, Shape({"average": ("average", color), "strength": ("strength", number)})),
+    "layout": (
+        Layout,
+        Shape(
+            {
+                "name": ("name", text(100)),
+                "width": ("width", number),
+                "height": ("height", number),
+                "things": ("things", objects(MAX_THINGS)),
+            }
+        ),
+    ),
+    "palette": (Palette, Shape({"colors": ("colors", many(color, most=200))})),
+    "tags": (Tagging, Shape({"words": ("words", many(text(40), most=100))})),
+    "post": (
+        Post,
+        Shape({}, {"creation": ("creation_id", identity), "photo": ("photo", key)}),
+    ),
+    "roll": (RollUse, Shape({"used": ("used", number)})),
+}
+PICTURE = Shape(
+    {
+        "content_type": ("content_type", text(40)),
+        "size": ("size", whole),
+        "width": ("width", whole),
+        "height": ("height", whole),
+    }
+)
+# Those that only come from here.
+GIVEN: dict[str, tuple[type[models.Model], Shape]] = {"picture": (Picture, PICTURE)}
+
+
+def refuse(where: str, error: Wrong) -> ValidationError:
+    return ValidationError({where: [str(error)]})

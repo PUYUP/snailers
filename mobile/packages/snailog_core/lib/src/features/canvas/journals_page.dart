@@ -47,7 +47,13 @@ mixin _OnShelf<T extends ConsumerStatefulWidget> on ConsumerState<T>, _Makers<T>
       () =>
           _editor = CanvasEditor(shelf, pro: ref.read(canvasProProvider))..onPagesFull = _pagesFull,
     );
+    shelf.arrived.addListener(_arrived);
     _opened();
+  }
+
+  /// Something came from another device.
+  void _arrived() {
+    if (mounted) setState(() {});
   }
 
   void _opened() {}
@@ -66,6 +72,7 @@ mixin _OnShelf<T extends ConsumerStatefulWidget> on ConsumerState<T>, _Makers<T>
 
   @override
   void dispose() {
+    _editor?.shelf.arrived.removeListener(_arrived);
     _editor?.dispose();
     super.dispose();
   }
@@ -144,6 +151,8 @@ class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnSh
                     tr('Hold a book to change its cover.'),
                     style: Theme.of(context).textTheme.bodyLarge,
                   ),
+                  const SizedBox(height: 6),
+                  const _Kept(),
                 ],
               ),
             ),
@@ -189,6 +198,43 @@ class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnSh
       );
     }),
   );
+}
+
+/// Whether everything is safe with the account.
+class _Kept extends ConsumerWidget {
+  const _Kept();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final kept = ref.watch(journalSyncProvider);
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      liveRegion: true,
+      child: Row(
+        children: [
+          Icon(
+            switch (kept) {
+              JournalKept.saving => Icons.cloud_upload_outlined,
+              JournalKept.saved => Icons.cloud_done_outlined,
+              JournalKept.waiting => Icons.cloud_off_outlined,
+            },
+            size: 20,
+            color: kept == JournalKept.waiting ? scheme.onSurfaceVariant : scheme.primary,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(switch (kept) {
+              JournalKept.saving => tr('Saving to your account…'),
+              JournalKept.saved => tr('Everything is saved to your account.'),
+              JournalKept.waiting => tr(
+                'Saved on this phone. It goes to your account as soon as it can.',
+              ),
+            }),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Something nice was found: to the camera without opening a journal first.
@@ -293,6 +339,16 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
     });
   }
 
+  @override
+  void _arrived() {
+    if (!mounted) return;
+    // Thrown away on another device.
+    if (_book == null && (ModalRoute.of(context)?.isCurrent ?? false)) {
+      return Navigator.pop(context);
+    }
+    unawaited(_look());
+  }
+
   Future<void> _go(String page) async {
     await _toPage(page);
     // Its last page can have been torn out there.
@@ -329,6 +385,157 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
     await _look();
   }
 
+  /// What can be done with a page from here.
+  Future<void> _options(String page, int number) async {
+    final shown = _editor!.shelf.posts.containsKey(page);
+    final chosen = await showModalBottomSheet<VoidCallback>(
+      context: context,
+      showDragHandle: true,
+      useSafeArea: true,
+      builder: (context) {
+        Widget option(IconData icon, String title, String? text, VoidCallback then) => ListTile(
+          leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
+          title: Text(title),
+          subtitle: text == null ? null : Text(text),
+          onTap: () => Navigator.pop(context, then),
+        );
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (shown) ...[
+                option(
+                  Icons.photo_library_outlined,
+                  tr('See it in my creations'),
+                  tr('Who can see it is set there.'),
+                  () => unawaited(_openPost(page)),
+                ),
+                option(
+                  Icons.sync_rounded,
+                  tr('Show it as it is now'),
+                  tr('What you changed on the page since is only seen after this.'),
+                  () => unawaited(_renew(page)),
+                ),
+              ] else
+                option(
+                  Icons.public_rounded,
+                  tr('Add to my creations'),
+                  tr('Private, or in the feed for everyone: you choose.'),
+                  () => unawaited(_show(page, number)),
+                ),
+              option(
+                Icons.delete_outline_rounded,
+                tr('Tear out'),
+                shown ? tr('What you showed of it stays in your creations.') : null,
+                () => unawaited(_tear(page, number)),
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    );
+    if (mounted) chosen?.call();
+  }
+
+  /// The page as a photo, large enough to read.
+  Future<({XFile file, Uint8List bytes})?> _photographed(String page) async {
+    final (picture, :whole) = await _editor!.shelf.thumbs.draw(page, _book!.size, 1600);
+    final png = await picture.toByteData(format: ui.ImageByteFormat.png);
+    picture.dispose();
+    if (!mounted || png == null) return null;
+    if (!whole) {
+      _say(tr('Something on the page is still on its way. Try again in a moment.'));
+      return null;
+    }
+    final bytes = png.buffer.asUint8List();
+    final file = File('${Directory.systemTemp.path}/journal_page.png');
+    await file.writeAsBytes(bytes, flush: true);
+    return mounted ? (file: XFile(file.path), bytes: bytes) : null;
+  }
+
+  void _say(String text) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+
+  Future<void> _openPost(String page) async {
+    final post = _editor!.shelf.posts[page];
+    if (post != null) await context.push(Routes.item(post.creation));
+  }
+
+  /// The same form as for a journal on paper: its name, what it was made with, hashtags, and
+  /// who can see it.
+  Future<void> _show(String page, int number) async {
+    if (_busy) return;
+    _busy = true;
+    final book = _book!;
+    final ({XFile file, Uint8List bytes})? photo;
+    try {
+      photo = await _photographed(page);
+    } finally {
+      _busy = false;
+    }
+    if (photo == null || !mounted) return;
+    final navigator = Navigator.of(context);
+    final id = await navigator.push<String>(
+      MaterialPageRoute(
+        builder: (context) => AddItemPage(
+          kind: KindEnum.creation,
+          module: ModuleEnum.journaling,
+          name: '${book.name}, ${small(tr('Page {number}', {'number': number}))}',
+          photo: photo,
+          onAdded: (id) async => navigator.pop(id),
+        ),
+      ),
+    );
+    if (id == null || !mounted) return;
+    final shelf = _editor!.shelf;
+    await shelf.show(page, creation: id);
+    if (!mounted) return;
+    setState(() {});
+    await _openPost(page);
+    if (!mounted) return;
+    // Which of its photos is the page, to renew that one later.
+    try {
+      final item = await ref.read(itemProvider(id).future);
+      if (item.photos.firstOrNull case final first?) {
+        await shelf.show(page, creation: id, photo: first.id);
+      }
+    } on Object {
+      // Then a new one is put with the others.
+    }
+  }
+
+  Future<void> _renew(String page) async {
+    if (_busy) return;
+    _busy = true;
+    try {
+      final post = _editor!.shelf.posts[page]!;
+      final photo = await _photographed(page);
+      if (photo == null || !mounted) return;
+      final actions = ref.read(collectionActionsProvider);
+      final done = await runAction(context, () async {
+        final fresh = await actions.addPhoto(post.creation, photo.file);
+        await _editor!.shelf.show(page, creation: post.creation, photo: fresh.id);
+        await actions.updatePhoto(
+          post.creation,
+          fresh.id,
+          const PatchedPhotoUpdateRequest(position: 0),
+        );
+        if (post.photo case final old?) {
+          try {
+            await actions.removePhoto(post.creation, old);
+          } on DioException catch (error) {
+            // Taken off there already.
+            if (error.response?.statusCode != 404) rethrow;
+          }
+        }
+      });
+      if (done && mounted) _say(tr('It’s shown as it is now.'));
+    } finally {
+      _busy = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: _table(context),
@@ -363,7 +570,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
                   child: Text(
                     pages.isEmpty
                         ? tr('Your first page is waiting.')
-                        : tr('Hold a page to tear it out.'),
+                        : tr('Tap the dots to show a page to others, or to tear it out.'),
                     style: Theme.of(context).textTheme.bodyLarge,
                   ),
                 ),
@@ -386,7 +593,8 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
                           label: '$index',
                           spoken: tr('Page {number}', {'number': index}),
                           onTap: () => _go(pages[index - 1]),
-                          onLongPress: () => _tear(pages[index - 1], index),
+                          shown: editor.shelf.posts.containsKey(pages[index - 1]),
+                          onLongPress: () => _options(pages[index - 1], index),
                           child: _PageThumb(editor.shelf, pages[index - 1], size),
                         ),
                 ),
@@ -406,24 +614,30 @@ class _PageTile extends StatelessWidget {
     required this.child,
     this.spoken,
     this.onLongPress,
+    this.shown = false,
   });
 
   final String label;
   final String? spoken;
   final VoidCallback onTap;
+
+  /// Also behind the dots.
   final VoidCallback? onLongPress;
+
+  /// It's one of the creations, too.
+  final bool shown;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
     label: spoken ?? label,
-    excludeSemantics: true,
     onTap: onTap,
     onLongPress: onLongPress,
     // The name below it as well.
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
       onTap: onTap,
       onLongPress: onLongPress,
       child: Padding(
@@ -451,13 +665,42 @@ class _PageTile extends StatelessWidget {
             ),
             SizedBox(
               height: 40,
-              child: Center(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                ),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  ExcludeSemantics(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  if (shown)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Icon(
+                        Icons.photo_library_outlined,
+                        size: 18,
+                        color: Theme.of(context).colorScheme.primary,
+                        semanticLabel: tr('In your creations'),
+                      ),
+                    ),
+                  if (onLongPress case final more?)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: IconButton(
+                        tooltip: tr('What to do with this page'),
+                        onPressed: more,
+                        icon: const Icon(Icons.more_horiz_rounded, size: 22),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(width: 44, height: 40),
+                        style: IconButton.styleFrom(
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
           ],

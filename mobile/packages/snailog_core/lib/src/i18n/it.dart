@@ -73,6 +73,7 @@ const italian = <String, String>{
       'Aggiungi una cosa che ami usare. Il conto scende man mano che la consumi.',
   'Add photo': 'Aggiungi foto',
   'Add purchase': 'Aggiungi acquisto',
+  'Add to my creations': 'Aggiungi alle mie creazioni',
   'Add to wishlist': 'Aggiungi ai desideri',
   'Add to {toLowerCase}': 'Aggiungi a {toLowerCase}',
   'Add your materials and tools first.': 'Prima aggiungi i tuoi materiali e strumenti.',
@@ -374,6 +375,7 @@ const italian = <String, String>{
   'Everyday': 'Quotidiano',
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.': 'Tutti vedono foto, nome, le tue parole e quante volte l’hai usato. Mai il prezzo, il negozio o quanti ne restano. Fino a quattro preferiti.',
   'Everything in this session': 'Tutto in questa sessione',
+  'Everything is saved to your account.': 'È tutto salvato nel tuo account.',
   'Faint': 'Tenue',
   'Favorite': 'Preferito',
   'Favorites': 'Preferiti',
@@ -491,6 +493,7 @@ const italian = <String, String>{
   'in the last 30 days': 'negli ultimi 30 giorni',
   'in the last year': 'nell’ultimo anno',
   'In use': 'In uso',
+  'In your creations': 'Nelle tue creazioni',
   'Incorrect email or password.': 'Email o password errata.',
   'India': 'India',
   'indigo': 'indaco',
@@ -510,6 +513,7 @@ const italian = <String, String>{
   'It’s in your collection.': 'È nella tua collezione.',
   'It’s on your wishlist.': 'È nella tua lista desideri.',
   'It’s ready!': 'È pronto!',
+  'It’s shown as it is now.': 'Ora si vede com\'è adesso.',
   'It’s taken off Coming up, and the one person waiting is told.':
       'Sparisce da In arrivo, e chi aspetta viene avvisato.',
   'It’s taken off Coming up, and the {waiting} people waiting are told.':
@@ -645,6 +649,7 @@ const italian = <String, String>{
   'Press, move it to its place, and let go.': 'Premi, portalo al suo posto e lascia.',
   'Print': 'Stampa',
   'Printed': 'Stampatello',
+  'Private, or in the feed for everyone: you choose.': 'Privata, o nel feed per tutti: scegli tu.',
   'Pull a longer strip on the page.': 'Tira una striscia più lunga sulla pagina.',
   'Pull washi on the page.': 'Tira il washi sulla pagina.',
   'Pull washi on the page. {left} left.': 'Tira il washi sulla pagina. Restano {left}.',
@@ -656,7 +661,11 @@ const italian = <String, String>{
   'Rounded': 'Arrotondata',
   'Rub over the lines to erase.': 'Strofina le linee da cancellare.',
   'Save this page': 'Il tuo',
+  'Saved on this phone. It goes to your account as soon as it can.':
+      'Salvato su questo telefono. Passerà al tuo account appena possibile.',
+  'Saving to your account…': 'Salvataggio nel tuo account…',
   'Schedule': 'Orario',
+  'See it in my creations': 'Vedila nelle mie creazioni',
   'See more': 'Mostra altro',
   'Select': 'Seleziona',
   'Set out the boxes now, fill them any time. “Save this page” keeps the page that’s open.':
@@ -664,10 +673,13 @@ const italian = <String, String>{
   'Settings': 'Impostazioni',
   'Shadow': 'Ombra',
   'Shapes': 'Forme',
+  'Show it as it is now': 'Mostrala com\'è adesso',
   'Size': 'Dimensione',
   'Smaller': 'Più piccolo',
   'Snip, snip…': 'Zac, zac…',
   'Solid': 'Coprente',
+  'Something on the page is still on its way. Try again in a moment.':
+      'Qualcosa della pagina è ancora in arrivo. Riprova tra un attimo.',
   'Space': 'Spazio',
   'Spacing': 'Spaziatura',
   'Sponge': 'Spugna',
@@ -688,6 +700,8 @@ const italian = <String, String>{
   'Tap a sticker to stick it on.': 'Tocca uno sticker per attaccarlo.',
   'Tap a thing to move or change it, or pick a tool below.':
       'Tocca una cosa per spostarla o cambiarla, o scegli uno strumento qui sotto.',
+  'Tap the dots to show a page to others, or to tear it out.':
+      'Tocca i puntini per mostrare una pagina agli altri o strapparla.',
   'Tap the page to write.': 'Tocca la pagina per scrivere.',
   'Tap things, or drag a box around them.': 'Tocca le cose o traccia un riquadro intorno.',
   'Taped': 'Con nastro',
@@ -1344,10 +1358,15 @@ const italian = <String, String>{
   'What is it, and how did it go?': 'Cos’è, e com’è andata?',
   'What people make and share, and when they go live, shows here.':
       'Ciò che le persone creano e condividono, e le loro live, appare qui.',
+  'What to do with this page': 'Cosa fare con questa pagina',
   'What would you show off?': 'Cosa vorresti mettere in mostra?',
+  'What you changed on the page since is only seen after this.':
+      'Quello che hai cambiato nella pagina da allora si vede solo dopo questo.',
   'What you filled in will be lost.': 'Ciò che hai scritto andrà perso.',
   'What you report shows here, with what the moderators decided.':
       'Ciò che segnali appare qui, con la decisione della moderazione.',
+  'What you showed of it stays in your creations.':
+      'Quello che ne hai mostrato resta nelle tue creazioni.',
   'What you spent per shop, what each creation cost, any days you like.':
       'Quanto hai speso per negozio, il costo di ogni creazione, i giorni che vuoi.',
   'What\'s on it is gone for good.': 'Quello che c’è sopra è perso per sempre.',
@@ -1361,6 +1380,7 @@ const italian = <String, String>{
   'Which days?': 'Quali giorni?',
   'Which design?': 'Quale disegno?',
   'Who can see it': 'Chi può vederla',
+  'Who can see it is set there.': 'Chi può vederla si sceglie lì.',
   'Whole photo': 'Foto intera',
   'Why': 'Perché',
   'Why (optional)': 'Perché (facoltativo)',

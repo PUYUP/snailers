@@ -32,7 +32,29 @@ const _thumbnailSide = 640;
 
 /// Makes [file] ready to send, here on the device. [square] keeps its middle, for avatars.
 Future<PreparedPhoto> preparePhoto(Uint8List file, {bool square = false}) async {
-  final ui.Image picture;
+  final picture = await _open(file);
+  try {
+    final photo = await _jpeg(picture, _photoSide, square: square, quality: 88);
+    final thumbnail = await _jpeg(picture, _thumbnailSide, square: square, quality: 80);
+    return PreparedPhoto(photo: photo, thumbnail: thumbnail);
+  } finally {
+    picture.dispose();
+  }
+}
+
+/// The same without a thumbnail. With [seeThrough] it's a PNG that keeps what's empty in it.
+Future<Uint8List> cleanPicture(Uint8List file, {bool seeThrough = false}) async {
+  final picture = await _open(file);
+  try {
+    if (!seeThrough) return await _jpeg(picture, _photoSide, square: false, quality: 88);
+    final png = await picture.toByteData(format: ui.ImageByteFormat.png);
+    return png!.buffer.asUint8List();
+  } finally {
+    picture.dispose();
+  }
+}
+
+Future<ui.Image> _open(Uint8List file) async {
   try {
     // Read at the size it's needed: a full camera photo doesn't fit in every phone's
     // memory. It comes out upright, whichever way the phone was held.
@@ -43,17 +65,11 @@ Future<PreparedPhoto> preparePhoto(Uint8List file, {bool square = false}) async 
         return ui.TargetImageSize(width: w, height: h);
       },
     );
-    picture = (await codec.getNextFrame()).image;
+    final picture = (await codec.getNextFrame()).image;
     codec.dispose();
+    return picture;
   } on Object {
     throw const UnreadablePhoto();
-  }
-  try {
-    final photo = await _jpeg(picture, _photoSide, square: square, quality: 88);
-    final thumbnail = await _jpeg(picture, _thumbnailSide, square: square, quality: 80);
-    return PreparedPhoto(photo: photo, thumbnail: thumbnail);
-  } finally {
-    picture.dispose();
   }
 }
 

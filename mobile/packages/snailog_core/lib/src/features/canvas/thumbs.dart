@@ -73,14 +73,29 @@ class Thumbs {
     await _shelf.written;
     final file = _made(page);
     if (file == null || file.existsSync()) return file;
+    final (image, :whole) = await draw(page, size, _wide);
+    final png = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    if (png == null) return null;
+    forget(page);
+    final fresh = File('${file.path}.new');
+    final to = whole ? file.path : file.path.replaceFirst('.png', '_.png');
+    await fresh.writeAsBytes(png.buffer.asUint8List(), flush: true);
+    return fresh.rename(to);
+  }
+
+  /// [page] as a picture, [wide] dots across; `whole` when nothing on it was missing.
+  Future<(ui.Image, {bool whole})> draw(String page, BookSize size, double wide) async {
     final leaf = await _shelf.read(page);
     final pictures = <String, ui.Image>{};
+    var whole = true;
     try {
       for (final id in picturesOn(leaf)) {
-        final picture = motifPicture(id) ?? await _read(id);
+        final picture = motifPicture(id) ?? await _read(id, wide * 1.2);
         if (picture != null) pictures[id] = picture;
+        // On its way from the server: drawn again when it's there.
+        whole &= picture != null || _shelf.stickerFile(id).existsSync();
       }
-      var whole = true;
       for (final words in leaf.things.whereType<Words>()) {
         // One that isn't on the phone yet doesn't hold up the rest: it's drawn again later.
         whole &= await fetchFont(
@@ -88,7 +103,7 @@ class Thumbs {
           bold: words.style.bold,
         ).timeout(const Duration(seconds: 3), onTimeout: () => false);
       }
-      final scale = _wide / size.width;
+      final scale = wide / size.width;
       final recorder = ui.PictureRecorder();
       final canvas = ui.Canvas(recorder)..scale(scale);
       // What's on a cover goes over it, whatever that looks like by then.
@@ -100,16 +115,9 @@ class Thumbs {
         paintThing(canvas, thing, (id) => pictures[id]);
       }
       final drawn = recorder.endRecording();
-      final image = await drawn.toImage(_wide.round(), (size.height * scale).round());
+      final image = await drawn.toImage(wide.round(), (size.height * scale).round());
       drawn.dispose();
-      final png = await image.toByteData(format: ui.ImageByteFormat.png);
-      image.dispose();
-      if (png == null) return null;
-      forget(page);
-      final fresh = File('${file.path}.new');
-      final to = whole ? file.path : file.path.replaceFirst('.png', '_.png');
-      await fresh.writeAsBytes(png.buffer.asUint8List(), flush: true);
-      return await fresh.rename(to);
+      return (image, whole: whole);
     } finally {
       for (final picture in pictures.values) {
         picture.dispose();
@@ -117,12 +125,12 @@ class Thumbs {
     }
   }
 
-  Future<ui.Image?> _read(String id) async {
+  Future<ui.Image?> _read(String id, double longest) async {
     try {
       final codec = await ui.instantiateImageCodecWithSize(
         await ui.ImmutableBuffer.fromUint8List(await _shelf.stickerFile(id).readAsBytes()),
         getTargetSize: (width, height) {
-          final scale = 500 / math.max(width, height);
+          final scale = longest / math.max(width, height);
           return scale >= 1
               ? const ui.TargetImageSize()
               : ui.TargetImageSize(width: math.max(1, (width * scale).round()));

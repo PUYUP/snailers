@@ -72,6 +72,7 @@ const portuguese = <String, String>{
       'Adicione algo que você ama usar. A conta diminui conforme você gasta.',
   'Add photo': 'Adicionar foto',
   'Add purchase': 'Adicionar compra',
+  'Add to my creations': 'Adicionar às minhas criações',
   'Add to wishlist': 'Adicionar aos desejos',
   'Add to {toLowerCase}': 'Adicionar a {toLowerCase}',
   'Add your materials and tools first.': 'Primeiro adicione seus materiais e ferramentas.',
@@ -373,6 +374,7 @@ const portuguese = <String, String>{
   'Everyday': 'Dia a dia',
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.': 'Todos veem as fotos, o nome, suas palavras e quantas vezes você usou. Nunca o preço, a loja ou quantos restam. Marque até quatro favoritos.',
   'Everything in this session': 'Tudo desta sessão',
+  'Everything is saved to your account.': 'Está tudo salvo na sua conta.',
   'Faint': 'Suave',
   'Favorite': 'Favorito',
   'Favorites': 'Favoritos',
@@ -488,6 +490,7 @@ const portuguese = <String, String>{
   'in the last 30 days': 'nos últimos 30 dias',
   'in the last year': 'no último ano',
   'In use': 'Em uso',
+  'In your creations': 'Nas suas criações',
   'Incorrect email or password.': 'E-mail ou senha incorretos.',
   'India': 'Índia',
   'indigo': 'índigo',
@@ -506,6 +509,7 @@ const portuguese = <String, String>{
   'It’s in your collection.': 'Já está na sua coleção.',
   'It’s on your wishlist.': 'Está nos seus desejos.',
   'It’s ready!': 'Ficou pronto!',
+  'It’s shown as it is now.': 'Agora ela aparece como está.',
   'It’s taken off Coming up, and the one person waiting is told.':
       'Sai de Em breve, e a pessoa que espera é avisada.',
   'It’s taken off Coming up, and the {waiting} people waiting are told.':
@@ -640,6 +644,8 @@ const portuguese = <String, String>{
   'Press, move it to its place, and let go.': 'Pressione, leve até o lugar e solte.',
   'Print': 'Impressa',
   'Printed': 'De imprensa',
+  'Private, or in the feed for everyone: you choose.':
+      'Privada ou no feed para todos: você escolhe.',
   'Pull a longer strip on the page.': 'Puxe uma tira mais longa sobre a página.',
   'Pull washi on the page.': 'Puxe a washi sobre a página.',
   'Pull washi on the page. {left} left.': 'Puxe a washi sobre a página. Restam {left}.',
@@ -651,7 +657,11 @@ const portuguese = <String, String>{
   'Rounded': 'Arredondada',
   'Rub over the lines to erase.': 'Esfregue as linhas que quer apagar.',
   'Save this page': 'O seu',
+  'Saved on this phone. It goes to your account as soon as it can.':
+      'Salvo neste celular. Vai para a sua conta assim que der.',
+  'Saving to your account…': 'Salvando na sua conta…',
   'Schedule': 'Horários',
+  'See it in my creations': 'Ver nas minhas criações',
   'See more': 'Ver mais',
   'Select': 'Selecionar',
   'Set out the boxes now, fill them any time. “Save this page” keeps the page that’s open.':
@@ -659,10 +669,13 @@ const portuguese = <String, String>{
   'Settings': 'Configurações',
   'Shadow': 'Sombra',
   'Shapes': 'Formas',
+  'Show it as it is now': 'Mostrar como está agora',
   'Size': 'Tamanho',
   'Smaller': 'Menor',
   'Snip, snip…': 'Tic, tic…',
   'Solid': 'Opaco',
+  'Something on the page is still on its way. Try again in a moment.':
+      'Algo da página ainda está a caminho. Tente de novo daqui a pouco.',
   'Space': 'Espaço',
   'Spacing': 'Espaçamento',
   'Sponge': 'Esponja',
@@ -683,6 +696,8 @@ const portuguese = <String, String>{
   'Tap a sticker to stick it on.': 'Toque em um adesivo para colar.',
   'Tap a thing to move or change it, or pick a tool below.':
       'Toque em algo para mover ou mudar, ou escolha uma ferramenta abaixo.',
+  'Tap the dots to show a page to others, or to tear it out.':
+      'Toque nos pontos para mostrar uma página aos outros ou arrancá-la.',
   'Tap the page to write.': 'Toque na página para escrever.',
   'Tap things, or drag a box around them.': 'Toque nas coisas ou arraste uma caixa em volta.',
   'Taped': 'Com fita',
@@ -1336,10 +1351,15 @@ const portuguese = <String, String>{
   'What is it, and how did it go?': 'O que é, e como foi?',
   'What people make and share, and when they go live, shows here.':
       'O que as pessoas criam e compartilham, e as lives delas, aparece aqui.',
+  'What to do with this page': 'O que fazer com esta página',
   'What would you show off?': 'O que você gostaria de exibir?',
+  'What you changed on the page since is only seen after this.':
+      'O que você mudou na página desde então só aparece depois disso.',
   'What you filled in will be lost.': 'O que você preencheu será perdido.',
   'What you report shows here, with what the moderators decided.':
       'O que você denuncia aparece aqui, com a decisão da moderação.',
+  'What you showed of it stays in your creations.':
+      'O que você mostrou dela continua nas suas criações.',
   'What you spent per shop, what each creation cost, any days you like.':
       'Quanto gastou por loja, o custo de cada criação, os dias que quiser.',
   'What\'s on it is gone for good.': 'O que está nela se perde de vez.',
@@ -1353,6 +1373,7 @@ const portuguese = <String, String>{
   'Which days?': 'Quais dias?',
   'Which design?': 'Qual desenho?',
   'Who can see it': 'Quem pode ver',
+  'Who can see it is set there.': 'É lá que você escolhe quem pode ver.',
   'Whole photo': 'Foto inteira',
   'Why': 'Por quê',
   'Why (optional)': 'Por quê (opcional)',

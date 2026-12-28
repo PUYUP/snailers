@@ -1,7 +1,8 @@
 # Jurnal digital (kanvas)
 
-App: `snailog_core/lib/src/features/canvas`. Tidak memakai server: semuanya ada di HP, di folder
-dokumen app (`journal_canvas/`).
+App: `snailog_core/lib/src/features/canvas`. Server: `backend/apps/journal`. Semuanya
+ada di database, dan salinannya di HP (folder dokumen app, `journals/<akun>/`) supaya bisa dipakai
+tanpa internet.
 
 ## Sakelar
 
@@ -66,10 +67,42 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 - Hashtag stiker, stempel, dan washi ada di `shelf.json` (`tags`); milik washi diawali `washi:`,
   stempel `stamp:`, dan kertas `paper:`, karena semuanya bisa punya id yang sama.
 
+## Di server
+
+| Tabel | Isinya |
+|---|---|
+| `Book`, `Page` | buku dan sampulnya; halaman, urutannya, kertasnya. Hiasan sampul = halaman `front_<buku>` |
+| `Thing` | satu baris per benda di halaman: washi, stiker, foto, gambar, bentuk, teks |
+| `Lettering`, `Stroke` | gaya sebuah teks; tiap goresan pena (titik-titiknya satu daftar) |
+| `Sticker`, `Stamp`, `Washi`, `Paper`, `Layout`, `Palette`, `Tagging`, `RollUse` | koleksi buatan sendiri |
+| `Picture` | file gambar: HP → R2 langsung, tanpa lewat VPS, tanpa data lokasi |
+| `Post` | halaman yang sudah jadi karya (`collection.Item`) |
+| `Shelf` | nomor perubahan terakhir pemiliknya (`revision`) |
+
+- Setiap baris dikenal lewat id dari app (`key`). App bertanya "apa yang berubah sejak nomor N"
+  (`GET journal/changes/`), lalu mengirim perubahannya sendiri. Dari halaman hanya benda yang berubah
+  yang dikirim (`PUT journal/pages/<id>/`).
+- Berubah di dua HP: digabung per benda (`merge.dart`). Benda yang sama diubah di keduanya: HP yang
+  menggabungkan yang menang. Halaman yang disobek tetap hilang.
+- Halaman yang sedang dibuka tidak diubah dari luar; digabung setelah ditinggalkan.
+- Yang tidak dikenal (dari app yang lebih baru) disimpan di `extra` dan dikembalikan apa adanya. Jenis
+  benda baru di app: naikkan `_knows` di `journal_keeper.dart`.
+- `kept.json` = yang terakhir diketahui ada di server. `shelf.json` rusak: jurnal diambil lagi dari
+  server, tidak dianggap dihapus.
+- Hapus akun: semua baris dan file ikut hilang.
+- Tes ke server asli: `flutter test test/journal_keeper_test.dart --dart-define=JOURNAL_SERVER=<alamat>
+  --dart-define=JOURNAL_TOKENS=<file, satu token per baris>`. Pakai database tersendiri.
+
+## Ke feed
+
+Di daftar halaman: titik tiga → **Masukkan ke karyaku**. Halamannya jadi foto di formulir karya yang
+sama dengan jurnal fisik; privat, lewat link, atau publik dipilih di situ (bawaannya privat). Perubahan
+di halaman baru terlihat setelah **Tampilkan versi terbarunya**, supaya catatan pribadi yang ditambahkan
+belakangan tidak ikut tampil.
+
 ## Sebelum dirilis
 
-- [ ] **Cadangan.** Jurnal hilang bila app dihapus atau HP berganti. Putuskan: disimpan di server,
-      atau bisa diekspor. Setidaknya harus dikatakan di app.
+- [x] **Tersimpan di server.** Lihat "Di server" di bawah.
 - [ ] File foto yang sudah dilepas dari halaman tetap ada di HP; belum ada yang membersihkannya.
 - [ ] Diuji di iPhone sungguhan; pemotongnya baru dicoba di Mac.
 - [ ] Terjemahan selain Indonesia ditulis mesin dan belum dibaca penutur aslinya.
@@ -106,14 +139,21 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 > **Why did my washi run out?** Two kinds never do. Every other roll has 2 metres. With PRO, none of
 > them runs out.
 >
-> **Where is my journal kept?** Only on your phone. It isn't uploaded, and nobody else can see it. If
-> you delete the app, it's gone.
+> **Where is my journal kept?** In your account, and on your phone so it works without internet.
+> Nobody else can see it. On a new phone, sign in and it's all there.
+>
+> **Can I show a page to others?** Yes. Open the book, tap the dots below the page and choose Add to
+> my creations. It becomes a creation like any other: private, for who has the link, or in the feed.
+> What you change on the page later is only seen once you choose Show it as it is now.
 
 ### Draf kebijakan privasi
 
-> **Journal pages.** The pages you decorate, the photos on them, and the stickers and paper you make from photos, are kept
-> only on your phone. We don't receive them. Things are cut out of photos on the phone itself; on
-> Android, Google Play services downloads the model for that once.
+> **Journal pages.** The pages you decorate, the photos on them, and the stickers, stamps and paper you
+> make from photos are kept in your account on our server, so you can go on with them on another
+> phone. Only you can see them, unless you add a page to your creations and share it there. Photos
+> are sent without the place where they were taken. All of it is deleted with your account. Things are
+> cut out of photos on the phone itself; on Android, Google Play services downloads the model for that
+> once.
 >
 > **Fonts.** The first time you pick a font, the app downloads it from Google Fonts. Google then sees
 > your IP address and which font was asked for.

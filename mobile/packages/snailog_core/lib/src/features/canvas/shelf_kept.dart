@@ -1,0 +1,242 @@
+part of 'shelf.dart';
+
+typedef Json = Map<String, Object?>;
+
+({String creation, String? photo}) _postOf(Json data) =>
+    (creation: data['creation']! as String, photo: data['photo'] as String?);
+Json _postData(({String creation, String? photo}) post) => {
+  'creation': post.creation,
+  'photo': ?post.photo,
+};
+
+/// The shelf as the server knows it: what's on it one by one, each by its kind and its id.
+/// Pages come and go by themselves.
+extension KeptShelf on Shelf {
+  File get keptFile => File('${_folder.path}/kept.json');
+
+  /// All there is but the pages, under `kind id`.
+  Map<String, Json> get entities => {
+    for (final book in books)
+      if (!isUntouched(book)) 'book ${book.id}': _bookData(book),
+    for (final one in stickers) 'sticker ${one.id}': {'ratio': one.ratio},
+    for (final id in stamps) 'stamp $id': const {},
+    for (final one in washi) 'washi ${one.id}': one.toJson()..remove('id'),
+    for (final one in papers) 'paper ${one.id}': one.toJson()..remove('id'),
+    for (final one in layouts) 'layout ${one.id}': _layoutData(one),
+    if (ownColours.value.isNotEmpty)
+      'palette own': {
+        'colors': [for (final one in ownColours.value) one.toARGB32()],
+      },
+    for (final MapEntry(:key, :value) in tags.entries) 'tags $key': {'words': _words(value)},
+    for (final MapEntry(:key, :value) in posts.entries) 'post $key': _postData(value),
+    for (final MapEntry(:key, :value) in _gone.entries) 'roll $key': {'used': value},
+  };
+
+  /// [data] the way this phone would tell it: what it can't show would look like a change.
+  static Json asKept(String kind, String id, Json data) => switch (kind) {
+    'book' => _bookData(_bookOf(id, data)),
+    'sticker' => {'ratio': _double(data['ratio'])},
+    'washi' => OwnWashi.fromJson({...data, 'id': id}).toJson()..remove('id'),
+    'paper' => PhotoPaper.fromJson({...data, 'id': id}).toJson()..remove('id'),
+    'layout' => _layoutData(_layoutOf(id, data)),
+    'palette' => {
+      'colors': [for (final one in _colors(data)) one.toARGB32()],
+    },
+    'tags' => {'words': _words(_strings(data['words']))},
+    'post' => _postData(_postOf(data)),
+    'roll' => {'used': _double(data['used'])},
+    _ => const {},
+  };
+
+  static double _double(Object? value) => (value! as num).toDouble();
+  static List<String> _strings(Object? all) => [...(all! as List<Object?>).cast<String>()];
+  static List<String> _words(Iterable<String> all) => [...all]..sort();
+  static List<Color> _colors(Json data) => [
+    for (final one in data['colors']! as List<Object?>) Color(one! as int),
+  ];
+
+  static Json _bookData(Book book) {
+    final cover = book.cover.toJson();
+    final print = cover.remove('print');
+    return {
+      'name': book.name,
+      'size': book.size.name,
+      'color': book.cover.color.toARGB32(),
+      'pattern': ?print,
+      ...cover,
+      'pages': [...book.pages],
+    };
+  }
+
+  static Book _bookOf(String id, Json data) => Book(
+    id: id,
+    name: data['name']! as String,
+    size: BookSize.values.asNameMap()[data['size']] ?? BookSize.a5,
+    cover: Cover.fromJson({...data, 'print': data['pattern']}, Color(data['color']! as int)),
+    pages: _strings(data['pages']),
+  );
+
+  static Json _layoutData(Layout one) => {
+    'name': one.name,
+    'width': one.size.width,
+    'height': one.size.height,
+    'things': [for (final thing in one.things) thing.toJson()],
+  };
+
+  static Layout _layoutOf(String id, Json data) => Layout(
+    id: id,
+    name: data['name']! as String,
+    size: Size(_double(data['width']), _double(data['height'])),
+    things: Leaf.fromJson(data).things,
+  );
+
+  /// The book that's there to begin with, as long as nothing was done with it.
+  bool isUntouched(Book book) =>
+      book.fresh &&
+      book.pages.length == 1 &&
+      changedAt(book.pages.single) == null &&
+      changedAt(book.front) == null &&
+      (_times[book.pages.single] ?? 0) == 0;
+
+  /// Every page there is, covers too.
+  Iterable<String> get allPages => [
+    for (final book in books) ...[...book.pages, book.front],
+  ];
+
+  /// How often [page] was written since the app started, on file already or not.
+  int timesWritten(String page) => _times[page] ?? 0;
+
+  /// What's on [page]; null when there's nothing, or nothing that can be read.
+  Future<Leaf?> readable(String page) async {
+    await _writing;
+    try {
+      return Leaf.fromJson(jsonDecode(await _leafFile(page).readAsString()) as Json);
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Puts what came from the server in its place: [data] as from [asKept], null to take it
+  /// away. The caller saves the shelf and rings [Shelf.arrived] when all is there.
+  void take(String kind, String id, Json? data) {
+    switch (kind) {
+      case 'book':
+        _takeBook(id, data);
+      case 'sticker':
+        final index = stickers.indexWhere((one) => one.id == id);
+        _put(stickers, index, data == null ? null : CutSticker(id, _double(data['ratio'])));
+        stickers.sort((a, b) => a.id.compareTo(b.id));
+      case 'stamp':
+        _put(stamps, stamps.indexOf(id), data == null ? null : id);
+        stamps.sort((a, b) => b.compareTo(a));
+      case 'washi':
+        final one = data == null ? null : OwnWashi.fromJson({...data, 'id': id});
+        _put(washi, washi.indexWhere((one) => one.id == id), one);
+        washi.sort((a, b) => b.id.compareTo(a.id));
+        one == null ? ownWashi.remove(id) : ownWashi[id] = one;
+        thumbs.forget();
+      case 'paper':
+        final one = data == null ? null : PhotoPaper.fromJson({...data, 'id': id});
+        _put(papers, papers.indexWhere((one) => one.id == id), one);
+        papers.sort((a, b) => b.id.compareTo(a.id));
+        one == null ? photoPapers.remove(id) : photoPapers[id] = one;
+        thumbs.forget();
+      case 'layout':
+        final index = layouts.indexWhere((one) => one.id == id);
+        _put(layouts, index, data == null ? null : _layoutOf(id, data));
+        layouts.sort((a, b) => b.id.compareTo(a.id));
+      case 'palette':
+        ownColours
+          ..onChange = null
+          ..value = data == null ? const [] : _colors(data)
+          ..onChange = save;
+      case 'tags':
+        data == null ? tags.remove(id) : tags[id] = {..._strings(data['words'])};
+      case 'post':
+        data == null ? posts.remove(id) : posts[id] = _postOf(data);
+      case 'roll':
+        data == null ? _gone.remove(id) : _gone[id] = _double(data['used']);
+    }
+  }
+
+  static void _put<T>(List<T> all, int index, T? one) {
+    if (index >= 0) one == null ? all.removeAt(index) : all[index] = one;
+    if (index < 0 && one != null) all.add(one);
+  }
+
+  void _takeBook(String id, Json? data) {
+    final old = books.where((one) => one.id == id).firstOrNull;
+    if (data == null) {
+      if (old == null) return;
+      books.remove(old);
+      unawaited(_dropCover(old.cover));
+      for (final page in [...old.pages, old.front]) {
+        _forgetPage(page);
+      }
+      return;
+    }
+    final now = _bookOf(id, data);
+    if (old == null) {
+      books
+        ..add(now)
+        ..sort((a, b) => a.id.compareTo(b.id));
+      return;
+    }
+    final before = old.cover;
+    // The same one: pages of the app are holding it.
+    old
+      ..name = now.name
+      ..cover = now.cover
+      ..fresh = false
+      ..pages.clear()
+      ..pages.addAll(now.pages);
+    unawaited(_dropCover(before, keep: now.cover));
+  }
+
+  /// [page] was torn out on another device. Its washi is counted there.
+  void dropPage(String page) {
+    for (final book in books) {
+      book.pages.remove(page);
+      if (book.front == page) book.decorated = false;
+    }
+    _forgetPage(page);
+  }
+
+  void _forgetPage(String page) {
+    _onPages.remove(page);
+    thumbs.forget(page);
+    final file = _leafFile(page);
+    unawaited(
+      _next(() async {
+        if (await file.exists()) await file.delete();
+      }),
+    );
+  }
+
+  /// The book nobody touched goes when there are others after all.
+  void dropUntouched() => books.removeWhere((book) => books.length > 1 && isUntouched(book));
+
+  void settle() => _settle();
+
+  /// There's always a book, with a page, and one that's open.
+  void _settle() {
+    if (books.isEmpty) {
+      books.add(
+        Book(
+          id: freshId(),
+          name: tr('Daily journal'),
+          size: BookSize.a5,
+          cover: const Cover(color: Color(0xFFC9654F)),
+          pages: [freshId()],
+          fresh: true,
+        ),
+      );
+    }
+    for (final book in books) {
+      if (book.pages.isEmpty) book.pages.add(freshId());
+    }
+    final open = books.where((one) => one.id == book).firstOrNull ?? books.last;
+    book = open.id;
+    if (!open.pages.contains(page)) page = open.pages.first;
+  }
+}

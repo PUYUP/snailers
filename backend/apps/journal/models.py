@@ -1,0 +1,270 @@
+"""The digital journal: books, their pages, and everything that lies on a page.
+
+The app draws on the phone and works without internet; this is where it's kept. So every
+row is known by the id the app gave it (`key`), and `revision` counts what changed for its
+owner: the app asks for all that's newer than what it has (docs/journal-canvas.md).
+
+Lengths are in millimetres of the paper, angles in radians, colours 0xAARRGGBB. What the app
+sends and we don't know (a newer version of it) stays in `extra` and is given back as it came.
+"""
+
+import uuid
+
+from django.conf import settings
+from django.contrib.postgres.fields import ArrayField
+from django.db import models
+
+KEY_LENGTH = 80
+
+
+class Shelf(models.Model):
+    """One for everybody with a journal. Locked while something of theirs is written."""
+
+    owner = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, primary_key=True, related_name="shelf"
+    )
+    revision = models.BigIntegerField(default=0)
+
+    def __str__(self) -> str:
+        return f"{self.owner_id} at {self.revision}"
+
+
+class Kept(models.Model):
+    """What the app keeps here under a name of its own. Thrown away it stays as a name, so
+    that the other devices hear of it."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    key = models.CharField(max_length=KEY_LENGTH)
+    revision = models.BigIntegerField(default=0)
+    removed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    extra = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        abstract = True
+        constraints = [
+            models.UniqueConstraint(fields=["owner", "key"], name="%(class)s_key_of_owner")
+        ]
+        indexes = [models.Index(fields=["owner", "revision"], name="%(class)s_changes")]
+
+    def __str__(self) -> str:
+        return self.key
+
+
+class Picture(Kept):
+    """A file: a sticker cut out, a photo on a page, the ink of a stamp, paper, a cover."""
+
+    file = models.FileField(max_length=200)
+    content_type = models.CharField(max_length=40)
+    size = models.PositiveIntegerField()  # bytes
+    width = models.PositiveIntegerField()  # dots
+    height = models.PositiveIntegerField()
+
+
+# ------------------------------------------------------------------- books and pages ----
+
+
+class Book(Kept):
+    name = models.CharField(max_length=100)
+    size = models.CharField(max_length=20)  # a5, b6, traveler, ...
+    # Its cover. Pictures are known by their key.
+    color = models.BigIntegerField()
+    pattern = models.CharField(max_length=20, blank=True)
+    sticker = models.CharField(max_length=KEY_LENGTH, blank=True)
+    scattered = models.BooleanField(null=True)
+    named = models.BooleanField(null=True)
+    photo = models.CharField(max_length=KEY_LENGTH, blank=True)
+    source = models.CharField(max_length=KEY_LENGTH, blank=True)
+    part = ArrayField(models.FloatField(), size=4, null=True, blank=True)
+
+
+class Page(Kept):
+    class Kind(models.TextChoices):
+        PAGE = "page"
+        FRONT = "front", "cover"  # what was stuck on the cover of the book
+
+    book = models.ForeignKey(
+        Book, on_delete=models.CASCADE, null=True, blank=True, related_name="pages"
+    )
+    kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.PAGE)
+    position = models.PositiveIntegerField(default=0)  # in the book
+    paper_color = models.BigIntegerField(null=True)
+    ruling = models.CharField(max_length=20, blank=True)
+    paper_photo = models.CharField(max_length=KEY_LENGTH, blank=True)
+
+    class Meta(Kept.Meta):
+        ordering = ["position", "id"]
+        indexes = [
+            *Kept.Meta.indexes,
+            models.Index(fields=["book", "position"], name="page_in_book"),
+        ]
+
+
+class Thing(models.Model):
+    """One thing on a page: a strip of washi, a sticker, a photo, a drawing, a shape, words."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
+    page = models.ForeignKey(Page, on_delete=models.CASCADE, related_name="things")
+    key = models.CharField(max_length=KEY_LENGTH)
+    position = models.PositiveIntegerField()  # from the lowest to the topmost
+    kind = models.CharField(max_length=20)
+    group = models.CharField(max_length=KEY_LENGTH, blank=True)
+    locked = models.BooleanField(null=True)
+    printed = models.BooleanField(null=True)
+    # Where its middle is, how it's turned and sized, and its own size before that.
+    x = models.FloatField(null=True)
+    y = models.FloatField(null=True)
+    turn = models.FloatField(null=True)
+    scale = models.FloatField(null=True)
+    width = models.FloatField(null=True)
+    height = models.FloatField(null=True)
+    # A sticker or a photo.
+    picture = models.CharField(max_length=KEY_LENGTH, blank=True, db_index=True)
+    look = models.CharField(max_length=20, blank=True)
+    part = ArrayField(models.FloatField(), size=4, null=True, blank=True)
+    # Washi: which roll, how it's torn, and the line it lies along.
+    roll = models.CharField(max_length=KEY_LENGTH, blank=True)
+    seed = models.BigIntegerField(null=True)
+    line = ArrayField(models.FloatField(), null=True, blank=True)  # x, y, x, y, ...
+    # A shape; `outline` when it was drawn by hand.
+    form = models.CharField(max_length=20, blank=True)
+    line_color = models.BigIntegerField(null=True)
+    fill_color = models.BigIntegerField(null=True)
+    blend_color = models.BigIntegerField(null=True)
+    lean = models.CharField(max_length=20, blank=True)
+    corner = models.FloatField(null=True)
+    outline = ArrayField(models.FloatField(), null=True, blank=True)
+    # Words; how they look is in `Lettering`.
+    text = models.TextField(blank=True)
+    fitted = models.BooleanField(null=True)
+    extra = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        ordering = ["position"]
+        indexes = [models.Index(fields=["page", "position"], name="thing_on_page")]
+
+    def __str__(self) -> str:
+        return f"{self.kind} {self.key}"
+
+
+class Lettering(models.Model):
+    """How words look."""
+
+    thing = models.OneToOneField(
+        Thing, on_delete=models.CASCADE, primary_key=True, related_name="lettering"
+    )
+    font = models.CharField(max_length=80, blank=True)
+    size = models.FloatField(null=True)
+    color = models.BigIntegerField(null=True)
+    bold = models.BooleanField(null=True)
+    italic = models.BooleanField(null=True)
+    underline = models.BooleanField(null=True)
+    strike = models.BooleanField(null=True)
+    align = models.CharField(max_length=20, blank=True)
+    rows = models.FloatField(null=True)
+    spacing = models.FloatField(null=True)
+    opacity = models.FloatField(null=True)
+    edge = models.FloatField(null=True)
+    edge_color = models.BigIntegerField(null=True)
+    shadow = models.CharField(max_length=20, blank=True)
+    shadow_color = models.BigIntegerField(null=True)
+    back = models.CharField(max_length=20, blank=True)
+    back_color = models.BigIntegerField(null=True)
+    extra = models.JSONField(default=dict, blank=True)
+
+    def __str__(self) -> str:
+        return self.font
+
+
+class Stroke(models.Model):
+    """One line of a drawing, drawn in one go. Its points are one list: a row for each of
+    them would be millions, and nobody ever asks for one."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
+    thing = models.ForeignKey(Thing, on_delete=models.CASCADE, related_name="strokes")
+    position = models.PositiveIntegerField()
+    nib = models.CharField(max_length=20)
+    color = models.BigIntegerField()
+    size = models.FloatField(null=True)
+    seed = models.BigIntegerField(null=True)
+    stamp = models.CharField(max_length=KEY_LENGTH, blank=True)
+    points = ArrayField(models.FloatField())  # x, y, x, y, ... from the middle of the thing
+    pressures = ArrayField(models.FloatField(), null=True, blank=True)
+    extra = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        ordering = ["position"]
+        indexes = [models.Index(fields=["thing", "position"], name="stroke_of_thing")]
+
+    def __str__(self) -> str:
+        return self.nib
+
+
+# ------------------------------------------------------------------ the collection ----
+
+
+class Sticker(Kept):
+    """Cut out of a photo. Its picture has the same key."""
+
+    ratio = models.FloatField()  # height / width
+
+
+class Stamp(Kept):
+    """Made from a photo. Its picture has the same key."""
+
+
+class Washi(Kept):
+    """Of one's own: stickers in a row along the strip."""
+
+    color = models.BigIntegerField()
+    pictures = ArrayField(models.CharField(max_length=KEY_LENGTH))
+    size = models.FloatField()
+    gap = models.FloatField()
+    lay = models.CharField(max_length=20)
+
+
+class Paper(Kept):
+    """Made from a photo. Its picture has the same key."""
+
+    average = models.BigIntegerField()
+    strength = models.FloatField()
+
+
+class Layout(Kept):
+    """A page set out ahead. Its things are a pattern to copy, so they're kept as one."""
+
+    name = models.CharField(max_length=100)
+    width = models.FloatField()
+    height = models.FloatField()
+    things = models.JSONField(default=list)
+
+
+class Palette(Kept):
+    """The colours someone mixed, the newest first. One for everybody (`own`)."""
+
+    colors = ArrayField(models.BigIntegerField())
+
+
+class Tagging(Kept):
+    """The hashtags of a sticker, washi, stamp or paper, whose name is the key."""
+
+    words = ArrayField(models.CharField(max_length=40))
+
+
+class Post(Kept):
+    """A page that was shown: the creation it became, with its picture, which is private or
+    in the feed as its owner sets there. The key is that of the page."""
+
+    creation = models.ForeignKey(
+        "collection.Item", on_delete=models.SET_NULL, null=True, related_name="journal_pages"
+    )
+    photo = models.CharField(max_length=KEY_LENGTH, blank=True)  # of the creation
+
+
+class RollUse(Kept):
+    """Washi that went with pages torn out, in millimetres; the key is its roll. What's
+    still on a page is counted there."""
+
+    used = models.FloatField()

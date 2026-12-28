@@ -80,7 +80,12 @@ def _bucket() -> tuple[Any, str]:
     return default_storage.connection.meta.client, default_storage.bucket_name  # type: ignore[attr-defined]
 
 
-def address(name: str, size: int, request: HttpRequest | None = None) -> str:
+def address(
+    name: str,
+    size: int,
+    request: HttpRequest | None = None,
+    content_type: str = CONTENT_TYPE,
+) -> str:
     if settings.MEDIA_SIGNED_BY_STORAGE:
         client, bucket = _bucket()
         return client.generate_presigned_url(
@@ -88,12 +93,12 @@ def address(name: str, size: int, request: HttpRequest | None = None) -> str:
             Params={
                 "Bucket": bucket,
                 "Key": name,
-                "ContentType": CONTENT_TYPE,
+                "ContentType": content_type,
                 "ContentLength": size,
             },
             ExpiresIn=ADDRESS_SECONDS,
         )
-    token = signing.dumps({"n": name, "s": size}, salt=_ADDRESS)
+    token = signing.dumps({"n": name, "s": size, "t": content_type}, salt=_ADDRESS)
     url = reverse("receive_upload", args=[token])
     return request.build_absolute_uri(url) if request else url
 
@@ -110,7 +115,7 @@ def receive(request: HttpRequest, token: str) -> HttpResponse:
     if (
         settings.MEDIA_SIGNED_BY_STORAGE
         or length != str(data["s"])
-        or request.content_type != CONTENT_TYPE
+        or request.content_type != data.get("t", CONTENT_TYPE)
     ):
         return HttpResponse(status=403)
     default_storage.delete(data["n"])
