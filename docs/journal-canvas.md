@@ -74,11 +74,11 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   akhir dipilih sendiri-sendiri; berlaku untuk washi yang terpilih dan yang ditarik berikutnya.
   Disimpan sebagai `ends` di bendanya, hanya bila tidak keduanya sobek. Server menyimpannya di `extra`.
   Potongannya masuk ke dalam panjang washi, jadi hitungan rol tidak berubah.
-- Washi buatan sendiri (`washi_maker.dart`): stiker berjajar sendiri menurut susunannya (`Lay`). Begitu
-  satu digeser di pita besar di atas, letaknya jadi milik sendiri: tiap stiker punya tempat, ukuran, dan
-  putaran (`WashiSpot`, dalam lebar pita; paling banyak 16 per ulangan), boleh lewat tepi dan terpotong.
-  Memilih susunan lain mengembalikannya. Disimpan sebagai `spots` dan `repeat`, hanya bila digeser;
-  server menyimpannya di `extra`. `OwnWashi.laid` memberi letaknya, digeser atau tidak.
+- Washi buatan sendiri (`washi_maker.dart`): menurut susunan (`Lay`) stiker berjajar sendiri dan berulang
+  sepanjang washi. Dengan "Caraku sendiri" stiker ditaruh di satu **potongan** (4 kali lebar pita) yang
+  terlihat utuh di atas: tiap ketukan menaruh satu, tanpa digandakan; tempat, ukuran, dan putarannya
+  bebas, boleh lewat tepi dan terpotong (`WashiSpot`, dalam lebar pita; paling banyak 24). Potongan itu
+  yang berulang sepanjang washi. Disimpan sebagai `spots`; server menyimpannya di `extra`.
 - Buku yang panjang dilihat 30 halaman sekaligus (`page_groups.dart`), di daftar halaman (yang terbaru
   dulu) dan di lembar buku dalam kanvas; di bawah 31 halaman barisnya tidak ada. Server menerima paling
   banyak 2.000 halaman per buku (`MAX_PAGES_IN_BOOK`).

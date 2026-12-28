@@ -349,6 +349,8 @@ const indonesian = <String, String>{
   'Dressed in {label}': 'Dihias dengan {label}',
   'Drop': 'Tetes',
   'Duplicate': 'Gandakan',
+  'Each tap puts one on the tape ({count}/{most})':
+      'Sekali ketuk, satu stiker di washi ({count}/{most})',
   'Each time it helps you make something, add it to that creation.':
       'Setiap kali kamu memakainya, tambahkan ke karya itu.',
   'Earlier moment': 'Momen sebelumnya',
@@ -1300,6 +1302,8 @@ const indonesian = <String, String>{
   'times used': 'kali dipakai',
   'to do': 'belum',
   'To do': 'Yang penting',
+  'To put each sticker where you want it, choose My own way.':
+      'Mau menaruh stiker satu per satu? Pilih Caraku sendiri.',
   'to read': 'belum dibaca',
   'To the back': 'Ke belakang',
   'To the front': 'Ke depan',

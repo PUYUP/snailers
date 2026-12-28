@@ -334,6 +334,7 @@ const korean = <String, String>{
   'Dressed in {label}': '{label}(으)로 꾸밈',
   'Drop': '물방울',
   'Duplicate': '복제',
+  'Each tap puts one on the tape ({count}/{most})': '한 번 누르면 하나씩 붙어요 ({count}/{most})',
   'Each time it helps you make something, add it to that creation.': '무언가를 만들 때 쓸 때마다 그 작품에 추가하세요.',
   'Earlier moment': '이전 순간',
   'Early bird': '아침형',
@@ -1256,6 +1257,8 @@ const korean = <String, String>{
   'times used': '번 사용',
   'to do': '할 일',
   'To do': '할 일',
+  'To put each sticker where you want it, choose My own way.':
+      '스티커를 원하는 곳에 하나씩 놓으려면 ‘내 마음대로’를 고르세요.',
   'to read': '안 읽음',
   'To the back': '맨 뒤로',
   'To the front': '맨 앞으로',

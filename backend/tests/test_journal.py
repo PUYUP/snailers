@@ -44,7 +44,6 @@ ENTITIES: dict[str, dict[str, Any]] = {
         "gap": 2.0,
         "lay": "up",
         "spots": [{"picture": "s1", "x": 0.4, "y": -0.5, "size": 1.3, "turn": 0.4}],
-        "repeat": 1.5,
     },
     "paper": {"average": 0xFFEEEEEE, "strength": 0.6},
     "layout": {"name": "Week", "width": 148.0, "height": 210.0, "things": [{"kind": "frame"}]},

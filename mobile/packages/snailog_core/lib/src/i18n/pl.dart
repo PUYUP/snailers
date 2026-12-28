@@ -349,6 +349,8 @@ const polish = <String, String>{
   'Dressed in {label}': 'Ozdobione: {label}',
   'Drop': 'Kropla',
   'Duplicate': 'Powiel',
+  'Each tap puts one on the tape ({count}/{most})':
+      'Każde dotknięcie kładzie jedną na taśmie ({count}/{most})',
   'Each time it helps you make something, add it to that creation.':
       'Za każdym razem, gdy pomoże Ci coś zrobić, dodaj to do tej pracy.',
   'Earlier moment': 'Wcześniejsza chwila',
@@ -1301,6 +1303,8 @@ const polish = <String, String>{
   'times used': 'użycia',
   'to do': 'do zrobienia',
   'To do': 'Do zrobienia',
+  'To put each sticker where you want it, choose My own way.':
+      'Aby samodzielnie rozmieścić naklejki, wybierz Po mojemu.',
   'to read': 'do przeczytania',
   'To the back': 'Pod spód',
   'To the front': 'Na wierzch',

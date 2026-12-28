@@ -342,6 +342,7 @@ const thai = <String, String>{
   'Dressed in {label}': 'ตกแต่งด้วย {label}',
   'Drop': 'หยดน้ำ',
   'Duplicate': 'ทำสำเนา',
+  'Each tap puts one on the tape ({count}/{most})': 'แตะหนึ่งครั้ง วางหนึ่งชิ้น ({count}/{most})',
   'Each time it helps you make something, add it to that creation.':
       'ทุกครั้งที่มันช่วยคุณทำอะไร ให้เพิ่มลงในผลงานนั้น',
   'Earlier moment': 'ช่วงก่อนหน้า',
@@ -1281,6 +1282,8 @@ const thai = <String, String>{
   'times used': 'ครั้งที่ใช้',
   'to do': 'ต้องทำ',
   'To do': 'สิ่งที่ต้องทำ',
+  'To put each sticker where you want it, choose My own way.':
+      'ถ้าอยากวางสติกเกอร์ทีละชิ้นเอง เลือก ตามใจฉัน',
   'to read': 'ต้องอ่าน',
   'To the back': 'ไปข้างหลังสุด',
   'To the front': 'ไปข้างหน้าสุด',

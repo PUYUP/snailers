@@ -61,6 +61,9 @@ class WashiSpot {
   static const least = 0.2;
   static const most = 2.0;
 
+  /// How long the piece of washi is that they're put on: after it the same piece comes again.
+  static const piece = 4.0;
+
   final String picture;
 
   /// Its middle: along the strip, and across from the middle of it. At 0.5 half of it is cut off.
@@ -79,7 +82,7 @@ class WashiSpot {
     final edge = 0.5 + size * 0.3;
     return WashiSpot(
       picture,
-      Offset(at.dx, at.dy.clamp(-edge, edge)),
+      Offset(at.dx.clamp(0, piece), at.dy.clamp(-edge, edge)),
       size: size,
       turn: math.atan2(math.sin(turn), math.cos(turn)),
     );
@@ -104,7 +107,6 @@ class OwnWashi {
     this.gap = 0.15,
     this.lay = Lay.straight,
     this.spots = const [],
-    this.repeat = 0,
   });
 
   factory OwnWashi.fromJson(Map<String, Object?> json) => OwnWashi(
@@ -118,7 +120,6 @@ class OwnWashi {
       for (final spot in json['spots'] as List<Object?>? ?? const [])
         WashiSpot.fromJson((spot! as Map).cast<String, Object?>()),
     ],
-    repeat: (json['repeat'] as num? ?? 0).toDouble(),
   );
 
   final String id;
@@ -130,16 +131,16 @@ class OwnWashi {
   final double gap;
   final Lay lay;
 
-  /// Where each lies when someone put them there; none when they lie by [lay]. After [repeat]
-  /// widths of the strip it all begins again.
+  /// Where each lies when someone put them there, on a piece of the strip; none when they
+  /// lie by [lay].
   final List<WashiSpot> spots;
-  final double repeat;
 
-  bool get byHand => spots.isNotEmpty && repeat > 0;
+  bool get byHand => spots.isNotEmpty;
 
-  /// Where the stickers lie, by hand or not.
+  /// Where the stickers lie, by hand or not. After `repeat` widths of the strip it begins
+  /// again.
   ({List<WashiSpot> spots, double repeat}) get laid {
-    if (byHand) return (spots: spots, repeat: repeat);
+    if (byHand) return (spots: spots, repeat: WashiSpot.piece);
     final step = size + gap;
     // One goes up and the next down, also when it begins again.
     final count = pictures.length * (lay != Lay.straight && pictures.length.isOdd ? 2 : 1);
@@ -165,7 +166,6 @@ class OwnWashi {
     'gap': gap,
     'lay': lay.name,
     if (byHand) 'spots': [for (final spot in spots) spot.toJson()],
-    if (byHand) 'repeat': repeat,
   };
 }
 

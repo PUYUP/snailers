@@ -299,14 +299,23 @@ abstract final class Swatches {
         paintPaper(canvas, sheet, paper, pictures);
       case final Tape tape:
         final across = Offset(17, tape.width > 24 ? 0 : -3);
+        final wide = math.min(tape.width, 30.0);
+        // Between those put there by hand there can be much room: the first is what's seen.
+        final before = switch (washiOf(tape.roll)) {
+          OwnWashi(byHand: true, :final spots) => math.max(
+            17.0,
+            spots.map((spot) => spot.at.dx).reduce(math.min) * wide,
+          ),
+          _ => 17.0,
+        };
         paintThing(
           canvas,
           Tape(
             id: '',
             roll: tape.roll,
-            width: math.min(tape.width, 30),
+            width: wide,
             seed: tape.seed,
-            line: [middle - across, middle + across],
+            line: [middle - across * (before / 17), middle + across],
             ends: tape.ends,
           ),
           pictures,

@@ -344,6 +344,8 @@ const spanish = <String, String>{
   'Dressed in {label}': 'Decorada con {label}',
   'Drop': 'Gota',
   'Duplicate': 'Duplicar',
+  'Each tap puts one on the tape ({count}/{most})':
+      'Cada toque pone una en la cinta ({count}/{most})',
   'Each time it helps you make something, add it to that creation.':
       'Cada vez que te ayude a hacer algo, agrégalo a esa creación.',
   'Earlier moment': 'Momento anterior',
@@ -1298,6 +1300,8 @@ const spanish = <String, String>{
   'times used': 'veces usado',
   'to do': 'por hacer',
   'To do': 'Por hacer',
+  'To put each sticker where you want it, choose My own way.':
+      'Para poner cada pegatina donde quieras, elige A mi manera.',
   'to read': 'por leer',
   'To the back': 'Al fondo',
   'To the front': 'Al frente',

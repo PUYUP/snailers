@@ -351,6 +351,8 @@ const german = <String, String>{
   'Dressed in {label}': 'Verziert mit {label}',
   'Drop': 'Tropfen',
   'Duplicate': 'Duplizieren',
+  'Each tap puts one on the tape ({count}/{most})':
+      'Jeder Tipp setzt einen aufs Band ({count}/{most})',
   'Each time it helps you make something, add it to that creation.':
       'Jedes Mal, wenn es dir bei etwas hilft, füge es diesem Werk hinzu.',
   'Earlier moment': 'Früherer Moment',
@@ -1307,6 +1309,8 @@ const german = <String, String>{
   'times used': 'Mal benutzt',
   'to do': 'offen',
   'To do': 'Zu tun',
+  'To put each sticker where you want it, choose My own way.':
+      'Willst du jeden Sticker selbst platzieren, wähle Auf meine Art.',
   'to read': 'zu lesen',
   'To the back': 'Nach hinten',
   'To the front': 'Nach vorn',

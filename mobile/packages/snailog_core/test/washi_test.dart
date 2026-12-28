@@ -58,7 +58,6 @@ void main() {
       color: made.color,
       pictures: const ['a'],
       spots: const [WashiSpot('a', Offset(0.4, -0.5), size: 1.3, turn: 0.4)],
-      repeat: 1.5,
     );
     final back = OwnWashi.fromJson(own.toJson());
     expect(back.toJson(), own.toJson());
@@ -70,7 +69,7 @@ void main() {
     expect(far.turn, closeTo(7 - 2 * 3.14159265, 1e-6));
   });
 
-  testWidgets('half of a sticker on the edge is cut off, in every repeat', (tester) async {
+  testWidgets('half of a sticker on the edge is cut off, once in every piece', (tester) async {
     await tester.runAsync(() async {
       final red = ui.PictureRecorder();
       Canvas(red).drawColor(const Color(0xFFFF0000), BlendMode.src);
@@ -80,7 +79,6 @@ void main() {
         color: Color(0xFF00FF00),
         pictures: ['a'],
         spots: [WashiSpot('a', Offset(0.5, -0.5), size: 1)],
-        repeat: 2,
       );
       final recorder = ui.PictureRecorder();
       paintTape(
@@ -90,24 +88,27 @@ void main() {
           roll: 'own_3',
           width: 20,
           seed: 4,
-          line: [Offset(10, 50), Offset(110, 50)],
+          line: [Offset(10, 50), Offset(210, 50)],
           ends: (TapeEnd.straight, TapeEnd.straight),
         ),
         (_) => picture,
       );
-      final page = await recorder.endRecording().toImage(120, 100);
+      final page = await recorder.endRecording().toImage(220, 100);
       final bytes = (await page.toByteData())!;
       bool red_(int x, int y) {
-        final at = (y * 120 + x) * 4;
+        final at = (y * 220 + x) * 4;
         return bytes.getUint8(at) > 200 && bytes.getUint8(at + 1) < 60;
       }
 
-      for (final x in [20, 60, 100]) {
+      // A piece is four times as long as it's wide.
+      for (final x in [20, 100, 180]) {
         expect(red_(x, 45), isTrue, reason: '$x');
         expect(red_(x, 55), isFalse, reason: '$x');
         expect(red_(x, 36), isFalse, reason: '$x');
       }
-      expect(red_(40, 45), isFalse);
+      for (var x = 32; x < 88; x++) {
+        expect(red_(x, 45) || red_(x + 80, 45), isFalse, reason: '$x');
+      }
     });
   });
 
@@ -157,28 +158,46 @@ void main() {
     await settle();
     await save('w1');
 
-    // The first one, up until half of it is gone. It lies at 0.475 of the 92 the tape is wide.
+    // By hand each is there once, and each tap puts one more there.
+    await tester.tap(find.text('My own way'));
+    await settle();
+    await tester.tap(picks.at(3));
+    await settle();
+    expect(find.text('Each tap puts one on the tape (3/24)'), findsOneWidget);
+
+    // The first one, up until half of it is gone. The piece begins 0.15 of its width in.
+    const wide = 360 / 4.3;
     final strip = tester.getRect(
       find.byWidgetPredicate((one) => one is CustomPaint && one.size.height == 172),
     );
-    await tester.dragFrom(strip.centerLeft + const Offset(0.475 * 92, 0), const Offset(30, -45));
+    await tester.dragFrom(strip.centerLeft + const Offset(0.65 * wide, 0), const Offset(-20, -41));
     await settle();
     expect(find.bySemanticsLabel('Half over the top'), findsOneWidget);
     await tester.drag(find.byType(Slider).first, const Offset(60, 0));
     await settle();
     await save('w2');
-    await tester.tap(find.bySemanticsLabel('Done').first);
+    // The last one is taken off again.
+    await tester.tapAt(strip.centerLeft + const Offset(2.45 * wide, 0));
     await settle();
-    expect(find.text('My own way'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Take off'));
+    await settle();
     await save('w3');
+
+    // What lies by itself is still there, and so is one's own.
+    await tester.tap(find.text('Straight'));
+    await settle();
+    expect(find.text('Space'), findsOneWidget);
+    await tester.tap(find.text('My own way'));
+    await settle();
     await tester.tap(find.text('Keep this washi'));
     await settle();
 
     final own = ownWashi.values.single;
     expect(own.byHand, isTrue);
+    expect(own.pictures, hasLength(2));
     expect(own.spots, hasLength(2));
     expect(own.spots.first.at.dy, -0.5);
-    expect(own.spots.first.at.dx, closeTo(0.475 + 30 / 92, 0.02));
+    expect(own.spots.first.at.dx, closeTo(0.5 - 20 / wide, 0.02));
     expect(own.spots.first.size, greaterThan(0.85));
     expect(own.spots.last.size, 0.8);
     expect(own.spots.last.at.dy, 0);

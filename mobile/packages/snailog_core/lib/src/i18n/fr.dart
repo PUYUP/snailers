@@ -349,6 +349,8 @@ const french = <String, String>{
   'Dressed in {label}': 'Décorée avec {label}',
   'Drop': 'Goutte',
   'Duplicate': 'Dupliquer',
+  'Each tap puts one on the tape ({count}/{most})':
+      'Chaque appui en pose un sur le ruban ({count}/{most})',
   'Each time it helps you make something, add it to that creation.':
       'Chaque fois qu’il t’aide à créer quelque chose, ajoute-le à cette création.',
   'Earlier moment': 'Moment précédent',
@@ -1306,6 +1308,8 @@ const french = <String, String>{
   'times used': 'fois utilisé',
   'to do': 'à faire',
   'To do': 'À faire',
+  'To put each sticker where you want it, choose My own way.':
+      'Pour placer chaque sticker vous-même, choisissez À ma façon.',
   'to read': 'à lire',
   'To the back': 'À l’arrière-plan',
   'To the front': 'Au premier plan',

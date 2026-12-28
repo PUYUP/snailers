@@ -349,6 +349,8 @@ const italian = <String, String>{
   'Dressed in {label}': 'Decorata con {label}',
   'Drop': 'Goccia',
   'Duplicate': 'Duplica',
+  'Each tap puts one on the tape ({count}/{most})':
+      'Ogni tocco ne mette uno sul nastro ({count}/{most})',
   'Each time it helps you make something, add it to that creation.':
       'Ogni volta che ti aiuta a creare qualcosa, aggiungilo a quella creazione.',
   'Earlier moment': 'Momento precedente',
@@ -1306,6 +1308,8 @@ const italian = <String, String>{
   'times used': 'volte usato',
   'to do': 'da fare',
   'To do': 'Da fare',
+  'To put each sticker where you want it, choose My own way.':
+      'Per mettere ogni adesivo dove vuoi, scegli A modo mio.',
   'to read': 'da leggere',
   'To the back': 'Sullo sfondo',
   'To the front': 'In primo piano',

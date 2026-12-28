@@ -347,6 +347,8 @@ const malay = <String, String>{
   'Dressed in {label}': 'Dihias dengan {label}',
   'Drop': 'Titisan',
   'Duplicate': 'Gandakan',
+  'Each tap puts one on the tape ({count}/{most})':
+      'Sekali ketik, satu pelekat di pita ({count}/{most})',
   'Each time it helps you make something, add it to that creation.':
       'Setiap kali ia membantu anda membuat sesuatu, tambah ia pada karya itu.',
   'Earlier moment': 'Momen sebelumnya',
@@ -1306,6 +1308,8 @@ const malay = <String, String>{
   'times used': 'kali digunakan',
   'to do': 'untuk dibuat',
   'To do': 'Perlu dibuat',
+  'To put each sticker where you want it, choose My own way.':
+      'Mahu letak pelekat satu demi satu? Pilih Cara saya sendiri.',
   'to read': 'untuk dibaca',
   'To the back': 'Ke belakang',
   'To the front': 'Ke depan',

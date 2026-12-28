@@ -399,14 +399,13 @@ void _paintOwn(Canvas canvas, OwnWashi own, Tape tape, Pictures pictures) {
   final (wide, length) = (tape.width, far.last);
   final round = repeat * wide;
   for (final spot in spots) {
-    // How far it can reach past either end and still be seen.
-    final reach = own.byHand ? spot.size * wide * 0.75 : 0.0;
+    // One can lie across either end, and be seen there for a part.
+    final reach = own.byHand ? spot.size * wide * 0.75 : (own.size + own.gap) * wide / 2;
     final first = spot.at.dx * wide;
-    final beyond = length + (own.byHand ? reach : (own.size + own.gap) * wide / 2);
     var at = 1;
     for (
-      var goal = first + ((-reach - first) / round).ceil() * round;
-      goal < beyond;
+      var goal = own.byHand && first - round > -reach ? first - round : first;
+      goal < length + reach;
       goal += round
     ) {
       while (at < line.length - 1 && far[at] < goal) {

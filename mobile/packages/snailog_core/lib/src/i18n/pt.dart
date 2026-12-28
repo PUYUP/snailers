@@ -348,6 +348,7 @@ const portuguese = <String, String>{
   'Dressed in {label}': 'Enfeitada com {label}',
   'Drop': 'Gota',
   'Duplicate': 'Duplicar',
+  'Each tap puts one on the tape ({count}/{most})': 'Cada toque põe um na fita ({count}/{most})',
   'Each time it helps you make something, add it to that creation.':
       'Sempre que ajudar você a fazer algo, adicione àquela criação.',
   'Earlier moment': 'Momento anterior',
@@ -1297,6 +1298,8 @@ const portuguese = <String, String>{
   'times used': 'vezes usado',
   'to do': 'a fazer',
   'To do': 'A fazer',
+  'To put each sticker where you want it, choose My own way.':
+      'Para pôr cada adesivo onde quiser, escolha Do meu jeito.',
   'to read': 'para ler',
   'To the back': 'Para trás',
   'To the front': 'Para a frente',
