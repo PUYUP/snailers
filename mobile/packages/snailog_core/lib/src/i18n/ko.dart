@@ -92,7 +92,7 @@ const korean = <String, String>{
   'All of {days} is private.': '{days}은 모두 비공개예요.',
   'All of {year}': '{year}년 전체',
   'All shapes': '모든 도형',
-  'All stamps': '모든 도장',
+  'All stamps': '모든 스탬프',
   'All stickers': '모든 스티커',
   'All three stamps!': '도장 세 개 완성!',
   'All time': '전체 기간',
@@ -538,7 +538,7 @@ const korean = <String, String>{
   'Looking for the thing…': '오려 낼 것을 찾는 중…',
   'Lying down': '가로',
   'Make': '만들기',
-  'Make a stamp from a photo': '사진으로 도장 만들기',
+  'Make a stamp from a photo': '사진으로 스탬프 만들기',
   'Make a sticker from a photo': '사진으로 스티커 만들기',
   'Make the book': '노트 만들기',
   'Marker': '형광펜',
@@ -555,8 +555,8 @@ const korean = <String, String>{
   'New journal': '새 저널',
   'No ink to be seen here. Move closer, or slide to more ink.':
       '잉크가 보이지 않아요. 더 확대하거나 잉크를 진하게 해 보세요.',
-  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi and paper too.':
-      '마스킹 테이프가 떨어지지 않고 페이지도 원하는 만큼. 나만의 레이아웃, 테이프, 종이도요.',
+  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi, stamps and paper too.':
+      '마스킹 테이프가 떨어지지 않고 페이지도 원하는 만큼. 나만의 레이아웃, 테이프, 스탬프, 종이도요.',
   'None': '없음',
   'Normal': '보통',
   'On how many pages?': '몇 페이지에 넣을까요?',
@@ -581,13 +581,13 @@ const korean = <String, String>{
   'Pen': '펜',
   'Pencil': '연필',
   'Pens': '펜',
-  'Photo to stamp': '사진을 도장으로',
+  'Photo to stamp': '사진을 스탬프로',
   'Photo to sticker': '사진을 스티커로',
   'Photo {number}': '사진 {number}',
   'Pick a font': '글꼴 고르기',
   'Pick a shape.': '도형을 고르세요.',
   'Pick stickers, mix them if you like ({count}/{most})': '스티커를 고르세요. 섞어도 좋아요 ({count}/{most})',
-  'Pinch until only the stamp is in view.': '도장만 보일 때까지 확대하세요.',
+  'Pinch until only the stamp is in view.': '스탬프만 보일 때까지 확대하세요.',
   'Plain': '무지',
   'Playful': '발랄한',
   'Press, move it to its place, and let go.': '누른 채 자리로 옮긴 뒤 떼세요.',
@@ -1293,6 +1293,8 @@ const korean = <String, String>{
       'PRO라면 꾸민 페이지를 레이아웃으로 저장해 몇 번이고 쓸 수 있어요.',
   'With PRO you can make as many as you like. Hold one of yours to change it.':
       'PRO라면 원하는 만큼 만들 수 있어요. 내가 만든 것을 길게 누르면 바꿀 수 있어요.',
+  'With PRO you can make as many as you like. Or hold one of yours to delete it and make another.':
+      'PRO라면 원하는 만큼 만들 수 있어요. 내가 만든 것을 길게 눌러 삭제하면 다른 것을 만들 수 있어요.',
   'With PRO your journals have no end. The pages you have stay yours.':
       'PRO라면 저널에 끝이 없어요. 지금 있는 페이지는 계속 내 것이에요.',
   'With PRO, no washi ever runs out.': 'PRO라면 어떤 테이프도 떨어지지 않아요.',
@@ -1323,6 +1325,7 @@ const korean = <String, String>{
   'You keep using them': '계속 쓰는 것',
   'You know your way around': '이제 다 아시네요',
   'You made your 2 papers': '종이 2장을 만들었어요',
+  'You made your 2 stamps': '스탬프 2개를 만들었어요',
   'You made your 2 washi': '테이프 2개를 만들었어요',
   'You used all 2 m. What you stuck on stays in your journal.': '2m를 모두 썼어요. 붙인 것은 저널에 그대로 있어요.',
   'You won’t see each other’s creations or drawers. You can unblock them in Account, Blocked and reported.':

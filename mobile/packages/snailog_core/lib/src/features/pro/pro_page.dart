@@ -490,7 +490,7 @@ class _Adds extends StatelessWidget {
           pattern: WashiPattern.dots,
           title: tr('A journal without end'),
           words: tr(
-            'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi and paper too.',
+            'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi, stamps and paper too.',
           ),
           child: const ExcludeSemantics(child: PageSample()),
         ),

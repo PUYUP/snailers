@@ -578,7 +578,7 @@ const malay = <String, String>{
   'New journal': 'Jurnal baharu',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Tiada dakwat kelihatan di sini. Dekatkan, atau leret ke lebih dakwat.',
-  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi and paper too.': 'Washi tidak akan habis dan halamannya sebanyak yang anda mahu. Rangka, washi dan kertas buatan anda juga.',
+  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi, stamps and paper too.': 'Washi tidak akan habis dan halamannya sebanyak yang anda mahu. Rangka, washi, cap dan kertas buatan anda juga.',
   'None': 'Tiada',
   'Normal': 'Biasa',
   'On how many pages?': 'Pada berapa halaman?',
@@ -1339,6 +1339,7 @@ const malay = <String, String>{
   ' with PRO': ' dengan PRO',
   'With PRO a page you set out can be saved as a layout, to use again and again.': 'Dengan PRO, halaman yang anda susun boleh disimpan sebagai rangka dan digunakan berkali-kali.',
   'With PRO you can make as many as you like. Hold one of yours to change it.': 'Dengan PRO, anda boleh membuat sebanyak yang anda mahu. Tahan buatan anda untuk mengubahnya.',
+  'With PRO you can make as many as you like. Or hold one of yours to delete it and make another.': 'Dengan PRO, anda boleh membuat sebanyak yang anda mahu. Atau tahan buatan anda untuk memadamnya dan buat yang lain.',
   'With PRO your journals have no end. The pages you have stay yours.':
       'Dengan PRO, jurnal anda tiada penghujung. Halaman yang ada tetap milik anda.',
   'With PRO, no washi ever runs out.': 'Dengan PRO, tiada washi yang akan habis.',
@@ -1369,6 +1370,7 @@ const malay = <String, String>{
   'You keep using them': 'Anda terus menggunakannya',
   'You know your way around': 'Anda sudah tahu jalannya',
   'You made your 2 papers': '2 kertas anda sudah siap',
+  'You made your 2 stamps': '2 cap anda sudah siap',
   'You made your 2 washi': '2 washi anda sudah siap',
   'You used all 2 m. What you stuck on stays in your journal.':
       'Anda sudah guna semua 2 m. Yang ditampal kekal dalam jurnal anda.',

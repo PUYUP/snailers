@@ -553,8 +553,8 @@ const japanese = <String, String>{
   'New book': '新しいノート',
   'New journal': '新しいジャーナル',
   'No ink to be seen here. Move closer, or slide to more ink.': 'インクが見つかりません。近づけるか、インクを濃くしてください。',
-  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi and paper too.':
-      'マステはなくならず、ページも好きなだけ。自分だけのレイアウト、マステ、紙も作れます。',
+  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi, stamps and paper too.':
+      'マステはなくならず、ページも好きなだけ。自分だけのレイアウト、マステ、スタンプ、紙も作れます。',
   'None': 'なし',
   'Normal': '標準',
   'On how many pages?': '何ページに使いますか？',
@@ -1287,6 +1287,8 @@ const japanese = <String, String>{
       'PROなら、整えたページをレイアウトとして保存し、何度でも使えます。',
   'With PRO you can make as many as you like. Hold one of yours to change it.':
       'PROなら好きなだけ作れます。自分のものを長押しすると変更できます。',
+  'With PRO you can make as many as you like. Or hold one of yours to delete it and make another.':
+      'PROなら好きなだけ作れます。自分のものを長押しして削除すれば、別のを作れます。',
   'With PRO your journals have no end. The pages you have stay yours.':
       'PROならジャーナルに終わりはありません。今あるページはずっとあなたのものです。',
   'With PRO, no washi ever runs out.': 'PROなら、どのマステもなくなりません。',
@@ -1317,6 +1319,7 @@ const japanese = <String, String>{
   'You keep using them': 'ずっと使い続けるもの',
   'You know your way around': 'もうばっちりですね',
   'You made your 2 papers': '紙を2つ作りました',
+  'You made your 2 stamps': 'スタンプを2つ作りました',
   'You made your 2 washi': 'マステを2つ作りました',
   'You used all 2 m. What you stuck on stays in your journal.': '2mぜんぶ使いました。貼ったものはジャーナルに残ります。',
   'You won’t see each other’s creations or drawers. You can unblock them in Account, Blocked and reported.':

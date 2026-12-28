@@ -582,7 +582,7 @@ const german = <String, String>{
   'New journal': 'Neues Journal',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Hier ist keine Farbe zu sehen. Geh näher ran oder schieb zu mehr Farbe.',
-  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi and paper too.': 'Kein Washi geht je aus, und es gibt so viele Seiten, wie du magst. Auch eigene Vorlagen, Washi und Papiere.',
+  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi, stamps and paper too.': 'Kein Washi geht je aus, und es gibt so viele Seiten, wie du magst. Auch eigene Vorlagen, Washi, Stempel und Papiere.',
   'None': 'Ohne',
   'Normal': 'Normal',
   'On how many pages?': 'Auf wie vielen Seiten?',
@@ -1344,6 +1344,7 @@ const german = <String, String>{
   'With PRO a page you set out can be saved as a layout, to use again and again.':
       'Mit PRO kannst du eine gestaltete Seite als Vorlage speichern und immer wieder benutzen.',
   'With PRO you can make as many as you like. Hold one of yours to change it.': 'Mit PRO kannst du so viele machen, wie du magst. Halte ein eigenes gedrückt, um es zu ändern.',
+  'With PRO you can make as many as you like. Or hold one of yours to delete it and make another.': 'Mit PRO kannst du so viele machen, wie du magst. Oder halte einen eigenen gedrückt, lösche ihn und mach einen anderen.',
   'With PRO your journals have no end. The pages you have stay yours.':
       'Mit PRO haben deine Journale kein Ende. Deine vorhandenen Seiten bleiben dir.',
   'With PRO, no washi ever runs out.': 'Mit PRO geht kein Washi je aus.',
@@ -1375,6 +1376,7 @@ const german = <String, String>{
   'You keep using them': 'Du benutzt sie immer wieder',
   'You know your way around': 'Du kennst dich schon aus',
   'You made your 2 papers': 'Deine 2 Papiere sind gemacht',
+  'You made your 2 stamps': 'Deine 2 Stempel sind gemacht',
   'You made your 2 washi': 'Deine 2 Washi sind gemacht',
   'You used all 2 m. What you stuck on stays in your journal.':
       'Du hast alle 2 m benutzt. Was klebt, bleibt in deinem Journal.',

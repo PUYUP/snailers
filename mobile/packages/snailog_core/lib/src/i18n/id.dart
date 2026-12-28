@@ -580,7 +580,7 @@ const indonesian = <String, String>{
   'New journal': 'Jurnal baru',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Tidak ada tinta yang terlihat. Dekatkan, atau geser ke tinta lebih banyak.',
-  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi and paper too.': 'Washi tidak pernah habis dan halamannya sebanyak yang kamu mau. Kerangka, washi, dan kertas buatanmu juga.',
+  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi, stamps and paper too.': 'Washi tidak pernah habis dan halamannya sebanyak yang kamu mau. Kerangka, washi, stempel, dan kertas buatanmu juga.',
   'None': 'Tanpa',
   'Normal': 'Biasa',
   'On how many pages?': 'Pasang di berapa halaman?',
@@ -1335,6 +1335,7 @@ const indonesian = <String, String>{
       'Dengan PRO, halaman yang kamu susun bisa disimpan jadi kerangka dan dipakai berkali-kali.',
   'With PRO you can make as many as you like. Hold one of yours to change it.':
       'Dengan PRO, kamu bisa membuat sebanyak yang kamu mau. Tahan buatanmu untuk mengubahnya.',
+  'With PRO you can make as many as you like. Or hold one of yours to delete it and make another.': 'Dengan PRO, kamu bisa membuat sebanyak yang kamu mau. Atau tahan buatanmu untuk menghapusnya, lalu buat yang lain.',
   'With PRO your journals have no end. The pages you have stay yours.':
       'Dengan PRO, jurnalmu tanpa batas halaman. Halaman yang sudah ada tetap milikmu.',
   'With PRO, no washi ever runs out.': 'Dengan PRO, semua washi tidak pernah habis.',
@@ -1366,6 +1367,7 @@ const indonesian = <String, String>{
   'You keep using them': 'Dipakai terus-menerus',
   'You know your way around': 'Kamu sudah paham jalannya',
   'You made your 2 papers': '2 kertas dari foto sudah jadi',
+  'You made your 2 stamps': '2 stempel buatanmu sudah jadi',
   'You made your 2 washi': '2 washi buatanmu sudah jadi',
   'You used all 2 m. What you stuck on stays in your journal.':
       '2 m sudah kamu pakai. Yang tertempel tetap di jurnalmu.',

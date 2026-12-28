@@ -580,7 +580,7 @@ const polish = <String, String>{
   'New journal': 'Nowy journal',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Nie widać tu tuszu. Przybliż albo przesuń na więcej tuszu.',
-  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi and paper too.': 'Żadne washi się nie kończy, a stron jest tyle, ile chcesz. Do tego własne szablony, washi i papiery.',
+  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi, stamps and paper too.': 'Żadne washi się nie kończy, a stron jest tyle, ile chcesz. Do tego własne szablony, washi, stemple i papiery.',
   'None': 'Brak',
   'Normal': 'Normalnie',
   'On how many pages?': 'Na ilu stronach?',
@@ -1336,6 +1336,7 @@ const polish = <String, String>{
       'Z PRO ułożoną stronę można zapisać jako szablon i używać jej wiele razy.',
   'With PRO you can make as many as you like. Hold one of yours to change it.':
       'Z PRO możesz zrobić ich tyle, ile chcesz. Przytrzymaj własne, aby je zmienić.',
+  'With PRO you can make as many as you like. Or hold one of yours to delete it and make another.': 'Z PRO możesz zrobić ich tyle, ile chcesz. Możesz też przytrzymać własny, usunąć go i zrobić inny.',
   'With PRO your journals have no end. The pages you have stay yours.':
       'Z PRO twoje journale nie mają końca. Strony, które masz, zostają twoje.',
   'With PRO, no washi ever runs out.': 'Z PRO żadne washi się nie kończy.',
@@ -1366,6 +1367,7 @@ const polish = <String, String>{
   'You keep using them': 'Używasz ich wciąż na nowo',
   'You know your way around': 'Znasz już drogę',
   'You made your 2 papers': 'Twoje 2 papiery są gotowe',
+  'You made your 2 stamps': 'Twoje 2 stemple są gotowe',
   'You made your 2 washi': 'Twoje 2 washi są gotowe',
   'You used all 2 m. What you stuck on stays in your journal.':
       'Wykorzystano całe 2 m. To, co przyklejone, zostaje w journalu.',

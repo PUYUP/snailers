@@ -363,9 +363,17 @@ class _CanvasPageState extends ConsumerState<CanvasPage> {
 
   /// A photo of something stamped or drawn, as a stamp to use.
   Future<void> _makeStamp() async {
+    final editor = _editor!;
+    if (!editor.pro && editor.shelf.stamps.length >= CanvasLimits.freeStamps) {
+      return _needsPro(
+        tr('You made your 2 stamps'),
+        tr(
+          'With PRO you can make as many as you like. Or hold one of yours to delete it and make another.',
+        ),
+      );
+    }
     final photo = await _photo(900);
     if (photo == null || !mounted) return;
-    final editor = _editor!;
     final png = await Navigator.push<List<int>>(
       context,
       MaterialPageRoute(

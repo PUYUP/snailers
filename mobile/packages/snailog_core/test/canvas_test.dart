@@ -1132,6 +1132,23 @@ void main() {
     await settle();
     await save('s5');
 
+    // Two stamps of one's own are free; then it's told what PRO adds, before any photo is taken.
+    final state = tester.state(find.byType(CanvasPage)) as dynamic;
+    // ignore: avoid_dynamic_calls
+    final mine = (state.editorForTest as CanvasEditor).shelf;
+    mine.stamps.addAll(['stamp_a', 'stamp_b']);
+    await take('Ink stamp');
+    if (find.text('Make').evaluate().isEmpty) await take('Ink stamp');
+    await tester.drag(find.bySemanticsLabel('Ink stamp').at(1), const Offset(1200, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Make'));
+    await settle();
+    expect(find.text('You made your 2 stamps'), findsOneWidget);
+    await save('s6');
+    await tester.tapAt(const Offset(180, 20));
+    await settle();
+    mine.stamps.clear();
+
     // All there is, behind the first ten.
     await tester.tap(find.text('Shapes'));
     await tester.pump();

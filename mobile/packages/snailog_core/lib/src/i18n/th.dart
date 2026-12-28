@@ -565,8 +565,7 @@ const thai = <String, String>{
   'New journal': 'เจอร์นัลใหม่',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'ไม่เห็นหมึกตรงนี้ ลองซูมเข้า หรือเลื่อนเพิ่มหมึก',
-  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi and paper too.':
-      'วาชิไม่มีวันหมด และมีหน้าได้เท่าที่ต้องการ รวมถึงเลย์เอาต์ วาชิ และกระดาษของคุณเอง',
+  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi, stamps and paper too.': 'วาชิไม่มีวันหมด และมีหน้าได้เท่าที่ต้องการ รวมถึงเลย์เอาต์ วาชิ ตราประทับ และกระดาษของคุณเอง',
   'None': 'ไม่มี',
   'Normal': 'ปกติ',
   'On how many pages?': 'ใช้กับกี่หน้า',
@@ -1319,6 +1318,8 @@ const thai = <String, String>{
       'เมื่อมี PRO หน้าที่คุณจัดไว้บันทึกเป็นเลย์เอาต์ใช้ซ้ำได้เรื่อย ๆ',
   'With PRO you can make as many as you like. Hold one of yours to change it.':
       'เมื่อมี PRO ทำได้เท่าที่ต้องการ กดค้างที่ของคุณเพื่อแก้ไข',
+  'With PRO you can make as many as you like. Or hold one of yours to delete it and make another.':
+      'เมื่อมี PRO ทำได้เท่าที่ต้องการ หรือกดค้างที่ของคุณเพื่อลบแล้วทำอันใหม่',
   'With PRO your journals have no end. The pages you have stay yours.':
       'เมื่อมี PRO เจอร์นัลของคุณไม่มีวันหมด หน้าที่มีอยู่ยังเป็นของคุณ',
   'With PRO, no washi ever runs out.': 'เมื่อมี PRO วาชิไม่มีวันหมด',
@@ -1350,6 +1351,7 @@ const thai = <String, String>{
   'You keep using them': 'ใช้ได้เรื่อยๆ',
   'You know your way around': 'คุณรู้ทางแล้ว',
   'You made your 2 papers': 'คุณทำกระดาษครบ 2 แบบแล้ว',
+  'You made your 2 stamps': 'คุณทำตราประทับครบ 2 แบบแล้ว',
   'You made your 2 washi': 'คุณทำวาชิครบ 2 แบบแล้ว',
   'You used all 2 m. What you stuck on stays in your journal.':
       'คุณใช้ครบ 2 ม. แล้ว ที่ติดไว้ยังอยู่ในเจอร์นัลของคุณ',

@@ -579,7 +579,7 @@ const french = <String, String>{
   'New journal': 'Nouveau journal',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Aucune encre visible ici. Rapproche-toi ou augmente l’encre.',
-  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi and paper too.': 'Aucun washi ne s’épuise, et autant de pages que tu veux. Tes propres modèles, washi et papiers aussi.',
+  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi, stamps and paper too.': 'Aucun washi ne s’épuise, et autant de pages que tu veux. Tes propres modèles, washi, tampons et papiers aussi.',
   'None': 'Aucun',
   'Normal': 'Normal',
   'On how many pages?': 'Sur combien de pages ?',
@@ -1342,6 +1342,7 @@ const french = <String, String>{
   'With PRO a page you set out can be saved as a layout, to use again and again.':
       'Avec PRO, une page que tu as composée peut servir de modèle, encore et encore.',
   'With PRO you can make as many as you like. Hold one of yours to change it.': 'Avec PRO, tu peux en faire autant que tu veux. Appuie longuement sur l’un des tiens pour le modifier.',
+  'With PRO you can make as many as you like. Or hold one of yours to delete it and make another.': 'Avec PRO, tu peux en faire autant que tu veux. Ou appuie longuement sur l’un des tiens pour le supprimer et en faire un autre.',
   'With PRO your journals have no end. The pages you have stay yours.':
       'Avec PRO, tes journaux n’ont pas de fin. Tes pages restent à toi.',
   'With PRO, no washi ever runs out.': 'Avec PRO, aucun washi ne s’épuise.',
@@ -1373,6 +1374,7 @@ const french = <String, String>{
   'You keep using them': 'Tu les utilises encore et encore',
   'You know your way around': 'Tu connais le chemin',
   'You made your 2 papers': 'Tes 2 papiers sont faits',
+  'You made your 2 stamps': 'Tes 2 tampons sont faits',
   'You made your 2 washi': 'Tes 2 washi sont faits',
   'You used all 2 m. What you stuck on stays in your journal.':
       'Tu as utilisé les 2 m. Ce que tu as collé reste dans ton journal.',

@@ -577,7 +577,7 @@ const portuguese = <String, String>{
   'New journal': 'Novo journal',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Nenhuma tinta visível aqui. Aproxime ou deslize para mais tinta.',
-  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi and paper too.': 'Nenhuma washi acaba e há quantas páginas você quiser. Seus próprios modelos, washi e papéis também.',
+  'No washi ever runs out, and there are as many pages as you like. Your own layouts, washi, stamps and paper too.': 'Nenhuma washi acaba e há quantas páginas você quiser. Seus próprios modelos, washi, carimbos e papéis também.',
   'None': 'Nenhum',
   'Normal': 'Normal',
   'On how many pages?': 'Em quantas páginas?',
@@ -1335,6 +1335,8 @@ const portuguese = <String, String>{
       'Com o PRO, uma página que você montou vira modelo para usar de novo e de novo.',
   'With PRO you can make as many as you like. Hold one of yours to change it.':
       'Com o PRO você faz quantas quiser. Segure uma das suas para mudar.',
+  'With PRO you can make as many as you like. Or hold one of yours to delete it and make another.':
+      'Com o PRO você faz quantos quiser. Ou segure um dos seus para excluir e fazer outro.',
   'With PRO your journals have no end. The pages you have stay yours.':
       'Com o PRO seus journals não têm fim. As páginas que você tem continuam suas.',
   'With PRO, no washi ever runs out.': 'Com o PRO, nenhuma washi acaba.',
@@ -1365,6 +1367,7 @@ const portuguese = <String, String>{
   'You keep using them': 'Você continua usando',
   'You know your way around': 'Você já conhece o caminho',
   'You made your 2 papers': 'Seus 2 papéis estão prontos',
+  'You made your 2 stamps': 'Seus 2 carimbos estão prontos',
   'You made your 2 washi': 'Suas 2 washi estão prontas',
   'You used all 2 m. What you stuck on stays in your journal.':
       'Você usou os 2 m. O que você colou fica no seu journal.',

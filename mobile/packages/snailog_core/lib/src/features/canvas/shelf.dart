@@ -191,6 +191,9 @@ abstract final class CanvasLimits {
   /// Washi of one's own that can be made.
   static const freeWashi = 2;
 
+  /// Stamps that can be made from photos.
+  static const freeStamps = 2;
+
   /// From here on it's told that a roll is nearly finished.
   static const nearlyOut = 300.0;
 }

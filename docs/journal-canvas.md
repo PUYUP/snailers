@@ -21,6 +21,7 @@ Catatan kelancaran di versi percobaan: `adb logcat | grep canvas`. `canvas ms` a
 | Halaman | 20, dari semua buku | tanpa batas |
 | Washi buatan sendiri | 2 | tanpa batas |
 | Kertas dari foto | 2 | tanpa batas |
+| Stempel dari foto | 2 (boleh dihapus, lalu diganti) | tanpa batas |
 | Kerangka buatan sendiri | – | ya |
 
 Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah PRO berakhir.
