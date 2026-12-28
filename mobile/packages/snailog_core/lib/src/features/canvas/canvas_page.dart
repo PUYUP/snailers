@@ -26,6 +26,7 @@ import 'paper_photo.dart';
 import 'rolls.dart';
 import 'shelf.dart';
 import 'skeletons.dart';
+import 'stamp_page.dart';
 import 'things.dart';
 
 part 'canvas_drawers.dart';
@@ -311,7 +312,17 @@ class _CanvasPageState extends ConsumerState<CanvasPage> {
         final text = _wordsOf(editor)?.text.trim().split('\n').first ?? '';
         return _FontSheet(editor, sample: text.isEmpty ? tr('Sunday morning, rain') : text);
       }),
-      Tool.hand || Tool.pens => Future<void>.value(),
+      Tool.pens => _sheet(
+        (context) => _allStamps(
+          editor,
+          onStamp: (id) {
+            Navigator.pop(context);
+            _picked(editor.recentStamps, id);
+            editor.use(() => editor.stamp = id);
+          },
+        ),
+      ),
+      Tool.hand => Future<void>.value(),
     });
   }
 
@@ -348,6 +359,24 @@ class _CanvasPageState extends ConsumerState<CanvasPage> {
     Timer(const Duration(seconds: 1), picture.dispose);
     if (crop == null || !mounted) return;
     _editor!.dressPhoto(part: crop.part, ratio: crop.ratio);
+  }
+
+  /// A photo of something stamped or drawn, as a stamp to use.
+  Future<void> _makeStamp() async {
+    final photo = await _photo(900);
+    if (photo == null || !mounted) return;
+    final editor = _editor!;
+    final png = await Navigator.push<List<int>>(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            StampPage(photo, color: editor.inks[Nib.stamp]!, onPhoto: () => _photo(900)),
+      ),
+    );
+    if (png == null || !mounted) return;
+    final id = await editor.shelf.addStamp(png);
+    _picked(editor.recentStamps, id);
+    editor.use(() => editor.stamp = id);
   }
 
   Future<void> _fromPhoto() async {
@@ -454,7 +483,7 @@ class _CanvasPageState extends ConsumerState<CanvasPage> {
                       _Hint(editor.message ?? _help(editor))
                     else if (!editor.busy)
                       _Choices(editor),
-                    if (_settings) _SettingsCard(editor),
+                    if (_settings) _SettingsCard(editor, onStamps: _more, onStamp: _makeStamp),
                     _Dock(
                       editor,
                       settings: _settings,
@@ -1084,9 +1113,13 @@ class _Lead extends StatelessWidget {
 
 /// Widths, colours and so on of the tool in hand.
 class _SettingsCard extends StatelessWidget {
-  const _SettingsCard(this.editor);
+  const _SettingsCard(this.editor, {required this.onStamps, required this.onStamp});
 
   final CanvasEditor editor;
+
+  /// All stamps there are, and one more made.
+  final VoidCallback onStamps;
+  final VoidCallback onStamp;
 
   @override
   Widget build(BuildContext context) {
@@ -1096,7 +1129,7 @@ class _SettingsCard extends StatelessWidget {
             Tool.washi => _washiSettings(editor),
             Tool.hand || Tool.stickers => const <Widget>[],
             Tool.frames => _frameSettings(editor),
-            Tool.pens => _penSettings(editor),
+            Tool.pens => _penSettings(editor, onStamps: onStamps, onStamp: onStamp),
             Tool.words => [_WordSettings(editor)],
           };
     if (rows.isEmpty) return const SizedBox();
@@ -1744,7 +1777,10 @@ class _PenPick extends StatelessWidget {
 }
 
 class _LinePainter extends CustomPainter {
-  const _LinePainter(this.nib, this.color, {this.print});
+  const _LinePainter(this.nib, this.color, {this.print, this.pictures, this.age = 0});
+
+  final Pictures? pictures;
+  final int age;
 
   final Nib nib;
   final Color color;
@@ -1764,6 +1800,7 @@ class _LinePainter extends CustomPainter {
     final (w, h) = (size.width / scale, size.height / scale);
     paintStroke(
       canvas,
+      pictures: pictures,
       Stroke(
         nib: nib,
         color: color,
@@ -1783,7 +1820,7 @@ class _LinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_LinePainter old) =>
-      old.nib != nib || old.color != color || old.print != print;
+      old.nib != nib || old.color != color || old.print != print || old.age != age;
 }
 
 class _PenTray extends StatelessWidget {
@@ -1829,6 +1866,8 @@ class _PenTray extends StatelessWidget {
             nib,
             editor.inks[nib]!,
             print: nib == Nib.stamp ? editor.stampPrint : null,
+            pictures: editor.picture,
+            age: drawnAgain,
           ),
         ),
       ),
@@ -1845,11 +1884,31 @@ class _PenTray extends StatelessWidget {
   ]);
 }
 
-List<Widget> _penSettings(CanvasEditor editor) => [
+List<Widget> _penSettings(
+  CanvasEditor editor, {
+  required VoidCallback onStamps,
+  required VoidCallback onStamp,
+}) => [
   if (editor.nib == Nib.stamp && !editor.erasing)
-    _row(height: 66, [
-      for (final print in ['round', 'bar', ...allStickers])
-        _StampPick(editor, print, onTap: () => editor.use(() => editor.stamp = print)),
+    _row(height: 80, [
+      _Pick(
+        label: tr('Make'),
+        spoken: tr('Make a stamp from a photo'),
+        onTap: onStamp,
+        child: const _Make(Icons.add_a_photo_outlined),
+      ),
+      for (final print in _front([
+        ..._dateStamps,
+        ...editor.shelf.stamps,
+        ...allStickers,
+      ], editor.recentStamps))
+        _StampPick(
+          editor,
+          print,
+          onTap: () => editor.use(() => editor.stamp = print),
+          onLongPress: (context) => _stampSheet(context, editor, print),
+        ),
+      _More(onTap: onStamps),
     ]),
   _row([
     for (final (size, dot, label) in [
@@ -1866,18 +1925,15 @@ List<Widget> _penSettings(CanvasEditor editor) => [
         onTap: () => editor.use(() => editor.nibSize = size),
       ).withDot(dot, on: editor.nibSize == size),
   ]),
-  _ColorRow(
-    chosen: editor.inks[editor.nib]!,
-    onColor: (color) => editor.use(() {
-      editor
-        ..inks[editor.nib] = color
-        ..erasing = false;
-    }),
-  ),
+  _ColorRow(chosen: editor.inks[editor.nib]!, onColor: editor.inkColour),
 ];
 
+const _dateStamps = ['round', 'bar'];
+
 class _StampPick extends StatelessWidget {
-  const _StampPick(this.editor, this.stamp, {required this.onTap});
+  const _StampPick(this.editor, this.stamp, {required this.onTap, this.onLongPress});
+
+  final void Function(BuildContext context)? onLongPress;
 
   final CanvasEditor editor;
   final String stamp;
@@ -1887,7 +1943,7 @@ class _StampPick extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final on = editor.stamp == stamp;
-    final date = stamp == 'round' || stamp == 'bar';
+    final date = _dateStamps.contains(stamp);
     return Semantics(
       button: true,
       selected: on,
@@ -1901,6 +1957,7 @@ class _StampPick extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
+          onLongPress: onLongPress == null ? null : () => onLongPress!(context),
           child: Padding(
             padding: const EdgeInsets.all(6),
             child: RepaintBoundary(
@@ -1910,6 +1967,8 @@ class _StampPick extends StatelessWidget {
                   Nib.stamp,
                   editor.inks[Nib.stamp]!,
                   print: date ? '$stamp:${stampedDay(DateTime.now())}' : stamp,
+                  pictures: editor.picture,
+                  age: drawnAgain,
                 ),
               ),
             ),

@@ -307,6 +307,71 @@ Widget _allStickers(CanvasEditor editor, {required ValueChanged<String> onSticke
       },
     );
 
+/// Every stamp there is, by kind and hashtag as the stickers are.
+Widget _allStamps(CanvasEditor editor, {required ValueChanged<String> onStamp}) =>
+    ListenableBuilder(
+      listenable: editor,
+      builder: (context, _) {
+        Widget pick(String id) => _StampPick(
+          editor,
+          id,
+          onTap: () => onStamp(id),
+          onLongPress: (context) => _stampSheet(context, editor, id),
+        );
+        final own = editor.shelf.stamps;
+        return _AllSheet(
+          title: tr('All stamps'),
+          tip: tr('Hold one to give it a hashtag.'),
+          height: 72,
+          kind: editor.lastKind[Tool.pens],
+          onKind: (kind) => _keepKind(editor, Tool.pens, kind),
+          kinds: [
+            (tr('From your photos'), [...own.map(pick)]),
+            for (final (tag, ids) in _byTag(editor, [
+              ...own,
+              ..._dateStamps,
+              ...allStickers,
+            ], _stampTag))
+              (tag, [...ids.map(pick)]),
+            (tr('Date stamp'), [..._dateStamps.map(pick)]),
+            for (final (label, ids) in stickersByPack) (label, [...ids.map(pick)]),
+          ],
+          groups: [
+            (tr('From your photos'), [...own.map(pick)]),
+            (tr('From snailog'), [..._dateStamps.map(pick), ...allStickers.map(pick)]),
+          ],
+        );
+      },
+    );
+
+/// Stamps have the pictures of stickers, but hashtags of their own.
+String _stampTag(String id) => 'stamp:$id';
+
+Future<void> _stampSheet(BuildContext context, CanvasEditor editor, String id) => _tagSheet(
+  context,
+  editor,
+  _stampTag(id),
+  face: CustomPaint(
+    size: const Size(64, 64),
+    painter: _LinePainter(
+      Nib.stamp,
+      editor.inks[Nib.stamp]!,
+      print: _dateStamps.contains(id) ? '$id:${stampedDay(DateTime.now())}' : id,
+      pictures: editor.picture,
+      age: drawnAgain,
+    ),
+  ),
+  onDelete: editor.shelf.stamps.contains(id)
+      ? () {
+          unawaited(editor.shelf.dropStamp(id));
+          editor.use(() {
+            editor.recentStamps.remove(id);
+            if (editor.stamp == id) editor.stamp = _dateStamps.first;
+          });
+        }
+      : null,
+);
+
 /// A roll and a sticker can have the same id: this is how the hashtags of a roll are kept.
 String _rollTag(String id) => 'washi:$id';
 

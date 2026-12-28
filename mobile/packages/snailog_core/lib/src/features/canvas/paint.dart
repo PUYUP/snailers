@@ -37,6 +37,7 @@ void paintThing(Canvas canvas, Thing thing, Pictures pictures) {
 bool _waits(Thing thing) => switch (thing) {
   Sticker() || Photo() || Words() => true,
   Tape(:final roll) => ownWashi.containsKey(roll),
+  Ink(:final strokes) => strokes.any((one) => one.ownPrint != null),
   _ => false,
 };
 
@@ -77,6 +78,13 @@ void _paint(Canvas canvas, Thing thing, Pictures pictures) {
     case Photo():
       paintPhoto(canvas, boxed, pictures(boxed.picture));
     case Ink():
+      // One that waits for its picture can't be kept as it is.
+      if (_waits(boxed)) {
+        for (final stroke in boxed.strokes) {
+          paintStroke(canvas, stroke, pictures: pictures);
+        }
+        break;
+      }
       canvas.drawPicture(
         _inks[boxed.strokes] ??= () {
           final recorder = ui.PictureRecorder();
@@ -404,7 +412,7 @@ void paintPulled(Canvas canvas, Tape tape, Pictures pictures) {
 
 // ---- pens
 
-void paintStroke(Canvas canvas, Stroke stroke, {bool live = false}) {
+void paintStroke(Canvas canvas, Stroke stroke, {bool live = false, Pictures? pictures}) {
   final paint = Paint()..color = stroke.color;
   switch (stroke.nib) {
     case Nib.rule:
@@ -441,7 +449,7 @@ void paintStroke(Canvas canvas, Stroke stroke, {bool live = false}) {
     case Nib.sponge:
       _paintSponge(canvas, stroke);
     case Nib.stamp:
-      _paintStamp(canvas, stroke);
+      _paintStamp(canvas, stroke, pictures);
     case Nib.crayon:
       _paintCrayon(canvas, stroke, live: live);
     case Nib.neon:
@@ -630,7 +638,7 @@ String stampedDay(DateTime day) => switch (appLanguage) {
 };
 
 /// Rubber on paper: one ink, darker where the picture is, and not everywhere the same.
-void _paintStamp(Canvas canvas, Stroke stroke) {
+void _paintStamp(Canvas canvas, Stroke stroke, Pictures? pictures) {
   final width = stroke.width;
   final dice = _dice(stroke.seed);
   final box = Rect.fromCenter(center: Offset.zero, width: width, height: width);
@@ -656,6 +664,17 @@ void _paintStamp(Canvas canvas, Stroke stroke) {
   final kind = print.split(':');
   if (kind.length == 2) {
     _paintDate(canvas, kind.last, width, round: kind.first == 'round');
+  } else if (stroke.ownPrint case final own?) {
+    if (pictures?.call(own) case final picture?) {
+      final size = Size(picture.width.toDouble(), picture.height.toDouble());
+      final fit = width * 0.98 / size.longestSide;
+      canvas.drawImageRect(
+        picture,
+        Offset.zero & size,
+        Rect.fromCenter(center: Offset.zero, width: size.width * fit, height: size.height * fit),
+        Paint()..filterQuality = FilterQuality.medium,
+      );
+    }
   } else {
     final (motif, _) = motifStickers[print] ?? motifStickers.values.first;
     canvas

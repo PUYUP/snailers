@@ -493,6 +493,19 @@ class Stroke {
   /// What a stamp shows: the name of a picture, or `bar:` or `round:` and a date.
   final String? print;
 
+  /// The picture of a stamp someone made, that has to come from a file.
+  String? get ownPrint => print?.startsWith('stamp_') ?? false ? print : null;
+
+  Stroke coloured(Color color) => Stroke(
+    nib: nib,
+    color: color,
+    size: size,
+    points: points,
+    pressures: pressures,
+    seed: seed,
+    print: print,
+  );
+
   double get width => nib.size * size;
 
   Stroke shifted(Offset by) => Stroke(

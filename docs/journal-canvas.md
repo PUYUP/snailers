@@ -39,8 +39,11 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 - Foto utuh (`Photo`) disimpan sebagai file aslinya, `sticker_photo_….png` (isinya biasanya JPEG).
   Potongan dan gayanya hanya angka, jadi selalu bisa diubah lagi. Di layar paling besar 1400 titik,
   dan foto halaman lain dilepas dari memori.
-- Hashtag stiker dan washi ada di `shelf.json` (`tags`); milik washi diawali `washi:`, karena rol
-  dan stiker bisa punya id yang sama.
+- Stempel langsung terpilih setelah ditempel, jadi sentuhan berikutnya mengubahnya, bukan menempel
+  lagi. Stempel dari foto (`stamp_page.dart`): tinta dikenali dari yang lebih gelap daripada kertas di
+  sekitarnya; yang disimpan hanya bentuk tintanya, sehingga warnanya bebas.
+- Hashtag stiker, stempel, dan washi ada di `shelf.json` (`tags`); milik washi diawali `washi:` dan
+  milik stempel `stamp:`, karena ketiganya bisa punya id yang sama.
 
 ## Sebelum dirilis
 
@@ -68,6 +71,9 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 >
 > **How do I find a sticker among so many?** Tap See more and pick a kind at the top. Hold a sticker
 > or a roll of washi to give it a hashtag of your own.
+>
+> **Can I use a stamp I have on paper?** Yes. Pick Ink stamp among the pens, tap Make and photograph
+> its print. Only the ink stays, and you can stamp it in any colour.
 >
 > **Why did my washi run out?** Two kinds never do. Every other roll has 2 metres. With PRO, none of
 > them runs out.

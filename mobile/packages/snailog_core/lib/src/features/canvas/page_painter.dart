@@ -300,7 +300,7 @@ class _Layer {
     if (things.length == before) {
       if ((_things.last, things.last) case (final Ink old, final Ink now)
           when old.id == now.id && now.strokes.length == old.strokes.length + 1 && now.isDrawn) {
-        return (canvas, _) => paintStroke(canvas, now.onPage.last);
+        return (canvas, pictures) => paintStroke(canvas, now.onPage.last, pictures: pictures);
       }
     }
     return null;
@@ -332,7 +332,9 @@ class HandPainter extends CustomPainter {
     canvas
       ..save()
       ..clipRect(Offset.zero & editor.book.page);
-    if (editor.drawing case final stroke?) paintStroke(canvas, stroke, live: true);
+    if (editor.drawing case final stroke?) {
+      paintStroke(canvas, stroke, live: true, pictures: editor.picture);
+    }
     if (editor.framing case final box?) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(box, const Radius.circular(1.6)),

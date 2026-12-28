@@ -21,6 +21,7 @@ import 'package:snailog_core/src/features/canvas/paper_photo.dart';
 import 'package:snailog_core/src/features/canvas/rolls.dart';
 import 'package:snailog_core/src/features/canvas/shelf.dart';
 import 'package:snailog_core/src/features/canvas/skeletons.dart';
+import 'package:snailog_core/src/features/canvas/stamp_page.dart';
 import 'package:snailog_core/src/features/canvas/things.dart';
 import 'package:snailog_core/src/features/pro/pro_status.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
@@ -603,6 +604,87 @@ void main() {
     });
   });
 
+  /// Paper with a shadow over it, and on it a red ring with a blue bar inside.
+  Uint8List stamped(int side) {
+    final out = Uint8List(side * side * 4);
+    for (var y = 0; y < side; y++) {
+      for (var x = 0; x < side; x++) {
+        final light = 1 - 0.55 * x / side;
+        final far = (Offset(x + 0.5, y + 0.5) - Offset(side / 2, side / 2)).distance;
+        final ring = far > side * 0.27 && far < side * 0.31;
+        final bar = (y - side / 2).abs() < side * 0.05 && (x - side / 2).abs() < side * 0.2;
+        final [r, g, b] = ring
+            ? [205, 60, 50]
+            : bar
+            ? [50, 70, 170]
+            : [236, 230, 218];
+        out.setAll((y * side + x) * 4, [
+          (r * light).round(),
+          (g * light).round(),
+          (b * light).round(),
+          255,
+        ]);
+      }
+    }
+    return out;
+  }
+
+  test('ink is told from paper, in any colour and with a shadow over it', () {
+    const side = 300;
+    final ink = inkOn((pixels: stamped(side), width: side, height: side));
+    int at(double x, double y) => ink[((y * side).round() * side + (x * side).round()) * 4 + 3];
+    // Paper, light and dark.
+    for (final (x, y) in const [(0.05, 0.1), (0.95, 0.9), (0.5, 0.35), (0.97, 0.5)]) {
+      expect(at(x, y), lessThan(40));
+    }
+    // The ring left and right, and the bar.
+    for (final (x, y) in const [(0.21, 0.5), (0.79, 0.5), (0.5, 0.21), (0.5, 0.5)]) {
+      expect(at(x, y), greaterThan(140));
+    }
+    final part = inkedPart(ink, side, side)!;
+    expect(part.left, closeTo(side * 0.19, 3));
+    expect(part.bottom, closeTo(side * 0.81, 3));
+    expect(inkedPart(Uint8List(side * side * 4), side, side), isNull);
+  });
+
+  test('a stamp of ones own is kept, and stamped in any colour', () async {
+    final editor = await open(tool: Tool.pens);
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder).drawRect(const Rect.fromLTWH(0, 0, 80, 80), Paint());
+    final square = recorder.endRecording().toImageSync(80, 80);
+    final png = (await square.toByteData(format: ui.ImageByteFormat.png))!;
+    final id = await editor.shelf.addStamp(png.buffer.asUint8List());
+    editor
+      ..use(
+        () => editor
+          ..nib = Nib.stamp
+          ..stamp = id,
+      )
+      ..inkColour(const Color(0xFFD9574A));
+    tap(editor, const Offset(74, 105));
+    await editor.save();
+
+    final again = await open(tool: null);
+    expect(again.shelf.stamps, [id]);
+    expect(again.picture(id), isNotNull, reason: 'read with the page');
+    final paper = ui.PictureRecorder();
+    PagePainter(again, 2).paint(Canvas(paper)..scale(2), const Size(360, 440));
+    final image = await paper.endRecording().toImage(720, 880);
+    final dots = (await image.toByteData())!;
+    final spot = again.toScreen(const Offset(74, 105)) * 2;
+    var red = 0;
+    for (var y = -10; y < 10; y++) {
+      for (var x = -10; x < 10; x++) {
+        final at = ((spot.dy.round() + y) * 720 + spot.dx.round() + x) * 4;
+        if (dots.getUint8(at) > dots.getUint8(at + 2) + 60) red++;
+      }
+    }
+    expect(red, greaterThan(200));
+    await again.shelf.dropStamp(id);
+    expect(again.shelf.stamps, isEmpty);
+    expect(again.shelf.stickerFile(id).existsSync(), isTrue, reason: 'for the page it is on');
+  });
+
   test('scissors go once around all there is', () async {
     final recorder = ui.PictureRecorder();
     Canvas(recorder)
@@ -631,10 +713,29 @@ void main() {
       ..stamp = 'bar';
     // It's where the finger lets go.
     drag(editor, const Offset(40, 100), const Offset(70, 120));
+    expect(editor.things, hasLength(2));
+    // It has its box at once: the next touches size it, move it and let it go.
+    final placed = editor.single! as Ink;
+    final corner = placed.corners[2];
+    drag(editor, corner, corner + (corner - placed.pose.at));
+    expect(editor.things, hasLength(2));
+    expect((editor.single! as Ink).pose.scale, closeTo(2, 0.05));
+    editor.undo();
+    tap(editor, const Offset(20, 200));
+    expect(editor.things, hasLength(2));
+    expect(editor.chosen, isEmpty);
+    expect(editor.tool, Tool.hand);
+    editor.take(Tool.pens);
     tap(editor, const Offset(75, 122));
-    editor.stamp = allStickers[3];
+    editor
+      ..use(() => editor.stamp = allStickers[3])
+      ..inkColour(const Color(0xFF112233));
     tap(editor, const Offset(30, 170));
     expect(editor.things, hasLength(4));
+    // Another colour is for the one just stamped too.
+    editor.inkColour(const Color(0xFF445566));
+    expect((editor.single! as Ink).strokes.single.color, const Color(0xFF445566));
+    expect((editor.things[2] as Ink).strokes.single.color, isNot(const Color(0xFF445566)));
     final first = editor.things[1] as Ink;
     expect((first.bounds.center - const Offset(70, 120)).distance, lessThan(0.1));
     expect(first.strokes.single.print, 'bar:${stampedDay(DateTime.now())}');
@@ -1011,12 +1112,25 @@ void main() {
     for (final (index, x) in const [(0, 280.0), (2, 90.0), (5, 190.0), (8, 290.0)]) {
       await take('Ink stamp');
       if (find.bySemanticsLabel('Date stamp').evaluate().isEmpty) await take('Ink stamp');
-      await tester.tap(find.bySemanticsLabel('Ink stamp').at(1 + index % 4));
+      await tester.tap(find.bySemanticsLabel('Ink stamp').at(1 + index % 2));
       await tester.pump();
       final y = index == 0 ? 290.0 : 400.0;
       await pull(Offset(x, y), [Offset(x + 1, y)]);
     }
     await save('s2');
+    // Hundreds of them: by kind, behind the first ten.
+    await take('Ink stamp');
+    await save('s3');
+    await tester.drag(find.bySemanticsLabel('Ink stamp').at(1), const Offset(-1200, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('See more').hitTestable());
+    await settle();
+    await save('s4');
+    await tester.tap(find.text('Botanical').first);
+    await settle();
+    await tester.tap(find.bySemanticsLabel('Ink stamp').hitTestable().first);
+    await settle();
+    await save('s5');
 
     // All there is, behind the first ten.
     await tester.tap(find.text('Shapes'));
@@ -1309,6 +1423,57 @@ void main() {
     expect(crop!.ratio, closeTo(1, 0.001));
     expect(crop!.part.top, 0);
     expect(crop!.part.bottom, closeTo(0.8, 0.001));
+
+    // A photo of a stamp: only its ink stays.
+    late ui.Image print;
+    await tester.runAsync(() async {
+      final read = Completer<ui.Image>();
+      ui.decodeImageFromPixels(stamped(300), 300, 300, ui.PixelFormat.rgba8888, read.complete);
+      print = await read.future;
+    });
+    List<int>? stamp;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async => stamp = await Navigator.push<List<int>>(
+              context,
+              MaterialPageRoute(
+                builder: (_) => RepaintBoundary(
+                  key: shot,
+                  child: StampPage(
+                    print,
+                    color: const Color(0xFF4F7FA8),
+                    onPhoto: () async => null,
+                  ),
+                ),
+              ),
+            ),
+            child: const Text('make'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('make'));
+    Future<void> wait(bool Function() done) async {
+      for (var i = 0; i < 60 && !done(); i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+        await tester.pump(const Duration(milliseconds: 60));
+      }
+    }
+
+    await wait(
+      () =>
+          find.byType(CircularProgressIndicator).evaluate().isEmpty &&
+          find.text('Keep').evaluate().isNotEmpty,
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+    await save('t3');
+    await tester.tap(find.text('Keep'));
+    await wait(() => stamp != null);
+    expect(stamp, isNotNull);
+    await tester.pumpAndSettle();
 
     await tester.pumpWidget(over(_LooksPainter(photo)));
     await save('t2');

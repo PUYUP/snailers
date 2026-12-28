@@ -115,6 +115,7 @@ class CanvasEditor extends ChangeNotifier {
   final List<String> recentFonts = [];
   final List<String> recentRolls = [];
   final List<String> recentStickers = [];
+  final List<String> recentStamps = [];
   final List<FrameForm> recentForms = [];
 
   Future<void> load() async {
@@ -288,6 +289,7 @@ class CanvasEditor extends ChangeNotifier {
       ...switch (thing) {
         Sticker(:final picture) || Photo(:final picture) => [picture],
         Tape(:final roll) => ownWashi[roll]?.pictures ?? const <String>[],
+        Ink(:final strokes) => [for (final stroke in strokes) ?stroke.ownPrint],
         _ => const <String>[],
       },
   }.where((id) => !motifStickers.containsKey(id) && !_pictures.containsKey(id)).toSet();
@@ -722,6 +724,24 @@ class CanvasEditor extends ChangeNotifier {
         size: look.around(Size(wide, wide * ratio)),
       ),
     );
+  }
+
+  /// The colour for the pen in hand, and for the lines or the stamp that's chosen.
+  void inkColour(Color color) {
+    erasing = false;
+    final all = chosenThings.whereType<Ink>();
+    // Another pen than what's chosen was drawn with keeps its own.
+    if (all.every((ink) => ink.strokes.first.nib == nib)) inks[nib] = color;
+    if (all.isEmpty) {
+      notifyListeners();
+      return;
+    }
+    _act(() {
+      _replace({
+        for (final ink in all.toList())
+          ink.id: ink.keeping([for (final stroke in ink.strokes) stroke.coloured(color)]),
+      });
+    });
   }
 
   /// Another look or part for the photo that's chosen.
@@ -1397,6 +1417,11 @@ class CanvasEditor extends ChangeNotifier {
           unawaited(HapticFeedback.lightImpact());
         }
         _ink(stroke);
+        if (stroke.nib == Nib.stamp) {
+          // It can be sized and moved right away, and the next touch doesn't stamp again.
+          chosen = {things.last.id};
+          _lent = true;
+        }
       case _Doing.erasing:
         if (_marked) _changed();
       case _Doing.framing:

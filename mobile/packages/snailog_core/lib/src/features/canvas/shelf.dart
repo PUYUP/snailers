@@ -208,6 +208,9 @@ class Shelf {
   final List<Book> books = [];
   final List<CutSticker> stickers = [];
   final List<OwnWashi> washi = [];
+
+  /// Stamps made from photos, the newest first: the names of their pictures.
+  final List<String> stamps = [];
   final List<Layout> layouts = [];
   final List<PhotoPaper> papers = [];
 
@@ -262,6 +265,7 @@ class Shelf {
         final sticker = one! as Map<String, Object?>;
         stickers.add(CutSticker(sticker['id']! as String, (sticker['ratio']! as num).toDouble()));
       }
+      stamps.addAll((json['stamps'] as List<Object?>? ?? const []).cast<String>());
       for (final one in json['washi'] as List<Object?>? ?? const []) {
         washi.add(OwnWashi.fromJson(one! as Map<String, Object?>));
       }
@@ -349,6 +353,7 @@ class Shelf {
     'stickers': [
       for (final sticker in stickers) {'id': sticker.id, 'ratio': sticker.ratio},
     ],
+    if (stamps.isNotEmpty) 'stamps': stamps,
     'washi': [for (final one in washi) one.toJson()],
     if (tags.isNotEmpty)
       'tags': {
@@ -473,6 +478,21 @@ class Shelf {
     stickers.add(sticker);
     await save();
     return sticker;
+  }
+
+  Future<String> addStamp(List<int> png) async {
+    final id = 'stamp_${freshId()}';
+    await stickerFile(id).writeAsBytes(png, flush: true);
+    stamps.insert(0, id);
+    await save();
+    return id;
+  }
+
+  /// Its picture stays, for the pages it's on.
+  Future<void> dropStamp(String id) {
+    stamps.remove(id);
+    tags.remove('stamp:$id');
+    return save();
   }
 
   /// A whole photo for on a page, as the file it came in. The name it got.
