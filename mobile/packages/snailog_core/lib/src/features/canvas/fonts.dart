@@ -1,7 +1,7 @@
 import 'package:flutter/painting.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'canvas_words.dart';
+import '../../i18n/tr.dart';
 
 typedef _Face = TextStyle Function({FontWeight? fontWeight});
 
@@ -57,10 +57,10 @@ final Map<String, _Face> _printed = {
 final Map<String, _Face> _faces = {..._handwritten, ..._flowing, ..._playful, ..._printed};
 
 List<(String, List<String>)> get fontGroups => [
-  (say('Tulisan tangan', 'Handwritten'), ['Caveat', ..._handwritten.keys]),
-  (say('Sambung', 'Flowing'), [..._flowing.keys]),
-  (say('Ceria', 'Playful'), [..._playful.keys]),
-  (say('Cetak', 'Printed'), ['PlusJakartaSans', ..._printed.keys]),
+  (tr('Handwritten'), ['Caveat', ..._handwritten.keys]),
+  (tr('Flowing'), [..._flowing.keys]),
+  (tr('Playful'), [..._playful.keys]),
+  (tr('Printed'), ['PlusJakartaSans', ..._printed.keys]),
 ];
 
 String fontLabel(String font) => switch (font) {

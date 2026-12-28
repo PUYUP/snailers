@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'canvas_words.dart';
+import '../../i18n/tr.dart';
 import 'paint.dart';
 import 'things.dart' show smoothLine;
 import 'things_in_photo.dart';
@@ -149,7 +149,7 @@ class _CutPageState extends State<CutPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(say('Foto jadi stiker', 'Photo to sticker'))),
+      appBar: AppBar(title: Text(tr('Photo to sticker'))),
       body: SafeArea(
         child: Column(
           children: [
@@ -206,17 +206,11 @@ class _CutPageState extends State<CutPage> {
               child: Text(
                 _looking
                     ? _downloading
-                          ? say(
-                              'Menyiapkan gunting otomatis. Hanya sekali ini.',
-                              'Getting the automatic scissors ready. Only this once.',
-                            )
-                          : say('Mencari bendanya…', 'Looking for the thing…')
+                          ? tr('Getting the automatic scissors ready. Only this once.')
+                          : tr('Looking for the thing…')
                     : _cut == null
-                    ? say(
-                        'Lingkari bendanya dengan jari, sedekat mungkin.',
-                        'Go around the thing with your finger, as close as you can.',
-                      )
-                    : say('Jadi! Mau setebal apa tepi putihnya?', 'Done! How wide a white edge?'),
+                    ? tr('Go around the thing with your finger, as close as you can.')
+                    : tr('Done! How wide a white edge?'),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
               ),
@@ -224,10 +218,7 @@ class _CutPageState extends State<CutPage> {
             if (_looking)
               Padding(
                 padding: const EdgeInsets.only(bottom: 16),
-                child: TextButton(
-                  onPressed: _byHand,
-                  child: Text(say('Lingkari sendiri', 'Go around it myself')),
-                ),
+                child: TextButton(onPressed: _byHand, child: Text(tr('Go around it myself'))),
               ),
             if (_cut != null && _taken.isNotEmpty && _found.length > 1)
               SizedBox(
@@ -239,7 +230,7 @@ class _CutPageState extends State<CutPage> {
                     for (final (index, one) in _found.indexed)
                       _FoundPick(
                         one.picture,
-                        label: say('Benda ${index + 1}', 'Thing ${index + 1}'),
+                        label: tr('Thing {number}', {'number': index + 1}),
                         on: _taken.contains(index),
                         onTap: () => _take(
                           _taken.contains(index) ? _taken.difference({index}) : {..._taken, index},
@@ -267,9 +258,7 @@ class _CutPageState extends State<CutPage> {
                       child: OutlinedButton(
                         onPressed: _busy ? null : _byHand,
                         child: Text(
-                          _taken.isEmpty
-                              ? say('Ulangi', 'Again')
-                              : say('Lingkari sendiri', 'By hand'),
+                          _taken.isEmpty ? tr('Again') : tr('By hand'),
                           textAlign: TextAlign.center,
                         ),
                       ),
@@ -277,7 +266,7 @@ class _CutPageState extends State<CutPage> {
                     Expanded(
                       child: FilledButton(
                         onPressed: _busy ? null : _keep,
-                        child: Text(say('Simpan stiker', 'Keep sticker')),
+                        child: Text(tr('Keep sticker')),
                       ),
                     ),
                   ],

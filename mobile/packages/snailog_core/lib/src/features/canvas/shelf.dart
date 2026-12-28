@@ -6,7 +6,7 @@ import 'dart:ui';
 
 import 'package:path_provider/path_provider.dart';
 
-import 'canvas_words.dart';
+import '../../i18n/tr.dart';
 import 'rolls.dart' show OwnWashi, endlessRolls, ownWashi;
 import 'things.dart';
 
@@ -24,7 +24,7 @@ enum BookSize {
   final double width;
   final double height;
   final String _label;
-  String get label => this == square ? say('Persegi', 'Square') : _label;
+  String get label => this == square ? tr('Square') : _label;
   Size get page => Size(width, height);
 }
 
@@ -300,7 +300,7 @@ class Shelf {
         ..add(
           Book(
             id: freshId(),
-            name: say('Jurnal harian', 'Daily journal'),
+            name: tr('Daily journal'),
             size: BookSize.a5,
             color: const Color(0xFFC9654F),
             pages: [freshId()],

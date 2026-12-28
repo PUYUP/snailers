@@ -9,7 +9,7 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter/painting.dart';
 
 import '../../ui/packs/motif.dart';
-import 'canvas_words.dart';
+import '../../i18n/tr.dart';
 import 'fonts.dart';
 import 'paint.dart';
 import 'rolls.dart';
@@ -202,7 +202,7 @@ class CanvasEditor extends ChangeNotifier {
   /// This page as a layout to use again.
   Future<void> keepLayout(String name) async {
     await shelf.keepLayout(Layout(id: freshId(), name: name, size: book.page, things: things));
-    message = say('Kerangka “$name” tersimpan.', 'Layout “$name” saved.');
+    message = tr('Layout “{name}” saved.', {'name': name});
     notifyListeners();
   }
 
@@ -225,15 +225,13 @@ class CanvasEditor extends ChangeNotifier {
       if (!here) await open(shelf.book, ids.first);
     }
     message = things.isEmpty
-        ? say('Halaman kosong siap dipakai.', 'An empty page, ready to use.')
-        : say(
-            count == 1
-                ? '$label terpasang dan terkunci. Tinggal diisi.'
-                : '$label terpasang di $count halaman. Pindah halaman lewat panah di atas.',
-            count == 1
-                ? '$label laid out and locked. Fill it in any time.'
-                : '$label laid out on $count pages. The arrows at the top go to the next one.',
-          );
+        ? tr('An empty page, ready to use.')
+        : (count == 1
+              ? tr('{name} laid out and locked. Fill it in any time.', {'name': label})
+              : tr('{name} laid out on {count} pages. The arrows at the top go to the next one.', {
+                  'name': label,
+                  'count': count,
+                }));
     notifyListeners();
   }
 
@@ -435,6 +433,11 @@ class CanvasEditor extends ChangeNotifier {
 
   Nib nib = Nib.pencil;
   bool erasing = false;
+
+  /// What's on the stamp: the name of a picture, or `bar` or `round` for the day it is.
+  String stamp = 'round';
+  String get stampPrint =>
+      stamp == 'bar' || stamp == 'round' ? '$stamp:${stampedDay(DateTime.now())}' : stamp;
   double nibSize = 1;
   final Map<Nib, Color> inks = {
     Nib.pencil: const Color(0xFFD9574A),
@@ -448,6 +451,8 @@ class CanvasEditor extends ChangeNotifier {
     Nib.neon: const Color(0xFFF2937E),
     Nib.soft: const Color(0xFFA08BE0),
     Nib.glossy: const Color(0xFF8FC3D0),
+    Nib.sponge: const Color(0xFFF2937E),
+    Nib.stamp: const Color(0xFF4F7FA8),
   };
 
   /// Boxes are drawn from corner to corner.
@@ -1005,10 +1010,7 @@ class CanvasEditor extends ChangeNotifier {
       _hold = Timer(const Duration(milliseconds: 380), () {
         choose([over]);
         _doing = _Doing.moving;
-        message = say(
-          'Terkelupas. Geser, atau buang ke luar kertas.',
-          'Peeled off. Move it, or drop it off the page.',
-        );
+        message = tr('Peeled off. Move it, or drop it off the page.');
         _peeled = true;
         unawaited(HapticFeedback.mediumImpact());
         notifyListeners();
@@ -1026,6 +1028,7 @@ class CanvasEditor extends ChangeNotifier {
     points: _path,
     pressures: _pressed,
     seed: _start.dx.round() * 31 + _start.dy.round(),
+    print: nib == Nib.stamp ? stampPrint : null,
   );
 
   bool _within(Offset point) => switch (single) {
@@ -1067,6 +1070,10 @@ class CanvasEditor extends ChangeNotifier {
     switch (_doing) {
       case _Doing.pulling:
         _pull(point);
+      case _Doing.drawing when nib == Nib.stamp:
+        // Held over the page till it's let go.
+        _path = [point];
+        drawing = _stroke();
       case _Doing.drawing:
         if ((point - _path.last).distance < 0.18) return;
         _path = [..._path, point];
@@ -1124,7 +1131,7 @@ class CanvasEditor extends ChangeNotifier {
       return;
     }
     chosen = {};
-    message = say('Lepas jari untuk menyobek.', 'Let go to tear it off.');
+    message = tr('Let go to tear it off.');
     _doing = _Doing.pulling;
     _path = [_start];
     _rollEnded = false;
@@ -1164,12 +1171,12 @@ class CanvasEditor extends ChangeNotifier {
       line = cutLine(line, room);
       if (!_rollEnded) {
         unawaited(HapticFeedback.heavyImpact());
-        message = say('Gulungannya habis sampai di sini.', 'That was the last of this roll.');
+        message = tr('That was the last of this roll.');
       }
     }
     if (!ended && room - lengthOf(line) < CanvasLimits.nearlyOut) {
       final rest = ((room - lengthOf(line)) / 10).ceil();
-      message = say('Sisa $rest cm lagi.', 'Only $rest cm left.');
+      message = tr('Only {rest} cm left.', {'rest': rest});
     }
     _rollEnded = ended;
     pulled = pulled!.along(line);
@@ -1290,7 +1297,7 @@ class CanvasEditor extends ChangeNotifier {
           back ? undo() : redo();
           if (any) {
             unawaited(HapticFeedback.selectionClick());
-            message = back ? say('Diurungkan.', 'Undone.') : say('Diulangi.', 'Redone.');
+            message = back ? tr('Undone.') : tr('Redone.');
           }
         } else if (things && _marked) {
           _keepOnPaper();
@@ -1313,7 +1320,7 @@ class CanvasEditor extends ChangeNotifier {
         final ended = _rollEnded;
         final page = Offset.zero & book.page;
         if (tape.length < 6 || !tape.line.any(page.inflate(tape.width / 2).contains)) {
-          message = say('Tarik lebih panjang di atas kertas.', 'Pull a longer strip on the page.');
+          message = tr('Pull a longer strip on the page.');
         } else {
           _remember();
           things = [...things, tape];
@@ -1324,6 +1331,9 @@ class CanvasEditor extends ChangeNotifier {
       case _Doing.drawing:
         final stroke = _stroke();
         drawing = null;
+        if (stroke.nib == Nib.stamp || stroke.nib == Nib.sponge) {
+          unawaited(HapticFeedback.lightImpact());
+        }
         _ink(stroke);
       case _Doing.erasing:
         if (_marked) _changed();
@@ -1331,7 +1341,7 @@ class CanvasEditor extends ChangeNotifier {
         final box = framing;
         framing = null;
         if (box == null || box.width < 4 || box.height < 4) {
-          message = say('Tarik lebih panjang.', 'Drag a little further.');
+          message = tr('Drag a little further.');
         } else {
           _remember();
           things = [
@@ -1360,10 +1370,7 @@ class CanvasEditor extends ChangeNotifier {
           if (did == _Doing.moving && !_peeled) _touched(_start);
         } else if (_peeled && !page.contains(point)) {
           things = [...things.where((one) => !chosen.contains(one.id))];
-          message = say(
-            'Dibuang. Urungkan untuk mengembalikannya.',
-            'Thrown away. Undo brings it back.',
-          );
+          message = tr('Thrown away. Undo brings it back.');
           _changed();
         } else {
           if (_peeled) message = null;
@@ -1389,7 +1396,7 @@ class CanvasEditor extends ChangeNotifier {
       box = box.expandToInclude(Rect.fromPoints(point, point));
     }
     if (loop.length < 3 || box.width < 4 || box.height < 4) {
-      message = say('Gambar bentuknya lebih besar.', 'Draw the shape a little larger.');
+      message = tr('Draw the shape a little larger.');
       return;
     }
     shaping = false;
@@ -1452,6 +1459,8 @@ class CanvasEditor extends ChangeNotifier {
     final top = things.lastOrNull;
     if (last != null &&
         top is Ink &&
+        // Every stamp is one of its own.
+        stroke.nib != Nib.stamp &&
         top.id == last.id &&
         top.pose.turn == 0 &&
         top.pose.scale == 1 &&

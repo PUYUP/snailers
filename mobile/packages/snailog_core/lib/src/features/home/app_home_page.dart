@@ -13,7 +13,6 @@ import '../../ui/brand.dart';
 import '../../ui/snail.dart';
 import '../../ui/washi.dart';
 import '../book/book_page.dart' show TinyBook;
-import '../canvas/canvas_words.dart';
 import '../collection/presentation/labels.dart' show formatPrice;
 import '../feed/application/feed_providers.dart' show myProfileProvider;
 import '../feed/presentation/feed_card.dart' show AuthorAvatar;
@@ -230,12 +229,12 @@ class AppHomePage extends ConsumerWidget {
                             pattern: WashiPattern.hearts,
                             tapeAt: const Alignment(0.7, 0),
                             tilt: 0.7,
-                            label: say('Jurnalku', 'My journals'),
+                            label: tr('My journals'),
                             onTap: () => open(Routes.canvas),
                             child: _NotePaper(
                               icon: Icons.auto_stories_outlined,
-                              label: say('Jurnalku', 'My journals'),
-                              note: say('Hias halamannya dengan jari', 'Decorate a page by hand'),
+                              label: tr('My journals'),
+                              note: tr('Decorate a page by hand'),
                             ),
                           ),
                         feed,

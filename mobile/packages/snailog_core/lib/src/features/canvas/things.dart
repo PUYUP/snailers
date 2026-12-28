@@ -307,6 +307,12 @@ enum Nib {
   soft(6),
   glossy(3.4),
 
+  /// Ink dabbed on, softly and unevenly.
+  sponge(16),
+
+  /// A picture or a date in ink; what's on it is [Stroke.print].
+  stamp(18),
+
   /// The even line of a skeleton.
   rule(0.5);
 
@@ -324,6 +330,7 @@ class Stroke {
     required this.points,
     this.pressures,
     this.seed = 1,
+    this.print,
   });
 
   factory Stroke.fromJson(Map<String, Object?> json) => Stroke(
@@ -336,6 +343,7 @@ class Stroke {
       _ => null,
     },
     seed: (json['seed'] as num?)?.toInt() ?? 1,
+    print: json['print'] as String?,
   );
 
   final Nib nib;
@@ -349,6 +357,9 @@ class Stroke {
   final List<double>? pressures;
   final int seed;
 
+  /// What a stamp shows: the name of a picture, or `bar:` or `round:` and a date.
+  final String? print;
+
   double get width => nib.size * size;
 
   Stroke shifted(Offset by) => Stroke(
@@ -358,6 +369,7 @@ class Stroke {
     points: [for (final point in points) point + by],
     pressures: pressures,
     seed: seed,
+    print: print,
   );
 
   Rect get bounds {
@@ -377,6 +389,7 @@ class Stroke {
     'points': _flat(points),
     if (pressures case final pressures?) 'press': [for (final one in pressures) _short(one)],
     'seed': seed,
+    'print': ?print,
   };
 }
 

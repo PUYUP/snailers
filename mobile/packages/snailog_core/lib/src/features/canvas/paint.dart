@@ -4,6 +4,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/painting.dart';
 import 'package:perfect_freehand/perfect_freehand.dart';
 
+import '../../i18n/dates.dart';
+import '../../i18n/tr.dart';
 import '../../ui/packs/motif.dart';
 import 'fonts.dart';
 import 'rolls.dart';
@@ -110,7 +112,7 @@ void _paint(Canvas canvas, Thing thing, Pictures pictures) {
 typedef _Shadow = ({ui.Image image, double scale, double edge});
 
 /// The shadow of a sticker, small and soft, made once for its picture.
-final _shadows = Expando<_Shadow>();
+Expando<_Shadow> _shadows = Expando();
 
 _Shadow _shadowOf(ui.Image picture) {
   const edge = 6.0;
@@ -338,6 +340,10 @@ void paintStroke(Canvas canvas, Stroke stroke, {bool live = false}) {
           canvas.drawPath(metric.extractPath(at, at + long), line);
         }
       }
+    case Nib.sponge:
+      _paintSponge(canvas, stroke);
+    case Nib.stamp:
+      _paintStamp(canvas, stroke);
     case Nib.crayon:
       _paintCrayon(canvas, stroke, live: live);
     case Nib.neon:
@@ -408,6 +414,236 @@ Path _broadNib(Stroke stroke) {
     piece([for (final corner in corners) end + corner]);
   }
   return path;
+}
+
+ui.Image? _spongeLook;
+
+/// The pictures kept can be lost while the app is away.
+void forgetLooks() {
+  _spongeLook = null;
+  _shadows = Expando();
+  drawnAgain++;
+}
+
+/// What one dab of a sponge leaves, in white: full in the middle, open pores, a ragged edge.
+ui.Image _dabLook() {
+  const side = 160.0;
+  const center = Offset(side / 2, side / 2);
+  final dice = _dice(7);
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder)
+    ..drawCircle(
+      center,
+      side / 2,
+      Paint()
+        ..shader = ui.Gradient.radial(
+          center,
+          side / 2,
+          const [Color(0xFFFFFFFF), Color(0xD9FFFFFF), Color(0x59FFFFFF), Color(0x00FFFFFF)],
+          const [0, 0.45, 0.78, 1],
+        ),
+    );
+  Offset spot(double reach) =>
+      center +
+      Offset.fromDirection(
+        dice.nextDouble() * math.pi * 2,
+        math.sqrt(dice.nextDouble()) * reach * side / 2,
+      );
+  // Pores, a few large ones among many small.
+  for (final (count, size) in const [(420, 1.6), (150, 3.0), (34, 5.5)]) {
+    canvas.drawPoints(
+      ui.PointMode.points,
+      [for (var i = 0; i < count; i++) spot(1)],
+      Paint()
+        ..blendMode = BlendMode.dstOut
+        ..color = const Color(0x8C000000)
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = size,
+    );
+  }
+  // And flecks where its edge just touched.
+  canvas.drawPoints(
+    ui.PointMode.points,
+    [for (var i = 0; i < 170; i++) spot(0.97)],
+    Paint()
+      ..color = const Color(0x80FFFFFF)
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 1.8,
+  );
+  final picture = recorder.endRecording();
+  final image = picture.toImageSync(side.toInt(), side.toInt());
+  picture.dispose();
+  return image;
+}
+
+/// Dab after dab along the way of the finger, over each other; the ink in it gets less.
+void _paintSponge(Canvas canvas, Stroke stroke) {
+  final look = _spongeLook ??= _dabLook();
+  final side = look.width.toDouble();
+  final width = stroke.width;
+  final dice = _dice(stroke.seed);
+  final (places, colors) = (<RSTransform>[], <Color>[]);
+  void dab(Offset at, double far) {
+    final size = width * (0.88 + dice.nextDouble() * 0.2);
+    final shake = Offset(dice.nextDouble() - 0.5, dice.nextDouble() - 0.5) * width * 0.12;
+    places.add(
+      RSTransform.fromComponents(
+        rotation: dice.nextDouble() * math.pi * 2,
+        scale: size / side,
+        anchorX: side / 2,
+        anchorY: side / 2,
+        translateX: at.dx + shake.dx,
+        translateY: at.dy + shake.dy,
+      ),
+    );
+    final left = math.max(0.35, 1 - far / 260);
+    colors.add(stroke.color.withValues(alpha: 0.5 * left));
+  }
+
+  final step = width * 0.3;
+  dab(stroke.points.first, 0);
+  var (far, next) = (0.0, step);
+  for (var i = 1; i < stroke.points.length; i++) {
+    final (from, to) = (stroke.points[i - 1], stroke.points[i]);
+    final part = (to - from).distance;
+    while (part > 0 && far + part >= next) {
+      dab(Offset.lerp(from, to, (next - far) / part)!, next);
+      next += step;
+    }
+    far += part;
+  }
+  canvas.drawAtlas(
+    look,
+    places,
+    List.filled(places.length, Offset.zero & Size(side, side)),
+    colors,
+    BlendMode.modulate,
+    null,
+    Paint()..filterQuality = FilterQuality.medium,
+  );
+}
+
+/// [day] as it's set on a date stamp.
+String stampedDay(DateTime day) => switch (appLanguage) {
+  AppLanguage.japanese ||
+  AppLanguage.korean ||
+  AppLanguage.chinese => '${day.year}.${day.month}.${day.day}',
+  _ => '${day.day} ${shortMonth(day.month).toUpperCase()} ${day.year}',
+};
+
+/// Rubber on paper: one ink, darker where the picture is, and not everywhere the same.
+void _paintStamp(Canvas canvas, Stroke stroke) {
+  final width = stroke.width;
+  final dice = _dice(stroke.seed);
+  final box = Rect.fromCenter(center: Offset.zero, width: width, height: width);
+  final print = stroke.print ?? allStickers.first;
+  final Color(:r, :g, :b) = stroke.color;
+  canvas
+    ..save()
+    ..translate(stroke.points.last.dx, stroke.points.last.dy)
+    // Never quite straight.
+    ..rotate((dice.nextDouble() - 0.5) * 0.12)
+    ..saveLayer(
+      box.inflate(1),
+      Paint()
+        ..color = const Color(0xE6000000)
+        // Light parts of the picture take less ink.
+        ..colorFilter = ColorFilter.matrix([
+          0, 0, 0, 0, r * 255, //
+          0, 0, 0, 0, g * 255, //
+          0, 0, 0, 0, b * 255, //
+          -0.24, -0.47, -0.09, 1, 0, //
+        ]),
+    );
+  final kind = print.split(':');
+  if (kind.length == 2) {
+    _paintDate(canvas, kind.last, width, round: kind.first == 'round');
+  } else {
+    final (motif, _) = motifStickers[print] ?? motifStickers.values.first;
+    canvas
+      ..save()
+      ..scale(width / Motif.size)
+      ..translate(-Motif.size / 2, -Motif.size / 2);
+    motif.paint(canvas, const Color(0xFF000000));
+    canvas.restore();
+  }
+  Offset spot() => Offset(dice.nextDouble() - 0.5, dice.nextDouble() - 0.5) * width;
+  for (final (count, size, much) in const [(260, 0.012, 0.75), (60, 0.03, 0.45), (5, 0.3, 0.14)]) {
+    canvas.drawPoints(
+      ui.PointMode.points,
+      [for (var i = 0; i < count; i++) spot()],
+      Paint()
+        ..blendMode = BlendMode.dstOut
+        ..color = const Color(0xFF000000).withValues(alpha: much)
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = width * size,
+    );
+  }
+  canvas
+    ..restore()
+    ..restore();
+}
+
+/// A date in a bar, or across a round one like that of a post office.
+void _paintDate(Canvas canvas, String date, double width, {required bool round}) {
+  const black = Color(0xFF000000);
+  Paint line(double wide) => Paint()
+    ..color = black
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = width * wide;
+  final words = TextPainter(
+    text: TextSpan(
+      text: date,
+      style: const TextStyle(
+        fontFamily: 'PlusJakartaSans',
+        package: 'snailog_core',
+        fontSize: 40,
+        fontWeight: FontWeight.w800,
+        letterSpacing: 1,
+        color: black,
+      ),
+    ),
+    textDirection: TextDirection.ltr,
+  )..layout();
+  final scale = width * (round ? 0.84 : 0.86) / words.width;
+  final high = words.height * scale;
+  if (round) {
+    canvas
+      ..drawCircle(Offset.zero, width * 0.48, line(0.022))
+      ..drawCircle(Offset.zero, width * 0.42, line(0.01));
+    final bar = Rect.fromCenter(center: Offset.zero, width: width * 0.96, height: high * 1.25);
+    // The bar lies over the rings.
+    canvas
+      ..drawRect(bar, Paint()..blendMode = BlendMode.clear)
+      ..drawLine(bar.topLeft, bar.topRight, line(0.018))
+      ..drawLine(bar.bottomLeft, bar.bottomRight, line(0.018));
+    for (final up in const [-1.0, 1.0]) {
+      final star = Offset(0, up * (bar.height / 2 + width * 0.14));
+      canvas.drawPath(
+        frameOutline(
+          FrameForm.star,
+          Rect.fromCenter(center: star, width: width * 0.13, height: width * 0.13),
+          0,
+        ),
+        Paint()..color = black,
+      );
+    }
+  } else {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset.zero, width: width * 0.97, height: high * 1.5),
+        Radius.circular(width * 0.03),
+      ),
+      line(0.022),
+    );
+  }
+  canvas
+    ..save()
+    ..scale(scale);
+  words
+    ..paint(canvas, Offset(-words.width / 2, -words.height / 2))
+    ..dispose();
+  canvas.restore();
 }
 
 /// Wax on rough paper: most at the heart of the line, crumbling at its sides.

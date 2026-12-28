@@ -24,32 +24,32 @@ class _More extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Pick(
-    label: say('Lainnya', 'More'),
+    label: tr('See more'),
     onTap: onTap,
     child: Icon(Icons.grid_view_rounded, size: 30, color: Theme.of(context).colorScheme.primary),
   );
 }
 
 String _formLabel(FrameForm form) => switch (form) {
-  FrameForm.box => say('Kotak', 'Box'),
-  FrameForm.circle => say('Bulat', 'Circle'),
-  FrameForm.heart => say('Hati', 'Heart'),
-  FrameForm.star => say('Bintang', 'Star'),
-  FrameForm.cloud => say('Awan', 'Cloud'),
-  FrameForm.banner => say('Pita', 'Banner'),
-  FrameForm.tag => say('Label', 'Tag'),
-  FrameForm.bubble => say('Balon', 'Bubble'),
-  FrameForm.arrow => say('Panah', 'Arrow'),
-  FrameForm.flower => say('Bunga', 'Flower'),
-  FrameForm.ticket => say('Tiket', 'Ticket'),
-  FrameForm.stamp => say('Prangko', 'Stamp'),
-  FrameForm.burst => say('Ledakan', 'Burst'),
-  FrameForm.moon => say('Bulan', 'Moon'),
-  FrameForm.drop => say('Tetes', 'Drop'),
-  FrameForm.leaf => say('Daun', 'Leaf'),
-  FrameForm.triangle => say('Segitiga', 'Triangle'),
-  FrameForm.diamond => say('Wajik', 'Diamond'),
-  FrameForm.hexagon => say('Segi enam', 'Hexagon'),
+  FrameForm.box => tr('Box'),
+  FrameForm.circle => tr('Circle'),
+  FrameForm.heart => tr('Heart'),
+  FrameForm.star => tr('Star'),
+  FrameForm.cloud => tr('Cloud'),
+  FrameForm.banner => tr('Banner'),
+  FrameForm.tag => tr('Tag'),
+  FrameForm.bubble => tr('Bubble'),
+  FrameForm.arrow => tr('Arrow'),
+  FrameForm.flower => tr('Flower'),
+  FrameForm.ticket => tr('Ticket'),
+  FrameForm.stamp => tr('Stamp'),
+  FrameForm.burst => tr('Burst'),
+  FrameForm.moon => tr('Moon'),
+  FrameForm.drop => tr('Drop'),
+  FrameForm.leaf => tr('Leaf'),
+  FrameForm.triangle => tr('Triangle'),
+  FrameForm.diamond => tr('Diamond'),
+  FrameForm.hexagon => tr('Hexagon'),
 };
 
 class _FormPick extends StatelessWidget {
@@ -85,7 +85,7 @@ class _StickerPick extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: say('Stiker', 'Sticker'),
+    label: tr('Sticker'),
     child: InkWell(
       borderRadius: BorderRadius.circular(16),
       onTap: onTap,
@@ -163,12 +163,9 @@ Widget _allRolls(CanvasEditor editor, {required ValueChanged<String> onRoll}) =>
       },
     );
     return _AllSheet(
-      title: say('Semua washi', 'All washi'),
+      title: tr('All washi'),
       groups: [
-        (
-          say('Buatanmu', 'Your own'),
-          [for (final own in editor.shelf.washi) pick(own.id, say('Buatanmu', 'Your own'))],
-        ),
+        (tr('Your own'), [for (final own in editor.shelf.washi) pick(own.id, tr('Your own'))]),
         for (final (label, rolls) in rollsByPack)
           (label, [for (final roll in rolls) pick(roll.id, roll.name)]),
       ],
@@ -181,14 +178,11 @@ Widget _allStickers(CanvasEditor editor, {required ValueChanged<String> onSticke
     Widget pick(String id) =>
         SizedBox.square(dimension: 68, child: _StickerPick(editor, id, onTap: () => onSticker(id)));
     return _AllSheet(
-      title: say('Semua stiker', 'All stickers'),
+      title: tr('All stickers'),
       height: 72,
       groups: [
-        (
-          say('Dari fotomu', 'From your photos'),
-          [for (final cut in editor.shelf.stickers.reversed) pick(cut.id)],
-        ),
-        (say('Dari snailog', 'From snailog'), [for (final id in allStickers) pick(id)]),
+        (tr('From your photos'), [for (final cut in editor.shelf.stickers.reversed) pick(cut.id)]),
+        (tr('From snailog'), [for (final id in allStickers) pick(id)]),
       ],
     );
   },
@@ -229,16 +223,13 @@ class _FontSheetState extends State<_FontSheet> {
     children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
-        child: Text(say('Pilih font', 'Pick a font'), style: _heading(context)),
+        child: Text(tr('Pick a font'), style: _heading(context)),
       ),
       if (_failed)
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
           child: Text(
-            say(
-              'Font belum bisa diambil. Pertama kali perlu internet.',
-              "The font couldn't be fetched. The first time it needs the internet.",
-            ),
+            tr('The font couldn\'t be fetched. The first time it needs the internet.'),
             style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 15),
           ),
         ),
@@ -318,7 +309,7 @@ class _FontRowState extends State<_FontRow> {
               ),
             ),
             Text(
-              widget.busy ? say('Mengambil…', 'Fetching…') : fontLabel(widget.font),
+              widget.busy ? tr('Fetching…') : fontLabel(widget.font),
               style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ],
@@ -356,7 +347,7 @@ class _ProSheet extends StatelessWidget {
         ),
         Text(text, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, height: 1.4)),
         const SizedBox(height: 4),
-        FilledButton(onPressed: onPro, child: Text(say('Lihat snailog PRO', 'See snailog PRO'))),
+        FilledButton(onPressed: onPro, child: Text(tr('See snailog PRO'))),
       ],
     ),
   );
@@ -406,7 +397,7 @@ class _WashiMakerState extends State<_WashiMaker> {
     final editor = widget.editor;
     final all = [for (final cut in editor.shelf.stickers.reversed) cut.id, ...allStickers];
     return Scaffold(
-      appBar: AppBar(title: Text(say('Washi buatanmu', 'Your own washi'))),
+      appBar: AppBar(title: Text(tr('Your own washi'))),
       body: SafeArea(
         child: Column(
           children: [
@@ -428,17 +419,17 @@ class _WashiMakerState extends State<_WashiMaker> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _title(say('Warna pita', 'Colour of the tape')),
+                        _title(tr('Colour of the tape')),
                         _ColorRow(
                           chosen: _color,
                           onColor: (color) => setState(() => _color = color),
                         ),
-                        _title(say('Susunan', 'Arrangement')),
+                        _title(tr('Arrangement')),
                         _row([
                           for (final (lay, label) in [
-                            (Lay.straight, say('Lurus', 'Straight')),
-                            (Lay.zigzag, say('Naik turun', 'Up and down')),
-                            (Lay.tilted, say('Miring', 'Tilted')),
+                            (Lay.straight, tr('Straight')),
+                            (Lay.zigzag, tr('Up and down')),
+                            (Lay.tilted, tr('Tilted')),
                           ])
                             _Pill(
                               label: label,
@@ -448,8 +439,8 @@ class _WashiMakerState extends State<_WashiMaker> {
                             ),
                         ]),
                         for (final (label, value, min, max, set) in [
-                          (say('Ukuran', 'Size'), _size, 0.4, 1.0, (double value) => _size = value),
-                          (say('Jarak', 'Space'), _gap, 0.0, 1.2, (double value) => _gap = value),
+                          (tr('Size'), _size, 0.4, 1.0, (double value) => _size = value),
+                          (tr('Space'), _gap, 0.0, 1.2, (double value) => _gap = value),
                         ])
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -477,10 +468,10 @@ class _WashiMakerState extends State<_WashiMaker> {
                             ),
                           ),
                         _title(
-                          say(
-                            'Pilih stiker, boleh digabung (${_pictures.length}/$_most)',
-                            'Pick stickers, mix them if you like (${_pictures.length}/$_most)',
-                          ),
+                          tr('Pick stickers, mix them if you like ({count}/{most})', {
+                            'count': _pictures.length,
+                            'most': _most,
+                          }),
                         ),
                         const SizedBox(height: 6),
                       ],
@@ -518,7 +509,7 @@ class _WashiMakerState extends State<_WashiMaker> {
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
               child: FilledButton(
                 onPressed: _pictures.isEmpty ? null : _keep,
-                child: Text(say('Simpan washi', 'Keep this washi')),
+                child: Text(tr('Keep this washi')),
               ),
             ),
           ],
@@ -593,37 +584,37 @@ class _WordSettingsState extends State<_WordSettings> {
         _row([
           toggle(
             Icons.text_decrease_rounded,
-            say('Lebih kecil', 'Smaller'),
+            tr('Smaller'),
             on: false,
             onTap: () => change((one) => one.copyWith(size: math.max(3, one.size / 1.15))),
           ),
           toggle(
             Icons.text_increase_rounded,
-            say('Lebih besar', 'Larger'),
+            tr('Larger'),
             on: false,
             onTap: () => change((one) => one.copyWith(size: math.min(40, one.size * 1.15))),
           ),
           toggle(
             Icons.format_bold_rounded,
-            say('Tebal', 'Bold'),
+            tr('Bold'),
             on: style.bold,
             onTap: () => unawaited(editor.useBold(!style.bold)),
           ),
           toggle(
             Icons.format_italic_rounded,
-            say('Miring', 'Italic'),
+            tr('Italic'),
             on: style.italic,
             onTap: () => change((one) => one.copyWith(italic: !style.italic)),
           ),
           toggle(
             Icons.format_underline_rounded,
-            say('Garis bawah', 'Underline'),
+            tr('Underline'),
             on: style.underline,
             onTap: () => change((one) => one.copyWith(underline: !style.underline)),
           ),
           toggle(
             Icons.format_strikethrough_rounded,
-            say('Coret', 'Strike through'),
+            tr('Strike through'),
             on: style.strike,
             onTap: () => change((one) => one.copyWith(strike: !style.strike)),
           ),
@@ -636,9 +627,9 @@ class _WordSettingsState extends State<_WordSettings> {
       _WordPart.room => [
         _row([
           for (final (align, icon, label) in [
-            (TextAlign.left, Icons.format_align_left_rounded, say('Rata kiri', 'Left')),
-            (TextAlign.center, Icons.format_align_center_rounded, say('Rata tengah', 'Centre')),
-            (TextAlign.right, Icons.format_align_right_rounded, say('Rata kanan', 'Right')),
+            (TextAlign.left, Icons.format_align_left_rounded, tr('Left')),
+            (TextAlign.center, Icons.format_align_center_rounded, tr('Centre')),
+            (TextAlign.right, Icons.format_align_right_rounded, tr('Right')),
           ])
             toggle(
               icon,
@@ -646,7 +637,7 @@ class _WordSettingsState extends State<_WordSettings> {
               on: style.align == align,
               onTap: () => change((one) => one.copyWith(align: align)),
             ),
-          for (final (much, label) in [(1.0, say('Jelas', 'Solid')), (0.7, '70%'), (0.4, '40%')])
+          for (final (much, label) in [(1.0, tr('Solid')), (0.7, '70%'), (0.4, '40%')])
             choice(
               label,
               on: style.opacity == much,
@@ -655,9 +646,9 @@ class _WordSettingsState extends State<_WordSettings> {
         ]),
         _row([
           for (final (spacing, label) in [
-            (-0.04, say('Huruf rapat', 'Letters close')),
-            (0.0, say('Biasa', 'Normal')),
-            (0.12, say('Renggang', 'Wide')),
+            (-0.04, tr('Close letters')),
+            (0.0, tr('Normal')),
+            (0.12, tr('Wide')),
           ])
             choice(
               label,
@@ -665,9 +656,9 @@ class _WordSettingsState extends State<_WordSettings> {
               onTap: () => change((one) => one.copyWith(spacing: spacing)),
             ),
           for (final (rows, label) in [
-            (0.95, say('Baris rapat', 'Rows close')),
-            (1.2, say('Biasa', 'Normal')),
-            (1.6, say('Renggang', 'Wide')),
+            (0.95, tr('Close rows')),
+            (1.2, tr('Normal')),
+            (1.6, tr('Wide')),
           ])
             choice(
               label,
@@ -679,10 +670,10 @@ class _WordSettingsState extends State<_WordSettings> {
       _WordPart.edge => [
         _row([
           for (final (edge, label) in [
-            (0.0, say('Tanpa', 'None')),
-            (0.035, say('Tipis', 'Thin')),
-            (0.07, say('Sedang', 'Medium')),
-            (0.13, say('Tebal', 'Thick')),
+            (0.0, tr('None')),
+            (0.035, tr('Thin')),
+            (0.07, tr('Medium')),
+            (0.13, tr('Thick')),
           ])
             choice(
               label,
@@ -701,10 +692,10 @@ class _WordSettingsState extends State<_WordSettings> {
       _WordPart.shadow => [
         _row([
           for (final (shade, label) in [
-            (Shade.none, say('Tanpa', 'None')),
-            (Shade.soft, say('Lembut', 'Soft')),
-            (Shade.hard, say('Tegas', 'Hard')),
-            (Shade.glow, say('Menyala', 'Glow')),
+            (Shade.none, tr('None')),
+            (Shade.soft, tr('Soft')),
+            (Shade.hard, tr('Hard')),
+            (Shade.glow, tr('Glow')),
           ])
             choice(
               label,
@@ -725,9 +716,9 @@ class _WordSettingsState extends State<_WordSettings> {
       _WordPart.back => [
         _row([
           for (final (back, label) in [
-            (Backing.none, say('Tanpa', 'None')),
-            (Backing.label, say('Label', 'Label')),
-            (Backing.marker, say('Stabilo', 'Marker')),
+            (Backing.none, tr('None')),
+            (Backing.label, tr('Label')),
+            (Backing.marker, tr('Marker')),
           ])
             choice(
               label,
@@ -756,11 +747,11 @@ class _WordSettingsState extends State<_WordSettings> {
             padding: const EdgeInsets.symmetric(horizontal: 6),
             children: [
               for (final (part, label) in [
-                (_WordPart.letters, say('Huruf', 'Letters')),
-                (_WordPart.edge, say('Garis tepi', 'Outline')),
-                (_WordPart.shadow, say('Bayangan', 'Shadow')),
-                (_WordPart.back, say('Latar', 'Behind')),
-                (_WordPart.room, say('Jarak', 'Spacing')),
+                (_WordPart.letters, tr('Letters')),
+                (_WordPart.edge, tr('Outline')),
+                (_WordPart.shadow, tr('Shadow')),
+                (_WordPart.back, tr('Behind')),
+                (_WordPart.room, tr('Spacing')),
               ])
                 Semantics(
                   button: true,
@@ -903,7 +894,7 @@ class _PaperMakerState extends State<_PaperMaker> {
     final image = _image;
     return Scaffold(
       backgroundColor: _table(context),
-      appBar: AppBar(title: Text(say('Kertas dari foto', 'Paper from a photo'))),
+      appBar: AppBar(title: Text(tr('Paper from a photo'))),
       body: SafeArea(
         child: Column(
           children: [
@@ -949,17 +940,14 @@ class _PaperMakerState extends State<_PaperMaker> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      say(
-                        'Geser atau cubit untuk memilih bagiannya.',
-                        'Drag or pinch to choose the part.',
-                      ),
+                      tr('Drag or pinch to choose the part.'),
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                     ),
                     Row(
                       children: [
                         Text(
-                          say('Samar', 'Faint'),
+                          tr('Faint'),
                           style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                         ),
                         Expanded(
@@ -970,7 +958,7 @@ class _PaperMakerState extends State<_PaperMaker> {
                           ),
                         ),
                         Text(
-                          say('Asli', 'Real'),
+                          tr('Real'),
                           style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                         ),
                       ],
@@ -981,13 +969,13 @@ class _PaperMakerState extends State<_PaperMaker> {
                         Expanded(
                           child: OutlinedButton(
                             onPressed: _busy ? null : _another,
-                            child: Text(say('Ganti foto', 'Other photo')),
+                            child: Text(tr('Other photo')),
                           ),
                         ),
                         Expanded(
                           child: FilledButton(
                             onPressed: _busy || image == null ? null : _keep,
-                            child: Text(say('Simpan', 'Keep')),
+                            child: Text(tr('Keep')),
                           ),
                         ),
                       ],

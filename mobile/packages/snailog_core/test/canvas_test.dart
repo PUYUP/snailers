@@ -13,6 +13,7 @@ import 'package:snailog_core/src/features/canvas/canvas_page.dart';
 import 'package:snailog_core/src/features/canvas/cut_page.dart';
 import 'package:snailog_core/src/features/canvas/editor.dart';
 import 'package:snailog_core/src/features/canvas/page_painter.dart';
+import 'package:snailog_core/src/features/canvas/paint.dart';
 import 'package:snailog_core/src/features/canvas/paper_photo.dart';
 import 'package:snailog_core/src/features/canvas/rolls.dart';
 import 'package:snailog_core/src/features/canvas/shelf.dart';
@@ -545,6 +546,33 @@ void main() {
     expect(again.paper.photo, 'paper_1');
   });
 
+  test('stamps stand each on their own, dabs of a sponge belong together', () async {
+    final editor = await open(tool: Tool.pens);
+    editor.use(() => editor.nib = Nib.sponge);
+    for (var i = 0; i < 3; i++) {
+      tap(editor, Offset(40 + i * 5, 50));
+    }
+    expect((editor.things.single as Ink).strokes, hasLength(3));
+
+    editor
+      ..use(() => editor.nib = Nib.stamp)
+      ..stamp = 'bar';
+    // It's where the finger lets go.
+    drag(editor, const Offset(40, 100), const Offset(70, 120));
+    tap(editor, const Offset(75, 122));
+    editor.stamp = allStickers[3];
+    tap(editor, const Offset(30, 170));
+    expect(editor.things, hasLength(4));
+    final first = editor.things[1] as Ink;
+    expect((first.bounds.center - const Offset(70, 120)).distance, lessThan(0.1));
+    expect(first.strokes.single.print, 'bar:${stampedDay(DateTime.now())}');
+    await editor.save();
+    final again = await open();
+    // The day stays the one it was stamped on.
+    expect((again.things[1] as Ink).strokes.single.print, first.strokes.single.print);
+    expect((again.things[3] as Ink).strokes.single.print, allStickers[3]);
+  });
+
   test('shapes are drawn by hand, made neat, and go from one colour to another', () async {
     final editor = await open(tool: Tool.frames);
     void draw(List<Offset> loop) {
@@ -618,11 +646,15 @@ void main() {
     Future<void> same(String what) async {
       final kept = await seen(fresh: false);
       final anew = await seen(fresh: true);
-      var off = 0;
+      // Along the edge of the part that's painted again a dot can come out a shade otherwise.
+      var (off, most) = (0, 0);
       for (var i = 0; i < kept.length; i++) {
-        if ((kept[i] - anew[i]).abs() > 4) off++;
+        final by = (kept[i] - anew[i]).abs();
+        if (by > 4) off++;
+        most = math.max(most, by);
       }
-      expect(off, lessThan(40), reason: what);
+      expect(off, lessThan(120), reason: what);
+      expect(most, lessThan(64), reason: what);
     }
 
     await seen(fresh: true);
@@ -765,7 +797,7 @@ void main() {
     await tester.tap(find.text('Washi'));
     await tester.pump();
     await pull(const Offset(60, 110), way(const Offset(60, 110), const Offset(250, 112)));
-    await tester.tap(find.text('Set'));
+    await tester.tap(find.text('Adjust'));
     await tester.pump();
     await tester.tap(find.text('Bends'));
     await save('a0');
@@ -798,7 +830,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Done'));
     await settle();
     await save('a5');
-    await tester.tap(find.text('Set'));
+    await tester.tap(find.text('Adjust'));
     await tester.pump();
     await tester.tap(find.text('Outline'));
     await tester.pump();
@@ -813,7 +845,7 @@ void main() {
     await tester.tap(find.text('Marker'));
     await tester.pumpAndSettle();
     await save('e1');
-    await tester.tap(find.text('Set'));
+    await tester.tap(find.text('Adjust'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Shapes'));
     await tester.pump();
@@ -821,12 +853,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Heart'));
     await settle();
-    await tester.tap(find.text('Set'));
+    await tester.tap(find.text('Adjust'));
     await tester.pump();
     await tester.tap(find.bySemanticsLabel('Blend aslant'));
     await tester.pumpAndSettle();
     await save('g1');
-    await tester.tap(find.text('Set'));
+    await tester.tap(find.text('Adjust'));
     await tester.pumpAndSettle();
     await tester.drag(find.text('Heart'), const Offset(900, 0));
     await tester.pumpAndSettle();
@@ -872,7 +904,7 @@ void main() {
       'Crayon',
       'Dashes',
       'Neon',
-      'Soft',
+      'Blurry',
       '3D',
     ];
     for (final (index, pen) in pens.indexed) {
@@ -885,13 +917,41 @@ void main() {
       if (index == 2) await save('b1');
     }
     await save('b2');
+    // Ink dabbed on, and stamps.
+    await tester.tap(find.byTooltip('Add a page'));
+    for (var i = 0; i < 20 && find.text('4/4').evaluate().isEmpty; i++) {
+      await settle();
+    }
+    await tester.tap(find.text('Pens'));
+    await tester.pump();
+    await take('Sponge');
+    for (final at in const [Offset(80, 160), Offset(95, 170), Offset(84, 180), Offset(110, 158)]) {
+      await pull(at, [at + const Offset(1, 0)]);
+    }
+    await pull(const Offset(180, 160), way(const Offset(180, 160), const Offset(320, 200)));
+    await take('Ink stamp');
+    await save('s1');
+    await pull(const Offset(80, 290), const [Offset(82, 292)]);
+    await take('Ink stamp');
+    await tester.tap(find.bySemanticsLabel('Date stamp').at(1));
+    await tester.pump();
+    await pull(const Offset(180, 290), const [Offset(182, 292)]);
+    for (final (index, x) in const [(0, 280.0), (2, 90.0), (5, 190.0), (8, 290.0)]) {
+      await take('Ink stamp');
+      if (find.bySemanticsLabel('Date stamp').evaluate().isEmpty) await take('Ink stamp');
+      await tester.tap(find.bySemanticsLabel('Ink stamp').at(1 + index % 4));
+      await tester.pump();
+      final y = index == 0 ? 290.0 : 400.0;
+      await pull(Offset(x, y), [Offset(x + 1, y)]);
+    }
+    await save('s2');
 
     // All there is, behind the first ten.
     await tester.tap(find.text('Shapes'));
     await tester.pump();
     await tester.drag(find.text('Draw'), const Offset(-1200, 0));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('More'));
+    await tester.tap(find.text('See more'));
     await settle();
     await save('d1');
     await tester.tap(find.text('Leaf'));
@@ -900,7 +960,7 @@ void main() {
     await tester.pump();
     await tester.drag(find.bySemanticsLabel('Sticker').at(2), const Offset(-900, 0));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('More'));
+    await tester.tap(find.text('See more'));
     await settle();
     await save('d2');
     await tester.tapAt(const Offset(180, 20));
@@ -990,13 +1050,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(hearts);
     await tester.pump();
-    for (var i = 0; i < 18 && find.text('Finished').evaluate().isEmpty; i++) {
+    for (var i = 0; i < 18 && find.text('Used up').evaluate().isEmpty; i++) {
       final y = 90.0 + i * 24;
       await pull(Offset(20, y), way(Offset(20, y), Offset(340, y)));
       if (i == 0) await save('c1');
     }
     await save('c2');
-    await tester.tap(find.text('Finished'));
+    await tester.tap(find.text('Used up'));
     await settle();
     await save('c3');
     expect(find.textContaining('is finished!'), findsOneWidget);

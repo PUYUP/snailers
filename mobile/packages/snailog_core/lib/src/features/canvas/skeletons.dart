@@ -1,6 +1,7 @@
 import 'dart:ui';
 
-import 'canvas_words.dart';
+import '../../i18n/dates.dart';
+import '../../i18n/tr.dart';
 import 'paint.dart' show wordsSize;
 import 'shelf.dart' show freshId;
 import 'things.dart';
@@ -14,11 +15,11 @@ enum Skeleton {
   month;
 
   String get label => switch (this) {
-    empty => say('Kosong', 'Empty'),
-    week => say('Mingguan', 'Week'),
-    day => say('Harian', 'Day'),
-    habits => say('Kebiasaan', 'Habits'),
-    month => say('Bulanan', 'Month'),
+    empty => tr('Empty'),
+    week => tr('Week'),
+    day => tr('Day'),
+    habits => tr('Habits'),
+    month => tr('Month'),
   };
 
   /// What's on a page of [size], in [ink]. All of it stays where it is while it's filled.
@@ -43,16 +44,6 @@ const _tints = [
   Color(0xFFD9D2EF),
   Color(0xFFF7CFDC),
   Color(0xFFFFD9B8),
-];
-
-List<String> get _days => [
-  say('Senin', 'Monday'),
-  say('Selasa', 'Tuesday'),
-  say('Rabu', 'Wednesday'),
-  say('Kamis', 'Thursday'),
-  say('Jumat', 'Friday'),
-  say('Sabtu', 'Saturday'),
-  say('Minggu', 'Sunday'),
 ];
 
 Frame _box(double x, double y, double w, double h, {Color? line, Color? fill, double r = 1.6}) =>
@@ -116,9 +107,9 @@ List<Thing> _week(Size size, Color ink) {
   const top = 27.0;
   final w = (size.width - _left - 10 - 4) / 2;
   final h = (size.height - top - 10 - 12) / 4;
-  final names = [..._days, say('Catatan', 'Notes')];
+  final names = [...weekdayNames, tr('Notes')];
   return [
-    ..._title(say('Minggu ini', 'This week'), size, ink),
+    ..._title(tr('This week'), size, ink),
     for (final (index, name) in names.indexed) ...[
       _box(_left + (index % 2) * (w + 4), top + (index ~/ 2) * (h + 4), w, h, line: ink),
       ..._tag(
@@ -142,19 +133,19 @@ List<Thing> _day(Size size, Color ink) {
   final todo = ((size.height * 0.62 - 38) / 9).floor();
   final notes = size.height * 0.62 + 4;
   return [
-    ..._title(say('Hari ini', 'Today'), size, ink),
-    ..._tag(say('Jadwal', 'Schedule'), _left, 26, 24, _tints[1]),
+    ..._title(tr('Today'), size, ink),
+    ..._tag(tr('Schedule'), _left, 26, 24, _tints[1]),
     _rules([
       for (var i = 0; i <= rows; i++) (_left, top + i * step, _left + a, top + i * step),
     ], ink),
     for (var i = 0; i < rows; i++)
       _words('${i + 6}'.padLeft(2, '0'), _left + 1, top + (i + 0.5) * step, 3, ink),
-    ..._tag(say('Yang penting', 'To do'), x, 26, 32, _tints[0]),
+    ..._tag(tr('To do'), x, 26, 32, _tints[0]),
     for (var i = 0; i < todo; i++) _box(x, 38 + i * 9, 4.5, 4.5, line: ink, r: 0.8),
     if (todo > 0)
       _rules([for (var i = 0; i < todo; i++) (x + 7, 42.8 + i * 9, x + b, 42.8 + i * 9)], ink),
     _box(x, notes, b, size.height - 12 - notes, line: ink),
-    _words(say('Catatan', 'Notes'), x + 3, notes + 5, 3.6, ink),
+    _words(tr('Notes'), x + 3, notes + 5, 3.6, ink),
   ];
 }
 
@@ -167,7 +158,7 @@ List<Thing> _habits(Size size, Color ink) {
   final w = width / columns;
   final step = (size.height - 10 - top) / rows;
   return [
-    _words(say('Kebiasaan', 'Habits'), 14, 16, 12, ink, font: 'Caveat', bold: true),
+    _words(tr('Habits'), 14, 16, 12, ink, font: 'Caveat', bold: true),
     for (var i = 0; i < columns; i++)
       _box(left + i * w + 1, 26, w - 2, 20, fill: _tints[i % 7], r: 2),
     _rules(
@@ -190,16 +181,16 @@ List<Thing> _month(Size size, Color ink) {
   final step = (size.height * 0.72 - top) / 6;
   final notes = size.height * 0.72 + 5;
   return [
-    ..._title(say('Bulan ini', 'This month'), size, ink),
-    for (final (index, name) in _days.indexed) ...[
+    ..._title(tr('This month'), size, ink),
+    for (var index = 0; index < 7; index++) ...[
       _box(_left + index * w + 0.6, 27, w - 1.2, 7, fill: _tints[index], r: 2),
-      _words(name.substring(0, 3), _left + (index + 0.5) * w, 30.5, 3.3, _onTint, centered: true),
+      _words(shortWeekday(index), _left + (index + 0.5) * w, 30.5, 3.3, _onTint, centered: true),
     ],
     _rules([
       for (var i = 0; i <= 6; i++) (_left, top + i * step, _left + width, top + i * step),
       for (var i = 0; i <= 7; i++) (_left + i * w, top, _left + i * w, top + 6 * step),
     ], ink),
     _box(_left, notes, width, size.height - 10 - notes, line: ink),
-    _words(say('Catatan', 'Notes'), _left + 3, notes + 5, 3.6, ink),
+    _words(tr('Notes'), _left + 3, notes + 5, 3.6, ink),
   ];
 }
