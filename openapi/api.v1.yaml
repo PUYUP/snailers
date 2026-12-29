@@ -2268,7 +2268,7 @@ paths:
           description: ''
     put:
       operationId: journal_made_update
-      summary: Show something I made, or change who may use it
+      summary: Show something I made, change who may use it, or show it no longer
       tags:
       - journal
       requestBody:
@@ -2767,6 +2767,11 @@ paths:
         required: true
       tags:
       - live
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EndLiveRequest'
       security:
       - jwtAuth: []
       responses:
@@ -2790,6 +2795,11 @@ paths:
         required: true
       tags:
       - live
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EndLiveRequest'
       security:
       - jwtAuth: []
       responses:
@@ -4545,6 +4555,14 @@ components:
       required:
       - count
       - name
+    EndLiveRequest:
+      type: object
+      description: '`occurred_at`: when it ended, if the phone had no connection then.'
+      properties:
+        occurred_at:
+          type: string
+          format: date-time
+          description: When it happened (device clock). Defaults to now.
     ExportFile:
       type: object
       properties:
@@ -5818,7 +5836,12 @@ components:
       - thumbnail
     MarkReadRequest:
       type: object
+      description: '`occurred_at`: with no ids, what came after it stays unread.'
       properties:
+        occurred_at:
+          type: string
+          format: date-time
+          description: When it happened (device clock). Defaults to now.
         ids:
           type: array
           items:
@@ -6440,6 +6463,10 @@ components:
     PatchedChangeCommentRequest:
       type: object
       properties:
+        occurred_at:
+          type: string
+          format: date-time
+          description: When it happened (device clock). Defaults to now.
         text:
           type: string
           maxLength: 2000
@@ -6820,6 +6847,7 @@ components:
         id:
           type: string
           format: uuid
+          description: 'May be chosen by the app: the same one twice is a conflict.'
         author:
           allOf:
           - $ref: '#/components/schemas/Author'
@@ -6855,6 +6883,10 @@ components:
       type: object
       description: A live session told of in advance.
       properties:
+        id:
+          type: string
+          format: uuid
+          description: 'May be chosen by the app: the same one twice is a conflict.'
         module:
           allOf:
           - $ref: '#/components/schemas/ModuleEnum'
@@ -7343,7 +7375,8 @@ components:
           maxLength: 80
         usable:
           type: boolean
-          description: Others may take it for their pages.
+          nullable: true
+          description: 'Others may take it for their pages. Null: it''s shown no longer.'
       required:
       - key
       - kind

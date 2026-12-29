@@ -6,6 +6,8 @@ import 'package:snailog_api/api_v1.dart';
 import '../../../core/network/api_providers.dart';
 import '../../../core/paged.dart';
 import '../../../core/phone.dart';
+import '../../kept/errand.dart';
+import '../../kept/kept_collection.dart';
 import 'push_line.dart';
 
 final notificationsApiProvider = Provider<NotificationsClient>(
@@ -82,12 +84,18 @@ class NotificationSettingsController extends AsyncNotifier<NotificationSettings>
   Future<NotificationSettings> build() =>
       ref.watch(notificationsApiProvider).notificationsSettingsRetrieve();
 
-  /// Turned at once, and back when the server couldn't be told.
+  /// Turned at once, and back when the server doesn't take it. Without a connection it hears of
+  /// it later.
   Future<void> change(PatchedNotificationSettingsRequest changes) async {
     final before = state.requireValue;
     state = AsyncData(NotificationSettings.fromJson({...before.toJson(), ...changes.toJson()}));
     try {
-      await _api.notificationsSettingsPartialUpdate(body: changes);
+      await ref
+          .read(keptProvider.notifier)
+          .errand(
+            const Errand(ErrandKind.rings),
+            () => _api.notificationsSettingsPartialUpdate(body: changes),
+          );
     } on Object {
       if (ref.mounted) ref.invalidateSelf();
       rethrow;
@@ -110,7 +118,8 @@ class WritingReminderController extends AsyncNotifier<WritingReminder> {
   Future<WritingReminder> build() async =>
       _kept = await ref.watch(notificationsApiProvider).notificationsWritingRetrieve();
 
-  /// Shown at once, and back when the server couldn't be told.
+  /// Shown at once, and back when the server doesn't take it. Without a connection it hears of
+  /// it later, and rings at that hour from then on.
   Future<void> choose({bool? enabled, String? time, List<int>? days, bool? unlessWritten}) async {
     final before = state.requireValue;
     final wanted = WritingReminder(
@@ -127,18 +136,26 @@ class WritingReminderController extends AsyncNotifier<WritingReminder> {
     try {
       await earlier;
       if (!identical(state.value, wanted)) return;
-      _kept = await ref
-          .read(notificationsApiProvider)
-          .notificationsWritingUpdate(
-            body: ChooseWritingReminderRequest(
-              enabled: wanted.enabled,
-              time: wanted.time,
-              days: wanted.days,
-              unlessWritten: wanted.unlessWritten,
-              zone: await ref.read(phoneProvider).zone(),
-              utcOffset: DateTime.now().timeZoneOffset.inMinutes,
+      final (api, zone) = (
+        ref.read(notificationsApiProvider),
+        await ref.read(phoneProvider).zone(),
+      );
+      final heard = await ref
+          .read(keptProvider.notifier)
+          .errand(
+            const Errand(ErrandKind.writing),
+            () => api.notificationsWritingUpdate(
+              body: ChooseWritingReminderRequest(
+                enabled: wanted.enabled,
+                time: wanted.time,
+                days: wanted.days,
+                unlessWritten: wanted.unlessWritten,
+                zone: zone,
+                utcOffset: DateTime.now().timeZoneOffset.inMinutes,
+              ),
             ),
           );
+      _kept = heard ?? wanted;
       // Not over what was chosen since.
       if (identical(state.value, wanted)) state = AsyncData(_kept);
     } on Object {
@@ -171,14 +188,15 @@ class NotificationsActions {
 
   NotificationsClient get _api => _ref.read(notificationsApiProvider);
 
-  Future<void> markRead(List<String> ids) async {
-    await _api.notificationsReadCreate(body: MarkReadRequest(ids: ids));
-    refresh();
-  }
+  Future<void> markRead(List<String> ids) => _read(MarkReadRequest(ids: ids));
 
   /// Every unread one in this inbox: home's (null) or a hobby's.
-  Future<void> markAllRead(ModuleEnum? module) async {
-    await _api.notificationsReadCreate(body: MarkReadRequest(module: module));
+  Future<void> markAllRead(ModuleEnum? module) => _read(MarkReadRequest(module: module));
+
+  Future<void> _read(MarkReadRequest which) async {
+    await _ref
+        .read(keptProvider.notifier)
+        .errand(const Errand(ErrandKind.read), () => _api.notificationsReadCreate(body: which));
     refresh();
   }
 

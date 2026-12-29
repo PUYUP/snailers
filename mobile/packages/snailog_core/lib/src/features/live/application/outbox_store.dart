@@ -10,6 +10,8 @@ class PendingMoment {
     required this.at,
     this.note,
     this.photoName,
+    this.account,
+    this.refused,
   });
 
   factory PendingMoment.fromJson(Map<String, Object?> json) => PendingMoment(
@@ -18,6 +20,8 @@ class PendingMoment {
     at: DateTime.parse(json['at']! as String),
     note: json['note'] as String?,
     photoName: json['photo_name'] as String?,
+    account: json['account'] as String?,
+    refused: json['refused'] as String?,
   );
 
   /// Made here, so sending it twice never shows it twice.
@@ -29,12 +33,30 @@ class PendingMoment {
   /// Null for a note alone.
   final String? photoName;
 
+  /// Whose it is: it waits for them when they sign out. Null in what an older version kept.
+  final String? account;
+
+  /// Why the server doesn't take it.
+  final String? refused;
+
+  PendingMoment but({String? account, String? Function()? refused}) => PendingMoment(
+    id: id,
+    sessionId: sessionId,
+    at: at,
+    note: note,
+    photoName: photoName,
+    account: account ?? this.account,
+    refused: refused == null ? this.refused : refused(),
+  );
+
   Map<String, Object?> toJson() => {
     'id': id,
     'session_id': sessionId,
     'at': at.toUtc().toIso8601String(),
     'note': note,
     'photo_name': photoName,
+    'account': ?account,
+    'refused': ?refused,
   };
 }
 
@@ -42,6 +64,8 @@ class PendingMoment {
 abstract interface class OutboxStore {
   /// Oldest first.
   Future<List<PendingMoment>> load();
+
+  /// Without a [photo] the one that's kept with it already stays.
   Future<void> save(PendingMoment moment, Uint8List? photo);
   Future<Uint8List?> photo(PendingMoment moment);
   Future<void> remove(String id);
@@ -58,7 +82,7 @@ class MemoryOutboxStore implements OutboxStore {
 
   @override
   Future<void> save(PendingMoment moment, Uint8List? photo) async =>
-      _kept[moment.id] = (moment, photo);
+      _kept[moment.id] = (moment, photo ?? _kept[moment.id]?.$2);
 
   @override
   Future<Uint8List?> photo(PendingMoment moment) async => _kept[moment.id]?.$2;

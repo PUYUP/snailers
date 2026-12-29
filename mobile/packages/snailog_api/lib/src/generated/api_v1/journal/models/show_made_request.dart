@@ -11,20 +11,25 @@ class ShowMadeRequest {
     required this.kind,
     required this.key,
 
-    /// Others may take it for their pages.
+    /// Others may take it for their pages. Null: it's shown no longer.
     required this.usable,
     this.additionalProperties = const {},
   });
 
-  factory ShowMadeRequest.fromJson(Map<String, Object?> json) => ShowMadeRequest(
-    kind: MadeKindEnum.fromJson(json["kind"]),
-    key: json["key"] as String,
-    usable: json["usable"] as bool,
-    additionalProperties: {
-      for (final entry in json.entries)
-        if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
-    },
-  );
+  factory ShowMadeRequest.fromJson(Map<String, Object?> json) {
+    if (!json.containsKey("usable")) {
+      throw ArgumentError("Missing required property: usable");
+    }
+    return ShowMadeRequest(
+      kind: MadeKindEnum.fromJson(json["kind"]),
+      key: json["key"] as String,
+      usable: json["usable"] as bool?,
+      additionalProperties: {
+        for (final entry in json.entries)
+          if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
+      },
+    );
+  }
 
   /// * `sticker` - Sticker
   /// * `postage` - Postage
@@ -34,8 +39,8 @@ class ShowMadeRequest {
 
   final String key;
 
-  /// Others may take it for their pages.
-  final bool usable;
+  /// Others may take it for their pages. Null: it's shown no longer.
+  final bool? usable;
 
   static const _knownKeys = <String>{"kind", "key", "usable"};
 

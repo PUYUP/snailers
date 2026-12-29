@@ -8,17 +8,24 @@ import 'package:snailog_api/api_v1.dart' show ItemEvent;
 import '../../i18n/tr.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/palette.dart';
+import '../../ui/net_picture.dart';
 import '../../ui/responsive.dart';
 import '../../ui/washi.dart';
+import '../canvas/journal_stock.dart';
+import '../canvas/journal_sync.dart';
 import '../collection/presentation/collection_widgets.dart' show runAction;
 import '../collection/presentation/labels.dart' show describeEvent;
 import '../feed/presentation/feed_card.dart' show timeAgo;
+import '../live/application/live_outbox.dart';
+import '../live/application/outbox_store.dart' show PendingMoment;
 import 'kept_collection.dart';
 import 'kept_pictures.dart' show KeptStock;
+import 'kept_rules.dart' show KeptRules;
 import 'kept_store.dart' show KeptAct;
+import 'what_waits.dart';
 
-/// The collection on this phone: how much of it is here, what the server has yet to hear, and
-/// what it didn't take.
+/// What goes on without a connection: the collection on this phone and the digital journals,
+/// everything that was done here and that the server has yet to hear, and what it didn't take.
 class KeptPage extends ConsumerStatefulWidget {
   const KeptPage({super.key});
 
@@ -33,15 +40,20 @@ class _KeptPageState extends ConsumerState<KeptPage> {
   void initState() {
     super.initState();
     unawaited(ref.read(keptProvider.notifier).count());
+    unawaited(ref.read(journalSyncProvider.notifier).count());
   }
 
   Future<void> _tryNow() async {
     setState(() => _trying = true);
-    await ref.read(keptProvider.notifier).now();
+    await Future.wait([
+      ref.read(keptProvider.notifier).now(),
+      ref.read(journalSyncProvider.notifier).now(),
+      ref.read(liveOutboxProvider.notifier).send(),
+    ]);
     if (mounted) setState(() => _trying = false);
   }
 
-  Future<void> _letGo(KeptAct act) async {
+  Future<void> _letGo(_Waiting one) async {
     final sure = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -57,8 +69,22 @@ class _KeptPageState extends ConsumerState<KeptPage> {
         ],
       ),
     );
-    if (sure ?? false) await ref.read(keptProvider.notifier).letGo(act);
+    if (!(sure ?? false)) return;
+    switch (one) {
+      case _Done(:final act):
+        await ref.read(keptProvider.notifier).letGo(act);
+      case _Moment(:final moment):
+        await ref.read(liveOutboxProvider.notifier).takeBack(moment.id);
+    }
   }
+
+  Future<void> _again(_Waiting one) => runAction(
+    context,
+    () => switch (one) {
+      _Done(:final act) => ref.read(keptProvider.notifier).tryAgain(act),
+      _Moment(:final moment) => ref.read(liveOutboxProvider.notifier).tryAgain(moment),
+    },
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -69,11 +95,9 @@ class _KeptPageState extends ConsumerState<KeptPage> {
     });
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
-    final refused = now.refused.toList();
-    final waiting = [
-      for (final act in now.acts)
-        if (act.waiting) act,
-    ];
+    final live = ref.watch(liveOutboxProvider);
+    final refused = _inOrder(now.refused, live.refused);
+    final waiting = _inOrder(now.acts.where((act) => act.waiting), live.waiting);
     final sides = readable(context, const EdgeInsets.symmetric(horizontal: 24));
     Widget box(Widget child) => SliverPadding(
       padding: sides,
@@ -93,11 +117,12 @@ class _KeptPageState extends ConsumerState<KeptPage> {
       ),
     );
     return Scaffold(
-      appBar: AppBar(title: Text(tr('Collection without internet'))),
+      appBar: AppBar(title: Text(tr('Without internet'))),
       body: CustomScrollView(
         slivers: [
           const SliverToBoxAdapter(child: SizedBox(height: 28)),
           box(_Here(now: now, trying: _trying, onTry: _tryNow)),
+          box(const _Journals()),
           if (refused.isNotEmpty) ...[
             heading(
               tr('Couldn’t be saved'),
@@ -108,12 +133,9 @@ class _KeptPageState extends ConsumerState<KeptPage> {
               sliver: SliverList.separated(
                 itemCount: refused.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 12),
-                itemBuilder: (context, index) => _Act(
-                  act: refused[index],
-                  onAgain: () => runAction(
-                    context,
-                    () => ref.read(keptProvider.notifier).tryAgain(refused[index]),
-                  ),
+                itemBuilder: (context, index) => _Row(
+                  refused[index],
+                  onAgain: () => _again(refused[index]),
                   onLetGo: () => _letGo(refused[index]),
                 ),
               ),
@@ -126,7 +148,7 @@ class _KeptPageState extends ConsumerState<KeptPage> {
               sliver: SliverList.separated(
                 itemCount: waiting.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 12),
-                itemBuilder: (context, index) => _Act(act: waiting[index]),
+                itemBuilder: (context, index) => _Row(waiting[index]),
               ),
             ),
           ],
@@ -136,6 +158,42 @@ class _KeptPageState extends ConsumerState<KeptPage> {
     );
   }
 }
+
+/// One thing that was done here, whichever way it goes to the server.
+sealed class _Waiting {
+  const _Waiting();
+
+  DateTime get at;
+  String? get refused;
+}
+
+class _Done extends _Waiting {
+  const _Done(this.act);
+
+  final KeptAct act;
+
+  @override
+  DateTime get at => act.at;
+
+  @override
+  String? get refused => act.refused;
+}
+
+/// A photo or note of a live session.
+class _Moment extends _Waiting {
+  const _Moment(this.moment);
+
+  final PendingMoment moment;
+
+  @override
+  DateTime get at => moment.at;
+
+  @override
+  String? get refused => moment.refused;
+}
+
+List<_Waiting> _inOrder(Iterable<KeptAct> acts, Iterable<PendingMoment> moments) =>
+    [...acts.map(_Done.new), ...moments.map(_Moment.new)]..sort((a, b) => a.at.compareTo(b.at));
 
 /// What it's for, and how much is here.
 class _Here extends ConsumerWidget {
@@ -152,13 +210,14 @@ class _Here extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final (:offline, :waiting, refused: _, isQuiet: _) = ref.watch(whatWaitsProvider);
     final (icon, title) = switch (now) {
-      KeptNow(whole: false, offline: false) => (
+      _ when offline => (Icons.cloud_off_outlined, tr('No connection right now')),
+      KeptNow(whole: false) => (
         Icons.cloud_download_outlined,
         tr('Your collection is on its way to this phone'),
       ),
-      KeptNow(offline: true) => (Icons.cloud_off_outlined, tr('No connection right now')),
-      KeptNow(waiting: > 0) => (Icons.cloud_upload_outlined, tr('Sending…')),
+      _ when waiting > 0 => (Icons.cloud_upload_outlined, tr('Sending…')),
       _ => (Icons.cloud_done_outlined, tr('Your collection is on this phone')),
     };
     final stock = now.stock;
@@ -182,7 +241,21 @@ class _Here extends ConsumerWidget {
             ),
             style: theme.textTheme.bodyMedium,
           ),
-          if (now.offline || now.waiting > 0) ...[
+          const SizedBox(height: 10),
+          Text(
+            tr(
+              'Comments, likes, follows, your profile and a live that’s already running wait for it too.',
+            ),
+            style: theme.textTheme.bodyMedium,
+          ),
+          const SizedBox(height: 10),
+          Text(
+            tr(
+              'Only with a connection: going live, making a video, taking what others share, PRO, and downloading or deleting your data.',
+            ),
+            style: muted,
+          ),
+          if (offline || waiting > 0) ...[
             const SizedBox(height: 6),
             Align(
               alignment: AlignmentDirectional.centerStart,
@@ -230,7 +303,9 @@ class _Pictures extends ConsumerWidget {
       children: [
         Text(
           all
-              ? tr('All photos are on this phone too, in small.')
+              ? tr('All photos ({count}) are on this phone too, in small.', {
+                  'count': stock.pictures,
+                })
               : tr('Photos on this phone, in small: {here} of {all}', {
                   'here': stock.here,
                   'all': stock.pictures,
@@ -270,20 +345,103 @@ class _Pictures extends ConsumerWidget {
   }
 }
 
-/// One thing that was done here: what it was about, what it was, and when.
-class _Act extends StatelessWidget {
-  const _Act({required this.act, this.onAgain, this.onLetGo});
+/// The digital journals live on the phone in any case: what there is, by its kind, and how much
+/// of that only this phone has so far.
+class _Journals extends ConsumerWidget {
+  const _Journals();
 
-  final KeptAct act;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final stock = ref.watch(journalStockProvider);
+    if (stock == null || stock.isNothing) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    return Padding(
+      padding: const EdgeInsets.only(top: 34),
+      child: TapedSheet(
+        tape: const Color(0xFFE3A857),
+        pattern: WashiPattern.stripes,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(tr('Digital journal'), style: theme.textTheme.titleMedium),
+            const SizedBox(height: 10),
+            Text(
+              tr(
+                'Writing, decorating and making stickers or postage stamps work without internet too.',
+              ),
+              style: theme.textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 14),
+            for (final part in JournalPart.values)
+              if ((stock.here[part] ?? 0, stock.waiting[part] ?? 0) case (final here, final waiting)
+                  when here + waiting > 0)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 5),
+                  child: MergeSemantics(
+                    child: Row(
+                      children: [
+                        Icon(part.look.$1, size: 22, color: theme.colorScheme.onSurfaceVariant),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(part.look.$2, style: theme.textTheme.bodyLarge),
+                              if (waiting > 0)
+                                Text(tr('Not sent yet: {count}', {'count': waiting}), style: muted),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Text('$here', style: theme.textTheme.titleMedium),
+                      ],
+                    ),
+                  ),
+                ),
+            const SizedBox(height: 12),
+            const JournalKeptLine(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One of them: what it was about, what it was, and when.
+class _Row extends StatelessWidget {
+  const _Row(this.one, {this.onAgain, this.onLetGo});
+
+  final _Waiting one;
   final VoidCallback? onAgain, onLetGo;
+
+  /// What it looks like, what it's about, and what was done.
+  (IconData, String, String) get _words => switch (one) {
+    _Moment(:final moment) => (
+      moment.photoName == null ? Icons.notes_rounded : Icons.photo_outlined,
+      tr('Live'),
+      switch (moment.note ?? '') {
+        '' => tr('Photo'),
+        final note => note,
+      },
+    ),
+    _Done(:final act) => switch ((act.errand, act.event)) {
+      // Not everything is about something with a name.
+      (final errand?, _) when errand.about.isEmpty => (errand.icon, errand.what, ''),
+      (final errand?, _) => (errand.icon, errand.about, errand.what),
+      (_, final event) => (
+        Icons.inventory_2_outlined,
+        act.items['${event?['item']}'] ?? act.items.values.firstOrNull ?? tr('Collection'),
+        event == null ? tr('Changed') : describeEvent(ItemEvent.fromJson(event)),
+      ),
+    },
+  };
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
-    final event = act.event;
-    final name = act.items['${event?['item']}'] ?? act.items.values.firstOrNull ?? '';
-    final what = event == null ? tr('Changed') : describeEvent(ItemEvent.fromJson(event));
+    final (icon, name, what) = _words;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerLow,
@@ -296,29 +454,46 @@ class _Act extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: switch (one) {
+                    _Moment(:final moment) when moment.photoName != null => _Taken(moment.id),
+                    _ => Icon(icon, size: 22, color: theme.colorScheme.onSurfaceVariant),
+                  },
+                ),
+                const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
-                    name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleMedium,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      if (what.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          what,
+                          maxLines: 4,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      ],
+                    ],
                   ),
                 ),
                 const SizedBox(width: 12),
-                Text(timeAgo(context, act.at), style: muted),
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(timeAgo(context, one.at), style: muted),
+                ),
               ],
             ),
-            const SizedBox(height: 2),
-            Text(
-              what,
-              maxLines: 4,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium,
-            ),
-            if (act.refused case final why?) ...[
+            if (one.refused case final why?) ...[
               const SizedBox(height: 10),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -341,4 +516,28 @@ class _Act extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The photo itself, small.
+class _Taken extends StatelessWidget {
+  const _Taken(this.id);
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(10),
+    child: Image(
+      image: ResizeImage(
+        pictureAt(context, KeptRules.addressOf(id, small: true)),
+        width: (48 * MediaQuery.devicePixelRatioOf(context)).round(),
+      ),
+      width: 48,
+      height: 48,
+      fit: BoxFit.cover,
+      excludeFromSemantics: true,
+      errorBuilder: (_, _, _) =>
+          const SizedBox.square(dimension: 48, child: Icon(Icons.photo_outlined, size: 22)),
+    ),
+  );
 }

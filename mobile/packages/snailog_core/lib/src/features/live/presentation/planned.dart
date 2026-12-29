@@ -284,7 +284,7 @@ class _PlannedCardState extends ConsumerState<PlannedCard> {
       ),
     );
     if (sure == true && mounted) {
-      await _run(() => ref.read(liveActionsProvider).callOff(widget.planned.id));
+      await _run(() => ref.read(liveActionsProvider).callOff(widget.planned));
     }
   }
 

@@ -7,13 +7,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
-import '../../../core/network/api_errors.dart';
 import '../../../core/network/photo_upload.dart' show PreparedPhoto;
 import '../../../i18n/tr.dart';
 import '../../../routing/router.dart';
 import '../../../ui/bubble.dart';
 import '../../collection/presentation/collection_widgets.dart' show runAction;
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar, timeAgo;
+import '../../kept/kept_collection.dart' show keptProvider;
 import '../application/conversation.dart';
 import 'comment_menu.dart';
 import 'comment_photos.dart';
@@ -593,8 +593,34 @@ class _OnItsWay extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final error = sending.error;
-    if (error == null) {
+    final talk = ref.read(conversationProvider(item.id).notifier);
+    final compact = TextButton.styleFrom(
+      minimumSize: const Size(48, 40),
+      padding: const EdgeInsets.only(right: 16),
+    );
+    final goes = !sending.kept || ref.watch(keptProvider.select((now) => now.sending));
+    if (sending.error == null && !goes) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 6, right: TalkShape.side),
+        child: Row(
+          children: [
+            Icon(Icons.cloud_upload_outlined, size: 16, color: theme.textTheme.bodySmall?.color),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(tr('Posted once you’re online again'), style: theme.textTheme.bodySmall),
+            ),
+            TextButton(
+              style: compact.copyWith(
+                foregroundColor: WidgetStatePropertyAll(theme.colorScheme.onSurfaceVariant),
+              ),
+              onPressed: () => unawaited(runAction(context, () => talk.takeBack(comment.id))),
+              child: Text(tr('Delete')),
+            ),
+          ],
+        ),
+      );
+    }
+    if (sending.error == null) {
       return Padding(
         padding: const EdgeInsets.only(top: 10, bottom: 12),
         child: Row(
@@ -609,18 +635,13 @@ class _OnItsWay extends ConsumerWidget {
         ),
       );
     }
-    final talk = ref.read(conversationProvider(item.id).notifier);
-    final compact = TextButton.styleFrom(
-      minimumSize: const Size(48, 40),
-      padding: const EdgeInsets.only(right: 16),
-    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 6, right: TalkShape.side),
           child: Text(
-            '${tr('Not posted.')} ${describeApiError(error)}',
+            '${tr('Not posted.')} ${sending.why}',
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
           ),
         ),

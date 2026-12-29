@@ -15,7 +15,10 @@ import '../../comments/presentation/who_comments.dart';
 import '../../feed/application/feed_providers.dart' show feedActionsProvider, myProfileProvider;
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar;
 import '../../feed/presentation/share_page_sheet.dart';
+import '../../kept/kept_bar.dart';
 import '../../kept/kept_collection.dart';
+import '../../kept/what_waits.dart';
+import '../../live/application/live_outbox.dart';
 import '../../pro/pro_entry.dart';
 import '../../pro/pro_status.dart';
 import '../../../routing/router.dart';
@@ -56,6 +59,7 @@ class HomePage extends ConsumerWidget {
         child: ListView(
           padding: readable(context, const EdgeInsets.all(24)),
           children: [
+            const KeptBar(margin: EdgeInsets.only(bottom: 16)),
             AsyncSection(
               value: me,
               onRetry: () => ref
@@ -99,7 +103,7 @@ class HomePage extends ConsumerWidget {
               OutlinedButton.icon(
                 onPressed: () => context.push(Routes.kept),
                 icon: const Icon(Icons.cloud_off_outlined, size: 22),
-                label: Text(tr('Collection without internet')),
+                label: Text(tr('Without internet')),
               ),
             ],
             const SizedBox(height: 20),
@@ -124,7 +128,8 @@ class HomePage extends ConsumerWidget {
 
 /// What wasn't sent yet stays on this phone: whoever leaves it for another one should know.
 Future<void> _signOut(BuildContext context, WidgetRef ref) async {
-  final left = ref.read(keptProvider).acts.length;
+  final (:waiting, :refused, offline: _, isQuiet: _) = ref.read(whatWaitsProvider);
+  final left = waiting + refused;
   final sure =
       left == 0 ||
       (await showDialog<bool>(
@@ -246,6 +251,7 @@ Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {
   // The journals on this phone go too. Where they are is only known while someone is signed in.
   final journals = await Shelf.place.then<String?>((place) => place, onError: (_) => null);
   await ref.read(keptProvider.notifier).signedOut(forGood: true);
+  await ref.read(liveOutboxProvider.notifier).signedOut(forGood: true);
   await auth.signOut();
   if (journals == null) return;
   await Shelf.erase(journals).onError((error, _) => debugPrint('Journals not erased: $error'));

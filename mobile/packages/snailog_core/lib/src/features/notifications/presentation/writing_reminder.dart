@@ -11,6 +11,8 @@ import '../../../i18n/tr.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/washi.dart';
 import '../../collection/presentation/collection_widgets.dart' show AsyncSection, runAction;
+import '../../kept/errand.dart' show ErrandKind;
+import '../../kept/kept_collection.dart';
 import '../../live/presentation/planned.dart' show clock, dayWords;
 import '../application/notifications_providers.dart';
 import '../application/push_line.dart';
@@ -163,6 +165,15 @@ class _Choice extends ConsumerWidget {
                               color: colors.onSurfaceVariant,
                             ),
                           ),
+                          // The server rings: it doesn't know of this yet.
+                          null when ref.watch(_waitsProvider) => Text(
+                            tr('It rings once you’ve been online again.'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
                           null => null,
                         },
                       ),
@@ -174,6 +185,15 @@ class _Choice extends ConsumerWidget {
     );
   }
 }
+
+/// Whether what was chosen is still on this phone alone.
+final _waitsProvider = Provider.autoDispose<bool>(
+  (ref) => ref.watch(
+    keptProvider.select(
+      (now) => now.acts.any((act) => act.waiting && act.errand?.kind == ErrandKind.writing),
+    ),
+  ),
+);
 
 TimeOfDay _timeOf(WritingReminder chosen) {
   final [hour, minute, ...] = chosen.time.split(':');

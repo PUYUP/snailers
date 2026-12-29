@@ -8,12 +8,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../config/app_config.dart';
 import '../../core/network/api_providers.dart';
 import '../../core/storage/token_storage.dart';
+import '../home/home_order.dart' show hasDigitalProvider;
 import 'journal_keeper.dart';
+import 'journal_stock.dart';
 import 'shelf.dart';
 import 'showing.dart';
 
 /// How far the journals are with going to the server.
 enum JournalKept { saving, saved, waiting }
+
+/// The way to where the pictures are: without our sign-in, the address itself is the key.
+final journalStorageProvider = Provider<Dio>((ref) {
+  final storage = Dio(
+    BaseOptions(
+      connectTimeout: AppConfig.connectTimeout,
+      sendTimeout: const Duration(minutes: 2),
+      receiveTimeout: const Duration(minutes: 2),
+    ),
+  );
+  ref.onDispose(storage.close);
+  return storage;
+});
 
 /// Brings the journals of whoever is signed in to the server by itself: a moment after
 /// something was written, when the app is opened, and again later when it didn't work.
@@ -38,20 +53,14 @@ class JournalSync extends Notifier<JournalKept> {
 
   /// Someone is signed in, or came back to the app.
   Future<void> start() async {
-    if (!AppConfig.journalCanvas) return;
+    if (!ref.read(hasDigitalProvider)) return;
     final turn = ++_turn;
     try {
       final shelf = await Shelf.open();
       if (turn != _turn || !ref.mounted) return;
       if (_keeper?.shelf != shelf) {
         _keeper?.close();
-        final storage = Dio(
-          BaseOptions(
-            connectTimeout: AppConfig.connectTimeout,
-            sendTimeout: const Duration(minutes: 2),
-            receiveTimeout: const Duration(minutes: 2),
-          ),
-        );
+        final storage = ref.read(journalStorageProvider);
         _keeper = JournalKeeper(shelf, ref.read(snailogApiProvider).journal, storage);
         shelf.onWritten = _written;
       }
@@ -66,6 +75,7 @@ class JournalSync extends Notifier<JournalKept> {
   void stop() {
     _stop();
     state = JournalKept.saving;
+    ref.read(journalStockProvider.notifier).tell(null);
   }
 
   void _stop() {
@@ -101,6 +111,19 @@ class JournalSync extends Notifier<JournalKept> {
     _next = Timer(time, () => unawaited(_run()));
   }
 
+  /// Finds out how much there is, and what of it only this phone has: [journalStockProvider].
+  Future<void> count() async {
+    final keeper = _keeper;
+    if (keeper == null) return;
+    try {
+      final unsent = await keeper.unsent();
+      if (keeper != _keeper || !ref.mounted) return;
+      ref.read(journalStockProvider.notifier).tell(JournalStock.of(keeper.shelf, unsent));
+    } on Object catch (error) {
+      debugPrint('journal: not counted: $error');
+    }
+  }
+
   Future<void> _run() async {
     final keeper = _keeper;
     if (keeper == null || _busy) return;
@@ -110,6 +133,8 @@ class JournalSync extends Notifier<JournalKept> {
     _busy = true;
     _again = false;
     if (state != JournalKept.saved || _failed > 0) state = JournalKept.saving;
+    // What was made is counted right away, however long it takes to reach the server.
+    unawaited(count());
     var after = JournalKept.waiting;
     try {
       if (await keeper.run()) after = JournalKept.saved;
@@ -131,6 +156,7 @@ class JournalSync extends Notifier<JournalKept> {
       return;
     }
     state = after;
+    unawaited(count());
     if (_failed > 0) {
       _in(Duration(seconds: 15 * (1 << (_failed - 1).clamp(0, 5))));
     } else if (_again) {

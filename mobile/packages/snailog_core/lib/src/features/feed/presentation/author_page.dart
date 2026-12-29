@@ -5,6 +5,7 @@ import 'package:snailog_api/api_v1.dart';
 import '../../../ui/controls.dart';
 import '../../../ui/responsive.dart';
 import '../../collection/presentation/collection_widgets.dart';
+import '../../kept/kept_bar.dart';
 import '../../canvas/canvas_page.dart' show MadeView;
 import '../../drawer/drawer_view.dart';
 import '../../home/home_order.dart' show hasDigitalProvider;
@@ -85,6 +86,7 @@ class _AuthorPageState extends ConsumerState<AuthorPage> {
           // It stays here when the last thing on it is taken off.
           _tab ??= tab;
           final header = [
+            const KeptBar(),
             ReadableWidth(
               max: readableRow,
               child: _head(author, muted: muted, mine: mine),

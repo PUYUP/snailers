@@ -5,6 +5,9 @@ import '../../activity/models/module_enum.dart';
 /// A live session told of in advance.
 class PlannedLiveRequest {
   const PlannedLiveRequest({
+    /// May be chosen by the app: the same one twice is a conflict.
+    this.id,
+
     /// * `journaling` - Journaling
     /// * `stop_motion` - Stop motion
     /// * `spot_post` - Spot post
@@ -19,6 +22,7 @@ class PlannedLiveRequest {
   });
 
   factory PlannedLiveRequest.fromJson(Map<String, Object?> json) => PlannedLiveRequest(
+    id: json.containsKey("id") ? json["id"] as String : null,
     module: json.containsKey("module")
         ? ModuleEnum.fromJson(json["module"])
         : ModuleEnum.journaling,
@@ -29,6 +33,9 @@ class PlannedLiveRequest {
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     },
   );
+
+  /// May be chosen by the app: the same one twice is a conflict.
+  final String? id;
 
   /// * `journaling` - Journaling
   /// * `stop_motion` - Stop motion
@@ -42,13 +49,14 @@ class PlannedLiveRequest {
 
   final DateTime startsAt;
 
-  static const _knownKeys = <String>{"module", "name", "starts_at"};
+  static const _knownKeys = <String>{"id", "module", "name", "starts_at"};
 
   final Map<String, Object?> additionalProperties;
 
   Map<String, Object?> toJson() => {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
+    if (this.id != null) "id": this.id,
     "module": this.module.toJson(),
     "name": this.name,
     "starts_at": this.startsAt.toUtc().toIso8601String(),

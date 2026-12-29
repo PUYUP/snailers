@@ -106,8 +106,8 @@ const polish = <String, String>{
   'All fonts': 'Wszystkie czcionki',
   'All of {days} is private.': 'Wszystko z okresu {days} jest prywatne.',
   'All of {year}': 'Cały {year}',
-  'All photos are on this phone too, in small.':
-      'Wszystkie zdjęcia też są w tym telefonie, w małym rozmiarze.',
+  'All photos ({count}) are on this phone too, in small.':
+      'Wszystkie zdjęcia ({count}) też są w tym telefonie, w małym rozmiarze.',
   'All shapes': 'Wszystkie kształty',
   'All stamps': 'Wszystkie stemple',
   'All stickers': 'Wszystkie naklejki',
@@ -194,6 +194,7 @@ const polish = <String, String>{
   'Blurred in the feed until tapped.': 'Rozmyte w feedzie, dopóki ktoś nie dotknie.',
   'Blurry': 'Rozmyte',
   'Bold': 'Pogrubienie',
+  'Books': 'Zeszyty',
   'Books I read': 'Przeczytane książki',
   'Botanical': 'Botaniczny',
   'Botanical spread': 'Strona botaniczna',
@@ -261,7 +262,6 @@ const polish = <String, String>{
   'Collect': 'Zachowaj',
   'Collected': 'Zachowane',
   'Collection': 'Kolekcja',
-  'Collection without internet': 'Kolekcja bez internetu',
   'Colors': 'Kolory',
   'Colour a star for each one that came true.':
       'Pokoloruj gwiazdkę przy każdym spełnionym marzeniu.',
@@ -272,9 +272,13 @@ const polish = <String, String>{
   'Coming up': 'Wkrótce',
   'coming up': 'wkrótce',
   'Comment': 'Komentarz',
+  'Comment changed': 'Komentarz zmieniony',
+  'Comment deleted': 'Komentarz usunięty',
   'Comments': 'Komentarze',
   'Comments and replies': 'Komentarze i odpowiedzi',
   'Comments are closed here.': 'Komentarze są tu zamknięte.',
+  'Comments, likes, follows, your profile and a live that’s already running wait for it too.':
+      'Tak samo z komentarzami, polubieniami, obserwowaniem, profilem i trwającym live’em.',
   'Community rules': 'Zasady społeczności',
   'Confirm new password': 'Potwierdź nowe hasło',
   'Continue': 'Dalej',
@@ -518,6 +522,8 @@ const polish = <String, String>{
   'Go live while you make something, or write on a creation how long it took.':
       'Zacznij live podczas tworzenia albo zapisz przy pracy, ile trwała.',
   'Go on with another': 'Dalej z innym',
+  'Going live needs a connection. You can already plan one for later.':
+      'Do rozpoczęcia live’a potrzebne jest połączenie. Możesz już zaplanować go na później.',
   'Going live takes photos while you work. No video, no talking.':
       'Live robi zdjęcia, gdy pracujesz. Bez filmowania, bez mówienia.',
   'Google didn’t answer. Try again, or use your email address.':
@@ -610,6 +616,7 @@ const polish = <String, String>{
   'It leaves the feed as well.': 'Znika też z feed.',
   'It leaves the feed. Its likes stay for when it’s back.':
       'Znika z feed. Polubienia zostają na jej powrót.',
+  'It rings once you’ve been online again.': 'Zadzwoni, gdy znów będziesz online.',
   'It stays with this creation.': 'Zostaje przy tej pracy.',
   'It was made private or removed, or you hid it.':
       'Jest teraz prywatne, usunięte albo przez Ciebie ukryte.',
@@ -618,6 +625,8 @@ const polish = <String, String>{
   'items': 'rzeczy',
   'Its materials, at what you paid for them.': 'Materiały w cenie, którą zapłacono.',
   'Its removal is noted in the history.': 'Usunięcie zostaje w historii.',
+  'It’s a draft now. For who’s watching it ends once you’re online again.':
+      'To teraz szkic. Dla oglądających zakończy się, gdy znów będziesz online.',
   'It’s in your collection, but not all of its photos are there yet.':
       'Jest już w twojej kolekcji, ale brakuje jeszcze części zdjęć.',
   'It’s in your collection.': 'Jest już w twojej kolekcji.',
@@ -625,6 +634,7 @@ const polish = <String, String>{
   'It’s on your wishlist.': 'Jest na Twojej liście życzeń.',
   'It’s only on this phone, so it can’t be brought back.':
       'Jest tylko w tym telefonie i nie da się jej przywrócić.',
+  'It’s published once you’re online again.': 'Zostanie opublikowane, gdy znów będziesz online.',
   'It’s ready!': 'Gotowe!',
   'It’s taken off Coming up, and the one person waiting is told.':
       'Znika z „Wkrótce”, a czekająca osoba dostanie wiadomość.',
@@ -701,6 +711,8 @@ const polish = <String, String>{
       'Widoczne w Live; trafi do feedu, gdy skończysz.',
   'Listening… speak now': 'Słucham… mów teraz',
   'LIVE': 'LIVE',
+  'Live cancelled': 'Live anulowany',
+  'Live finished': 'Live zakończony',
   'Lock': 'Zablokuj',
   'Log a creation': 'Zapisz pracę',
   'Long stripes': 'Paski wzdłuż',
@@ -723,12 +735,14 @@ const polish = <String, String>{
   'Make {count} stamps': 'Zrób znaczki: {count}',
   'Maker': 'Autor(ka)',
   'Making the video… {percent}%': 'Tworzenie filmu… {percent}%',
+  'Marked as read': 'Oznaczone jako przeczytane',
   'Marker': 'Zakreślacz',
   'Materials can only be used in a creation.': 'Materiałów można użyć tylko w pracy.',
   'Meals this week': 'Posiłki w tygodniu',
   'Medium': 'Średnie',
   'Mention someone': 'Oznacz kogoś',
   'Mix a colour': 'Zmieszaj kolor',
+  'Moment removed': 'Moment usunięty',
   'Month': 'Miesiąc',
   'Moon': 'Księżyc',
   'More ink': 'Więcej tuszu',
@@ -773,6 +787,7 @@ const polish = <String, String>{
   'Not on a day I already wrote': 'Pomiń dni, w których coś już jest napisane',
   'Not posted.': 'Nie opublikowano.',
   'Not sent yet': 'Jeszcze niewysłane',
+  'Not sent yet: {count}': 'Jeszcze niewysłane: {count}',
   'Not yet, it isn’t finished': 'Jeszcze nie, nie jest skończona',
   'Nothing hidden': 'Nic nie jest ukryte',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
@@ -810,6 +825,7 @@ const polish = <String, String>{
   'Only to look at': 'Tylko do oglądania',
   'Only what you choose is seen here. You decide for each one whether others may use it.':
       'Widać tu tylko to, co wybierzesz. Przy każdej rzeczy decydujesz, czy inni mogą jej używać.',
+  'Only with a connection: going live, making a video, taking what others share, PRO, and downloading or deleting your data.': 'Tylko z połączeniem: rozpoczęcie live’a, tworzenie filmu, branie tego, co udostępniają inni, PRO oraz pobieranie lub usuwanie danych.',
   'Only you and whoever wrote it see it now.':
       'Teraz widzisz go tylko Ty i osoba, która go napisała.',
   'Only you and whoever wrote them see these. Nobody was told.':
@@ -865,18 +881,21 @@ const polish = <String, String>{
   'Pinch until only the stamp is in view.': 'Powiększ palcami, aż będzie widać tylko stempel.',
   'Pinned': 'Przypięty',
   'Plain': 'Gładki',
+  'Planned live': 'Zaplanowany live',
   'Play': 'Odtwórz',
   'Playful': 'Zabawne',
   'Pointed': 'Spiczasty',
   'Postage': 'Znaczek',
   'Postage stamps': 'Znaczki',
   'Posted': 'Opublikowano',
+  'Posted once you’re online again': 'Pojawi się, gdy znów będziesz online',
   'Posting…': 'Publikowanie…',
   'Post|verb': 'Opublikuj',
   'Press, move it to its place, and let go.': 'Naciśnij, przesuń na miejsce i puść.',
   'Previous pages': 'Poprzednie strony',
   'Print': 'Odbitka',
   'Printed': 'Drukowane',
+  'Profile photo': 'Zdjęcie profilowe',
   'Pull a longer strip on the page.': 'Pociągnij dłuższy pasek po stronie.',
   'Pull washi on the page.': 'Pociągnij washi po stronie.',
   'Pull washi on the page. {left} left.': 'Pociągnij washi po stronie. Zostało {left}.',
@@ -962,6 +981,7 @@ const polish = <String, String>{
   'Take it out of this post': 'Usuń z tego posta',
   'Take off': 'Odklej',
   'Take this colour out': 'Usuń ten kolor',
+  'Taken back: {what}': 'Cofnięto: {what}',
   'Tap a few things, or drag a box around them.': 'Dotknij kilku rzeczy lub zaznacz je ramką.',
   'Tap a sticker to stick it on.': 'Dotknij naklejki, aby ją przykleić.',
   'Tap a thing to move or change it, or pick a tool below.':
@@ -1726,11 +1746,14 @@ const polish = <String, String>{
   'With PRO, no washi ever runs out.': 'Z PRO żadne washi się nie kończy.',
   'With the cover': 'Z okładką',
   'Within the rules': 'Zgodne z zasadami',
+  'Without internet': 'Bez internetu',
   'Without the snailog logo? That’s in PRO.': 'Bez logo snailog? To jest w PRO.',
   'Write': 'Pisz',
   'Write here': 'Pisz tutaj',
   'Write or draw anywhere. Rest at the end of a line to make it straight.':
       'Pisz i rysuj, gdzie chcesz. Przytrzymaj na końcu linii, a będzie prosta.',
+  'Writing, decorating and making stickers or postage stamps work without internet too.':
+      'Pisać, ozdabiać i robić naklejki albo znaczki można też bez internetu.',
   'Wrong one': 'Nie ta rzecz',
   'Year after': 'Rok później',
   'Year before': 'Rok wcześniej',
@@ -1776,6 +1799,8 @@ const polish = <String, String>{
   'your favourite pen': 'Twój ulubiony długopis',
   'Your first page is waiting.': 'Twoja pierwsza strona czeka.',
   'Your first photo goes here': 'Tu będzie Twoje pierwsze zdjęcie',
+  'Your followers hear of it once you’re online again.':
+      'Obserwujący dowiedzą się, gdy znów będziesz online.',
   'Your followers see this, and can ask for a reminder.':
       'Obserwujący to widzą i mogą poprosić o przypomnienie.',
   'Your journal, printed': 'Twój journal w druku',

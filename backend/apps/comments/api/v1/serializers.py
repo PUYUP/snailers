@@ -7,6 +7,7 @@ from rest_framework import serializers
 
 from apps.comments import services
 from apps.comments.models import Comment
+from apps.core.api.timed import ClientTimed
 from apps.core.media import signed_url
 from apps.feed.api.v1.serializers import AuthorSerializer
 from apps.users.models import WhoComments
@@ -122,7 +123,7 @@ class NewCommentSerializer(serializers.Serializer[Any]):
     )
 
 
-class ChangeCommentSerializer(serializers.Serializer[Any]):
+class ChangeCommentSerializer(ClientTimed):
     text = serializers.CharField(
         allow_blank=True, trim_whitespace=False, max_length=4 * services.LONGEST
     )

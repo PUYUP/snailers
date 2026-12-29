@@ -107,8 +107,8 @@ const italian = <String, String>{
   'All fonts': 'Tutti i font',
   'All of {days} is private.': 'Tutto in {days} è privato.',
   'All of {year}': 'Tutto il {year}',
-  'All photos are on this phone too, in small.':
-      'Anche tutte le foto sono su questo telefono, in piccolo.',
+  'All photos ({count}) are on this phone too, in small.':
+      'Anche tutte le foto ({count}) sono su questo telefono, in piccolo.',
   'All shapes': 'Tutte le forme',
   'All stamps': 'Tutti i timbri',
   'All stickers': 'Tutti gli sticker',
@@ -195,6 +195,7 @@ const italian = <String, String>{
   'Blurred in the feed until tapped.': 'Sfocata nel feed finché non si tocca.',
   'Blurry': 'Sfocato',
   'Bold': 'Grassetto',
+  'Books': 'Quaderni',
   'Books I read': 'Libri letti',
   'Botanical': 'Botanico',
   'Botanical spread': 'Pagina botanica',
@@ -262,7 +263,6 @@ const italian = <String, String>{
   'Collect': 'Conserva',
   'Collected': 'Conservate',
   'Collection': 'Collezione',
-  'Collection without internet': 'Collezione senza internet',
   'Colors': 'Colori',
   'Colour a star for each one that came true.': 'Colora una stella per ogni desiderio avverato.',
   'Colour code': 'Codice colore',
@@ -272,9 +272,13 @@ const italian = <String, String>{
   'Coming up': 'In arrivo',
   'coming up': 'in arrivo',
   'Comment': 'Commento',
+  'Comment changed': 'Commento modificato',
+  'Comment deleted': 'Commento eliminato',
   'Comments': 'Commenti',
   'Comments and replies': 'Commenti e risposte',
   'Comments are closed here.': 'Qui i commenti sono chiusi.',
+  'Comments, likes, follows, your profile and a live that’s already running wait for it too.':
+      'Vale anche per commenti, mi piace, chi segui, il tuo profilo e una diretta già iniziata.',
   'Community rules': 'Regole della community',
   'Confirm new password': 'Conferma la nuova password',
   'Continue': 'Continua',
@@ -516,6 +520,8 @@ const italian = <String, String>{
   'Go live while you make something, or write on a creation how long it took.':
       'Vai in live mentre crei, o scrivi in una creazione quanto tempo ha richiesto.',
   'Go on with another': 'Continua con un altro',
+  'Going live needs a connection. You can already plan one for later.':
+      'Per andare in diretta serve una connessione. Puoi già pianificarne una per dopo.',
   'Going live takes photos while you work. No video, no talking.':
       'La live scatta foto mentre lavori. Niente video, niente parole.',
   'Google didn’t answer. Try again, or use your email address.':
@@ -608,6 +614,7 @@ const italian = <String, String>{
   'It leaves the feed as well.': 'Esce anche dal feed.',
   'It leaves the feed. Its likes stay for when it’s back.':
       'Esce dal feed. I mi piace restano per quando torna.',
+  'It rings once you’ve been online again.': 'Suonerà dopo che sarai tornato online.',
   'It stays with this creation.': 'Resta con questa creazione.',
   'It was made private or removed, or you hid it.':
       'È diventato privato, è stato rimosso o l’hai nascosto.',
@@ -616,6 +623,8 @@ const italian = <String, String>{
   'items': 'oggetti',
   'Its materials, at what you paid for them.': 'I suoi materiali, al prezzo che hai pagato.',
   'Its removal is noted in the history.': 'La rimozione resta nella cronologia.',
+  'It’s a draft now. For who’s watching it ends once you’re online again.':
+      'Ora è una bozza. Per chi guarda finisce appena sei di nuovo online.',
   'It’s in your collection, but not all of its photos are there yet.':
       'È nella tua collezione, ma mancano ancora alcune foto.',
   'It’s in your collection.': 'È nella tua collezione.',
@@ -623,6 +632,7 @@ const italian = <String, String>{
   'It’s on your wishlist.': 'È nella tua lista desideri.',
   'It’s only on this phone, so it can’t be brought back.':
       'Esiste solo su questo telefono e non si potrà recuperare.',
+  'It’s published once you’re online again.': 'Viene pubblicato appena sei di nuovo online.',
   'It’s ready!': 'È pronto!',
   'It’s taken off Coming up, and the one person waiting is told.':
       'Sparisce da In arrivo, e chi aspetta viene avvisato.',
@@ -698,6 +708,8 @@ const italian = <String, String>{
       'Compare in Live; va nel feed quando finisci.',
   'Listening… speak now': 'In ascolto… parla ora',
   'LIVE': 'LIVE',
+  'Live cancelled': 'Diretta annullata',
+  'Live finished': 'Diretta terminata',
   'Lock': 'Blocca',
   'Log a creation': 'Annota una creazione',
   'Long stripes': 'Righe lunghe',
@@ -720,6 +732,7 @@ const italian = <String, String>{
   'Make {count} stamps': 'Crea {count} francobolli',
   'Maker': 'Creator',
   'Making the video… {percent}%': 'Creazione del video… {percent}%',
+  'Marked as read': 'Segnato come letto',
   'Marker': 'Evidenziatore',
   'Materials can only be used in a creation.':
       'I materiali si possono usare solo in una creazione.',
@@ -727,6 +740,7 @@ const italian = <String, String>{
   'Medium': 'Medio',
   'Mention someone': 'Menziona qualcuno',
   'Mix a colour': 'Mescola un colore',
+  'Moment removed': 'Momento rimosso',
   'Month': 'Mese',
   'Moon': 'Luna',
   'More ink': 'Più inchiostro',
@@ -771,6 +785,7 @@ const italian = <String, String>{
   'Not on a day I already wrote': 'Non nei giorni in cui ho già scritto',
   'Not posted.': 'Non pubblicato.',
   'Not sent yet': 'Non ancora inviato',
+  'Not sent yet: {count}': 'Non ancora inviati: {count}',
   'Not yet, it isn’t finished': 'Non ancora, non è finita',
   'Nothing hidden': 'Niente di nascosto',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
@@ -807,6 +822,7 @@ const italian = <String, String>{
   'Only to look at': 'Solo da guardare',
   'Only what you choose is seen here. You decide for each one whether others may use it.':
       'Qui si vede solo ciò che scegli. Per ogni cosa decidi se gli altri possono usarla.',
+  'Only with a connection: going live, making a video, taking what others share, PRO, and downloading or deleting your data.': 'Solo con una connessione: andare in diretta, creare un video, prendere ciò che altri condividono, PRO, e scaricare o eliminare i tuoi dati.',
   'Only you and whoever wrote it see it now.': 'Ora lo vedete solo tu e chi l’ha scritto.',
   'Only you and whoever wrote them see these. Nobody was told.':
       'Li vedete solo tu e chi li ha scritti. Nessuno è stato avvisato.',
@@ -862,18 +878,21 @@ const italian = <String, String>{
   'Pinch until only the stamp is in view.': 'Pizzica finché si vede solo il timbro.',
   'Pinned': 'Fissato',
   'Plain': 'Liscia',
+  'Planned live': 'Diretta pianificata',
   'Play': 'Riproduci',
   'Playful': 'Giocoso',
   'Pointed': 'A punta',
   'Postage': 'Francobollo',
   'Postage stamps': 'Francobolli',
   'Posted': 'Pubblicato',
+  'Posted once you’re online again': 'Pubblicato appena sei di nuovo online',
   'Posting…': 'Pubblicazione…',
   'Post|verb': 'Pubblica',
   'Press, move it to its place, and let go.': 'Premi, portalo al suo posto e lascia.',
   'Previous pages': 'Pagine precedenti',
   'Print': 'Stampa',
   'Printed': 'Stampatello',
+  'Profile photo': 'Foto del profilo',
   'Pull a longer strip on the page.': 'Tira una striscia più lunga sulla pagina.',
   'Pull washi on the page.': 'Tira il washi sulla pagina.',
   'Pull washi on the page. {left} left.': 'Tira il washi sulla pagina. Restano {left}.',
@@ -959,6 +978,7 @@ const italian = <String, String>{
   'Take it out of this post': 'Toglila da questo post',
   'Take off': 'Stacca',
   'Take this colour out': 'Togli questo colore',
+  'Taken back: {what}': 'Annullato: {what}',
   'Tap a few things, or drag a box around them.':
       'Tocca alcune cose o traccia un riquadro intorno.',
   'Tap a sticker to stick it on.': 'Tocca uno sticker per attaccarlo.',
@@ -1728,11 +1748,14 @@ const italian = <String, String>{
   'With PRO, no washi ever runs out.': 'Con PRO nessun washi finisce mai.',
   'With the cover': 'Con la copertina',
   'Within the rules': 'Rispetta le regole',
+  'Without internet': 'Senza internet',
   'Without the snailog logo? That’s in PRO.': 'Senza il logo snailog? È in PRO.',
   'Write': 'Scrivi',
   'Write here': 'Scrivi qui',
   'Write or draw anywhere. Rest at the end of a line to make it straight.':
       'Scrivi o disegna dove vuoi. Tieni premuto alla fine di una linea per raddrizzarla.',
+  'Writing, decorating and making stickers or postage stamps work without internet too.':
+      'Scrivere, decorare e creare sticker o francobolli funziona anche senza internet.',
   'Wrong one': 'Quello sbagliato',
   'Year after': 'Anno successivo',
   'Year before': 'Anno precedente',
@@ -1780,6 +1803,8 @@ const italian = <String, String>{
   'your favourite pen': 'la tua penna preferita',
   'Your first page is waiting.': 'La tua prima pagina ti aspetta.',
   'Your first photo goes here': 'La tua prima foto va qui',
+  'Your followers hear of it once you’re online again.':
+      'Chi ti segue lo saprà appena sei di nuovo online.',
   'Your followers see this, and can ask for a reminder.':
       'Chi ti segue lo vede e può chiedere un promemoria.',
   'Your journal, printed': 'Il tuo journal, stampato',

@@ -10,6 +10,7 @@ import 'features/auth/application/auth_controller.dart';
 import 'features/canvas/journal_sync.dart';
 import 'features/comments/application/conversation.dart';
 import 'features/canvas/shelf.dart' show Shelf;
+import 'features/kept/errand_echo.dart';
 import 'features/kept/kept_collection.dart';
 import 'features/live/application/live_outbox.dart';
 import 'features/modules/hobbies.dart';
@@ -65,6 +66,7 @@ class _SnailogAppState extends ConsumerState<SnailogApp> with WidgetsBindingObse
       } else if (next.hasValue) {
         ref.read(journalSyncProvider.notifier).stop();
         unawaited(ref.read(keptProvider.notifier).signedOut());
+        unawaited(ref.read(liveOutboxProvider.notifier).signedOut());
         ref.read(unfinishedProvider).forgetAll();
         ref.invalidate(conversationProvider);
         // Signing out did that already; a session can also just be over.
@@ -76,6 +78,11 @@ class _SnailogAppState extends ConsumerState<SnailogApp> with WidgetsBindingObse
         if (mounted) rebuildAll(context);
       });
       ref.read(pushServiceProvider).speak();
+    });
+    ref.listenManual(errandEchoProvider, (_, _) {});
+    // There's a connection again: the digital journals go now, and not at their own next try.
+    ref.listenManual(keptProvider.select((now) => now.offline), (before, offline) {
+      if ((before ?? false) && !offline) unawaited(ref.read(journalSyncProvider.notifier).now());
     });
     // Perhaps back from the store, where the plan was changed.
     _lifecycle = AppLifecycleListener(

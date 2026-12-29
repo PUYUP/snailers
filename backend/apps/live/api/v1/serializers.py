@@ -7,6 +7,7 @@ from rest_framework import serializers
 from apps.collection.api.v1.serializers import MOST_TAGS, PackField
 from apps.collection.models import Item, Usage
 from apps.collection.sharing import is_shared
+from apps.core.api.timed import ClientTimed
 from apps.core.media import signed_url
 from apps.feed.api.v1.serializers import AuthorSerializer
 from apps.feed.models import Follow, Sticker
@@ -227,7 +228,9 @@ class StartSerializer(serializers.Serializer[Any]):
 class PlannedLiveSerializer(serializers.Serializer[Any]):
     """A live session told of in advance."""
 
-    id = serializers.UUIDField(read_only=True)
+    id = serializers.UUIDField(
+        required=False, help_text="May be chosen by the app: the same one twice is a conflict."
+    )
     author = AuthorSerializer(source="owner", read_only=True)
     module = serializers.ChoiceField(Module.choices, default=DEFAULT_MODULE)
     name = serializers.CharField(max_length=200, help_text="What will be made.")
@@ -251,6 +254,10 @@ class ChangeSerializer(serializers.Serializer[Any]):
     visibility = serializers.ChoiceField(Item.Visibility.choices, required=False)
     sensitive = serializers.BooleanField(required=False)
     pack = PackField(required=False, help_text="The washi pack it wears.")
+
+
+class EndLiveSerializer(ClientTimed):
+    """`occurred_at`: when it ended, if the phone had no connection then."""
 
 
 class LiveStickerSerializer(serializers.Serializer[Any]):

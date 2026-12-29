@@ -107,8 +107,8 @@ const indonesian = <String, String>{
   'All fonts': 'Pilih font',
   'All of {days} is private.': 'Semua karya {days} privat.',
   'All of {year}': 'Sepanjang {year}',
-  'All photos are on this phone too, in small.':
-      'Semua foto juga sudah ada di HP ini, ukuran kecil.',
+  'All photos ({count}) are on this phone too, in small.':
+      'Semua foto ({count}) juga sudah ada di HP ini, ukuran kecil.',
   'All shapes': 'Semua bentuk',
   'All stamps': 'Semua stempel',
   'All stickers': 'Semua stiker',
@@ -195,6 +195,7 @@ const indonesian = <String, String>{
   'Blurred in the feed until tapped.': 'Diburamkan di feed sampai diketuk.',
   'Blurry': 'Kabur',
   'Bold': 'Tebal',
+  'Books': 'Buku',
   'Books I read': 'Buku yang kubaca',
   'Botanical': 'Botani',
   'Botanical spread': 'Halaman botani',
@@ -263,7 +264,6 @@ const indonesian = <String, String>{
   'Collect': 'Simpan',
   'Collected': 'Disimpan',
   'Collection': 'Koleksi',
-  'Collection without internet': 'Koleksi tanpa internet',
   'Colors': 'Warna',
   'Colour a star for each one that came true.': 'Warnai bintangnya setiap ada yang terwujud.',
   'Colour code': 'Kode warna',
@@ -273,9 +273,13 @@ const indonesian = <String, String>{
   'Coming up': 'Mendatang',
   'coming up': 'sebentar lagi',
   'Comment': 'Komentar',
+  'Comment changed': 'Komentar diubah',
+  'Comment deleted': 'Komentar dihapus',
   'Comments': 'Komentar',
   'Comments and replies': 'Komentar dan balasan',
   'Comments are closed here.': 'Komentar di sini ditutup.',
+  'Comments, likes, follows, your profile and a live that’s already running wait for it too.':
+      'Komentar, suka, ikuti, profilmu, dan live yang sudah berjalan juga begitu.',
   'Community rules': 'Aturan komunitas',
   'Confirm new password': 'Ulangi kata sandi baru',
   'Continue': 'Lanjut',
@@ -515,6 +519,8 @@ const indonesian = <String, String>{
   'Go live while you make something, or write on a creation how long it took.':
       'Live selagi berkarya, atau tulis di karyamu berapa lama membuatnya.',
   'Go on with another': 'Lanjut dengan yang lain',
+  'Going live needs a connection. You can already plan one for later.':
+      'Mulai live butuh koneksi. Kamu sudah bisa merencanakannya untuk nanti.',
   'Going live takes photos while you work. No video, no talking.':
       'Saat live, snailog memotret selagi kamu bekerja. Tanpa video, tanpa ngomong.',
   'Google didn’t answer. Try again, or use your email address.':
@@ -607,6 +613,7 @@ const indonesian = <String, String>{
   'It leaves the feed as well.': 'Di feed juga ikut hilang.',
   'It leaves the feed. Its likes stay for when it’s back.':
       'Hilang dari feed. Love-nya tetap ada kalau nanti dipublikkan lagi.',
+  'It rings once you’ve been online again.': 'Berbunyi setelah kamu online lagi.',
   'It stays with this creation.': 'Akan terus menempel di karya ini.',
   'It was made private or removed, or you hid it.':
       'Sudah dibuat privat, dihapus, atau kamu sembunyikan.',
@@ -615,6 +622,8 @@ const indonesian = <String, String>{
   'items': 'barang',
   'Its materials, at what you paid for them.': 'Bahannya, sesuai harga yang kamu bayar.',
   'Its removal is noted in the history.': 'Penghapusannya dicatat di riwayat.',
+  'It’s a draft now. For who’s watching it ends once you’re online again.':
+      'Sekarang jadi draf. Bagi penonton, live berakhir begitu kamu online lagi.',
   'It’s in your collection, but not all of its photos are there yet.':
       'Sudah masuk koleksimu, tapi belum semua fotonya terkirim.',
   'It’s in your collection.': 'Sudah masuk koleksimu.',
@@ -622,6 +631,7 @@ const indonesian = <String, String>{
   'It’s on your wishlist.': 'Sudah ada di wishlist-mu.',
   'It’s only on this phone, so it can’t be brought back.':
       'Perubahan ini hanya ada di HP ini, jadi tidak bisa dikembalikan.',
+  'It’s published once you’re online again.': 'Terbit begitu kamu online lagi.',
   'It’s ready!': 'Sudah jadi!',
   'It’s taken off Coming up, and the one person waiting is told.':
       'Rencana ini dihapus dari Mendatang, dan satu orang yang menunggu dikabari.',
@@ -698,6 +708,8 @@ const indonesian = <String, String>{
       'Tampil di Live, lalu terbit di feed saat selesai.',
   'Listening… speak now': 'Mendengarkan… silakan bicara',
   'LIVE': 'LIVE',
+  'Live cancelled': 'Live dibatalkan',
+  'Live finished': 'Live selesai',
   'Lock': 'Kunci',
   'Log a creation': 'Catat karya',
   'Long stripes': 'Garis memanjang',
@@ -720,12 +732,14 @@ const indonesian = <String, String>{
   'Make {count} stamps': 'Buat {count} perangko',
   'Maker': 'Pembuat',
   'Making the video… {percent}%': 'Membuat videonya… {percent}%',
+  'Marked as read': 'Ditandai sudah dibaca',
   'Marker': 'Stabilo',
   'Materials can only be used in a creation.': 'Bahan hanya bisa dipakai di karya.',
   'Meals this week': 'Menu minggu ini',
   'Medium': 'Sedang',
   'Mention someone': 'Sebut seseorang',
   'Mix a colour': 'Racik warna',
+  'Moment removed': 'Momen dihapus',
   'Month': 'Bulanan',
   'Moon': 'Bulan',
   'More ink': 'Tinta tebal',
@@ -770,6 +784,7 @@ const indonesian = <String, String>{
   'Not on a day I already wrote': 'Lewati kalau hari itu aku sudah menulis',
   'Not posted.': 'Belum terkirim.',
   'Not sent yet': 'Belum terkirim',
+  'Not sent yet: {count}': 'Belum terkirim: {count}',
   'Not yet, it isn’t finished': 'Nanti saja, belum selesai',
   'Nothing hidden': 'Tidak ada yang disembunyikan',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
@@ -805,6 +820,7 @@ const indonesian = <String, String>{
   'Only their followers can comment here.': 'Hanya pengikutnya yang bisa berkomentar di sini.',
   'Only to look at': 'Hanya untuk dilihat',
   'Only what you choose is seen here. You decide for each one whether others may use it.': 'Hanya yang kamu pilih yang terlihat di sini. Untuk tiap buatan, kamu yang menentukan apakah orang lain boleh memakainya.',
+  'Only with a connection: going live, making a video, taking what others share, PRO, and downloading or deleting your data.': 'Hanya dengan koneksi: mulai live, membuat video, mengambil yang dibagikan orang lain, PRO, dan mengunduh atau menghapus datamu.',
   'Only you and whoever wrote it see it now.':
       'Sekarang hanya kamu dan penulisnya yang melihatnya.',
   'Only you and whoever wrote them see these. Nobody was told.':
@@ -860,18 +876,21 @@ const indonesian = <String, String>{
   'Pinch until only the stamp is in view.': 'Cubit sampai hanya stempelnya yang terlihat.',
   'Pinned': 'Disematkan',
   'Plain': 'Polos',
+  'Planned live': 'Rencana live',
   'Play': 'Putar',
   'Playful': 'Ceria',
   'Pointed': 'Runcing',
   'Postage': 'Perangko',
   'Postage stamps': 'Perangko',
   'Posted': 'Terkirim',
+  'Posted once you’re online again': 'Terkirim begitu kamu online lagi',
   'Posting…': 'Mengirim…',
   'Post|verb': 'Kirim',
   'Press, move it to its place, and let go.': 'Tekan, geser ke tempatnya, lalu lepas.',
   'Previous pages': 'Halaman sebelumnya',
   'Print': 'Cetak',
   'Printed': 'Cetak',
+  'Profile photo': 'Foto profil',
   'Pull a longer strip on the page.': 'Tarik lebih panjang di atas kertas.',
   'Pull washi on the page.': 'Tarik washi di halaman.',
   'Pull washi on the page. {left} left.': 'Tarik washi di halaman. Sisa {left}.',
@@ -956,6 +975,7 @@ const indonesian = <String, String>{
   'Take it out of this post': 'Keluarkan dari kiriman ini',
   'Take off': 'Lepas',
   'Take this colour out': 'Hapus warna ini',
+  'Taken back: {what}': 'Dibatalkan: {what}',
   'Tap a few things, or drag a box around them.':
       'Ketuk beberapa benda, atau tarik kotak mengelilinginya.',
   'Tap a sticker to stick it on.': 'Ketuk stiker untuk menempelnya.',
@@ -1719,11 +1739,14 @@ const indonesian = <String, String>{
   'With PRO, no washi ever runs out.': 'Dengan PRO, semua washi tidak pernah habis.',
   'With the cover': 'Dengan sampulnya',
   'Within the rules': 'Sesuai aturan',
+  'Without internet': 'Tanpa internet',
   'Without the snailog logo? That’s in PRO.': 'Mau tanpa logo snailog? Ada di PRO.',
   'Write': 'Tulis',
   'Write here': 'Tulis di sini',
   'Write or draw anywhere. Rest at the end of a line to make it straight.':
       'Tulis atau gambar di mana saja. Tahan di ujung garis supaya jadi lurus.',
+  'Writing, decorating and making stickers or postage stamps work without internet too.':
+      'Menulis, menghias, dan membuat stiker atau perangko juga bisa tanpa internet.',
   'Wrong one': 'Salah pilih',
   'Year after': 'Tahun berikutnya',
   'Year before': 'Tahun sebelumnya',
@@ -1771,6 +1794,8 @@ const indonesian = <String, String>{
   'your favourite pen': 'pulpen favoritmu',
   'Your first page is waiting.': 'Halaman pertamamu sudah menunggu.',
   'Your first photo goes here': 'Foto pertamamu di sini',
+  'Your followers hear of it once you’re online again.':
+      'Pengikutmu diberi tahu begitu kamu online lagi.',
   'Your followers see this, and can ask for a reminder.':
       'Pengikutmu melihat ini, dan bisa minta diingatkan.',
   'Your journal, printed': 'Jurnalmu, dicetak',

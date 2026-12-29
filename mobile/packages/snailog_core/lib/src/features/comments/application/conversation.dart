@@ -6,11 +6,17 @@ import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snailog_api/api_v1.dart';
 
+import '../../../core/network/api_errors.dart';
 import '../../../core/network/api_providers.dart';
 import '../../../core/network/photo_upload.dart';
 import '../../../core/uuid.dart';
 import '../../../ui/unfinished.dart';
 import '../../feed/application/feed_providers.dart' show commentsNowProvider, feedItemProvider;
+import '../../kept/errand.dart';
+import '../../kept/errand_rules.dart';
+import '../../kept/kept_collection.dart';
+import '../../kept/kept_rules.dart' show KeptRules;
+import '../../kept/kept_store.dart' show KeptAct;
 
 final commentsApiProvider = Provider<CommentsClient>(
   (ref) => ref.watch(snailogApiProvider).comments,
@@ -85,12 +91,25 @@ class Branch {
 /// One of mine that isn't with the server yet.
 @immutable
 class Sending {
-  const Sending({this.photos = const [], this.error});
+  const Sending({this.photos = const [], this.error, this.kept = false});
+
+  /// Those of [act], which this phone keeps until the server has heard of it.
+  Sending._of(KeptAct act, this.photos) : error = act.refused, kept = true;
 
   final List<PreparedPhoto> photos;
 
   /// Why it didn't get there. Null while it's on its way.
   final Object? error;
+
+  /// It waits on this phone, and goes by itself once there's a connection.
+  final bool kept;
+
+  /// [error] in words.
+  String get why => switch (error) {
+    final String words => words,
+    final error? => describeApiError(error),
+    null => '',
+  };
 }
 
 /// How a comment with what it's a reply to is doing, for the page of its own.
@@ -182,6 +201,7 @@ extension CommentBut on Comment {
     bool? hidden,
     bool? deleted,
     String? text,
+    DateTime? editedAt,
   }) => Comment(
     id: id,
     itemId: itemId,
@@ -193,7 +213,7 @@ extension CommentBut on Comment {
     mentions: mentions,
     photos: deleted ?? false ? const [] : photos,
     createdAt: createdAt,
-    editedAt: editedAt,
+    editedAt: editedAt ?? this.editedAt,
     editableUntil: editableUntil,
     deleted: deleted ?? this.deleted,
     hidden: hidden ?? this.hidden,
@@ -206,6 +226,9 @@ extension CommentBut on Comment {
 
 /// What's said about one creation or page, and saying something about it. Shared by all the
 /// pages about it, so what's liked or said on one of them is so on the others.
+///
+/// All of it can be done without a connection: it waits then ([KeptCollection.errand]), and is
+/// shown as done meanwhile.
 class Conversation extends Notifier<Talk> {
   Conversation(this.itemId);
 
@@ -230,7 +253,138 @@ class Conversation extends Notifier<Talk> {
     _lastLike.clear();
     _likes.clear();
     _unsent.clear();
-    return const Talk();
+    final heard = ref.read(keptProvider.notifier).heard.listen(_heard);
+    ref.onDispose(heard.cancel);
+    ref.listen(keptProvider.select((now) => now.acts), (_, acts) => _follow(acts));
+    return _withKept(const Talk(), ref.read(keptProvider).acts);
+  }
+
+  Future<T?> _do<T>(
+    ErrandKind kind,
+    Comment comment,
+    Future<T> Function() tell, {
+    bool on = true,
+    String? about,
+  }) => ref
+      .read(keptProvider.notifier)
+      .errand(
+        Errand(
+          kind,
+          on: on,
+          about: about ?? _short(comment),
+          more: {'item': itemId, 'top': comment.parentId == null},
+        ),
+        tell,
+      );
+
+  /// What [comment] is called where it's one of many things.
+  static String _short(Comment comment) => switch (comment) {
+    Comment(:final text) when text.isNotEmpty => text,
+    Comment(author: Author(:final handle?)) => '@$handle',
+    _ => comment.author.name,
+  };
+
+  // --------------------------------------------------------- what waits on this phone ----
+
+  String get _path => '${ErrandRules.root}feed/$itemId/comments/';
+
+  /// What I said here and the server has yet to hear, but for what I took back since.
+  Map<String, KeptAct> _said(List<KeptAct> acts) {
+    final said = {
+      for (final act in acts)
+        if (act.errand?.kind == ErrandKind.comment && act.path == _path) '${act.body['id']}': act,
+    };
+    if (said.isEmpty) return said;
+    for (final act in acts) {
+      if (act.waiting && act.method == 'DELETE') said.remove(ErrandRules.way(act.path).last);
+    }
+    return said;
+  }
+
+  /// [talk] with those of [acts] that are about it.
+  Talk _withKept(Talk talk, List<KeptAct> acts) {
+    for (final MapEntry(key: id, value: act) in _said(acts).entries) {
+      if (!talk.comments.containsKey(id)) {
+        final comment = _commentOf(act), parent = comment.parentId;
+        final branch = talk.under(parent);
+        talk = talk.put(comment);
+        if (!branch.ids.contains(id) && !branch.mine.contains(id)) {
+          talk = talk.putUnder(
+            parent,
+            branch.but(mine: parent == null ? [id, ...branch.mine] : [...branch.mine, id]),
+          );
+        }
+      }
+      final before = talk.sending[id];
+      if (before != null && before.kept && before.error == act.refused) continue;
+      talk = talk.but(sending: {...talk.sending, id: Sending._of(act, before?.photos ?? const [])});
+    }
+    return talk;
+  }
+
+  Comment _commentOf(KeptAct act) {
+    final more = act.errand!.more;
+    return Comment(
+      id: '${act.body['id']}',
+      itemId: itemId,
+      parentId: act.body['parent_id'] as String?,
+      author: switch (more['author']) {
+        final Map<dynamic, dynamic> me => Author.fromJson(me.cast<String, Object?>()),
+        _ => const Author(handle: null, name: '', avatar: null),
+      },
+      byMaker: more['maker'] == true,
+      mine: true,
+      text: '${act.body['text'] ?? ''}',
+      mentions: const [],
+      photos: [
+        for (final (at, ratio) in act.photos.indexed)
+          CommentPhoto(
+            image: KeptRules.addressOf(KeptCollection.photoNameOf(act, at)),
+            thumbnail: KeptRules.addressOf(KeptCollection.photoNameOf(act, at), small: true),
+            aspectRatio: ratio,
+          ),
+      ],
+      createdAt: act.at.toUtc(),
+      editedAt: null,
+      editableUntil: null,
+      deleted: false,
+      hidden: false,
+      pinned: false,
+      likeCount: 0,
+      liked: false,
+      replyCount: 0,
+    );
+  }
+
+  void _follow(List<KeptAct> acts) {
+    if (!ref.mounted) return;
+    final said = _said(acts);
+    if (said.isEmpty && !state.sending.values.any((one) => one.kept)) return;
+    final next = _withKept(state, acts);
+    if (!identical(next, state)) state = next;
+    // Taken back, here or where all that waits is listed.
+    for (final MapEntry(key: id, value: how) in state.sending.entries.toList()) {
+      if (!how.kept || said.containsKey(id)) continue;
+      state = state.but(sending: {...state.sending}..remove(id));
+      final comment = state.comments[id];
+      if (comment == null) continue;
+      _drop(comment);
+      if (comment.parentId == null) _count(-1);
+    }
+  }
+
+  /// The server has one that waited here. It was counted when it was said.
+  void _heard(Heard heard) {
+    final act = heard.act;
+    if (heard.how != HeardHow.told || act.path != _path || act.method != 'POST') return;
+    final id = '${act.body['id']}', how = state.sending[id];
+    if (how == null) return;
+    state = state.but(sending: {...state.sending}..remove(id));
+    if (heard.answer case final Map<dynamic, dynamic> json) {
+      state = state
+          .put(Comment.fromJson(json.cast<String, Object?>()))
+          .but(sent: {...state.sent, id: how.photos});
+    }
   }
 
   // --------------------------------------------------------------------- reading ----
@@ -385,8 +539,9 @@ class Conversation extends Notifier<Talk> {
   // --------------------------------------------------------------------- saying ----
 
   /// It's there at once, and on its way to the server; also when the page is left. When it
-  /// can't be sent it says so in its place, to try again or not. Whether it got there.
-  Future<bool> say({
+  /// can't be sent it says so in its place, to try again or not. Whether it got there; null: it
+  /// will, once there's a connection.
+  Future<bool?> say({
     required String text,
     required Author me,
     List<PreparedPhoto> photos = const [],
@@ -428,11 +583,18 @@ class Conversation extends Notifier<Talk> {
   }
 
   Future<void> tryAgain(String id) async {
-    if (state.sending[id]?.error == null) return;
-    if (state.comments[id] case final comment?) await _send(comment);
+    final how = state.sending[id];
+    if (how?.error == null) return;
+    if (how!.kept) {
+      if (_actOf(id) case final act?) await ref.read(keptProvider.notifier).tryAgain(act);
+    } else if (state.comments[id] case final comment?) {
+      await _send(comment);
+    }
   }
 
-  Future<bool> _send(Comment comment) async {
+  KeptAct? _actOf(String id) => _said(ref.read(keptProvider).acts)[id];
+
+  Future<bool?> _send(Comment comment) async {
     final id = comment.id;
     final unsent = _unsent[id]!;
     state = state.but(
@@ -441,21 +603,42 @@ class Conversation extends Notifier<Talk> {
         id: Sending(photos: unsent.photos),
       },
     );
-    final Comment said;
+    final Comment? said;
     try {
-      final uploader = ref.read(photoUploaderProvider);
-      for (final photo in unsent.photos.skip(unsent.uploaded.length)) {
-        unsent.uploaded.add(await uploader.send(photo));
-      }
-      said = await _api.feedCommentsCreate(
-        item: itemId,
-        body: NewCommentRequest(
-          id: id,
-          parentId: comment.parentId,
-          text: comment.text,
-          photos: unsent.uploaded.isEmpty ? null : unsent.uploaded,
-        ),
-      );
+      final (uploader, api) = (ref.read(photoUploaderProvider), _api);
+      said = await ref
+          .read(keptProvider.notifier)
+          .errand(
+            Errand(
+              ErrandKind.comment,
+              about: comment.text,
+              more: {
+                'item': itemId,
+                'author': comment.author.toJson(),
+                if (comment.byMaker) 'maker': true,
+              },
+            ),
+            () async {
+              for (final photo in unsent.photos.skip(unsent.uploaded.length)) {
+                unsent.uploaded.add(await uploader.send(photo));
+              }
+              return api.feedCommentsCreate(
+                item: itemId,
+                body: NewCommentRequest(
+                  id: id,
+                  parentId: comment.parentId,
+                  text: comment.text,
+                  photos: unsent.uploaded.isEmpty ? null : unsent.uploaded,
+                ),
+              );
+            },
+            request: (
+              method: 'POST',
+              path: _path,
+              body: {'id': id, 'parent_id': ?comment.parentId, 'text': comment.text},
+            ),
+            photos: unsent.photos,
+          );
     } on Object catch (error) {
       // An upload lasts a while, and is good for one time: the next try brings them again.
       if (error is DioException && error.response != null) unsent.uploaded.clear();
@@ -470,7 +653,14 @@ class Conversation extends Notifier<Talk> {
       }
       return false;
     }
-    if (!ref.mounted) return true;
+    if (!ref.mounted) return said == null ? null : true;
+    if (said == null) {
+      // It's as good as said, and this phone has it for sure.
+      if (comment.parentId == null) _count(1);
+      ref.read(unfinishedProvider).forget(unsentForm((item: itemId, parent: comment.parentId)));
+      _unsent.remove(id)?.done();
+      return null;
+    }
     _arrived(comment);
     state = state.put(said).but(sent: {...state.sent, id: unsent.photos});
     if (comment.parentId == null) _count(1);
@@ -495,16 +685,20 @@ class Conversation extends Notifier<Talk> {
 
   /// One that didn't get there, after all.
   void letGo(String id) {
-    final comment = state.comments[id];
-    if (comment == null || state.sending[id]?.error == null) return;
+    final (comment, how) = (state.comments[id], state.sending[id]);
+    if (comment == null || how?.error == null) return;
+    if (how!.kept) {
+      if (_actOf(id) case final act?) unawaited(ref.read(keptProvider.notifier).letGo(act));
+      return;
+    }
     _arrived(comment);
     _drop(comment);
   }
 
   // ------------------------------------------------------------- with one of them ----
 
-  /// Seen at once; one after the other, so that no tap is lost. Throws when the server can't
-  /// be reached: it's as before then.
+  /// Seen at once; one after the other, so that no tap is lost. Throws when it can't be done:
+  /// it's as before then.
   Future<void> like(String id, {required bool on}) {
     final before = state.comments[id];
     if (before == null || before.liked == on) return Future.value();
@@ -512,15 +706,20 @@ class Conversation extends Notifier<Talk> {
     _likes[id] = (_likes[id] ?? 0) + 1;
     final done = (_lastLike[id] ?? Future<void>.value()).catchError((_) {}).then((_) async {
       CommentLikes? after;
+      var failed = true;
       try {
-        after = on
-            ? await _api.feedCommentsLikeCreate(id: id)
-            : await _api.feedCommentsLikeDestroy(id: id);
+        after = await _do(
+          ErrandKind.like,
+          before,
+          () => on ? _api.feedCommentsLikeCreate(id: id) : _api.feedCommentsLikeDestroy(id: id),
+          on: on,
+        );
+        failed = false;
       } finally {
         final waiting = _likes[id] = (_likes[id] ?? 1) - 1;
         // Not while another is on its way: that's shown already.
         final now = ref.mounted && waiting == 0 ? state.comments[id] : null;
-        if (now != null) {
+        if (now != null && (failed || after != null)) {
           _put(
             now.but(
               liked: after?.liked ?? before.liked,
@@ -541,20 +740,32 @@ class Conversation extends Notifier<Talk> {
   }
 
   Future<void> change(String id, String text) async {
-    final after = await _api.feedCommentsPartialUpdate(
-      id: id,
-      body: PatchedChangeCommentRequest(text: text.trim()),
+    final now = text.trim();
+    final after = await _do(
+      ErrandKind.changed,
+      state.comments[id]!,
+      about: now,
+      () => _api.feedCommentsPartialUpdate(
+        id: id,
+        body: PatchedChangeCommentRequest(text: now),
+      ),
     );
-    if (ref.mounted) _put(after);
+    if (!ref.mounted) return;
+    if (after ?? state.comments[id]?.but(text: now, editedAt: DateTime.now().toUtc())
+        case final changed?) {
+      _put(changed);
+    }
   }
 
   Future<void> takeBack(String id) async {
     final here = ref.keepAlive();
     try {
-      await _api.feedCommentsDestroy(id: id);
+      final before = state.comments[id];
+      if (before == null) return;
+      await _do<void>(ErrandKind.gone, before, () => _api.feedCommentsDestroy(id: id));
       if (!ref.mounted) return;
       final comment = state.comments[id];
-      if (comment == null) return;
+      if (comment == null) return; // it waited here, and does no longer
       if (comment.parentId == null) _count(-1);
       // Its place stays for what was said under it.
       if (comment.replyCount > 0) {
@@ -571,10 +782,16 @@ class Conversation extends Notifier<Talk> {
   Future<void> hide(String id, {required bool on}) async {
     final here = ref.keepAlive();
     try {
-      final after = on
-          ? await _api.feedCommentsHideCreate(id: id)
-          : await _api.feedCommentsHideDestroy(id: id);
+      final before = state.comments[id];
+      if (before == null) return;
+      final told = await _do(
+        ErrandKind.hidden,
+        before,
+        () => on ? _api.feedCommentsHideCreate(id: id) : _api.feedCommentsHideDestroy(id: id),
+        on: on,
+      );
       if (!ref.mounted) return;
+      final after = told ?? (state.comments[id] ?? before).but(hidden: on);
       final (branch, hidden) = (state.under(after.parentId), state.under(hiddenOnes));
       state = state
           .put(_asLiked(after))
@@ -615,10 +832,16 @@ class Conversation extends Notifier<Talk> {
   Future<void> pin(String id, {required bool on}) async {
     final here = ref.keepAlive();
     try {
-      final after = on
-          ? await _api.feedCommentsPinCreate(id: id)
-          : await _api.feedCommentsPinDestroy(id: id);
+      final before = state.comments[id];
+      if (before == null) return;
+      final told = await _do(
+        ErrandKind.pin,
+        before,
+        () => on ? _api.feedCommentsPinCreate(id: id) : _api.feedCommentsPinDestroy(id: id),
+        on: on,
+      );
       if (!ref.mounted) return;
+      final after = told ?? (state.comments[id] ?? before).but(pinned: on);
       final branch = state.under(null);
       state = state
           .but(
@@ -647,9 +870,15 @@ class Conversation extends Notifier<Talk> {
 
   /// To the moderators; and it's out of my sight.
   Future<void> report(String id, ReportReasonEnum reason, String note) async {
-    await _api.feedCommentsReportCreate(
-      id: id,
-      body: ReportRequest(reason: reason, note: note.isEmpty ? null : note),
+    final before = state.comments[id];
+    if (before == null) return;
+    await _do<void>(
+      ErrandKind.report,
+      before,
+      () => _api.feedCommentsReportCreate(
+        id: id,
+        body: ReportRequest(reason: reason, note: note.isEmpty ? null : note),
+      ),
     );
     if (!ref.mounted) return;
     if (state.comments[id] case final comment?) {
@@ -660,11 +889,20 @@ class Conversation extends Notifier<Talk> {
 
   /// Who may comment from now on.
   Future<void> letComment(WhoCommentsEnum who) async {
-    await _api.feedCommentsWhoUpdate(
-      item: itemId,
-      body: WhoCommentsRequest(whoComments: who),
-    );
-    if (ref.mounted) ref.invalidate(feedItemProvider(itemId));
+    final item = feedItemProvider(itemId);
+    await ref
+        .read(keptProvider.notifier)
+        .errand(
+          Errand(
+            ErrandKind.whoComments,
+            about: (ref.read(item.exists) ? ref.read(item).value?.name : null) ?? '',
+          ),
+          () => _api.feedCommentsWhoUpdate(
+            item: itemId,
+            body: WhoCommentsRequest(whoComments: who),
+          ),
+        );
+    if (ref.mounted) ref.invalidate(item);
   }
 
   /// They're blocked: we don't see each other's any more.

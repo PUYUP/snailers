@@ -23,6 +23,7 @@ import '../feed/application/feed_providers.dart' show myProfileProvider;
 import '../feed/presentation/feed_card.dart' show AuthorAvatar;
 import '../kept/kept_bar.dart';
 import '../kept/kept_collection.dart';
+import '../kept/what_waits.dart';
 import '../modules/hobbies.dart';
 import '../news/whats_new.dart';
 import '../notifications/application/notifications_providers.dart';
@@ -192,7 +193,7 @@ class AppHomePage extends ConsumerWidget {
     void move(int from, int to) => ref.read(homeOrderProvider.notifier).move(shown, from, to);
 
     final (:offline, :refused) = ref.watch(
-      keptProvider.select((now) => (offline: now.offline, refused: now.refused.isNotEmpty)),
+      whatWaitsProvider.select((now) => (offline: now.offline, refused: now.refused > 0)),
     );
     // What's new now, above what stays.
     final news = [

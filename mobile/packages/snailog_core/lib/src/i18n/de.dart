@@ -106,7 +106,8 @@ const german = <String, String>{
   'All fonts': 'Alle Schriften',
   'All of {days} is private.': 'Alles aus {days} ist privat.',
   'All of {year}': 'Ganz {year}',
-  'All photos are on this phone too, in small.': 'Auch alle Fotos sind auf diesem Handy, in klein.',
+  'All photos ({count}) are on this phone too, in small.':
+      'Auch alle Fotos ({count}) sind auf diesem Handy, in klein.',
   'All shapes': 'Alle Formen',
   'All stamps': 'Alle Stempel',
   'All stickers': 'Alle Sticker',
@@ -193,6 +194,7 @@ const german = <String, String>{
   'Blurred in the feed until tapped.': 'Im Feed unscharf, bis man darauf tippt.',
   'Blurry': 'Weich',
   'Bold': 'Fett',
+  'Books': 'Bücher',
   'Books I read': 'Gelesene Bücher',
   'Botanical': 'Botanik',
   'Botanical spread': 'Botanische Seite',
@@ -260,7 +262,6 @@ const german = <String, String>{
   'Collect': 'Merken',
   'Collected': 'Gemerkt',
   'Collection': 'Sammlung',
-  'Collection without internet': 'Sammlung ohne Internet',
   'Colors': 'Farben',
   'Colour a star for each one that came true.': 'Male für jeden erfüllten Wunsch einen Stern aus.',
   'Colour code': 'Farbcode',
@@ -270,9 +271,13 @@ const german = <String, String>{
   'Coming up': 'Demnächst',
   'coming up': 'demnächst',
   'Comment': 'Kommentar',
+  'Comment changed': 'Kommentar geändert',
+  'Comment deleted': 'Kommentar gelöscht',
   'Comments': 'Kommentare',
   'Comments and replies': 'Kommentare und Antworten',
   'Comments are closed here.': 'Kommentare sind hier geschlossen.',
+  'Comments, likes, follows, your profile and a live that’s already running wait for it too.':
+      'Das gilt auch für Kommentare, Likes, Folgen, dein Profil und ein Live, das schon läuft.',
   'Community rules': 'Community-Regeln',
   'Confirm new password': 'Neues Passwort bestätigen',
   'Continue': 'Weiter',
@@ -518,6 +523,8 @@ const german = <String, String>{
   'Go live while you make something, or write on a creation how long it took.':
       'Geh beim Basteln live oder schreib bei einem Werk auf, wie lange es gedauert hat.',
   'Go on with another': 'Mit einem anderen weitermachen',
+  'Going live needs a connection. You can already plan one for later.':
+      'Für ein Live brauchst du eine Verbindung. Du kannst aber schon eins für später planen.',
   'Going live takes photos while you work. No video, no talking.':
       'Live macht Fotos, während du arbeitest. Kein Video, kein Reden.',
   'Google didn’t answer. Try again, or use your email address.':
@@ -610,6 +617,7 @@ const german = <String, String>{
   'It leaves the feed as well.': 'Sie verschwindet auch aus dem Feed.',
   'It leaves the feed. Its likes stay for when it’s back.':
       'Sie verschwindet aus dem Feed. Die Likes bleiben, falls sie zurückkommt.',
+  'It rings once you’ve been online again.': 'Klingelt, sobald du wieder online warst.',
   'It stays with this creation.': 'Es bleibt bei diesem Werk.',
   'It was made private or removed, or you hid it.':
       'Es wurde privat gestellt oder entfernt, oder du hast es ausgeblendet.',
@@ -618,6 +626,8 @@ const german = <String, String>{
   'items': 'Gegenstände',
   'Its materials, at what you paid for them.': 'Die Materialien, zu deinem Kaufpreis.',
   'Its removal is noted in the history.': 'Das Entfernen wird im Verlauf vermerkt.',
+  'It’s a draft now. For who’s watching it ends once you’re online again.':
+      'Es ist jetzt ein Entwurf. Für alle, die zusehen, endet es, sobald du wieder online bist.',
   'It’s in your collection, but not all of its photos are there yet.':
       'Ist in deiner Sammlung, aber es sind noch nicht alle Fotos da.',
   'It’s in your collection.': 'Ist in deiner Sammlung.',
@@ -625,6 +635,7 @@ const german = <String, String>{
   'It’s on your wishlist.': 'Es steht auf deiner Wunschliste.',
   'It’s only on this phone, so it can’t be brought back.':
       'Sie ist nur auf diesem Handy und lässt sich nicht zurückholen.',
+  'It’s published once you’re online again.': 'Wird veröffentlicht, sobald du wieder online bist.',
   'It’s ready!': 'Es ist fertig!',
   'It’s taken off Coming up, and the one person waiting is told.':
       'Es verschwindet aus „Demnächst“, und die wartende Person erfährt es.',
@@ -700,6 +711,8 @@ const german = <String, String>{
       'Steht unter Live und erscheint im Feed, wenn du abschließt.',
   'Listening… speak now': 'Ich höre zu… sprich jetzt',
   'LIVE': 'LIVE',
+  'Live cancelled': 'Live abgebrochen',
+  'Live finished': 'Live beendet',
   'Lock': 'Sperren',
   'Log a creation': 'Werk eintragen',
   'Long stripes': 'Längsstreifen',
@@ -722,6 +735,7 @@ const german = <String, String>{
   'Make {count} stamps': '{count} Briefmarken machen',
   'Maker': 'Autor:in',
   'Making the video… {percent}%': 'Video wird erstellt… {percent} %',
+  'Marked as read': 'Als gelesen markiert',
   'Marker': 'Textmarker',
   'Materials can only be used in a creation.':
       'Materialien können nur in einem Werk benutzt werden.',
@@ -729,6 +743,7 @@ const german = <String, String>{
   'Medium': 'Mittel',
   'Mention someone': 'Jemanden erwähnen',
   'Mix a colour': 'Farbe mischen',
+  'Moment removed': 'Moment entfernt',
   'Month': 'Monat',
   'Moon': 'Mond',
   'More ink': 'Mehr Farbe',
@@ -773,6 +788,7 @@ const german = <String, String>{
   'Not on a day I already wrote': 'Nicht, wenn ich an dem Tag schon geschrieben habe',
   'Not posted.': 'Nicht gepostet.',
   'Not sent yet': 'Noch nicht gesendet',
+  'Not sent yet: {count}': 'Noch nicht gesendet: {count}',
   'Not yet, it isn’t finished': 'Noch nicht, sie ist nicht fertig',
   'Nothing hidden': 'Nichts verborgen',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
@@ -808,6 +824,7 @@ const german = <String, String>{
   'Only their followers can comment here.': 'Hier können nur Follower kommentieren.',
   'Only to look at': 'Nur zum Ansehen',
   'Only what you choose is seen here. You decide for each one whether others may use it.': 'Hier sieht man nur, was du auswählst. Bei jedem Stück entscheidest du, ob andere es benutzen dürfen.',
+  'Only with a connection: going live, making a video, taking what others share, PRO, and downloading or deleting your data.': 'Nur mit Verbindung: live gehen, ein Video machen, Geteiltes von anderen übernehmen, PRO, und deine Daten herunterladen oder löschen.',
   'Only you and whoever wrote it see it now.':
       'Jetzt sehen ihn nur noch du und wer ihn geschrieben hat.',
   'Only you and whoever wrote them see these. Nobody was told.':
@@ -864,18 +881,21 @@ const german = <String, String>{
   'Pinch until only the stamp is in view.': 'Zoome, bis nur noch der Stempel zu sehen ist.',
   'Pinned': 'Angeheftet',
   'Plain': 'Blanko',
+  'Planned live': 'Geplantes Live',
   'Play': 'Abspielen',
   'Playful': 'Verspielt',
   'Pointed': 'Spitz',
   'Postage': 'Briefmarke',
   'Postage stamps': 'Briefmarken',
   'Posted': 'Gepostet',
+  'Posted once you’re online again': 'Wird gepostet, sobald du wieder online bist',
   'Posting…': 'Wird gepostet …',
   'Post|verb': 'Posten',
   'Press, move it to its place, and let go.': 'Drücken, an die Stelle schieben und loslassen.',
   'Previous pages': 'Vorherige Seiten',
   'Print': 'Abzug',
   'Printed': 'Druckschrift',
+  'Profile photo': 'Profilfoto',
   'Pull a longer strip on the page.': 'Ziehe einen längeren Streifen auf der Seite.',
   'Pull washi on the page.': 'Ziehe Washi auf die Seite.',
   'Pull washi on the page. {left} left.': 'Ziehe Washi auf die Seite. Noch {left}.',
@@ -960,6 +980,7 @@ const german = <String, String>{
   'Take it out of this post': 'Aus diesem Beitrag nehmen',
   'Take off': 'Abnehmen',
   'Take this colour out': 'Diese Farbe entfernen',
+  'Taken back: {what}': 'Zurückgenommen: {what}',
   'Tap a few things, or drag a box around them.':
       'Tippe mehrere Dinge an oder ziehe einen Rahmen darum.',
   'Tap a sticker to stick it on.': 'Tippe auf einen Sticker, um ihn aufzukleben.',
@@ -1731,11 +1752,14 @@ const german = <String, String>{
   'With PRO, no washi ever runs out.': 'Mit PRO geht kein Washi je aus.',
   'With the cover': 'Mit dem Umschlag',
   'Within the rules': 'Entspricht den Regeln',
+  'Without internet': 'Ohne Internet',
   'Without the snailog logo? That’s in PRO.': 'Ohne snailog-Logo? Das gibt es mit PRO.',
   'Write': 'Schreiben',
   'Write here': 'Hier schreiben',
   'Write or draw anywhere. Rest at the end of a line to make it straight.':
       'Schreib oder zeichne überall. Halte am Ende einer Linie an, dann wird sie gerade.',
+  'Writing, decorating and making stickers or postage stamps work without internet too.':
+      'Schreiben, verzieren und Sticker oder Briefmarken machen geht auch ohne Internet.',
   'Wrong one': 'Falsches',
   'Year after': 'Jahr danach',
   'Year before': 'Jahr davor',
@@ -1783,6 +1807,8 @@ const german = <String, String>{
   'your favourite pen': 'dein Lieblingsstift',
   'Your first page is waiting.': 'Deine erste Seite wartet.',
   'Your first photo goes here': 'Hier kommt dein erstes Foto hin',
+  'Your followers hear of it once you’re online again.':
+      'Deine Follower erfahren davon, sobald du wieder online bist.',
   'Your followers see this, and can ask for a reminder.':
       'Deine Follower sehen das und können sich erinnern lassen.',
   'Your journal, printed': 'Dein Journal, gedruckt',

@@ -107,7 +107,8 @@ const thai = <String, String>{
   'All fonts': 'ฟอนต์ทั้งหมด',
   'All of {days} is private.': 'ทุกอย่างใน {days} เป็นส่วนตัว',
   'All of {year}': 'ทั้งปี {year}',
-  'All photos are on this phone too, in small.': 'รูปทั้งหมดก็อยู่ในเครื่องนี้แล้วในขนาดเล็ก',
+  'All photos ({count}) are on this phone too, in small.':
+      'รูปทั้งหมด ({count}) ก็อยู่ในเครื่องนี้แล้วในขนาดเล็ก',
   'All shapes': 'รูปทรงทั้งหมด',
   'All stamps': 'ตราประทับทั้งหมด',
   'All stickers': 'สติกเกอร์ทั้งหมด',
@@ -192,6 +193,7 @@ const thai = <String, String>{
   'Blurred in the feed until tapped.': 'เบลอในฟีดจนกว่าจะแตะ',
   'Blurry': 'ฟุ้ง',
   'Bold': 'ตัวหนา',
+  'Books': 'เล่ม',
   'Books I read': 'หนังสือที่อ่าน',
   'Botanical': 'พฤกษา',
   'Botanical spread': 'หน้าพฤกษา',
@@ -257,7 +259,6 @@ const thai = <String, String>{
   'Collect': 'เก็บไว้',
   'Collected': 'ที่เก็บไว้',
   'Collection': 'คอลเลกชัน',
-  'Collection without internet': 'คอลเลกชันแบบไม่ใช้อินเทอร์เน็ต',
   'Colors': 'สี',
   'Colour a star for each one that came true.': 'ระบายสีดาวทุกครั้งที่ทำสำเร็จ',
   'Colour code': 'รหัสสี',
@@ -267,9 +268,13 @@ const thai = <String, String>{
   'Coming up': 'เร็วๆ นี้',
   'coming up': 'เร็วๆ นี้',
   'Comment': 'ความคิดเห็น',
+  'Comment changed': 'แก้ไขความคิดเห็นแล้ว',
+  'Comment deleted': 'ลบความคิดเห็นแล้ว',
   'Comments': 'ความคิดเห็น',
   'Comments and replies': 'ความคิดเห็นและการตอบกลับ',
   'Comments are closed here.': 'ที่นี่ปิดรับความคิดเห็น',
+  'Comments, likes, follows, your profile and a live that’s already running wait for it too.':
+      'ความคิดเห็น การถูกใจ การติดตาม โปรไฟล์ และไลฟ์ที่เริ่มไปแล้วก็เช่นกัน',
   'Community rules': 'กฎของชุมชน',
   'Confirm new password': 'ยืนยันรหัสผ่านใหม่',
   'Continue': 'ดำเนินการต่อ',
@@ -505,6 +510,8 @@ const thai = <String, String>{
   'Go live while you make something, or write on a creation how long it took.':
       'ไลฟ์ขณะที่คุณทำ หรือเขียนไว้ในผลงานว่าใช้เวลานานแค่ไหน',
   'Go on with another': 'ใช้ม้วนอื่นต่อ',
+  'Going live needs a connection. You can already plan one for later.':
+      'การเริ่มไลฟ์ต้องใช้การเชื่อมต่อ แต่คุณวางแผนไลฟ์ไว้ล่วงหน้าได้เลย',
   'Going live takes photos while you work. No video, no talking.':
       'ไลฟ์จะถ่ายรูปขณะที่คุณทำ ไม่มีวิดีโอ ไม่ต้องพูด',
   'Google didn’t answer. Try again, or use your email address.':
@@ -592,6 +599,7 @@ const thai = <String, String>{
   'It leaves the feed as well.': 'จะหายไปจากฟีดด้วย',
   'It leaves the feed. Its likes stay for when it’s back.':
       'จะหายไปจากฟีด ยอดถูกใจยังเก็บไว้ถ้ากลับมาแสดงอีก',
+  'It rings once you’ve been online again.': 'จะดังหลังจากคุณกลับมาออนไลน์',
   'It stays with this creation.': 'อยู่กับผลงานนี้ต่อไป',
   'It was made private or removed, or you hid it.': 'ถูกตั้งเป็นส่วนตัว ถูกลบ หรือคุณซ่อนไว้',
   'Italic': 'ตัวเอียง',
@@ -599,6 +607,8 @@ const thai = <String, String>{
   'items': 'ชิ้น',
   'Its materials, at what you paid for them.': 'วัสดุตามราคาที่คุณจ่าย',
   'Its removal is noted in the history.': 'การลบจะยังอยู่ในประวัติ',
+  'It’s a draft now. For who’s watching it ends once you’re online again.':
+      'ตอนนี้เป็นฉบับร่างแล้ว สำหรับคนที่ดูอยู่จะจบเมื่อคุณกลับมาออนไลน์',
   'It’s in your collection, but not all of its photos are there yet.':
       'อยู่ในคอลเลกชันของคุณแล้ว แต่รูปยังมาไม่ครบ',
   'It’s in your collection.': 'อยู่ในคอลเลกชันของคุณแล้ว',
@@ -606,6 +616,7 @@ const thai = <String, String>{
   'It’s on your wishlist.': 'อยู่ในรายการอยากได้ของคุณ',
   'It’s only on this phone, so it can’t be brought back.':
       'มีอยู่ในเครื่องนี้เท่านั้น จึงกู้คืนไม่ได้',
+  'It’s published once you’re online again.': 'จะเผยแพร่เมื่อคุณกลับมาออนไลน์',
   'It’s ready!': 'เสร็จแล้ว!',
   'It’s taken off Coming up, and the one person waiting is told.':
       'จะหายไปจากเร็วๆ นี้ และคนที่รออยู่จะได้รับแจ้ง',
@@ -681,6 +692,8 @@ const thai = <String, String>{
   'Listed under Live; published to the feed when you finish.': 'แสดงในไลฟ์ และไปที่ฟีดเมื่อเสร็จ',
   'Listening… speak now': 'กำลังฟัง… พูดได้เลย',
   'LIVE': 'LIVE',
+  'Live cancelled': 'ยกเลิกไลฟ์แล้ว',
+  'Live finished': 'จบไลฟ์แล้ว',
   'Lock': 'ล็อก',
   'Log a creation': 'บันทึกผลงาน',
   'Long stripes': 'ลายทางยาว',
@@ -703,12 +716,14 @@ const thai = <String, String>{
   'Make {count} stamps': 'ทำแสตมป์ {count} ดวง',
   'Maker': 'เจ้าของผลงาน',
   'Making the video… {percent}%': 'กำลังสร้างวิดีโอ… {percent}%',
+  'Marked as read': 'ทำเครื่องหมายว่าอ่านแล้ว',
   'Marker': 'ไฮไลต์',
   'Materials can only be used in a creation.': 'วัสดุใช้ได้กับผลงานเท่านั้น',
   'Meals this week': 'เมนูสัปดาห์นี้',
   'Medium': 'กลาง',
   'Mention someone': 'กล่าวถึงใครสักคน',
   'Mix a colour': 'ผสมสี',
+  'Moment removed': 'ลบช่วงเวลาแล้ว',
   'Month': 'รายเดือน',
   'Moon': 'พระจันทร์',
   'More ink': 'หมึกมาก',
@@ -753,6 +768,7 @@ const thai = <String, String>{
   'Not on a day I already wrote': 'ไม่ต้องเตือนในวันที่ฉันเขียนแล้ว',
   'Not posted.': 'ยังไม่ได้โพสต์',
   'Not sent yet': 'ยังไม่ได้ส่ง',
+  'Not sent yet: {count}': 'ยังไม่ได้ส่ง: {count}',
   'Not yet, it isn’t finished': 'ยังก่อน ยังไม่เสร็จ',
   'Nothing hidden': 'ไม่มีอะไรที่ซ่อนไว้',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
@@ -787,6 +803,7 @@ const thai = <String, String>{
   'Only to look at': 'ดูได้อย่างเดียว',
   'Only what you choose is seen here. You decide for each one whether others may use it.':
       'ที่นี่จะเห็นเฉพาะสิ่งที่คุณเลือก และคุณกำหนดได้ทีละชิ้นว่าคนอื่นใช้ได้หรือไม่',
+  'Only with a connection: going live, making a video, taking what others share, PRO, and downloading or deleting your data.': 'ต้องมีการเชื่อมต่อเท่านั้น: เริ่มไลฟ์ ทำวิดีโอ รับของที่คนอื่นแชร์ PRO และดาวน์โหลดหรือลบข้อมูลของคุณ',
   'Only you and whoever wrote it see it now.': 'ตอนนี้มีแค่คุณกับคนเขียนที่เห็น',
   'Only you and whoever wrote them see these. Nobody was told.':
       'มีแค่คุณกับคนเขียนที่เห็น ไม่มีการแจ้งใคร',
@@ -840,18 +857,21 @@ const thai = <String, String>{
   'Pinch until only the stamp is in view.': 'จีบนิ้วซูมจนเห็นแค่ตราประทับ',
   'Pinned': 'ปักหมุดไว้',
   'Plain': 'เรียบ',
+  'Planned live': 'ไลฟ์ที่วางแผนไว้',
   'Play': 'เล่น',
   'Playful': 'สนุก',
   'Pointed': 'ปลายแหลม',
   'Postage': 'แสตมป์',
   'Postage stamps': 'แสตมป์',
   'Posted': 'โพสต์แล้ว',
+  'Posted once you’re online again': 'จะโพสต์เมื่อคุณกลับมาออนไลน์',
   'Posting…': 'กำลังโพสต์…',
   'Post|verb': 'โพสต์',
   'Press, move it to its place, and let go.': 'กดค้าง เลื่อนไปที่ที่ต้องการ แล้วปล่อย',
   'Previous pages': 'หน้าก่อนหน้า',
   'Print': 'รูปอัด',
   'Printed': 'ตัวพิมพ์',
+  'Profile photo': 'รูปโปรไฟล์',
   'Pull a longer strip on the page.': 'ดึงให้ยาวขึ้นบนหน้ากระดาษ',
   'Pull washi on the page.': 'ดึงวาชิบนหน้ากระดาษ',
   'Pull washi on the page. {left} left.': 'ดึงวาชิบนหน้ากระดาษ เหลือ {left}',
@@ -937,6 +957,7 @@ const thai = <String, String>{
   'Take it out of this post': 'เอาออกจากโพสต์นี้',
   'Take off': 'ลอกออก',
   'Take this colour out': 'เอาสีนี้ออก',
+  'Taken back: {what}': 'ยกเลิก: {what}',
   'Tap a few things, or drag a box around them.': 'แตะหลายชิ้น หรือลากกรอบล้อมไว้',
   'Tap a sticker to stick it on.': 'แตะสติกเกอร์เพื่อติด',
   'Tap a thing to move or change it, or pick a tool below.':
@@ -1698,11 +1719,14 @@ const thai = <String, String>{
   'With PRO, no washi ever runs out.': 'เมื่อมี PRO วาชิไม่มีวันหมด',
   'With the cover': 'รวมปกด้วย',
   'Within the rules': 'ไม่ผิดกฎ',
+  'Without internet': 'ใช้แบบไม่มีอินเทอร์เน็ต',
   'Without the snailog logo? That’s in PRO.': 'ไม่อยากมีโลโก้ snailog? มีใน PRO',
   'Write': 'เขียน',
   'Write here': 'เขียนตรงนี้',
   'Write or draw anywhere. Rest at the end of a line to make it straight.':
       'เขียนหรือวาดตรงไหนก็ได้ ค้างนิ้วไว้ที่ปลายเส้นเพื่อให้เส้นตรง',
+  'Writing, decorating and making stickers or postage stamps work without internet too.':
+      'เขียน ตกแต่ง และทำสติกเกอร์หรือแสตมป์ก็ทำได้โดยไม่มีอินเทอร์เน็ต',
   'Wrong one': 'ผิดชิ้น',
   'Year after': 'ปีถัดไป',
   'Year before': 'ปีก่อนหน้า',
@@ -1749,6 +1773,7 @@ const thai = <String, String>{
   'your favourite pen': 'ปากกาโปรดของคุณ',
   'Your first page is waiting.': 'หน้าแรกของคุณรออยู่',
   'Your first photo goes here': 'รูปแรกของคุณจะอยู่ตรงนี้',
+  'Your followers hear of it once you’re online again.': 'ผู้ติดตามจะรู้เมื่อคุณกลับมาออนไลน์',
   'Your followers see this, and can ask for a reminder.': 'ผู้ติดตามจะเห็นสิ่งนี้และขอให้เตือนได้',
   'Your journal, printed': 'เจอร์นัลของคุณแบบพิมพ์',
   'Your own': 'ของคุณเอง',

@@ -17,6 +17,8 @@ import '../../feed/presentation/feed_card.dart' show AuthorAvatar, FeedItemMenu,
 import '../../share/creation_share_page.dart';
 import '../application/live_providers.dart';
 import '../application/live_socket.dart';
+import '../../kept/errand.dart';
+import '../../kept/kept_collection.dart' show keptProvider;
 import 'live_moments.dart';
 import 'live_stage.dart';
 import 'stage_layout.dart';
@@ -219,6 +221,20 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
     });
     _show(index);
   }
+
+  bool _isWaiting(LiveSessionDetail session) =>
+      session.mine &&
+      session.finished &&
+      ref.watch(
+        keptProvider.select(
+          (now) => now.acts.any(
+            (act) =>
+                act.waiting &&
+                act.errand?.kind == ErrandKind.finish &&
+                act.path.contains(session.id),
+          ),
+        ),
+      );
 
   Widget _menu(Widget menu) => Material(
     color: stageGlass,
@@ -436,6 +452,9 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
         if (widget.card case final card? when MediaQuery.sizeOf(context).height >= 560) ...[
           _About(item: card),
           const SizedBox(height: 8),
+        ] else if (_isWaiting(session)) ...[
+          const _PublishedLater(),
+          const SizedBox(height: 8),
         ],
         TimelineCard(
           session: session,
@@ -450,6 +469,28 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
       ],
     );
   }
+}
+
+/// Finished on this phone, while it had no connection.
+class _PublishedLater extends StatelessWidget {
+  const _PublishedLater();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 4),
+    child: Row(
+      children: [
+        const Icon(Icons.cloud_upload_outlined, size: 20),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            tr('It’s published once you’re online again.'),
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// Whose page this is, on the stage: their face leads to all of theirs, and they can be

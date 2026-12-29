@@ -527,10 +527,15 @@ class _TakeSheetState extends ConsumerState<_TakeSheet> {
     final sent = await ReportSheet.open(
       context,
       send: (reason, note) => ref
-          .read(journalApiProvider)
-          .journalMadeReportCreate(
-            id: one.id,
-            body: ReportRequest(reason: reason, note: note.isEmpty ? null : note),
+          .read(keptProvider.notifier)
+          .errand(
+            Errand(ErrandKind.report, about: '@${widget.handle}'),
+            () => ref
+                .read(journalApiProvider)
+                .journalMadeReportCreate(
+                  id: one.id,
+                  body: ReportRequest(reason: reason, note: note.isEmpty ? null : note),
+                ),
           ),
     );
     if (!sent || !mounted) return;
@@ -604,12 +609,19 @@ class _ShowSheetState extends ConsumerState<_ShowSheet> {
     if (usable == shown?.usable) return Navigator.pop(context);
     setState(() => _busy = true);
     final ok = await runAction(context, () async {
-      final api = ref.read(journalApiProvider);
-      if (usable == null) return api.journalMadeDestroy(id: shown!.id);
+      final (api, kept) = (ref.read(journalApiProvider), ref.read(keptProvider.notifier));
       // Made a moment ago: it has to be there first.
-      await ref.read(journalSyncProvider.notifier).now();
-      await api.journalMadeUpdate(
-        body: ShowMadeRequest(kind: widget.kind, key: widget.id, usable: usable),
+      final sync = ref.read(journalSyncProvider.notifier);
+      if (usable != null && !ref.read(keptProvider).offline) await sync.now();
+      await kept.errand(
+        Errand(ErrandKind.show, on: usable != null, about: _madeOne(widget.kind)),
+        () => api.journalMadeUpdate(
+          body: ShowMadeRequest(kind: widget.kind, key: widget.id, usable: usable),
+        ),
+        waits:
+            usable != null &&
+            await kept.keeps() &&
+            ref.read(journalSyncProvider) != JournalKept.saved,
       );
     });
     if (!mounted) return;

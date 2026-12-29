@@ -5,12 +5,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../ui/limits.dart';
+import '../../../ui/say.dart';
 import '../../../ui/stickers.dart';
 import '../../../ui/unfinished.dart';
 import '../../collection/presentation/collection_widgets.dart';
 import '../../feed/application/feed_providers.dart' show feedItemProvider;
 import '../application/live_providers.dart';
 import '../application/live_socket.dart';
+import '../application/live_waiting.dart';
 import 'live_maker.dart';
 import 'live_moments.dart';
 import 'live_settings.dart';
@@ -96,13 +98,13 @@ class _LiveSessionPageState extends ConsumerState<LiveSessionPage> {
     final page = switch (session) {
       // Also while it's read again, or can't be: no connection never ends the making.
       AsyncValue(:final value?) when value.mine && value.isLive => _MakerView(
-        session: value,
+        session: ref.asItIs(value),
         watching: watching ?? value.watching,
       ),
       AsyncValue(:final value?) => Scaffold(
         body: PackGround(
           child: CreationViewer(
-            session: value,
+            session: ref.asItIs(value),
             watching: watching ?? value.watching,
             momentId: widget.momentId,
             card: card,
@@ -177,11 +179,12 @@ class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_Ma
     super.dispose();
   }
 
-  Future<void> _do(Future<void> Function(LiveActions actions) action) async {
-    if (_busy) return;
+  Future<bool> _do(Future<void> Function(LiveActions actions) action) async {
+    if (_busy) return false;
     setState(() => _busy = true);
-    await runAction(context, () => action(ref.read(liveActionsProvider)));
+    final done = await runAction(context, () => action(ref.read(liveActionsProvider)));
     if (mounted) setState(() => _busy = false);
+    return done;
   }
 
   Future<void> _status() async {
@@ -230,11 +233,18 @@ class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_Ma
       ),
     );
     if (choice == null || !mounted) return;
-    if (choice) {
-      await _do((a) => a.finish(_session.id)); // this page now shows the creation
-    } else {
-      await _do((a) => a.cancel(_session.id));
-    }
+    final (tell, id) = (voiceOf(context), _session.id);
+    LiveSessionDetail? ended;
+    // This page shows the creation then.
+    final done = await _do(
+      (actions) async => ended = await (choice ? actions.finish(id) : actions.cancel(id)),
+    );
+    if (!done || ended != null) return;
+    tell(
+      choice
+          ? tr('It’s published once you’re online again.')
+          : tr('It’s a draft now. For who’s watching it ends once you’re online again.'),
+    );
   }
 
   @override

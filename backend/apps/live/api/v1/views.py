@@ -23,6 +23,7 @@ from apps.feed.api.v1.views import send_report, taken_back
 from apps.live import plans, queries, services, videos
 from apps.live.api.v1.serializers import (
     ChangeSerializer,
+    EndLiveSerializer,
     LiveSessionDetailSerializer,
     LiveSessionSerializer,
     LiveStickerSerializer,
@@ -171,11 +172,16 @@ class LiveViewSet(
         return self._detail(session, status.HTTP_201_CREATED)
 
     @extend_schema(
-        summary="Finish: publish the creation", request=None, responses=LiveSessionDetailSerializer
+        summary="Finish: publish the creation",
+        request=EndLiveSerializer,
+        responses=LiveSessionDetailSerializer,
     )
     @action(detail=True, methods=["post"])
     def finish(self, request: Request, pk: str) -> Response:
-        return self._detail(services.finish(self._mine(pk), _me(request)))
+        ended = EndLiveSerializer(data=request.data)
+        ended.is_valid(raise_exception=True)
+        session = services.finish(self._mine(pk), _me(request), **ended.validated_data)
+        return self._detail(session)
 
     @extend_schema(
         summary="Take back a timeline photo or note (e.g. a photo taken automatically)",
@@ -252,12 +258,14 @@ class LiveViewSet(
 
     @extend_schema(
         summary="Cancel: end without publishing (the creation stays a draft)",
-        request=None,
+        request=EndLiveSerializer,
         responses=LiveSessionDetailSerializer,
     )
     @action(detail=True, methods=["post"])
     def cancel(self, request: Request, pk: str) -> Response:
-        return self._detail(services.cancel(self._mine(pk)))
+        ended = EndLiveSerializer(data=request.data)
+        ended.is_valid(raise_exception=True)
+        return self._detail(services.cancel(self._mine(pk), **ended.validated_data))
 
 
 @extend_schema(tags=["live"])

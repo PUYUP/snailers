@@ -6,6 +6,7 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../collection/application/collection_providers.dart';
 import '../feed/application/feed_providers.dart';
+import '../kept/errand.dart';
 import '../kept/kept_collection.dart';
 
 /// What a maker shows of their materials and tools; with [tag], only those that carry it.
@@ -90,10 +91,21 @@ class DrawerActions {
     _ref.read(keptProvider.notifier).changed();
   }
 
+  Future<void> _do(ErrandKind kind, String id, Future<void> Function() tell, {bool on = true}) {
+    final seen = drawerItemProvider(id);
+    final name = _ref.read(seen.exists) ? _ref.read(seen).value?.name : null;
+    return _ref.read(keptProvider.notifier).errand(Errand(kind, on: on, about: name ?? ''), tell);
+  }
+
   /// On my wishlist (`on`), or off it again.
   Future<void> wish(String id, {required bool on}) async {
     final api = _ref.read(feedApiProvider);
-    on ? await api.feedDrawerWishCreate(id: id) : await api.feedDrawerWishDestroy(id: id);
+    await _do(
+      ErrandKind.wish,
+      id,
+      () => on ? api.feedDrawerWishCreate(id: id) : api.feedDrawerWishDestroy(id: id),
+      on: on,
+    );
     _ref
       ..invalidate(drawerItemProvider(id))
       ..invalidate(itemsProvider)
@@ -102,12 +114,15 @@ class DrawerActions {
   }
 
   Future<void> report(String id, ReportReasonEnum reason, String note) async {
-    await _ref
-        .read(feedApiProvider)
-        .feedDrawerReportCreate(
-          id: id,
-          body: ReportRequest(reason: reason, note: note.isEmpty ? null : note),
-        );
+    final api = _ref.read(feedApiProvider);
+    await _do(
+      ErrandKind.report,
+      id,
+      () => api.feedDrawerReportCreate(
+        id: id,
+        body: ReportRequest(reason: reason, note: note.isEmpty ? null : note),
+      ),
+    );
     _ref
       ..invalidate(drawerProvider)
       ..invalidate(authorProvider)

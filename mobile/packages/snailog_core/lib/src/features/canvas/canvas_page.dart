@@ -45,6 +45,8 @@ import '../../ui/say.dart';
 import '../../ui/search_box.dart';
 import '../collection/presentation/collection_widgets.dart'
     show AsyncSection, CouldNotLoad, QuietMessage, pickItemPhoto, runAction;
+import '../kept/errand.dart';
+import '../kept/kept_collection.dart' show keptProvider;
 import '../live/presentation/live_tab.dart' show duration;
 import '../safety/report_sheet.dart';
 import '../../ui/responsive.dart';
@@ -66,7 +68,9 @@ import 'postage_page.dart';
 import 'recording.dart';
 import 'rolls.dart';
 import 'journal_pdf.dart';
+import 'journal_stock.dart';
 import 'journal_sync.dart';
+import 'own_kind.dart';
 import 'shelf.dart';
 import 'showing.dart';
 import 'skeletons.dart';
@@ -78,6 +82,8 @@ import 'thumbs.dart' show motifPicture;
 import 'turned_frame.dart';
 import 'used.dart';
 import 'used_view.dart';
+
+export 'own_kind.dart';
 
 part 'book_page.dart';
 part 'canvas_drawers.dart';

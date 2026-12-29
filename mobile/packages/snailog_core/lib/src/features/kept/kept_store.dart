@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show Uint8List, kIsWeb;
 
 import '../../i18n/tr.dart';
+import 'errand.dart';
 import 'kept_pictures.dart';
 import 'kept_rules.dart' show Json;
 import 'kept_files.dart' if (dart.library.js_interop) 'kept_web.dart' as device;
@@ -48,7 +49,8 @@ class KeptAct {
     required this.body,
     this.items = const {},
     this.event,
-    this.aspectRatio,
+    this.errand,
+    this.photos = const [],
     this.sent = false,
     this.tries = 0,
     this.refused,
@@ -63,7 +65,11 @@ class KeptAct {
     body: (json['body'] as Map?)?.cast<String, Object?>() ?? const {},
     items: (json['items'] as Map?)?.cast<String, String>() ?? const {},
     event: json['event'] as Json?,
-    aspectRatio: (json['aspect_ratio'] as num?)?.toDouble(),
+    errand: Errand.fromJson(json['errand']),
+    photos: [
+      for (final ratio in (json['photos'] as List?) ?? [?json['aspect_ratio']])
+        (ratio as num).toDouble(),
+    ],
     sent: json['sent'] as bool? ?? false,
     tries: json['tries'] as int? ?? 0,
     refused: json['refused'] as String?,
@@ -85,8 +91,11 @@ class KeptAct {
   /// How it's written in the history: that tells what it was, in words.
   final Json? event;
 
-  /// Of a photo, which waits beside it.
-  final double? aspectRatio;
+  /// What it was, if the history of the collection doesn't tell.
+  final Errand? errand;
+
+  /// How wide each of its photos is for its height. They wait beside it.
+  final List<double> photos;
 
   /// The server has heard it. It's here until the copy says so too.
   final bool sent;
@@ -99,28 +108,29 @@ class KeptAct {
 
   bool get waiting => !sent && refused == null;
 
-  KeptAct but({bool? sent, int? tries, String? Function()? refused}) =>
-      _with(items, sent, tries, refused);
+  /// It's done to the copy, and the server is told of that. Anything else has nothing to do
+  /// with the copy.
+  bool get isOfCollection => path.startsWith('/api/v1/collection/');
 
-  KeptAct about(Map<String, String> items, Json? event) =>
-      _with(items, null, null, null, event: event);
-
-  KeptAct _with(
-    Map<String, String> items,
+  KeptAct but({
+    Json? body,
+    Map<String, String>? items,
+    Json? event,
+    Errand? errand,
     bool? sent,
     int? tries,
-    String? Function()? refused, {
-    Json? event,
+    String? Function()? refused,
   }) => KeptAct(
     number: number,
     id: id,
     at: at,
     method: method,
     path: path,
-    body: body,
-    items: items,
+    body: body ?? this.body,
+    items: items ?? this.items,
     event: event ?? this.event,
-    aspectRatio: aspectRatio,
+    errand: errand ?? this.errand,
+    photos: photos,
     sent: sent ?? this.sent,
     tries: tries ?? this.tries,
     refused: refused == null ? this.refused : refused(),
@@ -135,12 +145,16 @@ class KeptAct {
     'body': body,
     'items': items,
     'event': ?event,
-    'aspect_ratio': ?aspectRatio,
+    'errand': ?errand?.toJson(),
+    if (photos.isNotEmpty) 'photos': photos,
     if (sent) 'sent': true,
     if (tries > 0) 'tries': tries,
     'refused': ?refused,
   };
 }
+
+/// A photo and its small picture.
+typedef PhotoBytes = (Uint8List photo, Uint8List thumbnail);
 
 /// Rows of the copy, each under its id.
 typedef KeptRows = ({Map<String, Json> items, Map<String, Json> usages});
@@ -186,10 +200,10 @@ abstract interface class KeptStore {
   /// In the order they were done in.
   Future<List<KeptAct>> acts();
 
-  /// Kept when this is done, whatever becomes of the app after it.
-  Future<void> keep(KeptAct act, {(Uint8List photo, Uint8List thumbnail)? photo});
+  /// Kept when this is done, whatever becomes of the app after it. [photos]: of a new one.
+  Future<void> keep(KeptAct act, {List<PhotoBytes> photos = const []});
 
-  Future<(Uint8List photo, Uint8List thumbnail)?> photo(KeptAct act);
+  Future<PhotoBytes?> photo(KeptAct act, [int at = 0]);
 
   Future<void> forget(KeptAct act);
 
@@ -219,7 +233,7 @@ class MemoryKept implements KeptStore {
   final _rows = <String, Map<String, Json>>{'items': {}, 'usages': {}, 'events': {}};
   final _new = <String, Map<String, Json>>{'items': {}, 'usages': {}, 'events': {}};
   final kept = <int, KeptAct>{};
-  final photos = <int, (Uint8List, Uint8List)>{};
+  final photos = <int, List<PhotoBytes>>{};
 
   @override
   final MemoryPictures pictures = MemoryPictures();
@@ -276,13 +290,14 @@ class MemoryKept implements KeptStore {
       kept.values.toList()..sort((a, b) => a.number.compareTo(b.number));
 
   @override
-  Future<void> keep(KeptAct act, {(Uint8List, Uint8List)? photo}) async {
+  Future<void> keep(KeptAct act, {List<PhotoBytes> photos = const []}) async {
     kept[act.number] = act;
-    if (photo != null) photos[act.number] = photo;
+    if (photos.isNotEmpty) this.photos[act.number] = photos;
   }
 
   @override
-  Future<(Uint8List, Uint8List)?> photo(KeptAct act) async => photos[act.number];
+  Future<PhotoBytes?> photo(KeptAct act, [int at = 0]) async =>
+      photos[act.number]?.elementAtOrNull(at);
 
   @override
   Future<void> forget(KeptAct act) async {

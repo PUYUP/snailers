@@ -151,7 +151,6 @@ class JournalKeeper {
   bool get left => _left;
   bool _left = false;
 
-  bool _open = false;
   bool _closed = false;
 
   /// Something changed on both sides while a page was in hand: to be settled after that.
@@ -166,9 +165,10 @@ class JournalKeeper {
 
   // -------------------------------------------------------------- what the server had ----
 
-  Future<void> _read() async {
-    if (_open) return;
-    _open = true;
+  Future<void>? _reading;
+  Future<void> _read() => _reading ??= _readFile();
+
+  Future<void> _readFile() async {
     // The shelf couldn't be read: what's missing on it wasn't thrown away.
     if (shelf.anew) return;
     try {
@@ -260,6 +260,39 @@ class JournalKeeper {
     _news = false;
     _rang = now;
     shelf.arrived.value++;
+  }
+
+  /// What only this phone has so far, by its kind and its name as in [Shelf.told]: what was made,
+  /// changed or thrown away here, and what has a picture that isn't there yet.
+  Future<Set<String>> unsent() async {
+    await _read();
+    await shelf.lookAtPages();
+    final now = shelf.told, pages = shelf.allPages.toSet();
+    bool lacks(String? picture) =>
+        picture != null &&
+        _name.hasMatch(picture) &&
+        !_pictures.contains(picture) &&
+        shelf.has(picture);
+    return {
+      for (final MapEntry(:key, :value) in now.entries)
+        if (_kept[key]?.$2 != value) key,
+      for (final MapEntry(:key, value: (_, data)) in _kept.entries)
+        if (data != null && !now.containsKey(key)) key,
+      for (final page in pages)
+        if (shelf.changedAt(page) case final at? when at != _pages[page]?.at) 'page $page',
+      for (final MapEntry(:key, :value) in _pages.entries)
+        if (!pages.contains(key) || value.pictures.any(lacks)) 'page $key',
+      for (final one in shelf.stickers)
+        if (lacks(one.id)) 'sticker ${one.id}',
+      for (final id in shelf.stamps)
+        if (lacks(id)) 'stamp $id',
+      for (final one in shelf.papers)
+        if (lacks(one.picture)) 'paper ${one.id}',
+      for (final one in shelf.washi)
+        if (one.pictures.any(lacks)) 'washi ${one.id}',
+      for (final book in shelf.books)
+        if ([book.cover.photo, book.cover.source, book.cover.sticker].any(lacks)) 'book ${book.id}',
+    };
   }
 
   // ------------------------------------------------------------------------- one round ----

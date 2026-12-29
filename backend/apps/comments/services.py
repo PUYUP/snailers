@@ -174,8 +174,10 @@ def _tell(
 
 
 @transaction.atomic
-def edit(comment: Comment, text: str) -> None:
-    if comment.deleted_at or timezone.now() > comment.created_at + EDIT_FOR:
+def edit(comment: Comment, text: str, *, occurred_at: dt.datetime | None = None) -> None:
+    """`occurred_at`: when they changed it, for what is told only now."""
+    at = occurred_at or timezone.now()
+    if comment.deleted_at or at > comment.created_at + EDIT_FOR:
         raise ValidationError(
             _("A comment can be changed for %(minutes)s minutes.")
             % {"minutes": round(EDIT_FOR.total_seconds() / 60)}
@@ -187,7 +189,7 @@ def edit(comment: Comment, text: str) -> None:
         return
     comment.text = text
     comment.mentions = [person.profile.handle or "" for person in _people_in(text, comment.author)]
-    comment.edited_at = timezone.now()
+    comment.edited_at = at
     comment.save(update_fields=["text", "mentions", "edited_at"])
 
 

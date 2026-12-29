@@ -6,6 +6,7 @@ import '../../collection/presentation/collection_widgets.dart' show ItemThumb, r
 import '../../collection/presentation/labels.dart';
 import '../application/live_outbox.dart';
 import '../application/live_providers.dart';
+import '../application/live_waiting.dart';
 import '../../../i18n/tr.dart';
 
 /// What sort of moment an entry is, for the maker's review.
@@ -162,8 +163,10 @@ class _MomentsSheetState extends ConsumerState<MomentsSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final session = ref.watch(liveSessionProvider(widget.sessionId)).value;
-    final all = session?.timeline ?? const <TimelineEntry>[];
+    final all = switch (ref.watch(liveSessionProvider(widget.sessionId)).value) {
+      null => const <TimelineEntry>[],
+      final session => ref.asItIs(session).timeline,
+    };
     final shown = [
       for (final entry in all.reversed)
         if (kindOf(entry) == _tab) entry,

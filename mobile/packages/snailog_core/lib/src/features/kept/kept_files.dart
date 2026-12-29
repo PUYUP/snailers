@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
-import 'dart:typed_data';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 import 'package:path_provider/path_provider.dart';
@@ -28,7 +28,8 @@ Future<KeptStore?> openKept(String account) async {
 ///
 ///     items.log  usages.log  events.log  mark.json
 ///     coming/    the same, of a new copy that's on its way
-///     acts/      what the server has yet to hear: `<number>.json`, with `.photo` and `.thumb`
+///     acts/      what the server has yet to hear: `<number>.json`, with `.photo` and `.thumb`,
+///                then `.photo1`...
 ///
 /// The pictures are in a folder of their own.
 class KeptFiles implements KeptStore {
@@ -315,19 +316,24 @@ class KeptFiles implements KeptStore {
   }
 
   @override
-  Future<void> keep(KeptAct act, {(Uint8List, Uint8List)? photo}) async {
-    // The photo first: what's written down is there.
-    if (photo != null) {
-      await _act(act, 'photo').writeAsBytes(photo.$1, flush: true);
-      await _act(act, 'thumb').writeAsBytes(photo.$2, flush: true);
+  Future<void> keep(KeptAct act, {List<PhotoBytes> photos = const []}) async {
+    // The photos first: what's written down is there.
+    for (final (at, (photo, thumbnail)) in photos.indexed) {
+      await _act(act, _nth('photo', at)).writeAsBytes(photo, flush: true);
+      await _act(act, _nth('thumb', at)).writeAsBytes(thumbnail, flush: true);
     }
     await _write(_act(act, 'json'), jsonEncode(act.toJson()));
   }
 
+  static String _nth(String kind, int at) => at == 0 ? kind : '$kind$at';
+
   @override
-  Future<(Uint8List, Uint8List)?> photo(KeptAct act) async {
+  Future<PhotoBytes?> photo(KeptAct act, [int at = 0]) async {
     try {
-      return (await _act(act, 'photo').readAsBytes(), await _act(act, 'thumb').readAsBytes());
+      return (
+        await _act(act, _nth('photo', at)).readAsBytes(),
+        await _act(act, _nth('thumb', at)).readAsBytes(),
+      );
     } on FileSystemException {
       return null;
     }
@@ -335,7 +341,13 @@ class KeptFiles implements KeptStore {
 
   @override
   Future<void> forget(KeptAct act) async {
-    for (final kind in ['json', 'photo', 'thumb']) {
+    for (final kind in [
+      'json',
+      for (var at = 0; at < math.max(1, act.photos.length); at++) ...[
+        _nth('photo', at),
+        _nth('thumb', at),
+      ],
+    ]) {
       final file = _act(act, kind);
       if (file.existsSync()) await file.delete();
     }

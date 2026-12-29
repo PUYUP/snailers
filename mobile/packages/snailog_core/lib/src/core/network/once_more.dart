@@ -17,7 +17,7 @@ class OnceMore extends Interceptor {
 
   static const _soon = Duration(milliseconds: 300);
   static const _later = Duration(milliseconds: 900);
-  static const _key = 'again';
+  static const _key = 'again', _left = 'left';
 
   /// The header with the name.
   static const name = 'Idempotency-Key';
@@ -26,6 +26,15 @@ class OnceMore extends Interceptor {
   static const _sameThing = Duration(minutes: 2);
 
   final Dio _dio;
+
+  /// Whether what was asked never left the phone, in none of the tries: it didn't even find the
+  /// server. Where that isn't certain it may have arrived.
+  static bool neverLeft(DioException error) =>
+      _isLost(error) && error.requestOptions.extra[_left] != true;
+
+  static bool _isLost(DioException error) =>
+      error.type == DioExceptionType.connectionError &&
+      '${error.error}'.contains('Failed host lookup');
 
   /// Before each new try.
   final List<Duration> waits;
@@ -53,6 +62,7 @@ class OnceMore extends Interceptor {
   Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
     final request = err.requestOptions;
     final tries = request.extra[_key] as int? ?? 0;
+    if (!_isLost(err)) request.extra[_left] = true;
     // Gone already the first time.
     if (request.method == 'DELETE' && tries > 0 && err.response?.statusCode == 404) {
       return handler.resolve(Response<dynamic>(requestOptions: request, statusCode: 204));

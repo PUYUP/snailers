@@ -10,6 +10,7 @@ import '../application/feed_providers.dart';
 import 'activity_list.dart';
 import 'feed_card.dart';
 import 'makers_to_follow.dart';
+import '../../kept/kept_bar.dart';
 import '../../modules/presentation/module_scope.dart';
 import '../../notifications/presentation/notifications_page.dart' show NotificationsBell;
 import '../../../i18n/tr.dart';
@@ -60,6 +61,7 @@ class _FeedTabState extends ConsumerState<FeedTab> {
             myHandle: profile?.handle,
             header: [
               HeaderLayout.room,
+              const KeptBar(),
               if (profile != null && profile.handle == null) const _HandleBanner(),
               Row(
                 children: [

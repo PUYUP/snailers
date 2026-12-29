@@ -145,6 +145,7 @@ export 'journal/models/taken_things.dart';
 export 'journal/models/times.dart';
 export 'journal/models/used.dart';
 export 'live/live_client.dart';
+export 'live/models/end_live_request.dart';
 export 'live/models/live_list_module.dart';
 export 'live/models/live_list_state.dart';
 export 'live/models/live_mine_list_state.dart';

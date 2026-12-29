@@ -1,35 +1,5 @@
 part of 'canvas_page.dart';
 
-/// What can be made of one's own, and is kept in the collection.
-enum OwnKind {
-  stickers(Icons.content_cut_rounded),
-  postage(Icons.local_post_office_outlined),
-  stamps(Icons.approval_rounded),
-  papers(Icons.texture_rounded),
-  washi(Icons.album_outlined);
-
-  const OwnKind(this.icon);
-
-  final IconData icon;
-
-  String get label => switch (this) {
-    stickers => tr('Stickers'),
-    postage => tr('Postage stamps'),
-    stamps => tr('Stamps'),
-    papers => tr('Paper'),
-    washi => 'Washi',
-  };
-
-  /// For one of them.
-  String get one => switch (this) {
-    stickers => tr('Sticker'),
-    postage => tr('Postage'),
-    stamps => tr('Ink stamp'),
-    papers => tr('Paper'),
-    washi => 'Washi',
-  };
-}
-
 /// The pages from outside a journal: they have the shelf, but no page that's open.
 mixin _OnShelf<T extends ConsumerStatefulWidget> on ConsumerState<T>, _Makers<T> {
   CanvasEditor? _editor;
@@ -190,7 +160,7 @@ class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnSh
                     style: Theme.of(context).textTheme.bodyLarge,
                   ),
                   const SizedBox(height: 6),
-                  const _Kept(),
+                  const JournalKeptLine(),
                   if (many) ...[
                     const SizedBox(height: 12),
                     SearchBox(
@@ -254,43 +224,6 @@ class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnSh
       );
     }),
   );
-}
-
-/// Whether everything is safe with the account.
-class _Kept extends ConsumerWidget {
-  const _Kept();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final kept = ref.watch(journalSyncProvider);
-    final scheme = Theme.of(context).colorScheme;
-    return Semantics(
-      liveRegion: true,
-      child: Row(
-        children: [
-          Icon(
-            switch (kept) {
-              JournalKept.saving => Icons.cloud_upload_outlined,
-              JournalKept.saved => Icons.cloud_done_outlined,
-              JournalKept.waiting => Icons.cloud_off_outlined,
-            },
-            size: 20,
-            color: kept == JournalKept.waiting ? scheme.onSurfaceVariant : scheme.primary,
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(switch (kept) {
-              JournalKept.saving => tr('Saving to your account…'),
-              JournalKept.saved => tr('Everything is saved to your account.'),
-              JournalKept.waiting => tr(
-                'Saved on this phone. It goes to your account as soon as it can.',
-              ),
-            }),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 /// Something nice was found: to the camera without opening a journal first.

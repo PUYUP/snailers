@@ -162,7 +162,7 @@ class JournalClient {
     return models.MadeThings.fromJson(response.data as Map<String, Object?>);
   }
 
-  /// Show something I made, or change who may use it
+  /// Show something I made, change who may use it, or show it no longer
   Future<void> journalMadeUpdate({
     Map<String, Object?> extra = const {
       "openapi.security": [

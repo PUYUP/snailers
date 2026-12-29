@@ -153,6 +153,12 @@ void main() {
     await settle(tester);
   }
 
+  /// Down the page, as far as needed.
+  Future<void> downTo(WidgetTester tester, Finder what) async {
+    await tester.scrollUntilVisible(what, 200, scrollable: find.byType(Scrollable).last);
+    await settle(tester, 4);
+  }
+
   int left(Json item) => ((item['parts']! as List).single as Json)['quantity']! as int;
 
   testWidgets('in a shop without a signal: looked up, added and used, and sent afterwards', (
@@ -220,9 +226,11 @@ void main() {
     // What waits, one by one.
     await tap(tester, find.text('No connection · 4 kept, sent later'));
     expect(find.text('No connection right now'), findsOneWidget);
-    expect(find.text('Used 1 in “December”'), findsOneWidget);
-    expect(find.text('Renamed from “December” to “December journal”'), findsOneWidget);
+    await downTo(tester, find.text('Used 1 in “December”'));
+    await downTo(tester, find.text('Renamed from “December” to “December journal”'));
     await shot(tester, 'whole-kept');
+    await tester.drag(find.byType(CustomScrollView).last, const Offset(0, 2000));
+    await settle(tester);
     await tap(tester, find.text('Try now'));
     expect(find.text('No connection right now'), findsOneWidget);
 
@@ -375,7 +383,7 @@ void main() {
     await settle(tester, 20);
     expect(find.text('1 change couldn’t be saved'), findsOneWidget);
     await tap(tester, find.text('1 change couldn’t be saved'));
-    expect(find.text('Knives aren’t allowed.'), findsOneWidget);
+    await downTo(tester, find.text('Knives aren’t allowed.'));
     await tap(tester, find.text('Let it go'));
     await tap(tester, find.text('Let it go').last);
     await tester.binding.handlePopRoute();
@@ -413,12 +421,12 @@ void main() {
         await settle(tester);
         await shot(tester, 'whole-${language.code}-${page.split('/').elementAt(1)}');
       }
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
-      await settle(tester);
-      expect(
-        find.byType(Card).evaluate().length + find.text('Peony').evaluate().length,
-        isPositive,
-      );
+      for (var i = 0; i < 12 && find.text('Peony').evaluate().isEmpty; i++) {
+        await tester.drag(find.byType(CustomScrollView).last, const Offset(0, -300));
+        await settle(tester, 4);
+      }
+      expect(find.text('Peony'), findsWidgets);
+      await shot(tester, 'whole-${language.code}-waits');
       await close(tester);
     });
   }

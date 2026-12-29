@@ -152,6 +152,11 @@ def test_no_longer(ana: APIClient, budi: APIClient) -> None:
     throw_away(ana, Stamp, "stamp_1")
     assert seen(budi) == []
     assert count(budi) == 0
+    # By what its maker's app calls it, for a phone that doesn't know the rest right now.
+    show(ana, "washi", "own_1")
+    for _ in range(2):  # also when it's told twice
+        call(ana, "put", MADE, {"kind": "washi", "key": "own_1", "usable": None}, 204)
+    assert seen(budi) == []
 
 
 def test_not_for_someone_blocked(ana: APIClient, budi: APIClient) -> None:

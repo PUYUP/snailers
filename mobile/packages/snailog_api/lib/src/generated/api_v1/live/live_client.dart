@@ -6,6 +6,7 @@ import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
 import '../feed/models/report_request.dart' as models show ReportRequest;
 import '../home/models/live_session.dart' as models show LiveSession;
+import 'models/end_live_request.dart' as models show EndLiveRequest;
 import 'models/live_list_module.dart' as models show LiveListModule;
 import 'models/live_list_state.dart' as models show LiveListState;
 import 'models/live_mine_list_state.dart' as models show LiveMineListState;
@@ -223,6 +224,7 @@ class LiveClient {
 
     /// A UUID string identifying this live session.
     required String id,
+    models.EndLiveRequest? body,
   }) async {
     if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
       throw ArgumentError('Invalid path segment.');
@@ -231,12 +233,18 @@ class LiveClient {
       method: "POST",
       responseType: ResponseType.json,
       extra: {...?options?.extra, ...extra},
-      headers: {...?options?.headers, 'Accept': "application/json"},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
       validateStatus: (status) => status != null && (status == 200),
     );
     final response = await _transport.request<dynamic>(
       "/api/v1/live/" + Uri.encodeComponent(id) + "/cancel/",
       options: _options,
+      data: body == null ? null : convert.jsonEncode(body),
       cancelToken: cancelToken,
     );
     return models.LiveSessionDetail.fromJson(response.data as Map<String, Object?>);
@@ -262,6 +270,7 @@ class LiveClient {
 
     /// A UUID string identifying this live session.
     required String id,
+    models.EndLiveRequest? body,
   }) async {
     if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
       throw ArgumentError('Invalid path segment.');
@@ -270,12 +279,18 @@ class LiveClient {
       method: "POST",
       responseType: ResponseType.json,
       extra: {...?options?.extra, ...extra},
-      headers: {...?options?.headers, 'Accept': "application/json"},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
       validateStatus: (status) => status != null && (status == 200),
     );
     final response = await _transport.request<dynamic>(
       "/api/v1/live/" + Uri.encodeComponent(id) + "/finish/",
       options: _options,
+      data: body == null ? null : convert.jsonEncode(body),
       cancelToken: cancelToken,
     );
     return models.LiveSessionDetail.fromJson(response.data as Map<String, Object?>);

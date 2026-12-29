@@ -7,6 +7,8 @@ import 'package:snailog_api/api_v1.dart';
 import '../../../core/network/api_providers.dart';
 import '../../../core/network/photo_upload.dart';
 import '../../collection/application/collection_providers.dart';
+import '../../kept/errand.dart';
+import '../../kept/kept_collection.dart';
 import '../../safety/safety_providers.dart' show blockedProvider;
 
 final feedApiProvider = Provider<FeedClient>((ref) => ref.watch(snailogApiProvider).feed);
@@ -52,7 +54,7 @@ class FeedController extends PagedController<FeedItem> {
 
   @override
   Future<(List<FeedItem>, String?)> fetchPage(String? cursor, int size) async {
-    final asked = _Asked();
+    final asked = _Asked(ref);
     final api = ref.read(feedApiProvider);
     final page = query.segment == FeedSegment.collected
         ? await api.feedCollectedList(
@@ -99,7 +101,7 @@ class ActivityController extends PagedController<Activity> {
 
   @override
   Future<(List<Activity>, String?)> fetchPage(String? cursor, int size) async {
-    final asked = _Asked();
+    final asked = _Asked(ref);
     final page = await ref
         .read(activityApiProvider)
         .activityList(
@@ -137,7 +139,7 @@ final activityProvider = AsyncNotifierProvider.autoDispose
 }
 
 final feedItemProvider = FutureProvider.autoDispose.family<FeedItem, String>((ref, id) async {
-  final asked = _Asked();
+  final asked = _Asked(ref);
   final item = await ref.watch(feedApiProvider).feedRetrieve(id: id);
   asked.of(item);
   return item;
@@ -151,10 +153,20 @@ final shownPagesProvider = FutureProvider.autoDispose.family<List<ShownPage>, St
 
 /// When items were asked for, to know whether a reaction came after that.
 class _Asked {
+  _Asked(Ref ref) : _keeps = ref.read(keptProvider.notifier).isOn;
+
+  final bool _keeps;
   final _at = DateTime.now();
   static final _when = Expando<DateTime>();
 
-  void of(FeedItem item) => _when[item] = _at;
+  /// Until when what I said is counted in it. Where the phone keeps what's done, that's until
+  /// the answer came: it's put into it.
+  static final _counts = Expando<DateTime>();
+
+  void of(FeedItem item) {
+    _when[item] = _at;
+    _counts[item] = _keeps ? DateTime.now() : _at;
+  }
 }
 
 /// The reactions to an item as they are after one of mine, wherever it's shown: in the feed, on
@@ -178,21 +190,24 @@ class ReactionsNow extends Notifier<Map<String, (Reactions, DateTime)>> {
 
   void _put(String id, Reactions reactions) => state = {...state, id: (reactions, DateTime.now())};
 
-  /// [to] right away, then what the server says to [act]. Throws when it can't be reached; all
-  /// is as before then.
-  Future<void> react(FeedItem item, Reactions to, Future<Reactions> Function() act) {
+  /// It didn't happen after all.
+  void forget(String id) => state = {...state}..remove(id);
+
+  /// [to] right away, then what the server says to [act]; null: nothing yet. Throws when it
+  /// didn't work; all is as before then.
+  Future<void> react(FeedItem item, Reactions to, Future<Reactions?> Function() act) {
     final id = item.id;
     final before = of(item, state);
     _put(id, to);
     _waiting[id] = (_waiting[id] ?? 0) + 1;
     final done = (_last[id] ?? Future<void>.value()).catchError((_) {}).then((_) async {
-      Reactions? after;
+      Reactions? after = before;
       try {
         after = await act();
       } finally {
         _waiting[id] = _waiting[id]! - 1;
         // Not while another is on its way: it's shown already.
-        if (_waiting[id] == 0) _put(id, after ?? before);
+        if (_waiting[id] == 0 && after != null) _put(id, after);
       }
     });
     return _last[id] = done;
@@ -211,7 +226,7 @@ class CommentsNow extends Notifier<Map<String, List<(int, DateTime)>>> {
 
   /// How many [item] has: with what happened since it was asked for.
   static int of(FeedItem item, Map<String, List<(int, DateTime)>> now) {
-    final asked = _Asked._when[item];
+    final asked = _Asked._counts[item];
     var count = item.commentCount;
     for (final (by, at) in now[item.id] ?? const <(int, DateTime)>[]) {
       if (asked == null || at.isAfter(asked)) count += by;
@@ -299,8 +314,10 @@ final myProfileProvider = FutureProvider.autoDispose<Profile>(
   (ref) => ref.watch(snailogApiProvider).users.usersMeProfileRetrieve(),
 );
 
-/// Reactions and moderation. Like/collect return the new counts for the card to show;
-/// hiding, reporting and blocking drop cards, so the feeds reload.
+/// Reactions and moderation. Like/collect return the new counts for the card to show, or null
+/// when the server is told later; hiding, reporting and blocking drop cards, so the feeds reload.
+///
+/// All of it works without a connection too: [KeptCollection.errand].
 class FeedActions {
   FeedActions(this._ref);
 
@@ -308,18 +325,47 @@ class FeedActions {
 
   FeedClient get _api => _ref.read(feedApiProvider);
 
-  Future<Reactions> like(FeedItem item, {required bool on}) async {
-    if (on) return _api.feedLikeCreate(id: item.id);
-    await _api.feedLikeDestroy(id: item.id);
-    return _api.feedRetrieve(id: item.id).then(_reactionsOf);
+  Future<T?> _do<T>(
+    ErrandKind kind,
+    String about,
+    Future<T> Function() tell, {
+    bool on = true,
+    Map<String, Object?> more = const {},
+  }) =>
+      _ref.read(keptProvider.notifier).errand(Errand(kind, on: on, about: about, more: more), tell);
+
+  Future<Reactions?> _react(
+    ErrandKind kind,
+    FeedItem item, {
+    required bool on,
+    required Future<Reactions> Function() doIt,
+    required Future<void> Function() undo,
+  }) async {
+    if (on) return _do(kind, item.name, doIt);
+    await _do(kind, item.name, undo, on: false);
+    try {
+      return _reactionsOf(await _api.feedRetrieve(id: item.id));
+    } on Object {
+      return null; // it's undone all the same
+    }
   }
 
-  Future<Reactions> collect(FeedItem item, {required bool on}) async {
-    final reactions = on
-        ? await _api.feedCollectCreate(id: item.id)
-        : await _api
-              .feedCollectDestroy(id: item.id)
-              .then((_) => _api.feedRetrieve(id: item.id).then(_reactionsOf));
+  Future<Reactions?> like(FeedItem item, {required bool on}) => _react(
+    ErrandKind.like,
+    item,
+    on: on,
+    doIt: () => _api.feedLikeCreate(id: item.id),
+    undo: () => _api.feedLikeDestroy(id: item.id),
+  );
+
+  Future<Reactions?> collect(FeedItem item, {required bool on}) async {
+    final reactions = await _react(
+      ErrandKind.collect,
+      item,
+      on: on,
+      doIt: () => _api.feedCollectCreate(id: item.id),
+      undo: () => _api.feedCollectDestroy(id: item.id),
+    );
     for (final show in FeedShow.toChoose) {
       _ref.invalidate(
         feedProvider((
@@ -335,31 +381,35 @@ class FeedActions {
   }
 
   /// Stick one on (`on`) or peel it off.
-  Future<Reactions> stick(FeedItem item, StickerEnumValue sticker, {required bool on}) async {
-    if (on) {
-      return _api.feedStickersCreate(
-        id: item.id,
-        sticker: FeedStickersCreateSticker.fromJson(sticker.value),
-      );
-    }
-    await _api.feedStickersDestroy(
+  Future<Reactions?> stick(FeedItem item, StickerEnumValue sticker, {required bool on}) => _react(
+    ErrandKind.sticker,
+    item,
+    on: on,
+    doIt: () => _api.feedStickersCreate(
+      id: item.id,
+      sticker: FeedStickersCreateSticker.fromJson(sticker.value),
+    ),
+    undo: () => _api.feedStickersDestroy(
       id: item.id,
       sticker: FeedStickersDestroySticker.fromJson(sticker.value),
-    );
-    return _api.feedRetrieve(id: item.id).then(_reactionsOf);
-  }
+    ),
+  );
 
   Future<void> hide(FeedItem item) async {
-    await _api.feedHideCreate(id: item.id);
+    await _do(ErrandKind.uninteresting, item.name, () => _api.feedHideCreate(id: item.id));
     _ref
       ..invalidate(feedProvider)
       ..invalidate(activityProvider);
   }
 
   Future<void> report(FeedItem item, ReportReasonEnum reason, String note) async {
-    await _api.feedReportCreate(
-      id: item.id,
-      body: ReportRequest(reason: reason, note: note.isEmpty ? null : note),
+    await _do(
+      ErrandKind.report,
+      item.name,
+      () => _api.feedReportCreate(
+        id: item.id,
+        body: ReportRequest(reason: reason, note: note.isEmpty ? null : note),
+      ),
     );
     _ref
       ..invalidate(feedProvider)
@@ -368,50 +418,66 @@ class FeedActions {
 
   /// Follow (`on`) or unfollow: hear when they publish or go live.
   Future<void> follow(String handle, {required bool on}) async {
-    if (on) {
-      await _api.feedAuthorsFollowCreate(handle: handle);
-    } else {
-      await _api.feedAuthorsFollowDestroy(handle: handle);
-    }
+    await _do<void>(
+      ErrandKind.follow,
+      '@$handle',
+      () => on
+          ? _api.feedAuthorsFollowCreate(handle: handle)
+          : _api.feedAuthorsFollowDestroy(handle: handle),
+      on: on,
+    );
     _ref.invalidate(authorProvider(handle));
   }
 
   /// Hear when they go live, without following them.
   Future<void> remindOfLives(String handle, {required bool on}) async {
-    if (on) {
-      await _api.feedAuthorsBellCreate(handle: handle);
-    } else {
-      await _api.feedAuthorsBellDestroy(handle: handle);
-    }
+    await _do<void>(
+      ErrandKind.bell,
+      '@$handle',
+      () => on
+          ? _api.feedAuthorsBellCreate(handle: handle)
+          : _api.feedAuthorsBellDestroy(handle: handle),
+      on: on,
+    );
     _ref.invalidate(authorProvider(handle));
   }
 
   /// See more of a hashtag (`on`), or not anymore.
   Future<void> followTag(String name, {required bool on}) async {
-    if (on) {
-      await _api.feedTagsFollowCreate(name: name);
-    } else {
-      await _api.feedTagsFollowDestroy(name: name);
-    }
+    await _do<void>(
+      ErrandKind.tag,
+      '#$name',
+      () => on ? _api.feedTagsFollowCreate(name: name) : _api.feedTagsFollowDestroy(name: name),
+      on: on,
+    );
     _ref
       ..invalidate(tagProvider(name))
       ..invalidate(followedTagsProvider)
       ..invalidate(feedProvider);
   }
 
-  Future<void> reportAuthor(String handle, ReportReasonEnum reason, String note) =>
-      _api.feedAuthorsReportCreate(
-        handle: handle,
-        body: ReportRequest(reason: reason, note: note.isEmpty ? null : note),
-      );
+  Future<void> reportAuthor(String handle, ReportReasonEnum reason, String note) => _do(
+    ErrandKind.report,
+    '@$handle',
+    () => _api.feedAuthorsReportCreate(
+      handle: handle,
+      body: ReportRequest(reason: reason, note: note.isEmpty ? null : note),
+    ),
+  );
 
   Future<void> block(String handle) async {
-    await _api.feedAuthorsBlockCreate(handle: handle);
+    await _do(ErrandKind.block, '@$handle', () => _api.feedAuthorsBlockCreate(handle: handle));
+    _ref.invalidate(blockedProvider);
     _seen(handle);
   }
 
   Future<void> unblock(String handle) async {
-    await _api.feedAuthorsBlockDestroy(handle: handle);
+    await _do(
+      ErrandKind.block,
+      '@$handle',
+      () => _api.feedAuthorsBlockDestroy(handle: handle),
+      on: false,
+    );
     _ref.invalidate(blockedProvider);
     _seen(handle);
   }
@@ -425,29 +491,37 @@ class FeedActions {
   }
 
   Future<void> updateProfile(PatchedProfileRequest changes) async {
-    await _ref.read(snailogApiProvider).users.usersMeProfilePartialUpdate(body: changes);
-    _ref
-      ..invalidate(myProfileProvider)
-      ..invalidate(authorProvider)
-      ..invalidate(feedProvider)
-      ..invalidate(activityProvider);
+    await _do(
+      ErrandKind.profile,
+      changes.handle == null ? changes.name ?? '' : '@${changes.handle}',
+      () => _ref.read(snailogApiProvider).users.usersMeProfilePartialUpdate(body: changes),
+    );
+    _seenMe();
   }
 
   Future<void> setAvatar(XFile file) async {
     final uploader = _ref.read(photoUploaderProvider);
-    final photo = await uploader.send(
-      await uploader.prepare(await file.readAsBytes(), square: true),
-    );
+    final photo = await uploader.prepare(await file.readAsBytes(), square: true);
     await _ref
-        .read(snailogApiProvider)
-        .users
-        .usersMeProfileAvatarCreate(body: AvatarRequest(photo: photo));
-    _ref
-      ..invalidate(myProfileProvider)
-      ..invalidate(authorProvider)
-      ..invalidate(feedProvider)
-      ..invalidate(activityProvider);
+        .read(keptProvider.notifier)
+        .errand(
+          const Errand(ErrandKind.face),
+          () async => _ref
+              .read(snailogApiProvider)
+              .users
+              .usersMeProfileAvatarCreate(body: AvatarRequest(photo: await uploader.send(photo))),
+          request: (method: 'POST', path: '/api/v1/users/me/profile/avatar/', body: const {}),
+          photos: [photo],
+        );
+    _seenMe();
   }
+
+  /// I look different from now on.
+  void _seenMe() => _ref
+    ..invalidate(myProfileProvider)
+    ..invalidate(authorProvider)
+    ..invalidate(feedProvider)
+    ..invalidate(activityProvider);
 
   static Reactions _reactionsOf(FeedItem item) => Reactions(
     likeCount: item.likeCount,

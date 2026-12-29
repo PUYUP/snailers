@@ -57,7 +57,11 @@ Future<void> sendDraft(
     ..showSnackBar(
       SnackBar(
         persist: false,
-        content: Text(arrived ? tr('Posted') : tr('Not posted.')),
+        content: Text(switch (arrived) {
+          true => tr('Posted'),
+          false => tr('Not posted.'),
+          null => tr('Posted once you’re online again'),
+        }),
         action: SnackBarAction(
           label: tr('View'),
           onPressed: () => router?.push(Routes.comment(item.id, to.id), extra: item),

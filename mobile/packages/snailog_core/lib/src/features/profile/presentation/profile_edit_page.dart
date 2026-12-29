@@ -75,7 +75,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
             PatchedProfileRequest(
               name: _name.text.trim(),
               bio: _bio.text.trim(),
-              handle: handle.isEmpty ? null : handle,
+              handle: handle.isEmpty || handle == widget.profile.handle ? null : handle,
             ),
           ),
     );

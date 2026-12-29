@@ -262,7 +262,10 @@ class ShownMadeThingsSerializer(serializers.Serializer[Any]):
 class ShowMadeSerializer(serializers.Serializer[Any]):
     kind = serializers.ChoiceField(Made.Kind.choices)
     key = serializers.CharField(max_length=KEY_LENGTH)
-    usable = serializers.BooleanField(help_text="Others may take it for their pages.")
+    usable = serializers.BooleanField(
+        allow_null=True,
+        help_text="Others may take it for their pages. Null: it's shown no longer.",
+    )
 
 
 class TakeSerializer(serializers.Serializer[Any]):

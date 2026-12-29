@@ -16,6 +16,7 @@ import '../../../ui/responsive.dart';
 import '../../../ui/skeleton.dart';
 import '../../collection/presentation/collection_widgets.dart';
 import '../../feed/application/feed_providers.dart' show feedItemProvider;
+import '../../kept/kept_bar.dart';
 import '../application/conversation.dart';
 import 'comment_tile.dart';
 import 'reply_bar.dart';
@@ -128,11 +129,19 @@ class _CommentsPageState extends ConsumerState<CommentsPage> {
       bottomNavigationBar: item == null || (_about != null && (comment == null || comment.deleted))
           ? null
           : ReplyBar(item: item, to: comment, focus: _writing, onPosted: _showMine),
-      body: item == null
-          ? _waiting(asked)
-          : _about != null && comment == null
-          ? _missing(talk)
-          : _page(context, item, talk, comment),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const KeptBar(),
+          Expanded(
+            child: item == null
+                ? _waiting(asked)
+                : _about != null && comment == null
+                ? _missing(talk)
+                : _page(context, item, talk, comment),
+          ),
+        ],
+      ),
     );
   }
 

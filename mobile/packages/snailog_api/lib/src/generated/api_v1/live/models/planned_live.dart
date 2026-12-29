@@ -6,6 +6,7 @@ import '../../activity/models/module_enum.dart';
 /// A live session told of in advance.
 class PlannedLive {
   const PlannedLive({
+    /// May be chosen by the app: the same one twice is a conflict.
     required this.id,
 
     /// Who made it. Never the email.
@@ -46,6 +47,7 @@ class PlannedLive {
     },
   );
 
+  /// May be chosen by the app: the same one twice is a conflict.
   final String id;
 
   /// Who made it. Never the email.

@@ -355,8 +355,8 @@ class KeptRules {
 
   /// Whether [write] knows what to do.
   static bool canWrite(String method, String path) => switch ((method, _way(path))) {
-    ('POST', ['items', 'drawer']) => false,
-    ('POST', ['items'] || ['usages'] || ['usages', _, 'reverse']) => true,
+    ('POST', ['items'] || ['items', 'drawer']) => true,
+    ('POST', ['usages'] || ['usages', _, 'reverse']) => true,
     ('POST', ['items', _, 'lots' || 'parts' || 'adjustments' || 'photos']) => true,
     ('PATCH', ['items' || 'lots' || 'parts' || 'photos', _]) => true,
     ('DELETE', ['photos', _]) => true,
@@ -399,6 +399,7 @@ class KeptRules {
     try {
       return switch ((method, _way(path))) {
         ('POST', ['items']) => _createItem(body, act),
+        ('POST', ['items', 'drawer']) => _arrange(body, act),
         ('PATCH', ['items', final id]) => _changeItem(_mine(id), body, act),
         ('POST', ['items', final id, 'lots']) => _buy(_mine(id), body, act),
         ('POST', ['items', final id, 'parts']) => _addPart(_mine(id), body, act),
@@ -656,6 +657,21 @@ class KeptRules {
     // Its page is there once the server knows about it.
     if (item['visibility'] == 'private' || item['archived'] == true) item['share_url'] = null;
     _event(item, 'updated', {'changes': changes}, act);
+  }
+
+  /// What others see of the materials and tools. Which come first isn't in the copy: only the
+  /// server and my own page need to know.
+  Said _arrange(Json body, _Act act) {
+    Iterable<String> those(String name) => ((body[name] as List?) ?? const []).cast<String>();
+    for (final id in [...those('add'), ...those('remove'), ...those('favorites')]) {
+      if (_mine(id)['kind'] == 'creation') throw _Refused.gone();
+    }
+    for (final (name, seen) in const [('add', 'public'), ('remove', 'private')]) {
+      for (final id in those(name)) {
+        if (_mine(id)['visibility'] != seen) _change(_open(id), {'visibility': seen}, act);
+      }
+    }
+    return const Said(204);
   }
 
   // ------------------------------------------------------------------------- lots ----

@@ -144,12 +144,14 @@ def _same_session(update: LiveUpdate, session: LiveSession) -> LiveUpdate:
 
 
 @transaction.atomic
-def finish(session: LiveSession, actor: User) -> LiveSession:
+def finish(
+    session: LiveSession, actor: User, *, occurred_at: dt.datetime | None = None
+) -> LiveSession:
     """Publish the creation with every timeline photo. Without photos of its own, the
-    last one becomes its cover."""
+    last one becomes its cover. `occurred_at`: when it ended, for what is told only now."""
     session = _lock_live(session)
     session.finished = True
-    _end(session)
+    _end(session, occurred_at)
     creation = session.creation
     collection.attach_photos(creation, actor, _photos_for(session))
     collection.publish(creation, actor, occurred_at=session.ended_at, announce=False)
@@ -180,16 +182,16 @@ def _photos_for(session: LiveSession) -> list[collection.StoredPhoto]:
 
 
 @transaction.atomic
-def cancel(session: LiveSession) -> LiveSession:
+def cancel(session: LiveSession, *, occurred_at: dt.datetime | None = None) -> LiveSession:
     """End without publishing: the creation stays a draft (Me → Drafts)."""
     session = _lock_live(session)
-    _end(session)
+    _end(session, occurred_at)
     realtime.announce(session.pk, "ended")
     return session
 
 
-def _end(session: LiveSession) -> None:
-    session.ended_at = timezone.now()
+def _end(session: LiveSession, occurred_at: dt.datetime | None) -> None:
+    session.ended_at = max(occurred_at or timezone.now(), session.started_at)
     session.minutes = session.active_minutes()
     session.save(update_fields=["ended_at", "minutes", "finished", "updated_at"])
 

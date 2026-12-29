@@ -4,7 +4,7 @@ import 'dart:ui' show Codec, ImmutableBuffer;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
-import 'kept_rules.dart' show Json;
+import 'kept_rules.dart' show Json, KeptRules;
 
 /// The pictures of one's own things that this phone has, by the name that stands behind the `#`
 /// of an address. The address is another one every few hours, the name stays.
@@ -71,7 +71,7 @@ class KeptStock {
 }
 
 /// Of all small pictures of [items] the photos whose one isn't among [here], the covers first;
-/// and how many pictures there are.
+/// and how many pictures there are. Photos the server doesn't have yet are nowhere but here.
 ({List<String> missing, int items, int pictures}) missingPictures(
   Iterable<Json> items,
   Set<String> here,
@@ -81,10 +81,11 @@ class KeptStock {
   for (final item in items) {
     count++;
     for (final (index, photo) in ((item['photos'] as List?) ?? const []).cast<Json>().indexed) {
-      final name = KeptPictures.nameOf('${photo['thumbnail']}');
+      final url = '${photo['thumbnail']}', name = KeptPictures.nameOf(url);
       if (name == null) continue;
       pictures++;
-      if (!here.contains(name)) (index == 0 ? covers : others).add('${photo['id']}');
+      if (url.startsWith(KeptRules.phone) || here.contains(name)) continue;
+      (index == 0 ? covers : others).add('${photo['id']}');
     }
   }
   return (missing: [...covers, ...others], items: count, pictures: pictures);

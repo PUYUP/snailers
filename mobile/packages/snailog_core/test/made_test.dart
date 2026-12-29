@@ -266,10 +266,14 @@ void main() {
     await settle(tester);
     expect(find.text('3 people took it.'), findsOneWidget);
     await save(tester, 'm4');
-    when(() => api.journalMadeDestroy(id: any(named: 'id'))).thenAnswer((_) async => things = []);
+    when(() => api.journalMadeUpdate(body: any(named: 'body')))
+        .thenAnswer((_) async => things = []);
     await tester.tap(find.text('Only for me'));
     await settle(tester);
-    verify(() => api.journalMadeDestroy(id: 'id-cat')).called(1);
+    final hidden =
+        verify(() => api.journalMadeUpdate(body: captureAny(named: 'body'))).captured.single
+            as ShowMadeRequest;
+    expect((hidden.key, hidden.usable), ('cat', null));
     expect(find.bySemanticsLabel('Sticker'), findsNothing);
 
     await tester.runAsync(() async {

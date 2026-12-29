@@ -6,6 +6,8 @@ import 'package:snailog_api/auth.dart' as auth;
 
 import '../../config/app_config.dart';
 import '../../features/auth/application/auth_controller.dart';
+import '../../features/kept/kept_collection.dart';
+import '../../features/kept/kept_transport.dart';
 import '../../i18n/tr.dart';
 import '../storage/token_storage.dart';
 import 'auth_interceptor.dart';
@@ -73,7 +75,16 @@ final apiDioProvider = Provider<Dio>((ref) {
 ///
 /// An app build targets exactly one API version. Moving to v2 = change this provider
 /// to `SnailogApiV2` and fix the compile errors; nothing else in the app depends on it.
-final snailogApiProvider = Provider<SnailogApiV1>((ref) => SnailogApiV1(ref.watch(apiDioProvider)));
+///
+/// On a phone what it says is remembered, and what's told to it can wait for a connection.
+final snailogApiProvider = Provider<SnailogApiV1>((ref) {
+  final server = ref.watch(apiDioProvider);
+  return SnailogApiV1(
+    ref.watch(openKeptProvider) == null
+        ? server
+        : LaterTransport(server, ref.watch(keptProvider.notifier)),
+  );
+});
 
 Future<AuthTokens?> refreshTokens(auth.AuthApi api, String refreshToken) async {
   final result = await api.tokens.postTokensRefresh(

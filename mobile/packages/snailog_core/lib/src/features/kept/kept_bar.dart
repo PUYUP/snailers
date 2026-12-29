@@ -8,9 +8,10 @@ import '../../theme/app_theme.dart';
 import '../../theme/palette.dart';
 import '../../ui/responsive.dart';
 import 'kept_collection.dart';
+import 'what_waits.dart';
 
-/// On the pages of the collection: that it's the phone's own copy, or that something still has
-/// to be sent. Most of the time there's nothing to say, and nothing there.
+/// Wherever something can be done without a connection: that there's none, and how much waits
+/// for one ([whatWaitsProvider]). Most of the time there's nothing to say, and nothing there.
 class KeptBar extends ConsumerWidget {
   const KeptBar({this.margin = const EdgeInsets.fromLTRB(24, 6, 24, 10), super.key});
 
@@ -18,18 +19,16 @@ class KeptBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final now = ref.watch(keptProvider);
-    if (now.isQuiet) return const SizedBox.shrink();
-    final refused = now.refused.length;
-    final (icon, text, paper) = switch (now) {
-      KeptNow(offline: true, waiting: 0) => (
+    final (:offline, :waiting, :refused, :isQuiet) = ref.watch(whatWaitsProvider);
+    if (isQuiet) return const SizedBox.shrink();
+    final (icon, text, paper) = switch (null) {
+      _ when offline => (
         Icons.cloud_off_outlined,
-        tr('No connection: this is what your phone keeps'),
-        AppTheme.butter,
-      ),
-      KeptNow(offline: true, :final waiting) => (
-        Icons.cloud_off_outlined,
-        tr('No connection · {waiting} kept, sent later', {'waiting': waiting}),
+        waiting > 0
+            ? tr('No connection · {waiting} kept, sent later', {'waiting': waiting})
+            : ref.watch(keptProvider.select((now) => now.whole))
+            ? tr('No connection: this is what your phone keeps')
+            : tr('No connection right now'),
         AppTheme.butter,
       ),
       _ when refused > 0 => (

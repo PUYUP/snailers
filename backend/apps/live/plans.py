@@ -9,6 +9,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework.exceptions import NotFound, ValidationError
 
+from apps.core.api.errors import AlreadyThere
 from apps.feed.models import Follow
 from apps.live import queries
 from apps.live.models import LiveBell, LiveReminder, LiveSession, PlannedLive
@@ -23,7 +24,11 @@ SOON = dt.timedelta(minutes=15)
 
 
 @transaction.atomic
-def plan(owner: User, *, name: str, starts_at: dt.datetime, module: str) -> PlannedLive:
+def plan(
+    owner: User, *, name: str, starts_at: dt.datetime, module: str, id: uuid.UUID | None = None
+) -> PlannedLive:
+    if id is not None and PlannedLive.objects.filter(pk=id).exists():
+        raise AlreadyThere()  # before anything else: by now it may be too late to plan it
     now = timezone.now()
     if starts_at <= now:
         raise ValidationError({"starts_at": [_("Choose a time that is still to come.")]})
@@ -33,7 +38,9 @@ def plan(owner: User, *, name: str, starts_at: dt.datetime, module: str) -> Plan
     User.objects.select_for_update(no_key=True).get(pk=owner.pk)
     if queries.planned(owner).filter(owner=owner).count() >= AT_ONCE:
         raise ValidationError(_("You can plan %(at_once)s at a time.") % {"at_once": AT_ONCE})
-    planned = PlannedLive.objects.create(owner=owner, name=name, starts_at=starts_at, module=module)
+    planned = PlannedLive.objects.create(
+        id=id or uuid.uuid7(), owner=owner, name=name, starts_at=starts_at, module=module
+    )
     notifications.notify_many(
         User.objects.filter(following__followed=owner, is_active=True),
         Notification.Type.FOLLOWING_PLANNED_LIVE,

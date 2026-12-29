@@ -4,6 +4,7 @@ from typing import Any
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from apps.core.api.timed import ClientTimed
 from apps.core.media import signed_url
 from apps.feed.api.v1.serializers import profile_of
 from apps.modules.registry import Module
@@ -104,7 +105,9 @@ class UnreadCountSerializer(serializers.Serializer[Any]):
     modules = ModuleCountSerializer(many=True, help_text="Unread per hobby (non-zero only).")
 
 
-class MarkReadSerializer(serializers.Serializer[Any]):
+class MarkReadSerializer(ClientTimed):
+    """`occurred_at`: with no ids, what came after it stays unread."""
+
     ids = serializers.ListField(
         child=serializers.UUIDField(),
         required=False,

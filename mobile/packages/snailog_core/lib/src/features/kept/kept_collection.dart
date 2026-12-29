@@ -16,9 +16,15 @@ import '../../core/uuid.dart';
 import '../../i18n/tr.dart';
 import '../canvas/journal_sync.dart' show accountOf;
 import '../collection/application/collection_providers.dart' show refreshCollection;
+import '../live/application/live_outbox.dart' show liveOutboxProvider;
+import 'answers.dart';
+import 'errand.dart';
+import 'errand_gate.dart';
+import 'errand_rules.dart';
 import 'kept_pictures.dart';
 import 'kept_rules.dart';
 import 'kept_store.dart';
+import 'kept_transport.dart' show Asking;
 
 /// [runSnailog] gives the device's own. Without one every question goes to the server.
 final openKeptProvider = Provider<OpenKept?>((_) => null);
@@ -93,11 +99,19 @@ class KeptNow {
   );
 }
 
+/// What became of something that isn't about the collection ([KeptCollection.errand]).
+enum HeardHow { told, refused, letGo }
+
+typedef Heard = ({KeptAct act, HeardHow how, Object? answer});
+
 /// The collection goes on without a connection. While there is one the server answers, and a
 /// copy follows it here. When it's gone the copy answers, and what's done is done to the copy
 /// ([KeptRules]) and told to the server later, one after the other.
 ///
 /// Until everything is told the copy keeps answering: the server doesn't know all of it yet.
+///
+/// All the rest that can be done ([ErrandRules]) waits in the same line, and what the server said
+/// before ([Answers]) is shown with that done to it.
 class KeptCollection extends Notifier<KeptNow> {
   static const _path = '/api/v1/collection/';
 
@@ -126,6 +140,19 @@ class KeptCollection extends Notifier<KeptNow> {
   KeptRules? _rules;
   List<KeptAct> _acts = const [];
 
+  /// What the server said about everything else.
+  Answers _known = Answers();
+
+  /// Those the server can't know of: nobody tried to tell it.
+  final _unheard = <int>{};
+
+  /// The one it's being told right now.
+  int? _telling;
+
+  /// Those that wait for something else than a connection.
+  final _held = <int>{};
+  final _heard = StreamController<Heard>.broadcast(sync: true);
+
   Timer? _next;
   DateTime _tried = DateTime(0), _done = DateTime(0);
   int _failed = 0;
@@ -137,8 +164,17 @@ class KeptCollection extends Notifier<KeptNow> {
 
   Dio get _server => ref.read(apiDioProvider);
 
+  /// What the server says to what it's told later, and what becomes of that.
+  Stream<Heard> get heard => _heard.stream;
+
   /// Whether it's kept at all on this device.
   bool get isOn => ref.read(openKeptProvider) != null;
+
+  /// Whether what's done now can wait here for a connection.
+  Future<bool> keeps() async {
+    await _opening;
+    return _store != null;
+  }
 
   @override
   KeptNow build() {
@@ -169,12 +205,14 @@ class KeptCollection extends Notifier<KeptNow> {
       final opened = account == null ? null : await open(account);
       if (opened != null) {
         final (mark, acts) = (await opened.mark(), await opened.acts());
+        final mine = await opened.note(_mine);
         // A phone that needs room may have thrown them away.
         final some = mark == null || !mark.pictures || (await opened.pictures.names()).isNotEmpty;
         if (turn != _turn || !ref.mounted) return;
         _store = store = opened;
         _mark = some ? mark : mark.withPictures(all: false);
         _acts = acts;
+        if (mine != null) _known.remember(mine);
         _show();
       }
     } on Object catch (error) {
@@ -215,6 +253,10 @@ class KeptCollection extends Notifier<KeptNow> {
     _rows = null;
     _rules = null;
     _acts = const [];
+    _known = Answers();
+    _unheard.clear();
+    _held.clear();
+    _telling = null;
     _failed = 0;
     _done = _tried = DateTime(0);
   }
@@ -234,7 +276,21 @@ class KeptCollection extends Notifier<KeptNow> {
 
   // ----------------------------------------------------------------------- asking ----
 
-  bool get _waits => _acts.any((act) => act.waiting);
+  /// Of the collection. What else there is to tell has nothing to do with the copy.
+  bool get _waits => _acts.any((act) => act.waiting && act.isOfCollection);
+
+  bool get _anyWaits => _acts.any((act) => act.waiting);
+
+  Iterable<KeptAct> get _errands => [
+    for (final act in _acts)
+      if (act.waiting && !act.isOfCollection) act,
+  ];
+
+  /// Those that change what the server said about everything else.
+  Iterable<KeptAct> get _since => [
+    for (final act in _acts)
+      if (act.waiting && act.errand != null) act,
+  ];
 
   /// The copy knows better than the server, or is all there is.
   bool get _answers => _mark != null && (state.offline || _waits);
@@ -304,6 +360,61 @@ class KeptCollection extends Notifier<KeptNow> {
     return said.status == 200 ? said.body : null;
   }
 
+  /// What's asked of the server besides the collection: as it says it now, or said it last when
+  /// it can't be reached. What was done here since is done to it either way.
+  Future<Response<dynamic>> asked(
+    String path,
+    Json query,
+    Future<Response<dynamic>> Function() ask,
+  ) async {
+    await _opening;
+    if (_store == null) return ask();
+    final name = Answers.nameOf(path, query), turn = _turn;
+    Response<dynamic>? before() => switch (_known.of(name, _since)) {
+      null => null,
+      final json => Response<dynamic>(
+        data: json,
+        statusCode: 200,
+        requestOptions: RequestOptions(path: path),
+      ),
+    };
+    final known = before();
+    if (known != null && state.offline) {
+      _knock();
+      return known;
+    }
+    final at = _known.asks();
+    try {
+      // Who has nothing to look at meanwhile waits as long as it takes.
+      final answer = await (known == null ? ask() : patiently(ask()));
+      if (turn != _turn) return answer;
+      if (state.offline) _knock(); // there's a connection after all
+      answer.data = _known.take(name, answer.data, at, _since);
+      if (_known.isMine(name)) _keepMine();
+      return answer;
+    } on DioException catch (error) {
+      if (turn != _turn || !mayPass(error)) rethrow;
+      lost();
+      return before() ?? (throw error);
+    }
+  }
+
+  static const _mine = 'mine';
+  bool _keeping = false, _keepAgain = false;
+
+  /// For when the app is opened without a connection.
+  void _keepMine() {
+    _keepAgain = _keeping;
+    if (_keeping) return;
+    _keeping = true;
+    unawaited(
+      remember(_mine, _known.mine()).whenComplete(() {
+        _keeping = false;
+        if (_keepAgain) _keepMine();
+      }),
+    );
+  }
+
   /// Something of this account to show when the server can't be reached.
   Future<void> remember(String name, Json what) async {
     try {
@@ -334,6 +445,97 @@ class KeptCollection extends Notifier<KeptNow> {
     if (_mark == null) return tell(body, name);
     final named = KeptRules.withIds(method, path, body), called = name ?? newUuid();
     return _wherever(method, path, named, called, () => patiently(tell(named, called)));
+  }
+
+  /// Something that's done and isn't about the collection. [tell] tells the server; when it can't
+  /// be reached that waits, and this gives null: it's as good as done. What the server says
+  /// later: [heard].
+  ///
+  /// With [photos] the request comes after sending those, so it has to be given ([request]).
+  /// [waits]: something else has to get there first ([errandGateProvider]).
+  Future<T?> errand<T>(
+    Errand what,
+    Future<T> Function() tell, {
+    ({String method, String path, Json body})? request,
+    List<PreparedPhoto> photos = const [],
+    bool waits = false,
+  }) async {
+    await _opening;
+    if (_store == null) return tell();
+    // What's done with the same thing goes behind what waits already.
+    bool mustWait(String path, Json body) {
+      if (waits || state.offline) return true;
+      final about = ErrandRules.about(path, body);
+      return _errands.any((act) => ErrandRules.about(act.path, act.body).any(about.contains));
+    }
+
+    final asking = Asking(mustWait);
+    if (request == null || !mustWait(request.path, request.body)) {
+      try {
+        final answer = await asking.during(tell);
+        if (asking.told case (:final method, :final path, :final body, :final name)) {
+          _known.told(_act(method, path, body, name, errand: what), asking.answer);
+          _keepMine();
+          if (what.kind == ErrandKind.wish) changed();
+        }
+        return answer;
+      } on DioException catch (error) {
+        if (!mayPass(error) || (asking.told ?? request) == null) rethrow;
+        if (asking.wentOut || asking.told == null) lost();
+        if (OnceMore.neverLeft(error)) asking.wentOut = false;
+      }
+    }
+    final (method, path, body, name) = switch ((request, asking.told)) {
+      (final given?, final told) => (given.method, given.path, given.body, told?.name ?? newUuid()),
+      (_, final told) => (told!.method, told.path, told.body, told.name),
+    };
+    for (final part in ErrandRules.apart(path, body)) {
+      await _wait(
+        _act(method, path, part, name, errand: what, photos: photos),
+        photos: photos,
+        wentOut: asking.wentOut,
+      );
+    }
+    return null;
+  }
+
+  /// It waits with the others, or takes the place of one of them ([ErrandRules.join]).
+  Future<void> _wait(
+    KeptAct act, {
+    required List<PreparedPhoto> photos,
+    required bool wentOut,
+  }) async {
+    final store = _store;
+    if (store == null) return;
+    final (:gone, :changed, act: left) = ErrandRules.join(act, [
+      for (final one in _acts)
+        if (!one.isOfCollection && !one.sent && one.number != _telling) one,
+    ], unheard: (one) => _unheard.contains(one.number));
+    final before = _acts;
+    if (!wentOut) _unheard.add(act.number);
+    _acts = [
+      for (final one in _acts)
+        if (!gone.contains(one.number))
+          changed.where((other) => other.number == one.number).firstOrNull ?? one,
+      ?left,
+    ];
+    try {
+      if (left != null) {
+        await store.keep(left, photos: [for (final one in photos) (one.photo, one.thumbnail)]);
+      }
+      for (final one in changed) {
+        await store.keep(one);
+      }
+    } on Object catch (error) {
+      debugPrint('kept: $error');
+      _acts = before; // then it didn't happen
+      throw const NotKept();
+    }
+    for (final one in before) {
+      if (gone.contains(one.number)) await store.forget(one);
+    }
+    _show();
+    state.offline ? _knock() : _in(Duration.zero);
   }
 
   /// The same with a photo, which goes its own way to the storage.
@@ -421,11 +623,11 @@ class KeptCollection extends Notifier<KeptNow> {
   }) async {
     final store = _store;
     if (store == null) return;
-    final act = _act(method, path, body, called, photo: photo).but(sent: true);
+    final act = _act(method, path, body, called, photos: [?photo]).but(sent: true);
     _acts = [..._acts, act];
     _rules = null;
     try {
-      await store.keep(act, photo: photo == null ? null : (photo.photo, photo.thumbnail));
+      await store.keep(act, photos: [if (photo != null) (photo.photo, photo.thumbnail)]);
     } on Object catch (error) {
       debugPrint('kept: $error'); // the server has it, that's what counts
     }
@@ -437,8 +639,8 @@ class KeptCollection extends Notifier<KeptNow> {
     String path,
     Json body,
     String called, {
-    PreparedPhoto? photo,
-    Map<String, String> items = const {},
+    List<PreparedPhoto> photos = const [],
+    Errand? errand,
   }) {
     final at = _now;
     return KeptAct(
@@ -448,8 +650,8 @@ class KeptCollection extends Notifier<KeptNow> {
       method: method,
       path: path,
       body: body,
-      items: items,
-      aspectRatio: photo?.aspectRatio,
+      errand: errand,
+      photos: [for (final photo in photos) photo.aspectRatio],
     );
   }
 
@@ -463,13 +665,13 @@ class KeptCollection extends Notifier<KeptNow> {
     PreparedPhoto? photo,
   }) async {
     final rules = await _load(), store = _store!;
-    final plain = _act(method, path, body, called, photo: photo);
+    final plain = _act(method, path, body, called, photos: [?photo]);
     final said = rules.write(
       method,
       path,
       body,
       now: plain.at,
-      aspectRatio: plain.aspectRatio ?? 1,
+      aspectRatio: photo?.aspectRatio ?? 1,
     );
     if (said.status == 404) return null;
     if (!said.worked) {
@@ -481,14 +683,16 @@ class KeptCollection extends Notifier<KeptNow> {
       );
     }
     final event = rules.lately.firstOrNull;
-    if (event == null) return _response(path, said); // it was like that already
-    final act = plain.about(
-      {for (final id in rules.touched) id: '${rules.item(id)?['name'] ?? ''}'},
-      {...event, 'thumbnail': null},
+    final errand = path == '${_path}items/drawer/' ? _drawer(body, rules) : null;
+    if (event == null && errand == null) return _response(path, said); // it was like that already
+    final act = plain.but(
+      items: {for (final id in rules.touched) id: '${rules.item(id)?['name'] ?? ''}'},
+      event: errand != null || event == null ? null : {...event, 'thumbnail': null},
+      errand: errand,
     );
     _acts = [..._acts, act];
     try {
-      await store.keep(act, photo: photo == null ? null : (photo.photo, photo.thumbnail));
+      await store.keep(act, photos: [if (photo != null) (photo.photo, photo.thumbnail)]);
     } on Object catch (error) {
       debugPrint('kept: $error');
       // Then it didn't happen.
@@ -502,6 +706,42 @@ class KeptCollection extends Notifier<KeptNow> {
     _show();
     state.offline ? _knock() : _in(Duration.zero);
     return _response(path, said);
+  }
+
+  /// What others see of my things from now on, with what my page needs to show it so.
+  static Errand _drawer(Json body, KeptRules rules) {
+    List<String> those(String name) => ((body[name] as List?) ?? const []).cast<String>();
+    final names = [
+      for (final id in {...those('add'), ...those('remove'), ...those('favorites')})
+        '${rules.item(id)?['name'] ?? ''}',
+    ];
+    return Errand(
+      ErrandKind.drawer,
+      about: [names.take(3).join(', '), if (names.length > 3) '+${names.length - 3}'].join(' '),
+      more: {
+        'things': {
+          for (final id in {...those('add'), ...those('remove'), ...those('favorites')})
+            if (rules.item(id) case final it?)
+              id: {
+                'id': id,
+                'name': it['name'],
+                'kind': it['kind'],
+                'sensitive': it['sensitive'],
+                'thumbnail': it['cover_photo'],
+                'tags': it['tags'],
+              },
+        },
+        // Those that were different before.
+        'shown': [
+          for (final id in those('add'))
+            if (rules.touched.contains(id)) id,
+        ],
+        'gone': [
+          for (final id in those('remove'))
+            if (rules.touched.contains(id)) id,
+        ],
+      },
+    );
   }
 
   // --------------------------------------------------------------- what's kept here ----
@@ -530,8 +770,14 @@ class KeptCollection extends Notifier<KeptNow> {
   KeptRules _replayed(KeptRows rows) {
     final rules = KeptRules(items: rows.items, usages: rows.usages);
     for (final act in _acts) {
-      if (act.refused != null) continue;
-      rules.write(act.method, act.path, act.body, now: act.at, aspectRatio: act.aspectRatio ?? 1);
+      if (act.refused != null || !act.isOfCollection) continue;
+      rules.write(
+        act.method,
+        act.path,
+        act.body,
+        now: act.at,
+        aspectRatio: act.photos.firstOrNull ?? 1,
+      );
     }
     return rules;
   }
@@ -547,14 +793,14 @@ class KeptCollection extends Notifier<KeptNow> {
   Future<void> now() async {
     if (_running case final running?) {
       await running;
-      if (!state.offline && !_waits) return;
+      if (!state.offline && !_anyWaits) return;
     }
     if (_store != null) await _run();
   }
 
   /// Before something that only the server can do: what was done here comes first.
   Future<void> told() async {
-    if (_waits) await now();
+    if (_anyWaits) await now();
   }
 
   /// Somebody looks at what's here: maybe the connection is back.
@@ -564,7 +810,7 @@ class KeptCollection extends Notifier<KeptNow> {
 
   /// Somebody couldn't reach the server.
   void lost() {
-    if (_mark == null || state.offline) return;
+    if (_store == null || state.offline) return;
     _failed = math.max(_failed, 1);
     _show(offline: true);
     _in(const Duration(seconds: 3));
@@ -593,7 +839,7 @@ class KeptCollection extends Notifier<KeptNow> {
     _tried = DateTime.now();
     var worked = false;
     try {
-      final waited = _waits;
+      final waited = _anyWaits;
       await _send(turn);
       await _pull(turn);
       if (turn != _turn || !ref.mounted) return;
@@ -616,15 +862,15 @@ class KeptCollection extends Notifier<KeptNow> {
       _failed++;
       if (error is! DioException) debugPrint('kept: $error');
       // An answer, whatever it says, means that there's a connection.
-      _show(
-        offline: _mark == null || error is! DioException ? null : mayPass(error),
-        sending: false,
-      );
+      _show(offline: error is! DioException ? null : mayPass(error), sending: false);
     } finally {
       _running = null;
       if (ref.mounted && _store != null) {
-        if (turn != _turn || (worked && (_again || _waits))) {
+        final held = _errands.every((act) => _held.contains(act.number));
+        if (turn != _turn || (worked && (_again || _waits || !held))) {
           _in(_soon);
+        } else if (worked && _errands.isNotEmpty) {
+          _in(const Duration(seconds: 15));
         } else if (!worked || state.offline) {
           // Without a connection it's looked for every minute; what else went wrong won't be
           // different so soon.
@@ -636,19 +882,29 @@ class KeptCollection extends Notifier<KeptNow> {
   }
 
   Future<void> _send(int turn) async {
+    _held.clear();
     while (turn == _turn) {
-      final act = _acts.where((act) => act.waiting).firstOrNull;
+      final act = _acts.where((act) => act.waiting && !_held.contains(act.number)).firstOrNull;
       if (act == null) return;
       _show(sending: true);
+      Object? answer;
       try {
-        final photo = act.aspectRatio == null ? null : await _store!.photo(act);
-        if (turn != _turn) return;
-        final body = {'occurred_at': act.at.toUtc().toIso8601String(), ...act.body, 'late': true};
-        if (photo != null) {
-          final (big, small) = photo;
-          await _tellPhoto(act.path, body, PreparedPhoto(photo: big, thumbnail: small), act.id);
-        } else if (act.aspectRatio == null) {
-          await _tell(act.method, act.path, body, act.id);
+        if (!act.isOfCollection) {
+          if (!await _mayGo(act)) continue;
+          if (turn != _turn) return;
+          _telling = act.number;
+          _unheard.remove(act.number);
+          answer = await _tellErrand(act, turn);
+        } else {
+          final photo = act.photos.isEmpty ? null : await _store!.photo(act);
+          if (turn != _turn) return;
+          final body = {'occurred_at': _at(act), ...act.body, 'late': true};
+          if (photo != null) {
+            final (big, small) = photo;
+            await _tellPhoto(act.path, body, PreparedPhoto(photo: big, thumbnail: small), act.id);
+          } else if (act.photos.isEmpty) {
+            await _tell(act.method, act.path, body, act.id);
+          }
         }
       } on DioException catch (error) {
         if (turn != _turn) return;
@@ -665,15 +921,72 @@ class KeptCollection extends Notifier<KeptNow> {
           await _refuse(act, describeApiError(error));
           continue;
         }
+      } finally {
+        _telling = null;
       }
       if (turn != _turn) return;
-      await _become(act.but(sent: true));
+      if (act.isOfCollection) {
+        if (act.errand != null) _known.told(act);
+        await _become(act.but(sent: true));
+      } else {
+        await _over(act, answer);
+      }
     }
   }
 
+  static String _at(KeptAct act) => act.at.toUtc().toIso8601String();
+
+  /// Whether its turn is now. Otherwise what's about the same thing waits with it.
+  Future<bool> _mayGo(KeptAct act) async {
+    final about = ErrandRules.about(act.path, act.body);
+    final behind = _errands.any(
+      (one) =>
+          _held.contains(one.number) && ErrandRules.about(one.path, one.body).any(about.contains),
+    );
+    if (behind || !await ref.read(errandGateProvider)(act)) {
+      _held.add(act.number);
+      return false;
+    }
+    // It may have been taken back meanwhile.
+    return _acts.contains(act);
+  }
+
+  Future<Object?> _tellErrand(KeptAct act, int turn) async {
+    final sent = <String>[];
+    for (var at = 0; at < act.photos.length; at++) {
+      final photo = await _store!.photo(act, at);
+      if (turn != _turn) return null;
+      if (photo == null) continue; // the phone lost it
+      final (big, small) = photo;
+      final ready = PreparedPhoto(photo: big, thumbnail: small);
+      sent.add(await ref.read(photoUploaderProvider).send(ready));
+    }
+    final answer = await _tell(act.method, act.path, {
+      if (ErrandRules.isTimed(act)) 'occurred_at': _at(act),
+      ...act.body,
+      if (sent.isNotEmpty)
+        if (act.errand!.kind == ErrandKind.face) 'photo': sent.first else 'photos': sent,
+    }, act.id);
+    return answer.data;
+  }
+
+  /// The server heard of it: what it said before knows of it from now on.
+  Future<void> _over(KeptAct act, Object? answer) async {
+    _acts = [
+      for (final other in _acts)
+        if (other.number != act.number) other,
+    ];
+    _known.told(act, answer);
+    _heard.add((act: act, how: HeardHow.told, answer: answer));
+    _show();
+    await _store?.forget(act);
+    _keepMine();
+  }
+
   /// It was done before, and only the answer got lost; or what it was about is gone.
-  static bool _isThere(KeptAct act, int? status) =>
-      status == 409 || (status == 404 && act.path.startsWith('${_path}photos/'));
+  static bool _isThere(KeptAct act, int? status) => act.isOfCollection
+      ? status == 409 || (status == 404 && act.path.startsWith('${_path}photos/'))
+      : ErrandRules.isThere(act, status);
 
   Future<void> _become(KeptAct act) async {
     _acts = [for (final other in _acts) other.number == act.number ? act : other];
@@ -684,14 +997,18 @@ class KeptCollection extends Notifier<KeptNow> {
   /// The server doesn't take it, nor what was done with it since.
   Future<void> _refuse(KeptAct act, String why) async {
     final about = {..._made(act)};
-    await _become(act.but(refused: () => why));
+    Future<void> refuse(KeptAct act, String why) async {
+      final after = act.but(refused: () => why);
+      await _become(after);
+      if (act.errand != null) _heard.add((act: after, how: HeardHow.refused, answer: null));
+    }
+
+    await refuse(act, why);
     for (final later in _acts.toList()) {
       if (later.number <= act.number || !later.waiting) continue;
       if (!about.any(jsonEncode([later.path, later.body]).contains)) continue;
       about.addAll(_made(later));
-      await _become(
-        later.but(refused: () => tr('It belongs to something that couldn’t be saved.')),
-      );
+      await refuse(later, tr('It belongs to something that couldn’t be saved.'));
     }
     _rules = null;
   }
@@ -736,16 +1053,17 @@ class KeptCollection extends Notifier<KeptNow> {
 
   /// Then it didn't happen.
   Future<void> letGo(KeptAct act) async {
-    final gone = {for (final one in _with(act)) one.number};
-    for (final one in _acts) {
-      if (gone.contains(one.number)) await _store?.forget(one);
-    }
+    final those = _with(act), gone = {for (final one in those) one.number};
     _acts = [
       for (final one in _acts)
         if (!gone.contains(one.number)) one,
     ];
     _rules = null;
     _show();
+    for (final one in those) {
+      await _store?.forget(one);
+      if (one.errand != null) _heard.add((act: one, how: HeardHow.letGo, answer: null));
+    }
   }
 
   Future<void> _pull(int turn) async {
@@ -848,7 +1166,9 @@ class KeptCollection extends Notifier<KeptNow> {
 
   /// What a picture with a lasting name is read with; null for any other.
   KeptPicture? picture(String url) =>
-      isOn && KeptPictures.nameOf(url) != null ? KeptPicture(url, _read) : null;
+      KeptPictures.nameOf(url) != null && (isOn || url.startsWith(KeptRules.phone))
+      ? KeptPicture(url, _read)
+      : null;
 
   Future<(Uint8List, bool)> _read(String url) async {
     await _opening;
@@ -874,11 +1194,26 @@ class KeptCollection extends Notifier<KeptNow> {
   /// A photo that only this phone has.
   Future<Uint8List?> photoOf(String id, {required bool small}) async {
     for (final act in _acts) {
-      if (act.aspectRatio == null || act.body['id'] != id) continue;
-      final photo = await _store?.photo(act);
-      return small ? photo?.$2 : photo?.$1;
+      for (var at = 0; at < act.photos.length; at++) {
+        if ((act.isOfCollection ? act.body['id'] : photoNameOf(act, at)) != id) continue;
+        final photo = await _store?.photo(act, at);
+        return small ? photo?.$2 : photo?.$1;
+      }
     }
-    return null;
+    // One of a live session goes a way of its own.
+    return ref.read(liveOutboxProvider.notifier).photoOf(id);
+  }
+
+  /// What a photo of an errand is called while only this phone has it: [KeptRules.addressOf].
+  static String photoNameOf(KeptAct act, int at) => '${act.id}-$at';
+
+  /// How much there is, with what was added here and the server has yet to hear.
+  Future<({List<String> missing, int items, int pictures})> _counted() async {
+    if (_acts.every((act) => act.refused != null || !act.isOfCollection)) {
+      return _alone(_store!.missing);
+    }
+    final rules = await _load();
+    return missingPictures(rules.items, await _store!.pictures.names());
   }
 
   /// Finds out how much is on this phone.
@@ -886,7 +1221,7 @@ class KeptCollection extends Notifier<KeptNow> {
     await _opening;
     if (_mark == null) return;
     final turn = _turn;
-    final (:missing, :items, :pictures) = await _alone(_store!.missing);
+    final (:missing, :items, :pictures) = await _counted();
     if (turn != _turn || !ref.mounted) return;
     state = state.but(
       stock: KeptStock(
@@ -911,7 +1246,7 @@ class KeptCollection extends Notifier<KeptNow> {
     if (turn != _turn || !ref.mounted || state.fetching) return;
     state = state.but(fetching: true);
     try {
-      final (:missing, :items, :pictures) = await _alone(store.missing);
+      final (:missing, :items, :pictures) = await _counted();
       if (turn != _turn || !ref.mounted) return;
       final here = store.pictures;
       var got = pictures - missing.length, lost = 0;
@@ -972,57 +1307,3 @@ class KeptCollection extends Notifier<KeptNow> {
 }
 
 final keptProvider = NotifierProvider<KeptCollection, KeptNow>(KeptCollection.new);
-
-/// The way to the server for what's about the collection. The generated client goes by it, and
-/// doesn't notice who answers.
-class KeptTransport implements Dio {
-  KeptTransport(this._server, this._kept);
-
-  final Dio _server;
-  final KeptCollection _kept;
-
-  @override
-  Future<Response<T>> request<T>(
-    String path, {
-    Object? data,
-    Map<String, dynamic>? queryParameters,
-    CancelToken? cancelToken,
-    Options? options,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-  }) async {
-    Future<Response<T>> ask([Object? body, Options? how]) => _server.request<T>(
-      path,
-      data: body ?? data,
-      queryParameters: queryParameters,
-      cancelToken: cancelToken,
-      options: how ?? options,
-    );
-    final method = options?.method ?? 'GET';
-    if (method == 'GET' && KeptRules.canRead(path)) {
-      return await _kept.read(path, queryParameters ?? const {}, ask) as Response<T>;
-    }
-    // A photo comes with its picture: `KeptCollection.addPhoto`.
-    if (path.endsWith('/photos/') || !KeptRules.canWrite(method, path)) {
-      if (method != 'GET') await _kept.told();
-      return ask();
-    }
-    final name = options?.headers?[OnceMore.name] as String?;
-    return await _kept.write(
-      method,
-      path,
-      data is String ? jsonDecode(data) as Json : const {},
-      (body, called) => ask(
-        data == null ? null : jsonEncode(body),
-        method != 'POST' || called == null
-            ? options
-            : options?.copyWith(headers: {...?options.headers, OnceMore.name: called}),
-      ),
-      name: name,
-    ) as Response<T>;
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnsupportedError('The collection is only asked with `request`.');
-}

@@ -104,6 +104,7 @@ class NotificationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet[Notific
             ids=[str(i) for i in ids] if ids is not None else None,
             module=serializer.validated_data.get("module"),
             app=client_app(request),
+            until=serializer.validated_data.get("occurred_at"),
         )
         return Response(status=status.HTTP_204_NO_CONTENT)
 

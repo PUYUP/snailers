@@ -5,6 +5,7 @@ import 'package:snailog_api/api_v1.dart';
 import '../../../core/network/api_providers.dart';
 import '../../collection/application/collection_providers.dart';
 import '../../feed/application/feed_providers.dart';
+import '../../kept/errand.dart';
 import '../../kept/kept_collection.dart';
 import 'live_outbox.dart';
 
@@ -88,12 +89,21 @@ final liveSessionProvider = FutureProvider.autoDispose.family<LiveSessionDetail,
   (ref, id) => ref.watch(liveApiProvider).liveRetrieve(id: id),
 );
 
+/// What a maker does with their lives, and who looks at them. All but starting one, a sticker
+/// and the video works without a connection too: [KeptCollection.errand].
 class LiveActions {
   LiveActions(this._ref);
 
   final Ref _ref;
 
   LiveClient get _api => _ref.read(liveApiProvider);
+
+  Future<T?> _do<T>(ErrandKind kind, String about, Future<T> Function() tell, {bool on = true}) =>
+      _ref.read(keptProvider.notifier).errand(Errand(kind, on: on, about: about), tell);
+
+  /// As far as it was looked at.
+  LiveSessionDetail? _known(String id) =>
+      _ref.read(liveSessionProvider(id).exists) ? _ref.read(liveSessionProvider(id)).value : null;
 
   Future<LiveSessionDetail> start(StartRequest request) async {
     // It may be about a draft that only this phone has.
@@ -104,24 +114,33 @@ class LiveActions {
     return session;
   }
 
-  /// Tell my followers when I go live.
+  /// Tell my followers when I go live. [request] has an id of its own, for what's done with it
+  /// before the server knows it.
   Future<void> plan(PlannedLiveRequest request) async {
-    await _api.livePlannedCreate(body: request);
+    await _do(ErrandKind.planned, request.name, () => _api.livePlannedCreate(body: request));
     _ref.invalidate(plannedLivesProvider);
   }
 
-  Future<void> callOff(String plannedId) async {
-    await _api.livePlannedDestroy(id: plannedId);
+  Future<void> callOff(PlannedLive planned) async {
+    await _do<void>(
+      ErrandKind.planned,
+      planned.name,
+      () => _api.livePlannedDestroy(id: planned.id),
+      on: false,
+    );
     _ref.invalidate(plannedLivesProvider);
   }
 
   /// Hear when it starts, or not any more.
   Future<void> remind(PlannedLive planned, {required bool on}) async {
-    if (on) {
-      await _api.livePlannedRemindCreate(id: planned.id);
-    } else {
-      await _api.livePlannedRemindDestroy(id: planned.id);
-    }
+    await _do<void>(
+      ErrandKind.remind,
+      planned.name,
+      () => on
+          ? _api.livePlannedRemindCreate(id: planned.id)
+          : _api.livePlannedRemindDestroy(id: planned.id),
+      on: on,
+    );
     _ref.invalidate(plannedLivesProvider);
   }
 
@@ -130,23 +149,42 @@ class LiveActions {
 
   /// Its name, who sees it, and how it looks, while it goes on.
   Future<void> change(String id, PatchedChangeRequest changes) async {
-    final session = await _api.livePartialUpdate(id: id, body: changes);
-    refresh(id, creationId: session.creationId);
+    final known = _known(id);
+    final session = await _do(
+      ErrandKind.live,
+      changes.name ?? known?.name ?? '',
+      () => _api.livePartialUpdate(id: id, body: changes),
+    );
+    refresh(id, creationId: session?.creationId ?? known?.creationId);
   }
 
   /// Kept on this device until the server has it (`live_outbox.dart`).
   Future<void> addUpdate(String id, {String? note, XFile? photo}) =>
       _ref.read(liveOutboxProvider.notifier).add(id, note: note, photo: photo);
 
-  /// Ending a session would leave behind what hasn't been sent.
-  Future<void> _allSent(String id) async {
+  /// What's still on this phone goes first: nothing can be added to one that's over. Where that
+  /// can't be sent now, ending it waits behind it.
+  Future<LiveSessionDetail?> _end(
+    String id,
+    ErrandKind how,
+    Future<LiveSessionDetail> Function() tell,
+  ) async {
+    final (kept, known) = (_ref.read(keptProvider.notifier), _known(id));
+    final keeps = await kept.keeps();
     int left() =>
         _ref.read(liveOutboxProvider).waiting.where((moment) => moment.sessionId == id).length;
-    if (left() > 0) {
+    if (left() > 0 && !(keeps && _ref.read(keptProvider).offline)) {
       await _ref.read(liveOutboxProvider.notifier).send();
-      if (left() case final count when count > 0) throw StillWaiting(count);
     }
-    await _ref.read(keptProvider.notifier).told();
+    if (left() case final count when count > 0 && !keeps) throw StillWaiting(count);
+    if (left() == 0) await kept.told();
+    final session = await kept.errand(
+      Errand(how, about: known?.name ?? ''),
+      tell,
+      waits: left() > 0,
+    );
+    refresh(id, creationId: session?.creationId ?? known?.creationId);
+    return session;
   }
 
   /// Have the short video of my finished session made; it's there already, or on its way.
@@ -165,9 +203,13 @@ class LiveActions {
   );
 
   Future<void> report(String id, ReportReasonEnum reason, String note) async {
-    await _api.liveReportCreate(
-      id: id,
-      body: ReportRequest(reason: reason, note: note.isEmpty ? null : note),
+    await _do<void>(
+      ErrandKind.report,
+      _known(id)?.name ?? '',
+      () => _api.liveReportCreate(
+        id: id,
+        body: ReportRequest(reason: reason, note: note.isEmpty ? null : note),
+      ),
     );
     _ref
       ..invalidate(liveListProvider)
@@ -177,7 +219,12 @@ class LiveActions {
 
   /// Take a timeline photo or note back (an automatic photo that came out wrong).
   Future<void> removeUpdate(String id, String updateId) async {
-    await _api.liveUpdatesDestroy(id: id, updateId: updateId);
+    if (await _ref.read(liveOutboxProvider.notifier).takeBack(updateId)) return;
+    await _do<void>(
+      ErrandKind.moment,
+      _known(id)?.name ?? '',
+      () => _api.liveUpdatesDestroy(id: id, updateId: updateId),
+    );
     refresh(id);
   }
 
@@ -190,21 +237,18 @@ class LiveActions {
     refresh(id);
   }
 
-  Future<LiveSessionDetail> finish(String id) async {
-    await _allSent(id);
-    final session = await _api.liveFinishCreate(id: id);
-    refresh(id, creationId: session.creationId);
+  /// Null: it's over here, and published once there's a connection.
+  Future<LiveSessionDetail?> finish(String id) async {
+    final session = await _end(id, ErrandKind.finish, () => _api.liveFinishCreate(id: id));
     _ref
       ..invalidate(feedProvider)
       ..invalidate(activityProvider);
     return session;
   }
 
-  Future<void> cancel(String id) async {
-    await _allSent(id);
-    final session = await _api.liveCancelCreate(id: id);
-    refresh(id, creationId: session.creationId);
-  }
+  /// Null: it's over here, and for who's watching once there's a connection.
+  Future<LiveSessionDetail?> cancel(String id) =>
+      _end(id, ErrandKind.cancel, () => _api.liveCancelCreate(id: id));
 
   /// Only what's on the stage: something was added to it.
   void refreshStage(String id) => _ref.invalidate(liveSessionProvider(id));
@@ -217,7 +261,11 @@ class LiveActions {
       ..invalidate(myLiveSessionProvider)
       ..invalidate(itemsProvider)
       ..invalidate(itemCountProvider);
-    if (creationId != null) _ref.invalidate(itemProvider(creationId));
+    if (creationId != null) {
+      _ref
+        ..invalidate(itemProvider(creationId))
+        ..invalidate(feedItemProvider(creationId));
+    }
     _ref.read(keptProvider.notifier).changed();
   }
 }

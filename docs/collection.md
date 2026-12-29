@@ -150,9 +150,10 @@ ditawarkan di dialog hapus akun.
 
 Di toko tanpa sinyal atau di pesawat, koleksi tetap jalan: lihat, cari, saring, riwayat dan grafik; tambah,
 ubah, beli, pakai, batalkan, koreksi stok, dan foto. Semua yang dilakukan dikirim begitu ada koneksi lagi. Beranda
-tampil seperti terakhir kali, dengan jumlah dan foto dari salinan. Yang tetap perlu koneksi: feed, live, komentar, laci,
-statistik, dan membagikan sesuatu. Jurnal digital punya caranya sendiri ([journal-canvas.md](journal-canvas.md)),
-begitu juga foto dan catatan selama live ([feed-and-live.md](feed-and-live.md)). Di web tidak ada salinan.
+tampil seperti terakhir kali, dengan jumlah dan foto dari salinan. Yang bukan koleksi (suka, komentar, ikuti, profil,
+live yang sudah berjalan, notifikasi, laci) ikut antrean yang sama: [Selain koleksi](#selain-koleksi). Jurnal digital
+punya caranya sendiri ([journal-canvas.md](journal-canvas.md)), begitu juga foto dan catatan selama live
+([feed-and-live.md](feed-and-live.md)). Pita dan halamannya menghitung semuanya bersama. Di web tidak ada salinan.
 
 **Prinsipnya:** selama ada koneksi, server yang menjawab, dan salinan di HP mengikuti. Begitu koneksi hilang (atau
 8 detik tanpa jawaban), salinan yang menjawab dengan **aturan yang sama** dengan server. HP menyimpan *kejadian*, bukan
@@ -185,7 +186,10 @@ halaman tetap dijawab salinan sampai koneksinya cukup cepat lagi.
 | `kept_collection.dart` | kapan server dan kapan salinan yang menjawab, antrean, pengiriman, foto kecil |
 | `kept_store.dart`, `kept_files.dart` | yang disimpan di HP, per akun: baris JSON yang hanya ditambah di belakang, aman kalau app mati di tengah menulis |
 | `kept_pictures.dart`, `picture_files.dart` | foto di HP: yang kecil maks. 250 MB, yang besar 120 MB; yang paling lama tidak dilihat dibuang lebih dulu |
-| `kept_bar.dart`, `kept_page.dart` | pita di atas halaman, tanda awan di kartu, dan halaman "Koleksi tanpa internet" (`/profile/kept`) |
+| `kept_bar.dart`, `kept_page.dart` | pita di atas halaman, tanda awan di kartu, dan halaman "Tanpa internet" (`/profile/kept`) |
+| `what_waits.dart` | satu hitungan untuk semua yang belum terkirim, lewat jalan mana pun |
+| `errand.dart`, `errand_rules.dart`, `errand_gate.dart`, `errand_echo.dart` | yang bukan koleksi: sebutannya, apa yang boleh menunggu dan digabung, giliran siapa, dan halaman mana yang membaca ulang sesudahnya |
+| `answers.dart` | jawaban server yang terakhir, dengan yang dilakukan di sini sesudahnya |
 
 - Halaman koleksi tidak tahu siapa yang menjawab: `KeptTransport` duduk di antara klien API dan jaringan.
 - **Foto kecil** semua barang diunduh sendiri, kover lebih dulu, hanya di jaringan yang tidak dihitung kuotanya
@@ -199,6 +203,27 @@ halaman tetap dijawab salinan sampai koneksinya cukup cepat lagi.
   mencatat setiap jawabannya di `offline_cases.json`; `kept_rules_test.dart` meminta jawaban yang sama dari HP. Mengubah
   aturan stok di server berarti mencatat ulang (`KEEP=1 uv run pytest tests/test_offline_cases.py`), lalu membetulkan
   `kept_rules.dart` sampai sama. `kept_whole_test.dart` menjalankan aplikasi utuh dengan koneksi yang datang dan pergi.
+
+### Selain koleksi
+
+Apa pun yang dikerjakan orang di app saat offline tersimpan, terhitung, tampil sebagai sudah dilakukan, dan terkirim
+sendiri (keputusan 2026-12-29).
+
+- **Cara pakainya:** `KeptCollection.errand(Errand(...), () => api.sesuatu())`. Ada koneksi: server langsung diberi
+  tahu dan jawabannya kembali. Tidak ada: hasilnya `null`, dan itu artinya *beres, menyusul*. Fitur baru yang mengubah
+  sesuatu di server wajib lewat sini, dengan jenisnya di `ErrandKind` dan alamatnya di `ErrandRules.fits`.
+- **Tampil seketika:** `Answers` mengingat jawaban server dan menerapkan yang menunggu di atasnya. Setelah app ditutup
+  yang masih ada hanya milik sendiri: profil, halaman sendiri, pengaturan, dan live yang sedang berjalan.
+- **Digabung:** suka lalu batal suka sebelum server tahu tidak dikirim sama sekali (kalau permintaannya mungkin sempat
+  sampai, pembatalannya tetap dikirim). Sakelar yang diubah berkali-kali jadi satu. Balasan menunggu komentarnya.
+- **Giliran:** live yang diselesaikan saat offline menunggu foto terakhirnya sampai; karya yang dibagikan menunggu
+  jurnalnya tersimpan.
+- **Waktu kejadian** ikut dikirim (`occurred_at`) kalau berpengaruh: komentar yang diubah masih dalam batas waktunya,
+  notifikasi yang datang sesudahnya tidak ikut terbaca, live berakhir pada jam sebenarnya.
+- **Hanya dengan koneksi:** mulai live, stiker di live orang, membuat video, mengambil karya orang lain, PRO, masuk, dan
+  mengunduh atau menghapus data. Pengingat "Waktunya menulis" dibunyikan server, jadi pilihan yang dibuat saat offline
+  berlaku setelah HP online lagi.
+- `errands_test.dart` memutus dan menyambung koneksi untuk semuanya.
 
 ## API (`/api/v1/collection/`)
 
@@ -252,7 +277,7 @@ sesuai lebar; grid item sudah menyesuaikan sendiri (maks. 220 px per kolom).
 | Edit creation | `/items/:id/manage` (dari ikon pensil) | langkah yang sama dengan edit material dan tool, untuk creation live maupun bukan: foto (deretan foto kecil + "Add photo" di atas, lalu yang terpilih besar 4:3 dengan caption di bawahnya; jadikan cover / hapus, tahan lalu geser foto kecil untuk mengurutkan), nama, catatan dan hashtag, lama membuatnya (menggantikan yang terukur saat live; "Clear" mengembalikannya), bahan yang dipakai (ketuk: semua pemakaian, *take back* dengan alasan, "Use more"), siapa yang bisa melihat, sensitif, arsip. Foto dan bahan tersimpan langsung; sisanya lewat bar "Save" (hanya yang berubah yang dikirim), dan keluar dengan perubahan ditanya dulu |
 | Tambah bahan ke karya | `/items/:id/use` | pilih bahan yang masih ada stok/aktif, desain, jumlah |
 | Riwayat | `/items/:id/history` | ledger item sebagai jejak siput dari sekarang mundur ke hari pertama: siput ikut turun saat di-scroll dan bisa diseret untuk melompat ke tanggal lain. Setiap kejadian punya kertasnya sendiri: struk (ketuk: isi belanja), polaroid (ketuk: foto besar), bahan / karya yang dipakai (ketuk: buka; beberapa pada hari yang sama jadi satu tumpukan yang bisa dibuka), stiker koreksi stok, dan sebelum → sesudah untuk perubahan. Stiker berangka di atas menyaring per jenis. Lanjutan dimuat saat di-scroll |
-| Koleksi tanpa internet | `/profile/kept` (Akun, atau ketuk pitanya) | ada koneksi atau tidak, berapa foto yang sudah di HP, yang menunggu dikirim, yang ditolak |
+| Tanpa internet | `/profile/kept` (Akun, atau ketuk pitanya) | ada koneksi atau tidak, berapa foto yang sudah di HP, isi jurnal digital, semua yang menunggu dikirim, yang ditolak |
 | My stats | `/stats` | waktu, uang, karya, bahan dan alat yang paling sering dipakai, kebiasaan (jam, hari), kalender, hashtag, bahan yang belum pernah dipakai; sepanjang waktu atau rentang mana pun (lihat [stats.md](stats.md)) |
 | Account | `/profile` | profil + Edit profile, keluar, hapus akun (dengan password) |
 

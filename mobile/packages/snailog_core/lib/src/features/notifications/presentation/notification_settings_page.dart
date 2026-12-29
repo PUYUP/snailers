@@ -6,6 +6,7 @@ import '../../../theme/app_theme.dart';
 import '../../../ui/responsive.dart';
 import '../../../ui/washi.dart';
 import '../../collection/presentation/collection_widgets.dart';
+import '../../kept/kept_bar.dart';
 import '../application/notifications_providers.dart';
 import 'ring_switch.dart';
 import 'writing_reminder.dart';
@@ -23,6 +24,7 @@ class NotificationSettingsPage extends ConsumerWidget {
       body: ListView(
         padding: readable(context, const EdgeInsets.fromLTRB(22, 28, 22, 40)),
         children: [
+          const KeptBar(margin: EdgeInsets.only(bottom: 26)),
           const SilentPhone(),
           const TapedSheet(
             tape: Color(0xFFE98A9B),

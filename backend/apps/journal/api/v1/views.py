@@ -280,13 +280,16 @@ class MadeView(APIView):
         return Response(MadeThingsSerializer(page, context={"request": request}).data)
 
     @extend_schema(
-        summary="Show something I made, or change who may use it",
+        summary="Show something I made, change who may use it, or show it no longer",
         request=ShowMadeSerializer,
         responses={204: None},
     )
     def put(self, request: Request) -> Response:
         sent = _read(ShowMadeSerializer, request)
-        made.show(_me(request), sent["kind"], sent["key"], usable=sent["usable"])
+        if sent["usable"] is None:
+            made.hide(_me(request), [sent["key"]])
+        else:
+            made.show(_me(request), sent["kind"], sent["key"], usable=sent["usable"])
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

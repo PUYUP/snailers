@@ -10,12 +10,10 @@ Pictures of the owner's own things come with a name after the `#`: an address is
 hours, the name always means the same picture. The app keeps it under that name.
 """
 
-import datetime as dt
 from typing import Any, cast
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.validators import URLValidator, slug_re
-from django.utils import timezone
 from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
@@ -31,6 +29,7 @@ from apps.collection.models import (
     Usage,
 )
 from apps.collection.sharing import share_url
+from apps.core.api.timed import ClientTimed
 from apps.core.media import signed_url
 from apps.modules.registry import DEFAULT as DEFAULT_MODULE
 from apps.modules.registry import Module
@@ -366,17 +365,7 @@ LONG_TEXT, MOST_TAGS, MOST_AT_ONCE = 10_000, 60, 500
 MOST_UNITS, MOST_PER_UNIT, LAST_PLACE = 1_000_000, 1_000, 32_767
 
 
-class _ClientTimed(serializers.Serializer[Any]):
-    occurred_at = serializers.DateTimeField(
-        required=False, help_text="When it happened (device clock). Defaults to now."
-    )
-
-    def validate_occurred_at(self, value: dt.datetime) -> dt.datetime:
-        """No later than now, whatever the clock of the phone says."""
-        return min(value, timezone.now())
-
-
-class _ToldLater(_ClientTimed):
+class _ToldLater(ClientTimed):
     late = serializers.BooleanField(
         required=False,
         help_text="Done without a connection, and told only now: it counts, also when there's "
@@ -471,7 +460,7 @@ class ItemCountSerializer(serializers.Serializer[Any]):
     count = serializers.IntegerField()
 
 
-class _LotFields(_ClientTimed):
+class _LotFields(ClientTimed):
     acquired_on = serializers.DateField(required=False, allow_null=True)
     unit_price = serializers.DecimalField(
         max_digits=12, decimal_places=2, min_value=0, required=False, allow_null=True
@@ -583,7 +572,7 @@ class AdjustmentSerializer(_ToldLater):
     note = serializers.CharField(required=False, allow_blank=True, max_length=LONG_TEXT)
 
 
-class PhotoCreateSerializer(_ClientTimed):
+class PhotoCreateSerializer(ClientTimed):
     id = serializers.UUIDField(required=False, help_text="Client-generated (optional).")
     photo = serializers.CharField(
         help_text="Of an upload that's done: what `uploads/` called `photo`."
@@ -591,7 +580,7 @@ class PhotoCreateSerializer(_ClientTimed):
     caption = serializers.CharField(max_length=300, required=False, allow_blank=True)
 
 
-class PartCreateSerializer(_ClientTimed):
+class PartCreateSerializer(ClientTimed):
     id = serializers.UUIDField(
         required=False,
         help_text="Client-generated (optional). The one part of an item that wasn't broken down "
@@ -603,10 +592,10 @@ class PartCreateSerializer(_ClientTimed):
     )
 
 
-class PartUpdateSerializer(_ClientTimed):
+class PartUpdateSerializer(ClientTimed):
     name = serializers.CharField(max_length=120)
 
 
-class PhotoUpdateSerializer(_ClientTimed):
+class PhotoUpdateSerializer(ClientTimed):
     caption = serializers.CharField(max_length=300, required=False, allow_blank=True)
     position = serializers.IntegerField(min_value=0, max_value=LAST_PLACE, required=False)

@@ -72,7 +72,7 @@ class AuthController extends AsyncNotifier<AuthStatus> {
 
   Future<void> signOut() async {
     await ref.read(pushServiceProvider).stop(); // while the session still works
-    await ref.read(liveOutboxProvider.notifier).clear();
+    await ref.read(liveOutboxProvider.notifier).signedOut();
     await _repository.signOut();
     await ref.read(googleAccountsProvider).forget();
     ref.read(firstStepsProvider.notifier).forget(); // the next one here starts anew

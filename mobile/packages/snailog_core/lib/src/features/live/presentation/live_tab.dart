@@ -7,11 +7,14 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../../../routing/router.dart';
 import '../../../core/paged.dart';
+import '../../../core/uuid.dart';
 import '../../../ui/list_end.dart';
 import '../../../ui/snail.dart';
 import '../../../ui/tab_header.dart';
 import '../../auth/presentation/auth_ui.dart';
 import '../../collection/presentation/collection_widgets.dart';
+import '../../kept/kept_bar.dart';
+import '../../kept/kept_collection.dart' show keptProvider;
 import '../application/live_providers.dart';
 import 'live_card.dart';
 import 'live_settings.dart';
@@ -104,6 +107,7 @@ class _LiveTabState extends ConsumerState<LiveTab> {
             child: CustomScrollView(
               slivers: [
                 const SliverToBoxAdapter(child: HeaderLayout.room),
+                const SliverToBoxAdapter(child: KeptBar()),
                 SliverToBoxAdapter(
                   child: FilterTabs(
                     labels: _tabs,
@@ -221,6 +225,7 @@ class _StartLiveSheetState extends ConsumerState<StartLiveSheet> {
           .read(liveActionsProvider)
           .plan(
             PlannedLiveRequest(
+              id: newUuid(),
               module: ModuleScope.moduleOf(context) ?? ModuleEnum.journaling,
               name: name,
               startsAt: _when.toUtc(),
@@ -310,6 +315,7 @@ class _StartLiveSheetState extends ConsumerState<StartLiveSheet> {
     const SizedBox(height: 36),
     WhenSlip(now: _now, value: _when),
     const SizedBox(height: 24),
+    if (_offline) _Offline(tr('Your followers hear of it once you’re online again.')),
     PrimaryButton(
       label: tr('Plan this live'),
       busy: _busy,
@@ -317,7 +323,11 @@ class _StartLiveSheetState extends ConsumerState<StartLiveSheet> {
     ),
   ];
 
+  bool get _offline => ref.watch(keptProvider.select((now) => now.offline));
+
   List<Widget> _nowParts() => [
+    if (_offline)
+      _Offline(tr('Going live needs a connection. You can already plan one for later.')),
     LiveLook(
       visibility: _visibility,
       sensitive: _sensitive,
@@ -335,4 +345,27 @@ class _StartLiveSheetState extends ConsumerState<StartLiveSheet> {
       onPressed: _name.text.trim().isEmpty ? null : _start,
     ),
   ];
+}
+
+/// What it means here that there's no connection.
+class _Offline extends StatelessWidget {
+  const _Offline(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 20),
+    child: Row(
+      children: [
+        Icon(
+          Icons.cloud_off_outlined,
+          size: 20,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+        const SizedBox(width: 10),
+        Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyMedium)),
+      ],
+    ),
+  );
 }

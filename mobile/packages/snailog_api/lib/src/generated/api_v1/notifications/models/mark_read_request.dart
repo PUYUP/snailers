@@ -2,8 +2,12 @@
 
 import '../../activity/models/module_enum.dart';
 
+/// `occurred_at`: with no ids, what came after it stays unread.
 class MarkReadRequest {
   const MarkReadRequest({
+    /// When it happened (device clock). Defaults to now.
+    this.occurredAt,
+
     /// These; omit for all.
     this.ids,
 
@@ -19,6 +23,9 @@ class MarkReadRequest {
   });
 
   factory MarkReadRequest.fromJson(Map<String, Object?> json) => MarkReadRequest(
+    occurredAt: json.containsKey("occurred_at")
+        ? DateTime.parse(json["occurred_at"] as String).toUtc()
+        : null,
     ids: json.containsKey("ids")
         ? (json["ids"] as List<Object?>).map((item) => item as String).toList()
         : null,
@@ -28,6 +35,9 @@ class MarkReadRequest {
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     },
   );
+
+  /// When it happened (device clock). Defaults to now.
+  final DateTime? occurredAt;
 
   /// These; omit for all.
   final List<String>? ids;
@@ -41,13 +51,14 @@ class MarkReadRequest {
   /// * `fishing` - Fishing
   final ModuleEnum? module;
 
-  static const _knownKeys = <String>{"ids", "module"};
+  static const _knownKeys = <String>{"occurred_at", "ids", "module"};
 
   final Map<String, Object?> additionalProperties;
 
   Map<String, Object?> toJson() => {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
+    if (this.occurredAt != null) "occurred_at": this.occurredAt?.toUtc().toIso8601String(),
     if (this.ids != null) "ids": this.ids?.map((item) => item).toList(),
     if (this.module != null) "module": this.module?.toJson(),
   };

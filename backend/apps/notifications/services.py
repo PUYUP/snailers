@@ -1,5 +1,6 @@
 """Writing, reading and delivering notifications."""
 
+import datetime as dt
 import logging
 from collections import defaultdict
 from collections.abc import Iterable
@@ -209,8 +210,9 @@ def mark_read(
     module: str | None = None,
     *,
     app: str | None = None,
+    until: dt.datetime | None = None,
 ) -> int:
-    """Mark these, or all in the given inbox (see `inbox`), read."""
+    """Mark these read, or all in the given inbox (see `inbox`) that came before `until`."""
     unread = Notification.objects.filter(recipient=user, read_at__isnull=True)
     if ids is not None:
         unread = unread.filter(pk__in=list(ids))
@@ -218,6 +220,8 @@ def mark_read(
         unread = unread.filter(module=module)
     elif app is not None:
         unread = unread.filter(module__in=[app, ""])
+    if ids is None and until is not None:
+        unread = unread.filter(created_at__lte=until)
     return unread.update(read_at=timezone.now())
 
 

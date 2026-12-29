@@ -32,9 +32,9 @@ class _Full extends MemoryKept {
   bool full = false;
 
   @override
-  Future<void> keep(KeptAct act, {(Uint8List, Uint8List)? photo}) => full
+  Future<void> keep(KeptAct act, {List<PhotoBytes> photos = const []}) => full
       ? throw const FileSystemException('No space left on device')
-      : super.keep(act, photo: photo);
+      : super.keep(act, photos: photos);
 }
 
 class _Phone extends Phone {
@@ -465,7 +465,7 @@ void main() {
     expect(now().isQuiet, isTrue);
   });
 
-  test('what only the server can do comes after what was done here', () async {
+  test('what others see of it is told after what was done here', () async {
     await ready();
     server.unreachable = true;
     final id = await washi();
@@ -473,6 +473,8 @@ void main() {
       ..unreachable = false
       ..says = (_, path, _) => path.endsWith('/items/drawer/') ? (204, null) : null;
     await api().collectionItemsDrawerCreate(body: DrawerRequest(add: [id]));
+    expect(now().acts.last.errand?.about, isNotEmpty);
+    await kept().now();
     expect(written(), ['POST items/', 'POST items/drawer/']);
     expect(now().acts, isEmpty);
   });
@@ -809,6 +811,26 @@ void main() {
     await kept().getPictures(asked: true);
     expect(got, hasLength(2));
     expect((now().stock!.here, now().fetching), (2, false));
+  });
+
+  test('what was added without a connection counts as well', () async {
+    photos('Pens', 1);
+    await ready();
+    await kept().getPictures(asked: true);
+    expect((now().stock!.items, now().stock!.pictures, now().stock!.here), (1, 1, 1));
+    server.unreachable = true;
+    final id = await washi(name: 'Stamps from Japan');
+    await kept().addPhoto(
+      id,
+      PreparedPhoto(photo: utf8.encode('big'), thumbnail: utf8.encode('s')),
+    );
+    await kept().count();
+    expect((now().stock!.items, now().stock!.pictures, now().stock!.here), (2, 2, 2));
+    server.unreachable = false;
+    await kept().now();
+    await kept().count();
+    expect(now().acts, isEmpty);
+    expect((now().stock!.items, now().stock!.pictures), (2, 2));
   });
 
   test('no more of them than there’s room for', () async {

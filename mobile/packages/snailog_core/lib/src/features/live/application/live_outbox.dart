@@ -7,17 +7,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:snailog_api/api_v1.dart';
 
+import '../../../core/network/api_errors.dart';
+import '../../../core/network/api_providers.dart' show tokenStorageProvider;
+import '../../../core/network/photo_upload.dart';
 import '../../../core/uuid.dart';
 import '../../../i18n/tr.dart';
-import '../../../core/network/photo_upload.dart';
+import '../../canvas/journal_sync.dart' show accountOf;
 import 'live_providers.dart';
 import 'outbox_store.dart';
 
 /// [runSnailog] gives the device's own; tests keep it in memory.
 final outboxStoreProvider = Provider<OutboxStore>((_) => MemoryOutboxStore());
 
-/// What's still on this device. [offline]: the last try found no connection.
-typedef Outbox = ({List<PendingMoment> waiting, bool offline});
+/// What's still on this device. [refused]: what the server doesn't take, after nobody was there
+/// to be told. [offline]: the last try found no connection.
+typedef Outbox = ({List<PendingMoment> waiting, List<PendingMoment> refused, bool offline});
 
 /// Photos and notes of a live session go through here: kept on the device first, then
 /// sent one by one in the order they were made. Without a connection they wait, and are
@@ -31,12 +35,16 @@ class LiveOutbox extends Notifier<Outbox> {
   /// The one being tried: made ready once, however often it has to be sent.
   ({String id, PreparedPhoto photo})? _ready;
 
+  /// The one the server hears of right now, and whether it was taken back meanwhile.
+  String? _telling;
+  bool _unwanted = false;
+
   OutboxStore get _store => ref.read(outboxStoreProvider);
 
   @override
   Outbox build() {
     ref.onDispose(() => _retry?.cancel());
-    return (waiting: const [], offline: false);
+    return (waiting: const [], refused: const [], offline: false);
   }
 
   /// Ends once it's sent, or safely waiting here for a connection. Throws what the
@@ -49,26 +57,58 @@ class LiveOutbox extends Notifier<Outbox> {
       at: at,
       note: note,
       photoName: photo?.name,
+      account: await _me(),
     );
     await _store.save(moment, await photo?.readAsBytes());
     final settled = _settled[moment.id] = Completer<void>();
-    state = (waiting: [...state.waiting, moment], offline: state.offline);
+    _now(waiting: [...state.waiting, moment]);
     unawaited(send());
     await settled.future;
   }
 
-  /// What an earlier run of the app left behind.
+  void _now({List<PendingMoment>? waiting, List<PendingMoment>? refused, bool? offline}) =>
+      state = (
+        waiting: waiting ?? state.waiting,
+        refused: refused ?? state.refused,
+        offline: offline ?? state.offline,
+      );
+
+  static List<PendingMoment> _without(String id, List<PendingMoment> moments) => [
+    for (final moment in moments)
+      if (moment.id != id) moment,
+  ];
+
+  Future<String?> _me() async {
+    try {
+      return await accountOf(ref.read(tokenStorageProvider));
+    } on Object {
+      return null;
+    }
+  }
+
+  /// What an earlier run of the app left behind, or they themselves when they signed out.
   Future<void> resume() async {
     try {
-      final left = await _store.load();
-      final known = {for (final moment in state.waiting) moment.id};
-      state = (
-        waiting: [
-          for (final moment in left)
-            if (!known.contains(moment.id)) moment,
-          ...state.waiting,
-        ],
-        offline: state.offline,
+      final (left, me) = (await _store.load(), await _me());
+      final mine = <PendingMoment>[];
+      for (final moment in left) {
+        if (moment.account == null && me != null) {
+          // From before there was one with each.
+          final its = moment.but(account: me);
+          await _store.save(its, null);
+          mine.add(its);
+        } else if (moment.account == me) {
+          mine.add(moment);
+        }
+      }
+      if (!ref.mounted) return;
+      final known = {
+        for (final moment in [...state.waiting, ...state.refused]) moment.id,
+      };
+      final others = mine.where((moment) => !known.contains(moment.id));
+      _now(
+        waiting: [...others.where((moment) => moment.refused == null), ...state.waiting],
+        refused: [...others.where((moment) => moment.refused != null), ...state.refused],
       );
       await send();
     } on Object catch (error) {
@@ -76,15 +116,43 @@ class LiveOutbox extends Notifier<Outbox> {
     }
   }
 
-  /// Signed out: they were this person's.
-  Future<void> clear() async {
+  /// Signed out. What's still here waits for when they're back, unless they're gone [forGood].
+  Future<void> signedOut({bool forGood = false}) async {
     _retry?.cancel();
-    final left = state.waiting;
-    state = (waiting: const [], offline: false);
+    final left = [...state.waiting, ...state.refused];
+    state = (waiting: const [], refused: const [], offline: false);
     for (final moment in left) {
       _settled.remove(moment.id)?.complete();
-      await _store.remove(moment.id);
+      if (forGood) await _store.remove(moment.id);
     }
+  }
+
+  /// Taken back before the server had it. False: it isn't here (any more).
+  Future<bool> takeBack(String id) async {
+    if (![...state.waiting, ...state.refused].any((moment) => moment.id == id)) return false;
+    if (_telling == id) _unwanted = true;
+    _now(waiting: _without(id, state.waiting), refused: _without(id, state.refused));
+    _settled.remove(id)?.complete();
+    await _store.remove(id);
+    return true;
+  }
+
+  /// Tells the server once more what it didn't take.
+  Future<void> tryAgain(PendingMoment refused) async {
+    final moment = refused.but(refused: () => null);
+    await _store.save(moment, null);
+    if (!ref.mounted) return;
+    _now(waiting: [...state.waiting, moment], refused: _without(moment.id, state.refused));
+    await send();
+  }
+
+  /// The photo of one that's here, as it was taken.
+  Future<Uint8List?> photoOf(String id) async {
+    final moment = [
+      ...state.waiting,
+      ...state.refused,
+    ].where((moment) => moment.id == id).firstOrNull;
+    return moment == null ? null : _store.photo(moment);
   }
 
   /// Sends what's waiting, as far as the connection goes.
@@ -95,6 +163,8 @@ class LiveOutbox extends Notifier<Outbox> {
     while (state.waiting.isNotEmpty) {
       final moment = state.waiting.first;
       Object? refused;
+      _telling = moment.id;
+      _unwanted = false;
       try {
         final photo = await _upload(moment);
         await ref
@@ -111,22 +181,35 @@ class LiveOutbox extends Notifier<Outbox> {
       } on Object catch (error) {
         if (_worthRetrying(error)) return _park();
         refused = error;
+      } finally {
+        _telling = null;
       }
       if (!ref.mounted) return;
       _attempts = 0;
       _ready = null;
+      final (settled, unwanted) = (_settled.remove(moment.id), _unwanted);
+      if (refused != null && settled == null && state.waiting.contains(moment)) {
+        // Nobody is waiting to be told: it stays, with why.
+        final why = describeApiError(refused), after = moment.but(refused: () => why);
+        await _store.save(after, null);
+        if (!ref.mounted) return;
+        _now(
+          waiting: _without(moment.id, state.waiting),
+          refused: [...state.refused, after],
+          offline: false,
+        );
+        continue;
+      }
       await _store.remove(moment.id);
       if (!ref.mounted) return;
-      state = (
-        waiting: [
-          for (final other in state.waiting)
-            if (other.id != moment.id) other,
-        ],
-        offline: false,
-      );
-      final settled = _settled.remove(moment.id);
+      _now(waiting: _without(moment.id, state.waiting), offline: false);
       refused == null ? settled?.complete() : settled?.completeError(refused);
-      ref.read(liveActionsProvider).refresh(moment.sessionId);
+      final live = ref.read(liveActionsProvider);
+      if (unwanted && refused == null) {
+        live.removeUpdate(moment.sessionId, moment.id).ignore();
+      } else {
+        live.refresh(moment.sessionId);
+      }
     }
   }
 
@@ -144,7 +227,7 @@ class LiveOutbox extends Notifier<Outbox> {
 
   void _park() {
     if (!ref.mounted) return;
-    state = (waiting: state.waiting, offline: true);
+    _now(offline: true);
     for (final settled in _settled.values) {
       settled.complete();
     }

@@ -235,7 +235,7 @@ class CommentViewSet(viewsets.GenericViewSet[Comment]):
         comment = self._mine()
         serializer = ChangeCommentSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        services.edit(comment, serializer.validated_data["text"])
+        services.edit(comment, **serializer.validated_data)
         return Response(_shown(comment.pk, request))
 
     @extend_schema(summary="Take back what I said", responses={204: None})

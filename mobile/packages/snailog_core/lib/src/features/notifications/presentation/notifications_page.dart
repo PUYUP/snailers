@@ -8,6 +8,7 @@ import '../../../theme/app_theme.dart';
 import '../../../theme/palette.dart';
 import '../../../ui/controls.dart';
 import '../../collection/presentation/collection_widgets.dart';
+import '../../kept/kept_bar.dart';
 import '../../feed/presentation/activity_list.dart' show PagedCards;
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar, timeAgo;
 import '../application/notifications_providers.dart';
@@ -87,6 +88,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
       body: PagedCards<Notification>(
         page: page,
         header: [
+          const KeptBar(),
           // Nothing to choose from in an inbox that's still empty.
           if (_part != InboxPart.all || items.isNotEmpty)
             FilterTabs(

@@ -180,7 +180,7 @@ void main() {
   });
 
   test('what waits for the server stays, with its photo, until it is forgotten', () async {
-    KeptAct act(int n, {double? aspectRatio}) => KeptAct(
+    KeptAct act(int n, {List<double> photos = const []}) => KeptAct(
       number: n,
       id: 'act-$n',
       at: DateTime.utc(2026, 12, 29, 10, n),
@@ -188,12 +188,15 @@ void main() {
       path: '/api/v1/collection/items/',
       body: {'id': 'item-$n', 'name': 'Item $n’s'},
       items: {'item-$n': 'Item $n’s'},
-      aspectRatio: aspectRatio,
+      photos: photos,
     );
     await files.keep(act(2));
     await files.keep(
-      act(10, aspectRatio: 0.75),
-      photo: (Uint8List.fromList([1, 2]), Uint8List.fromList([3])),
+      act(10, photos: [0.75, 1.5]),
+      photos: [
+        (Uint8List.fromList([1, 2]), Uint8List.fromList([3])),
+        (Uint8List.fromList([4]), Uint8List.fromList([5])),
+      ],
     );
     await files.keep(act(1));
     // Half of one, from when the phone gave up.
@@ -204,7 +207,10 @@ void main() {
     expect([for (final act in acts) act.number], [1, 2, 10]);
     expect(acts.first.body['name'], 'Item 1’s');
     expect(acts.first.items, {'item-1': 'Item 1’s'});
-    expect((acts.last.at, acts.last.aspectRatio), (DateTime.utc(2026, 12, 29, 10, 10), 0.75));
+    expect(acts.last.at, DateTime.utc(2026, 12, 29, 10, 10));
+    expect(acts.last.photos, [0.75, 1.5]);
+    expect((await files.photo(acts.last, 1))!.$1, [4]);
+    expect(await files.photo(acts.last, 2), isNull);
     final photo = (await files.photo(acts.last))!;
     expect(
       [photo.$1, photo.$2],

@@ -11,6 +11,7 @@ import 'package:snailog_api/api_v1.dart';
 import '../../../routing/router.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/bubble.dart';
+import '../../../ui/net_picture.dart';
 import '../../../ui/stickers.dart';
 import '../../collection/presentation/collection_widgets.dart';
 import '../application/feed_providers.dart';
@@ -59,11 +60,13 @@ class AuthorAvatar extends StatelessWidget {
         child: ClipOval(
           child: url == null
               ? Center(child: initial)
-              : Image.network(
-                  url!,
-                  fit: BoxFit.cover,
+              : Image(
                   // Hundreds of people can be on one page.
-                  cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).ceil(),
+                  image: ResizeImage(
+                    pictureAt(context, url!),
+                    width: (size * MediaQuery.devicePixelRatioOf(context)).ceil(),
+                  ),
+                  fit: BoxFit.cover,
                   errorBuilder: (_, _, _) => Center(child: initial),
                 ),
         ),
@@ -289,7 +292,7 @@ Future<void> _react(
   WidgetRef ref,
   FeedItem item,
   Reactions to,
-  Future<Reactions> Function(FeedActions actions) action,
+  Future<Reactions?> Function(FeedActions actions) action,
 ) async {
   final actions = ref.read(feedActionsProvider);
   try {

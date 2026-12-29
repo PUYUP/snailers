@@ -49,6 +49,7 @@ class FakeServer implements HttpClientAdapter {
   static DioException noConnection([RequestOptions? options]) => DioException.connectionError(
     requestOptions: options ?? RequestOptions(),
     reason: 'unreachable',
+    error: 'SocketException: Failed host lookup: ‘server’',
   );
 
   /// Does something from elsewhere: another phone, or before the test.

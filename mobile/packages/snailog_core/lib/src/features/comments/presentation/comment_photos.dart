@@ -33,7 +33,7 @@ class PhotoStrip extends StatelessWidget {
   Widget build(BuildContext context) => _strip(
     [for (final photo in photos) photo.aspectRatio],
     (index) => _Print(
-      image: NetworkImage(photos[index].thumbnail),
+      image: pictureAt(context, photos[index].thumbnail),
       meanwhile: meanwhile.elementAtOrNull(index),
       onTap: () => switch (onTap) {
         null => unawaited(PhotoLook.open(context, photos, index)),
