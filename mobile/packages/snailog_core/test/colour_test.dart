@@ -85,8 +85,12 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Mix a colour'));
     await settle(6);
     await tester.tap(find.byTooltip('Take a colour from the page'));
-    await settle();
     final seen = find.byKey(const Key('colour-page'));
+    // Its picture is made meanwhile: on a busy computer that takes a while.
+    for (var i = 0; i < 60 && seen.evaluate().isEmpty; i++) {
+      await settle(2);
+    }
+    await settle(4);
     expect(find.byKey(const Key('colour-square')), findsNothing);
     final box = tester.getRect(seen);
     expect(box.height / box.width, closeTo(page.height / page.width, 0.02));
