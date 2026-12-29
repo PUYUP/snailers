@@ -70,6 +70,7 @@ void main() {
               name: 'Ana',
               bio: '',
               avatar: null,
+              whoComments: WhoCommentsEnum.everyone,
               webPage: false,
               webUrl: null,
             ),

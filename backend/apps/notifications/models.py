@@ -11,6 +11,7 @@ from django.contrib.postgres.fields import ArrayField
 from django.db import models
 
 from apps.collection.models import Item
+from apps.comments.models import Comment
 from apps.live.models import LiveSession
 from apps.modules.registry import Module
 
@@ -21,7 +22,11 @@ class Notification(models.Model):
         COLLECTED = "collected"  # someone collected my creation
         STICKERED = "stickered"  # someone put a sticker on my creation (payload: sticker)
         FOLLOWED = "followed"  # someone started following me (no module)
-        TAKEN_DOWN = "taken_down"  # a moderator removed my item from public view
+        COMMENTED = "commented"  # someone said something about my creation
+        REPLIED = "replied"  # someone answered what I said
+        MENTIONED = "mentioned"  # someone wrote my @handle in a comment
+        COMMENT_LIKED = "comment_liked"  # someone liked what I said
+        TAKEN_DOWN = "taken_down"  # a moderator removed my item or comment from public view
         FOLLOWING_PUBLISHED = "following_published"  # someone I follow published
         FOLLOWING_WENT_LIVE = "following_went_live"  # someone I follow went live
         FOLLOWING_PLANNED_LIVE = "following_planned_live"  # ... says when they will
@@ -53,6 +58,9 @@ class Notification(models.Model):
     )
     live_session = models.ForeignKey(
         LiveSession, on_delete=models.CASCADE, null=True, blank=True, related_name="+"
+    )
+    comment = models.ForeignKey(
+        Comment, on_delete=models.CASCADE, null=True, blank=True, related_name="+"
     )
     payload = models.JSONField(default=dict, blank=True)
     read_at = models.DateTimeField(null=True, blank=True)
@@ -116,6 +124,9 @@ class WritingReminder(models.Model):
     # Whose clock: the name of the time zone, or without one how far it's ahead.
     zone = models.CharField(max_length=64, blank=True)
     utc_offset = models.SmallIntegerField(default=0, help_text="Minutes.")
+    unless_written = models.BooleanField(
+        default=False, db_default=False, help_text="Not on a day they wrote already."
+    )
     # When it's told next; null while it's off.
     next_at = models.DateTimeField(null=True, blank=True)
 
@@ -153,6 +164,7 @@ class NotificationSettings(models.Model):
     discover = models.BooleanField(default=True)
     published = models.BooleanField(default=True)
     reactions = models.BooleanField(default=True)
+    comments = models.BooleanField(default=True, db_default=True)
     followers = models.BooleanField(default=True)
     # Off, there aren't any: these are nothing but a word on the phone.
     reminders = models.BooleanField(default=True, db_default=True)

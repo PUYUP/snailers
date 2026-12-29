@@ -41,7 +41,7 @@ def test_stickers_add_up_and_come_off(people):
         return [n["text"] for n in call(ana, "get", NOTIFICATIONS)["results"]]
 
     assert told() == ["Cici stuck “So cozy!” on “Page”", "Budi stuck “Teach me!” on “Page”"]
-    call(cici, "delete", f"{url}/stickers/so_cozy/")
+    call(cici, "delete", f"{url}/stickers/so_cozy/", status=204)
     assert told() == ["Budi stuck “Teach me!” on “Page”"]
     call(ana, "post", f"{url}/stickers/so_neat/")  # on my own: no news to me
     assert len(told()) == 1

@@ -160,8 +160,8 @@ def test_the_maker_can_take_a_moment_back(ana, budi):
         await watcher.connect()
         await watcher.receive_json_from()
         await acall(budi, "delete", f"{url}{update_id}/", status=403)  # only the maker
-        detail = await acall(ana, "delete", f"{url}{update_id}/")
-        assert detail["timeline"] == []
+        await acall(ana, "delete", f"{url}{update_id}/", status=204)
+        assert (await acall(ana, "get", f"{LIVE}/{session['id']}/"))["timeline"] == []
         assert (await watcher.receive_json_from())["type"] == "changed"
         await acall(ana, "delete", f"{url}{update_id}/", status=404)
         await watcher.disconnect()

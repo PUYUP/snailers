@@ -30,17 +30,34 @@ def actor_name(notification: Notification) -> str:
     return notification.actor.name or _("A collector")
 
 
+MOST_WORDS = 160  # characters of a comment
+A_PHOTO = "📷"
+
+
+def words_of(notification: Notification) -> str:
+    """What was said, in one line; it can have been a photo and no word."""
+    said = " ".join(notification.comment.text.split()) if notification.comment else ""
+    if len(said) > MOST_WORDS:
+        said = said[: MOST_WORDS - 1].rstrip() + "…"
+    return said or A_PHOTO
+
+
 def is_page(notification: Notification) -> bool:
     """About a page of a digital journal."""
     return notification.item is not None and notification.item.kind == Item.Kind.PAGE
 
 
-def sentence(notification: Notification) -> str:
-    who = actor_name(notification)
-    what = f"“{notification.item.name}”" if notification.item else _("your creation")
-    if is_page(notification) and notification.item and notification.item.name == UNNAMED:
+def _what(notification: Notification) -> str:
+    if notification.item is None:
+        return _("your creation")
+    if is_page(notification) and notification.item.name == UNNAMED:
         # A page of a digital journal nobody wrote anything about.
-        what = _("a journal page")
+        return _("a journal page")
+    return f"“{notification.item.name}”"
+
+
+def sentence(notification: Notification) -> str:
+    who, what = actor_name(notification), _what(notification)
     match notification.type:
         case Notification.Type.LIKED:
             return _("%(who)s liked %(what)s") % {"who": who, "what": what}
@@ -55,12 +72,23 @@ def sentence(notification: Notification) -> str:
                 if words
                 else _("%(who)s put a sticker on %(what)s") % {"who": who, "what": what}
             )
+        case (
+            Notification.Type.COMMENTED
+            | Notification.Type.REPLIED
+            | Notification.Type.MENTIONED
+            | Notification.Type.COMMENT_LIKED
+        ):
+            words = words_of(notification)
+            words = words if words == A_PHOTO else f"“{words}”"
+            return f"{_about_words(notification, who, what)}: {words}"
         case Notification.Type.FOLLOWED:
             return _("%(who)s started following you") % {"who": who}
         case Notification.Type.TAKEN_DOWN:
             reason = notification.payload.get("reason") or ""
             reason = _(REASONS[reason]) if REASONS.get(reason) else reason
             removed = _("%(what)s was removed from public view by a moderator") % {"what": what}
+            if notification.comment_id:
+                removed = _("Your comment on %(what)s was removed by a moderator") % {"what": what}
             return f"{removed}: {reason}" if reason else removed
         case Notification.Type.FOLLOWING_PUBLISHED:
             return _("%(who)s shared %(what)s") % {"who": who, "what": what}
@@ -100,6 +128,18 @@ def sentence(notification: Notification) -> str:
     return _("Something happened")
 
 
+def _about_words(notification: Notification, who: str, what: str) -> str:
+    """What someone did, with words."""
+    match notification.type:
+        case Notification.Type.COMMENTED:
+            return _("%(who)s commented on %(what)s") % {"who": who, "what": what}
+        case Notification.Type.REPLIED:
+            return _("%(who)s replied to you") % {"who": who}
+        case Notification.Type.MENTIONED:
+            return _("%(who)s mentioned you") % {"who": who}
+    return _("%(who)s liked your comment") % {"who": who}
+
+
 def _planned(notification: Notification) -> str:
     return f"“{notification.payload.get('name', '')}”"
 
@@ -136,6 +176,14 @@ def headline(notification: Notification) -> tuple[str, str]:
     who = actor_name(notification)
     name = notification.item.name if notification.item else ""
     match notification.type:
+        case (
+            Notification.Type.COMMENTED
+            | Notification.Type.REPLIED
+            | Notification.Type.MENTIONED
+            | Notification.Type.COMMENT_LIKED
+        ):
+            about = _about_words(notification, who, _what(notification))
+            return about, words_of(notification)
         case Notification.Type.FOLLOWING_WENT_LIVE:
             return _("%(who)s is live") % {"who": who}, name
         case Notification.Type.REMINDED_LIVE:

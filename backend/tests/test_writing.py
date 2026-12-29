@@ -66,7 +66,13 @@ def due() -> dt.datetime | None:
 
 def test_it_is_off_until_it_is_chosen(ana):
     asked = call(ana, "get", WRITING)
-    assert asked == {"enabled": False, "time": "20:00", "days": EVERY_DAY, "next_at": None}
+    assert asked == {
+        "enabled": False,
+        "time": "20:00",
+        "days": EVERY_DAY,
+        "unless_written": False,
+        "next_at": None,
+    }
     assert not WritingReminder.objects.exists()
 
     chosen = choose(ana, days=[5, 1, 5])
@@ -105,6 +111,7 @@ def test_the_phone_rings_at_that_minute_and_again_the_next_day(ana, rung, tell):
     assert one.args == ("phone",)
     assert one.kwargs["data"] == {"type": "time_to_write", "module": "journaling"}
     assert one.kwargs["tag"] == "time_to_write"
+    assert one.kwargs["channel"] == "moments"
     assert tell(EIGHT + MINUTE) == 0
     assert due() == EIGHT + DAY
     assert tell(EIGHT + DAY + 5 * MINUTE) == 1
@@ -121,14 +128,27 @@ def test_only_on_the_days_they_chose(ana, tell):
     assert due() == dt.datetime(2027, 1, 22, 2, 0, tzinfo=dt.UTC)
 
 
-def test_not_on_a_day_they_wrote_already(ana, tell):
+def test_it_rings_whatever_they_wrote_unless_they_would_rather_not(ana, tell):
     choose(ana)
     made = Item.objects.get(pk=creation(ana, "Tuesday page")["id"])
 
     def written(at: dt.datetime) -> None:
         Item.objects.filter(pk=made.pk).update(created_at=at, updated_at=at, published_at=at)
 
+    def said() -> str:
+        return call(ana, "get", WRITING)["next_at"]
+
     written(EIGHT - dt.timedelta(hours=10))  # ten in the morning
+    assert said() == "2027-01-15T13:00:00Z"
+    assert tell(EIGHT) == 1
+
+    # Then what they are told of the next one is so as well.
+    chosen = choose(ana, unless_written=True)
+    assert (chosen["unless_written"], chosen["next_at"]) == (True, "2027-01-16T13:00:00Z")
+    assert said() == "2027-01-16T13:00:00Z"
+    written(EIGHT - dt.timedelta(days=2))
+    assert said() == "2027-01-15T13:00:00Z"
+    written(EIGHT - dt.timedelta(hours=10))
     assert tell(EIGHT) == 0
     assert due() == EIGHT + DAY
     assert tell(EIGHT + DAY) == 1  # that was yesterday
@@ -143,7 +163,7 @@ def test_not_on_a_day_they_wrote_already(ana, tell):
 
 
 def test_who_writes_after_midnight_has_the_evening_before_in_mind(ana, tell):
-    choose(ana, "00:30")
+    choose(ana, "00:30", unless_written=True)
     half_past = EIGHT + dt.timedelta(hours=4, minutes=30)
     assert due() == half_past
     made = creation(ana, "Late page")["id"]

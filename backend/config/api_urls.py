@@ -31,6 +31,7 @@ API_APPS = (
     "apps.core",
     "apps.users",
     "apps.collection",
+    "apps.comments",
     "apps.feed",
     "apps.live",
     "apps.modules",

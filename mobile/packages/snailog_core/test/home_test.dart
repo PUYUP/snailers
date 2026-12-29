@@ -99,6 +99,7 @@ Future<void> pumpHome(
             name: 'Ana',
             bio: '',
             avatar: null,
+            whoComments: WhoCommentsEnum.everyone,
             webPage: false,
             webUrl: null,
           ),

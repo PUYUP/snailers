@@ -56,9 +56,9 @@ class ReportAdmin(admin.ModelAdmin):
     list_display = ("look", "subject", "about", "reason", "person", "created_at", "outcome")
     list_display_links = ("look", "subject")
     list_filter = (StateFilter, "reason")
-    list_select_related = ("item", "made", "person__profile")
+    list_select_related = ("item", "made", "comment", "person__profile")
     list_per_page = 50
-    search_fields = ("subject", "note", "person__email", "person__profile__handle")
+    search_fields = ("subject", "said", "note", "person__email", "person__profile__handle")
     fields = (
         "about",
         "subject",
@@ -85,18 +85,24 @@ class ReportAdmin(admin.ModelAdmin):
             super()
             .get_queryset(request)
             .order_by(Case(urgent, default=Value(1)), "-created_at")
-            .prefetch_related("item__photos")
+            .prefetch_related("item__photos", "comment__photos")
         )
 
     @admin.display(description="")
     def look(self, report: Report) -> SafeString | str:
         if report.made:
             return self._made(report, 56)
+        if report.said is not None:
+            return self._with_it(report, 56)
         if report.item is None:
             profile = getattr(report.person, "profile", None)
             return _pictures([profile.avatar], 56) if profile and profile.avatar else "—"
         photo = next(iter(report.item.photos.all()), None)
         return _pictures([photo.thumbnail or photo.image], 56) if photo else "—"
+
+    def _with_it(self, report: Report, height: int) -> SafeString | str:
+        photos = report.comment.photos.all() if report.comment else []
+        return _pictures([photo.image for photo in photos], height) or "—"
 
     def _made(self, report: Report, height: int) -> SafeString | str:
         if report.made is None:
@@ -110,6 +116,8 @@ class ReportAdmin(admin.ModelAdmin):
 
     @admin.display
     def about(self, report: Report) -> str:
+        if report.said is not None:
+            return "Comment" if report.comment else "Comment (gone since)"
         about = report.item or report.made
         return about.get_kind_display() if about else "Person"
 
@@ -118,6 +126,8 @@ class ReportAdmin(admin.ModelAdmin):
         """Everything others saw: its photos, and those of the live session."""
         if report.made:
             return self._made(report, 260)
+        if report.said is not None:
+            return self._with_it(report, 260)
         if report.item is None:
             return self.look(report)
         files = [photo.image for photo in report.item.photos.all()]
@@ -127,6 +137,13 @@ class ReportAdmin(admin.ModelAdmin):
     @admin.display
     def words(self, report: Report) -> str:
         """What they wrote on it, or about themselves."""
+        if report.said is not None:
+            since = ""
+            if report.comment is None or report.comment.deleted_at:
+                since = "(taken back since)"
+            elif report.comment.text != report.said:
+                since = f"Now:\n{report.comment.text}"
+            return "\n\n".join(filter(None, [report.said or "—", since]))
         if report.item is None:
             profile = getattr(report.person, "profile", None)
             return (profile.bio if profile else "") or "—"
@@ -160,12 +177,12 @@ class ReportAdmin(admin.ModelAdmin):
 
     @admin.action(description="Take down what was reported; suspend a person")
     def agree(self, request: HttpRequest, reports: QuerySet[Report]) -> None:
-        chosen = list(reports.select_related("item", "made", "person"))
+        chosen = list(reports.select_related("item", "made", "comment", "person"))
         self._run(request, lambda: services.act_on(chosen, cast(User, request.user)), "Done.")
 
     @admin.action(description="Take it down and suspend whose it is")
     def suspend_person(self, request: HttpRequest, reports: QuerySet[Report]) -> None:
-        chosen = list(reports.select_related("item", "made", "person"))
+        chosen = list(reports.select_related("item", "made", "comment", "person"))
         moderator = cast(User, request.user)
         self._run(
             request,

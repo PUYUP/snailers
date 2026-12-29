@@ -12,6 +12,7 @@ from django.utils.translation import get_language
 
 from apps.collection.models import Item
 from apps.collection.queries import first_photos
+from apps.comments.models import Comment
 from apps.live.models import LiveSession
 from apps.notifications import push
 from apps.notifications.models import Device, Notification, NotificationSettings
@@ -41,6 +42,10 @@ _SETTING: dict[str, str] = {
     Notification.Type.LIKED: "reactions",
     Notification.Type.COLLECTED: "reactions",
     Notification.Type.STICKERED: "reactions",
+    Notification.Type.COMMENT_LIKED: "reactions",
+    Notification.Type.COMMENTED: "comments",
+    Notification.Type.REPLIED: "comments",
+    Notification.Type.MENTIONED: "comments",
     Notification.Type.FOLLOWED: "followers",
     Notification.Type.MONTH_BOOK: "reminders",
     Notification.Type.THIS_WEEK: "reminders",
@@ -50,7 +55,7 @@ REMINDERS = frozenset(type for type, setting in _SETTING.items() if setting == "
 
 
 # The inbox can be read by the same groups; whoever is live is one, met or not.
-ABOUT = ("live", "published", "reactions", "followers")
+ABOUT = ("live", "published", "comments", "reactions", "followers")
 
 
 def _types_about(about: str) -> list[str]:
@@ -61,6 +66,13 @@ def _types_about(about: str) -> list[str]:
     ]
 
 
+# Where each comes in on the phone; what isn't here is news.
+CHANNEL: dict[str, str] = {
+    **dict.fromkeys((*LIVE_NOW, Notification.Type.PLANNED_LIVE_SOON), push.MOMENTS),
+    **dict.fromkeys(_types_about("comments"), push.COMMENTS),
+}
+
+
 def notify(
     recipient: User,
     type: str,
@@ -68,6 +80,7 @@ def notify(
     actor: User | None = None,
     item: Item | None = None,
     live_session: LiveSession | None = None,
+    comment: Comment | None = None,
     module: str | None = _UNSET,
     payload: dict[str, Any] | None = None,
 ) -> Notification | None:
@@ -81,6 +94,7 @@ def notify(
         actor=actor,
         item=item,
         live_session=live_session,
+        comment=comment,
         module=module,
         payload=payload,
     )
@@ -94,6 +108,7 @@ def notify_many(
     actor: User | None = None,
     item: Item | None = None,
     live_session: LiveSession | None = None,
+    comment: Comment | None = None,
     module: str | None = _UNSET,
     payload: dict[str, Any] | None = None,
 ) -> list[Notification]:
@@ -108,6 +123,7 @@ def notify_many(
             type=type,
             item=item,
             live_session=live_session,
+            comment=comment,
             payload=payload or {},
         )
         for recipient in recipients
@@ -127,10 +143,22 @@ def _push_later(ids: list[str]) -> None:
         send_push.delay(ids[at : at + AT_ONCE])
 
 
-def withdraw(recipient: User, type: str, *, actor: User, item: Item | None = None) -> None:
+def withdraw(
+    recipient: User,
+    type: str,
+    *,
+    actor: User,
+    item: Item | None = None,
+    comment: Comment | None = None,
+) -> None:
     """Take back an unread notification whose cause was undone (an unlike, an unfollow)."""
     Notification.objects.filter(
-        recipient=recipient, type=type, actor=actor, item=item, read_at__isnull=True
+        recipient=recipient,
+        type=type,
+        actor=actor,
+        item=item,
+        comment=comment,
+        read_at__isnull=True,
     ).delete()
 
 
@@ -160,9 +188,9 @@ def inbox(
         notifications = notifications.filter(module=module)
     elif app is not None:
         notifications = notifications.filter(module__in=[app, ""])
-    return notifications.select_related("actor", "actor__profile", "item").prefetch_related(
-        first_photos("item__photos")
-    )
+    return notifications.select_related(
+        "actor", "actor__profile", "item", "comment"
+    ).prefetch_related(first_photos("item__photos"))
 
 
 def unread_counts(user: User, *, app: str | None = None) -> tuple[int, dict[str, int]]:

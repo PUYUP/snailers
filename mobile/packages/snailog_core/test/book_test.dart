@@ -309,6 +309,7 @@ void main() {
                 name: 'Nala',
                 bio: '',
                 avatar: null,
+                whoComments: WhoCommentsEnum.everyone,
                 webPage: false,
                 webUrl: null,
               ),

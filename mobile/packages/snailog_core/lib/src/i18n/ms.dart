@@ -145,8 +145,6 @@ const malay = <String, String>{
   'around ': 'sekitar ',
   'Arrangement': 'Susunan',
   'Arrow': 'Anak panah',
-  'At an hour of your own, but not on a day you already wrote':
-      'Pada waktu pilihan anda, tetapi bukan pada hari anda sudah menulis',
   'At least 1': 'Sekurang-kurangnya 1',
   'at the table': 'di meja',
   'at {place}': 'di {place}',
@@ -259,6 +257,8 @@ const malay = <String, String>{
   'Colour {number}': 'Warna {number}',
   'Coming up': 'Akan datang',
   'coming up': 'akan datang',
+  'Comment': 'Komen',
+  'Comments and replies': 'Komen dan balasan',
   'Community rules': 'Peraturan komuniti',
   'Confirm new password': 'Sahkan kata laluan baharu',
   'Continue': 'Teruskan',
@@ -714,11 +714,13 @@ const malay = <String, String>{
       'Tidak semuanya dapat diambil: {count}. Yang tiada disenaraikan dalam README.txt.',
   'Not everything on these pages is on this phone yet: {pages}. Check your connection and try again.':
       'Belum semua isi halaman ini ada pada telefon: {pages}. Semak sambungan anda dan cuba lagi.',
+  'Not on a day I already wrote': 'Bukan pada hari saya sudah menulis',
   'Not yet, it isn’t finished': 'Nanti dahulu, belum siap',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'Belum ada rakaman di sini. Hias halaman ini, kemudian anda boleh menontonnya.',
   'On how many pages?': 'Pada berapa halaman?',
   'On my profile': 'Pada profil saya',
+  'On the days and at the hour you choose': 'Pada hari dan waktu pilihan anda',
   'Once there was a drawer full of stickers.':
       'Pada suatu masa, ada laci yang penuh dengan pelekat.',
   'Every one of them too pretty to use.': 'Semuanya terlalu cantik untuk digunakan.',
@@ -736,6 +738,7 @@ const malay = <String, String>{
   'Open box': 'Bingkai',
   'Open the digital journal': 'Buka jurnal digital',
   'Open the phone’s settings': 'Buka tetapan telefon',
+  'Other news': 'Berita lain',
   'Other photo': 'Foto lain',
   'Others may use it': 'Orang lain boleh menggunakannya',
   'Others see it on your profile.': 'Orang lain melihatnya pada profil anda.',
@@ -795,6 +798,7 @@ const malay = <String, String>{
   'Redone.': 'Dibuat semula.',
   'Remind me when they go live': 'Ingatkan saya bila mereka live',
   'Reminders': 'Peringatan',
+  'Reminders and live': 'Peringatan dan live',
   'Remove frame': 'Buang bingkai',
   'Right': 'Kanan',
   'Round': 'Bulat',

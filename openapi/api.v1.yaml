@@ -967,6 +967,147 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedFeedItemList'
           description: ''
+  /api/v1/feed/{item}/comments/:
+    get:
+      operationId: feed_comments_list
+      description: What's said about one creation or page.
+      summary: What's said about a creation, or the replies to a comment (parent)
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: query
+        name: hidden
+        schema:
+          type: boolean
+        description: 'For the maker: those they hid, the newest first.'
+      - in: path
+        name: item
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: parent
+        schema:
+          type: string
+          format: uuid
+        description: The replies to this one.
+      - in: query
+        name: sort
+        schema:
+          type: string
+          enum:
+          - recent
+          - top
+        description: 'Those about the creation: the best first (default), or the newest.
+          Replies come oldest first.'
+      tags:
+      - comments
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCommentList'
+          description: ''
+    post:
+      operationId: feed_comments_create
+      description: What's said about one creation or page.
+      summary: Say something about it, or reply (parent)
+      parameters:
+      - in: path
+        name: item
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - comments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewCommentRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: ''
+  /api/v1/feed/{item}/comments/people/:
+    get:
+      operationId: feed_comments_people_list
+      description: What's said about one creation or page.
+      summary: 'Whom I can mention: those in the conversation first'
+      parameters:
+      - in: path
+        name: item
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: How their handle or name begins.
+      tags:
+      - comments
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Author'
+          description: ''
+  /api/v1/feed/{item}/comments/who/:
+    put:
+      operationId: feed_comments_who_update
+      description: What's said about one creation or page.
+      summary: Who may comment on this one of mine
+      parameters:
+      - in: path
+        name: item
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - comments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WhoCommentsRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WhoComments'
+          description: ''
   /api/v1/feed/{id}/:
     get:
       operationId: feed_retrieve
@@ -1472,6 +1613,236 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedFeedItemList'
           description: ''
+  /api/v1/feed/comments/{id}/:
+    get:
+      operationId: feed_comments_retrieve
+      description: One comment.
+      summary: One comment, with what it's a reply to
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - comments
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentThread'
+          description: ''
+    patch:
+      operationId: feed_comments_partial_update
+      description: One comment.
+      summary: Change what I said, shortly after
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - comments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedChangeCommentRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: ''
+    delete:
+      operationId: feed_comments_destroy
+      description: One comment.
+      summary: Take back what I said
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - comments
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/feed/comments/{id}/hide/:
+    post:
+      operationId: feed_comments_hide_create
+      description: One comment.
+      summary: 'On a creation of mine: hide it for everyone (POST), or show it again
+        (DELETE)'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - comments
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: ''
+    delete:
+      operationId: feed_comments_hide_destroy
+      description: One comment.
+      summary: 'On a creation of mine: hide it for everyone (POST), or show it again
+        (DELETE)'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - comments
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: ''
+  /api/v1/feed/comments/{id}/like/:
+    post:
+      operationId: feed_comments_like_create
+      description: One comment.
+      summary: Like (POST) or unlike (DELETE)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - comments
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentLikes'
+          description: ''
+    delete:
+      operationId: feed_comments_like_destroy
+      description: One comment.
+      summary: Like (POST) or unlike (DELETE)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - comments
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentLikes'
+          description: ''
+  /api/v1/feed/comments/{id}/pin/:
+    post:
+      operationId: feed_comments_pin_create
+      description: One comment.
+      summary: 'On a creation of mine: keep it on top (POST), or not any more (DELETE)'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - comments
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: ''
+    delete:
+      operationId: feed_comments_pin_destroy
+      description: One comment.
+      summary: 'On a creation of mine: keep it on top (POST), or not any more (DELETE)'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - comments
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: ''
+  /api/v1/feed/comments/{id}/report/:
+    post:
+      operationId: feed_comments_report_create
+      description: One comment.
+      summary: Report to moderators (also hides it for me)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - comments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/feed/drawer/:
     get:
       operationId: feed_drawer_list
@@ -2728,12 +3099,13 @@ paths:
         schema:
           type: string
           enum:
+          - comments
           - followers
           - live
           - published
           - reactions
         description: Only those about people being live, what they published, what
-          others did with mine, or new followers.
+          others said, what they did with mine, or new followers.
       - name: cursor
         required: false
         in: query
@@ -3646,8 +4018,7 @@ components:
       - revision
     ChooseWritingReminderRequest:
       type: object
-      description: '"Time to write", on my phones with this app. Not on a day I wrote
-        already.'
+      description: '"Time to write", on my phones with this app.'
       properties:
         enabled:
           type: boolean
@@ -3664,6 +4035,9 @@ components:
           description: 1 is Monday, 7 is Sunday.
           maxItems: 7
           minItems: 1
+        unless_written:
+          type: boolean
+          default: false
         zone:
           type: string
           description: Where the phone is, like Asia/Jakarta.
@@ -3677,6 +4051,135 @@ components:
       - days
       - enabled
       - time
+    Comment:
+      type: object
+      description: Something said about a creation, or a reply to that.
+      properties:
+        id:
+          type: string
+          format: uuid
+        item_id:
+          type: string
+          format: uuid
+        parent_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: What it's a reply to; null for the creation itself.
+        author:
+          allOf:
+          - $ref: '#/components/schemas/Author'
+        by_maker:
+          type: boolean
+          description: Whose creation it is said this.
+        mine:
+          type: boolean
+        text:
+          type: string
+        mentions:
+          type: array
+          items:
+            type: string
+          description: The @handles in the text that lead somewhere.
+        photos:
+          type: array
+          items:
+            $ref: '#/components/schemas/CommentPhoto'
+        created_at:
+          type: string
+          format: date-time
+        edited_at:
+          type: string
+          format: date-time
+          nullable: true
+        editable_until:
+          type: string
+          format: date-time
+          nullable: true
+          description: Of mine, as long as I can change it.
+        deleted:
+          type: boolean
+          description: 'Taken back: an empty place with replies under it.'
+        hidden:
+          type: boolean
+          description: By me, the maker.
+        pinned:
+          type: boolean
+        like_count:
+          type: integer
+        liked:
+          type: boolean
+          description: By me.
+        reply_count:
+          type: integer
+          description: Right under it.
+      required:
+      - author
+      - by_maker
+      - created_at
+      - deleted
+      - editable_until
+      - edited_at
+      - hidden
+      - id
+      - item_id
+      - like_count
+      - liked
+      - mentions
+      - mine
+      - parent_id
+      - photos
+      - pinned
+      - reply_count
+      - text
+    CommentLikes:
+      type: object
+      properties:
+        like_count:
+          type: integer
+        liked:
+          type: boolean
+          description: By me.
+      required:
+      - like_count
+      - liked
+    CommentPhoto:
+      type: object
+      properties:
+        image:
+          type: string
+          format: uri
+          description: Signed.
+        thumbnail:
+          type: string
+          format: uri
+        aspect_ratio:
+          type: number
+          format: double
+          description: Width / height.
+      required:
+      - aspect_ratio
+      - image
+      - thumbnail
+    CommentThread:
+      type: object
+      description: One comment and what it's under; its replies are asked for with
+        `parent`.
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        above:
+          type: array
+          items:
+            $ref: '#/components/schemas/Comment'
+          description: What it's a reply to, from the top.
+        comment:
+          $ref: '#/components/schemas/Comment'
+      required:
+      - above
+      - comment
+      - item_id
     CreationCost:
       type: object
       properties:
@@ -4001,6 +4504,16 @@ components:
         collected:
           type: boolean
           description: By me.
+        comment_count:
+          type: integer
+          description: Without the replies to them.
+        who_comments:
+          allOf:
+          - $ref: '#/components/schemas/WhoCommentsEnum'
+          description: Who may, as the maker chose.
+        can_comment:
+          type: boolean
+          description: I may.
         share_url:
           type: string
           format: uri
@@ -4019,9 +4532,11 @@ components:
           description: The title of the weekly challenge it took part in, or null.
       required:
       - author
+      - can_comment
       - challenge
       - collect_count
       - collected
+      - comment_count
       - description
       - hidden_materials
       - id
@@ -4041,6 +4556,7 @@ components:
       - share_url
       - stickers
       - tags
+      - who_comments
     FeedMaterial:
       type: object
       description: A material or tool the creation was made with (shared ones only).
@@ -5235,6 +5751,30 @@ components:
       required:
       - month
       - times
+    NewCommentRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: 'Chosen by the app: the same one twice is said once.'
+        parent_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: What it's a reply to.
+        text:
+          type: string
+          description: At most 500 characters. Needed without a photo.
+          maxLength: 2000
+        photos:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 1000
+          description: 'Of uploads that are done: what `uploads/` called `photo`.'
+          maxItems: 4
     Notification:
       type: object
       description: 'Flat on purpose: who did it and what it''s about may both be missing.'
@@ -5283,6 +5823,11 @@ components:
           type: string
           format: uuid
           nullable: true
+        comment_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: What was said, or liked.
         month:
           type: string
           nullable: true
@@ -5300,6 +5845,7 @@ components:
       - actor_avatar
       - actor_handle
       - actor_name
+      - comment_id
       - created_at
       - id
       - item_id
@@ -5327,6 +5873,9 @@ components:
         published:
           type: boolean
           description: New creations of makers I follow.
+        comments:
+          type: boolean
+          description: On what I share, replies to me, and my @handle in one.
         reactions:
           type: boolean
           description: Likes, collects and stickers.
@@ -5338,6 +5887,7 @@ components:
           description: 'Last month''s book, this week''s challenge: once a week at
             most.'
       required:
+      - comments
       - discover
       - followers
       - live
@@ -5350,6 +5900,10 @@ components:
       - collected
       - stickered
       - followed
+      - commented
+      - replied
+      - mentioned
+      - comment_liked
       - taken_down
       - following_published
       - following_went_live
@@ -5366,6 +5920,10 @@ components:
         * `collected` - Collected
         * `stickered` - Stickered
         * `followed` - Followed
+        * `commented` - Commented
+        * `replied` - Replied
+        * `mentioned` - Mentioned
+        * `comment_liked` - Comment Liked
         * `taken_down` - Taken Down
         * `following_published` - Following Published
         * `following_went_live` - Following Went Live
@@ -5488,6 +6046,37 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Activity'
+    PaginatedCommentList:
+      type: object
+      required:
+      - hidden_count
+      - next
+      - previous
+      - replies
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Comment'
+        replies:
+          type: array
+          items:
+            $ref: '#/components/schemas/Comment'
+          description: The first few under those, by `parent_id`.
+        hidden_count:
+          type: integer
+          description: 'On the first page, for the maker: how many they hid.'
     PaginatedDrawerItemList:
       type: object
       required:
@@ -5654,6 +6243,12 @@ components:
           description: How many per unit.
       required:
       - name
+    PatchedChangeCommentRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          maxLength: 2000
     PatchedChangeRequest:
       type: object
       description: Only what's sent changes.
@@ -5772,6 +6367,9 @@ components:
         published:
           type: boolean
           description: New creations of makers I follow.
+        comments:
+          type: boolean
+          description: On what I share, replies to me, and my @handle in one.
         reactions:
           type: boolean
           description: Likes, collects and stickers.
@@ -5821,6 +6419,16 @@ components:
           type: boolean
           description: My page in this app's hobby (X-Snailog-App) is on the web,
             for anyone with its link.
+        who_comments:
+          allOf:
+          - $ref: '#/components/schemas/WhoCommentsEnum'
+          description: |-
+            On what I share, unless I choose something else for one of them.
+
+            * `everyone` - Everyone
+            * `followers` - Followers
+            * `following` - Following
+            * `nobody` - Nobody
     PatchedUserRequest:
       type: object
       properties:
@@ -6123,6 +6731,16 @@ components:
           format: uri
           nullable: true
           description: Its link, once it's on; null without a handle.
+        who_comments:
+          allOf:
+          - $ref: '#/components/schemas/WhoCommentsEnum'
+          description: |-
+            On what I share, unless I choose something else for one of them.
+
+            * `everyone` - Everyone
+            * `followers` - Followers
+            * `following` - Following
+            * `nobody` - Nobody
       required:
       - avatar
       - bio
@@ -6130,6 +6748,7 @@ components:
       - name
       - web_page
       - web_url
+      - who_comments
     PublicItem:
       type: object
       properties:
@@ -6364,6 +6983,7 @@ components:
       - creation
       - page
       - made
+      - comment
       - material
       - tool
       - person
@@ -6372,6 +6992,7 @@ components:
         * `creation` - Creation
         * `page` - Page
         * `made` - Made
+        * `comment` - Comment
         * `material` - Material
         * `tool` - Tool
         * `person` - Person
@@ -7301,10 +7922,30 @@ components:
         * `private` - Private
         * `unlisted` - Unlisted
         * `public` - Public
+    WhoComments:
+      type: object
+      properties:
+        who_comments:
+          $ref: '#/components/schemas/WhoCommentsEnum'
+      required:
+      - who_comments
+    WhoCommentsEnum:
+      enum:
+      - everyone
+      - followers
+      - following
+      - nobody
+      type: string
+    WhoCommentsRequest:
+      type: object
+      properties:
+        who_comments:
+          $ref: '#/components/schemas/WhoCommentsEnum'
+      required:
+      - who_comments
     WritingReminder:
       type: object
-      description: '"Time to write", on my phones with this app. Not on a day I wrote
-        already.'
+      description: '"Time to write", on my phones with this app.'
       properties:
         enabled:
           type: boolean
@@ -7321,6 +7962,9 @@ components:
           description: 1 is Monday, 7 is Sunday.
           maxItems: 7
           minItems: 1
+        unless_written:
+          type: boolean
+          description: Not on a day I wrote already.
         next_at:
           type: string
           format: date-time
@@ -7331,6 +7975,7 @@ components:
       - enabled
       - next_at
       - time
+      - unless_written
   securitySchemes:
     jwtAuth:
       type: http

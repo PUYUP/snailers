@@ -17,6 +17,7 @@ from rest_framework.views import APIView
 from apps.collection import services as collection
 from apps.collection.models import Item
 from apps.collection.queries import how_many, times_used
+from apps.comments.models import Comment
 from apps.core.api.pagination import CursorPagination, PlainListPagination
 from apps.core.tags import normalize_tag
 from apps.feed import challenges, queries, services
@@ -47,7 +48,12 @@ def _me(request: Request) -> User:
     return cast(User, request.user)
 
 
-def send_report(request: Request, target: Item | Made | User) -> Response:
+def taken_back() -> Response:
+    """How v1 answers a DELETE: the apps out there take nothing else for a success."""
+    return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+def send_report(request: Request, target: Item | Made | Comment | User) -> Response:
     serializer = ReportSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
     services.report(
@@ -134,6 +140,8 @@ class FeedViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
         )
 
     def _reactions(self, pk: str) -> Response:
+        if self.request.method == "DELETE":
+            return taken_back()
         item = queries.with_reactions(Item.objects.filter(pk=pk), _me(self.request)).get()
         return Response(ReactionsSerializer(item).data)
 
@@ -246,10 +254,10 @@ class DrawerViewSet(
     @action(detail=True, methods=["post", "delete"])
     def wish(self, request: Request, pk: str) -> Response:
         me, item = _me(request), self.get_object()
-        if request.method == "POST":
-            collection.wish_for(me, item)
-        else:
+        if request.method == "DELETE":
             collection.unwish(me, item)
+            return taken_back()
+        collection.wish_for(me, item)
         return Response(self.get_serializer(self.get_object()).data)
 
     @extend_schema(
@@ -324,10 +332,10 @@ class AuthorViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet[User]):
     @action(detail=True, methods=["post", "delete"])
     def follow(self, request: Request, handle: str) -> Response:
         me, target = _me(request), self.get_object()
-        if request.method == "POST":
-            services.follow(me, target)
-        else:
+        if request.method == "DELETE":
             services.unfollow(me, target)
+            return taken_back()
+        services.follow(me, target)
         return Response(
             AuthorProfileSerializer(self.get_object(), context=self.get_serializer_context()).data
         )
@@ -341,6 +349,8 @@ class AuthorViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet[User]):
     @action(detail=True, methods=["post", "delete"])
     def bell(self, request: Request, handle: str) -> Response:
         plans.ring(_me(request), self.get_object(), on=request.method == "POST")
+        if request.method == "DELETE":
+            return taken_back()
         return Response(
             AuthorProfileSerializer(self.get_object(), context=self.get_serializer_context()).data
         )
@@ -438,10 +448,10 @@ class TagViewSet(viewsets.GenericViewSet[Item]):
         me, name = _me(request), normalize_tag(name)
         if not name or len(name) > 100:
             raise NotFound()
-        if request.method == "POST":
-            services.follow_tag(me, name)
-        else:
+        if request.method == "DELETE":
             services.unfollow_tag(me, name)
+            return taken_back()
+        services.follow_tag(me, name)
         return self._answer(queries.one_tag(me, name))
 
 

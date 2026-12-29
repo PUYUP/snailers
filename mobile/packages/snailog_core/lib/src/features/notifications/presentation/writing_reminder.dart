@@ -56,10 +56,12 @@ class _Choice extends ConsumerWidget {
     bool? enabled,
     String? time,
     List<int>? days,
+    bool? unlessWritten,
   }) => runAction(
     context,
-    () =>
-        ref.read(writingReminderProvider.notifier).choose(enabled: enabled, time: time, days: days),
+    () => ref
+        .read(writingReminderProvider.notifier)
+        .choose(enabled: enabled, time: time, days: days, unlessWritten: unlessWritten),
   );
 
   Future<void> _turn(BuildContext context, WidgetRef ref, bool on) async {
@@ -98,7 +100,7 @@ class _Choice extends ConsumerWidget {
           color: AppTheme.butter,
           icon: Icons.edit_note_rounded,
           title: tr('Time to write'),
-          body: tr('At an hour of your own, but not on a day you already wrote'),
+          body: tr('On the days and at the hour you choose'),
           value: chosen.enabled,
           onChanged: (on) => _turn(context, ref, on),
         ),
@@ -140,7 +142,12 @@ class _Choice extends ConsumerWidget {
                         chosen: chosen.days,
                         onChanged: (days) => _choose(context, ref, days: days),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 4),
+                      _Unless(
+                        value: chosen.unlessWritten,
+                        onChanged: (on) => _choose(context, ref, unlessWritten: on),
+                      ),
+                      const SizedBox(height: 6),
                       // As much room while the server is asked: nothing jumps.
                       SizedBox(
                         height: MediaQuery.textScalerOf(context).scale(22),
@@ -171,6 +178,38 @@ class _Choice extends ConsumerWidget {
 TimeOfDay _timeOf(WritingReminder chosen) {
   final [hour, minute, ...] = chosen.time.split(':');
   return TimeOfDay(hour: int.parse(hour), minute: int.parse(minute));
+}
+
+/// For who doesn't need to hear it once they've written.
+class _Unless extends StatelessWidget {
+  const _Unless({required this.value, required this.onChanged});
+
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: InkWell(
+      key: const Key('writing-unless'),
+      borderRadius: BorderRadius.circular(14),
+      onTap: () => onChanged(!value),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Checkbox(value: value, onChanged: (on) => onChanged(on ?? false)),
+          Flexible(
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(end: 14),
+              child: Text(
+                tr('Not on a day I already wrote'),
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// The days of the week, from the one it begins with where they are.

@@ -8,6 +8,9 @@ import '../../../config/app_config.dart';
 /// What a push says, for the app.
 typedef PushData = Map<String, dynamic>;
 
+/// One that comes while the app is looked at, with its words for who reads it.
+typedef PushHere = ({PushData data, String words});
+
 /// Firebase Cloud Messaging on this phone.
 ///
 /// Uses FCM registration tokens (`getToken`, `onTokenRefresh`, `deleteToken`), which the
@@ -54,7 +57,12 @@ class PushLine {
   Future<void> forget() => _messaging.deleteToken();
 
   /// Those that come while the app is looked at.
-  Stream<PushData> get arrived => FirebaseMessaging.onMessage.map((message) => message.data);
+  Stream<PushHere> get arrived => FirebaseMessaging.onMessage.map(
+    (message) => (
+      data: message.data,
+      words: [?message.notification?.title, ?message.notification?.body].join('\n'),
+    ),
+  );
   Stream<PushData> get tapped =>
       FirebaseMessaging.onMessageOpenedApp.map((message) => message.data);
 

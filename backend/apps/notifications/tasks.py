@@ -57,7 +57,7 @@ def send_push(notification_ids: list[str]) -> int:
         return 0
     notifications = Notification.objects.filter(
         pk__in=notification_ids, read_at__isnull=True
-    ).select_related("actor", "actor__profile", "item", "live_session__creation")
+    ).select_related("actor", "actor__profile", "item", "live_session__creation", "comment")
     sent = 0
     pictures: dict[Any, str | None] = {}  # of the sessions: the same one for all who follow
     for notification, device in services.with_devices(services.wanted_on_phones(notifications)):
@@ -80,11 +80,17 @@ def send_push(notification_ids: list[str]) -> int:
                 "item_id": str(notification.item_id or ""),
                 "item_page": "1" if texts.is_page(notification) else "",
                 "live_session_id": str(notification.live_session_id or ""),
+                "comment_id": str(notification.comment_id or ""),
                 "actor_handle": _handle(notification),
                 "month": notification.payload.get("month") or "",
                 "tag": notification.payload.get("tag") or "",
             },
             image=pictures[notification.live_session_id] if live else None,
             ttl=LIVE_TTL if live else None,
+            # A creation many people talk about takes one line on the phone, not fifty.
+            tag=f"commented-{notification.item_id}"
+            if notification.type == Notification.Type.COMMENTED
+            else None,
+            channel=services.CHANNEL.get(notification.type, push.NEWS),
         )
     return sent

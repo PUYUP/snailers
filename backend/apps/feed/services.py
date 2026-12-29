@@ -14,6 +14,8 @@ from rest_framework.exceptions import ValidationError
 
 from apps.collection import services as collection
 from apps.collection.models import Item
+from apps.comments import services as comments
+from apps.comments.models import Comment
 from apps.feed.models import Block, Collect, Follow, Hide, Like, Report, Sticker, TagFollow
 from apps.journal import made as made_things
 from apps.journal.models import Made
@@ -111,29 +113,36 @@ def unblock(user: User, target: User) -> None:
 
 @transaction.atomic
 def report(
-    user: User, target: Item | Made | User, *, reason: str, note: str = "", site: str = ""
+    user: User, target: Item | Made | Comment | User, *, reason: str, note: str = "", site: str = ""
 ) -> Report:
     """Flag something shared (which also hides it for them) or a person. Reporting the same
     again before anyone looked changes the first report. `site`: this server's address, for
     the link in the moderators' email."""
     item = target if isinstance(target, Item) else None
     made = target if isinstance(target, Made) else None
-    person = target if isinstance(target, User) else target.owner
+    comment = target if isinstance(target, Comment) else None
+    person = _whose(target)
     if person.pk == user.pk:
         raise ValidationError(_("You can't report what's yours."))
+    said = comment.text if comment else None
     still_open = Report.objects.filter(
-        item=item, made=made, person=person, resolved_at__isnull=True
+        item=item, made=made, comment=comment, person=person, resolved_at__isnull=True
     )
+    if comment is None:  # nor one about something they said that's gone since
+        still_open = still_open.filter(said__isnull=True)
     known = still_open.exists()
     subject = item.name if item else person.name or NAMELESS
     if made:
         subject = f"{made.get_kind_display()} of {subject}"
+    if comment:
+        subject = " ".join(comment.text.split()) or subject
     sent, _created = still_open.update_or_create(
         user=user,
         item=item,
         made=made,
+        comment=comment,
         person=person,
-        defaults={"reason": reason, "note": note, "subject": subject[:200]},
+        defaults={"reason": reason, "note": note, "subject": subject[:200], "said": said},
     )
     if item:
         Hide.objects.get_or_create(user=user, item=item)
@@ -143,6 +152,15 @@ def report(
     return sent
 
 
+def _whose(target: Item | Made | Comment | User) -> User:
+    if isinstance(target, User):
+        return target
+    whose = target.author if isinstance(target, Comment) else target.owner
+    if whose is None:
+        raise ValidationError(_("This comment isn't there any more."))
+    return whose
+
+
 def _tell_moderators(report: Report, site: str) -> None:
     """Which kind of thing and why; the rest stays behind the admin's sign-in."""
     if not settings.SUPPORT_EMAIL:
@@ -150,6 +168,8 @@ def _tell_moderators(report: Report, site: str) -> None:
     urgent = "URGENT: " if report.reason == Report.Reason.CHILD_SAFETY else ""
     about = report.item or report.made
     what = about.get_kind_display().lower() if about else "person"
+    if report.said is not None:
+        what = "comment"
     why = report.get_reason_display().lower()
     link = site + reverse("admin:feed_report_change", args=[report.pk])
     EmailMessage(
@@ -168,7 +188,10 @@ def act_on(reports: Iterable[Report], moderator: User, *, suspending: bool = Fal
             collection.take_down(one.item, moderator, reason=one.reason)
         if one.made:
             made_things.take_down(one.made)
-        if suspending or (one.item is None and one.made is None):
+        if one.comment:
+            comments.take_down(one.comment, reason=one.reason)
+        about_a_person = one.item is None and one.made is None and one.said is None
+        if suspending or about_a_person:
             suspend(one.person)
         _resolve(one, Report.Outcome.REMOVED)
 
@@ -182,9 +205,17 @@ def dismiss(reports: Iterable[Report]) -> None:
 
 def _resolve(one: Report, outcome: Report.Outcome) -> None:
     """This one and every other open report of the same."""
-    Report.objects.filter(
-        Q(pk=one.pk) | Q(item=one.item, made=one.made, person=one.person, resolved_at__isnull=True)
-    ).update(resolved_at=timezone.now(), outcome=outcome)
+    same = Q(pk=one.pk)
+    if one.comment or one.said is None:  # a comment that's gone is known by nothing any more
+        same |= Q(
+            item=one.item,
+            made=one.made,
+            comment=one.comment,
+            said__isnull=one.said is None,
+            person=one.person,
+            resolved_at__isnull=True,
+        )
+    Report.objects.filter(same).update(resolved_at=timezone.now(), outcome=outcome)
 
 
 def suspend(person: User) -> None:

@@ -54,6 +54,15 @@ RESERVED_HANDLES = frozenset(
 )
 
 
+class WhoComments(models.TextChoices):
+    """Who may comment on what someone shares."""
+
+    EVERYONE = "everyone"
+    FOLLOWERS = "followers"  # of the maker
+    FOLLOWING = "following"  # those the maker follows
+    NOBODY = "nobody"
+
+
 class Profile(models.Model):
     """What others see of a user. Never the email."""
 
@@ -66,6 +75,13 @@ class Profile(models.Model):
     avatar = models.ImageField(upload_to="avatars/", blank=True)
     # The hobbies (module slugs) whose page is on the web, for anyone with its link.
     web_pages = models.JSONField(default=list, blank=True)
+    # On what they share, unless they choose otherwise there (`Item.who_comments`).
+    who_comments = models.CharField(
+        max_length=16,
+        choices=WhoComments.choices,
+        default=WhoComments.EVERYONE,
+        db_default=WhoComments.EVERYONE,
+    )
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self) -> str:

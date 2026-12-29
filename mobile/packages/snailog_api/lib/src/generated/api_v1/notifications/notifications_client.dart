@@ -41,7 +41,7 @@ class NotificationsClient {
     CancelToken? cancelToken,
     Options? options,
 
-    /// Only those about people being live, what they published, what others did with mine, or new followers.
+    /// Only those about people being live, what they published, what others said, what they did with mine, or new followers.
     models.NotificationsListAbout? about,
 
     /// The pagination cursor value.

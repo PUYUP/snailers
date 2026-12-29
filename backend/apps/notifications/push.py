@@ -26,6 +26,12 @@ _SCOPE = "https://www.googleapis.com/auth/firebase.messaging"
 _CACHE_KEY = "notifications:fcm-access-token"
 _TIMEOUT = 10  # seconds per request
 
+# Where it comes in on an Android phone, each with its own switch in the phone's settings. The
+# app makes them (`push_service.dart`); in one that didn't, everything comes in at one place.
+MOMENTS = "moments"  # that can't wait: over the screen
+COMMENTS = "comments"  # someone speaks to them: as well
+NEWS = "news"  # with a sound, but not in the way
+
 
 @dataclass(frozen=True)
 class Credentials:
@@ -99,6 +105,7 @@ def send(
     image: str | None = None,
     ttl: int | None = None,
     tag: str | None = None,
+    channel: str = NEWS,
 ) -> None:
     """One message to one device; `ttl`: seconds after which a phone that was off needn't
     get it anymore; `tag`: it takes the place of the one with the same tag that's still there.
@@ -106,13 +113,18 @@ def send(
     creds = credentials()
     if creds is None:
         return
-    android: dict[str, Any] = {"priority": "high"}
+    place = {
+        "channel_id": channel,
+        # Phones from before there were channels.
+        "notification_priority": "PRIORITY_DEFAULT" if channel == NEWS else "PRIORITY_HIGH",
+    }
+    android: dict[str, Any] = {"priority": "high", "notification": place}
     apns: dict[str, Any] = {"payload": {"aps": {"sound": "default"}}, "headers": {}}
     if ttl is not None:
         android["ttl"] = f"{ttl}s"
         apns["headers"]["apns-expiration"] = str(int(time.time()) + ttl)
     if tag is not None:
-        android["notification"] = {"tag": tag}
+        place["tag"] = tag
         apns["headers"]["apns-collapse-id"] = tag
     notification = {"title": title, "body": body}
     if image:

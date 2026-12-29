@@ -27,6 +27,7 @@ from django.utils import timezone
 from apps.collection.models import Item, ItemPhoto, Usage
 from apps.collection.queries import first_of_each, first_photos, how_many
 from apps.collection.sharing import shared_items
+from apps.comments import queries as comments
 from apps.feed.models import Block, Collect, Follow, Hide, Like, QuietTag, Sticker, TagFollow
 from apps.users.models import User
 
@@ -224,7 +225,11 @@ def for_cards(items: QuerySet[Item], viewer: User, *, opened: bool = False) -> Q
             to_attr="active_usages",
         ),
     )
-    cards = cards.annotate(photo_count=how_many(ItemPhoto.objects.all(), "item"))
+    cards = cards.annotate(
+        photo_count=how_many(ItemPhoto.objects.all(), "item"),
+        comment_count=comments.how_many_on_item(viewer),
+        **comments.follows(viewer),
+    )
     return with_reactions(cards, viewer)
 
 

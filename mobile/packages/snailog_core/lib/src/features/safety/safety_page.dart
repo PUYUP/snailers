@@ -147,6 +147,7 @@ class _ReportTile extends StatelessWidget {
       ReportAboutEnum.tool => (Icons.handyman_outlined, tr('Tool')),
       ReportAboutEnum.page => (Icons.draw_outlined, tr('Digital journal')),
       ReportAboutEnum.made => (Icons.content_cut_rounded, tr('Handmade')),
+      ReportAboutEnum.comment => (Icons.mode_comment_outlined, tr('Comment')),
       _ => (Icons.auto_awesome_mosaic_outlined, tr('Paper journal')),
     };
     final (state, stands) = switch (report.state) {

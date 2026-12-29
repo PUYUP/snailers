@@ -23,8 +23,10 @@ from rest_framework.exceptions import ValidationError
 
 from apps.collection.models import Item, ItemPart, ItemPhoto, Lot, StockMovement, Usage
 from apps.collection.queries import how_many
+from apps.comments.models import Comment, CommentPhoto
+from apps.comments.queries import by_itself
 from apps.feed.models import Collect, Follow, Like, TagFollow
-from apps.feed.queries import reachable_creations
+from apps.feed.queries import openable_creations, reachable_creations
 from apps.live.models import LiveSession, LiveUpdate
 from apps.users.models import Profile, User
 
@@ -92,6 +94,16 @@ def _reactions(model: type[Like] | type[Collect]) -> Callable[[User], QuerySet[A
     return lambda user: model.objects.filter(
         user=user, item__in=reachable_creations(user).values("pk")
     ).select_related("item__owner__profile")
+
+
+def _said(user: User) -> QuerySet[Comment]:
+    """What they wrote themselves, about something they can still see."""
+    return by_itself(user).filter(author=user, item__in=openable_creations(user).values("pk"))
+
+
+def _comment_photo(photo: CommentPhoto) -> File:
+    called = f"comment-{photo.position + 1}"
+    return File(_photo_path(photo.comment.item, called, photo.image), photo.image)
 
 
 def _tags(item: Item) -> str:
@@ -297,6 +309,19 @@ TABLES: dict[str, Table] = {
         ("creation", "maker", "when"),
         _reactions(Like),
         lambda row: (row.item.name, _at(row.item.owner), row.created_at),
+    ),
+    "comments": Table(
+        ("creation", "maker", "text", "when"),
+        lambda user: _said(user).select_related("item__owner__profile"),
+        lambda row: (row.item.name, _at(row.item.owner), row.text, row.created_at),
+    ),
+    "comment_photos": Table(
+        ("creation", "file", "when"),
+        lambda user: CommentPhoto.objects.filter(
+            comment__in=_said(user).values("pk")
+        ).select_related("comment__item"),
+        lambda row: (row.comment.item.name, _comment_photo(row).path, row.comment.created_at),
+        _comment_photo,
     ),
     "following": Table(
         ("maker", "when"),

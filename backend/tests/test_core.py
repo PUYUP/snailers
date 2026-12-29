@@ -105,9 +105,10 @@ def test_a_second_try_waits_for_the_first(me, monkeypatch):
     assert Item.objects.count() == 0
 
     # The first one's answer comes in while the second is waiting.
+    sheet = _new_material(me, "Cats", None)
     monkeypatch.setattr(
         "apps.core.middleware.time.sleep",
-        lambda _: cache.set(f"once:{digest}", (201, "application/json", b'{"id": 1}')),
+        lambda _: cache.set(f"once:{digest}", (201, "application/json", sheet.content)),
     )
-    assert _new_material(me, "Cats", key).json() == {"id": 1}
-    assert Item.objects.count() == 0
+    assert _new_material(me, "Cats", key).json() == sheet.json()
+    assert Item.objects.count() == 1

@@ -664,3 +664,46 @@ msgstr "今日うれしかったことは？"
 
 msgid "Write it down before it slips away."
 msgstr "忘れてしまう前に書きとめましょう。"
+
+msgid "Write something or add a photo."
+msgstr "何か書くか、写真を追加してください。"
+
+#, python-format
+msgid "A comment can have %(most)s characters."
+msgstr "コメントは%(most)s文字までです。"
+
+msgid "This comment isn't there any more."
+msgstr "このコメントはもうありません。"
+
+#, python-format
+msgid "A comment can be changed for %(minutes)s minutes."
+msgstr "コメントを編集できるのは%(minutes)s分間です。"
+
+msgid "This one is yours: delete it instead."
+msgstr "これは自分のコメントです。削除してください。"
+
+msgid "This comment can't be pinned."
+msgstr "このコメントは固定できません。"
+
+msgid "The maker chose who can comment here."
+msgstr "ここにコメントできる人は、作った人が決めています。"
+
+#, python-format
+msgid "%(who)s commented on %(what)s"
+msgstr "%(who)sさんが%(what)sにコメントしました"
+
+#, python-format
+msgid "%(who)s replied to you"
+msgstr "%(who)sさんが返信しました"
+
+#, python-format
+msgid "%(who)s mentioned you"
+msgstr "%(who)sさんがあなたをメンションしました"
+
+#, python-format
+msgid "%(who)s liked your comment"
+msgstr "%(who)sさんがあなたのコメントにいいねしました"
+
+#, python-format
+msgid "Your comment on %(what)s was removed by a moderator"
+msgstr "%(what)sへのコメントはモデレーターにより削除されました"

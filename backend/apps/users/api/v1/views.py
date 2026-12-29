@@ -10,6 +10,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from apps.collection.services import erase_owner_data
+from apps.comments.services import leave
 from apps.core.media import forget_files
 from apps.core.uploads import claimed
 from apps.journal.services import erase_owner_journal
@@ -67,6 +68,7 @@ class DeleteAccountView(APIView):
         avatar = Profile.of(user).avatar.name
         user_id, subscribed = str(user.pk), Membership.objects.filter(user=user).exists()
         with transaction.atomic():
+            leave(user)
             erase_owner_live(user)
             erase_owner_data(user)
             erase_owner_journal(user)
@@ -108,11 +110,11 @@ class AvatarView(APIView):
         forget_files([stored.image, old])
         return Response(ProfileSerializer(profile, context={"request": request}).data)
 
-    @extend_schema(summary="Remove my avatar", responses=ProfileSerializer)
+    @extend_schema(summary="Remove my avatar", responses={204: None})
     def delete(self, request: Request) -> Response:
         profile = Profile.of(request.user)  # type: ignore[arg-type]
         if old := profile.avatar.name:
             profile.avatar = ""
             profile.save(update_fields=["avatar", "updated_at"])
             forget_files([old])
-        return Response(ProfileSerializer(profile, context={"request": request}).data)
+        return Response(status=status.HTTP_204_NO_CONTENT)

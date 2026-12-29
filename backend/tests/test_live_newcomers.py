@@ -180,7 +180,7 @@ def test_not_who_switched_it_off_follows_enough_blocked_or_left(ana, budi):
         client_for(f"m{i}@example.com", f"maker{i}")
         call(budi, "post", f"{FEED}/authors/maker{i}/follow/")
     assert offer(session) == 0
-    call(budi, "delete", f"{FEED}/authors/maker0/follow/")
+    call(budi, "delete", f"{FEED}/authors/maker0/follow/", status=204)
     assert offer(session) == 1
 
 
@@ -232,6 +232,7 @@ def test_a_live_push_shows_the_page_and_expires(ana, budi, settings):
         assert sent.kwargs["body"] == "Garden letters by Ana"
         assert sent.kwargs["image"].startswith("https://api.example.com/")
         assert sent.kwargs["ttl"] == 3600
+        assert sent.kwargs["channel"] == "moments"
 
         send.reset_mock()
         call(ana, "post", f"{LIVE}/{session.pk}/finish/")

@@ -11,6 +11,7 @@ class SentReport {
     /// * `creation` - Creation
     /// * `page` - Page
     /// * `made` - Made
+    /// * `comment` - Comment
     /// * `material` - Material
     /// * `tool` - Tool
     /// * `person` - Person
@@ -65,6 +66,7 @@ class SentReport {
   /// * `creation` - Creation
   /// * `page` - Page
   /// * `made` - Made
+  /// * `comment` - Comment
   /// * `material` - Material
   /// * `tool` - Tool
   /// * `person` - Person

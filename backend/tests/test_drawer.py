@@ -105,7 +105,8 @@ def test_wanting_one_too_puts_it_on_the_wishlist_once(ana, budi):
     assert (wish["name"], wish["status"], wish["visibility"]) == ("Teal pen", "wanted", "private")
     assert (wish["description"], wish["tags"]) == ("Seen in @ana's drawer.", ["pens"])
 
-    assert call(budi, "delete", url)["wished"] is False
+    call(budi, "delete", url, status=204)
+    assert call(budi, "get", f"{FEED}/drawer/{pen['id']}/")["wished"] is False
     assert call(budi, "get", wishlist)["results"] == []
     assert call(budi, "post", url)["wished"] is True
     [again] = call(budi, "get", wishlist)["results"]
@@ -113,7 +114,8 @@ def test_wanting_one_too_puts_it_on_the_wishlist_once(ana, budi):
 
     # Bought since: it stays.
     call(budi, "post", f"{COLLECTION}/items/{wish['id']}/lots/", {}, 201)
-    assert call(budi, "delete", url)["wished"] is True
+    call(budi, "delete", url, status=204)
+    assert call(budi, "get", f"{FEED}/drawer/{pen['id']}/")["wished"] is True
     call(ana, "post", url, status=400)
 
     # The wish outlives the maker's account.

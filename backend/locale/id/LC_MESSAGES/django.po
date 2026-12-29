@@ -664,3 +664,46 @@ msgstr "Apa yang menyenangkan hari ini?"
 
 msgid "Write it down before it slips away."
 msgstr "Tulis sebelum terlupa."
+
+msgid "Write something or add a photo."
+msgstr "Tulis sesuatu atau tambahkan foto."
+
+#, python-format
+msgid "A comment can have %(most)s characters."
+msgstr "Komentar bisa sampai %(most)s karakter."
+
+msgid "This comment isn't there any more."
+msgstr "Komentar ini sudah tidak ada."
+
+#, python-format
+msgid "A comment can be changed for %(minutes)s minutes."
+msgstr "Komentar bisa diubah selama %(minutes)s menit."
+
+msgid "This one is yours: delete it instead."
+msgstr "Ini milikmu: hapus saja."
+
+msgid "This comment can't be pinned."
+msgstr "Komentar ini tidak bisa disematkan."
+
+msgid "The maker chose who can comment here."
+msgstr "Pembuatnya memilih siapa yang bisa berkomentar di sini."
+
+#, python-format
+msgid "%(who)s commented on %(what)s"
+msgstr "%(who)s mengomentari %(what)s"
+
+#, python-format
+msgid "%(who)s replied to you"
+msgstr "%(who)s membalasmu"
+
+#, python-format
+msgid "%(who)s mentioned you"
+msgstr "%(who)s menyebutmu"
+
+#, python-format
+msgid "%(who)s liked your comment"
+msgstr "%(who)s menyukai komentarmu"
+
+#, python-format
+msgid "Your comment on %(what)s was removed by a moderator"
+msgstr "Komentarmu di %(what)s dihapus oleh moderator"

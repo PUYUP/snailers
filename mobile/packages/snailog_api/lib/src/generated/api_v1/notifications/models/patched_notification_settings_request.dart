@@ -12,6 +12,9 @@ class PatchedNotificationSettingsRequest {
     /// New creations of makers I follow.
     this.published,
 
+    /// On what I share, replies to me, and my @handle in one.
+    this.comments,
+
     /// Likes, collects and stickers.
     this.reactions,
 
@@ -28,6 +31,7 @@ class PatchedNotificationSettingsRequest {
         live: json.containsKey("live") ? json["live"] as bool : null,
         discover: json.containsKey("discover") ? json["discover"] as bool : null,
         published: json.containsKey("published") ? json["published"] as bool : null,
+        comments: json.containsKey("comments") ? json["comments"] as bool : null,
         reactions: json.containsKey("reactions") ? json["reactions"] as bool : null,
         followers: json.containsKey("followers") ? json["followers"] as bool : null,
         reminders: json.containsKey("reminders") ? json["reminders"] as bool : null,
@@ -46,6 +50,9 @@ class PatchedNotificationSettingsRequest {
   /// New creations of makers I follow.
   final bool? published;
 
+  /// On what I share, replies to me, and my @handle in one.
+  final bool? comments;
+
   /// Likes, collects and stickers.
   final bool? reactions;
 
@@ -59,6 +66,7 @@ class PatchedNotificationSettingsRequest {
     "live",
     "discover",
     "published",
+    "comments",
     "reactions",
     "followers",
     "reminders",
@@ -72,6 +80,7 @@ class PatchedNotificationSettingsRequest {
     if (this.live != null) "live": this.live,
     if (this.discover != null) "discover": this.discover,
     if (this.published != null) "published": this.published,
+    if (this.comments != null) "comments": this.comments,
     if (this.reactions != null) "reactions": this.reactions,
     if (this.followers != null) "followers": this.followers,
     if (this.reminders != null) "reminders": this.reminders,

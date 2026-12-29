@@ -664,3 +664,46 @@ msgstr "¿Qué fue lo bonito de hoy?"
 
 msgid "Write it down before it slips away."
 msgstr "Escríbelo antes de que se te escape."
+
+msgid "Write something or add a photo."
+msgstr "Escribe algo o añade una foto."
+
+#, python-format
+msgid "A comment can have %(most)s characters."
+msgstr "Un comentario puede tener %(most)s caracteres."
+
+msgid "This comment isn't there any more."
+msgstr "Este comentario ya no está."
+
+#, python-format
+msgid "A comment can be changed for %(minutes)s minutes."
+msgstr "Un comentario se puede cambiar durante %(minutes)s minutos."
+
+msgid "This one is yours: delete it instead."
+msgstr "Este es tuyo: mejor elimínalo."
+
+msgid "This comment can't be pinned."
+msgstr "Este comentario no se puede fijar."
+
+msgid "The maker chose who can comment here."
+msgstr "Aquí solo pueden comentar algunas personas."
+
+#, python-format
+msgid "%(who)s commented on %(what)s"
+msgstr "%(who)s comentó %(what)s"
+
+#, python-format
+msgid "%(who)s replied to you"
+msgstr "%(who)s te respondió"
+
+#, python-format
+msgid "%(who)s mentioned you"
+msgstr "%(who)s te mencionó"
+
+#, python-format
+msgid "%(who)s liked your comment"
+msgstr "A %(who)s le gustó tu comentario"
+
+#, python-format
+msgid "Your comment on %(what)s was removed by a moderator"
+msgstr "La moderación quitó tu comentario en %(what)s"

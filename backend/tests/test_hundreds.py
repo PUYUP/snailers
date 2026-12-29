@@ -19,6 +19,7 @@ from taggit.models import Tag
 
 from apps.activity.models import Activity
 from apps.collection.models import Item, ItemEvent, ItemPart, ItemPhoto, Lot, Usage
+from apps.comments.models import Comment, CommentLike, CommentPhoto
 from apps.core.models import UUIDTaggedItem
 from apps.export.tables import TABLES
 from apps.feed.models import Block, Challenge, Collect, Follow, Like, Report, TagFollow
@@ -59,6 +60,11 @@ class Hoard:
         for owner in (self.me, self.ana):
             Shelf.objects.create(owner=owner)
             Page.objects.create(owner=owner, key=PAGE, revision=1)
+        self.said = {
+            which: Comment.objects.create(item=item, author=self.ana, text="Lovely")
+            for which, item in self.one.items()
+            if item.kind in Item.MADE
+        }
         self.post = Post.objects.create(
             owner=self.ana, key=PAGE, public=True, photo="p", creation=shown, making=True
         )
@@ -138,7 +144,7 @@ class Hoard:
             )
             Like.objects.bulk_create(Like(user=other, item=i) for i in (*creations, *pages))
             Collect.objects.bulk_create(Collect(user=other, item=i) for i in (*creations, *pages))
-            Stuck.objects.bulk_create(Stuck(user=other, item=i, kind="heart") for i in creations)
+            Stuck.objects.bulk_create(Stuck(user=other, item=i, kind="so_cozy") for i in creations)
             LiveSession.objects.bulk_create(
                 LiveSession(owner=owner, creation=i, ended_at=now, finished=True, minutes=5)
                 for i in creations
@@ -167,6 +173,7 @@ class Hoard:
                 for item in creations
             )
             self._journal(owner, other, n)
+        self._comments(others, n)
         for i, other in enumerate(others):
             made = self._items(other, K.CREATION, 1)[0]
             LiveSession.objects.create(owner=other, creation=made)
@@ -182,6 +189,42 @@ class Hoard:
         # that these tables are empty, it can take minutes for a page of one.
         with connection.cursor() as cursor:
             cursor.execute("ANALYZE")
+
+    def _comments(self, people: list[User], n: int) -> None:
+        """Under each creation, and as many replies to each of those."""
+        for which, first in self.said.items():
+            item = self.one[which]
+            said = Comment.objects.bulk_create(
+                Comment(item=item, author=person, text=f"So good, @ana! {i}")
+                for i, person in enumerate(people)
+            )
+            Comment.objects.bulk_create(
+                Comment(
+                    item=item, author=people[i % len(people)], parent=to, path=[to.pk], text="?"
+                )
+                for to in (first, *said[:8])
+                for i in range(n)
+            )
+            CommentLike.objects.bulk_create(
+                CommentLike(user=person, comment=one)
+                for person in people
+                for one in (first, *said[:8])
+            )
+            CommentPhoto.objects.bulk_create(
+                CommentPhoto(comment=one, image="comments/a.jpg", thumbnail="comments/b.jpg")
+                for one in said
+            )
+            Notification.objects.bulk_create(
+                Notification(
+                    recipient=item.owner,
+                    actor=one.author,
+                    module="journaling",
+                    type="commented",
+                    item=item,
+                    comment=one,
+                )
+                for one in said
+            )
 
     def _journal(self, owner: User, other: User, n: int) -> None:
         keys = [f"k{uuid.uuid4().hex}" for _ in range(n)]
@@ -254,6 +297,22 @@ def _ways(hoard: Hoard) -> dict[str, list[str]]:
         "/export/": ["", *(f"?after={table}." for table in TABLES)],
         "/feed/": ["", "?following=true", "?module=journaling", "?author=ana", "?show=live"],
         "/feed/{id}/": [f"/api/v1/feed/{one[which].pk}/" for which in ("hers", "hers page")],
+        "/feed/{item}/comments/": [
+            f"/api/v1/feed/{one[which].pk}/comments/{way}"
+            for which in ("mine", "hers", "hers page")
+            for way in (
+                "",
+                "?sort=recent&page_size=100",
+                f"?parent={hoard.said[which].pk}",
+                *(["?hidden=true"] if which == "mine" else []),
+            )
+        ],
+        "/feed/{item}/comments/people/": [
+            f"/api/v1/feed/{one['hers'].pk}/comments/people/{way}" for way in ("", "?q=u1")
+        ],
+        "/feed/comments/{id}/": [
+            f"/api/v1/feed/comments/{Comment.objects.filter(parent=hoard.said['hers'])[0].pk}/"
+        ],
         "/feed/authors/{handle}/": ["/api/v1/feed/authors/ana/"],
         "/feed/authors/blocked/": ["", "?q=b1"],
         "/feed/authors/suggested/": [""],
@@ -285,7 +344,7 @@ def _ways(hoard: Hoard) -> dict[str, list[str]]:
         "/live/planned/": [""],
         "/live/videos/": [""],
         "/modules/": [""],
-        "/notifications/": ["", "?unread=true", "?about=reactions"],
+        "/notifications/": ["", "?unread=true", "?about=reactions", "?about=comments"],
         "/notifications/settings/": [""],
         "/notifications/unread-count/": [""],
         "/notifications/writing/": [""],

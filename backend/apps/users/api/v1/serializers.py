@@ -8,7 +8,7 @@ from rest_framework import serializers
 from apps.core.media import signed_url
 from apps.feed.web import page_url
 from apps.modules.clients import hobby_of
-from apps.users.models import HANDLE_PATTERN, RESERVED_HANDLES, Profile, User
+from apps.users.models import HANDLE_PATTERN, RESERVED_HANDLES, Profile, User, WhoComments
 
 
 class UserSerializer(serializers.ModelSerializer[User]):
@@ -46,6 +46,11 @@ class ProfileSerializer(serializers.Serializer[Profile]):
     )
     web_url = serializers.SerializerMethodField(
         help_text="Its link, once it's on; null without a handle."
+    )
+    who_comments = serializers.ChoiceField(
+        WhoComments.choices,
+        required=False,
+        help_text="On what I share, unless I choose something else for one of them.",
     )
 
     def to_representation(self, instance: Profile) -> dict[str, Any]:

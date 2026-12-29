@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../core/phone.dart';
+import '../../../i18n/tr.dart';
 import '../../../routing/router.dart';
+import '../../../ui/say.dart';
 import '../presentation/notifications_page.dart' show notificationRoute;
 import 'notifications_providers.dart';
 import 'push_line.dart';
@@ -49,18 +51,38 @@ class PushService {
     if (!_started) return;
     _subscriptions
       ..add(line.tokens.listen(_keep))
-      ..add(line.arrived.listen((_) => _ref.read(notificationsActionsProvider).refresh()))
+      ..add(line.arrived.listen(_hear))
       ..add(line.tapped.listen(_open));
     // What was tapped comes first, however long the rest takes.
     await _tryTo(() async {
       if (await line.first() case final push? when _started) _open(push);
     });
+    await _tryTo(_kinds); // before anything comes in at one of them
     await _tryTo(line.ask);
     await _tell();
   }
 
+  /// Where news comes in on an Android phone: the server says which of them each is for
+  /// (`push.py`). What the phone's owner chooses for one there stays, whatever is said here.
+  Future<void> _kinds() => _ref.read(phoneProvider).newsKinds([
+    (id: 'moments', name: tr('Reminders and live'), loud: true),
+    (id: 'comments', name: tr('Comments and replies'), loud: true),
+    (id: 'news', name: tr('Other news'), loud: false),
+  ]);
+
+  /// An Android phone shows nothing itself while the app is open. The rest is in the inbox by
+  /// then; "Time to write" is nowhere else.
+  void _hear(PushHere push) {
+    _ref.read(notificationsActionsProvider).refresh();
+    if (push.data['type'] != 'time_to_write' || push.words.isEmpty) return;
+    if (defaultTargetPlatform != TargetPlatform.android) return;
+    final page = _ref.read(routerProvider).routerDelegate.navigatorKey.currentState;
+    if (page?.overlay case final overlay?) sayOver(overlay, push.words);
+  }
+
   /// The app speaks another language now: what this phone is sent should as well.
   Future<void> speak() async {
+    if (_started) await _tryTo(_kinds);
     if (_token == null) return;
     _told = null;
     await _tell();

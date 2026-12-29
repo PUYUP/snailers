@@ -111,6 +111,17 @@ class Report(_Reaction):
         related_name="reports",
         help_text="Something of their own on their profile: a sticker, washi, ...",
     )
+    comment = models.ForeignKey(
+        "comments.Comment",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="reports",
+    )
+    # Null when it isn't about a comment. Whoever wrote that can take it back, or change it.
+    said = models.TextField(  # noqa: DJ001
+        null=True, blank=True, help_text="A comment, as it was when it was reported."
+    )
     person = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,

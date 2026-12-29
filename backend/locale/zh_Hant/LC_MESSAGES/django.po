@@ -664,3 +664,46 @@ msgstr "今天有什麼開心的事？"
 
 msgid "Write it down before it slips away."
 msgstr "趁還記得，寫下來吧。"
+
+msgid "Write something or add a photo."
+msgstr "寫點什麼，或加一張照片。"
+
+#, python-format
+msgid "A comment can have %(most)s characters."
+msgstr "留言最多 %(most)s 個字。"
+
+msgid "This comment isn't there any more."
+msgstr "這則留言已經不在了。"
+
+#, python-format
+msgid "A comment can be changed for %(minutes)s minutes."
+msgstr "留言在 %(minutes)s 分鐘內可以修改。"
+
+msgid "This one is yours: delete it instead."
+msgstr "這是你自己的留言，直接刪除就好。"
+
+msgid "This comment can't be pinned."
+msgstr "這則留言不能置頂。"
+
+msgid "The maker chose who can comment here."
+msgstr "誰能在這裡留言，由作者決定。"
+
+#, python-format
+msgid "%(who)s commented on %(what)s"
+msgstr "%(who)s 在%(what)s留言"
+
+#, python-format
+msgid "%(who)s replied to you"
+msgstr "%(who)s 回覆了你"
+
+#, python-format
+msgid "%(who)s mentioned you"
+msgstr "%(who)s 提到了你"
+
+#, python-format
+msgid "%(who)s liked your comment"
+msgstr "%(who)s 對你的留言按讚"
+
+#, python-format
+msgid "Your comment on %(what)s was removed by a moderator"
+msgstr "管理員移除了你在%(what)s的留言"

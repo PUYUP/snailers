@@ -39,6 +39,7 @@ WritingReminder _reminder({
   bool enabled = false,
   String time = '20:00',
   List<int> days = const [1, 2, 3, 4, 5, 6, 7],
+  bool unlessWritten = false,
 }) {
   final now = DateTime.now();
   final [hour, minute] = [for (final part in time.split(':')) int.parse(part)];
@@ -46,6 +47,7 @@ WritingReminder _reminder({
     enabled: enabled,
     time: time,
     days: days,
+    unlessWritten: unlessWritten,
     nextAt: enabled ? DateTime(now.year, now.month, now.day + 1, hour, minute).toUtc() : null,
   );
 }
@@ -73,6 +75,7 @@ void main() {
         live: true,
         discover: true,
         published: true,
+        comments: true,
         reactions: true,
         followers: true,
         reminders: true,
@@ -83,7 +86,12 @@ void main() {
       kept.add(asked);
       await answer?.future;
       if (!works) throw Exception('no line');
-      return mine = _reminder(enabled: asked.enabled, time: asked.time, days: asked.days);
+      return mine = _reminder(
+        enabled: asked.enabled,
+        time: asked.time,
+        days: asked.days,
+        unlessWritten: asked.unlessWritten,
+      );
     });
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('snailog/phone'),
@@ -134,6 +142,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(kept.last.days, [1, 2, 3, 4, 5, 6]);
     expect(kept.last.time, '20:00');
+
+    // Always, unless they'd rather not once they've written.
+    expect(kept.last.unlessWritten, isFalse);
+    await tester.tap(find.text('Not on a day I already wrote'));
+    await tester.pumpAndSettle();
+    expect(kept.last.unlessWritten, isTrue);
+    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
+    await shot(tester, 'writing-unless');
 
     await tester.tap(find.byKey(const Key('writing-time')));
     await tester.pumpAndSettle();

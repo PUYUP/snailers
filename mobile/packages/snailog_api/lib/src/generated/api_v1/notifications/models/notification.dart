@@ -11,6 +11,10 @@ class Notification {
     /// * `collected` - Collected
     /// * `stickered` - Stickered
     /// * `followed` - Followed
+    /// * `commented` - Commented
+    /// * `replied` - Replied
+    /// * `mentioned` - Mentioned
+    /// * `comment_liked` - Comment Liked
     /// * `taken_down` - Taken Down
     /// * `following_published` - Following Published
     /// * `following_went_live` - Following Went Live
@@ -43,6 +47,9 @@ class Notification {
     /// Its cover, signed. Null without one, or when it's marked sensitive.
     required this.itemThumbnail,
     required this.liveSessionId,
+
+    /// What was said, or liked.
+    required this.commentId,
 
     /// Of a month_book: whose book it is, like 2026-11.
     required this.month,
@@ -79,6 +86,9 @@ class Notification {
     if (!json.containsKey("live_session_id")) {
       throw ArgumentError("Missing required property: live_session_id");
     }
+    if (!json.containsKey("comment_id")) {
+      throw ArgumentError("Missing required property: comment_id");
+    }
     if (!json.containsKey("month")) {
       throw ArgumentError("Missing required property: month");
     }
@@ -99,6 +109,7 @@ class Notification {
       itemPage: json["item_page"] as bool,
       itemThumbnail: json["item_thumbnail"] as String?,
       liveSessionId: json["live_session_id"] as String?,
+      commentId: json["comment_id"] as String?,
       month: json["month"] as String?,
       tag: json["tag"] as String?,
       read: json["read"] as bool,
@@ -116,6 +127,10 @@ class Notification {
   /// * `collected` - Collected
   /// * `stickered` - Stickered
   /// * `followed` - Followed
+  /// * `commented` - Commented
+  /// * `replied` - Replied
+  /// * `mentioned` - Mentioned
+  /// * `comment_liked` - Comment Liked
   /// * `taken_down` - Taken Down
   /// * `following_published` - Following Published
   /// * `following_went_live` - Following Went Live
@@ -155,6 +170,9 @@ class Notification {
 
   final String? liveSessionId;
 
+  /// What was said, or liked.
+  final String? commentId;
+
   /// Of a month_book: whose book it is, like 2026-11.
   final String? month;
 
@@ -179,6 +197,7 @@ class Notification {
     "item_page",
     "item_thumbnail",
     "live_session_id",
+    "comment_id",
     "month",
     "tag",
     "read",
@@ -203,6 +222,7 @@ class Notification {
     "item_page": this.itemPage,
     "item_thumbnail": this.itemThumbnail,
     "live_session_id": this.liveSessionId,
+    "comment_id": this.commentId,
     "month": this.month,
     "tag": this.tag,
     "read": this.read,

@@ -100,7 +100,8 @@ def test_profile_name_bio_and_square_avatar(ana):
     with Image.open(avatar) as image:
         assert image.size == (300, 300)
     assert APIClient().get(response.json()["avatar"]).status_code == 200  # signed URL
-    assert call(ana, "delete", "/api/v1/users/me/profile/avatar/")["avatar"] is None
+    call(ana, "delete", "/api/v1/users/me/profile/avatar/", status=204)
+    assert call(ana, "get", "/api/v1/users/me/profile/")["avatar"] is None
 
 
 # -------------------------------------------------------------------------- feed ----
@@ -182,8 +183,11 @@ def test_like_and_collect_are_idempotent_toggles(ana, budi):
     card = call(ana, "get", f"{FEED}/")["results"][0]
     assert (card["like_count"], card["liked"], card["collected"]) == (1, False, False)
 
-    state = call(budi, "delete", f"{url}/like/")
+    call(budi, "delete", f"{url}/like/", status=204)
+    call(budi, "delete", f"{url}/collect/", status=204)
+    state = call(budi, "get", f"{url}/")
     assert (state["like_count"], state["liked"]) == (0, False)
+    assert (state["collect_count"], state["collected"]) == (0, False)
     call(budi, "post", f"{FEED}/{creation(ana, 'Private', 'private')['id']}/like/", status=404)
 
 
@@ -431,10 +435,10 @@ def test_following_hashtags_and_people_makes_a_feed(ana, budi):
     call(budi, "post", f"{FEED}/authors/ana/follow/")
     assert feed_names(budi, "?following=true") == ["Sun", "Rain"]
 
-    call(budi, "delete", f"{FEED}/authors/ana/follow/")
-    call(budi, "delete", f"{FEED}/tags/hujan/follow/")
-    seen = call(budi, "delete", f"{FEED}/tags/washi/follow/")
-    assert seen["following"] is False
+    call(budi, "delete", f"{FEED}/authors/ana/follow/", status=204)
+    call(budi, "delete", f"{FEED}/tags/hujan/follow/", status=204)
+    call(budi, "delete", f"{FEED}/tags/washi/follow/", status=204)
+    assert call(budi, "get", f"{FEED}/tags/washi/")["following"] is False
     assert feed_names(budi, "?following=true") == []
 
 

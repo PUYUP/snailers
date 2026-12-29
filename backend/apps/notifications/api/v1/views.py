@@ -58,7 +58,7 @@ def _about(request: Request) -> str | None:
                 str,
                 enum=services.ABOUT,
                 description="Only those about people being live, what they published, what"
-                " others did with mine, or new followers.",
+                " others said, what they did with mine, or new followers.",
             ),
         ],
     ),

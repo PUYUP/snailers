@@ -5,6 +5,10 @@ enum NotificationTypeEnumValue {
   collected("collected"),
   stickered("stickered"),
   followed("followed"),
+  commented("commented"),
+  replied("replied"),
+  mentioned("mentioned"),
+  commentLiked("comment_liked"),
   takenDown("taken_down"),
   followingPublished("following_published"),
   followingWentLive("following_went_live"),
@@ -26,6 +30,10 @@ sealed class NotificationTypeEnum {
   static const collected = NotificationTypeEnumKnown(NotificationTypeEnumValue.collected);
   static const stickered = NotificationTypeEnumKnown(NotificationTypeEnumValue.stickered);
   static const followed = NotificationTypeEnumKnown(NotificationTypeEnumValue.followed);
+  static const commented = NotificationTypeEnumKnown(NotificationTypeEnumValue.commented);
+  static const replied = NotificationTypeEnumKnown(NotificationTypeEnumValue.replied);
+  static const mentioned = NotificationTypeEnumKnown(NotificationTypeEnumValue.mentioned);
+  static const commentLiked = NotificationTypeEnumKnown(NotificationTypeEnumValue.commentLiked);
   static const takenDown = NotificationTypeEnumKnown(NotificationTypeEnumValue.takenDown);
   static const followingPublished = NotificationTypeEnumKnown(
     NotificationTypeEnumValue.followingPublished,

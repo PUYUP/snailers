@@ -12,6 +12,9 @@ class NotificationSettings {
     /// New creations of makers I follow.
     required this.published,
 
+    /// On what I share, replies to me, and my @handle in one.
+    required this.comments,
+
     /// Likes, collects and stickers.
     required this.reactions,
 
@@ -27,6 +30,7 @@ class NotificationSettings {
     live: json["live"] as bool,
     discover: json["discover"] as bool,
     published: json["published"] as bool,
+    comments: json["comments"] as bool,
     reactions: json["reactions"] as bool,
     followers: json["followers"] as bool,
     reminders: json["reminders"] as bool,
@@ -45,6 +49,9 @@ class NotificationSettings {
   /// New creations of makers I follow.
   final bool published;
 
+  /// On what I share, replies to me, and my @handle in one.
+  final bool comments;
+
   /// Likes, collects and stickers.
   final bool reactions;
 
@@ -58,6 +65,7 @@ class NotificationSettings {
     "live",
     "discover",
     "published",
+    "comments",
     "reactions",
     "followers",
     "reminders",
@@ -71,6 +79,7 @@ class NotificationSettings {
     "live": this.live,
     "discover": this.discover,
     "published": this.published,
+    "comments": this.comments,
     "reactions": this.reactions,
     "followers": this.followers,
     "reminders": this.reminders,

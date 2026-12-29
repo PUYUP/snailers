@@ -16,6 +16,7 @@ from django.test import Client
 from rest_framework.test import APIClient
 
 from apps.collection.models import ItemPart, ItemPhoto, Lot, Usage
+from apps.comments.models import Comment
 from apps.journal.models import Made
 from apps.live.models import LiveSession, LiveUpdate, PlannedLive
 from apps.users.models import User
@@ -99,12 +100,14 @@ class _Known:
         me, one = hoard.me, hoard.one
         mine = LiveSession.objects.create(owner=me, creation=one["mine"])
         lot = Lot.objects.create(item=one["mine washi"], units=2)
+        said = Comment.objects.create(item=one["mine"], author=me, text="Hm")
         by_id = {
             "collection/items": one["mine washi"],
             "collection/lots": lot,
             "collection/parts": ItemPart.objects.filter(item=one["mine washi"])[0],
             "collection/photos": ItemPhoto.objects.filter(item=one["mine"])[0],
             "collection/usages": Usage.objects.filter(creation=one["mine"])[0],
+            "feed/comments": said,
             "feed/drawer": one["hers washi"],
             "feed": one["hers"],
             "journal/made": Made.objects.filter(owner=hoard.ana)[0],
@@ -126,6 +129,7 @@ class _Known:
             "creation": str(one["mine"].pk),
             "material": self.by_id["collection/items"],
             "part": self.by_id["collection/parts"],
+            "parent_id": str(hoard.said["hers"].pk),
         }
 
     def of(self, path: str, name: str) -> str:

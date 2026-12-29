@@ -19,7 +19,7 @@ from apps.collection.models import Item
 from apps.collection.queries import first_photos
 from apps.core.api.pagination import PlainListPagination
 from apps.feed.api.v1.serializers import ReportSerializer
-from apps.feed.api.v1.views import send_report
+from apps.feed.api.v1.views import send_report, taken_back
 from apps.live import plans, queries, services, videos
 from apps.live.api.v1.serializers import (
     ChangeSerializer,
@@ -180,7 +180,7 @@ class LiveViewSet(
     @extend_schema(
         summary="Take back a timeline photo or note (e.g. a photo taken automatically)",
         request=None,
-        responses=LiveSessionDetailSerializer,
+        responses={204: None},
     )
     @action(
         detail=True,
@@ -191,7 +191,7 @@ class LiveViewSet(
     def remove_update(self, request: Request, pk: str, update_id: str) -> Response:
         session = self._mine(pk)
         services.remove_update(session, update_id)
-        return self._detail(session)
+        return taken_back()
 
     @extend_schema(
         summary="Send a sticker over the stage, seen by everyone watching",
@@ -306,4 +306,4 @@ class PlannedLiveViewSet(
     @action(detail=True, methods=["post", "delete"])
     def remind(self, request: Request, pk: str) -> Response:
         plans.remind(_me(request), self.get_object(), on=request.method == "POST")
-        return self._one(pk)
+        return taken_back() if request.method == "DELETE" else self._one(pk)

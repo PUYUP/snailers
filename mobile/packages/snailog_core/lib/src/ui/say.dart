@@ -14,16 +14,21 @@ void Function(String text) voiceOf(BuildContext context) {
   final overlay = Overlay.of(context, rootOverlay: true);
   return (text) {
     if (!route.isActive || !overlay.mounted) return below(text);
-    late final OverlayEntry note;
-    note = OverlayEntry(
-      builder: (_) => _Note(text: text, onGone: () => note.remove()),
-    );
-    overlay.insert(note);
+    sayOver(overlay, text);
   };
 }
 
 /// Says [text] right away.
 void say(BuildContext context, String text) => voiceOf(context)(text);
+
+/// Over whatever is open there: for what comes by itself.
+void sayOver(OverlayState overlay, String text) {
+  late final OverlayEntry note;
+  note = OverlayEntry(
+    builder: (_) => _Note(text: text, onGone: () => note.remove()),
+  );
+  overlay.insert(note);
+}
 
 /// Dressed as a snack bar, at the top: neither the sheet nor the keyboard covers it there.
 class _Note extends StatefulWidget {

@@ -198,7 +198,8 @@ def test_followers_of_a_hashtag(ana: APIClient, budi: APIClient) -> None:
     assert call(ana, "get", f"{FEED}/tags/washi/")["followers"] == 0
     assert call(ana, "post", f"{FEED}/tags/washi/follow/", None, 200)["followers"] == 1
     assert call(budi, "post", f"{FEED}/tags/washi/follow/", None, 200)["followers"] == 2
-    assert call(ana, "delete", f"{FEED}/tags/washi/follow/", None, 200)["followers"] == 1
+    call(ana, "delete", f"{FEED}/tags/washi/follow/", None, 204)
+    assert call(ana, "get", f"{FEED}/tags/washi/")["followers"] == 1
 
 
 def test_hundreds_come_page_by_page(ana: APIClient, budi: APIClient) -> None:

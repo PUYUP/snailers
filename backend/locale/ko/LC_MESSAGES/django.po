@@ -664,3 +664,46 @@ msgstr "오늘 좋았던 일은 뭐예요?"
 
 msgid "Write it down before it slips away."
 msgstr "잊어버리기 전에 적어 두세요."
+
+msgid "Write something or add a photo."
+msgstr "글을 쓰거나 사진을 추가해 주세요."
+
+#, python-format
+msgid "A comment can have %(most)s characters."
+msgstr "댓글은 %(most)s자까지 쓸 수 있어요."
+
+msgid "This comment isn't there any more."
+msgstr "이 댓글은 이제 없어요."
+
+#, python-format
+msgid "A comment can be changed for %(minutes)s minutes."
+msgstr "댓글은 %(minutes)s분 동안 고칠 수 있어요."
+
+msgid "This one is yours: delete it instead."
+msgstr "내 댓글이에요. 숨기지 말고 삭제하세요."
+
+msgid "This comment can't be pinned."
+msgstr "이 댓글은 고정할 수 없어요."
+
+msgid "The maker chose who can comment here."
+msgstr "여기에 댓글을 달 수 있는 사람은 만든 사람이 정해요."
+
+#, python-format
+msgid "%(who)s commented on %(what)s"
+msgstr "%(who)s 님이 %(what)s에 댓글을 남겼어요"
+
+#, python-format
+msgid "%(who)s replied to you"
+msgstr "%(who)s 님이 답글을 남겼어요"
+
+#, python-format
+msgid "%(who)s mentioned you"
+msgstr "%(who)s 님이 나를 언급했어요"
+
+#, python-format
+msgid "%(who)s liked your comment"
+msgstr "%(who)s 님이 내 댓글을 좋아해요"
+
+#, python-format
+msgid "Your comment on %(what)s was removed by a moderator"
+msgstr "운영자가 %(what)s에 단 댓글을 삭제했어요"

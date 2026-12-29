@@ -61,7 +61,8 @@ def test_following_shows_on_the_profile_and_tells_them(ana, budi):
 @pytest.mark.django_db
 def test_unfollowing_takes_back_an_unread_notice(ana, budi):
     call(budi, "post", f"{FEED}/authors/ana/follow/")
-    profile = call(budi, "delete", f"{FEED}/authors/ana/follow/")
+    call(budi, "delete", f"{FEED}/authors/ana/follow/", status=204)
+    profile = call(budi, "get", f"{FEED}/authors/ana/")
     assert (profile["is_following"], profile["follower_count"]) == (False, 0)
     assert inbox(ana) == []
 
@@ -88,10 +89,10 @@ def test_likes_and_collects_reach_the_maker_and_unlikes_take_them_back(ana, budi
     entry = call(ana, "get", f"{NOTIFICATIONS}/")["results"][0]
     assert (entry["module"], entry["item_mine"], entry["read"]) == ("journaling", True, False)
 
-    call(budi, "delete", f"{FEED}/{page['id']}/collect/")
+    call(budi, "delete", f"{FEED}/{page['id']}/collect/", status=204)
     assert inbox(ana) == ["Budi liked “Tuesday page”"]
     call(ana, "post", f"{NOTIFICATIONS}/read/", {}, 204)
-    call(budi, "delete", f"{FEED}/{page['id']}/like/")
+    call(budi, "delete", f"{FEED}/{page['id']}/like/", status=204)
     assert inbox(ana) == ["Budi liked “Tuesday page”"]  # already read: it stays
 
 
@@ -248,6 +249,7 @@ def test_notifications_are_pushed_after_commit_and_dead_tokens_are_dropped(
     assert message["notification"]["body"] == "Budi liked “Tuesday page”"
     assert message["data"]["type"] == "liked"
     assert message["data"]["item_id"] == page["id"]
+    assert message["android"]["notification"]["channel_id"] == "news"
     assert list(Device.objects.values_list("token", flat=True)) == ["alive"]
 
 

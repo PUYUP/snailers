@@ -4,6 +4,7 @@ enum ReportAboutEnumValue {
   creation("creation"),
   page("page"),
   made("made"),
+  comment("comment"),
   material("material"),
   tool("tool"),
   person("person");
@@ -17,6 +18,7 @@ sealed class ReportAboutEnum {
   static const creation = ReportAboutEnumKnown(ReportAboutEnumValue.creation);
   static const page = ReportAboutEnumKnown(ReportAboutEnumValue.page);
   static const made = ReportAboutEnumKnown(ReportAboutEnumValue.made);
+  static const comment = ReportAboutEnumKnown(ReportAboutEnumValue.comment);
   static const material = ReportAboutEnumKnown(ReportAboutEnumValue.material);
   static const tool = ReportAboutEnumKnown(ReportAboutEnumValue.tool);
   static const person = ReportAboutEnumKnown(ReportAboutEnumValue.person);

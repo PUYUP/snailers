@@ -191,8 +191,9 @@ def budi(db) -> APIClient:
 
 
 def bell(client: APIClient, handle: str, *, on: bool = True) -> bool:
-    way = "post" if on else "delete"
-    return call(client, way, f"{FEED}/authors/{handle}/bell/")["live_bell"]
+    way, answers = ("post", 200) if on else ("delete", 204)
+    call(client, way, f"{FEED}/authors/{handle}/bell/", status=answers)
+    return call(client, "get", f"{FEED}/authors/{handle}/")["live_bell"]
 
 
 def test_a_bell_rings_when_they_go_live_and_not_for_the_rest(ana, budi):

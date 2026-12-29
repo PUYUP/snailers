@@ -17,6 +17,7 @@ class _Api extends Mock implements NotificationsClient {}
 /// A phone whose pushes are pushed by hand.
 class _Line implements PushLine {
   final taps = StreamController<PushData>.broadcast();
+  final here = StreamController<PushHere>.broadcast();
   final names = StreamController<String>.broadcast();
   PushData? opened;
   String? name = 'token';
@@ -39,7 +40,7 @@ class _Line implements PushLine {
   @override
   Future<void> forget() async => forgotten++;
   @override
-  Stream<PushData> get arrived => const Stream.empty();
+  Stream<PushHere> get arrived => here.stream;
   @override
   Stream<PushData> get tapped => taps.stream;
   @override
@@ -47,10 +48,14 @@ class _Line implements PushLine {
 }
 
 class _Phone extends Phone {
-  const _Phone();
+  final kinds = <NewsKind>[];
 
   @override
   Future<String> zone() async => 'Asia/Jakarta';
+  @override
+  Future<void> newsKinds(List<NewsKind> all) async => kinds
+    ..clear()
+    ..addAll(all);
 }
 
 void main() {
@@ -65,13 +70,14 @@ void main() {
   late _Line line;
   late GoRouter router;
   late PushService push;
+  late _Phone phone;
 
   /// What the server was told, and whether that works.
   late List<DeviceRequest> told;
   late bool online;
 
   setUp(() {
-    (api, line, told, online) = (_Api(), _Line(), [], true);
+    (api, line, phone, told, online) = (_Api(), _Line(), _Phone(), [], true);
     when(() => api.notificationsDevicesCreate(body: any(named: 'body'))).thenAnswer((asked) async {
       if (!online) throw Exception('no line');
       told.add(asked.namedArguments[#body] as DeviceRequest);
@@ -91,7 +97,7 @@ void main() {
         notificationsApiProvider.overrideWithValue(api),
         pushLineProvider.overrideWithValue(line),
         routerProvider.overrideWithValue(router),
-        phoneProvider.overrideWithValue(const _Phone()),
+        phoneProvider.overrideWithValue(phone),
       ],
     );
     addTearDown(all.dispose);
@@ -121,6 +127,28 @@ void main() {
     line.taps.add({'type': 'month_book', 'month': '2026-11'});
     await tester.pumpAndSettle();
     expect(find.text('book /stats/book?month=2026-11'), findsOneWidget);
+  });
+
+  testWidgets('time to write is said while the app is open, and the rest is in the inbox', (
+    tester,
+  ) async {
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await push.start();
+    // Each kind has a place of its own to come in at, by the names the server uses.
+    expect(
+      [for (final kind in phone.kinds) (kind.id, kind.loud)],
+      [('moments', true), ('comments', true), ('news', false)],
+    );
+    line.here.add((data: {'type': 'liked'}, words: 'Budi liked “Page”'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Budi'), findsNothing);
+    line.here.add((data: {'type': 'time_to_write'}, words: 'Time to write\nWhat stayed with you?'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('What stayed with you?'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('What stayed with you?'), findsNothing);
   });
 
   test('a phone that gets its name later is told of then', () async {

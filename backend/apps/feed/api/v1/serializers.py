@@ -9,6 +9,7 @@ from rest_framework import serializers
 
 from apps.collection.models import Item, ItemPhoto, Usage
 from apps.collection.sharing import in_drawer, is_shared, share_url
+from apps.comments import queries as comments
 from apps.core.media import signed_url
 from apps.feed import challenges, queries
 from apps.feed.models import Report, Sticker
@@ -17,7 +18,7 @@ from apps.feed.web import PLURAL, page_url
 from apps.journal.models import Made
 from apps.modules.clients import hobby_of
 from apps.modules.registry import Module
-from apps.users.models import Profile, User
+from apps.users.models import Profile, User, WhoComments
 
 
 def profile_of(user: User) -> Profile | None:
@@ -259,6 +260,9 @@ class FeedItemSerializer(_StickersMixin):
     collect_count = serializers.IntegerField()
     liked = serializers.BooleanField(help_text="By me.")
     collected = serializers.BooleanField(help_text="By me.")
+    comment_count = serializers.IntegerField(help_text="Without the replies to them.")
+    who_comments = serializers.SerializerMethodField(help_text="Who may, as the maker chose.")
+    can_comment = serializers.SerializerMethodField(help_text="I may.")
     share_url = serializers.SerializerMethodField()
     live_session_id = serializers.SerializerMethodField(
         help_text="The live session it was made in: its moments tell the story. Or null."
@@ -279,6 +283,14 @@ class FeedItemSerializer(_StickersMixin):
         if "challenges" not in context:
             context["challenges"] = challenges.by_week()
         return challenges.joined_with(item, context["challenges"])
+
+    @extend_schema_field(serializers.ChoiceField(WhoComments.choices))
+    def get_who_comments(self, item: Item) -> str:
+        return comments.who_comments(item)
+
+    def get_can_comment(self, item: Item) -> bool:
+        request = self._request()
+        return request is not None and comments.can_comment(request.user, item)
 
     def _opened(self) -> bool:
         """On its own page, not in a list."""
@@ -361,6 +373,7 @@ class ReportAbout(TextChoices):
     CREATION = "creation"
     PAGE = "page"
     MADE = "made"
+    COMMENT = "comment"
     MATERIAL = "material"
     TOOL = "tool"
     PERSON = "person"
@@ -381,6 +394,8 @@ class SentReportSerializer(serializers.ModelSerializer[Report]):
     def get_about(self, report: Report) -> str:
         if report.made_id:
             return ReportAbout.MADE
+        if report.said is not None:
+            return ReportAbout.COMMENT
         if report.item is None:
             return ReportAbout.PERSON
         return {

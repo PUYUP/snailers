@@ -218,6 +218,10 @@ String? notificationRoute({
     NotificationTypeEnumValue.collected => (Icons.bookmark_rounded, AppTheme.butter),
     NotificationTypeEnumValue.stickered => (Icons.emoji_emotions_rounded, AppTheme.peach),
     NotificationTypeEnumValue.followed => (Icons.person_add_alt_1_rounded, AppTheme.lilac),
+    NotificationTypeEnumValue.commented => (Icons.mode_comment_rounded, AppTheme.sage),
+    NotificationTypeEnumValue.replied => (Icons.reply_rounded, AppTheme.sage),
+    NotificationTypeEnumValue.mentioned => (Icons.alternate_email_rounded, AppTheme.lilac),
+    NotificationTypeEnumValue.commentLiked => (Icons.favorite_rounded, AppTheme.rose),
     NotificationTypeEnumValue.takenDown => (Icons.shield_rounded, AppTheme.rose),
     NotificationTypeEnumValue.followingPublished => (Icons.auto_stories_rounded, AppTheme.sage),
     NotificationTypeEnumValue.followingWentLive ||

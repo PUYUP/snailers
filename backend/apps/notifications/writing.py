@@ -1,7 +1,7 @@
 """
 "Time to write", at an hour someone chose themselves: on the days they chose, by the clock of
-wherever they are, and not on a day they wrote already. Nothing but a word on the phone: the
-inbox doesn't keep it.
+wherever they are. Always, unless they'd rather not hear it on a day they wrote already.
+Nothing but a word on the phone: the inbox doesn't keep it.
 """
 
 import datetime as dt
@@ -18,7 +18,7 @@ from django.utils import timezone, translation
 from apps.collection.models import Item
 from apps.journal.models import Page
 from apps.modules.registry import Module
-from apps.notifications import services, texts
+from apps.notifications import push, services, texts
 from apps.notifications.models import Device, WritingReminder
 from apps.users.models import User
 
@@ -43,6 +43,7 @@ def choose(
     enabled: bool,
     at: dt.time,
     days: Iterable[int],
+    unless_written: bool = False,
     zone: str = "",
     utc_offset: int = 0,
 ) -> WritingReminder:
@@ -55,6 +56,7 @@ def choose(
         defaults={
             "at": mine.at,
             "days": mine.days,
+            "unless_written": unless_written,
             "zone": zone,
             "utc_offset": utc_offset,
             "next_at": _next(mine, timezone.now()) if enabled else None,
@@ -100,6 +102,15 @@ def _next(mine: WritingReminder, after: dt.datetime) -> dt.datetime:
     raise ValueError("No day to remind on")  # the API asks for one at least
 
 
+def rings_at(mine: WritingReminder) -> dt.datetime | None:
+    """What to tell them: not an hour that will be left out because they wrote already."""
+    at = mine.next_at
+    if at is None or not mine.unless_written:
+        return at
+    last = _last_wrote([mine], at).get((mine.user_id, mine.app))
+    return _next(mine, at) if _wrote_that_day(mine, last, at) else at
+
+
 # ------------------------------------------------------------------------- telling ----
 
 
@@ -119,14 +130,14 @@ def tell(now: dt.datetime | None = None) -> int:
             )
             if not due:
                 return told
-            wrote = _last_wrote(due, now)
+            wrote = _last_wrote([one for one in due if one.unless_written], now)
             ids = [
                 one.pk
                 for one in due
                 if one.user.is_active
                 and one.next_at is not None
                 and now - one.next_at < LATE
-                and not _wrote_today(one, wrote.get((one.user_id, one.app)), now)
+                and not _wrote_that_day(one, wrote.get((one.user_id, one.app)), now)
             ]
             for one in due:
                 one.next_at = _next(one, now)
@@ -139,6 +150,8 @@ def tell(now: dt.datetime | None = None) -> int:
 def _last_wrote(due: Sequence[WritingReminder], now: dt.datetime) -> dict[Any, dt.datetime]:
     """By person and hobby: when they last made something, or wrote on a page of a digital
     journal. Of the last day and a bit: nothing older counts."""
+    if not due:
+        return {}
     since, people = now - dt.timedelta(days=1) - DAWN, {one.user_id for one in due}
     made = (
         Item.objects.filter(owner__in=people, kind__in=Item.MADE, updated_at__gte=since)
@@ -157,10 +170,10 @@ def _last_wrote(due: Sequence[WritingReminder], now: dt.datetime) -> dict[Any, d
     return last
 
 
-def _wrote_today(one: WritingReminder, last: dt.datetime | None, now: dt.datetime) -> bool:
+def _wrote_that_day(one: WritingReminder, last: dt.datetime | None, at: dt.datetime) -> bool:
     if last is None:
         return False
-    there = now.astimezone(_clock(one)).replace(tzinfo=None)
+    there = at.astimezone(_clock(one)).replace(tzinfo=None)
     morning = dt.datetime.combine((there - DAWN).date(), dt.time()) + DAWN
     return last.astimezone(_clock(one)).replace(tzinfo=None) >= morning
 
@@ -187,5 +200,6 @@ def send(ids: Iterable[int]) -> int:
                 data={"type": "time_to_write", "module": one.app},
                 ttl=GOOD_FOR,
                 tag="time_to_write",
+                channel=push.MOMENTS,
             )
     return sent

@@ -303,6 +303,88 @@ Future<void> _collection(
   if ((await api.feed.feedCollectedList()).results.single.id != publicPage.id)
     fail('collected list');
 
+  step('feed: and take back what was given');
+  await api.feed.feedStickersCreate(
+    id: publicPage.id,
+    sticker: FeedStickersCreateSticker.soCozy,
+  );
+  await api.feed.feedStickersDestroy(
+    id: publicPage.id,
+    sticker: FeedStickersDestroySticker.soCozy,
+  );
+  await api.feed.feedLikeDestroy(id: publicPage.id);
+  await api.feed.feedCollectDestroy(id: publicPage.id);
+  final plain = await api.feed.feedRetrieve(id: publicPage.id);
+  if (plain.liked || plain.collected || plain.stickers.isNotEmpty)
+    fail('reactions not taken back');
+  await api.feed.feedTagsFollowCreate(name: 'smoke');
+  await api.feed.feedTagsFollowDestroy(name: 'smoke');
+  if ((await api.feed.feedTagsRetrieve(name: 'smoke')).following)
+    fail('still following the hashtag');
+  // Nobody else is here: there's nothing to undo, but the answer is the same.
+  await api.feed.feedAuthorsFollowDestroy(handle: handle);
+  await api.feed.feedAuthorsBlockDestroy(handle: handle);
+
+  step('comments: say something with a photo, answer it, like, pin and edit');
+  final said = await api.comments.feedCommentsCreate(
+    item: publicPage.id,
+    body: NewCommentRequest(
+      text: 'So good, @$handle! #smoke',
+      photos: [await _upload(api, anonymous)],
+    ),
+  );
+  if (said.photos.length != 1 || said.mentions.single != handle)
+    fail('comment: ${said.toJson()}');
+  final answer = await api.comments.feedCommentsCreate(
+    item: publicPage.id,
+    body: NewCommentRequest(text: 'Thanks', parentId: said.id),
+  );
+  if (!(await api.comments.feedCommentsLikeCreate(id: said.id)).liked)
+    fail('comment not liked');
+  if ((await api.comments.feedCommentsLikeDestroy(id: said.id)).likeCount != 0)
+    fail('comment still liked');
+  if (!(await api.comments.feedCommentsPinCreate(id: said.id)).pinned)
+    fail('comment not pinned');
+  if ((await api.comments.feedCommentsPinDestroy(id: said.id)).pinned)
+    fail('comment still pinned');
+  final better = await api.comments.feedCommentsPartialUpdate(
+    id: answer.id,
+    body: const PatchedChangeCommentRequest(text: 'Thank you!'),
+  );
+  if (better.text != 'Thank you!' || better.editedAt == null)
+    fail('comment not changed');
+  final talk = await api.comments.feedCommentsList(item: publicPage.id);
+  if (talk.results.single.id != said.id || talk.replies.single.id != answer.id)
+    fail('conversation: ${talk.toJson()}');
+  final thread = await api.comments.feedCommentsRetrieve(id: answer.id);
+  if (thread.above.single.id != said.id) fail('thread: ${thread.toJson()}');
+  final people = await api.comments.feedCommentsPeopleList(item: publicPage.id);
+  if (people.any((one) => one.handle == null)) fail('people: $people');
+  final who = await api.comments.feedCommentsWhoUpdate(
+    item: publicPage.id,
+    body: const WhoCommentsRequest(whoComments: WhoCommentsEnum.nobody),
+  );
+  if (who.whoComments != WhoCommentsEnum.nobody)
+    fail('who comments: ${who.toJson()}');
+  // Those right under it: the answer counts for what it answers.
+  if ((await api.feed.feedRetrieve(id: publicPage.id)).commentCount != 1)
+    fail('comments not counted');
+  await api.comments.feedCommentsDestroy(id: answer.id);
+  await api.comments.feedCommentsDestroy(id: said.id);
+
+  step('notifications: when it is time to write');
+  final writing = await api.notifications.notificationsWritingUpdate(
+    body: const ChooseWritingReminderRequest(
+      enabled: true,
+      time: '20:30',
+      days: [1, 5],
+      zone: 'Asia/Jakarta',
+      utcOffset: 420,
+    ),
+  );
+  if (writing.nextAt == null || writing.unlessWritten)
+    fail('reminder: ${writing.toJson()}');
+
   step('live: start, status, note + photo, finish publishes to the feed');
   final session = await api.live.liveCreate(
     body: const StartRequest(
@@ -325,6 +407,23 @@ Future<void> _collection(
       photo: await _upload(api, anonymous),
     ),
   );
+  final slip = await api.live.liveUpdatesCreate(
+    id: session.id,
+    body: const UpdateRequest(note: 'oops'),
+  );
+  await api.live.liveUpdatesDestroy(
+    id: session.id,
+    updateId: slip.timeline.last.id,
+  );
+  final timeline = (await api.live.liveRetrieve(id: session.id)).timeline;
+  if (timeline.any((one) => one.note == 'oops')) fail('slip not taken back');
+  final planned = await api.live.livePlannedCreate(
+    body: PlannedLiveRequest(
+      name: 'Smoke later',
+      startsAt: DateTime.now().add(const Duration(days: 1)),
+    ),
+  );
+  await api.live.livePlannedDestroy(id: planned.id);
   final draftFeed = await api.feed.feedList(author: handle);
   if (draftFeed.results.any((i) => i.id == session.creationId))
     fail('draft already in the feed');

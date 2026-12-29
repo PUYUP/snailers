@@ -33,6 +33,7 @@ from taggit.managers import TaggableManager
 from apps.core.models import PublicModel, UUIDTaggedItem
 from apps.modules.registry import DEFAULT as DEFAULT_MODULE
 from apps.modules.registry import Module
+from apps.users.models import WhoComments
 
 
 class Item(PublicModel):
@@ -123,6 +124,14 @@ class Item(PublicModel):
         blank=True,
         related_name="wishes",
         help_text="On the wishlist: what it was seen as in someone's drawer.",
+    )
+    who_comments = models.CharField(
+        max_length=16,
+        choices=WhoComments.choices,
+        blank=True,
+        default="",
+        db_default="",
+        help_text="Creations: who may comment on it; empty for what its owner chose for all.",
     )
     # Creations: when it was finished and shown (feed order); null while still a draft.
     published_at = models.DateTimeField(null=True, blank=True)

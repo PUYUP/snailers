@@ -1,3 +1,4 @@
+import datetime as dt
 from typing import Any
 
 from drf_spectacular.utils import extend_schema_field
@@ -6,8 +7,13 @@ from rest_framework import serializers
 from apps.core.media import signed_url
 from apps.feed.api.v1.serializers import profile_of
 from apps.modules.registry import Module
-from apps.notifications import texts
-from apps.notifications.models import Device, Notification, NotificationSettings
+from apps.notifications import texts, writing
+from apps.notifications.models import (
+    Device,
+    Notification,
+    NotificationSettings,
+    WritingReminder,
+)
 
 
 class NotificationSerializer(serializers.Serializer[Any]):
@@ -32,6 +38,7 @@ class NotificationSerializer(serializers.Serializer[Any]):
         help_text="Its cover, signed. Null without one, or when it's marked sensitive."
     )
     live_session_id = serializers.UUIDField(allow_null=True)
+    comment_id = serializers.UUIDField(allow_null=True, help_text="What was said, or liked.")
     month = serializers.SerializerMethodField(
         help_text="Of a month_book: whose book it is, like 2026-11."
     )
@@ -141,7 +148,7 @@ class DeviceSerializer(serializers.Serializer[Any]):
 
 
 class WritingReminderSerializer(serializers.Serializer[Any]):
-    """ "Time to write", on my phones with this app. Not on a day I wrote already."""
+    """ "Time to write", on my phones with this app."""
 
     enabled = serializers.BooleanField()
     time = serializers.TimeField(
@@ -153,11 +160,16 @@ class WritingReminderSerializer(serializers.Serializer[Any]):
         max_length=7,
         help_text="1 is Monday, 7 is Sunday.",
     )
-    next_at = serializers.DateTimeField(allow_null=True, help_text="Null while it's off.")
+    unless_written = serializers.BooleanField(help_text="Not on a day I wrote already.")
+    next_at = serializers.SerializerMethodField(help_text="Null while it's off.")
+
+    def get_next_at(self, mine: WritingReminder) -> dt.datetime | None:
+        return writing.rings_at(mine)
 
 
 class ChooseWritingReminderSerializer(WritingReminderSerializer):
     next_at = None  # type: ignore[assignment]
+    unless_written = serializers.BooleanField(default=False)
     zone = TimeZoneField()
     utc_offset = serializers.IntegerField(
         required=False,
@@ -176,11 +188,20 @@ class NotificationSettingsSerializer(serializers.ModelSerializer[NotificationSet
 
     class Meta:
         model = NotificationSettings
-        fields = ("live", "discover", "published", "reactions", "followers", "reminders")
+        fields = (
+            "live",
+            "discover",
+            "published",
+            "comments",
+            "reactions",
+            "followers",
+            "reminders",
+        )
         extra_kwargs = {
             "live": {"help_text": "Makers I follow, and what I asked to be reminded of."},
             "discover": {"help_text": "Someone new is live, once a day at most."},
             "published": {"help_text": "New creations of makers I follow."},
+            "comments": {"help_text": "On what I share, replies to me, and my @handle in one."},
             "reactions": {"help_text": "Likes, collects and stickers."},
             "followers": {"help_text": "Someone started following me."},
             "reminders": {

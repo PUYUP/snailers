@@ -109,12 +109,13 @@ class WritingReminderController extends AsyncNotifier<WritingReminder> {
       _kept = await ref.watch(notificationsApiProvider).notificationsWritingRetrieve();
 
   /// Shown at once, and back when the server couldn't be told.
-  Future<void> choose({bool? enabled, String? time, List<int>? days}) async {
+  Future<void> choose({bool? enabled, String? time, List<int>? days, bool? unlessWritten}) async {
     final before = state.requireValue;
     final wanted = WritingReminder(
       enabled: enabled ?? before.enabled,
       time: time ?? before.time,
       days: days ?? before.days,
+      unlessWritten: unlessWritten ?? before.unlessWritten,
       nextAt: null, // the server tells
     );
     state = AsyncData(wanted);
@@ -131,6 +132,7 @@ class WritingReminderController extends AsyncNotifier<WritingReminder> {
               enabled: wanted.enabled,
               time: wanted.time,
               days: wanted.days,
+              unlessWritten: wanted.unlessWritten,
               zone: await ref.read(phoneProvider).zone(),
               utcOffset: DateTime.now().timeZoneOffset.inMinutes,
             ),

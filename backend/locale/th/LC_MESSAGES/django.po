@@ -664,3 +664,46 @@ msgstr "วันนี้มีอะไรดีๆ บ้าง"
 
 msgid "Write it down before it slips away."
 msgstr "จดไว้ก่อนจะลืม"
+
+msgid "Write something or add a photo."
+msgstr "เขียนอะไรสักหน่อย หรือเพิ่มรูป"
+
+#, python-format
+msgid "A comment can have %(most)s characters."
+msgstr "ความคิดเห็นยาวได้ %(most)s ตัวอักษร"
+
+msgid "This comment isn't there any more."
+msgstr "ความคิดเห็นนี้ไม่มีแล้ว"
+
+#, python-format
+msgid "A comment can be changed for %(minutes)s minutes."
+msgstr "แก้ไขความคิดเห็นได้ภายใน %(minutes)s นาที"
+
+msgid "This one is yours: delete it instead."
+msgstr "อันนี้เป็นของคุณ ลบได้เลย"
+
+msgid "This comment can't be pinned."
+msgstr "ปักหมุดความคิดเห็นนี้ไม่ได้"
+
+msgid "The maker chose who can comment here."
+msgstr "ผู้สร้างเลือกไว้ว่าใครแสดงความคิดเห็นที่นี่ได้"
+
+#, python-format
+msgid "%(who)s commented on %(what)s"
+msgstr "%(who)s แสดงความคิดเห็นใน %(what)s"
+
+#, python-format
+msgid "%(who)s replied to you"
+msgstr "%(who)s ตอบกลับคุณ"
+
+#, python-format
+msgid "%(who)s mentioned you"
+msgstr "%(who)s พูดถึงคุณ"
+
+#, python-format
+msgid "%(who)s liked your comment"
+msgstr "%(who)s ถูกใจความคิดเห็นของคุณ"
+
+#, python-format
+msgid "Your comment on %(what)s was removed by a moderator"
+msgstr "ผู้ดูแลลบความคิดเห็นของคุณใน %(what)s"

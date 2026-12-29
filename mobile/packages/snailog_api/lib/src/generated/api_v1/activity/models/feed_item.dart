@@ -6,6 +6,7 @@ import 'feed_photo.dart';
 import 'kind_enum.dart';
 import 'module_enum.dart';
 import 'sticker.dart';
+import 'who_comments_enum.dart';
 
 class FeedItem {
   const FeedItem({
@@ -62,6 +63,15 @@ class FeedItem {
 
     /// By me.
     required this.collected,
+
+    /// Without the replies to them.
+    required this.commentCount,
+
+    /// Who may, as the maker chose.
+    required this.whoComments,
+
+    /// I may.
+    required this.canComment,
     required this.shareUrl,
 
     /// The live session it was made in: its moments tell the story. Or null.
@@ -114,6 +124,9 @@ class FeedItem {
       collectCount: json["collect_count"] as int,
       liked: json["liked"] as bool,
       collected: json["collected"] as bool,
+      commentCount: json["comment_count"] as int,
+      whoComments: WhoCommentsEnum.fromJson(json["who_comments"]),
+      canComment: json["can_comment"] as bool,
       shareUrl: json["share_url"] as String?,
       liveSessionId: json["live_session_id"] as String?,
       mine: json["mine"] as bool,
@@ -185,6 +198,15 @@ class FeedItem {
   /// By me.
   final bool collected;
 
+  /// Without the replies to them.
+  final int commentCount;
+
+  /// Who may, as the maker chose.
+  final WhoCommentsEnum whoComments;
+
+  /// I may.
+  final bool canComment;
+
   final String? shareUrl;
 
   /// The live session it was made in: its moments tell the story. Or null.
@@ -215,6 +237,9 @@ class FeedItem {
     "collect_count",
     "liked",
     "collected",
+    "comment_count",
+    "who_comments",
+    "can_comment",
     "share_url",
     "live_session_id",
     "mine",
@@ -245,6 +270,9 @@ class FeedItem {
     "collect_count": this.collectCount,
     "liked": this.liked,
     "collected": this.collected,
+    "comment_count": this.commentCount,
+    "who_comments": this.whoComments.toJson(),
+    "can_comment": this.canComment,
     "share_url": this.shareUrl,
     "live_session_id": this.liveSessionId,
     "mine": this.mine,
