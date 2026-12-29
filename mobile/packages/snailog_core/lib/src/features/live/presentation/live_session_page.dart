@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
+import '../../../ui/limits.dart';
 import '../../../ui/stickers.dart';
+import '../../../ui/unfinished.dart';
 import '../../collection/presentation/collection_widgets.dart';
 import '../../feed/application/feed_providers.dart' show feedItemProvider;
 import '../application/live_providers.dart';
@@ -35,24 +37,48 @@ class LiveSessionPage extends ConsumerStatefulWidget {
 }
 
 class _LiveSessionPageState extends ConsumerState<LiveSessionPage> {
-  /// The socket brings changes at once; this only catches what a dropped one missed.
+  /// The socket brings changes at once; without one they're asked for. With one only now
+  /// and then, in case it missed something.
   static const _fallbackEvery = Duration(seconds: 30);
+  static const _withSocketEvery = 4;
   Timer? _poll;
   Timer? _clock;
+  int _turns = 0;
+
+  /// Since when another app is on the screen: nothing is asked for meanwhile.
+  DateTime? _hidden;
+  late final _seen = AppLifecycleListener(onHide: () => _hidden = DateTime.now(), onShow: _back);
+
+  bool get _live => ref.read(liveSessionProvider(widget.sessionId)).value?.isLive ?? false;
 
   @override
   void initState() {
     super.initState();
+    _seen;
     _poll = Timer.periodic(_fallbackEvery, (_) {
-      if (ref.read(liveSessionProvider(widget.sessionId)).value?.isLive ?? false) {
-        ref.invalidate(liveSessionProvider(widget.sessionId));
-      }
+      if (_hidden != null || !_live) return;
+      final heard = ref.read(liveSocketProvider(widget.sessionId).notifier).isOpen;
+      if (heard && ++_turns % _withSocketEvery != 0) return;
+      ref.invalidate(liveSessionProvider(widget.sessionId));
     });
     _clock = Timer.periodic(const Duration(seconds: 30), (_) => setState(() {}));
   }
 
+  /// On the screen again: what happened meanwhile, over a new socket when the phone has
+  /// probably dropped the old one.
+  void _back() {
+    final since = _hidden;
+    _hidden = null;
+    if (since == null || !_live) return;
+    ref.invalidate(liveSessionProvider(widget.sessionId));
+    if (DateTime.now().difference(since) > const Duration(seconds: 20)) {
+      ref.invalidate(liveSocketProvider(widget.sessionId));
+    }
+  }
+
   @override
   void dispose() {
+    _seen.dispose();
     _poll?.cancel();
     _clock?.cancel();
     super.dispose();
@@ -109,7 +135,7 @@ class _MakerView extends ConsumerStatefulWidget {
   ConsumerState<_MakerView> createState() => _MakerViewState();
 }
 
-class _MakerViewState extends ConsumerState<_MakerView> {
+class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_MakerView> {
   /// The least room left under the stage: the last-action bar, the status, a short
   /// timeline, and the gaps between.
   static const _belowAtLeast = 52.0 + 10 + 60 + 10 + 128 + 22;
@@ -117,7 +143,39 @@ class _MakerViewState extends ConsumerState<_MakerView> {
   MakerMode _mode = MakerMode.camera;
   bool _busy = false;
 
+  /// The note being written: still there after a look at the camera.
+  final _note = TextEditingController();
+
   LiveSessionDetail get _session => widget.session;
+
+  @override
+  void initState() {
+    super.initState();
+    // Posted behind another app: it doesn't come back to be posted again.
+    _note.addListener(() {
+      if (_note.text.isEmpty) keepAgain();
+    });
+  }
+
+  @override
+  String get form => 'note ${_session.id}';
+
+  @override
+  Map<String, Object?>? get filledIn =>
+      _note.text.trim().isEmpty ? null : {'note': _note.text, 'open': _mode == MakerMode.text};
+
+  @override
+  bool fillIn(Map<String, Object?> filled) {
+    _note.text = filled['note']! as String;
+    if (filled['open'] == true) _mode = MakerMode.text;
+    return false; // they see it
+  }
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
 
   Future<void> _do(Future<void> Function(LiveActions actions) action) async {
     if (_busy) return;
@@ -141,8 +199,9 @@ class _MakerViewState extends ConsumerState<_MakerView> {
   Future<void> _end() async {
     final choice = await showModalBottomSheet<bool>(
       context: context,
+      isScrollControlled: true,
       builder: (context) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -211,7 +270,7 @@ class _MakerViewState extends ConsumerState<_MakerView> {
               top: panelTop,
               lastPhoto: lastPhoto?.thumbnail,
             ),
-            MakerMode.text => TextPanel(sessionId: session.id, top: panelTop),
+            MakerMode.text => TextPanel(sessionId: session.id, top: panelTop, note: _note),
             MakerMode.material => MaterialPanel(
               sessionId: session.id,
               creationId: session.creationId,
@@ -323,7 +382,7 @@ class _TextDialogState extends State<_TextDialog> {
       content: TextField(
         controller: _text,
         autofocus: true,
-        maxLength: 140,
+        maxLength: Limits.liveStatus,
         decoration: InputDecoration(hintText: widget.hint),
         textCapitalization: TextCapitalization.sentences,
         onSubmitted: (text) => Navigator.pop(context, text.trim()),

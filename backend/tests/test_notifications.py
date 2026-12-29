@@ -14,6 +14,7 @@ from apps.collection import services as collection
 from apps.collection.models import Item, ItemPhoto
 from apps.notifications import push
 from apps.notifications.models import Device, Notification
+from apps.notifications.services import ABOUT, REMINDERS, _types_about
 from apps.users.models import User
 from tests.test_auth_flow import PASSWORD
 from tests.test_feed import FEED, call, client_for, creation
@@ -129,6 +130,32 @@ def test_followers_hear_when_someone_publishes_or_goes_live_in_public(ana, budi)
         session["id"],
         False,
     )
+
+
+@pytest.mark.django_db
+def test_an_inbox_of_hundreds_is_read_by_what_its_about(ana, budi):
+    call(ana, "post", f"{FEED}/authors/budi/follow/")
+    call(budi, "post", f"{FEED}/authors/ana/follow/")
+    page = creation(ana, "Tuesday page")
+    call(budi, "post", f"{FEED}/{page['id']}/like/")
+    call(budi, "post", f"{FEED}/{page['id']}/collect/")
+    session = call(budi, "post", f"{LIVE}/", {"name": "Wednesday page"}, 201)
+    call(budi, "post", f"{LIVE}/{session['id']}/finish/")
+
+    assert len(inbox(ana)) == 5
+    assert inbox(ana, "?about=live") == ["Budi is live: “Wednesday page”"]
+    assert inbox(ana, "?about=published") == ["Budi shared “Wednesday page”"]
+    assert inbox(ana, "?about=reactions") == [
+        "Budi collected “Tuesday page”",
+        "Budi liked “Tuesday page”",
+    ]
+    assert len(inbox(ana, "?about=followers")) == 1
+    call(ana, "post", f"{NOTIFICATIONS}/read/", {}, 204)
+    assert inbox(ana, "?about=reactions&unread=true") == []
+    call(ana, "get", f"{NOTIFICATIONS}/?about=cats", status=400)
+    # Everything belongs to a group, but what a moderator says and our own reminders.
+    grouped = {type for about in ABOUT for type in _types_about(about)}
+    assert set(Notification.Type.values) - grouped == {Notification.Type.TAKEN_DOWN, *REMINDERS}
 
 
 # ------------------------------------------------------------------------- inboxes ----

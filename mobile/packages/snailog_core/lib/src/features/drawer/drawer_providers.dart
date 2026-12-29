@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snailog_api/api_v1.dart';
 
@@ -13,10 +16,13 @@ class DrawerController extends PagedController<DrawerItem> {
   final DrawerQuery query;
 
   @override
-  Future<(List<DrawerItem>, String?)> fetchPage(String? cursor) async {
+  int get pageSize => 30;
+
+  @override
+  Future<(List<DrawerItem>, String?)> fetchPage(String? cursor, int size) async {
     final page = await ref
         .read(feedApiProvider)
-        .feedDrawerList(author: query.handle, tag: query.tag, cursor: cursor, pageSize: 30);
+        .feedDrawerList(author: query.handle, tag: query.tag, cursor: cursor, pageSize: size);
     return (page.results, page.next);
   }
 }
@@ -31,8 +37,20 @@ final drawerItemProvider = FutureProvider.autoDispose.family<DrawerItemDetail, S
 
 /// My own page as others see it; null until I have a @handle.
 final myPageProvider = FutureProvider.autoDispose<AuthorProfile?>((ref) async {
-  final handle = (await ref.watch(myProfileProvider.future)).handle;
-  return handle == null ? null : ref.watch(authorProvider(handle).future);
+  try {
+    final handle = (await ref.watch(myProfileProvider.future)).handle;
+    return handle == null ? null : await ref.watch(authorProvider(handle).future);
+  } on Object {
+    // Where it's shown nobody sees that it's missing, so there's nothing to tap: it asks again
+    // by itself.
+    final again = Timer(const Duration(seconds: 20), () {
+      ref
+        ..invalidate(myProfileProvider)
+        ..invalidate(authorProvider);
+    });
+    ref.onDispose(again.cancel);
+    rethrow;
+  }
 });
 
 class DrawerActions {
@@ -47,11 +65,20 @@ class DrawerActions {
     required List<String> remove,
     List<String>? favorites,
   }) async {
-    await _ref
-        .read(collectionApiProvider)
-        .collectionItemsDrawerCreate(
-          body: DrawerRequest(add: add, remove: remove, favorites: favorites),
-        );
+    // As many at once as the server takes. The favorites last: they have to be in there.
+    const most = 500;
+    final api = _ref.read(collectionApiProvider);
+    for (var at = 0; ; at += most) {
+      final last = at + most >= math.max(add.length, remove.length);
+      await api.collectionItemsDrawerCreate(
+        body: DrawerRequest(
+          add: [...add.skip(at).take(most)],
+          remove: [...remove.skip(at).take(most)],
+          favorites: last ? favorites : null,
+        ),
+      );
+      if (last) break;
+    }
     _ref
       ..invalidate(itemsProvider)
       ..invalidate(itemProvider)

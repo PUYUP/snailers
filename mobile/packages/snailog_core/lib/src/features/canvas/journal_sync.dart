@@ -10,6 +10,7 @@ import '../../core/network/api_providers.dart';
 import '../../core/storage/token_storage.dart';
 import 'journal_keeper.dart';
 import 'shelf.dart';
+import 'showing.dart';
 
 /// How far the journals are with going to the server.
 enum JournalKept { saving, saved, waiting }
@@ -112,8 +113,11 @@ class JournalSync extends Notifier<JournalKept> {
     var after = JournalKept.waiting;
     try {
       if (await keeper.run()) after = JournalKept.saved;
-      _failed = 0;
+      _failed = keeper.left ? _failed + 1 : 0;
       _done = DateTime.now();
+      // Pages others see that were changed since, wherever that was done. What that makes is
+      // brought the next time.
+      if (keeper == _keeper) await keeper.shelf.renewAll();
     } on Object catch (error) {
       if (error is! DioException) debugPrint('journal: $error');
       _failed++;

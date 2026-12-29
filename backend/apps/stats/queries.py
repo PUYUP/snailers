@@ -10,13 +10,14 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any
 
-from django.db.models import Count, Q, QuerySet, Sum
+from django.db.models import Count, DecimalField, ExpressionWrapper, F, Min, Q, QuerySet, Sum
 from django.utils import timezone
 
 from apps.collection.models import Item, Lot, StockMovement, Usage
+from apps.collection.queries import first_photos
 from apps.feed.models import Like
 from apps.journal.models import Recording
-from apps.live.models import LiveSession, LiveUpdate, active_minutes
+from apps.live.models import LiveSession
 from apps.modules.registry import Module
 from apps.pro import plans
 from apps.users.models import User
@@ -40,13 +41,18 @@ class Period:
     def __contains__(self, day: dt.date) -> bool:
         return (self.start is None or day >= self.start) and (self.end is None or day <= self.end)
 
-    def on(self, field: str) -> Q:
-        """Rows whose timestamp `field` falls in it."""
+    def on(self, field: str, *, as_milliseconds: bool = False) -> Q:
+        """Rows whose timestamp `field` falls in it (some are kept in milliseconds)."""
+
+        def at(day: dt.date) -> Any:
+            midnight = self._midnight(day)
+            return round(midnight.timestamp() * 1000) if as_milliseconds else midnight
+
         when = Q()
         if self.start:
-            when &= Q(**{f"{field}__gte": self._midnight(self.start)})
+            when &= Q(**{f"{field}__gte": at(self.start)})
         if self.end:
-            when &= Q(**{f"{field}__lt": self._midnight(self.end + dt.timedelta(days=1))})
+            when &= Q(**{f"{field}__lt": at(self.end + dt.timedelta(days=1))})
         return when
 
     def _midnight(self, day: dt.date) -> dt.datetime:
@@ -81,9 +87,7 @@ class Hobby:
     # ------------------------------------------------------------------- rows ----
 
     def usages(self, period: Period) -> QuerySet[Usage]:
-        return Usage.objects.filter(
-            period.on("occurred_at"), creation__in=self.items, reversal__isnull=True
-        )
+        return Usage.objects.standing().filter(period.on("occurred_at"), creation__in=self.items)
 
     def creations(self, period: Period) -> QuerySet[Item]:
         return self.items.filter(
@@ -93,27 +97,12 @@ class Hobby:
     def timed(self, period: Period) -> list[tuple[dt.datetime, float]]:
         """When something was made, and the minutes it took: what they wrote down, or else
         what its live session measured."""
-        sessions = list(
-            LiveSession.objects.filter(
-                period.on("started_at"), creation__in=self.items, ended_at__isnull=False
-            ).values_list("id", "creation_id", "started_at", "ended_at", "creation__minutes_spent")
-        )
-        moments: dict[Any, list[dt.datetime]] = defaultdict(list)
-        for session, at in LiveUpdate.objects.filter(
-            session__in=[row[0] for row in sessions]
-        ).values_list("session_id", "created_at"):
-            moments[session].append(at)
-        for creation, at in Usage.objects.filter(
-            creation__in=[row[1] for row in sessions]
-        ).values_list("creation_id", "occurred_at"):
-            moments[creation].append(at)
+        sessions = LiveSession.objects.filter(
+            period.on("started_at"), creation__in=self.items, ended_at__isnull=False
+        ).select_related("creation")
         spent: list[tuple[dt.datetime, float]] = [
-            (
-                start,
-                written or active_minutes(start, end, moments[session] + moments[creation]),
-            )
-            for session, creation, start, end, written in sessions
-            if end is not None
+            (one.started_at, one.creation.minutes_spent or one.active_minutes())
+            for one in sessions.only("started_at", "ended_at", "minutes", "creation__minutes_spent")
         ]
         written_down = self.creations(period).filter(minutes_spent__gt=0, live_session=None)
         spent += [
@@ -127,28 +116,32 @@ class Hobby:
         """The same, of each page of a digital journal: as its recordings measured."""
         if self.module not in (None, Module.JOURNALING):
             return []
-        began: dict[str, dt.datetime] = {}
-        seconds: dict[str, int] = defaultdict(int)
-        pieces = Recording.objects.filter(owner=self.me, seconds__gt=0).order_by("began")
-        for page, at, long in pieces.values_list("page", "began", "seconds"):
-            moment = dt.datetime.fromtimestamp(at / 1000, tz=dt.UTC)
-            if period.day(moment) in period:
-                began.setdefault(page, moment)
-                seconds[page] += long
-        return [(began[page], seconds[page] / 60) for page in began]
+        pieces = Recording.objects.filter(
+            period.on("began", as_milliseconds=True), owner=self.me, seconds__gt=0
+        )
+        pages = pieces.order_by().values("page").annotate(first=Min("began"), all=Sum("seconds"))
+        return [
+            (dt.datetime.fromtimestamp(page["first"] / 1000, tz=dt.UTC), page["all"] / 60)
+            for page in pages
+        ]
 
     def purchases(self, period: Period) -> list[Purchase]:
         """Those with a price, on the day written down (else the day they were added)."""
-        lots = Lot.objects.filter(item__in=self.items, unit_price__isnull=False)
+        lots = Lot.objects.filter(item__in=self.items, unit_price__isnull=False).order_by()
         rows = []
-        for lot in lots.only(
+        for acquired_on, created_at, currency, price, units, place in lots.values_list(
             "acquired_on", "created_at", "currency", "unit_price", "units", "place"
         ):
-            day = lot.acquired_on or period.day(lot.created_at)
+            day = acquired_on or period.day(created_at)
             if day in period:
-                total = (lot.unit_price or Decimal()) * lot.units
-                rows.append(Purchase(day, lot.currency, total, lot.place))
+                rows.append(Purchase(day, currency, (price or Decimal()) * units, place))
         return rows
+
+    def spent(self, currency: str) -> Decimal:
+        """All of it, ever."""
+        lots = Lot.objects.filter(item__in=self.items, currency=currency)
+        price = ExpressionWrapper(F("unit_price") * F("units"), DecimalField())
+        return lots.order_by().aggregate(all=Sum(price))["all"] or Decimal()
 
     def currency(self) -> str:
         """The one they mostly pay in, whatever the period."""
@@ -172,7 +165,9 @@ class Hobby:
             .annotate(creations=Count("creation", distinct=True), quantity=Sum("quantity"))
             .order_by("-creations", "-quantity", "material__name")[:TOP]
         )
-        found = Item.objects.prefetch_related("photos").in_bulk([r["material"] for r in rows])
+        found = Item.objects.prefetch_related(first_photos()).in_bulk(
+            [row["material"] for row in rows]
+        )
         return [
             {
                 "item": found[row["material"]],
@@ -191,7 +186,9 @@ class Hobby:
                 reason=StockMovement.Reason.USED,
                 lot__unit_price__isnull=False,
                 lot__currency=currency,
-            ).values_list("lot_id", "usage__creation_id", "delta")
+            )
+            .order_by()
+            .values_list("lot_id", "usage__creation_id", "delta")
         )
         if not taken:
             return {}
@@ -222,15 +219,15 @@ class Hobby:
     def dearest(self, period: Period, currency: str) -> list[dict[str, Any]]:
         """The creations finished in the period that cost the most, whenever their materials
         were used."""
-        usages = Usage.objects.filter(creation__in=self.creations(period), reversal__isnull=True)
+        usages = Usage.objects.standing().filter(creation__in=self.creations(period))
         costs = self.costs(usages, currency)
         top = sorted(costs, key=lambda pk: (-costs[pk], str(pk)))[:DEAREST]
-        found = Item.objects.prefetch_related("photos").in_bulk(top)
+        found = Item.objects.prefetch_related(first_photos()).in_bulk(top)
         return [{"item": found[pk], "cost": costs[pk].quantize(CENT)} for pk in top if costs[pk]]
 
     def waiting(self) -> QuerySet[Item]:
         """Materials at hand that were never used, longest first."""
-        used = Usage.objects.filter(material__in=self.items, reversal__isnull=True)
+        used = Usage.objects.standing().filter(material__in=self.items)
         return (
             self.items.filter(
                 kind=Item.Kind.CONSUMABLE, status=Item.Status.ACTIVE, archived_at__isnull=True
@@ -298,7 +295,7 @@ def stats(
     purchases = hobby.purchases(period)
     currency = hobby.currency()
     made = list(hobby.creations(period).values_list("published_at", flat=True))
-    used = list(hobby.usages(period).values_list("occurred_at", flat=True).distinct())
+    used = list(hobby.usages(period).order_by().values_list("occurred_at", flat=True).distinct())
 
     spent = [p for p in purchases if p.currency == currency]
     others: dict[str, Decimal] = defaultdict(Decimal)
@@ -391,7 +388,7 @@ def stats(
         "bucket": size,
         "buckets": buckets,
         "waiting_count": waiting.count(),
-        "waiting": list(waiting.prefetch_related("photos")[:TOP]),
+        "waiting": list(waiting.prefetch_related(first_photos())[:TOP]),
     }
 
 
@@ -402,7 +399,7 @@ def summary(me: User, module: str | None) -> dict[str, Any]:
     currency = hobby.currency()
     return {
         "minutes": round(sum(minutes for _, minutes in hobby.timed(ever))),
-        "spent": sum((p.total for p in hobby.purchases(ever) if p.currency == currency), Decimal()),
+        "spent": hobby.spent(currency),
         "currency": currency,
         "creations": hobby.creations(ever).count(),
         "favourites": [r["item"] for r in hobby.favourites(ever, Item.Kind.CONSUMABLE)[:3]],

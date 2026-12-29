@@ -20,7 +20,7 @@ class _MemoryBookFile implements BookFile {
 
   @override
   Future<XFile> finish() async =>
-      XFile.fromData(_bytes.takeBytes(), mimeType: 'application/pdf', name: _name);
+      XFile.fromData(_bytes.takeBytes(), mimeType: kindOfFile(_name), name: _name);
 
   @override
   Future<void> discard() async => _bytes.clear();

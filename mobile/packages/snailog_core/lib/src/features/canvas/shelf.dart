@@ -38,17 +38,27 @@ enum BookSize {
 /// What's printed on a page to keep the lines straight.
 enum Ruling { none, dots, lines, grid }
 
-/// Paper made from a photo; its picture is kept as [id].
+/// Paper made from a photo.
 class PhotoPaper {
-  const PhotoPaper({required this.id, required this.average, required this.strength});
+  const PhotoPaper({
+    required this.id,
+    required this.average,
+    required this.strength,
+    String? picture,
+  }) : picture = picture ?? id;
 
   factory PhotoPaper.fromJson(Map<String, Object?> json) => PhotoPaper(
     id: json['id']! as String,
+    picture: json['picture'] as String?,
     average: Color(json['average']! as int),
     strength: (json['strength']! as num).toDouble(),
   );
 
   final String id;
+
+  /// What its picture is called: like the paper, until that got another one. Under a name it's
+  /// always the same picture, as the server and other phones have it already.
+  final String picture;
 
   /// The colour of the photo from afar.
   final Color average;
@@ -60,7 +70,12 @@ class PhotoPaper {
 
   Color get color => Color.lerp(under, average, strength)!;
 
-  Map<String, Object?> toJson() => {'id': id, 'average': average.toARGB32(), 'strength': strength};
+  Map<String, Object?> toJson() => {
+    'id': id,
+    if (picture != id) 'picture': picture,
+    'average': average.toARGB32(),
+    'strength': strength,
+  };
 }
 
 /// Those of the shelf that's open.
@@ -84,8 +99,9 @@ class Paper {
   final Color color;
   final Ruling ruling;
 
-  /// The id of a [PhotoPaper], in place of the [color].
+  /// The id of a [PhotoPaper], in place of the [color]; and the name of its picture.
   final String? photo;
+  String? get picture => photoPaperOf(photo)?.picture ?? photo;
 
   /// As it looks from afar.
   Color get look => photoPaperOf(photo)?.color ?? color;
@@ -133,7 +149,18 @@ class Leaf {
     'paper': paper.toJson(),
     'things': [for (final thing in things) thing.toJson()],
   };
+
+  /// [toJson], encoded.
+  String get text =>
+      '{"paper":${jsonEncode(paper.toJson())},"things":[${things.map(textOf).join(',')}]}';
 }
+
+/// What's written down of [one], encoded. A thing never changes in place, so that's done once
+/// for each: a page of hundreds of lines is kept every few seconds while someone draws.
+String textOf(Thing one) => _onceTold(one, one.toJson);
+
+final _told = Expando<String>();
+String _onceTold(Object one, Object? Function() tell) => _told[one] ??= jsonEncode(tell());
 
 /// What's printed on the cover of a book.
 enum CoverPrint { none, dots, stripes, checks }
@@ -506,6 +533,19 @@ class Shelf {
   /// Pages that aren't private, or weren't, by their id. More in `showing.dart`.
   final Map<String, Post> posts = {};
 
+  /// Of each post what its pictures were made of the last time, to know which have to be made
+  /// anew; null until it's read. Those that couldn't be made are tried again when something
+  /// came in.
+  Map<String, String>? shownOf;
+  final Map<String, (String, int)> notShown = {};
+  File get shownFile => File('${_folder.path}/shown.json');
+  Future<void>? showing;
+  bool showAgain = false;
+
+  /// Pages with something on them that only a newer app can read: what others see of them is
+  /// made there.
+  Set<String> strange = const {};
+
   /// The page last open.
   String book = '';
   String page = '';
@@ -516,8 +556,31 @@ class Shelf {
   /// How often each page was written since the app started.
   final Map<String, int> _times = {};
 
-  /// What's on each page of every roll, so not every page has to be read to know.
+  /// What's on each page of every roll, so not every page has to be read to know; and of each
+  /// roll on all of them together, once that was asked.
   final Map<String, Map<String, double>> _onPages = {};
+  Map<String, double>? _onAll;
+
+  void _usedOn(String page, Map<String, double>? tape) {
+    tape == null ? _onPages.remove(page) : _onPages[page] = tape;
+    _onAll = null;
+  }
+
+  /// The pages written last: they're asked for again and again while someone is at them.
+  final Map<String, Leaf> _fresh = {};
+  static const _mostFresh = 3;
+
+  /// When each page was last written, null for never; as far as that was asked.
+  final Map<String, int?> _stamps = {};
+
+  /// Pictures that are on this phone, as far as that was asked.
+  final Set<String> _pictures = {};
+
+  /// Pages that are on the server and still have to come: they look empty until then.
+  Set<String> coming = const {};
+
+  /// Gets one of [coming] now, for somebody who opens it.
+  Future<void> Function(String page)? onComing;
 
   /// What pages are made with, as it was last counted (`used.dart`).
   final Map<String, (int?, PageUse)> uses = {};
@@ -542,6 +605,16 @@ class Shelf {
     return own.path;
   }
 
+  /// Where the journals are of who is signed in.
+  static Future<String> get place => _place();
+
+  /// The account they were of is gone for good, and they go with it.
+  static Future<void> erase(String place) async {
+    _shelves.remove(place)?.ignore();
+    final folder = Directory(place);
+    if (await folder.exists()) await folder.delete(recursive: true);
+  }
+
   static Future<Shelf> open([Directory? folder]) async {
     if (folder != null) return _openIn(folder);
     final path = await _place();
@@ -556,10 +629,15 @@ class Shelf {
     }
   }
 
+  /// Whose washi, paper and colours are the ones that are painted with.
+  static Shelf? _last;
+  bool get isOpen => identical(_last, this);
+
   static Future<Shelf> _openIn(Directory place) async {
     await place.create(recursive: true);
     final shelf = Shelf._(place);
     await shelf._read();
+    _last = shelf;
     photoPapers
       ..clear()
       ..addAll({for (final one in shelf.papers) one.id: one});
@@ -587,6 +665,8 @@ class Shelf {
   final Map<String, int> _held = {};
   bool get inHand => _held.isNotEmpty;
 
+  bool holds(String page) => _held.containsKey(page);
+
   void hold(String page) => _held[page] = (_held[page] ?? 0) + 1;
   void release(String page) {
     final others = (_held.remove(page) ?? 1) - 1;
@@ -610,8 +690,12 @@ class Shelf {
   final Set<String> recording = {};
   final Map<String, String> recordedMarks = {};
 
-  /// The seconds someone was at each piece.
+  /// The pieces that are on this phone.
+  final Set<String> pieces = {};
+
+  /// The seconds someone was at each piece; and at each page, once that was asked.
   final Map<String, int> times = {};
+  Map<String, int>? timesOnPages;
   File get timesFile => File('${_folder.path}/times.json');
 
   /// Recordings are written one after the other: two may be for the same file.
@@ -620,14 +704,47 @@ class Shelf {
   Future<void> _forgetRecordings(String page) async {
     recordedMarks.remove(page);
     times.removeWhere((key, _) => pageOfPiece(key) == page);
+    timesOnPages = null;
     for (final key in recordedPieces(page)) {
-      await recordingFile(key).delete();
+      pieces.remove(key);
+      await _delete(recordingFile(key));
     }
+  }
+
+  static Future<void> _delete(File file) async {
+    if (await file.exists()) await file.delete();
   }
 
   File stickerFile(String id) => File('${_folder.path}/sticker_$id.png');
 
+  /// Whether the picture called [id] is on this phone. There can be thousands, and every round
+  /// of the sync asks for all of them: the phone itself is only asked for those that weren't.
+  bool has(String id) {
+    if (_pictures.contains(id)) return true;
+    if (!stickerFile(id).existsSync()) return false;
+    _pictures.add(id);
+    return true;
+  }
+
+  Future<void> dropPicture(String id) {
+    _pictures.remove(id);
+    return _delete(stickerFile(id));
+  }
+
+  /// What's in the folder: looked at once, and known from then on.
+  Future<void> _look() async {
+    await for (final one in _folder.list()) {
+      final name = one.uri.pathSegments.last;
+      if (name.startsWith('thumb_')) thumbs.found(name);
+      if (pieceNamed(name) case final piece?) pieces.add(piece);
+      if (name.startsWith('sticker_') && name.endsWith('.png')) {
+        _pictures.add(name.substring('sticker_'.length, name.length - '.png'.length));
+      }
+    }
+  }
+
   Future<void> _read() async {
+    await _look();
     try {
       if (recordedFile.existsSync()) {
         final marks = jsonDecode(await recordedFile.readAsString()) as Map<String, Object?>;
@@ -727,13 +844,11 @@ class Shelf {
 
   // One after another, so an older state never lands on top of a newer one.
   Future<void> _writing = Future.value();
-  Future<void> _write(File file, Object? json) {
-    final text = jsonEncode(json);
-    return _next(() async {
-      final fresh = File('${file.path}.new');
-      await fresh.writeAsString(text, flush: true);
-      await fresh.rename(file.path);
-    });
+
+  static Future<void> _keepText(File file, String text) async {
+    final fresh = File('${file.path}.new');
+    await fresh.writeAsString(text, flush: true);
+    await fresh.rename(file.path);
   }
 
   Future<void> _next(Future<void> Function() work) {
@@ -744,70 +859,157 @@ class Shelf {
     return written;
   }
 
-  Future<void> save() => _write(_index, {
-    'books': [
-      for (final book in books)
-        {
-          'id': book.id,
-          'name': book.name,
-          'size': book.size.name,
-          'color': book.cover.color.toARGB32(),
-          'cover': book.cover.toJson(),
-          'pages': book.pages,
-          if (book.fresh) 'fresh': true,
-        },
-    ],
-    'stickers': [
-      for (final sticker in stickers) {'id': sticker.id, 'ratio': sticker.ratio},
-    ],
-    if (ownColours.value.isNotEmpty)
-      'colours': [for (final one in ownColours.value) one.toARGB32()],
-    if (stamps.isNotEmpty) 'stamps': stamps,
-    'washi': [for (final one in washi) one.toJson()],
-    if (tags.isNotEmpty)
-      'tags': {
-        for (final MapEntry(:key, :value) in tags.entries) key: [...value],
-      },
-    if (posts.isNotEmpty)
-      'posts': {for (final MapEntry(:key, :value) in posts.entries) key: value.toJson()},
-    'papers': [for (final one in papers) one.toJson()],
-    'layouts': [
-      for (final layout in layouts)
-        {
-          'id': layout.id,
-          'name': layout.name,
-          'size': [layout.size.width, layout.size.height],
-          'things': [for (final thing in layout.things) thing.toJson()],
-        },
-    ],
-    'book': book,
-    'page': page,
-    'gone': _gone,
-    'tape': _onPages,
-  });
+  /// What was written last of the books and all that's on the shelf.
+  String? _saved;
 
-  /// When [page] was last written; null when there's nothing on it yet.
+  /// It's asked after everything that's done to a page, and mostly there's nothing new.
+  Future<void> save() {
+    final text = _text;
+    if (text == _saved) return _writing;
+    _saved = text;
+    return _next(() async {
+      try {
+        await _keepText(_index, text);
+      } on Object {
+        _saved = null;
+        rethrow;
+      }
+    });
+  }
+
+  /// All of it, encoded. What never changes in place (what others see of a page, say) is told
+  /// once: with hundreds of pages in the feed that's most of it.
+  String get _text {
+    final text = StringBuffer();
+    void put(String name, String value) => text
+      ..write(text.isEmpty ? '{' : ',')
+      ..write('"$name":$value');
+    String list(Iterable<String> all) => '[${all.join(',')}]';
+    String map<T>(Map<String, T> all, String Function(T one) tell) => [
+      '{',
+      [for (final one in all.entries) '${jsonEncode(one.key)}:${tell(one.value)}'].join(','),
+      '}',
+    ].join();
+
+    put(
+      'books',
+      jsonEncode([
+        for (final book in books)
+          {
+            'id': book.id,
+            'name': book.name,
+            'size': book.size.name,
+            'color': book.cover.color.toARGB32(),
+            'cover': book.cover.toJson(),
+            'pages': book.pages,
+            if (book.fresh) 'fresh': true,
+          },
+      ]),
+    );
+    put(
+      'stickers',
+      list([
+        for (final one in stickers) _onceTold(one, () => {'id': one.id, 'ratio': one.ratio}),
+      ]),
+    );
+    if (ownColours.value.isNotEmpty) {
+      put('colours', jsonEncode([for (final one in ownColours.value) one.toARGB32()]));
+    }
+    if (stamps.isNotEmpty) put('stamps', jsonEncode(stamps));
+    put('washi', list([for (final one in washi) _onceTold(one, one.toJson)]));
+    if (tags.isNotEmpty) put('tags', map(tags, (all) => jsonEncode([...all])));
+    if (posts.isNotEmpty) put('posts', map(posts, (one) => _onceTold(one, one.toJson)));
+    put('papers', list([for (final one in papers) _onceTold(one, one.toJson)]));
+    put(
+      'layouts',
+      list([
+        for (final one in layouts)
+          _onceTold(
+            one,
+            () => {
+              'id': one.id,
+              'name': one.name,
+              'size': [one.size.width, one.size.height],
+              'things': [for (final thing in one.things) thing.toJson()],
+            },
+          ),
+      ]),
+    );
+    put('book', jsonEncode(book));
+    put('page', jsonEncode(page));
+    put('gone', jsonEncode(_gone));
+    put('tape', map(_onPages, (one) => _onceTold(one, () => one)));
+    text.write('}');
+    return '$text';
+  }
+
+  /// When [page] was last written; null when there's nothing on it yet. Another number each
+  /// time.
   int? changedAt(String page) {
-    final file = _leafFile(page);
-    return file.existsSync() ? file.lastModifiedSync().millisecondsSinceEpoch : null;
+    if (_stamps.containsKey(page)) return _stamps[page];
+    return _stamps[page] = _stampOf(_leafFile(page).statSync());
+  }
+
+  static int? _stampOf(FileStat file) =>
+      file.type == FileSystemEntityType.notFound ? null : file.modified.millisecondsSinceEpoch;
+
+  /// Finds out [changedAt] of every page, without holding up what's on the screen.
+  Future<void> lookAtPages() async {
+    final waiting = [
+      for (final page in allPages)
+        if (!_stamps.containsKey(page)) page,
+    ];
+    for (var from = 0; from < waiting.length; from += 50) {
+      await Future.wait([
+        for (final page in waiting.skip(from).take(50))
+          _leafFile(page).stat().then((file) => _stamps.putIfAbsent(page, () => _stampOf(file))),
+      ]);
+    }
   }
 
   /// How much of each roll is on [page], as it was last written.
   Map<String, double> tapeOn(String page) => _onPages[page] ?? const {};
 
+  /// [save], or else [back] to how it was: so it isn't there twice when it's tried again.
+  Future<void> _saveOr(VoidCallback back) async {
+    try {
+      await save();
+    } on Object {
+      back();
+      rethrow;
+    }
+  }
+
   /// A new page at the end of [book], with [leaf] on it.
-  Future<String> append(Book book, [Leaf leaf = const Leaf()]) async {
-    final id = freshId();
-    book.pages.add(id);
-    await write(id, leaf);
-    await save();
-    return id;
+  Future<String> append(Book book, [Leaf leaf = const Leaf()]) async =>
+      (await _bind(book, book.pages.length, [leaf])).single;
+
+  /// Pages with [leaves] on them in [book], from the place [at] on. All of them, or none when
+  /// there's no room on the phone.
+  Future<List<String>> _bind(Book book, int at, List<Leaf> leaves) async {
+    final ids = [for (final _ in leaves) freshId()];
+    book.pages.insertAll(at, ids);
+    try {
+      for (final (index, id) in ids.indexed) {
+        await write(id, leaves[index]);
+      }
+      await save();
+    } on Object {
+      book.pages.removeWhere(ids.contains);
+      for (final id in ids) {
+        _usedOn(id, null);
+        unawaited(_next(() => _dropLeaf(id)).onError((_, _) {}));
+      }
+      rethrow;
+    }
+    return ids;
   }
 
   /// When all that was given to be written is.
   Future<void> get written => _writing;
 
   Future<Leaf> read(String page) async {
+    if (_fresh[page] case final leaf?) return leaf;
     await _writing;
     final file = _leafFile(page);
     if (!await file.exists()) return const Leaf();
@@ -821,38 +1023,70 @@ class Shelf {
   }
 
   Future<void> write(String page, Leaf leaf) {
-    _onPages[page] = leaf.tape;
+    _usedOn(page, leaf.tape);
     _times[page] = (_times[page] ?? 0) + 1;
+    _fresh
+      ..remove(page)
+      ..[page] = leaf;
+    if (_fresh.length > _mostFresh) _fresh.remove(_fresh.keys.first);
     for (final book in books) {
       if (book.front == page) book.decorated = !leaf.isEmpty;
     }
-    return _write(_leafFile(page), leaf.toJson());
+    final (file, text) = (_leafFile(page), leaf.text);
+    return _next(() async {
+      final before = changedAt(page);
+      try {
+        await _keepText(file, text);
+        var now = _stampOf(await file.stat());
+        if (now == before && now != null) {
+          // Written twice within a tick of the clock.
+          await file.setLastModified(DateTime.fromMillisecondsSinceEpoch(++now));
+        }
+        _stamps[page] = now;
+      } on Object {
+        _fresh.remove(page); // a full phone: what's on it is what was there before
+        rethrow;
+      }
+    });
+  }
+
+  /// Not one of the pages any more.
+  Future<void> _dropLeaf(String page) {
+    _fresh.remove(page);
+    _stamps[page] = null;
+    return _delete(_leafFile(page));
   }
 
   /// New pages with [leaves] on them, after the one that's open. The ids they got.
-  Future<List<String>> insert(List<Leaf> leaves) async {
-    final ids = [for (final _ in leaves) freshId()];
-    final pages = current.pages;
-    pages.insertAll(pages.indexOf(page) + 1, ids);
-    for (final (index, id) in ids.indexed) {
-      await write(id, leaves[index]);
-    }
-    await save();
-    return ids;
-  }
+  Future<List<String>> insert(List<Leaf> leaves) =>
+      _bind(current, current.pages.indexOf(page) + 1, leaves);
 
-  Future<void> addBook(Book added) async {
+  Future<void> addBook(Book added) {
+    final (wasBook, wasPage) = (book, page);
     books.add(added);
     book = added.id;
     page = added.pages.first;
-    await save();
+    return _saveOr(() {
+      books.remove(added);
+      book = wasBook;
+      page = wasPage;
+    });
   }
 
   /// A photo for a cover. The name it got.
   Future<String> addCover(List<int> bytes) async {
     final id = 'cover_${freshId()}';
-    await stickerFile(id).writeAsBytes(bytes, flush: true);
+    await keepPicture(id, bytes);
     return id;
+  }
+
+  /// Never half of it, whatever happens to the app in the middle.
+  Future<void> keepPicture(String id, List<int> bytes) async {
+    final file = stickerFile(id);
+    final fresh = File('${file.path}.new');
+    await fresh.writeAsBytes(bytes, flush: true);
+    await fresh.rename(file.path);
+    _pictures.add(id);
   }
 
   /// Another name or cover for [book].
@@ -870,17 +1104,14 @@ class Shelf {
   Future<void> _dropCover(Cover cover, {Cover? keep}) async {
     for (final id in [?cover.photo, ?cover.source]) {
       if (id == keep?.photo || id == keep?.source) continue;
-      final file = stickerFile(id);
-      if (await file.exists()) await file.delete();
+      await dropPicture(id);
     }
   }
 
   /// Tears a page out; its washi is gone with it. A book without pages is gone too, but for
   /// the last one, which gets a new page.
   Future<void> tear(String torn) async {
-    for (final MapEntry(:key, :value) in (_onPages.remove(torn) ?? const {}).entries) {
-      _gone[key] = (_gone[key] ?? 0) + value;
-    }
+    _throwAway(torn);
     final from = books.firstWhere((book) => book.pages.contains(torn));
     final index = from.pages.indexOf(torn);
     from.pages.removeAt(index);
@@ -902,49 +1133,87 @@ class Shelf {
     await save();
     if (!books.contains(from)) {
       await _dropCover(from.cover);
-      for (final MapEntry(:key, :value) in (_onPages.remove(from.front) ?? const {}).entries) {
-        _gone[key] = (_gone[key] ?? 0) + value;
-      }
+      _throwAway(from.front);
       thumbs.forget(from.front);
       await save();
-      final front = _leafFile(from.front);
-      if (await front.exists()) await front.delete();
+      await _next(() => _dropLeaf(from.front));
     }
     thumbs.forget(torn);
     await _forgetRecordings(torn);
-    for (final file in [_leafFile(torn), ...shown.map(stickerFile)]) {
-      if (await file.exists()) await file.delete();
+    // After what was still being written of it.
+    await _next(() => _dropLeaf(torn));
+    for (final id in shown) {
+      await dropPicture(id);
     }
+  }
+
+  /// The washi on [page] goes with it.
+  void _throwAway(String page) {
+    for (final MapEntry(:key, :value) in tapeOn(page).entries) {
+      _gone[key] = (_gone[key] ?? 0) + value;
+    }
+    _usedOn(page, null);
   }
 
   /// How much is left on [roll]; no end to it for an endless one, or with PRO. [open] is what's
   /// on the open page now, or on the one called [on].
   double left(String roll, {required Map<String, double> open, required bool pro, String? on}) {
     if (pro || endlessRolls.contains(roll)) return double.infinity;
-    var used = (_gone[roll] ?? 0) + (open[roll] ?? 0);
-    for (final MapEntry(:key, :value) in _onPages.entries) {
-      if (key != (on ?? page)) used += value[roll] ?? 0;
+    final all = _onAll ??= _sumOf(_onPages.values);
+    final others = (all[roll] ?? 0) - (tapeOn(on ?? page)[roll] ?? 0);
+    return math.max(0, CanvasLimits.freeRoll - (_gone[roll] ?? 0) - (open[roll] ?? 0) - others);
+  }
+
+  static Map<String, double> _sumOf(Iterable<Map<String, double>> all) {
+    final sum = <String, double>{};
+    for (final one in all) {
+      one.forEach((roll, length) => sum[roll] = (sum[roll] ?? 0) + length);
     }
-    return math.max(0, CanvasLimits.freeRoll - used);
+    return sum;
   }
 
   /// A new one, or another look for one there is.
   Future<void> keepWashi(OwnWashi one) {
     final index = washi.indexWhere((other) => other.id == one.id);
+    final before = index < 0 ? null : washi[index];
     index < 0 ? washi.insert(0, one) : washi[index] = one;
     ownWashi[one.id] = one;
-    if (index >= 0) thumbs.forget();
-    return save();
+    _looksOtherwise(one.id);
+    return _saveOr(() {
+      _putBack(washi, one, before);
+      before == null ? ownWashi.remove(one.id) : ownWashi[one.id] = before;
+      _looksOtherwise(one.id);
+    });
   }
 
-  /// A new one, or another look for one there is. [png] is its picture, if that's new.
+  /// [now] couldn't be kept: what it was [before] is there again, if it was there at all.
+  static void _putBack<T>(List<T> all, T now, T? before) {
+    final place = all.indexOf(now);
+    if (place < 0) return;
+    before == null ? all.removeAt(place) : all[place] = before;
+  }
+
+  /// The pages with some of [roll] on them are drawn anew.
+  void _looksOtherwise(String roll) {
+    for (final MapEntry(key: page, value: tape) in _onPages.entries) {
+      if (tape.containsKey(roll)) thumbs.forget(page);
+    }
+  }
+
+  /// A new one, or another look for one there is. [png] is its picture, if that's new: it has a
+  /// name of its own then.
   Future<void> keepPaper(PhotoPaper one, {List<int>? png}) async {
-    if (png != null) await stickerFile(one.id).writeAsBytes(png, flush: true);
+    if (png != null) await keepPicture(one.picture, png);
     final index = papers.indexWhere((other) => other.id == one.id);
+    final before = index < 0 ? null : papers[index];
     index < 0 ? papers.insert(0, one) : papers[index] = one;
     photoPapers[one.id] = one;
     if (index >= 0) thumbs.forget();
-    await save();
+    await _saveOr(() {
+      _putBack(papers, one, before);
+      before == null ? photoPapers.remove(one.id) : photoPapers[one.id] = before;
+      if (before != null) thumbs.forget();
+    });
   }
 
   /// Who can see [page], and what's said about it.
@@ -953,15 +1222,13 @@ class Shelf {
     now.isNothing ? posts.remove(page) : posts[page] = now;
     await save();
     for (final id in before) {
-      if (now.pictures.contains(id)) continue;
-      final file = stickerFile(id);
-      if (await file.exists()) await file.delete();
+      if (!now.pictures.contains(id)) await dropPicture(id);
     }
   }
 
   Future<void> keepLayout(Layout layout) {
     layouts.insert(0, layout);
-    return save();
+    return _saveOr(() => layouts.remove(layout));
   }
 
   Future<void> dropLayout(Layout layout) {
@@ -971,17 +1238,17 @@ class Shelf {
 
   Future<CutSticker> addSticker(List<int> png, double ratio, {bool postage = false}) async {
     final sticker = CutSticker('${postage ? 'post_' : ''}${freshId()}', ratio);
-    await stickerFile(sticker.id).writeAsBytes(png, flush: true);
+    await keepPicture(sticker.id, png);
     stickers.add(sticker);
-    await save();
+    await _saveOr(() => stickers.remove(sticker));
     return sticker;
   }
 
   Future<String> addStamp(List<int> png) async {
     final id = 'stamp_${freshId()}';
-    await stickerFile(id).writeAsBytes(png, flush: true);
+    await keepPicture(id, png);
     stamps.insert(0, id);
-    await save();
+    await _saveOr(() => stamps.remove(id));
     return id;
   }
 
@@ -995,7 +1262,7 @@ class Shelf {
   ) async {
     final names = {for (final name in pictures.keys) name: kind == 'washi' ? takenId(name) : id};
     for (final MapEntry(:key, :value) in pictures.entries) {
-      await stickerFile(names[key]!).writeAsBytes(value, flush: true);
+      await keepPicture(names[key]!, value);
     }
     take(kind, id, {
       ...data,
@@ -1008,6 +1275,7 @@ class Shelf {
           ],
       },
     });
+    tidy();
     await save();
     arrived.value++;
   }
@@ -1022,7 +1290,7 @@ class Shelf {
   /// A whole photo for on a page, as the file it came in. The name it got.
   Future<String> addPhoto(List<int> bytes) async {
     final id = 'photo_${freshId()}';
-    await stickerFile(id).writeAsBytes(bytes, flush: true);
+    await keepPicture(id, bytes);
     return id;
   }
 

@@ -73,8 +73,6 @@
     .name { display: block; margin: 7px 2px 0; font-size: 14.5px; font-weight: 700; line-height: 1.25; }
     h2.hand { margin: 18px 0 0; font-size: 28px; }
 
-    .turn { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 34px; color: var(--quiet); font-size: 14.5px; }
-    .turn a { padding: 11px 20px; border: 1px solid var(--rule); border-radius: 24px; background: var(--card); color: var(--ink); font-weight: 700; }
     .empty { margin-top: 46px; color: var(--quiet); }
     .defs { position: absolute; width: 0; height: 0; }
     {% endblock %}
@@ -124,7 +122,7 @@
               {% for photo in one.photos %}<a href="{{ one.url }}"><img src="{{ photo.thumbnail }}" alt="{{ photo.caption|default:one.name }}" loading="lazy"></a>{% empty %}<a href="{{ one.url }}"><i></i></a>{% endfor %}
             </div>
             {% if one.live %}<span class="badge live"><svg><use href="#live"/></svg>{% translate "Live" %}</span>{% elif one.page %}<span class="badge page"><svg><use href="#draw"/></svg>{% translate "Digital journal" %}</span>{% else %}<span class="badge"><svg><use href="#book"/></svg>{% translate "Paper journal" %}</span>{% endif %}
-            {% if one.photos|length > 1 %}<span class="count">{% blocktranslate with count=one.photos|length %}{{ count }} photos{% endblocktranslate %}</span>{% endif %}
+            {% if one.photo_count > 1 %}<span class="count">{% blocktranslate with count=one.photo_count %}{{ count }} photos{% endblocktranslate %}</span>{% endif %}
           </div>
           {% if not one.page %}<div class="with">
             {% for it in one.used %}<a href="{{ it.url }}">{% if it.photo %}<img src="{{ it.photo }}" alt="" loading="lazy">{% else %}<i></i>{% endif %}{% if not it.tool and it.count %}<b>{{ it.count }}</b>{% endif %}{{ it.name|truncatechars:40 }}</a>{% endfor %}

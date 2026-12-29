@@ -2,7 +2,8 @@
 
 import datetime as dt
 import uuid
-from collections.abc import Iterable
+from collections import defaultdict
+from collections.abc import Iterable, Sequence
 from typing import Any
 
 from django.contrib.postgres.aggregates import ArrayAgg
@@ -12,18 +13,19 @@ from django.db.models import (
     Count,
     Exists,
     F,
-    IntegerField,
     OuterRef,
     Prefetch,
     Q,
     QuerySet,
     Subquery,
     Value,
+    Window,
 )
-from django.db.models.functions import Coalesce
+from django.db.models.functions import Coalesce, RowNumber
 from django.utils import timezone
 
 from apps.collection.models import Item, ItemPhoto, Usage
+from apps.collection.queries import first_of_each, first_photos, how_many
 from apps.collection.sharing import shared_items
 from apps.feed.models import Block, Collect, Follow, Hide, Like, QuietTag, Sticker, TagFollow
 from apps.users.models import User
@@ -34,7 +36,8 @@ def reachable_creations(viewer: User) -> QuerySet[Item]:
     someone they blocked or who blocked them, and not hidden or reported by them."""
     return (
         shared_items()
-        .filter(kind__in=Item.MADE)
+        # Published, all of them: said outright, PostgreSQL knows the index of the feed fits.
+        .filter(kind__in=Item.MADE, published_at__isnull=False)
         .exclude(owner__in=Block.objects.filter(blocker=viewer).values("blocked"))
         .exclude(owner__in=Block.objects.filter(blocked=viewer).values("blocker"))
         .exclude(pk__in=Hide.objects.filter(user=viewer).values("item"))
@@ -57,7 +60,7 @@ def drawer(viewer: User, owner: User) -> QuerySet[Item]:
     return (
         reachable_gear(viewer)
         .filter(owner=owner, visibility=Item.Visibility.PUBLIC, status=Item.Status.ACTIVE)
-        .prefetch_related("photos")
+        .prefetch_related(first_photos())
         .order_by("-shown_at", "-pk")
     )
 
@@ -77,10 +80,9 @@ def drawer_tags(viewer: User, owner: User, most: int = 8) -> list[dict[str, Any]
 
 def seen_on(viewer: User, gear: Item, most: int = 12) -> QuerySet[Item]:
     """The public creations a material or tool was used in, newest first."""
-    used = Usage.objects.filter(material=gear, reversal__isnull=True).values("creation")
-    return (
-        feed(viewer).filter(pk__in=used).prefetch_related("photos").order_by("-published_at")[:most]
-    )
+    used = Usage.objects.standing().filter(material=gear).values("creation")
+    shown = feed(viewer).filter(pk__in=used).prefetch_related(first_photos())
+    return shown.order_by("-published_at")[:most]
 
 
 def openable_creations(viewer: User) -> QuerySet[Item]:
@@ -156,10 +158,16 @@ def one_tag(viewer: User, name: str) -> dict[str, Any]:
     return {"name": name, **counted}
 
 
-def my_tags(viewer: User) -> list[dict[str, Any]]:
-    """The hashtags they follow, the newest first, also those nobody uses."""
+def my_tags(viewer: User, holds: str = "") -> QuerySet[TagFollow, str]:
+    """The hashtags they follow, the newest first; only those with `holds` in them."""
     mine = TagFollow.objects.filter(user=viewer).order_by("-pk")
-    names = list(mine.values_list("name", flat=True))
+    if holds:
+        mine = mine.filter(name__contains=holds)
+    return mine.values_list("name", flat=True)
+
+
+def these_tags(viewer: User, names: Sequence[str]) -> list[dict[str, Any]]:
+    """Each of them with its numbers, also those nobody uses."""
     counted = {tag["name"]: tag for tag in tags_in_feed(viewer, names=names, most=len(names))}
     return [counted.get(name, {"name": name, "people": 0, "posts": 0}) for name in names]
 
@@ -172,16 +180,6 @@ def followed_by(viewer: User) -> Q:
     )
 
 
-def _count(model: type[Like] | type[Collect]) -> Coalesce:
-    per_item = (
-        model.objects.filter(item=OuterRef("pk"))
-        .values("item")
-        .annotate(total=Count("pk"))
-        .values("total")
-    )
-    return Coalesce(Subquery(per_item, output_field=IntegerField()), 0)
-
-
 def _sticker_kinds(viewer: User | None = None) -> Coalesce:
     """The kind of every sticker on it (or only the viewer's), as an array."""
     stuck = Sticker.objects.filter(item=OuterRef("pk"))
@@ -192,78 +190,132 @@ def _sticker_kinds(viewer: User | None = None) -> Coalesce:
     return Coalesce(Subquery(kinds, output_field=field), Value([], output_field=field))
 
 
-def for_cards(items: QuerySet[Item], viewer: User) -> QuerySet[Item]:
-    """Everything a feed card shows, in a fixed number of queries."""
-    # django-stubs doesn't know taggit's manager; taggit supports prefetching it.
-    return (
-        items.select_related("owner", "owner__profile", "live_session")
-        .prefetch_related(  # type: ignore[misc]
-            "photos",
-            "tags",
-            Prefetch(
-                "materials_used",
-                queryset=Usage.objects.filter(reversal__isnull=True)
-                .select_related("material", "part")
-                .prefetch_related("material__photos")
-                .order_by("occurred_at"),
-                to_attr="active_usages",
-            ),
-        )
-        .annotate(
-            like_count=_count(Like),
-            collect_count=_count(Collect),
-            liked=Exists(Like.objects.filter(item=OuterRef("pk"), user=viewer)),
-            stuck=_sticker_kinds(),
-            stuck_by_me=_sticker_kinds(viewer),
-            collected=Exists(Collect.objects.filter(item=OuterRef("pk"), user=viewer)),
-        )
+def with_reactions(items: QuerySet[Item], viewer: User) -> QuerySet[Item]:
+    return items.annotate(
+        like_count=how_many(Like.objects.all(), "item"),
+        collect_count=how_many(Collect.objects.all(), "item"),
+        liked=Exists(Like.objects.filter(item=OuterRef("pk"), user=viewer)),
+        stuck=_sticker_kinds(),
+        stuck_by_me=_sticker_kinds(viewer),
+        collected=Exists(Collect.objects.filter(item=OuterRef("pk"), user=viewer)),
     )
 
+
+PHOTOS_IN_LISTS, USES_IN_LISTS = 12, 60
+
+
+def for_cards(items: QuerySet[Item], viewer: User, *, opened: bool = False) -> QuerySet[Item]:
+    """Everything a feed card shows, in a fixed number of queries. All of its photos and all
+    it was made with (hundreds, when it was made live) only where it's `opened`."""
+    order = ("occurred_at", "pk")
+    used: QuerySet[Any] = Usage.objects.standing()
+    used = (
+        used.order_by(*order) if opened else first_of_each(used, "creation", order, USES_IN_LISTS)
+    )
+    # django-stubs doesn't know taggit's manager; taggit supports prefetching it.
+    cards = items.select_related("owner", "owner__profile", "live_session").prefetch_related(  # type: ignore[misc]
+        "photos" if opened else first_photos(most=PHOTOS_IN_LISTS),
+        "tags",
+        Prefetch(
+            "materials_used",
+            queryset=used.select_related("material", "part").prefetch_related(
+                first_photos("material__photos")
+            ),
+            to_attr="active_usages",
+        ),
+    )
+    cards = cards.annotate(photo_count=how_many(ItemPhoto.objects.all(), "item"))
+    return with_reactions(cards, viewer)
+
+
+HAS_A_PHOTO = Exists(ItemPhoto.objects.filter(item=OuterRef("pk")))
 
 SUGGEST_DAYS = 30
 SUGGEST_UNTIL = 3  # follows: after that they find their own way
 
 
-def suggested_makers(viewer: User, module: str | None = None) -> QuerySet[User]:
+def suggested_makers(viewer: User, module: str | None = None, most: int = 8) -> list[User]:
     """Makers to follow, for someone who follows (almost) nobody: those who share and go live
-    these days. Nobody they blocked, or who blocked them, or with a creation taken down."""
+    these days, each with how much (`creations`, `lives`). Nobody they blocked, or who blocked
+    them, or with a creation taken down."""
     if Follow.objects.filter(follower=viewer).count() >= SUGGEST_UNTIL:
-        return User.objects.none()
+        return []
     since = timezone.now() - dt.timedelta(days=SUGGEST_DAYS)
-    shown = feed(viewer).filter(sensitive=False)
+    shown = feed(viewer).filter(sensitive=False, published_at__gte=since)
     if module:
         shown = shown.filter(module=module)
-    recent = shown.filter(owner=OuterRef("pk"), published_at__gte=since).order_by()
-
-    def total(items: QuerySet[Item]) -> Coalesce:
-        counted = items.values("owner").annotate(n=Count("pk")).values("n")
-        return Coalesce(Subquery(counted, output_field=IntegerField()), 0)
-
-    return (
-        User.objects.filter(is_active=True, profile__handle__isnull=False)
-        .exclude(pk=viewer.pk)
-        .exclude(pk__in=Follow.objects.filter(follower=viewer).values("followed"))
-        .exclude(pk__in=Item.objects.filter(taken_down_at__isnull=False).values("owner"))
-        .select_related("profile")
+    busiest = (
+        shown.filter(owner__profile__handle__isnull=False)
+        .exclude(owner=viewer)
+        .exclude(owner__in=Follow.objects.filter(follower=viewer).values("followed"))
+        .exclude(owner__in=Item.objects.filter(taken_down_at__isnull=False).values("owner"))
+        .order_by()
+        .values("owner")
         .annotate(
-            creations=total(recent),
-            lives=total(recent.filter(live_session__finished=True)),
+            creations=Count("pk"),
+            lives=Count("pk", filter=Q(live_session__finished=True)),
+            to_see=Count("pk", filter=HAS_A_PHOTO),
         )
-        .filter(creations__gt=0, pk__in=shown.filter(photos__isnull=False).values("owner"))
-        .order_by(F("lives").desc(), F("creations").desc(), "pk")
+        .filter(to_see__gt=0)
+        .order_by("-lives", "-creations", "owner")
     )
+    found = list(busiest[:most])
+    people = User.objects.select_related("profile").in_bulk([one["owner"] for one in found])
+    makers = []
+    for one in found:
+        maker: Any = people[one["owner"]]
+        maker.creations, maker.lives = one["creations"], one["lives"]
+        makers.append(maker)
+    return makers
 
 
-def taste_of(makers: list[User], viewer: User, each: int = 2) -> dict[uuid.UUID, list[ItemPhoto]]:
+def taste_of(
+    makers: Sequence[User], viewer: User, each: int = 2
+) -> dict[uuid.UUID, list[ItemPhoto]]:
     """The covers of each maker's newest creations."""
-    taste: dict[uuid.UUID, list[ItemPhoto]] = {}
-    for maker in makers:
-        items = (
-            feed(viewer)
-            .filter(owner=maker, sensitive=False)
-            .filter(Exists(ItemPhoto.objects.filter(item=OuterRef("pk"))))
-            .order_by("-published_at")
-            .prefetch_related("photos")[:each]
-        )
-        taste[maker.pk] = [item.photos.all()[0] for item in items]
+    newest = Window(RowNumber(), partition_by=F("owner"), order_by=F("published_at").desc())
+    items = (
+        feed(viewer)
+        .filter(HAS_A_PHOTO, owner__in=makers, sensitive=False)
+        .annotate(place=newest)
+        .filter(place__lte=each)
+        .order_by("place")
+        .prefetch_related(first_photos())
+    )
+    taste: dict[uuid.UUID, list[ItemPhoto]] = defaultdict(list)
+    for item in items:
+        taste[item.owner_id].extend(item.photos.all())
     return taste
+
+
+THINGS_SHOWN = 12
+
+
+def things_shown(
+    cards: Iterable[tuple[Any, uuid.UUID, Sequence[str]]], viewer: User
+) -> dict[Any, tuple[list[Item], int]]:
+    """For cards about what's new in drawers, each with whose it is and the ids of the things:
+    the first few the viewer may see, those with a photo before others, and how many there
+    are. Someone can show hundreds at once."""
+    cards = list(cards)
+    gear = reachable_gear(viewer).filter(
+        pk__in={pk for *_, ids in cards for pk in ids}, visibility=Item.Visibility.PUBLIC
+    )
+    here = {
+        str(pk): (owner, seen)
+        for pk, owner, seen in gear.order_by()
+        .annotate(seen=HAS_A_PHOTO)
+        .values_list("pk", "owner", "seen")
+    }
+    chosen: dict[Any, tuple[list[str], int]] = {}
+    for card, owner, ids in cards:
+        theirs = [pk for pk in dict.fromkeys(ids) if pk in here and here[pk][0] == owner]
+        theirs.sort(key=lambda pk: not here[pk][1])
+        chosen[card] = theirs[:THINGS_SHOWN], len(theirs)
+    items = Item.objects.prefetch_related(first_photos()).in_bulk(
+        [pk for few, _ in chosen.values() for pk in few]
+    )
+    return {
+        card: ([items[uuid.UUID(pk)] for pk in few], all_of_them)
+        for card, (few, all_of_them) in chosen.items()
+    }

@@ -146,7 +146,12 @@ class _AuthorPageState extends ConsumerState<AuthorPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(author.name, style: Theme.of(context).textTheme.titleLarge),
+                  Text(
+                    author.name,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
                   Text(
                     '${author.followerCount} ${author.followerCount == 1 ? tr('follower') : tr('followers')}',
                     style: muted,
@@ -163,7 +168,52 @@ class _AuthorPageState extends ConsumerState<AuthorPage> {
           padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
           child: Text(author.bio, style: Theme.of(context).textTheme.bodyLarge),
         ),
+      // Who follows them hears of it anyway.
+      if (!mine && !author.isFollowing)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: _LiveBell(handle: handle, on: author.liveBell),
+        ),
     ],
+  );
+}
+
+/// For who only wants to be there when they're live.
+class _LiveBell extends ConsumerStatefulWidget {
+  const _LiveBell({required this.handle, required this.on});
+
+  final String handle;
+  final bool on;
+
+  @override
+  ConsumerState<_LiveBell> createState() => _LiveBellState();
+}
+
+class _LiveBellState extends ConsumerState<_LiveBell> {
+  bool _busy = false;
+
+  Future<void> _toggle() async {
+    setState(() => _busy = true);
+    await runAction(
+      context,
+      () => ref.read(feedActionsProvider).remindOfLives(widget.handle, on: !widget.on),
+    );
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    toggled: widget.on,
+    child: TextButton.icon(
+      onPressed: _busy ? null : _toggle,
+      icon: Icon(
+        widget.on ? Icons.notifications_active_rounded : Icons.notifications_none_rounded,
+        size: 22,
+      ),
+      label: Text(
+        widget.on ? tr('You’ll hear when they go live') : tr('Remind me when they go live'),
+      ),
+    ),
   );
 }
 

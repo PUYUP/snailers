@@ -6,6 +6,7 @@ import 'package:snailog_api/api_v1.dart';
 import '../../../routing/router.dart';
 import '../../../theme/app_theme.dart';
 import '../../../theme/palette.dart';
+import '../../../ui/controls.dart';
 import '../../collection/presentation/collection_widgets.dart';
 import '../../feed/presentation/activity_list.dart' show PagedCards;
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar, timeAgo;
@@ -34,14 +35,32 @@ class NotificationsBell extends ConsumerWidget {
 }
 
 /// This app's inbox (its hobby's notifications and general ones), or one hobby's.
-class NotificationsPage extends ConsumerWidget {
+class NotificationsPage extends ConsumerStatefulWidget {
   const NotificationsPage({this.module, super.key});
 
   final ModuleEnum? module;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final page = ref.watch(notificationsProvider(module));
+  ConsumerState<NotificationsPage> createState() => _NotificationsPageState();
+}
+
+class _NotificationsPageState extends ConsumerState<NotificationsPage> {
+  InboxPart _part = InboxPart.all;
+
+  static String _label(InboxPart part) => switch (part) {
+    InboxPart.all => tr('All'),
+    InboxPart.unread => tr('Unread'),
+    InboxPart.live => tr('Live'),
+    InboxPart.published => tr('New creations'),
+    InboxPart.reactions => tr('Likes and stickers'),
+    InboxPart.followers => tr('New followers'),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final module = widget.module;
+    final inbox = notificationsProvider((module: module, part: _part));
+    final page = ref.watch(inbox);
     final items = page.value?.items ?? const <Notification>[];
     final places = _placesOf(items);
     return Scaffold(
@@ -66,16 +85,26 @@ class NotificationsPage extends ConsumerWidget {
       ),
       body: PagedCards<Notification>(
         page: page,
-        header: const [],
+        header: [
+          // Nothing to choose from in an inbox that's still empty.
+          if (_part != InboxPart.all || items.isNotEmpty)
+            FilterTabs(
+              labels: [for (final part in InboxPart.values) _label(part)],
+              selected: _part.index,
+              onSelected: (index) => setState(() => _part = InboxPart.values[index]),
+            ),
+        ],
         gap: 0,
         emptyTitle: tr('Nothing new'),
-        emptyBody: tr('Likes, collects, new followers and news from people you follow land here.'),
+        emptyBody: _part == InboxPart.all
+            ? tr('Likes, collects, new followers and news from people you follow land here.')
+            : null,
         onRefresh: () {
           ref.invalidate(unreadCountProvider);
-          return ref.refresh(notificationsProvider(module).future);
+          return ref.read(inbox.notifier).startOver();
         },
-        onRetry: () => ref.invalidate(notificationsProvider(module)),
-        onLoadMore: () => ref.read(notificationsProvider(module).notifier).loadMore(),
+        onRetry: () => ref.invalidate(inbox),
+        onLoadMore: () => ref.read(inbox.notifier).loadMore(),
         card: (context, notification) {
           final place = places[notification.id]!;
           final row = _NotificationRow(notification, first: place.first, last: place.last);
@@ -156,6 +185,8 @@ String? notificationRoute({
   bool itemPage = false,
   String? liveSessionId,
   String? actorHandle,
+  String? month,
+  String? tag,
 }) => switch (type) {
   NotificationTypeEnumKnown(value: NotificationTypeEnumValue.followed) =>
     actorHandle == null ? null : Routes.author(actorHandle),
@@ -173,6 +204,9 @@ String? notificationRoute({
     Routes.liveComing,
   NotificationTypeEnumKnown(value: NotificationTypeEnumValue.followingPublished) =>
     itemId == null ? null : Routes.feedItem(itemId),
+  NotificationTypeEnumKnown(value: NotificationTypeEnumValue.monthBook) => Routes.bookOf(month),
+  NotificationTypeEnumKnown(value: NotificationTypeEnumValue.thisWeek) =>
+    tag == null ? Routes.tags : Routes.tag(tag),
   _ =>
     itemId == null ? null : (itemMine && !itemPage ? Routes.item(itemId) : Routes.feedItem(itemId)),
 };
@@ -192,6 +226,8 @@ String? notificationRoute({
     NotificationTypeEnumValue.followingPlannedLive ||
     NotificationTypeEnumValue.plannedLiveOff ||
     NotificationTypeEnumValue.plannedLiveSoon => (Icons.event_rounded, AppTheme.butter),
+    NotificationTypeEnumValue.monthBook => (Icons.menu_book_rounded, AppTheme.peach),
+    NotificationTypeEnumValue.thisWeek => (Icons.tag_rounded, AppTheme.lilac),
   },
   _ => (Icons.notifications_rounded, AppTheme.butter),
 };
@@ -216,6 +252,8 @@ class _NotificationRow extends ConsumerWidget {
       itemPage: notification.itemPage,
       liveSessionId: notification.liveSessionId,
       actorHandle: notification.actorHandle,
+      month: notification.month,
+      tag: notification.tag,
     );
     const round = Radius.circular(24);
     final corners = BorderRadius.vertical(

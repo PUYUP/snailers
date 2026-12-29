@@ -150,10 +150,18 @@ class _LiveVideoPageState extends ConsumerState<LiveVideoPage> {
     setState(() => _busy = true);
     try {
       final box = _button.currentContext?.findRenderObject() as RenderBox?;
-      await ref.read(shareVideoProvider)(
-        _url!,
-        box == null ? null : box.localToGlobal(Offset.zero) & box.size,
-      );
+      final from = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+      final share = ref.read(shareVideoProvider);
+      try {
+        await share(_url!, from);
+      } on DioException catch (error) {
+        if (error.response == null) rethrow;
+        // Its address is only good for some hours, and this page stayed open.
+        final again = (await ref.read(liveActionsProvider).video(widget.sessionId)).url;
+        if (again == null) rethrow;
+        _url = again;
+        await share(again, from);
+      }
     } on Object catch (error, trace) {
       debugPrint('Sharing failed: $error\n$trace');
       if (mounted) {

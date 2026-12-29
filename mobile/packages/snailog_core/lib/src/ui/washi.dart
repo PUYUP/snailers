@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show PointMode;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -136,11 +137,10 @@ class _WashiPainter extends CustomPainter {
           canvas.drawLine(Offset(x, h), Offset(x + h, 0), line);
         }
       case WashiPattern.dots:
-        for (var row = 0; row * 8 < h; row++) {
-          for (var x = row.isEven ? 5.0 : 10.0; x < w; x += 10) {
-            canvas.drawCircle(Offset(x, 4 + row * 8), 2, light);
-          }
-        }
+        _dots(canvas, 2, light, [
+          for (var row = 0; row * 8 < h; row++)
+            for (var x = row.isEven ? 5.0 : 10.0; x < w; x += 10) Offset(x, 4 + row * 8),
+        ]);
       case WashiPattern.gingham:
         final band = Paint()..color = Colors.white.withValues(alpha: 0.38);
         for (var x = 0.0; x < w; x += 12) {
@@ -177,6 +177,17 @@ class _WashiPainter extends CustomPainter {
   @override
   bool shouldRepaint(_WashiPainter old) => old.color != color || old.pattern != pattern;
 }
+
+/// All of [at] in one go: a page has over a thousand, and one by one they take the phone's
+/// time on every frame that's scrolled.
+void _dots(Canvas canvas, double radius, Paint paint, List<Offset> at) => canvas.drawPoints(
+  PointMode.points,
+  at,
+  Paint()
+    ..color = paint.color
+    ..strokeWidth = radius * 2
+    ..strokeCap = StrokeCap.round,
+);
 
 /// What's printed on a sheet of paper.
 enum PaperPrint { plain, dots, lines, grid }
@@ -316,12 +327,10 @@ class PaperPrintPainter extends CustomPainter {
       ..color = ink.withValues(alpha: 0.07)
       ..strokeWidth = 1;
     if (print == PaperPrint.dots) {
-      final dot = Paint()..color = ink.withValues(alpha: 0.14);
-      for (var y = step / 2; y < size.height; y += step) {
-        for (var x = step / 2; x < size.width; x += step) {
-          canvas.drawCircle(Offset(x, y), 1, dot);
-        }
-      }
+      _dots(canvas, 1, Paint()..color = ink.withValues(alpha: 0.14), [
+        for (var y = step / 2; y < size.height; y += step)
+          for (var x = step / 2; x < size.width; x += step) Offset(x, y),
+      ]);
     }
     if (print case PaperPrint.lines || PaperPrint.grid) {
       for (var y = step; y < size.height; y += step) {
@@ -351,7 +360,8 @@ class DottedPage extends StatelessWidget {
       ? PackGround(child: child)
       : CustomPaint(
           painter: PaperPrintPainter(PaperPrint.dots, ink: Theme.of(context).colorScheme.onSurface),
-          child: child,
+          // The paper isn't printed again when only what's on it moves.
+          child: RepaintBoundary(child: child),
         );
 }
 
@@ -464,14 +474,16 @@ class _DashedEdge extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeWidth = 1.8;
+    final dashes = Path();
     for (final metric in edge.computeMetrics()) {
       // A whole number of dashes, so the last one doesn't run into the first.
-      final count = (metric.length / 11).round();
+      final count = math.max(1, (metric.length / 11).round());
       final step = metric.length / count;
       for (var i = 0; i < count; i++) {
-        canvas.drawPath(metric.extractPath(i * step, i * step + step * 0.5), line);
+        dashes.addPath(metric.extractPath(i * step, i * step + step * 0.5), Offset.zero);
       }
     }
+    canvas.drawPath(dashes, line);
   }
 
   @override

@@ -4,7 +4,6 @@ import datetime as dt
 import uuid
 from typing import Any
 
-from django.core.files.storage import default_storage
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -14,10 +13,13 @@ from apps.activity import services as activity
 from apps.activity.models import Activity
 from apps.collection import services as collection
 from apps.collection.models import Item
+from apps.core.media import forget_files
 from apps.core.uploads import claimed
 from apps.feed.models import Sticker
 from apps.live import plans, realtime
 from apps.live.models import LiveSession, LiveUpdate
+from apps.notifications import services as notifications
+from apps.notifications.models import Notification
 from apps.users.models import User
 
 
@@ -58,12 +60,6 @@ def _lock_live(session: LiveSession) -> LiveSession:
     return locked
 
 
-def _delete_files(names: list[str]) -> None:
-    for name in names:
-        if name:
-            default_storage.delete(name)
-
-
 @transaction.atomic
 def change(session: LiveSession, *, status: str | None = None, **fields: Any) -> LiveSession:
     """While it goes on: what the maker is doing (`status`), and the creation's name,
@@ -77,6 +73,12 @@ def change(session: LiveSession, *, status: str | None = None, **fields: Any) ->
         session.creation = collection.update_item(session.creation, session.owner, **fields)
         if hidden and session.creation.visibility == Item.Visibility.PUBLIC:
             plans.begin(session)
+            notifications.notify_followers(
+                session.owner,
+                Notification.Type.FOLLOWING_WENT_LIVE,
+                session.creation,
+                live_session=session,
+            )
     realtime.announce(session.pk)
     return session
 
@@ -146,8 +148,8 @@ def finish(session: LiveSession, actor: User) -> LiveSession:
     """Publish the creation with every timeline photo. Without photos of its own, the
     last one becomes its cover."""
     session = _lock_live(session)
-    session.ended_at, session.finished = timezone.now(), True
-    session.save(update_fields=["ended_at", "finished", "updated_at"])
+    session.finished = True
+    _end(session)
     creation = session.creation
     collection.attach_photos(creation, actor, _photos_for(session))
     collection.publish(creation, actor, occurred_at=session.ended_at, announce=False)
@@ -181,10 +183,15 @@ def _photos_for(session: LiveSession) -> list[collection.StoredPhoto]:
 def cancel(session: LiveSession) -> LiveSession:
     """End without publishing: the creation stays a draft (Me → Drafts)."""
     session = _lock_live(session)
-    session.ended_at = timezone.now()
-    session.save(update_fields=["ended_at", "updated_at"])
+    _end(session)
     realtime.announce(session.pk, "ended")
     return session
+
+
+def _end(session: LiveSession) -> None:
+    session.ended_at = timezone.now()
+    session.minutes = session.active_minutes()
+    session.save(update_fields=["ended_at", "minutes", "finished", "updated_at"])
 
 
 def stick(session: LiveSession, user: User, kind: str) -> None:
@@ -209,7 +216,7 @@ def remove_update(session: LiveSession, update_id: str) -> None:
     names = [name for name in (update.image.name, update.thumbnail.name) if name]
     update.delete()
     session.save(update_fields=["updated_at"])
-    transaction.on_commit(lambda: _delete_files(names))
+    forget_files(names)
     realtime.announce(session.pk)
 
 
@@ -225,4 +232,4 @@ def erase_owner_live(owner: User) -> None:
         if name
     ]
 
-    transaction.on_commit(lambda: _delete_files(names))
+    forget_files(names)

@@ -26,6 +26,7 @@ import 'pro_entry.dart' show storeName;
 import 'pro_status.dart';
 import 'pro_store.dart';
 import '../../ui/packs/pack.dart';
+import '../../i18n/dates.dart';
 import '../../i18n/tr.dart';
 
 /// What snailog PRO adds and buying it; for a member, how it's doing.
@@ -238,7 +239,6 @@ class _Plans extends ConsumerWidget {
     final saves = yearly == null || monthly == null || monthly <= 0
         ? 0
         : ((1 - yearly / (12 * monthly)) * 100).floor();
-    final words = MaterialLocalizations.of(context);
     final paid = '${offer.price} ${offer.plan.each}';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -271,7 +271,7 @@ class _Plans extends ConsumerWidget {
         Text(
           offer.trialDays > 0
               ? tr('Free until {day}, then {paid}. Cancel before then and you pay nothing.', {
-                  'day': _day(words, DateTime.now().add(Duration(days: offer.trialDays))),
+                  'day': dayAndYear(context, DateTime.now().add(Duration(days: offer.trialDays))),
                   'paid': paid,
                 })
               : tr('{paid}, renewed by itself until you stop it.', {'paid': paid}),
@@ -281,13 +281,6 @@ class _Plans extends ConsumerWidget {
       ],
     );
   }
-}
-
-/// "January 2", and the year when it's another than now.
-String _day(MaterialLocalizations words, DateTime day) {
-  final long = words.formatFullDate(day); // Saturday, January 2, 2027
-  final date = long.substring(long.indexOf(', ') + 2);
-  return day.year == DateTime.now().year ? date.split(', ').first : date;
 }
 
 class _PlanCard extends StatelessWidget {
@@ -755,7 +748,6 @@ class _Member extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final words = MaterialLocalizations.of(context);
     final name = ref.watch(meProvider).value?.name.trim().split(' ').first ?? '';
     final videos = ref.watch(_videosProvider).value;
     final plan = ProPlan.values.asNameMap()[pro.plan];
@@ -832,7 +824,7 @@ class _Member extends ConsumerWidget {
                           : pro.trial
                           ? tr('Free until')
                           : tr('Renews on'),
-                      _day(words, until.toLocal()),
+                      dayAndYear(context, until.toLocal()),
                     ),
                 ],
               ),

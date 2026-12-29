@@ -67,6 +67,13 @@ class PageSerializer(serializers.Serializer[Any]):
     )
 
 
+class PagesSerializer(serializers.Serializer[Any]):
+    pages = PageSerializer(many=True, help_text="As many as go in one answer: ask on for the rest.")
+    missing = serializers.ListField(
+        child=serializers.CharField(), help_text="Those with nothing on them yet, or torn out."
+    )
+
+
 class PageWriteSerializer(serializers.Serializer[Any]):
     base = serializers.IntegerField(
         min_value=0, help_text="The revision this change was made on; 0 for a new page."

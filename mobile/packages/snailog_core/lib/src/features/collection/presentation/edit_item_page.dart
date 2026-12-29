@@ -10,7 +10,11 @@ import 'package:snailog_api/api_v1.dart';
 import '../../../routing/router.dart';
 import '../../../theme/app_theme.dart';
 import '../../../theme/palette.dart';
+import '../../../ui/in_parts.dart';
+import '../../../ui/limits.dart';
+import '../../../ui/list_end.dart';
 import '../../../ui/snail_trail.dart';
+import '../../../ui/unfinished.dart';
 import '../../../ui/washi.dart';
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
@@ -43,7 +47,7 @@ class EditItemPage extends ConsumerStatefulWidget {
   ConsumerState<EditItemPage> createState() => _EditItemPageState();
 }
 
-class _EditItemPageState extends ConsumerState<EditItemPage> {
+class _EditItemPageState extends ConsumerState<EditItemPage> with KeepsUnfinished<EditItemPage> {
   late final _name = TextEditingController(text: widget.item.name);
   late final _notes = TextEditingController(text: widget.item.description);
   late List<String> _tags = widget.item.tags;
@@ -109,6 +113,54 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
   ].where((changed) => changed).length;
 
   int get _changes => _detailChanges + _captions.changed(widget.item).length;
+
+  @override
+  String get form =>
+      _creation ? Routes.manageItem(widget.item.id) : Routes.editItem(widget.item.id);
+
+  /// Only what was changed: the rest is read from the server again.
+  @override
+  Map<String, Object?>? get filledIn {
+    if (_changes == 0) return null;
+    final item = widget.item;
+    return {
+      'step': _at,
+      if (_nameChanged(item)) 'name': _name.text,
+      if (_notesChanged(item)) 'notes': _notes.text,
+      if (_unitChanged(item)) 'unit': _unit.text,
+      if (_tagsChanged(item)) 'tags': _tags,
+      if (_status != item.status) 'status': _status.toJson(),
+      if (_visibility != item.visibility) 'visibility': _visibility.toJson(),
+      if (_sensitive != item.sensitive) 'sensitive': _sensitive,
+      if (_archived != item.archived) 'archived': _archived,
+      if (_minutes != item.minutesSpent) 'minutes': _minutes,
+      if (_packChanged(item)) 'pack': _pack.id,
+      'captions': _captions.changed(item),
+    };
+  }
+
+  @override
+  bool fillIn(Map<String, Object?> filled) {
+    if (filled['name'] case final String name) _name.text = name;
+    if (filled['notes'] case final String notes) _notes.text = notes;
+    if (filled['unit'] case final String unit) _unit.text = unit;
+    if (filled['tags'] case final List<Object?> tags) _tags = tags.cast<String>().toList();
+    if (filled['status'] case final String status) _status = StatusEnum.fromJson(status);
+    if (filled['visibility'] case final String who) _visibility = VisibilityEnum.fromJson(who);
+    if (filled['sensitive'] case final bool sensitive) _sensitive = sensitive;
+    if (filled['archived'] case final bool archived) _archived = archived;
+    if (filled['minutes'] case final int minutes) _minutes = minutes;
+    if (filled['pack'] case final String pack) _pack = WashiPack.of(pack);
+    if (filled['captions'] case final Map<String, Object?> captions) {
+      for (final MapEntry(key: photo, value: text) in captions.entries) {
+        _captions.write(photo, '$text');
+      }
+    }
+    if (filled['step'] case final int step when !_pointing) {
+      _at = step.clamp(0, _steps.length - 1);
+    }
+    return false; // the bar with Save says it
+  }
 
   /// Read again (a photo added, a save): what isn't being changed here follows.
   @override
@@ -196,6 +248,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     });
     if (!mounted) return;
     setState(() => _busy = false);
+    if (ok) forgetIt();
     if (ok) messenger.showSnackBar(SnackBar(content: Text(tr('Saved'))));
   }
 
@@ -205,7 +258,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
       ..invalidate(usedInProvider(id))
       ..invalidate(materialsProvider(id))
       ..invalidate(itemProvider(id));
-    await ref.read(itemProvider(id).future);
+    await runAction(context, () => ref.read(itemProvider(id).future));
   }
 
   @override
@@ -330,9 +383,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     final page = ref.watch(provider).value;
     if (page == null) return '';
     if (page.hasMore) {
-      if (!page.loadingMore) {
-        unawaited(Future.microtask(() => ref.read(provider.notifier).loadMore()));
-      }
+      nearEnd(page, page.items.length, () => ref.read(provider.notifier).loadMore());
       return '';
     }
     final kept = UsedMaterial.group(page.items).where((used) => !used.takenBack);
@@ -370,41 +421,15 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
             style: theme.textTheme.bodySmall,
           ),
           const SizedBox(height: 8),
-          for (final (index, part) in named.indexed)
-            InkWell(
-              onTap: () => showDesignSheet(context, item, part),
-              borderRadius: BorderRadius.circular(12),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 34,
-                      height: 34,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: _dots[index % _dots.length].of(context),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Text(
-                        '${index + 1}',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: AppTheme.ink,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(child: Text(part.name, style: theme.textTheme.titleMedium)),
-                    const SizedBox(width: 12),
-                    Text(
-                      tr('{quantity} left', {'quantity': part.quantity}),
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ],
-                ),
-              ),
+          InParts(
+            count: named.length,
+            builder: (_, shown) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (index, part) in named.take(shown).indexed) _design(theme, part, index),
+              ],
             ),
+          ),
           const SizedBox(height: 8),
           DashedButton(
             radius: 14,
@@ -421,6 +446,44 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
       ),
     );
   }
+
+  Widget _design(ThemeData theme, ItemPart part, int index) => InkWell(
+    onTap: () => showDesignSheet(context, widget.item, part),
+    borderRadius: BorderRadius.circular(12),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: _dots[index % _dots.length].of(context),
+              shape: BoxShape.circle,
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                '${index + 1}',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: AppTheme.ink,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(child: Text(part.name, style: theme.textTheme.titleMedium)),
+          const SizedBox(width: 12),
+          Text(
+            tr('{quantity} left', {'quantity': part.quantity}),
+            style: theme.textTheme.bodySmall,
+          ),
+        ],
+      ),
+    ),
+  );
 
   Widget _archivedToggle(ThemeData theme) => _toggle(
     theme,
@@ -456,6 +519,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
             label: tr('Counted in'),
             hint: tr('sheet, roll, pack'),
             controller: _unit,
+            maxLength: Limits.unit,
           ),
           const SizedBox(height: 20),
         ],

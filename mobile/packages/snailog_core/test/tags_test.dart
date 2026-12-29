@@ -63,8 +63,14 @@ void main() {
         posts: 20,
       ),
     );
-    when(() => api.feedTagsList(mine: true))
-        .thenAnswer((_) async => [for (final name in followed) tag(name, 0, 0)]);
+    when(
+      () => api.feedTagsList(
+        mine: true,
+        q: any(named: 'q'),
+        limit: any(named: 'limit'),
+        offset: any(named: 'offset'),
+      ),
+    ).thenAnswer((asked) async => askedPart([for (final name in followed) tag(name, 0, 0)], asked));
     when(() => api.feedTagsList(q: any(named: 'q'))).thenAnswer(
       (call) async => [
         for (final one in [tag('kucing', 12, 30), tag('hujan', 4, 5), tag('kopi', 1, 1)])

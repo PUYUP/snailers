@@ -8,6 +8,7 @@ app_name = "journal"
 
 urlpatterns = [
     path("journal/changes/", views.ChangesView.as_view(), name="changes"),
+    path("journal/pages/", views.PagesView.as_view(), name="pages"),
     path("journal/pages/<str:key>/", views.PageView.as_view(), name="page"),
     path("journal/shown/<uuid:pk>/", views.ShownView.as_view(), name="shown"),
     path(

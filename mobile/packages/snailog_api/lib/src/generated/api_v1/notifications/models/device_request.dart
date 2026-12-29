@@ -14,6 +14,9 @@ class DeviceRequest {
 
     /// The phone's clock, in minutes ahead of UTC.
     this.utcOffset,
+
+    /// This app opens our own reminders (month_book, this_week), and has the switch for them.
+    this.reminds = false,
     this.additionalProperties = const {},
   });
 
@@ -21,6 +24,7 @@ class DeviceRequest {
     token: json["token"] as String,
     platform: PlatformEnum.fromJson(json["platform"]),
     utcOffset: json.containsKey("utc_offset") ? json["utc_offset"] as int : null,
+    reminds: json.containsKey("reminds") ? json["reminds"] as bool : false,
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -38,7 +42,10 @@ class DeviceRequest {
   /// The phone's clock, in minutes ahead of UTC.
   final int? utcOffset;
 
-  static const _knownKeys = <String>{"token", "platform", "utc_offset"};
+  /// This app opens our own reminders (month_book, this_week), and has the switch for them.
+  final bool reminds;
+
+  static const _knownKeys = <String>{"token", "platform", "utc_offset", "reminds"};
 
   final Map<String, Object?> additionalProperties;
 
@@ -48,5 +55,6 @@ class DeviceRequest {
     "token": this.token,
     "platform": this.platform.toJson(),
     if (this.utcOffset != null) "utc_offset": this.utcOffset,
+    "reminds": this.reminds,
   };
 }

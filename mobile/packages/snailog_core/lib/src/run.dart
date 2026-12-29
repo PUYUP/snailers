@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'core/error_reports.dart';
+import 'core/network/api_providers.dart' show neverByItself;
 import 'core/storage/preferences.dart';
 import 'features/live/application/live_outbox.dart';
 import 'features/live/application/outbox_store.dart';
@@ -18,6 +19,7 @@ Future<void> _run(Hobby hobby) async {
   final preferences = await SharedPreferences.getInstance();
   runApp(
     ProviderScope(
+      retry: neverByItself,
       overrides: [
         hobbyProvider.overrideWithValue(hobby),
         outboxStoreProvider.overrideWithValue(deviceOutboxStore()),

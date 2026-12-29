@@ -1,150 +1,149 @@
 import 'dart:async';
 
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snailog_api/api_v1.dart';
 
-import '../../../config/app_config.dart';
 import '../../../routing/router.dart';
 import '../presentation/notifications_page.dart' show notificationRoute;
 import 'notifications_providers.dart';
+import 'push_line.dart';
 
-/// Push notifications through Firebase Cloud Messaging: this phone's token goes to the
-/// server while someone is signed in, and is taken back on sign-out.
+/// Push notifications: this phone's token goes to the server while someone is signed in, and
+/// is taken back on sign-out. Without a [PushLine] nothing happens.
 ///
-/// Off (nothing happens) on the web and while the FIREBASE_* build values are empty,
-/// so the app runs before Firebase is set up; notifications still show in the app.
-///
-/// Uses FCM registration tokens (`getToken`, `onTokenRefresh`, `deleteToken`), which the
-/// server sends to through FCM HTTP v1. Their replacements (`register`, `onRegistered`)
-/// register a Firebase Installation ID instead, which is off by default on Android and
-/// iOS and needs a different send target; switch both ends together if that's wanted.
-// ignore_for_file: deprecated_member_use
+/// What doesn't work now, like with a bad connection, is put right the next time the app is
+/// looked at.
 class PushService {
   PushService(this._ref);
 
   final Ref _ref;
   final _subscriptions = <StreamSubscription<Object?>>[];
-  String? _token;
   bool _started = false;
+  String? _token;
 
-  static FirebaseOptions? get options {
-    if (kIsWeb || AppConfig.firebaseProjectId.isEmpty || AppConfig.firebaseSenderId.isEmpty) {
-      return null;
-    }
-    final (apiKey, appId) = switch (defaultTargetPlatform) {
-      TargetPlatform.android => (AppConfig.firebaseAndroidApiKey, AppConfig.firebaseAndroidAppId),
-      TargetPlatform.iOS => (AppConfig.firebaseIosApiKey, AppConfig.firebaseIosAppId),
-      _ => ('', ''),
-    };
-    if (apiKey.isEmpty || appId.isEmpty) return null;
-    return FirebaseOptions(
-      apiKey: apiKey,
-      appId: appId,
-      messagingSenderId: AppConfig.firebaseSenderId,
-      projectId: AppConfig.firebaseProjectId,
-    );
-  }
+  /// When the server last heard of this phone.
+  DateTime? _told;
 
-  static PlatformEnum get _platform =>
-      defaultTargetPlatform == TargetPlatform.iOS ? PlatformEnum.ios : PlatformEnum.android;
+  /// It's told again after this: the clock may be another one by now, and who was here isn't
+  /// called back.
+  static const _tellsEvery = Duration(hours: 6);
 
+  PushLine? get _line => _ref.read(pushLineProvider);
   NotificationsClient get _api => _ref.read(notificationsApiProvider);
 
-  /// After sign-in: ask permission, send the token, listen for messages and taps.
+  /// After sign-in, and each time the app is looked at again.
   Future<void> start() async {
-    final options = PushService.options;
-    if (_started || options == null) return;
+    final line = _line;
+    if (line == null) return;
+    if (_started) return _tell();
     _started = true;
     try {
-      if (Firebase.apps.isEmpty) await Firebase.initializeApp(options: options);
-      final messaging = FirebaseMessaging.instance;
-      await messaging.requestPermission();
-      await messaging.setForegroundNotificationPresentationOptions(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
-      _subscriptions
-        ..add(messaging.onTokenRefresh.listen(_register))
-        ..add(FirebaseMessaging.onMessage.listen((_) => _refresh()))
-        ..add(FirebaseMessaging.onMessageOpenedApp.listen(_open));
-      if (await messaging.getToken() case final token?) await _register(token);
-      if (await messaging.getInitialMessage() case final message?) _open(message);
-    } on Exception catch (error) {
+      await line.open();
+    } on Object catch (error) {
       debugPrint('Push notifications are off: $error');
       _started = false;
+      return;
     }
+    if (!_started) return;
+    _subscriptions
+      ..add(line.tokens.listen(_keep))
+      ..add(line.arrived.listen((_) => _ref.read(notificationsActionsProvider).refresh()))
+      ..add(line.tapped.listen(_open));
+    // What was tapped comes first, however long the rest takes.
+    await _tryTo(() async {
+      if (await line.first() case final push? when _started) _open(push);
+    });
+    await _tryTo(line.ask);
+    await _tell();
   }
 
   /// The app speaks another language now: what this phone is sent should as well.
   Future<void> speak() async {
-    final token = _token;
-    if (token == null) return;
-    try {
-      await _register(token);
-    } on Exception catch (error) {
-      debugPrint('Could not tell the language: $error');
-    }
+    if (_token == null) return;
+    _told = null;
+    await _tell();
   }
 
-  /// Before sign-out (while still signed in): this phone stops receiving pushes.
-  Future<void> stop() async {
+  /// This phone stops receiving pushes: before sign-out, or when the session is [over]
+  /// already and the server doesn't listen to us.
+  Future<void> stop({bool over = false}) async {
     if (!_started) return;
     _started = false;
     for (final subscription in _subscriptions) {
-      await subscription.cancel();
+      unawaited(subscription.cancel());
     }
     _subscriptions.clear();
     final token = _token;
-    _token = null;
+    _token = _told = null;
+    // Either of them will do. Nobody has to wait long for them.
+    await Future.wait([
+      if (token != null && !over)
+        _tryTo(
+          () => _api
+              .notificationsDevicesUnregisterCreate(body: DeviceTokenRequest(token: token))
+              .timeout(_patience),
+        ),
+      _tryTo(() => _line!.forget().timeout(_patience)),
+    ]);
+  }
+
+  static const _patience = Duration(seconds: 6);
+
+  static Future<void> _tryTo(Future<void> Function() work) async {
     try {
-      if (token != null) {
-        await _api.notificationsDevicesUnregisterCreate(body: DeviceTokenRequest(token: token));
-      }
-      await FirebaseMessaging.instance.deleteToken();
-    } on Exception catch (error) {
-      debugPrint('Could not take back the push token: $error');
+      await work();
+    } on Object catch (error) {
+      debugPrint('Push notifications: $error');
     }
   }
 
-  Future<void> _register(String token) async {
+  Future<void> _keep(String token) {
     _token = token;
+    _told = null;
+    return _tell();
+  }
+
+  Future<void> _tell() => _tryTo(() async {
+    if (_told case final at? when DateTime.now().difference(at) < _tellsEvery) return;
+    final token = _token ??= await _line!.token();
+    if (token == null || !_started) return;
     await _api.notificationsDevicesCreate(
       body: DeviceRequest(
         token: token,
-        platform: _platform,
+        platform: defaultTargetPlatform == TargetPlatform.iOS
+            ? PlatformEnum.ios
+            : PlatformEnum.android,
         // So nothing rings at night.
         utcOffset: DateTime.now().timeZoneOffset.inMinutes,
+        // This app knows what those are, and has a switch for them.
+        reminds: true,
       ),
     );
-  }
-
-  void _refresh() => _ref.read(notificationsActionsProvider).refresh();
+    if (_token == token) _told = DateTime.now();
+  });
 
   /// A push was tapped: mark it read and open what it is about.
-  void _open(RemoteMessage message) {
-    final data = message.data;
+  void _open(PushData data) {
     String? value(String key) => switch (data[key]) {
       final String text when text.isNotEmpty => text,
       _ => null,
     };
-    final type = NotificationTypeEnum.fromJson(value('type') ?? '');
     final route = notificationRoute(
-      type: type,
+      type: NotificationTypeEnum.fromJson(value('type') ?? ''),
       itemId: value('item_id'),
       // Likes, collects and takedowns are about the reader's own items.
       itemMine: const {'liked', 'collected', 'taken_down'}.contains(value('type')),
       itemPage: value('item_page') != null,
       liveSessionId: value('live_session_id'),
       actorHandle: value('actor_handle'),
+      month: value('month'),
+      tag: value('tag'),
     );
     if (value('notification_id') case final id?) {
-      unawaited(_ref.read(notificationsActionsProvider).markRead([id]));
+      _ref.read(notificationsActionsProvider).markRead([id]).ignore();
     }
-    if (route != null) _ref.read(routerProvider).push(route);
+    if (route != null) unawaited(_ref.read(routerProvider).push(route));
   }
 }
 

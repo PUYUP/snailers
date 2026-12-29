@@ -10,10 +10,12 @@ import 'package:snailog_api/api_v1.dart';
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
 import '../../ui/controls.dart';
+import '../../ui/list_end.dart';
 import '../../ui/responsive.dart';
 import '../../ui/washi.dart';
-import '../collection/application/collection_providers.dart' show Paged;
+import '../../core/paged.dart';
 import '../collection/presentation/collection_widgets.dart';
+import '../feed/application/feed_providers.dart' show authorProvider;
 import 'drawer_providers.dart';
 import 'drawer_share_page.dart';
 import '../../i18n/tr.dart';
@@ -65,8 +67,10 @@ class _DrawerViewState extends ConsumerState<DrawerView> {
     final width = MediaQuery.sizeOf(context).width;
     return RefreshIndicator(
       onRefresh: () {
-        ref.invalidate(myPageProvider);
-        return ref.refresh(drawerProvider(query).future);
+        ref
+          ..invalidate(myPageProvider)
+          ..invalidate(authorProvider(query.handle));
+        return runAction(context, () => ref.read(drawerProvider(query).notifier).startOver());
       },
       child: CustomScrollView(
         slivers: [
@@ -119,14 +123,14 @@ class _DrawerViewState extends ConsumerState<DrawerView> {
             ],
           ),
           ...switch (items) {
-            AsyncData(:final value) when value.items.isEmpty => [
+            AsyncValue(:final value?) when value.items.isEmpty => [
               SliverToBoxAdapter(
                 child: widget.mine
                     ? const Padding(padding: EdgeInsets.fromLTRB(24, 24, 24, 48), child: ShowOff())
                     : QuietMessage(title: tr('Nothing in the drawer yet')),
               ),
             ],
-            AsyncData(:final value) => _grid(context, value, query, width),
+            AsyncValue(:final value?) => _grid(context, value, query, width),
             _ => [
               SliverToBoxAdapter(
                 child: AsyncSection(
@@ -155,28 +159,20 @@ class _DrawerViewState extends ConsumerState<DrawerView> {
         mainAxisSpacing: 20,
         crossAxisSpacing: 16,
         delegate: SliverChildBuilderDelegate(childCount: value.items.length, (context, index) {
-          if (index == value.items.length - 1 && value.hasMore) {
-            final controller = ref.read(drawerProvider(query).notifier);
-            WidgetsBinding.instance.addPostFrameCallback((_) => controller.loadMore());
-          }
+          nearEnd(value, index, () => _more(query));
           final item = value.items[index];
           return _Tile(key: ValueKey(item.id), item: item);
         }),
       ),
     ),
-    if (value.loadingMore)
-      const SliverToBoxAdapter(
-        child: Padding(
-          padding: EdgeInsets.only(bottom: 32),
-          child: Center(
-            child: SizedBox.square(
-              dimension: 20,
-              child: CircularProgressIndicator(strokeWidth: 1.6),
-            ),
-          ),
-        ),
-      ),
+    SliverToBoxAdapter(
+      child: ListEnd(page: value, onMore: () => _more(query)),
+    ),
   ];
+
+  void _more(DrawerQuery query) {
+    if (mounted) ref.read(drawerProvider(query).notifier).loadMore();
+  }
 }
 
 class _Tile extends StatelessWidget {

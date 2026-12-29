@@ -1,4 +1,4 @@
-"""The nightly copy of the database. That it can be put back is tried for real on the
+"""The copies of the database. That it can be put back is tried for real on the
 production stack (docs/deployment.md); here: what's asked of the tools and the bucket."""
 
 import datetime as dt
@@ -48,14 +48,21 @@ def test_a_copy_is_made_listed_and_put_back(bucket, monkeypatch, capsys):
 
     def run(*command):
         ran.append(command[0])
+        path = next(part for part in command if part.startswith("--file=")).removeprefix("--file=")
         if command[0] == "pg_dump":
-            path = next(part for part in command if part.startswith("--file="))
-            with open(path.removeprefix("--file="), "wb") as file:
+            with open(path, "wb") as file:
                 file.write(b"everything")
+        elif command[0] == "pg_restore":
+            with open(command[-1], "rb") as copy, open(path, "wb") as script:
+                script.write(copy.read() + b" as SQL")
         else:
-            assert "--single-transaction" in command  # all of it or nothing
-            with open(command[-1], "rb") as file:
-                assert file.read() == b"everything"
+            # All of it or nothing, and nothing of what's there stays.
+            assert "--single-transaction" in command
+            assert "--set=ON_ERROR_STOP=1" in command
+            assert command.index("--command=DROP SCHEMA public CASCADE") < len(command) - 1
+            assert command[-1] == f"--file={path}"
+            with open(path, "rb") as file:
+                assert file.read() == b"everything as SQL"
 
     monkeypatch.setattr(backups, "_run", run)
     monkeypatch.setattr(backups.connections, "close_all", lambda: None)
@@ -64,7 +71,7 @@ def test_a_copy_is_made_listed_and_put_back(bucket, monkeypatch, capsys):
     call_command("backup", "--list")
     assert name in capsys.readouterr().out
     call_command("backup", "--restore", name)
-    assert ran == ["pg_dump", "pg_restore"]
+    assert ran == ["pg_dump", "pg_restore", "psql"]
 
 
 def test_a_failed_copy_is_never_kept(bucket, monkeypatch):

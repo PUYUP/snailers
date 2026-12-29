@@ -8,7 +8,7 @@ import '../../i18n/tr.dart';
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
 import '../../ui/quick_tile.dart';
-import 'canvas_page.dart' show OwnKind;
+import 'canvas_page.dart' show OwnKind, chooseJournal, openShelf;
 import 'shelf.dart';
 
 /// The last pages of the journal that's in use, the newest first, in small.
@@ -43,6 +43,14 @@ class JournalPaper extends ConsumerWidget {
     Future<void> open(String route) async {
       await onOpen(route);
       if (context.mounted) ref.invalidate(journalPeekProvider);
+    }
+
+    /// Asked here, with home behind it, so that who changes their mind is still there.
+    Future<void> newPage() async {
+      final shelf = await openShelf(context);
+      if (shelf == null || !context.mounted) return;
+      final book = await chooseJournal(context, shelf);
+      if (book != null && context.mounted) await open(Routes.canvasNew(book.id));
     }
 
     Widget quick(IconData icon, String label, String spoken, String route) => Expanded(
@@ -101,7 +109,7 @@ class JournalPaper extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 14),
-          StartButton(label: tr('New page'), onTap: () => open(Routes.canvasNew)),
+          StartButton(label: tr('New page'), onTap: newPage),
           const SizedBox(height: 10),
           Row(
             spacing: 8,

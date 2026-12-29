@@ -408,7 +408,7 @@ msgid "Someone else made this."
 msgstr "これはほかの人が作ったものです。"
 
 msgid "There's a sticker of someone else on it: it can only be shown."
-msgstr "ほかの人のステッカーが入っているため、見せることだけできます。"
+msgstr "ほかの人のシールが入っているため、見せることだけできます。"
 
 msgid "A moderator took this down."
 msgstr "モデレーターがこれを取り下げました。"
@@ -580,3 +580,45 @@ msgstr "使った素材"
 
 msgid "Purchases"
 msgstr "購入"
+
+msgid "Sensitive, but not marked as such"
+msgstr "センシティブなのに設定されていない"
+
+msgid "Spam or advertising"
+msgstr "迷惑行為や広告"
+
+msgid "Harassment or hate"
+msgstr "嫌がらせや憎悪"
+
+msgid "Someone else's work"
+msgstr "ほかの人の作品"
+
+msgid "Pretends to be someone else"
+msgstr "ほかの人になりすましている"
+
+msgid "Harms or endangers a child"
+msgstr "子どもに害や危険を及ぼす"
+
+msgid "Something else"
+msgstr "その他"
+
+#, python-format
+msgid "Seen in %(maker)s's drawer."
+msgstr "%(maker)sの引き出しで見つけたもの。"
+
+msgid "Back"
+msgstr "戻る"
+
+msgid "Next page"
+msgstr "次のページ"
+
+#, python-format
+msgid "Your journal book of %(month)s is ready to look at"
+msgstr "%(month)sのジャーナルブックができました。見てみましょう"
+
+msgid "This week's challenge"
+msgstr "今週のチャレンジ"
+
+#, python-format
+msgid "This week's challenge: %(title)s"
+msgstr "今週のチャレンジ：%(title)s"

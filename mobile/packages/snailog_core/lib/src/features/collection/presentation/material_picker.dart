@@ -4,8 +4,12 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
+import 'designs.dart';
 import 'labels.dart';
+import '../../../ui/controls.dart';
+import '../../../ui/list_end.dart';
 import '../../../ui/responsive.dart';
+import '../../../ui/search_box.dart';
 import '../../../ui/washi.dart';
 import '../../../i18n/tr.dart';
 
@@ -31,30 +35,38 @@ class MaterialPickerList extends ConsumerStatefulWidget {
 }
 
 class _MaterialPickerListState extends ConsumerState<MaterialPickerList> {
-  String? _search;
+  static const List<KindEnum?> _kinds = [null, KindEnum.consumable, KindEnum.durable];
+
+  String _search = '';
+  KindEnum? _kind;
 
   @override
   Widget build(BuildContext context) {
     final query = ItemQuery(
       module: widget.module,
+      kind: _kind,
       inventory: true, // materials and tools, no creations
-      status: StatusEnum.active,
+      usable: true,
     ).searching(_search);
     final items = ref.watch(itemsProvider(query));
+    void more() => ref.read(itemsProvider(query).notifier).loadMore();
     final theme = Theme.of(context);
     return Column(
       children: [
         Padding(
-          padding: readable(context, const EdgeInsets.fromLTRB(24, 0, 24, 8)),
-          child: TextField(
-            key: const Key('material-search'),
-            decoration: InputDecoration(
-              labelText: tr('Search'),
-              suffixIcon: Icon(Icons.search, size: 20),
-            ),
-            textInputAction: TextInputAction.search,
-            onSubmitted: (text) =>
-                setState(() => _search = text.trim().isEmpty ? null : text.trim()),
+          padding: readable(context, const EdgeInsets.fromLTRB(24, 0, 24, 4)),
+          child: SearchBox(
+            fieldKey: const Key('material-search'),
+            hint: tr('Search, or #hashtag'),
+            onChanged: (text) => setState(() => _search = text),
+          ),
+        ),
+        ReadableWidth(
+          max: readableRow,
+          child: FilterTabs(
+            labels: [for (final kind in _kinds) kind?.plural ?? tr('All')],
+            selected: _kinds.indexOf(_kind),
+            onSelected: (index) => setState(() => _kind = _kinds[index]),
           ),
         ),
         Expanded(
@@ -66,16 +78,22 @@ class _MaterialPickerListState extends ConsumerState<MaterialPickerList> {
                 for (final item in list.items)
                   if (item.id != widget.excludeId && isUsable(item)) item,
               ];
-              if (usable.isEmpty) {
-                return QuietMessage(
-                  title: tr('Nothing to use'),
-                  body: tr('Materials need stock and tools must be in use.'),
+              if (usable.isEmpty && !list.hasMore) {
+                return SingleChildScrollView(
+                  child: query.isSearching
+                      ? QuietMessage(title: tr('Nothing matches'), body: tr('Try other words.'))
+                      : QuietMessage(
+                          title: tr('Nothing to use'),
+                          body: tr('Materials need stock and tools must be in use.'),
+                        ),
                 );
               }
               return ListView.builder(
                 padding: readable(context, const EdgeInsets.fromLTRB(24, 8, 24, 32)),
-                itemCount: usable.length,
+                itemCount: usable.length + (list.hasMore ? 1 : 0),
                 itemBuilder: (context, index) {
+                  nearEnd(list, index + list.items.length - usable.length, more);
+                  if (index == usable.length) return ListEnd(page: list, onMore: more);
                   final item = usable[index];
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 14),
@@ -112,6 +130,8 @@ class _MaterialPickerListState extends ConsumerState<MaterialPickerList> {
                                     children: [
                                       Text(
                                         item.name,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
                                         style: theme.textTheme.titleSmall?.copyWith(
                                           fontWeight: FontWeight.w700,
                                         ),
@@ -120,6 +140,8 @@ class _MaterialPickerListState extends ConsumerState<MaterialPickerList> {
                                       Text(
                                         // Without stock the summary is the kind already.
                                         {item.kind.label, stockSummary(item)}.join(' · '),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
                                         style: theme.textTheme.bodySmall,
                                       ),
                                     ],
@@ -302,20 +324,13 @@ class UsageDraftCard extends StatelessWidget {
           ),
           if (draft.tracksStock && named) ...[
             const SizedBox(height: 14),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                for (final part in designs)
-                  ChoiceChip(
-                    label: Text('${part.name} · ${part.quantity}'),
-                    selected: draft.part?.id == part.id,
-                    onSelected: (_) {
-                      draft.part = part;
-                      _set(1);
-                    },
-                  ),
-              ],
+            DesignChips(
+              designs: designs,
+              chosen: draft.part?.id,
+              onChosen: (part) {
+                draft.part = part;
+                _set(1);
+              },
             ),
           ],
           if (draft.tracksStock && draft.part != null) ...[

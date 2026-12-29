@@ -9,7 +9,9 @@ import '../../../i18n/tr.dart';
 import '../../../routing/router.dart';
 import '../../../theme/app_theme.dart';
 import '../../../theme/palette.dart';
+import '../../../ui/list_end.dart';
 import '../../../ui/responsive.dart';
+import '../../../ui/search_box.dart';
 import '../../collection/presentation/collection_widgets.dart';
 import '../application/feed_providers.dart';
 import 'challenge.dart';
@@ -212,9 +214,8 @@ class _TagsPageState extends ConsumerState<TagsPage> {
     super.dispose();
   }
 
-  /// Of those that are followed; the others come with a tap.
+  /// Of those that are followed; the others are on a page of their own.
   static const _few = 15;
-  bool _allFollowed = false;
 
   static String _plain(String text) => text.trim().replaceAll('#', '').trim().toLowerCase();
 
@@ -275,7 +276,8 @@ class _TagsPageState extends ConsumerState<TagsPage> {
   }
 
   List<Widget> _toStart() {
-    final followed = ref.watch(followedTagsProvider).value ?? const [];
+    final mine = ref.watch(followedTagsProvider('')).value;
+    final followed = mine?.items ?? const <FeedTag>[];
     final busy = ref.watch(tagsFoundProvider(''));
     final challenge = ref.watch(challengeProvider).value;
     return [
@@ -286,13 +288,15 @@ class _TagsPageState extends ConsumerState<TagsPage> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final (index, tag) in followed.indexed.take(_allFollowed ? followed.length : _few))
-              TagChip(tag.name, index: index),
-            if (!_allFollowed && followed.length > _few)
+            for (final (index, tag) in followed.indexed.take(_few)) TagChip(tag.name, index: index),
+            if (followed.length > _few)
               ActionChip(
-                label: Text('+${followed.length - _few}'),
+                label: Text(mine!.hasMore ? tr('See more') : '+${followed.length - _few}'),
                 tooltip: tr('See more'),
-                onPressed: () => setState(() => _allFollowed = true),
+                onPressed: () => unawaited(
+                  Navigator.of(context)
+                      .push<void>(MaterialPageRoute(builder: (_) => const FollowedTagsPage())),
+                ),
               ),
           ],
         ),
@@ -325,6 +329,56 @@ class _TagsPageState extends ConsumerState<TagsPage> {
         ),
       for (final (index, tag) in found.indexed) _TagRow(tag, index: index),
     ];
+  }
+}
+
+/// All the hashtags I follow, with a field to find one of them.
+class FollowedTagsPage extends ConsumerStatefulWidget {
+  const FollowedTagsPage({super.key});
+
+  @override
+  ConsumerState<FollowedTagsPage> createState() => _FollowedTagsPageState();
+}
+
+class _FollowedTagsPageState extends ConsumerState<FollowedTagsPage> {
+  String _search = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = followedTagsProvider(_search);
+    void more() => ref.read(provider.notifier).loadMore();
+    final sides = readable(context, const EdgeInsets.symmetric(horizontal: 20), max: 560);
+    return Scaffold(
+      appBar: AppBar(title: Text(tr('Hashtags you follow'))),
+      body: Column(
+        children: [
+          Padding(
+            padding: sides.copyWith(top: 4, bottom: 8),
+            child: SearchBox(
+              hint: tr('Search hashtags'),
+              onChanged: (text) => setState(() => _search = _TagsPageState._plain(text)),
+            ),
+          ),
+          Expanded(
+            child: AsyncSection(
+              value: ref.watch(provider),
+              onRetry: () => ref.invalidate(provider),
+              builder: (page) => page.items.isEmpty
+                  ? QuietMessage(title: tr('Nothing matches'))
+                  : ListView.builder(
+                      padding: sides.copyWith(bottom: 32),
+                      itemCount: page.items.length + 1,
+                      itemBuilder: (_, index) {
+                        if (index == page.items.length) return ListEnd(page: page, onMore: more);
+                        nearEnd(page, index, more);
+                        return _TagRow(page.items[index], index: index);
+                      },
+                    ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

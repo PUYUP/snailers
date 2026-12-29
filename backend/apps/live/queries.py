@@ -1,12 +1,16 @@
 """Which live sessions a person may see."""
 
 import datetime as dt
+import uuid
+from typing import Any
 
+from django.core.cache import cache
 from django.db.models import Count, Exists, F, OuterRef, Prefetch, Q, QuerySet, Subquery
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from apps.collection.models import Item, Usage
+from apps.collection.queries import first_of_each, first_photos
 from apps.feed.models import Block, Hide, Like, Sticker
 from apps.live.models import LiveReminder, LiveSession, LiveUpdate, PlannedLive
 from apps.users.models import User
@@ -27,18 +31,34 @@ def visible(viewer: User) -> QuerySet[LiveSession]:
     )
 
 
-def for_cards(sessions: QuerySet[LiveSession]) -> QuerySet[LiveSession]:
-    """Everything a card (or a whole timeline) shows, in a fixed number of queries."""
+PHOTOS_ON_CARDS = 5
+
+
+def last_photos(of: str = "updates", most: int = PHOTOS_ON_CARDS) -> Prefetch[Any, Any, Any]:
+    """To prefetch only the latest photos of a timeline, the newest first: one can have
+    hundreds of them."""
+    photos = LiveUpdate.objects.exclude(image="")
+    return Prefetch(of, first_of_each(photos, "session", ("-created_at", "-id"), most))
+
+
+def _with_materials(sessions: QuerySet[LiveSession]) -> QuerySet[LiveSession]:
+    used = Usage.objects.select_related("material", "part", "reversal")
     return sessions.select_related("owner", "owner__profile", "creation").prefetch_related(
-        "updates",
-        "creation__photos",
         Prefetch(
             "creation__materials_used",
-            queryset=Usage.objects.select_related("material", "part", "reversal").prefetch_related(
-                "material__photos"
-            ),
-        ),
+            queryset=used.prefetch_related(first_photos("material__photos")),
+        )
     )
+
+
+def for_cards(sessions: QuerySet[LiveSession]) -> QuerySet[LiveSession]:
+    """Everything a card shows, in a fixed number of queries."""
+    return _with_materials(sessions).prefetch_related(last_photos())
+
+
+def for_timeline(sessions: QuerySet[LiveSession]) -> QuerySet[LiveSession]:
+    """The same with every moment of it."""
+    return _with_materials(sessions).prefetch_related("updates", "creation__photos")
 
 
 def reachable(viewer: User) -> QuerySet[LiveSession]:
@@ -71,36 +91,55 @@ def planned(viewer: User) -> QuerySet[PlannedLive]:
 # To be worth watching again a session needs this many photos.
 REPLAY_PHOTOS = 3
 REPLAY_DAYS = 60
-_CHOICES = 5
+_CHOICES, _KNOWN = 5, 60
+_KNOWN_FOR = 10 * 60  # seconds
 
 
-def replay(viewer: User, module: str | None = None) -> LiveSession | None:
-    """One finished session to watch come together: another each day from the best few, by
-    what people did with them. Someone else's, unless there's only the viewer's own."""
+def _finished() -> QuerySet[LiveSession]:
+    """Those to watch again, the best first, by what people did with them."""
 
     def total(model: type[Like] | type[Sticker]) -> Coalesce:
         each = model.objects.filter(item=OuterRef("creation")).order_by().values("item")
         return Coalesce(Subquery(each.annotate(n=Count("pk")).values("n")), 0)
 
     moments = LiveUpdate.objects.filter(session=OuterRef("pk")).exclude(image="").order_by()
-    sessions = (
-        visible(viewer)
-        .filter(
+    return (
+        LiveSession.objects.filter(
             finished=True,
             ended_at__gte=timezone.now() - dt.timedelta(days=REPLAY_DAYS),
             creation__visibility=Item.Visibility.PUBLIC,
             creation__sensitive=False,
         )
-        .exclude(creation__in=Hide.objects.filter(user=viewer).values("item"))
         .annotate(
             shots=Subquery(moments.values("session").annotate(n=Count("pk")).values("n")),
             liked=total(Like) + total(Sticker),
         )
         .filter(shots__gte=REPLAY_PHOTOS)
         .order_by(F("liked").desc(), "-ended_at")
-        .select_related("owner", "owner__profile", "creation")
     )
-    if module:
-        sessions = sessions.filter(creation__module=module)
-    best = list(sessions.exclude(owner=viewer)[:_CHOICES]) or list(sessions[:_CHOICES])
+
+
+def _best(module: str | None) -> list[uuid.UUID]:
+    """The best of everyone's. The same for all who look, and a lot to count: so not again for
+    each time that someone opens the app."""
+
+    def look() -> list[uuid.UUID]:
+        sessions = _finished()
+        if module:
+            sessions = sessions.filter(creation__module=module)
+        return list(sessions.values_list("pk", flat=True)[:_KNOWN])
+
+    return cache.get_or_set(f"live:best:{module or ''}", look, _KNOWN_FOR) or []
+
+
+def replay(viewer: User, module: str | None = None) -> LiveSession | None:
+    """One finished session to watch come together: another each day from the best few.
+    Someone else's, unless there's only the viewer's own."""
+    known = _best(module)
+    seen = visible(viewer).filter(
+        pk__in=known, creation__visibility=Item.Visibility.PUBLIC, creation__sensitive=False
+    )
+    found = seen.select_related("owner", "owner__profile", "creation").in_bulk()
+    best = [found[pk] for pk in known if pk in found]
+    best = ([one for one in best if one.owner_id != viewer.pk] or best)[:_CHOICES]
     return best[timezone.now().toordinal() % len(best)] if best else None

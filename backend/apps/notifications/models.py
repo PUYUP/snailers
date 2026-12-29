@@ -28,10 +28,17 @@ class Notification(models.Model):
         PLANNED_LIVE_OFF = "planned_live_off"  # ... won't happen
         PLANNED_LIVE_SOON = "planned_live_soon"  # my own planned one is almost due
         DISCOVERED_LIVE = "discovered_live"  # someone new to me is live (`discovery`)
+        # Of our own (`reminders`), and not about what someone did.
+        MONTH_BOOK = "month_book"  # my book of last month can be looked at (payload: month)
+        THIS_WEEK = "this_week"  # this week's challenge (payload: tag)
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
+    # No index of its own: another one starts with it.
     recipient = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notifications"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="notifications",
+        db_index=False,
     )
     # Who did it; null when it's no one in particular (a moderator).
     actor = models.ForeignKey(
@@ -83,6 +90,8 @@ class Device(models.Model):
     utc_offset = models.SmallIntegerField(null=True, blank=True, help_text="Minutes.")
     # What the app there speaks: its pushes do as well.
     language = models.CharField(max_length=8, default="en", db_default="en")
+    # The app there knows our own reminders, and has the switch to turn them off.
+    reminds = models.BooleanField(default=False, db_default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     last_seen_at = models.DateTimeField(auto_now=True)
 
@@ -92,7 +101,7 @@ class Device(models.Model):
 
 class NotificationSettings(models.Model):
     """What may ring someone's phones. The inbox keeps everything either way, but for
-    `discover`: what's off there isn't looked for at all."""
+    `discover` and `reminders`: what's off there isn't looked for at all."""
 
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
@@ -105,6 +114,8 @@ class NotificationSettings(models.Model):
     published = models.BooleanField(default=True)
     reactions = models.BooleanField(default=True)
     followers = models.BooleanField(default=True)
+    # Off, there aren't any: these are nothing but a word on the phone.
+    reminders = models.BooleanField(default=True, db_default=True)
 
     def __str__(self) -> str:
         return f"of {self.user_id}"

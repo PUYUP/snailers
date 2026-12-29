@@ -580,3 +580,45 @@ msgstr "사용한 재료"
 
 msgid "Purchases"
 msgstr "구매"
+
+msgid "Sensitive, but not marked as such"
+msgstr "민감하지만 표시되지 않음"
+
+msgid "Spam or advertising"
+msgstr "스팸 또는 광고"
+
+msgid "Harassment or hate"
+msgstr "괴롭힘 또는 혐오"
+
+msgid "Someone else's work"
+msgstr "다른 사람의 작품"
+
+msgid "Pretends to be someone else"
+msgstr "다른 사람인 척함"
+
+msgid "Harms or endangers a child"
+msgstr "아동에게 해롭거나 위험함"
+
+msgid "Something else"
+msgstr "기타"
+
+#, python-format
+msgid "Seen in %(maker)s's drawer."
+msgstr "%(maker)s 님의 서랍에서 봤어요."
+
+msgid "Back"
+msgstr "뒤로"
+
+msgid "Next page"
+msgstr "다음 페이지"
+
+#, python-format
+msgid "Your journal book of %(month)s is ready to look at"
+msgstr "%(month)s 저널 북을 볼 수 있어요"
+
+msgid "This week's challenge"
+msgstr "이번 주 챌린지"
+
+#, python-format
+msgid "This week's challenge: %(title)s"
+msgstr "이번 주 챌린지: %(title)s"

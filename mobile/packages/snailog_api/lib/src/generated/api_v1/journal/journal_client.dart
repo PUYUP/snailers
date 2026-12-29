@@ -13,6 +13,7 @@ import 'models/made_things.dart' as models show MadeThings;
 import 'models/page.dart' as models show Page;
 import 'models/page_kept.dart' as models show PageKept;
 import 'models/page_write_request.dart' as models show PageWriteRequest;
+import 'models/pages.dart' as models show Pages;
 import 'models/picture_addresses.dart' as models show PictureAddresses;
 import 'models/picture_files.dart' as models show PictureFiles;
 import 'models/picture_tokens_request.dart' as models show PictureTokensRequest;
@@ -136,6 +137,9 @@ class JournalClient {
 
     /// Only these.
     models.JournalMadeRetrieveKind? kind,
+
+    /// At most 100; 30 without it.
+    int? pageSize,
   }) async {
     final _options = (options ?? Options()).copyWith(
       method: "GET",
@@ -151,6 +155,7 @@ class JournalClient {
         if (cursor != null) "cursor": cursor,
         if (handle != null) "handle": handle,
         if (kind != null) "kind": kind.toJson(),
+        if (pageSize != null) "page_size": pageSize,
       },
       cancelToken: cancelToken,
     );
@@ -382,6 +387,43 @@ class JournalClient {
       cancelToken: cancelToken,
     );
     return models.TakenThings.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Pages with everything on them
+  Future<models.Pages> journalPagesMany({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// Up to 50, with commas between.
+    String? keys,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/journal/pages/",
+      options: _options,
+      queryParameters: <String, Object?>{if (keys != null) "keys": keys},
+      cancelToken: cancelToken,
+    );
+    return models.Pages.fromJson(response.data as Map<String, Object?>);
   }
 
   /// A page with everything on it

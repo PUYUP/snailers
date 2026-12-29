@@ -14,10 +14,25 @@ String describeApiError(Object error) {
   if (error is! DioException) return tr('Something went wrong.');
   final data = error.response?.data;
   final messages = _messages(data).where((m) => m.isNotEmpty).toList();
-  if (messages.isNotEmpty && error.response?.statusCode == 400) return messages.join('\n');
+  if (messages.isNotEmpty && _saidWell.contains(error.response?.statusCode)) {
+    return messages.join('\n');
+  }
   if (error.response?.statusCode == 404) return tr('This item no longer exists.');
   return describeNetworkError(error);
 }
+
+/// What was filled in, or what isn't allowed: only the server knows what about it.
+const _saidWell = {400, 403};
+
+/// Whether the same request may well work a moment later: no connection, or a server that
+/// is just being renewed.
+bool mayPass(Object error) =>
+    error is DioException &&
+    switch (error.response?.statusCode) {
+      null => error.type != DioExceptionType.cancel,
+      502 || 503 || 504 => true,
+      _ => false,
+    };
 
 Iterable<String> _messages(Object? data) sync* {
   switch (data) {

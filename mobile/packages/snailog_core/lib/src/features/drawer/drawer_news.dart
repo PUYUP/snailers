@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
@@ -17,25 +19,27 @@ class DrawerNews extends StatelessWidget {
 
   static const _photos = 3;
 
-  /// "added Teal pen", "has 3 new tools".
-  static String words(List<DrawerItem> items) {
-    if (items.length == 1) return tr('added {name}', {'name': items.single.name});
+  /// "added Teal pen", "has 3 new tools". Only the first few of the [count] come along.
+  static String words(List<DrawerItem> items, int count) {
+    if (count <= 1) return tr('added {name}', {'name': items.first.name});
     final what = items.every((item) => item.kind == KindEnum.durable)
         ? tr('tools')
         : items.every((item) => item.kind == KindEnum.consumable)
         ? tr('materials')
         : tr('things to show');
-    return tr('has {length} new {what}', {'length': items.length, 'what': what});
+    return tr('has {length} new {what}', {'length': count, 'what': what});
   }
 
   @override
   Widget build(BuildContext context) {
     final items = activity.shown;
+    final count = math.max(items.length, activity.shownCount);
+    final news = words(items, count);
     final text = Theme.of(context).textTheme;
     final maker = activity.actor;
     final handle = maker.handle;
     void open() => context.push(
-      items.length == 1 || handle == null
+      count == 1 || handle == null
           ? Routes.drawerItem(items.first.id)
           : Routes.author(handle, drawer: true),
     );
@@ -47,7 +51,7 @@ class DrawerNews extends StatelessWidget {
         pattern: WashiPattern.zigzag,
         tapeAt: const Alignment(0.7, 0),
         tilt: -0.4,
-        label: '${maker.name} ${words(items)}',
+        label: '${maker.name} $news',
         holdsButton: true,
         onTap: open,
         child: Padding(
@@ -67,7 +71,7 @@ class DrawerNews extends StatelessWidget {
                             text: maker.name,
                             style: const TextStyle(fontWeight: FontWeight.w800),
                           ),
-                          TextSpan(text: ' ${words(items)}'),
+                          TextSpan(text: ' $news'),
                         ],
                       ),
                       maxLines: 2,

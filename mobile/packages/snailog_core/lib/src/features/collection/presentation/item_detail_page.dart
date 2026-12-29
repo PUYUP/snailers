@@ -10,12 +10,16 @@ import '../../../routing/router.dart';
 import '../../auth/presentation/auth_ui.dart';
 import '../../../theme/app_theme.dart';
 import '../../../theme/palette.dart';
+import '../../../ui/in_parts.dart';
+import '../../../ui/list_end.dart';
 import '../../../ui/snail.dart';
 import '../../../ui/snail_trail.dart';
 import '../../../ui/washi.dart';
 import 'use_by_month.dart';
 import '../application/collection_providers.dart';
+import '../application/currency.dart';
 import 'collection_widgets.dart';
+import 'designs.dart';
 import 'edit_item_page.dart';
 import 'item_photos.dart';
 import 'item_steps.dart';
@@ -26,6 +30,7 @@ import 'purchase_fields.dart';
 import 'receipts.dart';
 import 'savable_page.dart';
 import '../../../i18n/tr.dart';
+import '../../../ui/limits.dart';
 
 /// Everything about an item of mine, to look at and change. A creation's readers, its
 /// maker included, see `CreationPage`; this is where the maker changes it.
@@ -93,9 +98,8 @@ class _ItemViewState extends ConsumerState<_ItemView> {
     final id = widget.item.id;
     ref
       ..invalidate(usedInProvider(id))
-      ..invalidate(useByMonthProvider(id))
-      ..invalidate(itemProvider(id));
-    await ref.read(itemProvider(id).future);
+      ..invalidate(useByMonthProvider(id));
+    await runAction(context, () => ref.refresh(itemProvider(id).future));
   }
 
   Future<void> _save() async {
@@ -362,51 +366,16 @@ class _Stock extends ConsumerWidget {
           if (_bought case final bought when bought > 0) StockMeter(used: 1 - _remaining / bought),
           const SizedBox(height: 8),
           if (!single)
-            for (final (index, part) in item.parts.indexed)
-              InkWell(
-                onTap: () => _sheet(context, _DesignSheet(item: item, part: part)),
-                borderRadius: BorderRadius.circular(12),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 7),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(part.name, style: theme.textTheme.titleMedium),
-                            if (part.perUnit > 1)
-                              Text(
-                                tr('{perUnit} per {x}', {
-                                  'perUnit': part.perUnit,
-                                  'x': item.unit.isEmpty ? tr('unit') : item.unit,
-                                }),
-                                style: theme.textTheme.bodySmall,
-                              ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Container(
-                        constraints: const BoxConstraints(minWidth: 48),
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: dots[index % dots.length].of(context),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          '${part.quantity}',
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: AppTheme.ink,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+            InParts(
+              count: item.parts.length,
+              builder: (context, shown) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (index, part) in item.parts.take(shown).indexed)
+                    _design(context, part, dots[index % dots.length].of(context)),
+                ],
               ),
+            ),
           const SizedBox(height: 14),
           Wrap(
             spacing: 10,
@@ -425,6 +394,51 @@ class _Stock extends ConsumerWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _design(BuildContext context, ItemPart part, Color color) {
+    final theme = Theme.of(context);
+    return InkWell(
+      onTap: () => _sheet(context, _DesignSheet(item: item, part: part)),
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 7),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(part.name, style: theme.textTheme.titleMedium),
+                  if (part.perUnit > 1)
+                    Text(
+                      tr('{perUnit} per {x}', {
+                        'perUnit': part.perUnit,
+                        'x': item.unit.isEmpty ? tr('unit') : item.unit,
+                      }),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Container(
+              constraints: const BoxConstraints(minWidth: 48),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(20)),
+              child: Text(
+                '${part.quantity}',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: AppTheme.ink,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -504,7 +518,7 @@ class _DesignSheetState extends ConsumerState<_DesignSheet> {
                     )
                   : tr(
                       'The {bought} {last} you bought already carry it, so they are added to stock.',
-                      {'bought': bought, 'last': quantityLabel(bought, unit).split(' ').last},
+                      {'bought': bought, 'last': unitWord(bought, unit)},
                     ),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
@@ -516,6 +530,7 @@ class _DesignSheetState extends ConsumerState<_DesignSheet> {
             key: const Key('design-name'),
             controller: _name,
             autofocus: true,
+            inputFormatters: atMost(Limits.design),
             decoration: InputDecoration(labelText: tr('Design'), hintText: tr('Cat')),
             textCapitalization: TextCapitalization.sentences,
             validator: (v) => (v ?? '').trim().isEmpty ? tr('Name it') : null,
@@ -552,7 +567,7 @@ class _AdjustSheet extends ConsumerStatefulWidget {
 
 class _AdjustSheetState extends ConsumerState<_AdjustSheet> {
   late ItemPart _part = widget.item.parts.first;
-  int _delta = -1;
+  late int _delta = _start;
   bool _lost = true;
   final _note = TextEditingController();
   bool _busy = false;
@@ -563,7 +578,11 @@ class _AdjustSheetState extends ConsumerState<_AdjustSheet> {
     super.dispose();
   }
 
+  /// One less; of what's gone there can only be more.
+  int get _start => _part.quantity > 0 ? -1 : 1;
+
   Future<void> _save() async {
+    if (_busy) return;
     setState(() => _busy = true);
     final ok = await runAction(
       context,
@@ -593,23 +612,20 @@ class _AdjustSheetState extends ConsumerState<_AdjustSheet> {
       title: tr('Correct stock'),
       children: [
         if (widget.item.parts.length > 1) ...[
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final part in widget.item.parts)
-                ChoiceChip(
-                  label: Text(part.name),
-                  selected: part.id == _part.id,
-                  onSelected: (_) => setState(() => _part = part),
-                ),
-            ],
+          DesignChips(
+            designs: widget.item.parts,
+            chosen: _part.id,
+            anyStock: true,
+            onChosen: (part) => setState(() {
+              _part = part;
+              if (_part.quantity + _delta < 0) _delta = _start;
+            }),
           ),
           const SizedBox(height: 24),
         ],
         _Stepper(
           value: _delta,
-          min: -_part.quantity,
+          min: _part.quantity > 0 ? -_part.quantity : 1,
           max: 9999,
           signed: true,
           onChanged: (value) => setState(() => _delta = value == 0 ? (_delta > 0 ? -1 : 1) : value),
@@ -634,6 +650,8 @@ class _AdjustSheetState extends ConsumerState<_AdjustSheet> {
         const SizedBox(height: 8),
         TextField(
           controller: _note,
+          maxLines: null,
+          inputFormatters: atMost(Limits.text),
           decoration: InputDecoration(labelText: tr('Note (optional)')),
           textCapitalization: TextCapitalization.sentences,
         ),
@@ -708,7 +726,9 @@ class _UsageList extends ConsumerWidget {
             tilt: index.isEven ? -0.04 : 0.04,
             onUndo: () => _undo(context, ref, usage),
           ),
-        if (page.hasMore)
+        if (page.failed)
+          ListEnd(page: page, onMore: onMore)
+        else if (page.hasMore)
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton(
@@ -776,6 +796,7 @@ class _UndoDialogState extends State<_UndoDialog> {
           const SizedBox(height: 16),
           TextField(
             controller: _note,
+            inputFormatters: atMost(Limits.text),
             decoration: InputDecoration(
               labelText: tr('Why (optional)'),
               hintText: tr('Peeled off'),
@@ -856,6 +877,8 @@ class _UsageCard extends StatelessWidget {
                             if (undone) tr('taken back'),
                             if (usage.note.isNotEmpty) usage.note,
                           ].join(' · '),
+                          maxLines: 4,
+                          overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall,
                         ),
                       ],
@@ -894,7 +917,7 @@ class _PurchaseSheetState extends ConsumerState<_PurchaseSheet> {
   final _formKey = GlobalKey<FormState>();
   late final _draft = switch (widget.lot) {
     final lot? => PurchaseDraft.of(lot),
-    null => PurchaseDraft(),
+    null => PurchaseDraft(currency: ref.read(currencyProvider)),
   };
   bool _busy = false;
 
@@ -916,6 +939,7 @@ class _PurchaseSheetState extends ConsumerState<_PurchaseSheet> {
           : actions.updateLot(widget.item.id, lot.id, _draft.toPatch()),
     );
     if (!mounted) return;
+    if (ok && lot == null) ref.read(currencyProvider.notifier).paidWith(_draft.currency.text);
     setState(() => _busy = false);
     if (ok) Navigator.pop(context);
   }

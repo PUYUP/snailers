@@ -1,11 +1,15 @@
 """Who sees which activities, and what a card needs."""
 
+from collections.abc import Iterable
+from typing import Any
+
 from django.db.models import Prefetch, Q, QuerySet
 
 from apps.activity.models import Activity
 from apps.collection.models import Item
 from apps.feed import queries as feed
 from apps.feed.models import Block, Hide
+from apps.live.queries import last_photos
 from apps.users.models import User
 
 
@@ -49,9 +53,19 @@ def that_show(activities: QuerySet[Activity], what: str | None) -> QuerySet[Acti
 
 
 def for_cards(activities: QuerySet[Activity], viewer: User) -> QuerySet[Activity]:
-    """Each activity with its item as a feed card, in a fixed number of queries (and one
-    more for each card of things new in a drawer)."""
+    """Each activity with its item as a feed card, in a fixed number of queries. What's new
+    in drawers comes with `shown`."""
     return activities.select_related("actor", "actor__profile", "live_session").prefetch_related(
         Prefetch("item", queryset=feed.for_cards(Item.objects.all(), viewer)),
-        "live_session__updates",
+        last_photos("live_session__updates", 1),
     )
+
+
+def shown(activities: Iterable[Activity], viewer: User) -> dict[Any, tuple[list[Item], int]]:
+    """For those about what's new in a drawer: the first few things, and how many there are."""
+    cards = [
+        (one.pk, one.actor_id, one.payload.get("items", []))
+        for one in activities
+        if one.type == Activity.Type.SHOWED
+    ]
+    return feed.things_shown(cards, viewer) if cards else {}

@@ -142,6 +142,8 @@ Satu kotak masuk per orang: **home** menampilkan semuanya, **tiap modul** hanya 
 | `reminded_live`, `planned_live_off` | live yang kuminta diingatkan mulai / dibatalkan | modul rencana |
 | `planned_live_soon` | 15 menit sebelum rencanaku sendiri | modul rencana |
 | `discovered_live` | live dari orang baru, selama mengikuti <3 orang | modul karya |
+| `month_book` | pengingat: buku bulan lalu siap dibuat | modul karya |
+| `this_week` | pengingat: tantangan minggu ini | jurnal |
 
 - Ditulis service dalam transaksi perubahannya (`notifications.notify` / `notify_followers`,
   dipanggil dari `feed.services`, `activity.record`, `collection.take_down`). Tidak ada notifikasi
@@ -157,12 +159,24 @@ Satu kotak masuk per orang: **home** menampilkan semuanya, **tiap modul** hanya 
 
 ### Setelan dan jam tenang
 
-- `GET/PATCH notifications/settings/`: `live`, `discover`, `published`, `reactions`, `followers`
-  (bawaan nyala). Mati = HP tidak berbunyi, kotak masuk tetap terisi; `discover` mati = tidak ada sama
+- `GET/PATCH notifications/settings/`: `live`, `discover`, `published`, `reactions`, `followers`,
+  `reminders` (bawaan nyala). Mati = HP tidak berbunyi, kotak masuk tetap terisi; `discover` mati = tidak ada sama
   sekali.
 - `discovered_live` ditawarkan setelah foto ke-3 sebuah live public yang tidak sensitif dari pembuat
   yang pernah menerbitkan; hanya jam 9–21 waktu HP penerima (`Device.utc_offset`), jeda ≥20 jam.
 - Push live membawa foto dan kedaluwarsa setelah 1 jam; tidak dikirim lagi bila live sudah selesai.
+
+### Pengingat dari snailog
+
+`apps/notifications/reminders.py`, tiap jam lewat Celery beat, untuk yang di tempatnya sedang jam 18.
+Paling banyak satu per minggu, bisa dimatikan ("Reminders"), dan hanya ke HP yang app-nya mengenalnya
+(`Device.reminds`), jadi versi lama tidak mendapat notifikasi yang tidak bisa dibukanya.
+
+- **Buku bulan lalu**, tanggal 1–7: untuk yang membuat 3 karya atau lebih bulan lalu. Dibuka di
+  `/stats/book?month=2026-11`.
+- **Tantangan minggu ini**, Jumat: untuk yang sudah 2 hari tidak membuka app, 3 hari tidak mendapat kabar
+  apa pun, dan belum ikut. Dibuka di halaman hashtag-nya.
+- Yang tidak membuka app selama 30 hari tidak dipanggil kembali.
 
 ### Push (FCM)
 
@@ -171,7 +185,8 @@ Satu kotak masuk per orang: **home** menampilkan semuanya, **tiap modul** hanya 
   ditolak FCM (`UNREGISTERED`/404) dihapus. Tanpa kredensial: push mati, kotak masuk tetap jalan.
 - App (`features/notifications/application/push_service.dart`): setelah masuk, minta izin, kirim
   token, dengarkan pesan (foreground: muat ulang lonceng) dan ketukan (buka halaman terkait,
-  tandai dibaca). Saat keluar: lepas token **sebelum** sesi dicabut. Mati di web dan bila nilai
+  tandai dibaca). Token didaftarkan lagi saat app dibuka kembali bila yang terakhir gagal atau sudah lebih
+  dari 6 jam. Saat keluar: lepas token **sebelum** sesi dicabut. Mati di web dan bila nilai
   `FIREBASE_*` kosong.
 - App memakai token registrasi FCM (`getToken`/`onTokenRefresh`), bukan API `register()` yang baru
   (berbasis Firebase Installation ID, mati secara default di Android/iOS). Ganti di kedua sisi
@@ -198,8 +213,7 @@ hobi itu, yang umum ke semua app orang itu.
 App: kotak Notifications di home (dengan badge) dan lonceng di header tiap bagian membuka
 `/notifications` (kotak masuk app ini).
 
-## Berikutnya
+## Ide, belum disepakati
 
 - Komentar pada aktivitas.
-- Pengaturan notifikasi per jenis.
 - Ikon tile digambar sendiri (sekarang ikon Material).

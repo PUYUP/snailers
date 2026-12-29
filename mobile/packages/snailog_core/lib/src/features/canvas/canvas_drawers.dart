@@ -71,7 +71,7 @@ class _StickerPick extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(5),
         child: ListenableBuilder(
-          listenable: editor,
+          listenable: editor.smalls,
           builder: (_, _) => RawImage(image: editor.small(id), filterQuality: FilterQuality.medium),
         ),
       ),
@@ -158,10 +158,11 @@ class _FindTagState extends State<_FindTag> {
 
 /// Everything of one kind, group by group, with a row on top to see one group only: those
 /// that come with the app, and the hashtags someone gave.
-class _AllSheet extends StatefulWidget {
+class _AllSheet<T extends Object> extends StatefulWidget {
   const _AllSheet({
     required this.title,
     required this.groups,
+    required this.pick,
     this.kinds = const [],
     this.width = 74,
     this.height = 84,
@@ -171,10 +172,13 @@ class _AllSheet extends StatefulWidget {
   });
 
   final String title;
-  final List<(String, List<Widget>)> groups;
+  final List<(String, List<T>)> groups;
+
+  /// How one of them is shown: only asked for those that are seen, as there can be hundreds.
+  final Widget Function(T one) pick;
 
   /// To see only a part of it: one's own, by hashtag, by pack.
-  final List<(String, List<Widget>)> kinds;
+  final List<(String, List<T>)> kinds;
   final double width;
   final double height;
 
@@ -184,10 +188,10 @@ class _AllSheet extends StatefulWidget {
   final String? tip;
 
   @override
-  State<_AllSheet> createState() => _AllSheetState();
+  State<_AllSheet<T>> createState() => _AllSheetState<T>();
 }
 
-class _AllSheetState extends State<_AllSheet> {
+class _AllSheetState<T extends Object> extends State<_AllSheet<T>> {
   static const _mostTags = 12;
 
   late String? _kind = widget.kind;
@@ -267,7 +271,7 @@ class _AllSheetState extends State<_AllSheet> {
                       mainAxisExtent: widget.height,
                     ),
                     itemCount: all.length,
-                    itemBuilder: (_, index) => Center(child: all[index]),
+                    itemBuilder: (_, index) => Center(child: widget.pick(all[index])),
                   ),
                 ),
               ],
@@ -326,20 +330,21 @@ Widget _allRolls(
       },
       onLongPress: () => _rollSheet(context, editor, id),
     );
-    return _AllSheet(
+    final own = [for (final one in editor.shelf.washi) one.id];
+    return _AllSheet<String>(
       title: tr('All washi'),
+      pick: pick,
       tip: tr('Hold one to give it a hashtag.'),
       kind: editor.lastKind[Tool.washi],
       onKind: (kind) => _keepKind(editor, Tool.washi, kind),
       kinds: [
-        (tr('Your own'), [for (final own in editor.shelf.washi) pick(own.id)]),
-        for (final (tag, ids) in _byTag(editor, names.keys, _rollTag)) (tag, [...ids.map(pick)]),
-        for (final (label, rolls) in rollsByPack)
-          (label, [for (final roll in rolls) pick(roll.id)]),
+        (tr('Your own'), own),
+        ..._byTag(editor, names.keys, _rollTag),
+        for (final (label, rolls) in rollsByPack) (label, [for (final roll in rolls) roll.id]),
       ],
       groups: [
-        (tr('Your own'), [for (final own in editor.shelf.washi) pick(own.id)]),
-        (tr('From snailog'), [for (final roll in allRolls) pick(roll.id)]),
+        (tr('Your own'), own),
+        (tr('From snailog'), [for (final roll in allRolls) roll.id]),
       ],
     );
   },
@@ -361,23 +366,23 @@ Widget _allStickers(CanvasEditor editor, {required ValueChanged<String> onSticke
         final own = editor.shelf.stickers.reversed;
         final cut = [...own.where((one) => !one.isPostage).map((one) => one.id)];
         final postage = [...own.where((one) => one.isPostage).map((one) => one.id)];
-        return _AllSheet(
+        return _AllSheet<String>(
           title: tr('All stickers'),
+          pick: pick,
           tip: tr('Hold one to give it a hashtag.'),
           height: 72,
           kind: editor.lastKind[Tool.stickers],
           onKind: (kind) => _keepKind(editor, Tool.stickers, kind),
           kinds: [
-            (tr('From your photos'), [...cut.map(pick)]),
-            (tr('Postage stamps'), [...postage.map(pick)]),
-            for (final (tag, ids) in _byTag(editor, [...cut, ...postage, ...allStickers]))
-              (tag, [...ids.map(pick)]),
-            for (final (label, ids) in stickersByPack) (label, [...ids.map(pick)]),
+            (tr('From your photos'), cut),
+            (tr('Postage stamps'), postage),
+            ..._byTag(editor, [...cut, ...postage, ...allStickers]),
+            ...stickersByPack,
           ],
           groups: [
-            (tr('From your photos'), [...cut.map(pick)]),
-            (tr('Postage stamps'), [...postage.map(pick)]),
-            (tr('From snailog'), [...allStickers.map(pick)]),
+            (tr('From your photos'), cut),
+            (tr('Postage stamps'), postage),
+            (tr('From snailog'), allStickers),
           ],
         );
       },
@@ -398,19 +403,16 @@ Widget _allPostage(CanvasEditor editor, {required ValueChanged<String> onStamp})
           for (final one in editor.shelf.stickers.reversed)
             if (one.isPostage) one.id,
         ];
-        return _AllSheet(
+        return _AllSheet<String>(
           title: tr('Postage stamps'),
+          pick: pick,
           tip: all.isEmpty
               ? tr('Put a frame on a photo, and what’s in it becomes a stamp.')
               : tr('Hold one to give it a hashtag.'),
           width: 130,
           height: 140,
-          kinds: [
-            for (final (tag, ids) in _byTag(editor, all)) (tag, [...ids.map(pick)]),
-          ],
-          groups: [
-            ('', [...all.map(pick)]),
-          ],
+          kinds: _byTag(editor, all),
+          groups: [('', all)],
         );
       },
     );
@@ -427,26 +429,22 @@ Widget _allStamps(CanvasEditor editor, {required ValueChanged<String> onStamp}) 
           onLongPress: (context) => _stampSheet(context, editor, id),
         );
         final own = editor.shelf.stamps;
-        return _AllSheet(
+        return _AllSheet<String>(
           title: tr('All stamps'),
+          pick: pick,
           tip: tr('Hold one to give it a hashtag.'),
           height: 72,
           kind: editor.lastKind[Tool.pens],
           onKind: (kind) => _keepKind(editor, Tool.pens, kind),
           kinds: [
-            (tr('From your photos'), [...own.map(pick)]),
-            for (final (tag, ids) in _byTag(editor, [
-              ...own,
-              ..._dateStamps,
-              ...allStickers,
-            ], _stampTag))
-              (tag, [...ids.map(pick)]),
-            (tr('Date stamp'), [..._dateStamps.map(pick)]),
-            for (final (label, ids) in stickersByPack) (label, [...ids.map(pick)]),
+            (tr('From your photos'), own),
+            ..._byTag(editor, [...own, ..._dateStamps, ...allStickers], _stampTag),
+            (tr('Date stamp'), _dateStamps),
+            ...stickersByPack,
           ],
           groups: [
-            (tr('From your photos'), [...own.map(pick)]),
-            (tr('From snailog'), [..._dateStamps.map(pick), ...allStickers.map(pick)]),
+            (tr('From your photos'), own),
+            (tr('From snailog'), [..._dateStamps, ...allStickers]),
           ],
         );
       },
@@ -467,6 +465,7 @@ Future<void> _stampSheet(BuildContext context, CanvasEditor editor, String id) =
       print: _dateStamps.contains(id) ? '$id:${stampedDay(DateTime.now())}' : id,
       pictures: editor.small,
       age: drawnAgain,
+      news: editor.smalls,
     ),
   ),
   onDelete: editor.shelf.stamps.contains(id)
@@ -505,7 +504,7 @@ Future<void> _rollSheet(BuildContext context, CanvasEditor editor, String id) =>
   _rollTag(id),
   face: CustomPaint(
     size: const Size(48, 48),
-    painter: _RollPainter(id, 1, pictures: editor.small, age: drawnAgain),
+    painter: _RollPainter(id, 1, pictures: editor.small, age: drawnAgain, news: editor.smalls),
   ),
 );
 
@@ -517,7 +516,10 @@ Future<void> _stickerSheet(BuildContext context, CanvasEditor editor, String id)
     id,
     face: SizedBox.square(
       dimension: 72,
-      child: RawImage(image: editor.small(id), filterQuality: FilterQuality.medium),
+      child: ListenableBuilder(
+        listenable: editor.smalls,
+        builder: (_, _) => RawImage(image: editor.small(id), filterQuality: FilterQuality.medium),
+      ),
     ),
     onDelete: own == null
         ? null
@@ -1080,6 +1082,9 @@ class _PaperMakerState extends State<_PaperMaker> {
   bool _moved = false;
   bool _busy = false;
 
+  /// Its picture can't be had now; how strong it is can be changed all the same.
+  bool _missing = false;
+
   Size get _page => widget.editor.book.page;
   double get _shape => _page.width / _page.height;
   static Framing _onAll(ui.Image photo) =>
@@ -1090,17 +1095,36 @@ class _PaperMakerState extends State<_PaperMaker> {
     super.initState();
     if (widget.photo case final photo?) unawaited(_use(photo));
     if (widget.old case final old?) {
-      if (widget.editor.picture(old.id)?.clone() case final paper?) {
-        _image = paper;
-        _framing = _onAll(paper);
-      }
       _average = old.average;
+      unawaited(_open(old));
     }
   }
 
+  /// The paper there is; another photo can be chosen before that's here.
+  Future<void> _open(PhotoPaper old) async {
+    final paper = await widget.editor.sharp(old.picture);
+    if (!mounted || _image != null) return paper?.dispose();
+    setState(() {
+      _missing = paper == null;
+      _image = paper;
+      _framing = paper == null ? null : _onAll(paper);
+    });
+  }
+
   Future<void> _use(ui.Image photo) async {
-    final made = await paperOf(photo);
-    photo.dispose();
+    final ({ui.Image image, Color average}) made;
+    try {
+      made = await paperOf(photo);
+    } on Object catch (error) {
+      debugPrint('journal: no paper of this photo: $error');
+      if (!mounted) return;
+      setState(() => _busy = false);
+      say(context, tr('This photo can’t be opened.'));
+      if (_image == null && widget.old == null) Navigator.pop(context);
+      return;
+    } finally {
+      photo.dispose();
+    }
     if (!mounted) return made.image.dispose();
     final before = _image;
     setState(() {
@@ -1122,10 +1146,20 @@ class _PaperMakerState extends State<_PaperMaker> {
   }
 
   Future<void> _keep() async {
+    if (_busy) return;
     setState(() => _busy = true);
     await tagsTyped(context);
-    final editor = widget.editor;
-    final id = widget.old?.id ?? 'paper_${freshId()}';
+    if (!mounted) return;
+    final id = await _stored(context, _put);
+    if (!mounted) return;
+    if (id == null) return setState(() => _busy = false);
+    widget.editor.looksChanged();
+    Navigator.pop(context, id);
+  }
+
+  Future<String> _put() async {
+    final old = widget.old;
+    final fresh = 'paper_${freshId()}';
     List<int>? png;
     // One there was, only stronger or fainter, keeps its picture.
     if (_fresh || _moved) {
@@ -1146,13 +1180,16 @@ class _PaperMakerState extends State<_PaperMaker> {
       image.dispose();
       png = bytes?.buffer.asUint8List();
     }
-    await editor.shelf.keepPaper(
-      PhotoPaper(id: id, average: _average, strength: _strength),
-      png: png,
+    final paper = PhotoPaper(
+      id: old?.id ?? fresh,
+      picture: png == null ? old?.picture : fresh,
+      average: _average,
+      strength: _strength,
     );
-    await editor.shelf.retag(_paperTag(id), _tags);
-    png == null ? drawnAgain++ : editor.forgetPicture(id);
-    if (mounted) Navigator.pop(context, id);
+    final shelf = widget.editor.shelf;
+    await shelf.keepPaper(paper, png: png);
+    await shelf.retag(_paperTag(paper.id), _tags);
+    return paper.id;
   }
 
   @override
@@ -1177,9 +1214,13 @@ class _PaperMakerState extends State<_PaperMaker> {
                   child: AspectRatio(
                     aspectRatio: _page.width / _page.height,
                     child: image == null
-                        ? const ColoredBox(
-                            color: PhotoPaper.under,
-                            child: Center(child: CircularProgressIndicator()),
+                        ? ColoredBox(
+                            color: _missing
+                                ? Color.lerp(PhotoPaper.under, _average, _strength)!
+                                : PhotoPaper.under,
+                            child: _missing
+                                ? null
+                                : const Center(child: CircularProgressIndicator()),
                           )
                         : LayoutBuilder(
                             builder: (context, box) => GestureDetector(
@@ -1260,7 +1301,7 @@ class _PaperMakerState extends State<_PaperMaker> {
                           ),
                           Expanded(
                             child: FilledButton(
-                              onPressed: _busy || image == null ? null : _keep,
+                              onPressed: _busy || (image == null && !_missing) ? null : _keep,
                               child: Text(tr('Keep')),
                             ),
                           ),

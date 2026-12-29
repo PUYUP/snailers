@@ -316,7 +316,7 @@ Future<void> _collection(
     fail('not listed under Live');
   await api.live.livePartialUpdate(
     id: session.id,
-    body: const PatchedStatusRequest(status: 'cutting'),
+    body: const PatchedChangeRequest(status: 'cutting'),
   );
   await api.live.liveUpdatesCreate(
     id: session.id,

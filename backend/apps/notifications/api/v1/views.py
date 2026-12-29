@@ -4,6 +4,7 @@ from django.db.models import QuerySet
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
 from rest_framework.request import Request
 from rest_framework.response import Response
 
@@ -31,9 +32,14 @@ def _me(request: Request) -> User:
 def _module(request: Request) -> str | None:
     value = request.query_params.get("module") or None
     if value is not None and value not in Module.values:
-        from rest_framework.exceptions import ValidationError
-
         raise ValidationError({"module": [f"No hobby called {value!r}."]})
+    return value
+
+
+def _about(request: Request) -> str | None:
+    value = request.query_params.get("about") or None
+    if value is not None and value not in services.ABOUT:
+        raise ValidationError({"about": [f"Nothing is about {value!r}."]})
     return value
 
 
@@ -45,6 +51,13 @@ def _module(request: Request) -> str | None:
         parameters=[
             MODULE_PARAMETER,
             OpenApiParameter("unread", bool, description="Only unread ones."),
+            OpenApiParameter(
+                "about",
+                str,
+                enum=services.ABOUT,
+                description="Only those about people being live, what they published, what"
+                " others did with mine, or new followers.",
+            ),
         ],
     ),
 )
@@ -56,7 +69,10 @@ class NotificationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet[Notific
 
     def get_queryset(self) -> QuerySet[Notification]:
         notifications = services.inbox(
-            _me(self.request), _module(self.request), app=client_app(self.request)
+            _me(self.request),
+            _module(self.request),
+            app=client_app(self.request),
+            about=_about(self.request),
         )
         if self.request.query_params.get("unread") in ("true", "1"):
             notifications = notifications.filter(read_at__isnull=True)

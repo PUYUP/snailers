@@ -2,11 +2,12 @@ import 'dart:convert';
 import 'dart:ui' as ui;
 
 import 'package:crypto/crypto.dart' show sha1;
-import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/foundation.dart' show debugPrint, listEquals;
 
 import '../../core/network/photo_upload.dart' show jpegOf;
 import '../../core/uuid.dart';
 import 'recording.dart' show Recordings;
+import 'rolls.dart' show ownWashi;
 import 'shelf.dart';
 import 'things.dart';
 import 'used.dart';
@@ -65,6 +66,73 @@ extension Showing on Shelf {
     );
   }
 
+  /// Makes what others see of every post the way its pages are now. Only those that were
+  /// written since are read, and none while a page is in hand: that's drawing enough for a
+  /// phone.
+  Future<void> renewAll() {
+    showAgain = true;
+    return showing ??= _renewAll().whenComplete(() => showing = null);
+  }
+
+  Future<void> _renewAll() async {
+    final done = shownOf ??= await _readShown();
+    var changed = false;
+    while (showAgain) {
+      showAgain = false;
+      if (!posts.values.any((post) => post.isShown)) break;
+      final sizes = {
+        for (final book in books)
+          for (final page in book.pages) page: book.size,
+      };
+      // Changed washi or paper can be on any page.
+      final own = _markOf([
+        for (final one in papers) one.toJson(),
+        for (final one in washi) one.toJson(),
+      ]);
+      for (final page in [...posts.keys]) {
+        final (post, size) = (posts[page], sizes[page]);
+        if (post == null || !post.isShown || size == null) continue;
+        final pages = [page, for (final other in post.more) other.page];
+        if (pages.any(strange.contains) || pages.any(coming.contains)) continue;
+        final times = [own, for (final one in pages) changedAt(one)];
+        final now = _madeOf(times, post);
+        if (done[page] == now || notShown[page] == (now, arrived.value)) continue;
+        if (inHand || !isOpen) {
+          showAgain = false;
+          break;
+        }
+        if (await renewShown(page, size)) {
+          changed = true;
+          if (posts[page] case final post?) done[page] = _madeOf(times, post);
+        } else {
+          notShown[page] = (now, arrived.value);
+        }
+      }
+    }
+    final before = done.length;
+    done.removeWhere((page, _) => !posts.containsKey(page));
+    if (!changed && done.length == before) return;
+    try {
+      await shownFile.writeAsString(jsonEncode(done), flush: true);
+    } on Object catch (error) {
+      debugPrint('journal: not kept what was shown: $error'); // looked at again the next time
+    }
+  }
+
+  static String _madeOf(List<Object?> times, Post post) =>
+      [...times, post.making, post.unlisted, ...post.names].join(' ');
+
+  Future<Map<String, String>> _readShown() async {
+    try {
+      return (jsonDecode(await shownFile.readAsString()) as Map<String, Object?>).cast();
+    } on Object {
+      return {};
+    }
+  }
+
+  static String _markOf(Object? json) =>
+      sha1.convert(utf8.encode(jsonEncode(json))).toString().substring(0, 12);
+
   /// Makes the pictures others see of the post that begins with [page] the way its pages are
   /// now. Whether they are: false while something on one is still on its way to this phone.
   Future<bool> renewShown(String page, BookSize size) async {
@@ -81,7 +149,12 @@ extension Showing on Shelf {
         await recordAsItIs(one, leaf, size);
         await save(); // and off to the server
       }
-      final said = 'v4 ${jsonEncode(leaf.toJson())}';
+      // What one made oneself can look otherwise later, with nothing else done to the page.
+      final own = [
+        ?photoPapers[leaf.paper.photo]?.toJson(),
+        for (final roll in leaf.tape.keys) ?ownWashi[roll]?.toJson(),
+      ];
+      final said = 'v4 ${leaf.text}${own.isEmpty ? '' : jsonEncode(own)}';
       final mark = sha1.convert(utf8.encode(said)).toString().substring(0, 12);
       final name = '${Post.mark}${page}_$mark';
       names.add(name);
@@ -94,8 +167,7 @@ extension Showing on Shelf {
           try {
             if (!whole) return false;
             final png = await picture.toByteData(format: ui.ImageByteFormat.png);
-            await stickerFile('$name${Post.swatches}')
-                .writeAsBytes(png!.buffer.asUint8List(), flush: true);
+            await keepPicture('$name${Post.swatches}', png!.buffer.asUint8List());
           } finally {
             picture.dispose();
           }
@@ -105,9 +177,8 @@ extension Showing on Shelf {
       final (picture, :whole) = await thumbs.draw(one, size, 1600);
       try {
         if (!whole) return false;
-        await stickerFile(name).writeAsBytes(await jpegOf(picture, 2400), flush: true);
-        await stickerFile('$name${Post.small}')
-            .writeAsBytes(await jpegOf(picture, 900), flush: true);
+        await keepPicture(name, await jpegOf(picture, 2400));
+        await keepPicture('$name${Post.small}', await jpegOf(picture, 900));
       } finally {
         picture.dispose();
       }

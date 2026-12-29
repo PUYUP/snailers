@@ -5,6 +5,8 @@ from collections.abc import Mapping
 from typing import Any
 
 from django.db.models import Count, F, Max
+from django.db.models.fields.json import KeyTextTransform, KeyTransform
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.utils.translation import get_language
 
@@ -71,17 +73,23 @@ def shown(week: ChallengeWeek, viewer: User) -> dict[str, Any]:
     }
 
 
-def by_week() -> dict[dt.date, Challenge]:
+def by_week() -> dict[dt.date, tuple[str, str]]:
+    """Of every week the hashtag, and the title in the language of who asks: only those, as
+    the words of a challenge are there in all languages."""
+    title = [
+        KeyTextTransform("title", KeyTransform(language, "challenge__words"))
+        for language in (get_language() or "en", "en")
+    ]
+    weeks = ChallengeWeek.objects.annotate(title=Coalesce(*title))
     return {
-        week.monday: week.challenge for week in ChallengeWeek.objects.select_related("challenge")
+        monday: (tag, title)
+        for monday, tag, title in weeks.values_list("monday", "challenge__tag", "title")
     }
 
 
-def joined_with(item: Item, weeks: Mapping[dt.date, Challenge]) -> Challenge | None:
-    """The challenge it took part in: shared in that week, with its hashtag."""
+def joined_with(item: Item, weeks: Mapping[dt.date, tuple[str, str]]) -> str | None:
+    """The title of the challenge it took part in: shared in that week, with its hashtag."""
     if item.published_at is None:
         return None
-    challenge = weeks.get(monday_of(item.published_at))
-    if challenge is None or all(tag.name != challenge.tag for tag in item.tags.all()):
-        return None
-    return challenge
+    tag, title = weeks.get(monday_of(item.published_at), ("", ""))
+    return title if any(one.name == tag for one in item.tags.all()) else None

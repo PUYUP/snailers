@@ -10,6 +10,7 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 import '../../../config/app_config.dart';
 import '../../../core/network/api_providers.dart';
 import '../../../ui/stickers.dart' show knownSticker;
+import 'live_connect_web.dart' if (dart.library.io) 'live_connect_io.dart';
 import 'live_providers.dart';
 
 /// The WebSocket address of a live session, signed in with [accessToken].
@@ -33,12 +34,20 @@ class LiveSocket extends Notifier<int?> {
   WebSocketChannel? _channel;
   StreamSubscription<Object?>? _subscription;
   Timer? _retry;
+  Timer? _reading;
+  final _random = math.Random();
   int _attempts = 0;
   bool _closed = false;
+
+  /// It was open before: what happened in between wasn't heard.
+  bool _missed = false;
   final _stickers = StreamController<StickerEnumValue>.broadcast();
 
   /// Those people send while it's live, as they come.
   Stream<StickerEnumValue> get stickers => _stickers.stream;
+
+  /// Connected: whatever changes is heard at once.
+  bool get isOpen => _subscription != null;
 
   static const _unauthorized = 4401;
   static const _notFound = 4404;
@@ -57,7 +66,7 @@ class LiveSocket extends Notifier<int?> {
     final tokens = await ref.read(tokenStorageProvider).read();
     if (tokens == null || _closed) return;
     try {
-      final channel = WebSocketChannel.connect(liveSocketUri(sessionId, tokens.access));
+      final channel = connectLive(liveSocketUri(sessionId, tokens.access));
       _channel = channel;
       await channel.ready;
       if (_closed) {
@@ -69,6 +78,8 @@ class LiveSocket extends Notifier<int?> {
         onDone: () => _lost(channel.closeCode),
         onError: (Object _) => _lost(null),
       );
+      if (_missed) _changed();
+      _missed = false;
     } on Object catch (error) {
       debugPrint('Live socket: $error');
       _lost(null);
@@ -76,6 +87,7 @@ class LiveSocket extends Notifier<int?> {
   }
 
   void _received(Object? raw) {
+    if (_closed) return;
     _attempts = 0;
     final message = switch (raw) {
       final String text => jsonDecode(text),
@@ -86,9 +98,21 @@ class LiveSocket extends Notifier<int?> {
     if (message case {'type': 'sticker', 'sticker': final String sticker}) {
       if (knownSticker(StickerEnum.fromJson(sticker)) case final known?) _stickers.add(known);
     }
-    if (message['type'] case 'changed' || 'ended') {
-      ref.invalidate(liveSessionProvider(sessionId));
+    if (message['type'] case 'changed' || 'ended') _changed();
+  }
+
+  /// The session is read again. Not by everyone watching in the same instant: spread over
+  /// a moment that grows with how many there are, three seconds at most.
+  void _changed() {
+    if (_reading != null) return;
+    final spread = math.min(3000, (state ?? 0) * 6);
+    void read() {
+      _reading = null;
+      if (!_closed) ref.invalidate(liveSessionProvider(sessionId));
     }
+
+    if (spread < 60) return read();
+    _reading = Timer(Duration(milliseconds: _random.nextInt(spread)), read);
   }
 
   void _lost(int? code) {
@@ -96,20 +120,25 @@ class LiveSocket extends Notifier<int?> {
     _subscription = null;
     _channel = null;
     if (_closed || code == _notFound) return;
+    _missed = true;
     if (code == _unauthorized) {
       // An expired access token: reloading the session over the API refreshes it.
       ref.invalidate(liveSessionProvider(sessionId));
     }
-    final wait = Duration(seconds: math.min(30, 1 << math.min(_attempts, 5)));
+    // Everyone loses it together when the server starts again; they come back one by one.
+    final wait = 1000 * math.min(30, 1 << math.min(_attempts, 5)) * (0.5 + _random.nextDouble());
     _attempts++;
-    _retry = Timer(wait, _connect);
+    _retry = Timer(Duration(milliseconds: wait.round()), _connect);
   }
 
   void _close() {
     _closed = true;
     _retry?.cancel();
+    _reading?.cancel();
     unawaited(_subscription?.cancel());
+    _subscription = null;
     unawaited(_channel?.sink.close());
+    unawaited(_stickers.close());
   }
 }
 

@@ -41,8 +41,16 @@
 		}
 	}
 
+	# Someone's sign-in goes along in the address of a WebSocket: it stays out of the log.
 	log {
 		output stdout
-		format json
+		format filter {
+			wrap json
+			fields {
+				request>uri query {
+					replace token REDACTED
+				}
+			}
+		}
 	}
 }

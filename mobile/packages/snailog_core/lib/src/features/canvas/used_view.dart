@@ -93,8 +93,9 @@ class UsedSheet extends StatefulWidget {
   /// In the order of the picture.
   final List<UsedRow?> rows;
 
-  /// Draws how they look; or else there's a [picture] of that already.
-  final Future<ui.Image> Function()? draw;
+  /// Draws how some of them look: so many of them, from that place on. Or else there's a
+  /// [picture] of all of them already.
+  final Future<ui.Image> Function(int from, int count)? draw;
   final ImageProvider? picture;
 
   /// To where one is on the page.
@@ -116,87 +117,118 @@ class UsedSheet extends StatefulWidget {
 }
 
 class _UsedSheetState extends State<UsedSheet> {
-  DrawnImage? _drawn;
+  /// A whole journal can be made with hundreds of things: they're drawn some at a time, once
+  /// they come into sight.
+  static const _some = Swatches.across * 5;
+  final Map<int, DrawnImage?> _drawn = {};
+  Future<void> _drawing = Future.value();
 
-  @override
-  void initState() {
-    super.initState();
-    if (widget.draw case final draw?) unawaited(_draw(draw));
+  Widget _swatch(int index, double side) {
+    if (widget.draw == null) return Swatch(widget.picture, index, side: side);
+    final part = index ~/ _some;
+    if (!_drawn.containsKey(part)) {
+      _drawn[part] = null;
+      _drawing = _drawing.then((_) => _draw(part));
+    }
+    return Swatch(_drawn[part], index % _some, side: side);
   }
 
-  Future<void> _draw(Future<ui.Image> Function() draw) async {
-    final image = await draw();
-    if (!mounted) return image.dispose();
-    setState(() => _drawn = DrawnImage(image));
+  Future<void> _draw(int part) async {
+    if (!mounted) return;
+    final from = part * _some;
+    try {
+      final image = await widget.draw!(from, math.min(_some, widget.rows.length - from));
+      if (!mounted) return image.dispose();
+      setState(() => _drawn[part] = DrawnImage(image));
+    } on Object catch (error) {
+      debugPrint('journal: what was used can’t be drawn: $error');
+    }
   }
 
   @override
   void dispose() {
-    _drawn?.dispose();
+    for (final one in _drawn.values) {
+      one?.dispose();
+    }
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final sheet = _drawn ?? widget.picture;
     final kinds = <UsedKind, List<(int, UsedRow)>>{};
     for (final (index, row) in widget.rows.indexed) {
       if (row != null) (kinds[row.kind] ??= []).add((index, row));
     }
-    return ListView(
+    return CustomScrollView(
       shrinkWrap: true,
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
-      children: [
-        Text(
-          tr('What was used'),
-          style: AppTheme.handwritten(fontSize: 32, color: theme.colorScheme.onSurface),
-        ),
-        Text(
-          widget.onFind == null
-              ? widget.title
-              : '${widget.title}  ·  ${tr('Tap one to find it on the page.')}',
-          style: theme.textTheme.bodyLarge,
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          sliver: SliverList.list(
+            children: [
+              Text(
+                tr('What was used'),
+                style: AppTheme.handwritten(fontSize: 32, color: theme.colorScheme.onSurface),
+              ),
+              Text(
+                widget.onFind == null
+                    ? widget.title
+                    : '${widget.title}  ·  ${tr('Tap one to find it on the page.')}',
+                style: theme.textTheme.bodyLarge,
+              ),
+            ],
+          ),
         ),
         for (final MapEntry(key: kind, value: rows) in kinds.entries) ...[
-          Padding(
-            padding: const EdgeInsets.only(top: 20, bottom: 10),
-            child: Row(
-              children: [
-                Expanded(child: Text(kind.label, style: theme.textTheme.titleMedium)),
-                if (rows.length > 1 && rows.first.$2.amount != null)
-                  Text(
-                    amountText(kind, rows.fold(0, (sum, one) => sum! + (one.$2.amount ?? 0))),
-                    style: theme.textTheme.titleMedium,
-                  ),
-              ],
-            ),
-          ),
-          LayoutBuilder(
-            builder: (context, box) {
-              const between = 12.0;
-              final across = math.max(4, (box.maxWidth / 96).floor());
-              final wide = (box.maxWidth - between * (across - 1)) / across;
-              return Wrap(
-                spacing: between,
-                runSpacing: 14,
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
+            sliver: SliverToBoxAdapter(
+              child: Row(
                 children: [
-                  for (final (index, row) in rows)
-                    SizedBox(
-                      width: wide,
-                      child: _Tile(
-                        row,
-                        Swatch(sheet, index, side: wide),
-                        onTap: widget.onFind == null || row.kind == UsedKind.paper
-                            ? null
-                            : () => widget.onFind!(row),
-                      ),
+                  Expanded(child: Text(kind.label, style: theme.textTheme.titleMedium)),
+                  if (rows.length > 1 && rows.first.$2.amount != null)
+                    Text(
+                      amountText(kind, rows.fold(0, (sum, one) => sum! + (one.$2.amount ?? 0))),
+                      style: theme.textTheme.titleMedium,
                     ),
                 ],
-              );
-            },
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            sliver: SliverLayoutBuilder(
+              builder: (context, box) {
+                const between = 12.0;
+                final across = math.max(4, (box.crossAxisExtent / 96).floor());
+                final wide = (box.crossAxisExtent - between * (across - 1)) / across;
+                return SliverList.separated(
+                  itemCount: (rows.length / across).ceil(),
+                  separatorBuilder: (_, _) => const SizedBox(height: 14),
+                  itemBuilder: (_, line) => Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: between,
+                    children: [
+                      for (final (index, row) in rows.skip(line * across).take(across))
+                        SizedBox(
+                          width: wide,
+                          child: _Tile(
+                            row,
+                            _swatch(index, wide),
+                            onTap: widget.onFind == null || row.kind == UsedKind.paper
+                                ? null
+                                : () => widget.onFind!(row),
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+              },
+            ),
           ),
         ],
+        const SliverToBoxAdapter(child: SizedBox(height: 28)),
       ],
     );
   }

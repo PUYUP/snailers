@@ -3,6 +3,7 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../../../theme/app_theme.dart';
 import '../../../theme/palette.dart';
+import '../../../ui/limits.dart';
 import '../../../ui/washi.dart';
 import 'labels.dart';
 import '../../../i18n/tr.dart';
@@ -133,6 +134,7 @@ class NameField extends StatelessWidget {
         child: TextField(
           key: const Key('name'),
           controller: controller,
+          inputFormatters: atMost(Limits.name),
           textCapitalization: TextCapitalization.sentences,
           minLines: 1,
           maxLines: 3,
@@ -173,6 +175,7 @@ class NotesField extends StatelessWidget {
             child: TextField(
               key: const Key('notes'),
               controller: controller,
+              inputFormatters: atMost(Limits.text),
               textCapitalization: TextCapitalization.sentences,
               minLines: 3,
               maxLines: null,
@@ -361,7 +364,14 @@ class _TagStickersState extends State<TagStickers> {
   void _add({bool done = false}) {
     final added = parseTags(_text.text);
     _text.clear();
-    if (added.isNotEmpty) widget.onChanged({...widget.tags, ...added}.toList());
+    if (added.isNotEmpty) {
+      widget.onChanged(
+        {
+          ...widget.tags,
+          for (final tag in added) tag.characters.take(Limits.hashtag).toString(),
+        }.take(Limits.hashtags).toList(),
+      );
+    }
     if (done || added.isEmpty) {
       setState(() => _typing = false);
     } else {
@@ -434,7 +444,7 @@ class _TagStickersState extends State<TagStickers> {
               ),
             ),
           )
-        else
+        else if (widget.tags.length < Limits.hashtags)
           DashedButton(
             radius: 20,
             onTap: () => setState(() => _typing = true),

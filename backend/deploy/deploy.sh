@@ -8,7 +8,7 @@
 #   ./deploy.sh logs [svc]     follow logs
 #   ./deploy.sh init <api-domain> <your-email>   first time: write .env, secrets included
 #   ./deploy.sh check          try the database, storage, email, ... with this .env
-#   ./deploy.sh backup         back up the database now (it also happens every night)
+#   ./deploy.sh backup         back up the database now (it also happens every six hours)
 #   ./deploy.sh backups        list the backups
 #   ./deploy.sh restore <name> put a backup back; everything newer is lost
 #
@@ -46,11 +46,21 @@ deploy() {
 
   echo "→ starting"
   compose up -d --remove-orphans --wait --wait-timeout 180
+  renew_caddy
 
   [[ -n "$previous" && "$previous" != "$tag" ]] && echo "PREVIOUS_TAG=${previous}" > .previous.env
   # Only what was built here: other apps may live on this server too.
   docker image prune -f --filter "label=app=snailog" >/dev/null
   echo "✓ deployed ${tag}"
+}
+
+# Caddy reads its Caddyfile only as it starts: once more if that changed, and is right.
+renew_caddy() {
+  compose exec -T caddy cat /etc/caddy/Caddyfile 2>/dev/null | cmp -s - Caddyfile && return
+  echo "→ new Caddyfile"
+  compose run --rm --no-deps caddy caddy validate --config /etc/caddy/Caddyfile >/dev/null 2>&1 \
+    || { echo "✗ the Caddyfile has a mistake; Caddy goes on with the old one" >&2; return 1; }
+  compose up -d --no-deps --force-recreate --wait caddy
 }
 
 # An image built here isn't in any registry.

@@ -5,8 +5,6 @@ among its owner's creations, and its photos are the pages of the post, nothing e
 from collections.abc import Callable, Iterable
 from typing import Any
 
-from django.core.files.storage import default_storage
-from django.db import transaction
 from django.db.models import Sum
 from django.http import HttpRequest
 from django.utils import timezone
@@ -15,7 +13,7 @@ from apps.activity import services as activity
 from apps.activity.models import Activity
 from apps.collection.models import Item, ItemPhoto
 from apps.collection.services import set_tags
-from apps.core.media import signed_url
+from apps.core.media import forget_files, signed_url
 from apps.journal.models import Picture, Post, Recording
 from apps.modules.registry import Module
 from apps.users.models import User
@@ -175,11 +173,12 @@ def _put(item: Item, photos: list[tuple[Picture, Picture]]) -> None:
 
 
 def _drop_photos(item: Item) -> None:
-    for photo in item.photos.all():
-        names = {photo.image.name, photo.thumbnail.name} - {"", None}
-        photo.delete()
-        # From before pages were shown by themselves: files of its own.
-        _delete(names - set(Picture.objects.filter(file__in=names).values_list("file", flat=True)))
+    photos = item.photos.all()
+    names = {name for pair in photos.values_list("image", "thumbnail") for name in pair if name}
+    photos.delete()
+    # From before pages were shown by themselves: files of its own.
+    kept = Picture.objects.filter(owner_id=item.owner_id, file__in=names)
+    forget_files(names - set(kept.values_list("file", flat=True)))
 
 
 def _throw_away(post: Post, count: Count, but: Iterable[str] = ()) -> None:
@@ -187,17 +186,8 @@ def _throw_away(post: Post, count: Count, but: Iterable[str] = ()) -> None:
     old = Picture.objects.filter(
         owner=post.owner, key__startswith=f"{SHOWN}{post.key}_", removed_at=None
     )
-    for picture in old.exclude(key__in=list(but)):
-        _delete({picture.file.name})
+    gone = list(old.exclude(key__in=list(but)))
+    for picture in gone:
         picture.removed_at, picture.revision = timezone.now(), count()
         picture.save(update_fields=["removed_at", "revision", "updated_at"])
-
-
-def _delete(names: set[str | None]) -> None:
-    def delete() -> None:
-        for name in names:
-            if name:
-                default_storage.delete(name)
-
-    if names:
-        transaction.on_commit(delete)
+    forget_files(picture.file.name for picture in gone)

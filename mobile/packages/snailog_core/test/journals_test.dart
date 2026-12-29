@@ -340,7 +340,9 @@ void main() {
     expect(find.byType(Image), findsNWidgets(3));
     await tester.tap(find.text('Ink stamp'));
     await tester.tap(find.text('New page'));
-    expect(routes, ['/canvas/things?kind=stamps&make=1', '/canvas?new=1']);
+    await settle();
+    // There's one journal: nothing to ask.
+    expect(routes, ['/canvas/things?kind=stamps&make=1', '/canvas?new=1&book=${shelf.current.id}']);
     await tester.pumpWidget(const SizedBox());
 
     // That goes past the books, to who sees the new page.
@@ -503,6 +505,7 @@ void main() {
     await save('ud');
     await tester.tap(find.text('Only you see it.'));
     await until(find.text('Pens'));
+    await settle();
     expect(shelf.current.pages, hasLength(6));
     expect(shelf.posts, isEmpty);
     expect(shelf.page, shelf.current.pages.last);
@@ -743,7 +746,9 @@ void main() {
     await tester.tap(find.text('Public'));
     await until(() => find.text('Pens').evaluate().isNotEmpty);
     final page = shelf.page;
-    expect(shelf.isPublic(page), isTrue);
+    await until(() => shelf.isPublic(page));
+    // The one below is still sliding away.
+    await settle();
     expect(find.byIcon(Icons.public_rounded), findsOneWidget);
     // ignore: avoid_dynamic_calls
     ((tester.state(find.byType(CanvasPage)) as dynamic).editorForTest as CanvasEditor).addSticker(
@@ -923,6 +928,77 @@ void main() {
       expect(again.posts, isEmpty);
       expect(again.stickerFile(last.photo!).existsSync(), isFalse);
     });
+  });
+
+  testWidgets('washi that was made anew looks like that to others too', (tester) async {
+    await tester.runAsync(() async {
+      final shelf = await Shelf.open(folder);
+      OwnWashi own(Color color) => OwnWashi(id: 'own_1', color: color, pictures: const []);
+      await shelf.keepWashi(own(const Color(0xFFDD2200)));
+      final page = await shelf.append(
+        shelf.current,
+        const Leaf(
+          things: [
+            Tape(id: 't', roll: 'own_1', width: 15, seed: 3, line: [Offset(9, 20), Offset(99, 20)]),
+          ],
+        ),
+      );
+      final other = await shelf.append(shelf.current, leaf(2));
+      for (final one in [page, other]) {
+        await shelf.showPage(one, words: '', tags: const []);
+      }
+      await shelf.renewAll();
+      final (first, same) = (shelf.posts[page]!.photo, shelf.posts[other]!.photo);
+      expect([first, same], everyElement(isNotNull));
+      await shelf.renewAll();
+      expect(shelf.posts[page]!.photo, first, reason: 'nothing changed');
+      await shelf.keepWashi(own(const Color(0xFF0022DD)));
+      await shelf.renewAll();
+      expect(shelf.posts[page]!.photo, isNot(first));
+      expect(shelf.posts[other]!.photo, same, reason: 'it has none of it');
+    });
+  });
+
+  testWidgets('a last page that’s still on its way isn’t taken for an empty one', (tester) async {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (_) async => folder.path,
+    );
+    late Shelf shelf;
+    const last = 'made_on_another_phone';
+    await tester.runAsync(() async {
+      shelf = await Shelf.open();
+      await shelf.append(shelf.current, leaf(1));
+      // The book has it already, and what's on it is still to come.
+      shelf.current.pages.add(last);
+      shelf.coming = {last};
+    });
+    final pages = shelf.current.pages.length;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [hasEverythingProvider.overrideWithValue(true)],
+        child: MaterialApp(theme: AppTheme.light(), home: JournalPagesPage(shelf.current.id)),
+      ),
+    );
+    Future<void> until(bool Function() done) async {
+      for (var i = 0; i < 300 && !done(); i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(done(), isTrue);
+    }
+
+    await until(() => find.byIcon(Icons.cloud_download_outlined).evaluate().isNotEmpty);
+    await tester.tap(find.text('New page'));
+    await until(() => find.text('Public').evaluate().isNotEmpty);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Private').last);
+    await until(() => find.text('Pens').evaluate().isNotEmpty);
+    expect(shelf.current.pages, hasLength(pages + 1));
+    expect(shelf.page, isNot(last));
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pump(const Duration(seconds: 1));
   });
 
   test('a layout has where things are, and nothing of what they are', () {

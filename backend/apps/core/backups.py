@@ -1,4 +1,4 @@
-"""The database, copied every night to a bucket of its own (Celery beat).
+"""The database, copied four times a day to a bucket of its own (Celery beat).
 
 A copy is a `pg_dump` in its custom format: it only holds what was there at one moment,
 and `restore` puts all of it back or nothing. How long copies are kept is a lifecycle rule
@@ -92,17 +92,21 @@ def newest(limit: int = 40) -> list[Backup]:
 def restore(name: str) -> None:
     """Replaces what's in the database now. Nothing else may be using it."""
     client, bucket = _bucket()
-    with tempfile.NamedTemporaryFile(suffix=".dump") as file:
-        client.download_file(bucket, PREFIX + name, file.name)
+    with tempfile.TemporaryDirectory() as folder:
+        copy, script = f"{folder}/copy.dump", f"{folder}/copy.sql"
+        client.download_file(bucket, PREFIX + name, copy)
+        _run("pg_restore", "--no-owner", "--no-acl", f"--file={script}", copy)
         connections.close_all()
+        # All that's there goes first, tables that are newer than the copy as well:
+        # `pg_restore --clean` only knows those in the copy, and stops at the others.
         _run(
-            "pg_restore",
-            "--clean",
-            "--if-exists",
-            "--no-owner",
-            "--no-acl",
+            "psql",
+            "--no-psqlrc",
+            "--quiet",
             "--single-transaction",
-            f"--dbname={settings.DATABASES['default']['NAME']}",
-            file.name,
+            "--set=ON_ERROR_STOP=1",
+            "--command=DROP SCHEMA public CASCADE",
+            "--command=CREATE SCHEMA public",
+            f"--file={script}",
         )
     logger.warning("database restored", extra={"backup": name})

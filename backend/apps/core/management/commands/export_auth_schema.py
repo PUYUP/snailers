@@ -4,8 +4,9 @@ from typing import Any
 
 import yaml
 from allauth.account import app_settings as account_settings
+from allauth.headless import app_settings as headless_settings
 from allauth.headless.spec.internal.schema import get_schema
-from django.conf import settings
+from allauth.headless.tokens.strategies.jwt import JWTTokenStrategy
 from django.core.management.base import BaseCommand, CommandParser
 
 
@@ -55,7 +56,7 @@ def _stabilise_examples(node: Any) -> Any:
 
 def _declare_jwt_refresh_token(schemas: dict[str, Any]) -> None:
     """The JWT strategy returns `meta.refresh_token` on login, but allauth's spec omits it."""
-    if not settings.HEADLESS_TOKEN_STRATEGY.endswith("JWTTokenStrategy"):
+    if not isinstance(headless_settings.TOKEN_STRATEGY, JWTTokenStrategy):
         return
     schemas["BaseAuthenticationMeta"]["properties"]["refresh_token"] = {
         "type": "string",

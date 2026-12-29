@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../routing/router.dart';
+import '../../../ui/net_picture.dart';
 import '../../collection/presentation/collection_widgets.dart' show ItemThumb;
 import '../../collection/presentation/labels.dart';
 import 'live_tab.dart' show duration;
@@ -206,8 +207,8 @@ class LiveMoment extends StatelessWidget {
               ImageFiltered(
                 enabled: blurred,
                 imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-                child: Image.network(
-                  url,
+                child: Image(
+                  image: netPicture(context, url),
                   // An upright photo fills the stage, as the viewfinder showed it (cameras
                   // save a taller one); a wide one would lose too much.
                   fit: (entry.aspectRatio ?? 1) <= 0.85 ? BoxFit.cover : BoxFit.contain,

@@ -126,7 +126,18 @@ List<BookLeaf> layBook(
   required List<BookCreation> creations,
   required BookChoices choices,
   required String maker,
-}) {
+}) =>
+    layBookInSteps(context, span: span, creations: creations, choices: choices, maker: maker).last;
+
+/// The same, a creation at a time: the pages so far, and in the end all of them. Every one
+/// is measured, and a year of hundreds takes a while.
+Iterable<List<BookLeaf>> layBookInSteps(
+  BuildContext context, {
+  required BookSpan span,
+  required List<BookCreation> creations,
+  required BookChoices choices,
+  required String maker,
+}) sync* {
   final leaves = <BookLeaf>[];
   void add(Widget child, {WashiPack? pack}) =>
       leaves.add(BookLeaf(child: child, pack: pack, number: leaves.length + 1));
@@ -149,6 +160,7 @@ List<BookLeaf> layBook(
       for (final page in _pagesOf(context, creation, choices)) {
         add(page, pack: WashiPack.of(creation.pack));
       }
+      yield leaves;
     }
   }
   if (wholeYear) {
@@ -166,7 +178,7 @@ List<BookLeaf> layBook(
       child: _Back(maker: maker, ink: _inkOn(choices.cover)),
     ),
   );
-  return leaves;
+  yield leaves;
 }
 
 BookLeaf bookCover({

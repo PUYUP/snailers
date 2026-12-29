@@ -20,8 +20,8 @@ Image: `backend/Dockerfile` (multi-stage, non-root, gunicorn gthread, static via
 | Media upload | Foto langsung dari HP ke storage, tanpa metadata, nama acak, hanya lewat URL bertanda tangan; S3-compatible via `MEDIA_S3_*` | Buat bucket **privat** di R2 + kunci akses, CORS dan lifecycle ([deployment.md](deployment.md#photos-cloudflare-r2)), isi `MEDIA_S3_*` |
 | Berbagi | `snailog.com/journal/p/<id>` (item) dan `/journal/@handle` (orang): `site/worker.js` mengambilnya dari server (`/s/<id>/`, `/u/journal/<handle>/`; link lama `/s/…` tetap hidup). Di HP dengan app, link membuka app (`site/static/.well-known/assetlinks.json` berisi SHA-256 kunci Play dan kunci upload; `AndroidManifest.xml`; `features/shared_links`) | `SITE_URL` dan `ON_GOOGLE_PLAY` di `.env`; app hobi baru: tambah entri di `assetlinks.json` dan `android` di `apps/modules/registry.py` |
 | Halaman profil | `snailog.com/journal/@handle`, diteruskan `site/worker.js` ke `/u/journal/<handle>/` | Set `SITE_URL=https://snailog.com` |
-| Backup | Database tiap malam ke bucket sendiri, `./deploy.sh restore` mengembalikannya | `BACKUP_S3_BUCKET` + lifecycle 30 hari; coba restore sekali sebelum rilis |
-| Tugas terjadwal | `check_stock` dan backup harian via Celery beat | Jalankan tepat satu service `beat` |
+| Backup | Database tiap 6 jam ke bucket sendiri, `./deploy.sh restore` mengembalikannya, juga cadangan dari sebelum rilis yang menambah tabel | `BACKUP_S3_BUCKET` + lifecycle 30 hari; coba restore ke database sampingan ([deployment.md](deployment.md#backups)) |
+| Tugas terjadwal | Celery beat: stok, backup, pengingat, sesi lama, langganan (`CELERY_BEAT_SCHEDULE` di `config/settings/base.py`) | Jalankan tepat satu service `beat` |
 
 ## Sebelum rilis pertama mobile
 

@@ -69,7 +69,7 @@ class _CreationSharePageState extends ConsumerState<CreationSharePage> {
     final pack = widget.pack ?? WashiPack.everyday;
     final papers = [if (!pack.isEveryday) (pack.paper, pack.tapes.first.color), ...sharePapers];
     return ShareStudio(
-      photos: [photo.image],
+      photo: photo.image,
       sample: _Photo(photo.thumbnail),
       picture: PackScope(
         pack: pack,
@@ -144,8 +144,8 @@ class _Photo extends StatelessWidget {
     children: [
       const ColoredBox(color: AppTheme.sand),
       for (final one in [?sooner, url])
-        Image.network(
-          one,
+        Image(
+          image: sharedPhoto(context, one),
           key: ValueKey(one),
           fit: BoxFit.cover,
           excludeFromSemantics: true,

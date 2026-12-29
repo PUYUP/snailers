@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../routing/router.dart';
+import '../../../core/paged.dart';
+import '../../../ui/list_end.dart';
 import '../../../ui/snail.dart';
 import '../../../ui/tab_header.dart';
 import '../../auth/presentation/auth_ui.dart';
@@ -90,15 +92,14 @@ class _LiveTabState extends ConsumerState<LiveTab> {
             actions: [NotificationsBell()],
           ),
           child: RefreshIndicator(
-            onRefresh: () async {
+            onRefresh: () {
               ref.invalidate(myLiveSessionProvider);
-              if (_tab == _coming) {
-                ref.invalidate(plannedLivesProvider);
-                await ref.read(plannedLivesProvider(_query.module).future);
-                return;
-              }
-              ref.invalidate(liveListProvider(_query));
-              await ref.read(liveListProvider(_query).future);
+              return runAction(
+                context,
+                () => _tab == _coming
+                    ? ref.read(plannedLivesProvider(_query.module).notifier).startOver()
+                    : ref.read(liveListProvider(_query).notifier).startOver(),
+              );
             },
             child: CustomScrollView(
               slivers: [
@@ -113,7 +114,8 @@ class _LiveTabState extends ConsumerState<LiveTab> {
                 if (_tab == _coming)
                   _list(
                     ref.watch(plannedLivesProvider(_query.module)),
-                    onRetry: () => ref.invalidate(plannedLivesProvider),
+                    onRetry: () => ref.invalidate(plannedLivesProvider(_query.module)),
+                    onMore: () => ref.read(plannedLivesProvider(_query.module).notifier).loadMore(),
                     emptyTitle: tr('Nothing planned'),
                     emptyBody: tr(
                       'Say when you’ll go live, and the people who follow you can ask for a reminder.',
@@ -129,6 +131,7 @@ class _LiveTabState extends ConsumerState<LiveTab> {
                   _list(
                     ref.watch(liveListProvider(_query)),
                     onRetry: () => ref.invalidate(liveListProvider(_query)),
+                    onMore: () => ref.read(liveListProvider(_query).notifier).loadMore(),
                     emptyTitle: _state == LiveListState.now
                         ? tr('Nobody is live')
                         : tr('Nothing recent'),
@@ -147,22 +150,28 @@ class _LiveTabState extends ConsumerState<LiveTab> {
   }
 
   Widget _list<T>(
-    AsyncValue<List<T>> rows, {
+    AsyncValue<Paged<T>> rows, {
     required VoidCallback onRetry,
+    required VoidCallback onMore,
     required String emptyTitle,
     required String emptyBody,
     required Widget Function(int index, T row) card,
   }) => switch (rows) {
-    AsyncData(:final value) when value.isEmpty => SliverFillRemaining(
+    AsyncValue(:final value?) when value.items.isEmpty => SliverFillRemaining(
       hasScrollBody: false,
       child: QuietMessage(title: emptyTitle, body: emptyBody),
     ),
-    AsyncData(:final value) => SliverPadding(
+    AsyncValue(:final value?) => SliverPadding(
       padding: readable(context, const EdgeInsets.fromLTRB(24, 16, 24, 110)),
       sliver: SliverList.separated(
-        itemCount: value.length,
+        itemCount: value.items.length + (value.hasMore ? 1 : 0),
         separatorBuilder: (_, _) => const SizedBox(height: 28),
-        itemBuilder: (_, index) => card(index, value[index]),
+        itemBuilder: (_, index) {
+          nearEnd(value, index, onMore);
+          return index == value.items.length
+              ? ListEnd(page: value, onMore: onMore)
+              : card(index, value.items[index]);
+        },
       ),
     ),
     _ => SliverFillRemaining(

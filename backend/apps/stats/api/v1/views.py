@@ -58,5 +58,7 @@ class BookView(APIView):
             asked["end"],
             dt.timezone(dt.timedelta(minutes=asked["utc_offset"])),
         )
+        if limit := asked.get("limit"):
+            found = found[asked["offset"] : asked["offset"] + limit]
         context = {"request": request}
         return Response(BookCreationSerializer(found, many=True, context=context).data)

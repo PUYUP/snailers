@@ -499,6 +499,79 @@ class FeedClient {
     return models.AuthorProfile.fromJson(response.data as Map<String, Object?>);
   }
 
+  /// Remind me whenever they go live (POST), or don't (DELETE): for who doesn't follow them
+  Future<models.AuthorProfile> feedAuthorsBellCreate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String handle,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(handle))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/feed/authors/" + Uri.encodeComponent(handle) + "/bell/",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.AuthorProfile.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Remind me whenever they go live (POST), or don't (DELETE): for who doesn't follow them
+  Future<void> feedAuthorsBellDestroy({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String handle,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(handle))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "DELETE",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 204),
+    );
+    await _transport.request<dynamic>(
+      "/api/v1/feed/authors/" + Uri.encodeComponent(handle) + "/bell/",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+  }
+
   /// Block (POST) or unblock (DELETE)
   Future<void> feedAuthorsBlockCreate({
     Map<String, Object?> extra = const {
@@ -687,7 +760,7 @@ class FeedClient {
     );
   }
 
-  /// People I blocked
+  /// People I blocked, the last one first
   Future<List<models.Author>> feedAuthorsBlockedList({
     Map<String, Object?> extra = const {
       "openapi.security": [
@@ -705,8 +778,17 @@ class FeedClient {
     CancelToken? cancelToken,
     Options? options,
 
+    /// Number of results to return per page.
+    int? limit,
+
+    /// The initial index from which to return the results.
+    int? offset,
+
     /// Which field to use when ordering the results.
     String? ordering,
+
+    /// Only whose name or handle has this.
+    String? q,
   }) async {
     final _options = (options ?? Options()).copyWith(
       method: "GET",
@@ -718,7 +800,12 @@ class FeedClient {
     final response = await _transport.request<dynamic>(
       "/api/v1/feed/authors/blocked/",
       options: _options,
-      queryParameters: <String, Object?>{if (ordering != null) "ordering": ordering},
+      queryParameters: <String, Object?>{
+        if (limit != null) "limit": limit,
+        if (offset != null) "offset": offset,
+        if (ordering != null) "ordering": ordering,
+        if (q != null) "q": q,
+      },
       cancelToken: cancelToken,
     );
     return (response.data as List<Object?>)
@@ -1124,10 +1211,16 @@ class FeedClient {
     CancelToken? cancelToken,
     Options? options,
 
+    /// Number of results to return per page.
+    int? limit,
+
     /// Those I follow instead, newest first.
     bool? mine,
 
-    /// How it begins. Without it: the busy ones.
+    /// The initial index from which to return the results.
+    int? offset,
+
+    /// How it begins; of mine, what's in it. Without it: the busy ones.
     String? q,
   }) async {
     final _options = (options ?? Options()).copyWith(
@@ -1140,7 +1233,12 @@ class FeedClient {
     final response = await _transport.request<dynamic>(
       "/api/v1/feed/tags/",
       options: _options,
-      queryParameters: <String, Object?>{if (mine != null) "mine": mine, if (q != null) "q": q},
+      queryParameters: <String, Object?>{
+        if (limit != null) "limit": limit,
+        if (mine != null) "mine": mine,
+        if (offset != null) "offset": offset,
+        if (q != null) "q": q,
+      },
       cancelToken: cancelToken,
     );
     return (response.data as List<Object?>)

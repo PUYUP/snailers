@@ -43,8 +43,18 @@ mixin _OnShelf<T extends ConsumerStatefulWidget> on ConsumerState<T>, _Makers<T>
     unawaited(_open());
   }
 
+  /// Why the shelf can't be opened, if it can't.
+  Object? _wrong;
+
   Future<void> _open() async {
-    final shelf = await Shelf.open();
+    final Shelf shelf;
+    try {
+      shelf = await Shelf.open();
+    } on Object catch (error) {
+      debugPrint('journal: can’t be opened: $error');
+      if (mounted) setState(() => _wrong = error);
+      return;
+    }
     if (!mounted) return;
     setState(() => _editor = CanvasEditor(shelf, pro: ref.read(hasEverythingProvider)));
     shelf.arrived.addListener(_arrived);
@@ -79,25 +89,33 @@ mixin _OnShelf<T extends ConsumerStatefulWidget> on ConsumerState<T>, _Makers<T>
 
   Widget _whenOpen(Widget Function(CanvasEditor editor) build) {
     ref.listen(hasEverythingProvider, (_, pro) => _editor?.pro = pro);
-    return switch (_editor) {
-      final editor? => build(editor),
-      null => const Center(child: CircularProgressIndicator()),
+    return switch ((_editor, _wrong)) {
+      (final editor?, _) => build(editor),
+      (_, final wrong?) => Center(
+        child: CouldNotLoad(error: wrong, onRetry: _open),
+      ),
+      _ => const Center(child: CircularProgressIndicator()),
     };
   }
 }
 
 /// All journals on this phone, and what to do with something nice that was just found.
 class JournalsPage extends ConsumerStatefulWidget {
-  const JournalsPage({this.newPage = false, super.key});
+  const JournalsPage({this.newPage = false, this.book, super.key});
 
-  /// To a new page in the journal that's in use, right away.
+  /// To a new page right away.
   final bool newPage;
+
+  /// The journal it's for, by its id; else that's asked first, if there are more of them.
+  final String? book;
 
   @override
   ConsumerState<JournalsPage> createState() => _JournalsPageState();
 }
 
 class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnShelf {
+  String _wanted = '';
+
   Future<void> _things(OwnKind kind, {bool make = false}) => Navigator.push<void>(
     context,
     MaterialPageRoute(
@@ -107,7 +125,15 @@ class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnSh
 
   @override
   void _opened() {
-    if (widget.newPage) unawaited(_toBook(_editor!.shelf.current, newPage: true));
+    if (widget.newPage) unawaited(_begin());
+  }
+
+  Future<void> _begin() async {
+    final shelf = _editor!.shelf;
+    final book =
+        shelf.books.where((one) => one.id == widget.book).firstOrNull ??
+        await chooseJournal(context, shelf);
+    if (book != null && mounted) await _toBook(book, newPage: true);
   }
 
   Future<void> _toBook(Book book, {bool newPage = false}) async {
@@ -135,6 +161,10 @@ class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnSh
     appBar: AppBar(title: Text(tr('Digital journal'))),
     body: _whenOpen((editor) {
       final shelf = editor.shelf;
+      final many = shelf.books.length >= _manyBooks;
+      final books = many ? _named(shelf.books, _wanted) : shelf.books;
+      // A new one isn't what's looked for.
+      final searched = many && _wanted.isNotEmpty;
       return CustomScrollView(
         slivers: [
           SliverToBoxAdapter(child: _Found(onMake: _things)),
@@ -151,6 +181,23 @@ class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnSh
                   ),
                   const SizedBox(height: 6),
                   const _Kept(),
+                  if (many) ...[
+                    const SizedBox(height: 12),
+                    SearchBox(
+                      hint: tr('Search journals'),
+                      onChanged: (wanted) => setState(() => _wanted = wanted),
+                    ),
+                    if (books.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 28),
+                        child: Center(
+                          child: Text(
+                            tr('Nothing matches'),
+                            style: Theme.of(context).textTheme.bodyLarge,
+                          ),
+                        ),
+                      ),
+                  ],
                 ],
               ),
             ),
@@ -162,17 +209,18 @@ class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnSh
                 maxCrossAxisExtent: 210,
                 mainAxisExtent: 252,
               ),
-              itemCount: shelf.books.length + 1,
+              itemCount: books.length + (searched ? 0 : 1),
               itemBuilder: (context, index) {
-                if (index == shelf.books.length) {
+                if (index == books.length) {
                   return _Small(
                     label: tr('New book'),
                     onTap: _newBook,
                     child: const Expanded(child: Center(child: _Make(Icons.add_rounded))),
                   );
                 }
-                final book = shelf.books[index];
+                final book = books[index];
                 return _Small(
+                  key: ValueKey(book.id),
                   // Without a label on it, its name is nowhere else.
                   label: book.showsName
                       ? tr('Pages: {count}', {'count': book.pages.length})
@@ -337,7 +385,8 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
   /// Which pages of a long book are seen, the newest first.
   int _group = 0;
 
-  /// The last page, if nothing is on it: then it's the empty one at the start.
+  /// The last page, if nothing is on it: then it's the empty one at the start. One that's on
+  /// its way from another phone only looks empty.
   String? _blank;
   bool _read = false;
 
@@ -360,7 +409,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
     final leaf = await _editor!.shelf.read(last);
     if (!mounted) return;
     setState(() {
-      _blank = leaf.isEmpty ? last : null;
+      _blank = leaf.isEmpty && !_shelf.coming.contains(last) ? last : null;
       _read = true;
     });
     unawaited(_renew());
@@ -404,11 +453,14 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
     }
     _busy = true;
     final book = _book!;
-    // On the paper of the page before it.
-    final before = await editor.shelf.read(book.pages.last);
-    final page = await editor.shelf.append(book, Leaf(paper: before.paper));
-    if (everyone) await _sight(page, everyone: true);
+    final page = await _stored(context, () async {
+      // On the paper of the page before it.
+      final before = await editor.shelf.read(book.pages.last);
+      return editor.shelf.append(book, Leaf(paper: before.paper));
+    });
     _busy = false;
+    if (page == null || !mounted) return;
+    if (everyone) await _sight(page, everyone: true);
     if (mounted) await _go(page);
   }
 
@@ -419,7 +471,8 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
 
   Future<void> _tear(String page, int number) async {
     if (!await _sureToTear(context, number, shown: _shelf.postWith(page)?.isShown ?? false)) return;
-    await _editor!.shelf.tear(page);
+    if (!mounted) return;
+    await _done(() => _shelf.tear(page));
     if (!mounted) return;
     if (_book == null) return Navigator.pop(context);
     await _look();
@@ -512,7 +565,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
   }
 
   Future<void> _takeOut(String host, String page) async {
-    await _shelf.post(host, _shelf.posts[host]!.without(page));
+    await _done(() => _shelf.post(host, _shelf.posts[host]!.without(page)));
     if (mounted) setState(() {});
     await _renew();
   }
@@ -529,7 +582,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
   Shelf get _shelf => _editor!.shelf;
 
   Future<void> _sight(String page, {required bool everyone}) async {
-    await _shelf.letSee(page, everyone: everyone);
+    await _done(() => _shelf.letSee(page, everyone: everyone));
     if (mounted) setState(() {});
   }
 
@@ -546,10 +599,16 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
     if (book == null) return;
     final before = _shelf.posts[page] ?? const Post();
     final used = {for (final post in _shelf.posts.values) ...post.tags};
+    // The page each is shown with, asked once for all of them.
+    final hosts = {
+      for (final MapEntry(key: host, value: post) in _shelf.posts.entries)
+        for (final other in post.more) other.page: host,
+    };
     bool free(String other) =>
         other != page &&
         other != _blank &&
-        switch (_shelf.hostOf(other)) {
+        !_shelf.coming.contains(other) &&
+        switch (hosts[other]) {
           null => _shelf.posts[other]?.creation == null,
           final host => host == page,
         };
@@ -575,18 +634,20 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
       ),
     );
     if (said == null || !mounted) return;
-    await _shelf.showPage(
-      page,
-      words: said.words,
-      tags: said.tags,
-      more: said.more,
-      making: said.making,
-      unlisted: said.unlisted,
-      now: said.now,
+    final done = await _done(
+      () => _shelf.showPage(
+        page,
+        words: said.words,
+        tags: said.tags,
+        more: said.more,
+        making: said.making,
+        unlisted: said.unlisted,
+        now: said.now,
+      ),
     );
     if (!mounted) return;
     setState(() {});
-    if (!said.now) return;
+    if (!done || !said.now) return;
     if (before.creation == null) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(tr('It’s on its way to the feed.'))));
@@ -594,26 +655,9 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
     await _renew();
   }
 
-  bool _renewing = false, _again = false;
-
-  /// What others see of this book is the way it is now.
-  Future<void> _renew() async {
-    _again = true;
-    if (_renewing) return;
-    _renewing = true;
-    try {
-      while (_again && mounted) {
-        _again = false;
-        final book = _book;
-        for (final page in [...?book?.pages]) {
-          if (!mounted) return;
-          await _shelf.renewShown(page, book!.size);
-        }
-      }
-    } finally {
-      _renewing = false;
-    }
-  }
+  /// What others see of the pages is the way they are now; it's done as well when they go to
+  /// the server, but that takes a moment.
+  Future<void> _renew() => _shelf.renewAll();
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -851,10 +895,22 @@ class _PageThumb extends StatefulWidget {
 class _PageThumbState extends State<_PageThumb> {
   File? _file;
 
-  /// Nothing on it: paper, or the cover that's under it.
+  /// Nothing on it: paper, or the cover that's under it. One made on another phone says that
+  /// it's still on its way.
   Widget get _bare => widget.page.startsWith(Book.frontMark)
       ? const SizedBox()
-      : ColoredBox(color: const Paper().color);
+      : ColoredBox(
+          color: const Paper().color,
+          child: widget.shelf.coming.contains(widget.page)
+              ? Center(
+                  child: Icon(
+                    Icons.cloud_download_outlined,
+                    size: 26,
+                    color: AppTheme.ink.withValues(alpha: 0.4),
+                  ),
+                )
+              : null,
+        );
 
   @override
   void initState() {
@@ -1028,32 +1084,33 @@ Widget _allPapers(CanvasEditor editor, {required ValueChanged<PhotoPaper> onPape
           ),
           size: BookSize.a5,
           pictures: editor.small,
+          news: editor.smalls,
         );
-        final all = {
-          for (final (index, paper) in papers.indexed)
-            paper.id: _Small(
-              label: tr('Photo {number}', {'number': index + 1}),
-              onTap: () => onPaper(paper),
-              onLongPress: () => _tagSheet(
-                context,
-                editor,
-                _paperTag(paper.id),
-                face: SizedBox(width: 52, height: 72, child: FittedBox(child: face(paper))),
-              ),
-              child: Expanded(child: FittedBox(child: face(paper))),
+        final all = {for (final (index, paper) in papers.indexed) paper.id: (index, paper)};
+        Widget pick(String id) {
+          final (index, paper) = all[id]!;
+          return _Small(
+            label: tr('Photo {number}', {'number': index + 1}),
+            onTap: () => onPaper(paper),
+            onLongPress: () => _tagSheet(
+              context,
+              editor,
+              _paperTag(paper.id),
+              face: SizedBox(width: 52, height: 72, child: FittedBox(child: face(paper))),
             ),
-        };
-        return _AllSheet(
+            child: Expanded(child: FittedBox(child: face(paper))),
+          );
+        }
+
+        return _AllSheet<String>(
           title: tr('Paper'),
+          pick: pick,
           tip: papers.isEmpty ? null : tr('Hold one to give it a hashtag.'),
           width: 130,
           height: 186,
-          kinds: [
-            for (final (tag, ids) in _byTag(editor, all.keys, _paperTag))
-              (tag, [for (final id in ids) all[id]!]),
-          ],
+          kinds: _byTag(editor, all.keys, _paperTag),
           groups: [
-            ('', [...all.values]),
+            ('', [...all.keys]),
           ],
         );
       },

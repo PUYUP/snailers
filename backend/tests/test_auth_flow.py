@@ -1,6 +1,7 @@
 """End-to-end mobile auth flow against django-allauth headless (app client, JWT)."""
 
 import re
+from datetime import timedelta
 
 import pytest
 from django.core import mail
@@ -51,6 +52,77 @@ def test_signup_verify_email_then_call_api(api_client):
     data = response.json()["data"]
     assert data["access_token"]
     assert data["refresh_token"] != refresh
+
+
+def _sign_in(api_client, user) -> str:
+    response = api_client.post(f"{AUTH}/auth/login", {"email": user.email, "password": PASSWORD})
+    assert response.status_code == 200, response.json()
+    return response.json()["meta"]["refresh_token"]
+
+
+def _renew(api_client, token: str | None) -> str | None:
+    """The refresh token given for [token], or None when it's refused."""
+    response = api_client.post(f"{AUTH}/tokens/refresh", {"refresh_token": token})
+    return response.json()["data"]["refresh_token"] if response.status_code == 200 else None
+
+
+@pytest.mark.django_db
+def test_an_answer_that_got_lost_signs_nobody_out(api_client, user):
+    first = _sign_in(api_client, user)
+    lost = _renew(api_client, first)
+    # The phone never got it, and comes back with the one it has.
+    second = _renew(api_client, first)
+    assert lost
+    assert second
+    assert len({first, lost, second}) == 3
+    # It did get this one: whoever still has the old one is out.
+    third = _renew(api_client, second)
+    assert third
+    assert _renew(api_client, first) is None
+    assert _renew(api_client, lost) is None
+    assert _renew(api_client, third)
+
+
+@pytest.mark.django_db
+def test_tokens_nobody_used_dont_pile_up(api_client, user):
+    from django.contrib.sessions.models import Session
+
+    first = _sign_in(api_client, user)
+    given = [_renew(api_client, first) for _ in range(9)]
+    works = Session.objects.get().get_decoded()["headless_refresh_tokens"]
+    assert len(works) == 1 + 5 + 1  # the one in use, some that may have got lost, the last
+    assert _renew(api_client, given[0]) is None
+    assert _renew(api_client, given[-1])
+
+
+@pytest.mark.django_db
+def test_a_phone_stays_signed_in_for_as_long_as_its_token(api_client, user):
+    from django.contrib.sessions.models import Session
+    from django.utils import timezone
+
+    def days_left() -> float:
+        return (Session.objects.get().expire_date - timezone.now()).total_seconds() / 86400
+
+    token = _sign_in(api_client, user)
+    assert days_left() == pytest.approx(180, abs=0.1)
+    Session.objects.update(expire_date=timezone.now() + timedelta(days=1))
+    assert _renew(api_client, token)
+    assert days_left() == pytest.approx(180, abs=0.1)
+
+
+@pytest.mark.django_db
+def test_sign_ins_that_ended_are_thrown_away(api_client, user):
+    from django.contrib.sessions.models import Session
+    from django.utils import timezone
+
+    from apps.users.tasks import clear_sessions
+
+    _sign_in(api_client, user)
+    _sign_in(api_client, user)
+    ended = Session.objects.values_list("pk", flat=True)[:1].get()
+    Session.objects.filter(pk=ended).update(expire_date=timezone.now())
+    clear_sessions()
+    assert Session.objects.count() == 1
 
 
 @pytest.mark.django_db

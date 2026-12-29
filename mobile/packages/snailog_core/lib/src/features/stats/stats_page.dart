@@ -11,6 +11,7 @@ import '../../core/network/api_errors.dart';
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/palette.dart';
+import '../../ui/in_parts.dart';
 import '../../ui/responsive.dart';
 import '../../ui/snail.dart';
 import '../../ui/washi.dart';
@@ -128,7 +129,8 @@ class _StatsPageState extends ConsumerState<StatsPage> {
                     opacity: read.isLoading ? 0.45 : 1,
                     duration: const Duration(milliseconds: 180),
                     child: RefreshIndicator(
-                      onRefresh: () => ref.refresh(statsProvider(_range).future),
+                      onRefresh: () =>
+                          runAction(context, () => ref.refresh(statsProvider(_range).future)),
                       child: _Sheets(
                         range: last.$1,
                         stats: last.$2,
@@ -860,9 +862,6 @@ class _Money extends StatefulWidget {
 }
 
 class _MoneyState extends State<_Money> {
-  static const _few = 4;
-  bool _all = false;
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -901,27 +900,21 @@ class _MoneyState extends State<_Money> {
             const DashedRule(),
             const SizedBox(height: 10),
           ],
-          for (final shop in _all ? stats.shops : stats.shops.take(_few))
-            line(
-              shop.place.isEmpty ? tr('No shop written down') : shop.place,
-              money(stats, shop.total),
-              theme.textTheme.bodyMedium,
+          InParts(
+            count: stats.shops.length,
+            first: 4,
+            builder: (_, shown) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final shop in stats.shops.take(shown))
+                  line(
+                    shop.place.isEmpty ? tr('No shop written down') : shop.place,
+                    money(stats, shop.total),
+                    theme.textTheme.bodyMedium,
+                  ),
+              ],
             ),
-          if (stats.shops.length > _few)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(
-                style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                onPressed: () => setState(() => _all = !_all),
-                child: Text(
-                  _all
-                      ? tr('Show fewer')
-                      : stats.shops.length == _few + 1
-                      ? tr('1 more shop')
-                      : tr('{x} more shops', {'x': stats.shops.length - _few}),
-                ),
-              ),
-            ),
+          ),
           const SizedBox(height: 10),
           const DashedRule(),
           const SizedBox(height: 10),
@@ -1311,8 +1304,10 @@ class _Waiting extends StatelessWidget {
             style: AppTheme.handwritten(fontSize: 21, color: AppTheme.ink),
           ),
           const SizedBox(height: 12),
-          Row(
+          Wrap(
             spacing: 10,
+            runSpacing: 10,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               for (final item in stats.waiting)
                 Semantics(

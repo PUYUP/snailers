@@ -580,3 +580,45 @@ msgstr "Dibuat dengan"
 
 msgid "Purchases"
 msgstr "Pembelian"
+
+msgid "Sensitive, but not marked as such"
+msgstr "Sensitif, tapi tidak ditandai"
+
+msgid "Spam or advertising"
+msgstr "Spam atau iklan"
+
+msgid "Harassment or hate"
+msgstr "Pelecehan atau kebencian"
+
+msgid "Someone else's work"
+msgstr "Karya orang lain"
+
+msgid "Pretends to be someone else"
+msgstr "Berpura-pura jadi orang lain"
+
+msgid "Harms or endangers a child"
+msgstr "Membahayakan anak"
+
+msgid "Something else"
+msgstr "Lainnya"
+
+#, python-format
+msgid "Seen in %(maker)s's drawer."
+msgstr "Terlihat di laci %(maker)s."
+
+msgid "Back"
+msgstr "Kembali"
+
+msgid "Next page"
+msgstr "Halaman berikutnya"
+
+#, python-format
+msgid "Your journal book of %(month)s is ready to look at"
+msgstr "Buku jurnal bulan %(month)s sudah bisa dilihat"
+
+msgid "This week's challenge"
+msgstr "Tantangan minggu ini"
+
+#, python-format
+msgid "This week's challenge: %(title)s"
+msgstr "Tantangan minggu ini: %(title)s"

@@ -6,12 +6,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../routing/router.dart';
+import '../../../ui/in_parts.dart';
 import '../../../ui/responsive.dart';
 import '../../../ui/snail_trail.dart';
 import '../../../ui/washi.dart';
 import '../../stats/stats_words.dart' show spentTime;
 import '../../collection/application/collection_providers.dart' show itemProvider;
-import '../../collection/presentation/collection_widgets.dart' show ItemThumb;
+import '../../collection/presentation/collection_widgets.dart' show ItemThumb, runAction;
 import '../../collection/presentation/edit_creation_materials.dart' show StickerCard, StickerGrid;
 import '../../collection/presentation/item_photos.dart' show PhotoPrints;
 import '../../collection/presentation/item_steps.dart';
@@ -87,10 +88,10 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
     ..invalidate(feedItemProvider(_item.id))
     ..invalidate(itemProvider(_item.id));
 
-  Future<void> _refresh() async {
+  Future<void> _refresh() => runAction(context, () async {
     _reload();
     await ref.read(feedItemProvider(_item.id).future);
-  }
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -222,25 +223,33 @@ class _CreationDetailState extends ConsumerState<CreationDetail> {
           style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
       if (used.isNotEmpty)
-        StickerGrid(
-          cards: [
-            for (final (index, one) in used.indexed)
-              StickerCard(
-                name: one.name,
-                summary: one.summary,
-                count: one.count,
-                thumbnail: one.thumbnail,
-                kind: one.kind,
-                index: index,
-                pointedAt: _pointing && one.has(widget.usageId!),
-                onTap: switch (one.itemId) {
-                  null => null,
-                  final id => () => context.push(
-                    _item.mine ? Routes.item(id) : Routes.drawerItem(id),
-                  ),
-                },
-              ),
-          ],
+        InParts(
+          count: used.length,
+          first: 24,
+          atLeast: switch (widget.usageId) {
+            null => 0,
+            final id => 1 + used.indexWhere((one) => one.has(id)),
+          },
+          builder: (context, shown) => StickerGrid(
+            cards: [
+              for (final (index, one) in used.take(shown).indexed)
+                StickerCard(
+                  name: one.name,
+                  summary: one.summary,
+                  count: one.count,
+                  thumbnail: one.thumbnail,
+                  kind: one.kind,
+                  index: index,
+                  pointedAt: _pointing && one.has(widget.usageId!),
+                  onTap: switch (one.itemId) {
+                    null => null,
+                    final id => () => context.push(
+                      _item.mine ? Routes.item(id) : Routes.drawerItem(id),
+                    ),
+                  },
+                ),
+            ],
+          ),
         ),
       if (hidden > 0) ...[
         const SizedBox(height: 24),

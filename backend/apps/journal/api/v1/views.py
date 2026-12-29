@@ -26,6 +26,7 @@ from apps.journal.api.v1.serializers import (
     MadeThingsSerializer,
     PageKeptSerializer,
     PageSerializer,
+    PagesSerializer,
     PageWriteSerializer,
     PictureAddressesSerializer,
     PictureFilesSerializer,
@@ -45,6 +46,7 @@ from apps.users.models import User
 
 MAX_BODY = 9 * 1024 * 1024  # a little less than what gets here at all (deploy/Caddyfile)
 MOST = 500
+AT_ONCE = pictures.AT_ONCE  # names in one question
 
 
 class TooLarge(APIException):
@@ -93,6 +95,24 @@ class ChangesView(APIView):
         asked = _read(KeepAllSerializer, request)["changes"]
         changes = [{"data": None, **change} for change in asked]
         return Response(KeptAllSerializer({"changes": services.keep(_me(request), changes)}).data)
+
+
+def _names(request: Request, name: str) -> list[str]:
+    given = request.query_params.get(name, "").split(",")
+    return [one for one in given if one][:AT_ONCE]
+
+
+@extend_schema(tags=["journal"])
+class PagesView(APIView):
+    @extend_schema(
+        operation_id="journal_pages_many",
+        summary="Pages with everything on them",
+        parameters=[OpenApiParameter("keys", str, description="Up to 50, with commas between.")],
+        responses=PagesSerializer,
+    )
+    def get(self, request: Request) -> Response:
+        pages, missing = services.read_pages(_me(request), _names(request, "keys"))
+        return Response(PagesSerializer({"pages": pages, "missing": missing}).data)
 
 
 @extend_schema(tags=["journal"])
@@ -202,8 +222,7 @@ class PicturesView(APIView):
         responses=PictureFilesSerializer,
     )
     def get(self, request: Request) -> Response:
-        names = [name for name in request.query_params.get("names", "").split(",") if name]
-        found = pictures.addresses(_me(request), names[: pictures.AT_ONCE], request)
+        found = pictures.addresses(_me(request), _names(request, "names"), request)
         return Response(PictureFilesSerializer({"pictures": found}).data)
 
     @extend_schema(
@@ -241,6 +260,7 @@ class MadeView(APIView):
             OpenApiParameter("handle", str, description="Whose; mine without it."),
             OpenApiParameter("kind", str, enum=Made.Kind.values, description="Only these."),
             OpenApiParameter("cursor", str, description="`next` of the page before."),
+            OpenApiParameter("page_size", int, description="At most 100; 30 without it."),
         ],
         responses=MadeThingsSerializer,
     )

@@ -115,6 +115,9 @@ class CollectionClient {
     /// Hashtag, with or without '#'
     String? tag,
 
+    /// Can go into a creation now: a material with some left, or a tool in use
+    bool? usable,
+
     /// * `private` - Private
     /// * `unlisted` - Unlisted
     /// * `public` - Public
@@ -146,6 +149,7 @@ class CollectionClient {
         if (retired != null) "retired": retired,
         if (status != null) "status": status.toJson(),
         if (tag != null) "tag": tag,
+        if (usable != null) "usable": usable,
         if (visibility != null) "visibility": visibility.toJson(),
         if (wishlist != null) "wishlist": wishlist,
       },
@@ -757,6 +761,9 @@ class CollectionClient {
     /// Hashtag, with or without '#'
     String? tag,
 
+    /// Can go into a creation now: a material with some left, or a tool in use
+    bool? usable,
+
     /// * `private` - Private
     /// * `unlisted` - Unlisted
     /// * `public` - Public
@@ -786,6 +793,7 @@ class CollectionClient {
         if (retired != null) "retired": retired,
         if (status != null) "status": status.toJson(),
         if (tag != null) "tag": tag,
+        if (usable != null) "usable": usable,
         if (visibility != null) "visibility": visibility.toJson(),
         if (wishlist != null) "wishlist": wishlist,
       },

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../routing/router.dart';
+import '../../../ui/list_end.dart';
 import '../../../ui/responsive.dart';
 import '../../collection/application/collection_providers.dart' show Paged;
 import '../../collection/presentation/collection_widgets.dart';
@@ -46,18 +47,18 @@ class PagedCards<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return RefreshIndicator(
-      onRefresh: onRefresh,
+      onRefresh: () => runAction(context, onRefresh),
       child: CustomScrollView(
         slivers: [
           SliverList.list(children: header),
           ...switch (page) {
-            AsyncData(:final value) when value.items.isEmpty => [
+            AsyncValue(:final value?) when value.items.isEmpty => [
               SliverFillRemaining(
                 hasScrollBody: false,
                 child: QuietMessage(title: emptyTitle, body: emptyBody),
               ),
             ],
-            AsyncData(:final value) => [_cards(value)],
+            AsyncValue(:final value?) => [_cards(value)],
             _ => [
               SliverFillRemaining(
                 hasScrollBody: false,
@@ -77,18 +78,8 @@ class PagedCards<T> extends StatelessWidget {
   Widget _cards(Paged<T> value) => SliverList.builder(
     itemCount: value.items.length + (value.hasMore ? 1 : 0),
     itemBuilder: (context, index) {
-      if (index == value.items.length) {
-        WidgetsBinding.instance.addPostFrameCallback((_) => onLoadMore());
-        return const Padding(
-          padding: EdgeInsets.all(32),
-          child: Center(
-            child: SizedBox.square(
-              dimension: 20,
-              child: CircularProgressIndicator(strokeWidth: 1.6),
-            ),
-          ),
-        );
-      }
+      nearEnd(value, index, onLoadMore);
+      if (index == value.items.length) return ListEnd(page: value, onMore: onLoadMore);
       final card = this.card(context, value.items[index]);
       return card == null
           ? const SizedBox.shrink()
@@ -124,7 +115,7 @@ class ActivityList extends ConsumerWidget {
       header: header,
       emptyTitle: emptyTitle,
       emptyBody: emptyBody,
-      onRefresh: () => ref.refresh(activityProvider(query).future),
+      onRefresh: () => ref.read(activityProvider(query).notifier).startOver(),
       onRetry: () => ref.invalidate(activityProvider(query)),
       onLoadMore: () => ref.read(activityProvider(query).notifier).loadMore(),
       card: (context, activity) => switch (activity.type) {

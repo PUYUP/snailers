@@ -273,7 +273,7 @@ def test_every_live_photo_ends_up_on_the_creation(ana, budi, django_capture_on_c
     url = f"{COLLECTION}/items/{session['creation_id']}/"
     photos = call(ana, "get", url)["photos"]
     assert [p["caption"] for p in photos] == ["done!"] + [f"step {n}" for n in range(1, 10)]
-    assert len(call(budi, "get", f"{FEED}/")["results"][0]["photos"]) == 8  # a list: a few
+    assert call(budi, "get", f"{FEED}/")["results"][0]["photo_count"] == 10
     shown = call(budi, "get", f"{FEED}/{session['creation_id']}/")["photos"]
     assert [p["caption"] for p in shown] == [p["caption"] for p in photos]
 

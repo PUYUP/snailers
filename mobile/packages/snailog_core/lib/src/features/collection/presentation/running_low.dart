@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +7,7 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../../../routing/router.dart';
 import '../../../theme/app_theme.dart';
+import '../../../ui/list_end.dart';
 import '../../../ui/washi.dart';
 import '../../modules/presentation/module_scope.dart';
 import '../application/collection_providers.dart';
@@ -30,9 +33,11 @@ class RunningLow extends ConsumerWidget {
       kind: KindEnum.consumable,
       low: true,
     ).inModule(ModuleScope.moduleOf(context));
-    final items = [...?ref.watch(itemsProvider(query)).value?.items]
-      ..sort((a, b) => (a.daysLeft ?? 0).compareTo(b.daysLeft ?? 0));
-    if (items.isEmpty) return const SizedBox.shrink();
+    final page = ref.watch(itemsProvider(query)).value;
+    if (page == null || page.items.isEmpty) return const SizedBox.shrink();
+    // The soonest can be on the last page.
+    nearEnd(page, page.items.length, () => ref.read(itemsProvider(query).notifier).loadMore());
+    final items = [...page.items]..sort((a, b) => (a.daysLeft ?? 0).compareTo(b.daysLeft ?? 0));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -47,10 +52,15 @@ class RunningLow extends ConsumerWidget {
             ),
           ),
         ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.fromLTRB(24, 10, 24, 14),
-          child: Row(spacing: 12, children: [for (final item in items) _LowCard(item: item)]),
+        SizedBox(
+          height: _LowCard.height(context) + 24,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(24, 10, 24, 14),
+            itemCount: items.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
+            itemBuilder: (_, index) => _LowCard(key: ValueKey(items[index].id), item: items[index]),
+          ),
         ),
       ],
     );
@@ -58,9 +68,17 @@ class RunningLow extends ConsumerWidget {
 }
 
 class _LowCard extends ConsumerWidget {
-  const _LowCard({required this.item});
+  const _LowCard({required this.item, super.key});
 
   final Item item;
+
+  /// As high as its photo, or its two lines when the letters are large.
+  static double height(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final text = Theme.of(context).textTheme;
+    double line(TextStyle? style) => scaler.scale(style?.fontSize ?? 14) * (style?.height ?? 1.5);
+    return 20 + math.max(48, line(text.titleSmall) + line(text.bodySmall));
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Theme(

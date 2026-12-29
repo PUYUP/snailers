@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show PointMode;
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
@@ -126,7 +127,10 @@ class _LiveTimelineState extends State<LiveTimeline> {
                   painter: _MomentLines(
                     at: [
                       for (final (i, entry) in entries.indexed)
-                        if (i != index) x(minutesSince(start, entry.at)),
+                        if (i != index)
+                          if (x(minutesSince(start, entry.at)) case final at
+                              when at >= 0 && at <= box.maxWidth)
+                            at,
                     ],
                     color: colors.onSurfaceVariant.withValues(alpha: 0.7),
                   ),
@@ -228,7 +232,7 @@ class _Ticks extends CustomPainter {
 class _MomentLines extends CustomPainter {
   _MomentLines({required this.at, required this.color});
 
-  /// Where the moments are, from the left.
+  /// Where the moments in view are, from the left.
   final List<double> at;
   final Color color;
 
@@ -237,17 +241,20 @@ class _MomentLines extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (at.isEmpty) return;
     final paint = Paint()
       ..color = color
       ..strokeWidth = 1;
     final base = size.height - 20;
-    for (final x in at) {
-      if (x < 0 || x > size.width) continue;
-      // From just under the marker.
-      for (var y = 40.0; y < base; y += _dash + _gap) {
-        canvas.drawLine(Offset(x, y), Offset(x, math.min(y + _dash, base)), paint);
-      }
-    }
+    // All in one go: a dash at a time is thousands of them in every frame of a slide.
+    canvas.drawPoints(PointMode.lines, [
+      for (final x in at)
+        // From just under the marker.
+        for (var y = 40.0; y < base; y += _dash + _gap) ...[
+          Offset(x, y),
+          Offset(x, math.min(y + _dash, base)),
+        ],
+    ], paint);
   }
 
   @override

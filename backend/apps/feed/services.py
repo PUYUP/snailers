@@ -17,10 +17,12 @@ from apps.collection.models import Item
 from apps.feed.models import Block, Collect, Follow, Hide, Like, Report, Sticker, TagFollow
 from apps.journal import made as made_things
 from apps.journal.models import Made
+from apps.live.models import LiveBell
 from apps.notifications import services as notifications
 from apps.notifications.models import Notification
 from apps.users.models import User
 
+NAMELESS = "A collector"  # what a report calls someone without a name
 _NOTICE = {Like: Notification.Type.LIKED, Collect: Notification.Type.COLLECTED}
 
 
@@ -67,6 +69,7 @@ def follow(user: User, target: User) -> None:
         raise ValidationError(_("You can't follow someone you blocked or who blocked you."))
     _follow, created = Follow.objects.get_or_create(follower=user, followed=target)
     if created:
+        LiveBell.objects.filter(maker=target, user=user).delete()  # they'll hear it anyway
         notifications.notify(target, Notification.Type.FOLLOWED, actor=user)
 
 
@@ -99,6 +102,7 @@ def block(user: User, target: User) -> None:
     Follow.objects.filter(
         Q(follower=user, followed=target) | Q(follower=target, followed=user)
     ).delete()
+    LiveBell.objects.filter(Q(user=user, maker=target) | Q(user=target, maker=user)).delete()
 
 
 def unblock(user: User, target: User) -> None:
@@ -121,7 +125,7 @@ def report(
         item=item, made=made, person=person, resolved_at__isnull=True
     )
     known = still_open.exists()
-    subject = item.name if item else person.name or "A collector"
+    subject = item.name if item else person.name or NAMELESS
     if made:
         subject = f"{made.get_kind_display()} of {subject}"
     sent, _created = still_open.update_or_create(

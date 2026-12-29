@@ -59,6 +59,8 @@ class AuthorAvatar extends StatelessWidget {
               : Image.network(
                   url!,
                   fit: BoxFit.cover,
+                  // Hundreds of people can be on one page.
+                  cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).ceil(),
                   errorBuilder: (_, _, _) => Center(child: initial),
                 ),
         ),
@@ -521,7 +523,7 @@ class _Reaction extends StatelessWidget {
 }
 
 /// Photo prints, swipeable, in the shape of the first one; blurred behind a "tap to view" for sensitive creations.
-class _Photos extends StatefulWidget {
+class _Photos extends ConsumerStatefulWidget {
   const _Photos({
     required this.item,
     required this.blurred,
@@ -537,26 +539,35 @@ class _Photos extends StatefulWidget {
   final ValueChanged<int> onTap;
 
   @override
-  State<_Photos> createState() => _PhotosState();
+  ConsumerState<_Photos> createState() => _PhotosState();
 }
 
-class _PhotosState extends State<_Photos> {
+class _PhotosState extends ConsumerState<_Photos> {
   int _page = 0;
+
+  /// They went on past the few that came with the list.
+  bool _on = false;
 
   @override
   Widget build(BuildContext context) {
-    final photos = widget.item.photos;
+    final (here: photos, :count) = photosOf(ref, widget.item, wanted: _on);
     final colors = Theme.of(context).colorScheme;
     Widget content = photos.isEmpty
         ? const ItemThumb(photoUrl: null, kind: KindEnum.creation, iconSize: 40)
         : ClipRRect(
             borderRadius: BorderRadius.circular(14),
             child: PhotoPages(
-              count: photos.length,
-              onChanged: (page) => setState(() => _page = page),
+              count: count,
+              onChanged: (page) => setState(() {
+                _page = page;
+                _on = _on || page >= widget.item.photos.length - 3;
+              }),
               builder: (_, index) => GestureDetector(
                 onTap: () => widget.onTap(index),
-                child: ItemThumb(photoUrl: photos[index].thumbnail, kind: KindEnum.creation),
+                child: ItemThumb(
+                  photoUrl: photos.elementAtOrNull(index)?.thumbnail,
+                  kind: KindEnum.creation,
+                ),
               ),
             ),
           );
@@ -603,12 +614,12 @@ class _PhotosState extends State<_Photos> {
               label: Text(tr('Enlarge')),
             ),
           ),
-        if (photos.length > 1 && !widget.blurred)
+        if (count > 1 && !widget.blurred)
           Positioned(
             right: 10,
             bottom: 10,
             child: IgnorePointer(
-              child: PhotoCount(page: _page, count: photos.length),
+              child: PhotoCount(page: _page, count: count),
             ),
           ),
       ],

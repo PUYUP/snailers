@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data' show ByteData;
 import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart' show FileImage;
@@ -38,7 +39,7 @@ ui.Image? _shapePicture(String id) {
 
 /// The pictures a page needs, by name.
 Set<String> picturesOn(Leaf leaf) => {
-  ?leaf.paper.photo,
+  ?leaf.paper.picture,
   for (final thing in leaf.things)
     ...switch (thing) {
       Sticker(:final picture) || Photo(:final picture) => [picture],
@@ -61,42 +62,76 @@ class Thumbs {
 
   Future<void> _busy = Future.value();
 
+  /// The files there are, by their page. One that isn't whole ends with a `_`.
+  final Map<String, Set<String>> _here = {};
+  static final _named = RegExp(r'^thumb_(.+)_\d+_?\.png$');
+
+  /// The pictures that weren't there when a page was drawn.
+  final Map<String, Set<String>> _without = {};
+
+  /// There's a file called [name] in the folder.
+  void found(String name) {
+    if (_named.firstMatch(name)?[1] case final page?) (_here[page] ??= {}).add(name);
+  }
+
   /// The page called [page] in small; null for one with nothing on it yet, and for one that
   /// isn't [wanted] any more when its turn comes: someone went past it.
   Future<File?> of(String page, BookSize size, {bool Function()? wanted}) async {
     await _shelf.written;
     // One that's there needn't wait for the others that are drawn.
-    if (_made(page) case final file? when file.existsSync()) return file;
+    if (_made(page) case final file?) return file;
     final made = _busy.then((_) => wanted?.call() ?? true ? _of(page, size) : null);
     _busy = made.then((_) {}, onError: (Object _) {});
     return made;
   }
 
-  /// Where [page] is in small, as it is now; null when it was never written.
-  File? _made(String page) => switch (_shelf.changedAt(page)) {
-    final stamp? => File('${_folder.path}/thumb_${page}_$stamp.png'),
-    null => null,
-  };
+  /// The file with [page] as it is now, if it was drawn. One that misses something will do for
+  /// as long as nothing of that has come.
+  File? _made(String page) {
+    final stamp = _shelf.changedAt(page);
+    final files = _here[page];
+    if (stamp == null || files == null) return null;
+    final name = 'thumb_${page}_$stamp.png';
+    if (files.contains(name)) return _file(name);
+    final part = 'thumb_${page}_${stamp}_.png';
+    final without = _without[page];
+    return files.contains(part) && without != null && !without.any(_shelf.has) ? _file(part) : null;
+  }
 
-  Iterable<File> _all() => _folder.existsSync()
-      ? _folder.listSync().whereType<File>().where(
-          (one) => one.uri.pathSegments.last.startsWith('thumb_'),
-        )
-      : const [];
+  File _file(String name) => File('${_folder.path}/$name');
+
+  /// The page that's being drawn, for as long as it looks like that.
+  String? _drawing;
 
   Future<File?> _of(String page, BookSize size) async {
-    await _shelf.written;
-    final file = _made(page);
-    if (file == null || file.existsSync()) return file;
-    final (image, :whole) = await draw(page, size, _wide);
-    final png = await image.toByteData(format: ui.ImageByteFormat.png);
-    image.dispose();
-    if (png == null) return null;
-    forget(page);
-    final fresh = File('${file.path}.new');
-    final to = whole ? file.path : file.path.replaceFirst('.png', '_.png');
-    await fresh.writeAsBytes(png.buffer.asUint8List(), flush: true);
-    return fresh.rename(to);
+    for (var times = 0; times < 3; times++) {
+      await _shelf.written;
+      if (_made(page) case final file?) return file;
+      final stamp = _shelf.changedAt(page);
+      if (stamp == null) return null;
+      _drawing = page;
+      final without = <String>{};
+      final (image, :whole) = await draw(page, size, _wide, without: without);
+      final ByteData? png;
+      try {
+        png = await image.toByteData(format: ui.ImageByteFormat.png);
+      } finally {
+        image.dispose();
+      }
+      if (png == null) return null;
+      // Written meanwhile, or its washi changed: once more.
+      if (_drawing != page || _shelf.changedAt(page) != stamp) continue;
+      forget(page);
+      final name = 'thumb_${page}_$stamp${whole ? '' : '_'}.png';
+      final fresh = _file('$name.new');
+      await fresh.writeAsBytes(png.buffer.asUint8List(), flush: true);
+      final file = await fresh.rename(_file(name).path);
+      (_here[page] ??= {}).add(name);
+      // None, when it's only a font: that's looked for again the next time.
+      if (without.isNotEmpty) _without[page] = without;
+      return file;
+    }
+    return null;
   }
 
   /// [page] as a picture, [wide] dots across; `whole` when nothing on it was missing. To
@@ -107,36 +142,44 @@ class Thumbs {
     double wide, {
     bool print = false,
     Book? under,
-  }) => _with(page, wide, more: [?under?.cover.photo, ?under?.cover.sticker], (
+    Set<String>? without,
+  }) => _with(page, wide, without: without, more: [?under?.cover.photo, ?under?.cover.sticker], (
     leaf,
     pictures,
     whole,
   ) async {
     final scale = wide / size.width;
-    final recorder = ui.PictureRecorder();
-    final canvas = ui.Canvas(recorder)..scale(scale);
-    // What's on a cover goes over it, whatever that looks like by then.
-    if (under != null) {
-      paintCover(
-        canvas,
-        size.page,
-        under.cover,
-        under.name,
-        (id) => pictures[id],
-        named: under.showsName,
-        flat: true,
-      );
-    } else if (!page.startsWith(Book.frontMark)) {
-      canvas.drawRect(ui.Offset.zero & size.page, _behind);
-      paintPaper(canvas, size.page, leaf.paper, (id) => pictures[id], flat: print);
-    }
-    canvas.clipRect(ui.Offset.zero & size.page);
-    for (final thing in leaf.things) {
-      paintThing(canvas, thing, (id) => pictures[id]);
-    }
-    final drawn = recorder.endRecording();
-    final image = await drawn.toImage(wide.round(), (size.height * scale).round());
-    drawn.dispose();
+    final image = await paintedInTime(
+      wide.round(),
+      (size.height * scale).round(),
+      inGoes(leaf.things),
+      first: (canvas) {
+        canvas.scale(scale);
+        // What's on a cover goes over it, whatever that looks like by then.
+        if (under != null) {
+          paintCover(
+            canvas,
+            size.page,
+            under.cover,
+            under.name,
+            (id) => pictures[id],
+            named: under.showsName,
+            flat: true,
+          );
+        } else if (!page.startsWith(Book.frontMark)) {
+          canvas.drawRect(ui.Offset.zero & size.page, _behind);
+          paintPaper(canvas, size.page, leaf.paper, (id) => pictures[id], flat: print);
+        }
+      },
+      (canvas, some) {
+        canvas
+          ..scale(scale)
+          ..clipRect(ui.Offset.zero & size.page);
+        for (final thing in some) {
+          paintThing(canvas, thing, (id) => pictures[id], once: true);
+        }
+      },
+    );
     return (image, whole: whole);
   });
 
@@ -149,6 +192,7 @@ class Thumbs {
     double wide,
     Future<T> Function(Leaf leaf, Map<String, ui.Image> pictures, bool whole) use, {
     Iterable<String> more = const [],
+    Set<String>? without,
   }) async {
     final leaf = await _shelf.read(page);
     return _having(
@@ -156,6 +200,7 @@ class Thumbs {
       [for (final words in leaf.things.whereType<Words>()) words.style],
       wide * 1.2,
       (pictures, whole) => use(leaf, pictures, whole),
+      without: without,
     );
   }
 
@@ -178,21 +223,41 @@ class Thumbs {
     },
   );
 
+  /// How long a picture that's still on the server is waited for.
+  static const _patience = Duration(seconds: 12);
+
   /// [names] of pictures, the longest side at most [longest] dots, and the fonts of [styles].
+  /// Those that aren't on this phone are asked for; the ones that don't come are added to
+  /// [without].
   Future<T> _having<T>(
     Iterable<String> names,
     Iterable<WordStyle> styles,
     double longest,
-    Future<T> Function(Map<String, ui.Image> pictures, bool whole) use,
-  ) async {
+    Future<T> Function(Map<String, ui.Image> pictures, bool whole) use, {
+    Set<String>? without,
+  }) async {
     final pictures = <String, ui.Image>{};
     var whole = true;
     try {
+      final files = <String>[];
       for (final id in names) {
-        final picture = motifPicture(id) ?? await _read(id, longest);
-        if (picture != null) pictures[id] = picture;
-        // On its way from the server: drawn again when it's there.
-        whole &= picture != null || _shelf.stickerFile(id).existsSync();
+        final motif = motifPicture(id);
+        motif == null ? files.add(id) : pictures[id] = motif;
+      }
+      if (_shelf.onMissing case final bring?) {
+        await Future.wait([
+          for (final id in files)
+            if (!_shelf.has(id)) bring(id),
+        ]).timeout(_patience, onTimeout: () => const []);
+      }
+      for (final id in files) {
+        if (await _read(id, longest) case final picture?) {
+          pictures[id] = picture;
+        } else if (!_shelf.stickerFile(id).existsSync()) {
+          // On its way from the server: drawn again when it's there.
+          whole = false;
+          without?.add(id);
+        }
       }
       for (final style in styles) {
         // One that isn't on the phone yet doesn't hold up the rest: it's drawn again later.
@@ -230,14 +295,41 @@ class Thumbs {
 
   /// Draws [page] again the next time, or all of them: what's on them looks otherwise now.
   void forget([String? page]) {
-    for (final one in _all()) {
-      if (page != null && !one.uri.pathSegments.last.startsWith('thumb_${page}_')) continue;
-      unawaited(FileImage(one).evict());
-      try {
-        one.deleteSync();
-      } on FileSystemException {
-        // Gone already.
+    if (page == null || page == _drawing) _drawing = null;
+    final gone = [
+      for (final MapEntry(:key, :value) in _here.entries)
+        if (page == null || key == page)
+          for (final name in value) (key, name),
+    ];
+    page == null ? _here.clear() : _here.remove(page);
+    page == null ? _without.clear() : _without.remove(page);
+    for (final (_, name) in gone) {
+      unawaited(FileImage(_file(name)).evict());
+    }
+    if (gone.length <= 8) {
+      for (final (_, name) in gone) {
+        try {
+          _file(name).deleteSync();
+        } on FileSystemException {
+          // Gone already.
+        }
       }
+      return;
+    }
+    // Hundreds of files, when a paper looks otherwise. Those drawn from now on come after it.
+    _busy = _busy.then((_) async {
+      for (final (page, name) in gone) {
+        // Unless it was drawn anew by one that was on its way.
+        if (!(_here[page]?.contains(name) ?? false)) await _tryTo(_file(name).delete);
+      }
+    });
+  }
+
+  static Future<void> _tryTo(Future<Object?> Function() work) async {
+    try {
+      await work();
+    } on FileSystemException {
+      // Gone already.
     }
   }
 }

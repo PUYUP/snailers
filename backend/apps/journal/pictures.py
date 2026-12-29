@@ -18,7 +18,7 @@ from apps.core import uploads
 from apps.core.media import signed_url
 from apps.journal import showing
 from apps.journal.models import Picture
-from apps.journal.services import MAX_KEPT, writing
+from apps.journal.services import has_room, writing
 from apps.users.models import User
 
 JPEG, PNG = "image/jpeg", "image/png"
@@ -72,7 +72,7 @@ def _claim(owner: User, token: str) -> None:
     shape = (png_shape if data["t"] == PNG else uploads.jpeg_shape)(start_of_it)
     if size != data["s"] or shape is None or max(shape) > LONGEST:
         raise ValidationError({"pictures": ["This isn't a picture we can keep."]})
-    if mine.count() >= MAX_KEPT:
+    if not has_room(Picture, owner):
         raise ValidationError({"pictures": ["Too many."]})
     ending = ENDINGS[data["t"]]
     file = uploads.move(data["f"], f"journal/{uuid.uuid7().hex}.{ending}")

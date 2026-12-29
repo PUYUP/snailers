@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
+import '../../../ui/limits.dart';
 import '../../../ui/packs/pack.dart';
 import '../../auth/presentation/auth_ui.dart';
 import '../../collection/presentation/collection_widgets.dart';
@@ -142,6 +143,7 @@ class _LiveSettingsSheetState extends ConsumerState<LiveSettingsSheet> {
             controller: _name,
             decoration: InputDecoration(labelText: tr('What are you making?')),
             textCapitalization: TextCapitalization.sentences,
+            inputFormatters: atMost(Limits.name),
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 24),

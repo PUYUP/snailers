@@ -1,0 +1,4 @@
+{% load i18n %}<li>
+  {{ lot.amount }}{% if lot.unit_price is not None %} · {% blocktranslate with price=lot.price %}{{ price }} each{% endblocktranslate %}{% endif %}{% if lot.place %} · {% if lot.place_url %}<a href="{{ lot.place_url }}" rel="nofollow noopener">{{ lot.place }}</a>{% else %}{{ lot.place }}{% endif %}{% endif %}
+  {% if lot.day or lot.reason %}<div class="quiet">{% if lot.day %}{{ lot.day }}{% endif %}{% if lot.day and lot.reason %} · {% endif %}{% if lot.reason %}“{{ lot.reason }}”{% endif %}</div>{% endif %}
+</li>

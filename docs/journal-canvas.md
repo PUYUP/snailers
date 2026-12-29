@@ -37,8 +37,19 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   baru, sehingga urungkan cukup menyimpan daftar lama.
 - Halaman disimpan sebagai gambar (`PagePicture`). Bila satu benda berubah, hanya bagiannya yang
   digambar ulang. Hindari `MaskFilter.blur` per benda: mahal di HP.
+- **Digambar bertahap.** Ribuan goresan dalam satu `toImage` membuat GPU HP murah menyerah (Adreno 618:
+  gambar kosong atau app tertutup). `inGoes` membagi isi halaman menurut beratnya (paling banyak 160 per
+  tahap), `paintedInGoes` dan `paintedInTime` menumpuk tahap itu. Titik dan garis yang berulang digambar sekali
+  dengan `drawPoints`, bukan satu per satu.
 - Halaman yang dibuka selalu mulai dari Geser. Ketukan memilih benda dan mengeluarkan alatnya;
   ketukan di tempat kosong kembali ke Geser.
+- **Garis lurus**: jari yang berhenti ½ detik di ujung garis yang hampir lurus membuatnya lurus; selama
+  belum dilepas ujungnya masih ikut jari, dan dekat mendatar atau tegak ia menempel ke situ.
+- **Stylus**: tekanan mengatur tebal, kemiringan melebarkan pensil dan krayon (`Stroke.flat`), tombolnya
+  jadi penghapus selama ditekan, dan saat melayang ujungnya sudah terlihat. Mouse dan jari tidak punya
+  tekanan.
+- **Pipet** di lembar warna (`colour_sheet.dart`): ambil warna dari halaman yang sedang dikerjakan, dengan
+  kaca pembesar.
 - Memotong benda dari foto: ML Kit di Android (`ThingsInPhoto.kt`), Vision di iOS 17 ke atas
   (`ThingsInPhoto.swift`), selain itu dilingkari dengan jari. Fotonya tidak keluar dari HP.
   Selama mencari dan memotong ada animasinya (`cut_moves.dart`); diketuk berarti dilewati.
@@ -54,6 +65,9 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 - Halaman kecil (`thumbs.dart`) disimpan sebagai `thumb_<halaman>_<waktu ubah>.png` dan digambar satu per
   satu, hanya bila halamannya berubah. `Shelf.open()` memberi satu rak yang sama untuk semua layar.
 - Halaman terakhir yang masih kosong tidak ikut di daftar: "Halaman baru" membuka yang itu.
+- **Halaman baru dari home** dan jalan pintas kamera: dengan lebih dari satu jurnal ditanya dulu mau
+  masuk ke mana (`journal_choice.dart`), yang paling sering dipakai di atas (`booksByUse`), dengan pencarian
+  dan "Lainnya". Dengan satu jurnal langsung terbuka.
 - Stempel langsung terpilih setelah ditempel, jadi sentuhan berikutnya mengubahnya, bukan menempel
   lagi. Stempel dari foto (`stamp_page.dart`): tinta dikenali dari yang lebih gelap daripada kertas di
   sekitarnya; yang disimpan hanya bentuk tintanya, sehingga warnanya bebas. Untuk benda (koin, daun)
@@ -116,11 +130,21 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 - Berubah di dua HP: digabung per benda (`merge.dart`). Benda yang sama diubah di keduanya: HP yang
   menggabungkan yang menang. Halaman yang disobek tetap hilang.
 - Halaman yang sedang dibuka tidak diubah dari luar; digabung setelah ditinggalkan.
+- **Gambar tidak pernah berganti di bawah nama yang sama.** Kertas dari foto yang dipotong atau diatur ulang
+  mendapat gambar bernama baru (`PhotoPaper.picture`), jadi server dan HP lain mengambilnya. Yang dulu
+  telanjur diubah diperbaiki sekali saat app dibuka (`JournalKeeper._heal`).
+- **Banyak sekaligus**: halaman diambil 20 per permintaan (`GET journal/pages/?keys=`), gambar diunggah 8 per
+  permintaan. HP baru hanya mengambil gambar koleksi dan 60 halaman terakhir; gambar halaman lain datang saat
+  halamannya dibuka (`Shelf.onMissing`). Halaman yang belum sampai ada di `Shelf.coming`: tampak menunggu,
+  tidak dianggap kosong.
+- `shown.json` = isi tiap kiriman saat gambarnya terakhir dibuat, supaya hanya yang berubah dibuat lagi.
+  Nama lama gambar kiriman dihapus di server setelah beberapa hari (`forget_old_names`, tiap malam).
 - Yang tidak dikenal (dari app yang lebih baru) disimpan di `extra` dan dikembalikan apa adanya. Jenis
   benda baru di app: naikkan `_knows` di `journal_keeper.dart`.
 - `kept.json` = yang terakhir diketahui ada di server. `shelf.json` rusak: jurnal diambil lagi dari
   server, tidak dianggap dihapus.
-- Hapus akun: semua baris dan file ikut hilang.
+- Hapus akun: semua baris dan file ikut hilang, dan jurnalnya di HP juga.
+- Server yang dikembalikan dari cadangan: HP melihat nomor perubahannya mundur, lalu mengirim jurnalnya lagi.
 - Tes ke server asli: `flutter test test/journal_keeper_test.dart --dart-define=JOURNAL_SERVER=<alamat>
   --dart-define=JOURNAL_TOKENS=<file, satu token per baris>`. Pakai database tersendiri.
 
@@ -193,8 +217,7 @@ Dihitung di HP dari isi halaman (`used.dart`), jadi halaman lama ikut dan tidak 
       Kabar berikutnya: naikkan `News.latest` dan ganti isinya.
 - [x] **Teks, gambar, dan catatan rilis Google Play** di `store/google-play`; dipasang bersama versinya.
 - [x] Versi 1.2.1 dicoba membaca jawaban server yang sekarang: tetap jalan.
-- [ ] Kertas dari foto yang **diubah** setelah tersimpan: gambar barunya belum terkirim ke server, karena
-      namanya sama. HP lain masih melihat potongan yang lama.
+- [x] Kertas dari foto yang **diubah** setelah tersimpan: gambar barunya terkirim ke server dan HP lain.
 - [ ] Diuji di iPhone sungguhan; pemotongnya baru dicoba di Mac.
 - [ ] Terjemahan selain Indonesia ditulis mesin dan belum dibaca penutur aslinya.
 - [ ] `DIGITAL_OUT = True` saat versinya terbit (lihat "Teks di situs").
@@ -281,7 +304,9 @@ biasa untuk hasil buatan, misalnya "49 karya". Panduan di situs berganti bersama
   `editor.small`). Ukuran penuh (`editor.picture`) hanya untuk halamannya sendiri.
 - Baris memuat 10, sisanya di "Lainnya", termasuk kertas dari foto dan tata letak sendiri.
 - Hashtag: yang paling sering dipakai tampil dulu (12), sisanya dicari dengan mengetik.
-- Diuji dengan ratusan isi di `test/hundreds_test.dart` dan `test/made_test.dart`.
+- Yang dipakai (per halaman dan per buku) juga dibagi: beberapa baris per jenis, sisanya di "Lainnya".
+- Diuji dengan ratusan isi di `test/hundreds_test.dart` dan `test/made_test.dart`, dan halaman yang penuh
+  goresan di `test/heavy_page_test.dart`.
 
 ## Hashtag di feed
 

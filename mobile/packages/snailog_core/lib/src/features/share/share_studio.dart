@@ -10,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../theme/app_theme.dart';
 import '../../routing/router.dart';
 import '../../theme/palette.dart';
+import '../../ui/net_picture.dart';
 import '../../ui/snail.dart';
 import '../../ui/studio.dart';
 import '../../ui/washi.dart';
@@ -35,6 +36,10 @@ final sharePictureProvider = Provider<SharePicture>(
       ),
 );
 
+/// A photo in a picture to share, as sharp as that picture is (1080 across).
+ImageProvider sharedPhoto(BuildContext context, String url) =>
+    netPicture(context, url, atLeast: 1440);
+
 /// The picture to share, as it will be, and below it the looks to choose from and whatever
 /// else can be chosen for this one.
 class ShareStudio extends ConsumerStatefulWidget {
@@ -43,6 +48,7 @@ class ShareStudio extends ConsumerStatefulWidget {
     required this.sample,
     this.options = const [],
     this.photos = const [],
+    this.photo,
     this.roomy = 640,
     super.key,
   });
@@ -56,6 +62,9 @@ class ShareStudio extends ConsumerStatefulWidget {
 
   /// The photos in the picture: it's not made before they're all there.
   final List<String> photos;
+
+  /// The one it's all about ([sharedPhoto]): without it there's nothing to share.
+  final String? photo;
 
   /// How high a screen has to be to show it all at once.
   final double roomy;
@@ -72,11 +81,17 @@ class _ShareStudioState extends ConsumerState<ShareStudio> {
   Future<void> _share() async {
     setState(() => _busy = true);
     try {
+      Object? missing;
       await Future.wait([
         for (final url in widget.photos)
-          precacheImage(NetworkImage(url), context, onError: (_, _) {}),
+          precacheImage(netPicture(context, url), context, onError: (_, _) {}),
+        if (widget.photo case final url?)
+          precacheImage(sharedPhoto(context, url), context, onError: (error, _) => missing = error),
       ]);
+      // Rather nothing than a frame with nothing in it.
+      if (missing case final error?) throw error;
       await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) return;
       final boundary = _picture.currentContext!.findRenderObject()! as RenderRepaintBoundary;
       final image = await boundary.toImage(pixelRatio: 3);
       final data = await image.toByteData(format: ui.ImageByteFormat.png);

@@ -6,7 +6,6 @@ from rest_framework import serializers
 from apps.activity.models import Activity
 from apps.collection.models import Item
 from apps.core.media import signed_url
-from apps.feed import queries as feed
 from apps.feed.api.v1.serializers import (
     AuthorSerializer,
     DrawerItemSerializer,
@@ -26,8 +25,9 @@ class ActivitySerializer(serializers.Serializer[Any]):
     occurred_at = serializers.DateTimeField()
     creation = FeedItemSerializer(source="item")
     shown = serializers.SerializerMethodField(
-        help_text="`showed`: what's new in their drawer, as far as I may see it."
+        help_text="`showed`: what's new in their drawer, as far as I may see it; the first few."
     )
+    shown_count = serializers.SerializerMethodField(help_text="How many of those there are.")
     live_session_id = serializers.UUIDField(allow_null=True)
     is_live = serializers.SerializerMethodField(help_text="The session is still going.")
     live_status = serializers.SerializerMethodField(help_text="What they're doing right now.")
@@ -38,16 +38,16 @@ class ActivitySerializer(serializers.Serializer[Any]):
 
     @extend_schema_field(DrawerItemSerializer(many=True))
     def get_shown(self, activity: Activity) -> list[dict[str, Any]]:
-        if activity.type != Activity.Type.SHOWED:
-            return []
-        ids = activity.payload.get("items", [])
-        viewer = self.context["request"].user
-        items = feed.reachable_gear(viewer).filter(
-            pk__in=ids, owner=activity.actor_id, visibility=Item.Visibility.PUBLIC
-        )
-        # The ones with something to see come first.
-        shown = sorted(items.prefetch_related("photos"), key=lambda item: not item.photos.all())
-        return list(DrawerItemSerializer(shown, many=True, context=self.context).data)
+        things, _count = self._shown(activity)
+        return list(DrawerItemSerializer(things, many=True, context=self.context).data)
+
+    def get_shown_count(self, activity: Activity) -> int:
+        _things, count = self._shown(activity)
+        return count
+
+    def _shown(self, activity: Activity) -> tuple[list[Item], int]:
+        """Looked up by the view, for a whole page at once (`queries.shown`)."""
+        return self.context["shown"].get(activity.pk, ([], 0))
 
     @extend_schema_field(serializers.BooleanField())
     def get_is_live(self, activity: Activity) -> bool:
@@ -68,8 +68,7 @@ class ActivitySerializer(serializers.Serializer[Any]):
     def get_live_cover(self, activity: Activity) -> str | None:
         if activity.live_session is None:
             return None
-        photos = [u for u in activity.live_session.updates.all() if u.image]
-        if not photos:
+        latest = next(iter(activity.live_session.updates.all()), None)
+        if latest is None:
             return None
-        latest = photos[-1]
         return signed_url(latest.thumbnail or latest.image, self.context.get("request"))

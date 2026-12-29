@@ -77,6 +77,17 @@ String monthOfYear(int year, int month) {
   };
 }
 
+/// "Saturday", as it's written inside a sentence.
+String weekdayOf(DateTime day) => nameInside(weekdayNames[day.weekday - 1]);
+
+/// "January 2", and the year when it isn't this one: "January 2, 2027".
+String dayAndYear(BuildContext context, DateTime day) {
+  if (day.year == DateTime.now().year) return dayOfMonth(context, day);
+  return appLanguage == AppLanguage.english
+      ? '${dayOfMonth(context, day)}, ${day.year}'
+      : MaterialLocalizations.of(context).formatShortDate(day);
+}
+
 /// "December 20", in other languages as short as they write it.
 String dayOfMonth(BuildContext context, DateTime day) => appLanguage == AppLanguage.english
     ? '${monthNames[day.month - 1]} ${day.day}'

@@ -59,8 +59,8 @@ needs `IMAGE=ghcr.io/<owner>/snailstamp-api` in `.env` and the secrets named at 
 
 ## Backups
 
-Every night at 02:07 the worker sends a copy of the database to `BACKUP_S3_BUCKET`
-(`apps/core/backups.py`). Photos aren't in it; they're in their own bucket.
+Every six hours (02:07, 08:07, 14:07, 20:07 UTC) the worker sends a copy of the database to
+`BACKUP_S3_BUCKET` (`apps/core/backups.py`). Photos aren't in it; they're in their own bucket.
 
 | | |
 |---|---|
@@ -68,14 +68,30 @@ Every night at 02:07 the worker sends a copy of the database to `BACKUP_S3_BUCKE
 | List them | `./deploy.sh backups` |
 | Put one back | `./deploy.sh restore <name>`: keeps a copy of now first, stops the app, restores all or nothing, starts again |
 
-Try a restore once before launch, and after big changes. `./deploy.sh check` warns when the
-last backup is older than 36 hours.
+A copy from before a release goes back too: everything in the database makes room for it, tables
+that are newer than the copy as well, and the migrations run again after it. Phones notice that
+the server knows less than before and send their journals anew; what else was added since the copy
+(items, purchases, creations, posts) is lost.
+
+Try a restore after big changes, without touching the real database: into one beside it.
+
+```bash
+dc() { docker compose --env-file .env --env-file .release.env "$@"; }
+dc exec -T postgres createdb -U snailstamp restore_try
+url="$(sed -n 's/^DATABASE_URL=//p' .env)"
+dc run --rm --no-deps -T -e DATABASE_URL="${url%/*}/restore_try" worker \
+  sh -c 'python manage.py migrate -v 0 && python manage.py backup --restore <name> && python manage.py migrate -v 0'
+dc exec -T postgres psql -U snailstamp -d restore_try -c 'select count(*) from users_user'
+dc exec -T postgres dropdb -U snailstamp restore_try
+```
+
+`./deploy.sh check` warns when the last backup is older than 14 hours.
 
 ## Datastores
 
 `init` sets `COMPOSE_PROFILES=datastores`: Postgres and Redis run on this server. At scale use
 managed ones (failover, point-in-time recovery): remove that line and set `DATABASE_URL` /
-`REDIS_URL`. The nightly backup works with those too.
+`REDIS_URL`. The backups work with those too.
 
 ## Photos: Cloudflare R2
 

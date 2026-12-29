@@ -7,7 +7,10 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:snailog_core/src/core/storage/preferences.dart';
 import 'package:snailog_core/src/features/collection/application/collection_providers.dart';
+import 'package:snailog_core/src/features/collection/application/currency.dart';
 import 'package:snailog_core/src/features/collection/presentation/collection_widgets.dart';
 import 'package:snailog_core/src/features/collection/presentation/history_page.dart';
 import 'package:snailog_core/src/features/collection/presentation/item_detail_page.dart';
@@ -19,6 +22,7 @@ import 'package:snailog_core/src/ui/snail_trail.dart';
 import 'package:snailog_core/src/features/collection/presentation/labels.dart';
 import 'package:snailog_core/src/features/collection/presentation/paper_fields.dart';
 import 'package:snailog_core/src/features/collection/presentation/tabs.dart';
+import 'package:snailog_core/src/i18n/tr.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
 import 'package:snailog_core/src/ui/snail.dart';
 import 'package:snailog_api/api_v1.dart';
@@ -766,15 +770,22 @@ void main() {
   });
 
   group('sharing and editing', () {
+    late SharedPreferences preferences;
     Future<GoRouter> pumpNewMaterial(WidgetTester tester, MockCollectionClient api) async {
-      when(() => api.collectionItemsCreate(body: any(named: 'body')))
-          .thenAnswer((_) async => ItemDetail.fromJson(detailJson(itemJson(id: sheetId))));
+      when(
+        () => api.collectionItemsCreate(
+          body: any(named: 'body'),
+          options: any(named: 'options'),
+        ),
+      ).thenAnswer((_) async => ItemDetail.fromJson(detailJson(itemJson(id: sheetId))));
       when(
         () => api.collectionItemsLotsCreate(
           id: sheetId,
           body: any(named: 'body'),
         ),
       ).thenAnswer((_) async => Lot.fromJson(lotJson()));
+      SharedPreferences.setMockInitialValues({'currency': 'IDR'}); // paid with last
+      preferences = await SharedPreferences.getInstance();
       final router = GoRouter(
         routes: [
           GoRoute(
@@ -786,7 +797,10 @@ void main() {
       );
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [collectionApiProvider.overrideWithValue(api)],
+          overrides: [
+            collectionApiProvider.overrideWithValue(api),
+            preferencesProvider.overrideWithValue(preferences),
+          ],
           child: MaterialApp.router(theme: AppTheme.light(), routerConfig: router),
         ),
       );
@@ -869,7 +883,12 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Add'));
       await tester.pumpAndSettle();
       final body =
-          verify(() => api.collectionItemsCreate(body: captureAny(named: 'body'))).captured.single
+          verify(
+                () => api.collectionItemsCreate(
+                  body: captureAny(named: 'body'),
+                  options: any(named: 'options'),
+                ),
+              ).captured.single
               as ItemCreateRequest;
       expect(body.name, 'Cats & Friends');
       verifyNever(
@@ -896,30 +915,69 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Add'));
       await tester.pumpAndSettle();
 
-      final lot =
+      // With it, so that one can't arrive without the other.
+      final body =
           verify(
-                () => api.collectionItemsLotsCreate(
-                  id: sheetId,
+                () => api.collectionItemsCreate(
                   body: captureAny(named: 'body'),
+                  options: any(named: 'options'),
                 ),
               ).captured.single
-              as LotCreateRequest;
-      expect(lot.units, 3);
-      expect(lot.unitPrice, '15000');
+              as ItemCreateRequest;
+      expect((body.purchase?.units, body.purchase?.unitPrice), (3, '15000'));
+      verifyNever(
+        () => api.collectionItemsLotsCreate(
+          id: sheetId,
+          body: any(named: 'body'),
+        ),
+      );
+    });
+
+    testWidgets('the money they paid with is there next time', (tester) async {
+      final api = emptyCollection();
+      await pumpNewMaterial(tester, api);
+      await tester.enterText(find.byKey(const Key('name')), 'Cats & Friends');
+      await next(tester);
+      await tester.enterText(find.widgetWithText(TextField, 'IDR'), 'eur');
+      await tester.enterText(find.byKey(const Key('purchase-price')), '4,50');
+      await tester.pumpAndSettle();
+      expect(find.text('EUR 4.50'), findsOneWidget);
+      await next(tester);
+      await next(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+      await tester.pumpAndSettle();
+      final body =
+          verify(
+                () => api.collectionItemsCreate(
+                  body: captureAny(named: 'body'),
+                  options: any(named: 'options'),
+                ),
+              ).captured.single
+              as ItemCreateRequest;
+      expect((body.purchase?.currency, body.purchase?.unitPrice), ('EUR', '4.50'));
+      expect(preferences.getString('currency'), 'EUR');
+    });
+
+    test('until then it is the money of where the phone is from', () {
+      addTearDown(() => appLanguage = AppLanguage.english);
+      expect([currencyOf('ID'), currencyOf('DE'), currencyOf(null)], ['IDR', 'EUR', 'USD']);
+      appLanguage = AppLanguage.japanese;
+      expect([currencyOf('US'), currencyOf(null)], ['USD', 'JPY']);
+      // Many who speak Indonesian have a phone in American English.
+      appLanguage = AppLanguage.indonesian;
+      expect(currencyOf('US'), 'IDR');
     });
 
     testWidgets('a new tool goes step by step, can be shared, and its purchase stays private', (
       tester,
     ) async {
       final api = emptyCollection();
-      when(() => api.collectionItemsCreate(body: any(named: 'body')))
-          .thenAnswer((_) async => ItemDetail.fromJson(detailJson(itemJson(id: sheetId))));
       when(
-        () => api.collectionItemsLotsCreate(
-          id: sheetId,
+        () => api.collectionItemsCreate(
           body: any(named: 'body'),
+          options: any(named: 'options'),
         ),
-      ).thenAnswer((invocation) async => Lot.fromJson(lotJson()));
+      ).thenAnswer((_) async => ItemDetail.fromJson(detailJson(itemJson(id: sheetId))));
       tester.view
         ..physicalSize = const Size(1206, 2622)
         ..devicePixelRatio = 3;
@@ -960,19 +1018,16 @@ void main() {
       await tester.pumpAndSettle();
 
       final body =
-          verify(() => api.collectionItemsCreate(body: captureAny(named: 'body'))).captured.single
+          verify(
+                () => api.collectionItemsCreate(
+                  body: captureAny(named: 'body'),
+                  options: any(named: 'options'),
+                ),
+              ).captured.single
               as ItemCreateRequest;
       expect(body.visibility, VisibilityEnum.public);
       expect(body.sharedAcquisitionFields, isNull);
-      final lot =
-          verify(
-                () => api.collectionItemsLotsCreate(
-                  id: sheetId,
-                  body: captureAny(named: 'body'),
-                ),
-              ).captured.single
-              as LotCreateRequest;
-      expect(lot.unitPrice, '15000'); // "15.000" rupiah, not fifteen
+      expect(body.purchase?.unitPrice, '15000'); // "15.000" rupiah, not fifteen
       expect(find.text('detail'), findsOneWidget);
     });
 
@@ -1222,7 +1277,12 @@ void main() {
         name: 'Black pen',
       );
       final api = emptyCollection(items: [sheet, pen]);
-      when(() => api.collectionItemsCreate(body: any(named: 'body'))).thenAnswer(
+      when(
+        () => api.collectionItemsCreate(
+          body: any(named: 'body'),
+          options: any(named: 'options'),
+        ),
+      ).thenAnswer(
         (_) async => ItemDetail.fromJson(detailJson(itemJson(id: journalId, kind: 'creation'))),
       );
       await pumpRouter(tester, api, const ItemFormPage.create(kind: KindEnum.creation));
@@ -1264,6 +1324,7 @@ void main() {
           retired: any(named: 'retired'),
           archived: any(named: 'archived'),
           draft: any(named: 'draft'),
+          usable: any(named: 'usable'),
           tag: any(named: 'tag'),
           q: any(named: 'q'),
         ),
@@ -1301,7 +1362,12 @@ void main() {
       await tester.pumpAndSettle();
 
       final body =
-          verify(() => api.collectionItemsCreate(body: captureAny(named: 'body'))).captured.single
+          verify(
+                () => api.collectionItemsCreate(
+                  body: captureAny(named: 'body'),
+                  options: any(named: 'options'),
+                ),
+              ).captured.single
               as ItemCreateRequest;
       expect(body.kind, KindEnum.creation);
       expect(body.minutesSpent, 105);
@@ -1351,81 +1417,81 @@ void main() {
     expect(find.text('Nov 2026'), findsOneWidget);
   });
 
+  var made = 0;
+  Map<String, Object?> historyEvent(String type, Map<String, Object?> payload, String at) => {
+    'id': '01900000-0000-7000-8000-${(++made).toString().padLeft(12, '0')}',
+    'type': type,
+    'payload': payload,
+    'thumbnail': null,
+    'occurred_at': at,
+    'recorded_at': at,
+  };
+  Map<String, Object?> usedOn(String id, String name, String at) => historyEvent('used', {
+    'part': 'Cat',
+    'quantity': 2,
+    'usage': 'use-$name',
+    'creation': {'id': id, 'name': name},
+  }, at);
+
+  Future<GoRouter> openHistory(WidgetTester tester, List<Map<String, Object?>> events) async {
+    final api = emptyCollection();
+    when(() => api.collectionItemsRetrieve(id: sheetId)).thenAnswer(
+      (_) async => ItemDetail.fromJson({
+        ...sheet,
+        'lots': <Object>[],
+        'photos': <Object>[],
+        'times_used': 3,
+        'minutes_spent': 0,
+        'live_minutes': 0,
+        'live_session_id': null,
+      }),
+    );
+    when(
+      () => api.collectionItemsHistoryList(
+        id: sheetId,
+        cursor: any(named: 'cursor'),
+        pageSize: any(named: 'pageSize'),
+      ),
+    ).thenAnswer(
+      (_) async => PaginatedItemEventList(
+        next: null,
+        previous: null,
+        results: events.map(ItemEvent.fromJson).toList(),
+      ),
+    );
+    tester.view
+      ..physicalSize = const Size(1206, 2622)
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const HistoryPage(itemId: sheetId),
+        ),
+        GoRoute(path: '/items/:id', builder: (_, state) => Text('at ${state.uri}')),
+      ],
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [collectionApiProvider.overrideWithValue(api)],
+        child: MaterialApp.router(theme: AppTheme.light(), routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return router;
+  }
+
   group('history', () {
-    var made = 0;
-    Map<String, Object?> eventJson(String type, Map<String, Object?> payload, String at) => {
-      'id': '01900000-0000-7000-8000-${(++made).toString().padLeft(12, '0')}',
-      'type': type,
-      'payload': payload,
-      'thumbnail': null,
-      'occurred_at': at,
-      'recorded_at': at,
-    };
-    Map<String, Object?> used(String id, String name, String at) => eventJson('used', {
-      'part': 'Cat',
-      'quantity': 2,
-      'usage': 'use-$name',
-      'creation': {'id': id, 'name': name},
-    }, at);
-
-    Future<GoRouter> open(WidgetTester tester, List<Map<String, Object?>> events) async {
-      final api = emptyCollection();
-      when(() => api.collectionItemsRetrieve(id: sheetId)).thenAnswer(
-        (_) async => ItemDetail.fromJson({
-          ...sheet,
-          'lots': <Object>[],
-          'photos': <Object>[],
-          'times_used': 3,
-          'minutes_spent': 0,
-          'live_minutes': 0,
-          'live_session_id': null,
-        }),
-      );
-      when(
-        () => api.collectionItemsHistoryList(
-          id: sheetId,
-          cursor: any(named: 'cursor'),
-          pageSize: any(named: 'pageSize'),
-        ),
-      ).thenAnswer(
-        (_) async => PaginatedItemEventList(
-          next: null,
-          previous: null,
-          results: events.map(ItemEvent.fromJson).toList(),
-        ),
-      );
-      tester.view
-        ..physicalSize = const Size(1206, 2622)
-        ..devicePixelRatio = 3;
-      addTearDown(tester.view.reset);
-      final router = GoRouter(
-        routes: [
-          GoRoute(
-            path: '/',
-            builder: (_, _) => const HistoryPage(itemId: sheetId),
-          ),
-          GoRoute(path: '/items/:id', builder: (_, state) => Text('at ${state.uri}')),
-        ],
-      );
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [collectionApiProvider.overrideWithValue(api)],
-          child: MaterialApp.router(theme: AppTheme.light(), routerConfig: router),
-        ),
-      );
-      await tester.pumpAndSettle();
-      return router;
-    }
-
     List<Map<String, Object?>> story() => [
-      used(journalId, 'Tuesday night', '2024-11-20T08:00:00Z'),
-      used('01900000-0000-7000-8000-000000000003', 'Birthday card', '2024-11-20T07:00:00Z'),
-      eventJson('updated', {
+      usedOn(journalId, 'Tuesday night', '2024-11-20T08:00:00Z'),
+      usedOn('01900000-0000-7000-8000-000000000003', 'Birthday card', '2024-11-20T07:00:00Z'),
+      historyEvent('updated', {
         'changes': {
           'name': {'old': 'Cats', 'new': 'Cats & Friends'},
         },
       }, '2024-11-18T07:00:00Z'),
-      eventJson('acquired', {
+      historyEvent('acquired', {
         'units': 3,
         'place': 'Toko A',
         'unit_price': 15000,
@@ -1435,11 +1501,11 @@ void main() {
           {'part': 'Cat', 'quantity': 3},
         ],
       }, '2024-11-16T07:00:00Z'),
-      eventJson('created', {'name': 'Cats'}, '2024-11-16T06:00:00Z'),
+      historyEvent('created', {'name': 'Cats'}, '2024-11-16T06:00:00Z'),
     ];
 
     testWidgets('uses of one day unfold, and each opens where it was used', (tester) async {
-      await open(tester, story());
+      await openHistory(tester, story());
       expect(find.text('Used in 2 creations'), findsOneWidget);
       expect(find.text('Birthday card'), findsNothing);
       await tester.tap(find.text('Used in 2 creations'));
@@ -1453,7 +1519,7 @@ void main() {
     });
 
     testWidgets('a sticker leaves only its kind, and where it began', (tester) async {
-      await open(tester, story());
+      await openHistory(tester, story());
       await tester.tap(find.text('Bought'));
       await tester.pumpAndSettle();
       expect(find.text('Used in 2 creations'), findsNothing);
@@ -1470,10 +1536,10 @@ void main() {
     });
 
     testWidgets('dragging the snail goes back in time', (tester) async {
-      await open(tester, [
+      await openHistory(tester, [
         for (var day = 28; day > 0; day--)
-          used(journalId, 'Page $day', '2024-10-${day.toString().padLeft(2, '0')}T07:00:00Z'),
-        eventJson('created', {'name': 'Cats'}, '2024-09-16T06:00:00Z'),
+          usedOn(journalId, 'Page $day', '2024-10-${day.toString().padLeft(2, '0')}T07:00:00Z'),
+        historyEvent('created', {'name': 'Cats'}, '2024-09-16T06:00:00Z'),
       ]);
       final snail = find.byKey(const ValueKey('trail-snail'));
       final start = tester.getTopLeft(snail).dy;
@@ -1494,6 +1560,31 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('where it all began').hitTestable(), findsOneWidget);
     });
+  });
+
+  testWidgets('years of history: what’s far away takes its room, and nothing more', (tester) async {
+    await openHistory(tester, [
+      for (var day = 300; day > 0; day--)
+        usedOn(journalId, 'Page $day', DateTime.utc(2024, 1, day).toIso8601String()),
+      historyEvent('created', {'name': 'Cats'}, '2023-09-16T06:00:00Z'),
+    ]);
+    int drawn() => find.textContaining('Page ', skipOffstage: false).evaluate().length;
+    final trail = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+    // It has seen all of them once; now only those around the screen are there.
+    expect(drawn(), inInclusiveRange(5, 90));
+    final long = trail.maxScrollExtent;
+    expect(find.text('Page 300').hitTestable(), findsOneWidget);
+    for (final part in [0.3, 0.6, 1.0]) {
+      trail.jumpTo(long * part);
+      await tester.pumpAndSettle();
+      expect(trail.maxScrollExtent, closeTo(long, 1), reason: 'it doesn’t jump');
+      expect(drawn(), inInclusiveRange(3, 90));
+      expect(find.textContaining('Page ').hitTestable(), findsWidgets);
+    }
+    expect(find.text('where it all began').hitTestable(), findsOneWidget);
+    trail.jumpTo(0);
+    await tester.pumpAndSettle();
+    expect(find.text('Page 300').hitTestable(), findsOneWidget);
   });
 
   group('wording', () {

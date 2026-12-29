@@ -27,6 +27,7 @@
     .used { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 16px 12px; margin-top: 14px; text-align: center; font-size: 13.5px; line-height: 1.3; overflow-wrap: anywhere; }
     .used i { display: block; aspect-ratio: 1; margin-bottom: 6px; border-radius: 16px; background: #fbf5e9; background-blend-mode: normal; }
     .used b, .used span { display: block; }
+    summary { padding: 12px 0; font-weight: 700; cursor: pointer; }
     {% endblock %}
 {% block page %}
     <h1>{{ item.name }}</h1>
@@ -36,46 +37,49 @@
 
     {% if item.photos %}
     {% if item.sensitive %}<input type="checkbox" id="look"><label class="sensitive" for="look">{% translate "Marked as sensitive." %} <b>{% translate "Show the photos" %}</b></label>{% endif %}
-    <div class="photos">
+    <div class="photos" id="photos">
       {% for photo in item.photos %}
       <a class="print" href="{{ photo.image }}"><span class="veil"><img src="{{ photo.thumbnail }}" alt="{{ photo.caption|default:item.name }}" loading="lazy"></span></a>
       {% endfor %}
     </div>
+    {% if photos.paginator.num_pages > 1 %}<nav class="turn" aria-label="{% translate "More" %}">
+      {% if photos.has_previous %}<a href="?page={{ photos.previous_page_number }}#photos" aria-label="{% translate "Back" %}">←</a>{% else %}<span></span>{% endif %}
+      <span>{% blocktranslate with page=photos.number pages=photos.paginator.num_pages %}{{ page }} of {{ pages }}{% endblocktranslate %}</span>
+      {% if photos.has_next %}<a href="?page={{ photos.next_page_number }}#photos" aria-label="{% translate "Next page" %}">→</a>{% else %}<span></span>{% endif %}
+    </nav>{% endif %}
     {% endif %}
     <a class="get" href="{{ app.url }}">{% translate "See it in snailog" %}</a>
 
-    {% for page in pages %}{% if page.used %}
-    <h2>{% if pages|length > 1 %}{% blocktranslate with number=forloop.counter %}What was used on page {{ number }}{% endblocktranslate %}{% else %}{% translate "What was used" %}{% endif %}</h2>
+    {% for page in pages %}{% if page.used.first %}
+    <h2>{% if photos.paginator.count > 1 %}{% blocktranslate with number=page.number %}What was used on page {{ number }}{% endblocktranslate %}{% else %}{% translate "What was used" %}{% endif %}</h2>
     {% if page.minutes %}<p class="quiet">{% blocktranslate with time=page.minutes %}Made in {{ time }}{% endblocktranslate %}</p>{% endif %}
-    <div class="used">
-      {% for one in page.used %}<div>{% if one.at %}<i style="background: url({{ page.swatches }}) {{ one.at }} #fbf5e9"></i>{% else %}<i></i>{% endif %}<b>{{ one.name }}</b>{% if one.amount %}<span class="quiet">{{ one.amount }}</span>{% endif %}</div>{% endfor %}
-    </div>
+    <div class="used">{% for one in page.used.first %}{% include "collection/_used.html" %}{% endfor %}</div>
+    {% if page.used.others %}<details>
+      <summary>{% blocktranslate with count=page.used.others|length %}+{{ count }} more{% endblocktranslate %}</summary>
+      <div class="used">{% for one in page.used.others %}{% include "collection/_used.html" %}{% endfor %}</div>
+    </details>{% endif %}
     {% endif %}{% endfor %}
 
     {% if item.materials or item.hidden_materials %}
     <h2>{% translate "Made with" %}</h2>
     <ul>
-      {% for material in item.materials %}
-      <li>
-        {% if material.share_url %}<a href="{{ material.share_url }}">{{ material.name }}</a>{% else %}{{ material.name }}{% endif %}
-        {% if material.quantity %}<div class="quiet">{{ material.quantity }}{% if material.part_name %} × {{ material.part_name }}{% endif %}</div>{% endif %}
-      </li>
-      {% endfor %}
+      {% for material in materials.first %}{% include "collection/_material.html" %}{% endfor %}
       {% if item.hidden_materials %}
       <li class="quiet">{% blocktranslate with count=item.hidden_materials %}+{{ count }} private{% endblocktranslate %}</li>
       {% endif %}
     </ul>
+    {% if materials.others %}<details>
+      <summary>{% blocktranslate with count=materials.others|length %}+{{ count }} more{% endblocktranslate %}</summary>
+      <ul>{% for material in materials.others %}{% include "collection/_material.html" %}{% endfor %}</ul>
+    </details>{% endif %}
     {% endif %}
 
-    {% if item.purchases %}
+    {% if purchases.first %}
     <h2>{% translate "Purchases" %}</h2>
-    <ul>
-      {% for lot in item.purchases %}
-      <li>
-        {{ lot.amount }}{% if lot.unit_price is not None %} · {% blocktranslate with price=lot.price %}{{ price }} each{% endblocktranslate %}{% endif %}{% if lot.place %} · {% if lot.place_url %}<a href="{{ lot.place_url }}" rel="nofollow noopener">{{ lot.place }}</a>{% else %}{{ lot.place }}{% endif %}{% endif %}
-        {% if lot.day or lot.reason %}<div class="quiet">{% if lot.day %}{{ lot.day }}{% endif %}{% if lot.day and lot.reason %} · {% endif %}{% if lot.reason %}“{{ lot.reason }}”{% endif %}</div>{% endif %}
-      </li>
-      {% endfor %}
-    </ul>
+    <ul>{% for lot in purchases.first %}{% include "collection/_purchase.html" %}{% endfor %}</ul>
+    {% if purchases.others %}<details>
+      <summary>{% blocktranslate with count=purchases.others|length %}+{{ count }} more{% endblocktranslate %}</summary>
+      <ul>{% for lot in purchases.others %}{% include "collection/_purchase.html" %}{% endfor %}</ul>
+    </details>{% endif %}
     {% endif %}
 {% endblock %}

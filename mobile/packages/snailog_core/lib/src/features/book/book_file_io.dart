@@ -11,8 +11,10 @@ Future<BookFile> openBookFile(String name) async {
   final folder = Directory('${temporary.path}/books');
   // The one before has long been handed over.
   if (folder.existsSync()) await folder.delete(recursive: true);
-  await folder.create(recursive: true);
-  final file = File('${folder.path}/$name');
+  // Each has a folder of its own: one that's stopped late doesn't take the next one with it.
+  final own = Directory('${folder.path}/${DateTime.now().microsecondsSinceEpoch}');
+  await own.create(recursive: true);
+  final file = File('${own.path}/$name');
   return _DiskBookFile(file, file.openWrite());
 }
 
@@ -32,12 +34,13 @@ class _DiskBookFile implements BookFile {
   @override
   Future<XFile> finish() async {
     await _sink.close();
-    return XFile(_file.path, mimeType: 'application/pdf');
+    return XFile(_file.path, mimeType: kindOfFile(_file.path));
   }
 
   @override
   Future<void> discard() async {
     await _sink.close();
-    if (_file.existsSync()) await _file.delete();
+    final own = _file.parent;
+    if (own.existsSync()) await own.delete(recursive: true);
   }
 }

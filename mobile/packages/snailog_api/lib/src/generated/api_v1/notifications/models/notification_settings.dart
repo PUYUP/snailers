@@ -17,6 +17,9 @@ class NotificationSettings {
 
     /// Someone started following me.
     required this.followers,
+
+    /// Last month's book, this week's challenge: once a week at most.
+    required this.reminders,
     this.additionalProperties = const {},
   });
 
@@ -26,6 +29,7 @@ class NotificationSettings {
     published: json["published"] as bool,
     reactions: json["reactions"] as bool,
     followers: json["followers"] as bool,
+    reminders: json["reminders"] as bool,
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -47,7 +51,17 @@ class NotificationSettings {
   /// Someone started following me.
   final bool followers;
 
-  static const _knownKeys = <String>{"live", "discover", "published", "reactions", "followers"};
+  /// Last month's book, this week's challenge: once a week at most.
+  final bool reminders;
+
+  static const _knownKeys = <String>{
+    "live",
+    "discover",
+    "published",
+    "reactions",
+    "followers",
+    "reminders",
+  };
 
   final Map<String, Object?> additionalProperties;
 
@@ -59,5 +73,6 @@ class NotificationSettings {
     "published": this.published,
     "reactions": this.reactions,
     "followers": this.followers,
+    "reminders": this.reminders,
   };
 }

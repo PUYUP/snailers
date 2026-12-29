@@ -18,6 +18,7 @@ import 'package:snailog_core/src/theme/app_theme.dart';
 import 'support/fake_collection.dart';
 import 'support/fake_feed.dart';
 import 'support/hobbies.dart';
+import 'support/pictures.dart';
 
 SharedPhoto photo(int n, {double ratio = 0.8}) =>
     (image: 'https://x.test/$n.jpg', thumbnail: 'https://x.test/$n.t', aspectRatio: ratio);
@@ -85,10 +86,10 @@ void main() {
     expect(find.text('snailog journal · @ana'), findsOneWidget);
     expect(find.textContaining('Aug 9'), findsNothing);
     expect(find.bySemanticsLabel('Paper 1'), findsOneWidget);
-    expect(tester.widget<ShareStudio>(find.byType(ShareStudio)).photos, ['https://x.test/2.jpg']);
+    expect(tester.widget<ShareStudio>(find.byType(ShareStudio)).photo, 'https://x.test/2.jpg');
     await tester.tap(find.bySemanticsLabel('Photo 1'));
     await tester.pumpAndSettle();
-    expect(tester.widget<ShareStudio>(find.byType(ShareStudio)).photos, ['https://x.test/1.jpg']);
+    expect(tester.widget<ShareStudio>(find.byType(ShareStudio)).photo, 'https://x.test/1.jpg');
 
     // An album says when, and has its own paper.
     await tester.tap(find.byKey(const Key('look-vintage')));
@@ -97,11 +98,13 @@ void main() {
     expect(find.bySemanticsLabel('Paper 1'), findsNothing);
     expect(preferences.getString('share_look'), 'vintage');
 
-    await share(tester);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Post'));
-    await tester.pumpAndSettle();
-    await share(tester);
+    await withPictures(() async {
+      await share(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Post'));
+      await tester.pumpAndSettle();
+      await share(tester);
+    });
     final sizes = [
       for (final png in shared)
         (
@@ -110,6 +113,28 @@ void main() {
         ),
     ];
     expect(sizes, [(1080, 1920), (1080, 1350)]);
+  });
+
+  testWidgets('without its photo nothing is shared, and they are told', (tester) async {
+    await pump(
+      tester,
+      CreationSharePage(name: 'Tuesday night', photos: [photo(1)], made: DateTime(2026, 8, 9)),
+    );
+    final told = find.text('Couldn\'t share the picture. Try again.');
+    await tester.runAsync(() async {
+      await tester.tap(find.widgetWithText(FilledButton, 'Share'));
+      for (var i = 0; i < 100 && told.evaluate().isEmpty; i++) {
+        await tester.pump();
+        await Future<void>.delayed(const Duration(milliseconds: 40));
+      }
+    });
+    expect(told, findsOneWidget);
+    expect(shared, isEmpty);
+    // It can be tried again, once that has been said.
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(seconds: 5));
+    }
+    expect(find.widgetWithText(FilledButton, 'Share').hitTestable(), findsOneWidget);
   });
 
   testWidgets('every look fits any photo, name, screen and text size', (tester) async {
@@ -146,6 +171,7 @@ void main() {
     FeedItem item({required bool mine}) => FeedItem.fromJson({
       ...feedItemJson(),
       'mine': mine,
+      'photo_count': 1,
       'photos': [
         {
           'image': 'https://x.test/1.jpg',

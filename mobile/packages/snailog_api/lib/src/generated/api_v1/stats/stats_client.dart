@@ -84,8 +84,12 @@ class StatsClient {
     /// Last day, included; at most a year later.
     required String end,
 
+    /// Only so many of them, from `offset` on; without it all there are.
+    int? limit,
+
     /// Only this hobby's. Without it: every hobby's.
     models.StatsBookListModule? module,
+    int? offset,
 
     /// First day.
     required String start,
@@ -105,7 +109,9 @@ class StatsClient {
       options: _options,
       queryParameters: <String, Object?>{
         "end": end,
+        if (limit != null) "limit": limit,
         if (module != null) "module": module.toJson(),
+        if (offset != null) "offset": offset,
         "start": start,
         if (utcOffset != null) "utc_offset": utcOffset,
       },

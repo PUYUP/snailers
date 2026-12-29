@@ -10,6 +10,7 @@ import '../../live/presentation/live_tab.dart' show duration;
 import '../../../i18n/tr.dart';
 import '../../../routing/router.dart';
 import '../../../ui/book_turn.dart';
+import '../../../ui/net_picture.dart';
 import '../../../core/network/api_providers.dart';
 import '../../canvas/canvas_page.dart' show useLayout;
 import '../../canvas/recording_player.dart';
@@ -51,10 +52,10 @@ class _PageViewerState extends ConsumerState<PageViewer>
 
   @override
   Widget build(BuildContext context) {
-    final photos = widget.item.photos;
+    final (here: photos, :count) = photosOf(ref, widget.item);
     return Scaffold(
       appBar: AppBar(
-        title: photos.length > 1 ? Text('${_page + 1} / ${photos.length}') : null,
+        title: count > 1 ? Text('${_page + 1} / $count') : null,
         actions: [
           if (widget.about)
             TextButton(
@@ -75,23 +76,28 @@ class _PageViewerState extends ConsumerState<PageViewer>
         ),
       ),
       body: BookTurn(
-        count: photos.length,
+        count: count,
         first: widget.first,
         enabled: !_near,
         onChanged: (page) {
           stopPlaying();
           setState(() => _page = page);
         },
-        builder: (context, index) => _Near(
-          onNear: (near) => setState(() => _near = near),
-          child: AspectRatio(
-            aspectRatio: photos[index].aspectRatio.toDouble(),
-            child: PagePicture(
-              photos[index],
-              playing: playing && index == _page ? playerOf(ref, widget.item, index) : null,
+        builder: (context, index) => switch (photos.elementAtOrNull(index)) {
+          // The rest of them is still on its way.
+          null => const Center(child: CircularProgressIndicator()),
+          final photo => _Near(
+            onNear: (near) => setState(() => _near = near),
+            child: AspectRatio(
+              aspectRatio: photo.aspectRatio.toDouble(),
+              child: PagePicture(
+                photo,
+                near: _near && index == _page,
+                playing: playing && index == _page ? playerOf(ref, widget.item, index) : null,
+              ),
             ),
           ),
-        ),
+        },
       ),
     );
   }
@@ -301,9 +307,12 @@ class PageExtras extends ConsumerWidget {
 
 /// A page, or how it's made while that's [playing].
 class PagePicture extends StatelessWidget {
-  const PagePicture(this.photo, {this.playing, super.key});
+  const PagePicture(this.photo, {this.near = false, this.playing, super.key});
 
   final FeedPhoto photo;
+
+  /// Looked at from close by: with all there is to see on it.
+  final bool near;
 
   /// What's to be seen in place of it.
   final Widget? playing;
@@ -318,12 +327,19 @@ class PagePicture extends StatelessWidget {
         fit: BoxFit.cover,
         errorBuilder: (_, _, _) => const SizedBox(),
       ),
-      Image.network(
-        photo.image,
+      Image(
+        image: netPicture(context, photo.image),
         fit: BoxFit.cover,
         semanticLabel: tr('Digital journal'),
         errorBuilder: (_, _, _) => const SizedBox(),
       ),
+      if (near)
+        Image.network(
+          photo.image,
+          fit: BoxFit.cover,
+          excludeFromSemantics: true,
+          errorBuilder: (_, _, _) => const SizedBox(),
+        ),
       ?playing,
     ],
   );

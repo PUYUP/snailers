@@ -15,12 +15,14 @@ Future<List<Found>> thingsIn(ui.Image photo, {VoidCallback? onDownloading}) asyn
     if (call.method == 'downloading') onDownloading?.call();
   });
   try {
+    // The page it's on can be left in the meantime.
+    final (wide, high) = (photo.width, photo.height);
     final pixels = await photo.toByteData();
     if (pixels == null) return const [];
     final found = await _channel
         .invokeListMethod<Map<Object?, Object?>>('find', {
-          'width': photo.width,
-          'height': photo.height,
+          'width': wide,
+          'height': high,
           'pixels': pixels.buffer.asUint8List(),
         })
         .timeout(const Duration(seconds: 60));

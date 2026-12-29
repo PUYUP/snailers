@@ -51,17 +51,10 @@ class _BookPageState extends ConsumerState<_BookPage> with _Makers {
   static Size _dots(ui.Image photo) => Size(photo.width.toDouble(), photo.height.toDouble());
   double get _shape => _size.width / _size.height;
 
-  Future<ui.Image> _decoded(Uint8List bytes) async {
-    final codec = await ui.instantiateImageCodec(bytes, targetWidth: 1300);
-    final photo = (await codec.getNextFrame()).image;
-    codec.dispose();
-    return photo;
-  }
-
   /// The photo that's on it already, where it was left.
   Future<void> _again(String source) async {
     try {
-      final photo = await _decoded(await _maker.shelf.stickerFile(source).readAsBytes());
+      final photo = await photoOf(await _maker.shelf.stickerFile(source).readAsBytes(), 1300);
       // Another one was picked in the meantime.
       if (!mounted || _cover.source != source || _image != null) return photo.dispose();
       final Cover(:part, :tilt) = _cover;
@@ -81,7 +74,7 @@ class _BookPageState extends ConsumerState<_BookPage> with _Makers {
     if (file == null || !mounted) return;
     try {
       final bytes = await file.readAsBytes();
-      final photo = await _decoded(bytes);
+      final photo = await photoOf(bytes, 1300);
       if (!mounted) return photo.dispose();
       final before = _image;
       setState(() {
@@ -236,6 +229,7 @@ class _BookPageState extends ConsumerState<_BookPage> with _Makers {
               pages: const [],
               decorated: _book?.decorated ?? false,
             ),
+            sharp: true,
             scale: scale,
             photo: _image,
             frame: _framing?.frame(_shape),
@@ -421,11 +415,21 @@ class _BookPageState extends ConsumerState<_BookPage> with _Makers {
 
 /// A book from the front, with all that was stuck on it; [scale] is points to a millimetre.
 class _Cover extends StatelessWidget {
-  const _Cover(this.editor, this.book, {this.scale = 0.44, this.photo, this.frame});
+  const _Cover(
+    this.editor,
+    this.book, {
+    this.scale = 0.44,
+    this.sharp = false,
+    this.photo,
+    this.frame,
+  });
 
   final CanvasEditor editor;
   final Book book;
   final double scale;
+
+  /// With its pictures as large as on a page: for one that's looked at by itself.
+  final bool sharp;
 
   /// While it's being made: the whole photo, and what of it is on the cover.
   final ui.Image? photo;
@@ -438,20 +442,21 @@ class _Cover extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         ListenableBuilder(
-          listenable: editor,
+          listenable: sharp ? editor : editor.covers,
           builder: (_, _) {
             final Book(:cover, :name, :showsName) = book;
+            final pictures = sharp ? editor.picture : editor.covers.call;
             return CustomPaint(
               painter: _CoverPainter(
                 cover,
                 name,
                 named: showsName,
                 scale: scale,
-                pictures: editor.picture,
+                pictures: pictures,
                 // Read here, so that it's painted again once they're there.
                 here: (
-                  photo ?? (cover.photo == null ? null : editor.picture(cover.photo!)),
-                  cover.sticker == null ? null : editor.picture(cover.sticker!),
+                  photo ?? (cover.photo == null ? null : pictures(cover.photo!)),
+                  cover.sticker == null ? null : pictures(cover.sticker!),
                   frame?.box,
                   frame?.turn,
                 ),

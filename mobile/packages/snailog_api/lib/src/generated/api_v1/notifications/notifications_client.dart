@@ -8,6 +8,7 @@ import 'models/device_request.dart' as models show DeviceRequest;
 import 'models/device_token_request.dart' as models show DeviceTokenRequest;
 import 'models/mark_read_request.dart' as models show MarkReadRequest;
 import 'models/notification_settings.dart' as models show NotificationSettings;
+import 'models/notifications_list_about.dart' as models show NotificationsListAbout;
 import 'models/notifications_list_module.dart' as models show NotificationsListModule;
 import 'models/paginated_notification_list.dart' as models show PaginatedNotificationList;
 import 'models/patched_notification_settings_request.dart'
@@ -38,6 +39,9 @@ class NotificationsClient {
     CancelToken? cancelToken,
     Options? options,
 
+    /// Only those about people being live, what they published, what others did with mine, or new followers.
+    models.NotificationsListAbout? about,
+
     /// The pagination cursor value.
     String? cursor,
 
@@ -61,6 +65,7 @@ class NotificationsClient {
       "/api/v1/notifications/",
       options: _options,
       queryParameters: <String, Object?>{
+        if (about != null) "about": about.toJson(),
         if (cursor != null) "cursor": cursor,
         if (module != null) "module": module.toJson(),
         if (pageSize != null) "page_size": pageSize,

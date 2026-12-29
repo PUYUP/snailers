@@ -67,8 +67,12 @@ class Item(PublicModel):
         DATE = "date"
         REASON = "reason"
 
+    # No index of its own, here and below: another one starts with the same column.
     owner = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="collection_items"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="collection_items",
+        db_index=False,
     )
     # The hobby it belongs to: its inventory, feed and live sessions show only there.
     module = models.CharField(max_length=32, choices=Module.choices, default=DEFAULT_MODULE)
@@ -129,9 +133,16 @@ class Item(PublicModel):
         indexes = [
             models.Index(fields=["owner", "kind", "-created_at"]),
             models.Index(fields=["owner", "module", "-created_at"]),
+            # The feed: what everyone may see, newest first, whatever kind it is.
             models.Index(
-                fields=["module", "kind", "visibility", "-published_at"],
-                name="collection_feed_idx",
+                fields=["module", "-published_at"],
+                condition=Q(
+                    visibility="public",
+                    published_at__isnull=False,
+                    archived_at__isnull=True,
+                    taken_down_at__isnull=True,
+                ),
+                name="collection_public_idx",
             ),
         ]
 
@@ -149,6 +160,8 @@ class ItemPart(PublicModel):
     parts "Cat" (per_unit=1) and "Dog" (per_unit=2); buying 5 sheets adds 5 cats and 10
     dogs. Items that aren't broken down have one default part (empty name): the item.
     """
+
+    MOST = 2_000_000_000  # in stock, that fits in its column
 
     item = models.ForeignKey(Item, on_delete=models.PROTECT, related_name="parts")
     name = models.CharField(max_length=120, blank=True)
@@ -195,7 +208,7 @@ class Lot(PublicModel):
 
 
 class ItemPhoto(PublicModel):
-    item = models.ForeignKey(Item, on_delete=models.PROTECT, related_name="photos")
+    item = models.ForeignKey(Item, on_delete=models.PROTECT, related_name="photos", db_index=False)
     # Re-encoded on upload (no EXIF/GPS) under random names; served via signed URLs only.
     image = models.ImageField(upload_to="collection/")
     thumbnail = models.ImageField(upload_to="collection/", blank=True)
@@ -205,6 +218,9 @@ class ItemPhoto(PublicModel):
 
     class Meta:
         ordering = ["position", "created_at"]
+        indexes = [
+            models.Index(fields=["item", "position", "created_at"], name="collection_photos_idx")
+        ]
 
     def __str__(self) -> str:
         return f"Photo of {self.item_id}"
@@ -215,10 +231,19 @@ class LedgerModel(models.Model):
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
     occurred_at = models.DateTimeField(default=timezone.now)
-    recorded_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    recorded_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         abstract = True
+
+
+class UsageQuerySet(models.QuerySet["Usage"]):
+    def standing(self) -> UsageQuerySet:
+        """Those not undone. Asked for in this way PostgreSQL knows about how many there are:
+        with `reversal__isnull=True` it expects next to none, and then goes through everyone's
+        to find one person's."""
+        undone = UsageReversal.objects.filter(usage=models.OuterRef("pk"))
+        return self.filter(~models.Exists(undone))
 
 
 class Usage(LedgerModel):
@@ -230,6 +255,8 @@ class Usage(LedgerModel):
     quantity = models.PositiveIntegerField(null=True)
     note = models.TextField(blank=True)
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+
+    objects = UsageQuerySet.as_manager()
 
     class Meta:
         ordering = ["-occurred_at"]
@@ -299,7 +326,7 @@ class ItemEvent(LedgerModel):
         PART_RENAMED = "part_renamed"
         TAKEN_DOWN = "taken_down"  # removed from public view by a moderator
 
-    item = models.ForeignKey(Item, on_delete=models.PROTECT, related_name="events")
+    item = models.ForeignKey(Item, on_delete=models.PROTECT, related_name="events", db_index=False)
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
     type = models.CharField(max_length=20, choices=Type.choices)
     payload = models.JSONField(default=dict)

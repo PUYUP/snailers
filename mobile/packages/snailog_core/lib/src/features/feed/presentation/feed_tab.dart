@@ -274,7 +274,7 @@ class FeedList extends ConsumerWidget {
       header: header,
       emptyTitle: emptyTitle,
       emptyBody: emptyBody,
-      onRefresh: () => ref.refresh(feedProvider(query).future),
+      onRefresh: () => ref.read(feedProvider(query).notifier).startOver(),
       onRetry: () => ref.invalidate(feedProvider(query)),
       onLoadMore: () => ref.read(feedProvider(query).notifier).loadMore(),
       card: (context, item) => FeedCard(key: ValueKey(item.id), item: item, myHandle: myHandle),

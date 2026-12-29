@@ -264,7 +264,7 @@ abstract final class Swatches {
   static Set<String> picturesOf(Iterable<Used> all) => {
     for (final one in all)
       ...switch (one.look) {
-        Paper(:final photo) => [?photo],
+        Paper(:final picture) => [?picture],
         Sticker(:final picture) || Photo(:final picture) => [picture],
         Tape(:final roll) => washiOf(roll)?.pictures ?? const <String>[],
         Ink(:final strokes) => [for (final stroke in strokes) ?stroke.ownPrint],

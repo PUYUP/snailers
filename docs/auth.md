@@ -1,13 +1,20 @@
 # Auth
 
 - **django-allauth headless**, client `app`, strategi **JWT** (RS256). Access token 5 menit,
-  refresh token 30 hari dengan **rotasi**. Validasi stateless (tanpa query DB per request).
+  refresh token 180 hari (`JWT_REFRESH_TOKEN_DAYS`), jadi yang membuka app sekali dalam setengah tahun
+  tetap masuk. Validasi stateless (tanpa query DB per request).
+- Refresh token diganti tiap dipakai (`PhoneTokenStrategy` di `apps/users/tokens.py`). Yang lama
+  **tetap berlaku sampai yang baru dipakai**: jawaban yang hilang di jalan (sinyal putus, app
+  ditidurkan HP) tidak membuat orang keluar sendiri. Paling banyak 5 token yang belum terpakai per sesi.
+- Sesi ada di database, bukan di Redis, supaya Redis yang kosong tidak mengeluarkan semua orang. Yang
+  sudah lewat dihapus tiap malam (`apps.users.tasks.clear_sessions`).
 - Login hanya dengan email. Verifikasi email dan reset password memakai **kode**, jadi tidak perlu
   deep link.
 - DRF memakai `JWTTokenAuthentication` milik allauth, sehingga satu token berlaku untuk semua endpoint.
 - Flutter: `AuthInterceptor` (Dio `QueuedInterceptor`) menyisipkan bearer token dan melakukan
   refresh **sekali** walaupun banyak request kena 401 bersamaan. Kalau refresh ditolak, user
-  di-logout. Kalau sedang offline, user **tidak** di-logout. Token disimpan di Keychain/Keystore.
+  di-logout. Kalau sedang offline, user **tidak** di-logout. Token disimpan di Keychain/Keystore
+  dan tidak ikut cadangan Android (`allowBackup=false`): kuncinya tidak ikut pindah ke HP lain.
 
 ## Lupa password
 

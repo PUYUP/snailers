@@ -940,7 +940,7 @@ void main() {
       ..move(id, editor.toScreen(const Offset(125, 190)), 1)
       ..up(id, editor.toScreen(const Offset(125, 190)), clock);
     await seen(fresh: false);
-    expect(lastPainted, startsWith('part of '));
+    expect(lastPainted, contains('part of '));
     expect(int.parse(lastPainted.split(' ').last), lessThan(many));
     await same('put down');
     editor.toBack();

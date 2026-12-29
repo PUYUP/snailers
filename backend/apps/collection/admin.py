@@ -56,3 +56,4 @@ class UsageAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
 @admin.register(StockMovement)
 class StockMovementAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
     list_display = ("part", "lot", "delta", "reason", "occurred_at")
+    list_select_related = ("part__item", "lot__item")

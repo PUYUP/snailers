@@ -325,6 +325,11 @@ class OptionalURLField(serializers.CharField):
         return value
 
 
+# Far more than anyone needs, and not so much that a page gets stuck on it.
+LONG_TEXT, MOST_TAGS, MOST_AT_ONCE = 10_000, 60, 500
+MOST_UNITS, MOST_PER_UNIT, LAST_PLACE = 1_000_000, 1_000, 32_767
+
+
 class _ClientTimed(serializers.Serializer[Any]):
     occurred_at = serializers.DateTimeField(
         required=False, help_text="When it happened (device clock). Defaults to now."
@@ -333,7 +338,7 @@ class _ClientTimed(serializers.Serializer[Any]):
 
 class ItemPartInputSerializer(serializers.Serializer[Any]):
     name = serializers.CharField(max_length=120)
-    per_unit = serializers.IntegerField(min_value=1, default=1)
+    per_unit = serializers.IntegerField(min_value=1, max_value=MOST_PER_UNIT, default=1)
 
 
 def _slug_or_empty(value: str) -> None:
@@ -350,14 +355,17 @@ class PackField(serializers.CharField):
 
 
 class _ItemFields(_ClientTimed):
-    description = serializers.CharField(required=False, allow_blank=True)
+    description = serializers.CharField(required=False, allow_blank=True, max_length=LONG_TEXT)
     unit = serializers.CharField(required=False, allow_blank=True, max_length=30)
     visibility = serializers.ChoiceField(Item.Visibility.choices, required=False)
     shared_acquisition_fields = serializers.ListField(
         child=serializers.ChoiceField(Item.AcquisitionField.choices), required=False
     )
     tags = serializers.ListField(
-        child=serializers.CharField(max_length=50), required=False, help_text="Hashtags."
+        child=serializers.CharField(max_length=50),
+        required=False,
+        max_length=MOST_TAGS,
+        help_text="Hashtags.",
     )
     sensitive = serializers.BooleanField(
         required=False, help_text="Adult or otherwise sensitive: blurred in the feed."
@@ -384,9 +392,13 @@ class MaterialInputSerializer(serializers.Serializer[Any]):
         required=False, allow_null=True, help_text="Required when the material has several."
     )
     quantity = serializers.IntegerField(
-        min_value=1, required=False, allow_null=True, help_text="Omit for tools."
+        min_value=1,
+        max_value=MOST_UNITS,
+        required=False,
+        allow_null=True,
+        help_text="Omit for tools.",
     )
-    note = serializers.CharField(required=False, allow_blank=True)
+    note = serializers.CharField(required=False, allow_blank=True, max_length=LONG_TEXT)
 
 
 class DrawerSerializer(serializers.Serializer[Any]):
@@ -410,6 +422,28 @@ class ItemCountSerializer(serializers.Serializer[Any]):
     count = serializers.IntegerField()
 
 
+class _LotFields(_ClientTimed):
+    acquired_on = serializers.DateField(required=False, allow_null=True)
+    unit_price = serializers.DecimalField(
+        max_digits=12, decimal_places=2, min_value=0, required=False, allow_null=True
+    )
+    currency = serializers.CharField(max_length=3, required=False, allow_blank=True)
+    place = serializers.CharField(max_length=200, required=False, allow_blank=True)
+    place_url = OptionalURLField(required=False, max_length=200)
+    reason = serializers.CharField(required=False, allow_blank=True, max_length=LONG_TEXT)
+    notes = serializers.CharField(required=False, allow_blank=True, max_length=LONG_TEXT)
+
+    def validate_currency(self, value: str) -> str:
+        return value.upper()
+
+
+class LotCreateSerializer(_LotFields):
+    id = serializers.UUIDField(required=False)
+    units = serializers.IntegerField(
+        min_value=1, max_value=MOST_UNITS, default=1, help_text="How many were bought."
+    )
+
+
 class ItemCreateSerializer(_ItemFields):
     id = serializers.UUIDField(required=False, help_text="Client-generated UUIDv7 (optional).")
     module = serializers.ChoiceField(
@@ -422,15 +456,20 @@ class ItemCreateSerializer(_ItemFields):
         required=False,
         help_text="`active` (default) or `wanted`: on the wishlist until a purchase is recorded.",
     )
-    parts = ItemPartInputSerializer(
+    parts = ItemPartInputSerializer(  # type: ignore[call-arg]
         many=True,
         required=False,
+        max_length=MOST_AT_ONCE,
         help_text="What one unit contains (consumables only); omit for a single part.",
     )
-    materials = MaterialInputSerializer(
+    materials = MaterialInputSerializer(  # type: ignore[call-arg]
         many=True,
         required=False,
+        max_length=MOST_AT_ONCE,
         help_text="Creations only: what it was made with. All are used, or none (one transaction).",
+    )
+    purchase = LotCreateSerializer(
+        required=False, help_text="How it was bought, when that's known at once."
     )
 
     def validate_status(self, value: str) -> str:
@@ -449,26 +488,6 @@ class ItemUpdateSerializer(_ItemFields):
     )
 
 
-class _LotFields(_ClientTimed):
-    acquired_on = serializers.DateField(required=False, allow_null=True)
-    unit_price = serializers.DecimalField(
-        max_digits=12, decimal_places=2, min_value=0, required=False, allow_null=True
-    )
-    currency = serializers.CharField(max_length=3, required=False, allow_blank=True)
-    place = serializers.CharField(max_length=200, required=False, allow_blank=True)
-    place_url = OptionalURLField(required=False, max_length=200)
-    reason = serializers.CharField(required=False, allow_blank=True)
-    notes = serializers.CharField(required=False, allow_blank=True)
-
-    def validate_currency(self, value: str) -> str:
-        return value.upper()
-
-
-class LotCreateSerializer(_LotFields):
-    id = serializers.UUIDField(required=False)
-    units = serializers.IntegerField(min_value=1, default=1, help_text="How many were bought.")
-
-
 class LotUpdateSerializer(_LotFields):
     """Units can't change after purchase: correct stock with an adjustment instead."""
 
@@ -481,23 +500,31 @@ class UsageCreateSerializer(_ClientTimed):
         required=False, allow_null=True, help_text="Required when the material has several."
     )
     quantity = serializers.IntegerField(
-        min_value=1, required=False, allow_null=True, help_text="Omit for durable materials."
+        min_value=1,
+        max_value=MOST_UNITS,
+        required=False,
+        allow_null=True,
+        help_text="Omit for durable materials.",
     )
-    note = serializers.CharField(required=False, allow_blank=True)
+    note = serializers.CharField(required=False, allow_blank=True, max_length=LONG_TEXT)
 
 
 class UsageReverseSerializer(_ClientTimed):
-    note = serializers.CharField(required=False, allow_blank=True)
+    note = serializers.CharField(required=False, allow_blank=True, max_length=LONG_TEXT)
 
 
 class AdjustmentSerializer(_ClientTimed):
     part = serializers.UUIDField(required=False, help_text="Defaults to the only part.")
-    delta = serializers.IntegerField(help_text="Units to add (+) or remove (-).")
+    delta = serializers.IntegerField(
+        min_value=-ItemPart.MOST,
+        max_value=MOST_UNITS,
+        help_text="Units to add (+) or remove (-).",
+    )
     reason = serializers.ChoiceField(
         [StockMovement.Reason.ADJUSTED, StockMovement.Reason.LOST],
         default=StockMovement.Reason.ADJUSTED,
     )
-    note = serializers.CharField(required=False, allow_blank=True)
+    note = serializers.CharField(required=False, allow_blank=True, max_length=LONG_TEXT)
 
 
 class PhotoCreateSerializer(serializers.Serializer[Any]):
@@ -509,7 +536,9 @@ class PhotoCreateSerializer(serializers.Serializer[Any]):
 
 class PartCreateSerializer(_ClientTimed):
     name = serializers.CharField(max_length=120)
-    per_unit = serializers.IntegerField(min_value=1, default=1, help_text="How many per unit.")
+    per_unit = serializers.IntegerField(
+        min_value=1, max_value=MOST_PER_UNIT, default=1, help_text="How many per unit."
+    )
 
 
 class PartUpdateSerializer(serializers.Serializer[Any]):
@@ -518,4 +547,4 @@ class PartUpdateSerializer(serializers.Serializer[Any]):
 
 class PhotoUpdateSerializer(serializers.Serializer[Any]):
     caption = serializers.CharField(max_length=300, required=False, allow_blank=True)
-    position = serializers.IntegerField(min_value=0, required=False)
+    position = serializers.IntegerField(min_value=0, max_value=LAST_PLACE, required=False)

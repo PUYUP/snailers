@@ -29,8 +29,12 @@ class Activity(models.Model):
         SHOWED = "showed"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
+    # No index of its own: another one starts with it.
     actor = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="activities"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="activities",
+        db_index=False,
     )
     module = models.CharField(max_length=32, choices=Module.choices)
     type = models.CharField(max_length=24, choices=Type.choices)

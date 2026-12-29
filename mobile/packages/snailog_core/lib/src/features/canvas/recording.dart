@@ -243,7 +243,8 @@ class Recorder {
         began: _began,
         size: _editor.book,
         paper: _first,
-        pictures: _pictures,
+        // Of paper it's the picture it has by now.
+        pictures: {..._pictures, for (final id in _papers) ?photoPaperOf(id)?.picture},
         washi: _washi,
         papers: _papers,
         events: '$_events',
@@ -281,8 +282,7 @@ String _asWritten({
 }
 
 /// What's on a page, in a few letters.
-String markOf(Leaf leaf) =>
-    sha1.convert(utf8.encode(jsonEncode(leaf.toJson()))).toString().substring(0, 16);
+String markOf(Leaf leaf) => sha1.convert(utf8.encode(leaf.text)).toString().substring(0, 16);
 
 /// What has to be done to [old] to get [now], as [Recorder] writes it; and which of [now] are
 /// new or look otherwise.
@@ -360,7 +360,10 @@ extension Recordings on Shelf {
     int seconds = 0,
   }) {
     recordedMarks[page] = until;
-    if (seconds > 0) times[key] = seconds;
+    if (seconds > 0) {
+      times[key] = seconds;
+      timesOnPages = null;
+    }
     return keeping = keeping.then((_) => _keepRecording(page, key, json));
   }
 
@@ -402,6 +405,7 @@ extension Recordings on Shelf {
       final fresh = File('${file.path}.new');
       await fresh.writeAsBytes(bytes, flush: true);
       await fresh.rename(file.path);
+      pieces.add(key);
       await recordedFile.writeAsString(jsonEncode(recordedMarks), flush: true);
       await _writeTimes();
     } on Object catch (error) {
@@ -410,14 +414,22 @@ extension Recordings on Shelf {
   }
 
   /// How long someone was at [page], as far as it was recorded; [but] without that piece.
-  int secondsOn(String page, {String? but}) => times.entries.fold(
-    0,
-    (sum, one) => one.key != but && pageOfPiece(one.key) == page ? sum + one.value : sum,
-  );
+  int secondsOn(String page, {String? but}) {
+    final all = timesOnPages ??= () {
+      final sum = <String, int>{};
+      for (final MapEntry(:key, :value) in times.entries) {
+        final page = pageOfPiece(key);
+        sum[page] = (sum[page] ?? 0) + value;
+      }
+      return sum;
+    }();
+    return (all[page] ?? 0) - (but != null && pageOfPiece(but) == page ? times[but] ?? 0 : 0);
+  }
 
   /// Those of pieces made on other phones, or before it was counted, as the server says.
   Future<void> learnTimes(Map<String, int> told) {
     times.addAll({...told}..removeWhere((key, _) => recording.contains(key)));
+    timesOnPages = null;
     return keeping = keeping.then((_) => _writeTimes());
   }
 
@@ -434,16 +446,24 @@ extension Recordings on Shelf {
 
   /// The pieces of [page] on this phone, or of all pages, the oldest first.
   List<String> recordedPieces([String? page]) => [
-    for (final file in recordingFile('').parent.listSync().whereType<File>())
-      if (_piece.firstMatch(file.uri.pathSegments.last)?[1] case final key?)
-        if (page == null || pageOfPiece(key) == page) key,
+    for (final key in pieces)
+      if (page == null || pageOfPiece(key) == page) key,
   ]..sort();
 }
 
 final _piece = RegExp(r'^recording_(.+)\.gz$');
 
+/// Which piece is in the file called [name]; null if it's another kind of file.
+String? pieceNamed(String name) => _piece.firstMatch(name)?[1];
+
 /// Which page a piece is of, going by its key.
-String pageOfPiece(String key) => key.substring(0, key.lastIndexOf('_'));
+String pageOfPiece(String key) => key.substring(0, math.max(0, key.lastIndexOf('_')));
+
+/// When it was begun, going by the same.
+DateTime? pieceBegan(String key) {
+  final at = int.tryParse(key.substring(key.lastIndexOf('_') + 1), radix: 36);
+  return at == null || at > 8640000000000000 ? null : DateTime.fromMillisecondsSinceEpoch(at);
+}
 
 /// One moment of a [Recording]: from [at] on it's like this.
 class _Moment {
@@ -469,6 +489,15 @@ typedef Seen = ({List<Thing> things, Paper paper});
 /// took, the faster it goes.
 class Recording {
   Recording._(this._moments, this.size, this.pictures, this.washi, this.papers, this.fonts);
+
+  /// [of], beside what's on the screen when there's much to read.
+  static Future<Recording?> read(Iterable<List<int>> pieces) {
+    final all = [...pieces];
+    final size = all.fold(0, (sum, one) => sum + one.length);
+    return size < _much ? Future.sync(() => of(all)) : Isolate.run(() => of(all));
+  }
+
+  static const _much = 40000;
 
   /// From the pieces of a page as they were written; null when there's nothing in them.
   static Recording? of(Iterable<List<int>> pieces) {
@@ -624,7 +653,7 @@ class Recording {
       }
     }
     _list(event['r']).forEach(things.remove);
-    final order = _list(event['o']);
+    final order = {..._list(event['o'])};
     return (
       order.isEmpty
           ? [...things.values]

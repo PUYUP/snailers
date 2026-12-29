@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../core/uuid.dart';
+import '../../../i18n/tr.dart';
 import '../../../core/network/photo_upload.dart';
 import 'live_providers.dart';
 import 'outbox_store.dart';
@@ -170,7 +171,8 @@ class StillWaiting implements Exception {
   final int count;
 
   @override
-  String toString() =>
-      '$count ${count == 1 ? 'moment is' : 'moments are'} still waiting for a connection. '
-      'Finish once they’re sent.';
+  String toString() => tr(
+    'Still waiting for a connection: {count}. Finish once everything is sent.',
+    {'count': count},
+  );
 }

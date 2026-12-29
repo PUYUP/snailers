@@ -454,6 +454,7 @@ void main() {
         ],
         hiddenMaterials: 1,
       ),
+      'photo_count': 2,
       'photos': [
         {
           'image': 'https://x.test/1.jpg',
@@ -509,6 +510,7 @@ void main() {
     final api = fakeFeed();
     final item = FeedItem.fromJson({
       ...feedItemJson(sensitive: true),
+      'photo_count': 1,
       'photos': [
         {
           'image': 'https://x.test/1.jpg',
@@ -553,24 +555,44 @@ void main() {
     expect(find.byKey(const Key('delete-email')), findsOneWidget);
   });
 
+  /// With this many of its 24 photos.
+  FeedItem manyPhotos(int here) => FeedItem.fromJson({
+    ...feedItemJson(),
+    'photo_count': 24,
+    'photos': [
+      for (var i = 0; i < here; i++)
+        {
+          'image': 'https://x.test/$i.jpg',
+          'thumbnail': 'https://x.test/$i.t',
+          'aspect_ratio': 1,
+          'caption': '',
+        },
+    ],
+  });
+
   testWidgets('photos are counted, and swiped or dragged with a mouse', (tester) async {
-    final item = FeedItem.fromJson({
-      ...feedItemJson(),
-      'photos': [
-        for (var i = 0; i < 24; i++)
-          {
-            'image': 'https://x.test/$i.jpg',
-            'thumbnail': 'https://x.test/$i.t',
-            'aspect_ratio': 1,
-            'caption': '',
-          },
-      ],
-    });
-    await pump(tester, fakeFeed(), FeedCard(item: item));
+    await pump(tester, fakeFeed(), FeedCard(item: manyPhotos(24)));
     expect(find.text('1 / 24'), findsOneWidget);
     await tester.drag(find.byType(PageView), const Offset(-300, 0), kind: PointerDeviceKind.mouse);
     await tester.pumpAndSettle();
     expect(find.text('2 / 24'), findsOneWidget);
+  });
+
+  testWidgets('a card comes with the first photos; the others once it is gone through', (
+    tester,
+  ) async {
+    final api = fakeFeed();
+    final item = manyPhotos(12);
+    when(() => api.feedRetrieve(id: item.id)).thenAnswer((_) async => manyPhotos(24));
+    await pump(tester, api, FeedCard(item: item));
+    expect(find.text('1 / 24'), findsOneWidget);
+    verifyNever(() => api.feedRetrieve(id: any(named: 'id')));
+    for (var n = 2; n <= 14; n++) {
+      await tester.fling(find.byType(PageView), const Offset(-200, 0), 900);
+      await tester.pumpAndSettle();
+      expect(find.text('$n / 24'), findsOneWidget);
+    }
+    verify(() => api.feedRetrieve(id: item.id)).called(1);
   });
 
   testWidgets('sensitive creations stay blurred until tapped', (tester) async {

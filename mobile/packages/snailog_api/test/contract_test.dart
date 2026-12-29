@@ -10,9 +10,11 @@ void main() {
       'email': 'a@example.com',
       'name': 'Shelly',
       'date_joined': '2026-11-19T03:00:00Z',
+      'has_password': false,
     });
     expect(user.email, 'a@example.com');
     expect(user.dateJoined.isUtc, isTrue);
+    expect(user.hasPassword, isFalse); // came with Google
   });
 
   test('AuthenticationMeta exposes the JWT pair', () {

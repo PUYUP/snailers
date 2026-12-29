@@ -1,4 +1,4 @@
-from typing import cast
+from typing import Any, cast
 
 from django.db.models import QuerySet
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
@@ -41,3 +41,11 @@ class ActivityViewSet(mixins.ListModelMixin, viewsets.GenericViewSet[Activity]):
             activities = activities.filter(actor__profile__handle=handle.lstrip("@").lower())
         activities = queries.that_show(activities, shown_only(self.request))
         return queries.for_cards(activities, me)
+
+    def paginate_queryset(self, queryset: Any) -> Any:
+        page = super().paginate_queryset(queryset)
+        self.shown = queries.shown(page or [], cast(User, self.request.user))
+        return page
+
+    def get_serializer_context(self) -> dict[str, Any]:
+        return {**super().get_serializer_context(), "shown": getattr(self, "shown", {})}

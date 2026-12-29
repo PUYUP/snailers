@@ -8,6 +8,7 @@ import '../../auth/presentation/auth_ui.dart';
 import '../../collection/presentation/collection_widgets.dart';
 import '../../feed/application/feed_providers.dart';
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar;
+import '../../../ui/limits.dart';
 import '../../../ui/responsive.dart';
 import '../../../i18n/tr.dart';
 
@@ -55,11 +56,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
   }
 
   Future<void> _pickAvatar() async {
-    final file = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-      maxWidth: 1200,
-      imageQuality: 90,
-    );
+    final file = await photoFrom(context, ImageSource.gallery, most: 1200);
     if (file == null || !mounted) return;
     setState(() => _uploading = true);
     await runAction(context, () => ref.read(feedActionsProvider).setAvatar(file));
@@ -123,6 +120,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
             controller: _name,
             decoration: InputDecoration(labelText: tr('Name')),
             textCapitalization: TextCapitalization.words,
+            inputFormatters: atMost(Limits.person),
           ),
           const SizedBox(height: 20),
           TextFormField(
@@ -130,6 +128,8 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
             controller: _handle,
             decoration: InputDecoration(labelText: tr('Handle'), prefixText: '@'),
             autocorrect: false,
+            // And the @ some write along with it.
+            inputFormatters: atMost(Limits.handle + 1),
             validator: (v) {
               final text = (v ?? '').trim().replaceFirst('@', '').toLowerCase();
               if (text.isEmpty) return null;
@@ -144,7 +144,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
           TextFormField(
             controller: _bio,
             decoration: InputDecoration(labelText: tr('Bio')),
-            maxLength: 160,
+            maxLength: Limits.bio,
             maxLines: null,
           ),
           const SizedBox(height: 6),

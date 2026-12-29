@@ -1,4 +1,5 @@
-import 'package:dio/dio.dart';
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +9,8 @@ import '../../../core/network/api_providers.dart';
 import '../../../core/network/api_errors.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../auth/presentation/auth_ui.dart';
+import '../../canvas/shelf.dart' show Shelf;
+import '../../collection/presentation/collection_widgets.dart' show AsyncSection, runAction;
 import '../../feed/application/feed_providers.dart' show myProfileProvider;
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar;
 import '../../feed/presentation/share_page_sheet.dart';
@@ -45,23 +48,19 @@ class HomePage extends ConsumerWidget {
       body: RefreshIndicator(
         onRefresh: () {
           ref.invalidate(myProfileProvider);
-          return ref.refresh(meProvider.future);
+          return runAction(context, () => ref.refresh(meProvider.future));
         },
         child: ListView(
           padding: readable(context, const EdgeInsets.all(24)),
           children: [
-            switch (me) {
-              AsyncData(:final value) => _ProfileCard(
-                user: value,
-                profile: ref.watch(myProfileProvider).value,
-              ),
-              AsyncError(:final error) => Text(
-                error is DioException
-                    ? describeNetworkError(error)
-                    : tr('Could not load your profile.'),
-              ),
-              _ => const Center(child: CircularProgressIndicator()),
-            },
+            AsyncSection(
+              value: me,
+              onRetry: () => ref
+                ..invalidate(myProfileProvider)
+                ..invalidate(meProvider),
+              builder: (user) =>
+                  _ProfileCard(user: user, profile: ref.watch(myProfileProvider).value),
+            ),
             const ProEntry(),
             const SizedBox(height: 36),
             const Appearance(),
@@ -76,6 +75,12 @@ class HomePage extends ConsumerWidget {
               onPressed: () => context.push(Routes.safety),
               icon: const Icon(Icons.shield_outlined, size: 22),
               label: Text(tr('Blocked and reported')),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: () => context.push(Routes.export),
+              icon: const Icon(Icons.folder_zip_outlined, size: 22),
+              label: Text(tr('Download my data')),
             ),
             const SizedBox(height: 20),
             Wrap(
@@ -176,7 +181,13 @@ Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {
     context: context,
     builder: (_) => const _DeleteAccountDialog(),
   );
-  if (deleted == true) await ref.read(authControllerProvider.notifier).signOut();
+  if (deleted != true) return;
+  final auth = ref.read(authControllerProvider.notifier);
+  // The journals on this phone go too. Where they are is only known while someone is signed in.
+  final journals = await Shelf.place.then<String?>((place) => place, onError: (_) => null);
+  await auth.signOut();
+  if (journals == null) return;
+  await Shelf.erase(journals).onError((error, _) => debugPrint('Journals not erased: $error'));
 }
 
 /// Asks for the password, or the address of an account that has none (made with Google), then erases the account and everything in it.
@@ -230,6 +241,7 @@ class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog> {
   Widget build(BuildContext context) {
     final error = Theme.of(context).colorScheme.error;
     return AlertDialog(
+      scrollable: true,
       title: Text(tr('Delete your account?')),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -238,6 +250,19 @@ class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog> {
           Text(
             tr(
               'Your whole collection, its history and photos are erased for good. This can’t be undone.',
+            ),
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              onPressed: _busy
+                  ? null
+                  : () {
+                      final router = GoRouter.of(context);
+                      Navigator.pop(context, false);
+                      unawaited(router.push(Routes.export));
+                    },
+              child: Text(tr('Download my data')),
             ),
           ),
           if (ref.watch(proProvider) case final pro? when pro.renews && pro.store.isNotEmpty) ...[

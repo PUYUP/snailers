@@ -22,7 +22,9 @@ class CropPage extends StatefulWidget {
 }
 
 class _CropPageState extends State<CropPage> {
-  late final Size _photo = Size(widget.photo.width.toDouble(), widget.photo.height.toDouble());
+  /// Of its own: whoever gave it can let go of it as soon as this page is on its way out.
+  late final ui.Image _whole = widget.photo.clone();
+  late final Size _photo = Size(_whole.width.toDouble(), _whole.height.toDouble());
 
   /// Width to height; that of the whole photo when it's null.
   late final Map<String, double?> _shapes = {
@@ -48,6 +50,12 @@ class _CropPageState extends State<CropPage> {
           (_shapeOf(one) / now - 1).abs() < (_shapeOf(best) / now - 1).abs() - 0.001 ? one : best,
     );
     _framing.near(part.width, _shape);
+  }
+
+  @override
+  void dispose() {
+    _whole.dispose();
+    super.dispose();
   }
 
   double _shapeOf(double? chosen) {
@@ -88,7 +96,7 @@ class _CropPageState extends State<CropPage> {
                           setState(() => _framing.update(at, _shape, box.maxWidth)),
                       child: CustomPaint(
                         size: Size.infinite,
-                        painter: _PartPainter(widget.photo, _frame),
+                        painter: _PartPainter(_whole, _frame),
                       ),
                     ),
                   ),

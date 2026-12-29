@@ -30,8 +30,11 @@ class Activity {
     required this.occurredAt,
     required this.creation,
 
-    /// `showed`: what's new in their drawer, as far as I may see it.
+    /// `showed`: what's new in their drawer, as far as I may see it; the first few.
     required this.shown,
+
+    /// How many of those there are.
+    required this.shownCount,
     required this.liveSessionId,
 
     /// The session is still going.
@@ -68,6 +71,7 @@ class Activity {
       shown: (json["shown"] as List<Object?>)
           .map((item) => DrawerItem.fromJson(item as Map<String, Object?>))
           .toList(),
+      shownCount: json["shown_count"] as int,
       liveSessionId: json["live_session_id"] as String?,
       isLive: json["is_live"] as bool,
       liveStatus: json["live_status"] as String,
@@ -102,8 +106,11 @@ class Activity {
 
   final FeedItem creation;
 
-  /// `showed`: what's new in their drawer, as far as I may see it.
+  /// `showed`: what's new in their drawer, as far as I may see it; the first few.
   final List<DrawerItem> shown;
+
+  /// How many of those there are.
+  final int shownCount;
 
   final String? liveSessionId;
 
@@ -127,6 +134,7 @@ class Activity {
     "occurred_at",
     "creation",
     "shown",
+    "shown_count",
     "live_session_id",
     "is_live",
     "live_status",
@@ -146,6 +154,7 @@ class Activity {
     "occurred_at": this.occurredAt.toUtc().toIso8601String(),
     "creation": this.creation.toJson(),
     "shown": this.shown.map((item) => item.toJson()).toList(),
+    "shown_count": this.shownCount,
     "live_session_id": this.liveSessionId,
     "is_live": this.isLive,
     "live_status": this.liveStatus,

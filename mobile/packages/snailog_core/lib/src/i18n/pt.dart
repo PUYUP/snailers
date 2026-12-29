@@ -9,7 +9,6 @@ const portuguese = <String, String>{
   '1 creation': '1 criação',
   '1 day left': 'Falta 1 dia',
   '1 moment': '1 momento',
-  '1 more shop': 'mais 1 loja',
   '1 new page this month': '1 página nova este mês',
   '1 person': '1 pessoa',
   '1 person takes part': '1 pessoa participa',
@@ -108,6 +107,8 @@ const portuguese = <String, String>{
   'All used up': 'Tudo gasto',
   'All washi': 'Todas as washi',
   'All you made, page by page': 'Tudo o que você fez, página por página',
+  'Allow the camera for this app to take a photo.':
+      'Permita que o app use a câmera para tirar uma foto.',
   'Allow the microphone for this app to speak a note.':
       'Permita que o app use o microfone para ditar uma nota.',
   'Already have an account?': 'Já tem uma conta?',
@@ -264,7 +265,6 @@ const portuguese = <String, String>{
   'Correct': 'Corrigir',
   'Correct stock': 'Corrigir estoque',
   'Could not load your materials.': 'Não foi possível carregar seus materiais.',
-  'Could not load your profile.': 'Não foi possível carregar seu perfil.',
   'Couldn\'t load this': 'Não foi possível carregar',
   'Couldn\'t load your stats': 'Não foi possível carregar suas estatísticas',
   'Couldn\'t load your year': 'Não foi possível carregar seu ano',
@@ -338,6 +338,7 @@ const portuguese = <String, String>{
   'Don’t forget': 'Não esquecer',
   'Dots': 'Pontos',
   'Download as PDF': 'Baixar em PDF',
+  'Download my data': 'Baixar meus dados',
   'Download PDF': 'Baixar PDF',
   'Draft': 'Rascunho',
   'Drafts': 'Rascunhos',
@@ -407,6 +408,9 @@ const portuguese = <String, String>{
   'Everything is saved to your account.': 'Está tudo salvo na sua conta.',
   'Everything you did on it can be seen, also what you undid, threw away or covered.':
       'Tudo o que você fez pode ser visto, também o que desfez, jogou fora ou cobriu.',
+  'Everything you keep here in one ZIP file: your lists as spreadsheets, your photos, and the pages of your digital journals. It’s free, and stays yours.': 'Tudo o que você guarda aqui em um arquivo ZIP: suas listas como planilhas, suas fotos e as páginas dos seus journals digitais. É grátis e continua sendo seu.',
+  'Everything you keep in snailog, as it was on {date}.':
+      'Tudo o que você guarda no snailog, como estava em {date}.',
   'Expenses': 'Gastos',
   'Faint': 'Suave',
   'Favorite': 'Favorito',
@@ -466,6 +470,7 @@ const portuguese = <String, String>{
   'Getting it ready…': 'Preparando…',
   'Getting the automatic scissors ready. Only this once.':
       'Preparando a tesoura automática. Só desta vez.',
+  'Getting your lists…': 'Buscando suas listas…',
   'Gingham': 'Xadrez vichy',
   'Give it a name': 'Dê um nome',
   'Glow': 'Brilho',
@@ -538,6 +543,7 @@ const portuguese = <String, String>{
   'If an account exists for {trim}, we sent it a code. It expires in a few minutes.':
       'Se existir uma conta para {trim}, enviamos um código. Ele expira em alguns minutos.',
   'In review': 'Em análise',
+  'In stock': 'Em estoque',
   'in the last 3 months': 'nos últimos 3 meses',
   'in the last 30 days': 'nos últimos 30 dias',
   'in the last year': 'no último ano',
@@ -564,6 +570,8 @@ const portuguese = <String, String>{
   'Italic': 'Itálico',
   'Its materials, at what you paid for them.': 'Os materiais dela, pelo preço que você pagou.',
   'Its removal is noted in the history.': 'A remoção fica anotada no histórico.',
+  'It’s in your collection, but not all of its photos are there yet.':
+      'Já está na sua coleção, mas ainda faltam algumas fotos.',
   'It’s in your collection.': 'Já está na sua coleção.',
   'It’s on its way to the feed.': 'Está a caminho do feed.',
   'It’s on your wishlist.': 'Está nos seus desejos.',
@@ -590,6 +598,7 @@ const portuguese = <String, String>{
   'Keep sticker': 'Guardar adesivo',
   'Keep them': 'Guardar',
   'Keep this washi': 'Guardar esta washi',
+  'Kind': 'Tipo',
   'Kitchen': 'Cozinha',
   'Label': 'Rótulo',
   'Laid out ahead': 'Modelos',
@@ -598,6 +607,8 @@ const portuguese = <String, String>{
   'Last 7 days': 'Últimos 7 dias',
   'Last day': 'Último dia',
   'Last end': 'Ponta final',
+  'Last month’s book, or this week’s challenge: once a week at most':
+      'O livro do mês passado ou o desafio da semana: no máximo uma vez por semana',
   'Lasts {aboutDays}': 'Dura {aboutDays}',
   'Lasts {aboutDays} at the pace you use it.': 'Dura {aboutDays} no seu ritmo.',
   'Later': 'Mais tarde',
@@ -649,9 +660,10 @@ const portuguese = <String, String>{
   'Make a stamp from a photo': 'Fazer um carimbo com uma foto',
   'Make a sticker from a photo': 'Fazer um adesivo de uma foto',
   'Make a sticker, a stamp or washi in your digital journal, and show it here.':
-      'Faça um adesivo, um carimbo ou washi no seu diário digital e mostre aqui.',
+      'Faça um adesivo, um carimbo ou washi no seu journal digital e mostre aqui.',
   'Make from a photo': 'Fazer com uma foto',
   'Make the book': 'Criar o caderno',
+  'Make the file': 'Criar o arquivo',
   'Make the stamp': 'Criar o selo',
   'Make the video': 'Criar o vídeo',
   'Make your own washi': 'Fazer sua própria washi',
@@ -690,6 +702,8 @@ const portuguese = <String, String>{
   'None of these yet': 'Ainda não há nada deste tipo',
   'Normal': 'Normal',
   'Normal speed': 'Velocidade normal',
+  'Not everything could be fetched: {count}. What’s missing is listed in README.txt.':
+      'Não foi possível buscar tudo: {count}. O que falta está em README.txt.',
   'Not everything on these pages is on this phone yet: {pages}. Check your connection and try again.': 'Nem tudo destas páginas já está neste celular: {pages}. Verifique sua conexão e tente de novo.',
   'Not yet, it isn’t finished': 'Ainda não, não está pronta',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
@@ -766,17 +780,21 @@ const portuguese = <String, String>{
   'Recipe': 'Receita',
   'Redo': 'Refazer',
   'Redone.': 'Refeito.',
+  'Remind me when they go live': 'Avise quando entrar ao vivo',
+  'Reminders': 'Lembretes',
   'Remove frame': 'Remover moldura',
   'Right': 'Direita',
   'Round': 'Redondo',
   'Rounded': 'Arredondada',
   'Rub over the lines to erase.': 'Esfregue as linhas que quer apagar.',
   'Save as a picture': 'Salvar como imagem',
+  'Save or share': 'Salvar ou compartilhar',
   'Save this page': 'O seu',
   'Saved on this phone. It goes to your account as soon as it can.':
       'Salvo neste celular. Vai para a sua conta assim que der.',
   'Saving to your account…': 'Salvando na sua conta…',
   'Schedule': 'Horários',
+  'Search journals': 'Buscar journals',
   'See it being made': 'Ver como foi feito',
   'See it in the feed': 'Ver no feed',
   'See more': 'Ver mais',
@@ -810,11 +828,14 @@ const portuguese = <String, String>{
   'Steps': 'Passos',
   'Sticker': 'Adesivo',
   'Sticker all over': 'Adesivos espalhados',
+  'Still waiting for a connection: {count}. Finish once everything is sent.':
+      'Ainda esperando conexão: {count}. Termine quando tudo for enviado.',
   'Straight': 'Reto',
   'Strike through': 'Riscado',
   'Stripes': 'Listras',
   'Sunday morning, rain': 'Manhã de domingo, chuva',
   'Tag': 'Etiqueta',
+  'Take a colour from the page': 'Pegar uma cor da página',
   'Take a photo now, decorate with it later.': 'Tire a foto agora e decore depois.',
   'Take it': 'Pegar',
   'Take it again': 'Pegar de novo',
@@ -840,8 +861,11 @@ const portuguese = <String, String>{
   'That can’t be played now. Try again later.': 'Não dá para reproduzir agora. Tente mais tarde.',
   'That was the last of this roll.': 'Este rolo acabou aqui.',
   'That’s cut out.': 'Recortado.',
+  'The .csv files open in any spreadsheet app, like Google Sheets or Excel.':
+      'Os arquivos .csv abrem em qualquer planilha, como Google Sheets ou Excel.',
   'The font couldn\'t be fetched. The first time it needs the internet.':
       'Não foi possível baixar a fonte. Na primeira vez ela precisa de internet.',
+  'The photo you just took': 'A foto que você acabou de tirar',
   'The video couldn’t be made. Try again.': 'Não foi possível criar o vídeo. Tente de novo.',
   'Then a whole year of them.': 'E depois, um ano inteiro delas.',
   'Every page kept, and you know how many stickers are left.':
@@ -969,7 +993,6 @@ const portuguese = <String, String>{
   'No shop written down': 'Nenhuma loja anotada',
   'Nobody blocked': 'Ninguém bloqueado',
   'Nobody is live': 'Ninguém ao vivo',
-  'Nobody yet. You?': 'Ninguém ainda. E você?',
   'none': 'nenhum',
   'None used in these days.': 'Nada usado nesses dias.',
   'Nordic': 'Nórdico',
@@ -1230,7 +1253,6 @@ const portuguese = <String, String>{
   'Show fewer': 'Mostrar menos',
   'Show more': 'Mostrar mais',
   'Show off your favorites': 'Exiba seus favoritos',
-  'Show older': 'Mostrar anteriores',
   'Show password': 'Mostrar senha',
   'Show photo {x}': 'Mostrar foto {x}',
   'Sign in': 'Entrar',
@@ -1327,6 +1349,7 @@ const portuguese = <String, String>{
       'Os {bought} {last} que você comprou já trazem isso, então entram no estoque.',
   'Then one with just a finger.': 'Depois, uma só com o dedo.',
   'There’s no running snailog PRO on this store account.': 'Não há snailog PRO ativo nesta conta.',
+  'These couldn’t be fetched:': 'Não foi possível buscar:',
   'They run out as you use them': 'Eles acabam conforme você usa',
   'They take it along for their own pages, with your name.':
       'Elas pegam para as próprias páginas, com o seu nome.',
@@ -1342,6 +1365,8 @@ const portuguese = <String, String>{
   'things, start to finish': 'criações, do começo ao fim',
   'This code has expired or was entered wrong too many times. Request a new code.':
       'Este código expirou ou foi digitado errado muitas vezes. Peça um novo.',
+  'This couldn’t be saved. Is your phone full?':
+      'Não foi possível salvar. O celular está sem espaço?',
   'This device can’t listen in that language.': 'Este aparelho não entende esse idioma.',
   'This is the cover now': 'Esta é a capa agora',
   'This item no longer exists.': 'Este item não existe mais.',
@@ -1466,6 +1491,7 @@ const portuguese = <String, String>{
   'Valentine': 'Dia dos Namorados',
   'Verification code': 'Código de verificação',
   'Verify': 'Verificar',
+  'Video': 'Vídeo',
   'Video of this page': 'Vídeo desta página',
   'Videos this month': 'Vídeos este mês',
   'Vintage': 'Vintage',
@@ -1478,7 +1504,7 @@ const portuguese = <String, String>{
       'O washi básico é grátis. O PRO traz os outros, e os novos que vierem.',
   'washi tape': 'washi tape',
   'Washi, stickers, photos and ink: a digital journal, for anywhere.':
-      'Washi, adesivos, fotos e tinta: um diário digital para qualquer lugar.',
+      'Washi, adesivos, fotos e tinta: um journal digital para qualquer lugar.',
   'Watch': 'Assistir',
   'Watch a page being made again, and share it as a video.':
       'Reveja como uma página foi feita e compartilhe em vídeo.',
@@ -1517,6 +1543,7 @@ const portuguese = <String, String>{
   'What would you show off?': 'O que você gostaria de exibir?',
   'What you change on the page later is shown by itself.':
       'O que você mudar depois na página se atualiza sozinho.',
+  'What you filled in is still here.': 'O que você preencheu ainda está aqui.',
   'What you filled in will be lost.': 'O que você preencheu será perdido.',
   'What you make on paper': 'O que você faz no papel',
   'What you report shows here, with what the moderators decided.':
@@ -1564,7 +1591,8 @@ const portuguese = <String, String>{
   'Without the snailog logo? That’s in PRO.': 'Sem o logo do snailog? Está no PRO.',
   'Write': 'Escrever',
   'Write here': 'Escreva aqui',
-  'Write or draw anywhere.': 'Escreva ou desenhe onde quiser.',
+  'Write or draw anywhere. Rest at the end of a line to make it straight.':
+      'Escreva ou desenhe onde quiser. Segure no fim de uma linha para deixá-la reta.',
   'Wrong one': 'Errei o item',
   'Year after': 'Ano seguinte',
   'Year before': 'Ano anterior',
@@ -1617,6 +1645,7 @@ const portuguese = <String, String>{
       'Seu journal de papel continua lá, do jeito que você deixou.',
   'Your payment is on its way. snailog PRO starts as soon as it has arrived.':
       'Seu pagamento está a caminho. O snailog PRO começa assim que chegar.',
+  'Your photos are in “photos”, the pages of your digital journals in “journals”, and your own stickers, stamps and paper in “made”.': 'Suas fotos estão em “photos”, as páginas dos seus journals digitais em “journals”, e seus adesivos, carimbos e papéis em “made”.',
   'Your photos become a short video. It takes about a minute.':
       'Suas fotos viram um vídeo curto. Leva cerca de um minuto.',
   'Your session': 'Sua sessão',
@@ -1634,6 +1663,7 @@ const portuguese = <String, String>{
   'Your {year}': 'Seu {year}',
   'Your {year} in review': 'Seu {year} em retrospectiva',
   'Yours until': 'Seu até',
+  'You’ll hear when they go live': 'Você vai saber quando entrar ao vivo',
   'You’re live': 'Você está ao vivo',
   'Zigzag': 'Zigue-zague',
   '{abs} percent {x} than the period before': '{abs} por cento {x} que o período anterior',
@@ -1667,7 +1697,6 @@ const portuguese = <String, String>{
   '{length} packs of tape and paper, from Batik to Birthday. Each creation keeps the one it was made in.':
       '{length} pacotes de fita e papel, de Batik a Aniversário. Cada criação mantém o seu.',
   '{length} photos added, {time}': '{length} fotos adicionadas, {time}',
-  '{live} live now': '{live} ao vivo agora',
   '{materialsUsed} used': '{materialsUsed} usados',
   '{money} each': '{money} cada',
   '{month}\'s videos are used': 'Os vídeos de {month} acabaram',
@@ -1717,7 +1746,6 @@ const portuguese = <String, String>{
   '{x} left afterwards': 'restam {x} depois',
   '{x} minutes': '{x} minutos',
   '{x} more': 'mais {x}',
-  '{x} more shops': 'mais {x} lojas',
   '{x} of {length}': '{x} de {length}',
   '{x}, the most': '{x}, o máximo',
   '× = creations it was used in': '× = criações em que foi usado',

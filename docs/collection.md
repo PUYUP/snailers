@@ -130,7 +130,26 @@ ledger dan file foto, lalu akunnya. Trigger ledger mengizinkan DELETE hanya bila
 menyetel `collection.erasing = 'on'` (`SET LOCAL`, migrasi `0005`), dan itu hanya dilakukan
 `services.erase_owner_data`. UPDATE tetap selalu ditolak.
 
-## Siap-offline (tahap berikutnya)
+## Unduh data
+
+**Account → Download my data** membuat satu ZIP di HP (`features/export/`), gratis untuk semua; juga
+ditawarkan di dialog hapus akun.
+
+- `GET /api/v1/export/?after=` (`apps/export`) memberi datanya 100 baris sekali minta, tabel demi tabel:
+  profil, bahan, desain, pembelian, karya, yang dipakai, stok, live, momen live, yang dikoleksi, disukai, dan
+  diikuti, hashtag, foto. `next` dipakai sebagai `after` berikutnya. Tidak ada tugas di server dan tidak ada
+  berkas yang menunggu: foto datang dari storage langsung ke HP.
+- Isinya: `*.csv` (dengan BOM, supaya dibuka Excel dengan benar; judul dan nilainya dalam bahasa app),
+  `photos/`, `journals/<buku>/000.jpg…` (halaman jurnal digital digambar di HP), `made/` (stiker, stempel dan
+  kertas buatan sendiri), dan `README.txt`.
+- Ditulis langsung ke berkas (`zip.dart`, tanpa kompresi, ZIP64), jadi ribuan foto tidak memenuhi memori.
+  Koneksi putus: tombol Continue melanjutkan dari tempat berhentinya. Foto yang tidak ada lagi disebut di akhir.
+- Kolom baru di server muncul apa adanya sampai app punya kata untuknya (`sheets.dart`).
+
+## Siap-offline (tahap berikutnya, belum dibuat)
+
+Yang sudah bisa tanpa internet: jurnal digital seluruhnya, serta foto dan catatan selama live. Koleksi masih
+perlu koneksi.
 
 Create menerima `id` (UUIDv7 dari HP) dan `occurred_at` (jam HP); ledger juga menyimpan
 `recorded_at` (jam server). Rencana untuk mode offline: HP mengirim kejadian, bukan angka
@@ -148,7 +167,7 @@ untuk menarik perubahan; foto diunggah dari antrean.
 | `items/{id}/adjustments/` | POST koreksi stok / hilang |
 | `items/{id}/photos/` | POST tambah foto (`photo`: token dari `/api/v1/uploads/`, `caption`) |
 | `items/{id}/parts/` · `parts/{id}/` | POST tambah desain · PATCH ganti nama |
-| `items/{id}/history/` | GET riwayat item, terbaru dulu |
+| `items/{id}/history/` | GET riwayat item, terbaru dulu, per halaman; di app potongan yang jauh dari layar dilipat |
 | `items/{id}/used-in/` · `materials/` | GET dipakai di mana · dibuat dari apa |
 | `lots/{id}/` | PATCH detail pembelian |
 | `photos/{id}/` | PATCH caption/urutan, DELETE hapus (tercatat) |
@@ -197,6 +216,16 @@ adalah desimal ("4,50" = 4.50).
 Semua tulis lewat `CollectionActions` (`collection_providers.dart`), yang menyegarkan layar
 terkait setelah berhasil. Teks untuk enum dan riwayat ada di `labels.dart`; nilai baru
 dari server yang belum dikenal app tampil apa adanya, tidak crash.
+
+**Yang sedang diisi tidak hilang saat HP menutup app** (`ui/unfinished.dart`). HP bermemori kecil menutup app
+di belakang kamera atau app lain, tanpa memberi tahu. Form yang memakai `KeepsUnfinished` mencatat isinya
+begitu app meninggalkan layar: form tambah (termasuk foto, bahan dan langkahnya), halaman ubah (hanya yang
+berubah) dan catatan live yang sedang ditulis. Saat app dibuka lagi dalam 12 jam, home membuka form itu sendiri
+(`GoesOn`, sekali); sesudahnya isinya masih ada kalau form yang sama dibuka, sampai 7 hari. Catatannya hilang
+begitu form disimpan atau ditinggalkan, dan saat keluar akun. Foto yang baru diambil kamera diserahkan Android ke
+app yang baru dibuka (`latePhoto()`): masuk ke form yang memintanya, atau ditawarkan sebagai "The photo you just
+took" saat berikutnya sebuah foto diminta. Karya yang sudah sampai di server tidak dibuat dua kali: nama
+permintaannya (`Idempotency-Key`) ikut dicatat.
 
 **Kontrak API untuk client:** objek bersarang yang bisa `null` tidak dipakai di respons,
 karena client Dart hasil generate tidak bisa mem-parse `null` di sana. Hook skema

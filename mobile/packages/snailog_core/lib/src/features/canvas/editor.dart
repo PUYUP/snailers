@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -40,14 +39,18 @@ enum _Doing {
 
 typedef _State = ({List<Thing> things, Paper paper});
 
+/// What's said when something can't be written down.
+String get notKept => tr('This couldn’t be saved. Is your phone full?');
+
 /// The open page and what fingers do to it. Fingers come in screen points, things lie in
 /// millimetres; [scale] and [origin] are the view between them.
 class CanvasEditor extends ChangeNotifier {
   CanvasEditor(this.shelf, {required this.pro, this.cover}) {
-    for (final roll in motifStickers.keys) {
-      _motifs.add(roll);
-    }
+    shelf.arrived.addListener(_arrived);
   }
+
+  /// The screen it's on is gone: what's still on its way comes to nothing.
+  bool _closed = false;
 
   /// Rings when only what's under the finger has changed: enough to paint the page again,
   /// without building all that's around it.
@@ -83,7 +86,9 @@ class CanvasEditor extends ChangeNotifier {
           (thing.style.font, thing.style.bold),
     };
     for (final (font, bold) in fonts) {
-      if (await fetchFont(font, bold: bold)) {
+      final came = await fetchFont(font, bold: bold);
+      if (_closed) return;
+      if (came) {
         drawnAgain++;
         notifyListeners();
       }
@@ -92,27 +97,37 @@ class CanvasEditor extends ChangeNotifier {
 
   /// Words in [font], once it's here. False if it can't be fetched.
   Future<bool> useFont(String font) async {
+    final wanted = chosen;
     if (!await fetchFont(font)) return false;
     if (chosenThings.any((thing) => thing is Words && thing.style.bold)) {
       await fetchFont(font, bold: true);
     }
+    if (_closed) return true;
     drawnAgain++;
     if (!ownFonts.contains(font)) {
       recentFonts
         ..remove(font)
         ..insert(0, font);
     }
-    styleWords((style) => style.copyWith(font: font));
+    if (setEquals(wanted, chosen)) {
+      styleWords((style) => style.copyWith(font: font));
+    } else {
+      // It wasn't meant for what's chosen by now.
+      wordStyle = wordStyle.copyWith(font: font);
+      notifyListeners();
+    }
     return true;
   }
 
   Future<void> useBold(bool bold) async {
+    final wanted = chosen;
     final font = switch (single) {
       final Words words => words.style.font,
       _ => wordStyle.font,
     };
     // Without internet the letters are thickened as they are.
     if (bold && await fetchFont(font, bold: true)) drawnAgain++;
+    if (_closed || !setEquals(wanted, chosen)) return;
     styleWords((style) => style.copyWith(bold: bold));
   }
 
@@ -123,15 +138,28 @@ class CanvasEditor extends ChangeNotifier {
   final List<String> recentStamps = [];
   final List<FrameForm> recentForms = [];
 
+  /// How many times a page was opened: someone can be on to the next one before this one is
+  /// there.
+  int _turn = 0;
+
   Future<void> load() async {
+    final turn = ++_turn;
+    bool late() => _closed || turn != _turn;
     _recorder?.close();
     ready = false;
     final page = _open;
+    if (shelf.coming.contains(page)) {
+      // Made on another phone, and not on this one yet: it would look empty.
+      notifyListeners();
+      await shelf.onComing?.call(page).timeout(_patience, onTimeout: () {});
+      if (late()) return;
+    }
     // Held from before it's read, so nothing else is written on it from then on.
     shelf.hold(page);
     if (_page.isNotEmpty) shelf.release(_page);
     _page = page;
     final leaf = await shelf.read(page);
+    if (late()) return;
     things = leaf.things;
     paper = leaf.paper;
     _kept = (things: things, paper: paper);
@@ -140,7 +168,7 @@ class CanvasEditor extends ChangeNotifier {
     _redo.clear();
     _lastInk = null;
     message = null;
-    _forgetPhotos();
+    _forgetPictures();
     // With all its pictures, or it would be painted again for each that comes.
     final reading = [for (final id in _needed) _reading[id] ??= _readPicture(id)];
     if (reading.isNotEmpty) {
@@ -148,7 +176,9 @@ class CanvasEditor extends ChangeNotifier {
         Future.wait(reading),
         Future<void>.delayed(const Duration(milliseconds: 700)),
       ]);
+      if (late()) return;
     }
+    _mapStickers();
     // To look around first, without anything sticking to the page.
     tool = Tool.hand;
     _lent = false;
@@ -163,6 +193,9 @@ class CanvasEditor extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// How long a page that's still on the server is waited for.
+  static const _patience = Duration(seconds: 6);
+
   Recorder? _recorder;
 
   /// How long someone was at this page, and whether that's being counted right now.
@@ -174,46 +207,89 @@ class CanvasEditor extends ChangeNotifier {
   _State? _kept;
 
   Timer? _saving;
-  void _later() {
+  void _later([Duration time = const Duration(milliseconds: 1500)]) {
     _saving?.cancel();
-    _saving = Timer(const Duration(milliseconds: 1500), () {
+    _saving = Timer(time, () {
       // Not under a moving finger.
       busy ? _later() : unawaited(save());
     });
   }
 
-  Future<void> save() async {
-    _saving?.cancel();
-    _saving = null;
-    if (!ready) return;
-    // Its own page, also when another one was opened in the meantime.
-    final (page, now) = (_page, (things: things, paper: paper));
-    if (!identical(_kept?.things, now.things) || !identical(_kept?.paper, now.paper)) {
-      _kept = now;
-      await shelf.write(page, Leaf(paper: now.paper, things: now.things));
-    }
-    _recorder?.keep();
-    await shelf.save();
+  /// Whether all of it is on the phone now. It isn't when there's no room left: then it's
+  /// still here, and tried again.
+  /// The page as it looks now, [wide] dots across.
+  Future<ui.Image> seen(double wide) async {
+    await save();
+    final (image, whole: _) = await shelf.thumbs.draw(_page, book, wide, print: true, under: cover);
+    return image;
   }
 
+  Future<bool> save() async {
+    _saving?.cancel();
+    _saving = null;
+    if (!ready) return true;
+    // Its own page, also when another one was opened in the meantime.
+    final (page, now) = (_page, (things: things, paper: paper));
+    try {
+      if (!identical(_kept?.things, now.things) || !identical(_kept?.paper, now.paper)) {
+        _kept = now;
+        await shelf.write(page, Leaf(paper: now.paper, things: now.things));
+      }
+      if (!_closed) _recorder?.keep();
+      await shelf.save();
+      return true;
+    } on Object catch (error) {
+      debugPrint('journal: not kept: $error');
+      if (identical(_kept, now)) _kept = null;
+      if (_closed) return false;
+      message = notKept;
+      _later(const Duration(seconds: 10));
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// The page that's about to be the open one, and how many were asked for: who turns fast is
+  /// on to the next one before this one is there.
+  String? _wanted;
+  int _asked = 0;
+
   Future<void> open(String bookId, String pageId) async {
-    await save();
+    final asked = ++_asked;
+    _wanted = pageId;
+    final kept = await save();
+    if (_closed || asked != _asked) return;
+    _wanted = null;
+    if (!kept) return;
     shelf
       ..book = bookId
       ..page = pageId;
-    await shelf.save();
-    await load();
+    // Only which page is open: that isn't worth staying for.
+    await shelf.save().onError((_, _) {});
+    if (!_closed) await load();
   }
 
-  /// To the next page or the one before; past the last one there's a new one.
-  Future<void> turn(int by) async {
+  /// To the next page or the one before; past the last one there's a new one, if they want
+  /// [more].
+  Future<void> turn(int by, {bool more = true}) async {
     final pages = shelf.current.pages;
-    final to = pageIndex + by;
+    final from = _wanted == null ? -1 : pages.indexOf(_wanted!);
+    final to = (from < 0 ? pageIndex : from) + by;
     if (to < 0) return;
     if (to < pages.length) return open(shelf.book, pages[to]);
-    await save();
-    final [fresh] = await shelf.insert([Leaf(paper: paper)]);
-    await open(shelf.book, fresh);
+    if (!more || !await save()) return;
+    if (await _more([Leaf(paper: paper)]) case [final fresh]) await open(shelf.book, fresh);
+  }
+
+  /// Pages with [leaves] on them, after this one; null when there's no room for them.
+  Future<List<String>?> _more(List<Leaf> leaves) async {
+    try {
+      return await shelf.insert(leaves);
+    } on Object catch (error) {
+      debugPrint('journal: no more pages: $error');
+      if (!_closed) tell(notKept);
+      return null;
+    }
   }
 
   Color get lines => paper.isDark ? const Color(0xFFE9DDCB) : const Color(0xFF6B5443);
@@ -227,9 +303,9 @@ class CanvasEditor extends ChangeNotifier {
 
   /// This page as a layout to use again.
   Future<void> keepLayout(String name) async {
-    await shelf.keepLayout(Layout(id: freshId(), name: name, size: book.page, things: things));
-    message = tr('Layout “{name}” saved.', {'name': name});
-    notifyListeners();
+    final layout = Layout(id: freshId(), name: name, size: book.page, things: things);
+    final kept = await shelf.keepLayout(layout).then((_) => true, onError: (_) => false);
+    if (!_closed) tell(kept ? tr('Layout “{name}” saved.', {'name': name}) : notKept);
   }
 
   Future<void> _layOut(String label, List<Thing> Function() build, int count) async {
@@ -239,12 +315,14 @@ class CanvasEditor extends ChangeNotifier {
       _remember();
       things = build();
     }
-    await save();
+    if (!await save()) return;
     if (fresh > 0) {
-      final ids = await shelf.insert([
+      final ids = await _more([
         for (var i = 0; i < fresh; i++) Leaf(paper: paper, things: build()),
       ]);
+      if (ids == null) return;
       if (!here) await open(shelf.book, ids.first);
+      if (_closed) return;
     }
     message = things.isEmpty
         ? tr('An empty page, ready to use.')
@@ -285,7 +363,13 @@ class CanvasEditor extends ChangeNotifier {
   }
 
   void _changed() {
-    chosen = chosen.where((id) => things.any((thing) => thing.id == id)).toSet();
+    if (chosen.isNotEmpty) {
+      chosen = {
+        for (final thing in things)
+          if (chosen.contains(thing.id)) thing.id,
+      };
+    }
+    _mapStickers();
     _later();
     notifyListeners();
   }
@@ -298,53 +382,64 @@ class CanvasEditor extends ChangeNotifier {
 
   // ---- pictures of stickers
 
-  final List<String> _motifs = [];
   final Map<String, ui.Image> _pictures = {};
   final Map<String, Future<void>> _reading = {};
 
-  /// The pictures on this page that must come from a file and aren't here yet.
-  Set<String> get _needed => {
+  /// Those that aren't on this phone yet.
+  final Set<String> _missing = {};
+
+  /// The pictures on this page that come from a file.
+  Set<String> get _files => {
     ...picturesOn(Leaf(paper: paper, things: things)),
     ?cover?.cover.photo,
     ?cover?.cover.sticker,
-  }.where((id) => !id.contains('/') && !_pictures.containsKey(id)).toSet();
+  }.where((id) => !id.contains('/')).toSet();
+  Set<String> get _needed => _files.where((id) => !_pictures.containsKey(id)).toSet();
+
+  /// Where stickers are empty, from a small copy: a finger isn't more exact than that.
   final Map<String, ({ByteData bytes, int width, int height})> _seeThrough = {};
 
   ui.Image? picture(String id) {
     if (_pictures[id] case final picture?) return picture;
     if (motifPicture(id) case final picture?) {
       _pictures[id] = picture;
-      unawaited(_mapOf(id, picture));
+      _mapStickers();
       return picture;
     }
-    _reading[id] ??= _readPicture(id);
+    if (!_missing.contains(id)) _reading[id] ??= _readPicture(id);
     return null;
   }
 
   /// The same in small, for lists: there can be hundreds in them.
-  ui.Image? small(String id) => _pictures[id] ?? (id.contains('/') ? picture(id) : _small(id));
+  ui.Image? small(String id) => _pictures[id] ?? smalls(id);
 
-  late final SmallPictures _small = SmallPictures((id) async {
-    final file = shelf.stickerFile(id);
-    if (!file.existsSync()) await shelf.onMissing?.call(id);
-    return file.existsSync() ? file.readAsBytes() : null;
-  })..addListener(_smallCame);
+  /// Rings when some of those came: enough for a list to paint itself again.
+  late final SmallPictures smalls = SmallPictures(_file, drawn: motifPicture);
 
-  void _smallCame() {
-    drawnAgain++;
-    notifyListeners();
+  /// The same for the covers of books, which are larger.
+  late final SmallPictures covers = SmallPictures(
+    _file,
+    drawn: motifPicture,
+    longest: 512,
+    most: 60,
+  );
+
+  Future<Uint8List?> _file(String id) async {
+    if (!shelf.has(id)) await shelf.onMissing?.call(id);
+    return shelf.has(id) ? shelf.stickerFile(id).readAsBytes() : null;
   }
 
-  static const _longest = 1400;
+  /// The longest side of a picture, in dots. As sharp as a page can show it, but all those of a
+  /// page have to be in memory at once, with four bytes for each dot.
+  int get _longest => math.sqrt(16e6 / math.max(1, _files.length)).clamp(240.0, 1400.0).round();
 
-  /// Photos of other pages, which would fill the memory of the phone in a while.
-  void _forgetPhotos() {
-    final here = {for (final thing in things.whereType<Photo>()) thing.picture};
-    final gone = [
-      for (final id in _reading.keys)
-        if (id.startsWith('photo_') && !here.contains(id) && _pictures.containsKey(id)) id,
-    ];
-    for (final id in gone) {
+  /// Those of other pages: in a while they'd fill the memory of the phone.
+  void _forgetPictures() {
+    final here = _files;
+    _missing.removeWhere((id) => !here.contains(id));
+    _seeThrough.removeWhere((id, _) => !here.contains(id) && !id.contains('/'));
+    for (final id in [..._pictures.keys]) {
+      if (here.contains(id) || id.contains('/')) continue;
       unawaited(_reading.remove(id));
       _pictures.remove(id)?.dispose();
     }
@@ -352,52 +447,116 @@ class CanvasEditor extends ChangeNotifier {
 
   Future<void> _readPicture(String id) async {
     try {
-      final File file = shelf.stickerFile(id);
-      if (!file.existsSync()) await shelf.onMissing?.call(id);
-      final codec = await ui.instantiateImageCodecWithSize(
-        await ui.ImmutableBuffer.fromUint8List(await file.readAsBytes()),
-        // As sharp as a page can show, and no more: photos take a lot of memory.
-        getTargetSize: (width, height) {
-          final scale = _longest / math.max(width, height);
-          return scale >= 1
-              ? const ui.TargetImageSize()
-              : ui.TargetImageSize(width: (width * scale).round());
-        },
-      );
-      final picture = (await codec.getNextFrame()).image;
-      _pictures[id] = picture;
-      drawnAgain++;
-      notifyListeners();
-      // Only of stickers it's asked where they're empty.
-      if (shelf.stickers.any((one) => one.id == id) ||
-          things.any((thing) => thing is Sticker && thing.picture == id)) {
-        await _mapOf(id, picture);
+      if (!shelf.has(id)) await shelf.onMissing?.call(id);
+      if (_closed) return;
+      if (!shelf.has(id)) {
+        _missing.add(id);
+        unawaited(_reading.remove(id));
+        return;
       }
-    } on Object {
+      final picture = await _decoded(id, _longest);
+      if (_closed) return picture.dispose();
+      final before = _pictures[id];
+      _pictures[id] = picture;
+      before?.dispose();
+      drawnAgain++;
+      _mapStickers();
+      notifyListeners();
+      _makeRoom();
+    } on Object catch (error) {
       // Its file is gone or broken: the page works without it.
+      debugPrint('journal: picture $id can’t be shown: $error');
     }
   }
 
-  /// The same, once it has been read; null when that can't be done.
+  /// Those that were read while there were fewer on the page are read once more, smaller.
+  void _makeRoom() {
+    final most = _longest * 1.6;
+    for (final id in _files) {
+      if (_pictures[id] case final picture? when math.max(picture.width, picture.height) > most) {
+        _reading[id] = _readPicture(id);
+        return; // one after the other: this is called again when it's there
+      }
+    }
+  }
+
+  /// Something came from the server: pictures that weren't there may be now.
+  void _arrived() {
+    if (_closed) return;
+    for (final id in [..._missing.where(shelf.has)]) {
+      _missing.remove(id);
+      _reading[id] = _readPicture(id);
+    }
+    smalls.lookAgain(shelf.has);
+    covers.lookAgain(shelf.has);
+  }
+
+  /// The same, once it has been read; null when that can't be done. To keep it, make a copy:
+  /// with others on the page it's read anew, smaller.
   Future<ui.Image?> pictureOf(String id) async {
     if (picture(id) case final there?) return there;
     await _reading[id];
     return _pictures[id];
   }
 
-  /// The picture called [id] is another one now.
-  void forgetPicture(String id) {
-    _pictures.remove(id);
-    _reading.remove(id);
-    _small.forget(id);
+  /// The picture called [id] by itself, sharp however many there are on the page; for whoever
+  /// asks to dispose of. Null when it can't be had.
+  Future<ui.Image?> sharp(String id, {int longest = 1600}) async {
+    try {
+      if (motifPicture(id) case final motif?) return motif;
+      if (!shelf.has(id)) await shelf.onMissing?.call(id);
+      if (!shelf.has(id)) return null;
+      return await _decoded(id, longest);
+    } on Object catch (error) {
+      debugPrint('journal: picture $id can’t be opened: $error');
+      return null;
+    }
+  }
+
+  Future<ui.Image> _decoded(String id, int longest) async =>
+      decoded(await shelf.stickerFile(id).readAsBytes(), upTo(longest));
+
+  /// Paper or washi looks otherwise now: everything it's on is painted anew.
+  void looksChanged() {
     drawnAgain++;
     notifyListeners();
   }
 
+  /// Stickers whose map is being made.
+  final Set<String> _mapping = {};
+
+  void _mapStickers() {
+    for (final thing in things) {
+      if (thing is! Sticker || _seeThrough.containsKey(thing.picture)) continue;
+      if (_pictures[thing.picture] case final picture? when _mapping.add(thing.picture)) {
+        unawaited(_mapOf(thing.picture, picture));
+      }
+    }
+  }
+
   Future<void> _mapOf(String id, ui.Image picture) async {
-    final bytes = await picture.toByteData();
-    if (bytes != null) {
-      _seeThrough[id] = (bytes: bytes, width: picture.width, height: picture.height);
+    final whole = Size(picture.width.toDouble(), picture.height.toDouble());
+    final scale = math.min(1.0, 96 / whole.longestSide);
+    final (width, height) = (
+      math.max(1, (whole.width * scale).round()),
+      math.max(1, (whole.height * scale).round()),
+    );
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder).drawImageRect(
+      picture,
+      Offset.zero & whole,
+      Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()),
+      Paint()..filterQuality = FilterQuality.medium,
+    );
+    final drawn = recorder.endRecording();
+    try {
+      final little = await drawn.toImage(width, height);
+      final bytes = await little.toByteData();
+      little.dispose();
+      if (bytes != null) _seeThrough[id] = (bytes: bytes, width: width, height: height);
+    } finally {
+      drawn.dispose();
+      _mapping.remove(id);
     }
   }
 
@@ -591,7 +750,16 @@ class CanvasEditor extends ChangeNotifier {
 
   double left(String roll) =>
       shelf.left(roll, open: ready ? _tapeNow : shelf.tapeOn(_open), pro: pro, on: _open);
-  Map<String, double> get _tapeNow => Leaf(things: things).tape;
+
+  /// How much of each roll is on the page. Lists ask it for every roll they show.
+  Map<String, double> get _tapeNow {
+    if (_tape case (final all, final tape)? when identical(all, things)) return tape;
+    final tape = Leaf(things: things).tape;
+    _tape = (things, tape);
+    return tape;
+  }
+
+  (List<Thing>, Map<String, double>)? _tape;
 
   // ---- what's chosen
 
@@ -1074,6 +1242,29 @@ class CanvasEditor extends ChangeNotifier {
   /// A stylus was used: from then on fingers only move the page.
   bool _stylus = false;
 
+  /// The one that's on the page now. The hand that holds it may lie on the page, too.
+  int? _pen;
+
+  /// It rubs out: turned around, or with the button on its side held.
+  bool _rubs = false;
+  bool _button = false;
+
+  /// How flat a pencil was laid down for this line (`Stroke.flat`).
+  double _flat = 0;
+
+  /// Where a stylus is above the page, on the screen: its tip is shown before it comes down.
+  final ValueNotifier<Offset?> hovering = ValueNotifier(null);
+
+  void hover(Offset? at, {bool button = false}) {
+    if (_closed) return;
+    _button = button;
+    hovering.value = tool == Tool.pens && !looking && !selecting && !busy ? at : null;
+  }
+
+  /// How far around its middle the tip reaches, on the page.
+  double get reach => erasing || _button ? _rubber : nib.size * nibSize / 2;
+  double get _rubber => 1.6 * nibSize + 3 / scale;
+
   /// The page itself is being moved.
   bool get zooming => _doing == _Doing.sliding || _pinch != null && !_pinchesThings;
 
@@ -1082,11 +1273,30 @@ class CanvasEditor extends ChangeNotifier {
   /// Things that are drawn above the page while they're moved.
   bool get lifting => _marked && (_doing == _Doing.moving || _doing == _Doing.corner);
 
-  void down(int id, Offset at, Duration time, PointerDeviceKind kind, double pressure) {
+  /// [tilt] and [button] are those of a stylus.
+  void down(
+    int id,
+    Offset at,
+    Duration time,
+    PointerDeviceKind kind,
+    double pressure, {
+    double tilt = 0,
+    bool button = false,
+  }) {
     if (!ready) return;
-    if (kind == PointerDeviceKind.stylus) {
+    hovering.value = null;
+    if (kind == PointerDeviceKind.stylus || kind == PointerDeviceKind.invertedStylus) {
       _stylus = true;
-      _fingers.clear();
+      _pen = id;
+      _button = button;
+      _rubs = kind == PointerDeviceKind.invertedStylus || button;
+      if (_fingers.isNotEmpty) {
+        _cancel();
+        _pinch = null;
+        _fingers.clear();
+      }
+    } else if (_pen != null) {
+      return;
     }
     _fingers[id] = at;
     if (_fingers.length == 1) {
@@ -1098,7 +1308,7 @@ class CanvasEditor extends ChangeNotifier {
     _began[id] = at;
     _most = math.max(_most, _fingers.length);
     if (_fingers.length == 1) {
-      _one(id, at, kind, pressure);
+      _one(id, at, kind, pressure, tilt);
     } else if (_fingers.length == 2) {
       _cancel();
       _beginPinch();
@@ -1106,7 +1316,7 @@ class CanvasEditor extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _one(int id, Offset screen, PointerDeviceKind kind, double pressure) {
+  void _one(int id, Offset screen, PointerDeviceKind kind, double pressure, double tilt) {
     final point = toPage(screen);
     _finger = id;
     _start = point;
@@ -1156,12 +1366,16 @@ class CanvasEditor extends ChangeNotifier {
       }
       if (tool == Tool.pens) {
         chosen = {};
-        if (erasing) {
+        if (erasing || (_rubs && !finger)) {
           _doing = _Doing.erasing;
           _rub(point);
         } else {
           _doing = _Doing.drawing;
-          _pressed = finger ? null : [pressure];
+          _ruled = false;
+          final pen = id == _pen;
+          _pressed = pen ? [pressure] : null;
+          // Most hold it up to some 50 degrees from upright: that's writing still.
+          _flat = pen && nib == Nib.pencil ? ((tilt - 0.95) / 0.45).clamp(0, 1) : 0;
           _path = [point];
           drawing = _stroke();
         }
@@ -1188,9 +1402,10 @@ class CanvasEditor extends ChangeNotifier {
   Stroke _stroke() => Stroke(
     nib: nib,
     color: inks[nib]!,
-    size: nibSize,
+    size: nibSize * (1 + 5 * _flat),
     points: _path,
     pressures: _pressed,
+    flat: _flat,
     seed: _start.dx.round() * 31 + _start.dy.round(),
     print: nib == Nib.stamp ? stampPrint : null,
   );
@@ -1204,7 +1419,17 @@ class CanvasEditor extends ChangeNotifier {
     null => chosenBounds?.contains(point) ?? false,
   };
 
-  void move(int id, Offset at, double pressure) {
+  void move(int id, Offset at, double pressure, {double tilt = 0, bool button = false}) {
+    if (id == _pen &&
+        button != _button &&
+        (_doing == _Doing.drawing || _doing == _Doing.erasing) &&
+        nib != Nib.stamp) {
+      // From here on it does the other thing: as if it was lifted and set down again.
+      final time = _since;
+      up(id, _fingers[id]!, time + const Duration(seconds: 1));
+      down(id, at, time, PointerDeviceKind.stylus, pressure, tilt: tilt, button: button);
+      return;
+    }
     final before = (message, lifting, busy, zoomed, chosen);
     _move(id, at, pressure);
     before == (message, lifting, busy, zoomed, chosen) ? hand.value++ : notifyListeners();
@@ -1238,11 +1463,15 @@ class CanvasEditor extends ChangeNotifier {
         // Held over the page till it's let go.
         _path = [point];
         drawing = _stroke();
+      case _Doing.drawing when _ruled:
+        _along(point);
       case _Doing.drawing:
         if ((point - _path.last).distance < 0.18) return;
         _path = [..._path, point];
         _pressed = _pressed == null ? null : [..._pressed!, pressure];
         drawing = _stroke();
+        _hold?.cancel();
+        if (nib != Nib.sponge) _hold = Timer(const Duration(milliseconds: 550), _rule);
       case _Doing.erasing:
         _rub(point);
       case _Doing.framing:
@@ -1272,6 +1501,43 @@ class CanvasEditor extends ChangeNotifier {
       case _Doing.waiting || _Doing.sliding || _Doing.nothing:
         return;
     }
+  }
+
+  /// The line that's being drawn goes along a ruler.
+  bool _ruled = false;
+
+  /// The finger rests at the end of a line that's as good as straight: it's meant to be.
+  void _rule() {
+    if (_doing != _Doing.drawing || _path.length < 3) return;
+    final (from, way) = (_path.first, _path.last - _path.first);
+    final long = way.distance;
+    if (long < 12 || lengthOf(_path) > long * 1.1) return;
+    for (final point in _path) {
+      final off = point - from;
+      if ((off.dx * way.dy - off.dy * way.dx).abs() / long > long * 0.05) return;
+    }
+    _ruled = true;
+    _along(_path.last);
+    unawaited(HapticFeedback.mediumImpact());
+    hand.value++;
+  }
+
+  /// Straight to [point], and level if that's nearly so.
+  void _along(Offset point) {
+    final way = point - _start;
+    const quarter = math.pi / 2;
+    final level = (way.direction / quarter).round() * quarter;
+    final to = (way.direction - level).abs() < 0.035
+        ? _start + Offset.fromDirection(level, way.distance)
+        : point;
+    // As many points as if it was drawn by hand: a pencil's grain lies around them.
+    final count = math.max(2, (way.distance / 1.2).ceil());
+    _path = [for (var i = 0; i <= count; i++) Offset.lerp(_start, to, i / count)!];
+    if (_pressed case final pressed?) {
+      final even = pressed.reduce((sum, one) => sum + one) / pressed.length;
+      _pressed = List.filled(_path.length, even);
+    }
+    drawing = _stroke();
   }
 
   /// The finger is on its way: to do what?
@@ -1352,7 +1618,7 @@ class CanvasEditor extends ChangeNotifier {
       Offset((point.dx / 2.5).round() * 2.5, (point.dy / 2.5).round() * 2.5);
 
   void _rub(Offset point) {
-    final near = 1.6 * nibSize + 3 / scale;
+    final near = _rubber;
     var rubbed = false;
     final kept = <Thing>[];
     for (final thing in things) {
@@ -1440,6 +1706,7 @@ class CanvasEditor extends ChangeNotifier {
   ({String id, DateTime at})? _lastInk;
 
   void up(int id, Offset at, Duration time) {
+    if (id == _pen) _pen = null;
     if (_fingers.remove(id) == null) return;
     if (_pinch != null) {
       if (looking && !_pinchesThings && _fingers.length == 1) {
@@ -1620,6 +1887,10 @@ class CanvasEditor extends ChangeNotifier {
     _tapped(point);
   }
 
+  /// So many lines are in one drawing at most: all of them are written down again for each new
+  /// one. After that it goes on in another that belongs to it.
+  static const _mostLines = 24;
+
   /// Lines drawn soon after each other and close by are one thing, like a word.
   void _ink(Stroke stroke) {
     _remember();
@@ -1637,11 +1908,19 @@ class CanvasEditor extends ChangeNotifier {
         now.difference(last.at) < const Duration(milliseconds: 1800) &&
         top.strokes.first.nib == stroke.nib &&
         top.bounds.inflate(12).overlaps(stroke.bounds)) {
-      things = [
-        ...things.take(things.length - 1),
-        Ink.drawn(top.id, [...top.onPage, stroke]),
-      ];
-      _lastInk = (id: top.id, at: now);
+      final under = things.take(things.length - 1);
+      if (top.strokes.length < _mostLines) {
+        things = [
+          ...under,
+          Ink.drawn(top.id, [...top.onPage, stroke]).marked(group: () => top.group),
+        ];
+        _lastInk = (id: top.id, at: now);
+      } else {
+        final group = top.group ?? freshId();
+        final ink = Ink.drawn(freshId(), [stroke]).marked(group: () => group);
+        things = [...under, top.group == null ? top.marked(group: () => group) : top, ink];
+        _lastInk = (id: ink.id, at: now);
+      }
     } else {
       final ink = Ink.drawn(freshId(), [stroke]);
       things = [...things, ink];
@@ -1651,7 +1930,9 @@ class CanvasEditor extends ChangeNotifier {
   }
 
   void cancelPointer(int id) {
-    _fingers.remove(id);
+    if (id == _pen) _pen = null;
+    // The hand beside a pen: nothing was done with it.
+    if (_fingers.remove(id) == null) return;
     _cancel();
     if (_fingers.isEmpty) _pinch = null;
     notifyListeners();
@@ -1720,10 +2001,18 @@ class CanvasEditor extends ChangeNotifier {
   void dispose() {
     _hold?.cancel();
     _recorder?.dispose();
-    _small.dispose();
     if (_saving != null) unawaited(save());
+    _closed = true;
+    shelf.arrived.removeListener(_arrived);
     if (_page.isNotEmpty) shelf.release(_page);
+    smalls.dispose();
+    covers.dispose();
+    for (final picture in _pictures.values) {
+      picture.dispose();
+    }
+    _pictures.clear();
     hand.dispose();
+    hovering.dispose();
     super.dispose();
   }
 }

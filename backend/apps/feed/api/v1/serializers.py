@@ -3,6 +3,7 @@ from collections.abc import Iterable
 from typing import Any, cast
 
 from django.db.models import QuerySet, TextChoices
+from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -11,12 +12,12 @@ from apps.collection.sharing import in_drawer, is_shared, share_url
 from apps.core.media import signed_url
 from apps.feed import challenges, queries
 from apps.feed.models import Report, Sticker
-from apps.feed.web import page_url
+from apps.feed.services import NAMELESS
+from apps.feed.web import PLURAL, page_url
+from apps.journal.models import Made
 from apps.modules.clients import hobby_of
 from apps.modules.registry import Module
 from apps.users.models import Profile, User
-
-PHOTOS_IN_LISTS = 8
 
 
 def profile_of(user: User) -> Profile | None:
@@ -38,7 +39,7 @@ class AuthorSerializer(serializers.Serializer[Any]):
         return profile.handle if profile else None
 
     def get_name(self, user: User) -> str:
-        return user.name or "A collector"
+        return user.name or _("A collector")
 
     def get_avatar(self, user: User) -> str | None:
         profile = profile_of(user)
@@ -80,6 +81,9 @@ class AuthorProfileSerializer(AuthorSerializer):
     follower_count = serializers.IntegerField()
     following_count = serializers.IntegerField()
     is_following = serializers.BooleanField(help_text="I follow them.")
+    live_bell = serializers.BooleanField(
+        help_text="I asked to hear when they go live, without following them."
+    )
     drawer = serializers.SerializerMethodField(help_text="Materials and tools they show.")
     drawer_tags = serializers.SerializerMethodField(help_text="Hashtags on those, most first.")
     favorites = serializers.SerializerMethodField(help_text="Of those, in the maker's order.")
@@ -248,6 +252,7 @@ class FeedItemSerializer(_StickersMixin):
     photos = serializers.SerializerMethodField(
         help_text="Cover first. Lists hold the first few; the creation itself has them all."
     )
+    photo_count = serializers.IntegerField(help_text="How many it has in all.")
     materials = serializers.SerializerMethodField(help_text="Materials first, then tools.")
     hidden_materials = serializers.SerializerMethodField(help_text="Private ones, not listed.")
     like_count = serializers.IntegerField()
@@ -273,8 +278,7 @@ class FeedItemSerializer(_StickersMixin):
         context = cast(dict[str, Any], self.context)
         if "challenges" not in context:
             context["challenges"] = challenges.by_week()
-        challenge = challenges.joined_with(item, context["challenges"])
-        return challenges.said(challenge)["title"] if challenge else None
+        return challenges.joined_with(item, context["challenges"])
 
     def _opened(self) -> bool:
         """On its own page, not in a list."""
@@ -298,11 +302,7 @@ class FeedItemSerializer(_StickersMixin):
 
     @extend_schema_field(FeedPhotoSerializer(many=True))
     def get_photos(self, item: Item) -> list[dict[str, Any]]:
-        photos = list(item.photos.all())
-        # A creation made live can have hundreds.
-        if not self._opened():
-            photos = photos[:PHOTOS_IN_LISTS]
-        return photos_of(photos, self._request())
+        return photos_of(item.photos.all(), self._request())  # as many as `for_cards` gave
 
     def _usages(self, item: Item) -> list[Usage]:
         return getattr(item, "active_usages", [])
@@ -368,6 +368,7 @@ class ReportAbout(TextChoices):
 
 class SentReportSerializer(serializers.ModelSerializer[Report]):
     about = serializers.SerializerMethodField()
+    subject = serializers.SerializerMethodField(help_text="What it's called, or whose name.")
     handle = serializers.SerializerMethodField(help_text="Whose it is, or null.")
     state = serializers.SerializerMethodField()
 
@@ -387,6 +388,11 @@ class SentReportSerializer(serializers.ModelSerializer[Report]):
             Item.Kind.PAGE: ReportAbout.PAGE,
             Item.Kind.CONSUMABLE: ReportAbout.MATERIAL,
         }.get(Item.Kind(report.item.kind), ReportAbout.TOOL)
+
+    def get_subject(self, report: Report) -> str:
+        if report.made:
+            return _(PLURAL[Made.Kind(report.made.kind)])
+        return _("A collector") if report.subject == NAMELESS else report.subject
 
     def get_handle(self, report: Report) -> str | None:
         profile = profile_of(report.person)

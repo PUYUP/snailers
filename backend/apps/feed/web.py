@@ -105,6 +105,7 @@ def _cards(items: Iterable[Item], request: HttpRequest) -> list[dict[str, Any]]:
                 "words": item.description,
                 "url": card["share_url"],
                 "photos": card["photos"],
+                "photo_count": card["photo_count"],
                 "ratio": max(ratio, 0.6) if page else min(max(ratio, 3 / 4), 4 / 3),
                 "page": page,
                 "live": bool(card["live_session_id"]),

@@ -500,6 +500,7 @@ class Stroke {
     required this.size,
     required this.points,
     this.pressures,
+    this.flat = 0,
     this.seed = 1,
     this.print,
   });
@@ -513,6 +514,7 @@ class Stroke {
       final List<Object?> all => [for (final one in all) _number(one, 0.5)],
       _ => null,
     },
+    flat: _number(json['flat'], 0).clamp(0, 1),
     seed: (json['seed'] as num?)?.toInt() ?? 1,
     print: json['print'] as String?,
   );
@@ -526,6 +528,9 @@ class Stroke {
 
   /// How hard a stylus was pressed at each; null for a finger.
   final List<double>? pressures;
+
+  /// How far a pencil was laid down, 0 to 1: it shades with the side of its lead then.
+  final double flat;
   final int seed;
 
   /// What a stamp shows: the name of a picture, or `bar:` or `round:` and a date.
@@ -540,6 +545,7 @@ class Stroke {
     size: size,
     points: points,
     pressures: pressures,
+    flat: flat,
     seed: seed,
     print: print,
   );
@@ -553,6 +559,7 @@ class Stroke {
     size: size,
     points: points.sublist(0, math.min(count, points.length)),
     pressures: pressures?.sublist(0, math.min(count, pressures!.length)),
+    flat: flat,
     seed: seed,
     print: print,
   );
@@ -563,6 +570,7 @@ class Stroke {
     size: size,
     points: [for (final point in points) point + by],
     pressures: pressures,
+    flat: flat,
     seed: seed,
     print: print,
   );
@@ -583,6 +591,7 @@ class Stroke {
     'size': _short(size),
     'points': _flat(points),
     if (pressures case final pressures?) 'press': [for (final one in pressures) _short(one)],
+    if (flat > 0) 'flat': _short(flat),
     'seed': seed,
     'print': ?print,
   };

@@ -113,6 +113,9 @@ release-web: _prod-env ## The web app, in build/web: any static host will do
 	cd $(APP_DIR) && flutter build web --release --dart-define-from-file=env/prod.json
 
 # ---------------------------------------------------------- quality gates --
+# Not what a build leaves in build/: other people's code.
+OUR_DART := $(foreach part,lib test tool,packages/snailog_core/$(part)) apps/*/lib apps/*/test
+
 .PHONY: test test-backend test-mobile lint fmt check
 test: test-backend test-mobile ## Run all tests
 
@@ -128,12 +131,12 @@ lint: ## Static analysis for everything
 	cd $(BACKEND) && uv run ruff check . && uv run ruff format --check . && uv run mypy .
 	$(MANAGE) makemigrations --check --dry-run
 	cd $(API_PKG) && dart analyze
-	cd $(MOBILE) && dart format --line-length 100 --output=none --set-exit-if-changed packages/snailog_core apps
+	cd $(MOBILE) && dart format --line-length 100 --output=none --set-exit-if-changed $(OUR_DART)
 	cd $(MOBILE) && flutter analyze packages/snailog_core apps
 
 fmt: ## Auto-format everything
 	cd $(BACKEND) && uv run ruff check --fix . && uv run ruff format .
-	cd $(MOBILE) && dart format --line-length 100 packages/snailog_core apps
+	cd $(MOBILE) && dart format --line-length 100 $(OUR_DART)
 
 check: lint test check-sync ## Everything CI runs
 

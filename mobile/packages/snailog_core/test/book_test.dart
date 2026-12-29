@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:snailog_api/api_v1.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,8 +21,12 @@ import 'package:snailog_core/src/features/book/look_inside_page.dart';
 import 'package:snailog_core/src/features/book/pdf.dart';
 import 'package:snailog_core/src/features/feed/application/feed_providers.dart'
     show myProfileProvider;
+import 'package:snailog_core/src/features/modules/hobbies.dart' show hobbyProvider;
 import 'package:snailog_core/src/features/pro/pro_status.dart';
+import 'package:snailog_core/src/features/stats/stats_providers.dart' show statsApiProvider;
 import 'package:snailog_core/src/theme/app_theme.dart';
+
+import 'support/hobbies.dart';
 
 BookCreation made(
   String name, {
@@ -68,6 +73,8 @@ BookCreation made(
 const BookSpan december = (year: 2026, month: 12);
 const BookSpan wholeYear = (year: 2026, month: null);
 
+class _Stats extends Mock implements StatsClient {}
+
 class _Kept implements BookFile {
   final bytes = BytesBuilder();
   bool discarded = false;
@@ -83,6 +90,41 @@ class _Kept implements BookFile {
 }
 
 void main() {
+  test('a year with hundreds of creations comes in parts', () async {
+    final api = _Stats();
+    final all = [for (var i = 0; i < 230; i++) made('Page $i')];
+    final asked = <int>[];
+    when(
+      () => api.statsBookList(
+        module: any(named: 'module'),
+        start: any(named: 'start'),
+        end: any(named: 'end'),
+        utcOffset: any(named: 'utcOffset'),
+        limit: any(named: 'limit'),
+        offset: any(named: 'offset'),
+      ),
+    ).thenAnswer((call) async {
+      final from = call.namedArguments[#offset] as int;
+      asked.add(from);
+      return [...all.skip(from).take(call.namedArguments[#limit] as int)];
+    });
+    final container = ProviderContainer(
+      retry: (_, _) => null,
+      overrides: [
+        statsApiProvider.overrideWithValue(api),
+        hobbyProvider.overrideWithValue(journalApp),
+      ],
+    );
+    addTearDown(container.dispose);
+    final found = container.listen(bookProvider(wholeYear), (_, _) {});
+    expect(
+      [for (final one in await container.read(bookProvider(wholeYear).future)) one.name],
+      [for (final one in all) one.name],
+    );
+    expect(asked, [0, 40, 80, 120, 160, 200]);
+    found.close();
+  });
+
   /// All the words of each page.
   Future<List<String>> read(
     WidgetTester tester,
@@ -237,6 +279,7 @@ void main() {
       Size size = const Size(402, 874),
       double text = 1,
       bool dark = false,
+      String? month,
     }) async {
       shared = [];
       file = _Kept();
@@ -279,7 +322,10 @@ void main() {
             themeMode: dark ? ThemeMode.dark : ThemeMode.light,
             routerConfig: GoRouter(
               routes: [
-                GoRoute(path: '/', builder: (_, _) => const BookPage()),
+                GoRoute(
+                  path: '/',
+                  builder: (_, _) => BookPage(month: month),
+                ),
                 GoRoute(path: '/pro', builder: (_, _) => const Text('PRO PAGE')),
                 GoRoute(path: '/profile/pro', builder: (_, _) => const Text('PRO PAGE')),
               ],
@@ -289,6 +335,20 @@ void main() {
       );
       await tester.pumpAndSettle();
     }
+
+    testWidgets('a reminder opens it at its month', (tester) async {
+      await pump(tester, creations: [made('Card', month: 11)], month: '2026-11');
+      expect(find.widgetWithText(ChoiceChip, 'November'), findsOneWidget);
+      expect(
+        tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'November')).selected,
+        isTrue,
+      );
+      expect(find.widgetWithText(ChoiceChip, 'December'), findsNothing);
+      // What isn't a month is the last one with something in it.
+      for (final odd in ['2026-13', '2026', 'x-1', '']) {
+        expect(BookSpanDays.ofMonth(odd), isNull, reason: odd);
+      }
+    });
 
     testWidgets('looks inside, and makes a PDF of every page', (tester) async {
       await pump(

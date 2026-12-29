@@ -77,7 +77,7 @@ class StartPaper extends ConsumerWidget {
                             order.putFirst(HomeCard.digital, HomeCard.paper);
                             // Those steps are about paper.
                             steps.finish();
-                            onOpen(Routes.canvasNew);
+                            onOpen(Routes.canvasNew());
                           },
                         ),
                       ),

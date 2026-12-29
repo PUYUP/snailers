@@ -8,6 +8,7 @@ What other people see of an item, when its owner made it unlisted or public.
   can be things the owner doesn't want to show (e.g. adult-themed stickers).
 """
 
+from collections.abc import Iterable
 from typing import Any
 
 from django.conf import settings
@@ -15,8 +16,9 @@ from django.db.models import Q, QuerySet
 from django.http import HttpRequest
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
+from django.utils.translation import gettext as _
 
-from apps.collection.models import Item, Lot, Usage
+from apps.collection.models import Item, ItemPhoto, Lot, Usage
 from apps.core.media import signed_url
 from apps.modules.registry import BY_SLUG
 
@@ -66,15 +68,16 @@ def shared_lot(lot: Lot, fields: list[str]) -> dict[str, Any]:
 def visible_materials(creation: Item) -> tuple[list[Usage], int]:
     """(usages of shared materials, number of hidden private ones), undone ones left out."""
     usages = list(
-        Usage.objects.filter(creation=creation, reversal__isnull=True).select_related(
-            "material", "part"
-        )
+        Usage.objects.standing().filter(creation=creation).select_related("material", "part")
     )
     shown = [u for u in usages if is_shared(u.material)]
     return shown, len(usages) - len(shown)
 
 
-def public_item(item: Item, request: HttpRequest) -> dict[str, Any]:
+def public_item(
+    item: Item, request: HttpRequest, photos: Iterable[ItemPhoto] | None = None
+) -> dict[str, Any]:
+    """With all of its photos, unless only some are asked for."""
     materials, hidden = visible_materials(item) if item.kind == Item.Kind.CREATION else ([], 0)
     return {
         "id": item.id,
@@ -83,14 +86,14 @@ def public_item(item: Item, request: HttpRequest) -> dict[str, Any]:
         "description": item.description,
         "unit": item.unit,
         "tags": sorted(tag.name for tag in item.tags.all()),
-        "owner_name": item.owner.name or "A collector",
+        "owner_name": item.owner.name or _("A collector"),
         "photos": [
             {
                 "image": signed_url(photo.image, request),
                 "thumbnail": signed_url(photo.thumbnail or photo.image, request),
                 "caption": photo.caption,
             }
-            for photo in item.photos.all()
+            for photo in (item.photos.all() if photos is None else photos)
         ],
         "purchases": [shared_lot(lot, item.shared_acquisition_fields) for lot in item.lots.all()]
         if item.shared_acquisition_fields

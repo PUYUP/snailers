@@ -317,8 +317,35 @@ def test_photos_upload_and_removal_are_logged(client, journal):
 @pytest.mark.django_db
 def test_client_generated_ids_are_kept(client):
     item_id = uuid.uuid7()
-    item = post(client, "/items/", {"id": str(item_id), "kind": "durable", "name": "Lem"})
+    glue = {"id": str(item_id), "kind": "durable", "name": "Lem"}
+    item = post(client, "/items/", glue)
     assert item["id"] == str(item_id)
+    # Once.
+    post(client, "/items/", {**glue, "name": "Gunting"}, 409)
+    assert get(client, f"/items/{item_id}/")["name"] == "Lem"
+
+
+@pytest.mark.django_db
+def test_an_item_and_how_it_was_bought_come_together(client):
+    stickers = {
+        "kind": "consumable",
+        "name": "Kucing",
+        "parts": [{"name": "Satu"}, {"name": "Dua", "per_unit": 2}],
+    }
+    bought = {"units": 3, "unit_price": "15000", "currency": "idr", "place": "Toko A"}
+    item = post(client, "/items/", {**stickers, "purchase": bought})
+    assert {part["name"]: part["quantity"] for part in item["parts"]} == {"Satu": 3, "Dua": 6}
+    assert [(lot["units"], lot["currency"]) for lot in item["lots"]] == [(3, "IDR")]
+    assert [event["type"] for event in history(client, item)] == ["acquired", "created"]
+
+    # Bought right away what was on the wishlist: it's owned.
+    owned = post(client, "/items/", {**stickers, "status": "wanted", "purchase": bought})
+    assert owned["status"] == "active"
+
+    # Nothing is left of one that can't be saved whole.
+    post(client, "/items/", {**stickers, "purchase": {**bought, "place_url": "toko"}}, 400)
+    post(client, "/items/", {"kind": "creation", "name": "Jurnal", "purchase": bought}, 400)
+    assert Item.objects.count() == 2
 
 
 @pytest.mark.django_db
@@ -740,6 +767,29 @@ def test_inventory_is_materials_and_tools(client, sheet, journal):
     assert names("inventory=true&status=active") == ["Kucing & Kawan", "Pena"]
     assert get(client, "/items/count/?inventory=true") == {"count": 2}
     assert get(client, "/items/count/?inventory=true&kind=durable") == {"count": 1}
+
+
+@pytest.mark.django_db
+def test_usable_is_what_can_go_into_a_creation_now(client, sheet, journal):
+    for kind, name, status in (
+        ("durable", "Pena", "active"),
+        ("durable", "Pena rusak", "broken"),
+        ("consumable", "Belum dibeli", "active"),
+        ("consumable", "Ingin", "wanted"),
+    ):
+        item = post(client, "/items/", {"kind": kind, "name": name})
+        if status != "active":
+            client.patch(f"{API}/items/{item['id']}/", {"status": status}, format="json")
+
+    def names(query: str) -> list[str]:
+        return sorted(i["name"] for i in get(client, f"/items/?{query}")["results"])
+
+    assert names("usable=true") == ["Kucing & Kawan", "Pena"]
+    assert names("usable=true&kind=durable") == ["Pena"]
+    assert "Belum dibeli" in names("usable=false")
+    use(client, journal, sheet, "Kucing", 5)
+    use(client, journal, sheet, "Anjing", 10)
+    assert names("usable=true") == ["Pena"]
 
 
 @pytest.mark.django_db

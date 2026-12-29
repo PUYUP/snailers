@@ -8,7 +8,8 @@ from typing import Any
 from django.db.models import Prefetch, QuerySet
 
 from apps.collection.models import Item, Usage
-from apps.live.models import LiveSession, active_minutes
+from apps.collection.queries import first_photos
+from apps.live.models import LiveSession
 from apps.stats.queries import Hobby, Period
 from apps.users.models import User
 
@@ -27,9 +28,9 @@ def creations(
             "live_session__updates",
             Prefetch(
                 "materials_used",
-                queryset=Usage.objects.filter(reversal__isnull=True)
+                queryset=Usage.objects.standing()
                 .select_related("material")
-                .prefetch_related("material__photos")
+                .prefetch_related(first_photos("material__photos"))
                 .order_by("occurred_at"),
                 to_attr="active_usages",
             ),
@@ -50,13 +51,9 @@ def usages_of(creation: Item) -> list[Usage]:
 def minutes_of(creation: Item) -> int:
     """As written down, or else what its live session measured."""
     session = session_of(creation)
-    if creation.minutes_spent or session is None or session.ended_at is None:
+    if creation.minutes_spent or session is None:
         return creation.minutes_spent
-    moments = [
-        *(update.created_at for update in session.updates.all()),
-        *(usage.occurred_at for usage in usages_of(creation)),
-    ]
-    return round(active_minutes(session.started_at, session.ended_at, moments))
+    return round(session.active_minutes())
 
 
 def made_with(creation: Item) -> list[dict[str, Any]]:

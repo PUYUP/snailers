@@ -250,7 +250,7 @@ class _ItemPhotosState extends ConsumerState<ItemPhotos> {
         fit: fit,
         width: double.infinity,
         height: double.infinity,
-        cacheWidth: small ? 200 : null,
+        cacheWidth: small ? 200 : 1200,
         gaplessPlayback: true,
         errorBuilder: (_, _, _) => stored,
       ),

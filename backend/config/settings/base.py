@@ -93,16 +93,19 @@ LOCAL_APPS = [
     "apps.stats",
     "apps.notifications",
     "apps.journal",
+    "apps.export",
 ]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
 MIDDLEWARE = [
     "apps.core.middleware.HealthCheckMiddleware",  # first: bypasses ALLOWED_HOSTS/SSL
+    "apps.core.middleware.NoNullsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "apps.core.middleware.AppLanguageMiddleware",
+    "apps.core.middleware.OnceMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -159,7 +162,8 @@ CACHES = {
         "TIMEOUT": 300,
     }
 }
-SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
+# Read when a phone renews its tokens, not with every request: Redis needn't hold them too.
+SESSION_ENGINE = "django.contrib.sessions.backends.db"
 
 
 # Live sessions in real time (apps/live/realtime.py): groups of WebSockets, across
@@ -227,16 +231,17 @@ SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
 # django-allauth headless: API-only, mobile ("app") client, stateless JWT access tokens.
 HEADLESS_ONLY = True
 HEADLESS_CLIENTS = ("app",)
-HEADLESS_TOKEN_STRATEGY = "allauth.headless.tokens.strategies.jwt.JWTTokenStrategy"  # noqa: S105
+HEADLESS_TOKEN_STRATEGY = "apps.users.tokens.PhoneTokenStrategy"  # noqa: S105
 HEADLESS_JWT_ALGORITHM = "RS256"
 HEADLESS_JWT_PRIVATE_KEY = env.str("JWT_PRIVATE_KEY", multiline=True)
 HEADLESS_JWT_ACCESS_TOKEN_EXPIRES_IN = int(
     timedelta(minutes=env.int("JWT_ACCESS_TOKEN_MINUTES", default=5)).total_seconds()
 )
 HEADLESS_JWT_REFRESH_TOKEN_EXPIRES_IN = int(
-    timedelta(days=env.int("JWT_REFRESH_TOKEN_DAYS", default=30)).total_seconds()
+    # Someone who leaves their journal alone for a season is still signed in.
+    timedelta(days=env.int("JWT_REFRESH_TOKEN_DAYS", default=180)).total_seconds()
 )
-HEADLESS_JWT_ROTATE_REFRESH_TOKEN = True
+HEADLESS_JWT_ROTATE_REFRESH_TOKEN = True  # apps/users/tokens.py
 # Stateless validation scales horizontally (no DB hit per request); keep access tokens short.
 HEADLESS_JWT_STATEFUL_VALIDATION_ENABLED = env.bool("JWT_STATEFUL_VALIDATION", default=False)
 HEADLESS_SERVE_SPECIFICATION = DEBUG
@@ -262,7 +267,8 @@ REST_FRAMEWORK: dict[str, Any] = {
     ],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
-    "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
+    "DEFAULT_PARSER_CLASSES": ["apps.core.api.parsers.JSONParser"],
+    "EXCEPTION_HANDLER": "apps.core.api.errors.handle",
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     # URL namespace == version (`/api/v1/` -> namespace "v1"); see config/api_urls.py.
     # No DEFAULT_VERSION on purpose: an unversioned DRF view gets request.version=None
@@ -326,6 +332,7 @@ SPECTACULAR_SETTINGS = {
     "POSTPROCESSING_HOOKS": [
         "drf_spectacular.hooks.postprocess_schema_enums",
         "apps.core.api.schema.mark_response_fields_required",
+        "apps.core.api.schema.keep_plain_lists_plain",
     ],
 }
 
@@ -334,7 +341,11 @@ SPECTACULAR_SETTINGS = {
 # --------------------------------------------------------------------------------------
 CORS_ALLOWED_ORIGINS: list[str] = env.list("CORS_ALLOWED_ORIGINS", default=[])
 # Each hobby's app says which it is (apps/modules/clients.py).
-CORS_ALLOW_HEADERS: tuple[str, ...] = (*default_headers, "x-snailog-app")
+CORS_ALLOW_HEADERS: tuple[str, ...] = (
+    *default_headers,
+    "x-snailog-app",
+    "idempotency-key",
+)
 CORS_URLS_REGEX = r"^/(api|_allauth)/.*$"
 CSRF_TRUSTED_ORIGINS: list[str] = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 
@@ -463,21 +474,38 @@ CELERY_TASK_SOFT_TIME_LIMIT = 240
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 CELERY_BROKER_TRANSPORT_OPTIONS = {"visibility_timeout": 3600}
 CELERY_TIMEZONE = TIME_ZONE
+# Drawing a video takes a while, and sign-in codes mustn't wait for it.
+CELERY_TASK_ROUTES = {"apps.live.tasks.make_video": {"queue": "videos"}}
 CELERY_BEAT_SCHEDULE = {
     # Stock caches must equal their ledger; logs (and repairs) any drift.
     "collection-check-stock": {
         "task": "apps.collection.tasks.check_stock",
         "schedule": crontab(hour=3, minute=17),
     },
+    # Pictures of shown pages as they were before (apps/journal/services.py).
+    "journal-forget-old-names": {
+        "task": "apps.journal.tasks.forget_old_names",
+        "schedule": crontab(hour=3, minute=31),
+    },
+    # Sign-ins that ended.
+    "users-clear-sessions": {
+        "task": "apps.users.tasks.clear_sessions",
+        "schedule": crontab(hour=3, minute=43),
+    },
     # A copy of the database, off this server (apps/core/backups.py).
     "core-back-up-database": {
         "task": "apps.core.tasks.back_up_database",
-        "schedule": crontab(hour=2, minute=7),
+        "schedule": crontab(hour="2,8,14,20", minute=7),
     },
     # "Your live starts in a few minutes" (apps/live/plans.py).
     "live-tell-makers": {
         "task": "apps.live.tasks.tell_makers",
         "schedule": crontab(minute="*/5"),
+    },
+    # Our own word, where it's evening (apps/notifications/reminders.py).
+    "notifications-remind": {
+        "task": "apps.notifications.tasks.remind",
+        "schedule": crontab(minute=8),
     },
     # Renewals we weren't told about (apps/pro/store.py).
     "pro-check-ended": {

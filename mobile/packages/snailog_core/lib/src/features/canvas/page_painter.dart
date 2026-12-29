@@ -32,7 +32,7 @@ void paintPaper(Canvas canvas, Size page, Paper paper, Pictures pictures, {bool 
     ..save()
     ..clipRRect(sheet);
   if (photo != null) {
-    if (pictures(photo.id) case final picture?) {
+    if (pictures(photo.picture) case final picture?) {
       canvas.drawImageRect(
         picture,
         paperPart(Size(picture.width.toDouble(), picture.height.toDouble()), page),
@@ -70,16 +70,14 @@ void paintPaper(Canvas canvas, Size page, Paper paper, Pictures pictures, {bool 
           ..strokeCap = StrokeCap.square,
       );
     case Ruling.lines:
-      for (var y = 20.0; y < page.height - 6; y += 7.5) {
-        canvas.drawLine(Offset(0, y), Offset(page.width, y), ink);
-      }
+      canvas.drawPoints(ui.PointMode.lines, [
+        for (var y = 20.0; y < page.height - 6; y += 7.5) ...[Offset(0, y), Offset(page.width, y)],
+      ], ink);
     case Ruling.grid:
-      for (var y = 5.0; y < page.height; y += 5) {
-        canvas.drawLine(Offset(0, y), Offset(page.width, y), ink);
-      }
-      for (var x = 5.0; x < page.width; x += 5) {
-        canvas.drawLine(Offset(x, 0), Offset(x, page.height), ink);
-      }
+      canvas.drawPoints(ui.PointMode.lines, [
+        for (var y = 5.0; y < page.height; y += 5) ...[Offset(0, y), Offset(page.width, y)],
+        for (var x = 5.0; x < page.width; x += 5) ...[Offset(x, 0), Offset(x, page.height)],
+      ], ink);
   }
   // Towards the back of the book.
   const fold = Rect.fromLTWH(0, 0, 9, 1000);
@@ -105,8 +103,11 @@ class PagePainter extends CustomPainter {
 
   static final _kept = Expando<PagePicture>();
 
-  /// The pictures kept can be lost while the app is away.
-  static void forget(CanvasEditor editor) => _kept[editor] = null;
+  /// The pictures kept can be lost while the app is away, and take much memory.
+  static void forget(CanvasEditor editor) {
+    _kept[editor]?.dispose();
+    _kept[editor] = null;
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -127,6 +128,11 @@ class PagePicture {
 
   // Around the page, for its shadow.
   static const _around = 8.0;
+
+  void dispose() {
+    _whole.dispose();
+    _near.dispose();
+  }
 
   void paint(Canvas canvas, Size size, CanvasEditor editor, double density) {
     final lifted = editor.lifting ? editor.chosen : const <String>{};
@@ -185,6 +191,11 @@ class _Layer {
 
   Size get size => Size(_image!.width.toDouble(), _image!.height.toDouble());
 
+  void dispose() {
+    _image?.dispose();
+    _image = null;
+  }
+
   void draw(Canvas canvas, Rect rect, {required bool sharp}) => canvas.drawImageRect(
     _image!,
     Offset.zero & size,
@@ -216,17 +227,26 @@ class _Layer {
     final sheet = editor.cover == null
         ? RRect.fromRectAndRadius(Offset.zero & page, const Radius.circular(2.5))
         : coverShape(page);
-    final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder);
+    final (width, height) = (dots.width.ceil(), dots.height.ceil());
+    final old = _image;
     final added = same ? _added(things) : null;
     final other = same && added == null ? _otherPart(things) : null;
     if (added != null) {
       // Only something new on top: the rest is there already.
-      canvas.drawImage(_image!, Offset.zero, Paint());
-      onPage(canvas, () {
-        canvas.clipRRect(sheet);
-        added(canvas, editor.picture);
-      });
+      final (:line, :fresh) = added;
+      _image = paintedInGoes(
+        width,
+        height,
+        inGoes(fresh),
+        first: (canvas) => canvas.drawImage(old!, Offset.zero, Paint()),
+        (canvas, some) => onPage(canvas, () {
+          canvas.clipRRect(sheet);
+          if (line != null) paintStroke(canvas, line, pictures: editor.picture);
+          for (final thing in some) {
+            paintThing(canvas, thing, editor.picture);
+          }
+        }),
+      );
       lastPainted = 'added';
     } else {
       final all = Offset.zero & dots;
@@ -243,44 +263,58 @@ class _Layer {
           spot.right.ceilToDouble(),
           spot.bottom.ceilToDouble(),
         ).intersect(all);
-        canvas.drawImage(_image!, Offset.zero, Paint());
         if (part.isEmpty) part = Rect.zero;
-        canvas
-          ..clipRect(part, doAntiAlias: false)
-          ..drawColor(const Color(0x00000000), BlendMode.clear);
       }
       final seen = Rect.fromPoints(
         (part.topLeft - origin) / scale,
         (part.bottomRight - origin) / scale,
       );
-      var count = 0;
-      onPage(canvas, () {
-        if (editor.cover case final book?) {
-          paintCover(
-            canvas,
-            page,
-            book.cover,
-            book.name,
-            editor.picture,
-            // Room for words of one's own, already before there are any.
-            named: book.cover.named ?? false,
-          );
-        } else {
-          paintPaper(canvas, page, editor.paper, editor.picture);
-        }
-        canvas.clipRRect(sheet);
-        for (final thing in things) {
-          if (!reachOf(thing).overlaps(seen)) continue;
-          paintThing(canvas, thing, editor.picture);
-          count++;
-        }
-      });
-      lastPainted = '${other == null ? 'whole' : 'part'} of $count';
+      final here = [...things.where((thing) => reachOf(thing).overlaps(seen))];
+      final goes = inGoes(here);
+      _image = paintedInGoes(
+        width,
+        height,
+        goes,
+        first: (canvas) {
+          if (other != null) {
+            canvas
+              ..drawImage(old!, Offset.zero, Paint())
+              ..clipRect(part, doAntiAlias: false)
+              ..drawColor(const Color(0x00000000), BlendMode.clear);
+          }
+          onPage(canvas, () {
+            if (editor.cover case final book?) {
+              paintCover(
+                canvas,
+                page,
+                book.cover,
+                book.name,
+                editor.picture,
+                // Room for words of one's own, already before there are any.
+                named: book.cover.named ?? false,
+              );
+            } else {
+              paintPaper(canvas, page, editor.paper, editor.picture);
+            }
+          });
+        },
+        (canvas, some) {
+          canvas
+            ..save()
+            ..clipRect(part, doAntiAlias: false);
+          onPage(canvas, () {
+            canvas.clipRRect(sheet);
+            for (final thing in some) {
+              paintThing(canvas, thing, editor.picture);
+            }
+          });
+          canvas.restore();
+        },
+      );
+      lastPainted =
+          '${goes.length > 1 ? '${goes.length} goes for the ' : ''}'
+          '${other == null ? 'whole' : 'part'} of ${here.length}';
     }
-    final picture = recorder.endRecording();
-    final old = _image;
-    _image = picture.toImageSync(dots.width.ceil(), dots.height.ceil());
-    picture.dispose();
     old?.dispose();
     _things = things;
     _view = view;
@@ -310,29 +344,51 @@ class _Layer {
     return others.map(reachOf).reduce((a, b) => a.expandToInclude(b));
   }
 
-  /// How to paint what [things] has more than what's there, if all of that is still the same.
-  void Function(Canvas canvas, Pictures pictures)? _added(List<Thing> things) {
+  /// What [things] has more than what's there, if all of that is still the same: things on top,
+  /// or a line in the last one.
+  ({Stroke? line, List<Thing> fresh})? _added(List<Thing> things) {
     final before = _things.length;
     if (things.length < before || things.isEmpty) return null;
     for (var i = 0; i < before - 1; i++) {
       if (!identical(things[i], _things[i])) return null;
     }
     if (before == 0 || identical(things[before - 1], _things[before - 1])) {
-      return (canvas, pictures) {
-        for (final thing in things.skip(before)) {
-          paintThing(canvas, thing, pictures);
-        }
-      };
+      return (line: null, fresh: things.sublist(before));
     }
     // One more line of the same word.
     if (things.length == before) {
       if ((_things.last, things.last) case (final Ink old, final Ink now)
           when old.id == now.id && now.strokes.length == old.strokes.length + 1 && now.isDrawn) {
-        return (canvas, pictures) => paintStroke(canvas, now.onPage.last, pictures: pictures);
+        return (line: now.onPage.last, fresh: const []);
       }
     }
     return null;
   }
+}
+
+/// Where the tip of a stylus is, and how much it covers, before it touches the page.
+class TipPainter extends CustomPainter {
+  TipPainter(this.editor) : super(repaint: editor.hovering);
+
+  final CanvasEditor editor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final at = editor.hovering.value;
+    if (at == null) return;
+    final reach = math.max(2.5, editor.reach * editor.scale);
+    Paint ring(double width, Color color) => Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width;
+    // To be seen on dark paper and on light.
+    canvas
+      ..drawCircle(at, reach, ring(3, const Color(0xB3FFFFFF)))
+      ..drawCircle(at, reach, ring(1.2, const Color(0xFF84492A)));
+  }
+
+  @override
+  bool shouldRepaint(TipPainter old) => old.editor != editor;
 }
 
 /// What moves: things held up, tape being pulled, a line being drawn, what's chosen.
@@ -506,25 +562,30 @@ class LeafThumb extends StatelessWidget {
     required this.size,
     required this.pictures,
     this.height = 112,
+    this.news,
     super.key,
   });
 
   final Leaf leaf;
   final BookSize size;
   final Pictures pictures;
+
+  /// Rings when a picture has come.
+  final Listenable? news;
   final double height;
 
   @override
   Widget build(BuildContext context) => RepaintBoundary(
     child: CustomPaint(
       size: Size(height * size.width / size.height, height),
-      painter: _ThumbPainter(leaf, size, pictures, drawnAgain),
+      painter: _ThumbPainter(leaf, size, pictures, drawnAgain, news),
     ),
   );
 }
 
 class _ThumbPainter extends CustomPainter {
-  const _ThumbPainter(this.leaf, this.book, this.pictures, this.age);
+  const _ThumbPainter(this.leaf, this.book, this.pictures, this.age, Listenable? news)
+    : super(repaint: news);
 
   final Leaf leaf;
   final BookSize book;

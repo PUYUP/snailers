@@ -21,6 +21,7 @@ import 'routing/router.dart';
 import 'theme/app_theme.dart';
 import 'theme/palette_choice.dart';
 import 'theme/theme_mode.dart';
+import 'ui/unfinished.dart';
 import 'features/packs/pack_choice.dart';
 import 'ui/packs/pack.dart';
 
@@ -57,6 +58,9 @@ class _SnailogAppState extends ConsumerState<SnailogApp> with WidgetsBindingObse
         ref.read(journalSyncProvider.notifier).start();
       } else if (next.hasValue) {
         ref.read(journalSyncProvider.notifier).stop();
+        ref.read(unfinishedProvider).forgetAll();
+        // Signing out did that already; a session can also just be over.
+        ref.read(pushServiceProvider).stop(over: true);
       }
     }, fireImmediately: true);
     ref.listenManual(languageProvider, (_, _) {
@@ -71,6 +75,7 @@ class _SnailogAppState extends ConsumerState<SnailogApp> with WidgetsBindingObse
         if (ref.read(authControllerProvider).value == AuthStatus.signedIn) {
           ref.read(proProvider.notifier).refresh();
           ref.read(journalSyncProvider.notifier).start();
+          ref.read(pushServiceProvider).start();
         }
       },
     );

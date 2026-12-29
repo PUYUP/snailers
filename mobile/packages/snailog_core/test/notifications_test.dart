@@ -19,6 +19,7 @@ import 'package:snailog_core/src/theme/app_theme.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import 'support/fake_feed.dart';
+import 'support/shots.dart';
 
 class MockNotificationsClient extends Mock implements NotificationsClient {}
 
@@ -32,6 +33,8 @@ Map<String, Object?> notificationJson({
   bool read = false,
   bool itemPage = false,
   String? actor = 'Budi',
+  String? month,
+  String? tag,
   Duration ago = const Duration(minutes: 3),
 }) => {
   'id': id,
@@ -47,6 +50,8 @@ Map<String, Object?> notificationJson({
   'item_page': itemPage,
   'item_thumbnail': null,
   'live_session_id': null,
+  'month': month,
+  'tag': tag,
   'read': read,
   'created_at': DateTime.now().subtract(ago).toIso8601String(),
 };
@@ -65,6 +70,9 @@ MockNotificationsClient fakeNotifications({List<Map<String, Object?>> items = co
   when(
     () => api.notificationsList(
       cursor: any(named: 'cursor'),
+      pageSize: any(named: 'pageSize'),
+      about: any(named: 'about'),
+      unread: any(named: 'unread'),
       module: any(named: 'module'),
     ),
   ).thenAnswer(
@@ -188,7 +196,10 @@ void main() {
     expect(find.text('Yesterday'), findsOneWidget);
     expect(find.text('Last 7 days'), findsNothing);
     expect(find.text('Earlier'), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp('Unread')), findsNWidgets(2));
+    expect(
+      find.byWidgetPredicate((one) => one is Semantics && one.properties.label == 'Unread'),
+      findsNWidgets(2),
+    );
     await tester.runAsync(() async {
       if (_shots.isEmpty) return;
       final page = shot.currentContext!.findRenderObject()! as RenderRepaintBoundary;
@@ -196,6 +207,59 @@ void main() {
           .toByteData(format: ui.ImageByteFormat.png);
       File('$_shots/n1.png').writeAsBytesSync(png!.buffer.asUint8List());
     });
+  });
+
+  testWidgets('an inbox with hundreds: only some of it, a part at a time', (tester) async {
+    final api = MockNotificationsClient();
+    final asked = <(NotificationsListAbout?, bool?, String?)>[];
+    when(
+      () => api.notificationsList(
+        cursor: any(named: 'cursor'),
+        pageSize: any(named: 'pageSize'),
+        about: any(named: 'about'),
+        unread: any(named: 'unread'),
+        module: any(named: 'module'),
+      ),
+    ).thenAnswer((call) async {
+      final names = call.namedArguments;
+      final cursor = names[#cursor] as String?;
+      asked.add((names[#about] as NotificationsListAbout?, names[#unread] as bool?, cursor));
+      // None about followers.
+      final from = names[#about] == NotificationsListAbout.followers
+          ? 300
+          : int.parse(cursor ?? '0');
+      final size = names[#pageSize]! as int;
+      return PaginatedNotificationList(
+        next: from + size < 300 ? '${from + size}' : null,
+        previous: null,
+        results: [
+          for (var n = from; n < 300 && n < from + size; n++)
+            Notification.fromJson(notificationJson(id: '$n', text: 'Budi liked “Page $n”')),
+        ],
+      );
+    });
+    await pumpRouted(tester, [
+      notificationsApiProvider.overrideWithValue(api),
+    ], const NotificationsPage());
+    expect(find.text('Budi liked “Page 0”'), findsOneWidget);
+    expect(asked, [(null, null, null)]); // not all 300 of them
+
+    final rows = find.byType(Scrollable).last;
+    await tester.fling(rows, const Offset(0, -3000), 6000);
+    await tester.pumpAndSettle();
+    expect(asked.last.$3, isNotNull); // the next ones, on the way down
+    await tester.fling(rows, const Offset(0, 9000), 9000);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Unread'));
+    await tester.pumpAndSettle();
+    expect(asked.last, (null, true, null));
+    await tester.ensureVisible(find.text('New followers'));
+    await tester.tap(find.text('New followers'));
+    await tester.pumpAndSettle();
+    expect(asked.last, (NotificationsListAbout.followers, null, null));
+    expect(find.text('Nothing new'), findsOneWidget);
+    expect(find.text('New followers'), findsOneWidget); // and there's a way back
   });
 
   testWidgets("a hobby's inbox marks only its own read", (tester) async {
@@ -219,6 +283,8 @@ void main() {
       itemMine: mine,
       liveSessionId: 's',
       actorHandle: 'budi',
+      month: '2026-11',
+      tag: 'colourweek',
     );
     expect(route('liked', mine: true), Routes.item('i'));
     // A page of a digital journal has no form: it opens as others see it.
@@ -231,6 +297,8 @@ void main() {
     expect(route('discovered_live'), Routes.liveSession('s'));
     expect(route('following_planned_live'), Routes.liveComing);
     expect(route('planned_live_soon'), Routes.liveComing);
+    expect(route('month_book'), '/stats/book?month=2026-11');
+    expect(route('this_week'), Routes.tag('colourweek'));
     expect(route('someday_new'), Routes.feedItem('i'));
   });
 
@@ -243,6 +311,7 @@ void main() {
       published: true,
       reactions: true,
       followers: true,
+      reminders: true,
     );
     when(api.notificationsSettingsRetrieve).thenAnswer((_) async => all);
     var works = true;
@@ -262,6 +331,11 @@ void main() {
                 .single
             as PatchedNotificationSettingsRequest;
     expect((body.discover, body.live), (false, null));
+
+    await tester.ensureVisible(find.text('Reminders'));
+    await tester.tap(find.text('Reminders'));
+    await tester.pumpAndSettle();
+    expect((on('reminders'), on('followers')), (false, true));
 
     works = false;
     await tester.tap(find.text('New followers'));
@@ -288,6 +362,7 @@ void main() {
         'follower_count': following ? 1 : 0,
         'following_count': 0,
         'is_following': following,
+        'live_bell': false,
       }),
     );
     when(() => api.feedAuthorsFollowCreate(handle: 'ana')).thenAnswer((_) async {
@@ -307,6 +382,7 @@ void main() {
         'follower_count': 1,
         'following_count': 0,
         'is_following': true,
+        'live_bell': false,
       });
     });
     when(() => api.feedAuthorsFollowDestroy(handle: 'ana')).thenAnswer((_) async {
@@ -324,5 +400,59 @@ void main() {
     await tester.tap(find.widgetWithText(OutlinedButton, 'Following'));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(FilledButton, 'Follow'), findsOneWidget);
+  });
+
+  testWidgets('who doesn’t follow can still be told of a live', (tester) async {
+    final api = fakeFeed();
+    var (bell, following, works) = (false, false, true);
+    AuthorProfile ana() => AuthorProfile.fromJson({
+      'pages': 0,
+      'drawer': 0,
+      'made': 0,
+      'drawer_tags': <Object>[],
+      'favorites': <Object>[],
+      'web_url': null,
+      'handle': 'ana',
+      'name': 'Ana',
+      'avatar': null,
+      'bio': 'Paper and tea.',
+      'creations': 2,
+      'follower_count': 12,
+      'following_count': 0,
+      'is_following': following,
+      'live_bell': bell,
+    });
+    when(() => api.feedAuthorsRetrieve(handle: 'ana')).thenAnswer((_) async => ana());
+    when(() => api.feedAuthorsBellCreate(handle: 'ana')).thenAnswer((_) async {
+      if (!works) throw Exception('no');
+      bell = true;
+      return ana();
+    });
+    when(() => api.feedAuthorsBellDestroy(handle: 'ana')).thenAnswer((_) async => bell = false);
+    when(() => api.feedAuthorsFollowCreate(handle: 'ana')).thenAnswer((_) async {
+      (bell, following) = (false, true);
+      return ana();
+    });
+    await pumpRouted(tester, [
+      feedApiProvider.overrideWithValue(api),
+      myProfileProvider.overrideWith((ref) async => profile(handle: 'budi', name: 'Budi')),
+    ], const AuthorPage(handle: 'ana'));
+    await shot(tester, 'bell');
+
+    works = false;
+    await tester.tap(find.text('Remind me when they go live'));
+    await tester.pumpAndSettle();
+    expect(find.text('Remind me when they go live'), findsOneWidget); // it didn't
+    works = true;
+    await tester.tap(find.text('Remind me when they go live'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'bell_on');
+    await tester.tap(find.text('You’ll hear when they go live'));
+    await tester.pumpAndSettle();
+    expect(find.text('Remind me when they go live'), findsOneWidget);
+    // Followers hear of it anyway.
+    await tester.tap(find.widgetWithText(FilledButton, 'Follow'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('go live'), findsNothing);
   });
 }

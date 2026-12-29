@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:snailog_api/api_v1.dart';
@@ -46,13 +48,16 @@ class FeedController extends PagedController<FeedItem> {
   final FeedQuery query;
 
   @override
-  Future<(List<FeedItem>, String?)> fetchPage(String? cursor) async {
+  int get pageSize => 12;
+
+  @override
+  Future<(List<FeedItem>, String?)> fetchPage(String? cursor, int size) async {
     final asked = _Asked();
     final api = ref.read(feedApiProvider);
     final page = query.segment == FeedSegment.collected
         ? await api.feedCollectedList(
             cursor: cursor,
-            pageSize: 12,
+            pageSize: size,
             show2: switch (query.show._asked) {
               null => null,
               final show => FeedCollectedListShow.fromJson(show),
@@ -60,7 +65,7 @@ class FeedController extends PagedController<FeedItem> {
           )
         : await api.feedList(
             cursor: cursor,
-            pageSize: 12,
+            pageSize: size,
             author: query.author,
             tag: query.tag,
             following: query.show == FeedShow.following ? true : null,
@@ -90,13 +95,16 @@ class ActivityController extends PagedController<Activity> {
   final ActivityQuery query;
 
   @override
-  Future<(List<Activity>, String?)> fetchPage(String? cursor) async {
+  int get pageSize => 12;
+
+  @override
+  Future<(List<Activity>, String?)> fetchPage(String? cursor, int size) async {
     final asked = _Asked();
     final page = await ref
         .read(activityApiProvider)
         .activityList(
           cursor: cursor,
-          pageSize: 12,
+          pageSize: size,
           author: query.author,
           module: switch (query.module) {
             null => null,
@@ -116,6 +124,17 @@ class ActivityController extends PagedController<Activity> {
 
 final activityProvider = AsyncNotifierProvider.autoDispose
     .family<ActivityController, Paged<Activity>, ActivityQuery>(ActivityController.new);
+
+/// The photos of [item], to go through. In a list it comes with the first few of them: the
+/// others are asked for once they're [wanted].
+({List<FeedPhoto> here, int count}) photosOf(WidgetRef ref, FeedItem item, {bool wanted = true}) {
+  final few = item.photos;
+  if (few.length >= item.photoCount) return (here: few, count: few.length);
+  final all = wanted ? ref.watch(feedItemProvider(item.id)).value?.photos : null;
+  return all == null
+      ? (here: few, count: item.photoCount)
+      : (here: all, count: math.max(all.length, 1));
+}
 
 final feedItemProvider = FutureProvider.autoDispose.family<FeedItem, String>((ref, id) async {
   final asked = _Asked();
@@ -193,10 +212,34 @@ final tagProvider = FutureProvider.autoDispose.family<FeedTag, String>(
   (ref, name) => ref.watch(feedApiProvider).feedTagsRetrieve(name: name),
 );
 
-/// The hashtags I follow, the newest first.
-final followedTagsProvider = FutureProvider.autoDispose<List<FeedTag>>(
-  (ref) => ref.watch(feedApiProvider).feedTagsList(mine: true),
-);
+/// The hashtags I follow, the newest first; only those with something in them.
+class FollowedTagsController extends PagedController<FeedTag> {
+  FollowedTagsController(this.search);
+
+  final String search;
+
+  @override
+  int get pageSize => 40;
+
+  @override
+  Object? idOf(FeedTag row) => row.name;
+
+  @override
+  Future<(List<FeedTag>, String?)> fetchPage(String? cursor, int size) async {
+    final rows = await ref
+        .read(feedApiProvider)
+        .feedTagsList(
+          mine: true,
+          q: search.isEmpty ? null : search,
+          limit: size,
+          offset: offsetOf(cursor),
+        );
+    return partOf(rows, cursor, size);
+  }
+}
+
+final followedTagsProvider = AsyncNotifierProvider.autoDispose
+    .family<FollowedTagsController, Paged<FeedTag>, String>(FollowedTagsController.new);
 
 /// This week's challenge, or nothing: then it just isn't there.
 final challengeProvider = FutureProvider.autoDispose<Challenge?>((ref) async {
@@ -307,6 +350,16 @@ class FeedActions {
     _ref.invalidate(authorProvider(handle));
   }
 
+  /// Hear when they go live, without following them.
+  Future<void> remindOfLives(String handle, {required bool on}) async {
+    if (on) {
+      await _api.feedAuthorsBellCreate(handle: handle);
+    } else {
+      await _api.feedAuthorsBellDestroy(handle: handle);
+    }
+    _ref.invalidate(authorProvider(handle));
+  }
+
   /// See more of a hashtag (`on`), or not anymore.
   Future<void> followTag(String name, {required bool on}) async {
     if (on) {
@@ -363,7 +416,11 @@ class FeedActions {
         .read(snailogApiProvider)
         .users
         .usersMeProfileAvatarCreate(body: AvatarRequest(photo: photo));
-    _ref.invalidate(myProfileProvider);
+    _ref
+      ..invalidate(myProfileProvider)
+      ..invalidate(authorProvider)
+      ..invalidate(feedProvider)
+      ..invalidate(activityProvider);
   }
 
   static Reactions _reactionsOf(FeedItem item) => Reactions(

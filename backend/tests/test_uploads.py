@@ -90,11 +90,12 @@ def avatars() -> set[str]:
     return set(default_storage.listdir("avatars")[1]) if there else set()
 
 
-def test_an_avatar_is_square(ana):
+def test_an_avatar_is_square(ana, django_capture_on_commit_callbacks):
     avatar = "/api/v1/users/me/profile/avatar/"
     call(ana, "post", avatar, {"photo": uploaded(ana, png())}, 400)
     before = avatars()
-    call(ana, "post", avatar, {"photo": uploaded(ana, png((300, 300)))})
+    with django_capture_on_commit_callbacks(execute=True):
+        call(ana, "post", avatar, {"photo": uploaded(ana, png((300, 300)))})
     assert len(avatars() - before) == 1  # no large one kept
 
 

@@ -266,12 +266,23 @@ class _WashiMakerState extends State<_WashiMaker> {
     _chosen = null;
   });
 
+  bool _busy = false;
+
   Future<void> _keep() async {
+    if (_busy) return;
+    setState(() => _busy = true);
     await tagsTyped(context);
-    await widget.editor.shelf.keepWashi(_made);
-    await widget.editor.shelf.retag(_rollTag(_id), _tags);
-    drawnAgain++;
-    if (mounted) Navigator.pop(context, _id);
+    if (!mounted) return;
+    final shelf = widget.editor.shelf;
+    final id = await _stored(context, () async {
+      await shelf.keepWashi(_made);
+      await shelf.retag(_rollTag(_id), _tags);
+      return _id;
+    });
+    if (!mounted) return;
+    if (id == null) return setState(() => _busy = false);
+    widget.editor.looksChanged();
+    Navigator.pop(context, id);
   }
 
   Widget _title(String text) => Padding(
@@ -336,19 +347,12 @@ class _WashiMakerState extends State<_WashiMaker> {
               SizedBox(
                 height: 56,
                 child: one == null
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: Text(
-                            _byHand
-                                ? tr(
-                                    'Drag a sticker on the tape, over its edge too. Two fingers size it.',
-                                  )
-                                : tr('To put each sticker where you want it, choose My own way.'),
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-                          ),
-                        ),
+                    ? _Explained(
+                        _byHand
+                            ? tr(
+                                'Drag a sticker on the tape, over its edge too. Two fingers size it.',
+                              )
+                            : tr('To put each sticker where you want it, choose My own way.'),
                       )
                     : Row(
                         children: [

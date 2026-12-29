@@ -9,7 +9,7 @@ from typing import Any, cast
 
 import django_filters
 from django.contrib.contenttypes.models import ContentType
-from django.db.models import Count, Q, QuerySet
+from django.db.models import Count, Exists, OuterRef, Q, QuerySet
 from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema, extend_schema_view
@@ -83,7 +83,11 @@ def _usages(request: Request) -> QuerySet[Usage]:
     return (
         Usage.objects.filter(creation__owner=_me(request))
         .select_related("creation", "material", "part", "reversal")
-        .prefetch_related("movements", "creation__photos", "material__photos")
+        .prefetch_related(
+            "movements",
+            queries.first_photos("creation__photos"),
+            queries.first_photos("material__photos"),
+        )
     )
 
 
@@ -107,6 +111,10 @@ class ItemFilter(django_filters.FilterSet):
         method="by_wishlist", label="On the wishlist: wanted, or to buy again"
     )
     low = django_filters.BooleanFilter(method="by_low", label="Materials that run out soon")
+    usable = django_filters.BooleanFilter(
+        method="by_usable",
+        label="Can go into a creation now: a material with some left, or a tool in use",
+    )
 
     class Meta:
         model = Item
@@ -140,16 +148,19 @@ class ItemFilter(django_filters.FilterSet):
         low = Q(pk__in=queries.running_low(_me(self.request)))
         return queryset.filter(low if value else ~low)
 
+    def by_usable(self, queryset: QuerySet[Item], name: str, value: bool) -> QuerySet[Item]:
+        left = Exists(ItemPart.objects.filter(item=OuterRef("pk"), quantity__gt=0))
+        usable = Q(status=Item.Status.ACTIVE) & (
+            Q(kind=Item.Kind.DURABLE) | (Q(kind=Item.Kind.CONSUMABLE) & left)
+        )
+        return queryset.filter(usable if value else ~usable)
+
     @property
     def qs(self) -> QuerySet[Item]:
         queryset = super().qs
         if self.form.cleaned_data.get("archived") is None:
             queryset = queryset.filter(archived_at__isnull=True)
         return queryset
-
-
-# In how many places an item is in use; the undone don't count.
-TIMES_USED = Count("used_in", filter=Q(used_in__reversal__isnull=True), distinct=True)
 
 
 @extend_schema(tags=["collection"])
@@ -183,7 +194,7 @@ class ItemViewSet(
     def get_queryset(self) -> QuerySet[Item]:
         # django-stubs doesn't know taggit's manager; taggit supports prefetching it.
         queryset = Item.objects.filter(owner=_me(self.request)).prefetch_related(  # type: ignore[misc]
-            "tags", "parts", "photos"
+            "tags", "parts", queries.first_photos() if self.action == "list" else "photos"
         )
         queryset = queryset.select_related("live_session")
         if self.action != "retrieve":  # those of the digital journal have their own place
@@ -191,7 +202,7 @@ class ItemViewSet(
         if self.action == "retrieve":
             queryset = queryset.prefetch_related("lots")
         if self.action in ("list", "retrieve"):
-            queryset = queryset.annotate(times_used=TIMES_USED)
+            queryset = queryset.annotate(times_used=queries.times_used())
         return queryset
 
     def get_serializer_class(self) -> type:
@@ -223,7 +234,7 @@ class ItemViewSet(
         item = (
             self.get_queryset()
             .prefetch_related("lots")
-            .annotate(times_used=TIMES_USED)
+            .annotate(times_used=queries.times_used())
             .get(pk=item.pk)
         )
         return Response(
@@ -232,19 +243,24 @@ class ItemViewSet(
 
     def create(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         data = _validated(ItemCreateSerializer, request)
-        data["materials"] = [self._material(entry) for entry in data.get("materials", [])]
+        data["materials"] = self._materials(data.get("materials", []))
         item = services.create_item(_me(request), **data)
         return self._detail(item, status.HTTP_201_CREATED)
 
-    def _material(self, entry: dict[str, Any]) -> dict[str, Any]:
+    def _materials(self, entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
         """Material/part ids -> the owner's objects (400, not 404: it's one field of many)."""
-        material = Item.objects.filter(pk=entry["material"], owner=_me(self.request)).first()
-        if material is None:
-            raise ValidationError({"materials": [_("One of the materials doesn't exist.")]})
-        part = None
-        if part_id := entry.get("part"):
-            part = ItemPart.objects.filter(pk=part_id, item=material).first()
-            if part is None:
+        mine = Item.objects.filter(owner=_me(self.request))
+        materials = mine.in_bulk({entry["material"] for entry in entries})
+        parts = ItemPart.objects.filter(item__in=materials).in_bulk(
+            {entry["part"] for entry in entries if entry.get("part")}
+        )
+        found = []
+        for entry in entries:
+            material = materials.get(entry["material"])
+            if material is None:
+                raise ValidationError({"materials": [_("One of the materials doesn't exist.")]})
+            part = parts.get(entry["part"]) if entry.get("part") else None
+            if entry.get("part") and (part is None or part.item_id != material.pk):
                 raise ValidationError(
                     {
                         "materials": [
@@ -252,7 +268,8 @@ class ItemViewSet(
                         ]
                     }
                 )
-        return {**entry, "material": material, "part": part}
+            found.append({**entry, "material": material, "part": part})
+        return found
 
     def partial_update(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         data = _validated(ItemUpdateSerializer, request)
@@ -335,7 +352,7 @@ class ItemViewSet(
         context = self.get_serializer_context()
         others = Item.objects.filter(
             owner=_me(request), id__in={e.other_item_id for e in page if e.other_item_id}
-        ).prefetch_related("photos")
+        ).prefetch_related(queries.first_photos())
         refs = ItemRefSerializer(others, many=True, context=context).data
         covers = {ref["id"]: ref["thumbnail"] for ref in refs}
         return self.get_paginated_response(

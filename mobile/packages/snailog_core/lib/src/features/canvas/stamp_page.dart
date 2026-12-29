@@ -244,10 +244,14 @@ class _StampPageState extends State<StampPage> {
     unawaited(_use(_photo));
   }
 
+  /// Another one can be chosen before this one is ready.
+  int _turn = 0;
+
   Future<void> _use(ui.Image photo, {bool thing = false}) async {
+    final turn = ++_turn;
+    final size = (width: photo.width, height: photo.height);
     final data = await photo.toByteData(format: ui.ImageByteFormat.rawStraightRgba);
     final bytes = data!.buffer.asUint8List();
-    final size = (width: photo.width, height: photo.height);
     final dots = await compute(thing ? inkOf : inkOn, (
       pixels: bytes,
       width: size.width,
@@ -256,7 +260,7 @@ class _StampPageState extends State<StampPage> {
     final read = Completer<ui.Image>();
     ui.decodeImageFromPixels(dots, size.width, size.height, ui.PixelFormat.rgba8888, read.complete);
     final ink = await read.future;
-    if (!mounted) return ink.dispose();
+    if (!mounted || turn != _turn) return ink.dispose();
     final old = _ink;
     setState(() {
       _ink = ink;
@@ -360,7 +364,8 @@ class _StampPageState extends State<StampPage> {
     );
     final png = await image.toByteData(format: ui.ImageByteFormat.png);
     image.dispose();
-    if (!mounted || png == null) return;
+    if (!mounted) return;
+    if (png == null) return setState(() => _busy = false);
     Navigator.pop<MadeStamp>(context, (png: png.buffer.asUint8List(), tags: _tags));
   }
 

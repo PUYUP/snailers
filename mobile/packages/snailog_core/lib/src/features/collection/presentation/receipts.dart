@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../theme/app_theme.dart';
+import '../../../ui/in_parts.dart';
 import '../../../ui/washi.dart';
 import 'item_detail_page.dart' show showPurchaseSheet;
 import 'labels.dart';
@@ -18,10 +19,19 @@ class Receipts extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      for (final lot in item.lots.reversed) ...[
-        _Receipt(lot: lot, item: item, onTap: () => showPurchaseSheet(context, item, lot)),
-        const SizedBox(height: 24),
-      ],
+      InParts(
+        count: item.lots.length,
+        first: 10,
+        builder: (context, shown) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final lot in item.lots.reversed.take(shown)) ...[
+              _Receipt(lot: lot, item: item, onTap: () => showPurchaseSheet(context, item, lot)),
+              const SizedBox(height: 24),
+            ],
+          ],
+        ),
+      ),
       DashedButton(
         onTap: () => showPurchaseSheet(context, item),
         child: Padding(

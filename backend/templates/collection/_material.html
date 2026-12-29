@@ -1,0 +1,4 @@
+<li>
+  {% if material.share_url %}<a href="{{ material.share_url }}">{{ material.name }}</a>{% else %}{{ material.name }}{% endif %}
+  {% if material.quantity %}<div class="quiet">{{ material.quantity }}{% if material.part_name %} × {{ material.part_name }}{% endif %}</div>{% endif %}
+</li>

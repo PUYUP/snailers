@@ -8,11 +8,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart' show getTemporaryDirectory;
 import 'package:share_plus/share_plus.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../i18n/tr.dart';
 import '../../core/network/api_providers.dart' show snailogApiProvider;
 import '../../routing/router.dart' show Routes;
 import '../../ui/brand.dart' show Brand;
+import '../../ui/say.dart';
 import '../pro/pro_status.dart' show hasEverythingProvider;
 import 'film.dart';
 import 'recording_player.dart' show Playable;
@@ -120,6 +122,7 @@ class _FilmPageState extends ConsumerState<FilmPage> with SingleTickerProviderSt
       _part = 0;
       _stop = false;
     });
+    _awake(true);
     try {
       final file = File('${(await getTemporaryDirectory()).path}/snailog_film.mp4');
       final done = await film.make(
@@ -137,11 +140,9 @@ class _FilmPageState extends ConsumerState<FilmPage> with SingleTickerProviderSt
       }
     } on Object catch (error) {
       debugPrint('journal: no film: $error');
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(tr('The video couldn’t be made. Try again.'))));
-      }
+      if (mounted) say(context, tr('The video couldn’t be made. Try again.'));
     } finally {
+      _awake(false);
       film.dispose();
       if (mounted) {
         setState(() => _part = null);
@@ -153,12 +154,23 @@ class _FilmPageState extends ConsumerState<FilmPage> with SingleTickerProviderSt
     }
   }
 
-  Future<void> _share() {
+  /// A phone that goes to sleep stops making it.
+  void _awake(bool on) => unawaited(WakelockPlus.toggle(enable: on).catchError((Object _) {}));
+
+  Future<void> _share() async {
     final box = _button.currentContext?.findRenderObject() as RenderBox?;
-    return ref.read(shareFilmProvider)(
-      _made!,
-      box == null ? null : box.localToGlobal(Offset.zero) & box.size,
-    );
+    try {
+      await ref.read(shareFilmProvider)(
+        _made!,
+        box == null ? null : box.localToGlobal(Offset.zero) & box.size,
+      );
+    } on Object catch (error) {
+      debugPrint('journal: film not shared: $error');
+      if (!mounted) return;
+      say(context, tr('That didn’t work. Try again in a moment.'));
+      // The phone can have cleared it away.
+      if (!_made!.existsSync()) setState(() => _made = null);
+    }
   }
 
   void _letGo() {

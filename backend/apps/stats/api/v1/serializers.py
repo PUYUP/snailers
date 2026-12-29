@@ -134,6 +134,13 @@ class StatsSummarySerializer(serializers.Serializer[Any]):
 class BookQuerySerializer(StatsQuerySerializer):
     start = serializers.DateField(help_text="First day.")
     end = serializers.DateField(help_text="Last day, included; at most a year later.")
+    limit = serializers.IntegerField(
+        required=False,
+        min_value=1,
+        max_value=100,
+        help_text="Only so many of them, from `offset` on; without it all there are.",
+    )
+    offset = serializers.IntegerField(default=0, min_value=0, max_value=1_000_000)
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         attrs = super().validate(attrs)

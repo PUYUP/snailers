@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math' as math;
 
 import 'package:crypto/crypto.dart' show sha1;
@@ -12,8 +13,10 @@ import 'package:snailog_api/api_v1.dart'
         JournalClient,
         KeepAllRequest,
         KeepRequest,
+        Page,
         PageWriteRequest,
         PictureAddress,
+        PictureFile,
         PictureRequest,
         PictureTokensRequest,
         PicturesRequest,
@@ -28,7 +31,7 @@ import 'thumbs.dart' show picturesOn;
 
 /// What the server had of a page the last time, thing by thing.
 class _KeptPage {
-  _KeptPage(this.revision, this.things, this.paper, {this.at, this.pictures = const []});
+  _KeptPage(this._revision, this.things, this.paper, {this._at, this.pictures = const []});
 
   factory _KeptPage.fromJson(Json json) => _KeptPage(
     json['r']! as int,
@@ -38,35 +41,78 @@ class _KeptPage {
     pictures: [...(json['pictures']! as List<Object?>).cast<String>()],
   );
 
-  int revision;
+  int get revision => _revision;
+  int _revision;
+  set revision(int now) {
+    _revision = now;
+    _text = null;
+  }
 
   /// The mark of each thing, from the lowest to the topmost. [unknown] for one that only a
   /// newer app can read: it stays where it is.
   final Map<String, String> things;
   final String paper;
-
-  /// When the file was written that this is about; null: to be looked at.
-  int? at;
   final List<String> pictures;
 
-  static const unknown = '?';
+  /// When the file was written that this is about; null: to be looked at.
+  int? get at => _at;
+  int? _at;
+  set at(int? now) {
+    _at = now;
+    _text = null;
+  }
 
-  Json toJson() => {
+  static const unknown = '?';
+  late final bool isStrange = things.containsValue(unknown);
+
+  /// As it's written down.
+  String get text => _text ??= jsonEncode({
     'r': revision,
     'things': things,
     'paper': paper,
     'at': ?at,
     'pictures': pictures,
-  };
+  });
+  String? _text;
+}
+
+/// What's in the file of a [JournalKeeper]. It can be a few megabytes: read aside.
+class _KeptFile {
+  const _KeptFile(this.json, this.kept, this.pages);
+
+  factory _KeptFile.read(String path) {
+    final json = jsonDecode(File(path).readAsStringSync()) as Json;
+    final kept = <String, (int, String?)>{};
+    for (final MapEntry(:key, :value) in (json.remove('kept')! as Json).entries) {
+      final [revision, data] = value! as List<Object?>;
+      kept[key] = (revision! as int, data == null ? null : jsonEncode(data));
+    }
+    return _KeptFile(json, kept, {
+      for (final MapEntry(:key, :value) in (json.remove('pages')! as Json).entries)
+        key: _KeptPage.fromJson(value! as Json),
+    });
+  }
+
+  /// All the rest of it.
+  final Json json;
+  final Map<String, (int, String?)> kept;
+  final Map<String, _KeptPage> pages;
 }
 
 /// Keeps a [Shelf] and the database of the server the same: everything goes there by itself,
 /// each thing on a page too, and only what has changed since the last time (`kept.json` is
 /// what the server had then). First what's new there is taken in, then what's new here goes
 /// out; what was changed on both is brought together, thing by thing.
+///
+/// A shelf can have hundreds of pages with thousands of pictures. So a round of it looks at
+/// what changed and nothing else, pages come many at a time, and photos of pages nobody has
+/// touched for long only when somebody looks at them. One thing that can't be brought never
+/// holds up the others.
 class JournalKeeper {
   JournalKeeper(this.shelf, this._server, this._storage) {
-    shelf.onMissing = bring;
+    shelf
+      ..onMissing = bring
+      ..onComing = _fetchNow;
   }
 
   final Shelf shelf;
@@ -79,11 +125,12 @@ class JournalKeeper {
   /// know are fetched again then.
   static const _knows = 1;
   static const _atOnce = 100, _atMost = 3 << 20;
+  static const _pagesAtOnce = 20, _namesAtOnce = 40;
 
   int _revision = 0;
 
   /// Of everything but pages, by `kind id`: its revision and what it was, null for gone.
-  final Map<String, (int, Json?)> _kept = {};
+  final Map<String, (int, String?)> _kept = {};
   final Map<String, _KeptPage> _pages = {};
 
   /// Pages that are newer on the server, to fetch, with their revision there. Those of a book
@@ -91,11 +138,18 @@ class JournalKeeper {
   final Map<String, int> _toFetch = {};
   bool get _behind => _toFetch.keys.any(shelf.allPages.toSet().contains);
 
+  /// Pages this app can't make anything of: not asked for again until it's started anew.
+  final Set<String> _unreadable = {};
+
   /// Pictures that are on the server.
   final Set<String> _pictures = {};
 
   /// What the server won't have, as it was then: not sent again until it's another.
   final Map<String, Object?> _refused = {};
+
+  /// Something didn't get there or here this time, though it could: to try again soon.
+  bool get left => _left;
+  bool _left = false;
 
   bool _open = false;
   bool _closed = false;
@@ -107,6 +161,7 @@ class JournalKeeper {
   void close() {
     _closed = true;
     if (shelf.onMissing == bring) shelf.onMissing = null;
+    if (shelf.onComing == _fetchNow) shelf.onComing = null;
   }
 
   // -------------------------------------------------------------- what the server had ----
@@ -117,26 +172,27 @@ class JournalKeeper {
     // The shelf couldn't be read: what's missing on it wasn't thrown away.
     if (shelf.anew) return;
     try {
-      final json = jsonDecode(await shelf.keptFile.readAsString()) as Json;
+      final path = shelf.keptFile.path;
+      final file = await shelf.keptFile.length() > 100000
+          ? await Isolate.run(() => _KeptFile.read(path))
+          : _KeptFile.read(path);
+      final json = file.json;
       _revision = json['revision']! as int;
-      for (final MapEntry(:key, :value) in (json['kept']! as Json).entries) {
-        final [revision, data] = value! as List<Object?>;
-        _kept[key] = (revision! as int, data as Json?);
-      }
-      for (final MapEntry(:key, :value) in (json['pages']! as Json).entries) {
-        _pages[key] = _KeptPage.fromJson(value! as Json);
-      }
+      _kept.addAll(file.kept);
+      _pages.addAll(file.pages);
       _toFetch.addAll((json['fetch']! as Json).cast());
       _pictures.addAll((json['pictures']! as List<Object?>).cast());
       _recordings.addAll((json['recordings'] as List<Object?>? ?? const []).cast());
+      _healed = json['healed'] == true;
       if (json['knows'] != _knows) {
         for (final MapEntry(:key, :value) in _pages.entries) {
-          if (value.things.containsValue(_KeptPage.unknown)) _toFetch[key] = value.revision;
+          if (value.isStrange) _toFetch[key] = value.revision;
         }
       }
     } on Object {
       _forget();
     }
+    _tellPages();
   }
 
   /// The furthest the server has been, by all it told us.
@@ -148,6 +204,7 @@ class JournalKeeper {
 
   void _forget() {
     _revision = 0;
+    _healed = true;
     _kept.clear();
     _pages.clear();
     _toFetch.clear();
@@ -155,21 +212,54 @@ class JournalKeeper {
     _recordings.clear();
   }
 
+  String? _written;
+
   Future<void> _write() async {
-    final text = jsonEncode({
-      'knows': _knows,
-      'revision': _revision,
-      'kept': {
-        for (final MapEntry(:key, value: (revision, data)) in _kept.entries) key: [revision, data],
-      },
-      'pages': _pages,
-      'fetch': _toFetch,
-      'pictures': [..._pictures],
-      'recordings': [..._recordings],
-    });
+    final text = StringBuffer('{"knows":$_knows,"healed":$_healed,"revision":$_revision,"kept":{')
+      ..writeAll([
+        for (final MapEntry(:key, value: (revision, data)) in _kept.entries)
+          '${jsonEncode(key)}:[$revision,$data]',
+      ], ',')
+      ..write('},"pages":{')
+      ..writeAll([
+        for (final MapEntry(:key, :value) in _pages.entries) '${jsonEncode(key)}:${value.text}',
+      ], ',')
+      ..write('},"fetch":${jsonEncode(_toFetch)}')
+      ..write(',"pictures":${jsonEncode([..._pictures])}')
+      ..write(',"recordings":${jsonEncode([..._recordings])}}');
+    final now = '$text';
+    if (now == _written) return;
     final fresh = File('${shelf.keptFile.path}.new');
-    await fresh.writeAsString(text, flush: true);
+    await fresh.writeAsString(now, flush: true);
     await fresh.rename(shelf.keptFile.path);
+    _written = now;
+  }
+
+  /// Which pages still have to come, and which have something on them that this app can't show.
+  void _tellPages() {
+    final all = shelf.allPages.toSet();
+    shelf
+      ..coming = {
+        for (final page in _toFetch.keys)
+          if (all.contains(page) && shelf.changedAt(page) == null) page,
+      }
+      ..strange = {
+        for (final MapEntry(:key, :value) in _pages.entries)
+          if (value.isStrange) key,
+      };
+  }
+
+  bool _news = false;
+  DateTime _rang = DateTime(0);
+
+  /// Tells the app that something came. Not at every single thing: it draws anew each time.
+  void _ring({bool last = false}) {
+    if (_closed || !_news) return;
+    final now = DateTime.now();
+    if (!last && now.difference(_rang) < const Duration(milliseconds: 700)) return;
+    _news = false;
+    _rang = now;
+    shelf.arrived.value++;
   }
 
   // ------------------------------------------------------------------------- one round ----
@@ -178,9 +268,13 @@ class JournalKeeper {
   /// reached; what was done until then counts.
   Future<bool> run() async {
     await _read();
+    _left = false;
+    _misses = 0;
+    _skipped.clear();
     try {
       for (var round = 0; round < 6 && !_closed; round++) {
         await _pull();
+        if (!_healed) await _heal();
         _unsettled = false;
         await _pushThings();
         await _pushPages();
@@ -192,23 +286,24 @@ class JournalKeeper {
         shelf.anew = false;
       }
       await _write();
-      await _bringPictures();
+      _noLine = null;
+      await _bringPictures({..._needed, ..._shown});
       await _bringRecordings();
       await _learnTimes();
       await _fetchPictures();
       await _clear();
     } finally {
+      _ring(last: true);
       if (!_closed) await _write();
     }
-    return !_closed && !_unsettled && !_behind && _refused.isEmpty;
+    return !_closed && !_left && !_unsettled && !_behind && _refused.isEmpty;
   }
 
   // ------------------------------------------------------------------------ taking in ----
 
   Future<void> _pull() async {
     var changed = false;
-    for (var more = true; more && !_closed;) {
-      if (shelf.inHand) return;
+    for (var more = true; more && !_closed && !shelf.inHand;) {
       final news = await _server.journalChangesRetrieve(after: _revision);
       if (news.revision < _seen) {
         // Another server than before, or an empty one: it gets everything anew.
@@ -216,7 +311,7 @@ class JournalKeeper {
         continue;
       }
       // Someone took a page in hand meanwhile: later.
-      if (_closed || shelf.inHand) return;
+      if (_closed || shelf.inHand) break;
       for (final change in news.changes) {
         changed |= _take(change);
       }
@@ -229,54 +324,61 @@ class JournalKeeper {
       shelf.dropUntouched();
       changed |= shelf.books.length != before;
     }
+    _tellPages();
     if (changed) {
-      shelf.settle();
+      shelf
+        ..tidy()
+        ..settle();
       await shelf.save();
-      shelf.arrived.value++;
+      _news = true;
+      _ring(last: true);
     }
-    for (final page in [..._toFetch.keys]) {
-      if (_closed || shelf.inHand) return;
-      await _fetch(page);
-    }
+    await _fetchPages();
   }
+
+  static const _kinds = {
+    'book',
+    'sticker',
+    'stamp',
+    'washi',
+    'paper',
+    'layout',
+    'palette',
+    'tags',
+    'post',
+    'roll',
+  };
+
+  static Json? _data(String? text) => text == null ? null : jsonDecode(text) as Json;
 
   /// Whether that did something to the shelf.
   bool _take(Change change) {
     if (change.kind == 'picture') {
       change.removed ? _pictures.remove(change.key) : _pictures.add(change.key);
+      _broken.remove(change.key);
       return false;
     }
     if (change.kind == 'page') return _takePage(change);
-    if (!const {
-      'book',
-      'sticker',
-      'stamp',
-      'washi',
-      'paper',
-      'layout',
-      'palette',
-      'tags',
-      'post',
-      'roll',
-    }.contains(change.kind)) {
-      return false; // of a newer app
-    }
+    if (!_kinds.contains(change.kind)) return false; // of a newer app
     final name = '${change.kind} ${change.key}';
     final (revision, base) = _kept[name] ?? (-1, null);
     if (revision == change.revision) return false; // our own
-    final Json? theirs;
+    final String? theirs;
     try {
       theirs = change.removed ? null : KeptShelf.asKept(change.kind, change.key, change.data);
     } on Object catch (error) {
       debugPrint('journal: can’t read $name: $error');
       return false;
     }
-    final mine = shelf.entities[name];
-    final now = same(mine, base)
-        ? theirs
-        : mergeData(change.kind, base: base, mine: mine, theirs: theirs);
+    final mine = shelf.tell(change.kind, change.key);
     _kept[name] = (change.revision, theirs);
-    if (same(now, mine)) return false;
+    if (mine == theirs) return false;
+    var now = _data(theirs);
+    if (mine != base) {
+      final here = _data(mine);
+      now = mergeData(change.kind, base: _data(base), mine: here, theirs: now);
+      if (same(now, here)) return false;
+    }
     shelf.take(change.kind, change.key, now);
     return true;
   }
@@ -285,6 +387,7 @@ class JournalKeeper {
     final page = change.key;
     if (!change.removed) {
       if (_pages[page]?.revision != change.revision) _toFetch[page] = change.revision;
+      _unreadable.remove(page);
       return false;
     }
     _tornOut(page);
@@ -295,53 +398,109 @@ class JournalKeeper {
     _pages.remove(page);
     _toFetch.remove(page);
     // Not one of its pages on the server either: that's no news about the book.
-    for (final MapEntry(:key, value: (_, data)) in _kept.entries) {
-      if (key.startsWith('book ')) (data?['pages'] as List<Object?>?)?.remove(page);
+    for (final MapEntry(:key, value: (revision, data)) in _kept.entries.toList()) {
+      if (data == null || !key.startsWith('book ') || !data.contains('"$page"')) continue;
+      final book = _data(data)!;
+      (book['pages'] as List<Object?>?)?.remove(page);
+      _kept[key] = (revision, jsonEncode(book));
     }
     shelf.dropPage(page);
   }
 
-  Future<void> _fetch(String page) async {
-    if (!shelf.allPages.contains(page)) {
+  /// Those changed last come first: they're the ones somebody opens.
+  Future<void> _fetchPages() async {
+    final all = shelf.allPages.toSet();
+    for (final page in [..._toFetch.keys]) {
       // Torn out here, and that still has to be told; or its book comes later.
-      if (_pages[page] case final known?) {
-        known.revision = _toFetch.remove(page)!;
+      if (all.contains(page)) continue;
+      if (_pages[page] case final known?) known.revision = _toFetch.remove(page)!;
+    }
+    while (!_closed && !shelf.inHand) {
+      final waiting = [
+        for (final one in _toFetch.entries)
+          if (all.contains(one.key) && !_unreadable.contains(one.key)) one,
+      ]..sort((a, b) => b.value.compareTo(a.value));
+      if (waiting.isEmpty) break;
+      final got = await _server.journalPagesMany(
+        keys: [for (final one in waiting.take(_pagesAtOnce)) one.key].join(','),
+      );
+      if (got.pages.isEmpty && got.missing.isEmpty) break;
+      got.missing.forEach(_toFetch.remove); // nothing on them yet
+      var written = false;
+      for (final page in got.pages) {
+        written |= await _takeFetched(page);
+        if (_closed || shelf.inHand) break;
       }
-      return;
+      _tellPages();
+      if (written) {
+        await shelf.save();
+        _news = true;
+        _ring();
+      }
     }
-    final Json fetched;
-    final List<Json> all;
-    final int revision;
+    _ring(last: true);
+  }
+
+  /// One that somebody opens while it's still to come.
+  Future<void> _fetchNow(String page) async {
+    if (_closed || !_toFetch.containsKey(page)) return;
     try {
-      final got = await _server.journalPagesRetrieve(key: page);
-      (fetched, all, revision) = (got.paper, got.things, got.revision);
-    } on DioException catch (error) {
-      if (error.response?.statusCode != 404) rethrow;
-      _toFetch.remove(page); // nothing on it yet
-      return;
+      final got = await _server.journalPagesMany(keys: page);
+      got.missing.forEach(_toFetch.remove);
+      for (final one in got.pages) {
+        if (await _takeFetched(one, alone: true)) await shelf.save();
+      }
+      _tellPages();
+    } on Object catch (error) {
+      debugPrint('journal: page $page doesn’t come: $error'); // with the others, then
     }
-    final leaf = Leaf.fromJson({'paper': fetched, 'things': all});
+  }
+
+  /// Puts [got] on the shelf, together with what was done to it here. Whether it's another page
+  /// now. [alone]: the others that are in hand don't matter.
+  Future<bool> _takeFetched(Page got, {bool alone = false}) async {
+    final page = got.key;
+    if (_pages[page]?.revision == got.revision) {
+      _toFetch.remove(page);
+      return false;
+    }
+    final Leaf leaf;
+    try {
+      leaf = Leaf.fromJson({'paper': got.paper, 'things': got.things});
+    } on Object catch (error) {
+      debugPrint('journal: can’t read page $page: $error');
+      _unreadable.add(page);
+      return false;
+    }
     final theirs = _marked(leaf);
     final marks = <String, String>{
-      for (final one in all) '${one['id']}': theirs[one['id']]?.$1 ?? _KeptPage.unknown,
+      for (final one in got.things) '${one['id']}': theirs[one['id']]?.$1 ?? _KeptPage.unknown,
     };
     final paper = jsonEncode(leaf.paper.toJson());
     while (true) {
       final times = shelf.timesWritten(page);
       final here = await shelf.readable(page);
-      if (_closed || shelf.inHand || !shelf.allPages.contains(page)) return;
+      if (_closed || (alone ? shelf.holds(page) : shelf.inHand)) return false;
+      if (!shelf.allPages.contains(page)) return false;
       if (shelf.timesWritten(page) != times) continue;
       final merged = here == null
           ? leaf
           : _merge(_pages[page], here, leaf, theirs: theirs, marks: marks, paper: paper);
-      _pages[page] = _KeptPage(revision, marks, paper, pictures: _own(leaf));
-      _toFetch.remove(page);
-      if (here == null || jsonEncode(merged.toJson()) != jsonEncode(here.toJson())) {
-        await shelf.write(page, merged);
-        await shelf.save();
-        shelf.arrived.value++;
-      }
-      return;
+      final text = merged.text;
+      final other = text != here?.text;
+      // First the page itself: if that fails, it's still one to fetch.
+      if (other) await shelf.write(page, merged);
+      if (_closed) return false;
+      _pages[page] = _KeptPage(
+        got.revision,
+        marks,
+        paper,
+        pictures: _own(leaf),
+        // Exactly what's there: nothing to look for.
+        at: text == leaf.text ? shelf.changedAt(page) : null,
+      );
+      if ((_toFetch[page] ?? 0) <= got.revision) _toFetch.remove(page);
+      return other;
     }
   }
 
@@ -375,19 +534,24 @@ class JournalKeeper {
 
   /// Each thing with its mark: another one as soon as anything about it is.
   static Map<String, (String, Thing)> _marked(Leaf leaf) => {
-    for (final thing in leaf.things) thing.id: (_mark(jsonEncode(thing.toJson())), thing),
+    for (final thing in leaf.things) thing.id: (_markOf(thing), thing),
   };
-  static String _mark(String json) =>
-      base64Url.encode(sha1.convert(utf8.encode(json)).bytes.sublist(0, 9));
+
+  /// A thing never changes in place, so that's worked out once for each.
+  static String _markOf(Thing thing) => _marks[thing] ??= base64Url.encode(
+    sha1.convert(utf8.encode(textOf(thing))).bytes.sublist(0, 9),
+  );
+  static final _marks = Expando<String>();
 
   // ------------------------------------------------------------------------- bringing ----
 
   Future<void> _pushThings() async {
-    final now = shelf.entities;
+    if (_closed) return;
+    final now = shelf.told;
     final alive = shelf.allPages.toSet();
-    final changes = <(KeepRequest, Json?)>[
+    final changes = <(KeepRequest, String?)>[
       for (final MapEntry(:key, :value) in now.entries)
-        if (!same(_kept[key]?.$2, value) && !same(_refused[key], value))
+        if (_kept[key]?.$2 != value && _refused[key] != value)
           (_change(key, _kept[key]?.$1 ?? 0, value), value),
       for (final MapEntry(:key, value: (revision, data)) in _kept.entries)
         if (data != null && !now.containsKey(key)) (_change(key, revision, null), null),
@@ -395,29 +559,28 @@ class JournalKeeper {
       for (final MapEntry(:key, :value) in _pages.entries)
         if (!alive.contains(key)) (_change('page $key', value.revision, null), null),
     ];
-    while (changes.isNotEmpty && !_closed) {
-      var (count, size) = (0, 0);
-      while (count < math.min(changes.length, _atOnce) && size < _atMost) {
-        size += jsonEncode(changes[count++].$2).length;
+    for (var from = 0; from < changes.length && !_closed;) {
+      var (to, size) = (from, 0);
+      while (to < math.min(changes.length, from + _atOnce) && size < _atMost) {
+        size += changes[to++].$2?.length ?? 0;
       }
-      final some = changes.sublist(0, count);
-      changes.removeRange(0, count);
-      await _keep(some);
+      await _keep(changes.sublist(from, to));
+      from = to;
     }
   }
 
-  static KeepRequest _change(String name, int base, Json? data) {
+  static KeepRequest _change(String name, int base, String? data) {
     final space = name.indexOf(' ');
     return KeepRequest(
       kind: name.substring(0, space),
       key: name.substring(space + 1),
       base2: base,
       removed: data == null,
-      data: data ?? const {},
+      data: _data(data) ?? const {},
     );
   }
 
-  Future<void> _keep(List<(KeepRequest, Json?)> some) async {
+  Future<void> _keep(List<(KeepRequest, String?)> some) async {
     final List<Change> answers;
     final List<bool> saved;
     try {
@@ -439,9 +602,9 @@ class JournalKeeper {
       if (!_wontHave(error)) rethrow;
       if (some.length > 1) {
         // One of them: the others don't have to wait for it.
-        for (final one in some) {
-          await _keep([one]);
-        }
+        final half = some.length ~/ 2;
+        await _keep(some.sublist(0, half));
+        await _keep(some.sublist(half));
         return;
       }
       final (change, data) = some.single;
@@ -469,12 +632,14 @@ class JournalKeeper {
       const {400, 413, 422}.contains(error.response?.statusCode);
 
   Future<void> _pushPages() async {
+    await shelf.lookAtPages();
     for (final page in [...shelf.allPages]) {
       if (_closed) return;
       final at = shelf.changedAt(page);
       if (at == null || at == _pages[page]?.at || at == _refused['page $page']) continue;
       if (_toFetch.containsKey(page)) {
-        _unsettled = true; // changed there too
+        // Changed there too. One that this app can't read is left as it is there.
+        _unsettled |= !_unreadable.contains(page);
         continue;
       }
       try {
@@ -525,15 +690,15 @@ class JournalKeeper {
       return;
     }
     var revision = had?.revision ?? 0;
+    var sent = 0;
     do {
       // In parts, if it's a lot; what still has to come isn't on it until then.
       final things = <Json>[];
-      for (var size = 0; changed.isNotEmpty && size < _atMost;) {
-        final id = changed.removeAt(0);
-        final (mark, thing) = mine[id]!;
+      for (var size = 0; sent < changed.length && size < _atMost; sent++) {
+        final (mark, thing) = mine[changed[sent]]!;
         things.add(thing.toJson());
-        marks[id] = mark;
-        if (changed.isNotEmpty) size += jsonEncode(things.last).length;
+        marks[thing.id] = mark;
+        size += textOf(thing).length;
       }
       final now = [...order.where(marks.containsKey)];
       final kept = await _server.journalPagesUpdate(
@@ -556,7 +721,7 @@ class JournalKeeper {
           _tornOut(page);
           shelf.settle();
           await shelf.save();
-          shelf.arrived.value++;
+          _news = true;
         }
         return;
       }
@@ -565,10 +730,10 @@ class JournalKeeper {
         revision,
         {for (final id in now) id: marks[id]!},
         paper,
-        at: changed.isEmpty ? at : null,
+        at: sent == changed.length ? at : null,
         pictures: _own(leaf),
       );
-    } while (changed.isNotEmpty);
+    } while (sent < changed.length);
     _refused.remove('page $page');
   }
 
@@ -579,15 +744,27 @@ class JournalKeeper {
   /// Those that aren't from the app itself.
   static List<String> _own(Leaf leaf) => [...picturesOn(leaf).where(_name.hasMatch)];
 
-  Set<String> get _needed => {
+  /// Pictures that are chosen from, and those on the covers.
+  Set<String> get _collected => {
     for (final one in shelf.stickers) one.id,
     ...shelf.stamps,
-    for (final one in shelf.papers) one.id,
+    for (final one in shelf.papers) one.picture,
     for (final one in shelf.washi) ...one.pictures,
     for (final one in shelf.layouts) ...picturesOn(Leaf(things: one.things)),
     for (final book in shelf.books) ...[?book.cover.photo, ?book.cover.source, ?book.cover.sticker],
-    for (final page in _pages.values) ...page.pictures,
   }.where(_name.hasMatch).toSet();
+
+  Set<String> get _needed => {..._collected, for (final page in _pages.values) ...page.pictures};
+
+  /// Those that come by themselves: a phone that's new doesn't get the photos of years at
+  /// once. The others come when somebody looks at their page.
+  Set<String> get _soon => {
+    ..._collected,
+    for (final page in ([
+      ..._pages.values,
+    ]..sort((a, b) => b.revision.compareTo(a.revision))).take(60))
+      ...page.pictures,
+  };
 
   /// Pages as others see them. They only go there: this phone draws its own.
   Iterable<String> get _shown => [
@@ -595,17 +772,39 @@ class JournalKeeper {
       if (post.isShown) ...post.pictures,
   ];
 
-  Future<void> _bringPictures() async {
+  /// How many times in a row the storage couldn't be reached.
+  int _misses = 0;
+
+  /// Those that didn't get there this time.
+  final Set<String> _skipped = {};
+
+  /// One picture that doesn't get through doesn't hold up the others; when it's the connection,
+  /// there's no use in going on.
+  Future<bool> _try(String id, Future<void> Function() work) async {
+    try {
+      await work();
+      _misses = 0;
+      return true;
+    } on DioException catch (error) {
+      debugPrint('journal: picture $id: ${error.response?.statusCode ?? error.type}');
+      if (error.response == null && ++_misses >= 3) rethrow;
+      return false;
+    }
+  }
+
+  Future<void> _bringPictures(Iterable<String> names) async {
     final waiting = [
-      for (final id in {..._needed, ..._shown, ..._inRecordings})
-        if (!_pictures.contains(id) && !_refused.containsKey('picture $id'))
-          if (shelf.stickerFile(id).existsSync()) id,
+      for (final id in names)
+        if (!_pictures.contains(id) && !_skipped.contains(id))
+          if (!_refused.containsKey('picture $id') && shelf.has(id)) id,
     ];
     for (var from = 0; from < waiting.length && !_closed; from += 8) {
       final files = <String, (Uint8List, String)>{};
       for (final id in waiting.skip(from).take(8)) {
         try {
           files[id] = await _clean(id);
+        } on PathNotFoundException {
+          await shelf.dropPicture(id); // thrown away meanwhile
         } on Object catch (error) {
           debugPrint('journal: picture $id can’t be read: $error');
           _refused['picture $id'] = true;
@@ -634,28 +833,81 @@ class JournalKeeper {
       );
     }
 
-    for (final address in to) {
-      if (address.url == null) {
-        _pictures.add(address.name); // it was there already
-        continue;
-      }
-      await put(address);
-      try {
-        await _server.journalPicturesKeptCreate(
-          body: PictureTokensRequest(tokens: [address.token!]),
-        );
-        _pictures.add(address.name);
-      } on DioException catch (error) {
-        if (!_wontHave(error)) rethrow;
-        debugPrint('journal: picture ${address.name} refused: ${error.response?.data}');
-        _refused['picture ${address.name}'] = true;
-      }
+    final there = <String, String>{};
+    try {
+      await _several(to, 3, (address) async {
+        if (address.url == null) {
+          _pictures.add(address.name); // it was there already
+        } else if (await _try(address.name, () => put(address))) {
+          there[address.token!] = address.name;
+        } else {
+          _skipped.add(address.name);
+          _left = true;
+        }
+      });
+    } finally {
+      await _claim(there);
     }
   }
 
-  /// Pieces that are on the server, and what's seen in those that aren't yet.
+  /// Says that they're there, by the token each got.
+  Future<void> _claim(Map<String, String> names) async {
+    if (names.isEmpty) return;
+    try {
+      await _server.journalPicturesKeptCreate(body: PictureTokensRequest(tokens: [...names.keys]));
+      _pictures.addAll(names.values);
+    } on DioException catch (error) {
+      if (!_wontHave(error)) rethrow;
+      if (names.length > 1) {
+        for (final MapEntry(:key, :value) in names.entries) {
+          await _claim({key: value});
+        }
+        return;
+      }
+      debugPrint('journal: picture ${names.values.single} refused: ${error.response?.data}');
+      _refused['picture ${names.values.single}'] = true;
+    }
+  }
+
+  /// Papers whose picture was changed by an app that kept the name it had: the server and other
+  /// phones still have the one from before under it. It gets a name of its own.
+  bool _healed = true;
+  Future<void> _heal() async {
+    final all = [
+      for (final one in shelf.papers)
+        if (one.picture == one.id && _pictures.contains(one.id) && shelf.has(one.id)) one.id,
+    ];
+    for (var from = 0; from < all.length; from += _namesAtOnce) {
+      final found = await _server.journalPicturesRetrieve(
+        names: all.skip(from).take(_namesAtOnce).join(','),
+      );
+      for (final PictureFile(:name, :size) in found.pictures) {
+        if (_closed) return;
+        try {
+          final bytes = await shelf.stickerFile(name).readAsBytes();
+          if (bytes.length == size || (await _clean(name)).$1.length == size) continue;
+          final paper = shelf.papers.where((one) => one.id == name).firstOrNull;
+          if (paper == null || paper.picture != name) continue;
+          await shelf.keepPaper(
+            PhotoPaper(
+              id: name,
+              picture: 'paper_${freshId()}',
+              average: paper.average,
+              strength: paper.strength,
+            ),
+            png: bytes,
+          );
+          _news = true;
+        } on Object catch (error) {
+          debugPrint('journal: paper $name stays as it is: $error');
+        }
+      }
+    }
+    _healed = true;
+  }
+
+  /// Pieces that are on the server.
   final Set<String> _recordings = {};
-  final Set<String> _inRecordings = {};
 
   List<String> get _piecesToBring => [
     for (final key in shelf.recordedPieces())
@@ -667,38 +919,41 @@ class JournalKeeper {
   Future<void> _bringRecordings() async {
     for (final key in _piecesToBring) {
       if (_closed) return;
-      final file = shelf.recordingFile(key);
-      if (!file.existsSync()) continue; // torn out meanwhile
+      final path = shelf.recordingFile(key).path;
       try {
-        final bytes = await file.readAsBytes();
-        final piece = jsonDecode(utf8.decode(gzip.decode(bytes))) as Json;
+        final (:data, :began, :pictures) = await Isolate.run(() => _pieceIn(path));
         // Also those that aren't on a page any more.
-        final names = {
-          for (final name in piece['pictures'] as List<Object?>? ?? const [])
-            if (name is String && _name.hasMatch(name)) name,
-        };
-        _inRecordings
-          ..clear()
-          ..addAll(names);
-        await _bringPictures();
+        final names = [...pictures.where(_name.hasMatch).toSet().take(600)];
+        await _bringPictures(names);
+        // They'd never come after it.
+        if (names.any(_skipped.contains)) continue;
         await _server.journalRecordingsUpdate(
           page: pageOfPiece(key),
           key: key,
-          body: RecordingWriteRequest(
-            began: (piece['began']! as num).toInt(),
-            data: base64Encode(bytes),
-            pictures: [...names.take(600)],
-          ),
+          body: RecordingWriteRequest(began: began, data: data, pictures: names),
         );
         _recordings.add(key);
       } on DioException catch (error) {
         if (!_wontHave(error)) rethrow;
         debugPrint('journal: recording $key refused: ${error.response?.data}');
         _refused['recording $key'] = true;
-      } on FormatException {
+      } on PathNotFoundException {
+        continue; // torn out meanwhile
+      } on Object catch (error) {
+        debugPrint('journal: recording $key can’t be read: $error');
         _refused['recording $key'] = true; // broken off while it was written
       }
     }
+  }
+
+  static ({String data, int began, List<String> pictures}) _pieceIn(String path) {
+    final bytes = File(path).readAsBytesSync();
+    final piece = jsonDecode(utf8.decode(gzip.decode(bytes))) as Json;
+    return (
+      data: base64Encode(bytes),
+      began: (piece['began']! as num).toInt(),
+      pictures: [...(piece['pictures'] as List<Object?>? ?? const []).whereType<String>()],
+    );
   }
 
   bool _timed = false;
@@ -714,7 +969,7 @@ class JournalKeeper {
       final all = {for (final one in told.pieces) one.key: one.seconds};
       if (all.entries.every((one) => shelf.times[one.key] == one.value)) return;
       await shelf.learnTimes(all);
-      shelf.arrived.value++;
+      _news = true;
     } on DioException catch (error) {
       debugPrint('journal: times not told: ${error.message}'); // the next time
     }
@@ -731,16 +986,115 @@ class JournalKeeper {
     return (await cleanPicture(bytes, seeThrough: true), 'image/png');
   }
 
+  // ------------------------------------------------------------------ pictures from there ----
+
+  /// Pictures that are on their way right now.
+  final Map<String, Completer<bool>> _coming = {};
+
+  /// Those that somebody wanted to see and that didn't come: they're not forgotten.
+  final Set<String> _wanted = {};
+
+  /// Those that aren't what the server says they are.
+  final Set<String> _broken = {};
+
   Future<void> _fetchPictures() async {
+    _wanted.removeWhere(shelf.has);
     final waiting = [
-      for (final id in _needed)
-        if (_pictures.contains(id) && !shelf.stickerFile(id).existsSync()) id,
+      for (final id in {..._wanted, ..._soon})
+        if (_pictures.contains(id) && !_broken.contains(id) && !shelf.has(id)) id,
     ];
-    for (var from = 0; from < waiting.length && !_closed; from += 12) {
-      await _fetchSome([...waiting.skip(from).take(12)]);
-      if (!_closed) shelf.arrived.value++;
+    for (var from = 0; from < waiting.length && !_closed; from += _namesAtOnce) {
+      await _fetchSome({
+        for (final id in waiting.skip(from).take(_namesAtOnce))
+          if (!_coming.containsKey(id)) id: Completer(),
+      });
     }
   }
+
+  /// Gets those that [asked] names, and tells each when it's there or won't be.
+  Future<void> _fetchSome(Map<String, Completer<bool>> asked) async {
+    if (asked.isEmpty) return;
+    _coming.addAll(asked);
+    void done(String id, {required bool here}) => _coming.remove(id)?.complete(here);
+    try {
+      final found = await _server.journalPicturesRetrieve(names: asked.keys.join(','));
+      await _several(found.pictures, 4, (one) async {
+        if (_closed) return;
+        await _try(one.name, () => _download(one));
+        final here = shelf.has(one.name);
+        if (!here && !_broken.contains(one.name)) _left = true;
+        done(one.name, here: here);
+        _news |= here;
+        _ring();
+      });
+    } finally {
+      for (final id in asked.keys) {
+        done(id, here: shelf.has(id));
+      }
+    }
+  }
+
+  Future<void> _download(PictureFile one) async {
+    try {
+      final got = await _storage.get<List<int>>(
+        one.url,
+        options: Options(responseType: ResponseType.bytes),
+      );
+      if (got.data?.length == one.size) return await shelf.keepPicture(one.name, got.data!);
+      _broken.add(one.name);
+    } on DioException catch (error) {
+      if (const {403, 404, 410}.contains(error.response?.statusCode)) _broken.add(one.name);
+      rethrow;
+    }
+  }
+
+  final Map<String, Completer<bool>> _asked = {};
+
+  /// Until when there's no use in asking: the server couldn't be reached.
+  DateTime? _noLine;
+
+  /// One picture that's needed right now. Those of a page are asked for together.
+  Future<bool> bring(String id) {
+    if (shelf.has(id)) return Future.value(true);
+    if (_closed || _broken.contains(id) || !_name.hasMatch(id)) return Future.value(false);
+    if (_coming[id] case final coming?) return coming.future;
+    if (_noLine?.isAfter(DateTime.now()) ?? false) {
+      _wanted.add(id);
+      return Future.value(false);
+    }
+    if (_asked.isEmpty) scheduleMicrotask(_bringAsked);
+    return (_asked[id] ??= Completer()).future;
+  }
+
+  Future<void> _bringAsked() async {
+    final asked = [..._asked.entries];
+    _asked.clear();
+    final began = DateTime.now();
+    var line = true;
+    for (var from = 0; from < asked.length; from += _namesAtOnce) {
+      final some = Map.fromEntries(asked.skip(from).take(_namesAtOnce));
+      try {
+        if (!line) throw const SocketException('not now');
+        // Somebody else may be getting it by now.
+        for (final id in [...some.keys]) {
+          if (_coming[id] case final coming?) some.remove(id)!.complete(coming.future);
+        }
+        await _fetchSome(some);
+      } on Object catch (error) {
+        debugPrint('journal: pictures don’t come: $error');
+        line = false;
+        _noLine = DateTime.now().add(const Duration(seconds: 20));
+        for (final one in some.values) {
+          if (!one.isCompleted) one.complete(false);
+        }
+      }
+      _wanted.addAll(some.keys.where((id) => !shelf.has(id) && !_broken.contains(id)));
+    }
+    // Whoever asked has drawn without them by now.
+    if (DateTime.now().difference(began) > const Duration(seconds: 10)) _ring(last: true);
+  }
+
+  // ------------------------------------------------------------------------- clearing ----
 
   /// How long a picture stays on the phone after it came.
   static const _keepsFor = Duration(days: 1);
@@ -760,46 +1114,33 @@ class JournalKeeper {
     _cleared = true;
     final needed = _needed;
     final before = DateTime.now().subtract(_keepsFor);
+    // What others saw of pages before they changed isn't on the server for long.
+    final shown = _shown.toSet();
+    _pictures.removeWhere((id) => id.startsWith(Post.mark) && !shown.contains(id));
     for (final id in [..._pictures]) {
-      if (needed.contains(id) || id.startsWith(Post.mark)) continue;
-      final file = shelf.stickerFile(id);
+      if (needed.contains(id) || shown.contains(id) || !shelf.has(id)) continue;
       try {
-        if (file.existsSync() && file.lastModifiedSync().isBefore(before)) file.deleteSync();
+        final file = await shelf.stickerFile(id).stat();
+        if (_closed || shelf.inHand) return;
+        if (file.modified.isBefore(before)) await shelf.dropPicture(id);
       } on FileSystemException catch (error) {
         debugPrint('journal: picture $id stays: $error');
       }
     }
   }
+}
 
-  Future<void> _fetchSome(List<String> names) async {
-    final found = await _server.journalPicturesRetrieve(names: names.join(','));
-    for (final one in found.pictures) {
-      if (_closed) return;
-      final got = await _storage.get<List<int>>(
-        one.url,
-        options: Options(responseType: ResponseType.bytes),
-      );
-      if (got.data?.length != one.size) continue;
-      final fresh = File('${shelf.stickerFile(one.name).path}.new');
-      await fresh.writeAsBytes(got.data!, flush: true);
-      await fresh.rename(shelf.stickerFile(one.name).path);
+/// Does [work] for each of [all], [atOnce] at the same time. When one of them throws, that comes
+/// out after those that were going on are done.
+Future<void> _several<T>(Iterable<T> all, int atOnce, Future<void> Function(T one) work) async {
+  final left = all.iterator;
+  Future<void> some() async {
+    while (left.moveNext()) {
+      await work(left.current);
     }
   }
 
-  final Map<String, Future<bool>> _coming = {};
-
-  /// One picture that's needed right now.
-  Future<bool> bring(String id) => _coming[id] ??= () async {
-    try {
-      if (!_name.hasMatch(id)) return false;
-      await _fetchSome([id]);
-      return shelf.stickerFile(id).existsSync();
-    } on Object {
-      return false;
-    } finally {
-      unawaited(_coming.remove(id));
-    }
-  }();
+  await Future.wait([for (var i = 0; i < atOnce; i++) some()]);
 }
 
 bool isPng(Uint8List bytes) =>

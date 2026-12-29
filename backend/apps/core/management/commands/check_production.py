@@ -76,7 +76,7 @@ def _backups() -> str:
     last = next(iter(backups.newest(1)), None)
     if last is None:
         raise _Missing("none yet: ./deploy.sh backup")
-    if timezone.now() - last.at > timedelta(hours=36):
+    if timezone.now() - last.at > timedelta(hours=14):
         raise _Missing(f"the last one is old: {last.name}")
     return f"last: {last.name}"
 

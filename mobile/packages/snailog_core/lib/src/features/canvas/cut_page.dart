@@ -33,6 +33,8 @@ class CutPage extends StatefulWidget {
 }
 
 class _CutPageState extends State<CutPage> with TickerProviderStateMixin {
+  /// Of its own: whoever gave it can let go of it as soon as this page is on its way out.
+  late final ui.Image _whole = widget.photo.clone();
   List<Offset> _line = [];
   ui.Image? _cut;
   List<String> _tags = const [];
@@ -59,7 +61,7 @@ class _CutPageState extends State<CutPage> with TickerProviderStateMixin {
 
   Future<void> _look() async {
     final found = await thingsIn(
-      widget.photo,
+      _whole,
       onDownloading: () {
         if (mounted) setState(() => _downloading = true);
       },
@@ -121,7 +123,7 @@ class _CutPageState extends State<CutPage> with TickerProviderStateMixin {
         size: Size.infinite,
         painter: CuttingPainter(
           time: _snip,
-          photo: widget.photo,
+          photo: _whole,
           at: photo,
           loops: [
             for (final loop in loops) [for (final point in loop) photo.topLeft + point * _fit],
@@ -164,7 +166,7 @@ class _CutPageState extends State<CutPage> with TickerProviderStateMixin {
     _line = [];
   });
 
-  Size get _photo => Size(widget.photo.width.toDouble(), widget.photo.height.toDouble());
+  late final _photo = Size(_whole.width.toDouble(), _whole.height.toDouble());
 
   void _finish() {
     if (_line.length < 8) return setState(() => _line = []);
@@ -200,7 +202,7 @@ class _CutPageState extends State<CutPage> with TickerProviderStateMixin {
       final around = _around(box);
       canvas
         ..clipPath(Path()..addPolygon([for (final point in around) point - box.topLeft], true))
-        ..drawImage(widget.photo, -box.topLeft, smooth);
+        ..drawImage(_whole, -box.topLeft, smooth);
     }
 
     final old = _cut;
@@ -215,7 +217,8 @@ class _CutPageState extends State<CutPage> with TickerProviderStateMixin {
     await tagsTyped(context);
     final cut = _cut!;
     final bytes = await cut.toByteData(format: ui.ImageByteFormat.png);
-    if (!mounted || bytes == null) return;
+    if (!mounted) return;
+    if (bytes == null) return setState(() => _busy = false);
     Navigator.pop<CutOut>(context, (
       png: bytes.buffer.asUint8List(),
       ratio: cut.height / cut.width,
@@ -231,6 +234,7 @@ class _CutPageState extends State<CutPage> with TickerProviderStateMixin {
     for (final one in _found) {
       one.picture.dispose();
     }
+    _whole.dispose();
     super.dispose();
   }
 
@@ -265,7 +269,7 @@ class _CutPageState extends State<CutPage> with TickerProviderStateMixin {
                               onPanEnd: (_) => _finish(),
                               child: CustomPaint(
                                 size: _photo * fit,
-                                painter: _PhotoPainter(widget.photo, _line, fit),
+                                painter: _PhotoPainter(_whole, _line, fit),
                                 child: _looking
                                     ? RepaintBoundary(
                                         child: CustomPaint(painter: LookingPainter(_sweep)),

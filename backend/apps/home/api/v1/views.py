@@ -2,13 +2,14 @@
 
 from typing import Any, cast
 
-from django.db.models import Count, Exists, OuterRef, Q, QuerySet
+from django.db.models import Count, Q, QuerySet
 from drf_spectacular.utils import extend_schema
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.collection.models import Item, ItemPhoto
+from apps.collection.models import Item
+from apps.collection.queries import first_photos
 from apps.core.media import signed_url
 from apps.feed import queries as feed
 from apps.home.api.v1.serializers import HomeSerializer
@@ -73,6 +74,6 @@ class HomeView(APIView):
 
     def _covers(self, items: QuerySet[Item]) -> list[str | None]:
         """Covers of the first few that have a photo."""
-        with_photo = items.filter(Exists(ItemPhoto.objects.filter(item=OuterRef("pk"))))
-        covers = [item.photos.all()[0] for item in with_photo.prefetch_related("photos")[:PHOTOS]]
+        few = items.filter(feed.HAS_A_PHOTO).prefetch_related(first_photos())[:PHOTOS]
+        covers = [item.photos.all()[0] for item in few]
         return [signed_url(cover.thumbnail or cover.image, self.request) for cover in covers]

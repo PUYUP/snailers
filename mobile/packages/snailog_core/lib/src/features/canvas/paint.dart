@@ -20,18 +20,163 @@ final _drawn = Expando<ui.Picture>();
 
 /// Forget how things look: a picture they needed has arrived.
 int drawnAgain = 0;
+
+/// When each was drawn, or -1 when one of its pictures wasn't there: then it's drawn anew the
+/// next time.
 final _drawnAt = Expando<int>();
 
-void paintThing(Canvas canvas, Thing thing, Pictures pictures) {
+/// [once]: not kept, as [pictures] are of another size than on the screen.
+void paintThing(Canvas canvas, Thing thing, Pictures pictures, {bool once = false}) {
+  if (once && _waits(thing)) return _paint(canvas, thing, pictures);
   var picture = _drawn[thing];
   if (picture == null || (_waits(thing) && _drawnAt[thing] != drawnAgain)) {
+    var whole = true;
     final recorder = ui.PictureRecorder();
-    _paint(Canvas(recorder), thing, pictures);
+    _paint(Canvas(recorder), thing, (id) {
+      final found = pictures(id);
+      if (found == null) whole = false;
+      return found;
+    });
+    picture?.dispose();
     picture = recorder.endRecording();
     _drawn[thing] = picture;
-    _drawnAt[thing] = drawnAgain;
+    _drawnAt[thing] = whole ? drawnAgain : -1;
   }
   canvas.drawPicture(picture);
+}
+
+/// About how much [thing] is to draw for the graphics chip; a plain shape is 1.
+int weightOf(Thing thing) => switch (thing) {
+  Tape() => _tapeWeight(thing),
+  Ink(:final strokes) => strokes.fold(0, (sum, one) => sum + _strokeWeight(one)),
+  Words(:final style) => style.opacity < 1 || style.shadow != Shade.none ? 4 : 2,
+  Photo() => 8,
+  Sticker() || Frame() => 2,
+};
+
+int _strokeWeight(Stroke stroke) => switch (stroke.nib) {
+  Nib.paint => math.max(10, (stroke.width / 0.45).round()),
+  Nib.stamp || Nib.glossy || Nib.neon => 8,
+  Nib.pencil || Nib.crayon || Nib.soft => 5,
+  _ => 1,
+};
+
+int _tapeWeight(Tape tape) {
+  final width = math.max(1.0, tape.width);
+  if (washiOf(tape.roll) case final own?) {
+    final (:spots, :repeat) = own.laid;
+    final rounds = repeat <= 0 ? 0 : (tape.length / (repeat * width)).ceil();
+    return 6 + spots.length * rounds;
+  }
+  final rows = width > 20 ? 2 : 1;
+  final boxes = (tape.length / (width / rows * 0.86)).ceil() * rows;
+  return 5 + boxes * tapeOf(tape.roll).motif.shapes.length;
+}
+
+/// A drawing of very many lines in parts, which look the same one after the other.
+final _parts = Expando<List<Ink>>();
+
+/// [things] in goes, none of them too much for the graphics chip of a phone to draw at once:
+/// with a very full page in one go it gives up, and the screen freezes.
+List<List<Thing>> inGoes(Iterable<Thing> things, {int most = 160}) {
+  final goes = <List<Thing>>[[]];
+  var sum = 0;
+  void add(Thing thing, int weight) {
+    if (sum > 0 && sum + weight > most) {
+      goes.add([]);
+      sum = 0;
+    }
+    goes.last.add(thing);
+    sum += weight;
+  }
+
+  for (final thing in things) {
+    final weight = weightOf(thing);
+    if (thing is! Ink || weight <= most || thing.strokes.length == 1) {
+      add(thing, weight);
+      continue;
+    }
+    final parts = _parts[thing] ??= () {
+      final parts = <Ink>[];
+      var (from, sum) = (0, 0);
+      for (final (index, stroke) in thing.strokes.indexed) {
+        final weight = _strokeWeight(stroke);
+        if (index > from && sum + weight > most) {
+          parts.add(thing.keeping(thing.strokes.sublist(from, index)));
+          (from, sum) = (index, 0);
+        }
+        sum += weight;
+      }
+      return parts..add(thing.keeping(thing.strokes.sublist(from)));
+    }();
+    for (final part in parts) {
+      add(part, weightOf(part));
+    }
+  }
+  return goes;
+}
+
+/// [goes] painted one over the other into one picture; [first] comes before all of them.
+ui.Image paintedInGoes(
+  int width,
+  int height,
+  List<List<Thing>> goes,
+  void Function(Canvas canvas, List<Thing> things) paint, {
+  void Function(Canvas canvas)? first,
+}) {
+  ui.Image? image;
+  for (final go in goes) {
+    final drawn = _goOn(image, go, paint, first);
+    final next = drawn.toImageSync(width, height);
+    drawn.dispose();
+    image?.dispose();
+    image = next;
+  }
+  return image!;
+}
+
+/// The same, waiting for each: for pages that are larger than the screen.
+Future<ui.Image> paintedInTime(
+  int width,
+  int height,
+  List<List<Thing>> goes,
+  void Function(Canvas canvas, List<Thing> things) paint, {
+  void Function(Canvas canvas)? first,
+}) async {
+  ui.Image? image;
+  for (final go in goes) {
+    final drawn = _goOn(image, go, paint, first);
+    try {
+      final next = await drawn.toImage(width, height);
+      image?.dispose();
+      image = next;
+    } on Object {
+      image?.dispose();
+      rethrow;
+    } finally {
+      drawn.dispose();
+    }
+  }
+  return image!;
+}
+
+ui.Picture _goOn(
+  ui.Image? before,
+  List<Thing> things,
+  void Function(Canvas canvas, List<Thing> things) paint,
+  void Function(Canvas canvas)? first,
+) {
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder);
+  if (before == null) {
+    canvas.save();
+    first?.call(canvas);
+    canvas.restore();
+  } else {
+    canvas.drawImage(before, Offset.zero, Paint());
+  }
+  paint(canvas, things);
+  return recorder.endRecording();
 }
 
 /// Whether it can look otherwise later on: when its picture has been read, its font fetched.
@@ -666,12 +811,13 @@ void paintStroke(Canvas canvas, Stroke stroke, {bool live = false, Pictures? pic
       canvas.drawPath(_broadNib(stroke), paint);
     case Nib.dashes:
       final (long, gap) = (stroke.width * 2.6, stroke.width * 2.4);
-      final line = _round(stroke.width, stroke.color);
+      final all = Path();
       for (final metric in _through(stroke.points).computeMetrics()) {
         for (var at = 0.0; at < metric.length; at += long + gap) {
-          canvas.drawPath(metric.extractPath(at, at + long), line);
+          all.addPath(metric.extractPath(at, at + long), Offset.zero);
         }
       }
+      canvas.drawPath(all, _round(stroke.width, stroke.color));
     case Nib.sponge:
       _paintSponge(canvas, stroke);
     case Nib.stamp:
@@ -1095,16 +1241,25 @@ List<Offset> _freehand(Stroke stroke, {required bool live}) {
   return [for (final point in outline) point / _fine];
 }
 
-/// The grain of paper that a pencil skips: light specks over its line.
+/// How dark a pencil is: a stylus that's pressed leaves more behind, one that's laid down less.
+double _leadOf(Stroke stroke) {
+  final pressures = stroke.pressures;
+  if (pressures == null || pressures.isEmpty) return 0.86;
+  final pressed = pressures.reduce((sum, one) => sum + one) / pressures.length;
+  return (0.4 + 0.6 * math.pow(pressed.clamp(0, 1), 0.7)) * (1 - 0.45 * stroke.flat);
+}
+
+/// The grain of paper that a pencil skips: light specks over its line, many where it's wide.
 void _paintPencil(Canvas canvas, Path shape, Stroke stroke) {
   final box = shape.getBounds();
   canvas
     ..saveLayer(box.inflate(0.5), Paint())
-    ..drawPath(shape, Paint()..color = stroke.color.withValues(alpha: 0.86));
+    ..drawPath(shape, Paint()..color = stroke.color.withValues(alpha: _leadOf(stroke)));
   final dice = _dice(stroke.seed);
   final specks = <Offset>[];
+  final many = math.max(5, math.min(5 + (stroke.flat * 36).round(), 12000 ~/ stroke.points.length));
   for (final point in stroke.points) {
-    for (var i = 0; i < 5; i++) {
+    for (var i = 0; i < many; i++) {
       specks.add(
         point + Offset(dice.nextDouble() - 0.5, dice.nextDouble() - 0.5) * stroke.width * 1.1,
       );

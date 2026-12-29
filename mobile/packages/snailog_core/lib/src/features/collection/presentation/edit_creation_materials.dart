@@ -9,6 +9,9 @@ import 'package:snailog_api/api_v1.dart';
 import '../../../routing/router.dart';
 import '../../../theme/app_theme.dart';
 import '../../../theme/palette.dart';
+import '../../../ui/in_parts.dart';
+import '../../../ui/limits.dart';
+import '../../../ui/list_end.dart';
 import '../../../ui/spotlight.dart';
 import '../../../ui/washi.dart';
 import '../application/collection_providers.dart';
@@ -106,10 +109,9 @@ class MadeWith extends ConsumerWidget {
     final theme = Theme.of(context);
     final provider = materialsProvider(creationId);
     final page = ref.watch(provider);
+    void more() => ref.read(provider.notifier).loadMore();
     // The counts only add up once every use is here.
-    if (page.value case final value? when value.hasMore && !value.loadingMore) {
-      unawaited(Future.microtask(() => ref.read(provider.notifier).loadMore()));
-    }
+    if (page.value case final value?) nearEnd(value, value.items.length, more);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -118,6 +120,7 @@ class MadeWith extends ConsumerWidget {
           onRetry: () => ref.invalidate(provider),
           builder: (page) => _groups(context, theme, UsedMaterial.group(page.items)),
         ),
+        if (page.value case final value? when value.failed) ListEnd(page: value, onMore: more),
         const SizedBox(height: 16),
         DashedButton(
           onTap: () => context.push(Routes.useMaterial(creationId)),
@@ -164,20 +167,24 @@ class MadeWith extends ConsumerWidget {
             ),
           ),
         if (materials.isNotEmpty) ...[
-          StickerGrid(
-            cards: [
-              for (final (index, used) in materials.indexed)
-                StickerCard(
-                  name: used.ref.name,
-                  summary: used.summary,
-                  count: used.count,
-                  thumbnail: used.ref.thumbnail,
-                  kind: used.ref.kind,
-                  index: index,
-                  pointedAt: used.has(usageId),
-                  onTap: () => open(used),
-                ),
-            ],
+          InParts(
+            count: materials.length,
+            atLeast: _pointed(materials),
+            builder: (_, shown) => StickerGrid(
+              cards: [
+                for (final (index, used) in materials.take(shown).indexed)
+                  StickerCard(
+                    name: used.ref.name,
+                    summary: used.summary,
+                    count: used.count,
+                    thumbnail: used.ref.thumbnail,
+                    kind: used.ref.kind,
+                    index: index,
+                    pointedAt: used.has(usageId),
+                    onTap: () => open(used),
+                  ),
+              ],
+            ),
           ),
         ],
         for (final (title, rows) in [('', tools), (tr('Taken back'), takenBack)])
@@ -187,11 +194,19 @@ class MadeWith extends ConsumerWidget {
               Text(title, style: theme.textTheme.bodySmall),
               const SizedBox(height: 8),
             ],
-            _RowsCard(rows: rows, usageId: usageId, onTap: open),
+            InParts(
+              count: rows.length,
+              atLeast: _pointed(rows),
+              builder: (_, shown) =>
+                  _RowsCard(rows: [...rows.take(shown)], usageId: usageId, onTap: open),
+            ),
           ],
       ],
     );
   }
+
+  /// How many it takes to have the one they came for among them.
+  int _pointed(List<UsedMaterial> rows) => 1 + rows.indexWhere((used) => used.has(usageId));
 }
 
 /// Cards side by side, as wide as each other and as high as their neighbours.
@@ -508,7 +523,12 @@ class _MaterialSheetState extends ConsumerState<_MaterialSheet> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(material.name, style: theme.textTheme.titleLarge),
+                              Text(
+                                material.name,
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleLarge,
+                              ),
                               const SizedBox(height: 4),
                               Text(used.summary, style: theme.textTheme.bodySmall),
                             ],
@@ -517,7 +537,13 @@ class _MaterialSheetState extends ConsumerState<_MaterialSheet> {
                       ],
                     ),
                     const SizedBox(height: 18),
-                    for (final usage in usages) _use(theme, usage),
+                    InParts(
+                      count: usages.length,
+                      builder: (_, shown) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [for (final usage in usages.take(shown)) _use(theme, usage)],
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -649,6 +675,7 @@ class _MaterialSheetState extends ConsumerState<_MaterialSheet> {
           const SizedBox(height: 10),
           TextField(
             controller: _note,
+            inputFormatters: atMost(Limits.text),
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(hintText: tr('Or write your own (optional)')),
           ),

@@ -6,7 +6,11 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
+import '../../ui/controls.dart';
+import '../../ui/list_end.dart';
 import '../../ui/responsive.dart';
+import '../../ui/say.dart';
+import '../../ui/search_box.dart';
 import '../../ui/washi.dart';
 import '../collection/application/collection_providers.dart';
 import '../collection/presentation/collection_widgets.dart';
@@ -19,6 +23,8 @@ import '../../i18n/tr.dart';
 
 /// How many fit in the pocket of favorites.
 const mostFavorites = 4;
+
+enum _Of { all, materials, tools, shown }
 
 /// Which of my materials and tools are in my drawer, for everyone to see: tapped in or out,
 /// and up to four of them starred.
@@ -37,11 +43,25 @@ class _DrawerPickPageState extends ConsumerState<DrawerPickPage> {
   List<String>? _favorites;
   final _edits = ValueNotifier(0);
   bool _busy = false;
+  _Of _of = _Of.all;
+  String _search = '';
 
-  ItemQuery get _query => const ItemQuery(
+  ItemQuery get _everything => const ItemQuery(
     inventory: true,
     status: StatusEnum.active,
   ).inModule(ModuleScope.moduleOf(context));
+
+  ItemQuery get _query => ItemQuery(
+    module: _everything.module,
+    inventory: true,
+    status: StatusEnum.active,
+    kind: switch (_of) {
+      _Of.materials => KindEnum.consumable,
+      _Of.tools => KindEnum.durable,
+      _ => null,
+    },
+    shown: _of == _Of.shown ? true : null,
+  ).searching(_search);
 
   @override
   void dispose() {
@@ -96,9 +116,11 @@ class _DrawerPickPageState extends ConsumerState<DrawerPickPage> {
     setState(() => _busy = true);
     final items = itemsProvider(_query);
     // The ones further down count too.
-    while (ref.read(items).value?.hasMore ?? false) {
-      await ref.read(items.notifier).loadMore();
-      if (!mounted) return;
+    final complete = await ref.read(items.notifier).loadAll();
+    if (!mounted) return;
+    if (!complete) {
+      setState(() => _busy = false);
+      return say(context, tr('Couldn\'t load this'));
     }
     _edit(() {
       _busy = false;
@@ -156,7 +178,11 @@ class _DrawerPickPageState extends ConsumerState<DrawerPickPage> {
       ..watch(myProfileProvider);
     final query = _query;
     final items = ref.watch(itemsProvider(query));
-    final loaded = items.value?.items ?? const <Item>[];
+    final page = items.value;
+    final loaded = page?.items ?? const <Item>[];
+    void more() => ref.read(itemsProvider(query).notifier).loadMore();
+    // Nothing to choose from while there's nothing at all.
+    final some = ref.watch(itemsProvider(_everything)).value?.items.isNotEmpty ?? false;
     final all = loaded.isNotEmpty && loaded.every(_isIn);
     return SavablePage(
       appBar: itemBar(
@@ -180,12 +206,41 @@ class _DrawerPickPageState extends ConsumerState<DrawerPickPage> {
             padding: readable(context, const EdgeInsets.fromLTRB(22, 20, 22, 0)),
             sliver: SliverToBoxAdapter(child: _intro(context)),
           ),
+          if (some)
+            SliverToBoxAdapter(
+              child: ReadableWidth(
+                max: readableRow,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 18),
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 22),
+                        child: SearchBox(
+                          fieldKey: const Key('drawer-search'),
+                          hint: tr('Search, or #hashtag'),
+                          onChanged: (text) => setState(() => _search = text),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      FilterTabs(
+                        labels: [tr('All'), tr('Materials'), tr('Tools'), tr('On my profile')],
+                        selected: _of.index,
+                        onSelected: (index) => setState(() => _of = _Of.values[index]),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           if (items.hasValue && loaded.isEmpty)
             SliverToBoxAdapter(
-              child: QuietMessage(
-                title: tr('Nothing to show yet'),
-                body: tr('Add your materials and tools first.'),
-              ),
+              child: query != _everything && some
+                  ? QuietMessage(title: tr('Nothing matches'))
+                  : QuietMessage(
+                      title: tr('Nothing to show yet'),
+                      body: tr('Add your materials and tools first.'),
+                    ),
             )
           else if (loaded.isEmpty)
             SliverToBoxAdapter(
@@ -195,9 +250,9 @@ class _DrawerPickPageState extends ConsumerState<DrawerPickPage> {
                 builder: (_) => const SizedBox.shrink(),
               ),
             )
-          else
+          else ...[
             SliverPadding(
-              padding: readable(context, const EdgeInsets.fromLTRB(22, 26, 22, saveBarRoom)),
+              padding: readable(context, const EdgeInsets.fromLTRB(22, 16, 22, 0)),
               sliver: SliverMasonryGrid(
                 gridDelegate: const SliverSimpleGridDelegateWithMaxCrossAxisExtent(
                   maxCrossAxisExtent: 140,
@@ -205,10 +260,7 @@ class _DrawerPickPageState extends ConsumerState<DrawerPickPage> {
                 mainAxisSpacing: 22,
                 crossAxisSpacing: 18,
                 delegate: SliverChildBuilderDelegate(childCount: loaded.length, (context, index) {
-                  if (index == loaded.length - 1 && (items.value?.hasMore ?? false)) {
-                    final controller = ref.read(itemsProvider(query).notifier);
-                    WidgetsBinding.instance.addPostFrameCallback((_) => controller.loadMore());
-                  }
+                  nearEnd(page!, index, more);
                   final item = loaded[index];
                   return _Pick(
                     key: ValueKey(item.id),
@@ -221,6 +273,11 @@ class _DrawerPickPageState extends ConsumerState<DrawerPickPage> {
                 }),
               ),
             ),
+            SliverToBoxAdapter(
+              child: ListEnd(page: page!, onMore: more),
+            ),
+            const SliverToBoxAdapter(child: SizedBox(height: saveBarRoom)),
+          ],
         ],
       ),
     );

@@ -19,6 +19,8 @@ class Notification {
     /// * `planned_live_off` - Planned Live Off
     /// * `planned_live_soon` - Planned Live Soon
     /// * `discovered_live` - Discovered Live
+    /// * `month_book` - Month Book
+    /// * `this_week` - This Week
     required this.type,
 
     /// The hobby (journaling, stop_motion, spot_post, bonsai, fishing), or null when about none.
@@ -41,6 +43,12 @@ class Notification {
     /// Its cover, signed. Null without one, or when it's marked sensitive.
     required this.itemThumbnail,
     required this.liveSessionId,
+
+    /// Of a month_book: whose book it is, like 2026-11.
+    required this.month,
+
+    /// Of a this_week: its hashtag.
+    required this.tag,
     required this.read,
     required this.createdAt,
     this.additionalProperties = const {},
@@ -71,6 +79,12 @@ class Notification {
     if (!json.containsKey("live_session_id")) {
       throw ArgumentError("Missing required property: live_session_id");
     }
+    if (!json.containsKey("month")) {
+      throw ArgumentError("Missing required property: month");
+    }
+    if (!json.containsKey("tag")) {
+      throw ArgumentError("Missing required property: tag");
+    }
     return Notification(
       id: json["id"] as String,
       type: NotificationTypeEnum.fromJson(json["type"]),
@@ -85,6 +99,8 @@ class Notification {
       itemPage: json["item_page"] as bool,
       itemThumbnail: json["item_thumbnail"] as String?,
       liveSessionId: json["live_session_id"] as String?,
+      month: json["month"] as String?,
+      tag: json["tag"] as String?,
       read: json["read"] as bool,
       createdAt: DateTime.parse(json["created_at"] as String).toUtc(),
       additionalProperties: {
@@ -108,6 +124,8 @@ class Notification {
   /// * `planned_live_off` - Planned Live Off
   /// * `planned_live_soon` - Planned Live Soon
   /// * `discovered_live` - Discovered Live
+  /// * `month_book` - Month Book
+  /// * `this_week` - This Week
   final NotificationTypeEnum type;
 
   /// The hobby (journaling, stop_motion, spot_post, bonsai, fishing), or null when about none.
@@ -137,6 +155,12 @@ class Notification {
 
   final String? liveSessionId;
 
+  /// Of a month_book: whose book it is, like 2026-11.
+  final String? month;
+
+  /// Of a this_week: its hashtag.
+  final String? tag;
+
   final bool read;
 
   final DateTime createdAt;
@@ -155,6 +179,8 @@ class Notification {
     "item_page",
     "item_thumbnail",
     "live_session_id",
+    "month",
+    "tag",
     "read",
     "created_at",
   };
@@ -177,6 +203,8 @@ class Notification {
     "item_page": this.itemPage,
     "item_thumbnail": this.itemThumbnail,
     "live_session_id": this.liveSessionId,
+    "month": this.month,
+    "tag": this.tag,
     "read": this.read,
     "created_at": this.createdAt.toUtc().toIso8601String(),
   };

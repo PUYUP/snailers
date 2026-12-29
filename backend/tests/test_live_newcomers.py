@@ -4,6 +4,7 @@ import datetime as dt
 from unittest import mock
 
 import pytest
+from django.core.cache import cache
 from django.utils import timezone
 from rest_framework.test import APIClient
 
@@ -82,6 +83,7 @@ def test_with_nobody_live_home_shows_the_making_of_a_page(ana, budi):
     session = start(ana, "Garden letters")
     shoot(ana, session, 3)
     call(ana, "post", f"{LIVE}/{session['id']}/finish/")
+    cache.clear()  # which ones are good is worked out once in a while
     [replay] = call(budi, "get", HOME)["replay"]
     assert (replay["name"], replay["author"]["handle"]) == ("Garden letters", "ana")
     assert len(replay["photos"]) == 3

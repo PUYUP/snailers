@@ -9,9 +9,17 @@ import '../../features/auth/application/auth_controller.dart';
 import '../../i18n/tr.dart';
 import '../storage/token_storage.dart';
 import 'auth_interceptor.dart';
+import 'once_more.dart';
 import '../../features/modules/hobbies.dart';
 
 final tokenStorageProvider = Provider<TokenStorage>((ref) => TokenStorage());
+
+/// Riverpod reads a provider that failed again and again on its own, up to ten times, and
+/// says "loading" all that time: for something that's gone, or a phone that's offline, that
+/// is most of a minute of a spinner in place of what was on the page. A connection that's
+/// just shaky is up to [OnceMore]; a page that can't be shown asks again by itself
+/// (`CouldNotLoad`).
+Duration? neverByItself(int tries, Object error) => null;
 
 Dio createDio() {
   final dio = Dio(
@@ -57,7 +65,8 @@ final apiDioProvider = Provider<Dio>((ref) {
         refresh: (refreshToken) => refreshTokens(authApi, refreshToken),
         onSessionExpired: () => ref.read(authControllerProvider.notifier).sessionExpired(),
       ),
-    );
+    )
+    ..interceptors.add(OnceMore(dio));
 });
 
 /// Generated domain API client, pinned to REST API v1 (`openapi/api.v1.yaml`).

@@ -580,3 +580,45 @@ msgstr "使用的材料"
 
 msgid "Purchases"
 msgstr "購買"
+
+msgid "Sensitive, but not marked as such"
+msgstr "敏感但沒有標記"
+
+msgid "Spam or advertising"
+msgstr "垃圾訊息或廣告"
+
+msgid "Harassment or hate"
+msgstr "騷擾或仇恨"
+
+msgid "Someone else's work"
+msgstr "別人的作品"
+
+msgid "Pretends to be someone else"
+msgstr "冒充別人"
+
+msgid "Harms or endangers a child"
+msgstr "傷害或危及兒童"
+
+msgid "Something else"
+msgstr "其他"
+
+#, python-format
+msgid "Seen in %(maker)s's drawer."
+msgstr "在 %(maker)s 的抽屜裡看到的。"
+
+msgid "Back"
+msgstr "返回"
+
+msgid "Next page"
+msgstr "下一頁"
+
+#, python-format
+msgid "Your journal book of %(month)s is ready to look at"
+msgstr "%(month)s的手帳書可以翻閱了"
+
+msgid "This week's challenge"
+msgstr "本週挑戰"
+
+#, python-format
+msgid "This week's challenge: %(title)s"
+msgstr "本週挑戰：%(title)s"

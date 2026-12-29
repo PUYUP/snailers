@@ -64,7 +64,9 @@ void main() {
         ),
       ),
     );
-    await settle();
+    for (var i = 0; i < 20 && find.byTooltip('Paper and layouts').evaluate().isEmpty; i++) {
+      await settle();
+    }
     final canvas = tester.state(find.byType(CanvasPage)) as dynamic;
     // ignore: avoid_dynamic_calls
     final editor = canvas.editorForTest as CanvasEditor;

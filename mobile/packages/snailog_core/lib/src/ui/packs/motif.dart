@@ -40,6 +40,21 @@ class MotifShape {
     return all;
   }
 
+  Paint _paint(Color ink, [double scale = 1]) {
+    final color = this.color ?? ink;
+    final paint = Paint()
+      ..isAntiAlias = true
+      ..color = color.withValues(alpha: color.a * opacity);
+    if (line > 0) {
+      paint
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = line * scale
+        ..strokeCap = flat ? StrokeCap.butt : StrokeCap.round
+        ..strokeJoin = flat ? StrokeJoin.miter : StrokeJoin.round;
+    }
+    return paint;
+  }
+
   static Float64List _turned(double angle, Offset c) {
     final (cos, sin) = (math.cos(angle), math.sin(angle));
     return Float64List.fromList([
@@ -61,21 +76,34 @@ class Motif {
 
   static final _paths = Map<Motif, List<Path>>.identity();
 
+  List<Path> get _drawn => _paths[this] ??= [for (final shape in shapes) shape._drawn()];
+
   void paint(Canvas canvas, Color ink) {
-    final paths = _paths[this] ??= [for (final shape in shapes) shape._drawn()];
+    final paths = _drawn;
     for (final (index, shape) in shapes.indexed) {
-      final color = shape.color ?? ink;
-      final paint = Paint()
-        ..isAntiAlias = true
-        ..color = color.withValues(alpha: color.a * shape.opacity);
-      if (shape.line > 0) {
-        paint
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = shape.line
-          ..strokeCap = shape.flat ? StrokeCap.butt : StrokeCap.round
-          ..strokeJoin = shape.flat ? StrokeJoin.miter : StrokeJoin.round;
+      canvas.drawPath(paths[index], shape._paint(ink));
+    }
+  }
+
+  /// At each of [places], [scale] times as large: a whole sheet of paper takes no more
+  /// drawing than one of them.
+  void paintAll(Canvas canvas, Color ink, Iterable<Offset> places, double scale) {
+    final paths = _drawn;
+    for (final (index, shape) in shapes.indexed) {
+      final all = Path()..fillType = paths[index].fillType;
+      for (final Offset(:dx, :dy) in places) {
+        all.addPath(
+          paths[index],
+          Offset.zero,
+          matrix4: Float64List.fromList([
+            scale, 0, 0, 0, //
+            0, scale, 0, 0, //
+            0, 0, 1, 0, //
+            dx, dy, 0, 1,
+          ]),
+        );
       }
-      canvas.drawPath(paths[index], paint);
+      canvas.drawPath(all, shape._paint(ink, scale));
     }
   }
 }

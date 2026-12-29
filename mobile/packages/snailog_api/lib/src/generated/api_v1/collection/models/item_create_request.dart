@@ -3,6 +3,7 @@
 import '../../activity/models/kind_enum.dart';
 import '../../activity/models/module_enum.dart';
 import 'item_part_input_request.dart';
+import 'lot_create_request.dart';
 import 'material_input_request.dart';
 import 'shared_acquisition_fields_enum.dart';
 import 'status_enum.dart';
@@ -66,6 +67,9 @@ class ItemCreateRequest {
 
     /// Creations only: what it was made with. All are used, or none (one transaction).
     this.materials,
+
+    /// How it was bought, when that's known at once.
+    this.purchase,
     this.additionalProperties = const {},
   });
 
@@ -103,6 +107,9 @@ class ItemCreateRequest {
         ? (json["materials"] as List<Object?>)
               .map((item) => MaterialInputRequest.fromJson(item as Map<String, Object?>))
               .toList()
+        : null,
+    purchase: json.containsKey("purchase")
+        ? LotCreateRequest.fromJson(json["purchase"] as Map<String, Object?>)
         : null,
     additionalProperties: {
       for (final entry in json.entries)
@@ -171,6 +178,9 @@ class ItemCreateRequest {
   /// Creations only: what it was made with. All are used, or none (one transaction).
   final List<MaterialInputRequest>? materials;
 
+  /// How it was bought, when that's known at once.
+  final LotCreateRequest? purchase;
+
   static const _knownKeys = <String>{
     "occurred_at",
     "description",
@@ -188,6 +198,7 @@ class ItemCreateRequest {
     "status",
     "parts",
     "materials",
+    "purchase",
   };
 
   final Map<String, Object?> additionalProperties;
@@ -214,5 +225,6 @@ class ItemCreateRequest {
     if (this.status != null) "status": this.status?.toJson(),
     if (this.parts != null) "parts": this.parts?.map((item) => item.toJson()).toList(),
     if (this.materials != null) "materials": this.materials?.map((item) => item.toJson()).toList(),
+    if (this.purchase != null) "purchase": this.purchase?.toJson(),
   };
 }

@@ -5,6 +5,12 @@ class MockFeedClient extends Mock implements FeedClient {}
 
 class MockActivityClient extends Mock implements ActivityClient {}
 
+/// The part of [rows] that was asked for: by where it begins, and how many.
+List<T> askedPart<T>(Iterable<T> rows, Invocation asked) => rows
+    .skip(asked.namedArguments[#offset] as int? ?? 0)
+    .take(asked.namedArguments[#limit] as int? ?? 1000)
+    .toList();
+
 /// A feed API answering with [items] (default: none) for both segments.
 MockFeedClient fakeFeed({List<Map<String, Object?>> items = const []}) {
   final api = MockFeedClient();
@@ -71,6 +77,7 @@ Map<String, Object?> feedItemJson({
   'published_at': DateTime.now().subtract(const Duration(hours: 3)).toIso8601String(),
   'author': author ?? {'handle': 'budi', 'name': 'Budi', 'avatar': null},
   'photos': photos,
+  'photo_count': photos.length,
   'materials': materials,
   'hidden_materials': hiddenMaterials,
   'like_count': likeCount,
@@ -140,4 +147,5 @@ Map<String, Object?> activityJson({
   'live_seconds': liveSeconds,
   'live_cover': null,
   'shown': shown,
+  'shown_count': shown.length,
 };

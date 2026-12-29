@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart' hide Ink;
@@ -42,7 +43,7 @@ class Playable {
       (after) => server.journalShownRecordingsRetrieve(id: item, at: at, after: after),
     );
     return _of(
-      Recording.of(pieces.values),
+      await Recording.read(pieces.values),
       (name, longest) => _fromServer(addresses[name], longest),
     );
   }
@@ -66,7 +67,7 @@ class Playable {
         debugPrint('journal: only the recordings of this phone: $error');
       }
     }
-    return _of(Recording.of(pieces.values), (name, longest) {
+    return _of(await Recording.read(pieces.values), (name, longest) {
       final file = shelf.stickerFile(name);
       return file.existsSync()
           ? _read(FileImage(file), longest)
@@ -99,13 +100,28 @@ class Playable {
     othersWashi.addAll(recording.washi);
     othersPapers.addAll(recording.papers);
     final pictures = <String, ui.Image>{};
-    await Future.wait([
+    Future<void> get(String name, int longest, {String? as}) async {
+      if (await read(name, longest) case final picture?) pictures[as ?? name] = picture;
+    }
+
+    final papers = {for (final paper in recording.papers.values) paper.picture: paper.id};
+    final others = [
       for (final name in recording.pictures)
-        if (!name.contains('/')) // those come with the app
-          // Paper is as large as the page, and that fills the screen.
-          read(name, recording.papers.containsKey(name) ? 2000 : 1000).then((picture) {
-            if (picture != null) pictures[name] = picture;
-          }),
+        if (!name.contains('/') && !papers.containsKey(name)) name, // those come with the app
+    ];
+    // All of them have to fit in the memory at once, with four bytes for each dot.
+    final each = math.sqrt(12e6 / math.max(1, others.length)).clamp(200.0, 1000.0).round();
+    await Future.wait([
+      for (final name in others) get(name, each),
+      // Paper is as large as the page, and that fills the screen. One's own may have got
+      // another picture since then, and is asked for by that name; when the one from then
+      // can't be had, that's still better than bare paper.
+      for (final MapEntry(key: name, value: id) in papers.entries)
+        () async {
+          final now = photoPaperOf(id)?.picture ?? name;
+          await get(name, 2000, as: now);
+          if (!pictures.containsKey(now)) await get(now, 2000);
+        }(),
       for (final (font, bold) in recording.fonts)
         fetchFont(font, bold: bold).timeout(const Duration(seconds: 6), onTimeout: () => false),
     ]);
@@ -286,21 +302,26 @@ class StillThings {
   void _keep(Size page, Paper paper, List<Thing> things, Pictures pictures, {required bool anew}) {
     final scale = _wide / page.width;
     final (width, height) = (_wide.round(), (page.height * scale).round());
-    final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder);
     final old = _image;
-    if (!anew && old != null) canvas.drawImage(old, Offset.zero, Paint());
-    canvas.scale(scale);
-    if (anew) {
-      canvas.drawRect(Offset.zero & page, Paint()..color = const Color(0xFFFFFDF6));
-      paintPaper(canvas, page, paper, pictures);
-    }
-    for (final thing in things.skip(anew ? 0 : _things.length)) {
-      paintThing(canvas, thing, pictures);
-    }
-    final picture = recorder.endRecording();
-    _image = picture.toImageSync(width, height);
-    picture.dispose();
+    _image = paintedInGoes(
+      width,
+      height,
+      inGoes(things.skip(anew ? 0 : _things.length)),
+      first: (canvas) {
+        if (!anew && old != null) canvas.drawImage(old, Offset.zero, Paint());
+        if (!anew) return;
+        canvas
+          ..scale(scale)
+          ..drawRect(Offset.zero & page, Paint()..color = const Color(0xFFFFFDF6));
+        paintPaper(canvas, page, paper, pictures);
+      },
+      (canvas, some) {
+        canvas.scale(scale);
+        for (final thing in some) {
+          paintThing(canvas, thing, pictures);
+        }
+      },
+    );
     old?.dispose();
     _things = things;
     _paper = paper;

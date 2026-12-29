@@ -46,7 +46,7 @@ class _MakingPageState extends ConsumerState<_MakingPage>
                 unawaited(FilmPage.open(context, widget.shelf, widget.page));
               },
               icon: const Icon(Icons.movie_creation_outlined, size: 20),
-              label: const Text('Video'),
+              label: Text(tr('Video')),
             ),
           ),
       ],

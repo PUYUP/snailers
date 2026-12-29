@@ -580,3 +580,45 @@ msgstr "Zrobione z"
 
 msgid "Purchases"
 msgstr "Zakupy"
+
+msgid "Sensitive, but not marked as such"
+msgstr "Wrażliwe, ale nieoznaczone"
+
+msgid "Spam or advertising"
+msgstr "Spam lub reklama"
+
+msgid "Harassment or hate"
+msgstr "Nękanie lub nienawiść"
+
+msgid "Someone else's work"
+msgstr "Praca kogoś innego"
+
+msgid "Pretends to be someone else"
+msgstr "Podszywa się pod kogoś innego"
+
+msgid "Harms or endangers a child"
+msgstr "Krzywdzi dziecko lub mu zagraża"
+
+msgid "Something else"
+msgstr "Coś innego"
+
+#, python-format
+msgid "Seen in %(maker)s's drawer."
+msgstr "Z szuflady %(maker)s."
+
+msgid "Back"
+msgstr "Wstecz"
+
+msgid "Next page"
+msgstr "Następna strona"
+
+#, python-format
+msgid "Your journal book of %(month)s is ready to look at"
+msgstr "Twoja książka z journala za %(month)s jest gotowa do obejrzenia"
+
+msgid "This week's challenge"
+msgstr "Wyzwanie tygodnia"
+
+#, python-format
+msgid "This week's challenge: %(title)s"
+msgstr "Wyzwanie tygodnia: %(title)s"

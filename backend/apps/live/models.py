@@ -44,6 +44,8 @@ class LiveSession(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     # When people who follow (almost) nobody yet were told about it; once at most.
     offered_at = models.DateTimeField(null=True, blank=True, editable=False)
+    # Really spent on it: worked out when it ended, for the stats to add up.
+    minutes = models.FloatField(null=True, editable=False)
 
     class Meta:
         constraints = [
@@ -61,6 +63,8 @@ class LiveSession(models.Model):
 
     def active_minutes(self) -> float:
         """0 while it's still going."""
+        if self.minutes is not None:
+            return self.minutes
         if self.ended_at is None:
             return 0
         moments = [
@@ -110,16 +114,19 @@ class LiveUpdate(models.Model):
     """A timeline entry the maker added: a photo and/or a note."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
-    session = models.ForeignKey(LiveSession, on_delete=models.CASCADE, related_name="updates")
+    session = models.ForeignKey(
+        LiveSession, on_delete=models.CASCADE, related_name="updates", db_index=False
+    )
     note = models.CharField(max_length=500, blank=True)
     image = models.ImageField(upload_to="live/", blank=True)
     thumbnail = models.ImageField(upload_to="live/", blank=True)
     aspect_ratio = models.FloatField(default=1.0, help_text="Width / height.")
     # When it was taken, which is before it arrives if the phone had no connection.
-    created_at = models.DateTimeField(default=timezone.now, db_index=True)
+    created_at = models.DateTimeField(default=timezone.now)
 
     class Meta:
-        ordering = ["created_at"]
+        ordering = ["created_at", "id"]
+        indexes = [models.Index(fields=["session", "created_at"], name="live_timeline")]
 
     def __str__(self) -> str:
         return self.note or "photo"
@@ -159,3 +166,19 @@ class LiveReminder(models.Model):
 
     def __str__(self) -> str:
         return f"{self.user_id} for {self.plan_id}"
+
+
+class LiveBell(models.Model):
+    """Someone who wants to hear whenever this maker goes live, without following them."""
+
+    maker = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+", db_index=False
+    )
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["maker", "user"], name="live_bell_once")]
+
+    def __str__(self) -> str:
+        return f"{self.user_id} for {self.maker_id}"

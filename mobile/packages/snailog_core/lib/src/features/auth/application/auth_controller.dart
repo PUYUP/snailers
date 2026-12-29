@@ -117,6 +117,10 @@ String describeNetworkError(DioException e) => switch (e.type) {
   DioExceptionType.sendTimeout ||
   DioExceptionType.receiveTimeout => tr('The server is taking too long to respond.'),
   DioExceptionType.connectionError => tr('No connection. Check your internet and try again.'),
+  // Cut off halfway: the network changed, or the phone just lost it.
+  DioExceptionType.unknown when e.response == null => tr(
+    'No connection. Check your internet and try again.',
+  ),
   _ when e.response?.statusCode == 429 => tr(
     'Too many attempts. Please wait a moment and try again.',
   ),

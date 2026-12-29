@@ -4,13 +4,13 @@ from django.db import models
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from apps.collection.api.v1.serializers import PackField
+from apps.collection.api.v1.serializers import MOST_TAGS, PackField
 from apps.collection.models import Item, Usage
 from apps.collection.sharing import is_shared
 from apps.core.media import signed_url
 from apps.feed.api.v1.serializers import AuthorSerializer
 from apps.feed.models import Follow, Sticker
-from apps.live import realtime
+from apps.live import queries, realtime
 from apps.live.models import LiveSession, LiveUpdate, LiveVideo, PlannedLive, VideoUse
 from apps.modules.registry import DEFAULT as DEFAULT_MODULE
 from apps.modules.registry import Module
@@ -54,16 +54,15 @@ class LiveSessionSerializer(serializers.Serializer[Any]):
 
     @extend_schema_field(serializers.URLField(allow_null=True))
     def get_cover(self, session: LiveSession) -> str | None:
-        photos = [u for u in session.updates.all() if u.image]
-        if not photos:
-            return None
-        return signed_url(photos[-1].thumbnail or photos[-1].image, self.context.get("request"))
+        return next(reversed(self.get_photos(session)), None)
 
     @extend_schema_field(serializers.ListField(child=serializers.URLField()))
     def get_photos(self, session: LiveSession) -> list[str | None]:
         request = self.context.get("request")
         photos = [update for update in session.updates.all() if update.image]
-        return [signed_url(photo.thumbnail or photo.image, request) for photo in photos[-5:]]
+        photos.sort(key=lambda update: (update.created_at, update.pk))
+        latest = photos[-queries.PHOTOS_ON_CARDS :]
+        return [signed_url(photo.thumbnail or photo.image, request) for photo in latest]
 
     @extend_schema_field(serializers.ListField(child=serializers.URLField()))
     def get_material_photos(self, session: LiveSession) -> list[str]:
@@ -215,7 +214,9 @@ class StartSerializer(serializers.Serializer[Any]):
         help_text="Public: listed under Live. Unlisted: only by link. Private: only you.",
     )
     sensitive = serializers.BooleanField(default=False)
-    tags = serializers.ListField(child=serializers.CharField(max_length=50), required=False)
+    tags = serializers.ListField(
+        child=serializers.CharField(max_length=50), required=False, max_length=MOST_TAGS
+    )
     pack = PackField(required=False, help_text="The washi pack it wears.")
     planned = serializers.UUIDField(
         required=False,

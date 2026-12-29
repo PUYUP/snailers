@@ -32,13 +32,21 @@ Future<void> pump(WidgetTester tester, FeedClient api, Widget page) async {
   await tester.pumpAndSettle();
 }
 
+When<Future<List<Author>>> blocking(MockFeedClient api) => when(
+  () => api.feedAuthorsBlockedList(
+    q: any(named: 'q'),
+    limit: any(named: 'limit'),
+    offset: any(named: 'offset'),
+  ),
+);
+
 void main() {
   setUpAll(() => registerFallbackValue(const ReportRequest(reason: ReportReasonEnum.spam)));
 
   testWidgets('blocked people are listed, and unblocked with one tap', (tester) async {
     final api = fakeFeed();
     var blocked = [const Author(handle: 'budi', name: 'Budi', avatar: null)];
-    when(api.feedAuthorsBlockedList).thenAnswer((_) async => blocked);
+    blocking(api).thenAnswer((_) async => blocked);
     when(() => api.feedAuthorsBlockDestroy(handle: 'budi')).thenAnswer((_) async => blocked = []);
     await pump(tester, api, const SafetyPage());
     expect(find.text('@budi'), findsOneWidget);
@@ -51,7 +59,7 @@ void main() {
 
   testWidgets('what I reported shows what came of it', (tester) async {
     final api = fakeFeed();
-    when(api.feedAuthorsBlockedList).thenAnswer((_) async => []);
+    blocking(api).thenAnswer((_) async => []);
     when(
       () => api.feedReportsList(
         cursor: any(named: 'cursor'),

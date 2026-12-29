@@ -39,8 +39,12 @@ import '../../ui/washi.dart' show WashiPattern, WashiTape;
 import '../book/book_maker.dart' show openBookFileProvider, shareBookProvider;
 import '../collection/application/collection_providers.dart' show Paged, PagedController;
 import '../../ui/controls.dart' show FilterTabs;
+import '../../ui/in_parts.dart';
+import '../../ui/list_end.dart';
+import '../../ui/say.dart';
+import '../../ui/search_box.dart';
 import '../collection/presentation/collection_widgets.dart'
-    show AsyncSection, QuietMessage, pickItemPhoto, runAction;
+    show AsyncSection, CouldNotLoad, QuietMessage, pickItemPhoto, runAction;
 import '../live/presentation/live_tab.dart' show duration;
 import '../safety/report_sheet.dart';
 import '../../ui/responsive.dart';
@@ -76,6 +80,7 @@ import 'used_view.dart';
 
 part 'book_page.dart';
 part 'canvas_drawers.dart';
+part 'journal_choice.dart';
 part 'journals_page.dart';
 part 'makers.dart';
 part 'page_groups.dart';
@@ -165,25 +170,37 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
     if (AppConfig.canvasTimings) SchedulerBinding.instance.addTimingsCallback(_timed);
   }
 
+  /// Why it can't be opened, if it can't.
+  Object? _wrong;
+
   Future<void> _open() async {
-    final shelf = await Shelf.open();
-    if (!mounted) return;
-    final page = widget.page;
-    if (shelf.books.where((book) => book.pages.contains(page)).firstOrNull case final book?) {
-      shelf
-        ..book = book.id
-        ..page = page!;
+    CanvasEditor? editor;
+    try {
+      final shelf = await Shelf.open();
+      if (!mounted) return;
+      final page = widget.page;
+      if (shelf.books.where((book) => book.pages.contains(page)).firstOrNull case final book?) {
+        shelf
+          ..book = book.id
+          ..page = page!;
+      }
+      editor =
+          CanvasEditor(
+              shelf,
+              pro: ref.read(hasEverythingProvider),
+              cover: shelf.books.where((book) => book.id == widget.cover).firstOrNull,
+            )
+            ..onRollEmpty = _rollEmpty
+            ..onWrite = _write;
+      await editor.load();
+    } on Object catch (error) {
+      debugPrint('journal: can’t be opened: $error');
+      editor?.dispose();
+      if (mounted) setState(() => _wrong = error);
+      return;
     }
-    final editor = CanvasEditor(
-      shelf,
-      pro: ref.read(hasEverythingProvider),
-      cover: shelf.books.where((book) => book.id == widget.cover).firstOrNull,
-    );
-    editor
-      ..onRollEmpty = _rollEmpty
-      ..onWrite = _write;
-    await editor.load();
     if (!mounted) return editor.dispose();
+    openPages.add(editor.seen);
     setState(() => _editor = editor);
   }
 
@@ -218,7 +235,11 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
     if (AppConfig.canvasTimings) SchedulerBinding.instance.removeTimingsCallback(_timed);
     _lifecycle.dispose();
     unawaited(_editor?.save());
-    _editor?.dispose();
+    if (_editor case final editor?) {
+      openPages.remove(editor.seen);
+      PagePainter.forget(editor);
+      editor.dispose();
+    }
     _typing.dispose();
     _typingFocus.dispose();
     super.dispose();
@@ -267,9 +288,12 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
     final editor = _editor!..pro = _pro;
     final everyone = await _askSight(context);
     if (everyone == null || !mounted) return;
+    final before = editor.shelf.page;
     await editor.turn(1);
-    if (!everyone) return;
-    await editor.shelf.letSee(editor.shelf.page, everyone: true);
+    final page = editor.shelf.page;
+    // There can have been no room for a new one: then it's still the one before.
+    if (!everyone || page == before || !mounted) return;
+    await _done(() => editor.shelf.letSee(page, everyone: true));
     if (mounted) setState(() {});
   }
 
@@ -372,29 +396,22 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
         ),
       ),
       Tool.frames => _sheet(
-        (context) => _AllSheet(
+        (context) => _AllSheet<FrameForm>(
           title: tr('All shapes'),
-          groups: [
-            (
-              '',
-              [
-                for (final form in FrameForm.values)
-                  _FormPick(
-                    form,
-                    color: editor.frameColor,
-                    blend: editor.frameBlend,
-                    onTap: () {
-                      Navigator.pop(context);
-                      _picked(editor.recentForms, form);
-                      editor
-                        ..boxing = false
-                        ..shaping = false
-                        ..addFrame(form);
-                    },
-                  ),
-              ],
-            ),
-          ],
+          groups: const [('', FrameForm.values)],
+          pick: (form) => _FormPick(
+            form,
+            color: editor.frameColor,
+            blend: editor.frameBlend,
+            onTap: () {
+              Navigator.pop(context);
+              _picked(editor.recentForms, form);
+              editor
+                ..boxing = false
+                ..shaping = false
+                ..addFrame(form);
+            },
+          ),
         ),
       ),
       Tool.words => _sheet((_) {
@@ -420,26 +437,37 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
     final file = await pickItemPhoto(context);
     if (file == null || !mounted) return;
     final editor = _editor!;
-    final id = await editor.shelf.addPhoto(await file.readAsBytes());
+    final id = await _stored(context, () async => editor.shelf.addPhoto(await file.readAsBytes()));
+    if (id == null || !mounted) return;
     final photo = await editor.pictureOf(id);
     if (!mounted) return;
-    if (photo == null) return editor.tell(tr('This photo can’t be opened.'));
+    if (photo == null) {
+      unawaited(editor.shelf.dropPicture(id));
+      return editor.tell(tr('This photo can’t be opened.'));
+    }
     editor.addPhoto(id, photo.height / photo.width);
   }
 
+  bool _cropping = false;
+
   Future<void> _crop(Photo photo) async {
-    final picture = _editor!.picture(photo.picture)?.clone();
-    if (picture == null) return;
+    if (_cropping) return;
+    _cropping = true;
+    final editor = _editor!;
+    // On the page it's smaller, the more there are.
+    final picture = await editor.sharp(photo.picture);
+    _cropping = false;
+    if (!mounted) return picture?.dispose();
+    if (picture == null) return editor.tell(tr('This photo can’t be opened.'));
     final crop = await Navigator.push<Crop>(
       context,
       MaterialPageRoute(
         builder: (_) => CropPage(picture, part: photo.part, tilt: photo.tilt),
       ),
     );
-    // Not under the page while it's still sliding away.
-    Timer(const Duration(seconds: 1), picture.dispose);
+    picture.dispose();
     if (crop == null || !mounted) return;
-    _editor!.dressPhoto(part: crop.part, tilt: crop.tilt, ratio: crop.ratio);
+    editor.dressPhoto(part: crop.part, tilt: crop.tilt, ratio: crop.ratio);
   }
 
   /// What's on the page now, and where.
@@ -463,7 +491,15 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
   Widget build(BuildContext context) {
     final editor = _editor;
     if (editor == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return switch (_wrong) {
+        null => const Scaffold(body: Center(child: CircularProgressIndicator())),
+        final wrong => Scaffold(
+          appBar: AppBar(),
+          body: Center(
+            child: CouldNotLoad(error: wrong, onRetry: _open),
+          ),
+        ),
+      };
     }
     final room = MediaQuery.viewPaddingOf(context);
     ref.listen(
@@ -529,9 +565,9 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
                           child: _Pill(label: tr('Fit'), onTap: editor.fit),
                         ),
                       ),
-                    if (editor.chosen.isEmpty)
-                      _Hint(editor.message ?? _help(editor))
-                    else if (!editor.busy)
+                    // What has to be said is said whatever is chosen: that it can't be kept, say.
+                    _Hint(editor.message ?? (editor.chosen.isEmpty ? _help(editor) : '')),
+                    if (editor.chosen.isNotEmpty && !editor.busy)
                       _Choices(editor, onEnds: () => setState(() => _settings = !_settings)),
                     if (_settings) _SettingsCard(editor, onStamps: _more, onStamp: _makeStamp),
                     _Dock(
@@ -587,7 +623,7 @@ Future<void> _showUsed(
           name: usedName(one.kind, one.id, tags: shelf.tags),
         ),
     ],
-    draw: () async => (await shelf.thumbs.swatches(used)).$1,
+    draw: (from, count) async => (await shelf.thumbs.swatches(used.sublist(from, from + count))).$1,
     onFind: onFind,
   ),
 );
@@ -673,7 +709,7 @@ class _TopBar extends StatelessWidget {
                 button(
                   last ? Icons.add_rounded : Icons.chevron_right_rounded,
                   last ? tr('Add a page') : tr('Next page'),
-                  last ? onAdd : () => editor.turn(1),
+                  last ? onAdd : () => editor.turn(1, more: false),
                 ),
                 button(Icons.dashboard_customize_outlined, tr('Paper and layouts'), onPaper),
               ],
@@ -870,6 +906,16 @@ class _Stage extends StatelessWidget {
   final EdgeInsets covered;
   final VoidCallback onTouch;
 
+  /// How hard a stylus is pressed, 0 to 1. Where it's counted further than that, 1 is an
+  /// ordinary touch (iOS): that's in the middle here.
+  static double _pressed(PointerEvent event) => event.pressureMax > 1
+      ? math.sqrt((event.pressure / event.pressureMax).clamp(0, 1))
+      : event.pressure.clamp(0, 1);
+
+  static bool _button(PointerEvent event) =>
+      (event.kind == PointerDeviceKind.stylus || event.kind == PointerDeviceKind.invertedStylus) &&
+      event.buttons & (kPrimaryStylusButton | kSecondaryStylusButton) != 0;
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
@@ -886,34 +932,51 @@ class _Stage extends StatelessWidget {
                   event.localPosition,
                   event.timeStamp,
                   event.kind,
-                  event.pressure,
+                  _pressed(event),
+                  tilt: event.tilt,
+                  button: _button(event),
                 );
               },
-              onPointerMove: (event) =>
-                  editor.move(event.pointer, event.localPosition, event.pressure),
+              onPointerMove: (event) => editor.move(
+                event.pointer,
+                event.localPosition,
+                _pressed(event),
+                tilt: event.tilt,
+                button: _button(event),
+              ),
               onPointerUp: (event) =>
                   editor.up(event.pointer, event.localPosition, event.timeStamp),
               onPointerCancel: (event) => editor.cancelPointer(event.pointer),
-              // Keeps the back gesture of the system and pages behind from taking the finger.
-              child: RawGestureDetector(
-                gestures: {
-                  EagerGestureRecognizer:
-                      GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(
-                        EagerGestureRecognizer.new,
-                        (_) {},
-                      ),
+              child: MouseRegion(
+                cursor: MouseCursor.defer,
+                opaque: false,
+                onHover: (event) {
+                  if (event.kind != PointerDeviceKind.stylus) return;
+                  editor.hover(event.localPosition, button: _button(event));
                 },
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    if (editor.ready)
-                      RepaintBoundary(
-                        child: CustomPaint(
-                          painter: PagePainter(editor, MediaQuery.devicePixelRatioOf(context)),
+                onExit: (_) => editor.hover(null),
+                // Keeps the back gesture of the system and pages behind from taking the finger.
+                child: RawGestureDetector(
+                  gestures: {
+                    EagerGestureRecognizer:
+                        GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(
+                          EagerGestureRecognizer.new,
+                          (_) {},
                         ),
-                      ),
-                    RepaintBoundary(child: CustomPaint(painter: HandPainter(editor))),
-                  ],
+                  },
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (editor.ready)
+                        RepaintBoundary(
+                          child: CustomPaint(
+                            painter: PagePainter(editor, MediaQuery.devicePixelRatioOf(context)),
+                          ),
+                        ),
+                      RepaintBoundary(child: CustomPaint(painter: HandPainter(editor))),
+                      RepaintBoundary(child: CustomPaint(painter: TipPainter(editor))),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -959,7 +1022,7 @@ String _help(CanvasEditor editor) {
               Nib.sponge => tr(
                 'Dab here and there, or rub. It gets darker where it’s dabbed again.',
               ),
-              _ => tr('Write or draw anywhere.'),
+              _ => tr('Write or draw anywhere. Rest at the end of a line to make it straight.'),
             },
     Tool.words => tr('Tap the page to write.'),
   };
@@ -1006,29 +1069,32 @@ class _HintState extends State<_Hint> {
   }
 
   @override
-  Widget build(BuildContext context) => IgnorePointer(
-    child: AnimatedOpacity(
-      opacity: _shown ? 1 : 0,
-      duration: const Duration(milliseconds: 220),
-      child: Container(
-        margin: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: const ShapeDecoration(color: Color(0xE62B211B), shape: StadiumBorder()),
-        child: Text(
-          widget.text,
-          textAlign: TextAlign.center,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 13.5,
-            height: 1.25,
-            fontWeight: FontWeight.w500,
-            color: Color(0xFFFFF8EB),
+  Widget build(BuildContext context) {
+    if (widget.text.isEmpty) return const SizedBox.shrink();
+    return IgnorePointer(
+      child: AnimatedOpacity(
+        opacity: _shown ? 1 : 0,
+        duration: const Duration(milliseconds: 220),
+        child: Container(
+          margin: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: const ShapeDecoration(color: Color(0xE62B211B), shape: StadiumBorder()),
+          child: Text(
+            widget.text,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 13.5,
+              height: 1.25,
+              fontWeight: FontWeight.w500,
+              color: Color(0xFFFFF8EB),
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// What floats over the page, above the dock.
@@ -1158,21 +1224,12 @@ class _Dock extends StatelessWidget {
               SizedBox(
                 height: 86,
                 child: editor.selecting || editor.tool == Tool.hand
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 24),
-                          child: Text(
-                            !editor.selecting
-                                ? editor.chosen.isEmpty
-                                      ? tr(
-                                          'Tap a thing to move or change it, or pick a tool below.',
-                                        )
-                                      : tr('Drag the thing to move it. Tap beside it when done.')
-                                : tr('Tap a few things, or drag a box around them.'),
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-                          ),
-                        ),
+                    ? _Explained(
+                        !editor.selecting
+                            ? editor.chosen.isEmpty
+                                  ? tr('Tap a thing to move or change it, or pick a tool below.')
+                                  : tr('Drag the thing to move it. Tap beside it when done.')
+                            : tr('Tap a few things, or drag a box around them.'),
                       )
                     : Row(
                         children: [
@@ -1243,6 +1300,30 @@ class _Dock extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A few words in a row that's only so high: with large letters they get smaller again, so
+/// none are cut off.
+class _Explained extends StatelessWidget {
+  const _Explained(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Container(
+        width: box.maxWidth,
+        padding: const EdgeInsets.symmetric(horizontal: 22),
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        ),
+      ),
+    ),
+  );
 }
 
 /// The start of the row: how the tool in hand is set, and the way to change that. For
@@ -1597,6 +1678,7 @@ class _RollPick extends StatelessWidget {
         (left / CanvasLimits.freeRoll).clamp(0, 1),
         pictures: editor.small,
         age: drawnAgain,
+        news: editor.smalls,
       ),
     ),
   );
@@ -1634,6 +1716,7 @@ List<Widget> _washiSettings(CanvasEditor editor) => [
         end,
         roll: editor.single is Tape ? (editor.single! as Tape).roll : editor.roll,
         pictures: editor.small,
+        news: editor.smalls,
         first: editor.endAt == 0,
         on: switch (editor.endAt) {
           0 => editor.endsNow.$1 == end,
@@ -1651,6 +1734,7 @@ class _EndPick extends StatelessWidget {
     this.end, {
     required this.roll,
     required this.pictures,
+    required this.news,
     required this.first,
     required this.on,
     required this.onTap,
@@ -1659,6 +1743,7 @@ class _EndPick extends StatelessWidget {
   final TapeEnd end;
   final String roll;
   final Pictures pictures;
+  final Listenable news;
 
   /// It's for where the strip begins: then that's at the left here as well.
   final bool first;
@@ -1695,7 +1780,7 @@ class _EndPick extends StatelessWidget {
             onTap: onTap,
             child: CustomPaint(
               size: const Size(62, 48),
-              painter: _EndPainter(end, roll, pictures, first: first, age: drawnAgain),
+              painter: _EndPainter(end, roll, pictures, first: first, age: drawnAgain, news: news),
             ),
           ),
         ),
@@ -1705,7 +1790,14 @@ class _EndPick extends StatelessWidget {
 }
 
 class _EndPainter extends CustomPainter {
-  const _EndPainter(this.end, this.roll, this.pictures, {required this.first, required this.age});
+  const _EndPainter(
+    this.end,
+    this.roll,
+    this.pictures, {
+    required this.first,
+    required this.age,
+    required Listenable news,
+  }) : super(repaint: news);
 
   final TapeEnd end;
   final String roll;
@@ -1739,7 +1831,8 @@ class _EndPainter extends CustomPainter {
 
 /// A roll of washi standing up, seen a little from above; the less is left, the thinner.
 class _RollPainter extends CustomPainter {
-  const _RollPainter(this.roll, this.left, {this.pictures, this.age = 0});
+  const _RollPainter(this.roll, this.left, {this.pictures, this.age = 0, Listenable? news})
+    : super(repaint: news);
 
   final Pictures? pictures;
   final int age;
@@ -2101,7 +2194,14 @@ class _PenPick extends StatelessWidget {
 }
 
 class _LinePainter extends CustomPainter {
-  const _LinePainter(this.nib, this.color, {this.print, this.pictures, this.age = 0});
+  const _LinePainter(
+    this.nib,
+    this.color, {
+    this.print,
+    this.pictures,
+    this.age = 0,
+    Listenable? news,
+  }) : super(repaint: news);
 
   final Pictures? pictures;
   final int age;
@@ -2165,6 +2265,7 @@ class _PenTray extends StatelessWidget {
             print: nib == Nib.stamp ? editor.stampPrint : null,
             pictures: editor.small,
             age: drawnAgain,
+            news: editor.smalls,
           ),
         ),
       ),
@@ -2266,6 +2367,7 @@ class _StampPick extends StatelessWidget {
                   print: date ? '$stamp:${stampedDay(DateTime.now())}' : stamp,
                   pictures: editor.small,
                   age: drawnAgain,
+                  news: editor.smalls,
                 ),
               ),
             ),
@@ -2588,6 +2690,7 @@ class _PaperSheetState extends State<_PaperSheet> {
         ),
         size: editor.book,
         pictures: editor.small,
+        news: editor.smalls,
         height: 72,
       ),
     );
@@ -2605,6 +2708,7 @@ class _PaperSheetState extends State<_PaperSheet> {
       leaf: _leaf(layout.id, () => layout.on(widget.editor.book.page)),
       size: widget.editor.book,
       pictures: widget.editor.small,
+      news: widget.editor.smalls,
     ),
   );
 
@@ -2622,6 +2726,7 @@ class _PaperSheetState extends State<_PaperSheet> {
       ),
       size: widget.editor.book,
       pictures: widget.editor.small,
+      news: widget.editor.smalls,
     ),
   );
 
@@ -2629,23 +2734,15 @@ class _PaperSheetState extends State<_PaperSheet> {
     (over) => ListenableBuilder(
       listenable: widget.editor,
       builder: (_, _) {
-        final groups = [
-          (
-            tr('Your own'),
-            [
-              for (final layout in widget.editor.shelf.layouts)
-                _layout(layout, before: () => Navigator.pop(over)),
-            ],
-          ),
-          (
-            tr('From snailog'),
-            [
-              for (final skeleton in Skeleton.values)
-                _ready(skeleton, before: () => Navigator.pop(over)),
-            ],
-          ),
+        void before() => Navigator.pop(over);
+        final groups = <(String, List<Object>)>[
+          (tr('Your own'), widget.editor.shelf.layouts),
+          (tr('From snailog'), Skeleton.values),
         ];
-        return _AllSheet(
+        return _AllSheet<Object>(
+          pick: (one) => one is Layout
+              ? _layout(one, before: before)
+              : _ready(one as Skeleton, before: before),
           title: tr('Laid out ahead'),
           width: 130,
           height: 160,
@@ -2839,6 +2936,7 @@ class _Small extends StatelessWidget {
     required this.child,
     this.onLongPress,
     this.on = false,
+    super.key,
   });
 
   final String label;
@@ -2895,9 +2993,23 @@ class _BooksSheet extends StatefulWidget {
 class _BooksSheetState extends State<_BooksSheet> {
   bool _ready = false;
   int? _group;
+  String _wanted = '';
 
   CanvasEditor get _editor => widget.editor;
   Shelf get _shelf => widget.editor.shelf;
+
+  /// The one that's open, then the most used. They stay in their places while this is open.
+  late final List<String> _order = [
+    _shelf.book,
+    for (final book in booksByUse(_shelf))
+      if (book.id != _shelf.book) book.id,
+  ];
+
+  List<Book> get _books {
+    final place = {for (final (index, id) in _order.indexed) id: index};
+    int of(Book book) => place[book.id] ?? _order.length;
+    return _named([..._shelf.books]..sort((a, b) => of(a).compareTo(of(b))), _wanted);
+  }
 
   @override
   void initState() {
@@ -2933,7 +3045,8 @@ class _BooksSheetState extends State<_BooksSheet> {
   }
 
   Future<void> _tear(String page, int number) async {
-    if (!await _sureToTear(context, number)) return;
+    final shown = _shelf.postWith(page)?.isShown ?? false;
+    if (!await _sureToTear(context, number, shown: shown)) return;
     await _editor.save();
     final open = page == _shelf.page;
     await _shelf.tear(page);
@@ -2951,19 +3064,31 @@ class _BooksSheetState extends State<_BooksSheet> {
       _group ?? math.max(0, book.pages.indexOf(_shelf.page)) ~/ _PageGroups.each,
       count,
     );
+    final many = _shelf.books.length >= _manyBooks;
+    final books = _books;
     return SingleChildScrollView(
       padding: EdgeInsets.only(bottom: 24 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (many)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: SearchBox(
+                hint: tr('Search journals'),
+                onChanged: (wanted) => setState(() => _wanted = wanted),
+              ),
+            ),
           SizedBox(
             height: 166,
             child: ListView.builder(
+              // What's found begins at the left.
+              key: ValueKey(_wanted),
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: _shelf.books.length + 1,
+              itemCount: books.length + 1,
               itemBuilder: (_, index) {
-                if (index == _shelf.books.length) {
+                if (index == books.length) {
                   return _Small(
                     label: tr('New book'),
                     onTap: _make,
@@ -2974,13 +3099,15 @@ class _BooksSheetState extends State<_BooksSheet> {
                     ),
                   );
                 }
-                final one = _shelf.books[index];
+                final one = books[index];
                 return _Small(
+                  key: ValueKey(one.id),
                   label: one.name,
                   on: one == book,
                   onTap: () async {
                     if (one == book) return;
                     await _editor.open(one.id, one.pages.first);
+                    if (!mounted) return;
                     setState(() => _group = null);
                     unawaited(_read());
                   },

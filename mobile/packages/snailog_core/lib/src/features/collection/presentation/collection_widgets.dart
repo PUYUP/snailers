@@ -1,7 +1,11 @@
+import 'dart:async';
+import 'dart:io' show File;
 import 'dart:math' as math;
 import 'dart:ui' show PointerDeviceKind;
 
-import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData, AsyncError, AsyncValue;
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
+import 'package:flutter/services.dart' show PlatformException;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
@@ -9,6 +13,8 @@ import 'package:snailog_api/api_v1.dart';
 import '../../../core/network/api_errors.dart';
 import '../../../theme/app_theme.dart';
 import '../../../theme/palette.dart';
+import '../../../ui/net_picture.dart';
+import '../../../ui/say.dart';
 import 'edit_creation_materials.dart' show UsedMaterial;
 import 'labels.dart';
 import '../../../i18n/tr.dart';
@@ -48,8 +54,8 @@ class ItemThumb extends StatelessWidget {
       borderRadius: BorderRadius.circular(radius),
       child: url == null
           ? placeholder
-          : Image.network(
-              url,
+          : Image(
+              image: netPicture(context, url),
               fit: fit,
               errorBuilder: (_, _, _) => placeholder,
               frameBuilder: (_, child, frame, sync) =>
@@ -318,7 +324,8 @@ class QuietMessage extends StatelessWidget {
   }
 }
 
-/// Loading spinner, error with retry, or the data of an [AsyncValue].
+/// What an [AsyncValue] has to show: its data (also what was there before, while it's asked
+/// for again or when that didn't work), the error with a way to try again, or a spinner.
 class AsyncSection<T> extends StatelessWidget {
   const AsyncSection({
     required this.value,
@@ -333,43 +340,148 @@ class AsyncSection<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return switch (value) {
-      AsyncData(:final value) => builder(value),
-      AsyncError(:final error) => QuietMessage(
-        title: tr('Couldn\'t load this'),
-        body: describeApiError(error),
-        action: OutlinedButton(onPressed: onRetry, child: Text(tr('Try again'))),
+    if (value.hasValue) return builder(value.value as T);
+    if (value.error case final error?) return CouldNotLoad(error: error, onRetry: onRetry);
+    return const Padding(
+      padding: EdgeInsets.all(48),
+      child: Center(
+        child: SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 1.6)),
       ),
-      _ => const Padding(
-        padding: EdgeInsets.all(48),
-        child: Center(
-          child: SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 1.6)),
-        ),
-      ),
-    };
+    );
   }
 }
 
-/// Runs a write and reports failure in a snackbar. Returns whether it succeeded.
+/// Says why something isn't there. Without a connection it asks again by itself, less and
+/// less often, so the page is there once the phone is back online.
+class CouldNotLoad extends StatefulWidget {
+  const CouldNotLoad({required this.error, required this.onRetry, super.key});
+
+  final Object error;
+  final VoidCallback onRetry;
+
+  @override
+  State<CouldNotLoad> createState() => _CouldNotLoadState();
+}
+
+class _CouldNotLoadState extends State<CouldNotLoad> {
+  Timer? _again;
+  int _tries = 0;
+
+  /// They tapped "Try again", and there's no answer yet.
+  bool _asking = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _wait();
+  }
+
+  @override
+  void didUpdateWidget(CouldNotLoad old) {
+    super.didUpdateWidget(old);
+    if (identical(old.error, widget.error)) return;
+    _asking = false;
+    _tries++;
+    _wait();
+  }
+
+  @override
+  void dispose() {
+    _again?.cancel();
+    super.dispose();
+  }
+
+  void _wait() {
+    _again?.cancel();
+    if (!mayPass(widget.error) || _tries > 8) return;
+    _again = Timer(Duration(seconds: math.min(60, 4 << _tries)), () {
+      if (!mounted) return;
+      // Not for a page under another one.
+      TickerMode.valuesOf(context).enabled ? widget.onRetry() : _wait();
+    });
+  }
+
+  void _ask() {
+    setState(() {
+      _asking = true;
+      _tries = 0;
+    });
+    widget.onRetry();
+  }
+
+  @override
+  Widget build(BuildContext context) => QuietMessage(
+    title: tr('Couldn\'t load this'),
+    body: describeApiError(widget.error),
+    action: _asking
+        ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 1.6))
+        : OutlinedButton(onPressed: _ask, child: Text(tr('Try again'))),
+  );
+}
+
+/// Runs a write and reports failure in a snackbar (over the sheet, if one is open). Returns
+/// whether it succeeded.
 Future<bool> runAction(BuildContext context, Future<void> Function() action) async {
-  final messenger = ScaffoldMessenger.of(context);
+  final tell = voiceOf(context);
   try {
     await action();
     return true;
   } on Object catch (error) {
-    messenger.showSnackBar(SnackBar(content: Text(describeApiError(error))));
+    tell(describeApiError(error));
     return false;
   }
 }
 
+/// A photo that came too late: Android closes the app at times to make room for the camera, and
+/// it starts anew after it. Offered until there's another one.
+XFile? _late;
+
+Future<XFile?> latePhoto() async {
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return null;
+  try {
+    final lost = await ImagePicker().retrieveLostData();
+    if (!lost.isEmpty) _late = lost.files?.firstOrNull ?? lost.file ?? _late;
+  } on Object catch (error) {
+    debugPrint('No late photo: $error');
+  }
+  return _late;
+}
+
+/// It's where it belongs now.
+void latePhotoUsed() => _late = null;
+
 /// Asks camera or library, then picks one photo (null when cancelled).
 Future<XFile?> pickItemPhoto(BuildContext context) async {
+  final late = await latePhoto();
+  if (!context.mounted) return null;
+  var chosen = false;
   final source = await showModalBottomSheet<ImageSource>(
     context: context,
+    isScrollControlled: true,
     builder: (context) => SafeArea(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (late != null)
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+              leading: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.file(
+                  File(late.path),
+                  width: 44,
+                  height: 44,
+                  cacheWidth: 132,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const Icon(Icons.image_outlined),
+                ),
+              ),
+              title: Text(tr('The photo you just took')),
+              onTap: () {
+                chosen = true;
+                Navigator.pop(context);
+              },
+            ),
           ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 24),
             leading: const Icon(Icons.photo_camera_outlined),
@@ -387,6 +499,34 @@ Future<XFile?> pickItemPhoto(BuildContext context) async {
       ),
     ),
   );
-  if (source == null) return null;
-  return ImagePicker().pickImage(source: source, maxWidth: 2400, imageQuality: 88);
+  if (chosen) {
+    latePhotoUsed();
+    return late;
+  }
+  if (source == null || !context.mounted) return null;
+  final photo = await photoFrom(context, source);
+  if (photo != null) latePhotoUsed();
+  return photo;
+}
+
+/// A photo from the camera or the library. Null when none was chosen, and when the phone doesn't
+/// give one: then it's said why.
+Future<XFile?> photoFrom(BuildContext context, ImageSource source, {double most = 2400}) async {
+  final tell = voiceOf(context);
+  try {
+    return await ImagePicker().pickImage(source: source, maxWidth: most, imageQuality: 88);
+  } on PlatformException catch (error) {
+    debugPrint('No photo: ${error.code} ${error.message}');
+    switch (error.code) {
+      case 'camera_access_denied' || 'camera_access_restricted':
+        tell(tr('Allow the camera for this app to take a photo.'));
+      case 'no_available_camera':
+        tell(tr('The camera isn’t available here.'));
+      case 'already_active' || 'multiple_request':
+        break; // tapped twice: the first one is on
+      default:
+        tell(tr('This photo can’t be opened.'));
+    }
+    return null;
+  }
 }

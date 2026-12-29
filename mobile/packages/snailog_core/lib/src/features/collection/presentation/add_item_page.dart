@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io' show File;
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,12 +13,17 @@ import '../../feed/presentation/challenge.dart' show JoinChallenge;
 import '../../../routing/router.dart';
 import '../../../theme/app_theme.dart';
 import '../../../theme/palette.dart';
+import '../../../core/network/api_errors.dart' show mayPass;
+import '../../../core/uuid.dart';
 import '../../../ui/confetti.dart';
+import '../../../ui/limits.dart';
 import '../../../ui/responsive.dart';
 import '../../../ui/snail_trail.dart';
+import '../../../ui/unfinished.dart';
 import '../../../ui/washi.dart';
 import '../../auth/presentation/auth_ui.dart';
 import '../application/collection_providers.dart';
+import '../application/currency.dart';
 import 'collection_widgets.dart';
 import 'item_photos.dart' show NewPhotos, photoPickerProvider;
 import 'item_steps.dart';
@@ -32,7 +39,15 @@ import '../../packs/pack_picker.dart';
 import '../../packs/pack_views.dart';
 import '../../../i18n/tr.dart';
 
-typedef _NewPhoto = ({XFile file, Uint8List bytes});
+class _NewPhoto {
+  _NewPhoto(this.file, this.bytes);
+
+  final XFile file;
+  final Uint8List bytes;
+
+  /// The server has it.
+  bool sent = false;
+}
 
 /// One design on a sheet, being filled in: "Cat", 2 on each.
 class _Design {
@@ -60,12 +75,12 @@ class AddItemPage extends ConsumerStatefulWidget {
   ConsumerState<AddItemPage> createState() => _AddItemPageState();
 }
 
-class _AddItemPageState extends ConsumerState<AddItemPage> {
+class _AddItemPageState extends ConsumerState<AddItemPage> with KeepsUnfinished<AddItemPage> {
   final _formKey = GlobalKey<FormState>();
   final _scroll = ScrollController();
   final _name = TextEditingController();
   final _notes = TextEditingController();
-  final _purchase = PurchaseDraft();
+  late final _purchase = PurchaseDraft(currency: ref.read(currencyProvider));
   final _designs = <_Design>[];
   final _photos = <_NewPhoto>[];
   final _usages = <UsageDraft>[];
@@ -90,6 +105,10 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
   bool _nameMissing = false;
   bool _busy = false;
 
+  /// In the collection from here on. It isn't made a second time: what's left to do is to
+  /// send the photos that aren't there yet.
+  String? _made;
+
   ItemStep get _step => _steps[_at];
   bool get _tool => widget.kind == KindEnum.durable;
   bool get _creation => widget.kind == KindEnum.creation;
@@ -97,9 +116,112 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
   bool get _started =>
       _name.text.trim().isNotEmpty ||
       _notes.text.trim().isNotEmpty ||
+      _tags.isNotEmpty ||
+      _designs.isNotEmpty ||
       _photos.isNotEmpty ||
       _minutes > 0 ||
       _usages.isNotEmpty;
+
+  /// The camera or the library is open: a phone that needs the room closes the app meanwhile,
+  /// and hands over the photo after it.
+  bool _asking = false;
+
+  /// Saved, or left on purpose: there's nothing here any more to come back to.
+  bool _over = false;
+
+  /// What was sent last, and its name (see `OnceMore`). The same again goes under the same
+  /// name: perhaps it did arrive, and only the answer got lost.
+  ({String name, String what})? _sent;
+
+  @override
+  String get form => Routes.newItem(widget.kind, module: widget.module, wishlist: widget.wishlist);
+
+  @override
+  Map<String, Object?>? get filledIn => _over || (!_started && !_asking && _made == null)
+      ? null
+      : {
+          'step': _at,
+          'name': _name.text,
+          'notes': _notes.text,
+          'tags': _tags,
+          'visibility': _visibility.toJson(),
+          'sensitive': _sensitive,
+          'minutes': _minutes,
+          'pack': _pack.id,
+          'designs': [
+            for (final design in _designs)
+              {'name': design.name.text, 'perUnit': design.perUnit.text},
+          ],
+          'purchase': _withPurchase ? _purchase.toJson() : null,
+          'materials': [
+            for (final draft in _usages)
+              {'item': draft.material.toJson(), 'part': draft.part?.id, 'quantity': draft.quantity},
+          ],
+          'photos': [
+            for (final photo in _photos) {'path': photo.file.path, 'sent': photo.sent},
+          ],
+          'asking': _asking,
+          'made': _made,
+          if (_sent case (:final name, :final what)?) 'sent': {'name': name, 'what': what},
+        };
+
+  @override
+  bool fillIn(Map<String, Object?> filled) {
+    if (filled['asking'] == true) unawaited(_addLate());
+    List<Map<String, Object?>> all(String what) =>
+        (filled[what]! as List<Object?>).cast<Map<String, Object?>>();
+    _name.text = filled['name']! as String;
+    _notes.text = filled['notes']! as String;
+    _tags = (filled['tags']! as List<Object?>).cast<String>().toList();
+    _visibility = VisibilityEnum.fromJson(filled['visibility']);
+    _sensitive = filled['sensitive']! as bool;
+    _minutes = filled['minutes']! as int;
+    _pack = WashiPack.of(filled['pack']! as String);
+    for (final one in all('designs')) {
+      _designs.add(
+        _Design()
+          ..name.text = one['name']! as String
+          ..perUnit.text = one['perUnit']! as String,
+      );
+    }
+    final purchase = filled['purchase'] as Map<String, Object?>?;
+    _withPurchase = purchase != null;
+    if (purchase != null) _purchase.fill(purchase);
+    for (final one in all('photos')) {
+      try {
+        final path = one['path']! as String;
+        _photos.add(
+          _NewPhoto(XFile(path), File(path).readAsBytesSync())..sent = one['sent'] == true,
+        );
+      } on Object catch (error) {
+        debugPrint('The phone cleared this photo away: $error');
+      }
+    }
+    for (final one in all('materials')) {
+      final item = Item.fromJson(one['item']! as Map<String, Object?>);
+      _usages.add(
+        UsageDraft(
+          item,
+          part: item.parts.where((part) => part.id == one['part']).firstOrNull,
+          quantity: one['quantity']! as int,
+        ),
+      );
+    }
+    _made = filled['made'] as String?;
+    if (filled['sent'] case {'name': final String name, 'what': final String what}) {
+      _sent = (name: name, what: what);
+    }
+    _at = (filled['step']! as int).clamp(0, _steps.length - 1);
+    return _started || _made != null;
+  }
+
+  Future<void> _addLate() async {
+    final late = await latePhoto();
+    if (late == null) return;
+    final bytes = await late.readAsBytes();
+    latePhotoUsed();
+    if (mounted) setState(() => _photos.add(_NewPhoto(late, bytes)));
+  }
 
   @override
   void dispose() {
@@ -174,10 +296,11 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
 
   Future<void> _addPhoto() async {
     if (_busy) return;
-    final file = await ref.read(photoPickerProvider)(context);
+    _asking = true;
+    final file = await ref.read(photoPickerProvider)(context).whenComplete(() => _asking = false);
     if (file == null) return;
     final bytes = await file.readAsBytes();
-    if (mounted) setState(() => _photos.add((file: file, bytes: bytes)));
+    if (mounted) setState(() => _photos.add(_NewPhoto(file, bytes)));
   }
 
   void _makeCover(int index) => setState(() => _photos.insert(0, _photos.removeAt(index)));
@@ -186,62 +309,89 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
     if (_busy) return;
     setState(() => _busy = true);
     final actions = ref.read(collectionActionsProvider);
-    String? createdId;
-    final ok = await runAction(context, () async {
-      final item = await actions.createItem(
-        ItemCreateRequest(
-          module: widget.module,
-          kind: widget.kind,
-          status: widget.wishlist ? StatusEnum.wanted : null,
-          name: _name.text.trim(),
-          description: _notes.text.trim(),
-          tags: _tags,
-          visibility: _visibility,
-          sensitive: _creation ? _sensitive : null,
-          minutesSpent: _minutes == 0 ? null : _minutes,
-          pack: _creation ? _pack.id : null,
-          materials: _usages.isEmpty ? null : [for (final draft in _usages) draft.toRequest()],
-          parts: _designs.isEmpty
-              ? null
-              : [
-                  for (final design in _designs)
-                    ItemPartInputRequest(
-                      name: design.name.text.trim(),
-                      perUnit: int.tryParse(design.perUnit.text) ?? 1,
-                    ),
-                ],
-        ),
-        firstPurchase:
-            _creation || widget.wishlist || !_withPurchase || (_tool && _purchase.isEmpty)
-            ? null
-            : _purchase.toRequest(),
-      );
-      createdId = item.id;
+    final done = await runAction(context, () async {
+      final id = _made ??= await _make(actions);
+      keepAgain();
+      Object? refused;
+      for (final photo in _photos.where((photo) => !photo.sent)) {
+        try {
+          await actions.addPhoto(id, photo.file);
+          photo.sent = true;
+          keepAgain();
+        } on Object catch (error) {
+          // Without a connection the others won't arrive either.
+          if (mayPass(error)) rethrow;
+          refused = error;
+        }
+      }
+      if (refused != null) throw refused;
     });
     if (!mounted) return;
-    // It exists now: a failed upload is reported, and the photo can be added again there.
-    if (createdId case final id? when _photos.isNotEmpty) {
-      await runAction(context, () async {
-        for (final photo in _photos) {
-          await actions.addPhoto(id, photo.file);
-        }
-      });
-      if (!mounted) return;
-    }
     setState(() => _busy = false);
-    if (createdId case final id? when ok) {
-      celebrate(context);
-      // A creation without photos opens where they can still be added.
-      context.pushReplacement(
-        _creation && _photos.isEmpty ? Routes.manageItem(id) : Routes.item(id),
-      );
+    if (_made != null && _bought) {
+      ref.read(currencyProvider.notifier).paidWith(_purchase.currency.text);
     }
+    if (!done) return;
+    celebrate(context);
+    _open();
+  }
+
+  Future<String> _make(CollectionActions actions) async {
+    final request = ItemCreateRequest(
+      module: widget.module,
+      kind: widget.kind,
+      status: widget.wishlist ? StatusEnum.wanted : null,
+      name: _name.text.trim(),
+      description: _notes.text.trim(),
+      tags: _tags,
+      visibility: _visibility,
+      sensitive: _creation ? _sensitive : null,
+      minutesSpent: _minutes == 0 ? null : _minutes,
+      pack: _creation ? _pack.id : null,
+      materials: _usages.isEmpty ? null : [for (final draft in _usages) draft.toRequest()],
+      parts: _designs.isEmpty
+          ? null
+          : [
+              for (final design in _designs)
+                ItemPartInputRequest(
+                  name: design.name.text.trim(),
+                  perUnit: int.tryParse(design.perUnit.text) ?? 1,
+                ),
+            ],
+      purchase: _bought ? _purchase.toRequest() : null,
+    );
+    final what = jsonEncode(request);
+    final sent = _sent?.what == what ? _sent! : (name: newUuid(), what: what);
+    _sent = sent;
+    return (await actions.createItem(request, name: sent.name)).id;
+  }
+
+  bool get _bought =>
+      !_creation && !widget.wishlist && _withPurchase && !(_tool && _purchase.isEmpty);
+
+  /// What was made; a creation without photos where they can still be added.
+  void _open() {
+    _isOver();
+    context.pushReplacement(
+      _creation && !_photos.any((photo) => photo.sent)
+          ? Routes.manageItem(_made!)
+          : Routes.item(_made!),
+    );
+  }
+
+  /// Said right away: behind another app this page stays until somebody looks again, and the
+  /// phone may have closed the app by then.
+  void _isOver() {
+    _over = true;
+    forgetIt();
   }
 
   Future<void> _leave() async {
     if (_busy) return;
+    if (_made != null) return _open();
     if (_at > 0) return _goTo(_at - 1);
     if (!await confirmLeave(context, tr('What you filled in will be lost.')) || !mounted) return;
+    _isOver();
     Navigator.of(context).pop();
   }
 
@@ -272,7 +422,11 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
           ),
           body: DottedPage(
             child: SizedBox.expand(
-              child: Form(key: _formKey, child: _body(context)),
+              // What's being saved can't be changed any more.
+              child: AbsorbPointer(
+                absorbing: _busy || _made != null,
+                child: Form(key: _formKey, child: _body(context)),
+              ),
             ),
           ),
           bottomNavigationBar: _buttons(context, last),
@@ -310,29 +464,52 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
       child: SafeArea(
         child: Padding(
           padding: readable(context, const EdgeInsets.fromLTRB(20, 8, 20, 16), max: 560),
-          child: Row(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              if (_at > 0) ...[
-                TextButton(onPressed: _busy ? null : () => _goTo(_at - 1), child: Text(tr('Back'))),
-                const SizedBox(width: 8),
-              ],
-              if (_step == ItemStep.purchase) ...[
-                TextButton(
-                  onPressed: () => unawaited(_next(purchase: false)),
-                  child: Text(tr('Skip')),
+              if (_made != null && !_busy)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
+                  child: Text(
+                    tr('It’s in your collection, but not all of its photos are there yet.'),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
                 ),
-                const SizedBox(width: 8),
-              ],
-              Expanded(
-                child: PrimaryButton(
-                  label: last
-                      ? tr('Add')
-                      : _step == ItemStep.dress && !ref.watch(packOpenProvider)(_pack)
-                      ? tr('Use {label} with PRO', {'label': _pack.label})
-                      : tr('Next'),
-                  busy: _busy,
-                  onPressed: last ? _save : () => unawaited(_next()),
-                ),
+              Row(
+                children: [
+                  if (_at > 0 && _made == null) ...[
+                    TextButton(
+                      onPressed: _busy ? null : () => _goTo(_at - 1),
+                      child: Text(tr('Back')),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  if (_step == ItemStep.purchase || _made != null) ...[
+                    TextButton(
+                      onPressed: _busy
+                          ? null
+                          : _made != null
+                          ? _open
+                          : () => unawaited(_next(purchase: false)),
+                      child: Text(tr('Skip')),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  Expanded(
+                    child: PrimaryButton(
+                      label: _made != null
+                          ? tr('Try again')
+                          : last
+                          ? tr('Add')
+                          : _step == ItemStep.dress && !ref.watch(packOpenProvider)(_pack)
+                          ? tr('Use {label} with PRO', {'label': _pack.label})
+                          : tr('Next'),
+                      busy: _busy,
+                      onPressed: last ? _save : () => unawaited(_next()),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -595,6 +772,7 @@ class _AddItemPageState extends ConsumerState<AddItemPage> {
                         child: TextFormField(
                           key: Key('part-$index'),
                           controller: design.name,
+                          inputFormatters: atMost(Limits.design),
                           textCapitalization: TextCapitalization.sentences,
                           style: theme.textTheme.titleMedium,
                           decoration: paperInput(context, tr('Cat')),

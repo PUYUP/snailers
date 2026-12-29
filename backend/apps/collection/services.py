@@ -20,13 +20,14 @@ from decimal import Decimal
 from typing import Any
 
 from django.contrib.contenttypes.models import ContentType
-from django.core.files.storage import default_storage
 from django.db import connection, transaction
-from django.db.models import Sum
+from django.db.models import F, Sum
 from django.db.models.functions import Coalesce, TruncDate
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_noop
 from rest_framework.exceptions import ValidationError
+from rest_framework.fields import IntegerField
 
 from apps.activity import services as activity
 from apps.activity.models import Activity
@@ -40,6 +41,7 @@ from apps.collection.models import (
     Usage,
     UsageReversal,
 )
+from apps.core.media import forget_files
 from apps.core.models import UUIDTaggedItem
 from apps.core.tags import normalize_tag
 from apps.core.uploads import StoredPhoto, claimed
@@ -60,8 +62,8 @@ ITEM_FIELDS = (
     "pack",
     "buy_again",
 )
-ONLY_CREATIONS_TAKE_TIME = "Only creations take time to make."
-ONLY_CREATIONS_DRESS_UP = "Only creations have a washi pack."
+ONLY_CREATIONS_TAKE_TIME = gettext_noop("Only creations take time to make.")
+ONLY_CREATIONS_DRESS_UP = gettext_noop("Only creations have a washi pack.")
 LOT_FIELDS = (
     "acquired_on",
     "unit_price",
@@ -86,13 +88,15 @@ def create_item(
     parts: Iterable[dict[str, Any]] = (),
     tags: Iterable[str] = (),
     materials: Iterable[dict[str, Any]] = (),
+    purchase: dict[str, Any] | None = None,
     draft: bool = False,
     id: uuid.UUID | None = None,
     occurred_at: dt.datetime | None = None,
     **fields: Any,
 ) -> Item:
     """`materials` (creations only): [{material, part?, quantity?, note?, id?}], used in
-    the same transaction: if one can't be used (e.g. not enough left), nothing is saved."""
+    the same transaction: if one can't be used (e.g. not enough left), nothing is saved.
+    `purchase` (not for creations): what `add_lot` takes, in the same transaction too."""
     if kind == Item.Kind.PAGE:
         raise ValidationError({"kind": ["A page is made in the digital journal."]})
     parts, materials = list(parts), list(materials)
@@ -168,6 +172,9 @@ def create_item(
             raise ValidationError(
                 {"materials": [f"{material}: {_first_message(error)}"]}
             ) from error
+    if purchase is not None:
+        add_lot(item, owner, **purchase)
+        item.refresh_from_db()
     return item
 
 
@@ -232,6 +239,7 @@ def update_item(
 def _shown(items: Iterable[Item], actor: User) -> None:
     """Those of them that others see from now on in their owner's drawer, for the first
     time: the feed says so, once for all of them."""
+    now = timezone.now()
     new = [
         item
         for item in items
@@ -241,10 +249,11 @@ def _shown(items: Iterable[Item], actor: User) -> None:
         and item.archived_at is None
         and item.shown_at is None
     ]
-    now = timezone.now()
     for item in new:
-        item.shown_at = now
-        item.save(update_fields=["shown_at", "updated_at"])
+        item.shown_at = item.updated_at = now
+    if new:
+        rows = Item.objects.filter(pk__in=[item.pk for item in new])
+        rows.update(shown_at=now, updated_at=now)
     if still_have := [item for item in new if item.status == Item.Status.ACTIVE]:
         activity.record_shown(actor, still_have)
 
@@ -261,21 +270,32 @@ def arrange_drawer(
     comes first (`favorites`, in that order; None leaves them as they are)."""
     public, private = set(add), set(remove)
     wanted = public | private | set(favorites or ())
-    mine = {
-        item.pk: item
-        for item in Item.objects.filter(owner=owner, pk__in=wanted).exclude(kind__in=Item.MADE)
-    }
-    if len(mine) != len(wanted):
+    mine = Item.objects.select_for_update().filter(owner=owner, pk__in=wanted)
+    found = list(mine.exclude(kind__in=Item.MADE).order_by("pk"))
+    if len(found) != len(wanted):
         raise ValidationError(_("One of these isn't a material or tool of yours."))
-    changed = [
-        update_item(mine[pk], owner, visibility=visibility, announce=False)
-        for pks, visibility in (
-            (public, Item.Visibility.PUBLIC),
-            (private, Item.Visibility.PRIVATE),
-        )
-        for pk in sorted(pks)
-    ]
-    _shown(changed, owner)
+    now = timezone.now()
+    changed, events = [], []
+    for item in found:
+        visibility = Item.Visibility.PUBLIC if item.pk in public else item.visibility
+        if item.pk in private:
+            visibility = Item.Visibility.PRIVATE
+        if visibility != item.visibility:
+            diff = {"visibility": {"old": item.visibility, "new": visibility}}
+            events.append(
+                ItemEvent(
+                    item=item,
+                    actor=owner,
+                    type=ItemEvent.Type.UPDATED,
+                    payload={"changes": diff},
+                    occurred_at=now,
+                )
+            )
+            item.visibility, item.updated_at = visibility, now
+            changed.append(item)
+    Item.objects.bulk_update(changed, ["visibility", "updated_at"], batch_size=500)
+    ItemEvent.objects.bulk_create(events, batch_size=500)
+    _shown([item for item in found if item.pk in public | private], owner)
     if favorites is not None:
         Item.objects.filter(owner=owner, favorite__isnull=False).update(favorite=None)
         for place, pk in enumerate(favorites):
@@ -293,14 +313,15 @@ def wish_for(user: User, seen: Item) -> Item:
             wish = update_item(wish, user, archived=False)
         return wish
     profile = getattr(seen.owner, "profile", None)
-    maker = f"@{profile.handle}" if profile and profile.handle else seen.owner.name or "a maker"
+    maker = f"@{profile.handle}" if profile and profile.handle else seen.owner.name
+    maker = maker or _("A collector")
     return create_item(
         user,
         kind=seen.kind,
         name=seen.name,
         module=seen.module,
         status=Item.Status.WANTED,
-        description=f"Seen in {maker}'s drawer.",
+        description=_("Seen in %(maker)s's drawer.") % {"maker": maker},
         tags=[tag.name for tag in seen.tags.all()],
         wished_from=seen,
     )
@@ -565,9 +586,9 @@ def _is_made_from(item: Item, ancestor: Item) -> bool:
         seen |= frontier
         frontier = (
             set(
-                Usage.objects.filter(creation_id__in=frontier, reversal__isnull=True).values_list(
-                    "material_id", flat=True
-                )
+                Usage.objects.standing()
+                .filter(creation_id__in=frontier)
+                .values_list("material_id", flat=True)
             )
             - seen
         )
@@ -665,6 +686,9 @@ def _move(
     note: str = "",
     occurred_at: dt.datetime | None = None,
 ) -> StockMovement:
+    if part.quantity + delta > ItemPart.MOST:
+        too_many = IntegerField.default_error_messages["max_value"]
+        raise ValidationError(too_many.format(max_value=ItemPart.MOST))
     movement = StockMovement.objects.create(
         part=part,
         lot_id=lot.pk if lot else lot_id,
@@ -715,6 +739,7 @@ def add_photo(item: Item, actor: User, *, photo: str, caption: str = "") -> Item
 
 
 def _save_photo(item: Item, actor: User, stored: StoredPhoto, caption: str) -> ItemPhoto:
+    Item.objects.select_for_update().get(pk=item.pk)  # two at once: each its own place
     photo = ItemPhoto.objects.create(
         item=item,
         image=stored.image,
@@ -775,10 +800,7 @@ def update_photo(photo: ItemPhoto, actor: User, **changes: Any) -> ItemPhoto:
         new = max(0, min(changes["position"], len(photos) - 1))
         if new != old:
             photos.insert(new, photos.pop(old))
-            for index, each in enumerate(photos):
-                if each.position != index:
-                    each.position = index
-                    each.save(update_fields=["position", "updated_at"])
+            _number(photos)
             diff["position"] = {"old": old, "new": new}
             photo.position = new
 
@@ -792,6 +814,16 @@ def update_photo(photo: ItemPhoto, actor: User, **changes: Any) -> ItemPhoto:
     return photo
 
 
+def _number(photos: Sequence[ItemPhoto]) -> None:
+    """Their places as they are here now: there can be hundreds."""
+    now, moved = timezone.now(), []
+    for index, photo in enumerate(photos):
+        if photo.position != index:
+            photo.position, photo.updated_at = index, now
+            moved.append(photo)
+    ItemPhoto.objects.bulk_update(moved, ["position", "updated_at"], batch_size=500)
+
+
 @transaction.atomic
 def remove_photo(photo: ItemPhoto, actor: User) -> None:
     item = photo.item
@@ -803,17 +835,8 @@ def remove_photo(photo: ItemPhoto, actor: User) -> None:
     )
     files = [photo.image.name, photo.thumbnail.name]
     photo.delete()
-    for index, each in enumerate(item.photos.all()):
-        if each.position != index:
-            each.position = index
-            each.save(update_fields=["position", "updated_at"])
-    transaction.on_commit(lambda: _delete_files(files))
-
-
-def _delete_files(names: Iterable[str | None]) -> None:
-    for name in names:
-        if name:
-            default_storage.delete(name)
+    _number(list(item.photos.select_for_update()))
+    forget_files(files)
 
 
 # ---------------------------------------------------------------------------- parts ----
@@ -929,18 +952,13 @@ def take_down(item: Item, moderator: User, *, reason: str = "") -> None:
 def check_stock(*, fix: bool = False) -> list[dict[str, Any]]:
     """Compare every part's cached quantity with the sum of its stock movements (the
     ledger). Returns the mismatches; with `fix`, resets the cache to the ledger."""
+    ledger = Coalesce(Sum("movements__delta"), 0)
+    off = ItemPart.objects.order_by().annotate(ledger=ledger).exclude(quantity=F("ledger"))
     mismatches = []
-    actual = dict(
-        StockMovement.objects.values("part_id")
-        .annotate(total=Sum("delta"))
-        .values_list("part_id", "total")
-    )
-    for part in ItemPart.objects.only("id", "quantity").iterator():
-        expected = actual.get(part.pk, 0)
-        if part.quantity != expected:
-            mismatches.append({"part": str(part.pk), "cached": part.quantity, "ledger": expected})
-            if fix:
-                _fix_stock_cache(part.pk)
+    for part, cached, total in off.values_list("pk", "quantity", "ledger"):
+        mismatches.append({"part": str(part), "cached": cached, "ledger": total})
+        if fix:
+            _fix_stock_cache(part)
     return mismatches
 
 
@@ -971,7 +989,9 @@ def erase_owner_data(owner: User) -> None:
     UsageReversal.objects.filter(usage__creation__in=items).delete()
     Usage.objects.filter(creation__in=items).delete()
     ItemEvent.objects.filter(item__in=items).delete()
-    ItemPhoto.objects.filter(item__in=items).delete()
+    # Not one by one, for what looks at each: the live sessions they're in go as well.
+    photos = ItemPhoto.objects.filter(item__in=items)
+    photos._raw_delete(photos.db)
     Lot.objects.filter(item__in=items).delete()
     ItemPart.objects.filter(item__in=items).delete()
     UUIDTaggedItem.objects.filter(
@@ -981,7 +1001,7 @@ def erase_owner_data(owner: User) -> None:
     items.delete()
     with connection.cursor() as cursor:
         cursor.execute("SET LOCAL collection.erasing = 'off'")
-    transaction.on_commit(lambda: _delete_files(files))
+    forget_files(files)
 
 
 # --------------------------------------------------------------------------- ledger ----

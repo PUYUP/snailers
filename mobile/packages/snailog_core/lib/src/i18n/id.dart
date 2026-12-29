@@ -10,7 +10,6 @@ const indonesian = <String, String>{
   '1 creation': '1 karya',
   '1 day left': '1 hari lagi',
   '1 moment': '1 momen',
-  '1 more shop': '1 toko lagi',
   '1 new page this month': '1 halaman baru bulan ini',
   '1 person': '1 orang',
   '1 person takes part': '1 orang ikut',
@@ -109,6 +108,8 @@ const indonesian = <String, String>{
   'All used up': 'Sudah habis',
   'All washi': 'Semua washi',
   'All you made, page by page': 'Semua karyamu, halaman demi halaman',
+  'Allow the camera for this app to take a photo.':
+      'Izinkan kamera untuk app ini supaya bisa mengambil foto.',
   'Allow the microphone for this app to speak a note.':
       'Izinkan mikrofon untuk app ini supaya bisa mendikte catatan.',
   'Already have an account?': 'Sudah punya akun?',
@@ -266,7 +267,6 @@ const indonesian = <String, String>{
   'Correct': 'Betulkan',
   'Correct stock': 'Betulkan stok',
   'Could not load your materials.': 'Bahanmu tidak bisa dimuat.',
-  'Could not load your profile.': 'Profilmu tidak bisa dimuat.',
   "Couldn't load this": 'Ini tidak bisa dimuat',
   "Couldn't load your stats": 'Statistikmu tidak bisa dimuat',
   "Couldn't load your year": 'Tahunmu tidak bisa dimuat',
@@ -339,6 +339,7 @@ const indonesian = <String, String>{
   'Don’t forget': 'Jangan lupa',
   'Dots': 'Titik',
   'Download as PDF': 'Unduh jadi PDF',
+  'Download my data': 'Unduh dataku',
   'Download PDF': 'Unduh PDF',
   'Draft': 'Draf',
   'Drafts': 'Draf',
@@ -406,6 +407,9 @@ const indonesian = <String, String>{
   'Everything in this session': 'Semua di sesi ini',
   'Everything is saved to your account.': 'Semuanya tersimpan di akunmu.',
   'Everything you did on it can be seen, also what you undid, threw away or covered.': 'Semua yang kamu lakukan di halaman ini terlihat, termasuk yang dibatalkan, dibuang, atau tertutup.',
+  'Everything you keep here in one ZIP file: your lists as spreadsheets, your photos, and the pages of your digital journals. It’s free, and stays yours.': 'Semua yang kamu simpan di sini dalam satu file ZIP: daftarmu sebagai spreadsheet, foto-fotomu, dan halaman jurnal digitalmu. Gratis, dan tetap milikmu.',
+  'Everything you keep in snailog, as it was on {date}.':
+      'Semua yang kamu simpan di snailog, seperti keadaannya pada {date}.',
   'Expenses': 'Pengeluaran',
   'Faint': 'Samar',
   'Favorite': 'Favorit',
@@ -466,6 +470,7 @@ const indonesian = <String, String>{
   'Getting it ready…': 'Menyiapkan…',
   'Getting the automatic scissors ready. Only this once.':
       'Menyiapkan gunting otomatis. Hanya sekali ini.',
+  'Getting your lists…': 'Mengambil daftarmu…',
   'Gingham': 'Taplak kotak',
   'Give it a name': 'Beri nama',
   'Glow': 'Menyala',
@@ -540,6 +545,7 @@ const indonesian = <String, String>{
   'If an account exists for {trim}, we sent it a code. It expires in a few minutes.':
       'Kalau ada akun untuk {trim}, kodenya sudah kami kirim. Berlaku beberapa menit saja.',
   'In review': 'Sedang diperiksa',
+  'In stock': 'Stok',
   'in the last 3 months': '3 bulan terakhir',
   'in the last 30 days': '30 hari terakhir',
   'in the last year': 'setahun terakhir',
@@ -567,6 +573,8 @@ const indonesian = <String, String>{
   'Italic': 'Miring',
   'Its materials, at what you paid for them.': 'Bahannya, sesuai harga yang kamu bayar.',
   'Its removal is noted in the history.': 'Penghapusannya dicatat di riwayat.',
+  'It’s in your collection, but not all of its photos are there yet.':
+      'Sudah masuk koleksimu, tapi belum semua fotonya terkirim.',
   'It’s in your collection.': 'Sudah masuk koleksimu.',
   'It’s on its way to the feed.': 'Sedang dikirim ke feed.',
   'It’s on your wishlist.': 'Sudah ada di wishlist-mu.',
@@ -593,6 +601,7 @@ const indonesian = <String, String>{
   'Keep sticker': 'Simpan stiker',
   'Keep them': 'Simpan',
   'Keep this washi': 'Simpan washi',
+  'Kind': 'Jenis',
   'Kitchen': 'Dapur',
   'Label': 'Label',
   'Laid out ahead': 'Kerangka',
@@ -601,6 +610,8 @@ const indonesian = <String, String>{
   'Last 7 days': '7 hari terakhir',
   'Last day': 'Hari terakhir',
   'Last end': 'Ujung akhir',
+  'Last month’s book, or this week’s challenge: once a week at most':
+      'Buku bulan lalu, atau tantangan minggu ini: paling banyak sekali seminggu',
   'Lasts {aboutDays}': 'Cukup untuk {aboutDays}',
   'Lasts {aboutDays} at the pace you use it.':
       'Cukup untuk {aboutDays} kalau dipakai seperti biasa.',
@@ -656,6 +667,7 @@ const indonesian = <String, String>{
       'Buat stiker, stempel, atau washi di jurnal digitalmu, lalu pamerkan di sini.',
   'Make from a photo': 'Buat dari foto',
   'Make the book': 'Buat buku',
+  'Make the file': 'Buat filenya',
   'Make the stamp': 'Buat perangkonya',
   'Make the video': 'Buat videonya',
   'Make your own washi': 'Buat washi sendiri',
@@ -694,6 +706,8 @@ const indonesian = <String, String>{
   'None of these yet': 'Belum ada yang seperti ini',
   'Normal': 'Biasa',
   'Normal speed': 'Kecepatan normal',
+  'Not everything could be fetched: {count}. What’s missing is listed in README.txt.':
+      'Tidak semuanya bisa diambil: {count}. Yang kurang tercatat di README.txt.',
   'Not everything on these pages is on this phone yet: {pages}. Check your connection and try again.':
       'Belum semua isi halaman ini ada di HP: {pages}. Periksa internetmu, lalu coba lagi.',
   'Not yet, it isn’t finished': 'Nanti saja, belum selesai',
@@ -772,17 +786,21 @@ const indonesian = <String, String>{
   'Recipe': 'Resep',
   'Redo': 'Ulangi',
   'Redone.': 'Diulangi.',
+  'Remind me when they go live': 'Ingatkan aku kalau dia live',
+  'Reminders': 'Pengingat',
   'Remove frame': 'Hapus bingkai',
   'Right': 'Rata kanan',
   'Round': 'Bulat',
   'Rounded': 'Membulat',
   'Rub over the lines to erase.': 'Gosok goresan yang ingin dihapus.',
   'Save as a picture': 'Simpan jadi gambar',
+  'Save or share': 'Simpan atau bagikan',
   'Save this page': 'Buat sendiri',
   'Saved on this phone. It goes to your account as soon as it can.':
       'Tersimpan di HP ini. Masuk ke akunmu begitu bisa.',
   'Saving to your account…': 'Menyimpan ke akunmu…',
   'Schedule': 'Jadwal',
+  'Search journals': 'Cari jurnal',
   'See it being made': 'Lihat pembuatannya',
   'See it in the feed': 'Lihat di feed',
   'See more': 'Lainnya',
@@ -815,11 +833,14 @@ const indonesian = <String, String>{
   'Steps': 'Langkah',
   'Sticker': 'Stiker',
   'Sticker all over': 'Stiker bertebaran',
+  'Still waiting for a connection: {count}. Finish once everything is sent.':
+      'Masih menunggu koneksi: {count}. Selesaikan setelah semuanya terkirim.',
   'Straight': 'Lurus',
   'Strike through': 'Coret',
   'Stripes': 'Garis',
   'Sunday morning, rain': 'Minggu pagi, hujan',
   'Tag': 'Label',
+  'Take a colour from the page': 'Ambil warna dari halaman',
   'Take a photo now, decorate with it later.': 'Foto sekarang, dipakai menghias nanti.',
   'Take it': 'Ambil',
   'Take it again': 'Ambil lagi',
@@ -845,8 +866,11 @@ const indonesian = <String, String>{
   'That can’t be played now. Try again later.': 'Belum bisa diputar sekarang. Coba lagi nanti.',
   'That was the last of this roll.': 'Gulungannya habis sampai di sini.',
   'That’s cut out.': 'Sudah terpotong.',
+  'The .csv files open in any spreadsheet app, like Google Sheets or Excel.':
+      'File .csv bisa dibuka di aplikasi spreadsheet apa pun, misalnya Google Sheets atau Excel.',
   'The font couldn\'t be fetched. The first time it needs the internet.':
       'Font belum bisa diambil. Pertama kali perlu internet.',
+  'The photo you just took': 'Foto yang baru kamu ambil',
   'The video couldn’t be made. Try again.': 'Videonya gagal dibuat. Coba lagi.',
   'Then a whole year of them.': 'Lalu genap setahun.',
   'Every page kept, and you know how many stickers are left.':
@@ -974,7 +998,6 @@ const indonesian = <String, String>{
   'No shop written down': 'Tokonya tidak dicatat',
   'Nobody blocked': 'Tidak ada yang diblokir',
   'Nobody is live': 'Belum ada yang live',
-  'Nobody yet. You?': 'Belum ada. Kamu?',
   'none': 'tidak ada',
   'None used in these days.': 'Tidak ada yang dipakai di hari-hari ini.',
   'Nordic': 'Nordik',
@@ -1234,7 +1257,6 @@ const indonesian = <String, String>{
   'Show fewer': 'Tampilkan lebih sedikit',
   'Show more': 'Lihat lagi',
   'Show off your favorites': 'Pamerkan favoritmu',
-  'Show older': 'Lihat yang lebih lama',
   'Show password': 'Tampilkan kata sandi',
   'Show photo {x}': 'Lihat foto {x}',
   'Sign in': 'Masuk',
@@ -1331,6 +1353,7 @@ const indonesian = <String, String>{
   'Then one with just a finger.': 'Lalu satu lagi, cukup pakai jari.',
   'There’s no running snailog PRO on this store account.':
       'Tidak ada snailog PRO yang aktif di akun toko ini.',
+  'These couldn’t be fetched:': 'Yang ini tidak bisa diambil:',
   'They run out as you use them': 'Habis kalau dipakai',
   'They take it along for their own pages, with your name.':
       'Mereka bisa mengambilnya untuk halaman mereka, dengan namamu tercatat.',
@@ -1346,6 +1369,8 @@ const indonesian = <String, String>{
   'things, start to finish': 'karya, dari awal sampai jadi',
   'This code has expired or was entered wrong too many times. Request a new code.':
       'Kode ini sudah kedaluwarsa atau terlalu sering salah. Minta kode baru.',
+  'This couldn’t be saved. Is your phone full?':
+      'Ini tidak bisa disimpan. Apakah memori HP-mu penuh?',
   'This device can’t listen in that language.': 'HP ini tidak bisa mendengarkan bahasa itu.',
   'This is the cover now': 'Ini sampulnya sekarang',
   'This item no longer exists.': 'Barang ini sudah tidak ada.',
@@ -1469,6 +1494,7 @@ const indonesian = <String, String>{
   'Valentine': 'Valentine',
   'Verification code': 'Kode verifikasi',
   'Verify': 'Verifikasi',
+  'Video': 'Video',
   'Video of this page': 'Video halaman ini',
   'Videos this month': 'Video bulan ini',
   'Vintage': 'Vintage',
@@ -1520,6 +1546,7 @@ const indonesian = <String, String>{
   'What would you show off?': 'Mau pamer apa?',
   'What you change on the page later is shown by itself.':
       'Kalau halamannya kamu ubah nanti, yang di feed ikut berubah sendiri.',
+  'What you filled in is still here.': 'Yang sudah kamu isi masih ada di sini.',
   'What you filled in will be lost.': 'Yang sudah kamu isi akan hilang.',
   'What you make on paper': 'Yang kamu buat di kertas',
   'What you report shows here, with what the moderators decided.':
@@ -1565,7 +1592,8 @@ const indonesian = <String, String>{
   'Without the snailog logo? That’s in PRO.': 'Mau tanpa logo snailog? Ada di PRO.',
   'Write': 'Tulis',
   'Write here': 'Tulis di sini',
-  'Write or draw anywhere.': 'Tulis atau gambar di mana saja.',
+  'Write or draw anywhere. Rest at the end of a line to make it straight.':
+      'Tulis atau gambar di mana saja. Tahan di ujung garis supaya jadi lurus.',
   'Wrong one': 'Salah pilih',
   'Year after': 'Tahun berikutnya',
   'Year before': 'Tahun sebelumnya',
@@ -1619,6 +1647,7 @@ const indonesian = <String, String>{
       'Jurnal fisikmu tetap ada, persis seperti terakhir kamu tinggalkan.',
   'Your payment is on its way. snailog PRO starts as soon as it has arrived.':
       'Pembayaranmu sedang diproses. snailog PRO aktif begitu pembayarannya masuk.',
+  'Your photos are in “photos”, the pages of your digital journals in “journals”, and your own stickers, stamps and paper in “made”.': 'Fotomu ada di “photos”, halaman jurnal digitalmu di “journals”, dan stiker, stempel, serta kertas buatanmu di “made”.',
   'Your photos become a short video. It takes about a minute.':
       'Fotomu dijadikan video pendek. Kira-kira semenit.',
   'Your session': 'Sesimu',
@@ -1635,6 +1664,7 @@ const indonesian = <String, String>{
   'Your {year}': '{year}-mu',
   'Your {year} in review': 'Kilas balik {year}-mu',
   'Yours until': 'Berlaku sampai',
+  'You’ll hear when they go live': 'Kamu dikabari kalau dia live',
   'You’re live': 'Kamu sedang live',
   'Zigzag': 'Zigzag',
   '{abs} percent {x} than the period before': '{abs} persen {x} dari periode sebelumnya',
@@ -1667,7 +1697,6 @@ const indonesian = <String, String>{
   '{length} of {all} moments': '{length} dari {all} momen',
   '{length} packs of tape and paper, from Batik to Birthday. Each creation keeps the one it was made in.': '{length} paket washi dan kertas, dari Batik sampai Ulang tahun. Tiap karya menyimpan paketnya sendiri.',
   '{length} photos added, {time}': '{length} foto ditambahkan, {time}',
-  '{live} live now': '{live} sedang live',
   '{materialsUsed} used': '{materialsUsed} dipakai',
   '{money} each': '{money} per buah',
   "{month}'s videos are used": 'Jatah video {month} sudah habis',
@@ -1718,7 +1747,6 @@ const indonesian = <String, String>{
   '{x} left afterwards': 'nanti sisa {x}',
   '{x} minutes': '{x} menit',
   '{x} more': '{x} lagi',
-  '{x} more shops': '{x} toko lagi',
   '{x} of {length}': '{x} dari {length}',
   '{x}, the most': '{x}, terbanyak',
   '× = creations it was used in': '× = jumlah karya yang memakainya',

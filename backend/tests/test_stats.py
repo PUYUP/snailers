@@ -54,6 +54,8 @@ def session(creation: dict, start: str, *after: int) -> None:
         note = LiveUpdate.objects.create(session=live, note="x")
         at = began + dt.timedelta(minutes=minutes)
         LiveUpdate.objects.filter(pk=note.pk).update(created_at=at)
+    live.refresh_from_db()
+    LiveSession.objects.filter(pk=live.pk).update(minutes=live.active_minutes())
 
 
 def test_nothing_yet(ana):

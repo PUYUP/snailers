@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
@@ -415,6 +416,48 @@ void main() {
     expect(recording.at(1).things.single.id, 't');
     expect(Recording.of([]), isNull);
     expect(Recording.of([piece(1, [])]), isNull);
+  });
+
+  testWidgets('paper that got another picture is still there when it’s played', (tester) async {
+    await tester.runAsync(() async {
+      Future<Uint8List> plain(Color color) async {
+        final recorder = ui.PictureRecorder();
+        Canvas(recorder).drawColor(color, BlendMode.src);
+        final image = await recorder.endRecording().toImage(30, 40);
+        return (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
+      }
+
+      Future<Color> dot(ui.Image picture) async {
+        final bytes = (await picture.toByteData())!;
+        return Color.fromARGB(255, bytes.getUint8(0), bytes.getUint8(1), bytes.getUint8(2));
+      }
+
+      const red = Color(0xFFDD2200), blue = Color(0xFF0022DD);
+      final shelf = await Shelf.open(folder);
+      const paper = PhotoPaper(id: 'paper_a', average: red, strength: 1);
+      await shelf.keepPaper(paper, png: await plain(red));
+      shelf.page = await shelf.append(shelf.current, const Leaf(paper: Paper(photo: 'paper_a')));
+      final editor = await open(shelf);
+      editor.use(() => editor.tool = Tool.washi);
+      drag(editor, [const Offset(15, 25), const Offset(130, 25)]);
+      await left(editor);
+      Future<Color> played() async {
+        final playable = (await Playable.own(shelf, null, shelf.page))!;
+        addTearDown(playable.dispose);
+        expect(playable.recording.at(1).paper.photo, 'paper_a');
+        return dot(playable.picture(photoPaperOf('paper_a')!.picture)!);
+      }
+
+      expect(await played(), red);
+      await shelf.keepPaper(
+        const PhotoPaper(id: 'paper_a', picture: 'paper_b', average: blue, strength: 1),
+        png: await plain(blue),
+      );
+      expect(await played(), red, reason: 'as it was then');
+      // That one goes from the phone some day; without the server there's only the new one.
+      await shelf.dropPicture('paper_a');
+      expect(await played(), blue);
+    });
   });
 
   testWidgets('it’s painted at any moment', (tester) async {

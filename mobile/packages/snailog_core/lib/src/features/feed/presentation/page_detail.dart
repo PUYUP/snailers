@@ -10,6 +10,7 @@ import '../../../i18n/tr.dart';
 import '../../../routing/router.dart';
 import '../../../ui/book_turn.dart';
 import '../../../ui/responsive.dart';
+import '../../collection/presentation/collection_widgets.dart' show runAction;
 import '../../share/creation_share_page.dart';
 import '../application/feed_providers.dart';
 import 'feed_card.dart';
@@ -84,7 +85,7 @@ class _PageDetailState extends ConsumerState<PageDetail>
         ),
       ),
       body: RefreshIndicator(
-        onRefresh: () => ref.refresh(feedItemProvider(_item.id).future),
+        onRefresh: () => runAction(context, () => ref.refresh(feedItemProvider(_item.id).future)),
         child: ListView(
           padding: readable(context, const EdgeInsets.fromLTRB(20, 8, 20, 28), max: 620),
           children: [

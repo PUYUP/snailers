@@ -15,7 +15,10 @@ class MadeController extends PagedController<Made> {
   Map<MadeKindEnum, int> counts = const {};
 
   @override
-  Future<(List<Made>, String?)> fetchPage(String? cursor) async {
+  int get pageSize => 30;
+
+  @override
+  Future<(List<Made>, String?)> fetchPage(String? cursor, int size) async {
     final page = await ref
         .read(journalApiProvider)
         .journalMadeRetrieve(
@@ -25,6 +28,7 @@ class MadeController extends PagedController<Made> {
             final kind => JournalMadeRetrieveKind.fromJson(kind.toJson()),
           },
           cursor: cursor,
+          pageSize: size,
         );
     counts = {for (final one in page.counts) one.kind: one.count};
     return (page.things, page.next);
@@ -320,9 +324,9 @@ class _MadeViewState extends ConsumerState<MadeView> {
     super.dispose();
   }
 
-  void _more() => WidgetsBinding.instance.addPostFrameCallback((_) {
+  void _more() {
     if (mounted) unawaited(ref.read(madeProvider(_query).notifier).loadMore());
-  });
+  }
 
   Widget _face(Made one) => _MadeFace(one.kind, one.key, pictures: _pictures.call, news: _pictures);
 
@@ -351,7 +355,8 @@ class _MadeViewState extends ConsumerState<MadeView> {
     final page = ref.watch(madeProvider(_query));
     final things = page.value?.items;
     if (things != null) {
-      _counts = ref.read(madeProvider(_query).notifier).counts;
+      // Not known to a list that's being read again.
+      if (!page.isLoading) _counts = ref.read(madeProvider(_query).notifier).counts;
       for (final one in things) {
         for (final picture in one.pictures) {
           _urls[picture.name] = picture.url;
@@ -361,7 +366,8 @@ class _MadeViewState extends ConsumerState<MadeView> {
       }
     }
     return RefreshIndicator(
-      onRefresh: () => ref.refresh(madeProvider(_query).future),
+      onRefresh: () =>
+          runAction(context, () => ref.read(madeProvider(_query).notifier).startOver()),
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
@@ -421,8 +427,7 @@ class _MadeViewState extends ConsumerState<MadeView> {
               kind: _kind,
               count: things.length,
               tile: (index) {
-                // The last of them is nearly in sight.
-                if (index >= things.length - 6 && page.value!.hasMore) _more();
+                nearEnd(page.value!, index, _more);
                 final one = things[index];
                 return _MadeTile(
                   key: ValueKey(one.id),
@@ -437,18 +442,9 @@ class _MadeViewState extends ConsumerState<MadeView> {
                 );
               },
             ),
-            if (page.value!.hasMore)
-              const SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.all(28),
-                  child: Center(
-                    child: SizedBox.square(
-                      dimension: 20,
-                      child: CircularProgressIndicator(strokeWidth: 1.6),
-                    ),
-                  ),
-                ),
-              ),
+            SliverToBoxAdapter(
+              child: ListEnd(page: page.value!, onMore: _more),
+            ),
           ],
           const SliverToBoxAdapter(child: SizedBox(height: 40)),
         ],
@@ -776,10 +772,11 @@ class _ShowMadePageState extends ConsumerState<ShowMadePage> with _Makers, _OnSh
   }
 
   Widget _tile(CanvasEditor editor, (MadeKindEnum, String) one, ShownMade? shown) {
-    Widget face(Pictures pictures) => _MadeFace(one.$1, one.$2, pictures: pictures, news: editor);
+    Widget face(Pictures pictures, Listenable news) =>
+        _MadeFace(one.$1, one.$2, pictures: pictures, news: news);
     return _MadeTile(
       key: ValueKey(one.$2),
-      face: face(editor.small),
+      face: face(editor.small, editor.smalls),
       label: _madeOne(one.$1),
       dim: shown == null,
       mark: switch (shown?.usable) {
@@ -792,7 +789,8 @@ class _ShowMadePageState extends ConsumerState<ShowMadePage> with _Makers, _OnSh
         isScrollControlled: true,
         useSafeArea: true,
         showDragHandle: true,
-        builder: (_) => _ShowSheet(one.$1, one.$2, face: face(editor.picture), shown: shown),
+        builder: (_) =>
+            _ShowSheet(one.$1, one.$2, face: face(editor.picture, editor), shown: shown),
       ),
     );
   }

@@ -33,8 +33,10 @@ import 'package:snailog_core/src/features/live/presentation/live_video_page.dart
 import 'package:snailog_core/src/theme/app_theme.dart';
 import 'package:snailog_core/src/ui/skeleton.dart';
 import 'package:snailog_core/src/ui/stickers.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:snailog_api/api_v1.dart';
 import 'package:snailog_core/src/core/network/photo_upload.dart';
+import 'package:snailog_core/src/core/storage/preferences.dart';
 
 import 'support/fake_collection.dart';
 import 'support/fake_feed.dart';
@@ -72,6 +74,7 @@ Map<String, Object?> sessionJson({
   'materials_used': timeline.where((e) => e['kind'] == 'material').length,
   'timeline': timeline,
   'is_following': false,
+  'live_bell': false,
   'visibility': 'public',
 };
 
@@ -135,20 +138,36 @@ class _NoTokens extends TokenStorage {
   Future<AuthTokens?> read() async => null;
 }
 
+When<Future<List<PlannedLive>>> planning(MockLiveClient api) => when(
+  () => api.livePlannedList(
+    module: any(named: 'module'),
+    limit: any(named: 'limit'),
+    offset: any(named: 'offset'),
+  ),
+);
+
 MockLiveClient fakeLive({List<Map<String, Object?>> now = const [], LiveSession? mine}) {
   final api = MockLiveClient();
   when(
     () => api.liveList(
       state: any(named: 'state'),
       module: any(named: 'module'),
+      limit: any(named: 'limit'),
+      offset: any(named: 'offset'),
     ),
   ).thenAnswer(
-    (invocation) async => invocation.namedArguments[#state] == LiveListState.recent
+    (asked) async => asked.namedArguments[#state] == LiveListState.recent
         ? []
-        : [for (final json in now) LiveSession.fromJson(json)],
+        : askedPart([for (final json in now) LiveSession.fromJson(json)], asked),
   );
-  when(() => api.livePlannedList(module: any(named: 'module'))).thenAnswer((_) async => []);
-  when(api.liveMineList).thenAnswer((_) async => [?mine]);
+  planning(api).thenAnswer((_) async => []);
+  when(
+    () => api.liveMineList(
+      state: any(named: 'state'),
+      limit: any(named: 'limit'),
+      offset: any(named: 'offset'),
+    ),
+  ).thenAnswer((_) async => [?mine]);
   return api;
 }
 
@@ -158,6 +177,7 @@ Future<MockFeedClient> pump(
   Widget home, {
   MockCollectionClient? collection,
   SpeechInput? speech,
+  SharedPreferences? preferences,
 }) async {
   tester.view
     ..physicalSize = const Size(1206, 2622)
@@ -194,6 +214,7 @@ Future<MockFeedClient> pump(
         tokenStorageProvider.overrideWithValue(_NoTokens()),
         camerasProvider.overrideWithValue(() async => <CameraDescription>[]),
         if (speech != null) speechInputProvider.overrideWithValue(speech),
+        if (preferences != null) preferencesProvider.overrideWithValue(preferences),
       ],
       child: MaterialApp.router(theme: AppTheme.light(), routerConfig: router),
     ),
@@ -346,8 +367,9 @@ void main() {
     });
     final api = fakeLive();
     var reminded = false;
-    when(() => api.livePlannedList(module: any(named: 'module')))
-        .thenAnswer((_) async => [planned(reminded: reminded), planned(mine: true)]);
+    planning(api).thenAnswer(
+      (asked) async => askedPart([planned(reminded: reminded), planned(mine: true)], asked),
+    );
     when(() => api.livePlannedCreate(body: any(named: 'body')))
         .thenAnswer((_) async => planned(mine: true));
     when(() => api.livePlannedRemindCreate(id: 'p2')).thenAnswer((_) async {
@@ -412,6 +434,7 @@ void main() {
         'follower_count': 1,
         'following_count': 1,
         'is_following': true,
+        'live_bell': false,
         'mine': false,
       }),
     );
@@ -583,6 +606,33 @@ void main() {
       tester.getTopLeft(find.text('A note for the people watching')).dy,
       lessThan(tester.getTopLeft(note).dy + 30),
     );
+  });
+
+  testWidgets('a note being written is still there when the phone closed the app', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final phone = await SharedPreferences.getInstance();
+    final api = fakeLive();
+    when(() => api.liveRetrieve(id: sessionId))
+        .thenAnswer((_) async => LiveSessionDetail.fromJson(sessionJson(mine: true)));
+    await pump(tester, api, const LiveSessionPage(sessionId: sessionId), preferences: phone);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Text'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('live-note')), 'Cutting paper');
+    for (final state in [AppLifecycleState.inactive, AppLifecycleState.hidden]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    final left = phone.getString('unfinished')!;
+    await tester.pumpWidget(const SizedBox());
+    for (final state in [AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await phone.setString('unfinished', left);
+    await pump(tester, api, const LiveSessionPage(sessionId: sessionId), preferences: phone);
+    await tester.pumpAndSettle();
+    expect(find.text('Cutting paper'), findsOneWidget);
+    expect(find.text('Post note'), findsOneWidget);
+    expect(phone.getString('unfinished'), isNull);
   });
 
   testWidgets('a note can be spoken, corrected, then posted', (tester) async {
@@ -785,6 +835,7 @@ void main() {
         retired: any(named: 'retired'),
         archived: any(named: 'archived'),
         draft: any(named: 'draft'),
+        usable: any(named: 'usable'),
         tag: any(named: 'tag'),
         q: 'gold',
       ),
@@ -830,6 +881,7 @@ void main() {
         retired: any(named: 'retired'),
         archived: any(named: 'archived'),
         draft: any(named: 'draft'),
+        usable: any(named: 'usable'),
         tag: any(named: 'tag'),
         q: any(named: 'q'),
       ),
@@ -1167,7 +1219,7 @@ void main() {
     // Dashes of 4 with gaps of 4, from under the marker (40) to the base (140).
     await show(2);
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('moment-lines')), paintsExactlyCountTimes(#drawLine, 13));
+    expect(find.byKey(const Key('moment-lines')), paintsExactlyCountTimes(#drawPoints, 1));
 
     await show(1); // only the picked one: it has the needle
     await tester.pumpAndSettle();
@@ -1404,7 +1456,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Finish & publish'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('2 moments are still waiting'), findsOneWidget);
+      expect(find.textContaining('Still waiting for a connection: 2.'), findsOneWidget);
       verifyNever(() => api.liveFinishCreate(id: any(named: 'id')));
 
       connected = true;

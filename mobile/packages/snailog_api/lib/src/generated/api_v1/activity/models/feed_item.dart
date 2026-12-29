@@ -46,6 +46,9 @@ class FeedItem {
     /// Cover first. Lists hold the first few; the creation itself has them all.
     required this.photos,
 
+    /// How many it has in all.
+    required this.photoCount,
+
     /// Materials first, then tools.
     required this.materials,
 
@@ -102,6 +105,7 @@ class FeedItem {
       photos: (json["photos"] as List<Object?>)
           .map((item) => FeedPhoto.fromJson(item as Map<String, Object?>))
           .toList(),
+      photoCount: json["photo_count"] as int,
       materials: (json["materials"] as List<Object?>)
           .map((item) => FeedMaterial.fromJson(item as Map<String, Object?>))
           .toList(),
@@ -162,6 +166,9 @@ class FeedItem {
   /// Cover first. Lists hold the first few; the creation itself has them all.
   final List<FeedPhoto> photos;
 
+  /// How many it has in all.
+  final int photoCount;
+
   /// Materials first, then tools.
   final List<FeedMaterial> materials;
 
@@ -201,6 +208,7 @@ class FeedItem {
     "pack",
     "author",
     "photos",
+    "photo_count",
     "materials",
     "hidden_materials",
     "like_count",
@@ -230,6 +238,7 @@ class FeedItem {
     "pack": this.pack,
     "author": this.author.toJson(),
     "photos": this.photos.map((item) => item.toJson()).toList(),
+    "photo_count": this.photoCount,
     "materials": this.materials.map((item) => item.toJson()).toList(),
     "hidden_materials": this.hiddenMaterials,
     "like_count": this.likeCount,

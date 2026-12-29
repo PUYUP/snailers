@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../theme/app_theme.dart';
+import '../../ui/list_end.dart' show nearEnd;
 import '../../ui/washi.dart' show paperShadow;
 import '../collection/presentation/collection_widgets.dart' show ItemThumb, QuietMessage;
 import '../collection/presentation/item_steps.dart' show itemBar;
@@ -35,15 +36,21 @@ class _DrawerSharePageState extends ConsumerState<DrawerSharePage> {
   @override
   Widget build(BuildContext context) {
     final handle = widget.author.handle!;
-    final loaded = ref.watch(drawerProvider((handle: handle, tag: null)));
+    final provider = drawerProvider((handle: handle, tag: null));
+    final loaded = ref.watch(provider);
     final items = {
       for (final item in [...widget.author.favorites, ...?loaded.value?.items])
         if (item.thumbnail != null && !item.sensitive) item.id: item,
     }.values.take(_shape == ShareShape.story ? 9 : 6).toList();
+    // Those with a photo may be further down.
+    final page = loaded.value;
+    if (page != null && items.length < 6) {
+      nearEnd(page, page.items.length, () => ref.read(provider.notifier).loadMore());
+    }
     if (items.isEmpty) {
       return Scaffold(
         appBar: itemBar(context, title: tr('Share')),
-        body: loaded.isLoading
+        body: loaded.isLoading || (page != null && page.hasMore && !page.failed)
             ? const Center(child: CircularProgressIndicator())
             : QuietMessage(
                 title: tr('No photos to share yet'),

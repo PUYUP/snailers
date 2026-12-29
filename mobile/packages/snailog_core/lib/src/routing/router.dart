@@ -17,6 +17,7 @@ import '../features/collection/presentation/tabs.dart';
 import '../features/collection/presentation/use_material_page.dart';
 import '../features/drawer/drawer_item_page.dart';
 import '../features/drawer/drawer_pick_page.dart';
+import '../features/export/export_page.dart';
 import '../features/feed/presentation/author_page.dart';
 import '../features/home/app_home_page.dart';
 import '../features/live/presentation/creation_page.dart';
@@ -65,14 +66,18 @@ abstract final class Routes {
   /// A month or a year as a book to print.
   static const book = '/stats/book';
 
+  /// That of one month, like 2026-11.
+  static String bookOf(String? month) => '$book${month == null ? '' : '?month=$month'}';
+
   /// A year looked back on.
   static String year(int year) => '/stats/year/$year';
 
   /// Journals to decorate with a finger. Only there with [AppConfig.journalCanvas].
   static const canvas = '/canvas';
 
-  /// A new page in the journal that's in use.
-  static const canvasNew = '/canvas?new=1';
+  /// A new page in the journal called [book]; without it that's asked there.
+  static String canvasNew([String? book]) =>
+      '/canvas?new=1${book == null ? '' : '&book=${Uri.encodeQueryComponent(book)}'}';
 
   /// Stickers, stamps, washi and paper of one's own; with [make] a new one right away.
   static String canvasThings([OwnKind kind = OwnKind.stickers, bool make = false]) =>
@@ -99,6 +104,9 @@ abstract final class Routes {
 
   /// Who I blocked and what I reported.
   static const safety = '/profile/safety';
+
+  /// Everything of mine in one file.
+  static const export = '/profile/export';
 
   /// What a shared link is about: a creation, a material or a tool.
   static String shared(String id) => '/shared/$id';
@@ -178,11 +186,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: Routes.me, builder: (_, _) => const MeTab()),
       GoRoute(path: Routes.stats, builder: (_, _) => const StatsPage()),
-      GoRoute(path: Routes.book, builder: (_, _) => const BookPage()),
+      GoRoute(
+        path: Routes.book,
+        builder: (_, state) => BookPage(month: state.uri.queryParameters['month']),
+      ),
       if (AppConfig.journalCanvas)
         GoRoute(
           path: Routes.canvas,
-          builder: (_, state) => JournalsPage(newPage: state.uri.queryParameters['new'] != null),
+          builder: (_, state) => JournalsPage(
+            newPage: state.uri.queryParameters['new'] != null,
+            book: state.uri.queryParameters['book'],
+          ),
           routes: [
             GoRoute(
               path: 'things',
@@ -214,6 +228,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: Routes.profile, builder: (_, _) => const HomePage()),
       GoRoute(path: Routes.safety, builder: (_, _) => const SafetyPage()),
+      GoRoute(path: Routes.export, builder: (_, _) => const ExportPage()),
       GoRoute(path: Routes.colors, builder: (_, _) => const ColorsPage()),
       GoRoute(path: Routes.mixColors, builder: (_, _) => const MixColorsPage()),
       GoRoute(path: Routes.washi, builder: (_, _) => const PackPage()),

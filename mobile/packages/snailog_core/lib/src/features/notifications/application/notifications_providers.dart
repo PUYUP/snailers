@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../core/network/api_providers.dart';
-import '../../collection/application/collection_providers.dart' show Paged, PagedController;
+import '../../../core/paged.dart';
 
 final notificationsApiProvider = Provider<NotificationsClient>(
   (ref) => ref.watch(snailogApiProvider).notifications,
@@ -18,19 +18,45 @@ int unreadIn(UnreadCount counts, ModuleEnum? module) => module == null
     ? counts.count
     : counts.modules.where((row) => row.module == module).fold(0, (sum, row) => sum + row.count);
 
-/// An inbox: home's (every notification) or one hobby's.
-class NotificationsController extends PagedController<Notification> {
-  NotificationsController(this.module);
+/// What of an inbox is shown.
+enum InboxPart {
+  all,
+  unread,
+  live,
+  published,
+  reactions,
+  followers;
 
-  final ModuleEnum? module;
+  NotificationsListAbout? get _about => switch (this) {
+    all || unread => null,
+    live => NotificationsListAbout.live,
+    published => NotificationsListAbout.published,
+    reactions => NotificationsListAbout.reactions,
+    followers => NotificationsListAbout.followers,
+  };
+}
+
+/// An inbox: home's (every notification) or one hobby's.
+typedef InboxQuery = ({ModuleEnum? module, InboxPart part});
+
+class NotificationsController extends PagedController<Notification> {
+  NotificationsController(this.query);
+
+  final InboxQuery query;
 
   @override
-  Future<(List<Notification>, String?)> fetchPage(String? cursor) async {
+  int get pageSize => 25;
+
+  @override
+  Future<(List<Notification>, String?)> fetchPage(String? cursor, int size) async {
     final page = await ref
         .read(notificationsApiProvider)
         .notificationsList(
           cursor: cursor,
-          module: switch (module) {
+          pageSize: size,
+          about: query.part._about,
+          unread: query.part == InboxPart.unread ? true : null,
+          module: switch (query.module) {
             null => null,
             final module => NotificationsListModule.fromJson(module.toJson()),
           },
@@ -40,7 +66,7 @@ class NotificationsController extends PagedController<Notification> {
 }
 
 final notificationsProvider = AsyncNotifierProvider.autoDispose
-    .family<NotificationsController, Paged<Notification>, ModuleEnum?>(NotificationsController.new);
+    .family<NotificationsController, Paged<Notification>, InboxQuery>(NotificationsController.new);
 
 /// Which news makes the phone ring.
 class NotificationSettingsController extends AsyncNotifier<NotificationSettings> {

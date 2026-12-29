@@ -1,10 +1,15 @@
+import 'package:dio/dio.dart' show Options;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../core/network/api_providers.dart';
+import '../../../core/network/once_more.dart';
 import '../../../core/network/photo_upload.dart';
+import '../../../core/paged.dart';
+
+export '../../../core/paged.dart';
 
 final collectionApiProvider = Provider<CollectionClient>(
   (ref) => ref.watch(snailogApiProvider).collection,
@@ -25,6 +30,8 @@ class ItemQuery {
     this.search,
     this.wishlist,
     this.low,
+    this.usable,
+    this.shown,
   });
 
   /// The hobby's items only, or every hobby's (null).
@@ -52,6 +59,12 @@ class ItemQuery {
   /// Materials that run out soon.
   final bool? low;
 
+  /// What can go into a creation right now: a material with some left, a tool in use.
+  final bool? usable;
+
+  /// In my drawer, for everyone to see.
+  final bool? shown;
+
   /// Same filters, with typed text: "#washi" filters by hashtag, anything else searches.
   ItemQuery searching(String? text) {
     final trimmed = text?.trim() ?? '';
@@ -68,6 +81,8 @@ class ItemQuery {
       search: trimmed.isEmpty || isTag ? null : trimmed,
       wishlist: wishlist,
       low: low,
+      usable: usable,
+      shown: shown,
     );
   }
 
@@ -86,6 +101,8 @@ class ItemQuery {
     search: search,
     wishlist: wishlist,
     low: low,
+    usable: usable,
+    shown: shown,
   );
 
   @override
@@ -101,7 +118,9 @@ class ItemQuery {
       other.tag == tag &&
       other.search == search &&
       other.wishlist == wishlist &&
-      other.low == low;
+      other.low == low &&
+      other.usable == usable &&
+      other.shown == shown;
 
   @override
   int get hashCode => Object.hash(
@@ -116,42 +135,28 @@ class ItemQuery {
     search,
     wishlist,
     low,
+    usable,
+    shown,
   );
 }
 
-class ItemList {
-  const ItemList(this.items, {this.nextCursor, this.loadingMore = false});
-
-  final List<Item> items;
-  final String? nextCursor;
-  final bool loadingMore;
-
-  bool get hasMore => nextCursor != null;
-}
-
-/// One page at a time (cursor pagination); [loadMore] appends the next page.
-class ItemsController extends AsyncNotifier<ItemList> {
+/// Items one page at a time (cursor pagination).
+class ItemsController extends PagedController<Item> {
   ItemsController(this.query);
 
   final ItemQuery query;
-  static const _pageSize = 40;
+
+  /// Those that run out are read to the last one: the soonest comes first.
+  @override
+  int get pageSize => query.low ?? false ? 100 : 40;
 
   @override
-  Future<ItemList> build() => _fetch(null, const []);
-
-  Future<void> loadMore() async {
-    final current = state.value;
-    if (current == null || !current.hasMore || current.loadingMore) return;
-    state = AsyncData(ItemList(current.items, nextCursor: current.nextCursor, loadingMore: true));
-    state = await AsyncValue.guard(() => _fetch(current.nextCursor, current.items));
-  }
-
-  Future<ItemList> _fetch(String? cursor, List<Item> before) async {
+  Future<(List<Item>, String?)> fetchPage(String? cursor, int size) async {
     final page = await ref
         .read(collectionApiProvider)
         .collectionItemsList(
           cursor: cursor,
-          pageSize: _pageSize,
+          pageSize: size,
           module: switch (query.module) {
             null => null,
             final module => CollectionItemsListModule.fromJson(module.toJson()),
@@ -172,16 +177,15 @@ class ItemsController extends AsyncNotifier<ItemList> {
           q: query.search,
           wishlist: query.wishlist,
           low: query.low,
+          usable: query.usable,
+          visibility: query.shown ?? false ? CollectionItemsListVisibility.public : null,
         );
-    return ItemList([...before, ...page.results], nextCursor: _cursorOf(page.next));
+    return (page.results, page.next);
   }
 }
 
-String? _cursorOf(String? nextUrl) =>
-    nextUrl == null ? null : Uri.parse(nextUrl).queryParameters['cursor'];
-
 final itemsProvider = AsyncNotifierProvider.autoDispose
-    .family<ItemsController, ItemList, ItemQuery>(ItemsController.new);
+    .family<ItemsController, Paged<Item>, ItemQuery>(ItemsController.new);
 
 final itemProvider = FutureProvider.autoDispose.family<ItemDetail, String>(
   (ref, id) => ref.watch(collectionApiProvider).collectionItemsRetrieve(id: id),
@@ -212,40 +216,11 @@ final itemCountProvider = FutureProvider.autoDispose.family<int, ItemQuery>((ref
         q: query.search,
         wishlist: query.wishlist,
         low: query.low,
+        usable: query.usable,
+        visibility: query.shown ?? false ? CollectionItemsCountRetrieveVisibility.public : null,
       );
   return result.count;
 });
-
-/// A list read page by page (cursor pagination); [loadMore] appends the next page.
-class Paged<T> {
-  const Paged(this.items, {this.nextCursor, this.loadingMore = false});
-
-  final List<T> items;
-  final String? nextCursor;
-  final bool loadingMore;
-
-  bool get hasMore => nextCursor != null;
-}
-
-abstract class PagedController<T> extends AsyncNotifier<Paged<T>> {
-  /// One page starting at [cursor]: its rows and the `next` URL.
-  Future<(List<T>, String?)> fetchPage(String? cursor);
-
-  @override
-  Future<Paged<T>> build() => _load(null, const []);
-
-  Future<void> loadMore() async {
-    final current = state.value;
-    if (current == null || !current.hasMore || current.loadingMore) return;
-    state = AsyncData(Paged(current.items, nextCursor: current.nextCursor, loadingMore: true));
-    state = await AsyncValue.guard(() => _load(current.nextCursor, current.items));
-  }
-
-  Future<Paged<T>> _load(String? cursor, List<T> before) async {
-    final (rows, next) = await fetchPage(cursor);
-    return Paged([...before, ...rows], nextCursor: _cursorOf(next));
-  }
-}
 
 /// Creations an item was used in (newest first).
 class UsedInController extends PagedController<Usage> {
@@ -254,10 +229,13 @@ class UsedInController extends PagedController<Usage> {
   final String itemId;
 
   @override
-  Future<(List<Usage>, String?)> fetchPage(String? cursor) async {
+  int get pageSize => 20;
+
+  @override
+  Future<(List<Usage>, String?)> fetchPage(String? cursor, int size) async {
     final page = await ref
         .read(collectionApiProvider)
-        .collectionItemsUsedInList(id: itemId, cursor: cursor, pageSize: 20);
+        .collectionItemsUsedInList(id: itemId, cursor: cursor, pageSize: size);
     return (page.results, page.next);
   }
 }
@@ -269,10 +247,13 @@ class MaterialsController extends PagedController<Usage> {
   final String itemId;
 
   @override
-  Future<(List<Usage>, String?)> fetchPage(String? cursor) async {
+  int get pageSize => 100;
+
+  @override
+  Future<(List<Usage>, String?)> fetchPage(String? cursor, int size) async {
     final page = await ref
         .read(collectionApiProvider)
-        .collectionItemsMaterialsList(id: itemId, cursor: cursor, pageSize: 100);
+        .collectionItemsMaterialsList(id: itemId, cursor: cursor, pageSize: size);
     return (page.results, page.next);
   }
 }
@@ -283,10 +264,13 @@ class HistoryController extends PagedController<ItemEvent> {
   final String itemId;
 
   @override
-  Future<(List<ItemEvent>, String?)> fetchPage(String? cursor) async {
+  int get pageSize => 50;
+
+  @override
+  Future<(List<ItemEvent>, String?)> fetchPage(String? cursor, int size) async {
     final page = await ref
         .read(collectionApiProvider)
-        .collectionItemsHistoryList(id: itemId, cursor: cursor, pageSize: 50);
+        .collectionItemsHistoryList(id: itemId, cursor: cursor, pageSize: size);
     return (page.results, page.next);
   }
 }
@@ -307,10 +291,6 @@ final useByMonthProvider = FutureProvider.autoDispose.family<List<MonthOfUse>, S
       .collectionItemsUseList(id: itemId, utcOffset: DateTime.now().timeZoneOffset.inMinutes),
 );
 
-final tagsProvider = FutureProvider.autoDispose<List<Tag>>(
-  (ref) => ref.watch(collectionApiProvider).collectionTagsList(),
-);
-
 /// Every write to the collection. Each one refreshes the screens it affects.
 /// Errors propagate (DioException); show them with `describeApiError`.
 class CollectionActions {
@@ -320,14 +300,12 @@ class CollectionActions {
 
   CollectionClient get _api => _ref.read(collectionApiProvider);
 
-  Future<ItemDetail> createItem(
-    ItemCreateRequest request, {
-    LotCreateRequest? firstPurchase,
-  }) async {
-    final item = await _api.collectionItemsCreate(body: request);
-    if (firstPurchase != null) {
-      await _api.collectionItemsLotsCreate(id: item.id, body: firstPurchase);
-    }
+  /// [name]: what this request is called; under the same name it's made only once (`OnceMore`).
+  Future<ItemDetail> createItem(ItemCreateRequest request, {String? name}) async {
+    final item = await _api.collectionItemsCreate(
+      body: request,
+      options: name == null ? null : Options(headers: {OnceMore.name: name}),
+    );
     _refreshItem(item.id);
     for (final used in request.materials ?? const <MaterialInputRequest>[]) {
       _refreshItem(used.material);
@@ -414,8 +392,7 @@ class CollectionActions {
       ..invalidate(usedInProvider(id))
       ..invalidate(useByMonthProvider(id))
       ..invalidate(materialsProvider(id))
-      ..invalidate(historyProvider(id))
-      ..invalidate(tagsProvider);
+      ..invalidate(historyProvider(id));
   }
 }
 

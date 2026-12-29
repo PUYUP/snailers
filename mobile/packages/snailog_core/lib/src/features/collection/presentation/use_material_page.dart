@@ -8,11 +8,13 @@ import 'package:snailog_api/api_v1.dart';
 import '../../auth/presentation/auth_ui.dart';
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
+import 'designs.dart';
 import 'item_detail_page.dart' show QuantityStepper;
 import 'labels.dart';
 import 'material_picker.dart';
 import '../../../ui/responsive.dart';
 import '../../../i18n/tr.dart';
+import '../../../ui/limits.dart';
 
 /// Pick a material (and which design, and how many) to add to a creation.
 class UseMaterialPage extends ConsumerStatefulWidget {
@@ -96,18 +98,25 @@ class _UseMaterialPageState extends ConsumerState<UseMaterialPage> {
   @override
   Widget build(BuildContext context) {
     final material = _material;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(material == null ? tr('Add material') : material.name),
-        leading: material == null
-            ? null
-            : IconButton(
-                tooltip: tr('Choose another'),
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () => setState(() => _material = null),
-              ),
+    return PopScope(
+      // Back to the list they picked it from, as the arrow does.
+      canPop: material == null || material.id == widget.materialId,
+      onPopInvokedWithResult: (left, _) {
+        if (!left) setState(() => _material = null);
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(material == null ? tr('Add material') : material.name),
+          leading: material == null
+              ? null
+              : IconButton(
+                  tooltip: tr('Choose another'),
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () => setState(() => _material = null),
+                ),
+        ),
+        body: material == null ? _picker() : _amount(material),
       ),
-      body: material == null ? _picker() : _amount(material),
     );
   }
 
@@ -136,22 +145,13 @@ class _UseMaterialPageState extends ConsumerState<UseMaterialPage> {
         if (tracks && multiple) ...[
           Text(tr('Which design?'), style: theme.textTheme.titleMedium),
           const SizedBox(height: 16),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final p in material.parts)
-                ChoiceChip(
-                  label: Text('${p.name} · ${p.quantity}'),
-                  selected: p.id == part?.id,
-                  onSelected: p.quantity > 0
-                      ? (_) => setState(() {
-                          _part = p;
-                          _quantity = 1;
-                        })
-                      : null,
-                ),
-            ],
+          DesignChips(
+            designs: material.parts,
+            chosen: part?.id,
+            onChosen: (part) => setState(() {
+              _part = part;
+              _quantity = 1;
+            }),
           ),
           const SizedBox(height: 32),
         ],
@@ -173,6 +173,8 @@ class _UseMaterialPageState extends ConsumerState<UseMaterialPage> {
         const SizedBox(height: 32),
         TextField(
           controller: _note,
+          maxLines: null,
+          inputFormatters: atMost(Limits.text),
           decoration: InputDecoration(
             labelText: tr('Note (optional)'),
             hintText: tr('For the title'),

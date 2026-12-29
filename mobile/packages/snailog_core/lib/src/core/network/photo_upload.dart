@@ -8,6 +8,7 @@ import 'package:image/image.dart' as img;
 import 'package:snailog_api/api_v1.dart';
 
 import '../../config/app_config.dart';
+import '../../i18n/tr.dart';
 import 'api_providers.dart';
 
 /// A photo as it's stored: upright, not bigger than needed, and a JPEG that says nothing
@@ -24,7 +25,7 @@ class UnreadablePhoto implements Exception {
   const UnreadablePhoto();
 
   @override
-  String toString() => 'This photo can’t be opened. Try another one.';
+  String toString() => tr('This photo can’t be opened.');
 }
 
 const _photoSide = 2400;

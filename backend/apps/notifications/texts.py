@@ -1,11 +1,27 @@
 """The sentence for each notification: shown in the inbox and as the push message."""
 
+import datetime as dt
+
+from django.utils.dates import MONTHS
+from django.utils.translation import get_language, gettext_noop
 from django.utils.translation import gettext as _
 
 from apps.collection.models import Item
-from apps.feed.models import Sticker
+from apps.feed.models import Report, Sticker
 from apps.journal.showing import UNNAMED
 from apps.notifications.models import Notification
+
+# Why something was taken down, as the app calls it where people report. Something else than
+# these (written in the admin) is told as it is.
+REASONS = {
+    str(Report.Reason.UNMARKED_SENSITIVE): gettext_noop("Sensitive, but not marked as such"),
+    str(Report.Reason.SPAM): gettext_noop("Spam or advertising"),
+    str(Report.Reason.HARASSMENT): gettext_noop("Harassment or hate"),
+    str(Report.Reason.STOLEN): gettext_noop("Someone else's work"),
+    str(Report.Reason.IMPERSONATION): gettext_noop("Pretends to be someone else"),
+    str(Report.Reason.CHILD_SAFETY): gettext_noop("Harms or endangers a child"),
+    str(Report.Reason.OTHER): gettext_noop("Something else"),
+}
 
 
 def actor_name(notification: Notification) -> str:
@@ -43,6 +59,7 @@ def sentence(notification: Notification) -> str:
             return _("%(who)s started following you") % {"who": who}
         case Notification.Type.TAKEN_DOWN:
             reason = notification.payload.get("reason") or ""
+            reason = _(REASONS[reason]) if REASONS.get(reason) else reason
             removed = _("%(what)s was removed from public view by a moderator") % {"what": what}
             return f"{removed}: {reason}" if reason else removed
         case Notification.Type.FOLLOWING_PUBLISHED:
@@ -74,11 +91,26 @@ def sentence(notification: Notification) -> str:
             if waiting == 1:
                 return soon + ". " + _("Someone is waiting")
             return soon + ". " + _("%(waiting)s people are waiting") % {"waiting": waiting}
+        case Notification.Type.MONTH_BOOK:
+            return _("Your journal book of %(month)s is ready to look at") % {
+                "month": _month(notification)
+            }
+        case Notification.Type.THIS_WEEK:
+            return _("This week's challenge: %(title)s") % {"title": _title(notification)}
     return _("Something happened")
 
 
 def _planned(notification: Notification) -> str:
     return f"“{notification.payload.get('name', '')}”"
+
+
+def _month(notification: Notification) -> str:
+    return str(MONTHS[dt.date.fromisoformat(f"{notification.payload['month']}-01").month])
+
+
+def _title(notification: Notification) -> str:
+    titles: dict[str, str] = notification.payload["titles"]
+    return titles.get(get_language() or "en") or titles["en"]
 
 
 def headline(notification: Notification) -> tuple[str, str]:
@@ -95,4 +127,7 @@ def headline(notification: Notification) -> tuple[str, str]:
                 "name": name,
                 "who": who,
             }
+        case Notification.Type.THIS_WEEK:
+            tag = notification.payload["tag"]
+            return _("This week's challenge"), f"{_title(notification)} · #{tag}"
     return "snailog", sentence(notification)

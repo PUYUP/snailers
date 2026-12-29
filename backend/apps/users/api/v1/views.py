@@ -1,6 +1,5 @@
 from typing import cast
 
-from django.core.files.storage import default_storage
 from django.db import transaction
 from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema
@@ -11,6 +10,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from apps.collection.services import erase_owner_data
+from apps.core.media import forget_files
 from apps.core.uploads import claimed
 from apps.journal.services import erase_owner_journal
 from apps.live.services import erase_owner_live
@@ -73,8 +73,7 @@ class DeleteAccountView(APIView):
             user.delete()
             if subscribed:
                 transaction.on_commit(lambda: forget.delay(user_id))
-            if avatar:
-                transaction.on_commit(lambda: default_storage.delete(avatar))
+            forget_files([avatar])
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -106,9 +105,7 @@ class AvatarView(APIView):
             profile.avatar = stored.thumbnail
             profile.save(update_fields=["avatar", "updated_at"])
         # An avatar is never shown large.
-        default_storage.delete(stored.image)
-        if old:
-            default_storage.delete(old)
+        forget_files([stored.image, old])
         return Response(ProfileSerializer(profile, context={"request": request}).data)
 
     @extend_schema(summary="Remove my avatar", responses=ProfileSerializer)
@@ -117,5 +114,5 @@ class AvatarView(APIView):
         if old := profile.avatar.name:
             profile.avatar = ""
             profile.save(update_fields=["avatar", "updated_at"])
-            transaction.on_commit(lambda: default_storage.delete(old))
+            forget_files([old])
         return Response(ProfileSerializer(profile, context={"request": request}).data)

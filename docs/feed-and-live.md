@@ -117,6 +117,9 @@ Tanpa video: status + progres.
 - **Follow saat menonton**: tombol di pil nama pembuat, dan setelah stiker pertama satu catatan
   "Hear when they're live again?".
 - **Makers to follow** di Feed (`GET feed/authors/suggested/`) hanya selama mengikuti kurang dari 3 orang.
+- **Lonceng live** (`LiveBell`, `POST/DELETE feed/authors/{handle}/bell/`): "Remind me when they go live" di
+  bawah bio, untuk yang mau tahu kapan seseorang live tanpa mengikutinya. Pengikut sudah mendapat kabar itu,
+  jadi loncengnya tidak ada bagi mereka dan dihapus begitu seseorang mulai mengikuti. Diblokir = hilang.
 - **Live dari orang baru** (`apps/notifications/discovery.py`): push `discovered_live`, lihat
   [modules.md](modules.md).
 

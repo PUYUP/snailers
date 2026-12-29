@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,7 +44,10 @@ class _LookInsidePageState extends ConsumerState<LookInsidePage> {
   final _pages = PageController();
   final _strip = ScrollController();
   final _button = GlobalKey();
+
+  /// Empty while they're laid out.
   List<BookLeaf> _leaves = const [];
+  bool _laying = false;
   int _at = 0;
 
   /// The page that's being made; null when none is.
@@ -57,14 +62,31 @@ class _LookInsidePageState extends ConsumerState<LookInsidePage> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Not again when only the window's size changes.
-    if (_leaves.isNotEmpty) return;
-    _leaves = layBook(
+    if (_leaves.isEmpty && !_laying) unawaited(_lay());
+  }
+
+  /// A month is there at once. A year of hundreds takes seconds: a little at a time, so the
+  /// phone goes on meanwhile.
+  Future<void> _lay() async {
+    _laying = true;
+    final busy = Stopwatch()..start();
+    var leaves = const <BookLeaf>[];
+    for (leaves in layBookInSteps(
       context,
       span: widget.span,
       creations: widget.creations,
       choices: widget.choices,
       maker: widget.maker,
-    );
+    )) {
+      if (busy.elapsedMilliseconds < 12) continue;
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+      if (!mounted) return;
+      busy.reset();
+    }
+    setState(() {
+      _leaves = leaves;
+      _laying = false;
+    });
   }
 
   @override
@@ -146,17 +168,28 @@ class _LookInsidePageState extends ConsumerState<LookInsidePage> {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: making != null ? _maker() : _reader(context),
+                  child: making != null
+                      ? _maker()
+                      : count == 0
+                      ? const Center(
+                          child: SizedBox.square(
+                            dimension: 22,
+                            child: CircularProgressIndicator(strokeWidth: 1.6),
+                          ),
+                        )
+                      : _reader(context),
                 ),
               ),
-              if (making == null) ...[
+              if (making == null && count > 0) ...[
                 SizedBox(height: 82, child: Center(child: _thumbs(theme.colorScheme))),
                 const SizedBox(height: 12),
               ],
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Text(
-                  making == null
+                  count == 0
+                      ? tr('Gathering your pages…')
+                      : making == null
                       ? tr('{count} pages, A5, ready to print', {'count': count})
                       : tr('Making page {x} of {count}', {'x': making + 1, 'count': count}),
                   textAlign: TextAlign.center,
@@ -168,7 +201,7 @@ class _LookInsidePageState extends ConsumerState<LookInsidePage> {
                 child: making == null
                     ? FilledButton(
                         key: _button,
-                        onPressed: _download,
+                        onPressed: count == 0 ? null : _download,
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           spacing: 10,

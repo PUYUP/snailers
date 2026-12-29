@@ -1,14 +1,17 @@
 """Keeping journals: what the app brings, and what changed since it last asked."""
 
+import datetime as dt
+from collections import defaultdict
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from typing import Any, cast
 
-from django.core.files.storage import default_storage
 from django.db import models, transaction
+from django.db.models import Count, Prefetch, Q
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
+from apps.core.media import forget_files
 from apps.journal import made, showing
 from apps.journal.codec import (
     GIVEN,
@@ -40,7 +43,10 @@ from apps.users.models import User
 
 FRONT = "front_"  # and the key of its book: the page with what's on the cover
 MAX_KEPT = 20_000  # of a kind, for one person: nobody comes near by hand
+MAX_NAMES = 200_000  # the same, with those that were thrown away
 MAX_PAGES_IN_BOOK = 2_000
+MAX_READ = 3_000_000  # characters, about: how much of the pages asked for goes in one answer
+NAMES_STAY = dt.timedelta(days=60)
 
 
 class Turn:
@@ -48,10 +54,43 @@ class Turn:
 
     def __init__(self, shelf: Shelf) -> None:
         self.owner, self._shelf = shelf.owner, shelf
+        self._rows: dict[tuple[str, str], Any] = {}
+        self._asked: set[type[models.Model]] = set()
 
     def next(self) -> int:
         self._shelf.revision += 1
         return self._shelf.revision
+
+    def look_up(self, changes: Sequence[Json]) -> None:
+        """What's here of all of them at once: there can be hundreds."""
+        wanted: dict[str, set[str]] = defaultdict(set)
+        for change in changes:
+            wanted[change["kind"]].add(change["key"])
+        for kind, keys in wanted.items():
+            if kind in KINDS:
+                self._rows |= dict.fromkeys((kind, key) for key in keys)
+                rows = _mine(KINDS[kind][0], self.owner).filter(key__in=keys)
+                self._rows |= {(kind, row.key): row for row in rows}
+
+    def row(self, kind: str, key: str) -> Any:
+        if (kind, key) not in self._rows:
+            self._rows[kind, key] = _mine(KINDS[kind][0], self.owner).filter(key=key).first()
+        return self._rows[kind, key]
+
+    def made(self, kind: str, row: Any) -> None:
+        self._rows[kind, row.key] = row
+
+    def forget(self, kind: str, keys: Sequence[str]) -> None:
+        """They changed, but not through `row`."""
+        for key in keys:
+            self._rows.pop((kind, key), None)
+
+    def has_room(self, model: type[models.Model]) -> bool:
+        """For one more; asked once, as a few too many do no harm."""
+        if model in self._asked:
+            return True
+        self._asked.add(model)
+        return has_room(model, self.owner)
 
 
 @contextmanager
@@ -70,6 +109,12 @@ def _mine(model: type[models.Model], owner: User) -> models.QuerySet[Any]:
     return model._default_manager.filter(owner=owner)
 
 
+def has_room(model: type[models.Model], owner: User) -> bool:
+    here = Count("pk", filter=Q(removed_at=None))
+    count = _mine(model, owner).aggregate(here=here, all=Count("pk"))
+    return bool(count["here"] < MAX_KEPT and count["all"] < MAX_NAMES)
+
+
 # --------------------------------------------------------------- everything but pages ----
 
 
@@ -77,6 +122,7 @@ def keep(owner: User, changes: Sequence[Json]) -> list[Json]:
     """Each of `changes`, unless it's about something that changed here since `base`: then
     how it is now is told, for the app to bring the two together."""
     with writing(owner) as turn:
+        turn.look_up(changes)
         return [_keep_one(turn, change) for change in changes]
 
 
@@ -85,7 +131,7 @@ def _keep_one(turn: Turn, change: Json) -> Json:
     if kind == "page":
         return _remove_page(turn, change)
     model, shape = KINDS[kind]
-    row: Any = _mine(model, turn.owner).filter(key=key).first()
+    row: Any = turn.row(kind, key)
     if row is not None and row.revision != change["base"]:
         if change["removed"] and row.removed_at:  # both threw it away: nothing to settle
             return _told(kind, row, saved=True)
@@ -97,7 +143,7 @@ def _keep_one(turn: Turn, change: Json) -> Json:
             _throw_away(turn, row)
         return _told(kind, row, saved=True)
     if row is None:
-        if _mine(model, turn.owner).count() >= MAX_KEPT:
+        if not turn.has_room(model):
             raise ValidationError({"changes": ["Too many."]})
         row = model(owner=turn.owner, key=key)
     data = change["data"] or {}
@@ -114,6 +160,7 @@ def _keep_one(turn: Turn, change: Json) -> Json:
     row.removed_at = None
     row.revision = turn.next()
     row.save()
+    turn.made(kind, row)
     if kind == "book":
         _bind(turn, row, pages)
     if kind == "post":
@@ -125,8 +172,7 @@ def _throw_away(turn: Turn, row: Any) -> None:
     row.removed_at, row.revision = timezone.now(), turn.next()
     row.save(update_fields=["removed_at", "revision", "updated_at"])
     if isinstance(row, Book):
-        for page in row.pages.filter(removed_at=None):
-            _clear(turn, page)
+        _clear(turn, list(row.pages.filter(removed_at=None)))
     if isinstance(row, Post):
         showing.take_back(row, turn.next)
     if isinstance(row, Sticker | Stamp | Washi):
@@ -167,17 +213,23 @@ def _remove_page(turn: Turn, change: Json) -> Json:
     if page and page.removed_at is None:
         if page.revision != change["base"] and page.revision:
             return {**_page_header(page), "saved": False}
-        _clear(turn, page)
+        _clear(turn, [page])
     return {**_gone("page", change["key"], page.revision if page else 0), "saved": True}
 
 
-def _clear(turn: Turn, page: Page) -> None:
-    page.things.all().delete()
-    Recording.objects.filter(owner=turn.owner, page=page.key).delete()
-    page.removed_at, page.revision = timezone.now(), turn.next()
-    page.save(update_fields=["removed_at", "revision", "updated_at"])
-    for post in Post.objects.filter(owner=turn.owner, key=page.key, removed_at=None):
+def _clear(turn: Turn, pages: list[Page]) -> None:
+    """Torn out: only their names stay. A book can have hundreds."""
+    keys = [page.key for page in pages]
+    Thing.objects.filter(page__in=pages).delete()
+    Recording.objects.filter(owner=turn.owner, page__in=keys).delete()
+    now = timezone.now()
+    for page in pages:
+        page.removed_at, page.updated_at, page.revision = now, now, turn.next()
+    Page.objects.bulk_update(pages, ["removed_at", "updated_at", "revision"], batch_size=500)
+    posts = Post.objects.filter(owner=turn.owner, key__in=keys, removed_at=None)
+    for post in posts.select_related("creation"):
         _throw_away(turn, post)
+    turn.forget("post", keys)
 
 
 def _told(kind: str, row: Any, *, saved: bool) -> Json:
@@ -231,7 +283,7 @@ def write_page(
     with writing(owner) as turn:
         page = Page.objects.filter(owner=owner, key=key).select_related("book").first()
         if page is None:
-            if Page.objects.filter(owner=owner).count() >= MAX_KEPT:
+            if not has_room(Page, owner):
                 raise ValidationError({"page": ["Too many pages."]})
             page = Page(owner=owner, key=key)
             if key.startswith(FRONT):
@@ -245,7 +297,7 @@ def write_page(
             rows = [
                 ThingRows(page, places.get(str(one.get("id")), 0), one)
                 for one in things
-                if isinstance(one, dict) and one.get("id") in places
+                if isinstance(one, dict) and isinstance(one.get("id"), str) and one["id"] in places
             ]
             columns = PAPER.take(paper)
         except Wrong as error:
@@ -284,19 +336,36 @@ def _reorder(page: Page, places: dict[str, int], fresh: set[str]) -> None:
 
 
 def read_page(owner: User, key: str) -> Json | None:
+    pages, _missing = read_pages(owner, [key])
+    return pages[0] if pages else None
+
+
+def read_pages(owner: User, keys: Sequence[str]) -> tuple[list[Json], list[str]]:
+    """Those pages, as many of them as go in one answer, and the ones that aren't here."""
     with transaction.atomic():
-        # Several queries: nobody writes it in between.
+        # Several queries: nobody writes them in between.
         Shelf.objects.select_for_update().filter(owner=owner).first()
-        page = Page.objects.filter(owner=owner, key=key, removed_at=None, revision__gt=0).first()
-        if page is None:
-            return None
-        things = page.things.select_related("lettering").prefetch_related("strokes")
-        return {
-            "key": page.key,
-            "revision": page.revision,
-            "paper": PAPER.give(page),
-            "things": [thing_data(thing) for thing in things],
-        }
+        mine = Page.objects.filter(owner=owner, removed_at=None, revision__gt=0)
+        here = {page.key: page for page in mine.filter(key__in=keys)}
+        found: list[Json] = []
+        size = 0
+        for page in (here[key] for key in dict.fromkeys(keys) if key in here):
+            if size > MAX_READ:
+                break
+            things = page.things.select_related("lettering").prefetch_related("strokes")
+            found.append(
+                {
+                    "key": page.key,
+                    "revision": page.revision,
+                    "paper": PAPER.give(page),
+                    "things": [thing_data(thing) for thing in things],
+                }
+            )
+            size += sum(
+                300 + 12 * sum(len(stroke["points"]) for stroke in thing.get("strokes", ()))
+                for thing in found[-1]["things"]
+            )
+        return found, [key for key in keys if key not in here]
 
 
 # ------------------------------------------------------------------------ what's new ----
@@ -312,7 +381,8 @@ def changes(owner: User, *, after: int, most: int) -> Json:
     for kind, model in (models_of | {"page": Page}).items():
         rows = _mine(model, owner).filter(revision__gt=after).order_by("revision")
         if kind == "book":
-            rows = rows.prefetch_related("pages")
+            pages = Page.objects.only("key", "book", "position", "kind", "removed_at")
+            rows = rows.prefetch_related(Prefetch("pages", pages))
         found += [(kind, row) for row in rows[: most + 1]]
     found.sort(key=lambda one: one[1].revision)
     more = len(found) > most
@@ -332,11 +402,21 @@ def changes(owner: User, *, after: int, most: int) -> Json:
 
 
 def erase_owner_journal(user: User) -> None:
-    """Every row goes with the user; the files don't by themselves."""
-    names = list(Picture.objects.filter(owner=user).values_list("file", flat=True))
+    """Every row goes with the user; the files don't by themselves. What's on the pages goes
+    first: there's so much of it that it's better not to look at it one by one."""
+    forget_files(Picture.objects.filter(owner=user).values_list("file", flat=True))
+    on_pages = Thing.objects.filter(page__owner=user)
+    for rows in (
+        Stroke.objects.filter(thing__in=on_pages),
+        Lettering.objects.filter(thing__in=on_pages),
+        on_pages,
+    ):
+        rows._raw_delete(rows.db)
 
-    def delete() -> None:
-        for name in names:
-            default_storage.delete(name)
 
-    transaction.on_commit(delete)
+def forget_old_names() -> int:
+    """Of pages others see, each time they changed the pictures from before are thrown away.
+    A phone only has to hear of that for a while."""
+    before = timezone.now() - NAMES_STAY
+    old = Picture.objects.filter(removed_at__lt=before, key__startswith=showing.SHOWN)
+    return old.delete()[0]

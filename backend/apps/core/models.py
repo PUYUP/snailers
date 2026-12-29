@@ -5,7 +5,7 @@ from taggit.models import GenericUUIDTaggedItemBase, TaggedItemBase
 
 
 class TimeStampedModel(models.Model):
-    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

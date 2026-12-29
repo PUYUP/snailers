@@ -3,13 +3,14 @@
 import math
 from typing import Any
 
+from django.core.paginator import Page, Paginator
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.utils import translation
 from django.utils.formats import number_format
 from django.utils.translation import gettext as _
 
-from apps.collection.models import Item
+from apps.collection.models import Item, ItemPhoto
 from apps.collection.sharing import public_item, share_url, shared_item_or_404
 from apps.feed.looks import in_language, used_amount, used_name
 from apps.feed.web import public_page_url
@@ -17,14 +18,18 @@ from apps.journal.showing import pages_of
 from apps.modules import web
 
 SWATCHES_ACROSS, SWATCHES_MOST = 8, 120  # in the picture the app sends (`Swatches` there)
+PHOTOS = 24  # at a time
+FEW = 12  # rows of a list; the others open with a tap
 
 
-def _pages(item: Item, request: HttpRequest) -> list[dict[str, Any]]:
-    """What each page of a digital journal was made with, as the app shows it."""
-    if item.kind != Item.Kind.PAGE:
+def _pages(item: Item, request: HttpRequest, photos: Page[ItemPhoto]) -> list[dict[str, Any]]:
+    """What the pages of a digital journal in these photos were made with, as the app shows it."""
+    if item.kind != Item.Kind.PAGE or not len(photos):
         return []
     pages = []
-    for page in pages_of(item, request):
+    first = photos.start_index()
+    shown = pages_of(item, request)[first - 1 : photos.end_index()]
+    for number, page in enumerate(shown, start=first):
         rows = math.ceil(min(len(page["used"]), SWATCHES_MOST) / SWATCHES_ACROSS)
         used = []
         for index, one in enumerate(page["used"]):
@@ -47,8 +52,20 @@ def _pages(item: Item, request: HttpRequest) -> list[dict[str, Any]]:
             )
             if amount
         ]
-        pages.append({"used": used, "swatches": page["swatches"], "minutes": " ".join(spent)})
+        pages.append(
+            {
+                "number": number,
+                "used": _folded(used, FEW * 2),
+                "swatches": page["swatches"],
+                "minutes": " ".join(spent),
+            }
+        )
     return pages
+
+
+def _folded(rows: list[Any], few: int = FEW) -> dict[str, Any]:
+    """The first few of a list, and the others apart from them."""
+    return {"first": rows[:few], "others": rows[few:]}
 
 
 def _bought(lot: dict[str, Any], unit: str) -> dict[str, Any]:
@@ -71,11 +88,15 @@ def _bought(lot: dict[str, Any], unit: str) -> dict[str, Any]:
 def public_item_page(request: HttpRequest, pk: Any) -> HttpResponse:
     """The page behind a share link."""
     item = shared_item_or_404(pk)
-    shown = public_item(item, request)
+    photos = Paginator(item.photos.all(), PHOTOS).get_page(request.GET.get("page"))
+    shown = public_item(item, request, photos)
     bought = [_bought(lot, item.unit) for lot in shown["purchases"]]
     context = {
-        "item": {**shown, "purchases": bought},
-        "pages": _pages(item, request),
+        "item": shown,
+        "photos": photos,
+        "materials": _folded(shown["materials"]),
+        "purchases": _folded(bought),
+        "pages": _pages(item, request, photos),
         "owner_url": public_page_url(item.owner, item.module, request),
         **web.links(item.module, share_url(item, request) or ""),
     }

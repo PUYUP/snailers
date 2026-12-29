@@ -619,21 +619,13 @@ class FaintMotif extends CustomPainter {
       ..clipRect(paper)
       ..saveLayer(paper, Paint()..color = Color.fromRGBO(0, 0, 0, strength))
       ..rotate(_turn);
-    final scale = step * 0.5 / Motif.size;
     // The turned page reaches this far up and to the side.
     final left = -size.height * 0.21;
     final bottom = size.height + size.width * 0.21;
-    var row = 0;
-    for (var y = 0.0; y < bottom; y += step * 0.8, row++) {
-      for (var x = left - (row.isEven ? 0 : step / 2); x < size.width; x += step) {
-        canvas
-          ..save()
-          ..translate(x, y)
-          ..scale(scale);
-        pack.motif.paint(canvas, pack.ink);
-        canvas.restore();
-      }
-    }
+    pack.motif.paintAll(canvas, pack.ink, [
+      for (var (row, y) = (0, 0.0); y < bottom; y += step * 0.8, row++)
+        for (var x = left - (row.isEven ? 0 : step / 2); x < size.width; x += step) Offset(x, y),
+    ], step * 0.5 / Motif.size);
     canvas
       ..restore()
       ..restore();

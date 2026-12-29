@@ -42,7 +42,14 @@ Map<String, Object?> statsJson([Map<String, Object?> extra = const {}]) => {
   'spent_other': <Object>[],
   'purchases': 52,
   'shops': [
-    for (final (i, shop) in ['Tokopedia', 'Gramedia', 'Shopee', 'Bazaar', 'Daiso'].indexed)
+    for (final (i, shop) in [
+      'Tokopedia',
+      'Gramedia',
+      'Shopee',
+      'Bazaar',
+      'Daiso',
+      for (var n = 1; n <= 40; n++) 'Shop $n',
+    ].indexed)
       {'place': shop, 'total': '${500000 - i * 1000}.00'},
   ],
   'cost_per_creation': '10196.91',
@@ -171,9 +178,10 @@ void main() {
     expect(find.text('Film'), findsNothing);
 
     expect(find.text('Daiso'), findsNothing);
-    await tester.tap(find.text('1 more shop'));
+    await tester.tap(find.text('Show more (41)'));
     await tester.pumpAndSettle();
     expect(find.text('Daiso'), findsOneWidget);
+    expect(find.text('Shop 40'), findsNothing); // a part at a time
   });
 
   testWidgets('each creation shows what its materials cost, the dearest first', (tester) async {

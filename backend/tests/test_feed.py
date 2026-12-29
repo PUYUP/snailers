@@ -327,6 +327,9 @@ def test_blocking_works_both_ways(ana, budi):
     assert feed_names(ana) == ["Ana's page"]  # Budi blocked Ana: Ana doesn't see Budi either
     call(ana, "get", f"{FEED}/authors/budi/", status=404)
     assert [a["handle"] for a in call(budi, "get", f"{FEED}/authors/blocked/")] == ["ana"]
+    for q, found in (("AN", ["ana"]), ("@ana", ["ana"]), ("cici", [])):
+        some = call(budi, "get", f"{FEED}/authors/blocked/?q={q}")
+        assert [a["handle"] for a in some] == found
     call(budi, "post", f"{FEED}/authors/budi/block/", status=400)
 
     call(budi, "delete", f"{FEED}/authors/ana/block/", status=204)
@@ -419,6 +422,8 @@ def test_following_hashtags_and_people_makes_a_feed(ana, budi):
     assert feed_names(budi, "?following=true") == ["Rain"]
     # Also those nobody uses.
     assert tags(budi, "?mine=true") == [("手帳", 0, 0), ("hujan", 1, 1)]
+    assert tags(budi, "?mine=true&q=%23HU") == [("hujan", 1, 1)]
+    assert tags(budi, "?mine=true&q=cerah") == []
     assert call(ana, "get", f"{FEED}/tags/hujan/")["following"] is False
 
     # Once, though it's there for two reasons.

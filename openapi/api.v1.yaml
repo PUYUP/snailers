@@ -159,6 +159,12 @@ paths:
           type: string
         description: Hashtag, with or without '#'
       - in: query
+        name: usable
+        schema:
+          type: boolean
+        description: 'Can go into a creation now: a material with some left, or a
+          tool in use'
+      - in: query
         name: visibility
         schema:
           type: string
@@ -622,6 +628,12 @@ paths:
           type: string
         description: Hashtag, with or without '#'
       - in: query
+        name: usable
+        schema:
+          type: boolean
+        description: 'Can go into a creation now: a material with some left, or a
+          tool in use'
+      - in: query
         name: visibility
         schema:
           type: string
@@ -867,6 +879,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Usage'
+          description: ''
+  /api/v1/export/:
+    get:
+      operationId: export_retrieve
+      summary: 'Everything I keep here, part by part: rows for spreadsheets, and my
+        photos'
+      parameters:
+      - in: query
+        name: after
+        schema:
+          type: string
+        description: '`next` of the part before; none at first.'
+      tags:
+      - export
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExportPart'
           description: ''
   /api/v1/feed/:
     get:
@@ -1169,6 +1203,47 @@ paths:
               schema:
                 $ref: '#/components/schemas/AuthorProfile'
           description: ''
+  /api/v1/feed/authors/{handle}/bell/:
+    post:
+      operationId: feed_authors_bell_create
+      summary: 'Remind me whenever they go live (POST), or don''t (DELETE): for who
+        doesn''t follow them'
+      parameters:
+      - in: path
+        name: handle
+        schema:
+          type: string
+          pattern: ^[^/]+$
+        required: true
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthorProfile'
+          description: ''
+    delete:
+      operationId: feed_authors_bell_destroy
+      summary: 'Remind me whenever they go live (POST), or don''t (DELETE): for who
+        doesn''t follow them'
+      parameters:
+      - in: path
+        name: handle
+        schema:
+          type: string
+          pattern: ^[^/]+$
+        required: true
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/feed/authors/{handle}/block/:
     post:
       operationId: feed_authors_block_create
@@ -1270,14 +1345,31 @@ paths:
   /api/v1/feed/authors/blocked/:
     get:
       operationId: feed_authors_blocked_list
-      summary: People I blocked
+      summary: People I blocked, the last one first
       parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
       - name: ordering
         required: false
         in: query
         description: Which field to use when ordering the results.
         schema:
           type: string
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Only whose name or handle has this.
       tags:
       - feed
       security:
@@ -1543,16 +1635,29 @@ paths:
       summary: The busy hashtags of these days, those that begin with something, or
         mine
       parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
       - in: query
         name: mine
         schema:
           type: boolean
         description: Those I follow instead, newest first.
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
       - in: query
         name: q
         schema:
           type: string
-        description: 'How it begins. Without it: the busy ones.'
+        description: 'How it begins; of mine, what''s in it. Without it: the busy
+          ones.'
       tags:
       - feed
       security:
@@ -1723,6 +1828,11 @@ paths:
           - sticker
           - washi
         description: Only these.
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+        description: At most 100; 30 without it.
       tags:
       - journal
       security:
@@ -1845,6 +1955,27 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TakenThings'
+          description: ''
+  /api/v1/journal/pages/:
+    get:
+      operationId: journal_pages_many
+      summary: Pages with everything on them
+      parameters:
+      - in: query
+        name: keys
+        schema:
+          type: string
+        description: Up to 50, with commas between.
+      tags:
+      - journal
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pages'
           description: ''
   /api/v1/journal/pages/{key}/:
     get:
@@ -2086,6 +2217,12 @@ paths:
       operationId: live_list
       summary: Who is making something now (or recently)
       parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
       - in: query
         name: module
         schema:
@@ -2097,6 +2234,12 @@ paths:
           - spot_post
           - stop_motion
         description: 'Only this hobby''s. Without it: every hobby''s.'
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
       - in: query
         name: state
         schema:
@@ -2386,7 +2529,28 @@ paths:
   /api/v1/live/mine/:
     get:
       operationId: live_mine_list
-      summary: My sessions, live first
+      summary: My sessions, live first; or with `state` only those
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
+      - in: query
+        name: state
+        schema:
+          type: string
+          enum:
+          - now
+          - recent
+        description: 'now (default): still live. recent: ended in the last 24 hours.'
       tags:
       - live
       security:
@@ -2405,6 +2569,12 @@ paths:
       operationId: live_planned_list
       summary: Live sessions coming up, soonest first
       parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
       - in: query
         name: module
         schema:
@@ -2416,6 +2586,12 @@ paths:
           - spot_post
           - stop_motion
         description: 'Only this hobby''s. Without it: every hobby''s.'
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
       tags:
       - live
       security:
@@ -2547,6 +2723,17 @@ paths:
       summary: 'My notifications, newest first: this app''s inbox (its hobby''s and
         general ones; X-Snailog-App), one hobby''s (?module=), or all'
       parameters:
+      - in: query
+        name: about
+        schema:
+          type: string
+          enum:
+          - followers
+          - live
+          - published
+          - reactions
+        description: Only those about people being live, what they published, what
+          others did with mine, or new followers.
       - name: cursor
         required: false
         in: query
@@ -2796,6 +2983,14 @@ paths:
         description: Last day, included; at most a year later.
         required: true
       - in: query
+        name: limit
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+        description: Only so many of them, from `offset` on; without it all there
+          are.
+      - in: query
         name: module
         schema:
           type: string
@@ -2806,6 +3001,13 @@ paths:
           - spot_post
           - stop_motion
         description: 'Only this hobby''s. Without it: every hobby''s.'
+      - in: query
+        name: offset
+        schema:
+          type: integer
+          maximum: 1000000
+          minimum: 0
+          default: 0
       - in: query
         name: start
         schema:
@@ -3014,7 +3216,10 @@ components:
           items:
             $ref: '#/components/schemas/DrawerItem'
           description: '`showed`: what''s new in their drawer, as far as I may see
-            it.'
+            it; the first few.'
+        shown_count:
+          type: integer
+          description: How many of those there are.
         live_session_id:
           type: string
           format: uuid
@@ -3047,6 +3252,7 @@ components:
       - module
       - occurred_at
       - shown
+      - shown_count
       - type
     ActivityTypeEnum:
       enum:
@@ -3081,6 +3287,8 @@ components:
           description: Defaults to the only part.
         delta:
           type: integer
+          maximum: 1000000
+          minimum: -2000000000
           description: Units to add (+) or remove (-).
         reason:
           allOf:
@@ -3088,6 +3296,7 @@ components:
           default: adjusted
         note:
           type: string
+          maxLength: 10000
       required:
       - delta
     Author:
@@ -3140,6 +3349,9 @@ components:
         is_following:
           type: boolean
           description: I follow them.
+        live_bell:
+          type: boolean
+          description: I asked to hear when they go live, without following them.
         drawer:
           type: integer
           description: Materials and tools they show.
@@ -3170,6 +3382,7 @@ components:
       - following_count
       - handle
       - is_following
+      - live_bell
       - made
       - name
       - pages
@@ -3434,6 +3647,11 @@ components:
           maximum: 840
           minimum: -720
           description: The phone's clock, in minutes ahead of UTC.
+        reminds:
+          type: boolean
+          default: false
+          description: This app opens our own reminders (month_book, this_week), and
+            has the switch for them.
       required:
       - platform
       - token
@@ -3575,6 +3793,55 @@ components:
       required:
       - count
       - name
+    ExportFile:
+      type: object
+      properties:
+        path:
+          type: string
+          description: Where it belongs in the ZIP.
+        url:
+          type: string
+          description: Signed; good for some hours.
+      required:
+      - path
+      - url
+    ExportPart:
+      type: object
+      properties:
+        table:
+          type: string
+          description: Whose rows these are; a table can have many parts.
+        columns:
+          type: array
+          items:
+            type: string
+          description: Their names.
+        rows:
+          type: array
+          items:
+            type: array
+            items:
+              type: string
+          description: Times are in UTC, like 2026-12-29T03:00:00Z.
+        files:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportFile'
+        next:
+          type: string
+          nullable: true
+          description: What to ask for next, with `after`; null after the last.
+        total:
+          type: integer
+          nullable: true
+          description: 'Of the first part: how many rows there are in all.'
+      required:
+      - columns
+      - files
+      - next
+      - rows
+      - table
+      - total
     Favourite:
       type: object
       properties:
@@ -3641,6 +3908,9 @@ components:
             $ref: '#/components/schemas/FeedPhoto'
           description: Cover first. Lists hold the first few; the creation itself
             has them all.
+        photo_count:
+          type: integer
+          description: How many it has in all.
         materials:
           type: array
           items:
@@ -3692,6 +3962,7 @@ components:
       - module
       - name
       - pack
+      - photo_count
       - photos
       - published_at
       - sensitive
@@ -3979,6 +4250,7 @@ components:
           description: When it happened (device clock). Defaults to now.
         description:
           type: string
+          maxLength: 10000
         unit:
           type: string
           maxLength: 30
@@ -3995,6 +4267,7 @@ components:
             minLength: 1
             maxLength: 50
           description: Hashtags.
+          maxItems: 60
         sensitive:
           type: boolean
           description: 'Adult or otherwise sensitive: blurred in the feed.'
@@ -4053,6 +4326,10 @@ components:
             $ref: '#/components/schemas/MaterialInputRequest'
           description: 'Creations only: what it was made with. All are used, or none
             (one transaction).'
+        purchase:
+          allOf:
+          - $ref: '#/components/schemas/LotCreateRequest'
+          description: How it was bought, when that's known at once.
       required:
       - kind
       - name
@@ -4252,6 +4529,7 @@ components:
           maxLength: 120
         per_unit:
           type: integer
+          maximum: 1000
           minimum: 1
           default: 1
       required:
@@ -4636,13 +4914,16 @@ components:
           maxLength: 200
         reason:
           type: string
+          maxLength: 10000
         notes:
           type: string
+          maxLength: 10000
         id:
           type: string
           format: uuid
         units:
           type: integer
+          maximum: 1000000
           minimum: 1
           default: 1
           description: How many were bought.
@@ -4767,6 +5048,7 @@ components:
             type: string
             format: uuid
           description: These; omit for all.
+          maxItems: 1000
         module:
           allOf:
           - $ref: '#/components/schemas/ModuleEnum'
@@ -4796,11 +5078,13 @@ components:
           description: Required when the material has several.
         quantity:
           type: integer
+          maximum: 1000000
           minimum: 1
           nullable: true
           description: Omit for tools.
         note:
           type: string
+          maxLength: 10000
       required:
       - material
     Module:
@@ -4927,6 +5211,14 @@ components:
           type: string
           format: uuid
           nullable: true
+        month:
+          type: string
+          nullable: true
+          description: 'Of a month_book: whose book it is, like 2026-11.'
+        tag:
+          type: string
+          nullable: true
+          description: 'Of a this_week: its hashtag.'
         read:
           type: boolean
         created_at:
@@ -4945,7 +5237,9 @@ components:
       - item_thumbnail
       - live_session_id
       - module
+      - month
       - read
+      - tag
       - text
       - type
     NotificationSettings:
@@ -4967,12 +5261,17 @@ components:
         followers:
           type: boolean
           description: Someone started following me.
+        reminders:
+          type: boolean
+          description: 'Last month''s book, this week''s challenge: once a week at
+            most.'
       required:
       - discover
       - followers
       - live
       - published
       - reactions
+      - reminders
     NotificationTypeEnum:
       enum:
       - liked
@@ -4987,6 +5286,8 @@ components:
       - planned_live_off
       - planned_live_soon
       - discovered_live
+      - month_book
+      - this_week
       type: string
       description: |-
         * `liked` - Liked
@@ -5001,6 +5302,8 @@ components:
         * `planned_live_off` - Planned Live Off
         * `planned_live_soon` - Planned Live Soon
         * `discovered_live` - Discovered Live
+        * `month_book` - Month Book
+        * `this_week` - This Week
     Page:
       type: object
       properties:
@@ -5076,6 +5379,22 @@ components:
       - order
       - paper
       - things
+    Pages:
+      type: object
+      properties:
+        pages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Page'
+          description: 'As many as go in one answer: ask on for the rest.'
+        missing:
+          type: array
+          items:
+            type: string
+          description: Those with nothing on them yet, or torn out.
+      required:
+      - missing
+      - pages
     PaginatedActivityList:
       type: object
       required:
@@ -5257,6 +5576,7 @@ components:
           maxLength: 120
         per_unit:
           type: integer
+          maximum: 1000
           minimum: 1
           default: 1
           description: How many per unit.
@@ -5291,6 +5611,7 @@ components:
           description: When it happened (device clock). Defaults to now.
         description:
           type: string
+          maxLength: 10000
         unit:
           type: string
           maxLength: 30
@@ -5307,6 +5628,7 @@ components:
             minLength: 1
             maxLength: 50
           description: Hashtags.
+          maxItems: 60
         sensitive:
           type: boolean
           description: 'Adult or otherwise sensitive: blurred in the feed.'
@@ -5361,8 +5683,10 @@ components:
           maxLength: 200
         reason:
           type: string
+          maxLength: 10000
         notes:
           type: string
+          maxLength: 10000
     PatchedNotificationSettingsRequest:
       type: object
       description: What may ring my phones; the inbox keeps everything.
@@ -5382,6 +5706,10 @@ components:
         followers:
           type: boolean
           description: Someone started following me.
+        reminders:
+          type: boolean
+          description: 'Last month''s book, this week''s challenge: once a week at
+            most.'
     PatchedPartUpdateRequest:
       type: object
       properties:
@@ -5397,6 +5725,7 @@ components:
           maxLength: 300
         position:
           type: integer
+          maximum: 32767
           minimum: 0
     PatchedProfileRequest:
       type: object
@@ -6042,6 +6371,7 @@ components:
           - $ref: '#/components/schemas/ReportAboutEnum'
         subject:
           type: string
+          description: What it's called, or whose name.
         handle:
           type: string
           nullable: true
@@ -6221,6 +6551,7 @@ components:
             type: string
             minLength: 1
             maxLength: 50
+          maxItems: 60
         pack:
           type: string
           description: The washi pack it wears.
@@ -6786,11 +7117,13 @@ components:
           description: Required when the material has several.
         quantity:
           type: integer
+          maximum: 1000000
           minimum: 1
           nullable: true
           description: Omit for durable materials.
         note:
           type: string
+          maxLength: 10000
       required:
       - creation
       - material
@@ -6803,6 +7136,7 @@ components:
           description: When it happened (device clock). Defaults to now.
         note:
           type: string
+          maxLength: 10000
     Used:
       type: object
       properties:

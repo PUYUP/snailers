@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -45,12 +46,22 @@ final _yearPhotosProvider = FutureProvider.autoDispose.family<List<Item>, int>((
     kind: KindEnum.creation,
     draft: false,
   ).inModule(ref.watch(hobbyProvider).module);
-  final list = await ref.watch(itemsProvider(query).future);
-  return [
-    for (final item in list.items)
+  final page = await ref.watch(itemsProvider(query).future);
+  final photos = [
+    for (final item in page.items)
       if (item.publishedAt?.toLocal().year == year && item.coverPhoto != null) item,
   ];
+  // Whoever makes a lot in January finds the year before further down.
+  if (photos.length < _onAPage && page.goesOn && page.items.length < 400) {
+    scheduleMicrotask(() {
+      if (ref.mounted) unawaited(ref.read(itemsProvider(query).notifier).loadMore());
+    });
+  }
+  return photos;
 });
+
+/// The most photos on one page of the year.
+const _onAPage = 6;
 
 /// The way to the year in review, while it's the season for it.
 class YearBanner extends ConsumerWidget {
@@ -139,7 +150,7 @@ class _YearPageState extends ConsumerState<YearPage> {
     return Scaffold(
       appBar: itemBar(context, title: tr('Your {year}', {'year': widget.year})),
       body: switch (stats) {
-        AsyncValue(:final value?) when !photos.isLoading =>
+        AsyncValue(:final value?) when photos.hasValue || !photos.isLoading =>
           value.creations == 0 && value.activeDays == 0
               ? Center(
                   child: QuietMessage(
@@ -255,7 +266,7 @@ class _YearPageState extends ConsumerState<YearPage> {
                           builder: (_) => _SharePage(
                             paper: chapters[_at].$1,
                             signature: signature,
-                            photos: [for (final item in photos.take(6)) ?item.coverPhoto],
+                            photos: [for (final item in photos.take(_onAPage)) ?item.coverPhoto],
                             child: chapters[_at].$2,
                           ),
                         ),
@@ -474,7 +485,7 @@ class _Made extends StatelessWidget {
       _large('$count'),
       Text(count == 1 ? tr('thing, start to finish') : tr('things, start to finish')),
       const SizedBox(height: 26),
-      if (photos.isNotEmpty) _Prints(photos: photos.take(6).toList(), size: 94),
+      if (photos.isNotEmpty) _Prints(photos: photos.take(_onAPage).toList(), size: 94),
     ],
   );
 }

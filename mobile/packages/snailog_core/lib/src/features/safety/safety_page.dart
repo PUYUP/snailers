@@ -4,7 +4,7 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../../ui/controls.dart';
 import '../../ui/responsive.dart';
-import '../collection/application/collection_providers.dart' show Paged;
+import '../../ui/search_box.dart';
 import '../collection/presentation/collection_widgets.dart';
 import '../feed/application/feed_providers.dart' show feedActionsProvider;
 import '../feed/presentation/feed_card.dart' show AuthorAvatar, timeAgo;
@@ -23,9 +23,15 @@ class SafetyPage extends ConsumerStatefulWidget {
 
 class _SafetyPageState extends ConsumerState<SafetyPage> {
   bool _reports = false;
+  String _search = '';
+
+  /// From here on somebody is easier to find by name.
+  static const _many = 12;
 
   @override
   Widget build(BuildContext context) {
+    final everyone = ref.watch(blockedProvider(''));
+    final blocked = _search.isEmpty ? everyone : ref.watch(blockedProvider(_search));
     final header = [
       ReadableWidth(
         max: readableRow,
@@ -48,28 +54,43 @@ class _SafetyPageState extends ConsumerState<SafetyPage> {
               header: header,
               emptyTitle: tr('Nothing reported'),
               emptyBody: tr('What you report shows here, with what the moderators decided.'),
-              onRefresh: () => ref.refresh(sentReportsProvider.future),
+              onRefresh: () => ref.read(sentReportsProvider.notifier).startOver(),
               onRetry: () => ref.invalidate(sentReportsProvider),
               onLoadMore: () => ref.read(sentReportsProvider.notifier).loadMore(),
               card: (_, report) => _ReportTile(report),
             )
           : PagedCards<Author>(
               key: const ValueKey('blocked'),
-              page: ref.watch(blockedProvider).whenData(Paged.new),
-              header: header,
-              emptyTitle: tr('Nobody blocked'),
-              emptyBody: tr('Block someone from the ••• on their page or next to what they made.'),
-              onRefresh: () => ref.refresh(blockedProvider.future),
-              onRetry: () => ref.invalidate(blockedProvider),
-              onLoadMore: () {},
-              card: (_, author) => _BlockedTile(author),
+              page: blocked,
+              header: [
+                ...header,
+                if (_search.isNotEmpty || (everyone.value?.items.length ?? 0) >= _many)
+                  ReadableWidth(
+                    max: readableRow,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                      child: SearchBox(
+                        hint: tr('Search'),
+                        onChanged: (text) => setState(() => _search = text),
+                      ),
+                    ),
+                  ),
+              ],
+              emptyTitle: _search.isEmpty ? tr('Nobody blocked') : tr('Nothing matches'),
+              emptyBody: _search.isEmpty
+                  ? tr('Block someone from the ••• on their page or next to what they made.')
+                  : tr('Try other words.'),
+              onRefresh: () => ref.read(blockedProvider(_search).notifier).startOver(),
+              onRetry: () => ref.invalidate(blockedProvider(_search)),
+              onLoadMore: () => ref.read(blockedProvider(_search).notifier).loadMore(),
+              card: (_, author) => _BlockedTile(author, key: ValueKey(author.handle)),
             ),
     );
   }
 }
 
 class _BlockedTile extends ConsumerStatefulWidget {
-  const _BlockedTile(this.author);
+  const _BlockedTile(this.author, {super.key});
 
   final Author author;
 

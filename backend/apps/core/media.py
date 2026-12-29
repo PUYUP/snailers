@@ -15,17 +15,20 @@ signing time and changes every second, which is why it is never handed out direc
 
 import mimetypes
 import time
+from collections.abc import Iterable, Sequence
 from typing import Any
 
 from django.conf import settings
 from django.core import signing
 from django.core.files.storage import default_storage
+from django.db import transaction
 from django.db.models.fields.files import FieldFile
 from django.http import FileResponse, Http404, HttpRequest, HttpResponseRedirect
 from django.urls import reverse
 from django.views.decorators.http import require_GET
 
 SIGNED_URL_WINDOW = 6 * 60 * 60  # seconds
+AT_ONCE = 1000  # files deleted in one request to the storage: that's its limit
 _SALT = "core.media"
 
 
@@ -37,6 +40,29 @@ def signed_url(file: FieldFile | None, request: HttpRequest | None = None) -> st
     token = _signer().sign_object({"p": file.name, "e": window_end}, compress=True)
     url = reverse("protected_media", args=[token])
     return request.build_absolute_uri(url) if request else url
+
+
+def forget_files(names: Iterable[str | None]) -> None:
+    """Files nothing points to any more go once what's being written is committed; not while
+    someone waits for it, as the storage takes its time for each."""
+    from apps.core.tasks import delete_files
+
+    if found := sorted({name for name in names if name}):
+        transaction.on_commit(lambda: delete_files.delay(found), robust=True)
+
+
+def delete_files_now(names: Sequence[str]) -> None:
+    if not settings.MEDIA_SIGNED_BY_STORAGE:
+        for name in names:
+            default_storage.delete(name)
+        return
+    client = default_storage.connection.meta.client  # type: ignore[attr-defined]
+    bucket = default_storage.bucket_name  # type: ignore[attr-defined]
+    for at in range(0, len(names), AT_ONCE):
+        some = [{"Key": name} for name in names[at : at + AT_ONCE]]
+        answer = client.delete_objects(Bucket=bucket, Delete={"Objects": some, "Quiet": True})
+        if errors := answer.get("Errors"):
+            raise RuntimeError(f"{len(errors)} files not deleted: {errors[0]}")
 
 
 def _signer() -> signing.Signer:

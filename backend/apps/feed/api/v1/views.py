@@ -3,7 +3,7 @@
 from collections.abc import Iterable
 from typing import Any, cast
 
-from django.db.models import Count, Exists, OuterRef, Q, QuerySet, Subquery
+from django.db.models import Exists, OuterRef, Q, QuerySet, Subquery
 from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext as _
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
@@ -16,7 +16,8 @@ from rest_framework.views import APIView
 
 from apps.collection import services as collection
 from apps.collection.models import Item
-from apps.core.api.pagination import CursorPagination
+from apps.collection.queries import how_many, times_used
+from apps.core.api.pagination import CursorPagination, PlainListPagination
 from apps.core.tags import normalize_tag
 from apps.feed import challenges, queries, services
 from apps.feed.api.v1.serializers import (
@@ -36,6 +37,8 @@ from apps.feed.filters import SHOW_PARAMETER, items_that_show
 from apps.feed.models import Block, Collect, Follow, Hide, Like, Report, Sticker, TagFollow
 from apps.journal import made
 from apps.journal.models import Made
+from apps.live import plans
+from apps.live.models import LiveBell
 from apps.modules.filters import MODULE_PARAMETER, by_module, module_of
 from apps.users.models import User
 
@@ -106,9 +109,9 @@ class FeedViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
                 items = items.filter(queries.followed_by(me))
         elif self.action == "retrieve":
             items = queries.openable_creations(me)
-        else:  # a card opened from a link or a profile may be unlisted
-            items = queries.reachable_creations(me)
-        return queries.for_cards(items, me)
+        else:  # to do something with; a card opened from a link or a profile may be unlisted
+            return queries.reachable_creations(me).select_related("owner")
+        return queries.for_cards(items, me, opened=self.action == "retrieve")
 
     @extend_schema(
         summary="Creations I collected, most recent first",
@@ -131,7 +134,7 @@ class FeedViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
         )
 
     def _reactions(self, pk: str) -> Response:
-        item = self.get_queryset().get(pk=pk)
+        item = queries.with_reactions(Item.objects.filter(pk=pk), _me(self.request)).get()
         return Response(ReactionsSerializer(item).data)
 
     def _toggle(self, request: Request, pk: str, model: type[Like] | type[Collect]) -> Response:
@@ -223,7 +226,7 @@ class DrawerViewSet(
             .select_related("owner", "owner__profile")
             .prefetch_related("photos", "tags")  # type: ignore[misc]
             .annotate(
-                times_used=Count("used_in", filter=Q(used_in__reversal__isnull=True)),
+                times_used=times_used(),
                 wished=Exists(
                     Item.objects.filter(
                         owner=me, wished_from=OuterRef("pk"), archived_at__isnull=True
@@ -271,35 +274,19 @@ class AuthorViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet[User]):
 
     def get_queryset(self) -> QuerySet[User]:
         me = _me(self.request)
+        shown = queries.feed(me)
         return (
             User.objects.filter(is_active=True, profile__handle__isnull=False)
             .exclude(pk__in=Block.objects.filter(blocked=me).values("blocker"))
             .select_related("profile")
             .annotate(
-                creations=Count(
-                    "collection_items",
-                    filter=Q(
-                        collection_items__in=queries.feed(me),
-                        collection_items__kind=Item.Kind.CREATION,
-                    ),
-                    distinct=True,
-                ),
-                pages=Count(
-                    "collection_items",
-                    filter=Q(
-                        collection_items__in=queries.feed(me),
-                        collection_items__kind=Item.Kind.PAGE,
-                    ),
-                    distinct=True,
-                ),
-                made=Count(
-                    "made_things",
-                    filter=Q(made_things__in=made.open_to(me).values("pk")),
-                    distinct=True,
-                ),
-                follower_count=Count("followers", distinct=True),
-                following_count=Count("following", distinct=True),
+                creations=how_many(shown.filter(kind=Item.Kind.CREATION), "owner"),
+                pages=how_many(shown.filter(kind=Item.Kind.PAGE), "owner"),
+                made=how_many(made.open_to(me), "owner"),
+                follower_count=how_many(Follow.objects.all(), "followed"),
+                following_count=how_many(Follow.objects.all(), "follower"),
                 is_following=Exists(Follow.objects.filter(follower=me, followed=OuterRef("pk"))),
+                live_bell=Exists(LiveBell.objects.filter(user=me, maker=OuterRef("pk"))),
             )
         )
 
@@ -345,14 +332,33 @@ class AuthorViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet[User]):
             AuthorProfileSerializer(self.get_object(), context=self.get_serializer_context()).data
         )
 
-    @extend_schema(summary="People I blocked", responses=AuthorSerializer(many=True))
-    @action(detail=False, methods=["get"])
-    def blocked(self, request: Request) -> Response:
-        users = (
-            User.objects.filter(blocked_by__blocker=_me(request))
-            .select_related("profile")
-            .order_by("-blocked_by__created_at")
+    @extend_schema(
+        summary="Remind me whenever they go live (POST), or don't (DELETE): for who doesn't"
+        " follow them",
+        request=None,
+        responses=AuthorProfileSerializer,
+    )
+    @action(detail=True, methods=["post", "delete"])
+    def bell(self, request: Request, handle: str) -> Response:
+        plans.ring(_me(request), self.get_object(), on=request.method == "POST")
+        return Response(
+            AuthorProfileSerializer(self.get_object(), context=self.get_serializer_context()).data
         )
+
+    @extend_schema(
+        summary="People I blocked, the last one first",
+        parameters=[OpenApiParameter("q", str, description="Only whose name or handle has this.")],
+        responses=AuthorSerializer(many=True),
+    )
+    @action(detail=False, methods=["get"], pagination_class=PlainListPagination)
+    def blocked(self, request: Request) -> Response:
+        mine: QuerySet[Any] = Block.objects.filter(blocker=_me(request))
+        if q := request.query_params.get("q", "").strip().removeprefix("@"):
+            mine = mine.filter(
+                Q(blocked__profile__handle__icontains=q) | Q(blocked__name__icontains=q)
+            )
+        mine = mine.select_related("blocked__profile").order_by("-created_at", "-pk")
+        users = [one.blocked for one in self.paginate_queryset(mine) or []]
         return Response(AuthorSerializer(users, many=True, context={"request": request}).data)
 
     @extend_schema(
@@ -363,7 +369,7 @@ class AuthorViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet[User]):
     @action(detail=False, methods=["get"])
     def suggested(self, request: Request) -> Response:
         me = _me(request)
-        makers = list(queries.suggested_makers(me, module_of(request))[:8])
+        makers = queries.suggested_makers(me, module_of(request))
         context = {"request": request, "taste": queries.taste_of(makers, me)}
         return Response(SuggestedAuthorSerializer(makers, many=True, context=context).data)
 
@@ -380,7 +386,7 @@ class TagViewSet(viewsets.GenericViewSet[Item]):
     serializer_class = FeedTagSerializer
     lookup_url_kwarg = "name"
     lookup_value_regex = "[^/]+"  # any letter of any language
-    pagination_class = None
+    pagination_class = PlainListPagination
     filter_backends = ()
 
     def _answer(
@@ -388,8 +394,11 @@ class TagViewSet(viewsets.GenericViewSet[Item]):
     ) -> Response:
         found = [tags] if isinstance(tags, dict) else list(tags)
         queries.add_followers(found)
-        followed = TagFollow.objects.filter(user=_me(self.request)).values_list("name", flat=True)
-        context = {"request": self.request, "followed": set(followed)}
+        mine = TagFollow.objects.filter(
+            user=_me(self.request), name__in=[tag["name"] for tag in found]
+        )
+        followed = set(mine.values_list("name", flat=True))
+        context = {"request": self.request, "followed": followed}
         return Response(
             FeedTagSerializer(found if many else found[0], many=many, context=context).data
         )
@@ -397,17 +406,23 @@ class TagViewSet(viewsets.GenericViewSet[Item]):
     @extend_schema(
         summary="The busy hashtags of these days, those that begin with something, or mine",
         parameters=[
-            OpenApiParameter("q", str, description="How it begins. Without it: the busy ones."),
+            OpenApiParameter(
+                "q",
+                str,
+                description="How it begins; of mine, what's in it. Without it: the busy ones.",
+            ),
             OpenApiParameter("mine", bool, description="Those I follow instead, newest first."),
         ],
         responses=FeedTagSerializer(many=True),
     )
     def list(self, request: Request) -> Response:
         me, params = _me(request), request.query_params
+        wanted = normalize_tag(params.get("q", ""))
         if params.get("mine") in ("true", "1"):
-            return self._answer(queries.my_tags(me), many=True)
-        begins = normalize_tag(params.get("q", ""))
-        return self._answer(queries.tags_in_feed(me, begins=begins), many=True)
+            names: Any = queries.my_tags(me, holds=wanted)
+            names = self.paginate_queryset(names) or []
+            return self._answer(queries.these_tags(me, names), many=True)
+        return self._answer(queries.tags_in_feed(me, begins=wanted), many=True)
 
     def retrieve(self, request: Request, name: str) -> Response:
         return self._answer(queries.one_tag(_me(request), normalize_tag(name)))
@@ -440,7 +455,7 @@ class SentReportViewSet(mixins.ListModelMixin, viewsets.GenericViewSet[Report]):
 
     def get_queryset(self) -> QuerySet[Report]:
         return Report.objects.filter(user=_me(self.request)).select_related(
-            "item", "person__profile"
+            "item", "made", "person__profile"
         )
 
 

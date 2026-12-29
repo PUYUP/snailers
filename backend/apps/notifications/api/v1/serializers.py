@@ -32,6 +32,10 @@ class NotificationSerializer(serializers.Serializer[Any]):
         help_text="Its cover, signed. Null without one, or when it's marked sensitive."
     )
     live_session_id = serializers.UUIDField(allow_null=True)
+    month = serializers.SerializerMethodField(
+        help_text="Of a month_book: whose book it is, like 2026-11."
+    )
+    tag = serializers.SerializerMethodField(help_text="Of a this_week: its hashtag.")
     read = serializers.SerializerMethodField()
     created_at = serializers.DateTimeField()
 
@@ -69,6 +73,14 @@ class NotificationSerializer(serializers.Serializer[Any]):
             return None
         return signed_url(photo.thumbnail or photo.image, self.context.get("request"))
 
+    @extend_schema_field(serializers.CharField(allow_null=True))
+    def get_month(self, notification: Notification) -> str | None:
+        return notification.payload.get("month")
+
+    @extend_schema_field(serializers.CharField(allow_null=True))
+    def get_tag(self, notification: Notification) -> str | None:
+        return notification.payload.get("tag")
+
     def get_read(self, notification: Notification) -> bool:
         return notification.read_at is not None
 
@@ -87,7 +99,10 @@ class UnreadCountSerializer(serializers.Serializer[Any]):
 
 class MarkReadSerializer(serializers.Serializer[Any]):
     ids = serializers.ListField(
-        child=serializers.UUIDField(), required=False, help_text="These; omit for all."
+        child=serializers.UUIDField(),
+        required=False,
+        max_length=1000,
+        help_text="These; omit for all.",
     )
     module = serializers.ChoiceField(
         Module.choices, required=False, help_text="Only this hobby's (with no ids)."
@@ -103,6 +118,12 @@ class DeviceSerializer(serializers.Serializer[Any]):
         max_value=14 * 60,
         help_text="The phone's clock, in minutes ahead of UTC.",
     )
+    reminds = serializers.BooleanField(
+        required=False,
+        default=False,
+        help_text="This app opens our own reminders (month_book, this_week), and has the switch"
+        " for them.",
+    )
 
 
 class DeviceTokenSerializer(serializers.Serializer[Any]):
@@ -114,11 +135,14 @@ class NotificationSettingsSerializer(serializers.ModelSerializer[NotificationSet
 
     class Meta:
         model = NotificationSettings
-        fields = ("live", "discover", "published", "reactions", "followers")
+        fields = ("live", "discover", "published", "reactions", "followers", "reminders")
         extra_kwargs = {
             "live": {"help_text": "Makers I follow, and what I asked to be reminded of."},
             "discover": {"help_text": "Someone new is live, once a day at most."},
             "published": {"help_text": "New creations of makers I follow."},
             "reactions": {"help_text": "Likes, collects and stickers."},
             "followers": {"help_text": "Someone started following me."},
+            "reminders": {
+                "help_text": "Last month's book, this week's challenge: once a week at most."
+            },
         }

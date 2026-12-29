@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../theme/app_theme.dart';
+import '../../../ui/limits.dart';
 import '../../../ui/washi.dart';
 import 'labels.dart';
 import 'paper_fields.dart';
@@ -9,13 +10,15 @@ import '../../../i18n/tr.dart';
 
 /// Form state for one purchase (a lot): how many, price, place, date, why.
 class PurchaseDraft {
-  PurchaseDraft() : editing = false;
+  PurchaseDraft({required String currency}) : editing = false {
+    this.currency.text = currency;
+  }
 
   /// Editing a recorded purchase: its units are fixed (stock corrections handle those).
   PurchaseDraft.of(Lot lot) : editing = true {
     units.text = '${lot.units}';
     price.text = lot.unitPrice == null ? '' : formatPrice(lot.unitPrice, '').trim();
-    currency.text = lot.currency.isEmpty ? 'IDR' : lot.currency;
+    currency.text = lot.currency;
     place.text = lot.place;
     placeUrl.text = lot.placeUrl;
     reason.text = lot.reason;
@@ -25,7 +28,7 @@ class PurchaseDraft {
   final bool editing;
   final units = TextEditingController(text: '1');
   final price = TextEditingController();
-  final currency = TextEditingController(text: 'IDR');
+  final currency = TextEditingController();
   final place = TextEditingController();
   final placeUrl = TextEditingController();
   final reason = TextEditingController();
@@ -70,8 +73,33 @@ class PurchaseDraft {
     acquiredOn: _date,
   );
 
+  Map<String, TextEditingController> get _words => {
+    'units': units,
+    'price': price,
+    'currency': currency,
+    'place': place,
+    'placeUrl': placeUrl,
+    'reason': reason,
+  };
+
+  /// As it's filled in now, to [fill] in again later.
+  Map<String, Object?> toJson() => {
+    for (final MapEntry(:key, :value) in _words.entries) key: value.text,
+    'date': date?.toIso8601String(),
+  };
+
+  void fill(Map<String, Object?> json) {
+    for (final MapEntry(:key, :value) in _words.entries) {
+      value.text = json[key]! as String;
+    }
+    date = switch (json['date']) {
+      final String day => DateTime.parse(day),
+      _ => null,
+    };
+  }
+
   void dispose() {
-    for (final c in [units, price, currency, place, placeUrl, reason]) {
+    for (final c in _words.values) {
       c.dispose();
     }
   }
@@ -102,10 +130,17 @@ class _PurchaseFieldsState extends State<PurchaseFields> {
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
+    final first = DateTime(1950);
+    // Written down elsewhere it can be tomorrow here.
+    final date = draft.date ?? now;
     final picked = await showDatePicker(
       context: context,
-      initialDate: draft.date ?? now,
-      firstDate: DateTime(1990),
+      initialDate: date.isAfter(now)
+          ? now
+          : date.isBefore(first)
+          ? first
+          : date,
+      firstDate: first,
       lastDate: now,
     );
     if (picked != null) setState(() => draft.date = picked);
@@ -163,7 +198,7 @@ class _PurchaseFieldsState extends State<PurchaseFields> {
               child: PaperField(
                 fieldKey: const Key('purchase-price'),
                 label: widget.kind.tracksStock ? tr('Price each') : tr('Price'),
-                hint: '15.000',
+                hint: priceExample(draft.currency.text),
                 controller: draft.price,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
@@ -180,6 +215,7 @@ class _PurchaseFieldsState extends State<PurchaseFields> {
           label: tr('Where'),
           hint: tr('Shop, market, a friend…'),
           controller: draft.place,
+          maxLength: Limits.place,
           capitalization: TextCapitalization.sentences,
         ),
         const SizedBox(height: 22),
@@ -187,6 +223,7 @@ class _PurchaseFieldsState extends State<PurchaseFields> {
           label: tr('Shop link'),
           hint: tr('https://… (optional)'),
           controller: draft.placeUrl,
+          maxLength: Limits.web,
           keyboardType: TextInputType.url,
           validator: (v) {
             final text = (v ?? '').trim();
@@ -206,6 +243,7 @@ class _PurchaseFieldsState extends State<PurchaseFields> {
             label: tr('Why you bought it'),
             hint: tr('Optional'),
             controller: draft.reason,
+            maxLength: Limits.text,
             capitalization: TextCapitalization.sentences,
             maxLines: null,
           ),

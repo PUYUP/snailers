@@ -408,7 +408,7 @@ msgid "Someone else made this."
 msgstr "Esto lo hizo otra persona."
 
 msgid "There's a sticker of someone else on it: it can only be shown."
-msgstr "Lleva una pegatina de otra persona: solo se puede mostrar."
+msgstr "Lleva un sticker de otra persona: solo se puede mostrar."
 
 msgid "A moderator took this down."
 msgstr "Un moderador lo retiró."
@@ -580,3 +580,45 @@ msgstr "Hecho con"
 
 msgid "Purchases"
 msgstr "Compras"
+
+msgid "Sensitive, but not marked as such"
+msgstr "Sensible, pero sin marcar"
+
+msgid "Spam or advertising"
+msgstr "Spam o publicidad"
+
+msgid "Harassment or hate"
+msgstr "Acoso u odio"
+
+msgid "Someone else's work"
+msgstr "Trabajo de otra persona"
+
+msgid "Pretends to be someone else"
+msgstr "Se hace pasar por otra persona"
+
+msgid "Harms or endangers a child"
+msgstr "Daña o pone en peligro a un menor"
+
+msgid "Something else"
+msgstr "Otra cosa"
+
+#, python-format
+msgid "Seen in %(maker)s's drawer."
+msgstr "Visto en el cajón de %(maker)s."
+
+msgid "Back"
+msgstr "Atrás"
+
+msgid "Next page"
+msgstr "Página siguiente"
+
+#, python-format
+msgid "Your journal book of %(month)s is ready to look at"
+msgstr "Tu libro del diario de %(month)s está listo para verlo"
+
+msgid "This week's challenge"
+msgstr "El reto de esta semana"
+
+#, python-format
+msgid "This week's challenge: %(title)s"
+msgstr "El reto de esta semana: %(title)s"

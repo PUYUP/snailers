@@ -48,6 +48,7 @@ void main() {
         'follower_count': 1,
         'following_count': 1,
         'is_following': true,
+        'live_bell': false,
         'mine': false,
       }),
     );

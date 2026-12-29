@@ -23,17 +23,39 @@ class FileOutboxStore implements OutboxStore {
   @override
   Future<List<PendingMoment>> load() async {
     final moments = <PendingMoment>[];
+    final photos = <File>[];
     await for (final file in (await _ready).list()) {
-      if (file is! File || !file.path.endsWith('.json')) continue;
+      if (file is! File) continue;
+      if (!file.path.endsWith('.json')) {
+        photos.add(file);
+        continue;
+      }
       try {
         moments.add(
           PendingMoment.fromJson(jsonDecode(await file.readAsString()) as Map<String, Object?>),
         );
       } on Object catch (error) {
         debugPrint('Live outbox: $error');
+        await _clear(file);
       }
     }
+    final waiting = {for (final moment in moments) moment.id};
+    for (final photo in photos) {
+      final name = photo.uri.pathSegments.last;
+      if (!waiting.contains(name.split('.').first)) await _clear(photo);
+    }
     return moments..sort((a, b) => a.at.compareTo(b.at));
+  }
+
+  /// Half a moment, left when the phone gave up in the middle of keeping it: nobody can
+  /// send it any more. A new one may still be on its way.
+  Future<void> _clear(File file) async {
+    try {
+      final age = DateTime.now().difference(await file.lastModified());
+      if (age > const Duration(days: 1)) await file.delete();
+    } on FileSystemException {
+      // Gone already.
+    }
   }
 
   @override

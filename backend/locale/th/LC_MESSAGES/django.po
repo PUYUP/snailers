@@ -580,3 +580,45 @@ msgstr "ทำจาก"
 
 msgid "Purchases"
 msgstr "การซื้อ"
+
+msgid "Sensitive, but not marked as such"
+msgstr "ละเอียดอ่อน แต่ไม่ได้ทำเครื่องหมาย"
+
+msgid "Spam or advertising"
+msgstr "สแปมหรือโฆษณา"
+
+msgid "Harassment or hate"
+msgstr "คุกคามหรือสร้างความเกลียดชัง"
+
+msgid "Someone else's work"
+msgstr "ผลงานของคนอื่น"
+
+msgid "Pretends to be someone else"
+msgstr "แอบอ้างเป็นคนอื่น"
+
+msgid "Harms or endangers a child"
+msgstr "ทำร้ายหรือเป็นอันตรายต่อเด็ก"
+
+msgid "Something else"
+msgstr "อย่างอื่น"
+
+#, python-format
+msgid "Seen in %(maker)s's drawer."
+msgstr "เห็นในลิ้นชักของ %(maker)s"
+
+msgid "Back"
+msgstr "กลับ"
+
+msgid "Next page"
+msgstr "หน้าถัดไป"
+
+#, python-format
+msgid "Your journal book of %(month)s is ready to look at"
+msgstr "หนังสือเจอร์นัลเดือน%(month)sพร้อมให้ดูแล้ว"
+
+msgid "This week's challenge"
+msgstr "ชาเลนจ์ประจำสัปดาห์"
+
+#, python-format
+msgid "This week's challenge: %(title)s"
+msgstr "ชาเลนจ์ประจำสัปดาห์: %(title)s"

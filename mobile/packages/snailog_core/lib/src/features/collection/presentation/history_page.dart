@@ -1,11 +1,13 @@
 import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart' show FlexParentData;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../theme/app_theme.dart';
 import '../../../theme/palette.dart';
+import '../../../ui/list_end.dart';
 import '../../../ui/responsive.dart';
 import '../../../ui/snail.dart';
 import '../../../ui/washi.dart';
@@ -32,7 +34,8 @@ class _Walk extends ChangeNotifier {
   double at = _HistoryPageState._start;
   double end = _HistoryPageState._start;
 
-  /// How far down the trail the window shows.
+  /// What the window shows of the trail.
+  double from = 0;
   double seen = 0;
   bool up = false;
 
@@ -56,7 +59,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
   HistoryKind? _only;
 
   /// The day the snail is dragged past.
-  String? _passing;
+  final _passing = ValueNotifier<String?>(null);
 
   @override
   void initState() {
@@ -68,6 +71,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
   void dispose() {
     _scroll.dispose();
     _walk.dispose();
+    _passing.dispose();
     super.dispose();
   }
 
@@ -94,20 +98,22 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
     final at = _start + (end - _start) * part;
     if ((at - _walk.at).abs() > 0.5) _walk.up = at < _walk.at;
     if (part == 0 || part == 1) _walk.up = part == 1 && longest >= 1;
+    final above = trail.localToGlobal(Offset.zero, ancestor: window).dy;
     _walk
       ..at = at
       ..end = end
-      ..seen = window.size.height - trail.localToGlobal(Offset.zero, ancestor: window).dy
+      ..from = -above
+      ..seen = window.size.height - above
       ..tell();
-    if (position.extentAfter < 400) _more();
+    if (position.extentAfter < 400) {
+      // Not while the page is being laid out, nor again and again when one didn't come.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && (ref.read(historyProvider(widget.itemId)).value?.goesOn ?? false)) _more();
+      });
+    }
   }
 
-  void _more() {
-    // Not while the page is being laid out.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ref.read(historyProvider(widget.itemId).notifier).loadMore();
-    });
-  }
+  void _more() => ref.read(historyProvider(widget.itemId).notifier).loadMore();
 
   void _drag(DragUpdateDetails details) {
     final longest = _scroll.position.maxScrollExtent;
@@ -121,7 +127,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
       final top = _topOf(key);
       if (day == null || (top != null && top <= _walk.at)) day = name;
     }
-    if (day != _passing) setState(() => _passing = day);
+    _passing.value = day;
   }
 
   @override
@@ -133,7 +139,10 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
       appBar: itemBar(context, title: tr('History')),
       body: DottedPage(
         child: RefreshIndicator(
-          onRefresh: () => ref.refresh(historyProvider(widget.itemId).future),
+          onRefresh: () => runAction(
+            context,
+            () => ref.read(historyProvider(widget.itemId).notifier).startOver(),
+          ),
           child: AsyncSection(
             value: events,
             onRetry: () => ref.invalidate(historyProvider(widget.itemId)),
@@ -216,9 +225,9 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
         _Stop(
           key: ValueKey(moment.events.first.id),
           walk: _walk,
-          trail: _trail,
           nodeKey: index == moments.length - 1 ? _last : null,
           kind: moment.kind,
+          about: (item, moment.events.length),
           child: HistoryPiece(moment: moment, item: item),
         ),
       );
@@ -252,17 +261,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
             ),
             ...stops,
             if (page.hasMore)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(68, 12, 20, 12),
-                child: Center(
-                  child: page.loadingMore
-                      ? const SizedBox.square(
-                          dimension: 20,
-                          child: CircularProgressIndicator(strokeWidth: 1.6),
-                        )
-                      : TextButton(onPressed: _more, child: Text(tr('Show older'))),
-                ),
-              )
+              ListEnd(page: page, onMore: _more, padding: const EdgeInsets.fromLTRB(68, 12, 20, 12))
             else
               Padding(
                 padding: const EdgeInsets.fromLTRB(68, 4, 20, 0),
@@ -283,7 +282,11 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
             child: Row(
               children: [
                 snail!,
-                if (_passing case final day?) IgnorePointer(child: _Passing(day)),
+                ValueListenableBuilder(
+                  valueListenable: _passing,
+                  builder: (_, day, _) =>
+                      day == null ? const SizedBox.shrink() : IgnorePointer(child: _Passing(day)),
+                ),
               ],
             ),
           ),
@@ -291,8 +294,8 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
             key: const ValueKey('trail-snail'),
             behavior: HitTestBehavior.opaque,
             onVerticalDragUpdate: _drag,
-            onVerticalDragEnd: (_) => setState(() => _passing = null),
-            onVerticalDragCancel: () => setState(() => _passing = null),
+            onVerticalDragEnd: (_) => _passing.value = null,
+            onVerticalDragCancel: () => _passing.value = null,
             child: MouseRegion(
               cursor: SystemMouseCursors.grab,
               child: SizedBox(
@@ -526,21 +529,26 @@ class _Only extends StatelessWidget {
 }
 
 /// One moment on the trail: its mark on the line, which fills when the snail gets there,
-/// and its paper, which slides in the first time it's seen.
+/// and its paper, which slides in the first time it's seen. Far off the window it's only as
+/// much empty trail: years of moments stay as light as a few.
 class _Stop extends StatefulWidget {
   const _Stop({
     required this.walk,
-    required this.trail,
     required this.nodeKey,
     required this.kind,
+    required this.about,
     required this.child,
     super.key,
   });
 
   final _Walk walk;
-  final GlobalKey trail;
+
+  /// Where the trail ends: there's always something there to measure.
   final GlobalKey? nodeKey;
   final HistoryKind? kind;
+
+  /// What its paper is made of: another one may be of another height.
+  final Object about;
   final Widget child;
 
   @override
@@ -548,13 +556,24 @@ class _Stop extends StatefulWidget {
 }
 
 class _StopState extends State<_Stop> {
+  static const _far = 1200.0;
+
   bool _shown = false;
   bool _reached = false;
+
+  /// Its height, while it's far away.
+  double? _folded;
 
   @override
   void initState() {
     super.initState();
     widget.walk.addListener(_look);
+  }
+
+  @override
+  void didUpdateWidget(_Stop old) {
+    super.didUpdateWidget(old);
+    if (old.about != widget.about) _folded = null;
   }
 
   @override
@@ -565,21 +584,27 @@ class _StopState extends State<_Stop> {
 
   void _look() {
     final box = context.findRenderObject() as RenderBox?;
-    final trail = widget.trail.currentContext?.findRenderObject();
-    if (box == null || !box.hasSize || trail == null) return;
-    final top = box.localToGlobal(Offset.zero, ancestor: trail).dy;
-    final reached = widget.walk.at + 1 >= top + _HistoryPageState._node / 2;
-    final shown = _shown || top + 30 < widget.walk.seen;
-    if (reached != _reached || shown != _shown) {
+    if (box == null || !box.hasSize) return;
+    // Straight in the column that is the trail.
+    final top = (box.parentData! as FlexParentData).offset.dy;
+    final walk = widget.walk;
+    final reached = walk.at + 1 >= top + _HistoryPageState._node / 2;
+    final shown = _shown || top + 30 < walk.seen;
+    final far =
+        widget.nodeKey == null &&
+        (top > walk.seen + _far || top + box.size.height < walk.from - _far);
+    if (reached != _reached || shown != _shown || far != (_folded != null)) {
       setState(() {
         _reached = reached;
         _shown = shown;
+        _folded = far ? box.size.height : null;
       });
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_folded case final height?) return SizedBox(height: height);
     final colors = Theme.of(context).colorScheme;
     final still = MediaQuery.disableAnimationsOf(context);
     final color = (widget.kind?.color ?? AppTheme.peach).of(context);

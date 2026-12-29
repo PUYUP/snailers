@@ -1,5 +1,18 @@
 part of 'canvas_page.dart';
 
+/// What [put] gives once it's on the phone. Null when that can't be done, which is said then:
+/// mostly there's no room left.
+Future<R?> _stored<R extends Object>(BuildContext context, Future<R> Function() put) async {
+  final tell = voiceOf(context);
+  try {
+    return await put();
+  } on Object catch (error) {
+    debugPrint('journal: not kept: $error');
+    tell(notKept);
+    return null;
+  }
+}
+
 /// Making things of one's own out of photos and stickers: from the page of a journal, and
 /// from the collection. Each gives what was made, or null; what's free has its limits here.
 mixin _Makers<T extends ConsumerStatefulWidget> on ConsumerState<T> {
@@ -30,13 +43,22 @@ mixin _Makers<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     ),
   );
 
+  /// Whether [change] is on the phone now; it's said when it isn't.
+  Future<bool> _done(Future<void> Function() change) async =>
+      await _stored(context, () => change().then((_) => true)) ?? false;
+
+  /// For whoever asks to dispose of.
   Future<ui.Image?> _photo(int width) async {
     final file = await pickItemPhoto(context);
     if (file == null || !mounted) return null;
-    final codec = await ui.instantiateImageCodec(await file.readAsBytes(), targetWidth: width);
-    final photo = (await codec.getNextFrame()).image;
-    if (mounted) return photo;
-    photo.dispose();
+    try {
+      final photo = await photoOf(await file.readAsBytes(), width);
+      if (mounted) return photo;
+      photo.dispose();
+    } on Object catch (error) {
+      debugPrint('journal: photo can’t be opened: $error');
+      if (mounted) say(context, tr('This photo can’t be opened.'));
+    }
     return null;
   }
 
@@ -48,11 +70,14 @@ mixin _Makers<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       context,
       MaterialPageRoute(builder: (_) => CutPage(photo, known: _maker.shelf.knownTags)),
     );
+    photo.dispose();
     if (cut == null || !mounted) return null;
     final shelf = _maker.shelf;
-    final sticker = await shelf.addSticker(cut.png, cut.ratio);
-    if (cut.tags.isNotEmpty) await shelf.retag(sticker.id, cut.tags);
-    return sticker;
+    return _stored(context, () async {
+      final sticker = await shelf.addSticker(cut.png, cut.ratio);
+      if (cut.tags.isNotEmpty) await shelf.retag(sticker.id, cut.tags);
+      return sticker;
+    });
   }
 
   /// Postage stamps out of one photo: one for each frame that was put on it.
@@ -79,15 +104,19 @@ mixin _Makers<T extends ConsumerStatefulWidget> on ConsumerState<T> {
         builder: (_) => PostagePage(photo, known: _maker.shelf.knownTags, room: room, onFull: full),
       ),
     );
+    photo.dispose();
     if (made == null || made.isEmpty || !mounted) return null;
     final shelf = _maker.shelf;
     final all = <CutSticker>[];
-    for (final one in made) {
-      final stamp = await shelf.addSticker(one.png, one.ratio, postage: true);
-      if (one.tags.isNotEmpty) await shelf.retag(stamp.id, one.tags);
-      all.add(stamp);
-    }
-    return all;
+    await _done(() async {
+      for (final one in made) {
+        final stamp = await shelf.addSticker(one.png, one.ratio, postage: true);
+        all.add(stamp);
+        if (one.tags.isNotEmpty) await shelf.retag(stamp.id, one.tags);
+      }
+    });
+    // There can have been room for some of them.
+    return all.isEmpty ? null : all;
   }
 
   /// A photo of something stamped or drawn, as a stamp to use.
@@ -117,9 +146,11 @@ mixin _Makers<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       ),
     );
     if (made == null || !mounted) return null;
-    final id = await editor.shelf.addStamp(made.png);
-    if (made.tags.isNotEmpty) await editor.shelf.retag(_stampTag(id), made.tags);
-    return id;
+    return _stored(context, () async {
+      final id = await editor.shelf.addStamp(made.png);
+      if (made.tags.isNotEmpty) await editor.shelf.retag(_stampTag(id), made.tags);
+      return id;
+    });
   }
 
   Future<String?> _newWashi([OwnWashi? old]) async {

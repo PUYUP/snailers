@@ -122,7 +122,12 @@ String stockSummary(Item item) {
   if (parts.length == 1 && parts.first.isDefault) {
     return quantityLabel(parts.first.quantity, item.unit);
   }
-  return parts.map((p) => '${p.name} ${p.quantity}').join(' · ');
+  // A set of a hundred stickers isn't summed up by all their names.
+  const few = 3;
+  return [
+    for (final part in parts.take(few)) '${part.name} ${part.quantity}',
+    if (parts.length > few) '+${parts.length - few}',
+  ].join(' · ');
 }
 
 /// "about 5 days", "about 3 weeks".
@@ -140,10 +145,14 @@ String quantityLabel(int quantity, String unit) {
 
 /// "3 sheets", or "3" (no unit): of what was bought, not what's left.
 String unitsLabel(int quantity, String unit) {
-  if (unit.isEmpty) return '$quantity';
+  return unit.isEmpty ? '$quantity' : '$quantity ${unitWord(quantity, unit)}';
+}
+
+/// "sheets", for more than one.
+String unitWord(int quantity, String unit) {
   // Other languages than English don't put an s behind more of them.
-  final plural = quantity == 1 || unit.endsWith('s') || appLanguage != AppLanguage.english;
-  return '$quantity ${plural ? tr(unit) : '${unit}s'}';
+  final asIs = quantity == 1 || unit.endsWith('s') || appLanguage != AppLanguage.english;
+  return asIs ? tr(unit) : '${unit}s';
 }
 
 /// "IDR 15,000" / "USD 4.50" ("Rp15.000" / "USD 4,50" in Indonesian): thousands
@@ -175,20 +184,32 @@ String formatPrice(String? amount, String currency) {
 /// Currencies without cents: any "." or "," typed is a thousands separator ("15.000").
 const _wholeCurrencies = {'IDR', 'JPY', 'KRW', 'VND', 'CLP', 'ISK', 'PYG', 'UGX'};
 
+/// How a price is written in it: "15.000", "4.50".
+String priceExample(String currency) =>
+    formatPrice(_wholeCurrencies.contains(currency.trim().toUpperCase()) ? '15000' : '4.50', '');
+
+/// The server has room for ten digits before the point.
+String? _whole(String digits) {
+  final number = digits.replaceFirst(RegExp('^0+(?=.)'), '');
+  return number.isEmpty
+      ? '0'
+      : number.length > 10
+      ? null
+      : number;
+}
+
 /// Typed price -> API decimal ("15.000" IDR -> "15000", "4,50" EUR -> "4.50"), or null
-/// when there is no number in it. For other currencies a separator followed by one or
+/// when there is no number in it, or one that's too big. For other currencies a separator followed by one or
 /// two digits at the end is the decimal point; any other separator groups thousands.
 String? parsePrice(String input, String currency) {
   final text = input.replaceAll(RegExp(r'[^\d.,]'), '');
   if (!text.contains(RegExp(r'\d'))) return null;
   final digitsOnly = text.replaceAll(RegExp('[.,]'), '');
-  if (_wholeCurrencies.contains(currency.trim().toUpperCase())) {
-    return int.parse(digitsOnly).toString();
-  }
+  if (_wholeCurrencies.contains(currency.trim().toUpperCase())) return _whole(digitsOnly);
   final decimal = RegExp(r'^(.*)[.,](\d{1,2})$').firstMatch(text);
-  if (decimal == null) return int.parse(digitsOnly).toString();
-  final whole = decimal.group(1)!.replaceAll(RegExp('[.,]'), '');
-  return '${whole.isEmpty ? 0 : int.parse(whole)}.${decimal.group(2)!.padRight(2, '0')}';
+  if (decimal == null) return _whole(digitsOnly);
+  final whole = _whole(decimal.group(1)!.replaceAll(RegExp('[.,]'), ''));
+  return whole == null ? null : '$whole.${decimal.group(2)!.padRight(2, '0')}';
 }
 
 /// One line per purchase: "3 sheets · IDR 15,000 each · Toko A".

@@ -24,15 +24,15 @@ class CreationPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final item = ref.watch(feedItemProvider(creationId));
     return switch (item) {
-      AsyncData(value: FeedItem(:final liveSessionId?)) => LiveSessionPage(
+      AsyncValue(value: FeedItem(:final liveSessionId?)) => LiveSessionPage(
         sessionId: liveSessionId,
         momentId: usageId,
       ),
-      AsyncData(:final value) when value.kind == KindEnum.page => PageDetail(
+      AsyncValue(:final value?) when value.kind == KindEnum.page => PageDetail(
         key: ValueKey(value.id),
         item: value,
       ),
-      AsyncData(:final value) => CreationDetail(
+      AsyncValue(:final value?) => CreationDetail(
         key: ValueKey(value.id),
         item: value,
         usageId: usageId,

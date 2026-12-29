@@ -128,14 +128,16 @@ void main() {
         handle: any(named: 'handle'),
         kind: any(named: 'kind'),
         cursor: any(named: 'cursor'),
+        pageSize: any(named: 'pageSize'),
       ),
     ).thenAnswer((call) async {
+      final some = call.namedArguments[#pageSize] as int? ?? 30;
       final kind = (call.namedArguments[#kind] as JournalMadeRetrieveKind?)?.toJson();
       final from = int.parse(call.namedArguments[#cursor] as String? ?? '0');
       final all = [...things.where((one) => kind == null || one['kind'] == kind)];
       return MadeThings.fromJson({
-        'things': [...all.skip(from).take(30)],
-        'next': all.length > from + 30 ? 'https://api.test/made/?cursor=${from + 30}' : null,
+        'things': [...all.skip(from).take(some)],
+        'next': all.length > from + some ? 'https://api.test/made/?cursor=${from + some}' : null,
         'counts': [
           for (final one in {for (final thing in things) thing['kind']})
             {'kind': one, 'count': things.where((thing) => thing['kind'] == one).length},
@@ -166,6 +168,7 @@ void main() {
         'follower_count': 1,
         'following_count': 0,
         'is_following': false,
+        'live_bell': false,
         'pages': 0,
         'made': things.length,
         'drawer': 0,
@@ -306,6 +309,7 @@ void main() {
         handle: any(named: 'handle'),
         kind: any(named: 'kind'),
         cursor: any(named: 'cursor'),
+        pageSize: any(named: 'pageSize'),
       ),
     ).callCount;
     expect(asked(), 1);

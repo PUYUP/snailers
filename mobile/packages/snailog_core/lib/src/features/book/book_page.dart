@@ -16,6 +16,7 @@ import '../canvas/shelf.dart' show Shelf;
 import '../collection/presentation/item_steps.dart' show itemBar;
 import '../feed/application/feed_providers.dart' show myProfileProvider;
 import '../home/home_order.dart' show hasDigitalProvider;
+import '../stats/stats_providers.dart' show statsProvider;
 import 'book_choice.dart';
 import 'book_pages.dart';
 import 'look_inside_page.dart';
@@ -23,7 +24,10 @@ import '../../i18n/tr.dart';
 
 /// A book of a month or a year: which one, the colour of its cover and what goes in it.
 class BookPage extends ConsumerStatefulWidget {
-  const BookPage({super.key});
+  const BookPage({this.month, super.key});
+
+  /// Opens at this one, like 2026-11.
+  final String? month;
 
   @override
   ConsumerState<BookPage> createState() => _BookPageState();
@@ -31,10 +35,10 @@ class BookPage extends ConsumerStatefulWidget {
 
 class _BookPageState extends ConsumerState<BookPage> {
   /// Null until they pick one: the last month with something in it.
-  BookSpan? _picked;
+  late BookSpan? _picked = BookSpanDays.ofMonth(widget.month);
 
   /// The month offered beside its whole year.
-  BookSpan? _month;
+  late BookSpan? _month = _picked;
 
   @override
   void initState() {
@@ -69,7 +73,8 @@ class _BookPageState extends ConsumerState<BookPage> {
             ? latest.hasError
                   ? _Failed(
                       error: latest.error!,
-                      onAgain: () => ref.invalidate(latestMonthProvider),
+                      // Where it came from: this only looks at that.
+                      onAgain: () => ref.invalidate(statsProvider),
                     )
                   : const _Waiting()
             : _choosing(context, span),
@@ -415,7 +420,8 @@ class _MonthSheetState extends ConsumerState<_MonthSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final months = ref.watch(madeInMonthsProvider(_year)).value;
+    final read = ref.watch(madeInMonthsProvider(_year));
+    final months = read.value;
     final thisYear = ref.watch(bookClockProvider)().year;
     final all = months?.fold(0, (sum, count) => sum + count) ?? 0;
     return SafeArea(
@@ -453,6 +459,13 @@ class _MonthSheetState extends ConsumerState<_MonthSheet> {
                   ],
                 ),
                 const SizedBox(height: 8),
+                if (read.hasError && !read.isLoading) ...[
+                  Text(describeApiError(read.error!), textAlign: TextAlign.center),
+                  TextButton(
+                    onPressed: () => ref.invalidate(statsProvider),
+                    child: Text(tr('Try again')),
+                  ),
+                ],
                 for (var row = 0; row < 4; row++)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),

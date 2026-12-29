@@ -15,3 +15,5 @@ abstract interface class BookFile {
 }
 
 Future<BookFile> openBookFile(String name) => device.openBookFile(name);
+
+String kindOfFile(String name) => name.endsWith('.zip') ? 'application/zip' : 'application/pdf';

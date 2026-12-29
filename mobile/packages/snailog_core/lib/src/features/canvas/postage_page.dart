@@ -90,8 +90,9 @@ class PostagePage extends StatefulWidget {
 typedef _Grip = ({int x, int y});
 
 class _PostagePageState extends State<PostagePage> {
-  late final Rect _photo =
-      Offset.zero & Size(widget.photo.width.toDouble(), widget.photo.height.toDouble());
+  /// Of its own: whoever gave it can let go of it as soon as this page is on its way out.
+  late final ui.Image _whole = widget.photo.clone();
+  late final Rect _photo = Offset.zero & Size(_whole.width.toDouble(), _whole.height.toDouble());
 
   /// On the photo, in its dots; the one last touched is the last.
   late List<TurnedFrame> _frames = [_fresh(_photo.center)];
@@ -120,7 +121,7 @@ class _PostagePageState extends State<PostagePage> {
 
   /// The first frame goes around the thing in the photo by itself, unless a finger was first.
   Future<void> _look() async {
-    final found = await thingsIn(widget.photo);
+    final found = await thingsIn(_whole);
     final places = [
       for (final one in found)
         one.at & Size(one.picture.width.toDouble(), one.picture.height.toDouble()),
@@ -347,7 +348,7 @@ class _PostagePageState extends State<PostagePage> {
             final around = _paperAround(picture.size) + 2;
             final recorder = ui.PictureRecorder();
             final canvas = Canvas(recorder)..translate(around, around);
-            paintPostage(canvas, widget.photo, frame, picture, _paper);
+            paintPostage(canvas, _whole, frame, picture, _paper);
             final drawn = recorder.endRecording();
             final image = drawn.toImageSync(
               (picture.width + around * 2).ceil(),
@@ -389,6 +390,7 @@ class _PostagePageState extends State<PostagePage> {
   @override
   void dispose() {
     _drop(_made);
+    _whole.dispose();
     super.dispose();
   }
 
@@ -428,7 +430,7 @@ class _PostagePageState extends State<PostagePage> {
                   label: tr('{count} frames', {'count': _frames.length}),
                   child: CustomPaint(
                     size: _photo.size * _fit,
-                    painter: _FramesPainter(widget.photo, _frames, _fit, _paper),
+                    painter: _FramesPainter(_whole, _frames, _fit, _paper),
                   ),
                 ),
               ),

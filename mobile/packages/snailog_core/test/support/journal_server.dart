@@ -14,6 +14,12 @@ class PretendServer implements HttpClientAdapter {
   int calls = 0;
   bool offline = false;
 
+  /// Names of files the storage doesn't take or give, with what it says to them.
+  final Map<String, int> sour = {};
+
+  /// How many pages go in one answer.
+  int pagesAtOnce = 20;
+
   /// By `kind id`: revision, and what it is; null for gone.
   final Map<String, (int, Json?)> kept = {};
   final Map<String, (int, Json, Map<String, Json>)> pages = {};
@@ -45,6 +51,7 @@ class PretendServer implements HttpClientAdapter {
     final path = options.uri.path;
     if (path.startsWith('/files/')) {
       final name = path.split('/').last;
+      if (sour[name] case final status?) return ResponseBody.fromString('no', status);
       if (options.method == 'PUT') files[name] = Uint8List.fromList(sent);
       return ResponseBody.fromBytes(options.method == 'PUT' ? [] : files[name]!, 200);
     }
@@ -70,18 +77,21 @@ class PretendServer implements HttpClientAdapter {
         'changes': [for (final one in body['changes']! as List<Object?>) _keep(one! as Json)],
       },
     ),
-    ('GET', ['pages', final key, _]) => switch (pages[key]) {
-      (final revision, final paper, final things) => (
+    ('GET', ['pages', _]) => () {
+      final keys = options.uri.queryParameters['keys']!.split(',');
+      return (
         200,
         {
-          'key': key,
-          'revision': revision,
-          'paper': paper,
-          'things': [...things.values],
+          'pages': [for (final key in keys.where(pages.containsKey).take(pagesAtOnce)) _page(key)],
+          'missing': [
+            for (final key in keys)
+              if (!pages.containsKey(key)) key,
+          ],
         },
-      ),
-      null => (404, {'detail': 'Not found.'}),
-    },
+      );
+    }(),
+    ('GET', ['pages', final key, _]) =>
+      pages.containsKey(key) ? (200, _page(key)) : (404, {'detail': 'Not found.'}),
     ('PUT', ['pages', final key, _]) => (200, _write(key, body)),
     ('GET', ['pictures', _]) => (
       200,
@@ -108,6 +118,9 @@ class PretendServer implements HttpClientAdapter {
     ),
     ('POST', ['pictures', 'kept', _]) => () {
       for (final token in body['tokens']! as List<Object?>) {
+        if (files['$token'] == null || refused.contains(token)) {
+          return (400, {'pictures': 'This isn’t a picture we can keep.'});
+        }
         kept['picture $token'] = (++revision, {});
       }
       return (204, null);
@@ -142,6 +155,19 @@ class PretendServer implements HttpClientAdapter {
     ),
     _ => throw UnsupportedError('${options.method} $path'),
   };
+
+  /// Names of pictures it won't keep.
+  final Set<String> refused = {};
+
+  Json _page(String key) {
+    final (revision, paper, things) = pages[key]!;
+    return {
+      'key': key,
+      'revision': revision,
+      'paper': paper,
+      'things': [...things.values],
+    };
+  }
 
   Json _told(String name, int revision, Json? data) => {
     'kind': name.split(' ').first,

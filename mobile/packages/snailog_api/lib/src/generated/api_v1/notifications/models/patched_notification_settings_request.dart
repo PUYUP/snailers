@@ -17,6 +17,9 @@ class PatchedNotificationSettingsRequest {
 
     /// Someone started following me.
     this.followers,
+
+    /// Last month's book, this week's challenge: once a week at most.
+    this.reminders,
     this.additionalProperties = const {},
   });
 
@@ -27,6 +30,7 @@ class PatchedNotificationSettingsRequest {
         published: json.containsKey("published") ? json["published"] as bool : null,
         reactions: json.containsKey("reactions") ? json["reactions"] as bool : null,
         followers: json.containsKey("followers") ? json["followers"] as bool : null,
+        reminders: json.containsKey("reminders") ? json["reminders"] as bool : null,
         additionalProperties: {
           for (final entry in json.entries)
             if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -48,7 +52,17 @@ class PatchedNotificationSettingsRequest {
   /// Someone started following me.
   final bool? followers;
 
-  static const _knownKeys = <String>{"live", "discover", "published", "reactions", "followers"};
+  /// Last month's book, this week's challenge: once a week at most.
+  final bool? reminders;
+
+  static const _knownKeys = <String>{
+    "live",
+    "discover",
+    "published",
+    "reactions",
+    "followers",
+    "reminders",
+  };
 
   final Map<String, Object?> additionalProperties;
 
@@ -60,5 +74,6 @@ class PatchedNotificationSettingsRequest {
     if (this.published != null) "published": this.published,
     if (this.reactions != null) "reactions": this.reactions,
     if (this.followers != null) "followers": this.followers,
+    if (this.reminders != null) "reminders": this.reminders,
   };
 }

@@ -36,6 +36,14 @@ App versi lama tetap terpasang di HP user berbulan-bulan, jadi:
    enum baru dari server tidak membuat app lama crash. Selalu tangani kasus `...Unknown` di `switch`.
 3. Spec selalu di-export dengan `config.settings.test` (deterministik), jangan dari `local`.
 4. Jangan edit `mobile/packages/snailog_api/lib/src/generated/**` dengan tangan.
+5. **Tidak ada daftar tanpa batas.** Setiap daftar dibagi halaman (paling banyak 100 baris) dan jumlah
+   query-nya tidak ikut bertambah dengan isinya. `tests/test_hundreds.py` memeriksanya untuk semua `GET` di
+   spec: alamat baru harus didaftarkan di `_ways`, kalau tidak test-nya gagal.
+6. **Kiriman ulang tidak dobel.** App memberi setiap `POST` nama acak di header `Idempotency-Key`, dan nama
+   yang sama saat mengirim ulang. Server mengingat jawabannya 15 menit (`OnceMiddleware`) dan
+   memberikan jawaban yang pertama, bukan mengerjakannya dua kali.
+7. Isian aneh (huruf nol, angka terlalu besar, JSON yang bukan objek) dijawab 400, bukan 500
+   (`tests/test_strange.py`).
 
 ## Versioning API
 

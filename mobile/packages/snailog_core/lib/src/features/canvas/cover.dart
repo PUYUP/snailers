@@ -34,7 +34,8 @@ void paintCover(
   final shape = flat ? RRect.fromRectAndRadius(all, Radius.zero) : coverShape(page);
   if (!flat) {
     canvas.drawRRect(
-      shape.shift(const Offset(0, 2)),
+      // With the same corners all around it's drawn in one go: there can be a shelf full of them.
+      RRect.fromRectAndRadius(all.shift(const Offset(0, 2)), const Radius.circular(5)),
       Paint()
         ..color = const Color(0x554A3420)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.6),
@@ -119,11 +120,17 @@ void _paintPrint(Canvas canvas, Size size, Cover cover) {
     case CoverPrint.none:
       break;
     case CoverPrint.dots:
-      for (var row = 0; row * step < size.height + step; row++) {
-        for (var x = row.isEven ? step / 2 : step; x < size.width + step; x += step) {
-          canvas.drawCircle(Offset(x, step / 2 + row * step), step * 0.17, ink);
-        }
-      }
+      canvas.drawPoints(
+        ui.PointMode.points,
+        [
+          for (var row = 0; row * step < size.height + step; row++)
+            for (var x = row.isEven ? step / 2 : step; x < size.width + step; x += step)
+              Offset(x, step / 2 + row * step),
+        ],
+        ink
+          ..strokeWidth = step * 0.34
+          ..strokeCap = StrokeCap.round,
+      );
     case CoverPrint.stripes:
       for (var x = step / 2; x < size.width; x += step) {
         canvas.drawRect(Rect.fromLTWH(x, 0, step * 0.42, size.height), ink);

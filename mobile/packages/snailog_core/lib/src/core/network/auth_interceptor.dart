@@ -68,6 +68,9 @@ class AuthInterceptor extends QueuedInterceptor {
       handler.resolve(await _retryClient.fetch<dynamic>(request));
     } on DioException catch (e) {
       handler.next(e);
+    } on Object {
+      // An answer that made no sense. Without a word here the request would wait for ever.
+      handler.next(err);
     }
   }
 }

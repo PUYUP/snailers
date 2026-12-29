@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../routing/router.dart';
+import '../../../ui/list_end.dart';
 import '../../../ui/snail.dart';
 import '../../../ui/tab_header.dart';
 import '../application/collection_providers.dart';
@@ -83,6 +84,10 @@ class _ItemsTabState extends ConsumerState<ItemsTab> {
     }
   });
 
+  void _more(ItemQuery query) {
+    if (mounted) ref.read(itemsProvider(query).notifier).loadMore();
+  }
+
   @override
   Widget build(BuildContext context) {
     final query = _query;
@@ -103,14 +108,14 @@ class _ItemsTabState extends ConsumerState<ItemsTab> {
           child: RefreshIndicator(
             onRefresh: () {
               ref.invalidate(itemCountProvider);
-              return ref.refresh(itemsProvider(query).future);
+              return runAction(context, () => ref.read(itemsProvider(query).notifier).startOver());
             },
             child: CustomScrollView(
               slivers: [
                 const SliverToBoxAdapter(child: HeaderLayout.room),
                 SliverToBoxAdapter(child: _filter()),
                 ...switch (items) {
-                  AsyncData(:final value) when value.items.isEmpty => [
+                  AsyncValue(:final value?) when value.items.isEmpty => [
                     if (_current.empty case final empty? when !query.isSearching)
                       SliverToBoxAdapter(child: empty)
                     else
@@ -122,7 +127,7 @@ class _ItemsTabState extends ConsumerState<ItemsTab> {
                         ),
                       ),
                   ],
-                  AsyncData(:final value) => [
+                  AsyncValue(:final value?) => [
                     if (_current.above case final above? when !query.isSearching)
                       SliverToBoxAdapter(child: above),
                     SliverPadding(
@@ -137,13 +142,7 @@ class _ItemsTabState extends ConsumerState<ItemsTab> {
                           context,
                           index,
                         ) {
-                          if (index == value.items.length - 1 && value.hasMore) {
-                            // Not during build: loading more changes the provider's state.
-                            final controller = ref.read(itemsProvider(query).notifier);
-                            WidgetsBinding.instance.addPostFrameCallback(
-                              (_) => controller.loadMore(),
-                            );
-                          }
+                          nearEnd(value, index, () => _more(query));
                           final item = value.items[index];
                           return ItemCard(
                             item: item,
@@ -152,18 +151,9 @@ class _ItemsTabState extends ConsumerState<ItemsTab> {
                         }),
                       ),
                     ),
-                    if (value.loadingMore)
-                      const SliverToBoxAdapter(
-                        child: Padding(
-                          padding: EdgeInsets.only(bottom: 32),
-                          child: Center(
-                            child: SizedBox.square(
-                              dimension: 20,
-                              child: CircularProgressIndicator(strokeWidth: 1.6),
-                            ),
-                          ),
-                        ),
-                      ),
+                    SliverToBoxAdapter(
+                      child: ListEnd(page: value, onMore: () => _more(query)),
+                    ),
                     const SliverToBoxAdapter(child: SizedBox(height: 88)), // clear of the FAB
                   ],
                   _ => [

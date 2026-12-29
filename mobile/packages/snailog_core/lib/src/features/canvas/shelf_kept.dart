@@ -7,39 +7,77 @@ typedef Json = Map<String, Object?>;
 extension KeptShelf on Shelf {
   File get keptFile => File('${_folder.path}/kept.json');
 
-  /// All there is but the pages, under `kind id`.
-  Map<String, Json> get entities => {
+  /// All there is but the pages, under `kind id`: what's told of it, encoded. Two texts are
+  /// the same when nothing changed.
+  Map<String, String> get told => {
     for (final book in books)
-      if (!isUntouched(book)) 'book ${book.id}': _bookData(book),
-    for (final one in stickers) 'sticker ${one.id}': {'ratio': one.ratio},
-    for (final id in stamps) 'stamp $id': const {},
-    for (final one in washi) 'washi ${one.id}': one.toJson()..remove('id'),
-    for (final one in papers) 'paper ${one.id}': one.toJson()..remove('id'),
-    for (final one in layouts) 'layout ${one.id}': _layoutData(one),
-    if (ownColours.value.isNotEmpty)
-      'palette own': {
-        'colors': [for (final one in ownColours.value) one.toARGB32()],
-      },
-    for (final MapEntry(:key, :value) in tags.entries) 'tags $key': {'words': _words(value)},
-    for (final MapEntry(:key, :value) in posts.entries) 'post $key': value.toJson(),
-    for (final MapEntry(:key, :value) in _gone.entries) 'roll $key': {'used': value},
+      if (!isUntouched(book)) 'book ${book.id}': jsonEncode(_bookData(book)),
+    for (final one in stickers) 'sticker ${one.id}': _keptAs(one, () => {'ratio': one.ratio}),
+    for (final id in stamps) 'stamp $id': '{}',
+    for (final one in washi) 'washi ${one.id}': _keptAs(one, () => one.toJson()..remove('id')),
+    for (final one in papers) 'paper ${one.id}': _keptAs(one, () => one.toJson()..remove('id')),
+    for (final one in layouts) 'layout ${one.id}': _keptAs(one, () => _layoutData(one)),
+    if (ownColours.value.isNotEmpty) 'palette own': jsonEncode(_palette(ownColours.value)),
+    for (final MapEntry(:key, :value) in tags.entries) 'tags $key': _tagsText(value),
+    for (final MapEntry(:key, :value) in posts.entries) 'post $key': _onceTold(value, value.toJson),
+    for (final MapEntry(:key, :value) in _gone.entries) 'roll $key': jsonEncode({'used': value}),
   };
 
+  /// The same of one of them; null when it isn't there.
+  String? tell(String kind, String id) => switch (kind) {
+    'book' => switch (books.where((one) => one.id == id).firstOrNull) {
+      final book? when !isUntouched(book) => jsonEncode(_bookData(book)),
+      _ => null,
+    },
+    'sticker' => switch (stickers.where((one) => one.id == id).firstOrNull) {
+      final one? => _keptAs(one, () => {'ratio': one.ratio}),
+      null => null,
+    },
+    'stamp' => stamps.contains(id) ? '{}' : null,
+    'washi' => switch (washi.where((one) => one.id == id).firstOrNull) {
+      final one? => _keptAs(one, () => one.toJson()..remove('id')),
+      null => null,
+    },
+    'paper' => switch (papers.where((one) => one.id == id).firstOrNull) {
+      final one? => _keptAs(one, () => one.toJson()..remove('id')),
+      null => null,
+    },
+    'layout' => switch (layouts.where((one) => one.id == id).firstOrNull) {
+      final one? => _keptAs(one, () => _layoutData(one)),
+      null => null,
+    },
+    'palette' => ownColours.value.isEmpty ? null : jsonEncode(_palette(ownColours.value)),
+    'tags' => switch (tags[id]) {
+      final all? => _tagsText(all),
+      null => null,
+    },
+    'post' => switch (posts[id]) {
+      final post? => _onceTold(post, post.toJson),
+      null => null,
+    },
+    'roll' => _gone.containsKey(id) ? jsonEncode({'used': _gone[id]}) : null,
+    _ => null,
+  };
+
+  /// Without their id, unlike in the file of the shelf.
+  static final _keptTexts = Expando<String>();
+  static String _keptAs(Object one, Json Function() tell) => _keptTexts[one] ??= jsonEncode(tell());
+
+  static String _tagsText(Iterable<String> all) => jsonEncode({'words': _words(all)});
+
   /// [data] the way this phone would tell it: what it can't show would look like a change.
-  static Json asKept(String kind, String id, Json data) => switch (kind) {
+  static String asKept(String kind, String id, Json data) => jsonEncode(switch (kind) {
     'book' => _bookData(_bookOf(id, data)),
     'sticker' => {'ratio': _double(data['ratio'])},
     'washi' => OwnWashi.fromJson({...data, 'id': id}).toJson()..remove('id'),
     'paper' => PhotoPaper.fromJson({...data, 'id': id}).toJson()..remove('id'),
     'layout' => _layoutData(_layoutOf(id, data)),
-    'palette' => {
-      'colors': [for (final one in _colors(data)) one.toARGB32()],
-    },
+    'palette' => _palette(_colors(data)),
     'tags' => {'words': _words(_strings(data['words']))},
     'post' => Post.fromJson(data).toJson(),
     'roll' => {'used': _double(data['used'])},
-    _ => const {},
-  };
+    _ => const <String, Object?>{},
+  });
 
   static double _double(Object? value) => (value! as num).toDouble();
   static List<String> _strings(Object? all) => [...(all! as List<Object?>).cast<String>()];
@@ -47,6 +85,9 @@ extension KeptShelf on Shelf {
   static List<Color> _colors(Json data) => [
     for (final one in data['colors']! as List<Object?>) Color(one! as int),
   ];
+  static Json _palette(List<Color> all) => {
+    'colors': [for (final one in all) one.toARGB32()],
+  };
 
   static Json _bookData(Book book) {
     final cover = book.cover.toJson();
@@ -101,6 +142,7 @@ extension KeptShelf on Shelf {
 
   /// What's on [page]; null when there's nothing, or nothing that can be read.
   Future<Leaf?> readable(String page) async {
+    if (_fresh[page] case final leaf?) return leaf;
     await _writing;
     try {
       return Leaf.fromJson(jsonDecode(await _leafFile(page).readAsString()) as Json);
@@ -110,7 +152,8 @@ extension KeptShelf on Shelf {
   }
 
   /// Puts what came from the server in its place: [data] as from [asKept], null to take it
-  /// away. The caller saves the shelf and rings [Shelf.arrived] when all is there.
+  /// away. The caller calls [tidy], saves the shelf and rings [Shelf.arrived] when all is
+  /// there.
   void take(String kind, String id, Json? data) {
     switch (kind) {
       case 'book':
@@ -118,26 +161,23 @@ extension KeptShelf on Shelf {
       case 'sticker':
         final index = stickers.indexWhere((one) => one.id == id);
         _put(stickers, index, data == null ? null : CutSticker(id, _double(data['ratio'])));
-        stickers.sort((a, b) => a.id.compareTo(b.id));
       case 'stamp':
         _put(stamps, stamps.indexOf(id), data == null ? null : id);
-        stamps.sort((a, b) => b.compareTo(a));
       case 'washi':
         final one = data == null ? null : OwnWashi.fromJson({...data, 'id': id});
         _put(washi, washi.indexWhere((one) => one.id == id), one);
-        washi.sort((a, b) => b.id.compareTo(a.id));
         one == null ? ownWashi.remove(id) : ownWashi[id] = one;
-        thumbs.forget();
+        _looksOtherwise(id);
       case 'paper':
         final one = data == null ? null : PhotoPaper.fromJson({...data, 'id': id});
-        _put(papers, papers.indexWhere((one) => one.id == id), one);
-        papers.sort((a, b) => b.id.compareTo(a.id));
+        final index = papers.indexWhere((one) => one.id == id);
+        _put(papers, index, one);
         one == null ? photoPapers.remove(id) : photoPapers[id] = one;
-        thumbs.forget();
+        // It can be on any page.
+        if (index >= 0) thumbs.forget();
       case 'layout':
         final index = layouts.indexWhere((one) => one.id == id);
         _put(layouts, index, data == null ? null : _layoutOf(id, data));
-        layouts.sort((a, b) => b.id.compareTo(a.id));
       case 'palette':
         ownColours
           ..onChange = null
@@ -146,10 +186,25 @@ extension KeptShelf on Shelf {
       case 'tags':
         data == null ? tags.remove(id) : tags[id] = {..._strings(data['words'])};
       case 'post':
+        final before = posts[id]?.pictures ?? const [];
         data == null ? posts.remove(id) : posts[id] = Post.fromJson(data);
+        final now = {...?posts[id]?.pictures};
+        for (final name in before) {
+          if (!now.contains(name)) unawaited(dropPicture(name));
+        }
       case 'roll':
         data == null ? _gone.remove(id) : _gone[id] = _double(data['used']);
     }
+  }
+
+  /// Everything in the order it has here, after [take].
+  void tidy() {
+    books.sort((a, b) => a.id.compareTo(b.id));
+    stickers.sort((a, b) => a.id.compareTo(b.id));
+    stamps.sort((a, b) => b.compareTo(a));
+    washi.sort((a, b) => b.id.compareTo(a.id));
+    papers.sort((a, b) => b.id.compareTo(a.id));
+    layouts.sort((a, b) => b.id.compareTo(a.id));
   }
 
   static void _put<T>(List<T> all, int index, T? one) {
@@ -170,9 +225,7 @@ extension KeptShelf on Shelf {
     }
     final now = _bookOf(id, data);
     if (old == null) {
-      books
-        ..add(now)
-        ..sort((a, b) => a.id.compareTo(b.id));
+      books.add(now);
       return;
     }
     final before = old.cover;
@@ -196,12 +249,11 @@ extension KeptShelf on Shelf {
   }
 
   void _forgetPage(String page) {
-    _onPages.remove(page);
+    _usedOn(page, null);
     thumbs.forget(page);
-    final file = _leafFile(page);
     unawaited(
       _next(() async {
-        if (await file.exists()) await file.delete();
+        await _dropLeaf(page);
         await _forgetRecordings(page);
       }),
     );

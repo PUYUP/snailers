@@ -131,7 +131,7 @@ class _PdfPageState extends ConsumerState<_PdfPage> {
   Widget _sight() {
     final size = widget.book.size;
     final at = _making ?? 0;
-    if (_cover && at == 0) return _Cover(widget.editor, widget.book, scale: 1);
+    if (_cover && at == 0) return _Cover(widget.editor, widget.book, sharp: true, scale: 1);
     final page = widget.pages[_first - 1 + at - (_cover ? 1 : 0)];
     return DecoratedBox(
       decoration: const BoxDecoration(

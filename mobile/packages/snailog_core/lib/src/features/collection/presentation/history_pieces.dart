@@ -7,6 +7,7 @@ import 'package:snailog_api/api_v1.dart';
 import '../../../routing/router.dart' show Routes;
 import '../../../theme/app_theme.dart';
 import '../../../theme/palette.dart';
+import '../../../ui/in_parts.dart';
 import '../../../ui/washi.dart';
 import 'collection_widgets.dart';
 import '../../stats/stats_words.dart' show spentTime;
@@ -109,6 +110,7 @@ class HistoryPiece extends StatelessWidget {
     return switch (event.type) {
       TypeEnumKnown(value: TypeEnumValue.created) => _Beginning(event: event, time: time),
       TypeEnumKnown(value: TypeEnumValue.acquired) => _Till(
+        key: PageStorageKey(event.id),
         payload: payload,
         time: time,
         unit: item?.unit ?? '',
@@ -122,7 +124,11 @@ class HistoryPiece extends StatelessWidget {
                 padding: EdgeInsets.zero,
                 child: _UseRow(_Use(event), time: time),
               )
-            : _Uses(uses: moment.events.map(_Use.new).toList(), time: time),
+            : _Uses(
+                key: PageStorageKey(event.id),
+                uses: moment.events.map(_Use.new).toList(),
+                time: time,
+              ),
       TypeEnumKnown(value: TypeEnumValue.photoAdded) => _photos(event, time),
       TypeEnumKnown(value: TypeEnumValue.stockAdjusted) => _Counted(payload: payload, time: time),
       TypeEnumKnown(value: TypeEnumValue.updated) when payload['automatic'] != true => _Changed(
@@ -240,6 +246,17 @@ class _Unfold extends StatelessWidget {
   }
 }
 
+/// Opened by a tap, and still open when they come back to it: what's far off the window
+/// isn't kept.
+mixin _StaysOpen<T extends StatefulWidget> on State<T> {
+  late bool _open = PageStorage.maybeOf(context)?.readState(context) as bool? ?? false;
+
+  void _turn() {
+    setState(() => _open = !_open);
+    PageStorage.maybeOf(context)?.writeState(context, _open);
+  }
+}
+
 class _Chevron extends StatelessWidget {
   const _Chevron({required this.open});
 
@@ -287,6 +304,7 @@ class _Till extends StatefulWidget {
     required this.time,
     required this.unit,
     required this.counted,
+    super.key,
   });
 
   final Map<String, Object?> payload;
@@ -298,9 +316,7 @@ class _Till extends StatefulWidget {
   State<_Till> createState() => _TillState();
 }
 
-class _TillState extends State<_Till> {
-  bool _open = false;
-
+class _TillState extends State<_Till> with _StaysOpen {
   @override
   Widget build(BuildContext context) {
     final p = widget.payload;
@@ -321,7 +337,7 @@ class _TillState extends State<_Till> {
     final more = parts.isNotEmpty || words.isNotEmpty;
     final amount = widget.unit.isEmpty ? '×$units' : quantityLabel(units, widget.unit);
     return ReceiptPaper(
-      onTap: more ? () => setState(() => _open = !_open) : null,
+      onTap: more ? _turn : null,
       padding: const EdgeInsets.fromLTRB(16, 19, 14, 21),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -356,16 +372,23 @@ class _TillState extends State<_Till> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final part in parts)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Row(
-                        children: [
-                          Expanded(child: Text('${part['part']}')),
-                          Text('+${part['quantity']}'),
-                        ],
-                      ),
+                  InParts(
+                    count: parts.length,
+                    builder: (_, shown) => Column(
+                      children: [
+                        for (final part in parts.take(shown))
+                          Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Row(
+                              children: [
+                                Expanded(child: Text('${part['part']}')),
+                                Text('+${part['quantity']}'),
+                              ],
+                            ),
+                          ),
+                      ],
                     ),
+                  ),
                   for (final text in words) _Note(text),
                 ],
               ),
@@ -463,7 +486,7 @@ class _UseRow extends StatelessWidget {
 
 /// Several on one day: a row of overlapping stickers that unfolds into a list.
 class _Uses extends StatefulWidget {
-  const _Uses({required this.uses, required this.time});
+  const _Uses({required this.uses, required this.time, super.key});
 
   final List<_Use> uses;
   final String time;
@@ -472,9 +495,7 @@ class _Uses extends StatefulWidget {
   State<_Uses> createState() => _UsesState();
 }
 
-class _UsesState extends State<_Uses> {
-  bool _open = false;
-
+class _UsesState extends State<_Uses> with _StaysOpen {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -498,7 +519,7 @@ class _UsesState extends State<_Uses> {
             button: true,
             expanded: _open,
             child: InkWell(
-              onTap: () => setState(() => _open = !_open),
+              onTap: _turn,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
                 child: Column(
@@ -571,7 +592,11 @@ class _UsesState extends State<_Uses> {
             open: _open,
             child: Padding(
               padding: const EdgeInsets.only(bottom: 6),
-              child: Column(children: [for (final use in uses) _UseRow(use)]),
+              child: InParts(
+                count: uses.length,
+                builder: (_, shown) =>
+                    Column(children: [for (final use in uses.take(shown)) _UseRow(use)]),
+              ),
             ),
           ),
         ],

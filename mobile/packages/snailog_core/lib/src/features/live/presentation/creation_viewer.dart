@@ -187,6 +187,10 @@ class _CreationViewerState extends ConsumerState<CreationViewer> {
   Future<void> _slideTo(int index) async {
     final slide = ++_slide;
     _sliding = true;
+    // From far away only the last bit of the way: the photos in between would all be
+    // fetched for a glimpse.
+    final from = _pages.page ?? index.toDouble();
+    if ((index - from).abs() > 3) _pages.jumpToPage(index > from ? index - 1 : index + 1);
     await _pages.animateToPage(
       index,
       duration: const Duration(milliseconds: 350),
@@ -613,7 +617,8 @@ class _Caption extends StatelessWidget {
       TimelineEntry(image: _?) => tr('Photo'),
       _ => tr('Note'),
     };
-    final text = entry.image == null && kind == 'Note' ? null : entry.note;
+    // A note is on the stage already, in full.
+    final text = kindOf(entry) == MomentKind.note ? null : entry.note;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),

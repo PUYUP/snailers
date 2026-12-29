@@ -1,5 +1,6 @@
 """Writing, reading and delivering notifications."""
 
+from collections import defaultdict
 from collections.abc import Iterable
 from typing import Any
 
@@ -9,11 +10,13 @@ from django.utils import timezone
 from django.utils.translation import get_language
 
 from apps.collection.models import Item
+from apps.collection.queries import first_photos
 from apps.live.models import LiveSession
 from apps.notifications.models import Device, Notification, NotificationSettings
 from apps.users.models import User
 
 _UNSET: Any = object()
+AT_ONCE = 100  # pushed by one task
 
 LIVE_NOW = frozenset(
     {
@@ -23,7 +26,7 @@ LIVE_NOW = frozenset(
     }
 )
 # Which setting each type is under. What isn't here always rings (a moderator's word).
-_SETTING = {
+_SETTING: dict[str, str] = {
     Notification.Type.FOLLOWING_WENT_LIVE: "live",
     Notification.Type.REMINDED_LIVE: "live",
     Notification.Type.FOLLOWING_PLANNED_LIVE: "live",
@@ -35,7 +38,23 @@ _SETTING = {
     Notification.Type.COLLECTED: "reactions",
     Notification.Type.STICKERED: "reactions",
     Notification.Type.FOLLOWED: "followers",
+    Notification.Type.MONTH_BOOK: "reminders",
+    Notification.Type.THIS_WEEK: "reminders",
 }
+# Our own: only for phones with an app that knows them.
+REMINDERS = frozenset(type for type, setting in _SETTING.items() if setting == "reminders")
+
+
+# The inbox can be read by the same groups; whoever is live is one, met or not.
+ABOUT = ("live", "published", "reactions", "followers")
+
+
+def _types_about(about: str) -> list[str]:
+    return [
+        type
+        for type, setting in _SETTING.items()
+        if ("live" if setting == "discover" else setting) == about
+    ]
 
 
 def notify(
@@ -96,9 +115,12 @@ def notify_many(
 
 
 def _push_later(ids: list[str]) -> None:
+    """A few at a time: someone with thousands of followers mustn't keep one worker busy for
+    longer than it's allowed to."""
     from apps.notifications.tasks import send_push
 
-    send_push.delay(ids)
+    for at in range(0, len(ids), AT_ONCE):
+        send_push.delay(ids[at : at + AT_ONCE])
 
 
 def withdraw(recipient: User, type: str, *, actor: User, item: Item | None = None) -> None:
@@ -113,12 +135,9 @@ def notify_followers(actor: User, type: str, item: Item, **extra: Any) -> None:
     if item.visibility != Item.Visibility.PUBLIC:
         return
     followers = User.objects.filter(following__followed=actor, is_active=True)
-    if session := extra.get("live_session"):  # told already, as they asked to be
-        followers = followers.exclude(
-            pk__in=Notification.objects.filter(
-                live_session=session, type=Notification.Type.REMINDED_LIVE
-            ).values("recipient")
-        )
+    if type in LIVE_NOW:  # told already, as they asked to be; or it was hidden for a while
+        told = Notification.objects.filter(live_session=extra["live_session"], type__in=LIVE_NOW)
+        followers = followers.exclude(pk__in=told.values("recipient"))
     notify_many(followers, type, actor=actor, item=item, **extra)
 
 
@@ -126,25 +145,28 @@ def notify_followers(actor: User, type: str, item: Item, **extra: Any) -> None:
 
 
 def inbox(
-    user: User, module: str | None = None, *, app: str | None = None
+    user: User, module: str | None = None, *, app: str | None = None, about: str | None = None
 ) -> QuerySet[Notification]:
     """Every notification; one hobby's (`module`); or an app's inbox (`app`): its hobby's
-    plus those about no hobby in particular."""
+    plus those about no hobby in particular. Of one group only with `about`."""
     notifications = Notification.objects.filter(recipient=user)
+    if about is not None:
+        notifications = notifications.filter(type__in=_types_about(about))
     if module is not None:
         notifications = notifications.filter(module=module)
     elif app is not None:
         notifications = notifications.filter(module__in=[app, ""])
     return notifications.select_related("actor", "actor__profile", "item").prefetch_related(
-        "item__photos"
+        first_photos("item__photos")
     )
 
 
 def unread_counts(user: User, *, app: str | None = None) -> tuple[int, dict[str, int]]:
     """Unread in all (or in an app's inbox), and unread per hobby."""
-    rows = (
-        inbox(user, app=app).filter(read_at__isnull=True).values("module").annotate(n=Count("pk"))
-    )
+    unread = Notification.objects.filter(recipient=user, read_at__isnull=True)
+    if app is not None:
+        unread = unread.filter(module__in=[app, ""])
+    rows = list(unread.values("module").annotate(n=Count("pk")))
     per_module = {row["module"]: row["n"] for row in rows if row["module"]}
     return sum(row["n"] for row in rows), per_module
 
@@ -193,6 +215,7 @@ def register_device(
     platform: str,
     app: str | None = None,
     utc_offset: int | None = None,
+    reminds: bool = False,
 ) -> Device:
     """A token belongs to whoever signed in on that phone last, in that app."""
     device, _ = Device.objects.update_or_create(
@@ -203,18 +226,26 @@ def register_device(
             "app": app or "",
             "utc_offset": utc_offset,
             "language": get_language() or "en",
+            "reminds": reminds,
         },
     )
     return device
 
 
-def devices_for(notification: Notification) -> QuerySet[Device]:
+def with_devices(notifications: Iterable[Notification]) -> list[tuple[Notification, Device]]:
     """A hobby's notification goes to that hobby's app; one about no hobby (a new
     follower) to every app the person uses."""
-    devices = Device.objects.filter(user_id=notification.recipient_id)
-    if notification.module:
-        devices = devices.filter(app__in=[notification.module, ""])
-    return devices
+    notifications = list(notifications)
+    theirs: dict[Any, list[Device]] = defaultdict(list)
+    for device in Device.objects.filter(user__in={one.recipient_id for one in notifications}):
+        theirs[device.user_id].append(device)
+    return [
+        (one, device)
+        for one in notifications
+        for device in theirs[one.recipient_id]
+        if (not one.module or device.app in (one.module, ""))
+        and (device.reminds or one.type not in REMINDERS)
+    ]
 
 
 def unregister_device(user: User, token: str) -> None:

@@ -34,7 +34,10 @@ class Kept(models.Model):
     that the other devices hear of it."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
-    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    # No index of its own, here and below: another one starts with the same column.
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+", db_index=False
+    )
     key = models.CharField(max_length=KEY_LENGTH)
     revision = models.BigIntegerField(default=0)
     removed_at = models.DateTimeField(null=True, blank=True)
@@ -86,7 +89,12 @@ class Page(Kept):
         FRONT = "front", "cover"  # what was stuck on the cover of the book
 
     book = models.ForeignKey(
-        Book, on_delete=models.CASCADE, null=True, blank=True, related_name="pages"
+        Book,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="pages",
+        db_index=False,
     )
     kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.PAGE)
     position = models.PositiveIntegerField(default=0)  # in the book
@@ -106,7 +114,7 @@ class Thing(models.Model):
     """One thing on a page: a strip of washi, a sticker, a photo, a drawing, a shape, words."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
-    page = models.ForeignKey(Page, on_delete=models.CASCADE, related_name="things")
+    page = models.ForeignKey(Page, on_delete=models.CASCADE, related_name="things", db_index=False)
     key = models.CharField(max_length=KEY_LENGTH)
     position = models.PositiveIntegerField()  # from the lowest to the topmost
     kind = models.CharField(max_length=20)
@@ -121,7 +129,7 @@ class Thing(models.Model):
     width = models.FloatField(null=True)
     height = models.FloatField(null=True)
     # A sticker or a photo.
-    picture = models.CharField(max_length=KEY_LENGTH, blank=True, db_index=True)
+    picture = models.CharField(max_length=KEY_LENGTH, blank=True)
     look = models.CharField(max_length=20, blank=True)
     part = ArrayField(models.FloatField(), size=4, null=True, blank=True)
     # Washi: which roll, how it's torn, and the line it lies along.
@@ -183,7 +191,9 @@ class Stroke(models.Model):
     them would be millions, and nobody ever asks for one."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
-    thing = models.ForeignKey(Thing, on_delete=models.CASCADE, related_name="strokes")
+    thing = models.ForeignKey(
+        Thing, on_delete=models.CASCADE, related_name="strokes", db_index=False
+    )
     position = models.PositiveIntegerField()
     nib = models.CharField(max_length=20)
     color = models.BigIntegerField()
@@ -226,7 +236,8 @@ class Washi(Kept):
 
 
 class Paper(Kept):
-    """Made from a photo. Its picture has the same key."""
+    """Made from a photo. Its picture has the same key, until it got another one: then the app
+    says in `extra` what that's called, as a picture never changes under its name."""
 
     average = models.BigIntegerField()
     strength = models.FloatField()
@@ -292,7 +303,9 @@ class Recording(models.Model):
     app writes it and the app plays it; here it's kept as it came, and never changes."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
-    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+", db_index=False
+    )
     page = models.CharField(max_length=KEY_LENGTH)
     key = models.CharField(max_length=KEY_LENGTH)
     began = models.BigIntegerField()  # milliseconds since 1970, by the clock of the phone
@@ -332,7 +345,10 @@ class Made(models.Model):
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
     owner = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="made_things"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="made_things",
+        db_index=False,
     )
     kind = models.CharField(max_length=10, choices=Kind.choices)
     key = models.CharField(max_length=KEY_LENGTH)
@@ -352,7 +368,7 @@ class Made(models.Model):
 class Taking(models.Model):
     """Someone took a thing of another to use on their pages; there it's called `key`."""
 
-    made = models.ForeignKey(Made, on_delete=models.CASCADE, related_name="takings")
+    made = models.ForeignKey(Made, on_delete=models.CASCADE, related_name="takings", db_index=False)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
     key = models.CharField(max_length=KEY_LENGTH)
     created_at = models.DateTimeField(auto_now_add=True)

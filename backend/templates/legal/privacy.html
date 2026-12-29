@@ -21,7 +21,7 @@
         <li><b>What you add:</b> materials, tools, creations, photos, notes, purchases and prices, time spent, and your live sessions.</li>
         {% if digital %}<li><b>Your digital journals:</b> the pages you decorate, the photos on them, the stickers, stamps, washi and paper you make, and how long you worked on a page. How you made a page is recorded with it, also what you took away again.</li>{% endif %}
         <li><b>What you do with others' creations:</b> likes, collected creations, stickers, follows, blocks and reports.</li>
-        <li><b>Technical records:</b> your phone's notification address if you allow notifications, and short-lived server logs, including IP addresses, that keep the service safe and working. When the app or a server fails, we get a report of what went wrong, with the kind of phone and the version of the app, but not who you are.</li>
+        <li><b>Technical records:</b> your phone's notification address{% if digital %}, its language and its time zone{% endif %} if you allow notifications, and short-lived server logs, including IP addresses, that keep the service safe and working. When the app or a server fails, we get a report of what went wrong, with the kind of phone and the version of the app, but not who you are.</li>
       </ul>
       <p>Hidden details in your photos, such as where they were taken, are removed when you upload them.</p>
     </section>
@@ -58,7 +58,7 @@
 
     <section>
       <h2>Your rights</h2>
-      <p>You can see and change what you added at any time in the app. You can also ask us for a copy, for a correction, or to stop using your data.</p>
+      <p>You can see and change what you added at any time in the app{% if digital %}, and take all of it with you: Home, Account, Download my data{% endif %}. You can also ask us for a copy, for a correction, or to stop using your data.</p>
       <p>snailog isn't meant for children under 13. If a child gave us data, tell us and we'll remove it.</p>
       <p>When this page changes in a way that matters, we'll say so in the app.</p>
     </section>

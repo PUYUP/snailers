@@ -3,7 +3,7 @@
 from datetime import timedelta
 from typing import Any, cast
 
-from django.db.models import QuerySet
+from django.db.models import F, QuerySet
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
@@ -16,6 +16,8 @@ from rest_framework.throttling import UserRateThrottle
 from rest_framework.views import APIView
 
 from apps.collection.models import Item
+from apps.collection.queries import first_photos
+from apps.core.api.pagination import PlainListPagination
 from apps.feed.api.v1.serializers import ReportSerializer
 from apps.feed.api.v1.views import send_report
 from apps.live import plans, queries, services, videos
@@ -56,19 +58,18 @@ def _me(request: Request) -> User:
     return cast(User, request.user)
 
 
+STATE = OpenApiParameter(
+    "state",
+    str,
+    enum=["now", "recent"],
+    description="now (default): still live. recent: ended in the last 24 hours.",
+)
+
+
 @extend_schema(tags=["live"])
 @extend_schema_view(
     list=extend_schema(
-        summary="Who is making something now (or recently)",
-        parameters=[
-            OpenApiParameter(
-                "state",
-                str,
-                enum=["now", "recent"],
-                description="now (default): still live. recent: ended in the last 24 hours.",
-            ),
-            MODULE_PARAMETER,
-        ],
+        summary="Who is making something now (or recently)", parameters=[STATE, MODULE_PARAMETER]
     ),
     retrieve=extend_schema(summary="A session and its timeline (poll it while live)"),
 )
@@ -76,7 +77,7 @@ class LiveViewSet(
     mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet[LiveSession]
 ):
     queryset = LiveSession.objects.none()  # for schema generation; see get_queryset
-    pagination_class = None
+    pagination_class = PlainListPagination
     filter_backends = ()
 
     def get_serializer_class(self) -> type:
@@ -86,23 +87,23 @@ class LiveViewSet(
             else LiveSessionDetailSerializer
         )
 
-    def _sessions(self) -> QuerySet[LiveSession]:
-        return queries.for_cards(LiveSession.objects.all())
-
     def get_queryset(self) -> QuerySet[LiveSession]:
         me = _me(self.request)
-        visible = self._sessions().filter(pk__in=queries.visible(me).values("pk"))
         if self.action == "list":
-            listed = by_module(
-                visible.filter(creation__visibility=Item.Visibility.PUBLIC),
-                self.request,
-                "creation__module",
-            )
-            if self.request.query_params.get("state") == "recent":
-                return listed.filter(ended_at__gte=timezone.now() - RECENT).order_by("-ended_at")
-            return listed.filter(ended_at__isnull=True).order_by("-started_at")
+            public = queries.visible(me).filter(creation__visibility=Item.Visibility.PUBLIC)
+            listed = self._in_state(by_module(public, self.request, "creation__module"))
+            return queries.for_cards(listed)
         # By id: public or unlisted, or my own (even private).
-        return self._sessions().filter(pk__in=queries.reachable(me).values("pk"))
+        reachable = queries.reachable(me)
+        if self.action == "retrieve":
+            return queries.for_timeline(reachable)
+        return reachable.select_related("owner", "creation")
+
+    def _in_state(self, sessions: QuerySet[LiveSession]) -> QuerySet[LiveSession]:
+        if self.request.query_params.get("state") == "recent":
+            recent = sessions.filter(ended_at__gte=timezone.now() - RECENT)
+            return recent.order_by("-ended_at", "-pk")
+        return sessions.filter(ended_at__isnull=True).order_by("-started_at", "-pk")
 
     def _mine(self, pk: str) -> LiveSession:
         session = self.get_object()
@@ -111,18 +112,27 @@ class LiveViewSet(
         return session
 
     def _detail(self, session: LiveSession, code: int = status.HTTP_200_OK) -> Response:
-        fresh = self._sessions().get(pk=session.pk)
+        fresh = queries.for_timeline(LiveSession.objects.all()).get(pk=session.pk)
         return Response(
             LiveSessionDetailSerializer(fresh, context=self.get_serializer_context()).data, code
         )
 
-    @extend_schema(summary="My sessions, live first", responses=LiveSessionSerializer(many=True))
+    @extend_schema(
+        summary="My sessions, live first; or with `state` only those",
+        parameters=[STATE],
+        responses=LiveSessionSerializer(many=True),
+    )
     @action(detail=False, methods=["get"])
     def mine(self, request: Request) -> Response:
-        sessions = self._sessions().filter(owner=_me(request)).order_by("-ended_at", "-started_at")
-        live_first = sorted(sessions, key=lambda s: not s.is_live)
+        sessions = LiveSession.objects.filter(owner=_me(request))
+        if request.query_params.get("state"):
+            sessions = self._in_state(sessions)
+        else:
+            live_first = F("ended_at").desc(nulls_first=True)
+            sessions = sessions.order_by(live_first, "-started_at", "-pk")
+        page = self.paginate_queryset(queries.for_cards(sessions))
         return Response(
-            LiveSessionSerializer(live_first, many=True, context=self.get_serializer_context()).data
+            LiveSessionSerializer(page, many=True, context=self.get_serializer_context()).data
         )
 
     @extend_schema(
@@ -235,7 +245,7 @@ class LiveViewSet(
         mine = videos.allowance(_me(request))
         sessions = LiveSession.objects.filter(
             pk__in=[use.session_id for use in mine.made]
-        ).prefetch_related("creation__photos")
+        ).prefetch_related(first_photos("creation__photos"))
         covers = {s.pk: next(iter(s.creation.photos.all()), None) for s in sessions}
         context = {**self.get_serializer_context(), "covers": covers}
         return Response(VideoAllowanceSerializer(mine, context=context).data)
@@ -262,12 +272,12 @@ class PlannedLiveViewSet(
 ):
     queryset = PlannedLive.objects.none()  # for schema generation; see get_queryset
     serializer_class = PlannedLiveSerializer
-    pagination_class = None
+    pagination_class = PlainListPagination
     filter_backends = ()
 
     def get_queryset(self) -> QuerySet[PlannedLive]:
         planned = queries.planned(_me(self.request))
-        return by_module(planned, self.request)[:50] if self.action == "list" else planned
+        return by_module(planned, self.request) if self.action == "list" else planned
 
     def _one(self, pk: Any, code: int = status.HTTP_200_OK) -> Response:
         fresh = queries.planned(_me(self.request)).get(pk=pk)

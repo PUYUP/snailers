@@ -13,33 +13,73 @@ final liveApiProvider = Provider<LiveClient>((ref) => ref.watch(snailogApiProvid
 /// of one hobby (or every hobby, for null).
 typedef LiveQuery = ({LiveListState state, ModuleEnum? module});
 
-final liveListProvider = FutureProvider.autoDispose.family<List<LiveSession>, LiveQuery>(
-  (ref, query) => ref
-      .watch(liveApiProvider)
-      .liveList(
-        state: query.state,
-        module: switch (query.module) {
-          null => null,
-          final module => LiveListModule.fromJson(module.toJson()),
-        },
-      ),
-);
+class LiveListController extends PagedController<LiveSession> {
+  LiveListController(this.query);
+
+  final LiveQuery query;
+
+  @override
+  int get pageSize => 20;
+
+  @override
+  Object? idOf(LiveSession row) => row.id;
+
+  @override
+  Future<(List<LiveSession>, String?)> fetchPage(String? cursor, int size) async {
+    final rows = await ref
+        .read(liveApiProvider)
+        .liveList(
+          state: query.state,
+          module: switch (query.module) {
+            null => null,
+            final module => LiveListModule.fromJson(module.toJson()),
+          },
+          limit: size,
+          offset: offsetOf(cursor),
+        );
+    return partOf(rows, cursor, size);
+  }
+}
+
+final liveListProvider = AsyncNotifierProvider.autoDispose
+    .family<LiveListController, Paged<LiveSession>, LiveQuery>(LiveListController.new);
 
 /// Told of in advance and still to come, the soonest first.
-final plannedLivesProvider = FutureProvider.autoDispose.family<List<PlannedLive>, ModuleEnum?>(
-  (ref, module) => ref
-      .watch(liveApiProvider)
-      .livePlannedList(
-        module: switch (module) {
-          null => null,
-          final module => LivePlannedListModule.fromJson(module.toJson()),
-        },
-      ),
-);
+class PlannedLivesController extends PagedController<PlannedLive> {
+  PlannedLivesController(this.module);
+
+  final ModuleEnum? module;
+
+  @override
+  int get pageSize => 20;
+
+  @override
+  Object? idOf(PlannedLive row) => row.id;
+
+  @override
+  Future<(List<PlannedLive>, String?)> fetchPage(String? cursor, int size) async {
+    final rows = await ref
+        .read(liveApiProvider)
+        .livePlannedList(
+          module: switch (module) {
+            null => null,
+            final module => LivePlannedListModule.fromJson(module.toJson()),
+          },
+          limit: size,
+          offset: offsetOf(cursor),
+        );
+    return partOf(rows, cursor, size);
+  }
+}
+
+final plannedLivesProvider = AsyncNotifierProvider.autoDispose
+    .family<PlannedLivesController, Paged<PlannedLive>, ModuleEnum?>(PlannedLivesController.new);
 
 /// My session that is still live, if any.
 final myLiveSessionProvider = FutureProvider.autoDispose<LiveSession?>((ref) async {
-  final mine = await ref.watch(liveApiProvider).liveMineList();
+  final mine = await ref
+      .watch(liveApiProvider)
+      .liveMineList(state: LiveMineListState.now, limit: 1);
   return mine.where((session) => session.isLive).firstOrNull;
 });
 
@@ -160,6 +200,9 @@ class LiveActions {
     final session = await _api.liveCancelCreate(id: id);
     refresh(id, creationId: session.creationId);
   }
+
+  /// Only what's on the stage: something was added to it.
+  void refreshStage(String id) => _ref.invalidate(liveSessionProvider(id));
 
   void refresh(String id, {String? creationId}) {
     _ref

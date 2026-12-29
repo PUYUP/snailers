@@ -1,6 +1,7 @@
 """The home page's one request: a peek into each part of the app."""
 
 import pytest
+from django.core.cache import cache
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from rest_framework.test import APIClient
@@ -110,6 +111,7 @@ def test_home_is_of_one_hobby_and_needs_signing_in(ana):
 @pytest.mark.django_db
 def test_home_takes_the_same_queries_however_much_there_is(ana):
     def count() -> int:
+        cache.clear()
         with CaptureQueriesContext(connection) as queries:
             call(ana, "get", HOME)
         return len(queries)

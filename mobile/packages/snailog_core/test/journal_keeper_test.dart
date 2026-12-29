@@ -265,11 +265,11 @@ void main() {
     final page = await one.append(book, leaf);
     await one.write(book.front, Leaf(things: [heart('c')]));
     expect(await sync(one), isTrue);
-    final all = one.entities;
+    final all = one.told;
 
     final two = await phone('two');
     expect(await sync(two), isTrue);
-    expect(two.entities, all);
+    expect(two.told, all);
     expect(two.books.single.pages, book.pages, reason: 'the empty book it came with is gone');
     expect(two.current.decorated, isTrue);
     expect(told(await two.read(page)), told(await one.read(page)));
@@ -277,7 +277,7 @@ void main() {
     for (final id in [sticker.id, stamp, photo, cover, 'paper_a']) {
       expect(two.stickerFile(id).existsSync(), isTrue, reason: id);
     }
-    expect((await phone('two')).entities, all, reason: 'kept on that phone, too');
+    expect((await phone('two')).told, all, reason: 'kept on that phone, too');
   });
 
   test('a book nobody touched stays where it is', () async {
@@ -478,6 +478,166 @@ void main() {
     expect(server.pages[page]!.$3.keys, ['a']);
     expect(server.kept.keys, contains('book ${one.book}'));
   }, skip: _address.isNotEmpty);
+
+  Photo photo(String id, String picture) =>
+      Photo(id: id, picture: picture, pose: const Pose(Offset(60, 60)), size: const Size(40, 30));
+
+  test('hundreds of pages come many at a time, the last ones first', () async {
+    final one = await phone('one');
+    final jpeg = img.encodeJpg(img.Image(width: 64, height: 48));
+    final (pages, photos) = (<String>[], <String>[]);
+    for (var i = 0; i < 130; i++) {
+      photos.add(await one.addPhoto(jpeg));
+      pages.add(
+        await one.append(one.current, Leaf(things: [words('w', 'Page $i'), photo('p', photos[i])])),
+      );
+    }
+    expect(await sync(one), isTrue);
+    final calls = server.calls;
+    expect(await sync(one), isTrue);
+    expect(server.calls - calls, lessThan(4), reason: 'nothing changed');
+
+    final two = await phone('two');
+    server.pagesAtOnce = 15;
+    final before = server.calls;
+    // Not while somebody has a page in hand.
+    final keeper = JournalKeeper(two, client, storage);
+    two.hold('another');
+    await keeper.run();
+    expect(two.books.single.fresh, isTrue);
+    two.release('another');
+    server.offline = true;
+    await expectLater(keeper.run(), throwsA(isA<DioException>()));
+    server.offline = false;
+    final rang = <int>[];
+    two.arrived.addListener(() => rang.add(two.coming.length));
+    expect(await keeper.run(), isTrue);
+    expect(rang.first, 130, reason: 'the book is there before what’s on its pages');
+    expect(two.coming, isEmpty);
+    expect(server.calls - before, lessThan(130), reason: 'pages and pictures come together');
+    for (final (index, page) in pages.indexed) {
+      expect((await two.read(page)).things, hasLength(2), reason: '$index');
+    }
+    bool here(int index) => two.has(photos[index]);
+    expect([for (var i = 70; i < 130; i++) here(i)], everyElement(isTrue));
+    expect(here(0), isFalse, reason: 'it comes when somebody looks at that page');
+    final asked = server.calls;
+    expect(await Future.wait([for (var i = 0; i < 5; i++) keeper.bring(photos[i])]), [
+      for (var i = 0; i < 5; i++) isTrue,
+    ]);
+    expect(server.calls - asked, 6, reason: 'one question for all five');
+    expect([for (var i = 0; i < 5; i++) here(i)], everyElement(isTrue));
+    expect(await sync(two), isTrue);
+  }, skip: _address.isNotEmpty);
+
+  test('a page that’s still to come is there when somebody opens it', () async {
+    final one = await phone('one');
+    final [first, second] = [
+      for (final id in ['a', 'b']) await one.append(one.current, Leaf(things: [heart(id)])),
+    ];
+    await sync(one);
+    final two = await phone('two');
+    final keeper = JournalKeeper(two, client, storage);
+    // The books come, and then someone takes a page in hand.
+    two.arrived.addListener(() => two.hold('another'));
+    expect(await keeper.run(), isFalse);
+    expect(two.coming, {first, second});
+    await two.onComing!(second);
+    expect(two.coming, {first});
+    expect((await two.read(second)).things.single.id, 'b');
+    two.hold(first);
+    await two.onComing!(first);
+    expect(two.coming, {first}, reason: 'something is being done to it right now');
+    keeper.close();
+    expect(two.onComing, isNull);
+    expect(two.onMissing, isNull);
+  });
+
+  test('one picture that can’t be brought doesn’t hold up the rest', () async {
+    final one = await phone('one');
+    final jpeg = img.encodeJpg(img.Image(width: 64, height: 48));
+    final all = [for (var i = 0; i < 12; i++) await one.addPhoto(jpeg)];
+    await one.append(
+      one.current,
+      Leaf(things: [for (final (index, id) in all.indexed) photo('p$index', id)]),
+    );
+    final key = '${one.page}_abc';
+    Future<void> record(String picture) => one.keepRecording(
+      one.page,
+      key,
+      jsonEncode({
+        'v': 1,
+        'began': 1000,
+        'size': [148, 210],
+        'pictures': [picture],
+        'events': <Object?>[],
+      }),
+      until: 'x',
+    );
+    await record(all[1]);
+    server
+      ..sour[all[1]] = 503
+      ..refused.add(all[2]);
+    final keeper = JournalKeeper(one, client, storage);
+    expect(await keeper.run(), isFalse);
+    expect(keeper.left, isTrue, reason: 'it’s to be tried again');
+    expect(server.files.keys.toSet(), {...all}..remove(all[1]));
+    expect(server.kept.keys.where((name) => name.startsWith('picture ')), hasLength(10));
+    expect(server.recordings, isEmpty, reason: 'it would be played without that picture');
+    server.sour.clear();
+    expect(await keeper.run(), isFalse, reason: 'one is refused for good');
+    expect(keeper.left, isFalse);
+    expect(server.kept.keys.where((name) => name.startsWith('picture ')), hasLength(11));
+    expect(server.recordings[one.page]!.keys, [key]);
+
+    server.sour[all[0]] = 404;
+    final two = await phone('two');
+    expect(await sync(two), isTrue);
+    expect(
+      [for (final id in all) two.has(id)],
+      [for (final (index, _) in all.indexed) index != 0 && index != 2],
+    );
+  }, skip: _address.isNotEmpty);
+
+  test('paper that was made anew looks like that everywhere', () async {
+    Uint8List plain(int side) => img.encodePng(img.Image(width: side, height: side));
+    const paper = PhotoPaper(id: 'paper_a', average: Color(0xFFCCBBAA), strength: 0.4);
+    final one = await phone('one');
+    await one.keepPaper(paper, png: plain(40));
+    await sync(one);
+    // An app from before kept its name, and the server never heard of the new picture.
+    await one.keepPaper(paper, png: plain(90));
+    final kept = File('${root.path}/one/kept.json');
+    kept.writeAsStringSync(kept.readAsStringSync().replaceFirst('"healed":true,', ''));
+    final again = await phone('one');
+    expect(await sync(again), isTrue);
+    final name = again.papers.single.picture;
+    expect(name, isNot('paper_a'));
+    expect(kept.readAsStringSync(), contains('"healed":true'));
+    final two = await phone('two');
+    await sync(two);
+    expect(two.papers.single.picture, name);
+    expect(two.stickerFile(name).readAsBytesSync(), plain(90));
+    // And one made anew from then on.
+    await two.keepPaper(
+      const PhotoPaper(
+        id: 'paper_a',
+        picture: 'paper_b',
+        average: Color(0xFFCCBBAA),
+        strength: 0.4,
+      ),
+      png: plain(70),
+    );
+    await sync(two);
+    final last = await phone('one');
+    await sync(last);
+    expect(last.papers.single.picture, 'paper_b');
+    expect(last.stickerFile('paper_b').readAsBytesSync(), plain(70));
+    // One that's the same on both sides stays what it is.
+    kept.writeAsStringSync(kept.readAsStringSync().replaceFirst('"healed":true,', ''));
+    await sync(await phone('one'));
+    expect((await phone('one')).papers.single.picture, 'paper_b');
+  });
 
   test('lists brought together', () {
     expect(mergeLists(['a', 'b', 'c'], ['a', 'b', 'c', 'd'], ['c', 'a', 'b']), [

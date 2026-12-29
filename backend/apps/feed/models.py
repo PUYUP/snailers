@@ -16,8 +16,11 @@ from apps.core.tags import normalize_tag
 
 
 class _Reaction(models.Model):
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
-    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    # No index of its own, here and below: another one starts with the same column.
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+", db_index=False
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         abstract = True
@@ -132,7 +135,7 @@ class Block(models.Model):
     """`blocker` no longer sees `blocked`'s creations, nor `blocked` theirs."""
 
     blocker = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="blocks"
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="blocks", db_index=False
     )
     blocked = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="blocked_by"
@@ -155,7 +158,7 @@ class Follow(models.Model):
     """`follower` hears when `followed` publishes or goes live. Blocking ends it both ways."""
 
     follower = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="following"
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="following", db_index=False
     )
     followed = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="followers"
@@ -178,7 +181,9 @@ class TagFollow(models.Model):
     """A hashtag someone wants to see more of. By its name: it can be followed before anyone
     used it, and after everyone took it off."""
 
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+", db_index=False
+    )
     name = models.CharField(max_length=100)  # as normalize_tag leaves it
     created_at = models.DateTimeField(auto_now_add=True)
 

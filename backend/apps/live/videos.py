@@ -14,6 +14,7 @@ from django.utils.translation import gettext as _
 from rest_framework.exceptions import APIException, ValidationError
 
 from apps.collection.models import Item
+from apps.core.media import forget_files
 from apps.feed.api.v1.serializers import profile_of
 from apps.live import film
 from apps.live.models import LiveSession, LiveVideo, VideoUse
@@ -61,9 +62,7 @@ def _outline(session: LiveSession) -> _Outline | None:
     ]
     used = {
         usage.material_id: usage.material.kind
-        for usage in creation.materials_used.select_related("material").filter(
-            reversal__isnull=True
-        )
+        for usage in creation.materials_used.standing().select_related("material")
     }
     tools = sum(kind == Item.Kind.DURABLE for kind in used.values())
     minutes = round(session.active_minutes())
@@ -156,7 +155,7 @@ def ask(session: LiveSession) -> LiveVideo:
         raise VideosUsedUp
     old = LiveVideo.objects.filter(session=session).first()
     if old is not None and (name := old.file.name):
-        transaction.on_commit(lambda: default_storage.delete(name))
+        forget_files([name])
     video, _created = LiveVideo.objects.update_or_create(
         session=session,
         defaults={

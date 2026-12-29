@@ -172,7 +172,7 @@ def test_reporting(ana: APIClient, budi: APIClient) -> None:
     assert len(seen(budi)) == 1  # who reported it doesn't see it any more
     assert len(seen(ana)) == 2
     [sent] = call(budi, "get", f"{FEED}/reports/")["results"]
-    assert (sent["about"], sent["subject"]) == ("made", "Sticker of A collector")
+    assert (sent["about"], sent["subject"]) == ("made", "Stickers")
     moderator = User.objects.create_superuser("mod@example.com", "pw")
     feed.act_on(list(Report.objects.all()), moderator)
     assert User.objects.get(email="ana@example.com").is_active

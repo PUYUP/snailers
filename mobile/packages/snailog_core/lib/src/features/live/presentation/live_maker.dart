@@ -9,11 +9,14 @@ import 'package:snailog_api/api_v1.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../../core/network/api_errors.dart';
+import '../../../ui/limits.dart';
+import '../../../ui/list_end.dart';
+import '../../../ui/search_box.dart';
 import '../../../ui/skeleton.dart';
 import '../../collection/application/collection_providers.dart';
-import '../../collection/presentation/collection_widgets.dart' show ItemThumb, runAction;
+import '../../collection/presentation/collection_widgets.dart' show ItemThumb, photoFrom, runAction;
+import '../../collection/presentation/designs.dart' show chooseDesign;
 import '../../collection/presentation/labels.dart';
-import '../../collection/presentation/material_picker.dart' show isUsable;
 import '../../modules/presentation/module_scope.dart';
 import '../application/live_providers.dart';
 import '../application/speech_input.dart';
@@ -103,14 +106,23 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
   int _remaining = 60;
   bool _paused = false;
   bool _taking = false;
+  bool _opening = false;
+
+  /// Another app may want the camera, and the phone takes it away from one that isn't on
+  /// the screen: it's given back, and opened again on return (perhaps allowed by now).
+  late final _seen = AppLifecycleListener(onHide: _close, onShow: _open);
 
   @override
   void initState() {
     super.initState();
+    _seen;
     unawaited(_open());
   }
 
   Future<void> _open() async {
+    if (_opening || _camera != null) return;
+    _opening = true;
+    if (_problem != null) setState(() => _problem = null);
     try {
       final cameras = await ref.read(camerasProvider)();
       if (cameras.isEmpty) throw CameraException('none', 'No camera on this device.');
@@ -119,8 +131,13 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
         orElse: () => cameras.first,
       );
       final camera = CameraController(back, ResolutionPreset.high, enableAudio: false);
-      await camera.initialize();
-      if (!mounted) {
+      try {
+        await camera.initialize();
+      } on Object {
+        await camera.dispose();
+        rethrow;
+      }
+      if (!mounted || _isHidden) {
         await camera.dispose();
         return;
       }
@@ -130,7 +147,25 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
     } on Object catch (error) {
       if (mounted) setState(() => _problem = tr('The camera isn’t available here.'));
       debugPrint('Live camera: $error');
+    } finally {
+      _opening = false;
     }
+  }
+
+  bool get _isHidden => switch (WidgetsBinding.instance.lifecycleState) {
+    AppLifecycleState.hidden || AppLifecycleState.paused || AppLifecycleState.detached => true,
+    _ => false,
+  };
+
+  /// The countdown waits where it is.
+  void _close() {
+    final camera = _camera;
+    _tick?.cancel();
+    _tick = null;
+    if (camera == null) return;
+    if (mounted) setState(() => _camera = null);
+    unawaited(camera.dispose());
+    unawaited(WakelockPlus.disable().catchError((Object _) {}));
   }
 
   void _second() {
@@ -165,17 +200,14 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
       ref.read(liveActionsProvider).addUpdate(widget.sessionId, photo: photo);
 
   Future<void> _pick() async {
-    final photo = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-      maxWidth: 2400,
-      imageQuality: 88,
-    );
+    final photo = await photoFrom(context, ImageSource.gallery);
     if (photo == null || !mounted) return;
     await runAction(context, () => _add(photo));
   }
 
   @override
   void dispose() {
+    _seen.dispose();
     _tick?.cancel();
     unawaited(_camera?.dispose());
     if (_camera != null) unawaited(WakelockPlus.disable().catchError((Object _) {}));
@@ -475,19 +507,22 @@ class _IntervalChip extends StatelessWidget {
 /// left and of the right edge. It can be spoken too: the words land in the note, to read
 /// over and correct; nothing is sent until Post note.
 class TextPanel extends ConsumerStatefulWidget {
-  const TextPanel({required this.sessionId, required this.top, super.key});
+  const TextPanel({required this.sessionId, required this.top, required this.note, super.key});
 
   final String sessionId;
   final double top;
+
+  /// What's written so far; it outlives the panel.
+  final TextEditingController note;
 
   @override
   ConsumerState<TextPanel> createState() => _TextPanelState();
 }
 
 class _TextPanelState extends ConsumerState<TextPanel> {
-  static const _maxLength = 500;
+  static const _maxLength = Limits.liveNote;
 
-  final _note = TextEditingController();
+  TextEditingController get _note => widget.note;
   final _focus = FocusNode();
   late final SpeechInput _speech = ref.read(speechInputProvider);
   bool _busy = false;
@@ -508,7 +543,6 @@ class _TextPanelState extends ConsumerState<TextPanel> {
   @override
   void dispose() {
     if (_spoken || _listening) unawaited(_speech.cancel().catchError((Object _) {}));
-    _note.dispose();
     _focus.dispose();
     super.dispose();
   }
@@ -726,80 +760,40 @@ class MaterialPanel extends ConsumerStatefulWidget {
 }
 
 class _MaterialPanelState extends ConsumerState<MaterialPanel> {
-  /// Keeps the icons from making the search field taller than its text needs.
-  static const _searchIcon = BoxConstraints(minWidth: 40, minHeight: 36);
-
-  final _searchField = TextEditingController();
-  Timer? _typing;
-
   /// What's searched for: name or notes, or "#tag". Hundreds of pens stay findable.
-  String? _search;
+  String _search = '';
 
-  @override
-  void dispose() {
-    _typing?.cancel();
-    _searchField.dispose();
-    super.dispose();
-  }
+  /// Being recorded: a second tap on a slow connection isn't a second one used.
+  final _using = <String>{};
 
-  /// Searches the server a moment after typing stops.
-  void _typed(String text) {
-    _typing?.cancel();
-    _typing = Timer(const Duration(milliseconds: 300), () {
-      if (mounted) setState(() => _search = text.trim().isEmpty ? null : text.trim());
-    });
-  }
-
-  Future<void> _use(BuildContext context, WidgetRef ref, Item item) async {
+  Future<void> _use(Item item) async {
+    if (_using.contains(item.id)) return;
     ItemPart? part;
     if (item.kind.tracksStock) {
       final left = [
         for (final p in item.parts)
           if (p.quantity > 0) p,
       ];
-      part = left.length == 1 ? left.single : await _chooseDesign(context, item, left);
-      if (part == null) return;
+      part = left.length == 1 ? left.single : await chooseDesign(context, left);
+      if (part == null || !mounted) return;
     }
-    if (!context.mounted) return;
+    setState(() => _using.add(item.id));
+    final actions = ref.read(collectionActionsProvider);
+    final live = ref.read(liveActionsProvider);
     await runAction(context, () async {
-      await ref
-          .read(collectionActionsProvider)
-          .useMaterial(
-            UsageCreateRequest(
-              creation: widget.creationId,
-              material: item.id,
-              part: part?.id,
-              quantity: item.kind.tracksStock ? 1 : null,
-            ),
-          );
-      // The maker sees it at once in the bar and timeline, socket or not.
-      ref.invalidate(liveSessionProvider(widget.sessionId));
-    });
-  }
-
-  Future<ItemPart?> _chooseDesign(BuildContext context, Item item, List<ItemPart> parts) =>
-      showModalBottomSheet<ItemPart>(
-        context: context,
-        builder: (context) => SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-                child: Text(tr('Which design?'), style: Theme.of(context).textTheme.titleMedium),
-              ),
-              for (final part in parts)
-                ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-                  title: Text(part.name.isEmpty ? item.name : part.name),
-                  trailing: Text(tr('{quantity} left', {'quantity': part.quantity})),
-                  onTap: () => Navigator.pop(context, part),
-                ),
-              const SizedBox(height: 12),
-            ],
-          ),
+      await actions.useMaterial(
+        UsageCreateRequest(
+          creation: widget.creationId,
+          material: item.id,
+          part: part?.id,
+          quantity: item.kind.tracksStock ? 1 : null,
         ),
       );
+      // The maker sees it at once in the bar and timeline, socket or not.
+      live.refreshStage(widget.sessionId);
+    });
+    if (mounted) setState(() => _using.remove(item.id));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -807,7 +801,7 @@ class _MaterialPanelState extends ConsumerState<MaterialPanel> {
     final query = ItemQuery(
       module: ModuleScope.moduleOf(context),
       inventory: true,
-      status: StatusEnum.active,
+      usable: true,
     ).searching(_search);
     final items = ref.watch(itemsProvider(query));
     return ColoredBox(
@@ -825,50 +819,28 @@ class _MaterialPanelState extends ConsumerState<MaterialPanel> {
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-                  child: TextField(
-                    key: const Key('material-search'),
-                    controller: _searchField,
-                    textInputAction: TextInputAction.search,
-                    onChanged: _typed,
-                    onSubmitted: _typed,
-                    style: theme.textTheme.bodyMedium,
-                    decoration: InputDecoration(
-                      isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      hintText: tr('Search, or #hashtag'),
-                      hintStyle: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                      prefixIcon: const Icon(Icons.search, size: 20),
-                      prefixIconConstraints: _searchIcon,
-                      suffixIconConstraints: _searchIcon,
-                      suffixIcon: _searchField.text.isEmpty
-                          ? null
-                          : IconButton(
-                              tooltip: tr('Clear search'),
-                              style: IconButton.styleFrom(
-                                padding: EdgeInsets.zero,
-                                minimumSize: const Size.square(36),
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              ),
-                              icon: const Icon(Icons.close, size: 20),
-                              onPressed: () {
-                                _searchField.clear();
-                                _typed('');
-                              },
-                            ),
-                    ),
+                  child: SearchBox(
+                    fieldKey: const Key('material-search'),
+                    hint: tr('Search, or #hashtag'),
+                    small: true,
+                    onChanged: (text) => setState(() => _search = text),
                   ),
                 ),
                 Flexible(
                   child: switch (items) {
-                    AsyncData(:final value) => _list(context, ref, [
-                      for (final item in value.items)
-                        if (isUsable(item)) item,
-                    ]),
+                    AsyncValue(:final value?) => _list(value, query),
                     AsyncError() => Padding(
-                      padding: EdgeInsets.all(20),
-                      child: Text(tr('Could not load your materials.')),
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(tr('Could not load your materials.')),
+                          TextButton(
+                            onPressed: () => ref.invalidate(itemsProvider(query)),
+                            child: Text(tr('Try again')),
+                          ),
+                        ],
+                      ),
                     ),
                     _ => const _MaterialsSkeleton(),
                   },
@@ -881,24 +853,32 @@ class _MaterialPanelState extends ConsumerState<MaterialPanel> {
     );
   }
 
-  Widget _list(BuildContext context, WidgetRef ref, List<Item> usable) {
+  Widget _list(Paged<Item> page, ItemQuery query) {
     final theme = Theme.of(context);
+    final usable = page.items;
     if (usable.isEmpty) {
       return Padding(
         padding: const EdgeInsets.all(20),
         child: Text(
-          _search == null
+          _search.isEmpty
               ? tr('Nothing to use: materials need stock and tools must be in use.')
               : tr('Nothing usable matches “{search}”.', {'search': _search}),
         ),
       );
     }
+    void more() => ref.read(itemsProvider(query).notifier).loadMore();
     return ListView.separated(
       shrinkWrap: true,
       padding: const EdgeInsets.symmetric(vertical: 4),
-      itemCount: usable.length,
-      separatorBuilder: (_, _) => const Divider(indent: 12, endIndent: 12),
+      itemCount: usable.length + 1,
+      separatorBuilder: (_, index) => index < usable.length - 1
+          ? const Divider(indent: 12, endIndent: 12)
+          : const SizedBox.shrink(),
       itemBuilder: (context, index) {
+        if (index == usable.length) {
+          return ListEnd(page: page, onMore: more, padding: const EdgeInsets.all(12));
+        }
+        nearEnd(page, index, more);
         final item = usable[index];
         final left = item.kind.tracksStock
             ? tr('{fold} left', {
@@ -918,7 +898,12 @@ class _MaterialPanelState extends ConsumerState<MaterialPanel> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(item.name, style: theme.textTheme.titleSmall),
+                    Text(
+                      item.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall,
+                    ),
                     Text(left, style: theme.textTheme.bodySmall),
                   ],
                 ),
@@ -934,7 +919,7 @@ class _MaterialPanelState extends ConsumerState<MaterialPanel> {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                onPressed: () => _use(context, ref, item),
+                onPressed: _using.contains(item.id) ? null : () => _use(item),
                 child: Text(tr('Use 1')),
               ),
             ],

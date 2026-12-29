@@ -399,22 +399,22 @@ msgid "your creation"
 msgstr "ta création"
 
 msgid "You can't follow more hashtags than this."
-msgstr "Vous ne pouvez pas suivre plus de hashtags."
+msgstr "Tu ne peux pas suivre plus de hashtags."
 
 msgid "This isn't saved yet. Try again in a moment."
-msgstr "Ce n’est pas encore enregistré. Réessayez dans un instant."
+msgstr "Ce n’est pas encore enregistré. Réessaie dans un instant."
 
 msgid "Someone else made this."
 msgstr "C’est la création de quelqu’un d’autre."
 
 msgid "There's a sticker of someone else on it: it can only be shown."
-msgstr "Il contient un autocollant de quelqu’un d’autre : il peut seulement être montré."
+msgstr "Il contient un sticker de quelqu’un d’autre : il peut seulement être montré."
 
 msgid "A moderator took this down."
 msgstr "La modération l’a retiré."
 
 msgid "You can't show more than this."
-msgstr "Vous ne pouvez pas en montrer davantage."
+msgstr "Tu ne peux pas en montrer davantage."
 
 msgid "This can only be looked at."
 msgstr "On peut seulement le regarder."
@@ -519,7 +519,7 @@ msgstr "%(minutes)s min"
 
 #, python-format
 msgid "Made with <a href=\"%(site)s/\">snailog</a>, a journal for the things you make."
-msgstr "Fait avec <a href=\"%(site)s/\">snailog</a>, un journal pour ce que vous créez."
+msgstr "Fait avec <a href=\"%(site)s/\">snailog</a>, un journal pour ce que tu crées."
 
 #, python-format
 msgid "%(name)s on snailog"
@@ -580,3 +580,45 @@ msgstr "Fait avec"
 
 msgid "Purchases"
 msgstr "Achats"
+
+msgid "Sensitive, but not marked as such"
+msgstr "Sensible, mais pas marqué comme tel"
+
+msgid "Spam or advertising"
+msgstr "Spam ou publicité"
+
+msgid "Harassment or hate"
+msgstr "Harcèlement ou haine"
+
+msgid "Someone else's work"
+msgstr "Le travail de quelqu’un d’autre"
+
+msgid "Pretends to be someone else"
+msgstr "Se fait passer pour quelqu’un d’autre"
+
+msgid "Harms or endangers a child"
+msgstr "Nuit à un enfant ou le met en danger"
+
+msgid "Something else"
+msgstr "Autre chose"
+
+#, python-format
+msgid "Seen in %(maker)s's drawer."
+msgstr "Vu dans le tiroir de %(maker)s."
+
+msgid "Back"
+msgstr "Retour"
+
+msgid "Next page"
+msgstr "Page suivante"
+
+#, python-format
+msgid "Your journal book of %(month)s is ready to look at"
+msgstr "Ton livre-journal de %(month)s est prêt à être feuilleté"
+
+msgid "This week's challenge"
+msgstr "Le défi de la semaine"
+
+#, python-format
+msgid "This week's challenge: %(title)s"
+msgstr "Le défi de la semaine : %(title)s"

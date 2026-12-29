@@ -34,16 +34,20 @@ class _DigitalState extends ConsumerState<_Digital> {
   Future<void> _draw() async {
     final sum = widget.sum;
     final top = [for (final kind in _kinds) ...sum.used.where((one) => one.kind == kind).take(5)];
-    final shelf = await Shelf.open();
-    final (image, whole: _) = await shelf.thumbs.swatches(top);
-    if (!mounted || !identical(sum, widget.sum)) return image.dispose();
-    final before = _looks;
-    setState(() {
-      _top = top;
-      _tags = shelf.tags;
-      _looks = DrawnImage(image);
-    });
-    before?.dispose();
+    try {
+      final shelf = await Shelf.open();
+      final (image, whole: _) = await shelf.thumbs.swatches(top);
+      if (!mounted || !identical(sum, widget.sum)) return image.dispose();
+      final before = _looks;
+      setState(() {
+        _top = top;
+        _tags = shelf.tags;
+        _looks = DrawnImage(image);
+      });
+      before?.dispose();
+    } on Object catch (error) {
+      debugPrint('journal: the favourites can’t be drawn: $error');
+    }
   }
 
   @override

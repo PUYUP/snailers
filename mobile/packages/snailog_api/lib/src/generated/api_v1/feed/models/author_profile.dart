@@ -28,6 +28,9 @@ class AuthorProfile {
     /// I follow them.
     required this.isFollowing,
 
+    /// I asked to hear when they go live, without following them.
+    required this.liveBell,
+
     /// Materials and tools they show.
     required this.drawer,
 
@@ -63,6 +66,7 @@ class AuthorProfile {
       followerCount: json["follower_count"] as int,
       followingCount: json["following_count"] as int,
       isFollowing: json["is_following"] as bool,
+      liveBell: json["live_bell"] as bool,
       drawer: json["drawer"] as int,
       drawerTags: (json["drawer_tags"] as List<Object?>)
           .map((item) => DrawerTag.fromJson(item as Map<String, Object?>))
@@ -104,6 +108,9 @@ class AuthorProfile {
   /// I follow them.
   final bool isFollowing;
 
+  /// I asked to hear when they go live, without following them.
+  final bool liveBell;
+
   /// Materials and tools they show.
   final int drawer;
 
@@ -127,6 +134,7 @@ class AuthorProfile {
     "follower_count",
     "following_count",
     "is_following",
+    "live_bell",
     "drawer",
     "drawer_tags",
     "favorites",
@@ -148,6 +156,7 @@ class AuthorProfile {
     "follower_count": this.followerCount,
     "following_count": this.followingCount,
     "is_following": this.isFollowing,
+    "live_bell": this.liveBell,
     "drawer": this.drawer,
     "drawer_tags": this.drawerTags.map((item) => item.toJson()).toList(),
     "favorites": this.favorites.map((item) => item.toJson()).toList(),

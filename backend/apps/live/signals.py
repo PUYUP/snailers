@@ -3,12 +3,11 @@ are told to the watchers, and a photo removed from the creation leaves the timel
 
 from typing import Any
 
-from django.core.files.storage import default_storage
-from django.db import transaction
 from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
 
 from apps.collection.models import ItemPhoto, Usage, UsageReversal
+from apps.core.media import forget_files
 from apps.live import realtime
 from apps.live.models import LiveSession, LiveUpdate, LiveVideo
 
@@ -37,7 +36,10 @@ def reversal_saved(
 def photo_removed(sender: type[ItemPhoto], instance: ItemPhoto, **kwargs: Any) -> None:
     """A finished session's photos share their files with the creation's: without the
     file there's no photo to show. What was written with it stays."""
-    for update in LiveUpdate.objects.filter(image=instance.image.name).exclude(image=""):
+    if not instance.image.name:
+        return
+    shown = LiveUpdate.objects.filter(session__creation_id=instance.item_id)
+    for update in shown.filter(image=instance.image.name):
         if update.note:
             update.image = update.thumbnail = ""
             update.save(update_fields=["image", "thumbnail"])
@@ -49,4 +51,4 @@ def photo_removed(sender: type[ItemPhoto], instance: ItemPhoto, **kwargs: Any) -
 def video_removed(sender: type[LiveVideo], instance: LiveVideo, **kwargs: Any) -> None:
     """With its session, creation or maker."""
     if name := instance.file.name:
-        transaction.on_commit(lambda: default_storage.delete(name))
+        forget_files([name])

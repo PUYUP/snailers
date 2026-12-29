@@ -8,6 +8,7 @@ import '../feed/models/report_request.dart' as models show ReportRequest;
 import '../home/models/live_session.dart' as models show LiveSession;
 import 'models/live_list_module.dart' as models show LiveListModule;
 import 'models/live_list_state.dart' as models show LiveListState;
+import 'models/live_mine_list_state.dart' as models show LiveMineListState;
 import 'models/live_planned_list_module.dart' as models show LivePlannedListModule;
 import 'models/live_session_detail.dart' as models show LiveSessionDetail;
 import 'models/live_sticker_request.dart' as models show LiveStickerRequest;
@@ -42,8 +43,14 @@ class LiveClient {
     CancelToken? cancelToken,
     Options? options,
 
+    /// Number of results to return per page.
+    int? limit,
+
     /// Only this hobby's. Without it: every hobby's.
     models.LiveListModule? module,
+
+    /// The initial index from which to return the results.
+    int? offset,
 
     /// now (default): still live. recent: ended in the last 24 hours.
     models.LiveListState? state,
@@ -59,7 +66,9 @@ class LiveClient {
       "/api/v1/live/",
       options: _options,
       queryParameters: <String, Object?>{
+        if (limit != null) "limit": limit,
         if (module != null) "module": module.toJson(),
+        if (offset != null) "offset": offset,
         if (state != null) "state": state.toJson(),
       },
       cancelToken: cancelToken,
@@ -530,7 +539,7 @@ class LiveClient {
     return models.LiveVideo.fromJson(response.data as Map<String, Object?>);
   }
 
-  /// My sessions, live first
+  /// My sessions, live first; or with `state` only those
   Future<List<models.LiveSession>> liveMineList({
     Map<String, Object?> extra = const {
       "openapi.security": [
@@ -547,6 +556,15 @@ class LiveClient {
     },
     CancelToken? cancelToken,
     Options? options,
+
+    /// Number of results to return per page.
+    int? limit,
+
+    /// The initial index from which to return the results.
+    int? offset,
+
+    /// now (default): still live. recent: ended in the last 24 hours.
+    models.LiveMineListState? state,
   }) async {
     final _options = (options ?? Options()).copyWith(
       method: "GET",
@@ -558,6 +576,11 @@ class LiveClient {
     final response = await _transport.request<dynamic>(
       "/api/v1/live/mine/",
       options: _options,
+      queryParameters: <String, Object?>{
+        if (limit != null) "limit": limit,
+        if (offset != null) "offset": offset,
+        if (state != null) "state": state.toJson(),
+      },
       cancelToken: cancelToken,
     );
     return (response.data as List<Object?>)
@@ -583,8 +606,14 @@ class LiveClient {
     CancelToken? cancelToken,
     Options? options,
 
+    /// Number of results to return per page.
+    int? limit,
+
     /// Only this hobby's. Without it: every hobby's.
     models.LivePlannedListModule? module,
+
+    /// The initial index from which to return the results.
+    int? offset,
   }) async {
     final _options = (options ?? Options()).copyWith(
       method: "GET",
@@ -596,7 +625,11 @@ class LiveClient {
     final response = await _transport.request<dynamic>(
       "/api/v1/live/planned/",
       options: _options,
-      queryParameters: <String, Object?>{if (module != null) "module": module.toJson()},
+      queryParameters: <String, Object?>{
+        if (limit != null) "limit": limit,
+        if (module != null) "module": module.toJson(),
+        if (offset != null) "offset": offset,
+      },
       cancelToken: cancelToken,
     );
     return (response.data as List<Object?>)

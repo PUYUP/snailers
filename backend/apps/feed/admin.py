@@ -56,7 +56,8 @@ class ReportAdmin(admin.ModelAdmin):
     list_display = ("look", "subject", "about", "reason", "person", "created_at", "outcome")
     list_display_links = ("look", "subject")
     list_filter = (StateFilter, "reason")
-    list_select_related = ("item", "made", "person")
+    list_select_related = ("item", "made", "person__profile")
+    list_per_page = 50
     search_fields = ("subject", "note", "person__email", "person__profile__handle")
     fields = (
         "about",

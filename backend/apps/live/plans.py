@@ -4,12 +4,14 @@ import datetime as dt
 import uuid
 
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework.exceptions import NotFound, ValidationError
 
+from apps.feed.models import Follow
 from apps.live import queries
-from apps.live.models import LiveReminder, LiveSession, PlannedLive
+from apps.live.models import LiveBell, LiveReminder, LiveSession, PlannedLive
 from apps.notifications import services as notifications
 from apps.notifications.models import Notification
 from apps.users.models import User
@@ -70,8 +72,35 @@ def remind(user: User, planned: PlannedLive, *, on: bool) -> None:
         LiveReminder.objects.filter(plan=planned, user=user).delete()
 
 
+def ring(user: User, maker: User, *, on: bool) -> None:
+    """Hear whenever they go live (`on`), or not any more. Who follows them does already."""
+    if maker.pk == user.pk:
+        raise ValidationError(_("You can't follow yourself."))
+    if not on:
+        LiveBell.objects.filter(maker=maker, user=user).delete()
+    elif not Follow.objects.filter(follower=user, followed=maker).exists():
+        LiveBell.objects.get_or_create(maker=maker, user=user)
+
+
 def begin(session: LiveSession, planned_id: uuid.UUID | None = None) -> None:
-    """Its maker went live: whoever asked for a reminder hears it now."""
+    """Its maker went live: whoever asked for a reminder of this one, or of any, hears it
+    now."""
+    asked = Q(pk__in=LiveBell.objects.filter(maker=session.owner).values("user"))
+    if (planned := _plan_of(session, planned_id)) is not None:
+        planned.session = session
+        planned.save(update_fields=["session"])
+        asked |= Q(pk__in=planned.reminders.values("user"))
+    told = Notification.objects.filter(live_session=session)
+    notifications.notify_many(
+        User.objects.filter(asked, is_active=True).exclude(pk__in=told.values("recipient")),
+        Notification.Type.REMINDED_LIVE,
+        actor=session.owner,
+        item=session.creation,
+        live_session=session,
+    )
+
+
+def _plan_of(session: LiveSession, planned_id: uuid.UUID | None) -> PlannedLive | None:
     mine = PlannedLive.objects.select_for_update().filter(
         owner=session.owner, session__isnull=True, module=session.creation.module
     )
@@ -79,21 +108,10 @@ def begin(session: LiveSession, planned_id: uuid.UUID | None = None) -> None:
         planned = mine.filter(pk=planned_id).first()
         if planned is None:
             raise NotFound(_("That plan is gone."))
-    else:
-        now = timezone.now()
-        about_now = mine.filter(starts_at__gt=now - queries.LATE, starts_at__lte=now + EARLY)
-        planned = about_now.order_by("starts_at").first()
-        if planned is None:
-            return
-    planned.session = session
-    planned.save(update_fields=["session"])
-    notifications.notify_many(
-        User.objects.filter(pk__in=planned.reminders.values("user"), is_active=True),
-        Notification.Type.REMINDED_LIVE,
-        actor=session.owner,
-        item=session.creation,
-        live_session=session,
-    )
+        return planned
+    now = timezone.now()
+    about_now = mine.filter(starts_at__gt=now - queries.LATE, starts_at__lte=now + EARLY)
+    return about_now.order_by("starts_at").first()
 
 
 def tell_makers(now: dt.datetime | None = None) -> int:

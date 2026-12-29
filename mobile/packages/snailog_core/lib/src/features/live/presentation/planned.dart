@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../theme/app_theme.dart';
+import '../../../i18n/dates.dart';
 import '../../../ui/washi.dart';
 import '../../collection/presentation/collection_widgets.dart' show runAction;
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar;
@@ -17,10 +18,6 @@ String clock(BuildContext context, TimeOfDay time) {
   return whole ? words : words.replaceFirst(':00', '');
 }
 
-/// "Sat"
-String shortDay(BuildContext context, DateTime day) =>
-    MaterialLocalizations.of(context).formatMediumDate(day).split(',').first;
-
 /// "today", "tomorrow", "Saturday", and from a week on "Saturday, January 16".
 String dayWords(BuildContext context, DateTime day, DateTime now) {
   // Counted in UTC: a day of 23 hours is a day as well.
@@ -29,12 +26,11 @@ String dayWords(BuildContext context, DateTime day, DateTime now) {
     day.month,
     day.day,
   ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
-  final parts = MaterialLocalizations.of(context).formatFullDate(day).split(',');
   return switch (away) {
     0 => tr('today'),
     1 => tr('tomorrow'),
-    < 7 => parts.first,
-    _ => parts.take(2).join(','),
+    < 7 => weekdayOf(day),
+    _ => '${weekdayOf(day)}, ${dayOfMonth(context, day)}',
   };
 }
 
@@ -94,7 +90,7 @@ class WhenPicker extends StatelessWidget {
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
-                              i == 0 ? tr('Today') : shortDay(context, day),
+                              i == 0 ? tr('Today') : shortWeekday(day.weekday - 1),
                               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
                             ),
                           ),
@@ -418,7 +414,7 @@ class _DateBlock extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            shortDay(context, at),
+            shortWeekday(at.weekday - 1),
             style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,

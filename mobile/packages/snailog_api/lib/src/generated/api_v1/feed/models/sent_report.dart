@@ -15,6 +15,8 @@ class SentReport {
     /// * `tool` - Tool
     /// * `person` - Person
     required this.about,
+
+    /// What it's called, or whose name.
     required this.subject,
 
     /// Whose it is, or null.
@@ -68,6 +70,7 @@ class SentReport {
   /// * `person` - Person
   final ReportAboutEnum about;
 
+  /// What it's called, or whose name.
   final String subject;
 
   /// Whose it is, or null.

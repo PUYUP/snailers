@@ -12,6 +12,13 @@ import '../../i18n/tr.dart';
 typedef BookSpan = ({int year, int? month});
 
 extension BookSpanDays on BookSpan {
+  /// From how it's written, like 2026-11; null when that says no month.
+  static BookSpan? ofMonth(String? written) =>
+      switch (written?.split('-').map(int.tryParse).toList()) {
+        [final year?, final month?] when month >= 1 && month <= 12 => (year: year, month: month),
+        _ => null,
+      };
+
   DateTime get start => DateTime(year, month ?? 1);
   DateTime get end => month == null ? DateTime(year, 12, 31) : DateTime(year, month! + 1, 0);
 
@@ -100,17 +107,31 @@ final bookChoicesProvider = NotifierProvider<BookChoicesController, BookChoices>
 
 String _day(DateTime day) => day.toIso8601String().substring(0, 10);
 
-/// Everything finished in those days, oldest first.
-final bookProvider = FutureProvider.autoDispose.family<List<BookCreation>, BookSpan>(
-  (ref, span) => ref
-      .watch(statsApiProvider)
-      .statsBookList(
-        module: StatsBookListModule.fromJson(ref.watch(hobbyProvider).module.toJson()),
-        start: _day(span.start),
-        end: _day(span.end),
-        utcOffset: DateTime.now().timeZoneOffset.inMinutes,
-      ),
-);
+/// How many creations come at a time.
+const _part = 40;
+
+/// Everything finished in those days, oldest first. A year can have hundreds of them, each
+/// with its photos and moments: they're read in parts.
+final bookProvider = FutureProvider.autoDispose.family<List<BookCreation>, BookSpan>((
+  ref,
+  span,
+) async {
+  final api = ref.watch(statsApiProvider);
+  final module = StatsBookListModule.fromJson(ref.watch(hobbyProvider).module.toJson());
+  final all = <BookCreation>[];
+  while (true) {
+    final some = await api.statsBookList(
+      module: module,
+      start: _day(span.start),
+      end: _day(span.end),
+      utcOffset: DateTime.now().timeZoneOffset.inMinutes,
+      limit: _part,
+      offset: all.length,
+    );
+    all.addAll(some);
+    if (some.length != _part || !ref.mounted) return all;
+  }
+});
 
 /// How many were finished in each month of a year, from January.
 final madeInMonthsProvider = FutureProvider.autoDispose.family<List<int>, int>((ref, year) async {

@@ -150,7 +150,10 @@ void main() {
         ),
       ),
     );
-    await settle();
+    // Opening the shelf takes as long as the disk does.
+    for (var i = 0; i < 40 && find.text('Make your own washi').evaluate().isEmpty; i++) {
+      await settle();
+    }
     await tester.tap(find.text('Make your own washi'));
     await settle();
     await tester.tap(find.text('Stickers').last);
@@ -361,7 +364,10 @@ void main() {
         ),
       ),
     );
-    await settle();
+    // Opening the shelf takes as long as the disk does.
+    for (var i = 0; i < 40 && find.text('Make your own washi').evaluate().isEmpty; i++) {
+      await settle();
+    }
     await tester.tap(find.text('Make your own washi'));
     await settle();
     await tester.tap(find.text('Keep this washi'));
