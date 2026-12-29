@@ -1216,16 +1216,34 @@ class KeptCollection extends Notifier<KeptNow> {
     return missingPictures(rules.items, await _store!.pictures.names());
   }
 
+  /// Of how many things of each kind the server has yet to hear something.
+  Future<Map<String, int>> _unsent() async {
+    final ids = {
+      for (final act in _acts)
+        if (act.waiting && act.isOfCollection) ...act.items.keys,
+    };
+    if (ids.isEmpty) return const {};
+    final rules = await _load(), kinds = <String, int>{};
+    for (final id in ids) {
+      if (rules.item(id) case final item?) {
+        kinds.update(KeptStock.kindOf(item), (count) => count + 1, ifAbsent: () => 1);
+      }
+    }
+    return kinds;
+  }
+
   /// Finds out how much is on this phone.
   Future<void> count() async {
     await _opening;
     if (_mark == null) return;
     final turn = _turn;
     final (:missing, :kinds, :pictures) = await _counted();
+    final waiting = await _unsent();
     if (turn != _turn || !ref.mounted) return;
     state = state.but(
       stock: KeptStock(
         kinds: kinds,
+        waiting: waiting,
         pictures: pictures,
         here: pictures - missing.length,
         bytes: _store!.pictures.size,
@@ -1253,6 +1271,7 @@ class KeptCollection extends Notifier<KeptNow> {
       void tell() => state = state.but(
         stock: KeptStock(
           kinds: kinds,
+          waiting: state.stock?.waiting ?? const {},
           pictures: pictures,
           here: got,
           bytes: here.size,

@@ -968,6 +968,32 @@ void main() {
     expect(await kept().remembered('home'), {'stats': 1});
   });
 
+  test('what’s added, used or changed here is counted as not sent yet, by its kind', () async {
+    final glue = await washi(name: 'Glue');
+    final box = await washi(name: 'Box');
+    await ready();
+    server.unreachable = true;
+    await washi(name: 'Bought offline');
+    await api().collectionItemsPartialUpdate(
+      id: glue,
+      body: const PatchedItemUpdateRequest(name: 'Glue stick'),
+    );
+    await api().collectionItemsLotsCreate(id: glue, body: const LotCreateRequest(units: 2));
+    await api().collectionItemsPartialUpdate(
+      id: box,
+      body: const PatchedItemUpdateRequest(archived: true),
+    );
+    await kept().count();
+    expect(now().stock!.kinds, {'consumable': 2, 'archived': 1});
+    // The glue counts once, whatever was done with it.
+    expect(now().stock!.waiting, {'consumable': 2, 'archived': 1});
+    server.unreachable = false;
+    await kept().now();
+    await kept().count();
+    expect(now().stock!.kinds, {'consumable': 2, 'archived': 1});
+    expect(now().stock!.waiting, isEmpty);
+  });
+
   test('things are counted where they’re found in the app', () {
     String of(Json item) => KeptStock.kindOf({
       'kind': 'consumable',

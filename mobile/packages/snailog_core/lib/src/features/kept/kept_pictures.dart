@@ -39,6 +39,7 @@ abstract interface class KeptPictures {
 class KeptStock {
   const KeptStock({
     this.kinds = const {},
+    this.waiting = const {},
     this.pictures = 0,
     this.here = 0,
     this.bytes = 0,
@@ -47,6 +48,9 @@ class KeptStock {
 
   /// How many things there are of each kind ([kindOf]).
   final Map<String, int> kinds;
+
+  /// Of how many of those the server has yet to hear something.
+  final Map<String, int> waiting;
 
   int get items => kinds.values.fold(0, (sum, count) => sum + count);
 
@@ -72,14 +76,21 @@ class KeptStock {
   bool operator ==(Object other) =>
       other is KeptStock &&
       mapEquals(other.kinds, kinds) &&
+      mapEquals(other.waiting, waiting) &&
       other.pictures == pictures &&
       other.here == here &&
       other.bytes == bytes &&
       other.full == full;
 
   @override
-  int get hashCode =>
-      Object.hash(Object.hashAllUnordered(kinds.values), pictures, here, bytes, full);
+  int get hashCode => Object.hash(
+    Object.hashAllUnordered(kinds.values),
+    Object.hashAllUnordered(waiting.values),
+    pictures,
+    here,
+    bytes,
+    full,
+  );
 }
 
 /// Of all small pictures of [items] the photos whose one isn't among [here], the covers first;

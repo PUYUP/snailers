@@ -181,15 +181,18 @@ class _PurchaseFieldsState extends State<PurchaseFields> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              width: 62,
-              child: PaperField(
-                label: tr('Currency'),
-                controller: draft.currency,
-                capitalization: TextCapitalization.characters,
-                maxLength: 3,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+            // As wide as its label: that stays on one line in any language, however large.
+            ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 84),
+              child: IntrinsicWidth(
+                child: PaperField(
+                  label: tr('Currency'),
+                  controller: draft.currency,
+                  capitalization: TextCapitalization.characters,
+                  maxLength: 3,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ),

@@ -298,7 +298,8 @@ class _Collection extends ConsumerWidget {
             Text(tr('Collection'), style: theme.textTheme.titleMedium),
             const SizedBox(height: 10),
             for (final (kind, icon, name) in _kinds)
-              if (stock.kinds[kind] case final count? when count > 0) _Count((icon, name), count),
+              if (stock.kinds[kind] case final count? when count > 0)
+                _Count((icon, name), count, waiting: stock.waiting[kind] ?? 0),
             if (stock.pictures > 0) const SizedBox(height: 14),
             _Pictures(stock: stock, fetching: now.fetching, offline: now.offline),
             if (stock.bytes > 0) ...[

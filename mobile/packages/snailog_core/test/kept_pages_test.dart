@@ -269,6 +269,7 @@ void main() {
         whole: true,
         stock: KeptStock(
           kinds: {'consumable': 25, 'durable': 9, 'creation': 5, 'wanted': 3},
+          waiting: {'consumable': 2},
           pictures: 58,
           here: 58,
           bytes: 3 << 20,
@@ -303,6 +304,8 @@ void main() {
     }
     expect(find.text('Postage stamps'), findsOneWidget);
     expect(find.text('Not sent yet: 1'), findsNWidgets(2));
+    // Of the collection as well.
+    expect(find.text('Not sent yet: 2'), findsOneWidget);
     // Nothing is said about what there's none of.
     expect(find.text('Washi'), findsNothing);
     expect(
@@ -316,6 +319,11 @@ void main() {
 
     // All of it was sent: that there's no connection right now changes nothing about it.
     stock.tell(const JournalStock(here: {JournalPart.postage: 5}));
+    kept.is_ = const KeptNow(
+      offline: true,
+      whole: true,
+      stock: KeptStock(kinds: {'consumable': 25}),
+    );
     await tester.pump();
     expect(find.textContaining('Not sent yet'), findsNothing);
     expect(find.text('Everything is saved to your account.'), findsOneWidget);

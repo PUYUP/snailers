@@ -30,6 +30,7 @@ import 'package:snailog_core/src/core/network/photo_upload.dart';
 
 import 'support/fake_collection.dart';
 import 'support/hobbies.dart';
+import 'support/shots.dart';
 
 const sheetId = '01900000-0000-7000-8000-000000000001';
 const journalId = '01900000-0000-7000-8000-000000000002';
@@ -134,6 +135,8 @@ class _FakeUploader implements PhotoUploader {
 }
 
 void main() {
+  setUpAll(loadLetters);
+
   setUpAll(() {
     registerFallbackValue(const UsageReverseRequest());
     registerFallbackValue(const PhotoCreateRequest(photo: ''));
@@ -932,6 +935,33 @@ void main() {
           body: any(named: 'body'),
         ),
       );
+    });
+
+    testWidgets('the label of the currency stays on one line', (tester) async {
+      tester.view
+        ..physicalSize = const Size(1080, 2400)
+        ..devicePixelRatio = 2.625;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      addTearDown(() => appLanguage = AppLanguage.english);
+      await pumpNewMaterial(tester, emptyCollection());
+      await tester.enterText(find.byKey(const Key('name')), 'Cats & Friends');
+      await next(tester);
+      double height(String label) => tester.getSize(find.text(label)).height;
+      for (final (language, currency, place) in [
+        (AppLanguage.indonesian, 'Mata uang', 'Tempat'),
+        (AppLanguage.malay, 'Mata wang', 'Di mana'),
+      ]) {
+        appLanguage = language;
+        for (final scale in [1.0, 1.3]) {
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          await tester.enterText(find.byKey(const Key('purchase-price')), '$scale');
+          await tester.pumpAndSettle();
+          expect(height(currency), height(place), reason: '$language $scale');
+          if (scale == 1) await shot(tester, 'currency-${language.code}');
+        }
+      }
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('the money they paid with is there next time', (tester) async {

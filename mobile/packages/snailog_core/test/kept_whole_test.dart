@@ -228,6 +228,7 @@ void main() {
     expect(find.text('No connection right now'), findsOneWidget);
     await downTo(tester, find.text('Used 1 in “December”'));
     await downTo(tester, find.text('Renamed from “December” to “December journal”'));
+    expect(app.read(keptProvider).stock!.waiting, {'consumable': 1, 'creation': 1});
     await shot(tester, 'whole-kept');
     await tester.drag(find.byType(CustomScrollView).last, const Offset(0, 2000));
     await settle(tester);
