@@ -211,7 +211,7 @@ abstract interface class KeptStore {
 
   /// The photos whose small picture isn't here, the covers first; and how many things and
   /// pictures there are.
-  Future<({List<String> missing, int items, int pictures})> missing();
+  Future<({List<String> missing, Map<String, int> kinds, int pictures})> missing();
 
   /// Something to remember of this account, under a [name] of letters.
   Future<Json?> note(String name);
@@ -239,7 +239,7 @@ class MemoryKept implements KeptStore {
   final MemoryPictures pictures = MemoryPictures();
 
   @override
-  Future<({List<String> missing, int items, int pictures})> missing() async =>
+  Future<({List<String> missing, Map<String, int> kinds, int pictures})> missing() async =>
       missingPictures(_rows['items']!.values, await pictures.names());
 
   @override

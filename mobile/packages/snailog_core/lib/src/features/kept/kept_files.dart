@@ -224,7 +224,7 @@ class KeptFiles implements KeptStore {
   PictureFiles pictures;
 
   @override
-  Future<({List<String> missing, int items, int pictures})> missing() async {
+  Future<({List<String> missing, Map<String, int> kinds, int pictures})> missing() async {
     final folder = _folder.path, here = await pictures.names();
     return Isolate.run(() => missingPictures(readRows(folder).$1.values, here));
   }

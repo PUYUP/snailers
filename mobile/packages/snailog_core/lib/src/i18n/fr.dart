@@ -278,7 +278,6 @@ const french = <String, String>{
   'Comments': 'Commentaires',
   'Comments and replies': 'Commentaires et réponses',
   'Comments are closed here.': 'Les commentaires sont fermés ici.',
-  'Comments, likes, follows, your profile and a live that’s already running wait for it too.': 'Pareil pour les commentaires, les j’aime, les abonnements, ton profil et un live déjà commencé.',
   'Community rules': 'Règles de la communauté',
   'Confirm new password': 'Confirme le nouveau mot de passe',
   'Continue': 'Continuer',
@@ -440,6 +439,7 @@ const french = <String, String>{
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.': 'Tout le monde voit les photos, le nom, tes mots et le nombre d’utilisations. Jamais le prix, la boutique ou ce qu’il te reste. Jusqu’à quatre favoris.',
   'Everything else is saved. Try these again, or let them go.':
       'Tout le reste est enregistré. Réessaie celles-ci, ou abandonne-les.',
+  'Everything has been sent': 'Tout est envoyé',
   'Everything in this session': 'Tout dans cette session',
   'Everything is saved to your account.': 'Tout est enregistré sur ton compte.',
   'Everything you did on it can be seen, also what you undid, threw away or covered.':
@@ -587,7 +587,6 @@ const french = <String, String>{
   'I made': 'J’ai fait',
   'I want one too': 'J’en veux un aussi',
   'If an account exists for {trim}, we sent it a code. It expires in a few minutes.': 'S’il existe un compte pour {trim}, on lui a envoyé un code. Il expire dans quelques minutes.',
-  'In a shop without a signal, or on a plane: look things up, add them and use them as always. What you do is sent once you’re online again.': 'Dans une boutique sans réseau ou dans l’avion : cherche, ajoute et utilise tes affaires comme d’habitude. Tout part dès que tu es de nouveau en ligne.',
   'In review': 'En cours d’examen',
   'In stock': 'En stock',
   'in the last 3 months': 'ces 3 derniers mois',
@@ -868,6 +867,7 @@ const french = <String, String>{
   'Photo {number}': 'Photo {number}',
   'Photos on this phone, in small: {here} of {all}':
       'Photos sur ce téléphone, en petit : {here} sur {all}',
+  'Photos take up {size}': 'Les photos prennent {size}',
   'Pick a font': 'Choisir une police',
   'Pick a shape.': 'Choisis une forme.',
   'Pick shapes, each in a colour you like ({count}/{most})':
@@ -1714,6 +1714,7 @@ const french = <String, String>{
   'What you spent per shop, what each creation cost, any days you like.':
       'Tes dépenses par boutique, le coût de chaque création, les jours de ton choix.',
   'What\'s on it is gone for good.': 'Ce qu’il y a dessus sera perdu pour de bon.',
+  'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.': 'Tout ce que tu fais ou crées est gardé sur ce téléphone, et envoyé tout seul dès que tu es de nouveau en ligne.',
   'What’s in my drawer': 'Dans mon tiroir',
   'When': 'Quand',
   'When someone starts following you': 'Quand quelqu’un commence à te suivre',
@@ -1798,7 +1799,6 @@ const french = <String, String>{
       'Tu ne le verras plus, et la personne ne saura pas que c’était toi.',
   'Your changes on this page will be lost.': 'Tes modifications sur cette page seront perdues.',
   'Your collection is on its way to this phone': 'Ta collection arrive sur ce téléphone',
-  'Your collection is on this phone': 'Ta collection est sur ce téléphone',
   'Your colours': 'Tes couleurs',
   'Your drawer': 'Ton tiroir',
   'Your email is never shown to anyone.': 'Ton e-mail n’est jamais montré à personne.',
@@ -1864,7 +1864,6 @@ const french = <String, String>{
   'journal': 'journal',
   '{h} h': '{h} h',
   '{h} h {m} m': '{h} h {m} min',
-  '{items} · {size} of photos': '{items} · {size} de photos',
   '{kind} at {time}': '{kind} à {time}',
   '{label}, the cover': '{label}, la couverture',
   '{length} of {all} moments': '{length} moments sur {all}',

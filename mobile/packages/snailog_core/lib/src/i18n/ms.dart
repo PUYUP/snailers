@@ -279,8 +279,6 @@ const malay = <String, String>{
   'Comments': 'Komen',
   'Comments and replies': 'Komen dan balasan',
   'Comments are closed here.': 'Komen di sini ditutup.',
-  'Comments, likes, follows, your profile and a live that’s already running wait for it too.':
-      'Begitu juga komen, suka, ikutan, profil anda dan siaran langsung yang sudah berjalan.',
   'Community rules': 'Peraturan komuniti',
   'Confirm new password': 'Sahkan kata laluan baharu',
   'Continue': 'Teruskan',
@@ -442,6 +440,7 @@ const malay = <String, String>{
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.': 'Semua orang melihat gambar, nama, kata-kata anda dan berapa kali anda menggunakannya. Harga, kedai atau baki tidak pernah ditunjukkan. Tandakan sehingga empat kegemaran.',
   'Everything else is saved. Try these again, or let them go.':
       'Yang lain sudah disimpan. Cuba yang ini sekali lagi, atau buang sahaja.',
+  'Everything has been sent': 'Semuanya sudah dihantar',
   'Everything in this session': 'Semua dalam sesi ini',
   'Everything is saved to your account.': 'Semuanya disimpan dalam akaun anda.',
   'Everything you did on it can be seen, also what you undid, threw away or covered.': 'Semua yang anda buat pada halaman ini kelihatan, termasuk yang dibatalkan, dibuang atau ditutup.',
@@ -589,7 +588,6 @@ const malay = <String, String>{
   'I want one too': 'Saya pun mahu',
   'If an account exists for {trim}, we sent it a code. It expires in a few minutes.':
       'Jika akaun wujud untuk {trim}, kami telah menghantar kod. Kod tamat dalam beberapa minit.',
-  'In a shop without a signal, or on a plane: look things up, add them and use them as always. What you do is sent once you’re online again.': 'Di kedai tanpa isyarat atau dalam kapal terbang: cari, tambah dan guna barang seperti biasa. Perubahan anda dihantar apabila anda dalam talian semula.',
   'In review': 'Dalam semakan',
   'In stock': 'Stok',
   'in the last 3 months': 'dalam 3 bulan lalu',
@@ -872,6 +870,7 @@ const malay = <String, String>{
   'Photo {number}': 'Foto {number}',
   'Photos on this phone, in small: {here} of {all}':
       'Foto dalam telefon ini, bersaiz kecil: {here} daripada {all}',
+  'Photos take up {size}': 'Saiz foto: {size}',
   'Pick a font': 'Pilih fon',
   'Pick a shape.': 'Pilih bentuk.',
   'Pick shapes, each in a colour you like ({count}/{most})':
@@ -1715,6 +1714,7 @@ const malay = <String, String>{
   'What you spent per shop, what each creation cost, any days you like.':
       'Perbelanjaan setiap kedai, kos setiap karya, hari pilihan anda.',
   'What\'s on it is gone for good.': 'Isinya akan hilang selama-lamanya.',
+  'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.': 'Semua yang anda lakukan atau buat disimpan di telefon ini, dan dihantar sendiri sebaik sahaja anda dalam talian semula.',
   'What’s in my drawer': 'Apa ada dalam laci saya',
   'When': 'Bila',
   'When someone starts following you': 'Apabila seseorang mula mengikuti anda',
@@ -1796,7 +1796,6 @@ const malay = <String, String>{
       'Anda tidak akan melihatnya lagi, dan dia tidak akan tahu itu anda.',
   'Your changes on this page will be lost.': 'Perubahan anda di halaman ini akan hilang.',
   'Your collection is on its way to this phone': 'Koleksi anda sedang disalin ke telefon ini',
-  'Your collection is on this phone': 'Koleksi anda ada dalam telefon ini',
   'Your colours': 'Warna anda',
   'Your drawer': 'Laci anda',
   'Your email is never shown to anyone.': 'E-mel anda tidak pernah ditunjukkan kepada sesiapa.',
@@ -1862,7 +1861,6 @@ const malay = <String, String>{
   'journal': 'jurnal',
   '{h} h': '{h} j',
   '{h} h {m} m': '{h} j {m} min',
-  '{items} · {size} of photos': '{items} · foto {size}',
   '{kind} at {time}': '{kind}, {time}',
   '{label}, the cover': '{label}, kulitnya',
   '{length} of {all} moments': '{length} daripada {all} momen',

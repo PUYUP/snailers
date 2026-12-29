@@ -38,14 +38,25 @@ abstract interface class KeptPictures {
 @immutable
 class KeptStock {
   const KeptStock({
-    this.items = 0,
+    this.kinds = const {},
     this.pictures = 0,
     this.here = 0,
     this.bytes = 0,
     this.full = false,
   });
 
-  final int items;
+  /// How many things there are of each kind ([kindOf]).
+  final Map<String, int> kinds;
+
+  int get items => kinds.values.fold(0, (sum, count) => sum + count);
+
+  /// Where it's found in the app: what's put away, wished for or used up isn't among the others.
+  static String kindOf(Json item) => switch (item) {
+    {'archived': true} => 'archived',
+    {'kind': 'creation', 'published_at': null} => 'draft',
+    {'status': final String status} when status != 'active' => status,
+    _ => '${item['kind']}',
+  };
 
   /// Small pictures there are, and how many of them are here.
   final int pictures;
@@ -60,26 +71,28 @@ class KeptStock {
   @override
   bool operator ==(Object other) =>
       other is KeptStock &&
-      other.items == items &&
+      mapEquals(other.kinds, kinds) &&
       other.pictures == pictures &&
       other.here == here &&
       other.bytes == bytes &&
       other.full == full;
 
   @override
-  int get hashCode => Object.hash(items, pictures, here, bytes, full);
+  int get hashCode =>
+      Object.hash(Object.hashAllUnordered(kinds.values), pictures, here, bytes, full);
 }
 
 /// Of all small pictures of [items] the photos whose one isn't among [here], the covers first;
-/// and how many pictures there are. Photos the server doesn't have yet are nowhere but here.
-({List<String> missing, int items, int pictures}) missingPictures(
+/// and how many things of each kind and pictures there are. Photos the server doesn't have yet are nowhere but here.
+({List<String> missing, Map<String, int> kinds, int pictures}) missingPictures(
   Iterable<Json> items,
   Set<String> here,
 ) {
   final (covers, others) = (<String>[], <String>[]);
-  var (count, pictures) = (0, 0);
+  final kinds = <String, int>{};
+  var pictures = 0;
   for (final item in items) {
-    count++;
+    kinds.update(KeptStock.kindOf(item), (count) => count + 1, ifAbsent: () => 1);
     for (final (index, photo) in ((item['photos'] as List?) ?? const []).cast<Json>().indexed) {
       final url = '${photo['thumbnail']}', name = KeptPictures.nameOf(url);
       if (name == null) continue;
@@ -88,7 +101,7 @@ class KeptStock {
       (index == 0 ? covers : others).add('${photo['id']}');
     }
   }
-  return (missing: [...covers, ...others], items: count, pictures: pictures);
+  return (missing: [...covers, ...others], kinds: kinds, pictures: pictures);
 }
 
 /// What a picture is read with: its bytes, and whether it's the one that was asked for, or a

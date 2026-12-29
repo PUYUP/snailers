@@ -17,6 +17,7 @@ import 'package:snailog_core/src/core/storage/token_storage.dart';
 import 'package:snailog_core/src/features/collection/application/collection_providers.dart';
 import 'package:snailog_core/src/features/collection/presentation/labels.dart';
 import 'package:snailog_core/src/features/kept/kept_collection.dart';
+import 'package:snailog_core/src/features/kept/kept_pictures.dart';
 import 'package:snailog_core/src/features/kept/kept_rules.dart' show Json;
 import 'package:snailog_core/src/features/kept/kept_store.dart';
 import 'package:snailog_core/src/features/live/application/live_providers.dart';
@@ -965,5 +966,22 @@ void main() {
     app = opened();
     unawaited(kept().start());
     expect(await kept().remembered('home'), {'stats': 1});
+  });
+
+  test('things are counted where they’re found in the app', () {
+    String of(Json item) => KeptStock.kindOf({
+      'kind': 'consumable',
+      'status': 'active',
+      'archived': false,
+      'published_at': null,
+      ...item,
+    });
+    expect(of({}), 'consumable');
+    expect(of({'kind': 'durable'}), 'durable');
+    expect(of({'kind': 'creation'}), 'draft');
+    expect(of({'kind': 'creation', 'published_at': '2026-12-01T10:00:00Z'}), 'creation');
+    expect(of({'status': 'wanted'}), 'wanted');
+    expect(of({'status': 'used_up'}), 'used_up');
+    expect(of({'status': 'used_up', 'archived': true}), 'archived');
   });
 }

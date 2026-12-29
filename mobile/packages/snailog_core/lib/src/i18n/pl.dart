@@ -277,8 +277,6 @@ const polish = <String, String>{
   'Comments': 'Komentarze',
   'Comments and replies': 'Komentarze i odpowiedzi',
   'Comments are closed here.': 'Komentarze są tu zamknięte.',
-  'Comments, likes, follows, your profile and a live that’s already running wait for it too.':
-      'Tak samo z komentarzami, polubieniami, obserwowaniem, profilem i trwającym live’em.',
   'Community rules': 'Zasady społeczności',
   'Confirm new password': 'Potwierdź nowe hasło',
   'Continue': 'Dalej',
@@ -442,6 +440,7 @@ const polish = <String, String>{
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.': 'Wszyscy widzą zdjęcie, nazwę, Twoje słowa i liczbę użyć. Nigdy cenę, sklep ani ile zostało. Oznacz do czterech ulubionych.',
   'Everything else is saved. Try these again, or let them go.':
       'Reszta jest zapisana. Spróbuj z tymi jeszcze raz albo je odrzuć.',
+  'Everything has been sent': 'Wszystko wysłane',
   'Everything in this session': 'Wszystko z tej sesji',
   'Everything is saved to your account.': 'Wszystko jest zapisane na twoim koncie.',
   'Everything you did on it can be seen, also what you undid, threw away or covered.':
@@ -588,7 +587,6 @@ const polish = <String, String>{
   'I want one too': 'Też taki chcę',
   'If an account exists for {trim}, we sent it a code. It expires in a few minutes.':
       'Jeśli istnieje konto dla {trim}, wysłaliśmy kod. Wygasa za kilka minut.',
-  'In a shop without a signal, or on a plane: look things up, add them and use them as always. What you do is sent once you’re online again.': 'W sklepie bez zasięgu albo w samolocie: sprawdzaj, dodawaj i używaj jak zawsze. Wszystko wyślemy, gdy znów będziesz online.',
   'In review': 'Sprawdzane',
   'In stock': 'Zapas',
   'in the last 3 months': 'w ostatnich 3 miesiącach',
@@ -871,6 +869,7 @@ const polish = <String, String>{
   'Photo {number}': 'Zdjęcie {number}',
   'Photos on this phone, in small: {here} of {all}':
       'Zdjęcia w tym telefonie, w małym rozmiarze: {here} z {all}',
+  'Photos take up {size}': 'Zdjęcia zajmują {size}',
   'Pick a font': 'Wybierz czcionkę',
   'Pick a shape.': 'Wybierz kształt.',
   'Pick shapes, each in a colour you like ({count}/{most})':
@@ -1709,6 +1708,7 @@ const polish = <String, String>{
   'What you spent per shop, what each creation cost, any days you like.':
       'Wydatki w każdym sklepie, koszt każdej pracy, dowolne dni.',
   'What\'s on it is gone for good.': 'To, co na niej jest, przepadnie na zawsze.',
+  'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.': 'Wszystko, co robisz lub tworzysz, zostaje na tym telefonie i wysyła się samo, gdy znów jesteś online.',
   'What’s in my drawer': 'Co jest w mojej szufladzie',
   'When': 'Kiedy',
   'When someone starts following you': 'Gdy ktoś zaczyna Cię obserwować',
@@ -1792,7 +1792,6 @@ const polish = <String, String>{
       'Nie zobaczysz tego więcej, a ta osoba nie dowie się, że to Ty.',
   'Your changes on this page will be lost.': 'Zmiany na tej stronie zostaną utracone.',
   'Your collection is on its way to this phone': 'Twoja kolekcja jest w drodze do tego telefonu',
-  'Your collection is on this phone': 'Twoja kolekcja jest w tym telefonie',
   'Your colours': 'Twoje kolory',
   'Your drawer': 'Twoja szuflada',
   'Your email is never shown to anyone.': 'Twój e-mail nigdy nie jest nikomu pokazywany.',
@@ -1859,7 +1858,6 @@ const polish = <String, String>{
   'journal': 'journal',
   '{h} h': '{h} godz.',
   '{h} h {m} m': '{h} godz. {m} min',
-  '{items} · {size} of photos': '{items} · {size} zdjęć',
   '{kind} at {time}': '{kind}, {time}',
   '{label}, the cover': '{label}, okładka',
   '{length} of {all} moments': '{length} z {all} chwil',

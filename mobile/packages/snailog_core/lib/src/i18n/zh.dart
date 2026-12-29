@@ -263,8 +263,6 @@ const chinese = <String, String>{
   'Comments': '留言',
   'Comments and replies': '留言與回覆',
   'Comments are closed here.': '這裡不開放留言。',
-  'Comments, likes, follows, your profile and a live that’s already running wait for it too.':
-      '留言、喜歡、追蹤、個人檔案和進行中的直播也一樣。',
   'Community rules': '社群規範',
   'Confirm new password': '確認新密碼',
   'Continue': '繼續',
@@ -413,6 +411,7 @@ const chinese = <String, String>{
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.':
       '大家會看到照片、名稱、你寫的話和使用次數，不會看到價格、店家或剩餘數量。最多可標記四個最愛。',
   'Everything else is saved. Try these again, or let them go.': '其他都已儲存。請再試一次，或捨棄它們。',
+  'Everything has been sent': '全部都已送出',
   'Everything in this session': '這場直播的一切',
   'Everything is saved to your account.': '全部都已儲存到你的帳號。',
   'Everything you did on it can be seen, also what you undid, threw away or covered.':
@@ -548,8 +547,6 @@ const chinese = <String, String>{
   'I want one too': '我也想要',
   'If an account exists for {trim}, we sent it a code. It expires in a few minutes.':
       '如果 {trim} 有帳號，我們已寄出驗證碼，幾分鐘後會失效。',
-  'In a shop without a signal, or on a plane: look things up, add them and use them as always. What you do is sent once you’re online again.':
-      '在沒有訊號的店裡或飛機上，也能照常查看、新增和使用。恢復連線後就會送出。',
   'In review': '審核中',
   'In stock': '庫存',
   'in the last 3 months': '最近 3 個月',
@@ -813,6 +810,7 @@ const chinese = <String, String>{
   'Photo to sticker': '照片變貼紙',
   'Photo {number}': '照片 {number}',
   'Photos on this phone, in small: {here} of {all}': '這支手機裡的照片（小尺寸）：{here} / {all}',
+  'Photos take up {size}': '照片大小：{size}',
   'Pick a font': '選擇字型',
   'Pick a shape.': '選擇形狀。',
   'Pick shapes, each in a colour you like ({count}/{most})': '選擇形狀，每個都能用喜歡的顏色 ({count}/{most})',
@@ -1609,6 +1607,8 @@ const chinese = <String, String>{
   'What you report shows here, with what the moderators decided.': '你檢舉的內容和管理員的決定會出現在這裡。',
   'What you spent per shop, what each creation cost, any days you like.': '各店花費、每件作品的成本，任選日期。',
   'What\'s on it is gone for good.': '上面的內容會永久消失。',
+  'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.':
+      '你做的一切都會保存在這支手機上，重新連線後自動送出。',
   'What’s in my drawer': '我的抽屜裡有什麼',
   'When': '何時',
   'When someone starts following you': '有人開始追蹤你時',
@@ -1690,7 +1690,6 @@ const chinese = <String, String>{
   'You won’t see it anymore, and they won’t know it was you.': '你不會再看到它，對方也不會知道是你。',
   'Your changes on this page will be lost.': '這一頁的變更會消失。',
   'Your collection is on its way to this phone': '正在把你的收藏存到這支手機',
-  'Your collection is on this phone': '你的收藏已在這支手機裡',
   'Your colours': '你的顏色',
   'Your drawer': '你的抽屜',
   'Your email is never shown to anyone.': '你的電子郵件不會給任何人看到。',
@@ -1752,7 +1751,6 @@ const chinese = <String, String>{
   'journal': '手帳',
   '{h} h': '{h} 小時',
   '{h} h {m} m': '{h} 小時 {m} 分',
-  '{items} · {size} of photos': '{items} · 照片 {size}',
   '{kind} at {time}': '{kind}，{time}',
   '{label}, the cover': '{label}，封面',
   '{length} of {all} moments': '{all} 個時刻中的 {length} 個',

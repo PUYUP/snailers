@@ -268,8 +268,6 @@ const japanese = <String, String>{
   'Comments': 'コメント',
   'Comments and replies': 'コメントと返信',
   'Comments are closed here.': 'ここではコメントを受け付けていません。',
-  'Comments, likes, follows, your profile and a live that’s already running wait for it too.':
-      'コメント、いいね、フォロー、プロフィール、すでに始まっているライブも同じです。',
   'Community rules': 'コミュニティルール',
   'Confirm new password': '新しいパスワード（確認）',
   'Continue': '続ける',
@@ -421,6 +419,7 @@ const japanese = <String, String>{
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.':
       '写真、名前、ひとこと、使った回数がみんなに見えます。価格、お店、残りの数は見えません。お気に入りは4つまで。',
   'Everything else is saved. Try these again, or let them go.': 'ほかはすべて保存済みです。もう一度試すか、破棄してください。',
+  'Everything has been sent': 'すべて送信済みです',
   'Everything in this session': 'このセッションのすべて',
   'Everything is saved to your account.': 'すべてアカウントに保存されています。',
   'Everything you did on it can be seen, also what you undid, threw away or covered.':
@@ -558,8 +557,6 @@ const japanese = <String, String>{
   'I want one too': 'わたしもほしい',
   'If an account exists for {trim}, we sent it a code. It expires in a few minutes.':
       '{trim}のアカウントがあれば、コードをお送りしました。数分で期限が切れます。',
-  'In a shop without a signal, or on a plane: look things up, add them and use them as always. What you do is sent once you’re online again.':
-      '電波のないお店や飛行機の中でも、いつもどおり調べたり、追加したり、使ったりできます。オンラインに戻ると送信されます。',
   'In review': '確認中',
   'In stock': '在庫',
   'in the last 3 months': 'この3か月',
@@ -826,6 +823,7 @@ const japanese = <String, String>{
   'Photo to sticker': '写真をシールに',
   'Photo {number}': '写真{number}',
   'Photos on this phone, in small: {here} of {all}': 'このスマホにある写真（小）：{all}枚中{here}枚',
+  'Photos take up {size}': '写真の容量：{size}',
   'Pick a font': 'フォントを選ぶ',
   'Pick a shape.': '図形を選んでください。',
   'Pick shapes, each in a colour you like ({count}/{most})': '形を選んで、それぞれ好きな色に ({count}/{most})',
@@ -1632,6 +1630,8 @@ const japanese = <String, String>{
   'What you report shows here, with what the moderators decided.': '報告したものと、モデレーターの判断がここに出ます。',
   'What you spent per shop, what each creation cost, any days you like.': 'お店ごとの支出、作品ごとの費用、好きな期間。',
   'What\'s on it is gone for good.': '書いたものは元に戻せません。',
+  'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.':
+      'したことや作ったものはすべてこのスマホに保存され、オンラインに戻ると自動で送信されます。',
   'What’s in my drawer': 'わたしの引き出しの中',
   'When': 'いつ',
   'When someone starts following you': '誰かがフォローしたとき',
@@ -1714,7 +1714,6 @@ const japanese = <String, String>{
   'You won’t see it anymore, and they won’t know it was you.': 'もう表示されません。相手には知られません。',
   'Your changes on this page will be lost.': 'このページの変更は失われます。',
   'Your collection is on its way to this phone': 'コレクションをこのスマホに取り込んでいます',
-  'Your collection is on this phone': 'コレクションはこのスマホにあります',
   'Your colours': 'よく使う色',
   'Your drawer': 'あなたの引き出し',
   'Your email is never shown to anyone.': 'メールアドレスは誰にも表示されません。',
@@ -1776,7 +1775,6 @@ const japanese = <String, String>{
   'journal': 'ジャーナル',
   '{h} h': '{h}時間',
   '{h} h {m} m': '{h}時間{m}分',
-  '{items} · {size} of photos': '{items} · 写真 {size}',
   '{kind} at {time}': '{kind}、{time}',
   '{label}, the cover': '{label}、表紙',
   '{length} of {all} moments': '{all}場面中{length}場面',

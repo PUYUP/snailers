@@ -1208,7 +1208,7 @@ class KeptCollection extends Notifier<KeptNow> {
   static String photoNameOf(KeptAct act, int at) => '${act.id}-$at';
 
   /// How much there is, with what was added here and the server has yet to hear.
-  Future<({List<String> missing, int items, int pictures})> _counted() async {
+  Future<({List<String> missing, Map<String, int> kinds, int pictures})> _counted() async {
     if (_acts.every((act) => act.refused != null || !act.isOfCollection)) {
       return _alone(_store!.missing);
     }
@@ -1221,11 +1221,11 @@ class KeptCollection extends Notifier<KeptNow> {
     await _opening;
     if (_mark == null) return;
     final turn = _turn;
-    final (:missing, :items, :pictures) = await _counted();
+    final (:missing, :kinds, :pictures) = await _counted();
     if (turn != _turn || !ref.mounted) return;
     state = state.but(
       stock: KeptStock(
-        items: items,
+        kinds: kinds,
         pictures: pictures,
         here: pictures - missing.length,
         bytes: _store!.pictures.size,
@@ -1246,13 +1246,13 @@ class KeptCollection extends Notifier<KeptNow> {
     if (turn != _turn || !ref.mounted || state.fetching) return;
     state = state.but(fetching: true);
     try {
-      final (:missing, :items, :pictures) = await _counted();
+      final (:missing, :kinds, :pictures) = await _counted();
       if (turn != _turn || !ref.mounted) return;
       final here = store.pictures;
       var got = pictures - missing.length, lost = 0;
       void tell() => state = state.but(
         stock: KeptStock(
-          items: items,
+          kinds: kinds,
           pictures: pictures,
           here: got,
           bytes: here.size,

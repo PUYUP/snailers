@@ -278,8 +278,6 @@ const indonesian = <String, String>{
   'Comments': 'Komentar',
   'Comments and replies': 'Komentar dan balasan',
   'Comments are closed here.': 'Komentar di sini ditutup.',
-  'Comments, likes, follows, your profile and a live that’s already running wait for it too.':
-      'Komentar, suka, ikuti, profilmu, dan live yang sudah berjalan juga begitu.',
   'Community rules': 'Aturan komunitas',
   'Confirm new password': 'Ulangi kata sandi baru',
   'Continue': 'Lanjut',
@@ -439,6 +437,7 @@ const indonesian = <String, String>{
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.': 'Orang lain melihat foto, nama, catatanmu, dan seberapa sering dipakai. Harga, toko, dan sisanya tidak pernah terlihat. Beri bintang sampai empat favorit.',
   'Everything else is saved. Try these again, or let them go.':
       'Yang lain sudah tersimpan. Coba lagi yang ini, atau buang saja.',
+  'Everything has been sent': 'Semuanya sudah terkirim',
   'Everything in this session': 'Semua di sesi ini',
   'Everything is saved to your account.': 'Semuanya tersimpan di akunmu.',
   'Everything you did on it can be seen, also what you undid, threw away or covered.': 'Semua yang kamu lakukan di halaman ini terlihat, termasuk yang dibatalkan, dibuang, atau tertutup.',
@@ -585,7 +584,6 @@ const indonesian = <String, String>{
   'I want one too': 'Aku mau juga',
   'If an account exists for {trim}, we sent it a code. It expires in a few minutes.':
       'Kalau ada akun untuk {trim}, kodenya sudah kami kirim. Berlaku beberapa menit saja.',
-  'In a shop without a signal, or on a plane: look things up, add them and use them as always. What you do is sent once you’re online again.': 'Di toko tanpa sinyal atau di pesawat: cari barang, tambah, dan pakai seperti biasa. Perubahannya dikirim begitu kamu online lagi.',
   'In review': 'Sedang diperiksa',
   'In stock': 'Stok',
   'in the last 3 months': '3 bulan terakhir',
@@ -866,6 +864,7 @@ const indonesian = <String, String>{
   'Photo {number}': 'Foto {number}',
   'Photos on this phone, in small: {here} of {all}':
       'Foto di HP ini, ukuran kecil: {here} dari {all}',
+  'Photos take up {size}': 'Ukuran foto: {size}',
   'Pick a font': 'Pilih font',
   'Pick a shape.': 'Pilih bentuk.',
   'Pick shapes, each in a colour you like ({count}/{most})':
@@ -1703,6 +1702,7 @@ const indonesian = <String, String>{
   'What you spent per shop, what each creation cost, any days you like.':
       'Belanjamu per toko, biaya tiap karya, untuk rentang hari mana pun.',
   'What\'s on it is gone for good.': 'Isinya ikut hilang dan tidak bisa dikembalikan.',
+  'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.': 'Semua yang kamu kerjakan atau buat tersimpan di HP ini, dan terkirim sendiri begitu kamu online lagi.',
   'What’s in my drawer': 'Isi laciku',
   'When': 'Tanggal',
   'When someone starts following you': 'Saat ada yang mulai mengikutimu',
@@ -1787,7 +1787,6 @@ const indonesian = <String, String>{
       'Kamu tidak akan melihatnya lagi, dan pembuatnya tidak akan tahu itu kamu.',
   'Your changes on this page will be lost.': 'Perubahanmu di halaman ini akan hilang.',
   'Your collection is on its way to this phone': 'Koleksimu sedang disalin ke HP ini',
-  'Your collection is on this phone': 'Koleksimu sudah ada di HP ini',
   'Your colours': 'Warna-warnamu',
   'Your drawer': 'Lacimu',
   'Your email is never shown to anyone.': 'Emailmu tidak pernah diperlihatkan ke siapa pun.',
@@ -1853,7 +1852,6 @@ const indonesian = <String, String>{
   'journal': 'jurnal',
   '{h} h': '{h} jam',
   '{h} h {m} m': '{h} jam {m} mnt',
-  '{items} · {size} of photos': '{items} · foto {size}',
   '{kind} at {time}': '{kind} pukul {time}',
   '{label}, the cover': '{label}, sampulnya',
   '{length} of {all} moments': '{length} dari {all} momen',

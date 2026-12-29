@@ -273,8 +273,6 @@ const thai = <String, String>{
   'Comments': 'ความคิดเห็น',
   'Comments and replies': 'ความคิดเห็นและการตอบกลับ',
   'Comments are closed here.': 'ที่นี่ปิดรับความคิดเห็น',
-  'Comments, likes, follows, your profile and a live that’s already running wait for it too.':
-      'ความคิดเห็น การถูกใจ การติดตาม โปรไฟล์ และไลฟ์ที่เริ่มไปแล้วก็เช่นกัน',
   'Community rules': 'กฎของชุมชน',
   'Confirm new password': 'ยืนยันรหัสผ่านใหม่',
   'Continue': 'ดำเนินการต่อ',
@@ -431,6 +429,7 @@ const thai = <String, String>{
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.': 'ทุกคนเห็นรูป ชื่อ ข้อความของคุณ และจำนวนครั้งที่ใช้ แต่ไม่เห็นราคา ร้าน หรือจำนวนที่เหลือ เลือกของโปรดได้สี่ชิ้น',
   'Everything else is saved. Try these again, or let them go.':
       'รายการอื่นบันทึกแล้ว ลองอีกครั้งหรือทิ้งไปได้เลย',
+  'Everything has been sent': 'ส่งครบทุกอย่างแล้ว',
   'Everything in this session': 'ทุกอย่างในเซสชันนี้',
   'Everything is saved to your account.': 'ทุกอย่างบันทึกอยู่ในบัญชีของคุณแล้ว',
   'Everything you did on it can be seen, also what you undid, threw away or covered.':
@@ -573,7 +572,6 @@ const thai = <String, String>{
   'I want one too': 'อยากได้บ้าง',
   'If an account exists for {trim}, we sent it a code. It expires in a few minutes.':
       'หากมีบัญชีของ {trim} เราได้ส่งรหัสไปแล้ว รหัสจะหมดอายุในไม่กี่นาที',
-  'In a shop without a signal, or on a plane: look things up, add them and use them as always. What you do is sent once you’re online again.': 'ในร้านที่ไม่มีสัญญาณหรือบนเครื่องบิน ก็ค้นหา เพิ่ม และใช้ของได้ตามปกติ สิ่งที่ทำไว้จะถูกส่งเมื่อกลับมาออนไลน์',
   'In review': 'กำลังตรวจสอบ',
   'In stock': 'คงเหลือ',
   'in the last 3 months': 'ใน 3 เดือนที่ผ่านมา',
@@ -847,6 +845,7 @@ const thai = <String, String>{
   'Photo to sticker': 'รูปเป็นสติกเกอร์',
   'Photo {number}': 'รูป {number}',
   'Photos on this phone, in small: {here} of {all}': 'รูปในเครื่องนี้ (ขนาดเล็ก): {here} จาก {all}',
+  'Photos take up {size}': 'ขนาดรูป: {size}',
   'Pick a font': 'เลือกฟอนต์',
   'Pick a shape.': 'เลือกรูปทรง',
   'Pick shapes, each in a colour you like ({count}/{most})':
@@ -1681,6 +1680,8 @@ const thai = <String, String>{
   'What you spent per shop, what each creation cost, any days you like.':
       'ยอดใช้จ่ายแต่ละร้าน ต้นทุนแต่ละผลงาน วันไหนก็ได้',
   'What\'s on it is gone for good.': 'สิ่งที่อยู่บนหน้านี้จะหายไปถาวร',
+  'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.':
+      'ทุกอย่างที่คุณทำหรือสร้างจะเก็บไว้ในโทรศัพท์เครื่องนี้ และส่งไปเองเมื่อคุณกลับมาออนไลน์',
   'What’s in my drawer': 'มีอะไรในลิ้นชักของฉัน',
   'When': 'เมื่อไร',
   'When someone starts following you': 'เมื่อมีคนเริ่มติดตามคุณ',
@@ -1766,7 +1767,6 @@ const thai = <String, String>{
       'คุณจะไม่เห็นสิ่งนี้อีก และเขาจะไม่รู้ว่าเป็นคุณ',
   'Your changes on this page will be lost.': 'การเปลี่ยนแปลงในหน้านี้จะหายไป',
   'Your collection is on its way to this phone': 'กำลังนำคอลเลกชันของคุณมาไว้ในเครื่องนี้',
-  'Your collection is on this phone': 'คอลเลกชันของคุณอยู่ในเครื่องนี้แล้ว',
   'Your colours': 'สีของคุณ',
   'Your drawer': 'ลิ้นชักของคุณ',
   'Your email is never shown to anyone.': 'อีเมลของคุณจะไม่แสดงให้ใครเห็น',
@@ -1831,7 +1831,6 @@ const thai = <String, String>{
   'journal': 'เจอร์นัล',
   '{h} h': '{h} ชม.',
   '{h} h {m} m': '{h} ชม. {m} นาที',
-  '{items} · {size} of photos': '{items} · รูป {size}',
   '{kind} at {time}': '{kind}, {time}',
   '{label}, the cover': '{label}, ปก',
   '{length} of {all} moments': '{length} จาก {all} ช่วงเวลา',

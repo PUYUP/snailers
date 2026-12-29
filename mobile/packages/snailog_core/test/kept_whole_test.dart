@@ -239,9 +239,9 @@ void main() {
       ..unreachable = false
       ..forgetAsked();
     await tap(tester, find.text('Try now'));
-    expect(find.text('Your collection is on this phone'), findsOneWidget);
+    expect(find.text('Everything has been sent'), findsOneWidget);
     expect(find.text('Waiting to be sent'), findsNothing);
-    expect(find.textContaining('3 items'), findsOneWidget);
+    expect(app.read(keptProvider).stock!.items, 3);
     expect(
       [
         for (final what in server.asked)

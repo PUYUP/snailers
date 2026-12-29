@@ -276,8 +276,6 @@ const german = <String, String>{
   'Comments': 'Kommentare',
   'Comments and replies': 'Kommentare und Antworten',
   'Comments are closed here.': 'Kommentare sind hier geschlossen.',
-  'Comments, likes, follows, your profile and a live that’s already running wait for it too.':
-      'Das gilt auch für Kommentare, Likes, Folgen, dein Profil und ein Live, das schon läuft.',
   'Community rules': 'Community-Regeln',
   'Confirm new password': 'Neues Passwort bestätigen',
   'Continue': 'Weiter',
@@ -444,6 +442,7 @@ const german = <String, String>{
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.': 'Alle sehen Fotos, Namen, deine Worte und wie oft du es benutzt hast. Nie den Preis, den Laden oder wie viele übrig sind. Markiere bis zu vier Favoriten.',
   'Everything else is saved. Try these again, or let them go.':
       'Alles andere ist gespeichert. Versuche es hiermit noch einmal oder verwirf es.',
+  'Everything has been sent': 'Alles ist gesendet',
   'Everything in this session': 'Alles aus dieser Session',
   'Everything is saved to your account.': 'Alles ist in deinem Konto gespeichert.',
   'Everything you did on it can be seen, also what you undid, threw away or covered.': 'Alles, was du darauf gemacht hast, ist zu sehen – auch was du rückgängig gemacht, weggeworfen oder überklebt hast.',
@@ -588,7 +587,6 @@ const german = <String, String>{
   'I made': 'Ich habe gemacht',
   'I want one too': 'Will ich auch',
   'If an account exists for {trim}, we sent it a code. It expires in a few minutes.': 'Falls es ein Konto für {trim} gibt, haben wir einen Code geschickt. Er läuft in ein paar Minuten ab.',
-  'In a shop without a signal, or on a plane: look things up, add them and use them as always. What you do is sent once you’re online again.': 'Im Laden ohne Empfang oder im Flugzeug: nachsehen, hinzufügen und verwenden wie immer. Was du tust, wird gesendet, sobald du wieder online bist.',
   'In review': 'Wird geprüft',
   'In stock': 'Vorrat',
   'in the last 3 months': 'in den letzten 3 Monaten',
@@ -871,6 +869,7 @@ const german = <String, String>{
   'Photo {number}': 'Foto {number}',
   'Photos on this phone, in small: {here} of {all}':
       'Fotos auf diesem Handy, in klein: {here} von {all}',
+  'Photos take up {size}': 'Fotos belegen {size}',
   'Pick a font': 'Schrift wählen',
   'Pick a shape.': 'Wähle eine Form.',
   'Pick shapes, each in a colour you like ({count}/{most})':
@@ -1716,6 +1715,7 @@ const german = <String, String>{
   'What you spent per shop, what each creation cost, any days you like.':
       'Ausgaben pro Laden, Kosten pro Werk, beliebige Tage.',
   'What\'s on it is gone for good.': 'Was darauf ist, ist endgültig weg.',
+  'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.': 'Alles, was du tust oder machst, bleibt auf diesem Handy und wird von selbst gesendet, sobald du wieder online bist.',
   'What’s in my drawer': 'Was in meiner Schublade ist',
   'When': 'Wann',
   'When someone starts following you': 'Wenn dir jemand neu folgt',
@@ -1800,7 +1800,6 @@ const german = <String, String>{
       'Du siehst es nicht mehr, und die Person erfährt nicht, dass du es warst.',
   'Your changes on this page will be lost.': 'Deine Änderungen auf dieser Seite gehen verloren.',
   'Your collection is on its way to this phone': 'Deine Sammlung kommt gerade auf dieses Handy',
-  'Your collection is on this phone': 'Deine Sammlung ist auf diesem Handy',
   'Your colours': 'Deine Farben',
   'Your drawer': 'Deine Schublade',
   'Your email is never shown to anyone.': 'Deine E-Mail wird niemandem gezeigt.',
@@ -1866,7 +1865,6 @@ const german = <String, String>{
   'journal': 'Journal',
   '{h} h': '{h} Std.',
   '{h} h {m} m': '{h} Std. {m} Min.',
-  '{items} · {size} of photos': '{items} · {size} Fotos',
   '{kind} at {time}': '{kind} um {time}',
   '{label}, the cover': '{label}, das Cover',
   '{length} of {all} moments': '{length} von {all} Momenten',

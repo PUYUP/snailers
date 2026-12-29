@@ -276,7 +276,6 @@ const portuguese = <String, String>{
   'Comments': 'Comentários',
   'Comments and replies': 'Comentários e respostas',
   'Comments are closed here.': 'Os comentários estão fechados aqui.',
-  'Comments, likes, follows, your profile and a live that’s already running wait for it too.': 'O mesmo vale para comentários, curtidas, quem você segue, seu perfil e uma live já iniciada.',
   'Community rules': 'Regras da comunidade',
   'Confirm new password': 'Confirme a nova senha',
   'Continue': 'Continuar',
@@ -438,6 +437,7 @@ const portuguese = <String, String>{
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.': 'Todos veem as fotos, o nome, suas palavras e quantas vezes você usou. Nunca o preço, a loja ou quantos restam. Marque até quatro favoritos.',
   'Everything else is saved. Try these again, or let them go.':
       'Todo o resto está salvo. Tente de novo com estas ou descarte.',
+  'Everything has been sent': 'Tudo foi enviado',
   'Everything in this session': 'Tudo desta sessão',
   'Everything is saved to your account.': 'Está tudo salvo na sua conta.',
   'Everything you did on it can be seen, also what you undid, threw away or covered.':
@@ -582,7 +582,6 @@ const portuguese = <String, String>{
   'I want one too': 'Também quero um',
   'If an account exists for {trim}, we sent it a code. It expires in a few minutes.':
       'Se existir uma conta para {trim}, enviamos um código. Ele expira em alguns minutos.',
-  'In a shop without a signal, or on a plane: look things up, add them and use them as always. What you do is sent once you’re online again.': 'Numa loja sem sinal ou no avião: procure, adicione e use suas coisas como sempre. O que você fizer é enviado quando a conexão voltar.',
   'In review': 'Em análise',
   'In stock': 'Em estoque',
   'in the last 3 months': 'nos últimos 3 meses',
@@ -857,6 +856,7 @@ const portuguese = <String, String>{
   'Photo {number}': 'Foto {number}',
   'Photos on this phone, in small: {here} of {all}':
       'Fotos neste celular, em tamanho pequeno: {here} de {all}',
+  'Photos take up {size}': 'As fotos ocupam {size}',
   'Pick a font': 'Escolher uma fonte',
   'Pick a shape.': 'Escolha uma forma.',
   'Pick shapes, each in a colour you like ({count}/{most})':
@@ -1696,6 +1696,7 @@ const portuguese = <String, String>{
   'What you spent per shop, what each creation cost, any days you like.':
       'Quanto gastou por loja, o custo de cada criação, os dias que quiser.',
   'What\'s on it is gone for good.': 'O que está nela se perde de vez.',
+  'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.': 'Tudo o que você faz ou cria fica guardado neste celular e é enviado sozinho quando você volta a ficar online.',
   'What’s in my drawer': 'O que tem na minha gaveta',
   'When': 'Quando',
   'When someone starts following you': 'Quando alguém começa a seguir você',
@@ -1780,7 +1781,6 @@ const portuguese = <String, String>{
       'Você não verá mais, e a pessoa não vai saber que foi você.',
   'Your changes on this page will be lost.': 'As alterações desta página serão perdidas.',
   'Your collection is on its way to this phone': 'Sua coleção está vindo para este celular',
-  'Your collection is on this phone': 'Sua coleção está neste celular',
   'Your colours': 'Suas cores',
   'Your drawer': 'Sua gaveta',
   'Your email is never shown to anyone.': 'Seu e-mail nunca é mostrado a ninguém.',
@@ -1847,7 +1847,6 @@ const portuguese = <String, String>{
   'journal': 'journal',
   '{h} h': '{h} h',
   '{h} h {m} m': '{h} h {m} min',
-  '{items} · {size} of photos': '{items} · {size} de fotos',
   '{kind} at {time}': '{kind}, {time}',
   '{label}, the cover': '{label}, a capa',
   '{length} of {all} moments': '{length} de {all} momentos',

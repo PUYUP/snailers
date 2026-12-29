@@ -268,8 +268,6 @@ const korean = <String, String>{
   'Comments': '댓글',
   'Comments and replies': '댓글과 답글',
   'Comments are closed here.': '댓글이 닫혀 있어요.',
-  'Comments, likes, follows, your profile and a live that’s already running wait for it too.':
-      '댓글, 좋아요, 팔로우, 프로필, 이미 시작한 라이브도 마찬가지예요.',
   'Community rules': '커뮤니티 규칙',
   'Confirm new password': '새 비밀번호 확인',
   'Continue': '계속',
@@ -420,6 +418,7 @@ const korean = <String, String>{
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.':
       '사진, 이름, 남긴 말, 사용 횟수가 모두에게 보여요. 가격, 가게, 남은 수는 보이지 않아요. 즐겨찾기는 4개까지예요.',
   'Everything else is saved. Try these again, or let them go.': '나머지는 모두 저장됐어요. 다시 시도하거나 버려 주세요.',
+  'Everything has been sent': '모두 전송됐어요',
   'Everything in this session': '이 세션의 모든 것',
   'Everything is saved to your account.': '모두 계정에 저장되었어요.',
   'Everything you did on it can be seen, also what you undid, threw away or covered.':
@@ -558,8 +557,6 @@ const korean = <String, String>{
   'I want one too': '나도 갖고 싶어요',
   'If an account exists for {trim}, we sent it a code. It expires in a few minutes.':
       '{trim} 계정이 있다면 코드를 보냈어요. 몇 분 뒤 만료돼요.',
-  'In a shop without a signal, or on a plane: look things up, add them and use them as always. What you do is sent once you’re online again.':
-      '신호가 없는 가게나 비행기 안에서도 평소처럼 찾고, 추가하고, 쓸 수 있어요. 다시 온라인이 되면 보내요.',
   'In review': '검토 중',
   'In stock': '재고',
   'in the last 3 months': '지난 3개월',
@@ -828,6 +825,7 @@ const korean = <String, String>{
   'Photo to sticker': '사진을 스티커로',
   'Photo {number}': '사진 {number}',
   'Photos on this phone, in small: {here} of {all}': '이 휴대폰에 있는 사진(작은 크기): {all}장 중 {here}장',
+  'Photos take up {size}': '사진 용량: {size}',
   'Pick a font': '글꼴 고르기',
   'Pick a shape.': '도형을 고르세요.',
   'Pick shapes, each in a colour you like ({count}/{most})': '모양을 고르고 각각 원하는 색으로 ({count}/{most})',
@@ -1639,6 +1637,8 @@ const korean = <String, String>{
   'What you report shows here, with what the moderators decided.': '신고한 것과 운영자의 결정이 여기에 보여요.',
   'What you spent per shop, what each creation cost, any days you like.': '가게별 지출, 작품별 비용, 원하는 기간.',
   'What\'s on it is gone for good.': '적은 내용은 되돌릴 수 없어요.',
+  'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.':
+      '무엇을 하든 만들든 이 휴대폰에 저장되고, 다시 온라인이 되면 저절로 전송돼요.',
   'What’s in my drawer': '내 서랍 속',
   'When': '언제',
   'When someone starts following you': '누군가 나를 팔로우할 때',
@@ -1721,7 +1721,6 @@ const korean = <String, String>{
   'You won’t see it anymore, and they won’t know it was you.': '이제 보이지 않고, 상대는 누가 했는지 몰라요.',
   'Your changes on this page will be lost.': '이 페이지의 변경 사항이 사라져요.',
   'Your collection is on its way to this phone': '컬렉션을 이 휴대폰으로 가져오는 중이에요',
-  'Your collection is on this phone': '컬렉션이 이 휴대폰에 있어요',
   'Your colours': '내 색깔들',
   'Your drawer': '내 서랍',
   'Your email is never shown to anyone.': '이메일은 누구에게도 보이지 않아요.',
@@ -1783,7 +1782,6 @@ const korean = <String, String>{
   'journal': '저널',
   '{h} h': '{h}시간',
   '{h} h {m} m': '{h}시간 {m}분',
-  '{items} · {size} of photos': '{items} · 사진 {size}',
   '{kind} at {time}': '{kind}, {time}',
   '{label}, the cover': '{label}, 표지',
   '{length} of {all} moments': '순간 {all}개 중 {length}개',

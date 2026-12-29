@@ -267,7 +267,12 @@ void main() {
       const KeptNow(
         offline: true,
         whole: true,
-        stock: KeptStock(items: 42, pictures: 58, here: 58, bytes: 3 << 20),
+        stock: KeptStock(
+          kinds: {'consumable': 25, 'durable': 9, 'creation': 5, 'wanted': 3},
+          pictures: 58,
+          here: 58,
+          bytes: 3 << 20,
+        ),
       ),
       digital: const JournalStock(
         here: {
@@ -286,7 +291,13 @@ void main() {
     expect(journals.asked, ['count']);
     expect(find.text('All photos (58) are on this phone too, in small.'), findsOneWidget);
     expect(find.text('Digital journal'), findsOneWidget);
-    for (final (label, count) in [('Books', 2), ('Pages', 14), ('Stickers', 12)]) {
+    for (final (label, count) in [
+      ('Materials', 25),
+      ('Wishlist', 3),
+      ('Books', 2),
+      ('Pages', 14),
+      ('Stickers', 12),
+    ]) {
       expect(find.text(label), findsOneWidget);
       expect(find.text('$count'), findsOneWidget);
     }
@@ -326,14 +337,20 @@ void main() {
         offline: true,
         whole: true,
         acts: [_bought, _used, _refused],
-        stock: const KeptStock(items: 312, pictures: 540, here: 389, bytes: 23 << 20),
+        stock: const KeptStock(
+          kinds: {'consumable': 300, 'creation': 12},
+          pictures: 540,
+          here: 389,
+          bytes: 23 << 20,
+        ),
       ),
     );
     await tester.pump();
     expect(kept.wanted, ['count']);
     expect(find.text('No connection right now'), findsOneWidget);
     expect(find.text('Photos on this phone, in small: 389 of 540'), findsOneWidget);
-    expect(find.text('312 items · 23 MB of photos'), findsOneWidget);
+    expect(find.text('300'), findsOneWidget);
+    expect(find.text('Photos take up 23 MB'), findsOneWidget);
     // They can't come now.
     expect(find.text('Get them now'), findsNothing);
     expect(find.text('Bought 2 at Toko A'), findsOneWidget);
@@ -461,10 +478,10 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2600);
     tester.view.devicePixelRatio = 2.625;
     addTearDown(tester.view.reset);
-    const some = KeptStock(items: 1, pictures: 4, here: 1, bytes: 300000);
+    const some = KeptStock(kinds: {'consumable': 1}, pictures: 4, here: 1, bytes: 300000);
     await open(tester, const KeptPage(), const KeptNow(whole: true, stock: some));
     await tester.pump();
-    expect(find.text('Your collection is on this phone'), findsOneWidget);
+    expect(find.text('Everything has been sent'), findsOneWidget);
     expect(find.text('Try now'), findsNothing);
     await shot(tester, 'kept-online');
     await tester.tap(find.text('Get them now'));
@@ -475,15 +492,21 @@ void main() {
     expect(find.text('Get them now'), findsNothing);
     kept.is_ = const KeptNow(
       whole: true,
-      stock: KeptStock(items: 1, pictures: 4, here: 4, bytes: 900000),
+      stock: KeptStock(kinds: {'consumable': 1}, pictures: 4, here: 4, bytes: 900000),
     );
     await tester.pump();
     expect(find.text('All photos (4) are on this phone too, in small.'), findsOneWidget);
-    expect(find.text('1 item · 0.9 MB of photos'), findsOneWidget);
+    expect(find.text('Photos take up 0.9 MB'), findsOneWidget);
     // Thousands of them don't all fit: nothing to wait for, and nothing to press.
     kept.is_ = const KeptNow(
       whole: true,
-      stock: KeptStock(items: 900, pictures: 6000, here: 4100, bytes: 220 << 20, full: true),
+      stock: KeptStock(
+        kinds: {'consumable': 900},
+        pictures: 6000,
+        here: 4100,
+        bytes: 220 << 20,
+        full: true,
+      ),
     );
     await tester.pump();
     expect(find.text('That’s as many as fit. The covers come first.'), findsOneWidget);

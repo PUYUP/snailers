@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:snailog_api/api_v1.dart' show ItemEvent;
+import 'package:snailog_api/api_v1.dart' show ItemEvent, KindEnum, StatusEnum;
 
 import '../../i18n/tr.dart';
 import '../../theme/app_theme.dart';
@@ -14,7 +14,7 @@ import '../../ui/washi.dart';
 import '../canvas/journal_stock.dart';
 import '../canvas/journal_sync.dart';
 import '../collection/presentation/collection_widgets.dart' show runAction;
-import '../collection/presentation/labels.dart' show describeEvent;
+import '../collection/presentation/labels.dart' show KindLabels, StatusLabels, describeEvent;
 import '../feed/presentation/feed_card.dart' show timeAgo;
 import '../live/application/live_outbox.dart';
 import '../live/application/outbox_store.dart' show PendingMoment;
@@ -122,6 +122,7 @@ class _KeptPageState extends ConsumerState<KeptPage> {
         slivers: [
           const SliverToBoxAdapter(child: SizedBox(height: 28)),
           box(_Here(now: now, trying: _trying, onTry: _tryNow)),
+          box(const _Collection()),
           box(const _Journals()),
           if (refused.isNotEmpty) ...[
             heading(
@@ -203,14 +204,11 @@ class _Here extends ConsumerWidget {
   final bool trying;
   final VoidCallback onTry;
 
-  static String _megabytes(int bytes) =>
-      '${math.max(0.1, bytes / (1 << 20)).toStringAsFixed(bytes < 10 << 20 ? 1 : 0)} MB';
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
-    final (:offline, :waiting, refused: _, isQuiet: _) = ref.watch(whatWaitsProvider);
+    final (:offline, :waiting, :refused, isQuiet: _) = ref.watch(whatWaitsProvider);
     final (icon, title) = switch (now) {
       _ when offline => (Icons.cloud_off_outlined, tr('No connection right now')),
       KeptNow(whole: false) => (
@@ -218,9 +216,9 @@ class _Here extends ConsumerWidget {
         tr('Your collection is on its way to this phone'),
       ),
       _ when waiting > 0 => (Icons.cloud_upload_outlined, tr('Sending…')),
-      _ => (Icons.cloud_done_outlined, tr('Your collection is on this phone')),
+      _ when refused > 0 => (Icons.error_outline_rounded, tr('Couldn’t be saved')),
+      _ => (Icons.cloud_done_outlined, tr('Everything has been sent')),
     };
-    final stock = now.stock;
     return TapedSheet(
       tape: const Color(0xFF8DB36B),
       pattern: WashiPattern.gingham,
@@ -237,14 +235,7 @@ class _Here extends ConsumerWidget {
           const SizedBox(height: 10),
           Text(
             tr(
-              'In a shop without a signal, or on a plane: look things up, add them and use them as always. What you do is sent once you’re online again.',
-            ),
-            style: theme.textTheme.bodyMedium,
-          ),
-          const SizedBox(height: 10),
-          Text(
-            tr(
-              'Comments, likes, follows, your profile and a live that’s already running wait for it too.',
+              'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.',
             ),
             style: theme.textTheme.bodyMedium,
           ),
@@ -266,21 +257,101 @@ class _Here extends ConsumerWidget {
               ),
             ),
           ],
-          if (stock != null) ...[
-            const SizedBox(height: 18),
-            _Pictures(stock: stock, fetching: now.fetching, offline: now.offline),
-            const SizedBox(height: 6),
-            Text(
-              stock.bytes == 0
-                  ? counted(stock.items, 'item', 'items')
-                  : tr('{items} · {size} of photos', {
-                      'items': counted(stock.items, 'item', 'items'),
-                      'size': _megabytes(stock.bytes),
-                    }),
-              style: muted,
-            ),
-          ],
         ],
+      ),
+    );
+  }
+}
+
+/// The things of the collection, by where they're found in the app, and the photos of them.
+class _Collection extends ConsumerWidget {
+  const _Collection();
+
+  static String _megabytes(int bytes) =>
+      '${math.max(0.1, bytes / (1 << 20)).toStringAsFixed(bytes < 10 << 20 ? 1 : 0)} MB';
+
+  static List<(String, IconData, String)> get _kinds => [
+    ('consumable', Icons.inventory_2_outlined, KindEnum.consumable.plural),
+    ('durable', Icons.handyman_outlined, KindEnum.durable.plural),
+    ('creation', Icons.auto_stories_outlined, KindEnum.creation.plural),
+    ('draft', Icons.edit_note_rounded, tr('Drafts')),
+    ('wanted', Icons.card_giftcard_rounded, StatusEnum.wanted.label),
+    ('used_up', Icons.hourglass_bottom_rounded, StatusEnum.usedUp.label),
+    ('broken', Icons.heart_broken_outlined, StatusEnum.broken.label),
+    ('lost', Icons.help_outline_rounded, StatusEnum.lost.label),
+    ('archived', Icons.archive_outlined, tr('Archived')),
+  ];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final now = ref.watch(keptProvider), stock = now.stock;
+    if (stock == null || stock.items == 0) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 34),
+      child: TapedSheet(
+        tape: const Color(0xFFE98A9B),
+        pattern: WashiPattern.dots,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(tr('Collection'), style: theme.textTheme.titleMedium),
+            const SizedBox(height: 10),
+            for (final (kind, icon, name) in _kinds)
+              if (stock.kinds[kind] case final count? when count > 0) _Count((icon, name), count),
+            if (stock.pictures > 0) const SizedBox(height: 14),
+            _Pictures(stock: stock, fetching: now.fetching, offline: now.offline),
+            if (stock.bytes > 0) ...[
+              const SizedBox(height: 6),
+              Text(
+                tr('Photos take up {size}', {'size': _megabytes(stock.bytes)}),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// How many there are of something, and how many of those only this phone has.
+class _Count extends StatelessWidget {
+  const _Count(this.look, this.here, {this.waiting = 0});
+
+  final (IconData, String) look;
+  final int here, waiting;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final quiet = theme.colorScheme.onSurfaceVariant;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: MergeSemantics(
+        child: Row(
+          children: [
+            Icon(look.$1, size: 22, color: quiet),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(look.$2, style: theme.textTheme.bodyLarge),
+                  if (waiting > 0)
+                    Text(
+                      tr('Not sent yet: {count}', {'count': waiting}),
+                      style: theme.textTheme.bodySmall?.copyWith(color: quiet),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text('$here', style: theme.textTheme.titleMedium),
+          ],
+        ),
       ),
     );
   }
@@ -355,7 +426,6 @@ class _Journals extends ConsumerWidget {
     final stock = ref.watch(journalStockProvider);
     if (stock == null || stock.isNothing) return const SizedBox.shrink();
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     return Padding(
       padding: const EdgeInsets.only(top: 34),
       child: TapedSheet(
@@ -376,29 +446,7 @@ class _Journals extends ConsumerWidget {
             for (final part in JournalPart.values)
               if ((stock.here[part] ?? 0, stock.waiting[part] ?? 0) case (final here, final waiting)
                   when here + waiting > 0)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 5),
-                  child: MergeSemantics(
-                    child: Row(
-                      children: [
-                        Icon(part.look.$1, size: 22, color: theme.colorScheme.onSurfaceVariant),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(part.look.$2, style: theme.textTheme.bodyLarge),
-                              if (waiting > 0)
-                                Text(tr('Not sent yet: {count}', {'count': waiting}), style: muted),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Text('$here', style: theme.textTheme.titleMedium),
-                      ],
-                    ),
-                  ),
-                ),
+                _Count(part.look, here, waiting: waiting),
             const SizedBox(height: 12),
             const JournalKeptLine(),
           ],
