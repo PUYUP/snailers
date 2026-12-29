@@ -141,6 +141,7 @@ void main() {
     registerFallbackValue(const PatchedPhotoUpdateRequest());
     registerFallbackValue(const ItemCreateRequest(kind: KindEnum.consumable, name: ''));
     registerFallbackValue(const LotCreateRequest(units: 1));
+    registerFallbackValue(const AdjustmentRequest(delta: 1));
   });
 
   group('collection grid', () {
@@ -1194,6 +1195,61 @@ void main() {
       await tester.tap(find.byTooltip('Add to tools'));
       await tester.pumpAndSettle();
       expect(find.text('/items/new/tool'), findsOneWidget);
+    });
+
+    testWidgets('a count that is off is corrected, design by design', (tester) async {
+      final api = emptyCollection();
+      when(() => api.collectionItemsRetrieve(id: sheetId))
+          .thenAnswer((_) async => ItemDetail.fromJson(detailJson(sheet)));
+      when(
+        () => api.collectionItemsAdjustmentsCreate(
+          id: sheetId,
+          body: any(named: 'body'),
+        ),
+      ).thenAnswer((_) async => ItemPart.fromJson(partJson(name: 'Dog', quantity: 12)));
+      await pump(tester, api, const ItemDetailPage(itemId: sheetId));
+
+      Future<AdjustmentRequest> corrected(Future<void> Function() change) async {
+        await tester.ensureVisible(find.text('Correct'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Correct'));
+        await tester.pumpAndSettle();
+        expect(find.text('Correct stock'), findsOneWidget);
+        await change();
+        await tester.pumpAndSettle();
+        // The page behind it has one as well.
+        await tester.tap(find.widgetWithText(FilledButton, 'Save').last);
+        await tester.pumpAndSettle();
+        expect(find.text('Correct stock'), findsNothing);
+        return verify(
+              () => api.collectionItemsAdjustmentsCreate(
+                id: sheetId,
+                body: captureAny(named: 'body'),
+              ),
+            ).captured.single
+            as AdjustmentRequest;
+      }
+
+      final lost = await corrected(() async {
+        expect(find.text('Now 5, after 4'), findsOneWidget);
+        await tester.tap(find.byTooltip('Less'));
+      });
+      expect(lost.delta, -2);
+      expect(lost.reason, AdjustmentReasonEnum.lost);
+
+      final found = await corrected(() async {
+        await tester.tap(find.widgetWithText(ChoiceChip, 'Dog'));
+        await tester.pumpAndSettle();
+        for (var i = 0; i < 2; i++) {
+          await tester.tap(find.byTooltip('More'));
+          await tester.pumpAndSettle();
+        }
+        expect(find.text('Now 10, after 12'), findsOneWidget);
+        expect(find.text('Lost or damaged'), findsNothing);
+      });
+      expect(found.delta, 2); // never none: from -1 straight to +1
+      expect(found.reason, AdjustmentReasonEnum.adjusted);
+      expect(found.part, '01900000-0000-7000-8000-0000000000d1');
     });
 
     testWidgets('a wishlist item offers to record its purchase', (tester) async {
