@@ -142,8 +142,10 @@ Future<void> _collection(
       image.headers.value('content-type') != 'image/jpeg') {
     fail('signed thumbnail not served: ${image.statusCode} ${image.headers}');
   }
+  // What's behind the `#` is only its name; the signature comes before that.
+  final signed = photo.thumbnail.split('#').first;
   final tampered = await anonymous.get<Object?>(
-    '${photo.thumbnail.substring(0, photo.thumbnail.length - 4)}xx/',
+    '${signed.substring(0, signed.length - 4)}xx/',
   );
   if (tampered.statusCode != 404)
     fail('tampered media URL answered ${tampered.statusCode}');
@@ -255,6 +257,45 @@ Future<void> _collection(
   final tags = await c.collectionTagsList();
   if (!tags.any((t) => t.name == 'smoke'))
     fail('tags ${tags.map((t) => t.name)}');
+
+  step(
+    'collection: a copy for the phone, and what was used without a connection',
+  );
+  final copy = <String, ItemDetail>{};
+  String? place;
+  Future<void> pull() async {
+    for (var more = true; more;) {
+      final part = await c.collectionCopyRetrieve(after: place);
+      copy.addAll({for (final item in part.items) item.id: item});
+      place = part.next;
+      more = part.more;
+    }
+  }
+
+  int left() =>
+      copy[sheet.id]!.parts.firstWhere((p) => p.id == bird.id).quantity;
+  await pull();
+  if (left() != 3 || copy[journal.id]?.name != 'Smoke journal')
+    fail('unexpected copy ${copy.values.map((item) => item.name)}');
+  final late = UsageCreateRequest(
+    id:
+        '01900000-0000-7000-8000-'
+        '${DateTime.now().millisecondsSinceEpoch.toRadixString(16).padLeft(12, '0')}',
+    creation: card.id,
+    material: sheet.id,
+    part: bird.id,
+    quantity: 5, // more than the phone's other half knew of
+    occurredAt: DateTime.now().toUtc().subtract(const Duration(minutes: 5)),
+    late2: true,
+  );
+  await c.collectionUsagesCreate(body: late);
+  await _expectStatus(409, () => c.collectionUsagesCreate(body: late));
+  copy.clear();
+  await pull();
+  if (left() != 0) fail('${left()} birds left');
+  final [fresh] = await c.collectionPhotosList(ids: photo.id);
+  if (fresh.id != photo.id || !fresh.thumbnail.contains('#'))
+    fail('no lasting name on ${fresh.thumbnail}');
 
   step('sharing: link-only journal hides its private sticker sheet');
   final shared = await c.collectionItemsPartialUpdate(

@@ -2,6 +2,8 @@
     xmlns:tools="http://schemas.android.com/tools">
     <!-- Required in release builds to reach the API (the template only adds it for debug). -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Whether it's Wi-Fi or mobile data: photos to keep only come in by the first. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <!-- Speaking a live note. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-feature android:name="android.hardware.microphone" android:required="false"/>

@@ -11,6 +11,7 @@ import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/palette.dart';
 import '../../ui/brand.dart';
+import '../../ui/net_picture.dart';
 import '../../ui/quick_tile.dart';
 import '../../ui/snail.dart';
 import '../../ui/unfinished.dart';
@@ -20,6 +21,8 @@ import '../collection/presentation/collection_widgets.dart' show runAction;
 import '../collection/presentation/labels.dart' show formatPrice;
 import '../feed/application/feed_providers.dart' show myProfileProvider;
 import '../feed/presentation/feed_card.dart' show AuthorAvatar;
+import '../kept/kept_bar.dart';
+import '../kept/kept_collection.dart';
 import '../modules/hobbies.dart';
 import '../news/whats_new.dart';
 import '../notifications/application/notifications_providers.dart';
@@ -54,7 +57,7 @@ class AppHomePage extends ConsumerWidget {
     final newVersion = ref.watch(newVersionProvider).value != null;
     ref.listen(homeProvider, (before, now) {
       final (old, read) = (before?.value, now.value);
-      if (old == null || read == null || now.isLoading) return;
+      if (old == null || read == null || now.isLoading || ref.read(keptProvider).offline) return;
       ref.read(ratingAskerProvider).creations(old.creations.count, read.creations.count);
     });
 
@@ -188,8 +191,13 @@ class AppHomePage extends ConsumerWidget {
     ];
     void move(int from, int to) => ref.read(homeOrderProvider.notifier).move(shown, from, to);
 
+    final (:offline, :refused) = ref.watch(
+      keptProvider.select((now) => (offline: now.offline, refused: now.refused.isNotEmpty)),
+    );
     // What's new now, above what stays.
     final news = [
+      // Not for the moment that something is being sent.
+      if (offline || refused) const KeptBar(margin: EdgeInsets.zero),
       if (peek != null && peek.liveNow.isNotEmpty)
         LiveNowPaper(sessions: peek.liveNow, onOpen: open)
       else if (peek?.replay.firstOrNull case final replay? when replay.photos.isNotEmpty)
@@ -714,8 +722,8 @@ class _Photo extends StatelessWidget {
   @override
   Widget build(BuildContext context) => url == null
       ? ColoredBox(color: AppTheme.sand.of(context))
-      : Image.network(
-          url!,
+      : Image(
+          image: pictureAt(context, url!),
           fit: BoxFit.cover,
           errorBuilder: (_, _, _) => ColoredBox(color: AppTheme.sand.of(context)),
           frameBuilder: (_, child, frame, sync) =>

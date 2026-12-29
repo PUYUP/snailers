@@ -7,6 +7,12 @@ class AdjustmentRequest {
     /// When it happened (device clock). Defaults to now.
     this.occurredAt,
 
+    /// Done without a connection, and told only now: it counts, also when there's no longer enough in stock or it was changed again since.
+    this.late2,
+
+    /// Client-generated id of its place in the history (optional).
+    this.id,
+
     /// Defaults to the only part.
     this.part,
 
@@ -24,6 +30,8 @@ class AdjustmentRequest {
     occurredAt: json.containsKey("occurred_at")
         ? DateTime.parse(json["occurred_at"] as String).toUtc()
         : null,
+    late2: json.containsKey("late") ? json["late"] as bool : null,
+    id: json.containsKey("id") ? json["id"] as String : null,
     part: json.containsKey("part") ? json["part"] as String : null,
     delta: json["delta"] as int,
     reason: json.containsKey("reason")
@@ -39,6 +47,12 @@ class AdjustmentRequest {
   /// When it happened (device clock). Defaults to now.
   final DateTime? occurredAt;
 
+  /// Done without a connection, and told only now: it counts, also when there's no longer enough in stock or it was changed again since.
+  final bool? late2;
+
+  /// Client-generated id of its place in the history (optional).
+  final String? id;
+
   /// Defaults to the only part.
   final String? part;
 
@@ -51,7 +65,15 @@ class AdjustmentRequest {
 
   final String? note;
 
-  static const _knownKeys = <String>{"occurred_at", "part", "delta", "reason", "note"};
+  static const _knownKeys = <String>{
+    "occurred_at",
+    "late",
+    "id",
+    "part",
+    "delta",
+    "reason",
+    "note",
+  };
 
   final Map<String, Object?> additionalProperties;
 
@@ -59,6 +81,8 @@ class AdjustmentRequest {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     if (this.occurredAt != null) "occurred_at": this.occurredAt?.toUtc().toIso8601String(),
+    if (this.late2 != null) "late": this.late2,
+    if (this.id != null) "id": this.id,
     if (this.part != null) "part": this.part,
     "delta": this.delta,
     "reason": this.reason.toJson(),

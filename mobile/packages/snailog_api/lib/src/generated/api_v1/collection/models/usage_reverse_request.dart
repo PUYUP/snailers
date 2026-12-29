@@ -4,6 +4,9 @@ class UsageReverseRequest {
   const UsageReverseRequest({
     /// When it happened (device clock). Defaults to now.
     this.occurredAt,
+
+    /// Done without a connection, and told only now: it counts, also when there's no longer enough in stock or it was changed again since.
+    this.late2,
     this.note,
     this.additionalProperties = const {},
   });
@@ -12,6 +15,7 @@ class UsageReverseRequest {
     occurredAt: json.containsKey("occurred_at")
         ? DateTime.parse(json["occurred_at"] as String).toUtc()
         : null,
+    late2: json.containsKey("late") ? json["late"] as bool : null,
     note: json.containsKey("note") ? json["note"] as String : null,
     additionalProperties: {
       for (final entry in json.entries)
@@ -22,9 +26,12 @@ class UsageReverseRequest {
   /// When it happened (device clock). Defaults to now.
   final DateTime? occurredAt;
 
+  /// Done without a connection, and told only now: it counts, also when there's no longer enough in stock or it was changed again since.
+  final bool? late2;
+
   final String? note;
 
-  static const _knownKeys = <String>{"occurred_at", "note"};
+  static const _knownKeys = <String>{"occurred_at", "late", "note"};
 
   final Map<String, Object?> additionalProperties;
 
@@ -32,6 +39,7 @@ class UsageReverseRequest {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     if (this.occurredAt != null) "occurred_at": this.occurredAt?.toUtc().toIso8601String(),
+    if (this.late2 != null) "late": this.late2,
     if (this.note != null) "note": this.note,
   };
 }

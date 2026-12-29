@@ -15,6 +15,7 @@ import '../../../theme/app_theme.dart';
 import '../../../theme/palette.dart';
 import '../../../ui/net_picture.dart';
 import '../../../ui/say.dart';
+import '../../kept/kept_bar.dart' show NotSentYet;
 import 'edit_creation_materials.dart' show UsedMaterial;
 import 'labels.dart';
 import '../../../i18n/tr.dart';
@@ -168,7 +169,18 @@ class ItemCard extends StatelessWidget {
                 aspectRatio: item.coverAspectRatio?.toDouble(),
               ),
               if (_PhotoLabel.of(item) case final label?)
-                Positioned(right: -6, bottom: -8, child: label),
+                Positioned(
+                  left: 4,
+                  right: -6,
+                  bottom: -8,
+                  child: Align(
+                    alignment: Alignment.bottomRight,
+                    heightFactor: 1,
+                    // Large letters are as large as the photo is wide.
+                    child: FittedBox(fit: BoxFit.scaleDown, child: label),
+                  ),
+                ),
+              Positioned(left: -4, top: -4, child: NotSentYet(item: item.id)),
             ],
           ),
           const SizedBox(height: 12),

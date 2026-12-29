@@ -7,6 +7,7 @@ import '../../../routing/router.dart';
 import '../../../ui/list_end.dart';
 import '../../../ui/snail.dart';
 import '../../../ui/tab_header.dart';
+import '../../kept/kept_bar.dart';
 import '../application/collection_providers.dart';
 import 'collection_widgets.dart';
 import '../../modules/presentation/module_scope.dart';
@@ -113,6 +114,7 @@ class _ItemsTabState extends ConsumerState<ItemsTab> {
             child: CustomScrollView(
               slivers: [
                 const SliverToBoxAdapter(child: HeaderLayout.room),
+                const SliverToBoxAdapter(child: KeptBar()),
                 SliverToBoxAdapter(child: _filter()),
                 ...switch (items) {
                   AsyncValue(:final value?) when value.items.isEmpty => [

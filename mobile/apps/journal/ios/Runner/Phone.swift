@@ -1,15 +1,20 @@
 import Flutter
+import Network
 import UIKit
 
-/// What only the phone knows: in which time zone it is; and its own page about our notifications.
-/// The same channel as on Android.
+/// What only the phone knows: in which time zone it is, whether its connection costs something;
+/// and its own page about our notifications. The same channel as on Android.
 final class Phone {
   private let channel: FlutterMethodChannel
+  private let net = NWPathMonitor()
 
   init(messenger: FlutterBinaryMessenger) {
     channel = FlutterMethodChannel(name: "snailog/phone", binaryMessenger: messenger)
-    channel.setMethodCallHandler { call, result in
+    net.start(queue: .global(qos: .utility))
+    channel.setMethodCallHandler { [net] call, result in
       switch call.method {
+      case "metered":
+        result(net.currentPath.isExpensive || net.currentPath.isConstrained)
       case "zone":
         result(TimeZone.current.identifier)
       case "notifications":

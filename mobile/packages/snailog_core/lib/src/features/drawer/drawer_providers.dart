@@ -6,6 +6,7 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../collection/application/collection_providers.dart';
 import '../feed/application/feed_providers.dart';
+import '../kept/kept_collection.dart';
 
 /// What a maker shows of their materials and tools; with [tag], only those that carry it.
 typedef DrawerQuery = ({String handle, String? tag});
@@ -86,6 +87,7 @@ class DrawerActions {
       ..invalidate(drawerItemProvider)
       ..invalidate(authorProvider)
       ..invalidate(activityProvider);
+    _ref.read(keptProvider.notifier).changed();
   }
 
   /// On my wishlist (`on`), or off it again.
@@ -96,6 +98,7 @@ class DrawerActions {
       ..invalidate(drawerItemProvider(id))
       ..invalidate(itemsProvider)
       ..invalidate(itemCountProvider);
+    _ref.read(keptProvider.notifier).changed();
   }
 
   Future<void> report(String id, ReportReasonEnum reason, String note) async {

@@ -60,6 +60,27 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedActivityList'
           description: ''
+  /api/v1/collection/copy/:
+    get:
+      operationId: collection_copy_retrieve
+      summary: My collection to keep on the phone, part by part, and then what changed
+      parameters:
+      - in: query
+        name: after
+        schema:
+          type: string
+        description: '`next` of the part before; none at first.'
+      tags:
+      - collection
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Copy'
+          description: ''
   /api/v1/collection/items/:
     get:
       operationId: collection_items_list
@@ -732,6 +753,36 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ItemPart'
+          description: ''
+  /api/v1/collection/photos/:
+    get:
+      operationId: collection_photos_list
+      summary: 'Some of my photos, for their addresses: those expire within hours'
+      parameters:
+      - in: query
+        name: ids
+        schema:
+          type: string
+        description: Up to 50, with commas in between.
+        required: true
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      tags:
+      - collection
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Photo'
           description: ''
   /api/v1/collection/photos/{id}/:
     patch:
@@ -3688,6 +3739,14 @@ components:
           type: string
           format: date-time
           description: When it happened (device clock). Defaults to now.
+        late:
+          type: boolean
+          description: 'Done without a connection, and told only now: it counts, also
+            when there''s no longer enough in stock or it was changed again since.'
+        id:
+          type: string
+          format: uuid
+          description: Client-generated id of its place in the history (optional).
         part:
           type: string
           format: uuid
@@ -4180,6 +4239,124 @@ components:
       - above
       - comment
       - item_id
+    CopiedEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        item:
+          type: string
+          format: uuid
+        type:
+          $ref: '#/components/schemas/TypeEnum'
+        payload: {}
+        occurred_at:
+          type: string
+          format: date-time
+        recorded_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - item
+      - occurred_at
+      - payload
+      - recorded_at
+      - type
+    CopiedUsage:
+      type: object
+      description: 'Both items by their id alone: the phone has them.'
+      properties:
+        id:
+          type: string
+          format: uuid
+        creation:
+          type: string
+          format: uuid
+        material:
+          type: string
+          format: uuid
+        part_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Null for durable materials.
+        part_name:
+          type: string
+          nullable: true
+          description: Design used; empty for an item without designs, null for durable
+            ones.
+        quantity:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        lots:
+          type: array
+          items:
+            $ref: '#/components/schemas/LotQuantity'
+          description: Which purchase the units came from.
+        note:
+          type: string
+        occurred_at:
+          type: string
+          format: date-time
+        recorded_at:
+          type: string
+          format: date-time
+        reversed_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When it was taken back, if it was.
+        reversal_note:
+          type: string
+          nullable: true
+      required:
+      - creation
+      - id
+      - lots
+      - material
+      - note
+      - occurred_at
+      - part_id
+      - part_name
+      - quantity
+      - recorded_at
+      - reversal_note
+      - reversed_at
+    Copy:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemDetail'
+          description: 'As they are now, with their first 30 photos. `days_left` isn''t
+            worked out: it changes by the day.'
+        usages:
+          type: array
+          items:
+            $ref: '#/components/schemas/CopiedUsage'
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/CopiedEvent'
+          description: What happened, oldest first.
+        next:
+          type: string
+          description: 'Where the next part begins: for `after`, right away if there''s
+            `more`, else whenever it''s time to hear what changed since.'
+        more:
+          type: boolean
+          description: There's more to get right now.
+      required:
+      - events
+      - items
+      - more
+      - next
+      - usages
     CreationCost:
       type: object
       properties:
@@ -4836,6 +5013,10 @@ components:
           type: string
           format: date-time
           description: When it happened (device clock). Defaults to now.
+        late:
+          type: boolean
+          description: 'Done without a connection, and told only now: it counts, also
+            when there''s no longer enough in stock or it was changed again since.'
         description:
           type: string
           maxLength: 10000
@@ -4873,6 +5054,10 @@ components:
           type: string
           format: uuid
           description: Client-generated UUIDv7 (optional).
+        part_id:
+          type: string
+          format: uuid
+          description: Client-generated id of its one part, without `parts` (optional).
         module:
           allOf:
           - $ref: '#/components/schemas/ModuleEnum'
@@ -5111,6 +5296,10 @@ components:
     ItemPartInputRequest:
       type: object
       properties:
+        id:
+          type: string
+          format: uuid
+          description: Client-generated (optional).
         name:
           type: string
           minLength: 1
@@ -6231,6 +6420,11 @@ components:
           type: string
           format: date-time
           description: When it happened (device clock). Defaults to now.
+        id:
+          type: string
+          format: uuid
+          description: Client-generated (optional). The one part of an item that wasn't
+            broken down yet becomes the first design, and keeps the id it has.
         name:
           type: string
           minLength: 1
@@ -6276,6 +6470,10 @@ components:
           type: string
           format: date-time
           description: When it happened (device clock). Defaults to now.
+        late:
+          type: boolean
+          description: 'Done without a connection, and told only now: it counts, also
+            when there''s no longer enough in stock or it was changed again since.'
         description:
           type: string
           maxLength: 10000
@@ -6354,6 +6552,10 @@ components:
         notes:
           type: string
           maxLength: 10000
+        late:
+          type: boolean
+          description: 'Done without a connection, and told only now: it counts, also
+            when there''s no longer enough in stock or it was changed again since.'
     PatchedNotificationSettingsRequest:
       type: object
       description: What may ring my phones; the inbox keeps everything.
@@ -6383,6 +6585,10 @@ components:
     PatchedPartUpdateRequest:
       type: object
       properties:
+        occurred_at:
+          type: string
+          format: date-time
+          description: When it happened (device clock). Defaults to now.
         name:
           type: string
           minLength: 1
@@ -6390,6 +6596,10 @@ components:
     PatchedPhotoUpdateRequest:
       type: object
       properties:
+        occurred_at:
+          type: string
+          format: date-time
+          description: When it happened (device clock). Defaults to now.
         caption:
           type: string
           maxLength: 300
@@ -6472,6 +6682,14 @@ components:
     PhotoCreateRequest:
       type: object
       properties:
+        occurred_at:
+          type: string
+          format: date-time
+          description: When it happened (device clock). Defaults to now.
+        id:
+          type: string
+          format: uuid
+          description: Client-generated (optional).
         photo:
           type: string
           minLength: 1
@@ -7794,6 +8012,10 @@ components:
           type: string
           format: date-time
           description: When it happened (device clock). Defaults to now.
+        late:
+          type: boolean
+          description: 'Done without a connection, and told only now: it counts, also
+            when there''s no longer enough in stock or it was changed again since.'
         id:
           type: string
           format: uuid
@@ -7827,6 +8049,10 @@ components:
           type: string
           format: date-time
           description: When it happened (device clock). Defaults to now.
+        late:
+          type: boolean
+          description: 'Done without a connection, and told only now: it counts, also
+            when there''s no longer enough in stock or it was changed again since.'
         note:
           type: string
           maxLength: 10000

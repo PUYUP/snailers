@@ -8,6 +8,7 @@ import '../../core/storage/preferences.dart';
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
 import '../../ui/confetti.dart';
+import '../../ui/responsive.dart';
 import '../../ui/snail.dart';
 import '../../ui/washi.dart';
 import '../../i18n/tr.dart';
@@ -134,31 +135,33 @@ class _FirstStepsState extends ConsumerState<FirstSteps> {
               final theme = Theme.of(context);
               final step = next < 0 ? null : steps[next];
               final steady = ref.read(firstStepsProvider.notifier);
+              final heading = Text(
+                next < 0 ? tr('All three stamps!') : tr('Three stamps to start'),
+                style: AppTheme.handwritten(fontSize: 27, color: theme.colorScheme.onSurface),
+              );
+              final skip = next < 0
+                  ? null
+                  : TextButton(
+                      onPressed: steady.finish,
+                      style: TextButton.styleFrom(
+                        foregroundColor: theme.colorScheme.onSurfaceVariant,
+                        textStyle: theme.textTheme.titleSmall,
+                      ),
+                      child: Text(tr('Skip')),
+                    );
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          next < 0 ? tr('All three stamps!') : tr('Three stamps to start'),
-                          style: AppTheme.handwritten(
-                            fontSize: 27,
-                            color: theme.colorScheme.onSurface,
-                          ),
-                        ),
-                      ),
-                      if (next >= 0)
-                        TextButton(
-                          onPressed: steady.finish,
-                          style: TextButton.styleFrom(
-                            foregroundColor: theme.colorScheme.onSurfaceVariant,
-                            textStyle: theme.textTheme.titleSmall,
-                          ),
-                          child: Text(tr('Skip')),
-                        ),
-                    ],
-                  ),
+                  if (largeLetters(context)) ...[
+                    heading,
+                    if (skip != null) Align(alignment: Alignment.centerRight, child: skip),
+                  ] else
+                    Row(
+                      children: [
+                        Expanded(child: heading),
+                        ?skip,
+                      ],
+                    ),
                   const SizedBox(height: 4),
                   // The snail stands on the next empty place; when all are filled, on the last.
                   AnimatedAlign(

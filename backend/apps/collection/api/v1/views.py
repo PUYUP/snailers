@@ -12,16 +12,18 @@ from django.contrib.contenttypes.models import ContentType
 from django.db.models import Count, Exists, OuterRef, Q, QuerySet
 from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext as _
-from drf_spectacular.utils import extend_schema, extend_schema_view
-from rest_framework import mixins, status, viewsets
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
+from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
-from apps.collection import queries, services
+from apps.collection import copies, queries, services
 from apps.collection.api.v1.serializers import (
     AdjustmentSerializer,
+    CopySerializer,
     DrawerSerializer,
     ItemCountSerializer,
     ItemCreateSerializer,
@@ -204,6 +206,10 @@ class ItemViewSet(
         if self.action in ("list", "retrieve"):
             queryset = queryset.annotate(times_used=queries.times_used())
         return queryset
+
+    def filter_queryset(self, queryset: Any) -> Any:
+        # Filters are for lists. One that's asked for by its id is there, archived or not.
+        return queryset if self.detail else super().filter_queryset(queryset)
 
     def get_serializer_class(self) -> type:
         if self.action == "list":
@@ -462,10 +468,27 @@ class PhotoViewSet(
 ):
     queryset = ItemPhoto.objects.none()  # for schema generation; see get_queryset
     serializer_class = PhotoSerializer
-    http_method_names = ["patch", "delete", "options"]
+    http_method_names = ["get", "patch", "delete", "options"]
+    pagination_class = None
+    AT_ONCE = 50
 
     def get_queryset(self) -> QuerySet[ItemPhoto]:
         return ItemPhoto.objects.filter(item__owner=_me(self.request)).select_related("item")
+
+    @extend_schema(
+        summary="Some of my photos, for their addresses: those expire within hours",
+        parameters=[
+            OpenApiParameter(
+                "ids", str, required=True, description="Up to 50, with commas in between."
+            )
+        ],
+        responses=PhotoSerializer(many=True),
+    )
+    def list(self, request: Request) -> Response:
+        asked = [one for one in request.query_params.get("ids", "").split(",") if one]
+        ids = [serializers.UUIDField().run_validation(one) for one in asked[: self.AT_ONCE]]
+        photos = self.get_queryset().filter(pk__in=ids)
+        return Response(PhotoSerializer(photos, many=True, context={"request": request}).data)
 
     def partial_update(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         data = _validated(PhotoUpdateSerializer, request)
@@ -550,3 +573,19 @@ class TagViewSet(viewsets.ViewSet):
         )
         tags = [{"name": row["tag__name"], "item_count": row["item_count"]} for row in rows]
         return Response(TagSerializer(tags, many=True).data)
+
+
+class CopyView(APIView):
+    @extend_schema(
+        tags=["collection"],
+        summary="My collection to keep on the phone, part by part, and then what changed",
+        parameters=[
+            OpenApiParameter("after", str, description="`next` of the part before; none at first.")
+        ],
+        responses=CopySerializer,
+    )
+    def get(self, request: Request) -> Response:
+        part = copies.part(_me(request), request.query_params.get("after", ""))
+        # What runs out soon is worked out on the phone, on the day it's looked at.
+        context: dict[str, Any] = {"request": request, "running_low": {}}
+        return Response(CopySerializer(part, context=context).data)

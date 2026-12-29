@@ -15,6 +15,7 @@ import '../../comments/presentation/who_comments.dart';
 import '../../feed/application/feed_providers.dart' show feedActionsProvider, myProfileProvider;
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar;
 import '../../feed/presentation/share_page_sheet.dart';
+import '../../kept/kept_collection.dart';
 import '../../pro/pro_entry.dart';
 import '../../pro/pro_status.dart';
 import '../../../routing/router.dart';
@@ -43,7 +44,7 @@ class HomePage extends ConsumerWidget {
           IconButton(
             tooltip: tr('Sign out'),
             icon: const Icon(Icons.logout),
-            onPressed: ref.read(authControllerProvider.notifier).signOut,
+            onPressed: () => unawaited(_signOut(context, ref)),
           ),
         ],
       ),
@@ -93,6 +94,14 @@ class HomePage extends ConsumerWidget {
               icon: const Icon(Icons.folder_zip_outlined, size: 22),
               label: Text(tr('Download my data')),
             ),
+            if (ref.watch(keptProvider.notifier).isOn) ...[
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: () => context.push(Routes.kept),
+                icon: const Icon(Icons.cloud_off_outlined, size: 22),
+                label: Text(tr('Collection without internet')),
+              ),
+            ],
             const SizedBox(height: 20),
             Wrap(
               alignment: WrapAlignment.spaceBetween,
@@ -111,6 +120,34 @@ class HomePage extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// What wasn't sent yet stays on this phone: whoever leaves it for another one should know.
+Future<void> _signOut(BuildContext context, WidgetRef ref) async {
+  final left = ref.read(keptProvider).acts.length;
+  final sure =
+      left == 0 ||
+      (await showDialog<bool>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: Text(tr('Sign out?')),
+              content: Text(
+                tr(
+                  'Changes that weren’t sent yet: {count}. They stay on this phone, and go on when you sign in here again.',
+                  {'count': left},
+                ),
+              ),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
+                TextButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  child: Text(tr('Sign out')),
+                ),
+              ],
+            ),
+          ) ??
+          false);
+  if (sure) await ref.read(authControllerProvider.notifier).signOut();
 }
 
 /// On what they share from now on, and on what's shared already.
@@ -208,6 +245,7 @@ Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {
   final auth = ref.read(authControllerProvider.notifier);
   // The journals on this phone go too. Where they are is only known while someone is signed in.
   final journals = await Shelf.place.then<String?>((place) => place, onError: (_) => null);
+  await ref.read(keptProvider.notifier).signedOut(forGood: true);
   await auth.signOut();
   if (journals == null) return;
   await Shelf.erase(journals).onError((error, _) => debugPrint('Journals not erased: $error'));

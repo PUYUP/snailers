@@ -4,6 +4,9 @@ class UsageCreateRequest {
   const UsageCreateRequest({
     /// When it happened (device clock). Defaults to now.
     this.occurredAt,
+
+    /// Done without a connection, and told only now: it counts, also when there's no longer enough in stock or it was changed again since.
+    this.late2,
     this.id,
     required this.creation,
     required this.material,
@@ -21,6 +24,7 @@ class UsageCreateRequest {
     occurredAt: json.containsKey("occurred_at")
         ? DateTime.parse(json["occurred_at"] as String).toUtc()
         : null,
+    late2: json.containsKey("late") ? json["late"] as bool : null,
     id: json.containsKey("id") ? json["id"] as String : null,
     creation: json["creation"] as String,
     material: json["material"] as String,
@@ -35,6 +39,9 @@ class UsageCreateRequest {
 
   /// When it happened (device clock). Defaults to now.
   final DateTime? occurredAt;
+
+  /// Done without a connection, and told only now: it counts, also when there's no longer enough in stock or it was changed again since.
+  final bool? late2;
 
   final String? id;
 
@@ -52,6 +59,7 @@ class UsageCreateRequest {
 
   static const _knownKeys = <String>{
     "occurred_at",
+    "late",
     "id",
     "creation",
     "material",
@@ -66,6 +74,7 @@ class UsageCreateRequest {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     if (this.occurredAt != null) "occurred_at": this.occurredAt?.toUtc().toIso8601String(),
+    if (this.late2 != null) "late": this.late2,
     if (this.id != null) "id": this.id,
     "creation": this.creation,
     "material": this.material,

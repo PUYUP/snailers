@@ -22,6 +22,7 @@ import '../features/drawer/drawer_pick_page.dart';
 import '../features/export/export_page.dart';
 import '../features/feed/presentation/author_page.dart';
 import '../features/home/app_home_page.dart';
+import '../features/kept/kept_page.dart';
 import '../features/live/presentation/creation_page.dart';
 import '../features/feed/presentation/feed_tab.dart';
 import '../features/feed/presentation/tags.dart';
@@ -109,6 +110,9 @@ abstract final class Routes {
 
   /// Everything of mine in one file.
   static const export = '/profile/export';
+
+  /// The collection on this phone, for when there's no connection.
+  static const kept = '/profile/kept';
 
   /// What a shared link is about: a creation, a material or a tool.
   static String shared(String id) => '/shared/$id';
@@ -241,6 +245,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.profile, builder: (_, _) => const HomePage()),
       GoRoute(path: Routes.safety, builder: (_, _) => const SafetyPage()),
       GoRoute(path: Routes.export, builder: (_, _) => const ExportPage()),
+      GoRoute(path: Routes.kept, builder: (_, _) => const KeptPage()),
       GoRoute(path: Routes.colors, builder: (_, _) => const ColorsPage()),
       GoRoute(path: Routes.mixColors, builder: (_, _) => const MixColorsPage()),
       GoRoute(path: Routes.washi, builder: (_, _) => const PackPage()),

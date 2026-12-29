@@ -14,6 +14,10 @@ class Phone {
   /// The name of the time zone it's in, like `Asia/Jakarta`; empty when it doesn't tell.
   Future<String> zone() async => await _ask<String>('zone') ?? '';
 
+  /// Whether what's loaded now may cost something, as with mobile data. When the phone doesn't
+  /// tell, it may.
+  Future<bool> isMetered() async => await _ask<bool>('metered') ?? true;
+
   /// Opens the phone's own page about the notifications of this app.
   Future<void> notificationSettings() => _ask<void>('notifications');
 

@@ -13,6 +13,9 @@ class ItemCreateRequest {
   const ItemCreateRequest({
     /// When it happened (device clock). Defaults to now.
     this.occurredAt,
+
+    /// Done without a connection, and told only now: it counts, also when there's no longer enough in stock or it was changed again since.
+    this.late2,
     this.description,
     this.unit,
 
@@ -36,6 +39,9 @@ class ItemCreateRequest {
 
     /// Client-generated UUIDv7 (optional).
     this.id,
+
+    /// Client-generated id of its one part, without `parts` (optional).
+    this.partId,
 
     /// The hobby it belongs to.
     ///
@@ -77,6 +83,7 @@ class ItemCreateRequest {
     occurredAt: json.containsKey("occurred_at")
         ? DateTime.parse(json["occurred_at"] as String).toUtc()
         : null,
+    late2: json.containsKey("late") ? json["late"] as bool : null,
     description: json.containsKey("description") ? json["description"] as String : null,
     unit: json.containsKey("unit") ? json["unit"] as String : null,
     visibility: json.containsKey("visibility") ? VisibilityEnum.fromJson(json["visibility"]) : null,
@@ -92,6 +99,7 @@ class ItemCreateRequest {
     minutesSpent: json.containsKey("minutes_spent") ? json["minutes_spent"] as int : null,
     pack: json.containsKey("pack") ? json["pack"] as String : null,
     id: json.containsKey("id") ? json["id"] as String : null,
+    partId: json.containsKey("part_id") ? json["part_id"] as String : null,
     module: json.containsKey("module")
         ? ModuleEnum.fromJson(json["module"])
         : ModuleEnum.journaling,
@@ -120,6 +128,9 @@ class ItemCreateRequest {
   /// When it happened (device clock). Defaults to now.
   final DateTime? occurredAt;
 
+  /// Done without a connection, and told only now: it counts, also when there's no longer enough in stock or it was changed again since.
+  final bool? late2;
+
   final String? description;
 
   final String? unit;
@@ -145,6 +156,9 @@ class ItemCreateRequest {
 
   /// Client-generated UUIDv7 (optional).
   final String? id;
+
+  /// Client-generated id of its one part, without `parts` (optional).
+  final String? partId;
 
   /// The hobby it belongs to.
   ///
@@ -183,6 +197,7 @@ class ItemCreateRequest {
 
   static const _knownKeys = <String>{
     "occurred_at",
+    "late",
     "description",
     "unit",
     "visibility",
@@ -192,6 +207,7 @@ class ItemCreateRequest {
     "minutes_spent",
     "pack",
     "id",
+    "part_id",
     "module",
     "kind",
     "name",
@@ -207,6 +223,7 @@ class ItemCreateRequest {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     if (this.occurredAt != null) "occurred_at": this.occurredAt?.toUtc().toIso8601String(),
+    if (this.late2 != null) "late": this.late2,
     if (this.description != null) "description": this.description,
     if (this.unit != null) "unit": this.unit,
     if (this.visibility != null) "visibility": this.visibility?.toJson(),
@@ -219,6 +236,7 @@ class ItemCreateRequest {
     if (this.minutesSpent != null) "minutes_spent": this.minutesSpent,
     if (this.pack != null) "pack": this.pack,
     if (this.id != null) "id": this.id,
+    if (this.partId != null) "part_id": this.partId,
     "module": this.module.toJson(),
     "kind": this.kind.toJson(),
     "name": this.name,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +10,7 @@ import 'features/auth/application/auth_controller.dart';
 import 'features/canvas/journal_sync.dart';
 import 'features/comments/application/conversation.dart';
 import 'features/canvas/shelf.dart' show Shelf;
+import 'features/kept/kept_collection.dart';
 import 'features/live/application/live_outbox.dart';
 import 'features/modules/hobbies.dart';
 import 'features/modules/presentation/module_scope.dart';
@@ -22,6 +25,7 @@ import 'routing/router.dart';
 import 'theme/app_theme.dart';
 import 'theme/palette_choice.dart';
 import 'theme/theme_mode.dart';
+import 'ui/net_picture.dart';
 import 'ui/unfinished.dart';
 import 'features/packs/pack_choice.dart';
 import 'ui/packs/pack.dart';
@@ -57,8 +61,10 @@ class _SnailogAppState extends ConsumerState<SnailogApp> with WidgetsBindingObse
         ref.read(liveOutboxProvider.notifier).resume();
         ref.read(proProvider.notifier).refresh();
         ref.read(journalSyncProvider.notifier).start();
+        unawaited(ref.read(keptProvider.notifier).start());
       } else if (next.hasValue) {
         ref.read(journalSyncProvider.notifier).stop();
+        unawaited(ref.read(keptProvider.notifier).signedOut());
         ref.read(unfinishedProvider).forgetAll();
         ref.invalidate(conversationProvider);
         // Signing out did that already; a session can also just be over.
@@ -78,8 +84,10 @@ class _SnailogAppState extends ConsumerState<SnailogApp> with WidgetsBindingObse
           ref.read(proProvider.notifier).refresh();
           ref.read(journalSyncProvider.notifier).start();
           ref.read(pushServiceProvider).start();
+          unawaited(ref.read(keptProvider.notifier).start());
         }
       },
+      onPause: () => ref.read(keptProvider.notifier).pause(),
     );
   }
 
@@ -121,9 +129,12 @@ class _SnailogAppState extends ConsumerState<SnailogApp> with WidgetsBindingObse
             systemNavigationBarColor: theme.scaffoldBackgroundColor,
             systemNavigationBarIconBrightness: dark ? Brightness.light : Brightness.dark,
           ),
-          child: ModuleScope(
-            hobby: hobby,
-            child: PackScope(pack: pack, child: child!),
+          child: PictureScope(
+            find: ref.read(keptProvider.notifier).picture,
+            child: ModuleScope(
+              hobby: hobby,
+              child: PackScope(pack: pack, child: child!),
+            ),
           ),
         );
       },

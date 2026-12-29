@@ -2,12 +2,15 @@
 
 class ItemPartInputRequest {
   const ItemPartInputRequest({
+    /// Client-generated (optional).
+    this.id,
     required this.name,
     this.perUnit = 1,
     this.additionalProperties = const {},
   });
 
   factory ItemPartInputRequest.fromJson(Map<String, Object?> json) => ItemPartInputRequest(
+    id: json.containsKey("id") ? json["id"] as String : null,
     name: json["name"] as String,
     perUnit: json.containsKey("per_unit") ? json["per_unit"] as int : 1,
     additionalProperties: {
@@ -16,17 +19,21 @@ class ItemPartInputRequest {
     },
   );
 
+  /// Client-generated (optional).
+  final String? id;
+
   final String name;
 
   final int perUnit;
 
-  static const _knownKeys = <String>{"name", "per_unit"};
+  static const _knownKeys = <String>{"id", "name", "per_unit"};
 
   final Map<String, Object?> additionalProperties;
 
   Map<String, Object?> toJson() => {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
+    if (this.id != null) "id": this.id,
     "name": this.name,
     "per_unit": this.perUnit,
   };

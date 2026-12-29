@@ -6,6 +6,7 @@ import '../../../ui/responsive.dart';
 import '../../../ui/snail.dart';
 import '../../../ui/washi.dart';
 import '../../../i18n/tr.dart';
+import '../../kept/kept_bar.dart';
 
 /// Room at the end of a page so the bar covers nothing.
 const saveBarRoom = 150.0;
@@ -96,7 +97,16 @@ class SavablePage extends StatelessWidget {
         ),
       );
     },
-    child: DottedPage(child: SizedBox.expand(child: child)),
+    child: DottedPage(
+      child: Column(
+        children: [
+          const KeptBar(),
+          Expanded(
+            child: SizedBox(width: double.infinity, child: child),
+          ),
+        ],
+      ),
+    ),
   );
 }
 
@@ -150,30 +160,35 @@ class _SaveBar extends StatelessWidget {
                     BoxShadow(color: Color(0x334A3420), blurRadius: 28, offset: Offset(0, 9)),
                   ],
                 ),
-                child: Row(
+                // Above each other where the letters are large.
+                child: OverflowBar(
+                  alignment: MainAxisAlignment.spaceBetween,
+                  overflowAlignment: OverflowBarAlignment.end,
                   children: [
-                    Expanded(
-                      child: Text(
-                        changes == 1
-                            ? tr('1 change')
-                            : tr('{changes} changes', {'changes': changes}),
-                        style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                      ),
+                    Text(
+                      changes == 1 ? tr('1 change') : tr('{changes} changes', {'changes': changes}),
+                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                     ),
-                    TextButton(
-                      onPressed: busy ? null : onDiscard,
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                      ),
-                      child: Text(tr('Discard')),
-                    ),
-                    FilledButton(
-                      onPressed: busy ? null : onSave,
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(92, 48),
-                        padding: const EdgeInsets.symmetric(horizontal: 22),
-                      ),
-                      child: Text(busy ? tr('Saving…') : tr('Save')),
+                    Wrap(
+                      alignment: WrapAlignment.end,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        TextButton(
+                          onPressed: busy ? null : onDiscard,
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                          ),
+                          child: Text(tr('Discard')),
+                        ),
+                        FilledButton(
+                          onPressed: busy ? null : onSave,
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(92, 48),
+                            padding: const EdgeInsets.symmetric(horizontal: 22),
+                          ),
+                          child: Text(busy ? tr('Saving…') : tr('Save')),
+                        ),
+                      ],
                     ),
                   ],
                 ),

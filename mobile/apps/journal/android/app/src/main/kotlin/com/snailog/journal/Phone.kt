@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Intent
+import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -11,12 +12,18 @@ import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import java.util.TimeZone
 
-/** What only the phone knows: in which time zone it is; and its own page about our notifications. */
+/**
+ * What only the phone knows: in which time zone it is, whether its connection costs something; and
+ * its own page about our notifications.
+ */
 class Phone(private val activity: Activity, messenger: BinaryMessenger) {
     init {
         MethodChannel(messenger, "snailog/phone").setMethodCallHandler { call, result ->
             when (call.method) {
                 "zone" -> result.success(TimeZone.getDefault().id)
+                "metered" -> result.success(
+                    activity.getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered,
+                )
                 "notifications" -> try {
                     activity.startActivity(notifications())
                     result.success(null)

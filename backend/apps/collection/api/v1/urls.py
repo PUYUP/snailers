@@ -17,5 +17,6 @@ router.register("tags", views.TagViewSet, basename="tag")
 
 urlpatterns = [
     path("collection/", include(router.urls)),
+    path("collection/copy/", views.CopyView.as_view(), name="copy"),
     path("public/items/<uuid:pk>/", public_views.PublicItemView.as_view(), name="public-item"),
 ]

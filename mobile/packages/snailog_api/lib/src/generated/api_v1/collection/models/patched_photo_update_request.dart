@@ -2,6 +2,8 @@
 
 class PatchedPhotoUpdateRequest {
   const PatchedPhotoUpdateRequest({
+    /// When it happened (device clock). Defaults to now.
+    this.occurredAt,
     this.caption,
     this.position,
     this.additionalProperties = const {},
@@ -9,6 +11,9 @@ class PatchedPhotoUpdateRequest {
 
   factory PatchedPhotoUpdateRequest.fromJson(Map<String, Object?> json) =>
       PatchedPhotoUpdateRequest(
+        occurredAt: json.containsKey("occurred_at")
+            ? DateTime.parse(json["occurred_at"] as String).toUtc()
+            : null,
         caption: json.containsKey("caption") ? json["caption"] as String : null,
         position: json.containsKey("position") ? json["position"] as int : null,
         additionalProperties: {
@@ -17,17 +22,21 @@ class PatchedPhotoUpdateRequest {
         },
       );
 
+  /// When it happened (device clock). Defaults to now.
+  final DateTime? occurredAt;
+
   final String? caption;
 
   final int? position;
 
-  static const _knownKeys = <String>{"caption", "position"};
+  static const _knownKeys = <String>{"occurred_at", "caption", "position"};
 
   final Map<String, Object?> additionalProperties;
 
   Map<String, Object?> toJson() => {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
+    if (this.occurredAt != null) "occurred_at": this.occurredAt?.toUtc().toIso8601String(),
     if (this.caption != null) "caption": this.caption,
     if (this.position != null) "position": this.position,
   };

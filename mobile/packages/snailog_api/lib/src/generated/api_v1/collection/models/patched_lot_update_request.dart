@@ -12,6 +12,9 @@ class PatchedLotUpdateRequest {
     this.placeUrl,
     this.reason,
     this.notes,
+
+    /// Done without a connection, and told only now: it counts, also when there's no longer enough in stock or it was changed again since.
+    this.late2,
     this.additionalProperties = const {},
   });
 
@@ -26,6 +29,7 @@ class PatchedLotUpdateRequest {
     placeUrl: json.containsKey("place_url") ? json["place_url"] as String : null,
     reason: json.containsKey("reason") ? json["reason"] as String : null,
     notes: json.containsKey("notes") ? json["notes"] as String : null,
+    late2: json.containsKey("late") ? json["late"] as bool : null,
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -49,6 +53,9 @@ class PatchedLotUpdateRequest {
 
   final String? notes;
 
+  /// Done without a connection, and told only now: it counts, also when there's no longer enough in stock or it was changed again since.
+  final bool? late2;
+
   static const _knownKeys = <String>{
     "occurred_at",
     "acquired_on",
@@ -58,6 +65,7 @@ class PatchedLotUpdateRequest {
     "place_url",
     "reason",
     "notes",
+    "late",
   };
 
   final Map<String, Object?> additionalProperties;
@@ -73,5 +81,6 @@ class PatchedLotUpdateRequest {
     if (this.placeUrl != null) "place_url": this.placeUrl,
     if (this.reason != null) "reason": this.reason,
     if (this.notes != null) "notes": this.notes,
+    if (this.late2 != null) "late": this.late2,
   };
 }

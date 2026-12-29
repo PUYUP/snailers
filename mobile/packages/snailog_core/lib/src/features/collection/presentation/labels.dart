@@ -276,7 +276,7 @@ String describeEvent(ItemEvent event) {
           ? tr('Taken back {amount}from {name}', {'amount': amount(), 'name': name(p['creation'])})
           : tr('Removed {amount}{name}', {'amount': amount(), 'name': name(p['material'])}),
     TypeEnumKnown(value: TypeEnumValue.stockAdjusted) => [
-      p['reason'] == 'lost' ? tr('Lost') : tr('Stock corrected'),
+      whyCounted(p),
       '${(p['delta'] as num? ?? 0) > 0 ? '+' : ''}${p['delta']}',
       if (p['part'] case final String part when part.isNotEmpty) part,
       if (p['note'] case final String note when note.isNotEmpty) '($note)',
@@ -305,6 +305,14 @@ String describeEvent(ItemEvent event) {
     TypeEnumUnknown(:final rawValue) => rawValue.replaceAll('_', ' '),
   };
 }
+
+/// What a stock correction was for. One of its own accord: something was used on a phone without
+/// a connection that was used up elsewhere meanwhile.
+String whyCounted(Map<String, Object?> payload) => payload['reason'] == 'lost'
+    ? tr('Lost')
+    : payload['automatic'] == true
+    ? tr('Stock corrected by itself')
+    : tr('Stock corrected');
 
 String _describeChanges(Object? changes) {
   if (changes is! Map) return tr('Changed');

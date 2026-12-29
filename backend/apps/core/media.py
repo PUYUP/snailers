@@ -16,6 +16,7 @@ signing time and changes every second, which is why it is never handed out direc
 import mimetypes
 import time
 from collections.abc import Iterable, Sequence
+from pathlib import PurePosixPath
 from typing import Any
 
 from django.conf import settings
@@ -32,13 +33,19 @@ AT_ONCE = 1000  # files deleted in one request to the storage: that's its limit
 _SALT = "core.media"
 
 
-def signed_url(file: FieldFile | None, request: HttpRequest | None = None) -> str | None:
+def signed_url(
+    file: FieldFile | None, request: HttpRequest | None = None, *, named: bool = False
+) -> str | None:
+    """`named`: with the name of the file behind a `#`. The address changes every few hours,
+    that name never, so an app can keep the picture."""
     if not file:
         return None
     window_end = (int(time.time()) // SIGNED_URL_WINDOW + 2) * SIGNED_URL_WINDOW
     # A plain Signer: `signing.dumps` would add the signing time and change the URL.
     token = _signer().sign_object({"p": file.name, "e": window_end}, compress=True)
     url = reverse("protected_media", args=[token])
+    if named:
+        url += f"#{PurePosixPath(file.name or '').stem}"
     return request.build_absolute_uri(url) if request else url
 
 

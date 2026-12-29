@@ -8,12 +8,17 @@ import '../../../core/network/api_providers.dart';
 import '../../../core/network/once_more.dart';
 import '../../../core/network/photo_upload.dart';
 import '../../../core/paged.dart';
+import '../../kept/kept_collection.dart';
 
 export '../../../core/paged.dart';
 
-final collectionApiProvider = Provider<CollectionClient>(
-  (ref) => ref.watch(snailogApiProvider).collection,
-);
+/// The server, or the phone itself while that can't be reached.
+final collectionApiProvider = Provider<CollectionClient>((ref) {
+  if (ref.watch(openKeptProvider) == null) return ref.watch(snailogApiProvider).collection;
+  return CollectionClient(
+    KeptTransport(ref.watch(apiDioProvider), ref.watch(keptProvider.notifier)),
+  );
+});
 
 /// Which items a list shows. Equal queries share one provider (and its cache).
 @immutable
@@ -353,11 +358,18 @@ class CollectionActions {
 
   Future<Photo> addPhoto(String itemId, XFile file, {String? caption}) async {
     final uploader = _ref.read(photoUploaderProvider);
-    final sent = await uploader.send(await uploader.prepare(await file.readAsBytes()));
-    final photo = await _api.collectionItemsPhotosCreate(
-      id: itemId,
-      body: PhotoCreateRequest(photo: sent, caption: caption),
-    );
+    final ready = await uploader.prepare(await file.readAsBytes());
+    final kept = _ref.read(keptProvider.notifier);
+    final Photo photo;
+    if (kept.isOn) {
+      final answer = await kept.addPhoto(itemId, ready, caption: caption);
+      photo = Photo.fromJson(answer.data as Map<String, Object?>);
+    } else {
+      photo = await _api.collectionItemsPhotosCreate(
+        id: itemId,
+        body: PhotoCreateRequest(photo: await uploader.send(ready), caption: caption),
+      );
+    }
     _refreshItem(itemId);
     return photo;
   }
@@ -397,3 +409,13 @@ class CollectionActions {
 }
 
 final collectionActionsProvider = Provider<CollectionActions>(CollectionActions.new);
+
+/// Everything that's shown of the collection is read anew.
+void refreshCollection(Ref ref) => ref
+  ..invalidate(itemsProvider)
+  ..invalidate(itemCountProvider)
+  ..invalidate(itemProvider)
+  ..invalidate(usedInProvider)
+  ..invalidate(useByMonthProvider)
+  ..invalidate(materialsProvider)
+  ..invalidate(historyProvider);

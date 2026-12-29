@@ -4,6 +4,9 @@ class PartCreateRequest {
   const PartCreateRequest({
     /// When it happened (device clock). Defaults to now.
     this.occurredAt,
+
+    /// Client-generated (optional). The one part of an item that wasn't broken down yet becomes the first design, and keeps the id it has.
+    this.id,
     required this.name,
 
     /// How many per unit.
@@ -15,6 +18,7 @@ class PartCreateRequest {
     occurredAt: json.containsKey("occurred_at")
         ? DateTime.parse(json["occurred_at"] as String).toUtc()
         : null,
+    id: json.containsKey("id") ? json["id"] as String : null,
     name: json["name"] as String,
     perUnit: json.containsKey("per_unit") ? json["per_unit"] as int : 1,
     additionalProperties: {
@@ -26,12 +30,15 @@ class PartCreateRequest {
   /// When it happened (device clock). Defaults to now.
   final DateTime? occurredAt;
 
+  /// Client-generated (optional). The one part of an item that wasn't broken down yet becomes the first design, and keeps the id it has.
+  final String? id;
+
   final String name;
 
   /// How many per unit.
   final int perUnit;
 
-  static const _knownKeys = <String>{"occurred_at", "name", "per_unit"};
+  static const _knownKeys = <String>{"occurred_at", "id", "name", "per_unit"};
 
   final Map<String, Object?> additionalProperties;
 
@@ -39,6 +46,7 @@ class PartCreateRequest {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     if (this.occurredAt != null) "occurred_at": this.occurredAt?.toUtc().toIso8601String(),
+    if (this.id != null) "id": this.id,
     "name": this.name,
     "per_unit": this.perUnit,
   };

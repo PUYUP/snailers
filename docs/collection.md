@@ -55,8 +55,8 @@ Usage                bahan (item/part, qty) dipakai di karya; UsageReversal memb
   satu transaksi. Satu bahan gagal (mis. stok kurang) = tidak ada yang tersimpan, dan
   errornya menyebut bahan mana (`"Kucing & Kawan: Only 5 left…"`).
 - **Pemakaian** mengambil stok dari pembelian terlama dulu (FIFO); pembelian tanpa tanggal
-  dihitung dari tanggal dicatat. Stok tidak boleh minus
-  (mode online). Karya tidak boleh dibuat dari dirinya sendiri, langsung maupun berantai.
+  dihitung dari tanggal dicatat. Stok tidak pernah minus; yang terjadi tanpa koneksi lihat
+  [Tanpa internet](#tanpa-internet). Karya tidak boleh dibuat dari dirinya sendiri, langsung maupun berantai.
   Bahan berstatus selain `active` tidak bisa dipakai.
 - **Pembatalan** (`POST /usages/{id}/reverse/`) mengembalikan stok ke pembelian asalnya.
   Catatan pemakaian aslinya tetap ada; satu pemakaian hanya bisa dibatalkan sekali.
@@ -146,15 +146,59 @@ ditawarkan di dialog hapus akun.
   Koneksi putus: tombol Continue melanjutkan dari tempat berhentinya. Foto yang tidak ada lagi disebut di akhir.
 - Kolom baru di server muncul apa adanya sampai app punya kata untuknya (`sheets.dart`).
 
-## Siap-offline (tahap berikutnya, belum dibuat)
+## Tanpa internet
 
-Yang sudah bisa tanpa internet: jurnal digital seluruhnya, serta foto dan catatan selama live. Koleksi masih
-perlu koneksi.
+Di toko tanpa sinyal atau di pesawat, koleksi tetap jalan: lihat, cari, saring, riwayat dan grafik; tambah,
+ubah, beli, pakai, batalkan, koreksi stok, dan foto. Semua yang dilakukan dikirim begitu ada koneksi lagi. Beranda
+tampil seperti terakhir kali, dengan jumlah dan foto dari salinan. Yang tetap perlu koneksi: feed, live, komentar, laci,
+statistik, dan membagikan sesuatu. Jurnal digital punya caranya sendiri ([journal-canvas.md](journal-canvas.md)),
+begitu juga foto dan catatan selama live ([feed-and-live.md](feed-and-live.md)). Di web tidak ada salinan.
 
-Create menerima `id` (UUIDv7 dari HP) dan `occurred_at` (jam HP); ledger juga menyimpan
-`recorded_at` (jam server). Rencana untuk mode offline: HP mengirim kejadian, bukan angka
-stok; stok boleh sementara minus dan ditandai untuk diperbaiki user; nomor urut server
-untuk menarik perubahan; foto diunggah dari antrean.
+**Prinsipnya:** selama ada koneksi, server yang menjawab, dan salinan di HP mengikuti. Begitu koneksi hilang (atau
+8 detik tanpa jawaban), salinan yang menjawab dengan **aturan yang sama** dengan server. HP menyimpan *kejadian*, bukan
+angka stok; kejadian itu diterapkan di atas salinan, dan nanti diceritakan ke server satu per satu sesuai urutannya.
+Selama masih ada yang belum diceritakan, salinan tetap yang menjawab, karena server belum tahu semuanya.
+Sinyal satu garis dianggap sama: kalau jawabannya datang lebih lambat dari 8 detik, yang menunggu tetap terkirim, tapi
+halaman tetap dijawab salinan sampai koneksinya cukup cepat lagi.
+
+### Server
+
+- **Salinan:** `GET copy/` (`copies.py`). Pertama semuanya, per bagian (item, lalu pemakaian, lalu kejadian); setelah itu
+  hanya yang berubah. App memanggilnya lagi dengan `next` dari jawaban sebelumnya. Bagian baru mulai 2 menit
+  sebelum tempat terakhir: diterima dua kali tidak apa-apa, terlewat iya.
+- **ID dari HP:** item, desain, pembelian, pemakaian, foto dan koreksi boleh membawa `id`. ID yang sudah ada dijawab 409,
+  dan app menganggapnya sudah terkirim. Bersama header `Idempotency-Key`, satu perubahan tidak pernah tercatat dua kali.
+- **`late: true`** untuk yang terjadi tanpa koneksi. Itu sudah terjadi, apa pun hitungan server sekarang:
+  - bahan yang dipakai lebih banyak dari stoknya **tidak ditolak**; kekurangannya ditutup koreksi otomatis di riwayat
+    (`stock_adjusted` dengan `automatic: true`), dan stok tetap tidak pernah minus. Contoh: dua HP sama-sama memakai
+    lembar terakhir;
+  - yang hilang tidak bisa lebih banyak dari yang ada;
+  - field yang sudah diubah lagi di tempat lain sesudahnya dibiarkan: yang lebih baru yang menang, per field.
+- **Nama tetap untuk foto:** URL foto berganti tiap beberapa jam, tapi di belakang `#` ada nama filenya, yang tidak pernah
+  berubah. Dengan itu HP tahu foto mana yang sudah dimilikinya. `GET photos/?ids=` memberi alamat baru.
+
+### App (`features/kept/`)
+
+| File | Isi |
+|---|---|
+| `kept_rules.dart` | aturan server di HP: menjawab daftar, detail, riwayat, dan menerapkan perubahan |
+| `kept_collection.dart` | kapan server dan kapan salinan yang menjawab, antrean, pengiriman, foto kecil |
+| `kept_store.dart`, `kept_files.dart` | yang disimpan di HP, per akun: baris JSON yang hanya ditambah di belakang, aman kalau app mati di tengah menulis |
+| `kept_pictures.dart`, `picture_files.dart` | foto di HP: yang kecil maks. 250 MB, yang besar 120 MB; yang paling lama tidak dilihat dibuang lebih dulu |
+| `kept_bar.dart`, `kept_page.dart` | pita di atas halaman, tanda awan di kartu, dan halaman "Koleksi tanpa internet" (`/profile/kept`) |
+
+- Halaman koleksi tidak tahu siapa yang menjawab: `KeptTransport` duduk di antara klien API dan jaringan.
+- **Foto kecil** semua barang diunduh sendiri, kover lebih dulu, hanya di jaringan yang tidak dihitung kuotanya
+  (`Phone.isMetered`), atau kapan saja lewat "Ambil sekarang". Foto besar tersimpan saat pernah dilihat. Kalau
+  tempatnya penuh (ribuan foto), sisanya tidak diambil, dan halamannya mengatakan begitu.
+- **Ditolak server** (jarang, mis. barangnya sudah tidak cocok lagi): perubahan itu dan yang bergantung padanya
+  disisihkan, sisanya jalan terus. Beranda dan pita menyebutnya; di halamannya bisa dicoba lagi atau dibuang.
+- **Keluar akun:** tanpa perubahan yang menunggu, semuanya dihapus dari HP. Kalau masih ada yang menunggu, app bertanya
+  dulu, dan yang menunggu tetap di HP sampai akun itu masuk lagi. Hapus akun membuang semuanya.
+- **Aturan yang sama di dua tempat:** `backend/tests/test_offline_cases.py` menjalankan cerita panjang di server dan
+  mencatat setiap jawabannya di `offline_cases.json`; `kept_rules_test.dart` meminta jawaban yang sama dari HP. Mengubah
+  aturan stok di server berarti mencatat ulang (`KEEP=1 uv run pytest tests/test_offline_cases.py`), lalu membetulkan
+  `kept_rules.dart` sampai sama. `kept_whole_test.dart` menjalankan aplikasi utuh dengan koneksi yang datang dan pergi.
 
 ## API (`/api/v1/collection/`)
 
@@ -162,6 +206,7 @@ untuk menarik perubahan; foto diunggah dari antrean.
 |---|---|
 | `items/` | GET daftar (`?module=`, `kind`, `inventory` = material + tool, `status`, `retired`, `draft`, `visibility`, `tag`, `q`, `archived`), POST tambah |
 | `items/count/` | GET jumlah item dengan filter yang sama |
+| `copy/` | GET salinan untuk HP, per bagian (`?after=` = `next` dari jawaban sebelumnya) |
 | `items/{id}/` | GET detail (part + stok, pembelian, foto, `times_used`), PATCH ubah |
 | `items/{id}/lots/` | GET pembelian, POST catat pembelian (stok bertambah) |
 | `items/{id}/adjustments/` | POST koreksi stok / hilang |
@@ -171,6 +216,7 @@ untuk menarik perubahan; foto diunggah dari antrean.
 | `items/{id}/used-in/` · `materials/` | GET dipakai di mana · dibuat dari apa |
 | `lots/{id}/` | PATCH detail pembelian |
 | `photos/{id}/` | PATCH caption/urutan, DELETE hapus (tercatat) |
+| `photos/?ids=` | GET alamat baru untuk maks. 50 foto |
 | `usages/` · `usages/{id}/reverse/` | POST pakai bahan · POST batalkan |
 | `tags/` | GET hashtag milik user + jumlah item |
 | `/api/v1/public/items/{id}/` | GET item yang dibagikan, tanpa login |
@@ -206,6 +252,7 @@ sesuai lebar; grid item sudah menyesuaikan sendiri (maks. 220 px per kolom).
 | Edit creation | `/items/:id/manage` (dari ikon pensil) | langkah yang sama dengan edit material dan tool, untuk creation live maupun bukan: foto (deretan foto kecil + "Add photo" di atas, lalu yang terpilih besar 4:3 dengan caption di bawahnya; jadikan cover / hapus, tahan lalu geser foto kecil untuk mengurutkan), nama, catatan dan hashtag, lama membuatnya (menggantikan yang terukur saat live; "Clear" mengembalikannya), bahan yang dipakai (ketuk: semua pemakaian, *take back* dengan alasan, "Use more"), siapa yang bisa melihat, sensitif, arsip. Foto dan bahan tersimpan langsung; sisanya lewat bar "Save" (hanya yang berubah yang dikirim), dan keluar dengan perubahan ditanya dulu |
 | Tambah bahan ke karya | `/items/:id/use` | pilih bahan yang masih ada stok/aktif, desain, jumlah |
 | Riwayat | `/items/:id/history` | ledger item sebagai jejak siput dari sekarang mundur ke hari pertama: siput ikut turun saat di-scroll dan bisa diseret untuk melompat ke tanggal lain. Setiap kejadian punya kertasnya sendiri: struk (ketuk: isi belanja), polaroid (ketuk: foto besar), bahan / karya yang dipakai (ketuk: buka; beberapa pada hari yang sama jadi satu tumpukan yang bisa dibuka), stiker koreksi stok, dan sebelum → sesudah untuk perubahan. Stiker berangka di atas menyaring per jenis. Lanjutan dimuat saat di-scroll |
+| Koleksi tanpa internet | `/profile/kept` (Akun, atau ketuk pitanya) | ada koneksi atau tidak, berapa foto yang sudah di HP, yang menunggu dikirim, yang ditolak |
 | My stats | `/stats` | waktu, uang, karya, bahan dan alat yang paling sering dipakai, kebiasaan (jam, hari), kalender, hashtag, bahan yang belum pernah dipakai; sepanjang waktu atau rentang mana pun (lihat [stats.md](stats.md)) |
 | Account | `/profile` | profil + Edit profile, keluar, hapus akun (dengan password) |
 

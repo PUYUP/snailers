@@ -847,7 +847,12 @@ class _Counted extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Line(payload['reason'] == 'lost' ? tr('Lost') : tr('Stock corrected'), time: time),
+                _Line(whyCounted(payload), time: time),
+                if (payload['automatic'] == true)
+                  Text(
+                    tr('More was used than there was, on a phone without a connection.'),
+                    style: _quiet(context),
+                  ),
                 if (part.isNotEmpty) Text(part, style: _quiet(context)),
                 if (note.isNotEmpty) _Note(note),
               ],

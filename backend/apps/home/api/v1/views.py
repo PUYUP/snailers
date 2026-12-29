@@ -76,4 +76,6 @@ class HomeView(APIView):
         """Covers of the first few that have a photo."""
         few = items.filter(feed.HAS_A_PHOTO).prefetch_related(first_photos())[:PHOTOS]
         covers = [item.photos.all()[0] for item in few]
-        return [signed_url(cover.thumbnail or cover.image, self.request) for cover in covers]
+        return [
+            signed_url(cover.thumbnail or cover.image, self.request, named=True) for cover in covers
+        ]

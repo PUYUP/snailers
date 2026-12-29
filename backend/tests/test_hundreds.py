@@ -276,10 +276,18 @@ def _ways(hoard: Hoard) -> dict[str, list[str]]:
         "retired=true",
         "usable=true",
     ]
+    begun = int(hoard.now.timestamp() * 1_000_000)
+    photos = ItemPhoto.objects.filter(item__owner=hoard.me).order_by("pk")
     days = "start=2026-01-01&end=2026-12-31"
     year = f"start={hoard.now.date() - dt.timedelta(days=300)}&end={hoard.now.date()}"
     return {
         "/activity/": ["", "?author=ana", "?show=made"],
+        "/collection/copy/": [
+            "",
+            *(f"?after={kind}.{uuid.UUID(int=0).hex}.{begun}" for kind in ("items", "usages")),
+            f"?after=events.0.{uuid.UUID(int=0).hex}.{begun}",
+            f"?after=since.0.{uuid.UUID(int=0).hex}",
+        ],
         "/collection/items/": [f"?{way}" for way in (*lists, "wishlist=true")],
         "/collection/items/{id}/": [
             f"{items}/{one[which].pk}/" for which in ("mine", "mine washi")
@@ -290,6 +298,9 @@ def _ways(hoard: Hoard) -> dict[str, list[str]]:
         "/collection/items/{id}/use/": [f"{items}/{one['mine washi'].pk}/use/"],
         "/collection/items/{id}/used-in/": [f"{items}/{one['mine washi'].pk}/used-in/"],
         "/collection/items/count/": [f"?{way}" for way in lists],
+        "/collection/photos/": [
+            f"?ids={','.join(str(pk) for pk in photos.values_list('pk', flat=True)[:50])}"
+        ],
         "/collection/tags/": [""],
         "/collection/usages/{id}/": [
             f"/api/v1/collection/usages/{Usage.objects.filter(creation=one['mine'])[0].pk}/"
@@ -418,6 +429,8 @@ def test_a_list_is_given_by_the_page(hoard):
             rows = found.get("results", found.get("rows", []))
         # A book is a whole year, unless it's asked for bit by bit.
         assert len(rows) <= 100 or "/stats/book/" in url, f"{url} gave {len(rows)} at once"
+        if "/collection/copy/" in url:
+            assert len(found["items"]) <= 200, f"{url} gave {len(found['items'])} items"
 
 
 def test_the_web_page_of_something_with_hundreds(hoard):

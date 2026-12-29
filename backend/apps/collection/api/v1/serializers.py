@@ -2,14 +2,20 @@
 Read serializers describe what the API returns; *Input serializers validate requests
 and hand plain data to `apps.collection.services` (which does all writing).
 
-Create inputs accept an optional client-generated `id` (UUIDv7) and `occurred_at`, so
-the offline mode can later replay queued actions without duplicating them.
+Create inputs accept an optional client-generated `id` (UUIDv7): what comes a second time is
+answered with 409, so the app can send again what it did without a connection and never has it
+twice. `occurred_at` says when that was, and `late` that it's told only now (`services`).
+
+Pictures of the owner's own things come with a name after the `#`: an address is good for some
+hours, the name always means the same picture. The app keeps it under that name.
 """
 
+import datetime as dt
 from typing import Any, cast
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.validators import URLValidator, slug_re
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
@@ -46,7 +52,7 @@ class ItemRefSerializer(serializers.ModelSerializer[Item]):
         cover = next(iter(item.photos.all()), None)
         if cover is None:
             return None
-        return signed_url(cover.thumbnail or cover.image, self.context.get("request"))
+        return signed_url(cover.thumbnail or cover.image, self.context.get("request"), named=True)
 
 
 class ItemPartSerializer(serializers.ModelSerializer[ItemPart]):
@@ -91,10 +97,11 @@ class PhotoSerializer(serializers.ModelSerializer[ItemPhoto]):
         )
 
     def get_image(self, photo: ItemPhoto) -> str:
-        return signed_url(photo.image, self.context.get("request")) or ""
+        return signed_url(photo.image, self.context.get("request"), named=True) or ""
 
     def get_thumbnail(self, photo: ItemPhoto) -> str:
-        return signed_url(photo.thumbnail or photo.image, self.context.get("request")) or ""
+        small = photo.thumbnail or photo.image
+        return signed_url(small, self.context.get("request"), named=True) or ""
 
 
 class ItemSerializer(serializers.ModelSerializer[Item]):
@@ -158,7 +165,8 @@ class ItemSerializer(serializers.ModelSerializer[Item]):
         photos = list(item.photos.all())
         if not photos:
             return None
-        return signed_url(photos[0].thumbnail or photos[0].image, self.context.get("request"))
+        cover = photos[0].thumbnail or photos[0].image
+        return signed_url(cover, self.context.get("request"), named=True)
 
     @extend_schema_field(serializers.FloatField(allow_null=True))
     def get_cover_aspect_ratio(self, item: Item) -> float | None:
@@ -304,6 +312,34 @@ class TagSerializer(serializers.Serializer[Any]):
     item_count = serializers.IntegerField()
 
 
+class CopiedUsageSerializer(UsageSerializer):
+    """Both items by their id alone: the phone has them."""
+
+    creation = serializers.UUIDField(source="creation_id")  # type: ignore[assignment]
+    material = serializers.UUIDField(source="material_id")  # type: ignore[assignment]
+
+
+class CopiedEventSerializer(serializers.ModelSerializer[ItemEvent]):
+    class Meta:
+        model = ItemEvent
+        fields = ("id", "item", "type", "payload", "occurred_at", "recorded_at")
+
+
+class CopySerializer(serializers.Serializer[Any]):
+    items = ItemDetailSerializer(
+        many=True,
+        help_text="As they are now, with their first 30 photos. `days_left` isn't worked out: "
+        "it changes by the day.",
+    )
+    usages = CopiedUsageSerializer(many=True)
+    events = CopiedEventSerializer(many=True, help_text="What happened, oldest first.")
+    next = serializers.CharField(
+        help_text="Where the next part begins: for `after`, right away if there's `more`, "
+        "else whenever it's time to hear what changed since."
+    )
+    more = serializers.BooleanField(help_text="There's more to get right now.")
+
+
 # ----------------------------------------------------------------------------- input ----
 
 
@@ -335,8 +371,21 @@ class _ClientTimed(serializers.Serializer[Any]):
         required=False, help_text="When it happened (device clock). Defaults to now."
     )
 
+    def validate_occurred_at(self, value: dt.datetime) -> dt.datetime:
+        """No later than now, whatever the clock of the phone says."""
+        return min(value, timezone.now())
+
+
+class _ToldLater(_ClientTimed):
+    late = serializers.BooleanField(
+        required=False,
+        help_text="Done without a connection, and told only now: it counts, also when there's "
+        "no longer enough in stock or it was changed again since.",
+    )
+
 
 class ItemPartInputSerializer(serializers.Serializer[Any]):
+    id = serializers.UUIDField(required=False, help_text="Client-generated (optional).")
     name = serializers.CharField(max_length=120)
     per_unit = serializers.IntegerField(min_value=1, max_value=MOST_PER_UNIT, default=1)
 
@@ -354,7 +403,7 @@ class PackField(serializers.CharField):
         super().__init__(allow_blank=True, max_length=32, validators=validators, **kwargs)
 
 
-class _ItemFields(_ClientTimed):
+class _ItemFields(_ToldLater):
     description = serializers.CharField(required=False, allow_blank=True, max_length=LONG_TEXT)
     unit = serializers.CharField(required=False, allow_blank=True, max_length=30)
     visibility = serializers.ChoiceField(Item.Visibility.choices, required=False)
@@ -446,6 +495,10 @@ class LotCreateSerializer(_LotFields):
 
 class ItemCreateSerializer(_ItemFields):
     id = serializers.UUIDField(required=False, help_text="Client-generated UUIDv7 (optional).")
+    part_id = serializers.UUIDField(
+        required=False,
+        help_text="Client-generated id of its one part, without `parts` (optional).",
+    )
     module = serializers.ChoiceField(
         Module.choices, default=DEFAULT_MODULE, help_text="The hobby it belongs to."
     )
@@ -488,11 +541,11 @@ class ItemUpdateSerializer(_ItemFields):
     )
 
 
-class LotUpdateSerializer(_LotFields):
+class LotUpdateSerializer(_LotFields, _ToldLater):
     """Units can't change after purchase: correct stock with an adjustment instead."""
 
 
-class UsageCreateSerializer(_ClientTimed):
+class UsageCreateSerializer(_ToldLater):
     id = serializers.UUIDField(required=False)
     creation = serializers.UUIDField()
     material = serializers.UUIDField()
@@ -509,11 +562,14 @@ class UsageCreateSerializer(_ClientTimed):
     note = serializers.CharField(required=False, allow_blank=True, max_length=LONG_TEXT)
 
 
-class UsageReverseSerializer(_ClientTimed):
+class UsageReverseSerializer(_ToldLater):
     note = serializers.CharField(required=False, allow_blank=True, max_length=LONG_TEXT)
 
 
-class AdjustmentSerializer(_ClientTimed):
+class AdjustmentSerializer(_ToldLater):
+    id = serializers.UUIDField(
+        required=False, help_text="Client-generated id of its place in the history (optional)."
+    )
     part = serializers.UUIDField(required=False, help_text="Defaults to the only part.")
     delta = serializers.IntegerField(
         min_value=-ItemPart.MOST,
@@ -527,7 +583,8 @@ class AdjustmentSerializer(_ClientTimed):
     note = serializers.CharField(required=False, allow_blank=True, max_length=LONG_TEXT)
 
 
-class PhotoCreateSerializer(serializers.Serializer[Any]):
+class PhotoCreateSerializer(_ClientTimed):
+    id = serializers.UUIDField(required=False, help_text="Client-generated (optional).")
     photo = serializers.CharField(
         help_text="Of an upload that's done: what `uploads/` called `photo`."
     )
@@ -535,16 +592,21 @@ class PhotoCreateSerializer(serializers.Serializer[Any]):
 
 
 class PartCreateSerializer(_ClientTimed):
+    id = serializers.UUIDField(
+        required=False,
+        help_text="Client-generated (optional). The one part of an item that wasn't broken down "
+        "yet becomes the first design, and keeps the id it has.",
+    )
     name = serializers.CharField(max_length=120)
     per_unit = serializers.IntegerField(
         min_value=1, max_value=MOST_PER_UNIT, default=1, help_text="How many per unit."
     )
 
 
-class PartUpdateSerializer(serializers.Serializer[Any]):
+class PartUpdateSerializer(_ClientTimed):
     name = serializers.CharField(max_length=120)
 
 
-class PhotoUpdateSerializer(serializers.Serializer[Any]):
+class PhotoUpdateSerializer(_ClientTimed):
     caption = serializers.CharField(max_length=300, required=False, allow_blank=True)
     position = serializers.IntegerField(min_value=0, max_value=LAST_PLACE, required=False)

@@ -5,6 +5,7 @@ import 'package:snailog_api/api_v1.dart';
 import '../../../core/network/api_providers.dart';
 import '../../collection/application/collection_providers.dart';
 import '../../feed/application/feed_providers.dart';
+import '../../kept/kept_collection.dart';
 import 'live_outbox.dart';
 
 final liveApiProvider = Provider<LiveClient>((ref) => ref.watch(snailogApiProvider).live);
@@ -95,6 +96,8 @@ class LiveActions {
   LiveClient get _api => _ref.read(liveApiProvider);
 
   Future<LiveSessionDetail> start(StartRequest request) async {
+    // It may be about a draft that only this phone has.
+    await _ref.read(keptProvider.notifier).told();
     final session = await _api.liveCreate(body: request);
     refresh(session.id, creationId: session.creationId);
     _ref.invalidate(plannedLivesProvider);
@@ -139,9 +142,11 @@ class LiveActions {
   Future<void> _allSent(String id) async {
     int left() =>
         _ref.read(liveOutboxProvider).waiting.where((moment) => moment.sessionId == id).length;
-    if (left() == 0) return;
-    await _ref.read(liveOutboxProvider.notifier).send();
-    if (left() case final count when count > 0) throw StillWaiting(count);
+    if (left() > 0) {
+      await _ref.read(liveOutboxProvider.notifier).send();
+      if (left() case final count when count > 0) throw StillWaiting(count);
+    }
+    await _ref.read(keptProvider.notifier).told();
   }
 
   /// Have the short video of my finished session made; it's there already, or on its way.
@@ -213,6 +218,7 @@ class LiveActions {
       ..invalidate(itemsProvider)
       ..invalidate(itemCountProvider);
     if (creationId != null) _ref.invalidate(itemProvider(creationId));
+    _ref.read(keptProvider.notifier).changed();
   }
 }
 

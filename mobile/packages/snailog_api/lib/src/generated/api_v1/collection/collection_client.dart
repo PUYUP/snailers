@@ -22,6 +22,7 @@ import 'models/collection_items_list_module.dart' as models show CollectionItems
 import 'models/collection_items_list_status.dart' as models show CollectionItemsListStatus;
 import 'models/collection_items_list_visibility.dart' as models show CollectionItemsListVisibility;
 import 'models/collection_tags_list_module.dart' as models show CollectionTagsListModule;
+import 'models/copy.dart' as models show Copy;
 import 'models/drawer_request.dart' as models show DrawerRequest;
 import 'models/item_count.dart' as models show ItemCount;
 import 'models/item_create_request.dart' as models show ItemCreateRequest;
@@ -49,6 +50,43 @@ class CollectionClient {
   CollectionClient(this._transport);
 
   final Dio _transport;
+
+  /// My collection to keep on the phone, part by part, and then what changed
+  Future<models.Copy> collectionCopyRetrieve({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// `next` of the part before; none at first.
+    String? after,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/collection/copy/",
+      options: _options,
+      queryParameters: <String, Object?>{if (after != null) "after": after},
+      cancelToken: cancelToken,
+    );
+    return models.Copy.fromJson(response.data as Map<String, Object?>);
+  }
 
   /// List my items
   Future<models.PaginatedItemList> collectionItemsList({
@@ -931,6 +969,48 @@ class CollectionClient {
       cancelToken: cancelToken,
     );
     return models.ItemPart.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Some of my photos, for their addresses: those expire within hours
+  Future<List<models.Photo>> collectionPhotosList({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// Up to 50, with commas in between.
+    required String ids,
+
+    /// Which field to use when ordering the results.
+    String? ordering,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/collection/photos/",
+      options: _options,
+      queryParameters: <String, Object?>{"ids": ids, if (ordering != null) "ordering": ordering},
+      cancelToken: cancelToken,
+    );
+    return (response.data as List<Object?>)
+        .map((item) => models.Photo.fromJson(item as Map<String, Object?>))
+        .toList();
   }
 
   /// Remove a photo (logged in the item's history)

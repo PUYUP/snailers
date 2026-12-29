@@ -27,6 +27,9 @@ EdgeInsets readable(
   return base.copyWith(left: base.left + extra, right: base.right + extra);
 }
 
+/// Somebody reads with letters so large that what stands side by side goes below each other.
+bool largeLetters(BuildContext context) => MediaQuery.textScalerOf(context).scale(10) > 13;
+
 /// Keeps [child] at most [max] wide, centred: for a card in a list.
 class ReadableWidth extends StatelessWidget {
   const ReadableWidth({required this.child, this.max = readableWidth, super.key});

@@ -6,6 +6,7 @@ const portuguese = <String, String>{
   '+{more} more': '+{more} mais',
   ', by {maker}': ', de {maker}',
   '1 change': '1 alteração',
+  '1 change couldn’t be saved': 'Não deu para salvar 1 alteração',
   '1 creation': '1 criação',
   '1 day left': 'Falta 1 dia',
   '1 moment': '1 momento',
@@ -28,6 +29,10 @@ const portuguese = <String, String>{
       '4 páginas seguidas com o mesmo modelo, por exemplo para 4 semanas.',
   '7 pages in a row with the same layout, for 7 days say.':
       '7 páginas seguidas com o mesmo modelo, por exemplo para 7 dias.',
+  'A creation always exists exactly once; its stock can’t change.':
+      'Uma criação existe sempre uma única vez; o estoque dela não muda.',
+  'A creation can’t be made from itself.': 'Uma criação não pode ser feita dela mesma.',
+  'A creation can’t be on a wishlist.': 'Uma criação não pode estar na lista de desejos.',
   'a day off': 'um dia de folga',
   'A few words about it, if you like': 'Algumas palavras sobre ela, se quiser',
   'A journal without end': 'Um journal sem fim',
@@ -101,6 +106,8 @@ const portuguese = <String, String>{
   'All fonts': 'Todas as fontes',
   'All of {days} is private.': 'Tudo de {days} é privado.',
   'All of {year}': 'Todo o ano de {year}',
+  'All photos are on this phone too, in small.':
+      'Todas as fotos também estão neste celular, em tamanho pequeno.',
   'All shapes': 'Todas as formas',
   'All stamps': 'Todos os carimbos',
   'All stickers': 'Todos os adesivos',
@@ -225,6 +232,7 @@ const portuguese = <String, String>{
   'Change the time': 'Mudar o horário',
   'Change what you’re doing now': 'Mude o que você está fazendo',
   'Changed': 'Alterado',
+  'Changes that weren’t sent yet: {count}. They stay on this phone, and go on when you sign in here again.': 'Alterações que ainda não foram enviadas: {count}. Elas ficam neste celular e são enviadas quando você entrar de novo aqui.',
   'Changing or stopping your plan happens there.': 'É lá que você muda ou encerra seu plano.',
   'Check your inbox': 'Confira seu e-mail',
   'Checks': 'Xadrez',
@@ -238,6 +246,7 @@ const portuguese = <String, String>{
   'Choose what to show': 'Escolher o que mostrar',
   'Choose which design of each material you used.':
       'Escolha qual desenho de cada material você usou.',
+  'Choose which part of this item was used.': 'Escolha qual parte deste item foi usada.',
   'Christmas': 'Natal',
   'Circle': 'Círculo',
   'Clear': 'Limpar',
@@ -252,6 +261,7 @@ const portuguese = <String, String>{
   'Collect': 'Guardar',
   'Collected': 'Guardadas',
   'Collection': 'Coleção',
+  'Collection without internet': 'Coleção sem internet',
   'Colors': 'Cores',
   'Colour a star for each one that came true.': 'Pinte uma estrela para cada desejo realizado.',
   'Colour code': 'Código da cor',
@@ -283,6 +293,7 @@ const portuguese = <String, String>{
   'Couldn\'t share the picture. Try again.':
       'Não foi possível compartilhar a imagem. Tente de novo.',
   'Couldn\'t share the video. Try again.': 'Não foi possível compartilhar o vídeo. Tente de novo.',
+  'Couldn’t be saved': 'Não foram salvas',
   'Counted in': 'Contado em',
   'Counts instead of the {spentTime} measured live.':
       'Conta no lugar de {spentTime} medidos ao vivo.',
@@ -293,6 +304,7 @@ const portuguese = <String, String>{
   'Create an account to catalogue your stationery.': 'Crie uma conta para catalogar sua papelaria.',
   'creation': 'criação',
   'creations': 'criações',
+  'Creations are made, not bought.': 'Criações são feitas, não compradas.',
   'Creations you start live stay here until you finish them.':
       'As criações que você começa ao vivo ficam aqui até você terminar.',
   'Crop': 'Cortar',
@@ -376,6 +388,9 @@ const portuguese = <String, String>{
   'Dressed in {label}': 'Enfeitada com {label}',
   'Drop': 'Gota',
   'Duplicate': 'Duplicar',
+  'Durable items are used without a quantity.': 'Itens duráveis são usados sem quantidade.',
+  'Durable items have no stock; set their status instead.':
+      'Itens duráveis não têm estoque; altere o status deles.',
   'Each tap puts one on the tape ({count}/{most})': 'Cada toque põe um na fita ({count}/{most})',
   'Each time it helps you make something, add it to that creation.':
       'Sempre que ajudar você a fazer algo, adicione àquela criação.',
@@ -402,6 +417,8 @@ const portuguese = <String, String>{
   'ended {ago} ago': 'terminou há {ago}',
   'Enlarge': 'Ampliar',
   'Enter a valid email address': 'Digite um e-mail válido',
+  'Enter how many to add (+) or remove (-).': 'Digite quantos adicionar (+) ou remover (-).',
+  'Enter how many were used.': 'Digite quantos foram usados.',
   'Enter the password again': 'Digite a senha de novo',
   'Enter the {length}-character code from the email':
       'Digite o código de {length} caracteres do e-mail',
@@ -416,6 +433,8 @@ const portuguese = <String, String>{
   'Every share look': 'Todos os estilos para compartilhar',
   'Everyday': 'Dia a dia',
   'Everyone sees the photos, name, your words and how often you used it. Never the price, the shop or how many you have left. Star up to four favorites.': 'Todos veem as fotos, o nome, suas palavras e quantas vezes você usou. Nunca o preço, a loja ou quantos restam. Marque até quatro favoritos.',
+  'Everything else is saved. Try these again, or let them go.':
+      'Todo o resto está salvo. Tente de novo com estas ou descarte.',
   'Everything in this session': 'Tudo desta sessão',
   'Everything is saved to your account.': 'Está tudo salvo na sua conta.',
   'Everything you did on it can be seen, also what you undid, threw away or covered.':
@@ -479,6 +498,7 @@ const portuguese = <String, String>{
   'Fruit and vegetables': 'Frutas e verduras',
   'Gathering your pages…': 'Juntando suas páginas…',
   'Get snailog PRO': 'Assinar o snailog PRO',
+  'Get them now': 'Baixar agora',
   'Getting it ready…': 'Preparando…',
   'Getting the automatic scissors ready. Only this once.':
       'Preparando a tesoura automática. Só desta vez.',
@@ -557,6 +577,7 @@ const portuguese = <String, String>{
   'I want one too': 'Também quero um',
   'If an account exists for {trim}, we sent it a code. It expires in a few minutes.':
       'Se existir uma conta para {trim}, enviamos um código. Ele expira em alguns minutos.',
+  'In a shop without a signal, or on a plane: look things up, add them and use them as always. What you do is sent once you’re online again.': 'Numa loja sem sinal ou no avião: procure, adicione e use suas coisas como sempre. O que você fizer é enviado quando a conexão voltar.',
   'In review': 'Em análise',
   'In stock': 'Em estoque',
   'in the last 3 months': 'nos últimos 3 meses',
@@ -572,6 +593,7 @@ const portuguese = <String, String>{
   'Ingredients': 'Ingredientes',
   'Ink on paper': 'Tinta no papel',
   'Ink stamp': 'Carimbo',
+  'It belongs to something that couldn’t be saved.': 'Depende de algo que não foi salvo.',
   'It came slowly, but it came. Updating is quicker.':
       'Veio devagar, mas veio. Atualizar é mais rápido.',
   'It can’t be brought back.': 'Não dá para desfazer.',
@@ -586,6 +608,8 @@ const portuguese = <String, String>{
   'It stays with this creation.': 'Fica com esta criação.',
   'It was made private or removed, or you hid it.': 'Ficou privado, foi removido ou você ocultou.',
   'Italic': 'Itálico',
+  'item': 'item',
+  'items': 'itens',
   'Its materials, at what you paid for them.': 'Os materiais dela, pelo preço que você pagou.',
   'Its removal is noted in the history.': 'A remoção fica anotada no histórico.',
   'It’s in your collection, but not all of its photos are there yet.':
@@ -593,6 +617,8 @@ const portuguese = <String, String>{
   'It’s in your collection.': 'Já está na sua coleção.',
   'It’s on its way to the feed.': 'Está a caminho do feed.',
   'It’s on your wishlist.': 'Está nos seus desejos.',
+  'It’s only on this phone, so it can’t be brought back.':
+      'Ela só existe neste celular e não dá para recuperar.',
   'It’s ready!': 'Ficou pronto!',
   'It’s taken off Coming up, and the one person waiting is told.':
       'Sai de Em breve, e a pessoa que espera é avisada.',
@@ -645,7 +671,9 @@ const portuguese = <String, String>{
   'Less ink': 'Menos tinta',
   'less than once a month': 'menos de uma vez por mês',
   'Let go to tear it off.': 'Solte para rasgar.',
+  'Let it go': 'Descartar',
   'Let others watch it grow': 'Deixe os outros verem crescer',
+  'Let this change go?': 'Descartar esta alteração?',
   'Letters': 'Letras',
   'Let’s go': 'Vamos lá',
   'Light': 'Claro',
@@ -689,6 +717,7 @@ const portuguese = <String, String>{
   'Maker': 'Autor(a)',
   'Making the video… {percent}%': 'Criando o vídeo… {percent}%',
   'Marker': 'Marca-texto',
+  'Materials can only be used in a creation.': 'Materiais só podem ser usados em uma criação.',
   'Meals this week': 'Refeições da semana',
   'Medium': 'Médio',
   'Mention someone': 'Mencionar alguém',
@@ -698,6 +727,8 @@ const portuguese = <String, String>{
   'More ink': 'Mais tinta',
   'More options': 'Mais opções',
   'More pages in this post?': 'Mais páginas nesta publicação?',
+  'More was used than there was, on a phone without a connection.':
+      'Foi usado mais do que havia, em um celular sem conexão.',
   'Move down': 'Mover para baixo',
   'Move up': 'Mover para cima',
   'My collection': 'Minha coleção',
@@ -717,6 +748,8 @@ const portuguese = <String, String>{
   'Next pages': 'Próximas páginas',
   'Next: {day}, {clock}': 'Próxima vez: {day}, {clock}',
   'No comments yet': 'Ainda não há comentários',
+  'No connection right now': 'Sem conexão agora',
+  'No connection: this is what your phone keeps': 'Sem conexão: isto é o que seu celular guardou',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Nenhuma tinta visível aqui. Aproxime ou deslize para mais tinta.',
   'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.': 'Nenhuma washi acaba. Seus próprios modelos, washi, papéis, carimbos e selos também. E um PDF do seu journal para imprimir.',
@@ -731,6 +764,7 @@ const portuguese = <String, String>{
   'Not everything on these pages is on this phone yet: {pages}. Check your connection and try again.': 'Nem tudo destas páginas já está neste celular: {pages}. Verifique sua conexão e tente de novo.',
   'Not on a day I already wrote': 'Não nos dias em que já escrevi',
   'Not posted.': 'Não foi publicado.',
+  'Not sent yet': 'Ainda não enviado',
   'Not yet, it isn’t finished': 'Ainda não, não está pronta',
   'Nothing hidden': 'Nada oculto',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
@@ -750,7 +784,14 @@ const portuguese = <String, String>{
   'Made live, as slowly as a snail. Someone watched and sent stickers.':
       'Feita ao vivo, devagar como um caracol. Alguém assistiu e mandou adesivos.',
   'One more colour': 'Mais uma cor',
+  'One of the materials doesn’t exist.': 'Um dos materiais não existe.',
   'One page': 'Uma página',
+  'Only consumable items can be broken down into parts.':
+      'Só itens de consumo podem ser divididos em partes.',
+  'Only consumable items have designs.': 'Só itens de consumo têm desenhos.',
+  'Only creations are made from materials.': 'Só criações são feitas de materiais.',
+  'Only creations have a washi pack.': 'Só criações têm um pacote de washi.',
+  'Only creations take time to make.': 'Só criações levam tempo para fazer.',
   'Only for me': 'Só para mim',
   'Only for this one. What’s already said stays.':
       'Só para esta criação. O que já foi dito continua.',
@@ -762,6 +803,8 @@ const portuguese = <String, String>{
   'Only you and whoever wrote them see these. Nobody was told.':
       'Só você e quem escreveu veem. Ninguém foi avisado.',
   'Only you see it.': 'Só você vê.',
+  'Only {left} left of {part}; can’t use {quantity}.':
+      'Restam só {left} de {part}; não dá para usar {quantity}.',
   'Only {rest} cm left.': 'Só restam {rest} cm.',
   'Open box': 'Moldura',
   'Open the digital journal': 'Abrir o journal digital',
@@ -798,6 +841,8 @@ const portuguese = <String, String>{
   'Photo to stamp': 'Foto em carimbo',
   'Photo to sticker': 'De foto a adesivo',
   'Photo {number}': 'Foto {number}',
+  'Photos on this phone, in small: {here} of {all}':
+      'Fotos neste celular, em tamanho pequeno: {here} de {all}',
   'Pick a font': 'Escolher uma fonte',
   'Pick a shape.': 'Escolha uma forma.',
   'Pick shapes, each in a colour you like ({count}/{most})':
@@ -869,6 +914,7 @@ const portuguese = <String, String>{
   'Show this page in the feed?': 'Mostrar esta página no feed?',
   'Show to everyone again': 'Mostrar de novo para todos',
   'Show what was used': 'Mostrar o que foi usado',
+  'Sign out?': 'Sair da conta?',
   'Size': 'Tamanho',
   'Slanted': 'Inclinado',
   'Slanted the other way': 'Inclinado para o outro lado',
@@ -888,6 +934,7 @@ const portuguese = <String, String>{
   'Sticker all over': 'Adesivos espalhados',
   'Still waiting for a connection: {count}. Finish once everything is sent.':
       'Ainda esperando conexão: {count}. Termine quando tudo for enviado.',
+  'Stock corrected by itself': 'Estoque corrigido automaticamente',
   'Straight': 'Reto',
   'Strike through': 'Riscado',
   'Stripes': 'Listras',
@@ -918,11 +965,13 @@ const portuguese = <String, String>{
   'Tear out page {number}?': 'Arrancar a página {number}?',
   'That can’t be played now. Try again later.': 'Não dá para reproduzir agora. Tente mais tarde.',
   'That was the last of this roll.': 'Este rolo acabou aqui.',
+  'That’s as many as fit. The covers come first.': 'Não cabem mais. As capas vêm primeiro.',
   'That’s cut out.': 'Recortado.',
   'The .csv files open in any spreadsheet app, like Google Sheets or Excel.':
       'Os arquivos .csv abrem em qualquer planilha, como Google Sheets ou Excel.',
   'The font couldn\'t be fetched. The first time it needs the internet.':
       'Não foi possível baixar a fonte. Na primeira vez ela precisa de internet.',
+  'The others come by themselves on Wi-Fi.': 'As outras chegam sozinhas no Wi-Fi.',
   'The photo you just took': 'A foto que você acabou de tirar',
   'The video couldn’t be made. Try again.': 'Não foi possível criar o vídeo. Tente de novo.',
   'Then a whole year of them.': 'E depois, um ano inteiro delas.',
@@ -1413,6 +1462,7 @@ const portuguese = <String, String>{
       'Elas pegam para as próprias páginas, com o seu nome.',
   'They won’t know it was you. Block them too if you don’t want to see them.':
       'A pessoa não vai saber que foi você. Bloqueie também se não quiser vê-la.',
+  'They’re coming in…': 'Estão chegando…',
   'Thick': 'Grosso',
   'Thin': 'Fino',
   'thing used': 'coisa usada',
@@ -1429,6 +1479,10 @@ const portuguese = <String, String>{
       'Não foi possível salvar. O celular está sem espaço?',
   'This device can’t listen in that language.': 'Este aparelho não entende esse idioma.',
   'This is the cover now': 'Esta é a capa agora',
+  'This item has no designs to rename.': 'Este item não tem desenhos para renomear.',
+  'This item is counted as a whole and already has stock history.':
+      'Este item é contado por inteiro e já tem histórico de estoque.',
+  'This item is {status}.': 'Status deste item: {status}.',
   'This item no longer exists.': 'Este item não existe mais.',
   'This month': 'Este mês',
   'This one is only to look at.': 'Este é só para olhar.',
@@ -1436,6 +1490,7 @@ const portuguese = <String, String>{
       'Este celular deixa o snailog em silêncio: as notificações estão desativadas.',
   'This photo can’t be opened.': 'Não foi possível abrir esta foto.',
   'This session': 'Esta sessão',
+  'This usage was already undone.': 'Este uso já foi desfeito.',
   'This verification has expired. Please sign in again.':
       'Esta verificação expirou. Entre de novo.',
   'This week': 'Esta semana',
@@ -1487,6 +1542,7 @@ const portuguese = <String, String>{
   'Triangles': 'Triângulos',
   'Try again': 'Tentar de novo',
   'Try going live': 'Experimente a live',
+  'Try now': 'Tentar agora',
   'Try other words.': 'Tente outras palavras.',
   'Try {trialDays} days for free': 'Testar {trialDays} dias grátis',
   'Trying this!': 'Vou tentar!',
@@ -1567,6 +1623,7 @@ const portuguese = <String, String>{
   'Vintage': 'Vintage',
   'Voice input isn’t available here.': 'O ditado não está disponível aqui.',
   'Voice input needs a connection. Try again.': 'O ditado precisa de conexão. Tente de novo.',
+  'Waiting to be sent': 'Esperando para enviar',
   'Want another one?': 'Quer outro?',
   'Washi': 'Washi',
   'Washi for every moment': 'Washi para cada momento',
@@ -1673,6 +1730,7 @@ const portuguese = <String, String>{
   'Yesterday': 'Ontem',
   'You': 'Você',
   'You add the pen here, once.': 'Você adiciona a caneta aqui, uma só vez.',
+  'You already bought this, so it’s not wanted.': 'Você já comprou, então não é mais um desejo.',
   'You already have snailog PRO with this store account. Tap “Restore purchase”.':
       'Você já tem o snailog PRO nesta conta. Toque em “Restaurar compra”.',
   'You are already signed in.': 'Você já entrou.',
@@ -1700,6 +1758,8 @@ const portuguese = <String, String>{
   'You won’t see it anymore, and they won’t know it was you.':
       'Você não verá mais, e a pessoa não vai saber que foi você.',
   'Your changes on this page will be lost.': 'As alterações desta página serão perdidas.',
+  'Your collection is on its way to this phone': 'Sua coleção está vindo para este celular',
+  'Your collection is on this phone': 'Sua coleção está neste celular',
   'Your colours': 'Suas cores',
   'Your drawer': 'Sua gaveta',
   'Your email is never shown to anyone.': 'Seu e-mail nunca é mostrado a ninguém.',
@@ -1742,6 +1802,7 @@ const portuguese = <String, String>{
   '{abs}% vs before': '{abs}% em relação a antes',
   '{action} in {formatRemaining}': '{action} em {formatRemaining}',
   '{changes} changes': '{changes} alterações',
+  '{count} changes couldn’t be saved': 'Não deu para salvar {count} alterações',
   '{count} creations': '{count} criações',
   '{count} days left': 'Faltam {count} dias',
   '{count} frames': '{count} molduras',
@@ -1763,6 +1824,7 @@ const portuguese = <String, String>{
   'journal': 'journal',
   '{h} h': '{h} h',
   '{h} h {m} m': '{h} h {m} min',
+  '{items} · {size} of photos': '{items} · {size} de fotos',
   '{kind} at {time}': '{kind}, {time}',
   '{label}, the cover': '{label}, a capa',
   '{length} of {all} moments': '{length} de {all} momentos',
@@ -1770,6 +1832,10 @@ const portuguese = <String, String>{
       '{length} pacotes de fita e papel, de Batik a Aniversário. Cada criação mantém o seu.',
   '{length} photos added, {time}': '{length} fotos adicionadas, {time}',
   '{materialsUsed} used': '{materialsUsed} usados',
+  '{material} belongs to another hobby than {creation}.':
+      '{material} é de outro hobby que não o de {creation}.',
+  '{material} is itself made from {creation}.': '{material} é feito a partir de {creation}.',
+  '{material}: that design doesn’t exist.': '{material}: esse desenho não existe.',
   '{money} each': '{money} cada',
   '{month}\'s videos are used': 'Os vídeos de {month} acabaram',
   '{m} m': '{m} min',

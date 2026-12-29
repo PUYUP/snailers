@@ -8,6 +8,9 @@ class PatchedItemUpdateRequest {
   const PatchedItemUpdateRequest({
     /// When it happened (device clock). Defaults to now.
     this.occurredAt,
+
+    /// Done without a connection, and told only now: it counts, also when there's no longer enough in stock or it was changed again since.
+    this.late2,
     this.description,
     this.unit,
 
@@ -47,6 +50,7 @@ class PatchedItemUpdateRequest {
     occurredAt: json.containsKey("occurred_at")
         ? DateTime.parse(json["occurred_at"] as String).toUtc()
         : null,
+    late2: json.containsKey("late") ? json["late"] as bool : null,
     description: json.containsKey("description") ? json["description"] as String : null,
     unit: json.containsKey("unit") ? json["unit"] as String : null,
     visibility: json.containsKey("visibility") ? VisibilityEnum.fromJson(json["visibility"]) : null,
@@ -73,6 +77,9 @@ class PatchedItemUpdateRequest {
 
   /// When it happened (device clock). Defaults to now.
   final DateTime? occurredAt;
+
+  /// Done without a connection, and told only now: it counts, also when there's no longer enough in stock or it was changed again since.
+  final bool? late2;
 
   final String? description;
 
@@ -113,6 +120,7 @@ class PatchedItemUpdateRequest {
 
   static const _knownKeys = <String>{
     "occurred_at",
+    "late",
     "description",
     "unit",
     "visibility",
@@ -133,6 +141,7 @@ class PatchedItemUpdateRequest {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     if (this.occurredAt != null) "occurred_at": this.occurredAt?.toUtc().toIso8601String(),
+    if (this.late2 != null) "late": this.late2,
     if (this.description != null) "description": this.description,
     if (this.unit != null) "unit": this.unit,
     if (this.visibility != null) "visibility": this.visibility?.toJson(),

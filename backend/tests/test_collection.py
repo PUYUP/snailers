@@ -297,6 +297,19 @@ def test_archived_items_are_hidden_from_the_list(client, sheet):
 
 
 @pytest.mark.django_db
+def test_an_archived_item_can_be_opened_and_brought_back(client, sheet):
+    url = f"/items/{sheet['id']}"
+    client.patch(f"{API}{url}/", {"archived": True}, format="json")
+    assert get(client, f"{url}/")["archived"] is True
+    assert get(client, f"{url}/history/")["results"][0]["type"] == "updated"
+    part = sheet["parts"][0]["id"]
+    post(client, f"{url}/adjustments/", {"part": part, "delta": 1}, 200)
+    response = client.patch(f"{API}{url}/", {"archived": False}, format="json")
+    assert (response.status_code, response.json()["archived"]) == (200, False)
+    assert len(get(client, "/items/")["results"]) == 1
+
+
+@pytest.mark.django_db
 def test_photos_upload_and_removal_are_logged(client, journal):
     buffer = io.BytesIO()
     Image.new("RGB", (4, 4), "white").save(buffer, "PNG")
@@ -419,7 +432,8 @@ def test_photo_urls_are_signed_and_tamper_proof(client, journal):
     photo = upload(client, journal)
     anonymous = APIClient()
     assert anonymous.get(photo["thumbnail"]).status_code == 200  # the URL is the key
-    assert anonymous.get(photo["thumbnail"][:-3] + "abc/").status_code == 404
+    address = photo["thumbnail"].split("#")[0]
+    assert anonymous.get(address[:-3] + "abc/").status_code == 404
 
     stored = ItemPhoto.objects.get(pk=photo["id"])
     with time_machine(hours=13):  # past the signature window

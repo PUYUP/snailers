@@ -2,6 +2,12 @@
 
 class PhotoCreateRequest {
   const PhotoCreateRequest({
+    /// When it happened (device clock). Defaults to now.
+    this.occurredAt,
+
+    /// Client-generated (optional).
+    this.id,
+
     /// Of an upload that's done: what `uploads/` called `photo`.
     required this.photo,
     this.caption,
@@ -9,6 +15,10 @@ class PhotoCreateRequest {
   });
 
   factory PhotoCreateRequest.fromJson(Map<String, Object?> json) => PhotoCreateRequest(
+    occurredAt: json.containsKey("occurred_at")
+        ? DateTime.parse(json["occurred_at"] as String).toUtc()
+        : null,
+    id: json.containsKey("id") ? json["id"] as String : null,
     photo: json["photo"] as String,
     caption: json.containsKey("caption") ? json["caption"] as String : null,
     additionalProperties: {
@@ -17,18 +27,26 @@ class PhotoCreateRequest {
     },
   );
 
+  /// When it happened (device clock). Defaults to now.
+  final DateTime? occurredAt;
+
+  /// Client-generated (optional).
+  final String? id;
+
   /// Of an upload that's done: what `uploads/` called `photo`.
   final String photo;
 
   final String? caption;
 
-  static const _knownKeys = <String>{"photo", "caption"};
+  static const _knownKeys = <String>{"occurred_at", "id", "photo", "caption"};
 
   final Map<String, Object?> additionalProperties;
 
   Map<String, Object?> toJson() => {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
+    if (this.occurredAt != null) "occurred_at": this.occurredAt?.toUtc().toIso8601String(),
+    if (this.id != null) "id": this.id,
     "photo": this.photo,
     if (this.caption != null) "caption": this.caption,
   };

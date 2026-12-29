@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../features/auth/application/auth_controller.dart';
+import '../../features/kept/kept_store.dart' show NotKept;
 import '../../features/live/application/live_outbox.dart' show StillWaiting;
 import 'photo_upload.dart' show UnreadablePhoto;
 import '../../i18n/tr.dart';
@@ -10,7 +11,7 @@ import '../../i18n/tr.dart';
 /// DRF validation errors arrive as `{"field": ["message", ...]}` or `["message"]`
 /// (or `{"detail": "..."}`); their messages are already written for people.
 String describeApiError(Object error) {
-  if (error is StillWaiting || error is UnreadablePhoto) return '$error';
+  if (error is StillWaiting || error is UnreadablePhoto || error is NotKept) return '$error';
   if (error is! DioException) return tr('Something went wrong.');
   final data = error.response?.data;
   final messages = _messages(data).where((m) => m.isNotEmpty).toList();

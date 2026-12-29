@@ -6,6 +6,8 @@ import 'app.dart';
 import 'core/error_reports.dart';
 import 'core/network/api_providers.dart' show neverByItself;
 import 'core/storage/preferences.dart';
+import 'features/kept/kept_collection.dart';
+import 'features/kept/kept_store.dart' show deviceKept;
 import 'features/live/application/live_outbox.dart';
 import 'features/live/application/outbox_store.dart';
 import 'features/modules/hobbies.dart';
@@ -22,6 +24,7 @@ Future<void> _run(Hobby hobby) async {
       retry: neverByItself,
       overrides: [
         hobbyProvider.overrideWithValue(hobby),
+        openKeptProvider.overrideWithValue(deviceKept),
         outboxStoreProvider.overrideWithValue(deviceOutboxStore()),
         preferencesProvider.overrideWithValue(preferences),
       ],

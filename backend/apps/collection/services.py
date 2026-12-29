@@ -2,8 +2,13 @@
 All writes to the collection. Each function writes the change, its stock movements and
 its ledger events in one transaction, so the history can never disagree with the data.
 
-Stock rules (online mode): a part's stock never goes below zero; usage and losses take
-from the oldest lot first (FIFO); a reversal puts units back into the lots they came from.
+Stock rules: a part's stock never goes below zero; usage and losses take from the oldest lot
+first (FIFO); a reversal puts units back into the lots they came from.
+
+`late` is for what was done without a connection and is told only now. It happened, whatever
+the count says by now: what was used was there, so stock that's missing is made up for by a
+correction in the history instead of a refusal; no more is lost than there is; and what was
+changed elsewhere in the meantime isn't put back to what it was before that.
 
 Consumables keep their status in step with their stock: when the last unit goes they are
 marked used up, and stock coming back (a purchase, a reversal, a correction) makes them
@@ -91,12 +96,15 @@ def create_item(
     purchase: dict[str, Any] | None = None,
     draft: bool = False,
     id: uuid.UUID | None = None,
+    part_id: uuid.UUID | None = None,
     occurred_at: dt.datetime | None = None,
+    late: bool = False,
     **fields: Any,
 ) -> Item:
     """`materials` (creations only): [{material, part?, quantity?, note?, id?}], used in
     the same transaction: if one can't be used (e.g. not enough left), nothing is saved.
-    `purchase` (not for creations): what `add_lot` takes, in the same transaction too."""
+    `purchase` (not for creations): what `add_lot` takes, in the same transaction too.
+    `part_id`: of its one part, when it isn't broken down into `parts`."""
     if kind == Item.Kind.PAGE:
         raise ValidationError({"kind": ["A page is made in the digital journal."]})
     parts, materials = list(parts), list(materials)
@@ -131,11 +139,17 @@ def create_item(
 
     if parts:
         ItemPart.objects.bulk_create(
-            ItemPart(item=item, name=p["name"], per_unit=p.get("per_unit", 1), position=i)
+            ItemPart(
+                id=p.get("id") or uuid.uuid7(),
+                item=item,
+                name=p["name"],
+                per_unit=p.get("per_unit", 1),
+                position=i,
+            )
             for i, p in enumerate(parts)
         )
     else:
-        default = ItemPart.objects.create(item=item, is_default=True)
+        default = ItemPart.objects.create(id=part_id or uuid.uuid7(), item=item, is_default=True)
         if kind == Item.Kind.CREATION:  # a creation exists exactly once
             _move(default, 1, StockMovement.Reason.CREATED, occurred_at=occurred_at)
 
@@ -167,13 +181,14 @@ def create_item(
                 note=entry.get("note", ""),
                 id=entry.get("id"),
                 occurred_at=occurred_at,
+                late=late,
             )
         except ValidationError as error:
             raise ValidationError(
                 {"materials": [f"{material}: {_first_message(error)}"]}
             ) from error
     if purchase is not None:
-        add_lot(item, owner, **purchase)
+        add_lot(item, owner, **{"occurred_at": occurred_at, **purchase})
         item.refresh_from_db()
     return item
 
@@ -191,11 +206,14 @@ def update_item(
     actor: User,
     *,
     occurred_at: dt.datetime | None = None,
+    late: bool = False,
     announce: bool = True,
     **changes: Any,
 ) -> Item:
     """`announce=False` when the caller tells the feed what's new to see itself."""
     item = Item.objects.select_for_update().get(pk=item.pk)
+    if late and occurred_at:
+        changes = _not_changed_since(item, ItemEvent.Type.UPDATED, changes, occurred_at)
     if changes.get("status") == Item.Status.WANTED and item.status != Item.Status.WANTED:
         if item.kind == Item.Kind.CREATION:
             raise ValidationError({"status": [_("A creation can't be on a wishlist.")]})
@@ -335,6 +353,19 @@ def unwish(user: User, seen: Item) -> None:
         update_item(wish, user, archived=True)
 
 
+def _not_changed_since(
+    item: Item, type: str, changes: dict[str, Any], at: dt.datetime, **about: str
+) -> dict[str, Any]:
+    """`changes` without what somebody changed again after `at`: the later one stays, also
+    when this one arrives after it. `about`: what else the payload of those has to say."""
+    later = ItemEvent.objects.filter(item=item, type=type, occurred_at__gt=at)
+    fields: set[str] = set()
+    for payload in later.values_list("payload", flat=True):
+        if not payload.get("automatic") and about.items() <= payload.items():
+            fields |= payload["changes"].keys()
+    return {field: value for field, value in changes.items() if field not in fields}
+
+
 def set_tags(item: Item, names: Iterable[str]) -> None:
     item.tags.set(sorted({n for n in map(normalize_tag, names) if n}))
 
@@ -393,9 +424,15 @@ def update_lot(
     actor: User,
     *,
     occurred_at: dt.datetime | None = None,
+    late: bool = False,
     **changes: Any,
 ) -> Lot:
     lot = Lot.objects.select_for_update().get(pk=lot.pk)
+    if late and occurred_at:
+        about = {"lot": str(lot.id)}
+        changes = _not_changed_since(
+            lot.item, ItemEvent.Type.LOT_UPDATED, changes, occurred_at, **about
+        )
     diff = {}
     for field in LOT_FIELDS:
         if field in changes and changes[field] != getattr(lot, field):
@@ -431,6 +468,7 @@ def use_material(
     note: str = "",
     id: uuid.UUID | None = None,
     occurred_at: dt.datetime | None = None,
+    late: bool = False,
 ) -> Usage:
     if creation.kind != Item.Kind.CREATION:
         raise ValidationError({"creation": [_("Materials can only be used in a creation.")]})
@@ -446,7 +484,7 @@ def use_material(
             }
         )
     material = Item.objects.select_for_update().get(pk=material.pk)
-    if material.status != Item.Status.ACTIVE:
+    if material.status != Item.Status.ACTIVE and not late:
         raise ValidationError(
             {
                 "material": [
@@ -487,6 +525,9 @@ def use_material(
 
     if part is not None and quantity:
         part = ItemPart.objects.select_for_update().get(pk=part.pk)
+        # A creation is there once, and in one place.
+        if late and part.quantity < quantity and material.kind != Item.Kind.CREATION:
+            _make_up_for(part, quantity - part.quantity, material, actor, usage.occurred_at)
         for lot_id, taken in _take_fifo(part, quantity):
             _move(
                 part,
@@ -523,9 +564,12 @@ def reverse_usage(
     *,
     note: str = "",
     occurred_at: dt.datetime | None = None,
+    late: bool = False,
 ) -> UsageReversal:
     usage = Usage.objects.select_for_update().get(pk=usage.pk)
-    if UsageReversal.objects.filter(usage=usage).exists():
+    if undone := UsageReversal.objects.filter(usage=usage).first():
+        if late:
+            return undone
         raise ValidationError(_("This usage was already undone."))
     reversal = UsageReversal.objects.create(
         usage=usage, note=note, actor=actor, occurred_at=occurred_at or timezone.now()
@@ -608,9 +652,12 @@ def adjust_stock(
     delta: int,
     reason: str = StockMovement.Reason.ADJUSTED,
     note: str = "",
+    id: uuid.UUID | None = None,
     occurred_at: dt.datetime | None = None,
+    late: bool = False,
 ) -> list[StockMovement]:
-    """Manual correction (+/-) or loss (-). Removals take from the oldest lot first."""
+    """Manual correction (+/-) or loss (-). Removals take from the oldest lot first. `id`: of
+    its place in the history, so it's never written down twice."""
     if part.item.kind == Item.Kind.DURABLE:
         raise ValidationError(_("Durable items have no stock; set their status instead."))
     if part.item.kind == Item.Kind.CREATION:
@@ -622,6 +669,10 @@ def adjust_stock(
 
     item = Item.objects.select_for_update().get(pk=part.item_id)
     part = ItemPart.objects.select_for_update().get(pk=part.pk)
+    if late:
+        delta = max(delta, -part.quantity)
+        if delta == 0:
+            return []
     allocation: list[tuple[uuid.UUID | None, int]]
     if delta > 0:
         allocation = [(None, delta)]
@@ -637,9 +688,31 @@ def adjust_stock(
         ItemEvent.Type.STOCK_ADJUSTED,
         {"part": part.name, "delta": delta, "reason": reason, "note": note},
         occurred_at,
+        id=id,
     )
     _sync_status(item, actor, stock_added=delta > 0, occurred_at=occurred_at)
     return movements
+
+
+def _make_up_for(
+    part: ItemPart, missing: int, item: Item, actor: User, occurred_at: dt.datetime
+) -> None:
+    """There was more of it than written down, or it couldn't have been used. The caller must
+    hold a lock on `part`, and takes the units right away."""
+    _move(part, missing, StockMovement.Reason.ADJUSTED, occurred_at=occurred_at)
+    _event(
+        item,
+        actor,
+        ItemEvent.Type.STOCK_ADJUSTED,
+        {
+            "part": part.name,
+            "delta": missing,
+            "reason": StockMovement.Reason.ADJUSTED,
+            "note": "",
+            "automatic": True,
+        },
+        occurred_at,
+    )
 
 
 def _take_fifo(part: ItemPart, quantity: int) -> list[tuple[uuid.UUID | None, int]]:
@@ -732,15 +805,31 @@ def _sync_status(
 # --------------------------------------------------------------------------- photos ----
 
 
-def add_photo(item: Item, actor: User, *, photo: str, caption: str = "") -> ItemPhoto:
+def add_photo(
+    item: Item,
+    actor: User,
+    *,
+    photo: str,
+    caption: str = "",
+    id: uuid.UUID | None = None,
+    occurred_at: dt.datetime | None = None,
+) -> ItemPhoto:
     """`photo`: the token of one the app uploaded (`apps.core.uploads`)."""
     with claimed(actor, photo, "collection") as stored, transaction.atomic():
-        return _save_photo(item, actor, stored, caption)
+        return _save_photo(item, actor, stored, caption, id or uuid.uuid7(), occurred_at)
 
 
-def _save_photo(item: Item, actor: User, stored: StoredPhoto, caption: str) -> ItemPhoto:
+def _save_photo(
+    item: Item,
+    actor: User,
+    stored: StoredPhoto,
+    caption: str,
+    id: uuid.UUID,
+    occurred_at: dt.datetime | None,
+) -> ItemPhoto:
     Item.objects.select_for_update().get(pk=item.pk)  # two at once: each its own place
     photo = ItemPhoto.objects.create(
+        id=id,
         item=item,
         image=stored.image,
         thumbnail=stored.thumbnail,
@@ -753,6 +842,7 @@ def _save_photo(item: Item, actor: User, stored: StoredPhoto, caption: str) -> I
         actor,
         ItemEvent.Type.PHOTO_ADDED,
         {"photo": str(photo.id), "caption": caption},
+        occurred_at,
     )
     return photo
 
@@ -786,7 +876,9 @@ def attach_photos(item: Item, actor: User, stored: Sequence[StoredPhoto]) -> lis
 
 
 @transaction.atomic
-def update_photo(photo: ItemPhoto, actor: User, **changes: Any) -> ItemPhoto:
+def update_photo(
+    photo: ItemPhoto, actor: User, *, occurred_at: dt.datetime | None = None, **changes: Any
+) -> ItemPhoto:
     """Caption, and/or position (0 = cover): the other photos shift to make room."""
     diff: dict[str, dict[str, Any]] = {}
     if "caption" in changes and changes["caption"] != photo.caption:
@@ -810,6 +902,7 @@ def update_photo(photo: ItemPhoto, actor: User, **changes: Any) -> ItemPhoto:
             actor,
             ItemEvent.Type.PHOTO_UPDATED,
             {"photo": str(photo.id), "changes": diff},
+            occurred_at,
         )
     return photo
 
@@ -849,11 +942,13 @@ def add_part(
     *,
     name: str,
     per_unit: int = 1,
+    id: uuid.UUID | None = None,
     occurred_at: dt.datetime | None = None,
 ) -> ItemPart:
     """Adds a design to a consumable. Purchases already made get its units too
     (every sheet bought carries the new design). An item counted as a whole can only
-    be broken down before anything happened to its stock."""
+    be broken down before anything happened to its stock: its one part becomes the first
+    design then, and keeps its id."""
     if item.kind != Item.Kind.CONSUMABLE:
         raise ValidationError({"name": [_("Only consumable items have designs.")]})
     item = Item.objects.select_for_update().get(pk=item.pk)
@@ -869,7 +964,9 @@ def add_part(
         default.save(update_fields=["name", "per_unit", "is_default", "updated_at"])
         part = default
     else:
-        part = ItemPart.objects.create(item=item, name=name, per_unit=per_unit, position=len(parts))
+        part = ItemPart.objects.create(
+            id=id or uuid.uuid7(), item=item, name=name, per_unit=per_unit, position=len(parts)
+        )
 
     for lot in item.lots.all():
         _move(
@@ -893,13 +990,17 @@ def add_part(
 
 
 @transaction.atomic
-def rename_part(part: ItemPart, actor: User, *, name: str) -> ItemPart:
+def rename_part(
+    part: ItemPart, actor: User, *, name: str, occurred_at: dt.datetime | None = None
+) -> ItemPart:
     if part.is_default:
         raise ValidationError({"name": [_("This item has no designs to rename.")]})
     if name != part.name:
         old, part.name = part.name, name
         part.save(update_fields=["name", "updated_at"])
-        _event(part.item, actor, ItemEvent.Type.PART_RENAMED, {"old": old, "new": name})
+        _event(
+            part.item, actor, ItemEvent.Type.PART_RENAMED, {"old": old, "new": name}, occurred_at
+        )
     return part
 
 
@@ -1013,8 +1114,11 @@ def _event(
     type: str,
     payload: dict[str, Any],
     occurred_at: dt.datetime | None = None,
+    *,
+    id: uuid.UUID | None = None,
 ) -> ItemEvent:
     return ItemEvent.objects.create(
+        id=id or uuid.uuid7(),
         item=item,
         actor=actor,
         type=type,
