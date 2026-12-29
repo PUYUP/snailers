@@ -143,6 +143,8 @@ const thai = <String, String>{
   'around ': 'ประมาณ ',
   'Arrangement': 'การจัดเรียง',
   'Arrow': 'ลูกศร',
+  'At an hour of your own, but not on a day you already wrote':
+      'ตามเวลาที่คุณเลือก แต่ไม่เตือนในวันที่เขียนไปแล้ว',
   'At least 1': 'อย่างน้อย 1',
   'at the table': 'ที่โต๊ะ',
   'at {place}': 'ที่ {place}',
@@ -217,6 +219,7 @@ const thai = <String, String>{
   'Challenge of the week': 'ชาเลนจ์ประจำสัปดาห์',
   'Change photo': 'เปลี่ยนรูป',
   'Change the frames': 'แก้กรอบ',
+  'Change the time': 'เปลี่ยนเวลา',
   'Change what you’re doing now': 'เปลี่ยนสิ่งที่คุณกำลังทำ',
   'Changed': 'เปลี่ยนแล้ว',
   'Changing or stopping your plan happens there.': 'เปลี่ยนหรือหยุดแพ็กเกจได้ที่นั่น',
@@ -683,6 +686,7 @@ const thai = <String, String>{
   'New paper journal': 'เจอร์นัลกระดาษใหม่',
   'New: a journal without paper': 'ใหม่: เจอร์นัลที่ไม่ต้องใช้กระดาษ',
   'Next pages': 'หน้าถัดไป',
+  'Next: {day}, {clock}': 'ครั้งถัดไป: {day} {clock}',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'ไม่เห็นหมึกตรงนี้ ลองซูมเข้า หรือเลื่อนเพิ่มหมึก',
   'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.': 'วาชิไม่มีวันหมด รวมถึงเลย์เอาต์ วาชิ กระดาษ ตราประทับ และแสตมป์ของคุณเอง และ PDF ของเจอร์นัลไว้พิมพ์',
@@ -715,6 +719,7 @@ const thai = <String, String>{
   'Only {rest} cm left.': 'เหลืออีกแค่ {rest} ซม.',
   'Open box': 'กรอบเปล่า',
   'Open the digital journal': 'เปิดเจอร์นัลดิจิทัล',
+  'Open the phone’s settings': 'เปิดการตั้งค่าโทรศัพท์',
   'Other photo': 'รูปอื่น',
   'Others may use it': 'คนอื่นใช้ได้',
   'Others see it on your profile.': 'คนอื่นเห็นได้ในโปรไฟล์ของคุณ',
@@ -1357,6 +1362,8 @@ const thai = <String, String>{
   'This item no longer exists.': 'ไม่มีของชิ้นนี้แล้ว',
   'This month': 'เดือนนี้',
   'This one is only to look at.': 'ชิ้นนี้ดูได้อย่างเดียว',
+  'This phone keeps snailog silent: its notifications are turned off.':
+      'โทรศัพท์เครื่องนี้ปิดการแจ้งเตือนของ snailog อยู่',
   'This photo can’t be opened.': 'เปิดรูปนี้ไม่ได้',
   'This session': 'เซสชันนี้',
   'This verification has expired. Please sign in again.':
@@ -1373,6 +1380,7 @@ const thai = <String, String>{
   'Time spent': 'เวลาที่ใช้',
   'Time taken': 'เวลาที่ใช้',
   'Time taken cleared': 'ล้างเวลาที่ใช้แล้ว',
+  'Time to write': 'ได้เวลาเขียน',
   'time used': 'ครั้งที่ใช้',
   'Timeline': 'ไทม์ไลน์',
   'times used': 'ครั้งที่ใช้',

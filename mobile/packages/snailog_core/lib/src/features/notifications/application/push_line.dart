@@ -26,15 +26,26 @@ class PushLine {
     if (Firebase.apps.isEmpty) await Firebase.initializeApp(options: _options);
   }
 
-  /// Whether the phone may ring.
-  Future<void> ask() async {
-    await _messaging.requestPermission();
+  /// Asks whether the phone may ring, if it wasn't asked before; and whether it may.
+  Future<bool> ask() async {
+    final said = await _messaging.requestPermission();
     await _messaging.setForegroundNotificationPresentationOptions(
       alert: true,
       badge: true,
       sound: true,
     );
+    return _yes(said);
   }
+
+  /// Whether it may, without asking.
+  Future<bool> mayRing() async => _yes(await _messaging.getNotificationSettings());
+
+  static bool _yes(NotificationSettings said) => switch (said.authorizationStatus) {
+    AuthorizationStatus.authorized || AuthorizationStatus.provisional => true,
+    AuthorizationStatus.denied ||
+    AuthorizationStatus.deniedPermanently ||
+    AuthorizationStatus.notDetermined => false,
+  };
 
   Future<String?> token() => _messaging.getToken();
   Stream<String> get tokens => _messaging.onTokenRefresh;

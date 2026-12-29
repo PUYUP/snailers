@@ -1,4 +1,3 @@
-import logging
 from typing import Any
 
 from celery import shared_task
@@ -7,10 +6,8 @@ from django.utils import translation
 
 from apps.core.media import signed_url
 from apps.live.models import LiveSession
-from apps.notifications import discovery, push, reminders, services, texts
+from apps.notifications import discovery, push, reminders, services, texts, writing
 from apps.notifications.models import Notification
-
-logger = logging.getLogger(__name__)
 
 
 def _handle(notification: Notification) -> str:
@@ -43,6 +40,17 @@ def remind() -> int:
 
 
 @shared_task(ignore_result=True)
+def time_to_write() -> int:
+    """At the hour each chose themselves; returns how many are told."""
+    return writing.tell()
+
+
+@shared_task(ignore_result=True)
+def send_time_to_write(ids: list[int]) -> int:
+    return writing.send(ids) if push.is_configured() else 0
+
+
+@shared_task(ignore_result=True)
 def send_push(notification_ids: list[str]) -> int:
     """Push these notifications to their recipients' devices; returns messages sent."""
     if not push.is_configured():
@@ -61,28 +69,22 @@ def send_push(notification_ids: list[str]) -> int:
             pictures[notification.live_session_id] = _picture(session)
         with translation.override(device.language):
             title, body = texts.headline(notification)
-        try:
-            push.send(
-                device.token,
-                title=title,
-                body=body,
-                data={
-                    "notification_id": str(notification.pk),
-                    "type": notification.type,
-                    "module": notification.module or "",
-                    "item_id": str(notification.item_id or ""),
-                    "item_page": "1" if texts.is_page(notification) else "",
-                    "live_session_id": str(notification.live_session_id or ""),
-                    "actor_handle": _handle(notification),
-                    "month": notification.payload.get("month") or "",
-                    "tag": notification.payload.get("tag") or "",
-                },
-                image=pictures[notification.live_session_id] if live else None,
-                ttl=LIVE_TTL if live else None,
-            )
-            sent += 1
-        except push.TokenGone:
-            device.delete()
-        except OSError:  # network trouble: this one is lost, the inbox still has it
-            logger.warning("push failed", exc_info=True)
+        sent += services.deliver(
+            device,
+            title=title,
+            body=body,
+            data={
+                "notification_id": str(notification.pk),
+                "type": notification.type,
+                "module": notification.module or "",
+                "item_id": str(notification.item_id or ""),
+                "item_page": "1" if texts.is_page(notification) else "",
+                "live_session_id": str(notification.live_session_id or ""),
+                "actor_handle": _handle(notification),
+                "month": notification.payload.get("month") or "",
+                "tag": notification.payload.get("tag") or "",
+            },
+            image=pictures[notification.live_session_id] if live else None,
+            ttl=LIVE_TTL if live else None,
+        )
     return sent

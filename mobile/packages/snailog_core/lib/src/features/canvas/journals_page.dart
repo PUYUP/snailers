@@ -158,7 +158,17 @@ class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnSh
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(tr('Digital journal'))),
+    appBar: AppBar(
+      title: Text(tr('Digital journal')),
+      actions: [
+        IconButton(
+          tooltip: tr('Time to write'),
+          onPressed: () => WritingReminderChoice.open(context),
+          icon: const Icon(Icons.alarm_rounded),
+        ),
+        const SizedBox(width: 8),
+      ],
+    ),
     body: _whenOpen((editor) {
       final shelf = editor.shelf;
       final many = shelf.books.length >= _manyBooks;

@@ -4,6 +4,7 @@ import 'dart:convert' as convert;
 
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
+import 'models/choose_writing_reminder_request.dart' as models show ChooseWritingReminderRequest;
 import 'models/device_request.dart' as models show DeviceRequest;
 import 'models/device_token_request.dart' as models show DeviceTokenRequest;
 import 'models/mark_read_request.dart' as models show MarkReadRequest;
@@ -15,6 +16,7 @@ import 'models/patched_notification_settings_request.dart'
     as models
     show PatchedNotificationSettingsRequest;
 import 'models/unread_count.dart' as models show UnreadCount;
+import 'models/writing_reminder.dart' as models show WritingReminder;
 
 class NotificationsClient {
   NotificationsClient(this._transport);
@@ -297,5 +299,78 @@ class NotificationsClient {
       cancelToken: cancelToken,
     );
     return models.UnreadCount.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// When this app tells me it's time to write
+  Future<models.WritingReminder> notificationsWritingRetrieve({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/notifications/writing/",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.WritingReminder.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Choose when this app tells me it's time to write
+  Future<models.WritingReminder> notificationsWritingUpdate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required models.ChooseWritingReminderRequest body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "PUT",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/notifications/writing/",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.WritingReminder.fromJson(response.data as Map<String, Object?>);
   }
 }

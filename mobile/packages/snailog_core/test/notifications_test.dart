@@ -14,6 +14,7 @@ import 'package:snailog_core/src/features/feed/presentation/author_page.dart';
 import 'package:snailog_core/src/features/notifications/application/notifications_providers.dart';
 import 'package:snailog_core/src/features/notifications/presentation/notification_settings_page.dart';
 import 'package:snailog_core/src/features/notifications/presentation/notifications_page.dart';
+import 'package:snailog_core/src/features/notifications/presentation/ring_switch.dart';
 import 'package:snailog_core/src/routing/router.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
 import 'package:snailog_api/api_v1.dart';
@@ -320,7 +321,7 @@ void main() {
     await pumpRouted(tester, [
       notificationsApiProvider.overrideWithValue(api),
     ], const NotificationSettingsPage());
-    bool on(String key) => tester.widget<SwitchListTile>(find.byKey(Key('ring-$key'))).value;
+    bool on(String key) => tester.widget<RingSwitch>(find.byKey(Key('ring-$key'))).value;
 
     await tester.tap(find.text('Live from someone new'));
     await tester.pumpAndSettle();
@@ -333,6 +334,7 @@ void main() {
     expect((body.discover, body.live), (false, null));
 
     await tester.ensureVisible(find.text('Reminders'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Reminders'));
     await tester.pumpAndSettle();
     expect((on('reminders'), on('followers')), (false, true));

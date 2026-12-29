@@ -622,3 +622,45 @@ msgstr "今週のチャレンジ"
 #, python-format
 msgid "This week's challenge: %(title)s"
 msgstr "今週のチャレンジ：%(title)s"
+
+msgid "Time for your journal"
+msgstr "ジャーナルの時間です"
+
+msgid "One photo or one sentence is enough."
+msgstr "写真1枚、ひと言だけでも十分です。"
+
+msgid "Logi kept a page free"
+msgstr "ロギが1ページ空けて待っています"
+
+msgid "It's waiting for today's little things."
+msgstr "今日の小さなできごとのために。"
+
+msgid "A few quiet minutes"
+msgstr "静かな数分を"
+
+msgid "You, some washi and a blank page."
+msgstr "あなたと、少しのマステと、まっさらなページ。"
+
+msgid "Five minutes, one page"
+msgstr "5分で1ページ"
+
+msgid "Not every page has to be pretty."
+msgstr "どのページもきれいである必要はありません。"
+
+msgid "Good morning"
+msgstr "おはようございます"
+
+msgid "What are you looking forward to today?"
+msgstr "今日の楽しみは何ですか？"
+
+msgid "How was your day?"
+msgstr "今日はどんな一日でしたか？"
+
+msgid "Your journal would love to hear about it."
+msgstr "ジャーナルに聞かせてあげましょう。"
+
+msgid "What was nice today?"
+msgstr "今日うれしかったことは？"
+
+msgid "Write it down before it slips away."
+msgstr "忘れてしまう前に書きとめましょう。"

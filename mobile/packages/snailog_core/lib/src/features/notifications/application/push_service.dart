@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snailog_api/api_v1.dart';
 
+import '../../../core/phone.dart';
 import '../../../routing/router.dart';
 import '../presentation/notifications_page.dart' show notificationRoute;
 import 'notifications_providers.dart';
@@ -116,6 +117,8 @@ class PushService {
             : PlatformEnum.android,
         // So nothing rings at night.
         utcOffset: DateTime.now().timeZoneOffset.inMinutes,
+        // "Time to write" goes by its clock, wherever it goes.
+        zone: await _ref.read(phoneProvider).zone(),
         // This app knows what those are, and has a switch for them.
         reminds: true,
       ),

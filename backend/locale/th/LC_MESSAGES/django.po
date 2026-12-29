@@ -622,3 +622,45 @@ msgstr "ชาเลนจ์ประจำสัปดาห์"
 #, python-format
 msgid "This week's challenge: %(title)s"
 msgstr "ชาเลนจ์ประจำสัปดาห์: %(title)s"
+
+msgid "Time for your journal"
+msgstr "ได้เวลาเขียนเจอร์นัลแล้ว"
+
+msgid "One photo or one sentence is enough."
+msgstr "แค่รูปเดียวหรือประโยคเดียวก็พอ"
+
+msgid "Logi kept a page free"
+msgstr "Logi เว้นหน้าว่างไว้ให้หนึ่งหน้า"
+
+msgid "It's waiting for today's little things."
+msgstr "รอเรื่องเล็กๆ ของวันนี้อยู่"
+
+msgid "A few quiet minutes"
+msgstr "ไม่กี่นาทีที่เงียบสงบ"
+
+msgid "You, some washi and a blank page."
+msgstr "คุณ วาชินิดหน่อย กับหน้าว่างหนึ่งหน้า"
+
+msgid "Five minutes, one page"
+msgstr "ห้านาที หนึ่งหน้า"
+
+msgid "Not every page has to be pretty."
+msgstr "ไม่จำเป็นต้องสวยทุกหน้า"
+
+msgid "Good morning"
+msgstr "สวัสดีตอนเช้า"
+
+msgid "What are you looking forward to today?"
+msgstr "วันนี้ตั้งตารออะไรอยู่"
+
+msgid "How was your day?"
+msgstr "วันนี้เป็นอย่างไรบ้าง"
+
+msgid "Your journal would love to hear about it."
+msgstr "เล่าให้เจอร์นัลฟังหน่อย"
+
+msgid "What was nice today?"
+msgstr "วันนี้มีอะไรดีๆ บ้าง"
+
+msgid "Write it down before it slips away."
+msgstr "จดไว้ก่อนจะลืม"

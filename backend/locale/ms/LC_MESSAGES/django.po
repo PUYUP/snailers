@@ -622,3 +622,45 @@ msgstr "Cabaran minggu ini"
 #, python-format
 msgid "This week's challenge: %(title)s"
 msgstr "Cabaran minggu ini: %(title)s"
+
+msgid "Time for your journal"
+msgstr "Masa untuk jurnal anda"
+
+msgid "One photo or one sentence is enough."
+msgstr "Satu foto atau satu ayat sudah memadai."
+
+msgid "Logi kept a page free"
+msgstr "Logi simpankan satu halaman kosong"
+
+msgid "It's waiting for today's little things."
+msgstr "Untuk perkara-perkara kecil hari ini."
+
+msgid "A few quiet minutes"
+msgstr "Beberapa minit yang tenang"
+
+msgid "You, some washi and a blank page."
+msgstr "Anda, sedikit washi dan satu halaman kosong."
+
+msgid "Five minutes, one page"
+msgstr "Lima minit, satu halaman"
+
+msgid "Not every page has to be pretty."
+msgstr "Tidak semua halaman perlu cantik."
+
+msgid "Good morning"
+msgstr "Selamat pagi"
+
+msgid "What are you looking forward to today?"
+msgstr "Apa yang anda nantikan hari ini?"
+
+msgid "How was your day?"
+msgstr "Bagaimana hari anda?"
+
+msgid "Your journal would love to hear about it."
+msgstr "Jurnal anda ingin mendengar ceritanya."
+
+msgid "What was nice today?"
+msgstr "Apa yang menggembirakan hari ini?"
+
+msgid "Write it down before it slips away."
+msgstr "Tulis sebelum terlupa."

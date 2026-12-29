@@ -622,3 +622,45 @@ msgstr "이번 주 챌린지"
 #, python-format
 msgid "This week's challenge: %(title)s"
 msgstr "이번 주 챌린지: %(title)s"
+
+msgid "Time for your journal"
+msgstr "저널 쓸 시간이에요"
+
+msgid "One photo or one sentence is enough."
+msgstr "사진 한 장, 문장 하나면 충분해요."
+
+msgid "Logi kept a page free"
+msgstr "로기가 한 페이지를 비워 뒀어요"
+
+msgid "It's waiting for today's little things."
+msgstr "오늘의 작은 일들을 기다리고 있어요."
+
+msgid "A few quiet minutes"
+msgstr "조용한 몇 분"
+
+msgid "You, some washi and a blank page."
+msgstr "당신과 마스킹 테이프 조금, 그리고 빈 페이지."
+
+msgid "Five minutes, one page"
+msgstr "5분, 한 페이지"
+
+msgid "Not every page has to be pretty."
+msgstr "모든 페이지가 예쁠 필요는 없어요."
+
+msgid "Good morning"
+msgstr "좋은 아침이에요"
+
+msgid "What are you looking forward to today?"
+msgstr "오늘은 어떤 일이 기대되나요?"
+
+msgid "How was your day?"
+msgstr "오늘 하루 어땠나요?"
+
+msgid "Your journal would love to hear about it."
+msgstr "저널에게 들려주세요."
+
+msgid "What was nice today?"
+msgstr "오늘 좋았던 일은 뭐예요?"
+
+msgid "Write it down before it slips away."
+msgstr "잊어버리기 전에 적어 두세요."

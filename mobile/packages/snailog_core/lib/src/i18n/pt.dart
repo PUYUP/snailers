@@ -144,6 +144,8 @@ const portuguese = <String, String>{
   'around ': 'por volta de ',
   'Arrangement': 'Arranjo',
   'Arrow': 'Seta',
+  'At an hour of your own, but not on a day you already wrote':
+      'Na hora que você escolher, mas não nos dias em que já escreveu',
   'At least 1': 'Pelo menos 1',
   'at the table': 'na mesa',
   'at {place}': 'em {place}',
@@ -218,6 +220,7 @@ const portuguese = <String, String>{
   'Challenge of the week': 'Desafio da semana',
   'Change photo': 'Trocar foto',
   'Change the frames': 'Mudar as molduras',
+  'Change the time': 'Mudar o horário',
   'Change what you’re doing now': 'Mude o que você está fazendo',
   'Changed': 'Alterado',
   'Changing or stopping your plan happens there.': 'É lá que você muda ou encerra seu plano.',
@@ -694,6 +697,7 @@ const portuguese = <String, String>{
   'New paper journal': 'Novo journal de papel',
   'New: a journal without paper': 'Novo: um journal sem papel',
   'Next pages': 'Próximas páginas',
+  'Next: {day}, {clock}': 'Próxima vez: {day}, {clock}',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Nenhuma tinta visível aqui. Aproxime ou deslize para mais tinta.',
   'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.': 'Nenhuma washi acaba. Seus próprios modelos, washi, papéis, carimbos e selos também. E um PDF do seu journal para imprimir.',
@@ -725,6 +729,7 @@ const portuguese = <String, String>{
   'Only {rest} cm left.': 'Só restam {rest} cm.',
   'Open box': 'Moldura',
   'Open the digital journal': 'Abrir o journal digital',
+  'Open the phone’s settings': 'Abrir as configurações do celular',
   'Other photo': 'Outra foto',
   'Others may use it': 'Outras pessoas podem usar',
   'Others see it on your profile.': 'Outras pessoas veem no seu perfil.',
@@ -1372,6 +1377,8 @@ const portuguese = <String, String>{
   'This item no longer exists.': 'Este item não existe mais.',
   'This month': 'Este mês',
   'This one is only to look at.': 'Este é só para olhar.',
+  'This phone keeps snailog silent: its notifications are turned off.':
+      'Este celular deixa o snailog em silêncio: as notificações estão desativadas.',
   'This photo can’t be opened.': 'Não foi possível abrir esta foto.',
   'This session': 'Esta sessão',
   'This verification has expired. Please sign in again.':
@@ -1388,6 +1395,7 @@ const portuguese = <String, String>{
   'Time spent': 'Tempo gasto',
   'Time taken': 'Tempo gasto',
   'Time taken cleared': 'Tempo gasto apagado',
+  'Time to write': 'Hora de escrever',
   'time used': 'vez usado',
   'Timeline': 'Linha do tempo',
   'times used': 'vezes usado',

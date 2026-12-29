@@ -9,17 +9,19 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from apps.core.api.pagination import CursorPagination
-from apps.modules.clients import client_app
+from apps.modules.clients import client_app, hobby_of
 from apps.modules.filters import MODULE_PARAMETER
 from apps.modules.registry import Module
-from apps.notifications import services
+from apps.notifications import services, writing
 from apps.notifications.api.v1.serializers import (
+    ChooseWritingReminderSerializer,
     DeviceSerializer,
     DeviceTokenSerializer,
     MarkReadSerializer,
     NotificationSerializer,
     NotificationSettingsSerializer,
     UnreadCountSerializer,
+    WritingReminderSerializer,
 )
 from apps.notifications.models import Notification
 from apps.users.models import User
@@ -114,7 +116,10 @@ class NotificationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet[Notific
     def devices(self, request: Request) -> Response:
         serializer = DeviceSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        services.register_device(_me(request), **serializer.validated_data, app=client_app(request))
+        said = dict(serializer.validated_data)
+        me, zone = _me(request), said.pop("zone", "")
+        services.register_device(me, **said, app=client_app(request))
+        writing.moved(me, hobby_of(request), zone=zone, utc_offset=said.get("utc_offset"))
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     @extend_schema(
@@ -136,6 +141,28 @@ class NotificationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet[Notific
             serializer.is_valid(raise_exception=True)
             mine = serializer.save()
         return Response(NotificationSettingsSerializer(mine).data)
+
+    @extend_schema(
+        methods=["GET"],
+        summary="When this app tells me it's time to write",
+        responses=WritingReminderSerializer,
+    )
+    @extend_schema(
+        methods=["PUT"],
+        summary="Choose when this app tells me it's time to write",
+        request=ChooseWritingReminderSerializer,
+        responses=WritingReminderSerializer,
+    )
+    @action(detail=False, methods=["get", "put"], url_path="writing", pagination_class=None)
+    def writing(self, request: Request) -> Response:
+        me, hobby = _me(request), hobby_of(request)
+        if request.method == "PUT":
+            serializer = ChooseWritingReminderSerializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            mine = writing.choose(me, hobby, **serializer.validated_data)
+        else:
+            mine = writing.reminder_of(me, hobby)
+        return Response(WritingReminderSerializer(mine).data)
 
     @extend_schema(
         summary="Stop push notifications on this phone (on sign-out)",

@@ -113,6 +113,24 @@ def _title(notification: Notification) -> str:
     return titles.get(get_language() or "en") or titles["en"]
 
 
+def time_to_write(there: dt.datetime) -> tuple[str, str]:
+    """Another one each day; `there`: the time where they are."""
+    words = [
+        (_("Time for your journal"), _("One photo or one sentence is enough.")),
+        (_("Logi kept a page free"), _("It's waiting for today's little things.")),
+        (_("A few quiet minutes"), _("You, some washi and a blank page.")),
+        (_("Five minutes, one page"), _("Not every page has to be pretty.")),
+    ]
+    if 4 <= there.hour < 11:
+        words.append((_("Good morning"), _("What are you looking forward to today?")))
+    elif there.hour >= 16 or there.hour < 4:
+        words += [
+            (_("How was your day?"), _("Your journal would love to hear about it.")),
+            (_("What was nice today?"), _("Write it down before it slips away.")),
+        ]
+    return words[there.toordinal() % len(words)]
+
+
 def headline(notification: Notification) -> tuple[str, str]:
     """Title and text on the phone's lock screen."""
     who = actor_name(notification)

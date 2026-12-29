@@ -51,6 +51,7 @@ import '../../ui/responsive.dart';
 import '../pro/pro_badge.dart';
 import '../pro/pro_status.dart';
 import '../../i18n/tr.dart';
+import '../notifications/presentation/writing_reminder.dart';
 import 'colour_sheet.dart';
 import 'cover.dart';
 import 'crop_page.dart';

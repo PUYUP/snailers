@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:snailog_api/api_v1.dart';
+import 'package:snailog_core/src/core/phone.dart';
 import 'package:snailog_core/src/features/notifications/application/notifications_providers.dart';
 import 'package:snailog_core/src/features/notifications/application/push_line.dart';
 import 'package:snailog_core/src/features/notifications/application/push_service.dart';
@@ -28,7 +29,9 @@ class _Line implements PushLine {
   }
 
   @override
-  Future<void> ask() async {}
+  Future<bool> ask() async => true;
+  @override
+  Future<bool> mayRing() async => true;
   @override
   Future<String?> token() async => name ?? (throw Exception('SERVICE_NOT_AVAILABLE'));
   @override
@@ -41,6 +44,13 @@ class _Line implements PushLine {
   Stream<PushData> get tapped => taps.stream;
   @override
   Future<PushData?> first() async => opened;
+}
+
+class _Phone extends Phone {
+  const _Phone();
+
+  @override
+  Future<String> zone() async => 'Asia/Jakarta';
 }
 
 void main() {
@@ -81,6 +91,7 @@ void main() {
         notificationsApiProvider.overrideWithValue(api),
         pushLineProvider.overrideWithValue(line),
         routerProvider.overrideWithValue(router),
+        phoneProvider.overrideWithValue(const _Phone()),
       ],
     );
     addTearDown(all.dispose);
@@ -101,6 +112,7 @@ void main() {
     online = true;
     await push.start();
     expect(told.single.reminds, isTrue);
+    expect(told.single.zone, 'Asia/Jakarta');
     expect(told.single.token, 'token');
     // And not each time.
     await push.start();

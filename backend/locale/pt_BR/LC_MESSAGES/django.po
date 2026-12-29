@@ -622,3 +622,45 @@ msgstr "O desafio desta semana"
 #, python-format
 msgid "This week's challenge: %(title)s"
 msgstr "O desafio desta semana: %(title)s"
+
+msgid "Time for your journal"
+msgstr "Hora do seu journal"
+
+msgid "One photo or one sentence is enough."
+msgstr "Uma foto ou uma frase já basta."
+
+msgid "Logi kept a page free"
+msgstr "Logi guardou uma página para você"
+
+msgid "It's waiting for today's little things."
+msgstr "Ela espera pelas pequenas coisas de hoje."
+
+msgid "A few quiet minutes"
+msgstr "Alguns minutos de calma"
+
+msgid "You, some washi and a blank page."
+msgstr "Você, um pouco de washi e uma página em branco."
+
+msgid "Five minutes, one page"
+msgstr "Cinco minutos, uma página"
+
+msgid "Not every page has to be pretty."
+msgstr "Nem toda página precisa ser bonita."
+
+msgid "Good morning"
+msgstr "Bom dia"
+
+msgid "What are you looking forward to today?"
+msgstr "O que você espera com carinho hoje?"
+
+msgid "How was your day?"
+msgstr "Como foi o seu dia?"
+
+msgid "Your journal would love to hear about it."
+msgstr "Seu journal adoraria saber."
+
+msgid "What was nice today?"
+msgstr "O que foi bom hoje?"
+
+msgid "Write it down before it slips away."
+msgstr "Escreva antes que se perca."

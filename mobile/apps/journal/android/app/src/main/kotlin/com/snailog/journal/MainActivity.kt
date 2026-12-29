@@ -8,5 +8,6 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         ThingsInPhoto(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         Film(this, flutterEngine.dartExecutor.binaryMessenger)
+        Phone(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 }

@@ -145,6 +145,8 @@ const indonesian = <String, String>{
   'around ': 'sekitar ',
   'Arrangement': 'Susunan',
   'Arrow': 'Panah',
+  'At an hour of your own, but not on a day you already wrote':
+      'Di jam pilihanmu, tapi tidak di hari saat kamu sudah menulis',
   'At least 1': 'Paling sedikit 1',
   'at the table': 'di meja',
   'at {place}': 'di {place}',
@@ -219,6 +221,7 @@ const indonesian = <String, String>{
   'Challenge of the week': 'Tantangan minggu ini',
   'Change photo': 'Ganti foto',
   'Change the frames': 'Ubah bingkai',
+  'Change the time': 'Ubah jamnya',
   'Change what you’re doing now': 'Ubah yang sedang kamu kerjakan',
   'Changed': 'Diubah',
   'Changing or stopping your plan happens there.':
@@ -698,6 +701,7 @@ const indonesian = <String, String>{
   'New paper journal': 'Jurnal fisik baru',
   'New: a journal without paper': 'Baru: jurnal tanpa kertas',
   'Next pages': 'Halaman berikutnya',
+  'Next: {day}, {clock}': 'Berikutnya: {day}, {clock}',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Tidak ada tinta yang terlihat. Dekatkan, atau geser ke tinta lebih banyak.',
   'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.': 'Washi tidak pernah habis. Kerangka, washi, kertas, stempel, dan perangko buatanmu juga. Dan PDF jurnalmu untuk dicetak.',
@@ -730,6 +734,7 @@ const indonesian = <String, String>{
   'Only {rest} cm left.': 'Sisa {rest} cm lagi.',
   'Open box': 'Kotak garis',
   'Open the digital journal': 'Buka jurnal digital',
+  'Open the phone’s settings': 'Buka pengaturan HP',
   'Other photo': 'Ganti foto',
   'Others may use it': 'Boleh dipakai orang lain',
   'Others see it on your profile.': 'Orang lain melihatnya di profilmu.',
@@ -1376,6 +1381,8 @@ const indonesian = <String, String>{
   'This item no longer exists.': 'Barang ini sudah tidak ada.',
   'This month': 'Bulan ini',
   'This one is only to look at.': 'Yang ini hanya untuk dilihat.',
+  'This phone keeps snailog silent: its notifications are turned off.':
+      'HP ini membungkam snailog: notifikasinya dimatikan.',
   'This photo can’t be opened.': 'Foto ini tidak bisa dibuka.',
   'This session': 'Sesi ini',
   'This verification has expired. Please sign in again.':
@@ -1392,6 +1399,7 @@ const indonesian = <String, String>{
   'Time spent': 'Waktu berkarya',
   'Time taken': 'Lama pengerjaan',
   'Time taken cleared': 'Lama pengerjaan dikosongkan',
+  'Time to write': 'Waktunya menulis',
   'time used': 'kali dipakai',
   'Timeline': 'Lini masa',
   'times used': 'kali dipakai',

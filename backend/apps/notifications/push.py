@@ -98,17 +98,22 @@ def send(
     data: dict[str, str],
     image: str | None = None,
     ttl: int | None = None,
+    tag: str | None = None,
 ) -> None:
     """One message to one device; `ttl`: seconds after which a phone that was off needn't
-    get it anymore. Raises TokenGone for a token FCM no longer knows."""
+    get it anymore; `tag`: it takes the place of the one with the same tag that's still there.
+    Raises TokenGone for a token FCM no longer knows."""
     creds = credentials()
     if creds is None:
         return
     android: dict[str, Any] = {"priority": "high"}
-    apns: dict[str, Any] = {"payload": {"aps": {"sound": "default"}}}
+    apns: dict[str, Any] = {"payload": {"aps": {"sound": "default"}}, "headers": {}}
     if ttl is not None:
         android["ttl"] = f"{ttl}s"
-        apns["headers"] = {"apns-expiration": str(int(time.time()) + ttl)}
+        apns["headers"]["apns-expiration"] = str(int(time.time()) + ttl)
+    if tag is not None:
+        android["notification"] = {"tag": tag}
+        apns["headers"]["apns-collapse-id"] = tag
     notification = {"title": title, "body": body}
     if image:
         notification["image"] = image

@@ -1,5 +1,6 @@
 """Writing, reading and delivering notifications."""
 
+import logging
 from collections import defaultdict
 from collections.abc import Iterable
 from typing import Any
@@ -12,8 +13,11 @@ from django.utils.translation import get_language
 from apps.collection.models import Item
 from apps.collection.queries import first_photos
 from apps.live.models import LiveSession
+from apps.notifications import push
 from apps.notifications.models import Device, Notification, NotificationSettings
 from apps.users.models import User
+
+logger = logging.getLogger(__name__)
 
 _UNSET: Any = object()
 AT_ONCE = 100  # pushed by one task
@@ -246,6 +250,19 @@ def with_devices(notifications: Iterable[Notification]) -> list[tuple[Notificati
         if (not one.module or device.app in (one.module, ""))
         and (device.reminds or one.type not in REMINDERS)
     ]
+
+
+def deliver(device: Device, **message: Any) -> bool:
+    """A push to one phone, which is forgotten when it doesn't have the app any more."""
+    try:
+        push.send(device.token, **message)
+    except push.TokenGone:
+        device.delete()
+    except OSError:  # network trouble: this one is lost, the inbox still has it
+        logger.warning("push failed", exc_info=True)
+    else:
+        return True
+    return False
 
 
 def unregister_device(user: User, token: str) -> None:

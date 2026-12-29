@@ -144,6 +144,8 @@ const french = <String, String>{
   'around ': 'vers le ',
   'Arrangement': 'Disposition',
   'Arrow': 'Flèche',
+  'At an hour of your own, but not on a day you already wrote':
+      'À l’heure de ton choix, sauf les jours où tu as déjà écrit',
   'At least 1': 'Au moins 1',
   'at the table': 'à la table',
   'at {place}': 'chez {place}',
@@ -218,6 +220,7 @@ const french = <String, String>{
   'Challenge of the week': 'Le défi de la semaine',
   'Change photo': 'Changer la photo',
   'Change the frames': 'Modifier les cadres',
+  'Change the time': 'Changer l’heure',
   'Change what you’re doing now': 'Changer ce que tu fais maintenant',
   'Changed': 'Modifié',
   'Changing or stopping your plan happens there.':
@@ -698,6 +701,7 @@ const french = <String, String>{
   'New paper journal': 'Nouveau journal papier',
   'New: a journal without paper': 'Nouveau : un journal sans papier',
   'Next pages': 'Pages suivantes',
+  'Next: {day}, {clock}': 'Prochaine fois : {day}, {clock}',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Aucune encre visible ici. Rapproche-toi ou augmente l’encre.',
   'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.': 'Aucun washi ne s’épuise. Tes propres modèles, washis, papiers, tampons et timbres-poste aussi. Et un PDF de ton journal à imprimer.',
@@ -729,6 +733,7 @@ const french = <String, String>{
   'Only {rest} cm left.': 'Plus que {rest} cm.',
   'Open box': 'Cadre',
   'Open the digital journal': 'Ouvrir le journal numérique',
+  'Open the phone’s settings': 'Ouvrir les réglages du téléphone',
   'Other photo': 'Autre photo',
   'Others may use it': 'Les autres peuvent l’utiliser',
   'Others see it on your profile.': 'Les autres le voient sur ton profil.',
@@ -1381,6 +1386,8 @@ const french = <String, String>{
   'This item no longer exists.': 'Cet objet n’existe plus.',
   'This month': 'Ce mois-ci',
   'This one is only to look at.': 'Celui-ci est seulement à regarder.',
+  'This phone keeps snailog silent: its notifications are turned off.':
+      'Ce téléphone garde snailog muet : ses notifications sont désactivées.',
   'This photo can’t be opened.': 'Impossible d’ouvrir cette photo.',
   'This session': 'Cette session',
   'This verification has expired. Please sign in again.':
@@ -1397,6 +1404,7 @@ const french = <String, String>{
   'Time spent': 'Temps passé',
   'Time taken': 'Temps passé',
   'Time taken cleared': 'Temps passé effacé',
+  'Time to write': 'L’heure d’écrire',
   'time used': 'fois utilisé',
   'Timeline': 'Chronologie',
   'times used': 'fois utilisé',

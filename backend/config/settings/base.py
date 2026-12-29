@@ -507,6 +507,11 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.notifications.tasks.remind",
         "schedule": crontab(minute=8),
     },
+    # At the hour each chose themselves (apps/notifications/writing.py).
+    "notifications-time-to-write": {
+        "task": "apps.notifications.tasks.time_to_write",
+        "schedule": crontab(),
+    },
     # Renewals we weren't told about (apps/pro/store.py).
     "pro-check-ended": {
         "task": "apps.pro.tasks.check_ended",

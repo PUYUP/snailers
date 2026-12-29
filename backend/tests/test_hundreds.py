@@ -178,6 +178,10 @@ class Hoard:
             Report.objects.create(user=me, person=other, item=made, reason="spam", subject="x")
         for i in range(n):
             Block.objects.create(blocker=me, blocked=_user(f"b{self.made}x{i}"))
+        # PostgreSQL counts by itself what there is, but not before it's committed: thinking
+        # that these tables are empty, it can take minutes for a page of one.
+        with connection.cursor() as cursor:
+            cursor.execute("ANALYZE")
 
     def _journal(self, owner: User, other: User, n: int) -> None:
         keys = [f"k{uuid.uuid4().hex}" for _ in range(n)]
@@ -284,6 +288,7 @@ def _ways(hoard: Hoard) -> dict[str, list[str]]:
         "/notifications/": ["", "?unread=true", "?about=reactions"],
         "/notifications/settings/": [""],
         "/notifications/unread-count/": [""],
+        "/notifications/writing/": [""],
         "/pro/": [""],
         "/public/items/{id}/": [f"/api/v1/public/items/{one['hers'].pk}/"],
         "/stats/": ["", f"?{days}"],
@@ -383,7 +388,7 @@ def test_a_card_knows_how_many_photos_there_are(hoard):
     client.force_authenticate(hoard.me)
     hoard.more(30)
     cards = {}
-    for page in ("", "?page_size=100"):
+    for page in ("", "?author=ana&page_size=100"):  # all of hers were shared at the same time
         for card in client.get(f"/api/v1/feed/{page}").json()["results"]:
             cards[card["id"]] = card
     card = cards[str(hoard.one["hers"].pk)]

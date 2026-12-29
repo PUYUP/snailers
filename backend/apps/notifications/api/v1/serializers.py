@@ -109,6 +109,19 @@ class MarkReadSerializer(serializers.Serializer[Any]):
     )
 
 
+class TimeZoneField(serializers.CharField):
+    """A name we don't know doesn't matter: `utc_offset` is there as well."""
+
+    def __init__(self, **more: Any) -> None:
+        super().__init__(
+            required=False,
+            allow_blank=True,
+            max_length=64,
+            help_text="Where the phone is, like Asia/Jakarta.",
+            **more,
+        )
+
+
 class DeviceSerializer(serializers.Serializer[Any]):
     token = serializers.CharField(max_length=512, help_text="The FCM registration token.")
     platform = serializers.ChoiceField(Device.Platform.choices)
@@ -123,6 +136,34 @@ class DeviceSerializer(serializers.Serializer[Any]):
         default=False,
         help_text="This app opens our own reminders (month_book, this_week), and has the switch"
         " for them.",
+    )
+    zone = TimeZoneField()
+
+
+class WritingReminderSerializer(serializers.Serializer[Any]):
+    """ "Time to write", on my phones with this app. Not on a day I wrote already."""
+
+    enabled = serializers.BooleanField()
+    time = serializers.TimeField(
+        source="at", format="%H:%M", input_formats=["%H:%M"], help_text="By my clock, like 20:30."
+    )
+    days = serializers.ListField(
+        child=serializers.IntegerField(min_value=1, max_value=7),
+        min_length=1,
+        max_length=7,
+        help_text="1 is Monday, 7 is Sunday.",
+    )
+    next_at = serializers.DateTimeField(allow_null=True, help_text="Null while it's off.")
+
+
+class ChooseWritingReminderSerializer(WritingReminderSerializer):
+    next_at = None  # type: ignore[assignment]
+    zone = TimeZoneField()
+    utc_offset = serializers.IntegerField(
+        required=False,
+        min_value=-12 * 60,
+        max_value=14 * 60,
+        help_text="The phone's clock, in minutes ahead of UTC.",
     )
 
 

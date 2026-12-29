@@ -622,3 +622,45 @@ msgstr "本週挑戰"
 #, python-format
 msgid "This week's challenge: %(title)s"
 msgstr "本週挑戰：%(title)s"
+
+msgid "Time for your journal"
+msgstr "寫手帳的時間到了"
+
+msgid "One photo or one sentence is enough."
+msgstr "一張照片或一句話就夠了。"
+
+msgid "Logi kept a page free"
+msgstr "Logi 幫你留了一頁"
+
+msgid "It's waiting for today's little things."
+msgstr "等著今天的小事。"
+
+msgid "A few quiet minutes"
+msgstr "安靜的幾分鐘"
+
+msgid "You, some washi and a blank page."
+msgstr "你、一點紙膠帶和一頁空白。"
+
+msgid "Five minutes, one page"
+msgstr "五分鐘，一頁"
+
+msgid "Not every page has to be pretty."
+msgstr "不是每一頁都得漂亮。"
+
+msgid "Good morning"
+msgstr "早安"
+
+msgid "What are you looking forward to today?"
+msgstr "今天最期待什麼？"
+
+msgid "How was your day?"
+msgstr "今天過得怎麼樣？"
+
+msgid "Your journal would love to hear about it."
+msgstr "說給你的手帳聽吧。"
+
+msgid "What was nice today?"
+msgstr "今天有什麼開心的事？"
+
+msgid "Write it down before it slips away."
+msgstr "趁還記得，寫下來吧。"

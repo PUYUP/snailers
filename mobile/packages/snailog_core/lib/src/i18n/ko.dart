@@ -140,6 +140,7 @@ const korean = <String, String>{
   'around ': '대략 ',
   'Arrangement': '배열',
   'Arrow': '화살표',
+  'At an hour of your own, but not on a day you already wrote': '원하는 시간에 알려 드려요. 이미 쓴 날은 울리지 않아요',
   'At least 1': '1개 이상',
   'at the table': '책상에서',
   'at {place}': '{place}에서',
@@ -213,6 +214,7 @@ const korean = <String, String>{
   'Challenge of the week': '이번 주 챌린지',
   'Change photo': '사진 변경',
   'Change the frames': '틀 바꾸기',
+  'Change the time': '시간 바꾸기',
   'Change what you’re doing now': '지금 하는 일 바꾸기',
   'Changed': '변경됨',
   'Changing or stopping your plan happens there.': '요금제 변경이나 중지는 그곳에서 할 수 있어요.',
@@ -669,6 +671,7 @@ const korean = <String, String>{
   'New paper journal': '새 종이 저널',
   'New: a journal without paper': '새 소식: 종이 없는 저널',
   'Next pages': '다음 페이지',
+  'Next: {day}, {clock}': '다음: {day}, {clock}',
   'No ink to be seen here. Move closer, or slide to more ink.':
       '잉크가 보이지 않아요. 더 확대하거나 잉크를 진하게 해 보세요.',
   'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.':
@@ -703,6 +706,7 @@ const korean = <String, String>{
   'Only {rest} cm left.': '{rest}cm만 남았어요.',
   'Open box': '테두리 칸',
   'Open the digital journal': '디지털 저널 열기',
+  'Open the phone’s settings': '휴대폰 설정 열기',
   'Other photo': '다른 사진',
   'Others may use it': '다른 사람도 쓸 수 있음',
   'Others see it on your profile.': '다른 사람이 프로필에서 볼 수 있어요.',
@@ -1329,6 +1333,8 @@ const korean = <String, String>{
   'This item no longer exists.': '이 항목은 이제 없어요.',
   'This month': '이번 달',
   'This one is only to look at.': '이것은 보기만 할 수 있어요.',
+  'This phone keeps snailog silent: its notifications are turned off.':
+      '이 휴대폰에서 snailog 알림이 꺼져 있어요.',
   'This photo can’t be opened.': '이 사진을 열 수 없어요.',
   'This session': '이 세션',
   'This verification has expired. Please sign in again.': '확인 시간이 지났어요. 다시 로그인해 주세요.',
@@ -1344,6 +1350,7 @@ const korean = <String, String>{
   'Time spent': '걸린 시간',
   'Time taken': '걸린 시간',
   'Time taken cleared': '걸린 시간 지움',
+  'Time to write': '쓸 시간',
   'time used': '쓴 시간',
   'Timeline': '타임라인',
   'times used': '번 사용',

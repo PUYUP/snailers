@@ -7,6 +7,8 @@ import '../../../ui/responsive.dart';
 import '../../../ui/washi.dart';
 import '../../collection/presentation/collection_widgets.dart';
 import '../application/notifications_providers.dart';
+import 'ring_switch.dart';
+import 'writing_reminder.dart';
 import '../../../i18n/tr.dart';
 
 /// Which news makes the phone ring. Saved as each switch is turned.
@@ -21,6 +23,14 @@ class NotificationSettingsPage extends ConsumerWidget {
       body: ListView(
         padding: readable(context, const EdgeInsets.fromLTRB(22, 28, 22, 40)),
         children: [
+          const SilentPhone(),
+          const TapedSheet(
+            tape: Color(0xFFE98A9B),
+            pattern: WashiPattern.dots,
+            padding: EdgeInsets.fromLTRB(16, 24, 12, 4),
+            child: Material(type: MaterialType.transparency, child: WritingReminderChoice()),
+          ),
+          const SizedBox(height: 36),
           AsyncSection(
             value: settings,
             onRetry: () => ref.invalidate(notificationSettingsProvider),
@@ -39,7 +49,6 @@ class _Switches extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     Widget row(
       String key,
       Color color,
@@ -48,27 +57,16 @@ class _Switches extends ConsumerWidget {
       String body,
       bool value,
       PatchedNotificationSettingsRequest Function(bool on) change,
-    ) => SwitchListTile(
+    ) => RingSwitch(
       key: Key('ring-$key'),
-      contentPadding: const EdgeInsets.symmetric(vertical: 8),
+      color: color,
+      icon: icon,
+      title: title,
+      body: body,
       value: value,
       onChanged: (on) => runAction(
         context,
         () => ref.read(notificationSettingsProvider.notifier).change(change(on)),
-      ),
-      secondary: Container(
-        width: 46,
-        height: 46,
-        decoration: BoxDecoration(
-          color: AppTheme.lit(context, color),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Icon(icon, color: AppTheme.ink, size: 24),
-      ),
-      title: Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-      subtitle: Text(
-        body,
-        style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
       ),
     );
 

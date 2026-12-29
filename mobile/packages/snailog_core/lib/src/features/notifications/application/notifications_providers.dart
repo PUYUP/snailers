@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../core/network/api_providers.dart';
 import '../../../core/paged.dart';
+import '../../../core/phone.dart';
+import 'push_line.dart';
 
 final notificationsApiProvider = Provider<NotificationsClient>(
   (ref) => ref.watch(snailogApiProvider).notifications,
@@ -93,6 +97,68 @@ final notificationSettingsProvider =
     AsyncNotifierProvider.autoDispose<NotificationSettingsController, NotificationSettings>(
       NotificationSettingsController.new,
     );
+
+/// "Time to write", at an hour of their own.
+class WritingReminderController extends AsyncNotifier<WritingReminder> {
+  /// As the server has it.
+  late WritingReminder _kept;
+  Future<void>? _telling;
+
+  @override
+  Future<WritingReminder> build() async =>
+      _kept = await ref.watch(notificationsApiProvider).notificationsWritingRetrieve();
+
+  /// Shown at once, and back when the server couldn't be told.
+  Future<void> choose({bool? enabled, String? time, List<int>? days}) async {
+    final before = state.requireValue;
+    final wanted = WritingReminder(
+      enabled: enabled ?? before.enabled,
+      time: time ?? before.time,
+      days: days ?? before.days,
+      nextAt: null, // the server tells
+    );
+    state = AsyncData(wanted);
+    // One after the other, so that the last one counts; also when the page is left.
+    final (earlier, told, here) = (_telling, Completer<void>(), ref.keepAlive());
+    _telling = told.future;
+    try {
+      await earlier;
+      if (!identical(state.value, wanted)) return;
+      _kept = await ref
+          .read(notificationsApiProvider)
+          .notificationsWritingUpdate(
+            body: ChooseWritingReminderRequest(
+              enabled: wanted.enabled,
+              time: wanted.time,
+              days: wanted.days,
+              zone: await ref.read(phoneProvider).zone(),
+              utcOffset: DateTime.now().timeZoneOffset.inMinutes,
+            ),
+          );
+      // Not over what was chosen since.
+      if (identical(state.value, wanted)) state = AsyncData(_kept);
+    } on Object {
+      if (identical(state.value, wanted)) state = AsyncData(_kept);
+      rethrow;
+    } finally {
+      told.complete();
+      here.close();
+    }
+  }
+}
+
+final writingReminderProvider =
+    AsyncNotifierProvider.autoDispose<WritingReminderController, WritingReminder>(
+      WritingReminderController.new,
+    );
+
+/// Whether this phone lets the app ring at all. Where it can't (the web) nothing is said of it.
+final mayRingProvider = FutureProvider.autoDispose<bool>((ref) async {
+  final line = ref.watch(pushLineProvider);
+  if (line == null) return true;
+  await line.open();
+  return line.mayRing();
+});
 
 class NotificationsActions {
   NotificationsActions(this._ref);

@@ -156,6 +156,7 @@ Satu kotak masuk per orang: **home** menampilkan semuanya, **tiap modul** hanya 
 | `GET /notifications/unread-count/` | `{count, modules: [{module, count}]}` |
 | `POST /notifications/read/` | `{ids?}` / `{module?}` / `{}` (semua) |
 | `POST /notifications/devices/` · `devices/unregister/` | daftarkan / lepas token FCM perangkat ini |
+| `GET`, `PUT /notifications/writing/` | pengingat menulis di jam pilihan sendiri (per app) |
 
 ### Setelan dan jam tenang
 
@@ -177,6 +178,22 @@ Paling banyak satu per minggu, bisa dimatikan ("Reminders"), dan hanya ke HP yan
 - **Tantangan minggu ini**, Jumat: untuk yang sudah 2 hari tidak membuka app, 3 hari tidak mendapat kabar
   apa pun, dan belum ikut. Dibuka di halaman hashtag-nya.
 - Yang tidak membuka app selama 30 hari tidak dipanggil kembali.
+
+### Waktunya menulis (jam pilihan sendiri)
+
+`apps/notifications/writing.py`, `GET/PUT notifications/writing/` (`enabled`, `time`, `days` 1 = Senin; `zone` dan
+`utc_offset` dari HP). Satu per orang per app (`WritingReminder`). Hanya bunyi di HP, tidak masuk kotak masuk.
+
+- Tiap menit Celery beat mengambil yang `next_at`-nya sudah lewat (indeks parsial), langsung menghitung jam berikutnya, lalu
+  mengirim per 100. Terlambat lebih dari 30 menit (server sempat mati): dilewati.
+- **Tidak berbunyi di hari yang sudah ditulisi**: ada karya baru/terbit, atau halaman jurnal digital yang diubah, sejak jam 4 pagi.
+  Yang mengingatkan jam 00:30 masih dihitung hari sebelumnya.
+- Jamnya ikut tempat: HP mengirim nama zona waktunya (`Asia/Jakarta`, kanal native `snailog/phone`) saat memilih jam dan tiap
+  kali mendaftarkan perangkat; pergantian jam musim panas dihitung server. Zona yang tidak dikenal: pakai selisih menitnya.
+- Kalimatnya berganti tiap hari dan mengikuti waktu (pagi, siang, malam). Yang baru menggantikan yang lama di layar (`tag`), dan
+  HP yang mati lebih dari 2 jam tidak menerimanya lagi.
+- Di app: kertas pertama di Pengaturan notifikasi, dan ikon alarm di halaman Jurnal digital. Bila notifikasi snailog dimatikan
+  di HP, halaman itu mengatakannya dan membuka pengaturan HP.
 
 ### Push (FCM)
 

@@ -145,6 +145,8 @@ const malay = <String, String>{
   'around ': 'sekitar ',
   'Arrangement': 'Susunan',
   'Arrow': 'Anak panah',
+  'At an hour of your own, but not on a day you already wrote':
+      'Pada waktu pilihan anda, tetapi bukan pada hari anda sudah menulis',
   'At least 1': 'Sekurang-kurangnya 1',
   'at the table': 'di meja',
   'at {place}': 'di {place}',
@@ -219,6 +221,7 @@ const malay = <String, String>{
   'Challenge of the week': 'Cabaran minggu ini',
   'Change photo': 'Tukar foto',
   'Change the frames': 'Ubah bingkai',
+  'Change the time': 'Tukar waktu',
   'Change what you’re doing now': 'Tukar apa yang anda sedang buat',
   'Changed': 'Diubah',
   'Changing or stopping your plan happens there.': 'Di situ anda menukar atau menghentikan pelan.',
@@ -698,6 +701,7 @@ const malay = <String, String>{
   'New paper journal': 'Jurnal fizikal baharu',
   'New: a journal without paper': 'Baharu: jurnal tanpa kertas',
   'Next pages': 'Halaman seterusnya',
+  'Next: {day}, {clock}': 'Seterusnya: {day}, {clock}',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Tiada dakwat kelihatan di sini. Dekatkan, atau leret ke lebih dakwat.',
   'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.': 'Washi tidak akan habis. Rangka, washi, kertas, cap dan setem buatan anda juga. Dan PDF jurnal anda untuk dicetak.',
@@ -731,6 +735,7 @@ const malay = <String, String>{
   'Only {rest} cm left.': 'Tinggal {rest} cm sahaja.',
   'Open box': 'Bingkai',
   'Open the digital journal': 'Buka jurnal digital',
+  'Open the phone’s settings': 'Buka tetapan telefon',
   'Other photo': 'Foto lain',
   'Others may use it': 'Orang lain boleh menggunakannya',
   'Others see it on your profile.': 'Orang lain melihatnya pada profil anda.',
@@ -1384,6 +1389,8 @@ const malay = <String, String>{
   'This item no longer exists.': 'Barang ini sudah tidak wujud.',
   'This month': 'Bulan ini',
   'This one is only to look at.': 'Yang ini hanya untuk dilihat.',
+  'This phone keeps snailog silent: its notifications are turned off.':
+      'Telefon ini mendiamkan snailog: pemberitahuannya dimatikan.',
   'This photo can’t be opened.': 'Foto ini tidak dapat dibuka.',
   'This session': 'Sesi ini',
   'This verification has expired. Please sign in again.':
@@ -1400,6 +1407,7 @@ const malay = <String, String>{
   'Time spent': 'Masa digunakan',
   'Time taken': 'Masa digunakan',
   'Time taken cleared': 'Masa dikosongkan',
+  'Time to write': 'Masa untuk menulis',
   'time used': 'kali digunakan',
   'Timeline': 'Garis masa',
   'times used': 'kali digunakan',

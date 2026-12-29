@@ -5,6 +5,7 @@ import UIKit
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var thingsInPhoto: ThingsInPhoto?
   private var film: Film?
+  private var phone: Phone?
 
   override func application(
     _ application: UIApplication,
@@ -17,5 +18,6 @@ import UIKit
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     thingsInPhoto = ThingsInPhoto(messenger: engineBridge.applicationRegistrar.messenger())
     film = Film(messenger: engineBridge.applicationRegistrar.messenger())
+    phone = Phone(messenger: engineBridge.applicationRegistrar.messenger())
   }
 }

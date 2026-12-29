@@ -144,6 +144,8 @@ const polish = <String, String>{
   'around ': 'około ',
   'Arrangement': 'Układ',
   'Arrow': 'Strzałka',
+  'At an hour of your own, but not on a day you already wrote':
+      'O wybranej przez Ciebie godzinie, ale nie w dni, gdy już coś zapiszesz',
   'At least 1': 'Co najmniej 1',
   'at the table': 'przy stole',
   'at {place}': 'w {place}',
@@ -218,6 +220,7 @@ const polish = <String, String>{
   'Challenge of the week': 'Wyzwanie tygodnia',
   'Change photo': 'Zmień zdjęcie',
   'Change the frames': 'Zmień ramki',
+  'Change the time': 'Zmień godzinę',
   'Change what you’re doing now': 'Zmień, co teraz robisz',
   'Changed': 'Zmieniono',
   'Changing or stopping your plan happens there.': 'Tam zmienisz lub zatrzymasz swój plan.',
@@ -701,6 +704,7 @@ const polish = <String, String>{
   'New paper journal': 'Nowy papierowy journal',
   'New: a journal without paper': 'Nowość: journal bez papieru',
   'Next pages': 'Następne strony',
+  'Next: {day}, {clock}': 'Następnym razem: {day}, {clock}',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Nie widać tu tuszu. Przybliż albo przesuń na więcej tuszu.',
   'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.': 'Żadne washi się nie kończy. Do tego własne szablony, washi, papiery, stemple i znaczki. I PDF journala do druku.',
@@ -733,6 +737,7 @@ const polish = <String, String>{
   'Only {rest} cm left.': 'Zostało tylko {rest} cm.',
   'Open box': 'Sama ramka',
   'Open the digital journal': 'Otwórz cyfrowy journal',
+  'Open the phone’s settings': 'Otwórz ustawienia telefonu',
   'Other photo': 'Inne zdjęcie',
   'Others may use it': 'Inni mogą tego używać',
   'Others see it on your profile.': 'Inni widzą to na twoim profilu.',
@@ -1379,6 +1384,8 @@ const polish = <String, String>{
   'This item no longer exists.': 'Ta rzecz już nie istnieje.',
   'This month': 'Ten miesiąc',
   'This one is only to look at.': 'To jest tylko do oglądania.',
+  'This phone keeps snailog silent: its notifications are turned off.':
+      'Ten telefon wycisza snailog: powiadomienia są wyłączone.',
   'This photo can’t be opened.': 'Nie można otworzyć tego zdjęcia.',
   'This session': 'Ta sesja',
   'This verification has expired. Please sign in again.':
@@ -1395,6 +1402,7 @@ const polish = <String, String>{
   'Time spent': 'Poświęcony czas',
   'Time taken': 'Poświęcony czas',
   'Time taken cleared': 'Wyczyszczono poświęcony czas',
+  'Time to write': 'Pora pisać',
   'time used': 'użycie',
   'Timeline': 'Oś czasu',
   'times used': 'użycia',

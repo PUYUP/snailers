@@ -7,6 +7,7 @@ transaction as the change; push delivery to the person's devices follows the com
 import uuid
 
 from django.conf import settings
+from django.contrib.postgres.fields import ArrayField
 from django.db import models
 
 from apps.collection.models import Item
@@ -97,6 +98,45 @@ class Device(models.Model):
 
     def __str__(self) -> str:
         return f"{self.platform} device of {self.user_id}"
+
+
+class WritingReminder(models.Model):
+    """ "Time to write", at an hour of their own (`writing`). One for each hobby's app."""
+
+    # No index of its own: the constraint starts with it.
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="writing_reminders",
+        db_index=False,
+    )
+    app = models.CharField(max_length=32, choices=Module.choices)
+    at = models.TimeField()  # by their own clock
+    days = ArrayField(models.PositiveSmallIntegerField(), size=7)  # 1 is Monday
+    # Whose clock: the name of the time zone, or without one how far it's ahead.
+    zone = models.CharField(max_length=64, blank=True)
+    utc_offset = models.SmallIntegerField(default=0, help_text="Minutes.")
+    # When it's told next; null while it's off.
+    next_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "app"], name="writing_reminder_of_app")
+        ]
+        indexes = [
+            models.Index(
+                fields=["next_at"],
+                condition=models.Q(next_at__isnull=False),
+                name="writing_reminder_due",
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.at:%H:%M} for {self.user_id}"
+
+    @property
+    def enabled(self) -> bool:
+        return self.next_at is not None
 
 
 class NotificationSettings(models.Model):
