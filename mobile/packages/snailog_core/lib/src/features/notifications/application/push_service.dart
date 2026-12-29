@@ -8,6 +8,7 @@ import '../../../core/phone.dart';
 import '../../../i18n/tr.dart';
 import '../../../routing/router.dart';
 import '../../../ui/say.dart';
+import '../../sound/two/second_phone.dart';
 import '../presentation/notifications_page.dart' show notificationRoute;
 import 'notifications_providers.dart';
 import 'push_line.dart';
@@ -24,6 +25,9 @@ class PushService {
   final _subscriptions = <StreamSubscription<Object?>>[];
   bool _started = false;
   String? _token;
+
+  /// What this phone gets its news by, once that's known.
+  String? get token => _token;
 
   /// When the server last heard of this phone.
   DateTime? _told;
@@ -73,12 +77,16 @@ class PushService {
   /// An Android phone shows nothing itself while the app is open. The rest is in the inbox by
   /// then; "Time to write" is nowhere else.
   void _hear(PushHere push) {
+    if (push.data['type'] == 'microphone') return _listen();
     _ref.read(notificationsActionsProvider).refresh();
     if (push.data['type'] != 'time_to_write' || push.words.isEmpty) return;
     if (defaultTargetPlatform != TargetPlatform.android) return;
     final page = _ref.read(routerProvider).routerDelegate.navigatorKey.currentState;
     if (page?.overlay case final overlay?) sayOver(overlay, push.words);
   }
+
+  /// Another phone of theirs asks for this one as its microphone.
+  void _listen() => unawaited(_ref.read(secondPhoneProvider.notifier).look(asked: true));
 
   /// The app speaks another language now: what this phone is sent should as well.
   Future<void> speak() async {
@@ -150,6 +158,7 @@ class PushService {
 
   /// A push was tapped: mark it read and open what it is about.
   void _open(PushData data) {
+    if (data['type'] == 'microphone') return _listen();
     String? value(String key) => switch (data[key]) {
       final String text when text.isNotEmpty => text,
       _ => null,

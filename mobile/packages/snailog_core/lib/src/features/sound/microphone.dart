@@ -27,6 +27,9 @@ abstract interface class Microphone {
   /// While this is on, the phone lets it listen with its screen off, or with another app on it,
   /// and says so in a quiet notification.
   Future<void> stayAwake({required bool on, String title, String text});
+
+  /// In percent; null when that's not known.
+  Future<int?> battery();
 }
 
 final microphoneProvider = Provider<Microphone>((ref) => PhoneMicrophone());
@@ -106,6 +109,17 @@ class PhoneMicrophone implements Microphone {
     } on Object catch (error) {
       // It's heard all the same, as long as the app is on the screen.
       debugPrint('Recording: $error');
+    }
+  }
+
+  @override
+  Future<int?> battery() async {
+    if (!isThere) return null;
+    try {
+      final percent = await _line.invokeMethod<int>('battery');
+      return percent != null && percent >= 0 && percent <= 100 ? percent : null;
+    } on Object {
+      return null;
     }
   }
 }

@@ -12,6 +12,7 @@ import '../../../ui/unfinished.dart';
 import '../../collection/presentation/collection_widgets.dart';
 import '../../feed/application/feed_providers.dart' show feedItemProvider;
 import '../../sound/record_button.dart';
+import '../../sound/sound_panel.dart';
 import '../../sound/sound_piece.dart';
 import '../../sound/sound_recorder.dart';
 import '../../sound/sound_saved_page.dart';
@@ -84,8 +85,32 @@ class _LiveSessionPageState extends ConsumerState<LiveSessionPage> {
     }
   }
 
+  // Its sound is recorded as long as this page is there: whoever leaves it stops it, and
+  // begins again themselves.
+  late final SoundRecorder _recorder = ref.read(soundRecorderProvider.notifier);
+  late ScaffoldMessengerState _messenger;
+  late NavigatorState _navigator;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _recorder;
+    _messenger = ScaffoldMessenger.of(context);
+    _navigator = Navigator.of(context, rootNavigator: true);
+  }
+
+  void _stopSound() {
+    if (_recorder.of != aboutLive(widget.sessionId)) return;
+    final (recorder, messenger, navigator) = (_recorder, _messenger, _navigator);
+    scheduleMicrotask(() async {
+      final heard = await recorder.stop();
+      SoundPanel.tellKept(messenger, navigator, heard, comes: recorder.comes);
+    });
+  }
+
   @override
   void dispose() {
+    _stopSound();
     _seen.dispose();
     _poll?.cancel();
     _clock?.cancel();
@@ -247,7 +272,13 @@ class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_Ma
       ref.read(soundsProvider.notifier),
     );
     Future<void> keepSound() async {
-      if (recorder.of == aboutLive(id)) await recorder.stop();
+      if (recorder.of == aboutLive(id)) {
+        await recorder.stop();
+        if (recorder.comes) {
+          if (navigator.mounted) await navigator.push(SoundComingPage.route(aboutLive(id)));
+          return;
+        }
+      }
       final sound = await sounds.of(aboutLive(id));
       if (sound != null && navigator.mounted) {
         await navigator.push<void>(SoundSavedPage.route([sound]));

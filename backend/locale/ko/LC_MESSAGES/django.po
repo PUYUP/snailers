@@ -707,3 +707,11 @@ msgstr "%(who)s 님이 내 댓글을 좋아해요"
 #, python-format
 msgid "Your comment on %(what)s was removed by a moderator"
 msgstr "운영자가 %(what)s에 단 댓글을 삭제했어요"
+
+#: apps/sound/tasks.py
+msgid "Use this phone as the microphone?"
+msgstr "이 휴대폰을 마이크로 쓸까요?"
+
+#: apps/sound/tasks.py
+msgid "You're at your journal on another phone. Tap to record its sound from here."
+msgstr "다른 휴대폰에서 저널을 쓰고 있어요. 탭하면 여기서 소리를 녹음해요."

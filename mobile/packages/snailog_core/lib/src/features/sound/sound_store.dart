@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'aac.dart';
 import 'sound_piece.dart';
+import 'two/room_log.dart';
 
 /// Where recordings are on this phone. An evening of sound is large, so nothing of it is ever
 /// held in the memory: it's written as it comes.
@@ -29,6 +30,14 @@ abstract interface class SoundStore {
   /// The file to play it from. Null when it isn't here.
   Future<File?> file(String id);
   Future<void> remove(String id);
+
+  /// A whole one that came from somewhere else: [from] is moved here.
+  Future<void> take(SoundPiece piece, File from);
+
+  /// What another phone recorded for this one and isn't here yet.
+  Future<List<RoomLog>> rooms();
+  Future<void> keepRoom(RoomLog log);
+  Future<void> dropRoom(String id);
 
   /// The account is gone, and all of it goes along.
   Future<void> erase();
@@ -127,6 +136,58 @@ class FileSoundStore implements SoundStore {
   }
 
   @override
+  Future<void> take(SoundPiece piece, File from) async {
+    final fresh = File('${(await _file(piece.id, 'm4a')).path}.new');
+    await from.copy(fresh.path);
+    await fresh.rename((await _file(piece.id, 'm4a')).path);
+    await keep(piece);
+  }
+
+  /// In a folder of their own.
+  Future<File> _room(String id) async => File('${(await _ready).path}/rooms/$id.json');
+
+  @override
+  Future<List<RoomLog>> rooms() async {
+    final folder = Directory('${(await _ready).path}/rooms');
+    if (!folder.existsSync()) return const [];
+    final logs = <RoomLog>[];
+    await for (final file in folder.list()) {
+      if (file is! File || !file.path.endsWith('.json')) continue;
+      try {
+        logs.add(RoomLog.fromJson((jsonDecode(await file.readAsString()) as Map).cast()));
+      } on Object catch (error) {
+        debugPrint('Sounds: ${file.path}: $error');
+      }
+    }
+    return logs;
+  }
+
+  Future<void> _writing = Future.value();
+
+  /// One after the other: a page turned right after a pause is written after it as well.
+  @override
+  Future<void> keepRoom(RoomLog log) {
+    final text = jsonEncode(log.toJson());
+    return _writing = _writing
+        .then((_) async {
+          final file = await _room(log.id);
+          await file.parent.create(recursive: true);
+          final fresh = File('${file.path}.new');
+          await fresh.writeAsString(text, flush: true);
+          await fresh.rename(file.path);
+        })
+        .catchError((Object error) => debugPrint('Sounds: $error'));
+  }
+
+  @override
+  Future<void> dropRoom(String id) => _writing = _writing
+      .then((_) async {
+        final file = await _room(id);
+        if (file.existsSync()) await file.delete();
+      })
+      .catchError((Object error) => debugPrint('Sounds: $error'));
+
+  @override
   Future<void> erase() async {
     final folder = await _ready;
     if (folder.existsSync()) await folder.delete(recursive: true);
@@ -209,8 +270,25 @@ class MemorySoundStore implements SoundStore {
     heard.remove(id);
   }
 
+  final logs = <String, Object?>{};
+
+  @override
+  Future<void> take(SoundPiece piece, File from) async => pieces[piece.id] = piece;
+
+  @override
+  Future<List<RoomLog>> rooms() async => [
+    for (final log in logs.values) RoomLog.fromJson((jsonDecode(log! as String) as Map).cast()),
+  ];
+
+  @override
+  Future<void> keepRoom(RoomLog log) async => logs[log.id] = jsonEncode(log.toJson());
+
+  @override
+  Future<void> dropRoom(String id) async => logs.remove(id);
+
   @override
   Future<void> erase() async {
+    logs.clear();
     pieces.clear();
     heard.clear();
   }

@@ -27,6 +27,7 @@ from apps.feed.models import Sticker as Stuck
 from apps.journal.models import Made, Page, Picture, Post, Recording, Shelf, Sticker, Taking, Thing
 from apps.live.models import LiveSession, LiveUpdate, PlannedLive
 from apps.notifications.models import Notification
+from apps.sound.models import Handover
 from apps.users.models import Profile, User
 
 pytestmark = pytest.mark.django_db
@@ -106,6 +107,12 @@ class Hoard:
         """`n` more of everything there can be more of."""
         me, ana, now = self.me, self.ana, self.now
         others = [_user(f"u{self.made}x{i}") for i in range(n)]
+        Handover.objects.bulk_create(
+            Handover(
+                owner=me, pk=uuid.uuid4(), room=me.pk, began=i, ms=9, total=n, levels=b"l", size=9
+            )
+            for i in range(n)
+        )
         for who, owner, other in (("mine", me, ana), ("hers", ana, me)):
             creations = self._items(owner, K.CREATION, n)
             pages = self._items(owner, K.PAGE, n)
@@ -361,6 +368,11 @@ def _ways(hoard: Hoard) -> dict[str, list[str]]:
         "/notifications/writing/": [""],
         "/pro/": [""],
         "/public/items/{id}/": [f"/api/v1/public/items/{one['hers'].pk}/"],
+        "/sound/handovers/": [f"?rooms={hoard.me.pk}"],
+        "/sound/handovers/{id}/": [
+            f"/api/v1/sound/handovers/{Handover.objects.filter(owner=hoard.me)[0].pk}/"
+        ],
+        "/sound/room/": [""],
         "/stats/": ["", f"?{days}"],
         "/stats/book/": [f"?{year}", f"?{year}&limit=5"],
         "/users/me/": [""],

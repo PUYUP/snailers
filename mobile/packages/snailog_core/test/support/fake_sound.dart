@@ -60,6 +60,9 @@ class FakeMicrophone implements Microphone {
   @override
   Future<void> stayAwake({required bool on, String title = '', String text = ''}) async =>
       awake = on;
+
+  @override
+  Future<int?> battery() async => 82;
 }
 
 class FakeVoice implements SoundVoice {

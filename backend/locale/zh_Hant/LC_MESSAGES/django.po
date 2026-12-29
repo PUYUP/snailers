@@ -707,3 +707,11 @@ msgstr "%(who)s 對你的留言按讚"
 #, python-format
 msgid "Your comment on %(what)s was removed by a moderator"
 msgstr "管理員移除了你在%(what)s的留言"
+
+#: apps/sound/tasks.py
+msgid "Use this phone as the microphone?"
+msgstr "要用這支手機當麥克風嗎？"
+
+#: apps/sound/tasks.py
+msgid "You're at your journal on another phone. Tap to record its sound from here."
+msgstr "你正在另一支手機上寫手帳。點一下，就從這裡錄音。"

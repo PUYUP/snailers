@@ -50,6 +50,7 @@ const french = <String, String>{
   'A private material': 'Un matériau privé',
   'A private {toLowerCase}': 'Privé : {toLowerCase}',
   'A quiet year': 'Une année calme',
+  'A second phone': 'Un second téléphone',
   'A shape by hand': 'Une forme à la main',
   'A snail needs {time} to crawl along all that washi.':
       'Un escargot met {time} à parcourir tout ce washi.',
@@ -109,6 +110,7 @@ const french = <String, String>{
   'All of {year}': 'Toute l’année {year}',
   'All photos ({count}) are on this phone too, in small.':
       'Toutes les photos ({count}) sont aussi sur ce téléphone, en petit.',
+  'All recordings': 'Tous les enregistrements',
   'All shapes': 'Toutes les formes',
   'All stamps': 'Tous les tampons',
   'All stickers': 'Tous les stickers',
@@ -137,6 +139,7 @@ const french = <String, String>{
   'and {more} more': 'et {more} autres',
   'Another day': 'Un autre jour',
   'Another frame': 'Autre cadre',
+  'Another phone is listening already.': 'Un autre téléphone écoute déjà.',
   'Another time': 'Une autre heure',
   'any day': 'n’importe quel jour',
   'Anyone': 'Tout le monde',
@@ -273,6 +276,8 @@ const french = <String, String>{
   'Colour of the cover': 'Couleur de la couverture',
   'Colour of the tape': 'Couleur du ruban',
   'Colour {number}': 'Couleur {number}',
+  'Comes from the second phone. Open snailog there if it takes long.':
+      'Arrive du second téléphone. Ouvre snailog là-bas si c’est long.',
   'Coming up': 'Bientôt',
   'coming up': 'bientôt',
   'Comment': 'Commentaire',
@@ -283,6 +288,7 @@ const french = <String, String>{
   'Comments are closed here.': 'Les commentaires sont fermés ici.',
   'Community rules': 'Règles de la communauté',
   'Confirm new password': 'Confirme le nouveau mot de passe',
+  'Connected to the main phone': 'Relié au téléphone principal',
   'Continue': 'Continuer',
   'Continue with Google': 'Continuer avec Google',
   'Copied': 'Copié',
@@ -301,6 +307,8 @@ const french = <String, String>{
   'Couldn\'t share the picture. Try again.': 'Impossible de partager l’image. Réessaie.',
   'Couldn\'t share the video. Try again.': 'Impossible de partager la vidéo. Réessaie.',
   'Couldn’t be saved': 'Pas enregistrées',
+  'Couldn’t reach the main phone. Try again.':
+      'Impossible de joindre le téléphone principal. Réessaie.',
   'Counted in': 'Compté en',
   'Counts instead of the {spentTime} measured live.':
       'Compte à la place des {spentTime} mesurés en direct.',
@@ -368,6 +376,7 @@ const french = <String, String>{
   'Done': 'Terminé',
   'Done! How wide a white edge?': 'Fait ! Quelle largeur pour le bord blanc ?',
   'Don’t forget': 'À ne pas oublier',
+  'Don’t wait for it': 'Ne pas l’attendre',
   'Dots': 'Points',
   'Download as PDF': 'Télécharger en PDF',
   'Download my data': 'Télécharger mes données',
@@ -525,7 +534,11 @@ const french = <String, String>{
   'Go live': 'Passer en direct',
   'Go live while you make something, or write on a creation how long it took.':
       'Passe en direct pendant que tu crées, ou note sur une création le temps passé.',
+  'Go on recording': 'Continuer l’enregistrement',
   'Go on with another': 'Continuer avec un autre',
+  'Goes on recording without internet': 'Continue d’enregistrer sans Internet',
+  'Goes to the main phone once there’s internet':
+      'Part vers le téléphone principal dès qu’il y a Internet',
   'Going live needs a connection. You can already plan one for later.':
       'Il faut une connexion pour lancer un live. Tu peux déjà en prévoir un pour plus tard.',
   'Going live takes photos while you work. No video, no talking.':
@@ -619,7 +632,11 @@ const french = <String, String>{
   'It leaves the feed as well.': 'Elle quitte aussi le fil.',
   'It leaves the feed. Its likes stay for when it’s back.':
       'Elle quitte le fil. Ses j’aime restent si elle revient.',
+  'It lies close to the paper, so the pen is heard better.':
+      'Il est posé près du papier : on entend mieux le stylo.',
   'It rings once you’ve been online again.': 'Sonnera une fois que tu auras été en ligne.',
+  'It stays here as well, until the main phone has it.':
+      'Il reste ici aussi, jusqu’à ce que le téléphone principal l’ait.',
   'It stays with this creation.': 'Il reste avec cette création.',
   'It was made private or removed, or you hid it.':
       'C’est devenu privé, ça a été retiré, ou tu l’as masqué.',
@@ -633,12 +650,15 @@ const french = <String, String>{
       'C’est dans ta collection, mais il manque encore des photos.',
   'It’s in your collection.': 'C’est dans ta collection.',
   'It’s on its way to the feed.': 'Elle est en route vers le fil.',
+  'It’s on the main phone now': 'C’est sur le téléphone principal',
   'It’s on your wishlist.': 'C’est sur ta liste d’envies.',
   'It’s only on this phone, so it can’t be brought back.':
       'Elle n’existe que sur ce téléphone et ne pourra pas être récupérée.',
   'It’s only on this phone, so it’s gone for good. What you made stays as it is.': 'Il n’existe que sur ce téléphone : il sera perdu pour toujours. Ce que tu as créé reste tel quel.',
   'It’s published once you’re online again.': 'Publié dès que tu es de nouveau en ligne.',
+  'It’s ready for the main phone': 'C’est prêt pour le téléphone principal',
   'It’s ready!': 'C’est prêt !',
+  'It’s sent once there’s internet': 'Envoi dès qu’il y a Internet',
   'It’s taken off Coming up, and the one person waiting is told.':
       'Il disparaît de « Bientôt », et la personne qui attend est prévenue.',
   'It’s taken off Coming up, and the {waiting} people waiting are told.':
@@ -774,6 +794,8 @@ const french = <String, String>{
   'Next: {day}, {clock}': 'Prochaine fois : {day}, {clock}',
   'No comments yet': 'Pas encore de commentaires',
   'No connection right now': 'Pas de connexion en ce moment',
+  'No connection to the main phone right now':
+      'Pas de liaison avec le téléphone principal pour l’instant',
   'No connection: this is what your phone keeps':
       'Pas de connexion : voici ce que ton téléphone a gardé',
   'No ink to be seen here. Move closer, or slide to more ink.':
@@ -796,6 +818,9 @@ const french = <String, String>{
   'Not sent yet: {count}': 'Pas encore envoyés : {count}',
   'Not yet, it isn’t finished': 'Pas encore, elle n’est pas finie',
   'Nothing hidden': 'Rien de masqué',
+  'Nothing of it stays on this phone or on our server.':
+      'Il n’en reste rien sur ce téléphone ni sur notre serveur.',
+  'Nothing was heard': 'Rien n’a été entendu',
   'Nothing was recorded here': 'Rien n’a été enregistré ici',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'Rien n’a encore été enregistré ici. Travaille sur cette page, puis regarde.',
@@ -843,6 +868,9 @@ const french = <String, String>{
       'Il ne reste que {left} de {part} ; impossible d’en utiliser {quantity}.',
   'Only {rest} cm left.': 'Plus que {rest} cm.',
   'Open box': 'Cadre',
+  'Open snailog as always': 'Ouvrir snailog comme d’habitude',
+  'Open snailog on the second phone, with the same account. It asks by itself.':
+      'Ouvre snailog sur le second téléphone, avec le même compte. Il demandera tout seul.',
   'Open the digital journal': 'Ouvrir le journal numérique',
   'Open the phone’s settings': 'Ouvrir les réglages du téléphone',
   'Open up': 'Agrandir',
@@ -913,15 +941,21 @@ const french = <String, String>{
   'Put a frame on a photo, and what’s in it becomes a stamp.':
       'Pose un cadre sur une photo : son contenu devient un timbre.',
   'Put a photo on the page': 'Mettre une photo sur la page',
+  'Put it 10–15 cm from the paper, with the microphone towards your hands.':
+      'Pose-le à 10–15 cm du papier, le micro tourné vers tes mains.',
   'Quiet for now. Put a hashtag on what you share, and it can be here.': 'C’est calme pour l’instant. Ajoute un hashtag à ce que tu partages : il pourra apparaître ici.',
+  'Ready for the main phone': 'Prêt pour le téléphone principal',
   'Real': 'Réel',
   'Recent|order': 'Récents',
   'Recipe': 'Recette',
   'Record': 'Enregistrer',
+  'Record the sound with': 'Enregistrer le son avec',
   'Record your sound': 'Enregistrer ton son',
+  'Recorded so far': 'Déjà enregistré',
   'Recording': 'Enregistrement',
   'Recording is paused': 'Enregistrement en pause',
   'Recording your sound': 'Enregistrement de ton son',
+  'Recordings for the main phone: {count}': 'Enregistrements pour le téléphone principal : {count}',
   'Recordings: {count}': 'Enregistrements : {count}',
   'Redo': 'Rétablir',
   'Redone.': 'Rétabli.',
@@ -951,6 +985,7 @@ const french = <String, String>{
   'See it in the feed': 'La voir dans le fil',
   'See more': 'Voir plus',
   'Select': 'Choisir',
+  'Sending it to the main phone': 'Envoi au téléphone principal',
   'Servings': 'Portions',
   'Set out the boxes now, fill them any time. “Save this page” keeps the page that’s open.': 'Prépare les cadres maintenant, remplis-les quand tu veux. « À toi » enregistre la page ouverte.',
   'Settings': 'Réglages',
@@ -1026,6 +1061,8 @@ const french = <String, String>{
   'That’s cut out.': 'C’est découpé.',
   'The .csv files open in any spreadsheet app, like Google Sheets or Excel.':
       'Les fichiers .csv s’ouvrent dans n’importe quel tableur, comme Google Sheets ou Excel.',
+  'The easiest. A microphone that’s plugged in is used by itself.':
+      'Le plus simple. Un micro branché est utilisé tout seul.',
   'The font couldn\'t be fetched. The first time it needs the internet.':
       'La police n’a pas pu être chargée. La première fois, il faut Internet.',
   'The microphone can’t be used now. Another app may be using it.':
@@ -1034,6 +1071,11 @@ const french = <String, String>{
       'Le micro s’est arrêté. Touche Reprendre pour continuer.',
   'The others come by themselves on Wi-Fi.': 'Les autres arrivent toutes seules en Wi-Fi.',
   'The photo you just took': 'La photo que tu viens de prendre',
+  'The second phone can’t be reached. It goes on by itself.':
+      'Le second téléphone est injoignable. Il continue tout seul.',
+  'The second phone listens': 'Le second téléphone écoute',
+  'The second phone listens · battery {percent}%':
+      'Le second téléphone écoute · batterie {percent} %',
   'The sound as it was': 'Le son d’origine',
   'The sound is faster too': 'Le son accélère aussi',
   'The sound is slower too': 'Le son ralentit aussi',
@@ -1555,6 +1597,7 @@ const french = <String, String>{
   'This month': 'Ce mois-ci',
   'This one is only to look at.': 'Celui-ci est seulement à regarder.',
   'This page isn’t in a journal here any more.': 'Cette page n’est plus dans un journal ici.',
+  'This phone': 'Ce téléphone',
   'This phone has no room left for sound. What was recorded is kept.':
       'Ce téléphone n’a plus de place pour le son. Ce qui est enregistré est gardé.',
   'This phone keeps snailog silent: its notifications are turned off.':
@@ -1653,6 +1696,7 @@ const french = <String, String>{
   'Upright': 'Portrait',
   'Use': 'Utiliser',
   'Use 1': 'En utiliser 1',
+  'Use 2 phones': 'Utiliser 2 téléphones',
   'Use a different account': 'Utiliser un autre compte',
   'Use a different email': 'Utiliser un autre e-mail',
   'Use a full link, like https://…': 'Mets un lien complet, comme https://…',
@@ -1663,6 +1707,8 @@ const french = <String, String>{
   'Use my mix with PRO': 'Utiliser mon mélange avec PRO',
   'Use this colour': 'Utiliser cette couleur',
   'Use this layout': 'Utiliser cette mise en page',
+  'Use this phone': 'Utiliser ce téléphone',
+  'Use this phone as the microphone?': 'Utiliser ce téléphone comme micro ?',
   'Use Washi instead': 'Utiliser plutôt le washi',
   'Use {label} with PRO': 'Utiliser {label} avec PRO',
   'Use {label}{x}': 'Utiliser {label}{x}',
@@ -1700,6 +1746,7 @@ const french = <String, String>{
   'Voice input isn’t available here.': 'La saisie vocale n’est pas disponible ici.',
   'Voice input needs a connection. Try again.':
       'La saisie vocale a besoin d’une connexion. Réessaie.',
+  'Waiting for the second phone…': 'En attente du second téléphone…',
   'Waiting to be sent': 'En attente d’envoi',
   'Want another one?': 'En veux-tu un autre ?',
   'Washi': 'Washi',
@@ -1809,6 +1856,7 @@ const french = <String, String>{
   'Yearly': 'Annuel',
   'yellow': 'jaune',
   'Yes': 'Oui',
+  'Yes, record from here': 'Oui, enregistrer d’ici',
   'Yesterday': 'Hier',
   'You': 'Toi',
   'You add the pen here, once.': 'Tu ajoutes le stylo ici, une seule fois.',
@@ -1821,9 +1869,13 @@ const french = <String, String>{
       'Tu achètes une planche de 20 stickers et tu l’ajoutes ici.',
   'You can always do both.': 'Tu peux toujours faire les deux.',
   'You can change it later.': 'Tu pourras changer plus tard.',
+  'You can pause it on the main phone too.':
+      'Tu peux aussi mettre en pause sur le téléphone principal.',
   'You can’t comment here.': 'Tu ne peux pas commenter ici.',
   'You decorate a page and use 3 of them. Add them to that creation.':
       'Tu décores une page et en utilises 3. Ajoute-les à cette création.',
+  'You don’t have to wait: it comes by itself, also later.':
+      'Pas besoin d’attendre : il arrive tout seul, même plus tard.',
   'You get it in the snailog app from Google Play. After that it works here too.':
       'Il s’achète dans l’app snailog de Google Play. Ensuite, il marche ici aussi.',
   'You get {limit} new ones on {formatShortMonthDay}. The live session is saved, so its video can wait.': 'Tu en auras {limit} nouvelles le {formatShortMonthDay}. Le direct est enregistré, sa vidéo peut attendre.',
@@ -1867,8 +1919,11 @@ const french = <String, String>{
       'Tes photos deviennent une courte vidéo. Ça prend environ une minute.',
   'Your session': 'Ta session',
   'Your snailog PRO isn’t stopped by this: you pay for it until you stop it in {storeName}.': 'Cela n’arrête pas ton snailog PRO : tu le paies jusqu’à ce que tu l’arrêtes dans {storeName}.',
+  'Your sound comes here from the second phone by itself.':
+      'Ton son arrive ici tout seul depuis le second téléphone.',
   'Your sound is in the shell': 'Ton son est dans la coquille',
   'Your sound is kept on this phone.': 'Ton son est gardé sur ce téléphone.',
+  'Your sound is on its way from the second phone': 'Ton son arrive du second téléphone',
   'Your stats start counting from here. Have fun making.':
       'Tes stats commencent ici. Amuse-toi bien.',
   'Your status · shown to everyone watching':
@@ -1882,6 +1937,7 @@ const french = <String, String>{
   'Your {year} in review': 'Ton {year} en revue',
   'Yours until': 'Valable jusqu’au',
   'You’ll hear when they go live': 'Tu sauras quand il y a un direct',
+  'You’re at your journal on another phone': 'Tu es dans ton journal sur un autre téléphone',
   'You’re live': 'Tu es en direct',
   'Zigzag': 'Zigzag',
   '{abs} percent {x} than the period before': '{abs} pour cent {x} que la période précédente',
@@ -1957,6 +2013,7 @@ const french = <String, String>{
       '{spentTime} mesurés pendant ton direct. Écris ton temps pour qu’il compte à la place.',
   '{timed} timed {x} · the longest {spentTime}':
       '{timed} {x} chronométrées · la plus longue {spentTime}',
+  '{time} of it is from before': 'Dont {time} enregistrées plus tôt',
   '{title} get less with every use. snailog counts down, so you know what’s left.':
       '{title} : il y en a moins à chaque fois. snailog compte, pour que tu saches ce qu’il reste.',
   '{title} stay with you, page after page. snailog counts how often you reach for each one.': '{title} : ils restent avec toi, page après page. snailog compte combien de fois tu t’en sers.',

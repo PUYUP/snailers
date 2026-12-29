@@ -1,40 +1,58 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../i18n/tr.dart';
+import '../../routing/router.dart';
+import 'course.dart';
+import 'replay.dart';
 import 'sound_piece.dart';
 import 'sound_recorder.dart';
 import 'sound_saved_page.dart';
+import 'sound_source.dart';
 import 'sound_widgets.dart';
+import 'sounds.dart';
+import 'two/arrivals.dart';
+import 'two/far_phone.dart';
+import 'two/record_with.dart';
 
-/// What's being recorded: that it's heard, who hears it, and the way to pause or to stop.
-class SoundPanel extends ConsumerWidget {
-  const SoundPanel({required this.live, super.key});
+/// The sound that belongs to what someone is at. While it's recorded: that it's heard, who hears
+/// it, and the way to pause or to stop. Otherwise what there is by now, to hear it or to go on
+/// with it: whoever comes back to their journal finds it here.
+class SoundPanel extends ConsumerStatefulWidget {
+  const SoundPanel(this.about, {super.key});
 
-  /// Others are watching.
-  final bool live;
+  final SoundAbout about;
 
-  static Future<void> open(BuildContext context, {required bool live}) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context, rootNavigator: true);
-    final heard = await showModalBottomSheet<List<SoundOf>>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: false,
-      builder: (_) => SoundPanel(live: live),
-    );
-    if (heard != null) tellKept(messenger, navigator, heard);
-  }
+  /// True when they want to record, or go on with it.
+  static Future<bool> open(BuildContext context, SoundAbout about) async =>
+      await showModalBottomSheet<bool>(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: false,
+        builder: (_) => SoundPanel(about),
+      ) ??
+      false;
 
-  /// It's on this phone now, with the way to hear it.
+  /// It's on this phone now, with the way to hear it; or it [comes] from the other one.
   static void tellKept(
     ScaffoldMessengerState messenger,
     NavigatorState navigator,
-    List<SoundOf> heard,
-  ) {
-    if (heard.isEmpty || !messenger.mounted) return;
+    List<SoundOf> heard, {
+    bool comes = false,
+  }) {
+    if (!messenger.mounted) return;
+    if (comes) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(tr('Your sound comes here from the second phone by itself.'))),
+        );
+      return;
+    }
+    if (heard.isEmpty) return;
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -52,13 +70,62 @@ class SoundPanel extends ConsumerWidget {
   }
 
   @override
+  ConsumerState<SoundPanel> createState() => _SoundPanelState();
+}
+
+class _SoundPanelState extends ConsumerState<SoundPanel> {
+  /// Stopped here just now: all of it, also what was with other pages.
+  List<SoundOf>? _heard;
+
+  Future<void> _stop() async {
+    final heard = await ref.read(soundRecorderProvider.notifier).stop();
+    if (mounted && heard.isNotEmpty) setState(() => _heard = heard);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final on = ref.watch(soundRecorderProvider.select((now) => now.on));
+    final own = ref.watch(soundOfProvider(widget.about));
+    final coming = ref.watch(comingOfProvider(widget.about));
+    if (on) return _Recording(live: widget.about.kind == SoundKind.live, onStop: _stop);
+    final all = _heard ?? [?own];
+    if (all.isEmpty && coming == null) {
+      // Not a moment of it was heard: there's nothing to show.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted && (ModalRoute.isCurrentOf(context) ?? false)) Navigator.pop(context);
+      });
+    }
+    return _SoFar(
+      all,
+      coming: coming,
+      key: ValueKey(
+        [
+          for (final sound in all)
+            for (final piece in sound.pieces) piece.id,
+        ].join(' '),
+      ),
+    );
+  }
+}
+
+/// It listens, or waits for it.
+class _Recording extends ConsumerWidget {
+  const _Recording({required this.live, required this.onStop});
+
+  /// Others are watching.
+  final bool live;
+  final Future<void> Function() onStop;
+
+  @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final now = ref.watch(soundRecorderProvider);
     final recorder = ref.watch(soundRecorderProvider.notifier);
     final paused = now.phase == SoundPhase.paused;
-    final busy = now.phase == SoundPhase.starting;
+    final far = now.far;
+    final asks = far?.phase == FarPhase.asking;
+    final busy = now.phase == SoundPhase.starting && !asks;
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(24, 22, 24, 16),
@@ -66,30 +133,19 @@ class SoundPanel extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        paused ? tr('Recording is paused') : tr('Recording your sound'),
-                        style: theme.textTheme.titleSmall?.copyWith(color: colors.primary),
-                      ),
-                      RecordedTime(
-                        style: theme.textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w800),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton.filledTonal(
-                  tooltip: tr('Close'),
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded),
-                ),
-              ],
+            _Head(
+              asks
+                  ? tr('Waiting for the second phone…')
+                  : paused
+                  ? tr('Recording is paused')
+                  : tr('Recording your sound'),
+              time: RecordedTime(style: _Head.style(theme)),
             ),
+            if (now.before > 0)
+              Text(
+                tr('{time} of it is from before', {'time': clockText(now.before)}),
+                style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+              ),
             const SizedBox(height: 14),
             SizedBox(
               height: 44,
@@ -106,8 +162,45 @@ class SoundPanel extends ConsumerWidget {
             const SizedBox(height: 14),
             if (now.problem case final problem?)
               _Line(icon: Icons.error_outline_rounded, text: problem, wrong: true)
-            else
-              _Line(icon: Icons.mic_none_rounded, text: tr('This phone listens')),
+            else if (far == null)
+              _Line(
+                icon: Icons.mic_none_rounded,
+                text: tr('This phone listens'),
+                action: tr('Use 2 phones'),
+                onAction: () => unawaited(RecordWith.open(context)),
+              )
+            else ...[
+              _Line(
+                icon: switch (far.phase) {
+                  FarPhase.asking => Icons.phone_android_rounded,
+                  FarPhase.silent => Icons.cloud_off_outlined,
+                  _ => Icons.mic_none_rounded,
+                },
+                text: switch (far.phase) {
+                  FarPhase.asking => tr(
+                    'Open snailog on the second phone, with the same account. It asks by itself.',
+                  ),
+                  FarPhase.silent => tr('The second phone can’t be reached. It goes on by itself.'),
+                  _ => switch (far.battery) {
+                    final percent? => tr('The second phone listens · battery {percent}%', {
+                      'percent': percent,
+                    }),
+                    null => tr('The second phone listens'),
+                  },
+                },
+              ),
+              if (far.phase case FarPhase.asking || FarPhase.silent)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 21),
+                    child: TextButton(
+                      onPressed: () => unawaited(recorder.useThis()),
+                      child: Text(tr('Use this phone')),
+                    ),
+                  ),
+                ),
+            ],
             _Line(
               icon: Icons.lock_outline_rounded,
               text: live
@@ -124,7 +217,7 @@ class SoundPanel extends ConsumerWidget {
                       backgroundColor: colors.secondaryContainer,
                       foregroundColor: colors.onSecondaryContainer,
                     ),
-                    onPressed: busy ? null : (paused ? recorder.resume : recorder.pause),
+                    onPressed: busy || asks ? null : (paused ? recorder.resume : recorder.pause),
                     child: Text(paused ? tr('Resume') : tr('Pause')),
                   ),
                 ),
@@ -134,7 +227,7 @@ class SoundPanel extends ConsumerWidget {
                       backgroundColor: colors.primary,
                       foregroundColor: colors.onPrimary,
                     ),
-                    onPressed: busy ? null : () => unawaited(_stop(context, recorder)),
+                    onPressed: busy ? null : () => unawaited(onStop()),
                     icon: const Icon(Icons.stop_rounded),
                     label: Text(tr('Stop')),
                   ),
@@ -146,11 +239,139 @@ class SoundPanel extends ConsumerWidget {
       ),
     );
   }
+}
 
-  static Future<void> _stop(BuildContext context, SoundRecorder recorder) async {
-    final navigator = Navigator.of(context);
-    final heard = await recorder.stop();
-    if (navigator.mounted) navigator.pop(heard);
+/// What it's at and how long already, and the way out.
+class _Head extends StatelessWidget {
+  const _Head(this.text, {required this.time});
+
+  final String text;
+  final Widget time;
+
+  static TextStyle? style(ThemeData theme) =>
+      theme.textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w800);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                text,
+                style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary),
+              ),
+              time,
+            ],
+          ),
+        ),
+        IconButton.filledTonal(
+          tooltip: tr('Close'),
+          onPressed: () => Navigator.pop(context),
+          icon: const Icon(Icons.close_rounded),
+        ),
+      ],
+    );
+  }
+}
+
+/// What was recorded until now.
+class _SoFar extends ConsumerStatefulWidget {
+  const _SoFar(this.sounds, {required this.coming, super.key});
+
+  final List<SoundOf> sounds;
+
+  /// So many milliseconds of it are still on their way from the second phone; null: nothing is.
+  final int? coming;
+
+  @override
+  ConsumerState<_SoFar> createState() => _SoFarState();
+}
+
+class _SoFarState extends ConsumerState<_SoFar> with SingleTickerProviderStateMixin {
+  late final Replay _replay = replayOf(
+    ref,
+    this,
+    Course.excerpts([for (final sound in widget.sounds) ...sound.pieces]),
+  );
+  late final AppLifecycleListener _seen = AppLifecycleListener(onHide: _replay.pause);
+
+  @override
+  void initState() {
+    super.initState();
+    _seen;
+  }
+
+  @override
+  void dispose() {
+    _seen.dispose();
+    _replay.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final sounds = widget.sounds;
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 22, 24, 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _Head(
+              tr('Recorded so far'),
+              time: ClockText(
+                sounds.fold(widget.coming ?? 0, (sum, sound) => sum + sound.ms),
+                style: _Head.style(theme),
+              ),
+            ),
+            if (sounds.length > 1)
+              Text(
+                [
+                  for (final sound in sounds.take(3))
+                    if (sound.title.isNotEmpty) sound.title,
+                  if (sounds.length > 3) '…',
+                ].join(' · '),
+                style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+              ),
+            if (sounds.isNotEmpty) ...[const SizedBox(height: 14), SoundLine(_replay)],
+            const SizedBox(height: 14),
+            if (widget.coming != null)
+              _Line(
+                icon: Icons.phone_android_rounded,
+                text: tr('Your sound comes here from the second phone by itself.'),
+              ),
+            if (sounds.isNotEmpty)
+              _Line(icon: Icons.lock_outline_rounded, text: tr('Only kept on this phone')),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: colors.primary,
+                foregroundColor: colors.onPrimary,
+              ),
+              onPressed: () => Navigator.pop(context, true),
+              icon: const Icon(Icons.mic_none_rounded),
+              label: Text(tr('Go on recording')),
+            ),
+            const SizedBox(height: 4),
+            TextButton(
+              onPressed: () {
+                _replay.pause();
+                unawaited(context.push(Routes.sounds));
+              },
+              child: Text(tr('All recordings')),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -160,11 +381,19 @@ Color amberWave(BuildContext context) => Theme.of(context).brightness == Brightn
     : const Color(0xFFDD9A23);
 
 class _Line extends StatelessWidget {
-  const _Line({required this.icon, required this.text, this.wrong = false});
+  const _Line({
+    required this.icon,
+    required this.text,
+    this.wrong = false,
+    this.action,
+    this.onAction,
+  });
 
   final IconData icon;
   final String text;
   final bool wrong;
+  final String? action;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -180,6 +409,24 @@ class _Line extends StatelessWidget {
           Expanded(
             child: Text(text, style: theme.textTheme.bodyLarge?.copyWith(color: color)),
           ),
+          if (action case final action?)
+            Semantics(
+              button: true,
+              child: InkWell(
+                onTap: onAction,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    action,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: theme.colorScheme.primary,
+                      decoration: TextDecoration.underline,
+                      decorationColor: theme.colorScheme.primary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );

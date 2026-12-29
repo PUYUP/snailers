@@ -3390,6 +3390,120 @@ paths:
               schema:
                 $ref: '#/components/schemas/PublicItem'
           description: ''
+  /api/v1/sound/handovers/:
+    get:
+      operationId: sound_handovers_waiting
+      summary: Recordings waiting for this phone
+      parameters:
+      - in: query
+        name: rooms
+        schema:
+          type: string
+        description: Up to 50, with commas.
+        required: true
+      tags:
+      - sound
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Handovers'
+          description: ''
+    post:
+      operationId: sound_handovers_create
+      summary: Where to put a recording for my other phone
+      tags:
+      - sound
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HandoverStartRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HandoverAddress'
+          description: ''
+  /api/v1/sound/handovers/{id}/:
+    get:
+      operationId: sound_handovers_retrieve
+      description: '404: it waited too long, or was never sent.'
+      summary: Whether my other phone has it by now
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - sound
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Handover'
+          description: ''
+    delete:
+      operationId: sound_handovers_destroy
+      summary: This phone has it now
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - sound
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/sound/handovers/kept/:
+    post:
+      operationId: sound_handovers_kept_create
+      summary: The recording is there
+      tags:
+      - sound
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HandoverKeptRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/sound/room/:
+    get:
+      operationId: sound_room_retrieve
+      summary: Whether another phone of mine asks this one to listen
+      tags:
+      - sound
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomNow'
+          description: ''
   /api/v1/stats/:
     get:
       operationId: stats_retrieve
@@ -4840,6 +4954,130 @@ components:
       - name
       - people
       - posts
+    Handover:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        room:
+          type: string
+          format: uuid
+          description: The recording it's part of, by the main phone.
+        began:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        ms:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        total:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          description: How many there are of this room.
+        levels:
+          type: string
+        size:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        url:
+          type: string
+          nullable: true
+          description: Where to get it; null once it was taken.
+        taken:
+          type: boolean
+      required:
+      - began
+      - id
+      - levels
+      - ms
+      - room
+      - size
+      - taken
+      - total
+      - url
+    HandoverAddress:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+          nullable: true
+          description: 'PUT it here, as audio/mp4. Null: it''s here already.'
+        token:
+          type: string
+          nullable: true
+          description: For `handovers/kept/`.
+      required:
+      - token
+      - url
+    HandoverKeptRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        room:
+          type: string
+          format: uuid
+        began:
+          type: integer
+          maximum: 4503599627370496
+          minimum: 0
+          format: int64
+          description: 'By the main phone: milliseconds since 1970.'
+        ms:
+          type: integer
+          maximum: 86400000
+          minimum: 0
+        total:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          description: How many recordings there are of this room.
+        levels:
+          type: string
+          description: 'How loud it was: a byte, twice a second, in base64.'
+          maxLength: 230484
+      required:
+      - began
+      - levels
+      - ms
+      - room
+      - token
+      - total
+    HandoverStartRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: The id the app gave the recording.
+        size:
+          type: integer
+          maximum: 314572800
+          minimum: 8
+      required:
+      - id
+      - size
+    Handovers:
+      type: object
+      properties:
+        handovers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Handover'
+        more:
+          type: boolean
+          description: Others come once these are taken.
+      required:
+      - handovers
+      - more
     Home:
       type: object
       description: A peek into each part of the app, for its home page.
@@ -7284,6 +7522,38 @@ components:
         * `open` - Open
         * `removed` - Removed
         * `kept` - Kept
+    Room:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        device:
+          type: string
+          format: uuid
+          description: The phone that opened it.
+        title:
+          type: string
+          description: What's being made.
+        ahead:
+          type: integer
+          description: Milliseconds to add to that phone's clock to get the one of
+            the server.
+      required:
+      - ahead
+      - device
+      - id
+      - title
+    RoomNow:
+      type: object
+      properties:
+        rooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/Room'
+          description: The one that's open, if there is one.
+      required:
+      - rooms
     SeenOn:
       type: object
       description: A creation something was used in.

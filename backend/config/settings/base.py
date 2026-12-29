@@ -94,6 +94,7 @@ LOCAL_APPS = [
     "apps.stats",
     "apps.notifications",
     "apps.journal",
+    "apps.sound",
     "apps.export",
 ]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -490,6 +491,11 @@ CELERY_BEAT_SCHEDULE = {
     "journal-forget-old-names": {
         "task": "apps.journal.tasks.forget_old_names",
         "schedule": crontab(hour=3, minute=31),
+    },
+    # Recordings nobody came for (apps/sound/handovers.py).
+    "sound-forget-handovers": {
+        "task": "apps.sound.tasks.forget_handovers",
+        "schedule": crontab(hour=3, minute=37),
     },
     # Sign-ins that ended.
     "users-clear-sessions": {

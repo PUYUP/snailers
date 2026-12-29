@@ -51,6 +51,7 @@ const malay = <String, String>{
   'A private material': 'Bahan peribadi',
   'A private {toLowerCase}': '{toLowerCase} peribadi',
   'A quiet year': 'Tahun yang tenang',
+  'A second phone': 'Telefon kedua',
   'A shape by hand': 'Bentuk lukisan tangan',
   'A snail needs {time} to crawl along all that washi.':
       'Seekor siput perlu {time} untuk merayap di sepanjang semua washi itu.',
@@ -110,6 +111,7 @@ const malay = <String, String>{
   'All of {year}': 'Sepanjang {year}',
   'All photos ({count}) are on this phone too, in small.':
       'Semua foto ({count}) juga ada dalam telefon ini, bersaiz kecil.',
+  'All recordings': 'Semua rakaman',
   'All shapes': 'Semua bentuk',
   'All stamps': 'Semua cap',
   'All stickers': 'Semua pelekat',
@@ -138,6 +140,7 @@ const malay = <String, String>{
   'and {more} more': 'dan {more} lagi',
   'Another day': 'Hari lain',
   'Another frame': 'Tambah bingkai',
+  'Another phone is listening already.': 'Telefon lain sudah merakam.',
   'Another time': 'Masa lain',
   'any day': 'mana-mana hari',
   'Anyone': 'Sesiapa sahaja',
@@ -274,6 +277,8 @@ const malay = <String, String>{
   'Colour of the cover': 'Warna kulit',
   'Colour of the tape': 'Warna pita',
   'Colour {number}': 'Warna {number}',
+  'Comes from the second phone. Open snailog there if it takes long.':
+      'Datang dari telefon kedua. Buka snailog di sana jika lama.',
   'Coming up': 'Akan datang',
   'coming up': 'akan datang',
   'Comment': 'Komen',
@@ -284,6 +289,7 @@ const malay = <String, String>{
   'Comments are closed here.': 'Komen di sini ditutup.',
   'Community rules': 'Peraturan komuniti',
   'Confirm new password': 'Sahkan kata laluan baharu',
+  'Connected to the main phone': 'Bersambung ke telefon utama',
   'Continue': 'Teruskan',
   'Continue with Google': 'Teruskan dengan Google',
   'Copied': 'Disalin',
@@ -302,6 +308,7 @@ const malay = <String, String>{
   'Couldn\'t share the picture. Try again.': 'Gambar tidak dapat dikongsi. Cuba lagi.',
   'Couldn\'t share the video. Try again.': 'Video tidak dapat dikongsi. Cuba lagi.',
   'Couldn’t be saved': 'Tidak dapat disimpan',
+  'Couldn’t reach the main phone. Try again.': 'Telefon utama tidak dapat dihubungi. Cuba lagi.',
   'Counted in': 'Dikira dalam',
   'Counts instead of the {spentTime} measured live.':
       'Dikira menggantikan {spentTime} yang diukur semasa live.',
@@ -368,6 +375,7 @@ const malay = <String, String>{
   'Done': 'Selesai',
   'Done! How wide a white edge?': 'Siap! Selebar mana tepi putihnya?',
   'Don’t forget': 'Jangan lupa',
+  'Don’t wait for it': 'Tidak perlu tunggu',
   'Dots': 'Titik',
   'Download as PDF': 'Muat turun sebagai PDF',
   'Download my data': 'Muat turun data saya',
@@ -525,7 +533,10 @@ const malay = <String, String>{
   'Go live': 'Mula live',
   'Go live while you make something, or write on a creation how long it took.':
       'Mula live semasa anda berkarya, atau tulis pada karya berapa lama ia mengambil masa.',
+  'Go on recording': 'Sambung rakam',
   'Go on with another': 'Teruskan dengan yang lain',
+  'Goes on recording without internet': 'Terus merakam walaupun internet terputus',
+  'Goes to the main phone once there’s internet': 'Dihantar ke telefon utama apabila ada internet',
   'Going live needs a connection. You can already plan one for later.':
       'Memulakan siaran langsung memerlukan sambungan. Anda sudah boleh merancangnya untuk nanti.',
   'Going live takes photos while you work. No video, no talking.':
@@ -621,7 +632,11 @@ const malay = <String, String>{
   'It leaves the feed as well.': 'Di feed juga turut hilang.',
   'It leaves the feed. Its likes stay for when it’s back.':
       'Hilang dari feed. Suka kekal untuk apabila ia kembali.',
+  'It lies close to the paper, so the pen is heard better.':
+      'Diletakkan dekat kertas, goresan pen lebih jelas.',
   'It rings once you’ve been online again.': 'Berbunyi selepas anda dalam talian semula.',
+  'It stays here as well, until the main phone has it.':
+      'Rakaman kekal di sini sehingga telefon utama menerimanya.',
   'It stays with this creation.': 'Ia kekal bersama karya ini.',
   'It was made private or removed, or you hid it.':
       'Ia menjadi peribadi, dibuang, atau anda menyembunyikannya.',
@@ -636,12 +651,15 @@ const malay = <String, String>{
       'Sudah masuk koleksi anda, tetapi belum semua fotonya ada.',
   'It’s in your collection.': 'Sudah masuk koleksi anda.',
   'It’s on its way to the feed.': 'Sedang dihantar ke feed.',
+  'It’s on the main phone now': 'Sudah sampai di telefon utama',
   'It’s on your wishlist.': 'Ada dalam senarai hajat anda.',
   'It’s only on this phone, so it can’t be brought back.':
       'Perubahan ini hanya ada dalam telefon ini, jadi tidak boleh dipulihkan.',
   'It’s only on this phone, so it’s gone for good. What you made stays as it is.': 'Rakaman ini hanya ada pada telefon ini, jadi ia hilang selamanya. Karya anda kekal seperti sedia ada.',
   'It’s published once you’re online again.': 'Diterbitkan sebaik sahaja anda dalam talian semula.',
+  'It’s ready for the main phone': 'Sedia untuk telefon utama',
   'It’s ready!': 'Sudah siap!',
+  'It’s sent once there’s internet': 'Dihantar apabila ada internet',
   'It’s taken off Coming up, and the one person waiting is told.':
       'Ia hilang daripada Akan datang, dan orang yang menunggu diberitahu.',
   'It’s taken off Coming up, and the {waiting} people waiting are told.':
@@ -777,6 +795,7 @@ const malay = <String, String>{
   'Next: {day}, {clock}': 'Seterusnya: {day}, {clock}',
   'No comments yet': 'Belum ada komen',
   'No connection right now': 'Tiada sambungan sekarang',
+  'No connection to the main phone right now': 'Telefon utama tidak bersambung sekarang',
   'No connection: this is what your phone keeps':
       'Tiada sambungan: ini yang tersimpan dalam telefon anda',
   'No ink to be seen here. Move closer, or slide to more ink.':
@@ -800,6 +819,9 @@ const malay = <String, String>{
   'Not sent yet: {count}': 'Belum dihantar: {count}',
   'Not yet, it isn’t finished': 'Nanti dahulu, belum siap',
   'Nothing hidden': 'Tiada yang disembunyikan',
+  'Nothing of it stays on this phone or on our server.':
+      'Tiada yang tinggal pada telefon ini atau pelayan kami.',
+  'Nothing was heard': 'Tiada bunyi yang dirakam',
   'Nothing was recorded here': 'Bahagian ini tidak dirakam',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'Belum ada rakaman di sini. Hias halaman ini, kemudian anda boleh menontonnya.',
@@ -846,6 +868,9 @@ const malay = <String, String>{
       'Hanya {left} {part} berbaki; tidak boleh guna {quantity}.',
   'Only {rest} cm left.': 'Tinggal {rest} cm sahaja.',
   'Open box': 'Bingkai',
+  'Open snailog as always': 'Buka snailog seperti biasa',
+  'Open snailog on the second phone, with the same account. It asks by itself.':
+      'Buka snailog pada telefon kedua dengan akaun yang sama. Telefon itu akan bertanya sendiri.',
   'Open the digital journal': 'Buka jurnal digital',
   'Open the phone’s settings': 'Buka tetapan telefon',
   'Open up': 'Besarkan',
@@ -916,16 +941,22 @@ const malay = <String, String>{
   'Put a frame on a photo, and what’s in it becomes a stamp.':
       'Letak bingkai pada foto, dan isinya jadi setem.',
   'Put a photo on the page': 'Tampal foto pada halaman',
+  'Put it 10–15 cm from the paper, with the microphone towards your hands.':
+      'Letakkan 10–15 cm dari kertas, dengan mikrofon menghadap tangan anda.',
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       'Masih sunyi. Letak hashtag pada apa yang anda kongsi, dan ia boleh muncul di sini.',
+  'Ready for the main phone': 'Sedia untuk telefon utama',
   'Real': 'Asli',
   'Recent|order': 'Terbaharu',
   'Recipe': 'Resipi',
   'Record': 'Rakam',
+  'Record the sound with': 'Rakam bunyi dengan',
   'Record your sound': 'Rakam bunyi anda',
+  'Recorded so far': 'Sudah dirakam',
   'Recording': 'Rakaman',
   'Recording is paused': 'Rakaman dijeda',
   'Recording your sound': 'Merakam bunyi anda',
+  'Recordings for the main phone: {count}': 'Rakaman untuk telefon utama: {count}',
   'Recordings: {count}': '{count} rakaman',
   'Redo': 'Buat semula',
   'Redone.': 'Dibuat semula.',
@@ -955,6 +986,7 @@ const malay = <String, String>{
   'See it in the feed': 'Lihat di feed',
   'See more': 'Lihat lagi',
   'Select': 'Pilih',
+  'Sending it to the main phone': 'Menghantar ke telefon utama',
   'Servings': 'Hidangan',
   'Set out the boxes now, fill them any time. “Save this page” keeps the page that’s open.': 'Sediakan kotaknya sekarang, isi bila-bila masa. “Buat sendiri” menyimpan halaman yang terbuka.',
   'Settings': 'Tetapan',
@@ -1028,6 +1060,8 @@ const malay = <String, String>{
   'That’s cut out.': 'Sudah dipotong.',
   'The .csv files open in any spreadsheet app, like Google Sheets or Excel.':
       'Fail .csv boleh dibuka dalam mana-mana aplikasi hamparan, seperti Google Sheets atau Excel.',
+  'The easiest. A microphone that’s plugged in is used by itself.':
+      'Paling mudah. Mikrofon yang dipasang digunakan sendiri.',
   'The font couldn\'t be fetched. The first time it needs the internet.':
       'Fon tidak dapat diambil. Kali pertama ia memerlukan internet.',
   'The microphone can’t be used now. Another app may be using it.':
@@ -1036,6 +1070,10 @@ const malay = <String, String>{
       'Mikrofon berhenti. Ketik Sambung rakam untuk meneruskan.',
   'The others come by themselves on Wi-Fi.': 'Yang lain masuk sendiri apabila ada Wi-Fi.',
   'The photo you just took': 'Foto yang baru anda ambil',
+  'The second phone can’t be reached. It goes on by itself.':
+      'Telefon kedua tidak dapat dihubungi. Ia terus merakam sendiri.',
+  'The second phone listens': 'Telefon kedua merakam',
+  'The second phone listens · battery {percent}%': 'Telefon kedua merakam · bateri {percent}%',
   'The sound as it was': 'Bunyi asal',
   'The sound is faster too': 'Bunyi turut lebih laju',
   'The sound is slower too': 'Bunyi turut lebih perlahan',
@@ -1558,6 +1596,7 @@ const malay = <String, String>{
   'This month': 'Bulan ini',
   'This one is only to look at.': 'Yang ini hanya untuk dilihat.',
   'This page isn’t in a journal here any more.': 'Halaman ini sudah tiada dalam jurnal di sini.',
+  'This phone': 'Telefon ini',
   'This phone has no room left for sound. What was recorded is kept.':
       'Telefon ini tiada ruang lagi untuk bunyi. Yang sudah dirakam tetap disimpan.',
   'This phone keeps snailog silent: its notifications are turned off.':
@@ -1655,6 +1694,7 @@ const malay = <String, String>{
   'Upright': 'Menegak',
   'Use': 'Guna',
   'Use 1': 'Guna 1',
+  'Use 2 phones': 'Guna 2 telefon',
   'Use a different account': 'Guna akaun lain',
   'Use a different email': 'Guna e-mel lain',
   'Use a full link, like https://…': 'Guna pautan penuh, seperti https://…',
@@ -1665,6 +1705,8 @@ const malay = <String, String>{
   'Use my mix with PRO': 'Guna campuran saya dengan PRO',
   'Use this colour': 'Guna warna ini',
   'Use this layout': 'Guna susun atur ini',
+  'Use this phone': 'Guna telefon ini',
+  'Use this phone as the microphone?': 'Jadikan telefon ini mikrofon?',
   'Use Washi instead': 'Guna Washi sahaja',
   'Use {label} with PRO': 'Guna {label} dengan PRO',
   'Use {label}{x}': 'Guna {label}{x}',
@@ -1700,6 +1742,7 @@ const malay = <String, String>{
   'Vintage': 'Vintaj',
   'Voice input isn’t available here.': 'Input suara tidak tersedia di sini.',
   'Voice input needs a connection. Try again.': 'Input suara memerlukan sambungan. Cuba lagi.',
+  'Waiting for the second phone…': 'Menunggu telefon kedua…',
   'Waiting to be sent': 'Menunggu dihantar',
   'Want another one?': 'Mahu satu lagi?',
   'Washi': 'Washi',
@@ -1807,6 +1850,7 @@ const malay = <String, String>{
   'Yearly': 'Tahunan',
   'yellow': 'kuning',
   'Yes': 'Ya',
+  'Yes, record from here': 'Ya, rakam dari sini',
   'Yesterday': 'Semalam',
   'You': 'Anda',
   'You add the pen here, once.': 'Anda tambah pen itu di sini sekali sahaja.',
@@ -1819,9 +1863,12 @@ const malay = <String, String>{
       'Anda beli sehelai dengan 20 pelekat dan tambah di sini.',
   'You can always do both.': 'Anda boleh buat kedua-duanya, bila-bila masa.',
   'You can change it later.': 'Boleh diubah kemudian.',
+  'You can pause it on the main phone too.': 'Boleh juga dijeda dari telefon utama.',
   'You can’t comment here.': 'Anda tidak boleh memberi komen di sini.',
   'You decorate a page and use 3 of them. Add them to that creation.':
       'Anda menghias satu halaman dan guna 3. Tambah pada karya itu.',
+  'You don’t have to wait: it comes by itself, also later.':
+      'Tidak perlu tunggu: bunyinya datang sendiri, kemudian pun boleh.',
   'You get it in the snailog app from Google Play. After that it works here too.': 'Anda boleh mendapatkannya dalam apl snailog di Google Play. Selepas itu ia berfungsi di sini juga.',
   'You get {limit} new ones on {formatShortMonthDay}. The live session is saved, so its video can wait.': 'Anda dapat {limit} yang baharu pada {formatShortMonthDay}. Live ini disimpan, jadi video boleh menunggu.',
   'You help keep snailog running, for everyone.':
@@ -1864,8 +1911,11 @@ const malay = <String, String>{
       'Foto anda menjadi video pendek. Kira-kira seminit.',
   'Your session': 'Sesi anda',
   'Your snailog PRO isn’t stopped by this: you pay for it until you stop it in {storeName}.': 'snailog PRO anda tidak terhenti dengan ini: anda membayarnya sehingga anda menghentikannya di {storeName}.',
+  'Your sound comes here from the second phone by itself.':
+      'Bunyi anda datang sendiri ke sini dari telefon kedua.',
   'Your sound is in the shell': 'Bunyi anda sudah di dalam cangkerang',
   'Your sound is kept on this phone.': 'Bunyi anda disimpan pada telefon ini.',
+  'Your sound is on its way from the second phone': 'Bunyi anda sedang dihantar dari telefon kedua',
   'Your stats start counting from here. Have fun making.':
       'Statistik anda bermula di sini. Selamat berkarya.',
   'Your status · shown to everyone watching': 'Status anda · dilihat semua yang menonton',
@@ -1879,6 +1929,7 @@ const malay = <String, String>{
   'Your {year} in review': 'Imbas kembali {year} anda',
   'Yours until': 'Milik anda sehingga',
   'You’ll hear when they go live': 'Anda akan diberitahu bila mereka live',
+  'You’re at your journal on another phone': 'Anda sedang menjurnal pada telefon lain',
   'You’re live': 'Anda sedang live',
   'Zigzag': 'Zigzag',
   '{abs} percent {x} than the period before': '{abs} peratus {x} daripada tempoh sebelumnya',
@@ -1953,6 +2004,7 @@ const malay = <String, String>{
       '{spentTime} diukur semasa live. Tulis masa anda sendiri untuk menggantikannya.',
   '{timed} timed {x} · the longest {spentTime}':
       '{timed} {x} dengan masa · paling lama {spentTime}',
+  '{time} of it is from before': '{time} daripadanya rakaman terdahulu',
   '{title} get less with every use. snailog counts down, so you know what’s left.': '{title}: berkurang setiap kali anda guna. snailog mengira bakinya, jadi anda tahu apa yang tinggal.',
   '{title} stay with you, page after page. snailog counts how often you reach for each one.': '{title}: kekal bersama anda, halaman demi halaman. snailog mengira berapa kali anda menggunakannya.',
   '{unitsLabel} bought. To change how many, correct the stock instead.':

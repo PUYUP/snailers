@@ -23,6 +23,8 @@ import 'sound_piece.dart';
 import 'sound_source.dart';
 import 'sound_widgets.dart';
 import 'sounds.dart';
+import 'two/arrivals.dart';
+import 'two/room_log.dart';
 
 /// Everything that was recorded, to find again and to hear.
 class SoundsPage extends ConsumerStatefulWidget {
@@ -89,6 +91,8 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
         unawaited(context.push(Routes.liveSession(sound.about.id)));
       case SoundKind.page:
         unawaited(openMakingOf(context, sound.about.id));
+      case SoundKind.passing || SoundKind.left:
+        _hear(sound); // what was made with it is on the other phone
     }
   }
 
@@ -147,55 +151,68 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
     final theme = Theme.of(context);
     final all = SoundOf.all(ref.watch(soundsProvider).value ?? const []);
     final shown = all.where(_fits).toList();
+    final coming = ref.watch(arrivalsProvider);
     final loading = ref.watch(soundsProvider).isLoading && all.isEmpty;
     return Scaffold(
       appBar: AppBar(title: Text(tr('Sound recordings'))),
       body: loading
           ? const Center(child: CircularProgressIndicator())
-          : all.isEmpty
+          : all.isEmpty && coming.isEmpty
           ? const _Nothing()
           : CustomScrollView(
               slivers: [
-                SliverPadding(
-                  padding: readable(context, const EdgeInsets.fromLTRB(20, 8, 20, 4)),
-                  sliver: SliverToBoxAdapter(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        SearchBox(
-                          hint: tr('Search a title or date'),
-                          onChanged: (wanted) => setState(() => _wanted = wanted),
-                        ),
-                        const SizedBox(height: 10),
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            spacing: 8,
-                            children: [
-                              for (final (kind, label) in [
-                                (null, tr('All')),
-                                (SoundKind.live, tr('Live')),
-                                (SoundKind.page, tr('Digital journal')),
-                              ])
-                                ChoiceChip(
-                                  label: Text(label),
-                                  selected: _kind == kind,
-                                  onSelected: (_) => setState(() => _kind = kind),
-                                ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          '${tr('Recordings: {count}', {'count': shown.length})} · '
-                          '${duration(Duration(milliseconds: shown.fold(0, (sum, one) => sum + one.ms)))}',
-                          style: theme.textTheme.bodySmall,
-                        ),
-                      ],
+                if (coming.isNotEmpty)
+                  SliverPadding(
+                    padding: readable(context, const EdgeInsets.fromLTRB(20, 4, 20, 8)),
+                    sliver: SliverList.builder(
+                      itemCount: coming.length,
+                      itemBuilder: (_, index) => _Coming(
+                        coming[index],
+                        onForget: () => ref.read(arrivalsProvider.notifier).forget(coming[index]),
+                      ),
                     ),
                   ),
-                ),
-                if (shown.isEmpty)
+                if (all.isNotEmpty)
+                  SliverPadding(
+                    padding: readable(context, const EdgeInsets.fromLTRB(20, 8, 20, 4)),
+                    sliver: SliverToBoxAdapter(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SearchBox(
+                            hint: tr('Search a title or date'),
+                            onChanged: (wanted) => setState(() => _wanted = wanted),
+                          ),
+                          const SizedBox(height: 10),
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              spacing: 8,
+                              children: [
+                                for (final (kind, label) in [
+                                  (null, tr('All')),
+                                  (SoundKind.live, tr('Live')),
+                                  (SoundKind.page, tr('Digital journal')),
+                                ])
+                                  ChoiceChip(
+                                    label: Text(label),
+                                    selected: _kind == kind,
+                                    onSelected: (_) => setState(() => _kind = kind),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            '${tr('Recordings: {count}', {'count': shown.length})} · '
+                            '${duration(Duration(milliseconds: shown.fold(0, (sum, one) => sum + one.ms)))}',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                if (shown.isEmpty && all.isNotEmpty)
                   SliverFillRemaining(
                     hasScrollBody: false,
                     child: Center(
@@ -256,6 +273,53 @@ class _Nothing extends StatelessWidget {
   );
 }
 
+/// What another phone recorded for this one, and isn't here yet.
+class _Coming extends StatelessWidget {
+  const _Coming(this.log, {required this.onForget});
+
+  final RoomLog log;
+  final VoidCallback onForget;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 4, 12),
+        child: Row(
+          spacing: 14,
+          children: [
+            const SizedBox.square(dimension: 26, child: CircularProgressIndicator(strokeWidth: 3)),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (log.title.isNotEmpty)
+                    Text(
+                      log.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                  Text(
+                    tr('Comes from the second phone. Open snailog there if it takes long.'),
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              tooltip: tr('Don’t wait for it'),
+              onPressed: onForget,
+              icon: const Icon(Icons.close_rounded),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _Row extends StatelessWidget {
   const _Row({
     required this.sound,
@@ -277,6 +341,18 @@ class _Row extends StatelessWidget {
   final VoidCallback onOpen;
   final ValueChanged<BuildContext> onShare;
   final VoidCallback onRemove;
+
+  /// What was made with it is on another phone.
+  bool get _elsewhere => switch (sound.about.kind) {
+    SoundKind.passing || SoundKind.left => true,
+    _ => false,
+  };
+
+  String get _where => sound.about.kind != SoundKind.passing
+      ? tr('Only on this phone')
+      : sound.pieces.every((piece) => piece.sent)
+      ? tr('Ready for the main phone')
+      : tr('Goes to the main phone once there’s internet');
 
   @override
   Widget build(BuildContext context) {
@@ -324,7 +400,7 @@ class _Row extends StatelessWidget {
                           Icon(Icons.phone_android_rounded, size: 16, color: colors.primary),
                           Flexible(
                             child: Text(
-                              tr('Only on this phone'),
+                              _where,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.bodySmall?.copyWith(
@@ -343,7 +419,8 @@ class _Row extends StatelessWidget {
                     tooltip: tr('More'),
                     onSelected: (what) => what(),
                     itemBuilder: (_) => [
-                      PopupMenuItem(value: onOpen, child: Text(tr('Watch it with the sound'))),
+                      if (!_elsewhere)
+                        PopupMenuItem(value: onOpen, child: Text(tr('Watch it with the sound'))),
                       PopupMenuItem(
                         value: () => onShare(button),
                         child: Text(tr('Save the sound file')),

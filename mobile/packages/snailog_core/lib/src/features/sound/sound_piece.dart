@@ -9,6 +9,12 @@ enum SoundKind {
 
   /// A page of a digital journal, by its id on the shelf.
   page,
+
+  /// For another phone of theirs, by what that one calls it (`two/room_log.dart`).
+  passing,
+
+  /// The same, but the other phone never came for it: it's this one's own now.
+  left,
 }
 
 typedef SoundAbout = ({SoundKind kind, String id});
@@ -28,6 +34,7 @@ class SoundPiece {
     this.bytes = 0,
     Uint8List? levels,
     this.open = false,
+    this.sent = false,
   }) : levels = levels ?? Uint8List(0);
 
   factory SoundPiece.fromJson(Map<String, Object?> json) => SoundPiece(
@@ -39,6 +46,7 @@ class SoundPiece {
     bytes: json['bytes'] as int? ?? 0,
     levels: base64Decode(json['levels'] as String? ?? ''),
     open: json['open'] == true,
+    sent: json['sent'] == true,
   );
 
   /// Made here; the server will know it by the same.
@@ -59,20 +67,32 @@ class SoundPiece {
   /// It's being recorded; or was, when the phone gave up.
   final bool open;
 
+  /// It was brought to where the other phone gets it.
+  final bool sent;
+
   static const levelsASecond = 2;
 
   int get ended => began + ms;
   DateTime get at => DateTime.fromMillisecondsSinceEpoch(began);
 
-  SoundPiece but({String? title, int? ms, int? bytes, Uint8List? levels, bool? open}) => SoundPiece(
+  SoundPiece but({
+    SoundAbout? about,
+    String? title,
+    int? ms,
+    int? bytes,
+    Uint8List? levels,
+    bool? open,
+    bool? sent,
+  }) => SoundPiece(
     id: id,
-    about: about,
+    about: about ?? this.about,
     began: began,
     title: title ?? this.title,
     ms: ms ?? this.ms,
     bytes: bytes ?? this.bytes,
     levels: levels ?? this.levels,
     open: open ?? this.open,
+    sent: sent ?? this.sent,
   );
 
   Map<String, Object?> toJson() => {
@@ -85,6 +105,7 @@ class SoundPiece {
     'bytes': bytes,
     if (levels.isNotEmpty) 'levels': base64Encode(levels),
     if (open) 'open': true,
+    if (sent) 'sent': true,
   };
 }
 

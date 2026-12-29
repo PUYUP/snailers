@@ -51,6 +51,7 @@ const thai = <String, String>{
   'A private material': 'วัสดุส่วนตัว',
   'A private {toLowerCase}': '{toLowerCase}ส่วนตัว',
   'A quiet year': 'ปีที่เงียบสงบ',
+  'A second phone': 'โทรศัพท์เครื่องที่สอง',
   'A shape by hand': 'รูปทรงวาดมือ',
   'A snail needs {time} to crawl along all that washi.':
       'หอยทากต้องใช้เวลา {time} เพื่อคลานไปตามวาชิทั้งหมดนั้น',
@@ -109,6 +110,7 @@ const thai = <String, String>{
   'All of {year}': 'ทั้งปี {year}',
   'All photos ({count}) are on this phone too, in small.':
       'รูปทั้งหมด ({count}) ก็อยู่ในเครื่องนี้แล้วในขนาดเล็ก',
+  'All recordings': 'เสียงที่อัดไว้ทั้งหมด',
   'All shapes': 'รูปทรงทั้งหมด',
   'All stamps': 'ตราประทับทั้งหมด',
   'All stickers': 'สติกเกอร์ทั้งหมด',
@@ -135,6 +137,7 @@ const thai = <String, String>{
   'and {more} more': 'และอีก {more}',
   'Another day': 'วันอื่น',
   'Another frame': 'เพิ่มกรอบ',
+  'Another phone is listening already.': 'มีโทรศัพท์อีกเครื่องฟังอยู่แล้ว',
   'Another time': 'เวลาอื่น',
   'any day': 'วันไหนก็ได้',
   'Anyone': 'ทุกคน',
@@ -268,6 +271,8 @@ const thai = <String, String>{
   'Colour of the cover': 'สีปก',
   'Colour of the tape': 'สีของเทป',
   'Colour {number}': 'สี {number}',
+  'Comes from the second phone. Open snailog there if it takes long.':
+      'กำลังมาจากเครื่องที่สอง ถ้านานให้เปิด snailog ที่เครื่องนั้น',
   'Coming up': 'เร็วๆ นี้',
   'coming up': 'เร็วๆ นี้',
   'Comment': 'ความคิดเห็น',
@@ -278,6 +283,7 @@ const thai = <String, String>{
   'Comments are closed here.': 'ที่นี่ปิดรับความคิดเห็น',
   'Community rules': 'กฎของชุมชน',
   'Confirm new password': 'ยืนยันรหัสผ่านใหม่',
+  'Connected to the main phone': 'เชื่อมต่อกับเครื่องหลักแล้ว',
   'Continue': 'ดำเนินการต่อ',
   'Continue with Google': 'ดำเนินการต่อด้วย Google',
   'Copied': 'คัดลอกแล้ว',
@@ -296,6 +302,7 @@ const thai = <String, String>{
   'Couldn\'t share the picture. Try again.': 'แชร์รูปไม่ได้ ลองใหม่อีกครั้ง',
   'Couldn\'t share the video. Try again.': 'แชร์วิดีโอไม่ได้ ลองใหม่อีกครั้ง',
   'Couldn’t be saved': 'บันทึกไม่ได้',
+  'Couldn’t reach the main phone. Try again.': 'ติดต่อเครื่องหลักไม่ได้ ลองใหม่อีกครั้ง',
   'Counted in': 'นับเป็น',
   'Counts instead of the {spentTime} measured live.': 'นับแทนเวลา {spentTime} ที่วัดตอนไลฟ์',
   'Cover': 'ปก',
@@ -362,6 +369,7 @@ const thai = <String, String>{
   'Done': 'เสร็จ',
   'Done! How wide a white edge?': 'เสร็จแล้ว! ขอบขาวกว้างแค่ไหนดี',
   'Don’t forget': 'อย่าลืม',
+  'Don’t wait for it': 'ไม่ต้องรอ',
   'Dots': 'จุด',
   'Download as PDF': 'ดาวน์โหลดเป็น PDF',
   'Download my data': 'ดาวน์โหลดข้อมูลของฉัน',
@@ -513,7 +521,10 @@ const thai = <String, String>{
   'Go live': 'เริ่มไลฟ์',
   'Go live while you make something, or write on a creation how long it took.':
       'ไลฟ์ขณะที่คุณทำ หรือเขียนไว้ในผลงานว่าใช้เวลานานแค่ไหน',
+  'Go on recording': 'อัดต่อ',
   'Go on with another': 'ใช้ม้วนอื่นต่อ',
+  'Goes on recording without internet': 'อัดต่อได้แม้ไม่มีเน็ต',
+  'Goes to the main phone once there’s internet': 'จะส่งไปเครื่องหลักเมื่อมีเน็ต',
   'Going live needs a connection. You can already plan one for later.':
       'การเริ่มไลฟ์ต้องใช้การเชื่อมต่อ แต่คุณวางแผนไลฟ์ไว้ล่วงหน้าได้เลย',
   'Going live takes photos while you work. No video, no talking.':
@@ -602,7 +613,10 @@ const thai = <String, String>{
   'It leaves the feed as well.': 'จะหายไปจากฟีดด้วย',
   'It leaves the feed. Its likes stay for when it’s back.':
       'จะหายไปจากฟีด ยอดถูกใจยังเก็บไว้ถ้ากลับมาแสดงอีก',
+  'It lies close to the paper, so the pen is heard better.':
+      'วางใกล้กระดาษ จึงได้ยินเสียงปากกาชัดกว่า',
   'It rings once you’ve been online again.': 'จะดังหลังจากคุณกลับมาออนไลน์',
+  'It stays here as well, until the main phone has it.': 'จะยังอยู่ที่นี่จนกว่าเครื่องหลักจะได้รับ',
   'It stays with this creation.': 'อยู่กับผลงานนี้ต่อไป',
   'It was made private or removed, or you hid it.': 'ถูกตั้งเป็นส่วนตัว ถูกลบ หรือคุณซ่อนไว้',
   'Italic': 'ตัวเอียง',
@@ -616,13 +630,16 @@ const thai = <String, String>{
       'อยู่ในคอลเลกชันของคุณแล้ว แต่รูปยังมาไม่ครบ',
   'It’s in your collection.': 'อยู่ในคอลเลกชันของคุณแล้ว',
   'It’s on its way to the feed.': 'กำลังส่งไปที่ฟีด',
+  'It’s on the main phone now': 'ถึงเครื่องหลักแล้ว',
   'It’s on your wishlist.': 'อยู่ในรายการอยากได้ของคุณ',
   'It’s only on this phone, so it can’t be brought back.':
       'มีอยู่ในเครื่องนี้เท่านั้น จึงกู้คืนไม่ได้',
   'It’s only on this phone, so it’s gone for good. What you made stays as it is.':
       'มีอยู่ในโทรศัพท์เครื่องนี้เท่านั้น จึงจะหายไปถาวร ผลงานของคุณยังอยู่เหมือนเดิม',
   'It’s published once you’re online again.': 'จะเผยแพร่เมื่อคุณกลับมาออนไลน์',
+  'It’s ready for the main phone': 'พร้อมให้เครื่องหลักรับแล้ว',
   'It’s ready!': 'เสร็จแล้ว!',
+  'It’s sent once there’s internet': 'จะส่งเมื่อมีเน็ต',
   'It’s taken off Coming up, and the one person waiting is told.':
       'จะหายไปจากเร็วๆ นี้ และคนที่รออยู่จะได้รับแจ้ง',
   'It’s taken off Coming up, and the {waiting} people waiting are told.':
@@ -758,6 +775,7 @@ const thai = <String, String>{
   'Next: {day}, {clock}': 'ครั้งถัดไป: {day} {clock}',
   'No comments yet': 'ยังไม่มีความคิดเห็น',
   'No connection right now': 'ตอนนี้ไม่มีการเชื่อมต่อ',
+  'No connection to the main phone right now': 'ตอนนี้ไม่ได้เชื่อมต่อกับเครื่องหลัก',
   'No connection: this is what your phone keeps':
       'ไม่มีการเชื่อมต่อ: นี่คือข้อมูลที่เก็บไว้ในเครื่อง',
   'No ink to be seen here. Move closer, or slide to more ink.':
@@ -780,6 +798,9 @@ const thai = <String, String>{
   'Not sent yet: {count}': 'ยังไม่ได้ส่ง: {count}',
   'Not yet, it isn’t finished': 'ยังก่อน ยังไม่เสร็จ',
   'Nothing hidden': 'ไม่มีอะไรที่ซ่อนไว้',
+  'Nothing of it stays on this phone or on our server.':
+      'ไม่มีอะไรเหลืออยู่ในเครื่องนี้หรือเซิร์ฟเวอร์ของเรา',
+  'Nothing was heard': 'ไม่มีเสียงที่อัดได้',
   'Nothing was recorded here': 'ช่วงนี้ไม่ได้อัดเสียง',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'ยังไม่มีการบันทึกที่นี่ ลองแต่งหน้านี้ แล้วกลับมาดูได้',
@@ -824,6 +845,9 @@ const thai = <String, String>{
       '{part} เหลือเพียง {left} ใช้ {quantity} ไม่ได้',
   'Only {rest} cm left.': 'เหลืออีกแค่ {rest} ซม.',
   'Open box': 'กรอบเปล่า',
+  'Open snailog as always': 'เปิด snailog ตามปกติ',
+  'Open snailog on the second phone, with the same account. It asks by itself.':
+      'เปิด snailog ที่เครื่องที่สองด้วยบัญชีเดียวกัน แล้วเครื่องนั้นจะถามเอง',
   'Open the digital journal': 'เปิดเจอร์นัลดิจิทัล',
   'Open the phone’s settings': 'เปิดการตั้งค่าโทรศัพท์',
   'Open up': 'ขยาย',
@@ -892,16 +916,22 @@ const thai = <String, String>{
   'Put a frame on a photo, and what’s in it becomes a stamp.':
       'วางกรอบบนรูป แล้วสิ่งที่อยู่ในกรอบจะกลายเป็นแสตมป์',
   'Put a photo on the page': 'ติดรูปลงบนหน้า',
+  'Put it 10–15 cm from the paper, with the microphone towards your hands.':
+      'วางห่างจากกระดาษ 10–15 ซม. หันไมโครโฟนเข้าหามือ',
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       'ตอนนี้ยังเงียบอยู่ ลองใส่แฮชแท็กในสิ่งที่คุณแชร์ แล้วอาจได้มาอยู่ตรงนี้',
+  'Ready for the main phone': 'พร้อมให้เครื่องหลักรับ',
   'Real': 'เหมือนจริง',
   'Recent|order': 'ล่าสุด',
   'Recipe': 'สูตรอาหาร',
   'Record': 'อัดเสียง',
+  'Record the sound with': 'อัดเสียงด้วย',
   'Record your sound': 'อัดเสียงของคุณ',
+  'Recorded so far': 'อัดไว้แล้ว',
   'Recording': 'เสียงที่อัด',
   'Recording is paused': 'หยุดอัดชั่วคราว',
   'Recording your sound': 'กำลังอัดเสียงของคุณ',
+  'Recordings for the main phone: {count}': 'เสียงที่อัดไว้ให้เครื่องหลัก: {count}',
   'Recordings: {count}': 'เสียงที่อัด: {count}',
   'Redo': 'ทำซ้ำ',
   'Redone.': 'ทำซ้ำแล้ว',
@@ -931,6 +961,7 @@ const thai = <String, String>{
   'See it in the feed': 'ดูในฟีด',
   'See more': 'ดูเพิ่มเติม',
   'Select': 'เลือก',
+  'Sending it to the main phone': 'กำลังส่งไปเครื่องหลัก',
   'Servings': 'จำนวนที่',
   'Set out the boxes now, fill them any time. “Save this page” keeps the page that’s open.':
       'จัดกล่องไว้ก่อน เติมเมื่อไรก็ได้ “ทำเอง” จะบันทึกหน้าที่เปิดอยู่',
@@ -1005,6 +1036,8 @@ const thai = <String, String>{
   'That’s cut out.': 'ตัดออกแล้ว',
   'The .csv files open in any spreadsheet app, like Google Sheets or Excel.':
       'ไฟล์ .csv เปิดได้ในแอปสเปรดชีตใดก็ได้ เช่น Google Sheets หรือ Excel',
+  'The easiest. A microphone that’s plugged in is used by itself.':
+      'ง่ายที่สุด ถ้าเสียบไมโครโฟนไว้จะใช้ให้เอง',
   'The font couldn\'t be fetched. The first time it needs the internet.':
       'ดึงฟอนต์ไม่ได้ ครั้งแรกต้องใช้อินเทอร์เน็ต',
   'The microphone can’t be used now. Another app may be using it.':
@@ -1012,6 +1045,10 @@ const thai = <String, String>{
   'The microphone stopped. Tap Resume to go on.': 'ไมโครโฟนหยุดแล้ว แตะ “อัดต่อ” เพื่อทำต่อ',
   'The others come by themselves on Wi-Fi.': 'รูปที่เหลือจะเข้ามาเองเมื่อมี Wi-Fi',
   'The photo you just took': 'รูปที่เพิ่งถ่าย',
+  'The second phone can’t be reached. It goes on by itself.':
+      'ติดต่อเครื่องที่สองไม่ได้ แต่ยังอัดต่อเอง',
+  'The second phone listens': 'เครื่องที่สองกำลังอัด',
+  'The second phone listens · battery {percent}%': 'เครื่องที่สองกำลังอัด · แบตเตอรี่ {percent}%',
   'The sound as it was': 'เสียงตามจริง',
   'The sound is faster too': 'เสียงเร็วขึ้นด้วย',
   'The sound is slower too': 'เสียงช้าลงด้วย',
@@ -1524,6 +1561,7 @@ const thai = <String, String>{
   'This month': 'เดือนนี้',
   'This one is only to look at.': 'ชิ้นนี้ดูได้อย่างเดียว',
   'This page isn’t in a journal here any more.': 'หน้านี้ไม่อยู่ในสมุดที่นี่แล้ว',
+  'This phone': 'โทรศัพท์เครื่องนี้',
   'This phone has no room left for sound. What was recorded is kept.':
       'โทรศัพท์เครื่องนี้ไม่มีที่ว่างสำหรับเสียงแล้ว ส่วนที่อัดไว้ยังอยู่',
   'This phone keeps snailog silent: its notifications are turned off.':
@@ -1623,6 +1661,7 @@ const thai = <String, String>{
   'Upright': 'แนวตั้ง',
   'Use': 'ใช้',
   'Use 1': 'ใช้ 1',
+  'Use 2 phones': 'ใช้ 2 เครื่อง',
   'Use a different account': 'ใช้บัญชีอื่น',
   'Use a different email': 'ใช้อีเมลอื่น',
   'Use a full link, like https://…': 'ใช้ลิงก์เต็ม เช่น https://…',
@@ -1633,6 +1672,8 @@ const thai = <String, String>{
   'Use my mix with PRO': 'ใช้สีผสมของฉันด้วย PRO',
   'Use this colour': 'ใช้สีนี้',
   'Use this layout': 'ใช้เลย์เอาต์นี้',
+  'Use this phone': 'ใช้เครื่องนี้',
+  'Use this phone as the microphone?': 'ใช้โทรศัพท์เครื่องนี้เป็นไมโครโฟนไหม',
   'Use Washi instead': 'ใช้ Washi แทน',
   'Use {label} with PRO': 'ใช้ {label} ด้วย PRO',
   'Use {label}{x}': 'ใช้ {label}{x}',
@@ -1667,6 +1708,7 @@ const thai = <String, String>{
   'Vintage': 'วินเทจ',
   'Voice input isn’t available here.': 'ใช้การพิมพ์ด้วยเสียงที่นี่ไม่ได้',
   'Voice input needs a connection. Try again.': 'การพิมพ์ด้วยเสียงต้องใช้การเชื่อมต่อ ลองใหม่',
+  'Waiting for the second phone…': 'กำลังรอเครื่องที่สอง…',
   'Waiting to be sent': 'รอส่ง',
   'Want another one?': 'เอาอีกไหม?',
   'Washi': 'วาชิ',
@@ -1779,6 +1821,7 @@ const thai = <String, String>{
   'Yearly': 'รายปี',
   'yellow': 'เหลือง',
   'Yes': 'ใช่',
+  'Yes, record from here': 'ใช่ อัดจากเครื่องนี้',
   'Yesterday': 'เมื่อวาน',
   'You': 'คุณ',
   'You add the pen here, once.': 'เพิ่มปากกาที่นี่แค่ครั้งเดียว',
@@ -1790,9 +1833,11 @@ const thai = <String, String>{
       'คุณซื้อสติกเกอร์แผ่นละ 20 ชิ้นแล้วเพิ่มที่นี่',
   'You can always do both.': 'จะทำทั้งสองอย่างเมื่อไรก็ได้',
   'You can change it later.': 'เปลี่ยนได้ภายหลัง',
+  'You can pause it on the main phone too.': 'หยุดชั่วคราวจากเครื่องหลักก็ได้',
   'You can’t comment here.': 'คุณแสดงความคิดเห็นที่นี่ไม่ได้',
   'You decorate a page and use 3 of them. Add them to that creation.':
       'คุณตกแต่งหน้าหนึ่งและใช้ 3 ชิ้น เพิ่มลงในผลงานนั้น',
+  'You don’t have to wait: it comes by itself, also later.': 'ไม่ต้องรอ เสียงจะมาเอง แม้จะมาทีหลัง',
   'You get it in the snailog app from Google Play. After that it works here too.':
       'ซื้อได้ในแอป snailog จาก Google Play แล้วจะใช้ที่นี่ได้ด้วย',
   'You get {limit} new ones on {formatShortMonthDay}. The live session is saved, so its video can wait.':
@@ -1835,8 +1880,10 @@ const thai = <String, String>{
   'Your session': 'เซสชันของคุณ',
   'Your snailog PRO isn’t stopped by this: you pay for it until you stop it in {storeName}.':
       'การทำแบบนี้ไม่ได้หยุด snailog PRO: คุณยังต้องจ่ายจนกว่าจะหยุดใน {storeName}',
+  'Your sound comes here from the second phone by itself.': 'เสียงของคุณจะมาจากเครื่องที่สองเอง',
   'Your sound is in the shell': 'เสียงของคุณอยู่ในเปลือกแล้ว',
   'Your sound is kept on this phone.': 'เก็บเสียงของคุณไว้ในโทรศัพท์เครื่องนี้แล้ว',
+  'Your sound is on its way from the second phone': 'เสียงของคุณกำลังมาจากเครื่องที่สอง',
   'Your stats start counting from here. Have fun making.':
       'สถิติของคุณเริ่มที่นี่ ขอให้สนุกกับการทำ',
   'Your status · shown to everyone watching': 'สถานะของคุณ · ทุกคนที่ดูอยู่จะเห็น',
@@ -1850,6 +1897,7 @@ const thai = <String, String>{
   'Your {year} in review': 'ย้อนดู {year} ของคุณ',
   'Yours until': 'เป็นของคุณถึง',
   'You’ll hear when they go live': 'เราจะบอกคุณเมื่อเขาไลฟ์',
+  'You’re at your journal on another phone': 'คุณกำลังเขียนบันทึกในโทรศัพท์อีกเครื่อง',
   'You’re live': 'คุณกำลังไลฟ์',
   'Zigzag': 'ซิกแซก',
   '{abs} percent {x} than the period before': '{x} {abs} เปอร์เซ็นต์จากช่วงก่อน',
@@ -1922,6 +1970,7 @@ const thai = <String, String>{
   '{spentTime} measured while you were live. Write your own to count that instead.':
       'วัดตอนไลฟ์ได้ {spentTime} เขียนเวลาของคุณเองเพื่อใช้แทน',
   '{timed} timed {x} · the longest {spentTime}': '{timed} {x}ที่มีเวลา · นานที่สุด {spentTime}',
+  '{time} of it is from before': 'ในนี้ {time} เป็นเสียงที่อัดไว้ก่อนหน้า',
   '{title} get less with every use. snailog counts down, so you know what’s left.':
       '{title}: ลดลงทุกครั้งที่ใช้ snailog นับให้ คุณจึงรู้ว่าเหลืออะไร',
   '{title} stay with you, page after page. snailog counts how often you reach for each one.':

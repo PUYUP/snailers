@@ -16,12 +16,13 @@ django_asgi = get_asgi_application()  # before importing anything that touches m
 from channels.routing import ProtocolTypeRouter, URLRouter  # noqa: E402
 
 from apps.core.ws_auth import JWTAuthMiddleware  # noqa: E402
-from apps.live.routing import websocket_urlpatterns  # noqa: E402
+from apps.live.routing import websocket_urlpatterns as live  # noqa: E402
+from apps.sound.routing import websocket_urlpatterns as sound  # noqa: E402
 
 application = ProtocolTypeRouter(
     {
         "http": django_asgi,
         # Signed in by token, not cookies, so no origin check is needed against CSWSH.
-        "websocket": JWTAuthMiddleware(URLRouter(websocket_urlpatterns)),
+        "websocket": JWTAuthMiddleware(URLRouter([*live, *sound])),
     }
 )

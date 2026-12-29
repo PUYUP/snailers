@@ -120,6 +120,18 @@ void main() {
 
     tester.state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger)).clearSnackBars();
 
+    // Back in it, each page says how much there is of it.
+    navigator.currentState!.push(MaterialPageRoute<void>(builder: (_) => const CanvasPage()));
+    await settle();
+    expect(mic.isOpen, isFalse);
+    expect(
+      find.descendant(of: find.byType(TableRecordButton), matching: find.text('0:01')),
+      findsOneWidget,
+    );
+    await shot(tester, 'canvas-rec-kept');
+    navigator.currentState!.pop();
+    await settle(10);
+
     // In the time it took: nothing yet, and then the sticker.
     openMakingOf(navigator.currentContext!, first).ignore();
     await settle(14);

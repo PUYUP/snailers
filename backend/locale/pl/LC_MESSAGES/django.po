@@ -707,3 +707,11 @@ msgstr "%(who)s lubi Twój komentarz"
 #, python-format
 msgid "Your comment on %(what)s was removed by a moderator"
 msgstr "Moderator usunął Twój komentarz pod %(what)s"
+
+#: apps/sound/tasks.py
+msgid "Use this phone as the microphone?"
+msgstr "Użyć tego telefonu jako mikrofonu?"
+
+#: apps/sound/tasks.py
+msgid "You're at your journal on another phone. Tap to record its sound from here."
+msgstr "Tworzysz teraz swój journal na innym telefonie. Dotknij, aby nagrywać dźwięk stąd."

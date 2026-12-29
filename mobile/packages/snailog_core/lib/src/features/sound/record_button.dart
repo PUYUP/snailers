@@ -11,29 +11,86 @@ import 'sound_piece.dart';
 import 'sound_recorder.dart';
 import 'sound_widgets.dart';
 import 'sounds.dart';
+import 'two/arrivals.dart';
+import 'two/far_phone.dart';
 
-/// The shell to record with: one tap and it listens. Tapped while it does, it shows what can be
-/// done with it. Nothing where there's no microphone.
+/// How long it is; whether some of it is here to be heard, or all of it is still to come.
+typedef _Kept = ({int ms, bool here});
+
+/// The shell to record with: one tap and it listens. Tapped while it does, or when there's sound
+/// with this already, it shows that and what can be done with it. Nothing where there's no
+/// microphone.
 mixin _Records<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   SoundAbout get about;
   String get title;
-  VoidCallback? get onStopped => null;
 
   bool get isThere => ref.watch(microphoneProvider).isThere;
 
-  Future<void> tapped() async {
-    final now = ref.read(soundRecorderProvider);
-    if (now.on) return SoundPanel.open(context, live: about.kind == SoundKind.live);
+  /// The second phone was stopped over there: that ends it here too. An open panel shows it.
+  void hearsTheEnd() => ref.listen(soundRecorderProvider, (before, next) {
+    if (before?.far?.phase != FarPhase.over || next.on) return;
+    if (!(ModalRoute.isCurrentOf(context) ?? true)) return;
+    final comes = ref.read(soundRecorderProvider.notifier).comes;
+    SoundPanel.tellKept(
+      ScaffoldMessenger.of(context),
+      Navigator.of(context, rootNavigator: true),
+      const [],
+      comes: comes,
+    );
+  });
+
+  /// What there is with this already.
+  _Kept? get kept {
+    final (here, coming) = (ref.watch(soundOfProvider(about)), ref.watch(comingOfProvider(about)));
+    if (here == null && coming == null) return null;
+    return (ms: (here?.ms ?? 0) + (coming ?? 0), here: here != null);
+  }
+
+  Future<void> tapped(_Kept? kept) async {
     final tell = voiceOf(context);
+    if (kept != null || ref.read(soundRecorderProvider).on) {
+      if (!await SoundPanel.open(context, about) || !mounted) return;
+    }
     if (await ref.read(soundRecorderProvider.notifier).start(about, title: title)) return;
     if (ref.read(soundRecorderProvider).problem case final problem?) tell(problem);
   }
 
-  String get said => switch (ref.watch(soundRecorderProvider.select((now) => now.phase))) {
+  String said(_Kept? kept) => switch (ref.watch(soundRecorderProvider.select((now) => now.phase))) {
+    SoundPhase.idle when kept != null => '${tr('Recorded so far')}: ${clockText(kept.ms)}',
     SoundPhase.idle => tr('Record your sound'),
+    SoundPhase.starting => tr('One moment…'),
     SoundPhase.paused => tr('Recording is paused'),
     _ => tr('Recording your sound'),
   };
+}
+
+/// What it does; or how long already, while it listens and when there's something to hear.
+class _Label extends StatelessWidget {
+  const _Label({required this.on, required this.kept, required this.style});
+
+  final bool on;
+  final _Kept? kept;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    if (on) return RecordedTime(style: style);
+    final kept = this.kept;
+    if (kept == null) return Text(tr('Record'), maxLines: 1, style: style);
+    final size = style?.fontSize ?? 14;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          kept.here ? Icons.play_arrow_rounded : Icons.phone_android_rounded,
+          size: size * (kept.here ? 1.35 : 1.1),
+          color: style?.color,
+        ),
+        SizedBox(width: kept.here ? 1 : 4),
+        ClockText(kept.ms, style: style),
+      ],
+    );
+  }
 }
 
 /// Beside the stage of who is live: the shell with what it does, or how long already, under it.
@@ -60,15 +117,17 @@ class _StageRecordButtonState extends ConsumerState<StageRecordButton>
   @override
   Widget build(BuildContext context) {
     if (!isThere) return const SizedBox.shrink();
+    hearsTheEnd();
     final theme = Theme.of(context);
     final on = ref.watch(soundRecorderProvider.select((now) => now.on));
+    final kept = this.kept;
     final style = theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.2);
     return Semantics(
       button: true,
-      label: said,
+      label: said(kept),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => unawaited(tapped()),
+        onTap: () => unawaited(tapped(kept)),
         child: SizedBox(
           width: StageRecordButton.width,
           height: StageRecordButton.height,
@@ -80,10 +139,16 @@ class _StageRecordButtonState extends ConsumerState<StageRecordButton>
               ExcludeSemantics(
                 child: Container(
                   height: 22,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  decoration: on
+                  padding: on
+                      ? const EdgeInsets.symmetric(horizontal: 8)
+                      : kept != null
+                      ? const EdgeInsets.only(left: 4, right: 8)
+                      : EdgeInsets.zero,
+                  decoration: on || kept != null
                       ? ShapeDecoration(
-                          color: theme.colorScheme.secondaryContainer,
+                          color: on
+                              ? theme.colorScheme.secondaryContainer
+                              : theme.colorScheme.surfaceContainerLow,
                           shape: const StadiumBorder(),
                         )
                       : null,
@@ -91,9 +156,7 @@ class _StageRecordButtonState extends ConsumerState<StageRecordButton>
                     widthFactor: 1,
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: on
-                          ? RecordedTime(style: style)
-                          : Text(tr('Record'), maxLines: 1, style: style),
+                      child: _Label(on: on, kept: kept, style: style),
                     ),
                   ),
                 ),
@@ -106,7 +169,7 @@ class _StageRecordButtonState extends ConsumerState<StageRecordButton>
   }
 }
 
-/// On the table beside a page: the shell, and while it listens how long already.
+/// On the table beside a page: the shell, with what it does or how long already beside it.
 class TableRecordButton extends ConsumerStatefulWidget {
   const TableRecordButton({required this.about, required this.title, super.key});
 
@@ -127,42 +190,39 @@ class _TableRecordButtonState extends ConsumerState<TableRecordButton>
   @override
   Widget build(BuildContext context) {
     if (!isThere) return const SizedBox.shrink();
+    hearsTheEnd();
     final theme = Theme.of(context);
     final on = ref.watch(soundRecorderProvider.select((now) => now.on));
-    // Until someone knows what the shell is for.
-    final fresh = ref.watch(soundsProvider.select((all) => all.value?.isEmpty ?? false));
+    final kept = this.kept;
     final style = theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800);
     return Semantics(
       button: true,
-      label: said,
+      label: said(kept),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => unawaited(tapped()),
+        onTap: () => unawaited(tapped(kept)),
         child: AnimatedSize(
           duration: const Duration(milliseconds: 200),
           alignment: Alignment.centerLeft,
           child: Container(
             padding: const EdgeInsets.all(4),
-            decoration: on || fresh
-                ? ShapeDecoration(
-                    color: theme.colorScheme.surfaceContainerLow,
-                    shape: const StadiumBorder(),
-                    shadows: const [
-                      BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 2)),
-                    ],
-                  )
-                : null,
+            decoration: ShapeDecoration(
+              color: theme.colorScheme.surfaceContainerLow,
+              shape: const StadiumBorder(),
+              shadows: const [
+                BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 2)),
+              ],
+            ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 const ListeningShell(size: 46),
-                if (on || fresh)
-                  ExcludeSemantics(
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 12, right: 14),
-                      child: on ? RecordedTime(style: style) : Text(tr('Record'), style: style),
-                    ),
+                ExcludeSemantics(
+                  child: Padding(
+                    padding: EdgeInsets.only(left: !on && kept != null ? 7 : 12, right: 14),
+                    child: _Label(on: on, kept: kept, style: style),
                   ),
+                ),
               ],
             ),
           ),

@@ -22,6 +22,7 @@ import 'kept_collection.dart';
 import 'kept_pictures.dart' show KeptStock;
 import 'kept_rules.dart' show KeptRules;
 import 'kept_store.dart' show KeptAct;
+import '../sound/two/passing.dart';
 import 'what_waits.dart';
 
 /// What goes on without a connection: the collection on this phone and the digital journals,
@@ -246,6 +247,13 @@ class _Here extends ConsumerWidget {
             ),
             style: muted,
           ),
+          if (ref.watch(passingUnsentProvider) case final sounds when sounds > 0) ...[
+            const SizedBox(height: 10),
+            Text(
+              tr('Recordings for the main phone: {count}', {'count': sounds}),
+              style: theme.textTheme.titleSmall,
+            ),
+          ],
           if (offline || waiting > 0) ...[
             const SizedBox(height: 6),
             Align(

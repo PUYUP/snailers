@@ -49,6 +49,7 @@ const polish = <String, String>{
   'A private material': 'Prywatny materiał',
   'A private {toLowerCase}': 'Prywatne: {toLowerCase}',
   'A quiet year': 'Spokojny rok',
+  'A second phone': 'Drugi telefon',
   'A shape by hand': 'Kształt odręczny',
   'A snail needs {time} to crawl along all that washi.':
       'Ślimak potrzebuje {time}, żeby przepełznąć po całym tym washi.',
@@ -108,6 +109,7 @@ const polish = <String, String>{
   'All of {year}': 'Cały {year}',
   'All photos ({count}) are on this phone too, in small.':
       'Wszystkie zdjęcia ({count}) też są w tym telefonie, w małym rozmiarze.',
+  'All recordings': 'Wszystkie nagrania',
   'All shapes': 'Wszystkie kształty',
   'All stamps': 'Wszystkie stemple',
   'All stickers': 'Wszystkie naklejki',
@@ -136,6 +138,7 @@ const polish = <String, String>{
   'and {more} more': 'i jeszcze {more}',
   'Another day': 'Inny dzień',
   'Another frame': 'Dodaj ramkę',
+  'Another phone is listening already.': 'Inny telefon już słucha.',
   'Another time': 'Inna godzina',
   'any day': 'dowolny dzień',
   'Anyone': 'Każdy',
@@ -272,6 +275,8 @@ const polish = <String, String>{
   'Colour of the cover': 'Kolor okładki',
   'Colour of the tape': 'Kolor taśmy',
   'Colour {number}': 'Kolor {number}',
+  'Comes from the second phone. Open snailog there if it takes long.':
+      'Nadchodzi z drugiego telefonu. Otwórz tam snailog, jeśli to długo trwa.',
   'Coming up': 'Wkrótce',
   'coming up': 'wkrótce',
   'Comment': 'Komentarz',
@@ -282,6 +287,7 @@ const polish = <String, String>{
   'Comments are closed here.': 'Komentarze są tu zamknięte.',
   'Community rules': 'Zasady społeczności',
   'Confirm new password': 'Potwierdź nowe hasło',
+  'Connected to the main phone': 'Połączono z głównym telefonem',
   'Continue': 'Dalej',
   'Continue with Google': 'Kontynuuj z Google',
   'Copied': 'Skopiowano',
@@ -300,6 +306,8 @@ const polish = <String, String>{
   'Couldn\'t share the picture. Try again.': 'Nie udało się udostępnić obrazu. Spróbuj ponownie.',
   'Couldn\'t share the video. Try again.': 'Nie udało się udostępnić filmu. Spróbuj ponownie.',
   'Couldn’t be saved': 'Nie zapisano',
+  'Couldn’t reach the main phone. Try again.':
+      'Nie udało się połączyć z głównym telefonem. Spróbuj ponownie.',
   'Counted in': 'Liczone w',
   'Counts instead of the {spentTime} measured live.':
       'Liczy się zamiast {spentTime} zmierzonych na żywo.',
@@ -367,6 +375,7 @@ const polish = <String, String>{
   'Done': 'Gotowe',
   'Done! How wide a white edge?': 'Gotowe! Jak szeroki biały brzeg?',
   'Don’t forget': 'Nie zapomnij',
+  'Don’t wait for it': 'Nie czekaj na to',
   'Dots': 'Kropki',
   'Download as PDF': 'Pobierz jako PDF',
   'Download my data': 'Pobierz moje dane',
@@ -525,7 +534,10 @@ const polish = <String, String>{
   'Go live': 'Zacznij live',
   'Go live while you make something, or write on a creation how long it took.':
       'Zacznij live podczas tworzenia albo zapisz przy pracy, ile trwała.',
+  'Go on recording': 'Nagrywaj dalej',
   'Go on with another': 'Dalej z innym',
+  'Goes on recording without internet': 'Nagrywa dalej bez internetu',
+  'Goes to the main phone once there’s internet': 'Trafi na główny telefon, gdy będzie internet',
   'Going live needs a connection. You can already plan one for later.':
       'Do rozpoczęcia live’a potrzebne jest połączenie. Możesz już zaplanować go na później.',
   'Going live takes photos while you work. No video, no talking.':
@@ -619,7 +631,11 @@ const polish = <String, String>{
   'It leaves the feed as well.': 'Znika też z feed.',
   'It leaves the feed. Its likes stay for when it’s back.':
       'Znika z feed. Polubienia zostają na jej powrót.',
+  'It lies close to the paper, so the pen is heard better.':
+      'Leży blisko papieru, więc długopis słychać lepiej.',
   'It rings once you’ve been online again.': 'Zadzwoni, gdy znów będziesz online.',
+  'It stays here as well, until the main phone has it.':
+      'Zostaje też tutaj, dopóki główny telefon go nie ma.',
   'It stays with this creation.': 'Zostaje przy tej pracy.',
   'It was made private or removed, or you hid it.':
       'Jest teraz prywatne, usunięte albo przez Ciebie ukryte.',
@@ -634,13 +650,16 @@ const polish = <String, String>{
       'Jest już w twojej kolekcji, ale brakuje jeszcze części zdjęć.',
   'It’s in your collection.': 'Jest już w twojej kolekcji.',
   'It’s on its way to the feed.': 'Jest w drodze do feed.',
+  'It’s on the main phone now': 'Jest już na głównym telefonie',
   'It’s on your wishlist.': 'Jest na Twojej liście życzeń.',
   'It’s only on this phone, so it can’t be brought back.':
       'Jest tylko w tym telefonie i nie da się jej przywrócić.',
   'It’s only on this phone, so it’s gone for good. What you made stays as it is.':
       'Jest tylko na tym telefonie, więc zniknie na zawsze. To, co stworzono, zostaje bez zmian.',
   'It’s published once you’re online again.': 'Zostanie opublikowane, gdy znów będziesz online.',
+  'It’s ready for the main phone': 'Czeka na główny telefon',
   'It’s ready!': 'Gotowe!',
+  'It’s sent once there’s internet': 'Zostanie wysłane, gdy będzie internet',
   'It’s taken off Coming up, and the one person waiting is told.':
       'Znika z „Wkrótce”, a czekająca osoba dostanie wiadomość.',
   'It’s taken off Coming up, and the {waiting} people waiting are told.':
@@ -777,6 +796,7 @@ const polish = <String, String>{
   'Next: {day}, {clock}': 'Następnym razem: {day}, {clock}',
   'No comments yet': 'Nie ma jeszcze komentarzy',
   'No connection right now': 'Teraz brak połączenia',
+  'No connection to the main phone right now': 'Brak połączenia z głównym telefonem',
   'No connection: this is what your phone keeps':
       'Brak połączenia: to jest zapisane w twoim telefonie',
   'No ink to be seen here. Move closer, or slide to more ink.':
@@ -799,6 +819,9 @@ const polish = <String, String>{
   'Not sent yet: {count}': 'Jeszcze niewysłane: {count}',
   'Not yet, it isn’t finished': 'Jeszcze nie, nie jest skończona',
   'Nothing hidden': 'Nic nie jest ukryte',
+  'Nothing of it stays on this phone or on our server.':
+      'Nic z tego nie zostaje na tym telefonie ani na naszym serwerze.',
+  'Nothing was heard': 'Nic nie było słychać',
   'Nothing was recorded here': 'Tu nic nie nagrano',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'Nic tu jeszcze nie nagrano. Popracuj nad tą stroną, a potem to obejrzysz.',
@@ -847,6 +870,9 @@ const polish = <String, String>{
       'Zostało tylko {left} z {part}; nie można użyć {quantity}.',
   'Only {rest} cm left.': 'Zostało tylko {rest} cm.',
   'Open box': 'Sama ramka',
+  'Open snailog as always': 'Otwórz snailog jak zwykle',
+  'Open snailog on the second phone, with the same account. It asks by itself.':
+      'Otwórz snailog na drugim telefonie, na tym samym koncie. Sam zapyta.',
   'Open the digital journal': 'Otwórz cyfrowy journal',
   'Open the phone’s settings': 'Otwórz ustawienia telefonu',
   'Open up': 'Powiększ',
@@ -916,16 +942,22 @@ const polish = <String, String>{
   'Put a frame on a photo, and what’s in it becomes a stamp.':
       'Nałóż ramkę na zdjęcie, a to, co w środku, stanie się znaczkiem.',
   'Put a photo on the page': 'Umieść zdjęcie na stronie',
+  'Put it 10–15 cm from the paper, with the microphone towards your hands.':
+      'Połóż go 10–15 cm od papieru, mikrofonem w stronę dłoni.',
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       'Na razie cicho. Dodaj hashtag do tego, co udostępniasz, a może się tu pojawić.',
+  'Ready for the main phone': 'Gotowe dla głównego telefonu',
   'Real': 'Prawdziwy',
   'Recent|order': 'Najnowsze',
   'Recipe': 'Przepis',
   'Record': 'Nagraj',
+  'Record the sound with': 'Nagrywaj dźwięk za pomocą',
   'Record your sound': 'Nagraj swój dźwięk',
+  'Recorded so far': 'Nagrane do tej pory',
   'Recording': 'Nagranie',
   'Recording is paused': 'Nagrywanie wstrzymane',
   'Recording your sound': 'Nagrywanie dźwięku',
+  'Recordings for the main phone: {count}': 'Nagrania dla głównego telefonu: {count}',
   'Recordings: {count}': 'Nagrania: {count}',
   'Redo': 'Ponów',
   'Redone.': 'Ponowiono.',
@@ -955,6 +987,7 @@ const polish = <String, String>{
   'See it in the feed': 'Zobacz w feed',
   'See more': 'Pokaż więcej',
   'Select': 'Zaznacz',
+  'Sending it to the main phone': 'Wysyłanie na główny telefon',
   'Servings': 'Porcje',
   'Set out the boxes now, fill them any time. “Save this page” keeps the page that’s open.':
       'Ułóż ramki teraz, wypełnij, kiedy chcesz. „Własny” zapisuje otwartą stronę.',
@@ -1029,6 +1062,8 @@ const polish = <String, String>{
   'That’s cut out.': 'Wycięte.',
   'The .csv files open in any spreadsheet app, like Google Sheets or Excel.':
       'Pliki .csv otworzysz w każdym arkuszu, na przykład w Arkuszach Google albo Excelu.',
+  'The easiest. A microphone that’s plugged in is used by itself.':
+      'Najprościej. Podłączony mikrofon jest używany sam.',
   'The font couldn\'t be fetched. The first time it needs the internet.':
       'Nie udało się pobrać czcionki. Za pierwszym razem potrzebny jest internet.',
   'The microphone can’t be used now. Another app may be using it.':
@@ -1037,6 +1072,10 @@ const polish = <String, String>{
       'Mikrofon się zatrzymał. Dotknij Wznów, aby kontynuować.',
   'The others come by themselves on Wi-Fi.': 'Pozostałe pobiorą się same przez Wi-Fi.',
   'The photo you just took': 'Zdjęcie zrobione przed chwilą',
+  'The second phone can’t be reached. It goes on by itself.':
+      'Brak łączności z drugim telefonem. Nagrywa dalej sam.',
+  'The second phone listens': 'Drugi telefon słucha',
+  'The second phone listens · battery {percent}%': 'Drugi telefon słucha · bateria {percent}%',
   'The sound as it was': 'Oryginalny dźwięk',
   'The sound is faster too': 'Dźwięk też jest szybszy',
   'The sound is slower too': 'Dźwięk też jest wolniejszy',
@@ -1553,6 +1592,7 @@ const polish = <String, String>{
   'This month': 'Ten miesiąc',
   'This one is only to look at.': 'To jest tylko do oglądania.',
   'This page isn’t in a journal here any more.': 'Tej strony nie ma już tutaj w żadnym dzienniku.',
+  'This phone': 'Ten telefon',
   'This phone has no room left for sound. What was recorded is kept.':
       'Na tym telefonie nie ma już miejsca na dźwięk. To, co nagrano, zostaje.',
   'This phone keeps snailog silent: its notifications are turned off.':
@@ -1651,6 +1691,7 @@ const polish = <String, String>{
   'Upright': 'Pionowo',
   'Use': 'Użyj',
   'Use 1': 'Użyj 1',
+  'Use 2 phones': 'Użyj 2 telefonów',
   'Use a different account': 'Użyj innego konta',
   'Use a different email': 'Użyj innego e-maila',
   'Use a full link, like https://…': 'Użyj pełnego linku, np. https://…',
@@ -1661,6 +1702,8 @@ const polish = <String, String>{
   'Use my mix with PRO': 'Użyj mojego miksu z PRO',
   'Use this colour': 'Użyj tego koloru',
   'Use this layout': 'Użyj tego układu',
+  'Use this phone': 'Użyj tego telefonu',
+  'Use this phone as the microphone?': 'Użyć tego telefonu jako mikrofonu?',
   'Use Washi instead': 'Użyj zamiast tego Washi',
   'Use {label} with PRO': 'Użyj {label} z PRO',
   'Use {label}{x}': 'Użyj {label}{x}',
@@ -1695,6 +1738,7 @@ const polish = <String, String>{
   'Vintage': 'Vintage',
   'Voice input isn’t available here.': 'Dyktowanie nie jest tu dostępne.',
   'Voice input needs a connection. Try again.': 'Dyktowanie wymaga połączenia. Spróbuj ponownie.',
+  'Waiting for the second phone…': 'Czekam na drugi telefon…',
   'Waiting to be sent': 'Czekają na wysłanie',
   'Want another one?': 'Chcesz jeszcze jedno?',
   'Washi': 'Washi',
@@ -1805,6 +1849,7 @@ const polish = <String, String>{
   'Yearly': 'Rocznie',
   'yellow': 'żółty',
   'Yes': 'Tak',
+  'Yes, record from here': 'Tak, nagrywaj stąd',
   'Yesterday': 'Wczoraj',
   'You': 'Ty',
   'You add the pen here, once.': 'Długopis dodajesz tu tylko raz.',
@@ -1816,9 +1861,12 @@ const polish = <String, String>{
       'Kupujesz arkusz z 20 naklejkami i dodajesz go tutaj.',
   'You can always do both.': 'Zawsze możesz robić jedno i drugie.',
   'You can change it later.': 'Możesz to później zmienić.',
+  'You can pause it on the main phone too.': 'Pauzę można włączyć też na głównym telefonie.',
   'You can’t comment here.': 'Nie możesz tu komentować.',
   'You decorate a page and use 3 of them. Add them to that creation.':
       'Ozdabiasz stronę i używasz 3. Dodaj je do tej pracy.',
+  'You don’t have to wait: it comes by itself, also later.':
+      'Nie trzeba czekać: przyjdzie sam, także później.',
   'You get it in the snailog app from Google Play. After that it works here too.':
       'Kupisz go w aplikacji snailog z Google Play. Potem działa także tutaj.',
   'You get {limit} new ones on {formatShortMonthDay}. The live session is saved, so its video can wait.': 'Nowe ({limit}) dostaniesz {formatShortMonthDay}. Live jest zapisane, więc film może poczekać.',
@@ -1862,8 +1910,11 @@ const polish = <String, String>{
   'Your session': 'Twoja sesja',
   'Your snailog PRO isn’t stopped by this: you pay for it until you stop it in {storeName}.':
       'To nie zatrzymuje snailog PRO: płacisz, dopóki nie zrezygnujesz w {storeName}.',
+  'Your sound comes here from the second phone by itself.':
+      'Dźwięk sam przyjdzie tu z drugiego telefonu.',
   'Your sound is in the shell': 'Twój dźwięk jest w muszli',
   'Your sound is kept on this phone.': 'Twój dźwięk jest zapisany na tym telefonie.',
+  'Your sound is on its way from the second phone': 'Dźwięk jest w drodze z drugiego telefonu',
   'Your stats start counting from here. Have fun making.':
       'Tu zaczynają się Twoje statystyki. Miłego tworzenia.',
   'Your status · shown to everyone watching': 'Twój status · widoczny dla oglądających',
@@ -1877,6 +1928,7 @@ const polish = <String, String>{
   'Your {year} in review': 'Twój {year} w skrócie',
   'Yours until': 'Twoje do',
   'You’ll hear when they go live': 'Damy ci znać o live',
+  'You’re at your journal on another phone': 'Tworzysz teraz swój journal na innym telefonie',
   'You’re live': 'Jesteś na żywo',
   'Zigzag': 'Zygzak',
   '{abs} percent {x} than the period before': '{abs} procent {x} niż w poprzednim okresie',
@@ -1951,6 +2003,7 @@ const polish = <String, String>{
   '{spentTime} measured while you were live. Write your own to count that instead.':
       '{spentTime} zmierzone na żywo. Wpisz własny czas, aby liczył się zamiast tego.',
   '{timed} timed {x} · the longest {spentTime}': '{timed} {x} z czasem · najdłużej {spentTime}',
+  '{time} of it is from before': 'W tym {time} nagrane wcześniej',
   '{title} get less with every use. snailog counts down, so you know what’s left.':
       '{title}: ubywa ich przy każdym użyciu. snailog liczy, więc wiesz, co zostało.',
   '{title} stay with you, page after page. snailog counts how often you reach for each one.':

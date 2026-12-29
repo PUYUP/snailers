@@ -316,7 +316,11 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
     if (_recordsHere) {
       final messenger = ScaffoldMessenger.of(context);
       final navigator = Navigator.of(context, rootNavigator: true);
-      unawaited(_recorder.stop().then((heard) => SoundPanel.tellKept(messenger, navigator, heard)));
+      unawaited(
+        _recorder.stop().then(
+          (heard) => SoundPanel.tellKept(messenger, navigator, heard, comes: _recorder.comes),
+        ),
+      );
     }
     if (_editor case final editor? when editor.ready) {
       final CanvasEditor(:shelf, :book) = editor;

@@ -111,20 +111,35 @@ class _Rings extends CustomPainter {
   bool shouldRepaint(_Rings old) => old.level != level || old.color != color;
 }
 
-/// How long it's been recording, second by second.
+/// How long it's been recording, second by second, going on from what there was already.
 class RecordedTime extends ConsumerWidget {
   const RecordedTime({this.style, super.key});
 
   final TextStyle? style;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => ValueListenableBuilder(
-    valueListenable: ref.watch(soundRecorderProvider.notifier).heard,
-    builder: (_, heard, _) => Text(
-      clockText(heard),
-      style: (style ?? const TextStyle()).copyWith(
-        fontFeatures: const [FontFeature.tabularFigures()],
-      ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final before = ref.watch(soundRecorderProvider.select((now) => now.before));
+    return ValueListenableBuilder(
+      valueListenable: ref.watch(soundRecorderProvider.notifier).heard,
+      builder: (_, heard, _) => ClockText(before + heard, style: style),
+    );
+  }
+}
+
+/// A time that doesn't move while its seconds go by.
+class ClockText extends StatelessWidget {
+  const ClockText(this.ms, {this.style, super.key});
+
+  final int ms;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    clockText(ms),
+    maxLines: 1,
+    style: (style ?? const TextStyle()).copyWith(
+      fontFeatures: const [FontFeature.tabularFigures()],
     ),
   );
 }
@@ -574,7 +589,32 @@ class _Round extends StatelessWidget {
   }
 }
 
-/// A sound by itself, on a card: play, its wave and how long it is.
+/// A sound by itself: play, its wave and how long it is.
+class SoundLine extends StatelessWidget {
+  const SoundLine(this.replay, {super.key});
+
+  final Replay replay;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: 14,
+    children: [
+      PlayButton(replay, size: 54),
+      Expanded(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            WaveSlider(replay, height: 40, steps: false),
+            const SizedBox(height: 2),
+            ReplayTimes(replay),
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+/// The same on a card.
 class SoundCard extends StatelessWidget {
   const SoundCard(this.replay, {super.key});
 
@@ -582,24 +622,6 @@ class SoundCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(14, 14, 16, 12),
-      child: Row(
-        spacing: 14,
-        children: [
-          PlayButton(replay, size: 54),
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                WaveSlider(replay, height: 40, steps: false),
-                const SizedBox(height: 2),
-                ReplayTimes(replay),
-              ],
-            ),
-          ),
-        ],
-      ),
-    ),
+    child: Padding(padding: const EdgeInsets.fromLTRB(14, 14, 16, 12), child: SoundLine(replay)),
   );
 }

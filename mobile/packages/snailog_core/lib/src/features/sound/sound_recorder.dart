@@ -12,6 +12,9 @@ import 'microphone.dart';
 import 'sound_piece.dart';
 import 'sound_store.dart';
 import 'sounds.dart';
+import 'two/arrivals.dart';
+import 'two/far_phone.dart';
+import 'two/room_log.dart';
 
 enum SoundPhase { idle, starting, recording, paused }
 
@@ -23,6 +26,8 @@ class SoundNow {
     this.title = '',
     this.done = const [],
     this.problem,
+    this.far,
+    this.before = 0,
   });
 
   final SoundPhase phase;
@@ -37,6 +42,12 @@ class SoundNow {
   /// Why it stopped by itself, or couldn't begin.
   final String? problem;
 
+  /// Another phone listens in place of this one, and how it's doing; null when it's this one.
+  final FarNow? far;
+
+  /// What there already was with [about] when it began, in milliseconds: it goes on from there.
+  final int before;
+
   /// Someone began it, and didn't stop it yet.
   bool get on => phase != SoundPhase.idle;
   bool get listens => phase == SoundPhase.recording;
@@ -47,12 +58,16 @@ class SoundNow {
     String? title,
     List<SoundPiece>? done,
     String? Function()? problem,
+    FarNow? Function()? far,
+    int? before,
   }) => SoundNow(
     phase: phase ?? this.phase,
     about: about ?? this.about,
     title: title ?? this.title,
     done: done ?? this.done,
     problem: problem == null ? this.problem : problem(),
+    far: far == null ? this.far : far(),
+    before: before ?? this.before,
   );
 }
 
@@ -76,8 +91,9 @@ class _Take {
 /// they stop, on whichever screen they are in between. There's one microphone, so there's one
 /// of this.
 class SoundRecorder extends Notifier<SoundNow> {
-  /// How long it's been recording this time, without the pauses, in milliseconds. It goes by
-  /// what was heard and not by the clock: when nothing comes in, it stands still.
+  /// How long it's been recording this time, without the pauses, in milliseconds; what there was
+  /// already is in [SoundNow.before]. It goes by what was heard and not by the clock: when nothing
+  /// comes in, it stands still.
   final heard = ValueNotifier(0);
 
   /// How loud it was lately, the newest last, 0 to 1.
@@ -89,7 +105,8 @@ class SoundRecorder extends Notifier<SoundNow> {
   /// To set in tests.
   static DateTime Function() clock = DateTime.now;
 
-  /// How far this phone's clock is behind the one of the phone with the pictures.
+  /// How far this phone's clock is behind the one of the phone with the pictures, when that's
+  /// another one.
   int behind = 0;
 
   /// Less came in than time went by: some of it was never heard. It's another piece from there,
@@ -128,38 +145,83 @@ class SoundRecorder extends Notifier<SoundNow> {
   /// Someone dictates: the microphone is theirs for a moment.
   bool _away = false;
 
-  int get _now => clock().millisecondsSinceEpoch + behind;
+  int get _now => ref.read(soundClockProvider)().millisecondsSinceEpoch + behind;
+
+  /// In place of this phone's own microphone.
+  FarPhone? _far;
+  final _farWave = <double>[];
+  int _farAt = 0;
+
+  /// What other phones heard this time before, in milliseconds.
+  int _farBefore = 0;
+
+  /// After [stop]: some of it is still on its way from another phone.
+  bool comes = false;
 
   @override
   SoundNow build() {
     ref.onDispose(() {
       _levels?.cancel();
       unawaited(_listening?.cancel());
+      _far?.close();
     });
     return const SoundNow();
   }
 
+  /// One higher each time it's stopped: who was still waiting for the microphone then, or for
+  /// someone to allow it, has nothing to begin any more.
+  int _turn = 0;
+
   /// False when it can't: [SoundNow.problem] says why.
   Future<bool> start(SoundAbout about, {String title = ''}) async {
     if (state.on) return true;
+    final turn = _turn;
     state = SoundNow(phase: SoundPhase.starting, about: about, title: title);
-    heard.value = 0;
-    wave.value = const [];
-    _from = null;
+    _begin();
     try {
       if (!await _mic.isAllowed()) {
+        if (turn != _turn) return true;
         return _cant(tr('Allow the microphone for this app to record your sound.'));
       }
+      if (turn != _turn) return true;
       _store = await ref.read(soundStoreProvider.future);
+      state = state.but(before: await _already(about));
       await _mic.stayAwake(on: true, title: tr('Recording your sound'), text: title);
       await _open();
+      if (turn != _turn) return await _tooLate();
     } on Object catch (error) {
       debugPrint('Recording: $error');
       await _mic.stayAwake(on: false);
+      if (turn != _turn) return true;
       return _cant(tr('The microphone can’t be used now. Another app may be using it.'));
     }
     state = state.but(phase: SoundPhase.recording);
     return true;
+  }
+
+  /// How long it was heard before: someone who comes back to it goes on with it.
+  Future<int> _already(SoundAbout about) async {
+    final coming = ref.read(comingOfProvider(about)) ?? 0;
+    try {
+      return coming + ((await ref.read(soundsProvider.notifier).of(about))?.ms ?? 0);
+    } on Object catch (error) {
+      debugPrint('Recording: $error');
+      return coming;
+    }
+  }
+
+  /// It was stopped while the microphone was being opened.
+  Future<bool> _tooLate() async {
+    await _shut();
+    await _mic.stayAwake(on: false);
+    return true;
+  }
+
+  void _begin() {
+    heard.value = _farBefore = 0;
+    wave.value = const [];
+    _from = null;
+    comes = false;
   }
 
   bool _cant(String why) {
@@ -271,12 +333,14 @@ class SoundRecorder extends Notifier<SoundNow> {
     );
     take.frames += frames.length;
     take.ms = kind.lasting(take.frames);
-    heard.value = state.done.fold(0, (sum, piece) => sum + piece.ms) + take.ms;
+    heard.value = _doneMs + take.ms;
     if (take.ms - take.kept > _keepEvery) {
       take.kept = take.ms;
       await _store!.keep(take.now);
     }
   }
+
+  int get _doneMs => _farBefore + state.done.fold(0, (sum, piece) => sum + piece.ms);
 
   /// The piece ends here.
   Future<void> _close() async {
@@ -355,6 +419,11 @@ class SoundRecorder extends Notifier<SoundNow> {
   }
 
   Future<void> pause() async {
+    if (_far case final far?) {
+      if (!state.listens) return;
+      state = state.but(phase: SoundPhase.paused);
+      return far.pause();
+    }
     if (!state.listens) return;
     state = state.but(phase: SoundPhase.paused, problem: () => null);
     await _shut();
@@ -363,10 +432,18 @@ class SoundRecorder extends Notifier<SoundNow> {
 
   Future<bool> resume() async {
     if (state.phase != SoundPhase.paused) return state.listens;
+    if (_far case final far?) {
+      _farAt = _now;
+      state = state.but(phase: SoundPhase.recording);
+      far.resume();
+      return true;
+    }
+    final turn = _turn;
     state = state.but(phase: SoundPhase.starting, problem: () => null);
     try {
       await _open();
       await _mic.stayAwake(on: true, title: tr('Recording your sound'), text: state.title);
+      if (turn != _turn) return await _tooLate();
     } on Object catch (error) {
       debugPrint('Recording: $error');
       state = state.but(
@@ -379,23 +456,136 @@ class SoundRecorder extends Notifier<SoundNow> {
     return true;
   }
 
-  /// Done. What was recorded this time, by what it belongs to; empty when nothing was heard.
-  Future<List<SoundOf>> stop() async {
-    if (!state.on) return const [];
+  /// Done. What there is now with each thing that was recorded this time, also from before; empty
+  /// when nothing was heard.
+  Future<List<SoundOf>> stop() => _stopping ??= _stop().whenComplete(() => _stopping = null);
+
+  /// Two can ask for it at once: the button, and the page that's left.
+  Future<List<SoundOf>>? _stopping;
+
+  Future<List<SoundOf>> _stop() async {
+    // The whole app can be gone together with the page that asks for it.
+    if (!ref.mounted || !state.on) return const [];
+    _turn++;
     state = state.but(phase: SoundPhase.starting, problem: () => null);
-    await _shut();
-    await _mic.stayAwake(on: false);
+    if (_far == null) {
+      await _shut();
+      await _mic.stayAwake(on: false);
+    } else {
+      await _endFar();
+    }
     await Future.wait([..._sealing]);
-    final done = SoundOf.all(state.done);
+    final done = [for (final sound in SoundOf.all(state.done)) await _whole(sound)];
     state = const SoundNow();
     _store = null;
     _away = false;
+    behind = 0;
     return done;
+  }
+
+  /// With what was recorded of it before.
+  Future<SoundOf> _whole(SoundOf sound) async {
+    try {
+      return await ref.read(soundsProvider.notifier).of(sound.about) ?? sound;
+    } on Object catch (error) {
+      debugPrint('Recording: $error');
+      return sound;
+    }
+  }
+
+  /// Another phone of theirs listens from here on, closer to the paper; it has to say yes there
+  /// first. Whether something is being recorded already or not.
+  Future<void> useOther(SoundAbout about, {String title = ''}) async {
+    if (_far != null) return;
+    final goesOn = state.on;
+    final turn = _turn;
+    if (goesOn) {
+      state = state.but(phase: SoundPhase.starting, problem: () => null);
+      await _shut();
+      await _mic.stayAwake(on: false);
+    } else {
+      _begin();
+    }
+    final asks = goesOn ? state : SoundNow(about: about, title: title);
+    state = asks.but(phase: SoundPhase.starting, far: () => const FarNow(FarPhase.asking));
+    final store = await ref.read(soundStoreProvider.future);
+    final before = goesOn ? state.before : await _already(about);
+    if (turn != _turn) return;
+    _store = store;
+    state = state.but(before: before);
+    final log = RoomLog(id: newUuid())..begin(state.about!, state.title, _now);
+    ref.read(arrivalsProvider.notifier).going = log.id;
+    await store.keepRoom(log);
+    _farWave.clear();
+    _levels = Timer.periodic(_everyLevel, (_) => _farTicks());
+    _far = FarPhone(
+      ref,
+      log,
+      keep: store.keepRoom,
+      onWave: (levels) => _farWave
+        ..clear()
+        ..addAll(levels),
+      onChange: _farSays,
+    );
+  }
+
+  void _farSays(FarNow far) {
+    if (_far == null) return;
+    if (far.phase == FarPhase.listening || far.phase == FarPhase.paused) _farAt = _now;
+    state = state.but(
+      far: () => far,
+      phase: switch (far.phase) {
+        FarPhase.asking => SoundPhase.starting,
+        FarPhase.listening => SoundPhase.recording,
+        FarPhase.paused => SoundPhase.paused,
+        FarPhase.silent => state.phase == SoundPhase.starting ? SoundPhase.recording : state.phase,
+        FarPhase.over => state.phase,
+      },
+    );
+    if (far.phase == FarPhase.over) unawaited(stop());
+  }
+
+  /// It tells how it's doing every few seconds; in between it's as if it was here.
+  void _farTicks() {
+    final far = state.far;
+    if (far == null) return;
+    final since = state.listens ? _now - _farAt : 0;
+    if (far.phase != FarPhase.asking) heard.value = _doneMs + far.ms + math.max(0, since);
+    if (!state.listens || _farWave.isEmpty) return;
+    final now = wave.value;
+    wave.value = [...now.skip(math.max(0, now.length + 1 - _waveLength)), _farWave.removeAt(0)];
+  }
+
+  Future<void> _endFar() async {
+    final far = _far;
+    if (far == null) return;
+    _far = null;
+    _levels?.cancel();
+    _levels = null;
+    far.end();
+    comes = comes || far.log.joined;
+    _farBefore += far.now.ms;
+    final arrivals = ref.read(arrivalsProvider.notifier)..going = null;
+    await arrivals.add(far.log);
+  }
+
+  /// This phone listens itself again.
+  Future<bool> useThis() async {
+    if (_far == null) return state.on;
+    await _endFar();
+    state = state.but(phase: SoundPhase.paused, far: () => null);
+    if (await _mic.isAllowed()) return resume();
+    state = state.but(problem: () => tr('Allow the microphone for this app to record your sound.'));
+    return false;
   }
 
   /// Another page is open now: what's heard from here on belongs to that one.
   void moveTo(SoundAbout about, {String title = ''}) {
     if (!state.on || state.about == about) return;
+    if (_far case final far?) {
+      state = state.but(about: about, title: title);
+      return far.moveTo(about, title);
+    }
     if (!state.listens) {
       state = state.but(about: about, title: title);
       return;
@@ -410,7 +600,7 @@ class SoundRecorder extends Notifier<SoundNow> {
 
   /// Someone speaks a note instead of typing it, and that needs the microphone.
   Future<void> makeWay() async {
-    if (!state.listens) return;
+    if (!state.listens || _far != null) return;
     _away = true;
     await _shut();
   }
@@ -434,5 +624,11 @@ class SoundRecorder extends Notifier<SoundNow> {
 extension on BytesBuilder {
   void also(List<Uint8List> all) => all.forEach(add);
 }
+
+/// The clock of this phone.
+final soundClockProvider = Provider<DateTime Function()>(
+  (_) =>
+      () => SoundRecorder.clock(),
+);
 
 final soundRecorderProvider = NotifierProvider<SoundRecorder, SoundNow>(SoundRecorder.new);

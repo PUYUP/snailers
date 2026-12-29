@@ -48,6 +48,7 @@ const korean = <String, String>{
   'A private material': '비공개 재료',
   'A private {toLowerCase}': '비공개 {toLowerCase}',
   'A quiet year': '조용한 한 해',
+  'A second phone': '두 번째 휴대폰',
   'A shape by hand': '손으로 그린 도형',
   'A snail needs {time} to crawl along all that washi.': '달팽이가 이 테이프를 다 기어가려면 {time} 걸려요.',
   'a sticker sheet': '스티커 시트',
@@ -104,6 +105,7 @@ const korean = <String, String>{
   'All of {days} is private.': '{days}은 모두 비공개예요.',
   'All of {year}': '{year}년 전체',
   'All photos ({count}) are on this phone too, in small.': '사진({count}장)도 모두 작은 크기로 이 휴대폰에 있어요.',
+  'All recordings': '모든 녹음',
   'All shapes': '모든 도형',
   'All stamps': '모든 스탬프',
   'All stickers': '모든 스티커',
@@ -129,6 +131,7 @@ const korean = <String, String>{
   'and {more} more': '외 {more}개',
   'Another day': '다른 날',
   'Another frame': '틀 추가',
+  'Another phone is listening already.': '이미 다른 휴대폰이 듣고 있어요.',
   'Another time': '다른 시간',
   'any day': '아무 날',
   'Anyone': '누구나',
@@ -262,6 +265,8 @@ const korean = <String, String>{
   'Colour of the cover': '표지 색',
   'Colour of the tape': '테이프 색',
   'Colour {number}': '색 {number}',
+  'Comes from the second phone. Open snailog there if it takes long.':
+      '두 번째 휴대폰에서 오고 있어요. 오래 걸리면 그 휴대폰에서 snailog를 열어 주세요.',
   'Coming up': '곧 시작',
   'coming up': '곧 다가와요',
   'Comment': '댓글',
@@ -272,6 +277,7 @@ const korean = <String, String>{
   'Comments are closed here.': '댓글이 닫혀 있어요.',
   'Community rules': '커뮤니티 규칙',
   'Confirm new password': '새 비밀번호 확인',
+  'Connected to the main phone': '주 휴대폰에 연결됨',
   'Continue': '계속',
   'Continue with Google': 'Google로 계속하기',
   'Copied': '복사됨',
@@ -290,6 +296,7 @@ const korean = <String, String>{
   'Couldn\'t share the picture. Try again.': '이미지를 공유하지 못했어요. 다시 시도해 주세요.',
   'Couldn\'t share the video. Try again.': '동영상을 공유하지 못했어요. 다시 시도해 주세요.',
   'Couldn’t be saved': '저장하지 못했어요',
+  'Couldn’t reach the main phone. Try again.': '주 휴대폰에 연결할 수 없어요. 다시 시도해 주세요.',
   'Counted in': '세는 단위',
   'Counts instead of the {spentTime} measured live.': '라이브로 잰 {spentTime} 대신 계산돼요.',
   'Cover': '표지',
@@ -354,6 +361,7 @@ const korean = <String, String>{
   'Done': '완료',
   'Done! How wide a white edge?': '완성! 흰 테두리는 얼마나 넓게 할까요?',
   'Don’t forget': '잊지 말기',
+  'Don’t wait for it': '기다리지 않기',
   'Dots': '점',
   'Download as PDF': 'PDF로 내려받기',
   'Download my data': '내 데이터 다운로드',
@@ -497,7 +505,10 @@ const korean = <String, String>{
   'Go live': '라이브 시작',
   'Go live while you make something, or write on a creation how long it took.':
       '만들면서 라이브를 하거나, 작품에 걸린 시간을 적어 보세요.',
+  'Go on recording': '이어서 녹음',
   'Go on with another': '다른 테이프로 계속하기',
+  'Goes on recording without internet': '인터넷이 끊겨도 계속 녹음해요',
+  'Goes to the main phone once there’s internet': '인터넷이 되면 주 휴대폰으로 보내요',
   'Going live needs a connection. You can already plan one for later.':
       '라이브를 시작하려면 연결이 필요해요. 나중에 할 라이브는 지금 예약할 수 있어요.',
   'Going live takes photos while you work. No video, no talking.':
@@ -585,7 +596,9 @@ const korean = <String, String>{
   'It keeps the shape of the thing.': '물건의 모양이 그대로 남아요.',
   'It leaves the feed as well.': '피드에서도 사라져요.',
   'It leaves the feed. Its likes stay for when it’s back.': '피드에서 사라져요. 좋아요는 다시 공개할 때까지 남아 있어요.',
+  'It lies close to the paper, so the pen is heard better.': '종이 가까이에 두어 펜 소리가 더 잘 들려요.',
   'It rings once you’ve been online again.': '다시 온라인이 되면 울려요.',
+  'It stays here as well, until the main phone has it.': '주 휴대폰이 받을 때까지 여기에도 남아 있어요.',
   'It stays with this creation.': '이 작품에 남아 있어요.',
   'It was made private or removed, or you hid it.': '비공개로 바뀌었거나 삭제됐거나, 내가 숨긴 항목이에요.',
   'Italic': '기울임',
@@ -599,12 +612,15 @@ const korean = <String, String>{
       '컬렉션에 들어갔지만 아직 올라가지 않은 사진이 있어요.',
   'It’s in your collection.': '컬렉션에 들어갔어요.',
   'It’s on its way to the feed.': '피드로 보내는 중이에요.',
+  'It’s on the main phone now': '주 휴대폰에 도착했어요',
   'It’s on your wishlist.': '위시리스트에 있어요.',
   'It’s only on this phone, so it can’t be brought back.': '이 휴대폰에만 있어서 되돌릴 수 없어요.',
   'It’s only on this phone, so it’s gone for good. What you made stays as it is.':
       '이 휴대폰에만 있어서 완전히 사라져요. 만든 작품은 그대로 남아요.',
   'It’s published once you’re online again.': '다시 온라인이 되면 게시돼요.',
+  'It’s ready for the main phone': '주 휴대폰이 받을 준비가 됐어요',
   'It’s ready!': '준비됐어요!',
+  'It’s sent once there’s internet': '인터넷이 되면 보내요',
   'It’s taken off Coming up, and the one person waiting is told.': '곧 시작 목록에서 빠지고, 기다리는 1명에게 알려요.',
   'It’s taken off Coming up, and the {waiting} people waiting are told.':
       '곧 시작 목록에서 빠지고, 기다리는 {waiting}명에게 알려요.',
@@ -738,6 +754,7 @@ const korean = <String, String>{
   'Next: {day}, {clock}': '다음: {day}, {clock}',
   'No comments yet': '아직 댓글이 없어요',
   'No connection right now': '지금은 연결이 없어요',
+  'No connection to the main phone right now': '지금은 주 휴대폰과 연결되지 않았어요',
   'No connection: this is what your phone keeps': '연결 없음: 휴대폰에 저장된 내용이에요',
   'No ink to be seen here. Move closer, or slide to more ink.':
       '잉크가 보이지 않아요. 더 확대하거나 잉크를 진하게 해 보세요.',
@@ -761,6 +778,8 @@ const korean = <String, String>{
   'Not sent yet: {count}': '아직 보내지 않음: {count}',
   'Not yet, it isn’t finished': '아직 완성 전이에요',
   'Nothing hidden': '숨긴 댓글이 없어요',
+  'Nothing of it stays on this phone or on our server.': '이 휴대폰이나 저희 서버에는 아무것도 남지 않아요.',
+  'Nothing was heard': '녹음된 소리가 없어요',
   'Nothing was recorded here': '여기는 녹음되지 않았어요',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       '아직 기록된 것이 없어요. 이 페이지를 꾸미면 나중에 볼 수 있어요.',
@@ -803,6 +822,9 @@ const korean = <String, String>{
       '{part}은(는) {left}개만 남아서 {quantity}개를 쓸 수 없어요.',
   'Only {rest} cm left.': '{rest}cm만 남았어요.',
   'Open box': '테두리 칸',
+  'Open snailog as always': '평소처럼 snailog 열기',
+  'Open snailog on the second phone, with the same account. It asks by itself.':
+      '두 번째 휴대폰에서 같은 계정으로 snailog를 여세요. 알아서 물어봐요.',
   'Open the digital journal': '디지털 저널 열기',
   'Open the phone’s settings': '휴대폰 설정 열기',
   'Open up': '크게 보기',
@@ -868,16 +890,22 @@ const korean = <String, String>{
   'Pull washi on the page. {left} left.': '페이지 위에서 테이프를 당기세요. {left} 남음.',
   'Put a frame on a photo, and what’s in it becomes a stamp.': '사진에 틀을 놓으면 그 안이 우표가 됩니다.',
   'Put a photo on the page': '페이지에 사진 붙이기',
+  'Put it 10–15 cm from the paper, with the microphone towards your hands.':
+      '종이에서 10~15cm 떨어진 곳에, 마이크가 손을 향하게 두세요.',
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       '아직 조용해요. 공유할 때 해시태그를 달면 여기에 나올 수 있어요.',
+  'Ready for the main phone': '주 휴대폰이 받을 준비 완료',
   'Real': '그대로',
   'Recent|order': '최신순',
   'Recipe': '레시피',
   'Record': '녹음',
+  'Record the sound with': '소리를 녹음할 휴대폰',
   'Record your sound': '내 소리 녹음하기',
+  'Recorded so far': '지금까지 녹음된 소리',
   'Recording': '녹음',
   'Recording is paused': '녹음 일시정지됨',
   'Recording your sound': '내 소리 녹음 중',
+  'Recordings for the main phone: {count}': '주 휴대폰용 녹음: {count}',
   'Recordings: {count}': '녹음 {count}개',
   'Redo': '다시 실행',
   'Redone.': '다시 실행했어요.',
@@ -907,6 +935,7 @@ const korean = <String, String>{
   'See it in the feed': '피드에서 보기',
   'See more': '더 보기',
   'Select': '선택',
+  'Sending it to the main phone': '주 휴대폰으로 보내는 중',
   'Servings': '몇 인분',
   'Set out the boxes now, fill them any time. “Save this page” keeps the page that’s open.':
       '지금 칸을 만들어 두고 언제든 채우세요. “직접 만들기”는 열린 페이지를 저장해요.',
@@ -979,6 +1008,7 @@ const korean = <String, String>{
   'That’s cut out.': '오려냈어요.',
   'The .csv files open in any spreadsheet app, like Google Sheets or Excel.':
       '.csv 파일은 Google 스프레드시트나 Excel 같은 스프레드시트 앱에서 열 수 있어요.',
+  'The easiest. A microphone that’s plugged in is used by itself.': '가장 쉬워요. 연결한 마이크는 알아서 사용돼요.',
   'The font couldn\'t be fetched. The first time it needs the internet.':
       '글꼴을 가져오지 못했어요. 처음에는 인터넷이 필요해요.',
   'The microphone can’t be used now. Another app may be using it.':
@@ -986,6 +1016,9 @@ const korean = <String, String>{
   'The microphone stopped. Tap Resume to go on.': '마이크가 멈췄어요. 계속하려면 ‘계속 녹음’을 누르세요.',
   'The others come by themselves on Wi-Fi.': '나머지는 Wi-Fi에서 저절로 들어와요.',
   'The photo you just took': '방금 찍은 사진',
+  'The second phone can’t be reached. It goes on by itself.': '두 번째 휴대폰에 연결할 수 없어요. 녹음은 계속돼요.',
+  'The second phone listens': '두 번째 휴대폰이 듣고 있어요',
+  'The second phone listens · battery {percent}%': '두 번째 휴대폰이 듣는 중 · 배터리 {percent}%',
   'The sound as it was': '원래 소리',
   'The sound is faster too': '소리도 빨라져요',
   'The sound is slower too': '소리도 느려져요',
@@ -1487,6 +1520,7 @@ const korean = <String, String>{
   'This month': '이번 달',
   'This one is only to look at.': '이것은 보기만 할 수 있어요.',
   'This page isn’t in a journal here any more.': '이 페이지는 이제 여기 저널에 없어요.',
+  'This phone': '이 휴대폰',
   'This phone has no room left for sound. What was recorded is kept.':
       '이 휴대폰에 소리를 저장할 공간이 없어요. 녹음된 것은 남아 있어요.',
   'This phone keeps snailog silent: its notifications are turned off.':
@@ -1583,6 +1617,7 @@ const korean = <String, String>{
   'Upright': '세로',
   'Use': '사용',
   'Use 1': '1개 사용',
+  'Use 2 phones': '휴대폰 2대 쓰기',
   'Use a different account': '다른 계정 사용',
   'Use a different email': '다른 이메일 사용',
   'Use a full link, like https://…': 'https://…로 시작하는 전체 링크를 써 주세요',
@@ -1593,6 +1628,8 @@ const korean = <String, String>{
   'Use my mix with PRO': 'PRO로 내 믹스 사용',
   'Use this colour': '이 색 사용하기',
   'Use this layout': '이 레이아웃 쓰기',
+  'Use this phone': '이 휴대폰 쓰기',
+  'Use this phone as the microphone?': '이 휴대폰을 마이크로 쓸까요?',
   'Use Washi instead': '대신 마스킹 테이프 사용',
   'Use {label} with PRO': 'PRO로 {label} 사용',
   'Use {label}{x}': '{label} 사용{x}',
@@ -1627,6 +1664,7 @@ const korean = <String, String>{
   'Vintage': '빈티지',
   'Voice input isn’t available here.': '여기서는 음성 입력을 쓸 수 없어요.',
   'Voice input needs a connection. Try again.': '음성 입력에는 연결이 필요해요. 다시 시도해 주세요.',
+  'Waiting for the second phone…': '두 번째 휴대폰을 기다리는 중…',
   'Waiting to be sent': '보내기 대기 중',
   'Want another one?': '하나 더 갖고 싶나요?',
   'Washi': '마스킹 테이프',
@@ -1734,6 +1772,7 @@ const korean = <String, String>{
   'Yearly': '연간',
   'yellow': '노랑',
   'Yes': '네',
+  'Yes, record from here': '네, 여기서 녹음할게요',
   'Yesterday': '어제',
   'You': '나',
   'You add the pen here, once.': '펜은 여기에 한 번만 추가해요.',
@@ -1744,9 +1783,11 @@ const korean = <String, String>{
   'You buy a sheet with 20 stickers, and add it here.': '스티커 20개가 든 시트를 사서 여기에 추가해요.',
   'You can always do both.': '언제든 둘 다 할 수 있어요.',
   'You can change it later.': '나중에 바꿀 수 있어요.',
+  'You can pause it on the main phone too.': '주 휴대폰에서도 일시정지할 수 있어요.',
   'You can’t comment here.': '여기에는 댓글을 달 수 없어요.',
   'You decorate a page and use 3 of them. Add them to that creation.':
       '페이지를 꾸미며 3개를 써요. 그 작품에 추가하세요.',
+  'You don’t have to wait: it comes by itself, also later.': '기다리지 않아도 돼요. 나중에라도 알아서 와요.',
   'You get it in the snailog app from Google Play. After that it works here too.':
       'Google Play의 snailog 앱에서 구매할 수 있어요. 그 뒤에는 여기서도 쓸 수 있어요.',
   'You get {limit} new ones on {formatShortMonthDay}. The live session is saved, so its video can wait.':
@@ -1787,8 +1828,10 @@ const korean = <String, String>{
   'Your session': '내 세션',
   'Your snailog PRO isn’t stopped by this: you pay for it until you stop it in {storeName}.':
       '이걸로 snailog PRO가 멈추지는 않아요. {storeName}에서 중지할 때까지 요금이 나가요.',
+  'Your sound comes here from the second phone by itself.': '두 번째 휴대폰에서 소리가 알아서 여기로 와요.',
   'Your sound is in the shell': '소리가 껍데기 안에 담겼어요',
   'Your sound is kept on this phone.': '소리가 이 휴대폰에 저장됐어요.',
+  'Your sound is on its way from the second phone': '두 번째 휴대폰에서 소리가 오고 있어요',
   'Your stats start counting from here. Have fun making.': '통계는 여기서 시작돼요. 즐겁게 만드세요.',
   'Your status · shown to everyone watching': '내 상태 · 보는 모두에게 표시',
   'Your video': '내 동영상',
@@ -1801,6 +1844,7 @@ const korean = <String, String>{
   'Your {year} in review': '{year}년 돌아보기',
   'Yours until': '이용 기간',
   'You’ll hear when they go live': '라이브하면 알려 드릴게요',
+  'You’re at your journal on another phone': '다른 휴대폰에서 저널을 쓰고 있어요',
   'You’re live': '라이브 중이에요',
   'Zigzag': '지그재그',
   '{abs} percent {x} than the period before': '이전 기간보다 {abs}퍼센트 {x}',
@@ -1872,6 +1916,7 @@ const korean = <String, String>{
   '{spentTime} measured while you were live. Write your own to count that instead.':
       '라이브 중에 {spentTime}을 쟀어요. 직접 적으면 그 시간으로 계산해요.',
   '{timed} timed {x} · the longest {spentTime}': '{x} {timed}개 시간 기록 · 최장 {spentTime}',
+  '{time} of it is from before': '이 중 {time}은 이전 녹음이에요',
   '{title} get less with every use. snailog counts down, so you know what’s left.':
       '{title}은(는) 쓸 때마다 줄어요. snailog가 세어 주니 남은 수를 알 수 있어요.',
   '{title} stay with you, page after page. snailog counts how often you reach for each one.':

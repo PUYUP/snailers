@@ -22,6 +22,7 @@ import 'package:snailog_core/src/features/sound/sound_store.dart';
 import 'package:snailog_core/src/features/sound/sound_voice.dart';
 import 'package:snailog_core/src/features/sound/sounds.dart';
 import 'package:snailog_core/src/features/sound/sounds_page.dart';
+import 'package:snailog_core/src/routing/router.dart' show Routes;
 import 'package:snailog_core/src/theme/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -93,6 +94,7 @@ void main() {
       routes: [
         GoRoute(path: '/', builder: (_, _) => home),
         GoRoute(path: '/live/sessions/:id', builder: (_, _) => const Text('the session')),
+        GoRoute(path: Routes.sounds, builder: (_, _) => const Text('the recordings')),
       ],
     );
     await tester.pumpWidget(
@@ -158,20 +160,150 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('Your sound is kept on this phone.'), findsOneWidget);
+    // Where it was stopped it can be heard.
+    expect(mic.isOpen, isFalse);
+    expect(find.text('Recorded so far'), findsOneWidget);
     expect(store.pieces.values.map((one) => one.about), everyElement(aboutLive(sessionId)));
-    await tester.tap(find.text('Listen'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('Your sound is in the shell'), findsOneWidget);
-    await shot(tester, 'rec-saved');
+    await shot(tester, 'rec-so-far');
     await tester.tap(find.byTooltip('Play'));
     await tester.pump();
     expect(voice.playing, isNotNull);
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.byTooltip('Close'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     expect(voice.playing, isNull);
+    expect(find.text('0:13'), findsOneWidget);
+    await shot(tester, 'rec-kept');
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('whoever comes back finds what was recorded, and goes on with it', (tester) async {
+    session(sessionJson(mine: true, timeline: [noteEntry('tea first', minutesAgo: 5)]));
+    store.pieces['before'] = SoundPiece(
+      id: 'before',
+      about: aboutLive(sessionId),
+      title: 'Tuesday page',
+      began: DateTime.now().subtract(const Duration(minutes: 4)).millisecondsSinceEpoch,
+      ms: 42000,
+      levels: Uint8List.fromList([for (var i = 0; i < 84; i++) 40 + (i * 7919) % 180]),
+    );
+    await pump(tester, const LiveSessionPage(sessionId: sessionId));
+    // It says how much there is, in place of what the shell is for.
+    expect(find.text('Record'), findsNothing);
+    expect(find.text('0:42'), findsOneWidget);
+    expect(find.bySemanticsLabel('Recorded so far: 0:42'), findsOneWidget);
+    await tester.tap(find.byType(StageRecordButton));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(mic.isOpen, isFalse);
+    expect(find.text('Recorded so far'), findsOneWidget);
+    await shot(tester, 'rec-back');
+    await tester.tap(find.text('Go on recording'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+    expect(mic.isOpen, isTrue);
+    expect(find.text('0:42'), findsOneWidget);
+    await hear(tester, 5);
+    expect(find.text('0:46'), findsOneWidget);
+    await tester.tap(find.byType(StageRecordButton));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('0:42 of it is from before'), findsOneWidget);
+    await shot(tester, 'rec-panel-on');
+    await tester.tap(find.text('Stop'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    // Both of them, one after the other.
+    expect(find.text('0:46'), findsWidgets);
+    await tester.tap(find.byTooltip('Play'));
+    await tester.pump();
+    expect(voice.playing!.id, 'before');
+    await tester.tap(find.text('All recordings'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(voice.playing, isNull);
+    expect(find.text('the recordings'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('with not a moment of sound there’s nothing to show', (tester) async {
+    session(sessionJson(mine: true));
+    await pump(tester, const LiveSessionPage(sessionId: sessionId));
+    await tester.tap(find.byType(StageRecordButton));
+    await tester.pump();
+    await tester.pump();
+    await tester.tap(find.byType(StageRecordButton));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('Stop'));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(find.text('Recorded so far'), findsNothing);
+    expect(find.text('Record'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('whoever leaves the live page stops the recording, and begins again themselves', (
+    tester,
+  ) async {
+    session(sessionJson(mine: true));
+    await pump(
+      tester,
+      Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(builder: (_) => const LiveSessionPage(sessionId: sessionId)),
+            ),
+            child: const Text('go live'),
+          ),
+        ),
+      ),
+    );
+    Future<void> wait() async {
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+    }
+
+    await tester.tap(find.text('go live'));
+    await wait();
+    await tester.tap(find.byType(StageRecordButton));
+    await tester.pump();
+    await tester.pump();
+    await hear(tester, 3);
+    expect(mic.isOpen, isTrue);
+    Navigator.pop(tester.element(find.byType(LiveSessionPage)));
+    await wait();
+    expect(mic.isOpen, isFalse);
+    expect(mic.awake, isFalse);
+    expect(find.text('Your sound is kept on this phone.'), findsOneWidget);
+    expect(store.pieces, hasLength(1));
+
+    await tester.tap(find.text('Listen'));
+    await wait();
+    expect(find.text('Your sound is in the shell'), findsOneWidget);
+    await shot(tester, 'rec-saved');
+    await tester.tap(find.text('Done'));
+    await wait();
+
+    await tester.tap(find.text('go live'));
+    await wait();
+    expect(mic.isOpen, isFalse);
+    expect(find.text('0:02'), findsOneWidget);
+    // Gone again before the microphone was there: it doesn't begin after all.
+    await tester.tap(find.byType(StageRecordButton));
+    await wait();
+    await tester.tap(find.text('Go on recording'));
+    await tester.pump();
+    Navigator.pop(tester.element(find.byType(LiveSessionPage)));
+    await wait();
+    expect(mic.isOpen, isFalse);
+    expect(mic.awake, isFalse);
     await tester.pumpWidget(const SizedBox());
   });
 

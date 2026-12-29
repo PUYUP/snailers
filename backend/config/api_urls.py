@@ -41,6 +41,7 @@ API_APPS = (
     "apps.notifications",
     "apps.pro",
     "apps.journal",
+    "apps.sound",
     "apps.export",
 )
 PUBLISHED = ("v1",)

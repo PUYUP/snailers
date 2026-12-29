@@ -19,8 +19,11 @@ import 'features/news/whats_new.dart';
 import 'features/notifications/application/push_service.dart';
 import 'features/pro/pro_status.dart';
 import 'features/shared_links/shared_links.dart';
-import 'features/sound/recording_elsewhere.dart';
 import 'features/sound/sound_recorder.dart';
+import 'features/sound/two/arrivals.dart';
+import 'features/sound/two/passing.dart';
+import 'features/sound/two/second_phone.dart';
+import 'features/sound/two/second_phone_page.dart';
 import 'features/welcome/welcomed.dart';
 import 'i18n/language.dart';
 import 'i18n/tr.dart';
@@ -65,9 +68,11 @@ class _SnailogAppState extends ConsumerState<SnailogApp> with WidgetsBindingObse
         ref.read(proProvider.notifier).refresh();
         ref.read(journalSyncProvider.notifier).start();
         unawaited(ref.read(keptProvider.notifier).start());
+        _twoPhones();
       } else if (next.hasValue) {
         ref.read(journalSyncProvider.notifier).stop();
         unawaited(ref.read(soundRecorderProvider.notifier).stop());
+        ref.read(secondPhoneProvider.notifier).leave();
         unawaited(ref.read(keptProvider.notifier).signedOut());
         unawaited(ref.read(liveOutboxProvider.notifier).signedOut());
         ref.read(unfinishedProvider).forgetAll();
@@ -85,7 +90,17 @@ class _SnailogAppState extends ConsumerState<SnailogApp> with WidgetsBindingObse
     ref.listenManual(errandEchoProvider, (_, _) {});
     // There's a connection again: the digital journals go now, and not at their own next try.
     ref.listenManual(keptProvider.select((now) => now.offline), (before, offline) {
-      if ((before ?? false) && !offline) unawaited(ref.read(journalSyncProvider.notifier).now());
+      if (!(before ?? false) || offline) return;
+      unawaited(ref.read(journalSyncProvider.notifier).now());
+      _twoPhones();
+    });
+    ref.listenManual(secondPhoneProvider.select((now) => now.phase), (before, phase) {
+      if (before != SecondPhase.none || phase != SecondPhase.asked) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final pages = router.routerDelegate.navigatorKey.currentState;
+        if (pages == null) return ref.read(secondPhoneProvider.notifier).leave();
+        unawaited(pages.push(SecondPhonePage.route()));
+      });
     });
     // Perhaps back from the store, where the plan was changed.
     _lifecycle = AppLifecycleListener(
@@ -95,10 +110,18 @@ class _SnailogAppState extends ConsumerState<SnailogApp> with WidgetsBindingObse
           ref.read(journalSyncProvider.notifier).start();
           ref.read(pushServiceProvider).start();
           unawaited(ref.read(keptProvider.notifier).start());
+          _twoPhones();
         }
       },
       onPause: () => ref.read(keptProvider.notifier).pause(),
     );
+  }
+
+  /// What was recorded with two phones gets to where it belongs; and perhaps this one is needed.
+  void _twoPhones() {
+    unawaited(ref.read(arrivalsProvider.notifier).start());
+    unawaited(ref.read(passingProvider.notifier).go());
+    unawaited(ref.read(secondPhoneProvider.notifier).look());
   }
 
   @override
@@ -143,13 +166,7 @@ class _SnailogAppState extends ConsumerState<SnailogApp> with WidgetsBindingObse
             find: ref.read(keptProvider.notifier).picture,
             child: ModuleScope(
               hobby: hobby,
-              child: PackScope(
-                pack: pack,
-                child: Stack(
-                  fit: StackFit.passthrough,
-                  children: [child!, const RecordingElsewhere()],
-                ),
-              ),
+              child: PackScope(pack: pack, child: child!),
             ),
           ),
         );
