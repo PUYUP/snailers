@@ -95,6 +95,23 @@ void main() {
     expect(expired, isTrue);
   });
 
+  test('a connection that goes before the new tokens are here signs nobody out', () async {
+    final gone = DioException.connectionError(requestOptions: RequestOptions(), reason: 'gone');
+    final dio = buildClient(onRefresh: () => throw gone);
+
+    // It says that there's no connection, not that somebody isn't signed in.
+    await expectLater(
+      dio.get<dynamic>('/api/v1/x'),
+      throwsA(
+        isA<DioException>()
+            .having((e) => e.type, 'type', DioExceptionType.connectionError)
+            .having((e) => e.response, 'response', isNull),
+      ),
+    );
+    expect((await storage.read())?.refresh, 'r1');
+    expect(expired, isFalse);
+  });
+
   test('a still-failing retry is not retried again (no refresh loop)', () async {
     server.validToken = 'never';
     final dio = buildClient(
