@@ -1061,7 +1061,7 @@ class _Stepper extends StatelessWidget {
           ),
         ),
         IconButton.outlined(
-          tooltip: tr('More'),
+          tooltip: tr('More options'),
           onPressed: value < max ? () => onChanged(value + 1) : null,
           icon: const Icon(Icons.add),
         ),

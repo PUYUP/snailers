@@ -52,6 +52,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
     InboxPart.unread => tr('Unread'),
     InboxPart.live => tr('Live'),
     InboxPart.published => tr('New creations'),
+    InboxPart.comments => tr('Comments'),
     InboxPart.reactions => tr('Likes and stickers'),
     InboxPart.followers => tr('New followers'),
   };
@@ -183,11 +184,23 @@ String? notificationRoute({
   String? itemId,
   bool itemMine = false,
   bool itemPage = false,
+  String? commentId,
   String? liveSessionId,
   String? actorHandle,
   String? month,
   String? tag,
 }) => switch (type) {
+  NotificationTypeEnumKnown(
+    value: NotificationTypeEnumValue.commented ||
+        NotificationTypeEnumValue.replied ||
+        NotificationTypeEnumValue.mentioned ||
+        NotificationTypeEnumValue.commentLiked,
+  ) =>
+    itemId == null
+        ? null
+        : commentId == null
+        ? Routes.comments(itemId)
+        : Routes.comment(itemId, commentId),
   NotificationTypeEnumKnown(value: NotificationTypeEnumValue.followed) =>
     actorHandle == null ? null : Routes.author(actorHandle),
   NotificationTypeEnumKnown(
@@ -218,7 +231,7 @@ String? notificationRoute({
     NotificationTypeEnumValue.collected => (Icons.bookmark_rounded, AppTheme.butter),
     NotificationTypeEnumValue.stickered => (Icons.emoji_emotions_rounded, AppTheme.peach),
     NotificationTypeEnumValue.followed => (Icons.person_add_alt_1_rounded, AppTheme.lilac),
-    NotificationTypeEnumValue.commented => (Icons.mode_comment_rounded, AppTheme.sage),
+    NotificationTypeEnumValue.commented => (Icons.chat_bubble_rounded, AppTheme.sage),
     NotificationTypeEnumValue.replied => (Icons.reply_rounded, AppTheme.sage),
     NotificationTypeEnumValue.mentioned => (Icons.alternate_email_rounded, AppTheme.lilac),
     NotificationTypeEnumValue.commentLiked => (Icons.favorite_rounded, AppTheme.rose),
@@ -254,6 +267,7 @@ class _NotificationRow extends ConsumerWidget {
       itemId: notification.itemId,
       itemMine: notification.itemMine,
       itemPage: notification.itemPage,
+      commentId: notification.commentId,
       liveSessionId: notification.liveSessionId,
       actorHandle: notification.actorHandle,
       month: notification.month,

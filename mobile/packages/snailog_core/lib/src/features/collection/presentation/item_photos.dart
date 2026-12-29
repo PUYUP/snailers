@@ -18,6 +18,12 @@ import '../../../i18n/tr.dart';
 /// Asks for a photo to add; tests hand one over instead.
 final photoPickerProvider = Provider<Future<XFile?> Function(BuildContext)>((_) => pickItemPhoto);
 
+/// The same for a few of them at once.
+final photosPickerProvider = Provider<Future<List<XFile>> Function(BuildContext, int most)>(
+  (_) =>
+      (context, most) => pickPhotos(context, most: most),
+);
+
 double _turn(double degrees) => degrees * math.pi / 180;
 
 /// Captions written under photos (by id) that aren't saved yet.

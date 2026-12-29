@@ -14,10 +14,13 @@ import 'api_providers.dart';
 /// A photo as it's stored: upright, not bigger than needed, and a JPEG that says nothing
 /// about where, when or with what it was taken.
 class PreparedPhoto {
-  const PreparedPhoto({required this.photo, required this.thumbnail});
+  const PreparedPhoto({required this.photo, required this.thumbnail, this.aspectRatio = 1});
 
   final Uint8List photo;
   final Uint8List thumbnail;
+
+  /// Width / height.
+  final double aspectRatio;
 }
 
 /// The chosen file isn't a picture this device can open.
@@ -37,7 +40,11 @@ Future<PreparedPhoto> preparePhoto(Uint8List file, {bool square = false}) async 
   try {
     final photo = await _jpeg(picture, _photoSide, square: square, quality: 88);
     final thumbnail = await _jpeg(picture, _thumbnailSide, square: square, quality: 80);
-    return PreparedPhoto(photo: photo, thumbnail: thumbnail);
+    return PreparedPhoto(
+      photo: photo,
+      thumbnail: thumbnail,
+      aspectRatio: square ? 1 : picture.width / picture.height,
+    );
   } finally {
     picture.dispose();
   }

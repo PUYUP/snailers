@@ -160,9 +160,11 @@ Satu kotak masuk per orang: **home** menampilkan semuanya, **tiap modul** hanya 
 
 ### Setelan dan jam tenang
 
-- `GET/PATCH notifications/settings/`: `live`, `discover`, `published`, `reactions`, `followers`,
+- `GET/PATCH notifications/settings/`: `live`, `discover`, `published`, `comments`, `reactions`, `followers`,
   `reminders` (bawaan nyala). Mati = HP tidak berbunyi, kotak masuk tetap terisi; `discover` mati = tidak ada sama
   sekali.
+- **Di Android ada tiga saluran** (`push.py`, dibuat app di `push_service.dart`), masing-masing punya sakelar sendiri di
+  pengaturan HP: `moments` ("Pengingat dan live") dan `comments` muncul di atas layar; `news` berbunyi tanpa menghalangi.
 - `discovered_live` ditawarkan setelah foto ke-3 sebuah live public yang tidak sensitif dari pembuat
   yang pernah menerbitkan; hanya jam 9–21 waktu HP penerima (`Device.utc_offset`), jeda ≥20 jam.
 - Push live membawa foto dan kedaluwarsa setelah 1 jam; tidak dikirim lagi bila live sudah selesai.
@@ -186,8 +188,9 @@ Paling banyak satu per minggu, bisa dimatikan ("Reminders"), dan hanya ke HP yan
 
 - Tiap menit Celery beat mengambil yang `next_at`-nya sudah lewat (indeks parsial), langsung menghitung jam berikutnya, lalu
   mengirim per 100. Terlambat lebih dari 30 menit (server sempat mati): dilewati.
-- **Tidak berbunyi di hari yang sudah ditulisi**: ada karya baru/terbit, atau halaman jurnal digital yang diubah, sejak jam 4 pagi.
-  Yang mengingatkan jam 00:30 masih dihitung hari sebelumnya.
+- **Selalu berbunyi pada jam yang dipilih.** Melewatkan hari yang sudah ditulisi adalah pilihan tersendiri (`unless_written`,
+  bawaan mati): ada karya baru/terbit, atau halaman jurnal digital yang diubah, sejak jam 4 pagi. Yang mengingatkan jam 00:30
+  masih dihitung hari sebelumnya. `next_at` di jawaban API selalu jam yang benar-benar akan berbunyi.
 - Jamnya ikut tempat: HP mengirim nama zona waktunya (`Asia/Jakarta`, kanal native `snailog/phone`) saat memilih jam dan tiap
   kali mendaftarkan perangkat; pergantian jam musim panas dihitung server. Zona yang tidak dikenal: pakai selisih menitnya.
 - Kalimatnya berganti tiap hari dan mengikuti waktu (pagi, siang, malam). Yang baru menggantikan yang lama di layar (`tag`), dan
@@ -232,5 +235,4 @@ App: kotak Notifications di home (dengan badge) dan lonceng di header tiap bagia
 
 ## Ide, belum disepakati
 
-- Komentar pada aktivitas.
 - Ikon tile digambar sendiri (sekarang ikon Material).

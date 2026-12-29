@@ -147,7 +147,7 @@ class _ReportTile extends StatelessWidget {
       ReportAboutEnum.tool => (Icons.handyman_outlined, tr('Tool')),
       ReportAboutEnum.page => (Icons.draw_outlined, tr('Digital journal')),
       ReportAboutEnum.made => (Icons.content_cut_rounded, tr('Handmade')),
-      ReportAboutEnum.comment => (Icons.mode_comment_outlined, tr('Comment')),
+      ReportAboutEnum.comment => (Icons.chat_bubble_outline_rounded, tr('Comment')),
       _ => (Icons.auto_awesome_mosaic_outlined, tr('Paper journal')),
     };
     final (state, stands) = switch (report.state) {
@@ -190,7 +190,7 @@ class _ReportTile extends StatelessWidget {
       subtitle: Text(
         [
           if (whose.isNotEmpty) '$whose · ${timeAgo(context, report.createdAt)}',
-          reasonWords(report.reason),
+          reasonWords(report.reason, said: report.about == ReportAboutEnum.comment),
           if (report.note.isNotEmpty) '“${report.note}”',
         ].join('\n'),
         style: muted,

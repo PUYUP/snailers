@@ -10,6 +10,7 @@ import 'package:snailog_api/api_v1.dart';
 
 import '../../../routing/router.dart';
 import '../../../theme/app_theme.dart';
+import '../../../ui/bubble.dart';
 import '../../../ui/stickers.dart';
 import '../../collection/presentation/collection_widgets.dart';
 import '../application/feed_providers.dart';
@@ -43,6 +44,8 @@ class AuthorAvatar extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final initial = Text(
       name.isEmpty ? '·' : name.characters.first.toUpperCase(),
+      // A picture of them: as large as its circle, however large the letters are.
+      textScaler: TextScaler.noScaling,
       style: TextStyle(fontSize: size * 0.42, color: colors.onSurfaceVariant),
     );
     return SizedBox.square(
@@ -280,11 +283,48 @@ class FeedBadge extends StatelessWidget {
   }
 }
 
-/// Like, collect, stickers, and copy the link.
+/// [to] is seen at once; what the server makes of it follows.
+Future<void> _react(
+  BuildContext context,
+  WidgetRef ref,
+  FeedItem item,
+  Reactions to,
+  Future<Reactions> Function(FeedActions actions) action,
+) async {
+  final actions = ref.read(feedActionsProvider);
+  try {
+    await ref.read(reactionsNowProvider.notifier).react(item, to, () => action(actions));
+  } on Object catch (error) {
+    if (context.mounted) await runAction(context, () => Future<void>.error(error));
+  }
+}
+
+/// A heart for [item], or not any more.
+Future<void> likeItem(
+  BuildContext context,
+  WidgetRef ref,
+  FeedItem item, {
+  required bool on,
+}) async {
+  final now = ReactionsNow.of(item, ref.read(reactionsNowProvider));
+  if (now.liked == on) return;
+  await _react(
+    context,
+    ref,
+    item,
+    now.but(liked: on, likeCount: now.likeCount + (on ? 1 : -1)),
+    (actions) => actions.like(item, on: on),
+  );
+}
+
+/// Like, comment, collect, stickers, and copy the link.
 class ReactionBar extends ConsumerStatefulWidget {
-  const ReactionBar({required this.item, super.key});
+  const ReactionBar({required this.item, this.onComment, super.key});
 
   final FeedItem item;
+
+  /// Where the bubble leads, when that isn't to all that's said about it.
+  final VoidCallback? onComment;
 
   @override
   ConsumerState<ReactionBar> createState() => _ReactionBarState();
@@ -294,32 +334,21 @@ class _ReactionBarState extends ConsumerState<ReactionBar> {
   FeedItem get _item => widget.item;
   Reactions get _reactions => ReactionsNow.of(_item, ref.read(reactionsNowProvider));
 
-  /// [to] is seen at once; what the server makes of it follows.
-  Future<void> _react(Reactions to, Future<Reactions> Function(FeedActions actions) action) async {
-    final actions = ref.read(feedActionsProvider);
-    try {
-      await ref.read(reactionsNowProvider.notifier).react(_item, to, () => action(actions));
-    } on Object catch (error) {
-      if (mounted) await runAction(context, () => Future<void>.error(error));
-    }
-  }
+  void _like() => unawaited(likeItem(context, ref, _item, on: !_reactions.liked));
 
-  void _like() {
-    final now = _reactions;
-    final on = !now.liked;
-    unawaited(
-      _react(
-        now.but(liked: on, likeCount: now.likeCount + (on ? 1 : -1)),
-        (a) => a.like(_item, on: on),
-      ),
-    );
-  }
+  /// Where nothing is said yet, the keyboard is up already.
+  void _comment(int count) => unawaited(
+    context.push(Routes.comments(_item.id, write: count == 0 && _item.canComment), extra: _item),
+  );
 
   void _collect() {
     final now = _reactions;
     final on = !now.collected;
     unawaited(
       _react(
+        context,
+        ref,
+        _item,
         now.but(collected: on, collectCount: now.collectCount + (on ? 1 : -1)),
         (a) => a.collect(_item, on: on),
       ),
@@ -356,7 +385,13 @@ class _ReactionBarState extends ConsumerState<ReactionBar> {
     );
     if (picked == null || !mounted) return;
     final on = !mine.contains(picked);
-    await _react(_reactions.withSticker(picked, on: on), (a) => a.stick(_item, picked, on: on));
+    await _react(
+      context,
+      ref,
+      _item,
+      _reactions.withSticker(picked, on: on),
+      (a) => a.stick(_item, picked, on: on),
+    );
   }
 
   /// The most used ones as small stickers and how many there are, or a blank one to start.
@@ -426,28 +461,44 @@ class _ReactionBarState extends ConsumerState<ReactionBar> {
   @override
   Widget build(BuildContext context) {
     ref.watch(reactionsNowProvider.select((now) => now[_item.id]));
-    return _row(context);
+    final comments = ref.watch(commentsNowProvider.select((now) => CommentsNow.of(_item, now)));
+    return _row(context, comments);
   }
 
-  Widget _row(BuildContext context) => Row(
+  Widget _row(BuildContext context, int comments) => Row(
     children: [
-      _Reaction(
-        tooltip: _reactions.liked ? tr('Unlike') : tr('Like'),
-        icon: _reactions.liked ? Icons.favorite : Icons.favorite_border,
-        count: _reactions.likeCount,
-        onPressed: _like,
-      ),
-      _Reaction(
-        tooltip: _reactions.collected ? tr('Remove from collected') : tr('Collect'),
-        icon: _reactions.collected ? Icons.bookmark : Icons.bookmark_border,
-        count: _reactions.collectCount,
-        onPressed: _collect,
-      ),
       Expanded(
         child: Align(
           alignment: Alignment.centerLeft,
           heightFactor: 1,
-          child: FittedBox(fit: BoxFit.scaleDown, child: _stuckOn(context)),
+          // On a narrow phone, or with large letters, all of them a little smaller.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _Reaction(
+                  tooltip: _reactions.liked ? tr('Unlike') : tr('Like'),
+                  icon: Icon(_reactions.liked ? Icons.favorite : Icons.favorite_border),
+                  count: _reactions.likeCount,
+                  onPressed: _like,
+                ),
+                _Reaction(
+                  tooltip: tr('Comments'),
+                  icon: const Bubble(size: 20),
+                  count: comments,
+                  onPressed: widget.onComment ?? () => _comment(comments),
+                ),
+                _Reaction(
+                  tooltip: _reactions.collected ? tr('Remove from collected') : tr('Collect'),
+                  icon: Icon(_reactions.collected ? Icons.bookmark : Icons.bookmark_border),
+                  count: _reactions.collectCount,
+                  onPressed: _collect,
+                ),
+                _stuckOn(context),
+              ],
+            ),
+          ),
         ),
       ),
       if (_item.shareUrl case final url?)
@@ -504,7 +555,7 @@ class _Reaction extends StatelessWidget {
   });
 
   final String tooltip;
-  final IconData icon;
+  final Widget icon;
   final int count;
   final VoidCallback onPressed;
 
@@ -513,7 +564,10 @@ class _Reaction extends StatelessWidget {
     return TextButton.icon(
       onPressed: onPressed,
       style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 6)),
-      icon: Icon(icon, size: 20, semanticLabel: tooltip),
+      icon: Semantics(
+        label: tooltip,
+        child: IconTheme.merge(data: const IconThemeData(size: 20), child: icon),
+      ),
       label: Text(
         count == 0 ? '' : '$count',
         style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),

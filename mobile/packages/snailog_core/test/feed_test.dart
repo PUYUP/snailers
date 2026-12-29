@@ -4,6 +4,7 @@ import 'dart:io' show gzip;
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -30,6 +31,8 @@ import 'package:snailog_api/api_v1.dart' hide Recording;
 import 'support/fake_feed.dart';
 import 'support/journal_server.dart';
 
+class _Actions extends Mock implements FeedActions {}
+
 Future<void> pump(
   WidgetTester tester,
   MockFeedClient api,
@@ -38,6 +41,7 @@ Future<void> pump(
   MockActivityClient? activity,
   bool hasPassword = true,
   List<ShownPage> shown = const [],
+  List<Override> overrides = const [],
 }) async {
   tester.view
     ..physicalSize = const Size(1206, 2622)
@@ -60,6 +64,7 @@ Future<void> pump(
             hasPassword: hasPassword,
           ),
         ),
+        ...overrides,
       ],
       child: MaterialApp(
         theme: AppTheme.light(),
@@ -75,6 +80,7 @@ Future<void> pump(
 void main() {
   setUpAll(() {
     registerFallbackValue(const ReportRequest(reason: ReportReasonEnum.spam));
+    registerFallbackValue(const PatchedProfileRequest());
   });
 
   testWidgets('a card shows the maker, photos beside what it was made with', (tester) async {
@@ -487,7 +493,7 @@ void main() {
     expect(find.byTooltip('Edit'), findsNothing); // not mine
     expect(find.text('by Budi'), findsOneWidget);
     expect(find.text('PUBLIC'), findsNothing);
-    expect(find.byTooltip('More'), findsOneWidget);
+    expect(find.byTooltip('More options'), findsOneWidget);
     expect(find.byTooltip('Like'), findsNothing); // an icon with a label, not a tooltip
     expect(find.byIcon(Icons.favorite_border), findsOneWidget);
 
@@ -536,6 +542,34 @@ void main() {
     expect(find.text('Share my profile'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Delete account'), 200);
     expect(find.text('Delete account'), findsOneWidget);
+  });
+
+  testWidgets('who can comment is chosen there for everything one shares', (tester) async {
+    final actions = _Actions();
+    when(() => actions.updateProfile(any())).thenAnswer((_) async {});
+    await pump(
+      tester,
+      fakeFeed(),
+      const HomePage(),
+      overrides: [feedActionsProvider.overrideWithValue(actions)],
+    );
+    await tester.scrollUntilVisible(find.text('Who can comment'), 200);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Who can comment'));
+    await tester.pumpAndSettle();
+    ListTile row(String label) => tester.widget(find.widgetWithText(ListTile, label));
+    expect(row('Anyone').selected, isTrue);
+    // The one it is already changes nothing.
+    await tester.tap(find.text('Anyone'));
+    await tester.pumpAndSettle();
+    verifyNever(() => actions.updateProfile(any()));
+    await tester.tap(find.text('Who can comment'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('People you follow'));
+    await tester.pumpAndSettle();
+    final sent =
+        verify(() => actions.updateProfile(captureAny())).captured.single as PatchedProfileRequest;
+    expect(sent.whoComments, WhoCommentsEnum.following);
   });
 
   testWidgets('deleting asks for the password, or the address without one', (tester) async {
@@ -731,7 +765,7 @@ void main() {
     ).thenAnswer((_) async {});
     await pump(tester, api, FeedCard(item: item));
 
-    await tester.tap(find.byTooltip('More'));
+    await tester.tap(find.byTooltip('More options'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Report…'));
     await tester.pumpAndSettle();
@@ -756,7 +790,7 @@ void main() {
       feedItemJson(author: {'handle': 'ana', 'name': 'Ana', 'avatar': null}),
     );
     await pump(tester, fakeFeed(), FeedCard(item: item, myHandle: 'ana'));
-    expect(find.byTooltip('More'), findsNothing);
+    expect(find.byTooltip('More options'), findsNothing);
   });
 
   testWidgets('Latest is the activity stream; Collected asks for my collection', (tester) async {

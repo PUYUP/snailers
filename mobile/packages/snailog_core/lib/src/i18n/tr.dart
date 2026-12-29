@@ -86,8 +86,11 @@ Map<String, String> textsOf(AppLanguage language) => switch (language) {
 
 /// [text] in the app's language, with [values] in the places of the same name:
 /// `tr('{count} left', {'count': 3})`. A text that isn't in the list stays English.
+///
+/// Where one English word is several in other languages, what's meant stands behind a bar that
+/// is never shown: `tr('Post|verb')`.
 String tr(String text, [Map<String, Object?> values = const {}]) {
-  final said = textsOf(appLanguage)[text] ?? text;
+  final said = textsOf(appLanguage)[text] ?? text.split('|').first;
   if (values.isEmpty) return said;
   return said.replaceAllMapped(
     _place,

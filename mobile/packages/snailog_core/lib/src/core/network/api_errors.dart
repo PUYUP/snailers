@@ -24,6 +24,9 @@ String describeApiError(Object error) {
 /// What was filled in, or what isn't allowed: only the server knows what about it.
 const _saidWell = {400, 403};
 
+/// Whether what was asked for isn't there, or not any more.
+bool isGone(Object error) => error is DioException && error.response?.statusCode == 404;
+
 /// Whether the same request may well work a moment later: no connection, or a server that
 /// is just being renewed.
 bool mayPass(Object error) =>

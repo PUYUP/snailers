@@ -19,6 +19,16 @@ Future<void> withPictures(Future<void> Function() body) async {
   }
 }
 
+/// Waits for what comes from a file or the phone, however busy the computer is: until [found]
+/// is there.
+Future<void> waitFor(WidgetTester tester, Finder found) async {
+  for (var tries = 0; tries < 250 && found.evaluate().isEmpty; tries++) {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await tester.pump();
+  }
+  await tester.pumpAndSettle();
+}
+
 /// A PNG of one point.
 final onePoint = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',

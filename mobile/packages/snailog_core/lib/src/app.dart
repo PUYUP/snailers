@@ -6,6 +6,7 @@ import 'config/app_config.dart';
 import 'core/network/api_providers.dart';
 import 'features/auth/application/auth_controller.dart';
 import 'features/canvas/journal_sync.dart';
+import 'features/comments/application/conversation.dart';
 import 'features/canvas/shelf.dart' show Shelf;
 import 'features/live/application/live_outbox.dart';
 import 'features/modules/hobbies.dart';
@@ -59,6 +60,7 @@ class _SnailogAppState extends ConsumerState<SnailogApp> with WidgetsBindingObse
       } else if (next.hasValue) {
         ref.read(journalSyncProvider.notifier).stop();
         ref.read(unfinishedProvider).forgetAll();
+        ref.invalidate(conversationProvider);
         // Signing out did that already; a session can also just be over.
         ref.read(pushServiceProvider).stop(over: true);
       }

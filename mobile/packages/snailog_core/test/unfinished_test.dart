@@ -160,14 +160,12 @@ void main() {
     await tester.enterText(find.byKey(const Key('purchase-units')), '3');
     await tester.enterText(find.byKey(const Key('purchase-price')), '15.000');
     await next(tester);
-    for (final _ in photos) {
-      await tester.runAsync(() async {
-        await tester.tap(
-          find.bySemanticsLabel(RegExp('^Add (a|another) photo')).hitTestable().first,
-        );
-        await Future<void>.delayed(const Duration(milliseconds: 50));
-      });
-      await tester.pumpAndSettle();
+    for (final (index, _) in photos.indexed) {
+      await tester.runAsync(
+        () =>
+            tester.tap(find.bySemanticsLabel(RegExp('^Add (a|another) photo')).hitTestable().first),
+      );
+      await waitFor(tester, find.bySemanticsLabel('Photo ${index + 1} of ${index + 1}'));
     }
     expect(find.bySemanticsLabel('Photo 2 of 2'), findsOneWidget);
     // One of them the phone has cleared away by then.
@@ -379,11 +377,8 @@ void main() {
     );
     await open(tester, newCreation, api: api);
     expect(find.textContaining('not all of its photos are there yet'), findsOneWidget);
-    await tester.runAsync(() async {
-      await tester.tap(find.widgetWithText(FilledButton, 'Try again'));
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-    });
-    await tester.pumpAndSettle();
+    await tester.runAsync(() => tester.tap(find.widgetWithText(FilledButton, 'Try again')));
+    await waitFor(tester, find.text('detail'));
     verify(
       () => api.collectionItemsPhotosCreate(
         id: itemId,
@@ -452,11 +447,8 @@ void main() {
       await tester.pump();
       await closed(tester);
       phoneHas(tester, late);
-      await tester.runAsync(() async {
-        await open(tester, newMaterial);
-        await Future<void>.delayed(const Duration(milliseconds: 100));
-      });
-      await tester.pumpAndSettle();
+      await tester.runAsync(() => open(tester, newMaterial));
+      await waitFor(tester, find.bySemanticsLabel('Add another photo'));
       expect(find.bySemanticsLabel('Add another photo'), findsOneWidget);
       expect(await latePhoto(), isNull);
     });

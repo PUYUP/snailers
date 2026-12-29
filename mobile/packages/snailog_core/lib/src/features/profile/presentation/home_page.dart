@@ -11,12 +11,14 @@ import '../../auth/application/auth_controller.dart';
 import '../../auth/presentation/auth_ui.dart';
 import '../../canvas/shelf.dart' show Shelf;
 import '../../collection/presentation/collection_widgets.dart' show AsyncSection, runAction;
-import '../../feed/application/feed_providers.dart' show myProfileProvider;
+import '../../comments/presentation/who_comments.dart';
+import '../../feed/application/feed_providers.dart' show feedActionsProvider, myProfileProvider;
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar;
 import '../../feed/presentation/share_page_sheet.dart';
 import '../../pro/pro_entry.dart';
 import '../../pro/pro_status.dart';
 import '../../../routing/router.dart';
+import '../../../ui/bubble.dart';
 import '../../../ui/legal.dart';
 import '../../../ui/responsive.dart';
 import 'appearance.dart';
@@ -78,6 +80,15 @@ class HomePage extends ConsumerWidget {
             ),
             const SizedBox(height: 10),
             OutlinedButton.icon(
+              onPressed: switch (ref.watch(myProfileProvider).value) {
+                null => null,
+                final profile => () => unawaited(_chooseWho(context, ref, profile)),
+              },
+              icon: const Bubble(size: 21),
+              label: Text(tr('Who can comment')),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
               onPressed: () => context.push(Routes.export),
               icon: const Icon(Icons.folder_zip_outlined, size: 22),
               label: Text(tr('Download my data')),
@@ -100,6 +111,18 @@ class HomePage extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// On what they share from now on, and on what's shared already.
+Future<void> _chooseWho(BuildContext context, WidgetRef ref, Profile profile) async {
+  final who = await chooseWho(
+    context,
+    now: profile.whoComments,
+    about: tr('On everything you share, unless you choose otherwise for one of them.'),
+  );
+  if (who == null || !context.mounted) return;
+  final actions = ref.read(feedActionsProvider);
+  await runAction(context, () => actions.updateProfile(PatchedProfileRequest(whoComments: who)));
 }
 
 /// How others see you, and the way to change it.

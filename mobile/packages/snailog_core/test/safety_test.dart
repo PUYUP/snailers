@@ -112,7 +112,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.byTooltip('More'));
+    await tester.tap(find.byTooltip('More options'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Report…'));
     await tester.pumpAndSettle();
@@ -130,7 +130,7 @@ void main() {
     ).called(1);
     expect(gone, 0); // their page stays open
 
-    await tester.tap(find.byTooltip('More'));
+    await tester.tap(find.byTooltip('More options'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Block @budi'));
     await tester.pumpAndSettle();

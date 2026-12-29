@@ -107,6 +107,15 @@ class _Switches extends ConsumerWidget {
               (on) => PatchedNotificationSettingsRequest(published: on),
             ),
             row(
+              'comments',
+              AppTheme.butter,
+              Icons.chat_bubble_outline_rounded,
+              tr('Comments'),
+              tr('On your creations, replies to you, and when someone mentions you'),
+              settings.comments,
+              (on) => PatchedNotificationSettingsRequest(comments: on),
+            ),
+            row(
               'reactions',
               AppTheme.peach,
               Icons.favorite_border_rounded,

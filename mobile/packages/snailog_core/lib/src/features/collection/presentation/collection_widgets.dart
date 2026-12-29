@@ -451,9 +451,12 @@ Future<XFile?> latePhoto() async {
 void latePhotoUsed() => _late = null;
 
 /// Asks camera or library, then picks one photo (null when cancelled).
-Future<XFile?> pickItemPhoto(BuildContext context) async {
+Future<XFile?> pickItemPhoto(BuildContext context) async => (await pickPhotos(context)).firstOrNull;
+
+/// The same for up to [most] at once from the library.
+Future<List<XFile>> pickPhotos(BuildContext context, {int most = 1}) async {
   final late = await latePhoto();
-  if (!context.mounted) return null;
+  if (!context.mounted) return const [];
   var chosen = false;
   final source = await showModalBottomSheet<ImageSource>(
     context: context,
@@ -501,20 +504,37 @@ Future<XFile?> pickItemPhoto(BuildContext context) async {
   );
   if (chosen) {
     latePhotoUsed();
-    return late;
+    return [?late];
   }
-  if (source == null || !context.mounted) return null;
-  final photo = await photoFrom(context, source);
-  if (photo != null) latePhotoUsed();
-  return photo;
+  if (source == null || !context.mounted) return const [];
+  final photos = source == ImageSource.gallery && most > 1
+      ? await _photosFrom(context, most)
+      : [?await photoFrom(context, source)];
+  if (photos.isNotEmpty) latePhotoUsed();
+  return photos;
 }
 
 /// A photo from the camera or the library. Null when none was chosen, and when the phone doesn't
 /// give one: then it's said why.
-Future<XFile?> photoFrom(BuildContext context, ImageSource source, {double most = 2400}) async {
+Future<XFile?> photoFrom(BuildContext context, ImageSource source, {double most = 2400}) =>
+    _orWhyNot(
+      context,
+      () => ImagePicker().pickImage(source: source, maxWidth: most, imageQuality: 88),
+    );
+
+/// Up to [most] of them from the library. A phone that doesn't know of a limit can give more.
+Future<List<XFile>> _photosFrom(BuildContext context, int most) async {
+  final photos = await _orWhyNot(
+    context,
+    () => ImagePicker().pickMultiImage(maxWidth: 2400, imageQuality: 88, limit: most),
+  );
+  return [...?photos?.take(most)];
+}
+
+Future<T?> _orWhyNot<T>(BuildContext context, Future<T?> Function() pick) async {
   final tell = voiceOf(context);
   try {
-    return await ImagePicker().pickImage(source: source, maxWidth: most, imageQuality: 88);
+    return await pick();
   } on PlatformException catch (error) {
     debugPrint('No photo: ${error.code} ${error.message}');
     switch (error.code) {

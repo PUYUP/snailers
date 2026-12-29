@@ -256,6 +256,10 @@ void main() {
     await tester.tap(find.text('Unread'));
     await tester.pumpAndSettle();
     expect(asked.last, (null, true, null));
+    await tester.ensureVisible(find.text('Comments'));
+    await tester.tap(find.text('Comments'));
+    await tester.pumpAndSettle();
+    expect(asked.last, (NotificationsListAbout.comments, null, null));
     await tester.ensureVisible(find.text('New followers'));
     await tester.tap(find.text('New followers'));
     await tester.pumpAndSettle();
@@ -278,16 +282,18 @@ void main() {
   });
 
   test('each kind of notification opens the right page', () {
-    String? route(String type, {bool mine = false, bool page = false}) => notificationRoute(
-      itemPage: page,
-      type: NotificationTypeEnum.fromJson(type),
-      itemId: 'i',
-      itemMine: mine,
-      liveSessionId: 's',
-      actorHandle: 'budi',
-      month: '2026-11',
-      tag: 'colourweek',
-    );
+    String? route(String type, {bool mine = false, bool page = false, String? comment}) =>
+        notificationRoute(
+          itemPage: page,
+          type: NotificationTypeEnum.fromJson(type),
+          itemId: 'i',
+          itemMine: mine,
+          commentId: comment,
+          liveSessionId: 's',
+          actorHandle: 'budi',
+          month: '2026-11',
+          tag: 'colourweek',
+        );
     expect(route('liked', mine: true), Routes.item('i'));
     // A page of a digital journal has no form: it opens as others see it.
     expect(route('liked', mine: true, page: true), Routes.feedItem('i'));
@@ -302,6 +308,13 @@ void main() {
     expect(route('month_book'), '/stats/book?month=2026-11');
     expect(route('this_week'), Routes.tag('colourweek'));
     expect(route('someday_new'), Routes.feedItem('i'));
+    // What somebody said: that, among the others.
+    for (final type in ['commented', 'replied', 'mentioned', 'comment_liked']) {
+      expect(route(type, mine: true, comment: 'c'), Routes.comment('i', 'c'), reason: type);
+    }
+    expect(route('commented', mine: true), Routes.comments('i'));
+    // One of mine that a moderator removed: about what it was said to.
+    expect(route('taken_down', comment: 'c'), Routes.feedItem('i'));
   });
 
   testWidgets('each kind of news can be kept from ringing', (tester) async {
@@ -334,6 +347,18 @@ void main() {
                 .single
             as PatchedNotificationSettingsRequest;
     expect((body.discover, body.live), (false, null));
+
+    await tester.ensureVisible(find.byKey(const Key('ring-comments')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Comments'));
+    await tester.pumpAndSettle();
+    expect((on('comments'), on('reactions')), (false, true));
+    final next =
+        verify(() => api.notificationsSettingsPartialUpdate(body: captureAny(named: 'body')))
+                .captured
+                .single
+            as PatchedNotificationSettingsRequest;
+    expect((next.comments, next.reactions), (false, null));
 
     await tester.ensureVisible(find.text('Reminders'));
     await tester.pumpAndSettle();

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:snailog_api/api_v1.dart' show KindEnum, ModuleEnum;
+import 'package:snailog_api/api_v1.dart' show FeedItem, KindEnum, ModuleEnum;
 
 import '../config/app_config.dart';
 import '../features/auth/application/auth_controller.dart';
@@ -15,6 +15,8 @@ import '../features/collection/presentation/item_form_page.dart';
 import '../features/collection/presentation/labels.dart';
 import '../features/collection/presentation/tabs.dart';
 import '../features/collection/presentation/use_material_page.dart';
+import '../features/comments/presentation/comments_page.dart';
+import '../features/comments/presentation/hidden_page.dart';
 import '../features/drawer/drawer_item_page.dart';
 import '../features/drawer/drawer_pick_page.dart';
 import '../features/export/export_page.dart';
@@ -111,6 +113,16 @@ abstract final class Routes {
   /// What a shared link is about: a creation, a material or a tool.
   static String shared(String id) => '/shared/$id';
   static String feedItem(String id) => '/feed/items/$id';
+
+  /// What's said about it. With [write] the keyboard is up already.
+  static String comments(String id, {bool write = false}) =>
+      '/feed/items/$id/comments${write ? '?write=1' : ''}';
+
+  /// Of mine: what I hid there.
+  static String hiddenComments(String id) => '/feed/items/$id/comments/hidden';
+
+  /// One comment, with what it's a reply to and the replies to it.
+  static String comment(String id, String comment) => '/feed/items/$id/comments/$comment';
 
   /// Finding hashtags, and all that has one of them.
   static const tags = '/feed/tags';
@@ -244,6 +256,29 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => CreationPage(creationId: state.pathParameters['id']!),
       ),
       GoRoute(
+        path: '/feed/items/:id/comments',
+        builder: (_, state) => CommentsPage(
+          itemId: state.pathParameters['id']!,
+          known: _known(state.extra),
+          writes: state.uri.queryParameters['write'] != null,
+        ),
+      ),
+      // Before `:comment`, so "hidden" isn't taken for one.
+      GoRoute(
+        path: '/feed/items/:id/comments/hidden',
+        builder: (_, state) =>
+            HiddenCommentsPage(itemId: state.pathParameters['id']!, known: _known(state.extra)),
+      ),
+      GoRoute(
+        path: '/feed/items/:id/comments/:comment',
+        builder: (_, state) => CommentsPage(
+          key: ValueKey(state.pathParameters['comment']),
+          itemId: state.pathParameters['id']!,
+          commentId: state.pathParameters['comment'],
+          known: _known(state.extra),
+        ),
+      ),
+      GoRoute(
         path: '/shared/:id',
         builder: (_, state) => SharedPage(itemId: state.pathParameters['id']!),
       ),
@@ -318,6 +353,9 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.onDispose(router.dispose);
   return router;
 });
+
+/// The creation itself, when the page it's opened from has it: it's there at once then.
+FeedItem? _known(Object? extra) => extra is FeedItem ? extra : null;
 
 String? _redirect(AsyncValue<AuthStatus> auth, String location, {required bool welcomed}) {
   final status = auth.value;

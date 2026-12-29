@@ -157,9 +157,13 @@ class PushService {
     final route = notificationRoute(
       type: NotificationTypeEnum.fromJson(value('type') ?? ''),
       itemId: value('item_id'),
-      // Likes, collects and takedowns are about the reader's own items.
-      itemMine: const {'liked', 'collected', 'taken_down'}.contains(value('type')),
+      // Likes, collects and takedowns are about the reader's own items; one with a comment is
+      // about that.
+      itemMine:
+          value('comment_id') == null &&
+          const {'liked', 'collected', 'taken_down'}.contains(value('type')),
       itemPage: value('item_page') != null,
+      commentId: value('comment_id'),
       liveSessionId: value('live_session_id'),
       actorHandle: value('actor_handle'),
       month: value('month'),

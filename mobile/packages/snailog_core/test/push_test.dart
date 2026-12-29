@@ -90,6 +90,11 @@ void main() {
         GoRoute(path: '/', builder: (_, _) => const Text('home')),
         GoRoute(path: '/live/sessions/:id', builder: (_, state) => Text('live ${state.uri}')),
         GoRoute(path: '/stats/book', builder: (_, state) => Text('book ${state.uri}')),
+        GoRoute(path: '/feed/items/:id', builder: (_, state) => Text('item ${state.uri}')),
+        GoRoute(
+          path: '/feed/items/:id/comments/:comment',
+          builder: (_, state) => Text('comment ${state.uri}'),
+        ),
       ],
     );
     final all = ProviderContainer(
@@ -127,6 +132,20 @@ void main() {
     line.taps.add({'type': 'month_book', 'month': '2026-11'});
     await tester.pumpAndSettle();
     expect(find.text('book /stats/book?month=2026-11'), findsOneWidget);
+  });
+
+  testWidgets('what somebody said opens right there', (tester) async {
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await push.start();
+    for (final type in ['commented', 'replied', 'mentioned', 'comment_liked']) {
+      line.taps.add({'type': type, 'item_id': 'i', 'comment_id': type});
+      await tester.pumpAndSettle();
+      expect(find.text('comment /feed/items/i/comments/$type'), findsOneWidget);
+    }
+    // A comment of mine that was removed: what it was about, as others see it.
+    line.taps.add({'type': 'taken_down', 'item_id': 'i', 'comment_id': 'c'});
+    await tester.pumpAndSettle();
+    expect(find.text('item /feed/items/i'), findsOneWidget);
   });
 
   testWidgets('time to write is said while the app is open, and the rest is in the inbox', (

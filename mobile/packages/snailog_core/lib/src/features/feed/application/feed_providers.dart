@@ -203,6 +203,32 @@ final reactionsNowProvider = NotifierProvider<ReactionsNow, Map<String, (Reactio
   ReactionsNow.new,
 );
 
+/// What was said and taken back here, by what it's about: the bubble under a creation counts it
+/// wherever that's shown.
+class CommentsNow extends Notifier<Map<String, List<(int, DateTime)>>> {
+  @override
+  Map<String, List<(int, DateTime)>> build() => const {};
+
+  /// How many [item] has: with what happened since it was asked for.
+  static int of(FeedItem item, Map<String, List<(int, DateTime)>> now) {
+    final asked = _Asked._when[item];
+    var count = item.commentCount;
+    for (final (by, at) in now[item.id] ?? const <(int, DateTime)>[]) {
+      if (asked == null || at.isAfter(asked)) count += by;
+    }
+    return math.max(0, count);
+  }
+
+  void add(String id, int by) => state = {
+    ...state,
+    id: [...?state[id], (by, DateTime.now())],
+  };
+}
+
+final commentsNowProvider = NotifierProvider<CommentsNow, Map<String, List<(int, DateTime)>>>(
+  CommentsNow.new,
+);
+
 final authorProvider = FutureProvider.autoDispose.family<AuthorProfile, String>(
   (ref, handle) => ref.watch(feedApiProvider).feedAuthorsRetrieve(handle: handle),
 );

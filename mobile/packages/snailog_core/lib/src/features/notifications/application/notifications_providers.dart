@@ -28,6 +28,7 @@ enum InboxPart {
   unread,
   live,
   published,
+  comments,
   reactions,
   followers;
 
@@ -35,6 +36,7 @@ enum InboxPart {
     all || unread => null,
     live => NotificationsListAbout.live,
     published => NotificationsListAbout.published,
+    comments => NotificationsListAbout.comments,
     reactions => NotificationsListAbout.reactions,
     followers => NotificationsListAbout.followers,
   };

@@ -58,8 +58,8 @@ Untuk ditaruh di bio Instagram dan semacamnya; terbuka tanpa app dan tanpa akun.
 - Kartu: foto (70% lebar) di samping daftar bahan & alat (30%): bahan dulu, lalu alat; yang
   privat hanya dihitung ("+2 private"). `sensitive` → foto diburamkan sampai diketuk.
 - Interaksi: **like**, **collect** (simpan; segmen Collected), **stiker** (enam kalimat tetap,
-  `Sticker.Kind`; satu dari tiap jenis per orang per karya, tap lagi untuk mencabut; bukan komentar
-  bebas, jadi tidak perlu moderasi), **not interested** (hide),
+  `Sticker.Kind`; satu dari tiap jenis per orang per karya, tap lagi untuk mencabut), **komentar**
+  ([di bawah](#komentar-appscomments)), **not interested** (hide),
   **report** (alasan + catatan; ikut menyembunyikan), **block** `@handle` (dua arah).
   Report juga ada di live yang sedang berjalan, barang di drawer, dan orang (`feed.report`;
   lapor lagi hal yang sama selagi belum diputus = mengubah laporan pertama).
@@ -77,6 +77,41 @@ Untuk ditaruh di bio Instagram dan semacamnya; terbuka tanpa app dan tanpa akun.
   `feed/{id}/like|collect/` dan `feed/{id}/stickers/{sticker}/` (POST/DELETE), `feed/{id}/hide|report/`,
   `feed/authors/{handle}/` (+ `block/`, `report/`), `feed/authors/blocked/`, `feed/reports/`,
   `live/{id}/report/`.
+
+## Komentar (`apps/comments`)
+
+Tampilan dan cara kerjanya mengikuti Threads. Tiap karya dan halaman jurnal digital yang dibagikan punya percakapan;
+balasan bisa dibalas lagi sedalam apa pun (setelah 60 tingkat ditaruh di sebelahnya).
+
+- **Isi**: ≤500 karakter, ≤4 foto (naik langsung ke R2), `@orang` (≤10 yang diberi tahu), `#hashtag`, link. Boleh foto saja.
+- **Milikku**: diubah selama 15 menit, dihapus kapan saja. Bila sudah ada balasannya, tempatnya tetap ada, kosong.
+- **Siapa yang bisa berkomentar**: siapa saja, pengikutku, yang kuikuti, atau tidak seorang pun. Bawaannya di Akun
+  (`Profile.who_comments`), berlaku juga untuk yang sudah dibagikan; tiap karya bisa punya pilihan sendiri (`Item.who_comments`).
+- **Pembuat** karya bisa menyematkan satu komentar dan menyembunyikan komentar orang lain: hanya ia dan penulisnya yang masih
+  melihatnya, dan penulisnya tidak diberi tahu. Yang disembunyikan dikumpulkan di "N disembunyikan".
+- **Laporan dan blokir** sama dengan yang lain; moderator bisa menurunkan sebuah komentar di admin. Dua orang yang salah
+  satunya memblokir tidak melihat komentar satu sama lain.
+- **Urutan**: Teratas (`rank`: suka + 2 × balasan, + 3 bila dari pembuatnya; bila sama, yang baru dulu) atau Terbaru.
+  Balasan selalu dari yang pertama.
+- Angka di balon menghitung komentar langsung, tanpa balasannya, dan hanya yang boleh dilihat pembacanya.
+- Notifikasi: `commented`, `replied`, `mentioned` (setelan `comments`) dan `comment_liked` (setelan `reactions`). Ketukannya
+  membuka komentar itu sendiri. Satu orang mendapat satu kabar per komentar.
+
+| | |
+|---|---|
+| `feed/{item}/comments/` | GET (`?parent=`, `?sort=recent`, `?hidden=true` untuk pembuat; 2 balasan pertama ikut di `replies`), POST |
+| `feed/{item}/comments/people/` | GET `?q=`: siapa yang bisa disebut, yang ikut bercakap dulu |
+| `feed/{item}/comments/who/` | PUT: siapa yang bisa berkomentar di karya ini |
+| `feed/comments/{id}/` | GET (dengan semua yang di atasnya), PATCH, DELETE |
+| `feed/comments/{id}/like\|hide\|pin/` | POST/DELETE |
+| `feed/comments/{id}/report/` | POST |
+
+Di app (`features/comments/`): satu `conversationProvider` per karya untuk semua halamannya, jadi suka dan komentar baru
+langsung sama di mana-mana. Yang dikirim langsung tampak ("Mengirim…") dan tetap jalan bila halamannya ditinggal; yang gagal
+mengatakan sebabnya di tempatnya, dengan "Coba lagi". `id` dibuat di HP, jadi mencoba lagi tidak pernah menjadi dua. Yang
+sedang ditulis tetap ada saat kembali, juga setelah HP menutup app. Daftar 20 per halaman; hanya yang terlihat yang digambar.
+
+Yang tidak dibuat dari Threads: repost dan kutipan, GIF, suara, polling, "lihat aktivitas", dan persetujuan balasan.
 
 ## Live (`apps/live`)
 

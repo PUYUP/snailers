@@ -9,8 +9,12 @@ import '../../i18n/tr.dart';
 
 typedef SendReport = Future<void> Function(ReportReasonEnum reason, String note);
 
-List<(ReportReasonEnum, String)> get _reasons => [
-  (ReportReasonEnum.unmarkedSensitive, tr('Sensitive, but not marked as such')),
+/// Something that's said can't be marked: [said] has other words for the first of them.
+List<(ReportReasonEnum, String)> _reasons({bool said = false}) => [
+  (
+    ReportReasonEnum.unmarkedSensitive,
+    said ? tr('Nudity, violence or something shocking') : tr('Sensitive, but not marked as such'),
+  ),
   (ReportReasonEnum.spam, tr('Spam or advertising')),
   (ReportReasonEnum.harassment, tr('Harassment or hate')),
   (ReportReasonEnum.stolen, tr('Someone else’s work')),
@@ -19,30 +23,35 @@ List<(ReportReasonEnum, String)> get _reasons => [
   (ReportReasonEnum.other, tr('Something else')),
 ];
 
-/// Only for what someone made, and only for who they are.
+/// Only for what someone made, only for who they are, and not for what they say.
 const _ofThings = [ReportReasonEnum.unmarkedSensitive, ReportReasonEnum.stolen];
 const _ofPeople = [ReportReasonEnum.impersonation];
+const _notSaid = [ReportReasonEnum.impersonation, ReportReasonEnum.stolen];
 
-String reasonWords(ReportReasonEnum reason) =>
-    _reasons.where((entry) => entry.$1 == reason).firstOrNull?.$2 ?? tr('Something else');
+/// [reason] in words, for a comment ([said]) or something else.
+String reasonWords(ReportReasonEnum reason, {bool said = false}) =>
+    _reasons(said: said).where((entry) => entry.$1 == reason).firstOrNull?.$2 ??
+    tr('Something else');
 
-/// Why something, or someone ([person]), shouldn't be here.
+/// Why something, someone ([person]) or a comment ([said]) shouldn't be here.
 class ReportSheet extends ConsumerStatefulWidget {
-  const ReportSheet({required this.send, this.person = false, super.key});
+  const ReportSheet({required this.send, this.person = false, this.said = false, super.key});
 
   final SendReport send;
   final bool person;
+  final bool said;
 
   /// Whether it was sent.
   static Future<bool> open(
     BuildContext context, {
     required SendReport send,
     bool person = false,
+    bool said = false,
   }) async {
     final sent = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => ReportSheet(send: send, person: person),
+      builder: (_) => ReportSheet(send: send, person: person, said: said),
     );
     return sent ?? false;
   }
@@ -79,7 +88,11 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final others = widget.person ? _ofThings : _ofPeople;
+    final others = widget.person
+        ? _ofThings
+        : widget.said
+        ? _notSaid
+        : _ofPeople;
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(24, 0, 24, 24 + MediaQuery.viewInsetsOf(context).bottom),
@@ -101,7 +114,7 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
               ),
             ),
             const SizedBox(height: 16),
-            for (final (reason, label) in _reasons)
+            for (final (reason, label) in _reasons(said: widget.said))
               if (!others.contains(reason))
                 ListTile(
                   title: Text(label),
@@ -138,7 +151,7 @@ Future<bool> confirmBlock(BuildContext context, WidgetRef ref, String handle) as
       title: Text(tr('Block @{handle}?', {'handle': handle})),
       content: Text(
         tr(
-          'You won’t see each other’s creations or drawers. You can unblock them in Account, Blocked and reported.',
+          'You won’t see each other’s creations, comments or drawers. You can unblock them in Account, Blocked and reported.',
         ),
       ),
       actions: [
@@ -177,7 +190,7 @@ class SafetyMenu extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => PopupMenuButton<String>(
-    tooltip: tr('More'),
+    tooltip: tr('More options'),
     icon: Icon(Icons.more_horiz, size: 20, color: color),
     onSelected: (choice) async {
       final bool gone;
