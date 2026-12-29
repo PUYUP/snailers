@@ -109,30 +109,59 @@ class _Mark extends CustomPainter {
     final side = _shellSize * _em;
     canvas
       ..save()
-      ..translate(_shellLeft, _baseline + 0.045 * _em - side)
-      ..scale(side / 100)
-      ..drawCircle(const Offset(50, 50), 46, Paint()..color = shell.shell);
-    final swirl = Path();
-    for (var step = 0; step <= 120; step++) {
-      final t = step / 120;
-      final angle = t * 4.2 * math.pi - math.pi / 2;
-      final reach = 4 + 36.5 * t;
-      final point = Offset(50 + reach * math.cos(angle), 50 + reach * math.sin(angle));
-      step == 0 ? swirl.moveTo(point.dx, point.dy) : swirl.lineTo(point.dx, point.dy);
-    }
-    canvas
-      ..drawPath(
-        swirl,
-        Paint()
-          ..color = shell.swirl
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 11
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round,
-      )
-      ..restore();
+      ..translate(_shellLeft, _baseline + 0.045 * _em - side);
+    paintShell(canvas, side, shell);
+    canvas.restore();
   }
 
   @override
   bool shouldRepaint(_Mark old) => old.rest != rest || old.style != style || old.shell != shell;
+}
+
+/// The snail's shell alone, [side] wide.
+void paintShell(Canvas canvas, double side, ShellColors shell) {
+  canvas
+    ..save()
+    ..scale(side / 100)
+    ..drawCircle(const Offset(50, 50), 46, Paint()..color = shell.shell);
+  final swirl = Path();
+  for (var step = 0; step <= 120; step++) {
+    final t = step / 120;
+    final angle = t * 4.2 * math.pi - math.pi / 2;
+    final reach = 4 + 36.5 * t;
+    final point = Offset(50 + reach * math.cos(angle), 50 + reach * math.sin(angle));
+    step == 0 ? swirl.moveTo(point.dx, point.dy) : swirl.lineTo(point.dx, point.dy);
+  }
+  canvas
+    ..drawPath(
+      swirl,
+      Paint()
+        ..color = shell.swirl
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 11
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    )
+    ..restore();
+}
+
+/// The shell as a picture: what's recorded is in there. Always amber, in every hobby.
+class Shell extends StatelessWidget {
+  const Shell({this.size = 24, super.key});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: Size.square(size), painter: const _ShellPainter());
+}
+
+class _ShellPainter extends CustomPainter {
+  const _ShellPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) => paintShell(canvas, size.width, amberShell);
+
+  @override
+  bool shouldRepaint(_ShellPainter old) => false;
 }

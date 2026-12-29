@@ -57,6 +57,16 @@ import '../notifications/presentation/writing_reminder.dart';
 import 'colour_sheet.dart';
 import 'cover.dart';
 import 'crop_page.dart';
+import '../../ui/brand.dart' show Shell;
+import '../sound/course.dart';
+import '../sound/record_button.dart';
+import '../sound/replay.dart';
+import '../sound/sound_panel.dart';
+import '../sound/sound_piece.dart';
+import '../sound/sound_recorder.dart';
+import '../sound/sound_source.dart';
+import '../sound/sound_widgets.dart';
+import '../sound/sounds.dart';
 import 'cut_page.dart';
 import 'editor.dart';
 import 'film_page.dart' show FilmPage;
@@ -163,6 +173,7 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
   @override
   void initState() {
     super.initState();
+    _recorder; // can't be read any more in dispose
     unawaited(_open());
     _lifecycle = AppLifecycleListener(
       onPause: () => unawaited(_editor?.save()),
@@ -208,8 +219,25 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
     }
     if (!mounted) return editor.dispose();
     openPages.add(editor.seen);
+    editor.addListener(_turned);
     setState(() => _editor = editor);
   }
+
+  // ---- its sound
+
+  late final SoundRecorder _recorder = ref.read(soundRecorderProvider.notifier);
+  bool get _recordsHere => _recorder.of?.kind == SoundKind.page;
+
+  /// What's heard belongs to the page that's open.
+  void _turned() {
+    final editor = _editor;
+    if (editor == null || editor.cover != null || !_recordsHere) return;
+    if (_recorder.of?.id == editor.shelf.page) return;
+    _recorder.moveTo(aboutPage(editor.shelf.page), title: _pageTitle(editor));
+  }
+
+  static String _pageTitle(CanvasEditor editor) =>
+      '${editor.shelf.current.name} · ${tr('Page {number}', {'number': editor.pageIndex + 1})}';
 
   /// While it's tried out: how long pictures take, for `adb logcat`.
   final List<FrameTiming> _timings = [];
@@ -244,11 +272,13 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
     unawaited(_editor?.save());
     if (_editor case final editor?) {
       openPages.remove(editor.seen);
+      editor.removeListener(_turned);
       PagePainter.forget(editor);
       editor.dispose();
     }
     _typing.dispose();
     _typingFocus.dispose();
+    if (_recordsHere) scheduleMicrotask(() => unawaited(_recorder.stop()));
     super.dispose();
   }
 
@@ -283,6 +313,11 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
 
   /// The page is on its way out: it's kept right now, for what shows it next.
   void _leave() {
+    if (_recordsHere) {
+      final messenger = ScaffoldMessenger.of(context);
+      final navigator = Navigator.of(context, rootNavigator: true);
+      unawaited(_recorder.stop().then((heard) => SoundPanel.tellKept(messenger, navigator, heard)));
+    }
     if (_editor case final editor? when editor.ready) {
       final CanvasEditor(:shelf, :book) = editor;
       unawaited(editor.save());
@@ -564,14 +599,33 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (editor.zoomed && !editor.busy)
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: Padding(
-                          padding: const EdgeInsets.all(8),
-                          child: _Pill(label: tr('Fit'), onTap: editor.fit),
-                        ),
-                      ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        if (editor.cover == null)
+                          // Out of the way of what's being drawn there.
+                          IgnorePointer(
+                            ignoring: editor.busy,
+                            child: AnimatedOpacity(
+                              duration: const Duration(milliseconds: 160),
+                              opacity: editor.busy ? 0.3 : 1,
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
+                                child: TableRecordButton(
+                                  about: aboutPage(editor.shelf.page),
+                                  title: _pageTitle(editor),
+                                ),
+                              ),
+                            ),
+                          ),
+                        const Spacer(),
+                        if (editor.zoomed && !editor.busy)
+                          Padding(
+                            padding: const EdgeInsets.all(8),
+                            child: _Pill(label: tr('Fit'), onTap: editor.fit),
+                          ),
+                      ],
+                    ),
                     // What has to be said is said whatever is chosen: that it can't be kept, say.
                     _Hint(editor.message ?? (editor.chosen.isEmpty ? _help(editor) : '')),
                     if (editor.chosen.isNotEmpty && !editor.busy)

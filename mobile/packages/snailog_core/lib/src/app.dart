@@ -19,6 +19,8 @@ import 'features/news/whats_new.dart';
 import 'features/notifications/application/push_service.dart';
 import 'features/pro/pro_status.dart';
 import 'features/shared_links/shared_links.dart';
+import 'features/sound/recording_elsewhere.dart';
+import 'features/sound/sound_recorder.dart';
 import 'features/welcome/welcomed.dart';
 import 'i18n/language.dart';
 import 'i18n/tr.dart';
@@ -65,6 +67,7 @@ class _SnailogAppState extends ConsumerState<SnailogApp> with WidgetsBindingObse
         unawaited(ref.read(keptProvider.notifier).start());
       } else if (next.hasValue) {
         ref.read(journalSyncProvider.notifier).stop();
+        unawaited(ref.read(soundRecorderProvider.notifier).stop());
         unawaited(ref.read(keptProvider.notifier).signedOut());
         unawaited(ref.read(liveOutboxProvider.notifier).signedOut());
         ref.read(unfinishedProvider).forgetAll();
@@ -140,7 +143,13 @@ class _SnailogAppState extends ConsumerState<SnailogApp> with WidgetsBindingObse
             find: ref.read(keptProvider.notifier).picture,
             child: ModuleScope(
               hobby: hobby,
-              child: PackScope(pack: pack, child: child!),
+              child: PackScope(
+                pack: pack,
+                child: Stack(
+                  fit: StackFit.passthrough,
+                  children: [child!, const RecordingElsewhere()],
+                ),
+              ),
             ),
           ),
         );

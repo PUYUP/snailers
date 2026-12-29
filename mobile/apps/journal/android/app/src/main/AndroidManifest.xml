@@ -4,8 +4,11 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Whether it's Wi-Fi or mobile data: photos to keep only come in by the first. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
-    <!-- Speaking a live note. -->
+    <!-- Speaking a live note, and recording the sound of journaling. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- That recording goes on with the screen off or another app on it (Recording.kt). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"/>
     <uses-feature android:name="android.hardware.microphone" android:required="false"/>
     <!-- Without a camera, photos come from the library: keep those devices on Google Play. -->
     <uses-feature android:name="android.hardware.camera.any" android:required="false"
@@ -50,6 +53,10 @@
                 <data android:pathPrefix="/journal/p/"/>
             </intent-filter>
         </activity>
+        <service
+            android:name=".RecordingService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
@@ -119,8 +120,12 @@ class TimelineCard extends StatelessWidget {
     this.onSelect,
     this.fill = false,
     this.summary,
+    this.at,
     super.key,
   });
+
+  /// Where it's played, second by second.
+  final ValueListenable<DateTime>? at;
 
   final LiveSessionDetail session;
   final int? selected;
@@ -130,17 +135,23 @@ class TimelineCard extends StatelessWidget {
   final bool fill;
 
   /// The least height it needs with [fill] and a [summary]: title, ruler, summary.
-  static double atLeast(BuildContext context) =>
-      84 + SummaryGrid.height + 26 + MediaQuery.textScalerOf(context).scale(20);
+  static double atLeast(BuildContext context, {double summary = SummaryGrid.height}) =>
+      84 + summary + 26 + MediaQuery.textScalerOf(context).scale(20);
 
   /// How many of each kind, under the ruler.
   final Widget? summary;
 
-  Widget _ruler() => LiveTimeline(
+  Widget _ruler() => switch (at) {
+    null => _rulerAt(null),
+    final at => ValueListenableBuilder(valueListenable: at, builder: (_, at, _) => _rulerAt(at)),
+  };
+
+  Widget _rulerAt(DateTime? at) => LiveTimeline(
     start: session.startedAt,
     entries: session.timeline,
     selected: selected,
     onSelect: onSelect,
+    at: at,
   );
 
   @override

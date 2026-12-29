@@ -1,0 +1,142 @@
+import 'dart:convert';
+import 'dart:math' as math;
+import 'dart:typed_data';
+
+/// What a sound was recorded with.
+enum SoundKind {
+  /// A live session, by its id.
+  live,
+
+  /// A page of a digital journal, by its id on the shelf.
+  page,
+}
+
+typedef SoundAbout = ({SoundKind kind, String id});
+
+SoundAbout aboutPage(String page) => (kind: SoundKind.page, id: page);
+SoundAbout aboutLive(String session) => (kind: SoundKind.live, id: session);
+
+/// One stretch of sound without a gap. A pause, a call or another page begins a new one, so
+/// each says by itself when it was, and the picture beside it is always the one of then.
+class SoundPiece {
+  SoundPiece({
+    required this.id,
+    required this.about,
+    required this.began,
+    this.title = '',
+    this.ms = 0,
+    this.bytes = 0,
+    Uint8List? levels,
+    this.open = false,
+  }) : levels = levels ?? Uint8List(0);
+
+  factory SoundPiece.fromJson(Map<String, Object?> json) => SoundPiece(
+    id: json['id']! as String,
+    about: (kind: SoundKind.values.byName(json['kind']! as String), id: json['about']! as String),
+    title: json['title'] as String? ?? '',
+    began: json['began']! as int,
+    ms: json['ms'] as int? ?? 0,
+    bytes: json['bytes'] as int? ?? 0,
+    levels: base64Decode(json['levels'] as String? ?? ''),
+    open: json['open'] == true,
+  );
+
+  /// Made here; the server will know it by the same.
+  final String id;
+  final SoundAbout about;
+
+  /// What it belongs to was called then.
+  final String title;
+
+  /// When it began, in milliseconds since 1970.
+  final int began;
+  final int ms;
+  final int bytes;
+
+  /// How loud it was, [levelsASecond] times a second, 0 to 255: the wave that's drawn of it.
+  final Uint8List levels;
+
+  /// It's being recorded; or was, when the phone gave up.
+  final bool open;
+
+  static const levelsASecond = 2;
+
+  int get ended => began + ms;
+  DateTime get at => DateTime.fromMillisecondsSinceEpoch(began);
+
+  SoundPiece but({String? title, int? ms, int? bytes, Uint8List? levels, bool? open}) => SoundPiece(
+    id: id,
+    about: about,
+    began: began,
+    title: title ?? this.title,
+    ms: ms ?? this.ms,
+    bytes: bytes ?? this.bytes,
+    levels: levels ?? this.levels,
+    open: open ?? this.open,
+  );
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'kind': about.kind.name,
+    'about': about.id,
+    if (title.isNotEmpty) 'title': title,
+    'began': began,
+    'ms': ms,
+    'bytes': bytes,
+    if (levels.isNotEmpty) 'levels': base64Encode(levels),
+    if (open) 'open': true,
+  };
+}
+
+/// All that was recorded with one thing, the oldest first.
+class SoundOf {
+  SoundOf(this.about, Iterable<SoundPiece> pieces)
+    : pieces = [...pieces]..sort((a, b) => a.began.compareTo(b.began));
+
+  final SoundAbout about;
+  final List<SoundPiece> pieces;
+
+  String get title => pieces.last.title;
+  int get ms => pieces.fold(0, (sum, piece) => sum + piece.ms);
+  int get bytes => pieces.fold(0, (sum, piece) => sum + piece.bytes);
+  DateTime get at => pieces.first.at;
+
+  /// Its wave in [bars] bars, 0 to 1 each.
+  List<double> wave(int bars) => waveOf([for (final piece in pieces) piece.levels], bars);
+
+  /// By what they belong to, the newest first.
+  static List<SoundOf> all(Iterable<SoundPiece> pieces) {
+    final groups = <SoundAbout, List<SoundPiece>>{};
+    for (final piece in pieces) {
+      if (!piece.open) (groups[piece.about] ??= []).add(piece);
+    }
+    return [for (final MapEntry(:key, :value) in groups.entries) SoundOf(key, value)]
+      ..sort((a, b) => b.pieces.last.began.compareTo(a.pieces.last.began));
+  }
+}
+
+/// [levels] one after the other, in [bars] bars from 0 to 1. The loudest moment in the time of a
+/// bar is what's heard of it; a quiet evening still has a wave.
+List<double> waveOf(List<Uint8List> levels, int bars) {
+  final count = levels.fold(0, (sum, one) => sum + one.length);
+  if (count == 0) return List.filled(bars, 0);
+  final out = List.filled(bars, 0.0);
+  var at = 0;
+  var most = 0;
+  for (final some in levels) {
+    for (final level in some) {
+      final bar = at++ * bars ~/ count;
+      out[bar] = math.max(out[bar], level / 255);
+      most = math.max(most, level);
+    }
+  }
+  if (count < bars) {
+    // Fewer levels than bars: each is as wide as it takes.
+    final all = [for (final some in levels) ...some];
+    for (var bar = 0; bar < bars; bar++) {
+      out[bar] = all[bar * count ~/ bars] / 255;
+    }
+  }
+  final louder = most == 0 ? 1.0 : math.min(3.0, 255 / most);
+  return [for (final one in out) math.min(1, one * louder)];
+}

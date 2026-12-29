@@ -44,6 +44,7 @@ import '../features/packs/pack_page.dart';
 import '../features/safety/safety_page.dart';
 import '../features/shared_links/shared_links.dart';
 import '../features/shared_links/shared_page.dart';
+import '../features/sound/sounds_page.dart';
 import '../features/welcome/welcome_page.dart';
 import '../features/welcome/welcomed.dart';
 import '../ui/snail.dart';
@@ -113,6 +114,9 @@ abstract final class Routes {
 
   /// The collection on this phone, for when there's no connection.
   static const kept = '/profile/kept';
+
+  /// Everything recorded while journaling.
+  static const sounds = '/profile/sounds';
 
   /// What a shared link is about: a creation, a material or a tool.
   static String shared(String id) => '/shared/$id';
@@ -246,6 +250,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.safety, builder: (_, _) => const SafetyPage()),
       GoRoute(path: Routes.export, builder: (_, _) => const ExportPage()),
       GoRoute(path: Routes.kept, builder: (_, _) => const KeptPage()),
+      GoRoute(path: Routes.sounds, builder: (_, _) => const SoundsPage()),
       GoRoute(path: Routes.colors, builder: (_, _) => const ColorsPage()),
       GoRoute(path: Routes.mixColors, builder: (_, _) => const MixColorsPage()),
       GoRoute(path: Routes.washi, builder: (_, _) => const PackPage()),

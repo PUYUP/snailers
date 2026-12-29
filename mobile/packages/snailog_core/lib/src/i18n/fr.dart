@@ -119,6 +119,8 @@ const french = <String, String>{
   'All you made, page by page': 'Tout ce que tu as fait, page par page',
   'Allow the camera for this app to take a photo.':
       'Autorise l’appareil photo pour cette app afin de prendre une photo.',
+  'Allow the microphone for this app to record your sound.':
+      'Autorise le micro pour cette application afin d’enregistrer ton son.',
   'Allow the microphone for this app to speak a note.':
       'Autorise le micro pour cette app afin de dicter une note.',
   'Already have an account?': 'Tu as déjà un compte ?',
@@ -259,6 +261,7 @@ const french = <String, String>{
   'Close rows': 'Lignes serrées',
   'Close search': 'Fermer la recherche',
   'Close stickers': 'Fermer les stickers',
+  'Close the sound': 'Fermer le son',
   'Cloud': 'Nuage',
   'Code': 'Code',
   'Collect': 'Garder',
@@ -294,6 +297,7 @@ const french = <String, String>{
   'Couldn\'t load your year': 'Impossible de charger ton année',
   'Couldn\'t make the book. Try again.': 'Impossible de faire le livre. Réessaie.',
   'Couldn\'t open the PDF. Try again.': 'Impossible d’ouvrir le PDF. Réessaie.',
+  'Couldn\'t save the recording. Try again.': 'Impossible d’enregistrer le fichier. Réessaie.',
   'Couldn\'t share the picture. Try again.': 'Impossible de partager l’image. Réessaie.',
   'Couldn\'t share the video. Try again.': 'Impossible de partager la vidéo. Réessaie.',
   'Couldn’t be saved': 'Pas enregistrées',
@@ -337,6 +341,7 @@ const french = <String, String>{
   'Delete': 'Supprimer',
   'Delete account': 'Supprimer le compte',
   'Delete this comment?': 'Supprimer ce commentaire ?',
+  'Delete this recording?': 'Supprimer cet enregistrement ?',
   'Delete your account?': 'Supprimer ton compte ?',
   'Delete “{name}”?': 'Supprimer « {name} » ?',
   'Deleting…': 'Suppression…',
@@ -631,6 +636,7 @@ const french = <String, String>{
   'It’s on your wishlist.': 'C’est sur ta liste d’envies.',
   'It’s only on this phone, so it can’t be brought back.':
       'Elle n’existe que sur ce téléphone et ne pourra pas être récupérée.',
+  'It’s only on this phone, so it’s gone for good. What you made stays as it is.': 'Il n’existe que sur ce téléphone : il sera perdu pour toujours. Ce que tu as créé reste tel quel.',
   'It’s published once you’re online again.': 'Publié dès que tu es de nouveau en ligne.',
   'It’s ready!': 'C’est prêt !',
   'It’s taken off Coming up, and the one person waiting is told.':
@@ -704,6 +710,7 @@ const french = <String, String>{
   'Link only': 'Lien uniquement',
   'Listed under Live; published to the feed when you finish.':
       'Affichée dans Live ; publiée dans le fil quand tu termines.',
+  'Listen': 'Écouter',
   'Listening… speak now': 'J’écoute… parle maintenant',
   'LIVE': 'LIVE',
   'Live cancelled': 'Live annulé',
@@ -763,6 +770,7 @@ const french = <String, String>{
   'New paper journal': 'Nouveau journal papier',
   'New: a journal without paper': 'Nouveau : un journal sans papier',
   'Next pages': 'Pages suivantes',
+  'Next step': 'Étape suivante',
   'Next: {day}, {clock}': 'Prochaine fois : {day}, {clock}',
   'No comments yet': 'Pas encore de commentaires',
   'No connection right now': 'Pas de connexion en ce moment',
@@ -770,6 +778,8 @@ const french = <String, String>{
       'Pas de connexion : voici ce que ton téléphone a gardé',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Aucune encre visible ici. Rapproche-toi ou augmente l’encre.',
+  'No sound: too fast to hear': 'Sans son : trop rapide pour entendre',
+  'No sound: too slow to hear': 'Sans son : trop lent pour entendre',
   'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.': 'Aucun washi ne s’épuise. Tes propres modèles, washis, papiers, tampons et timbres-poste aussi. Et un PDF de ton journal à imprimer.',
   'Nobody': 'Personne',
   'Nobody took it yet.': 'Personne ne l’a encore pris.',
@@ -786,6 +796,7 @@ const french = <String, String>{
   'Not sent yet: {count}': 'Pas encore envoyés : {count}',
   'Not yet, it isn’t finished': 'Pas encore, elle n’est pas finie',
   'Nothing hidden': 'Rien de masqué',
+  'Nothing was recorded here': 'Rien n’a été enregistré ici',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'Rien n’a encore été enregistré ici. Travaille sur cette page, puis regarde.',
   'Nudity, violence or something shocking': 'Nudité, violence ou contenu choquant',
@@ -814,6 +825,8 @@ const french = <String, String>{
   'Only for me': 'Seulement pour moi',
   'Only for this one. What’s already said stays.':
       'Seulement pour cette création. Les commentaires déjà là restent.',
+  'Only kept on this phone': 'Gardé uniquement sur ce téléphone',
+  'Only on this phone': 'Uniquement sur ce téléphone',
   'Only people they follow can comment here.':
       'Seules les personnes suivies par ce compte peuvent commenter ici.',
   'Only their followers can comment here.':
@@ -880,6 +893,7 @@ const french = <String, String>{
   'Plain': 'Uni',
   'Planned live': 'Live prévu',
   'Play': 'Lecture',
+  'Play with sound': 'Lire avec le son',
   'Playful': 'Amusante',
   'Pointed': 'En pointe',
   'Postage': 'Timbre',
@@ -903,6 +917,12 @@ const french = <String, String>{
   'Real': 'Réel',
   'Recent|order': 'Récents',
   'Recipe': 'Recette',
+  'Record': 'Enregistrer',
+  'Record your sound': 'Enregistrer ton son',
+  'Recording': 'Enregistrement',
+  'Recording is paused': 'Enregistrement en pause',
+  'Recording your sound': 'Enregistrement de ton son',
+  'Recordings: {count}': 'Enregistrements : {count}',
   'Redo': 'Rétablir',
   'Redone.': 'Rétabli.',
   'Remind me when they go live': 'Me prévenir quand il y a un direct',
@@ -911,17 +931,20 @@ const french = <String, String>{
   'Remove frame': 'Retirer le cadre',
   'Reply': 'Répondre',
   'Reply to {name}…': 'Répondre à {name}…',
+  'Resume': 'Reprendre',
   'Right': 'Droite',
   'Round': 'Arrondi',
   'Rounded': 'Arrondi',
   'Rub over the lines to erase.': 'Frotte les traits à effacer.',
   'Save as a picture': 'Enregistrer en image',
   'Save or share': 'Enregistrer ou partager',
+  'Save the sound file': 'Enregistrer le fichier son',
   'Save this page': 'À toi',
   'Saved on this phone. It goes to your account as soon as it can.':
       'Enregistré sur ce téléphone. Ça ira sur ton compte dès que possible.',
   'Saving to your account…': 'Enregistrement sur ton compte…',
   'Schedule': 'Emploi du temps',
+  'Search a title or date': 'Chercher un titre ou une date',
   'Search journals': 'Rechercher un journal',
   'See all comments': 'Voir tous les commentaires',
   'See it being made': 'Voir sa création',
@@ -949,6 +972,7 @@ const french = <String, String>{
   'Snip, snip…': 'Clic, clic…',
   'Solid': 'Opaque',
   'Something is missing': 'Il manque quelque chose',
+  'Sound recordings': 'Enregistrements sonores',
   'Space': 'Espace',
   'Spacing': 'Espacement',
   'Speed': 'Vitesse',
@@ -956,6 +980,8 @@ const french = <String, String>{
   'Stamp': 'Timbre',
   'Stamps': 'Tampons',
   'Star': 'Étoile',
+  'Step before': 'Étape précédente',
+  'Step {x} of {count}': 'Étape {x} sur {count}',
   'Steps': 'Étapes',
   'Sticker': 'Sticker',
   'Sticker all over': 'Stickers partout',
@@ -986,6 +1012,7 @@ const french = <String, String>{
   'Tap the dots to choose who sees a page, or to tear it out.':
       'Touche les points pour choisir qui voit une page, ou pour l’arracher.',
   'Tap the page to write.': 'Touche la page pour écrire.',
+  'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.': 'Touche la coquille quand tu es en direct ou dans un journal numérique : le son de tes stylos et de ton papier est gardé ici.',
   'Tap things, or drag a box around them.': 'Touche des éléments ou trace un cadre autour.',
   'Tape': 'Ruban',
   'Taped': 'Scotchée',
@@ -1001,8 +1028,15 @@ const french = <String, String>{
       'Les fichiers .csv s’ouvrent dans n’importe quel tableur, comme Google Sheets ou Excel.',
   'The font couldn\'t be fetched. The first time it needs the internet.':
       'La police n’a pas pu être chargée. La première fois, il faut Internet.',
+  'The microphone can’t be used now. Another app may be using it.':
+      'Le micro n’est pas disponible. Une autre application l’utilise peut-être.',
+  'The microphone stopped. Tap Resume to go on.':
+      'Le micro s’est arrêté. Touche Reprendre pour continuer.',
   'The others come by themselves on Wi-Fi.': 'Les autres arrivent toutes seules en Wi-Fi.',
   'The photo you just took': 'La photo que tu viens de prendre',
+  'The sound as it was': 'Le son d’origine',
+  'The sound is faster too': 'Le son accélère aussi',
+  'The sound is slower too': 'Le son ralentit aussi',
   'The video couldn’t be made. Try again.': 'La vidéo n’a pas pu être créée. Réessaie.',
   'Then a whole year of them.': 'Puis toute une année.',
   'Every page kept, and you know how many stickers are left.':
@@ -1520,10 +1554,17 @@ const french = <String, String>{
   'This item no longer exists.': 'Cet objet n’existe plus.',
   'This month': 'Ce mois-ci',
   'This one is only to look at.': 'Celui-ci est seulement à regarder.',
+  'This page isn’t in a journal here any more.': 'Cette page n’est plus dans un journal ici.',
+  'This phone has no room left for sound. What was recorded is kept.':
+      'Ce téléphone n’a plus de place pour le son. Ce qui est enregistré est gardé.',
   'This phone keeps snailog silent: its notifications are turned off.':
       'Ce téléphone garde snailog muet : ses notifications sont désactivées.',
+  'This phone listens': 'Ce téléphone écoute',
   'This photo can’t be opened.': 'Impossible d’ouvrir cette photo.',
+  'This recording is only on this phone. Nobody else can hear it.':
+      'Cet enregistrement n’est que sur ce téléphone. Personne d’autre ne peut l’entendre.',
   'This session': 'Cette session',
+  'This sound can’t be played now': 'Ce son ne peut pas être lu maintenant',
   'This usage was already undone.': 'Cette utilisation a déjà été annulée.',
   'This verification has expired. Please sign in again.':
       'Cette vérification a expiré. Connecte-toi à nouveau.',
@@ -1675,6 +1716,7 @@ const french = <String, String>{
   'Watch how it came together': 'Voir comment elle a pris forme',
   'Watch how it came together: {by}': 'Voir comment elle a pris forme : {by}',
   'Watch it first': 'Regarder d’abord',
+  'Watch it with the sound': 'Regarder avec le son',
   'We sent a verification code to your email address. Enter it below.':
       'On t’a envoyé un code de vérification par e-mail. Saisis-le ci-dessous.',
   'Wednesday': 'Mercredi',
@@ -1722,6 +1764,7 @@ const french = <String, String>{
   'Where do you want to start?': 'Par quoi veux-tu commencer ?',
   'where it all began': 'là où tout a commencé',
   'Where it all went': 'Où tout est passé',
+  'Where it is': 'Position',
   'Where to': 'Où',
   'Where to find it, the price you saw…': 'Où le trouver, le prix que tu as vu…',
   'Which days?': 'Quels jours ?',
@@ -1732,6 +1775,7 @@ const french = <String, String>{
   'Who can comment': 'Qui peut commenter',
   'Who can see it': 'Qui peut la voir',
   'Who is this page for?': 'À qui s’adresse cette page ?',
+  'Whoever watches live doesn’t hear this': 'Qui regarde en direct n’entend pas ceci',
   'Whole photo': 'Photo entière',
   'Why': 'Pourquoi',
   'Why (optional)': 'Pourquoi (facultatif)',
@@ -1823,6 +1867,8 @@ const french = <String, String>{
       'Tes photos deviennent une courte vidéo. Ça prend environ une minute.',
   'Your session': 'Ta session',
   'Your snailog PRO isn’t stopped by this: you pay for it until you stop it in {storeName}.': 'Cela n’arrête pas ton snailog PRO : tu le paies jusqu’à ce que tu l’arrêtes dans {storeName}.',
+  'Your sound is in the shell': 'Ton son est dans la coquille',
+  'Your sound is kept on this phone.': 'Ton son est gardé sur ce téléphone.',
   'Your stats start counting from here. Have fun making.':
       'Tes stats commencent ici. Amuse-toi bien.',
   'Your status · shown to everyone watching':

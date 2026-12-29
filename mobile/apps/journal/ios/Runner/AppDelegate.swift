@@ -6,6 +6,7 @@ import UIKit
   private var thingsInPhoto: ThingsInPhoto?
   private var film: Film?
   private var phone: Phone?
+  private var recording: Recording?
 
   override func application(
     _ application: UIApplication,
@@ -19,5 +20,6 @@ import UIKit
     thingsInPhoto = ThingsInPhoto(messenger: engineBridge.applicationRegistrar.messenger())
     film = Film(messenger: engineBridge.applicationRegistrar.messenger())
     phone = Phone(messenger: engineBridge.applicationRegistrar.messenger())
+    recording = Recording(messenger: engineBridge.applicationRegistrar.messenger())
   }
 }

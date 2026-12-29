@@ -11,6 +11,7 @@
 | [stats.md](stats.md) | Statistik: apa yang dihitung dan bagaimana, rentang, kartu untuk dibagikan |
 | [pro.md](pro.md) | snailog PRO: sakelar, hak gratis dan PRO, hitungan video per bulan |
 | [journal-canvas.md](journal-canvas.md) | Jurnal digital: sakelar, hak, cara kerja, dan yang harus beres sebelum rilis |
+| [sound.md](sound.md) | Rekaman suara saat menjurnal: merekam, menyimpan, memutar lagi |
 | [auth.md](auth.md) | django-allauth headless + JWT, dan alur token di Flutter |
 | [production.md](production.md) | Kesiapan production (secrets, DB, probes, async, keamanan, dll.) dan checklist rilis mobile |
 | [deployment.md](deployment.md) | Cara deploy backend: CI → GHCR → server, setup server, rollback, scaling |

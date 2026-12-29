@@ -467,20 +467,36 @@ DateTime? pieceBegan(String key) {
 
 /// One moment of a [Recording]: from [at] on it's like this.
 class _Moment {
-  _Moment(this.at, this.things, this.paper, {this.took = 0, this.drawn, this.moved = const {}});
+  _Moment(
+    this.at,
+    this.things,
+    this.paper, {
+    required this.when,
+    this.took = 0,
+    this.hand = 0,
+    this.drawn,
+    this.moved = const {},
+  });
 
   /// In milliseconds of the time it's played in, without the pauses.
   double at;
+
+  /// The same by the clock: milliseconds since 1970.
+  final int when;
   final List<Thing> things;
   final Paper paper;
 
-  /// How long before that the hand was at [drawn].
+  /// How long before that the hand was at [drawn]; [hand] in the time it really took.
   final double took;
+  final int hand;
   final Thing? drawn;
 
   /// Those that came here from where they were the moment before.
   final Set<String> moved;
 }
+
+/// Something came on the page, or a few of the same after each other.
+typedef MakingStep = ({int when, Type kind});
 
 /// What's on the page at some moment while it's played.
 typedef Seen = ({List<Thing> things, Paper paper});
@@ -488,7 +504,15 @@ typedef Seen = ({List<Thing> things, Paper paper});
 /// How a page was made, to play and to go through. Pauses are left out, and the longer it
 /// took, the faster it goes.
 class Recording {
-  Recording._(this._moments, this.size, this.pictures, this.washi, this.papers, this.fonts);
+  Recording._(
+    this._moments,
+    this.size,
+    this.pictures,
+    this.washi,
+    this.papers,
+    this.fonts,
+    this.steps,
+  );
 
   /// [of], beside what's on the screen when there's much to read.
   static Future<Recording?> read(Iterable<List<int>> pieces) {
@@ -520,6 +544,7 @@ class Recording {
     final pictures = <String>{};
     final (washi, papers) = (<String, OwnWashi>{}, <String, PhotoPaper>{});
     final fonts = <(String, bool)>{};
+    final came = <MakingStep>[];
     for (final piece in all) {
       if (piece['size'] case [final num width, final num height] when width > 0 && height > 0) {
         size = Size(width.toDouble(), height.toDouble());
@@ -545,6 +570,14 @@ class Recording {
             if (thing is Words) fonts.add((thing.style.font, thing.style.bold));
           }
           final when = began(piece) + ((event['t'] as num?)?.toInt() ?? 0);
+          if (event['all'] != true) {
+            final known = {for (final thing in before) thing.id};
+            final fresh = things.where((thing) => !known.contains(thing.id)).lastOrNull;
+            final kind = fresh?.runtimeType ?? (event.containsKey('k') ? Ink : null);
+            if (kind != null) {
+              came.add((when: when - ((event['w'] as num?)?.toInt() ?? 0), kind: kind));
+            }
+          }
           if (event['all'] == true && moments.isEmpty) {
             // What was there before it was recorded comes one by one, a drawing line by line.
             // When that's all there is, there's more time to look at it.
@@ -561,9 +594,9 @@ class Recording {
               alone ? 400.0 : 140.0,
               (alone ? 6000 : 2600) / math.max(1, steps.length),
             );
-            moments.add(_Moment(at, const [], paper));
+            moments.add(_Moment(at, const [], paper, when: when));
             for (final now in steps) {
-              moments.add(_Moment(at += step, now, paper));
+              moments.add(_Moment(at += step, now, paper, when: when));
             }
             last = when;
             continue;
@@ -573,13 +606,15 @@ class Recording {
           final took = drawn == null ? 0.0 : (hand > 500 ? 500 + (hand - 500) * 0.4 : hand * 1.0);
           at += math.min(rest, _pause) + took;
           last = when;
-          if (moments.isEmpty) moments.add(_Moment(0, before, paper));
+          if (moments.isEmpty) moments.add(_Moment(0, before, paper, when: when - hand));
           moments.add(
             _Moment(
               at,
               things,
               paper,
+              when: when,
               took: took,
+              hand: hand,
               drawn: drawn,
               // Only as long as the hand didn't let go in between.
               moved: rest <= 260 ? moved : const {},
@@ -593,7 +628,7 @@ class Recording {
     }
     return moments.isEmpty || size == null
         ? null
-        : Recording._(moments, size, pictures, washi, papers, fonts);
+        : Recording._(moments, size, pictures, washi, papers, fonts, _bunched(came));
   }
 
   /// What the page was on from the start. The first pieces ever written don't say; if the
@@ -670,7 +705,40 @@ class Recording {
   static Iterable<MapEntry<String, Object?>> _map(Object? value) =>
       value is Map<String, Object?> ? value.entries : const [];
 
+  /// A page can have hundreds of things on it: those that go together are one step, and there
+  /// are never more than can be told apart on a line across a phone.
+  static List<MakingStep> _bunched(List<MakingStep> came) {
+    const near = 20000;
+    const most = 12;
+    final out = <MakingStep>[];
+    int? last;
+    for (final one in came..sort((a, b) => a.when.compareTo(b.when))) {
+      final goesOn = last != null && one.when - last < near && out.last.kind == one.kind;
+      if (!goesOn) out.add(one);
+      last = one.when;
+    }
+    while (out.length > most) {
+      var closest = 1;
+      for (var i = 2; i < out.length; i++) {
+        if (out[i].when - out[i - 1].when < out[closest].when - out[closest - 1].when) closest = i;
+      }
+      out.removeAt(closest);
+    }
+    return out;
+  }
+
   final List<_Moment> _moments;
+
+  /// What can be stopped at, the oldest first.
+  final List<MakingStep> steps;
+
+  /// When something changed on it, in milliseconds since 1970.
+  Iterable<int> get moments sync* {
+    for (final one in _moments) {
+      if (one.hand > 0) yield one.when - one.hand;
+      yield one.when;
+    }
+  }
 
   /// Of the page, in millimetres.
   final Size size;
@@ -690,24 +758,30 @@ class Recording {
   }
 
   /// The page at [progress], 0 to 1.
-  Seen at(double progress) {
-    final time = progress.clamp(0.0, 1.0) * _all;
+  Seen at(double progress) =>
+      _seen(progress.clamp(0.0, 1.0) * _all, (one) => one.at, (one) => one.took);
+
+  /// The page as it was at [time], in milliseconds since 1970: beside a sound of then.
+  Seen atTime(double time) =>
+      _seen(time, (one) => one.when.toDouble(), (one) => one.hand.toDouble());
+
+  Seen _seen(double time, double Function(_Moment one) at, double Function(_Moment one) took) {
     // The first one that's yet to come.
     var (low, high) = (0, _moments.length);
     while (low < high) {
       final middle = (low + high) >> 1;
-      _moments[middle].at <= time ? low = middle + 1 : high = middle;
+      at(_moments[middle]) <= time ? low = middle + 1 : high = middle;
     }
     final now = _moments[math.max(0, low - 1)];
     if (low == _moments.length) return (things: now.things, paper: now.paper);
     final next = _moments[low];
-    if (next.drawn case final drawn? when next.took > 0) {
-      final part = (time - (next.at - next.took)) / next.took;
+    if (next.drawn case final drawn? when took(next) > 0) {
+      final part = (time - (at(next) - took(next))) / took(next);
       if (part <= 0) return (things: now.things, paper: now.paper);
       return (things: [...now.things, ?_partOf(drawn, part)], paper: now.paper);
     }
-    if (next.moved.isEmpty || next.at == now.at) return (things: now.things, paper: now.paper);
-    final part = (time - now.at) / (next.at - now.at);
+    if (next.moved.isEmpty || at(next) == at(now)) return (things: now.things, paper: now.paper);
+    final part = (time - at(now)) / (at(next) - at(now));
     final there = {
       for (final thing in next.things)
         if (next.moved.contains(thing.id)) thing.id: thing,

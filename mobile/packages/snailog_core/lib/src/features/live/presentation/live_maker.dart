@@ -20,6 +20,7 @@ import '../../collection/presentation/labels.dart';
 import '../../modules/presentation/module_scope.dart';
 import '../application/live_providers.dart';
 import '../application/speech_input.dart';
+import '../../sound/sound_recorder.dart';
 import 'live_stage.dart';
 import '../../../i18n/tr.dart';
 
@@ -29,6 +30,10 @@ enum MakerMode { text, camera, material }
 /// Room down the left of the maker's stage for the mode buttons (in line with Home);
 /// every mode's content starts after it.
 const makerRail = 72.0;
+
+/// Where the viewfinder ends on a stage of [height]: what's beside it ends there too.
+double viewfinderEnd({required double width, required double height, required double top}) =>
+    top + 12 + math.min((width - makerRail - 12) * 4 / 3, math.max(0, height - top - 24));
 
 /// The camera controls' height (interval choices, gap, buttons) under the viewfinder.
 const cameraControlsHeight = 36.0 + 14 + 68;
@@ -528,6 +533,9 @@ class _TextPanelState extends ConsumerState<TextPanel> {
   bool _busy = false;
   bool _listening = false;
 
+  /// There's one microphone: the recording waits while someone dictates.
+  late final SoundRecorder _recorder = ref.read(soundRecorderProvider.notifier);
+
   /// Spoken words were added and not posted yet: worth reading over.
   bool _spoken = false;
 
@@ -537,12 +545,15 @@ class _TextPanelState extends ConsumerState<TextPanel> {
   @override
   void initState() {
     super.initState();
-    _speech; // read now: a provider can't be read any more in dispose
+    // Read now: a provider can't be read any more in dispose.
+    _speech;
+    _recorder;
   }
 
   @override
   void dispose() {
     if (_spoken || _listening) unawaited(_speech.cancel().catchError((Object _) {}));
+    if (_listening) scheduleMicrotask(() => unawaited(_recorder.comeBack()));
     _focus.dispose();
     super.dispose();
   }
@@ -552,6 +563,8 @@ class _TextPanelState extends ConsumerState<TextPanel> {
     final before = _note.text.trimRight();
     _focus.unfocus(); // the keyboard would cover the words coming in
     setState(() => _listening = true);
+    await _recorder.makeWay();
+    if (!mounted || turn != _turn || !_listening) return _recorder.comeBack();
     await _speech.listen(
       locale: ref.read(speechLocaleProvider).toLanguageTag(),
       onWords: (words) {
@@ -567,6 +580,7 @@ class _TextPanelState extends ConsumerState<TextPanel> {
         if (_listening && all.characters.length >= _maxLength) unawaited(_speech.stop());
       },
       onEnd: (problem) {
+        unawaited(_recorder.comeBack());
         if (!mounted || turn != _turn) return;
         setState(() => _listening = false);
         if (problem != null) {

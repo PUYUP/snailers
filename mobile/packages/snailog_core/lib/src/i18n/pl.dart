@@ -118,6 +118,8 @@ const polish = <String, String>{
   'All you made, page by page': 'Wszystko, co powstało, strona po stronie',
   'Allow the camera for this app to take a photo.':
       'Pozwól aplikacji używać aparatu, aby zrobić zdjęcie.',
+  'Allow the microphone for this app to record your sound.':
+      'Pozwól tej aplikacji używać mikrofonu, aby nagrywać dźwięk.',
   'Allow the microphone for this app to speak a note.':
       'Pozwól aplikacji używać mikrofonu, aby podyktować notatkę.',
   'Already have an account?': 'Masz już konto?',
@@ -257,6 +259,7 @@ const polish = <String, String>{
   'Close rows': 'Ciasne wiersze',
   'Close search': 'Zamknij wyszukiwanie',
   'Close stickers': 'Zamknij naklejki',
+  'Close the sound': 'Zamknij dźwięk',
   'Cloud': 'Chmura',
   'Code': 'Kod',
   'Collect': 'Zachowaj',
@@ -293,6 +296,7 @@ const polish = <String, String>{
   'Couldn\'t load your year': 'Nie udało się wczytać Twojego roku',
   'Couldn\'t make the book. Try again.': 'Nie udało się zrobić książki. Spróbuj ponownie.',
   'Couldn\'t open the PDF. Try again.': 'Nie udało się otworzyć pliku PDF. Spróbuj ponownie.',
+  'Couldn\'t save the recording. Try again.': 'Nie udało się zapisać nagrania. Spróbuj ponownie.',
   'Couldn\'t share the picture. Try again.': 'Nie udało się udostępnić obrazu. Spróbuj ponownie.',
   'Couldn\'t share the video. Try again.': 'Nie udało się udostępnić filmu. Spróbuj ponownie.',
   'Couldn’t be saved': 'Nie zapisano',
@@ -336,6 +340,7 @@ const polish = <String, String>{
   'Delete': 'Usuń',
   'Delete account': 'Usuń konto',
   'Delete this comment?': 'Usunąć ten komentarz?',
+  'Delete this recording?': 'Usunąć to nagranie?',
   'Delete your account?': 'Usunąć konto?',
   'Delete “{name}”?': 'Usunąć „{name}”?',
   'Deleting…': 'Usuwanie…',
@@ -632,6 +637,8 @@ const polish = <String, String>{
   'It’s on your wishlist.': 'Jest na Twojej liście życzeń.',
   'It’s only on this phone, so it can’t be brought back.':
       'Jest tylko w tym telefonie i nie da się jej przywrócić.',
+  'It’s only on this phone, so it’s gone for good. What you made stays as it is.':
+      'Jest tylko na tym telefonie, więc zniknie na zawsze. To, co stworzono, zostaje bez zmian.',
   'It’s published once you’re online again.': 'Zostanie opublikowane, gdy znów będziesz online.',
   'It’s ready!': 'Gotowe!',
   'It’s taken off Coming up, and the one person waiting is told.':
@@ -707,6 +714,7 @@ const polish = <String, String>{
   'Link only': 'Tylko z linkiem',
   'Listed under Live; published to the feed when you finish.':
       'Widoczne w Live; trafi do feedu, gdy skończysz.',
+  'Listen': 'Posłuchaj',
   'Listening… speak now': 'Słucham… mów teraz',
   'LIVE': 'LIVE',
   'Live cancelled': 'Live anulowany',
@@ -765,6 +773,7 @@ const polish = <String, String>{
   'New paper journal': 'Nowy papierowy journal',
   'New: a journal without paper': 'Nowość: journal bez papieru',
   'Next pages': 'Następne strony',
+  'Next step': 'Następny krok',
   'Next: {day}, {clock}': 'Następnym razem: {day}, {clock}',
   'No comments yet': 'Nie ma jeszcze komentarzy',
   'No connection right now': 'Teraz brak połączenia',
@@ -772,6 +781,8 @@ const polish = <String, String>{
       'Brak połączenia: to jest zapisane w twoim telefonie',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Nie widać tu tuszu. Przybliż albo przesuń na więcej tuszu.',
+  'No sound: too fast to hear': 'Bez dźwięku: za szybko, by słyszeć',
+  'No sound: too slow to hear': 'Bez dźwięku: za wolno, by słyszeć',
   'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.': 'Żadne washi się nie kończy. Do tego własne szablony, washi, papiery, stemple i znaczki. I PDF journala do druku.',
   'Nobody': 'Nikt',
   'Nobody took it yet.': 'Nikt jeszcze tego nie wziął.',
@@ -788,6 +799,7 @@ const polish = <String, String>{
   'Not sent yet: {count}': 'Jeszcze niewysłane: {count}',
   'Not yet, it isn’t finished': 'Jeszcze nie, nie jest skończona',
   'Nothing hidden': 'Nic nie jest ukryte',
+  'Nothing was recorded here': 'Tu nic nie nagrano',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'Nic tu jeszcze nie nagrano. Popracuj nad tą stroną, a potem to obejrzysz.',
   'Nudity, violence or something shocking': 'Nagość, przemoc lub coś szokującego',
@@ -816,6 +828,8 @@ const polish = <String, String>{
   'Only for me': 'Tylko dla mnie',
   'Only for this one. What’s already said stays.':
       'Tylko dla tej pracy. To, co już napisano, zostaje.',
+  'Only kept on this phone': 'Zapisane tylko na tym telefonie',
+  'Only on this phone': 'Tylko na tym telefonie',
   'Only people they follow can comment here.':
       'Komentować mogą tu tylko osoby obserwowane przez to konto.',
   'Only their followers can comment here.':
@@ -882,6 +896,7 @@ const polish = <String, String>{
   'Plain': 'Gładki',
   'Planned live': 'Zaplanowany live',
   'Play': 'Odtwórz',
+  'Play with sound': 'Odtwórz z dźwiękiem',
   'Playful': 'Zabawne',
   'Pointed': 'Spiczasty',
   'Postage': 'Znaczek',
@@ -906,6 +921,12 @@ const polish = <String, String>{
   'Real': 'Prawdziwy',
   'Recent|order': 'Najnowsze',
   'Recipe': 'Przepis',
+  'Record': 'Nagraj',
+  'Record your sound': 'Nagraj swój dźwięk',
+  'Recording': 'Nagranie',
+  'Recording is paused': 'Nagrywanie wstrzymane',
+  'Recording your sound': 'Nagrywanie dźwięku',
+  'Recordings: {count}': 'Nagrania: {count}',
   'Redo': 'Ponów',
   'Redone.': 'Ponowiono.',
   'Remind me when they go live': 'Powiadom mnie o live',
@@ -914,17 +935,20 @@ const polish = <String, String>{
   'Remove frame': 'Usuń ramkę',
   'Reply': 'Odpowiedz',
   'Reply to {name}…': 'Odpowiedź dla {name}…',
+  'Resume': 'Wznów',
   'Right': 'Do prawej',
   'Round': 'Okrągły',
   'Rounded': 'Zaokrąglone',
   'Rub over the lines to erase.': 'Pocieraj linie, które chcesz wymazać.',
   'Save as a picture': 'Zapisz jako obraz',
   'Save or share': 'Zapisz lub udostępnij',
+  'Save the sound file': 'Zapisz plik dźwiękowy',
   'Save this page': 'Własny',
   'Saved on this phone. It goes to your account as soon as it can.':
       'Zapisane na tym telefonie. Trafi na twoje konto, gdy tylko się da.',
   'Saving to your account…': 'Zapisywanie na twoim koncie…',
   'Schedule': 'Plan dnia',
+  'Search a title or date': 'Szukaj tytułu lub daty',
   'Search journals': 'Szukaj journali',
   'See all comments': 'Zobacz wszystkie komentarze',
   'See it being made': 'Zobacz, jak powstała',
@@ -953,6 +977,7 @@ const polish = <String, String>{
   'Snip, snip…': 'Ciach, ciach…',
   'Solid': 'Kryjące',
   'Something is missing': 'Czegoś brakuje',
+  'Sound recordings': 'Nagrania dźwięku',
   'Space': 'Odstęp',
   'Spacing': 'Odstępy',
   'Speed': 'Tempo',
@@ -960,6 +985,8 @@ const polish = <String, String>{
   'Stamp': 'Znaczek',
   'Stamps': 'Stemple',
   'Star': 'Gwiazda',
+  'Step before': 'Poprzedni krok',
+  'Step {x} of {count}': 'Krok {x} z {count}',
   'Steps': 'Kroki',
   'Sticker': 'Naklejka',
   'Sticker all over': 'Naklejki wszędzie',
@@ -989,6 +1016,7 @@ const polish = <String, String>{
   'Tap the dots to choose who sees a page, or to tear it out.':
       'Dotknij kropek, aby wybrać, kto widzi stronę, albo ją wyrwać.',
   'Tap the page to write.': 'Dotknij strony, aby pisać.',
+  'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.': 'Dotknij muszli podczas transmisji na żywo lub w cyfrowym dzienniku, a dźwięk piór i papieru zostanie tutaj.',
   'Tap things, or drag a box around them.': 'Dotykaj rzeczy lub zaznacz je ramką.',
   'Tape': 'Taśma',
   'Taped': 'Na taśmie',
@@ -1003,8 +1031,15 @@ const polish = <String, String>{
       'Pliki .csv otworzysz w każdym arkuszu, na przykład w Arkuszach Google albo Excelu.',
   'The font couldn\'t be fetched. The first time it needs the internet.':
       'Nie udało się pobrać czcionki. Za pierwszym razem potrzebny jest internet.',
+  'The microphone can’t be used now. Another app may be using it.':
+      'Mikrofon jest teraz niedostępny. Może używa go inna aplikacja.',
+  'The microphone stopped. Tap Resume to go on.':
+      'Mikrofon się zatrzymał. Dotknij Wznów, aby kontynuować.',
   'The others come by themselves on Wi-Fi.': 'Pozostałe pobiorą się same przez Wi-Fi.',
   'The photo you just took': 'Zdjęcie zrobione przed chwilą',
+  'The sound as it was': 'Oryginalny dźwięk',
+  'The sound is faster too': 'Dźwięk też jest szybszy',
+  'The sound is slower too': 'Dźwięk też jest wolniejszy',
   'The video couldn’t be made. Try again.': 'Nie udało się utworzyć filmu. Spróbuj ponownie.',
   'Then a whole year of them.': 'A potem cały rok takich stron.',
   'Every page kept, and you know how many stickers are left.':
@@ -1517,10 +1552,17 @@ const polish = <String, String>{
   'This item no longer exists.': 'Ta rzecz już nie istnieje.',
   'This month': 'Ten miesiąc',
   'This one is only to look at.': 'To jest tylko do oglądania.',
+  'This page isn’t in a journal here any more.': 'Tej strony nie ma już tutaj w żadnym dzienniku.',
+  'This phone has no room left for sound. What was recorded is kept.':
+      'Na tym telefonie nie ma już miejsca na dźwięk. To, co nagrano, zostaje.',
   'This phone keeps snailog silent: its notifications are turned off.':
       'Ten telefon wycisza snailog: powiadomienia są wyłączone.',
+  'This phone listens': 'Ten telefon słucha',
   'This photo can’t be opened.': 'Nie można otworzyć tego zdjęcia.',
+  'This recording is only on this phone. Nobody else can hear it.':
+      'To nagranie jest tylko na tym telefonie. Nikt inny go nie usłyszy.',
   'This session': 'Ta sesja',
+  'This sound can’t be played now': 'Tego dźwięku nie da się teraz odtworzyć',
   'This usage was already undone.': 'To użycie zostało już cofnięte.',
   'This verification has expired. Please sign in again.':
       'Ta weryfikacja wygasła. Zaloguj się ponownie.',
@@ -1669,6 +1711,7 @@ const polish = <String, String>{
   'Watch how it came together': 'Zobacz, jak powstawało',
   'Watch how it came together: {by}': 'Zobacz, jak powstawało: {by}',
   'Watch it first': 'Najpierw obejrzyj',
+  'Watch it with the sound': 'Obejrzyj z dźwiękiem',
   'We sent a verification code to your email address. Enter it below.':
       'Wysłaliśmy kod weryfikacyjny e-mailem. Wpisz go poniżej.',
   'Wednesday': 'Środa',
@@ -1716,6 +1759,7 @@ const polish = <String, String>{
   'Where do you want to start?': 'Od czego chcesz zacząć?',
   'where it all began': 'gdzie to się zaczęło',
   'Where it all went': 'Gdzie to wszystko trafiło',
+  'Where it is': 'Pozycja',
   'Where to': 'Dokąd',
   'Where to find it, the price you saw…': 'Gdzie to jest, widziana cena…',
   'Which days?': 'Które dni?',
@@ -1726,6 +1770,7 @@ const polish = <String, String>{
   'Who can comment': 'Kto może komentować',
   'Who can see it': 'Kto może to zobaczyć',
   'Who is this page for?': 'Dla kogo jest ta strona?',
+  'Whoever watches live doesn’t hear this': 'Widzowie na żywo tego nie słyszą',
   'Whole photo': 'Całe zdjęcie',
   'Why': 'Dlaczego',
   'Why (optional)': 'Dlaczego (opcjonalnie)',
@@ -1817,6 +1862,8 @@ const polish = <String, String>{
   'Your session': 'Twoja sesja',
   'Your snailog PRO isn’t stopped by this: you pay for it until you stop it in {storeName}.':
       'To nie zatrzymuje snailog PRO: płacisz, dopóki nie zrezygnujesz w {storeName}.',
+  'Your sound is in the shell': 'Twój dźwięk jest w muszli',
+  'Your sound is kept on this phone.': 'Twój dźwięk jest zapisany na tym telefonie.',
   'Your stats start counting from here. Have fun making.':
       'Tu zaczynają się Twoje statystyki. Miłego tworzenia.',
   'Your status · shown to everyone watching': 'Twój status · widoczny dla oglądających',

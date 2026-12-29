@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +11,11 @@ import '../../../ui/stickers.dart';
 import '../../../ui/unfinished.dart';
 import '../../collection/presentation/collection_widgets.dart';
 import '../../feed/application/feed_providers.dart' show feedItemProvider;
+import '../../sound/record_button.dart';
+import '../../sound/sound_piece.dart';
+import '../../sound/sound_recorder.dart';
+import '../../sound/sound_saved_page.dart';
+import '../../sound/sounds.dart';
 import '../application/live_providers.dart';
 import '../application/live_socket.dart';
 import '../application/live_waiting.dart';
@@ -234,12 +240,28 @@ class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_Ma
     );
     if (choice == null || !mounted) return;
     final (tell, id) = (voiceOf(context), _session.id);
+    final navigator = Navigator.of(context, rootNavigator: true);
+    // Read here: this page is another one once it's over.
+    final (recorder, sounds) = (
+      ref.read(soundRecorderProvider.notifier),
+      ref.read(soundsProvider.notifier),
+    );
+    Future<void> keepSound() async {
+      if (recorder.of == aboutLive(id)) await recorder.stop();
+      final sound = await sounds.of(aboutLive(id));
+      if (sound != null && navigator.mounted) {
+        await navigator.push<void>(SoundSavedPage.route([sound]));
+      }
+    }
+
     LiveSessionDetail? ended;
     // This page shows the creation then.
     final done = await _do(
       (actions) async => ended = await (choice ? actions.finish(id) : actions.cancel(id)),
     );
-    if (!done || ended != null) return;
+    if (!done) return;
+    await keepSound();
+    if (ended != null) return;
     tell(
       choice
           ? tr('It’s published once you’re online again.')
@@ -307,6 +329,26 @@ class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_Ma
           Positioned.fill(
             child: FlyingStickers(
               flying: ref.watch(liveSocketProvider(session.id).notifier).stickers,
+            ),
+          ),
+          Positioned.fill(
+            child: LayoutBuilder(
+              builder: (context, box) {
+                // As low as the viewfinder, under the buttons above it.
+                final modes = panelTop + 12 + 3 * 54 + 14 + 44 + 8;
+                final end = math.max(
+                  viewfinderEnd(width: box.maxWidth, height: box.maxHeight, top: panelTop),
+                  modes + StageRecordButton.height,
+                );
+                if (end > box.maxHeight) return const SizedBox.shrink();
+                return Align(
+                  alignment: Alignment.topLeft,
+                  child: Padding(
+                    padding: EdgeInsets.only(left: 2, top: end - StageRecordButton.height),
+                    child: StageRecordButton(about: aboutLive(session.id), title: session.name),
+                  ),
+                );
+              },
             ),
           ),
           // In line with Home above them.

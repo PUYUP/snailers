@@ -1,0 +1,235 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart';
+import 'package:path_provider/path_provider.dart';
+
+import 'aac.dart';
+import 'sound_piece.dart';
+
+/// Where recordings are on this phone. An evening of sound is large, so nothing of it is ever
+/// held in the memory: it's written as it comes.
+abstract interface class SoundStore {
+  /// All that's here, those still [SoundPiece.open] too: they're from when the app was gone
+  /// in the middle, and [seal] makes them whole.
+  Future<List<SoundPiece>> load();
+
+  /// Room for a piece that's being recorded.
+  Future<SoundWriter> begin(SoundPiece piece);
+
+  /// What's known of it by now.
+  Future<void> keep(SoundPiece piece);
+
+  /// It's complete: from now on it can be played. Null when there turned out to be no sound in
+  /// it, and it's gone.
+  Future<SoundPiece?> seal(SoundPiece piece);
+
+  /// The file to play it from. Null when it isn't here.
+  Future<File?> file(String id);
+  Future<void> remove(String id);
+
+  /// The account is gone, and all of it goes along.
+  Future<void> erase();
+}
+
+abstract interface class SoundWriter {
+  /// Throws when there's no more room.
+  Future<void> add(Uint8List bytes);
+  Future<void> close();
+}
+
+/// Of who is signed in: `sounds/<account>/`, with for each piece what it is (`.json`) and what
+/// was heard (`.m4a`; `.aac` as long as it's being recorded).
+class FileSoundStore implements SoundStore {
+  FileSoundStore(this._folder);
+
+  FileSoundStore.of(String account)
+    : this(() async {
+        final support = await getApplicationSupportDirectory();
+        return Directory('${support.path}/sounds/$account');
+      });
+
+  final Future<Directory> Function() _folder;
+  late final Future<Directory> _ready = _folder().then((folder) => folder.create(recursive: true));
+
+  Future<File> _file(String id, String kind) async => File('${(await _ready).path}/$id.$kind');
+
+  @override
+  Future<List<SoundPiece>> load() async {
+    final pieces = <SoundPiece>[];
+    await for (final file in (await _ready).list()) {
+      if (file is! File || !file.path.endsWith('.json')) continue;
+      try {
+        final json = jsonDecode(await file.readAsString()) as Map<String, Object?>;
+        final piece = SoundPiece.fromJson(json);
+        pieces.add(piece);
+        if (piece.open) continue;
+        // The app was gone just before this could be thrown away.
+        final raw = await _file(piece.id, 'aac');
+        if (raw.existsSync()) await raw.delete();
+      } on Object catch (error) {
+        // Of a newer app, perhaps. What was recorded is never thrown away for it.
+        debugPrint('Sounds: ${file.path}: $error');
+      }
+    }
+    return pieces..sort((a, b) => a.began.compareTo(b.began));
+  }
+
+  @override
+  Future<SoundWriter> begin(SoundPiece piece) async {
+    await keep(piece);
+    return _FileWriter(await (await _file(piece.id, 'aac')).open(mode: FileMode.append));
+  }
+
+  @override
+  Future<void> keep(SoundPiece piece) async {
+    final file = await _file(piece.id, 'json');
+    final fresh = File('${file.path}.new');
+    await fresh.writeAsString(jsonEncode(piece.toJson()), flush: true);
+    await fresh.rename(file.path);
+  }
+
+  @override
+  Future<SoundPiece?> seal(SoundPiece piece) async {
+    final (raw, whole) = (await _file(piece.id, 'aac'), await _file(piece.id, 'm4a'));
+    final size = await m4aOf(raw, whole);
+    if (size == null) {
+      // Closed in between: it was whole already.
+      if (whole.existsSync()) return _kept(piece, piece.ms, await whole.length());
+      await remove(piece.id);
+      return null;
+    }
+    final kept = await _kept(piece, size.ms, size.bytes);
+    await raw.delete();
+    return kept;
+  }
+
+  Future<SoundPiece> _kept(SoundPiece piece, int ms, int bytes) async {
+    final done = piece.but(ms: ms, bytes: bytes, open: false);
+    await keep(done);
+    return done;
+  }
+
+  @override
+  Future<File?> file(String id) async {
+    final file = await _file(id, 'm4a');
+    return file.existsSync() ? file : null;
+  }
+
+  @override
+  Future<void> remove(String id) async {
+    for (final kind in ['json', 'aac', 'm4a']) {
+      final file = await _file(id, kind);
+      if (file.existsSync()) await file.delete();
+    }
+  }
+
+  @override
+  Future<void> erase() async {
+    final folder = await _ready;
+    if (folder.existsSync()) await folder.delete(recursive: true);
+  }
+}
+
+/// About a second at a time goes to the disk.
+class _FileWriter implements SoundWriter {
+  _FileWriter(this._file);
+
+  final RandomAccessFile _file;
+  final _waiting = BytesBuilder(copy: false);
+  Future<void> _doing = Future.value();
+
+  static const _together = 4000;
+
+  @override
+  Future<void> add(Uint8List bytes) {
+    _waiting.add(bytes);
+    return _waiting.length < _together ? Future.value() : _write();
+  }
+
+  Future<void> _write() {
+    final bytes = _waiting.takeBytes();
+    if (bytes.isEmpty) return _doing;
+    final Future<void> done = _doing.then((_) => _file.writeFrom(bytes));
+    _doing = done.then((_) {}, onError: (_) {});
+    return done;
+  }
+
+  @override
+  Future<void> close() async {
+    try {
+      await _write();
+    } finally {
+      await _file.close();
+    }
+  }
+}
+
+/// For tests, and where there's no microphone.
+class MemorySoundStore implements SoundStore {
+  final pieces = <String, SoundPiece>{};
+  final heard = <String, BytesBuilder>{};
+
+  @override
+  Future<List<SoundPiece>> load() async => [...pieces.values];
+
+  @override
+  Future<SoundWriter> begin(SoundPiece piece) async {
+    pieces[piece.id] = piece;
+    return _MemoryWriter(heard[piece.id] = BytesBuilder());
+  }
+
+  @override
+  Future<void> keep(SoundPiece piece) async => pieces[piece.id] = piece;
+
+  @override
+  Future<SoundPiece?> seal(SoundPiece piece) async {
+    final frames = AdtsCutter();
+    final count = frames.add(heard[piece.id]?.toBytes() ?? Uint8List(0)).length;
+    if (count == 0) {
+      await remove(piece.id);
+      return null;
+    }
+    return pieces[piece.id] = piece.but(
+      ms: frames.kind!.lasting(count),
+      bytes: heard[piece.id]!.length,
+      open: false,
+    );
+  }
+
+  @override
+  Future<File?> file(String id) async =>
+      pieces.containsKey(id) && !pieces[id]!.open ? File('$id.m4a') : null;
+
+  @override
+  Future<void> remove(String id) async {
+    pieces.remove(id);
+    heard.remove(id);
+  }
+
+  @override
+  Future<void> erase() async {
+    pieces.clear();
+    heard.clear();
+  }
+}
+
+class _MemoryWriter implements SoundWriter {
+  _MemoryWriter(this._all);
+
+  final BytesBuilder _all;
+
+  @override
+  Future<void> add(Uint8List bytes) async => _all.add(bytes);
+
+  @override
+  Future<void> close() async {}
+}
+
+/// One for each account on this phone; in a browser they're only there as long as it's open.
+SoundStore Function(String account) deviceSounds() {
+  final stores = <String, SoundStore>{};
+  return (account) => stores[account] ??= kIsWeb ? MemorySoundStore() : FileSoundStore.of(account);
+}

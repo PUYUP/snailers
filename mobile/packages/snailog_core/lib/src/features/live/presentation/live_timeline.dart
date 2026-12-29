@@ -21,11 +21,15 @@ class LiveTimeline extends StatefulWidget {
     required this.entries,
     required this.selected,
     this.onSelect,
+    this.at,
     super.key,
   });
 
   final DateTime start;
   final List<TimelineEntry> entries;
+
+  /// What the needle is at while it's played, in place of the moment [selected].
+  final DateTime? at;
 
   /// The moment under the needle; null before there is any.
   final int? selected;
@@ -91,7 +95,10 @@ class _LiveTimelineState extends State<LiveTimeline> {
     final LiveTimeline(:start, :entries, :onSelect, selected: index) = widget;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final anchor = index == null || entries.isEmpty
+    final played = widget.at;
+    final anchor = played != null
+        ? minutesSince(start, played)
+        : index == null || entries.isEmpty
         ? minutesSince(start, DateTime.now())
         : minutesSince(start, entries[index].at);
     return TweenAnimationBuilder<double>(

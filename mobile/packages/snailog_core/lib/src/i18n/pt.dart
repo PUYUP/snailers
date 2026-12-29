@@ -118,6 +118,8 @@ const portuguese = <String, String>{
   'All you made, page by page': 'Tudo o que você fez, página por página',
   'Allow the camera for this app to take a photo.':
       'Permita que o app use a câmera para tirar uma foto.',
+  'Allow the microphone for this app to record your sound.':
+      'Permita o microfone neste app para gravar o seu som.',
   'Allow the microphone for this app to speak a note.':
       'Permita que o app use o microfone para ditar uma nota.',
   'Already have an account?': 'Já tem uma conta?',
@@ -257,6 +259,7 @@ const portuguese = <String, String>{
   'Close rows': 'Linhas juntas',
   'Close search': 'Fechar busca',
   'Close stickers': 'Fechar adesivos',
+  'Close the sound': 'Fechar o som',
   'Cloud': 'Nuvem',
   'Code': 'Código',
   'Collect': 'Guardar',
@@ -292,6 +295,7 @@ const portuguese = <String, String>{
   'Couldn\'t load your year': 'Não foi possível carregar seu ano',
   'Couldn\'t make the book. Try again.': 'Não foi possível fazer o livro. Tente de novo.',
   'Couldn\'t open the PDF. Try again.': 'Não foi possível abrir o PDF. Tente de novo.',
+  'Couldn\'t save the recording. Try again.': 'Não foi possível salvar a gravação. Tente de novo.',
   'Couldn\'t share the picture. Try again.':
       'Não foi possível compartilhar a imagem. Tente de novo.',
   'Couldn\'t share the video. Try again.': 'Não foi possível compartilhar o vídeo. Tente de novo.',
@@ -335,6 +339,7 @@ const portuguese = <String, String>{
   'Delete': 'Excluir',
   'Delete account': 'Excluir conta',
   'Delete this comment?': 'Excluir este comentário?',
+  'Delete this recording?': 'Excluir esta gravação?',
   'Delete your account?': 'Excluir sua conta?',
   'Delete “{name}”?': 'Excluir “{name}”?',
   'Deleting…': 'Excluindo…',
@@ -625,6 +630,8 @@ const portuguese = <String, String>{
   'It’s on your wishlist.': 'Está nos seus desejos.',
   'It’s only on this phone, so it can’t be brought back.':
       'Ela só existe neste celular e não dá para recuperar.',
+  'It’s only on this phone, so it’s gone for good. What you made stays as it is.':
+      'Ela só está neste celular, então some para sempre. O que você fez continua como está.',
   'It’s published once you’re online again.': 'É publicado assim que você ficar online de novo.',
   'It’s ready!': 'Ficou pronto!',
   'It’s taken off Coming up, and the one person waiting is told.':
@@ -699,6 +706,7 @@ const portuguese = <String, String>{
   'Link only': 'Só com link',
   'Listed under Live; published to the feed when you finish.':
       'Aparece em Live e vai para o feed quando você terminar.',
+  'Listen': 'Ouvir',
   'Listening… speak now': 'Ouvindo… fale agora',
   'LIVE': 'LIVE',
   'Live cancelled': 'Live cancelada',
@@ -757,12 +765,15 @@ const portuguese = <String, String>{
   'New paper journal': 'Novo journal de papel',
   'New: a journal without paper': 'Novo: um journal sem papel',
   'Next pages': 'Próximas páginas',
+  'Next step': 'Próximo passo',
   'Next: {day}, {clock}': 'Próxima vez: {day}, {clock}',
   'No comments yet': 'Ainda não há comentários',
   'No connection right now': 'Sem conexão agora',
   'No connection: this is what your phone keeps': 'Sem conexão: isto é o que seu celular guardou',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Nenhuma tinta visível aqui. Aproxime ou deslize para mais tinta.',
+  'No sound: too fast to hear': 'Sem som: rápido demais para ouvir',
+  'No sound: too slow to hear': 'Sem som: lento demais para ouvir',
   'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.': 'Nenhuma washi acaba. Seus próprios modelos, washi, papéis, carimbos e selos também. E um PDF do seu journal para imprimir.',
   'Nobody': 'Ninguém',
   'Nobody took it yet.': 'Ninguém pegou ainda.',
@@ -779,6 +790,7 @@ const portuguese = <String, String>{
   'Not sent yet: {count}': 'Ainda não enviados: {count}',
   'Not yet, it isn’t finished': 'Ainda não, não está pronta',
   'Nothing hidden': 'Nada oculto',
+  'Nothing was recorded here': 'Nada foi gravado aqui',
   'Nothing was recorded here yet. Work on this page, and you can watch it after.':
       'Nada foi gravado aqui ainda. Trabalhe nesta página e depois assista.',
   'Nudity, violence or something shocking': 'Nudez, violência ou algo chocante',
@@ -807,6 +819,8 @@ const portuguese = <String, String>{
   'Only for me': 'Só para mim',
   'Only for this one. What’s already said stays.':
       'Só para esta criação. O que já foi dito continua.',
+  'Only kept on this phone': 'Fica só neste celular',
+  'Only on this phone': 'Só neste celular',
   'Only people they follow can comment here.': 'Só quem esta conta segue pode comentar aqui.',
   'Only their followers can comment here.': 'Só quem segue esta conta pode comentar aqui.',
   'Only to look at': 'Só para olhar',
@@ -869,6 +883,7 @@ const portuguese = <String, String>{
   'Plain': 'Liso',
   'Planned live': 'Live planejada',
   'Play': 'Reproduzir',
+  'Play with sound': 'Reproduzir com som',
   'Playful': 'Divertida',
   'Pointed': 'Pontudo',
   'Postage': 'Postal',
@@ -892,6 +907,12 @@ const portuguese = <String, String>{
   'Real': 'Real',
   'Recent|order': 'Recentes',
   'Recipe': 'Receita',
+  'Record': 'Gravar',
+  'Record your sound': 'Gravar o seu som',
+  'Recording': 'Gravação',
+  'Recording is paused': 'Gravação pausada',
+  'Recording your sound': 'Gravando o seu som',
+  'Recordings: {count}': 'Gravações: {count}',
   'Redo': 'Refazer',
   'Redone.': 'Refeito.',
   'Remind me when they go live': 'Avise quando entrar ao vivo',
@@ -900,17 +921,20 @@ const portuguese = <String, String>{
   'Remove frame': 'Remover moldura',
   'Reply': 'Responder',
   'Reply to {name}…': 'Responder a {name}…',
+  'Resume': 'Continuar',
   'Right': 'Direita',
   'Round': 'Redondo',
   'Rounded': 'Arredondada',
   'Rub over the lines to erase.': 'Esfregue as linhas que quer apagar.',
   'Save as a picture': 'Salvar como imagem',
   'Save or share': 'Salvar ou compartilhar',
+  'Save the sound file': 'Salvar o arquivo de som',
   'Save this page': 'O seu',
   'Saved on this phone. It goes to your account as soon as it can.':
       'Salvo neste celular. Vai para a sua conta assim que der.',
   'Saving to your account…': 'Salvando na sua conta…',
   'Schedule': 'Horários',
+  'Search a title or date': 'Buscar título ou data',
   'Search journals': 'Buscar journals',
   'See all comments': 'Ver todos os comentários',
   'See it being made': 'Ver como foi feito',
@@ -939,6 +963,7 @@ const portuguese = <String, String>{
   'Snip, snip…': 'Tic, tic…',
   'Solid': 'Opaco',
   'Something is missing': 'Falta alguma coisa',
+  'Sound recordings': 'Gravações de som',
   'Space': 'Espaço',
   'Spacing': 'Espaçamento',
   'Speed': 'Velocidade',
@@ -946,6 +971,8 @@ const portuguese = <String, String>{
   'Stamp': 'Selo',
   'Stamps': 'Carimbos',
   'Star': 'Estrela',
+  'Step before': 'Passo anterior',
+  'Step {x} of {count}': 'Passo {x} de {count}',
   'Steps': 'Passos',
   'Sticker': 'Adesivo',
   'Sticker all over': 'Adesivos espalhados',
@@ -976,6 +1003,7 @@ const portuguese = <String, String>{
   'Tap the dots to choose who sees a page, or to tear it out.':
       'Toque nos pontos para escolher quem vê uma página, ou para arrancá-la.',
   'Tap the page to write.': 'Toque na página para escrever.',
+  'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.': 'Toque na concha enquanto estiver ao vivo ou em um diário digital, e o som das suas canetas e do papel fica guardado aqui.',
   'Tap things, or drag a box around them.': 'Toque nas coisas ou arraste uma caixa em volta.',
   'Tape': 'Fita',
   'Taped': 'Com fita',
@@ -989,8 +1017,15 @@ const portuguese = <String, String>{
       'Os arquivos .csv abrem em qualquer planilha, como Google Sheets ou Excel.',
   'The font couldn\'t be fetched. The first time it needs the internet.':
       'Não foi possível baixar a fonte. Na primeira vez ela precisa de internet.',
+  'The microphone can’t be used now. Another app may be using it.':
+      'O microfone não pode ser usado agora. Talvez outro app esteja usando.',
+  'The microphone stopped. Tap Resume to go on.':
+      'O microfone parou. Toque em Continuar para seguir.',
   'The others come by themselves on Wi-Fi.': 'As outras chegam sozinhas no Wi-Fi.',
   'The photo you just took': 'A foto que você acabou de tirar',
+  'The sound as it was': 'O som original',
+  'The sound is faster too': 'O som também fica mais rápido',
+  'The sound is slower too': 'O som também fica mais lento',
   'The video couldn’t be made. Try again.': 'Não foi possível criar o vídeo. Tente de novo.',
   'Then a whole year of them.': 'E depois, um ano inteiro delas.',
   'Every page kept, and you know how many stickers are left.':
@@ -1504,10 +1539,17 @@ const portuguese = <String, String>{
   'This item no longer exists.': 'Este item não existe mais.',
   'This month': 'Este mês',
   'This one is only to look at.': 'Este é só para olhar.',
+  'This page isn’t in a journal here any more.': 'Esta página não está mais em um diário aqui.',
+  'This phone has no room left for sound. What was recorded is kept.':
+      'Este celular não tem mais espaço para som. O que foi gravado fica guardado.',
   'This phone keeps snailog silent: its notifications are turned off.':
       'Este celular deixa o snailog em silêncio: as notificações estão desativadas.',
+  'This phone listens': 'Este celular está ouvindo',
   'This photo can’t be opened.': 'Não foi possível abrir esta foto.',
+  'This recording is only on this phone. Nobody else can hear it.':
+      'Esta gravação só está neste celular. Ninguém mais pode ouvi-la.',
   'This session': 'Esta sessão',
+  'This sound can’t be played now': 'Este som não pode ser reproduzido agora',
   'This usage was already undone.': 'Este uso já foi desfeito.',
   'This verification has expired. Please sign in again.':
       'Esta verificação expirou. Entre de novo.',
@@ -1657,6 +1699,7 @@ const portuguese = <String, String>{
   'Watch how it came together': 'Veja como ela tomou forma',
   'Watch how it came together: {by}': 'Veja como ela tomou forma: {by}',
   'Watch it first': 'Assistir antes',
+  'Watch it with the sound': 'Assistir com o som',
   'We sent a verification code to your email address. Enter it below.':
       'Enviamos um código de verificação para seu e-mail. Digite-o abaixo.',
   'Wednesday': 'Quarta-feira',
@@ -1704,6 +1747,7 @@ const portuguese = <String, String>{
   'Where do you want to start?': 'Por onde você quer começar?',
   'where it all began': 'onde tudo começou',
   'Where it all went': 'Para onde foi tudo',
+  'Where it is': 'Posição',
   'Where to': 'Para onde',
   'Where to find it, the price you saw…': 'Onde encontrar, o preço que você viu…',
   'Which days?': 'Quais dias?',
@@ -1714,6 +1758,7 @@ const portuguese = <String, String>{
   'Who can comment': 'Quem pode comentar',
   'Who can see it': 'Quem pode ver',
   'Who is this page for?': 'Para quem é esta página?',
+  'Whoever watches live doesn’t hear this': 'Quem assiste ao vivo não ouve isto',
   'Whole photo': 'Foto inteira',
   'Why': 'Por quê',
   'Why (optional)': 'Por quê (opcional)',
@@ -1806,6 +1851,8 @@ const portuguese = <String, String>{
   'Your session': 'Sua sessão',
   'Your snailog PRO isn’t stopped by this: you pay for it until you stop it in {storeName}.':
       'Isto não encerra seu snailog PRO: você paga até encerrar em {storeName}.',
+  'Your sound is in the shell': 'O seu som está na concha',
+  'Your sound is kept on this phone.': 'O seu som ficou guardado neste celular.',
   'Your stats start counting from here. Have fun making.':
       'Suas estatísticas começam aqui. Divirta-se criando.',
   'Your status · shown to everyone watching': 'Seu status · visível para todos que assistem',

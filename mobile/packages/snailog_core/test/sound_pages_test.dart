@@ -1,0 +1,306 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:snailog_api/api_v1.dart' hide Replay;
+import 'package:snailog_core/src/core/network/api_providers.dart';
+import 'package:snailog_core/src/core/storage/preferences.dart';
+import 'package:snailog_core/src/core/storage/token_storage.dart';
+import 'package:snailog_core/src/features/collection/application/collection_providers.dart';
+import 'package:snailog_core/src/features/feed/application/feed_providers.dart';
+import 'package:snailog_core/src/features/live/application/live_providers.dart';
+import 'package:snailog_core/src/features/live/application/speech_input.dart';
+import 'package:snailog_core/src/features/live/presentation/live_maker.dart' show camerasProvider;
+import 'package:snailog_core/src/features/live/presentation/live_session_page.dart';
+import 'package:snailog_core/src/features/live/presentation/live_timeline.dart';
+import 'package:snailog_core/src/features/sound/microphone.dart';
+import 'package:snailog_core/src/features/sound/record_button.dart';
+import 'package:snailog_core/src/features/sound/sound_piece.dart';
+import 'package:snailog_core/src/features/sound/sound_store.dart';
+import 'package:snailog_core/src/features/sound/sound_voice.dart';
+import 'package:snailog_core/src/features/sound/sounds.dart';
+import 'package:snailog_core/src/features/sound/sounds_page.dart';
+import 'package:snailog_core/src/theme/app_theme.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'live_test.dart'
+    show FakeSpeech, MockLiveClient, creationId, noteEntry, sessionId, sessionJson;
+import 'support/fake_collection.dart';
+import 'support/fake_feed.dart';
+import 'support/fake_sound.dart';
+import 'support/shots.dart';
+
+class _NoTokens extends TokenStorage {
+  @override
+  Future<AuthTokens?> read() async => null;
+}
+
+void main() {
+  late FakeMicrophone mic;
+  late MemorySoundStore store;
+  late FakeVoice voice;
+  late MockLiveClient api;
+  late FakeSpeech speech;
+
+  setUpAll(loadLetters);
+  setUp(() {
+    mic = FakeMicrophone();
+    store = MemorySoundStore();
+    voice = FakeVoice();
+    api = MockLiveClient();
+    speech = FakeSpeech();
+  });
+
+  /// So long is heard, some loud and some not.
+  Future<void> hear(WidgetTester tester, int seconds) async {
+    for (var i = 0; i < seconds * 5; i++) {
+      mic.loud = 0.25 + 0.7 * ((i * 7919) % 13) / 13;
+      mic.hear(adts(6));
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+  }
+
+  SoundPiece piece(
+    String id, {
+    required DateTime at,
+    SoundAbout? about,
+    String title = 'Tuesday page',
+    int minutes = 10,
+  }) => SoundPiece(
+    id: id,
+    about: about ?? aboutLive(sessionId),
+    title: title,
+    began: at.millisecondsSinceEpoch,
+    ms: minutes * 60000,
+    levels: Uint8List.fromList([for (var i = 0; i < minutes * 120; i++) 40 + (i * 7919) % 180]),
+  );
+
+  Future<void> pump(WidgetTester tester, Widget home) async {
+    tester.view
+      ..physicalSize = const Size(1080, 2400)
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    final feed = fakeFeed();
+    when(() => feed.feedRetrieve(id: any(named: 'id'))).thenAnswer(
+      (_) async =>
+          FeedItem.fromJson({...feedItemJson(id: creationId), 'live_session_id': sessionId}),
+    );
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => home),
+        GoRoute(path: '/live/sessions/:id', builder: (_, _) => const Text('the session')),
+      ],
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          liveApiProvider.overrideWithValue(api),
+          feedApiProvider.overrideWithValue(feed),
+          collectionApiProvider.overrideWithValue(emptyCollection()),
+          tokenStorageProvider.overrideWithValue(_NoTokens()),
+          camerasProvider.overrideWithValue(() async => []),
+          preferencesProvider.overrideWithValue(preferences),
+          microphoneProvider.overrideWithValue(mic),
+          speechInputProvider.overrideWithValue(speech),
+          soundStoreProvider.overrideWith((ref) async => store),
+          soundVoiceProvider.overrideWithValue(() => voice),
+        ],
+        child: MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light(),
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+
+  void session(Map<String, Object?> json) =>
+      when(() => api.liveRetrieve(id: sessionId))
+          .thenAnswer((_) async => LiveSessionDetail.fromJson(json));
+
+  testWidgets('one tap on the shell records; once more shows what can be done with it', (
+    tester,
+  ) async {
+    session(sessionJson(mine: true, timeline: [noteEntry('tea first', minutesAgo: 5)]));
+    await pump(tester, const LiveSessionPage(sessionId: sessionId));
+    expect(find.text('Record'), findsOneWidget);
+    await shot(tester, 'rec-idle');
+    await tester.tap(find.byType(StageRecordButton));
+    await tester.pump();
+    await tester.pump();
+    expect(mic.isOpen, isTrue);
+    await hear(tester, 12);
+    expect(find.text('0:11'), findsOneWidget);
+    await shot(tester, 'rec-on');
+
+    await tester.tap(find.byType(StageRecordButton));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Whoever watches live doesn’t hear this'), findsOneWidget);
+    await shot(tester, 'rec-panel');
+    await tester.tap(find.text('Pause'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(mic.isOpen, isFalse);
+    await shot(tester, 'rec-paused');
+    await tester.tap(find.text('Resume'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(mic.isOpen, isTrue);
+    await hear(tester, 2);
+    await tester.tap(find.text('Stop'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('Your sound is kept on this phone.'), findsOneWidget);
+    expect(store.pieces.values.map((one) => one.about), everyElement(aboutLive(sessionId)));
+    await tester.tap(find.text('Listen'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('Your sound is in the shell'), findsOneWidget);
+    await shot(tester, 'rec-saved');
+    await tester.tap(find.byTooltip('Play'));
+    await tester.pump();
+    expect(voice.playing, isNotNull);
+    await tester.tap(find.text('Done'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(voice.playing, isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('dictating a note, the recording makes way', (tester) async {
+    session(sessionJson(mine: true));
+    await pump(tester, const LiveSessionPage(sessionId: sessionId));
+    await tester.tap(find.byType(StageRecordButton));
+    await tester.pump();
+    await tester.pump();
+    await hear(tester, 2);
+    await tester.tap(find.byTooltip('Text'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Speak your note'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(mic.isOpen, isFalse);
+    speech.end(null);
+    await tester.pump();
+    await tester.pump();
+    expect(mic.isOpen, isTrue);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('finishing the session keeps its sound, and lets it be heard', (tester) async {
+    session(sessionJson(mine: true, timeline: [noteEntry('tea first', minutesAgo: 5)]));
+    when(() => api.liveFinishCreate(id: sessionId))
+        .thenAnswer((_) async => LiveSessionDetail.fromJson(sessionJson(mine: true, live: false)));
+    await pump(tester, const LiveSessionPage(sessionId: sessionId));
+    await tester.tap(find.byType(StageRecordButton));
+    await tester.pump();
+    await tester.pump();
+    await hear(tester, 3);
+    await tester.tap(find.text('Finish'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('Finish & publish'));
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(mic.isOpen, isFalse);
+    expect(find.text('Your sound is in the shell'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('what was made is played with its sound: the stage and the ruler go along', (
+    tester,
+  ) async {
+    final start = DateTime.now().subtract(const Duration(minutes: 23));
+    session(
+      sessionJson(
+        mine: true,
+        live: false,
+        timeline: [
+          noteEntry('tea first', minutesAgo: 20),
+          noteEntry('flowers', minutesAgo: 16),
+          noteEntry('almost there', minutesAgo: 14),
+        ],
+      ),
+    );
+    store.pieces['a'] = piece('a', at: start.add(const Duration(minutes: 1)), minutes: 12);
+    await pump(tester, const LiveSessionPage(sessionId: sessionId));
+    await tester.pump(const Duration(milliseconds: 400));
+    await shot(tester, 'hear-closed');
+    await tester.tap(find.text('Play with sound'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(voice.playing!.from, 0);
+    expect(find.text('tea first'), findsWidgets);
+    voice.at = const Duration(minutes: 6, seconds: 30).inMilliseconds;
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.textContaining('2 of 3'), findsOneWidget);
+    expect(find.text('6:30'), findsOneWidget);
+    final ruler = tester.widget<LiveTimeline>(find.byType(LiveTimeline));
+    expect(ruler.at!.difference(start).inMinutes, 7);
+    await shot(tester, 'hear-open');
+    await tester.tap(find.byTooltip('Next step'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.textContaining('3 of 3'), findsOneWidget);
+    expect(voice.playing!.from, closeTo(8 * 60000, 2000));
+    await tester.tap(find.text('4×'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('No sound: too fast to hear'), findsOneWidget);
+    await tester.tap(find.text('Close the sound'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Play with sound'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('hundreds of recordings can be searched, by name, day and kind', (tester) async {
+    final day = DateTime(2026, 12, 27, 9);
+    for (var i = 0; i < 300; i++) {
+      final live = i.isEven;
+      store.pieces['$i'] = piece(
+        '$i',
+        at: day.subtract(Duration(days: i)),
+        about: live ? aboutLive('s$i') : aboutPage('p$i'),
+        title: live ? 'Evening $i' : 'December · Page $i',
+        minutes: 1 + i % 3,
+      );
+    }
+    await pump(tester, const SoundsPage());
+    expect(find.textContaining('Recordings: 300'), findsOneWidget);
+    expect(find.text('Evening 0'), findsOneWidget);
+    await shot(tester, 'rec-list');
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Digital journal'));
+    await tester.pump();
+    expect(find.textContaining('Recordings: 150'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'All'));
+    await tester.enterText(find.byType(TextField), 'evening 298');
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.textContaining('Recordings: 1 '), findsOneWidget);
+    await tester.tap(find.byTooltip('Play'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(voice.playing!.id, '298');
+    await shot(tester, 'rec-list-playing');
+    await tester.tap(find.byTooltip('More'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Delete'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(store.pieces.containsKey('298'), isFalse);
+    expect(find.text('Nothing matches'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+}

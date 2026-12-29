@@ -1,0 +1,24 @@
+import 'package:flutter/scheduler.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'course.dart';
+import 'replay.dart';
+import 'sound_piece.dart';
+import 'sound_voice.dart';
+import 'sounds.dart';
+
+/// Where a piece can be heard from: this phone.
+final soundAddressProvider = Provider<Future<Uri?> Function(SoundPiece piece)>(
+  (ref) => (piece) async {
+    final store = await ref.read(soundStoreProvider.future);
+    return (await store.file(piece.id))?.uri;
+  },
+);
+
+/// Goes through [course], with a voice of its own.
+Replay replayOf(WidgetRef ref, TickerProvider on, Course course) => Replay(
+  course,
+  voice: ref.read(soundVoiceProvider)(),
+  address: ref.read(soundAddressProvider),
+  on: on,
+);

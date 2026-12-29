@@ -11,6 +11,8 @@ import 'features/kept/kept_store.dart' show deviceKept;
 import 'features/live/application/live_outbox.dart';
 import 'features/live/application/outbox_store.dart';
 import 'features/modules/hobbies.dart';
+import 'features/sound/sound_store.dart' show deviceSounds;
+import 'features/sound/sounds.dart' show openSoundsProvider;
 
 /// Starts a hobby's app, with what this device remembers already read: no flash of the
 /// other theme.
@@ -26,6 +28,7 @@ Future<void> _run(Hobby hobby) async {
         hobbyProvider.overrideWithValue(hobby),
         openKeptProvider.overrideWithValue(deviceKept),
         outboxStoreProvider.overrideWithValue(deviceOutboxStore()),
+        openSoundsProvider.overrideWithValue(deviceSounds()),
         preferencesProvider.overrideWithValue(preferences),
       ],
       child: const SnailogApp(),

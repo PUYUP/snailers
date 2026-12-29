@@ -21,7 +21,11 @@ import '../../kept/what_waits.dart';
 import '../../live/application/live_outbox.dart';
 import '../../pro/pro_entry.dart';
 import '../../pro/pro_status.dart';
+import '../../sound/microphone.dart';
+import '../../sound/sound_store.dart';
+import '../../sound/sounds.dart';
 import '../../../routing/router.dart';
+import '../../../ui/brand.dart' show Shell;
 import '../../../ui/bubble.dart';
 import '../../../ui/legal.dart';
 import '../../../ui/responsive.dart';
@@ -98,6 +102,14 @@ class HomePage extends ConsumerWidget {
               icon: const Icon(Icons.folder_zip_outlined, size: 22),
               label: Text(tr('Download my data')),
             ),
+            if (ref.watch(microphoneProvider).isThere) ...[
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: () => context.push(Routes.sounds),
+                icon: const Shell(size: 22),
+                label: Text(tr('Sound recordings')),
+              ),
+            ],
             if (ref.watch(keptProvider.notifier).isOn) ...[
               const SizedBox(height: 10),
               OutlinedButton.icon(
@@ -252,7 +264,11 @@ Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {
   final journals = await Shelf.place.then<String?>((place) => place, onError: (_) => null);
   await ref.read(keptProvider.notifier).signedOut(forGood: true);
   await ref.read(liveOutboxProvider.notifier).signedOut(forGood: true);
+  final sounds = await ref
+      .read(soundStoreProvider.future)
+      .then<SoundStore?>((store) => store, onError: (_) => null);
   await auth.signOut();
+  await sounds?.erase().onError((error, _) => debugPrint('Sounds not erased: $error'));
   if (journals == null) return;
   await Shelf.erase(journals).onError((error, _) => debugPrint('Journals not erased: $error'));
 }

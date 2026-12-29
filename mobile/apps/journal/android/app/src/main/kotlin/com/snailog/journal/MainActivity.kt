@@ -9,5 +9,6 @@ class MainActivity : FlutterActivity() {
         ThingsInPhoto(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         Film(this, flutterEngine.dartExecutor.binaryMessenger)
         Phone(this, flutterEngine.dartExecutor.binaryMessenger)
+        Recording(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
     }
 }

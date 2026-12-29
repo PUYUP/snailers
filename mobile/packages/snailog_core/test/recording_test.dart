@@ -127,6 +127,18 @@ void main() {
 
     expect(told(recording.at(1).things), end);
     expect(recording.at(0).things, isEmpty);
+    // By the clock it's the same, with the tea.
+    final (began, ended) = (recording.moments.first, recording.moments.last);
+    expect(ended - began, greaterThan(5 * 60 * 1000));
+    expect(told(recording.atTime(ended.toDouble()).things), end);
+    expect(recording.atTime(began - 1).things, isEmpty);
+    expect(recording.atTime(began + 120).things.whereType<Tape>(), hasLength(1));
+    expect(
+      told(recording.atTime(began + 60 * 1000).things),
+      told(recording.atTime(began + 4 * 60 * 1000).things),
+    );
+    // Two things came: those are its steps.
+    expect([for (final step in recording.steps) step.kind], [Tape, Sticker]);
     // The tea is left out.
     expect(recording.length, lessThan(const Duration(seconds: 12)));
     final seen = [for (var i = 0; i <= 400; i++) recording.at(i / 400).things];

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart' hide Ink;
 import 'package:snailog_api/api_v1.dart' show JournalClient, PictureFile;
 import 'package:snailog_api/api_v1.dart' as api show Recording;
 
+import '../sound/replay.dart';
 import 'fonts.dart';
 import 'page_painter.dart' show paintPaper;
 import 'paint.dart';
@@ -223,27 +224,73 @@ class _RecordingPlayerState extends State<RecordingPlayer> {
     null => const Center(child: CircularProgressIndicator()),
     final playable => RepaintBoundary(
       child: CustomPaint(
-        painter: _RecordingPainter(playable, widget.time, _still, over: widget.over),
+        painter: _RecordingPainter(
+          playable,
+          _still,
+          repaint: widget.time,
+          // Over the picture of the page, that's what's seen at the end.
+          seen: () => widget.over && widget.time.value >= 1
+              ? null
+              : playable.recording.at(widget.time.value),
+        ),
         size: Size.infinite,
       ),
     ),
   };
 }
 
-class _RecordingPainter extends CustomPainter {
-  _RecordingPainter(this.playable, this.time, this.still, {required this.over})
-    : super(repaint: time);
+/// A page as it was at the moment its sound is at.
+class HeardPage extends StatefulWidget {
+  const HeardPage(this.playable, this.replay, {super.key});
 
   final Playable playable;
-  final Animation<double> time;
+  final Replay replay;
+
+  @override
+  State<HeardPage> createState() => _HeardPageState();
+}
+
+class _HeardPageState extends State<HeardPage> {
+  final _still = StillThings();
+
+  @override
+  void dispose() {
+    _still.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final HeardPage(:playable, :replay) = widget;
+    return RepaintBoundary(
+      child: CustomPaint(
+        painter: _RecordingPainter(
+          playable,
+          _still,
+          repaint: replay.position,
+          seen: () => playable.recording.atTime(replay.preciseTime),
+        ),
+        size: Size.infinite,
+      ),
+    );
+  }
+}
+
+class _RecordingPainter extends CustomPainter {
+  _RecordingPainter(this.playable, this.still, {required this.seen, required super.repaint});
+
+  final Playable playable;
   final StillThings still;
-  final bool over;
+
+  /// How the page is now; null when there's nothing to paint.
+  final Seen? Function() seen;
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (over && time.value >= 1) return;
-    final Recording(size: page, :at) = playable.recording;
-    final (:things, :paper) = at(time.value);
+    final now = seen();
+    if (now == null) return;
+    final page = playable.recording.size;
+    final (:things, :paper) = now;
     canvas
       ..clipRect(Offset.zero & size)
       ..scale(size.width / page.width, size.height / page.height);

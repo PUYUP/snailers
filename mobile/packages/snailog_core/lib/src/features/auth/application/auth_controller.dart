@@ -8,6 +8,7 @@ import '../../live/application/live_outbox.dart';
 import '../../home/first_steps.dart' show firstStepsProvider;
 import '../../notifications/application/push_service.dart';
 import '../../pro/pro_status.dart';
+import '../../sound/sound_recorder.dart';
 import '../../../i18n/tr.dart';
 
 enum AuthStatus { signedOut, verifyingEmail, signedIn }
@@ -72,6 +73,7 @@ class AuthController extends AsyncNotifier<AuthStatus> {
 
   Future<void> signOut() async {
     await ref.read(pushServiceProvider).stop(); // while the session still works
+    await ref.read(soundRecorderProvider.notifier).stop();
     await ref.read(liveOutboxProvider.notifier).signedOut();
     await _repository.signOut();
     await ref.read(googleAccountsProvider).forget();
