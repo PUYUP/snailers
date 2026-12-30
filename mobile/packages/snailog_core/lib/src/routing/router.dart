@@ -98,6 +98,7 @@ abstract final class Routes {
 
   /// What snailog PRO adds and buying it; for a member, how it's doing.
   static const pro = '/pro';
+  static const proSound = '/pro?sound';
 
   /// This app's inbox (its hobby's notifications and general ones), or one hobby's.
   static String notifications([ModuleEnum? module]) =>
@@ -254,7 +255,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.colors, builder: (_, _) => const ColorsPage()),
       GoRoute(path: Routes.mixColors, builder: (_, _) => const MixColorsPage()),
       GoRoute(path: Routes.washi, builder: (_, _) => const PackPage()),
-      GoRoute(path: Routes.pro, builder: (_, _) => const ProPage()),
+      GoRoute(
+        path: Routes.pro,
+        builder: (_, state) => ProPage(sound: state.uri.queryParameters.containsKey('sound')),
+      ),
       GoRoute(path: Routes.editProfile, builder: (_, _) => const ProfileEditPage()),
       GoRoute(path: Routes.tags, builder: (_, _) => const TagsPage()),
       GoRoute(

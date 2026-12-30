@@ -22,6 +22,7 @@ import 'kept_collection.dart';
 import 'kept_pictures.dart' show KeptStock;
 import 'kept_rules.dart' show KeptRules;
 import 'kept_store.dart' show KeptAct;
+import '../sound/cloud/cloud.dart';
 import '../sound/share/sharing.dart';
 import '../sound/two/passing.dart';
 import 'what_waits.dart';
@@ -53,6 +54,7 @@ class _KeptPageState extends ConsumerState<KeptPage> {
       ref.read(liveOutboxProvider.notifier).send(),
       ref.read(passingProvider.notifier).go(),
       ref.read(sharingProvider.notifier).go(),
+      ref.read(cloudProvider.notifier).go(),
     ]);
     if (mounted) setState(() => _trying = false);
   }
@@ -261,6 +263,13 @@ class _Here extends ConsumerWidget {
             const SizedBox(height: 10),
             Text(
               tr('Sound for others to hear: {count}', {'count': sounds}),
+              style: theme.textTheme.titleSmall,
+            ),
+          ],
+          if (ref.watch(cloudUnsentProvider) case final sounds when sounds > 0) ...[
+            const SizedBox(height: 10),
+            Text(
+              tr('Recordings for the cloud: {count}', {'count': sounds}),
               style: theme.textTheme.titleSmall,
             ),
           ],

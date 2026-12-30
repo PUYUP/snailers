@@ -2,7 +2,7 @@
 (docs/sound.md)."""
 
 import uuid
-from typing import cast
+from typing import Any, cast
 
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiParameter, extend_schema
@@ -14,22 +14,28 @@ from rest_framework.views import APIView
 
 from apps.core.media import signed_url
 from apps.feed.queries import openable_creations
-from apps.sound import handovers, room, shares
+from apps.sound import cloud, handovers, room, shares
 from apps.sound.api.v1.serializers import (
+    CloudRecordingSerializer,
+    CloudSerializer,
     HandoverAddressSerializer,
     HandoverKeptSerializer,
     HandoverSerializer,
     HandoversSerializer,
     HandoverStartSerializer,
     HeardWithSerializer,
+    KeptAddressSerializer,
+    KeptClaimSerializer,
+    KeptStartSerializer,
     RoomNowSerializer,
     ShareAddressSerializer,
+    ShareFullSerializer,
     ShareKeptSerializer,
     ShareSerializer,
     SharesSerializer,
     ShareStartSerializer,
 )
-from apps.sound.models import Handover, Share
+from apps.sound.models import Handover, Kept, Share
 from apps.users.models import User
 
 A_PAGE = 20  # each has its levels with it
@@ -181,6 +187,101 @@ class ShareView(APIView):
 
 
 @extend_schema(tags=["sound"])
+class ShareFullView(APIView):
+    @extend_schema(
+        summary="Let others hear the full session, in place of what they heard before",
+        description=(
+            "402 without PRO + Sound. 404 while others can't see anything yet that it belongs "
+            "to: try again later."
+        ),
+        request=ShareFullSerializer,
+        responses=ShareSerializer,
+    )
+    def post(self, request: Request) -> Response:
+        sent = ShareFullSerializer(data=request.data)
+        sent.is_valid(raise_exception=True)
+        return Response(ShareSerializer(cloud.share_full(_me(request), **sent.validated_data)).data)
+
+
+CLOUD_A_PAGE = 500
+
+
+@extend_schema(tags=["sound"])
+class CloudView(APIView):
+    @extend_schema(
+        operation_id="sound_cloud_mine",
+        summary="Whole recordings of mine that are in the cloud",
+        parameters=[
+            OpenApiParameter("after", uuid.UUID, description="The `next` of the last answer.")
+        ],
+        responses=CloudSerializer,
+    )
+    def get(self, request: Request) -> Response:
+        me = _me(request)
+        mine = Kept.objects.filter(owner=me).defer("levels").order_by("pk")
+        if after := request.query_params.get("after"):
+            try:
+                mine = mine.filter(pk__gt=uuid.UUID(after))
+            except ValueError as error:
+                raise ValidationError({"after": ["Not an id."]}) from error
+        some = list(mine[: CLOUD_A_PAGE + 1])
+        answer = {
+            "used_ms": cloud.used_ms(me),
+            "most_ms": cloud.MOST_MS,
+            "pieces": some[:CLOUD_A_PAGE],
+            "next": some[CLOUD_A_PAGE - 1].pk if len(some) > CLOUD_A_PAGE else None,
+        }
+        return Response(CloudSerializer(answer).data)
+
+    @extend_schema(
+        summary="Where to put a whole recording to keep it",
+        description="402 without PRO + Sound; 409 when there's no more room.",
+        request=KeptStartSerializer,
+        responses={201: KeptAddressSerializer},
+    )
+    def post(self, request: Request) -> Response:
+        sent = KeptStartSerializer(data=request.data)
+        sent.is_valid(raise_exception=True)
+        given = sent.validated_data
+        put = cloud.start(_me(request), given["id"], given["size"], given["ms"], request)
+        return Response(KeptAddressSerializer(put).data, status.HTTP_201_CREATED)
+
+
+@extend_schema(tags=["sound"])
+class CloudClaimView(APIView):
+    @extend_schema(
+        summary="The whole recording is there", request=KeptClaimSerializer, responses={204: None}
+    )
+    def post(self, request: Request) -> Response:
+        sent = KeptClaimSerializer(data=request.data)
+        sent.is_valid(raise_exception=True)
+        cloud.claim(_me(request), **sent.validated_data)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@extend_schema(tags=["sound"])
+class CloudRecordingView(APIView):
+    @extend_schema(
+        summary="One whole recording of mine: to hear it, or to have it on this phone",
+        responses=CloudRecordingSerializer,
+    )
+    def get(self, request: Request, kind: str, about: str) -> Response:
+        pieces = Kept.objects.filter(owner=_me(request), kind=kind, about=about)
+        return Response(
+            CloudRecordingSerializer({"pieces": pieces}, context={"request": request}).data
+        )
+
+    @extend_schema(
+        summary="Out of the cloud",
+        description="Others who heard the full session don't any more. What's on a phone stays.",
+        responses={204: None},
+    )
+    def delete(self, request: Request, kind: str, about: str) -> Response:
+        cloud.remove(_me(request), kind, about)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@extend_schema(tags=["sound"])
 class HeardView(APIView):
     @extend_schema(
         summary="What there is to be heard with a creation",
@@ -189,21 +290,36 @@ class HeardView(APIView):
     )
     def get(self, request: Request, creation: uuid.UUID) -> Response:
         item = get_object_or_404(openable_creations(_me(request)), pk=creation)
+        found = shares.with_creation(item)
+        full = cloud.of_shares(one["share"] for one in found)
         sounds = [
-            {
-                "page": one["page"],
-                "heard": one["share"].heard,
-                "ms": one["share"].ms,
-                "levels": one["share"].levels,
-                "parts": [
-                    {
-                        **part,
-                        "url": signed_url(one["share"].file, request),
-                        "file": one["share"].file.name.rpartition("/")[2],
-                    }
-                    for part in one["share"].parts
-                ],
-            }
-            for one in shares.with_creation(item)
+            {"page": one["page"], **self._heard(one["share"], full, request)} for one in found
         ]
         return Response(HeardWithSerializer({"sounds": sounds}).data)
+
+    @staticmethod
+    def _heard(share: Share, full: dict[int, list[Kept]], request: Request) -> dict[str, Any]:
+        if share.heard == Share.Heard.FULL:
+            pieces = full[share.pk]
+            return {
+                "heard": share.heard,
+                "ms": sum(one.ms for one in pieces),
+                "levels": b"".join(bytes(one.levels) for one in pieces),
+                "parts": [
+                    {
+                        "at": 0,
+                        "began": one.began,
+                        "ms": one.ms,
+                        "url": signed_url(one.file, request),
+                        "file": one.pk.hex,
+                    }
+                    for one in pieces
+                ],
+            }
+        url, file = signed_url(share.file, request), (share.file.name or "").rpartition("/")[2]
+        return {
+            "heard": share.heard,
+            "ms": share.ms,
+            "levels": share.levels,
+            "parts": [{**part, "url": url, "file": file} for part in share.parts],
+        }

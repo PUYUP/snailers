@@ -105,6 +105,7 @@ const polish = <String, String>{
   'All': 'Wszystko',
   'All caught up': 'Wszystko przeczytane',
   'All fonts': 'Wszystkie czcionki',
+  'All of PRO': 'Wszystko z PRO',
   'All of {days} is private.': 'Wszystko z okresu {days} jest prywatne.',
   'All of {year}': 'Cały {year}',
   'All photos ({count}) are on this phone too, in small.':
@@ -228,6 +229,7 @@ const polish = <String, String>{
   'Call it off?': 'Odwołać to live?',
   'Call off': 'Odwołaj live',
   'Camera': 'Aparat',
+  'Can be shared': 'Można udostępnić',
   'Cancel': 'Anuluj',
   'Cat': 'Kot',
   'cat, travel, food…': 'kot, podróże, jedzenie…',
@@ -310,8 +312,7 @@ const polish = <String, String>{
   'Couldn\'t share the picture. Try again.': 'Nie udało się udostępnić obrazu. Spróbuj ponownie.',
   'Couldn\'t share the video. Try again.': 'Nie udało się udostępnić filmu. Spróbuj ponownie.',
   'Couldn’t be saved': 'Nie zapisano',
-  'Couldn’t be shared. Choose the excerpts again.':
-      'Nie udało się udostępnić. Wybierz fragmenty jeszcze raz.',
+  'Couldn’t be shared. Try it again.': 'Nie udało się udostępnić. Spróbuj jeszcze raz.',
   'Couldn’t reach the main phone. Try again.':
       'Nie udało się połączyć z głównym telefonem. Spróbuj ponownie.',
   'Counted in': 'Liczone w',
@@ -443,6 +444,8 @@ const polish = <String, String>{
   'ended': 'koniec',
   'ended {ago} ago': 'koniec {ago} temu',
   'Enlarge': 'Powiększ',
+  'Enough for an hour a day, for more than a year.':
+      'Wystarczy na godzinę dziennie przez ponad rok.',
   'Enter a valid email address': 'Wpisz poprawny e-mail',
   'Enter how many to add (+) or remove (-).': 'Wpisz, ile dodać (+) lub odjąć (-).',
   'Enter how many were used.': 'Wpisz, ile użyto.',
@@ -470,9 +473,13 @@ const polish = <String, String>{
   'Everything you keep here in one ZIP file: your lists as spreadsheets, your photos, and the pages of your digital journals. It’s free, and stays yours.': 'Wszystko, co tu trzymasz, w jednym pliku ZIP: twoje listy jako arkusze, zdjęcia i strony cyfrowych journali. Za darmo, i zostaje twoje.',
   'Everything you keep in snailog, as it was on {date}.':
       'Wszystko, co trzymasz w snailog, stan na {date}.',
+  'Everywhere': 'Zewsząd',
   'Excerpts are on their way': 'Fragmenty są w drodze',
   'Excerpts of every step': 'Fragmenty z każdego kroku',
+  'excerpts of everything': 'fragmenty wszystkiego',
+  'excerpts or the full session': 'fragmenty lub cała sesja',
   'Excerpts shared': 'Fragmenty udostępnione',
+  'excerpts, 2 creations a month': 'fragmenty, 2 prace w miesiącu',
   'Excerpts: {count}': 'Fragmenty: {count}',
   'Expenses': 'Wydatki',
   'Faint': 'Delikatny',
@@ -523,14 +530,20 @@ const polish = <String, String>{
   'Fresh pages from everyone': 'Świeże strony od wszystkich',
   'Friday': 'Piątek',
   'From a photo': 'Ze zdjęcia',
+  'From beginning to end': 'Od początku do końca',
   'From makers you follow': 'Od osób, które obserwujesz',
   'From page {first} to {last}': 'Od strony {first} do {last}',
   'From snailog': 'Od snailog',
   'From your photos': 'Z twoich zdjęć',
   'Fruit and vegetables': 'Owoce i warzywa',
+  'Full recordings are': 'Całe nagrania są',
+  'Full session': 'Cała sesja',
+  'Full session shared': 'Cała sesja udostępniona',
   'Gathering your pages…': 'Zbieramy Twoje strony…',
+  'Get PRO + Sound': 'Weź PRO + Dźwięk',
   'Get snailog PRO': 'Kup snailog PRO',
   'Get them now': 'Pobierz teraz',
+  'Getting it from the cloud…': 'Pobieranie z chmury…',
   'Getting it ready…': 'Przygotowanie…',
   'Getting the automatic scissors ready. Only this once.':
       'Przygotowuję automatyczne nożyczki. Tylko ten jeden raz.',
@@ -549,6 +562,7 @@ const polish = <String, String>{
   'Go on recording': 'Nagrywaj dalej',
   'Go on with another': 'Dalej z innym',
   'Goes on recording without internet': 'Nagrywa dalej bez internetu',
+  'Goes to the cloud once there’s internet': 'Trafi do chmury, gdy będzie internet',
   'Goes to the main phone once there’s internet': 'Trafi na główny telefon, gdy będzie internet',
   'Going live needs a connection. You can already plan one for later.':
       'Do rozpoczęcia live’a potrzebne jest połączenie. Możesz już zaplanować go na później.',
@@ -580,6 +594,7 @@ const polish = <String, String>{
   'Hashtags you follow': 'Obserwowane hashtagi',
   'Hear it being made': 'Posłuchaj, jak powstaje',
   'Hear this step': 'Posłuchaj tego kroku',
+  'Heard by others': 'Słyszane przez innych',
   'Heard by others once it’s in the feed': 'Inni usłyszą, gdy trafi do feedu',
   'Heart': 'Serce',
   'Hexagon': 'Sześciokąt',
@@ -619,8 +634,12 @@ const polish = <String, String>{
   'I want one too': 'Też taki chcę',
   'If an account exists for {trim}, we sent it a code. It expires in a few minutes.':
       'Jeśli istnieje konto dla {trim}, wysłaliśmy kod. Wygasa za kilka minut.',
+  'If you stop, you can still play and download what’s in the cloud. Recording stays free.': 'Jeśli zrezygnujesz, nadal możesz odtwarzać i pobierać to, co jest w chmurze. Nagrywanie pozostaje darmowe.',
+  'If you want to. At first only you can hear it.':
+      'Jeśli chcesz. Na początku słyszysz ją tylko ty.',
   'In review': 'Sprawdzane',
   'In stock': 'Zapas',
+  'In the cloud': 'W chmurze',
   'in the last 3 months': 'w ostatnich 3 miesiącach',
   'in the last 30 days': 'w ostatnich 30 dniach',
   'in the last year': 'w ostatnim roku',
@@ -652,6 +671,8 @@ const polish = <String, String>{
   'It stays here as well, until the main phone has it.':
       'Zostaje też tutaj, dopóki główny telefon go nie ma.',
   'It stays with this creation.': 'Zostaje przy tej pracy.',
+  'It takes the place of your PRO. What’s left of that is added as time.':
+      'Zastępuje twoje PRO. To, co z niego zostało, jest doliczane jako czas.',
   'It was made private or removed, or you hid it.':
       'Jest teraz prywatne, usunięte albo przez Ciebie ukryte.',
   'Italic': 'Kursywa',
@@ -661,11 +682,17 @@ const polish = <String, String>{
   'Its removal is noted in the history.': 'Usunięcie zostaje w historii.',
   'It’s a draft now. For who’s watching it ends once you’re online again.':
       'To teraz szkic. Dla oglądających zakończy się, gdy znów będziesz online.',
+  'It’s full. Take something out to make room.': 'Jest pełna. Usuń coś, żeby zrobić miejsce.',
+  'It’s in the cloud, and gone for good then. What you made stays as it is.':
+      'Jest w chmurze i zniknie na zawsze. To, co powstało, zostaje bez zmian.',
   'It’s in your collection, but not all of its photos are there yet.':
       'Jest już w twojej kolekcji, ale brakuje jeszcze części zdjęć.',
   'It’s in your collection.': 'Jest już w twojej kolekcji.',
   'It’s on its way to the feed.': 'Jest w drodze do feed.',
   'It’s on the main phone now': 'Jest już na głównym telefonie',
+  'It’s on this phone and in the cloud. What you made stays as it is.':
+      'Jest na tym telefonie i w chmurze. To, co powstało, zostaje bez zmian.',
+  'It’s on this phone now.': 'Jest już na tym telefonie.',
   'It’s on your wishlist.': 'Jest na Twojej liście życzeń.',
   'It’s only on this phone, so it can’t be brought back.':
       'Jest tylko w tym telefonie i nie da się jej przywrócić.',
@@ -693,12 +720,18 @@ const polish = <String, String>{
   'Kartini': 'Kartini',
   'Keep': 'Zachowaj',
   'Keep editing': 'Edytuj dalej',
+  'Keep every recording in the cloud too': 'Każde nagranie także w chmurze',
   'Keep it': 'Zachowaj',
   'Keep it for me': 'Zachowaj dla mnie',
+  'Keep it in the cloud too': 'Zachowaj też w chmurze',
+  'Keep it on this phone too': 'Zachowaj też na tym telefonie',
   'Keep snailog open until it’s done.': 'Nie zamykaj snailog, dopóki film nie będzie gotowy.',
   'Keep sticker': 'Zachowaj naklejkę',
+  'Keep the sound of your journaling, all of it.':
+      'Zachowaj dźwięk swojego journalingu, w całości.',
   'Keep them': 'Zachowaj',
   'Keep this washi': 'Zachowaj to washi',
+  'Kept on this phone, and then in the cloud': 'Zostaje na tym telefonie, a potem w chmurze',
   'Kind': 'Rodzaj',
   'Kitchen': 'Kuchnia',
   'Label': 'Etykieta',
@@ -729,6 +762,8 @@ const polish = <String, String>{
   'less than once a month': 'rzadziej niż raz w miesiącu',
   'Let go to tear it off.': 'Puść, aby oderwać.',
   'Let it go': 'Odrzuć',
+  'Let others hear excerpts of everything you make. Free has 2 creations a month.':
+      'Daj innym posłuchać fragmentów wszystkiego, co tworzysz. Za darmo: 2 prace w miesiącu.',
   'Let others watch it grow': 'Niech inni zobaczą, jak powstaje',
   'Let this change go?': 'Odrzucić tę zmianę?',
   'Letters': 'Litery',
@@ -750,6 +785,7 @@ const polish = <String, String>{
   'Listed under Live; published to the feed when you finish.':
       'Widoczne w Live; trafi do feedu, gdy skończysz.',
   'Listen': 'Posłuchaj',
+  'Listen on any phone you’re signed in on.': 'Słuchaj na każdym telefonie ze swoim kontem.',
   'Listening… speak now': 'Słucham… mów teraz',
   'LIVE': 'LIVE',
   'Live cancelled': 'Live anulowany',
@@ -834,10 +870,12 @@ const polish = <String, String>{
   'Not sent yet': 'Jeszcze niewysłane',
   'Not sent yet: {count}': 'Jeszcze niewysłane: {count}',
   'Not shared with anyone.': 'Nikomu nieudostępnione.',
+  'Not shared yet: that comes with PRO + Sound': 'Jeszcze nieudostępnione: to jest w PRO + Dźwięk',
   'Not shared yet: this month’s are used up':
       'Jeszcze nieudostępnione: limit na ten miesiąc wyczerpany',
   'Not yet, it isn’t finished': 'Jeszcze nie, nie jest skończona',
   'Nothing hidden': 'Nic nie jest ukryte',
+  'Nothing is lost': 'Nic nie ginie',
   'Nothing of it stays on this phone or on our server.':
       'Nic z tego nie zostaje na tym telefonie ani na naszym serwerze.',
   'Nothing was heard': 'Nic nie było słychać',
@@ -848,8 +886,14 @@ const polish = <String, String>{
   'On everything you share, unless you choose otherwise for one of them.':
       'Dla wszystkiego, co udostępniasz, chyba że przy którejś pracy wybierzesz inaczej.',
   'On how many pages?': 'Na ilu stronach?',
+  'On its way to the cloud': 'W drodze do chmury',
+  'On its way to the cloud: {percent}%': 'W drodze do chmury: {percent}%',
   'On my profile': 'Na moim profilu',
   'On the days and at the hour you choose': 'W wybrane dni o wybranej godzinie',
+  'on the phone and in the cloud': 'na telefonie i w chmurze',
+  'On this phone': 'Na tym telefonie',
+  'on this phone': 'na tym telefonie',
+  'On this phone and in the cloud': 'Na tym telefonie i w chmurze',
   'On your creations, replies to you, and when someone mentions you':
       'Pod Twoimi pracami, odpowiedzi i gdy ktoś Cię oznaczy',
   'Once there was a drawer full of stickers.': 'Dawno temu była sobie szuflada pełna naklejek.',
@@ -870,9 +914,12 @@ const polish = <String, String>{
   'Only for me': 'Tylko dla mnie',
   'Only for this one. What’s already said stays.':
       'Tylko dla tej pracy. To, co już napisano, zostaje.',
+  'Only from the cloud': 'Tylko z chmury',
+  'Only from this phone': 'Tylko z tego telefonu',
   'Only kept on this phone': 'Zapisane tylko na tym telefonie',
   'Only me': 'Tylko ja',
   'Only on this phone': 'Tylko na tym telefonie',
+  'Only on this phone: the cloud is full': 'Tylko na tym telefonie: chmura jest pełna',
   'Only people they follow can comment here.':
       'Komentować mogą tu tylko osoby obserwowane przez to konto.',
   'Only their followers can comment here.':
@@ -906,6 +953,8 @@ const polish = <String, String>{
   'Others see it on your profile.': 'Inni widzą to na twoim profilu.',
   'Others won’t hear the excerpts any more either.': 'Inni też nie usłyszą już fragmentów.',
   'Our trip': 'Nasza podróż',
+  'Out of the cloud, others won’t hear it any more either.':
+      'Po usunięciu z chmury inni też już jej nie usłyszą.',
   'Outline': 'Obrys',
   'Page {number}': 'Strona {number}',
   'Pages': 'Strony',
@@ -959,6 +1008,8 @@ const polish = <String, String>{
   'Previous pages': 'Poprzednie strony',
   'Print': 'Odbitka',
   'Printed': 'Drukowane',
+  'PRO + Sound': 'PRO + Dźwięk',
+  'PRO + Sound is over. What’s in the cloud stays there: play it and download it whenever you like.': 'PRO + Dźwięk się skończył. To, co jest w chmurze, tam zostaje: odtwarzaj i pobieraj, kiedy chcesz.',
   'Profile photo': 'Zdjęcie profilowe',
   'Pull a longer strip on the page.': 'Pociągnij dłuższy pasek po stronie.',
   'Pull washi on the page.': 'Pociągnij washi po stronie.',
@@ -975,12 +1026,14 @@ const polish = <String, String>{
   'Recent|order': 'Najnowsze',
   'Recipe': 'Przepis',
   'Record': 'Nagraj',
+  'Record a full session': 'Nagranie całej sesji',
   'Record the sound with': 'Nagrywaj dźwięk za pomocą',
   'Record your sound': 'Nagraj swój dźwięk',
   'Recorded so far': 'Nagrane do tej pory',
   'Recording': 'Nagranie',
   'Recording is paused': 'Nagrywanie wstrzymane',
   'Recording your sound': 'Nagrywanie dźwięku',
+  'Recordings for the cloud: {count}': 'Nagrania do chmury: {count}',
   'Recordings for the main phone: {count}': 'Nagrania dla głównego telefonu: {count}',
   'Recordings: {count}': 'Nagrania: {count}',
   'Redo': 'Ponów',
@@ -993,6 +1046,7 @@ const polish = <String, String>{
   'Reply to {name}…': 'Odpowiedź dla {name}…',
   'Resume': 'Wznów',
   'Right': 'Do prawej',
+  'Room for 500 hours': 'Miejsce na 500 godzin',
   'Round': 'Okrągły',
   'Rounded': 'Zaokrąglone',
   'Rub over the lines to erase.': 'Pocieraj linie, które chcesz wymazać.',
@@ -1011,6 +1065,7 @@ const polish = <String, String>{
   'See it in the feed': 'Zobacz w feed',
   'See more': 'Pokaż więcej',
   'See PRO': 'Zobacz PRO',
+  'See PRO + Sound': 'Zobacz PRO + Dźwięk',
   'Select': 'Zaznacz',
   'Sending it to the main phone': 'Wysyłanie na główny telefon',
   'Servings': 'Porcje',
@@ -1019,7 +1074,9 @@ const polish = <String, String>{
   'Settings': 'Ustawienia',
   'Shadow': 'Cień',
   'Shapes': 'Kształty',
+  'Share a full session': 'Udostępnij całą sesję',
   'Share excerpts ({count})': 'Udostępnij fragmenty ({count})',
+  'Share the full session': 'Udostępnij tę całą sesję',
   'Shared': 'Udostępnione',
   'Shared, and not on this phone': 'Udostępnione, ale nie na tym telefonie',
   'Shared. It’s sent by itself, also when there’s no internet now.':
@@ -1037,10 +1094,13 @@ const polish = <String, String>{
   'Slanted': 'Ukośny',
   'Slanted the other way': 'Ukośny w drugą stronę',
   'Smaller': 'Mniejsze',
+  'snailog PRO + Sound': 'snailog PRO + Dźwięk',
   'Snip, snip…': 'Ciach, ciach…',
   'Solid': 'Kryjące',
   'Something is missing': 'Czegoś brakuje',
   'Sound for others to hear: {count}': 'Dźwięki dla innych: {count}',
+  'Sound in every plan': 'Dźwięk w każdym planie',
+  'Sound in the cloud': 'Dźwięk w chmurze',
   'Sound recordings': 'Nagrania dźwięku',
   'Space': 'Odstęp',
   'Spacing': 'Odstępy',
@@ -1054,6 +1114,7 @@ const polish = <String, String>{
   'Steps': 'Kroki',
   'Sticker': 'Naklejka',
   'Sticker all over': 'Naklejki wszędzie',
+  'Still there when your phone is lost or replaced': 'Zostają, gdy zgubisz lub zmienisz telefon',
   'Still waiting for a connection: {count}. Finish once everything is sent.':
       'Nadal czekają na połączenie: {count}. Zakończ, gdy wszystko zostanie wysłane.',
   'Stock corrected by itself': 'Zapas poprawiony automatycznie',
@@ -1100,6 +1161,7 @@ const polish = <String, String>{
       'Najprościej. Podłączony mikrofon jest używany sam.',
   'The font couldn\'t be fetched. The first time it needs the internet.':
       'Nie udało się pobrać czcionki. Za pierwszym razem potrzebny jest internet.',
+  'The full session is on its way': 'Cała sesja jest w drodze',
   'The microphone can’t be used now. Another app may be using it.':
       'Mikrofon jest teraz niedostępny. Może używa go inna aplikacja.',
   'The microphone stopped. Tap Resume to go on.':
@@ -1114,6 +1176,7 @@ const polish = <String, String>{
   'The sound as it was': 'Oryginalny dźwięk',
   'The sound is faster too': 'Dźwięk też jest szybszy',
   'The sound is slower too': 'Dźwięk też jest wolniejszy',
+  'The strokes of a pen, a page being turned, rain outside the window. Play it again whenever you like, and be back in that afternoon.': 'Szelest pióra, przewracana kartka, deszcz za oknem. Odtwórz, kiedy chcesz, i wróć do tamtego popołudnia.',
   'The video couldn’t be made. Try again.': 'Nie udało się utworzyć filmu. Spróbuj ponownie.',
   'Then a whole year of them.': 'A potem cały rok takich stron.',
   'Every page kept, and you know how many stickers are left.':
@@ -1636,7 +1699,6 @@ const polish = <String, String>{
       'Ten telefon wycisza snailog: powiadomienia są wyłączone.',
   'This phone listens': 'Ten telefon słucha',
   'This photo can’t be opened.': 'Nie można otworzyć tego zdjęcia.',
-  'This recording is only on this phone.': 'To nagranie jest tylko na tym telefonie.',
   'This session': 'Ta sesja',
   'This sound can’t be played now': 'Tego dźwięku nie da się teraz odtworzyć',
   'This usage was already undone.': 'To użycie zostało już cofnięte.',
@@ -1787,6 +1849,8 @@ const polish = <String, String>{
   'Washi is free. PRO adds the others, and new ones as they come.':
       'Podstawowe washi są za darmo. PRO daje pozostałe i te, które dopiero będą.',
   'washi tape': 'washi tape',
+  'Washi that never runs out, 30 videos a month, PDF and the rest.':
+      'Washi, które się nie kończy, 30 filmów w miesiącu, PDF i reszta.',
   'Washi, stickers, photos and ink: a digital journal, for anywhere.':
       'Washi, naklejki, zdjęcia i tusz: cyfrowy journal, wszędzie.',
   'Watch': 'Oglądaj',
@@ -1830,6 +1894,7 @@ const polish = <String, String>{
       'Późniejsze zmiany na stronie pokażą się same.',
   'What you filled in is still here.': 'To, co zostało wpisane, nadal tu jest.',
   'What you filled in will be lost.': 'To, co wpisano, zostanie utracone.',
+  'What you get with PRO + Sound': 'Co daje PRO + Dźwięk',
   'What you make on paper': 'To, co tworzysz na papierze',
   'What you report shows here, with what the moderators decided.':
       'Tu pojawia się to, co zgłaszasz, wraz z decyzją moderatora.',
@@ -1867,6 +1932,8 @@ const polish = <String, String>{
   'Wishlist': 'Lista życzeń',
   'With ': 'Z ',
   ' with PRO': ' z PRO',
+  'With PRO + Sound they’re still there when the phone is lost or replaced.':
+      'Z PRO + Dźwięk zostają, nawet gdy zgubisz lub zmienisz telefon.',
   'With PRO a page you set out can be saved as a layout, to use again and again.':
       'Z PRO ułożoną stronę można zapisać jako szablon i używać jej wiele razy.',
   'With PRO you can make as many as you like. Hold one of yours to change it.':
@@ -1892,6 +1959,7 @@ const polish = <String, String>{
   'Yearly': 'Rocznie',
   'yellow': 'żółty',
   'Yes': 'Tak',
+  'yes': 'tak',
   'Yes, record from here': 'Tak, nagrywaj stąd',
   'Yesterday': 'Wczoraj',
   'You': 'Ty',
@@ -1939,6 +2007,7 @@ const polish = <String, String>{
       'Obserwujący dowiedzą się, gdy znów będziesz online.',
   'Your followers see this, and can ask for a reminder.':
       'Obserwujący to widzą i mogą poprosić o przypomnienie.',
+  'Your full recordings are kept in the cloud.': 'Twoje całe nagrania są przechowywane w chmurze.',
   'Your journal, printed': 'Twój journal w druku',
   'Your own': 'Twoje własne',
   'Your own colors': 'Twoje własne kolory',
@@ -1951,6 +2020,7 @@ const polish = <String, String>{
   'Your photos are in “photos”, the pages of your digital journals in “journals”, and your own stickers, stamps and paper in “made”.': 'Twoje zdjęcia są w „photos”, strony cyfrowych journali w „journals”, a własne naklejki, pieczątki i papiery w „made”.',
   'Your photos become a short video. It takes about a minute.':
       'Twoje zdjęcia zamieniają się w krótki film. Trwa to około minuty.',
+  'Your recordings are only on this phone': 'Twoje nagrania są tylko na tym telefonie',
   'Your session': 'Twoja sesja',
   'Your snailog PRO isn’t stopped by this: you pay for it until you stop it in {storeName}.':
       'To nie zatrzymuje snailog PRO: płacisz, dopóki nie zrezygnujesz w {storeName}.',
@@ -2007,6 +2077,7 @@ const polish = <String, String>{
   '{length} packs of tape and paper, from Batik to Birthday. Each creation keeps the one it was made in.':
       'Zestawy taśm i papieru: {length}, od Batiku po Urodziny. Każda praca zachowuje swój.',
   '{length} photos added, {time}': 'Dodano zdjęcia: {length}, {time}',
+  '{long}, from beginning to end.': '{long}, od początku do końca.',
   '{materialsUsed} used': 'użyto {materialsUsed}',
   '{material} belongs to another hobby than {creation}.':
       '{material} należy do innego hobby niż {creation}.',
@@ -2058,6 +2129,8 @@ const polish = <String, String>{
   '{usageAmount} of “{name}” goes back into stock. The original use stays in the history.':
       '{usageAmount} z „{name}” wraca do zapasu. Pierwotne użycie zostaje w historii.',
   '{used} of {limit}': '{used} z {limit}',
+  '{used} of {limit} hours': '{used} z {limit} godzin',
+  '{used} of {most} hours in the cloud': '{used} z {most} godzin w chmurze',
   '{waitingCount} never used yet': 'Nigdy nieużyte: {waitingCount}',
   '{waiting} waiting': 'Czeka: {waiting}',
   '{watching} watching': 'Ogląda: {watching}',

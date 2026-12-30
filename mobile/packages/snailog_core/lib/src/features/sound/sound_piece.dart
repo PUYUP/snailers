@@ -17,6 +17,19 @@ enum SoundKind {
   left,
 }
 
+/// Whether a recording is in the cloud (`cloud/cloud.dart`).
+enum CloudPlace {
+  /// Nothing was said about it: it goes there when all of them do.
+  none,
+
+  /// They took it out: it only goes there again when they say so.
+  never,
+
+  /// It's to be brought there.
+  wanted,
+  kept,
+}
+
 typedef SoundAbout = ({SoundKind kind, String id});
 
 SoundAbout aboutPage(String page) => (kind: SoundKind.page, id: page);
@@ -35,6 +48,8 @@ class SoundPiece {
     Uint8List? levels,
     this.open = false,
     this.sent = false,
+    this.cloud = CloudPlace.none,
+    this.here = true,
     this.source,
     this.whole,
     this.offset = 0,
@@ -50,6 +65,8 @@ class SoundPiece {
     levels: base64Decode(json['levels'] as String? ?? ''),
     open: json['open'] == true,
     sent: json['sent'] == true,
+    cloud: CloudPlace.values.asNameMap()[json['cloud']] ?? CloudPlace.none,
+    here: json['away'] != true,
   );
 
   /// Made here; the server will know it by the same.
@@ -72,6 +89,10 @@ class SoundPiece {
 
   /// It was brought to where the other phone gets it.
   final bool sent;
+  final CloudPlace cloud;
+
+  /// Its sound is on this phone. If not, it's in the cloud and this is what's known of it.
+  final bool here;
 
   /// Where it's to be heard from when that isn't this phone.
   final Uri? source;
@@ -112,6 +133,8 @@ class SoundPiece {
     Uint8List? levels,
     bool? open,
     bool? sent,
+    CloudPlace? cloud,
+    bool? here,
   }) => SoundPiece(
     id: id,
     about: about ?? this.about,
@@ -122,6 +145,8 @@ class SoundPiece {
     levels: levels ?? this.levels,
     open: open ?? this.open,
     sent: sent ?? this.sent,
+    cloud: cloud ?? this.cloud,
+    here: here ?? this.here,
   );
 
   Map<String, Object?> toJson() => {
@@ -135,6 +160,8 @@ class SoundPiece {
     if (levels.isNotEmpty) 'levels': base64Encode(levels),
     if (open) 'open': true,
     if (sent) 'sent': true,
+    if (cloud != CloudPlace.none) 'cloud': cloud.name,
+    if (!here) 'away': true,
   };
 }
 
@@ -150,6 +177,14 @@ class SoundOf {
   int get ms => pieces.fold(0, (sum, piece) => sum + piece.ms);
   int get bytes => pieces.fold(0, (sum, piece) => sum + piece.bytes);
   DateTime get at => pieces.first.at;
+
+  /// All of it can be heard without a connection.
+  bool get isHere => pieces.every((piece) => piece.here);
+
+  /// All of it is there, or at least a part.
+  bool get inCloud => pieces.every((piece) => piece.cloud == CloudPlace.kept);
+  bool get partInCloud => pieces.any((piece) => piece.cloud == CloudPlace.kept);
+  bool get goesToCloud => pieces.any((piece) => piece.cloud == CloudPlace.wanted);
 
   /// Its wave in [bars] bars, 0 to 1 each.
   List<double> wave(int bars) => waveOf([for (final piece in pieces) piece.levels], bars);

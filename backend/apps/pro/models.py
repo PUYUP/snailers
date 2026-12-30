@@ -18,6 +18,8 @@ class Membership(models.Model):
     plan = models.CharField(max_length=10, choices=Plan, blank=True)
     renews = models.BooleanField(default=False)
     trial = models.BooleanField(default=False)
+    # PRO + Sound: whole recordings are kept in the cloud. Empty: PRO alone.
+    sound_until = models.DateTimeField(null=True, blank=True)
 
     def __str__(self) -> str:
         return f"{self.user} until {self.until:%Y-%m-%d}"

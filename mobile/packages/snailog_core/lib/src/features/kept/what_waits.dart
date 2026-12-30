@@ -2,14 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../canvas/journal_stock.dart' show journalStockProvider;
 import '../live/application/live_outbox.dart';
+import '../sound/cloud/cloud.dart' show cloudUnsentProvider;
 import '../sound/share/sharing.dart' show sharesUnsentProvider;
 import '../sound/two/passing.dart';
 import 'kept_collection.dart';
 
 /// Everything that was done or made on this phone and that the server doesn't have yet,
 /// whichever way it goes: the collection and what's done with what others share, the photos and
-/// notes of a live session, the digital journals, what was recorded for another phone, and the
-/// sound that others may hear.
+/// notes of a live session, the digital journals, what was recorded for another phone, the sound
+/// that others may hear, and the recordings for the cloud.
 typedef WhatWaits = ({bool offline, int waiting, int refused, bool isQuiet});
 
 final whatWaitsProvider = Provider<WhatWaits>((ref) {
@@ -28,11 +29,15 @@ final whatWaitsProvider = Provider<WhatWaits>((ref) {
     ),
   );
   final journals = ref.watch(journalStockProvider.select((stock) => stock?.left ?? 0));
-  final (passing, shares) = (ref.watch(passingUnsentProvider), ref.watch(sharesUnsentProvider));
+  final (passing, shares, cloud) = (
+    ref.watch(passingUnsentProvider),
+    ref.watch(sharesUnsentProvider),
+    ref.watch(cloudUnsentProvider),
+  );
   final offline = kept.offline || live.offline, refused = kept.refused + live.refused;
   return (
     offline: offline,
-    waiting: kept.waiting + live.waiting + journals + passing + shares,
+    waiting: kept.waiting + live.waiting + journals + passing + shares + cloud,
     refused: refused,
     // With a connection a photo of a live session or a line in a journal is there in a moment.
     isQuiet: !offline && refused == 0 && kept.waiting == 0,

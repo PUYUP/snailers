@@ -17,7 +17,7 @@ from django.utils import timezone
 
 from apps.core import backups, uploads
 from apps.notifications import push
-from apps.pro import store
+from apps.pro import plans, store
 
 
 class _Missing(Exception):  # noqa: N818 (not an error: it runs)
@@ -110,6 +110,8 @@ def _legal() -> str:
 
 def _pro() -> str:
     selling = "on sale" if settings.PRO_ON_SALE else "not on sale"
+    if plans.sound_on_sale():
+        selling += ", with PRO + Sound"
     if not store.is_configured() or not settings.REVENUECAT_WEBHOOK_AUTH:
         raise _Missing(f"{selling}; without REVENUECAT_* nobody can buy it")
     store.sync(uuid.UUID(int=0))  # nobody's: only to see the key is taken

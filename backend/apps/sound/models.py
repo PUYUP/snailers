@@ -5,6 +5,8 @@ from django.db import models
 
 from apps.journal.models import KEY_LENGTH
 
+TITLE_LENGTH = 200
+
 
 class Handover(models.Model):
     """A recording on its way from the phone that listened to the one with the pictures. It's
@@ -61,9 +63,11 @@ class Share(models.Model):
     size = models.PositiveIntegerField(default=0)
     ms = models.PositiveIntegerField()
     parts = models.JSONField(
-        default=list, blank=True, help_text="[{at, began, ms}]: where in the file, from when."
+        default=list,
+        blank=True,
+        help_text="[{at, began, ms}]: where in the file, from when. In full: the ids of `Kept`.",
     )
-    levels = models.BinaryField(default=b"")  # of the file, twice a second
+    levels = models.BinaryField(default=b"", blank=True)  # of the file, twice a second
     changed_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -95,3 +99,30 @@ class ShareUse(models.Model):
 
     def __str__(self) -> str:
         return f"{self.owner_id}: {self.made_at:%Y-%m-%d}"
+
+
+class Kept(models.Model):
+    """A stretch of someone's recording as it was, for them alone (`cloud`). What the phone
+    knows as one recording can be several of these: a pause begins a new one."""
+
+    id = models.UUIDField(primary_key=True)  # the phone that recorded it made it
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+", db_index=False
+    )
+    kind = models.CharField(max_length=10, choices=Kind)
+    about = models.CharField(max_length=KEY_LENGTH)
+    title = models.CharField(max_length=TITLE_LENGTH, blank=True)
+    began = models.BigIntegerField()  # milliseconds since 1970
+    ms = models.PositiveIntegerField()
+    levels = models.BinaryField()  # how loud it was, twice a second
+    file = models.FileField()
+    size = models.PositiveIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["began", "id"]
+        verbose_name_plural = "kept"
+        indexes = [models.Index(fields=["owner", "kind", "about", "began"], name="kept_of_what")]
+
+    def __str__(self) -> str:
+        return str(self.pk)

@@ -107,6 +107,7 @@ const malay = <String, String>{
   'All': 'Semua',
   'All caught up': 'Semua sudah dibaca',
   'All fonts': 'Semua fon',
+  'All of PRO': 'Semua dalam PRO',
   'All of {days} is private.': 'Semua dalam {days} adalah peribadi.',
   'All of {year}': 'Sepanjang {year}',
   'All photos ({count}) are on this phone too, in small.':
@@ -230,6 +231,7 @@ const malay = <String, String>{
   'Call it off?': 'Batalkan live ini?',
   'Call off': 'Batalkan live',
   'Camera': 'Kamera',
+  'Can be shared': 'Boleh dikongsi',
   'Cancel': 'Batal',
   'Cat': 'Kucing',
   'cat, travel, food…': 'kucing, melancong, makanan…',
@@ -312,7 +314,7 @@ const malay = <String, String>{
   'Couldn\'t share the picture. Try again.': 'Gambar tidak dapat dikongsi. Cuba lagi.',
   'Couldn\'t share the video. Try again.': 'Video tidak dapat dikongsi. Cuba lagi.',
   'Couldn’t be saved': 'Tidak dapat disimpan',
-  'Couldn’t be shared. Choose the excerpts again.': 'Gagal dikongsi. Pilih petikan sekali lagi.',
+  'Couldn’t be shared. Try it again.': 'Gagal dikongsi. Cuba lagi.',
   'Couldn’t reach the main phone. Try again.': 'Telefon utama tidak dapat dihubungi. Cuba lagi.',
   'Counted in': 'Dikira dalam',
   'Counts instead of the {spentTime} measured live.':
@@ -441,6 +443,8 @@ const malay = <String, String>{
   'ended': 'tamat',
   'ended {ago} ago': 'tamat {ago} lalu',
   'Enlarge': 'Besarkan',
+  'Enough for an hour a day, for more than a year.':
+      'Cukup untuk sejam sehari selama lebih setahun.',
   'Enter a valid email address': 'Masukkan e-mel yang sah',
   'Enter how many to add (+) or remove (-).':
       'Masukkan berapa banyak untuk ditambah (+) atau dibuang (-).',
@@ -467,9 +471,13 @@ const malay = <String, String>{
   'Everything you keep here in one ZIP file: your lists as spreadsheets, your photos, and the pages of your digital journals. It’s free, and stays yours.': 'Semua yang anda simpan di sini dalam satu fail ZIP: senarai anda sebagai hamparan, foto anda, dan halaman jurnal digital anda. Percuma, dan kekal milik anda.',
   'Everything you keep in snailog, as it was on {date}.':
       'Semua yang anda simpan di snailog, seperti pada {date}.',
+  'Everywhere': 'Semua tempat',
   'Excerpts are on their way': 'Petikan sedang dihantar',
   'Excerpts of every step': 'Petikan setiap langkah',
+  'excerpts of everything': 'petikan, semua karya',
+  'excerpts or the full session': 'petikan atau sesi penuh',
   'Excerpts shared': 'Petikan dikongsi',
+  'excerpts, 2 creations a month': 'petikan, 2 karya sebulan',
   'Excerpts: {count}': 'Petikan: {count}',
   'Expenses': 'Perbelanjaan',
   'Faint': 'Samar',
@@ -521,14 +529,20 @@ const malay = <String, String>{
   'Fresh pages from everyone': 'Halaman baharu daripada semua orang',
   'Friday': 'Jumaat',
   'From a photo': 'Daripada foto',
+  'From beginning to end': 'Dari awal hingga akhir',
   'From makers you follow': 'Daripada orang yang anda ikuti',
   'From page {first} to {last}': 'Dari halaman {first} hingga {last}',
   'From snailog': 'Daripada snailog',
   'From your photos': 'Daripada foto anda',
   'Fruit and vegetables': 'Buah dan sayur',
+  'Full recordings are': 'Rakaman penuh ada di',
+  'Full session': 'Sesi penuh',
+  'Full session shared': 'Sesi penuh dikongsi',
   'Gathering your pages…': 'Mengumpul halaman anda…',
+  'Get PRO + Sound': 'Dapatkan PRO + Bunyi',
   'Get snailog PRO': 'Dapatkan snailog PRO',
   'Get them now': 'Dapatkan sekarang',
+  'Getting it from the cloud…': 'Mengambil dari awan…',
   'Getting it ready…': 'Bersedia…',
   'Getting the automatic scissors ready. Only this once.':
       'Menyediakan gunting automatik. Sekali ini sahaja.',
@@ -547,6 +561,7 @@ const malay = <String, String>{
   'Go on recording': 'Sambung rakam',
   'Go on with another': 'Teruskan dengan yang lain',
   'Goes on recording without internet': 'Terus merakam walaupun internet terputus',
+  'Goes to the cloud once there’s internet': 'Dihantar ke awan sebaik ada internet',
   'Goes to the main phone once there’s internet': 'Dihantar ke telefon utama apabila ada internet',
   'Going live needs a connection. You can already plan one for later.':
       'Memulakan siaran langsung memerlukan sambungan. Anda sudah boleh merancangnya untuk nanti.',
@@ -578,6 +593,7 @@ const malay = <String, String>{
   'Hashtags you follow': 'Hashtag yang anda ikuti',
   'Hear it being made': 'Dengar semasa dibuat',
   'Hear this step': 'Dengar langkah ini',
+  'Heard by others': 'Didengar orang lain',
   'Heard by others once it’s in the feed': 'Boleh didengar orang lain setelah ada di feed',
   'Heart': 'Hati',
   'Hexagon': 'Heksagon',
@@ -618,8 +634,12 @@ const malay = <String, String>{
   'I want one too': 'Saya pun mahu',
   'If an account exists for {trim}, we sent it a code. It expires in a few minutes.':
       'Jika akaun wujud untuk {trim}, kami telah menghantar kod. Kod tamat dalam beberapa minit.',
+  'If you stop, you can still play and download what’s in the cloud. Recording stays free.': 'Jika berhenti, rakaman di awan masih boleh dimainkan dan dimuat turun. Merakam tetap percuma.',
+  'If you want to. At first only you can hear it.':
+      'Jika anda mahu. Pada mulanya hanya anda boleh mendengarnya.',
   'In review': 'Dalam semakan',
   'In stock': 'Stok',
+  'In the cloud': 'Di awan',
   'in the last 3 months': 'dalam 3 bulan lalu',
   'in the last 30 days': 'dalam 30 hari lalu',
   'in the last year': 'dalam setahun lalu',
@@ -652,6 +672,8 @@ const malay = <String, String>{
   'It stays here as well, until the main phone has it.':
       'Rakaman kekal di sini sehingga telefon utama menerimanya.',
   'It stays with this creation.': 'Ia kekal bersama karya ini.',
+  'It takes the place of your PRO. What’s left of that is added as time.':
+      'Ia menggantikan PRO anda. Baki PRO ditambah sebagai tempoh.',
   'It was made private or removed, or you hid it.':
       'Ia menjadi peribadi, dibuang, atau anda menyembunyikannya.',
   'Italic': 'Condong',
@@ -661,11 +683,18 @@ const malay = <String, String>{
   'Its removal is noted in the history.': 'Pembuangannya kekal dalam sejarah.',
   'It’s a draft now. For who’s watching it ends once you’re online again.':
       'Kini ia draf. Bagi penonton, ia tamat sebaik sahaja anda dalam talian semula.',
+  'It’s full. Take something out to make room.':
+      'Sudah penuh. Keluarkan sesuatu untuk memberi ruang.',
+  'It’s in the cloud, and gone for good then. What you made stays as it is.':
+      'Rakaman ini ada di awan dan akan hilang selamanya. Karya anda kekal seperti sedia ada.',
   'It’s in your collection, but not all of its photos are there yet.':
       'Sudah masuk koleksi anda, tetapi belum semua fotonya ada.',
   'It’s in your collection.': 'Sudah masuk koleksi anda.',
   'It’s on its way to the feed.': 'Sedang dihantar ke feed.',
   'It’s on the main phone now': 'Sudah sampai di telefon utama',
+  'It’s on this phone and in the cloud. What you made stays as it is.':
+      'Rakaman ini ada di telefon ini dan di awan. Karya anda kekal seperti sedia ada.',
+  'It’s on this phone now.': 'Kini ada di telefon ini.',
   'It’s on your wishlist.': 'Ada dalam senarai hajat anda.',
   'It’s only on this phone, so it can’t be brought back.':
       'Perubahan ini hanya ada dalam telefon ini, jadi tidak boleh dipulihkan.',
@@ -691,12 +720,17 @@ const malay = <String, String>{
   'Kartini': 'Kartini',
   'Keep': 'Simpan',
   'Keep editing': 'Terus mengedit',
+  'Keep every recording in the cloud too': 'Simpan setiap rakaman di awan juga',
   'Keep it': 'Simpan',
   'Keep it for me': 'Simpan untuk saya',
+  'Keep it in the cloud too': 'Simpan di awan juga',
+  'Keep it on this phone too': 'Simpan di telefon ini juga',
   'Keep snailog open until it’s done.': 'Biarkan snailog terbuka sehingga selesai.',
   'Keep sticker': 'Simpan pelekat',
+  'Keep the sound of your journaling, all of it.': 'Simpan bunyi anda menjurnal, sepenuhnya.',
   'Keep them': 'Simpan',
   'Keep this washi': 'Simpan washi ini',
+  'Kept on this phone, and then in the cloud': 'Disimpan di telefon ini, kemudian di awan',
   'Kind': 'Jenis',
   'Kitchen': 'Dapur',
   'Label': 'Label',
@@ -727,6 +761,8 @@ const malay = <String, String>{
   'less than once a month': 'kurang daripada sebulan sekali',
   'Let go to tear it off.': 'Lepaskan untuk mengoyaknya.',
   'Let it go': 'Buang sahaja',
+  'Let others hear excerpts of everything you make. Free has 2 creations a month.':
+      'Biar orang lain mendengar petikan semua karya anda. Percuma: 2 karya sebulan.',
   'Let others watch it grow': 'Biar orang lain melihatnya membesar',
   'Let this change go?': 'Buang perubahan ini?',
   'Letters': 'Huruf',
@@ -748,6 +784,7 @@ const malay = <String, String>{
   'Listed under Live; published to the feed when you finish.':
       'Disenaraikan di Live; masuk ke feed apabila siap.',
   'Listen': 'Dengar',
+  'Listen on any phone you’re signed in on.': 'Dengar di mana-mana telefon dengan akaun anda.',
   'Listening… speak now': 'Mendengar… cakap sekarang',
   'LIVE': 'LIVE',
   'Live cancelled': 'Siaran langsung dibatalkan',
@@ -833,9 +870,12 @@ const malay = <String, String>{
   'Not sent yet': 'Belum dihantar',
   'Not sent yet: {count}': 'Belum dihantar: {count}',
   'Not shared with anyone.': 'Tidak dikongsi dengan sesiapa.',
+  'Not shared yet: that comes with PRO + Sound':
+      'Belum dikongsi: itu disertakan dengan PRO + Bunyi',
   'Not shared yet: this month’s are used up': 'Belum dikongsi: had bulan ini sudah habis',
   'Not yet, it isn’t finished': 'Nanti dahulu, belum siap',
   'Nothing hidden': 'Tiada yang disembunyikan',
+  'Nothing is lost': 'Tiada yang hilang',
   'Nothing of it stays on this phone or on our server.':
       'Tiada yang tinggal pada telefon ini atau pelayan kami.',
   'Nothing was heard': 'Tiada bunyi yang dirakam',
@@ -846,8 +886,14 @@ const malay = <String, String>{
   'On everything you share, unless you choose otherwise for one of them.':
       'Untuk semua yang anda kongsi, kecuali anda memilih yang lain untuk salah satunya.',
   'On how many pages?': 'Pada berapa halaman?',
+  'On its way to the cloud': 'Sedang dihantar ke awan',
+  'On its way to the cloud: {percent}%': 'Sedang dihantar ke awan: {percent}%',
   'On my profile': 'Pada profil saya',
   'On the days and at the hour you choose': 'Pada hari dan waktu pilihan anda',
+  'on the phone and in the cloud': 'telefon dan awan',
+  'On this phone': 'Di telefon ini',
+  'on this phone': 'telefon ini',
+  'On this phone and in the cloud': 'Di telefon ini dan di awan',
   'On your creations, replies to you, and when someone mentions you':
       'Pada karya anda, balasan kepada anda, dan apabila seseorang menyebut anda',
   'Once there was a drawer full of stickers.':
@@ -869,9 +915,12 @@ const malay = <String, String>{
   'Only for me': 'Hanya untuk saya',
   'Only for this one. What’s already said stays.':
       'Hanya untuk yang ini. Komen yang sudah ada kekal.',
+  'Only from the cloud': 'Hanya dari awan',
+  'Only from this phone': 'Hanya dari telefon ini',
   'Only kept on this phone': 'Hanya disimpan pada telefon ini',
   'Only me': 'Hanya saya',
   'Only on this phone': 'Hanya pada telefon ini',
+  'Only on this phone: the cloud is full': 'Hanya di telefon ini: awan sudah penuh',
   'Only people they follow can comment here.':
       'Hanya orang yang diikuti pembuatnya boleh memberi komen di sini.',
   'Only their followers can comment here.': 'Hanya pengikutnya boleh memberi komen di sini.',
@@ -904,6 +953,8 @@ const malay = <String, String>{
   'Others won’t hear the excerpts any more either.':
       'Orang lain juga tidak lagi dapat mendengar petikannya.',
   'Our trip': 'Perjalanan kami',
+  'Out of the cloud, others won’t hear it any more either.':
+      'Jika dikeluarkan dari awan, orang lain juga tidak boleh mendengarnya lagi.',
   'Outline': 'Garis luar',
   'Page {number}': 'Halaman {number}',
   'Pages': 'Halaman',
@@ -958,6 +1009,8 @@ const malay = <String, String>{
   'Previous pages': 'Halaman sebelumnya',
   'Print': 'Cetakan',
   'Printed': 'Cetak',
+  'PRO + Sound': 'PRO + Bunyi',
+  'PRO + Sound is over. What’s in the cloud stays there: play it and download it whenever you like.': 'PRO + Bunyi sudah tamat. Apa yang ada di awan kekal di situ: mainkan dan muat turun bila-bila masa.',
   'Profile photo': 'Foto profil',
   'Pull a longer strip on the page.': 'Tarik jalur yang lebih panjang di halaman.',
   'Pull washi on the page.': 'Tarik washi di halaman.',
@@ -974,12 +1027,14 @@ const malay = <String, String>{
   'Recent|order': 'Terbaharu',
   'Recipe': 'Resipi',
   'Record': 'Rakam',
+  'Record a full session': 'Merakam sesi penuh',
   'Record the sound with': 'Rakam bunyi dengan',
   'Record your sound': 'Rakam bunyi anda',
   'Recorded so far': 'Sudah dirakam',
   'Recording': 'Rakaman',
   'Recording is paused': 'Rakaman dijeda',
   'Recording your sound': 'Merakam bunyi anda',
+  'Recordings for the cloud: {count}': 'Rakaman untuk awan: {count}',
   'Recordings for the main phone: {count}': 'Rakaman untuk telefon utama: {count}',
   'Recordings: {count}': '{count} rakaman',
   'Redo': 'Buat semula',
@@ -992,6 +1047,7 @@ const malay = <String, String>{
   'Reply to {name}…': 'Balas {name}…',
   'Resume': 'Sambung rakam',
   'Right': 'Kanan',
+  'Room for 500 hours': 'Ruang untuk 500 jam',
   'Round': 'Bulat',
   'Rounded': 'Bulat',
   'Rub over the lines to erase.': 'Gosok garisan yang mahu dipadam.',
@@ -1010,6 +1066,7 @@ const malay = <String, String>{
   'See it in the feed': 'Lihat di feed',
   'See more': 'Lihat lagi',
   'See PRO': 'Lihat PRO',
+  'See PRO + Sound': 'Lihat PRO + Bunyi',
   'Select': 'Pilih',
   'Sending it to the main phone': 'Menghantar ke telefon utama',
   'Servings': 'Hidangan',
@@ -1017,7 +1074,9 @@ const malay = <String, String>{
   'Settings': 'Tetapan',
   'Shadow': 'Bayang',
   'Shapes': 'Bentuk',
+  'Share a full session': 'Kongsi satu sesi penuh',
   'Share excerpts ({count})': 'Kongsi petikan ({count})',
+  'Share the full session': 'Kongsi sesi penuh ini',
   'Shared': 'Dikongsi',
   'Shared, and not on this phone': 'Dikongsi, tetapi tiada pada telefon ini',
   'Shared. It’s sent by itself, also when there’s no internet now.':
@@ -1035,10 +1094,13 @@ const malay = <String, String>{
   'Slanted': 'Senget',
   'Slanted the other way': 'Senget ke arah lain',
   'Smaller': 'Lebih kecil',
+  'snailog PRO + Sound': 'snailog PRO + Bunyi',
   'Snip, snip…': 'Krip, krap…',
   'Solid': 'Pekat',
   'Something is missing': 'Ada yang belum lengkap',
   'Sound for others to hear: {count}': 'Bunyi untuk didengar orang lain: {count}',
+  'Sound in every plan': 'Bunyi dalam setiap pelan',
+  'Sound in the cloud': 'Bunyi di awan',
   'Sound recordings': 'Rakaman bunyi',
   'Space': 'Jarak',
   'Spacing': 'Jarak',
@@ -1052,6 +1114,8 @@ const malay = <String, String>{
   'Steps': 'Langkah',
   'Sticker': 'Pelekat',
   'Sticker all over': 'Pelekat bertaburan',
+  'Still there when your phone is lost or replaced':
+      'Masih ada walaupun telefon hilang atau ditukar',
   'Still waiting for a connection: {count}. Finish once everything is sent.':
       'Masih menunggu sambungan: {count}. Tamatkan selepas semuanya dihantar.',
   'Stock corrected by itself': 'Stok dibetulkan secara automatik',
@@ -1099,6 +1163,7 @@ const malay = <String, String>{
       'Paling mudah. Mikrofon yang dipasang digunakan sendiri.',
   'The font couldn\'t be fetched. The first time it needs the internet.':
       'Fon tidak dapat diambil. Kali pertama ia memerlukan internet.',
+  'The full session is on its way': 'Sesi penuh sedang dihantar',
   'The microphone can’t be used now. Another app may be using it.':
       'Mikrofon tidak dapat digunakan sekarang. Mungkin aplikasi lain sedang menggunakannya.',
   'The microphone stopped. Tap Resume to go on.':
@@ -1113,6 +1178,7 @@ const malay = <String, String>{
   'The sound as it was': 'Bunyi asal',
   'The sound is faster too': 'Bunyi turut lebih laju',
   'The sound is slower too': 'Bunyi turut lebih perlahan',
+  'The strokes of a pen, a page being turned, rain outside the window. Play it again whenever you like, and be back in that afternoon.': 'Goresan pen, kertas yang diselak, hujan di luar tingkap. Mainkan semula bila-bila masa, dan kembali ke petang itu.',
   'The video couldn’t be made. Try again.': 'Video tidak dapat dibuat. Cuba lagi.',
   'Then a whole year of them.': 'Kemudian, setahun penuh dengannya.',
   'Every page kept, and you know how many stickers are left.':
@@ -1641,7 +1707,6 @@ const malay = <String, String>{
       'Telefon ini mendiamkan snailog: pemberitahuannya dimatikan.',
   'This phone listens': 'Mikrofon telefon ini',
   'This photo can’t be opened.': 'Foto ini tidak dapat dibuka.',
-  'This recording is only on this phone.': 'Rakaman ini hanya ada pada telefon ini.',
   'This session': 'Sesi ini',
   'This sound can’t be played now': 'Bunyi ini tidak dapat dimainkan sekarang',
   'This usage was already undone.': 'Penggunaan ini sudah dibatalkan.',
@@ -1792,6 +1857,8 @@ const malay = <String, String>{
   'Washi is free. PRO adds the others, and new ones as they come.':
       'Washi asas percuma. PRO membawa yang lain, dan yang baharu nanti.',
   'washi tape': 'washi tape',
+  'Washi that never runs out, 30 videos a month, PDF and the rest.':
+      'Washi tanpa habis, 30 video sebulan, PDF dan yang lain.',
   'Washi, stickers, photos and ink: a digital journal, for anywhere.':
       'Washi, pelekat, foto dan dakwat: jurnal digital, di mana-mana.',
   'Watch': 'Tonton',
@@ -1835,6 +1902,7 @@ const malay = <String, String>{
       'Jika anda ubah halaman ini nanti, yang di feed turut berubah sendiri.',
   'What you filled in is still here.': 'Yang anda isi masih ada di sini.',
   'What you filled in will be lost.': 'Apa yang anda isi akan hilang.',
+  'What you get with PRO + Sound': 'Apa yang anda dapat dengan PRO + Bunyi',
   'What you make on paper': 'Apa yang anda buat di atas kertas',
   'What you report shows here, with what the moderators decided.':
       'Apa yang anda laporkan muncul di sini, dengan keputusan moderator.',
@@ -1872,6 +1940,8 @@ const malay = <String, String>{
   'Wishlist': 'Senarai hajat',
   'With ': 'Dengan ',
   ' with PRO': ' dengan PRO',
+  'With PRO + Sound they’re still there when the phone is lost or replaced.':
+      'Dengan PRO + Bunyi, rakaman masih ada walaupun telefon hilang atau ditukar.',
   'With PRO a page you set out can be saved as a layout, to use again and again.': 'Dengan PRO, halaman yang anda susun boleh disimpan sebagai rangka dan digunakan berkali-kali.',
   'With PRO you can make as many as you like. Hold one of yours to change it.': 'Dengan PRO, anda boleh membuat sebanyak yang anda mahu. Tahan buatan anda untuk mengubahnya.',
   'With PRO you can make as many as you like. Or hold one of yours to delete it and make another.': 'Dengan PRO, anda boleh membuat sebanyak yang anda mahu. Atau tahan buatan anda untuk memadamnya dan buat yang lain.',
@@ -1894,6 +1964,7 @@ const malay = <String, String>{
   'Yearly': 'Tahunan',
   'yellow': 'kuning',
   'Yes': 'Ya',
+  'yes': 'ya',
   'Yes, record from here': 'Ya, rakam dari sini',
   'Yesterday': 'Semalam',
   'You': 'Anda',
@@ -1942,6 +2013,7 @@ const malay = <String, String>{
       'Pengikut anda akan tahu sebaik sahaja anda dalam talian semula.',
   'Your followers see this, and can ask for a reminder.':
       'Pengikut anda melihat ini dan boleh meminta peringatan.',
+  'Your full recordings are kept in the cloud.': 'Rakaman penuh anda disimpan di awan.',
   'Your journal, printed': 'Jurnal anda, dicetak',
   'Your own': 'Buatan anda',
   'Your own colors': 'Warna anda sendiri',
@@ -1954,6 +2026,7 @@ const malay = <String, String>{
   'Your photos are in “photos”, the pages of your digital journals in “journals”, and your own stickers, stamps and paper in “made”.': 'Foto anda ada dalam “photos”, halaman jurnal digital anda dalam “journals”, dan pelekat, cap serta kertas buatan anda dalam “made”.',
   'Your photos become a short video. It takes about a minute.':
       'Foto anda menjadi video pendek. Kira-kira seminit.',
+  'Your recordings are only on this phone': 'Rakaman anda hanya ada di telefon ini',
   'Your session': 'Sesi anda',
   'Your snailog PRO isn’t stopped by this: you pay for it until you stop it in {storeName}.': 'snailog PRO anda tidak terhenti dengan ini: anda membayarnya sehingga anda menghentikannya di {storeName}.',
   'Your sound comes here from the second phone by itself.':
@@ -2008,6 +2081,7 @@ const malay = <String, String>{
   '{length} of {all} moments': '{length} daripada {all} momen',
   '{length} packs of tape and paper, from Batik to Birthday. Each creation keeps the one it was made in.': '{length} pek pita dan kertas, daripada Batik hingga Hari lahir. Setiap karya menyimpan hiasannya sendiri.',
   '{length} photos added, {time}': '{length} foto ditambah, {time}',
+  '{long}, from beginning to end.': '{long}, dari awal hingga akhir.',
   '{materialsUsed} used': '{materialsUsed} digunakan',
   '{material} belongs to another hobby than {creation}.':
       '{material} tergolong dalam hobi yang berbeza daripada {creation}.',
@@ -2058,6 +2132,8 @@ const malay = <String, String>{
   '{usageAmount} of “{name}” goes back into stock. The original use stays in the history.':
       '{usageAmount} daripada “{name}” kembali ke stok. Penggunaan asal kekal dalam sejarah.',
   '{used} of {limit}': '{used} daripada {limit}',
+  '{used} of {limit} hours': '{used} daripada {limit} jam',
+  '{used} of {most} hours in the cloud': '{used} daripada {most} jam di awan',
   '{waitingCount} never used yet': '{waitingCount} belum pernah digunakan',
   '{waiting} waiting': '{waiting} menunggu',
   '{watching} watching': '{watching} menonton',

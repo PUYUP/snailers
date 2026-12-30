@@ -74,7 +74,7 @@ class Sounds extends AsyncNotifier<List<SoundPiece>> {
     return own.isEmpty ? null : SoundOf(about, own);
   }
 
-  /// From this phone. What's in the cloud stays there.
+  /// From this phone; out of the cloud it goes with [Cloud.takeOut].
   Future<void> remove(SoundOf sound) async {
     final store = await ref.read(soundStoreProvider.future);
     for (final piece in sound.pieces) {

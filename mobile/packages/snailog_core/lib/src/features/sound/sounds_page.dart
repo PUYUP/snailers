@@ -18,6 +18,8 @@ import '../../ui/search_box.dart';
 import '../canvas/canvas_page.dart' show openMakingOf;
 import '../live/presentation/live_tab.dart' show duration;
 import 'aac.dart';
+import 'cloud/cloud.dart';
+import 'cloud/where_it_is.dart';
 import 'course.dart';
 import 'replay.dart';
 import 'share/my_shares.dart';
@@ -31,6 +33,11 @@ import 'sounds.dart';
 import 'two/arrivals.dart';
 import 'two/room_log.dart';
 
+enum _From { here, cloud, everywhere }
+
+/// Which of them are shown.
+enum _Only { all, here, cloud, shared, live, page }
+
 /// Everything that was recorded, to find again and to hear.
 class SoundsPage extends ConsumerStatefulWidget {
   const SoundsPage({super.key});
@@ -41,10 +48,7 @@ class SoundsPage extends ConsumerStatefulWidget {
 
 class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStateMixin {
   String _wanted = '';
-  SoundKind? _kind;
-
-  /// Only those that others hear.
-  bool _shared = false;
+  _Only _only = _Only.all;
 
   /// The one that's open to be heard.
   SoundOf? _open;
@@ -85,7 +89,8 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
 
   /// By its name, or its day as it's written here.
   bool _fits(SoundAbout about, String title, DateTime at) {
-    if (_kind != null && about.kind != _kind) return false;
+    if (_only == _Only.live && about.kind != SoundKind.live) return false;
+    if (_only == _Only.page && about.kind != SoundKind.page) return false;
     if (_wanted.isEmpty) return true;
     final words = MaterialLocalizations.of(context);
     final all = '$title ${_day(at)} ${words.formatFullDate(at)}'.toLowerCase();
@@ -127,6 +132,10 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
     final from = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
     try {
       final store = await ref.read(soundStoreProvider.future);
+      if (!sound.isHere) {
+        tell(tr('Getting it from the cloud…'));
+        await ref.read(cloudProvider.notifier).bring(sound.about);
+      }
       final files = [for (final piece in sound.pieces) ?await store.file(piece.id)];
       final folder = await getTemporaryDirectory();
       final day = sound.at.toIso8601String().substring(0, 10);
@@ -144,36 +153,77 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
     }
   }
 
-  Future<void> _remove(SoundOf sound) async {
-    final shared = ref.read(heardByProvider(sound.about)).others;
-    final sure = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(tr('Delete this recording?')),
-        content: Text(
-          [
-            tr('It’s only on this phone, so it’s gone for good. What you made stays as it is.'),
-            if (shared) tr('Others won’t hear the excerpts any more either.'),
-          ].join(' '),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(tr('Delete')),
-          ),
-        ],
-      ),
-    );
-    if (!(sure ?? false) || !mounted) return;
-    if (_open?.about == sound.about) {
-      final before = _replay;
-      setState(() => _open = _replay = null);
-      WidgetsBinding.instance.addPostFrameCallback((_) => before?.dispose());
+  Future<void> _bring(SoundOf sound) async {
+    final tell = voiceOf(context);
+    tell(tr('Getting it from the cloud…'));
+    try {
+      await ref.read(cloudProvider.notifier).bring(sound.about);
+      tell(tr('It’s on this phone now.'));
+    } on Object catch (error) {
+      debugPrint('Sounds: $error');
+      tell(tr('That didn’t work. Try again in a moment.'));
     }
-    if (shared) await ref.read(sharingProvider.notifier).takeBack(sound.about);
-    await ref.read(soundsProvider.notifier).remove(sound);
+  }
+
+  void _close(SoundOf sound) {
+    if (_open?.about != sound.about) return;
+    final before = _replay;
+    setState(() => _open = _replay = null);
+    WidgetsBinding.instance.addPostFrameCallback((_) => before?.dispose());
+  }
+
+  /// Everywhere; or only from here, or from the cloud, when it's in both.
+  Future<void> _remove(SoundOf sound) async {
+    final by = ref.read(heardByProvider(sound.about));
+    final (cloud, both) = (sound.partInCloud, sound.isHere && sound.inCloud);
+    final from = await showDialog<_From>(
+      context: context,
+      builder: (context) {
+        TextButton button(_From from, String label) => TextButton(
+          style: from == _From.everywhere
+              ? TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error)
+              : null,
+          onPressed: () => Navigator.pop(context, from),
+          child: Text(label),
+        );
+        return AlertDialog(
+          title: Text(tr('Delete this recording?')),
+          content: Text(
+            [
+              if (both)
+                tr('It’s on this phone and in the cloud. What you made stays as it is.')
+              else if (cloud)
+                tr('It’s in the cloud, and gone for good then. What you made stays as it is.')
+              else
+                tr('It’s only on this phone, so it’s gone for good. What you made stays as it is.'),
+              if (by.others && by.full)
+                tr('Out of the cloud, others won’t hear it any more either.')
+              else if (by.others)
+                tr('Others won’t hear the excerpts any more either.'),
+            ].join(' '),
+          ),
+          actionsOverflowButtonSpacing: 2,
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
+            if (both) ...[
+              button(_From.here, tr('Only from this phone')),
+              button(_From.cloud, tr('Only from the cloud')),
+              button(_From.everywhere, tr('Everywhere')),
+            ] else
+              button(_From.everywhere, tr('Delete')),
+          ],
+        );
+      },
+    );
+    if (from == null || !mounted) return;
+    _close(sound);
+    final clouds = ref.read(cloudProvider.notifier);
+    if (from == _From.here) return clouds.letGo(sound.about);
+    if (by.others && (by.full || from == _From.everywhere)) {
+      await ref.read(sharingProvider.notifier).takeBack(sound.about);
+    }
+    if (cloud || sound.goesToCloud) await clouds.takeOut(sound.about);
+    if (from == _From.everywhere) await ref.read(soundsProvider.notifier).remove(sound);
   }
 
   @override
@@ -183,9 +233,16 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
     final heard = _heardByOthers();
     final shown = [
       for (final sound in all)
-        if ((!_shared || heard.contains(sound.about)) && _fits(sound.about, sound.title, sound.at))
+        if (switch (_only) {
+              _Only.here => sound.isHere,
+              _Only.cloud => sound.partInCloud,
+              _Only.shared => heard.contains(sound.about),
+              _ => true,
+            } &&
+            _fits(sound.about, sound.title, sound.at))
           sound,
     ];
+    final anyInCloud = all.any((sound) => sound.partInCloud);
     final here = {for (final sound in all) sound.about};
     // Recorded on another phone, or before this one was new.
     final away = [
@@ -196,7 +253,10 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
     ];
     final others = [
       for (final share in away)
-        if (_fits(MyShares.aboutOf(share), share.title, share.changedAt)) share,
+        if (_only != _Only.here &&
+            _only != _Only.cloud &&
+            _fits(MyShares.aboutOf(share), share.title, share.changedAt))
+          share,
     ];
     final coming = ref.watch(arrivalsProvider);
     final loading = ref.watch(soundsProvider).isLoading && all.isEmpty;
@@ -226,6 +286,7 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          CloudCard(any: anyInCloud),
                           SearchBox(
                             hint: tr('Search a title or date'),
                             onChanged: (wanted) => setState(() => _wanted = wanted),
@@ -236,33 +297,20 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
                             child: Row(
                               spacing: 8,
                               children: [
-                                ChoiceChip(
-                                  label: Text(tr('All')),
-                                  selected: _kind == null && !_shared,
-                                  onSelected: (_) => setState(() {
-                                    _kind = null;
-                                    _shared = false;
-                                  }),
-                                ),
-                                ChoiceChip(
-                                  label: Text(tr('Shared')),
-                                  selected: _shared,
-                                  onSelected: (_) => setState(() {
-                                    _kind = null;
-                                    _shared = true;
-                                  }),
-                                ),
-                                for (final (kind, label) in [
-                                  (SoundKind.live, tr('Live')),
-                                  (SoundKind.page, tr('Digital journal')),
+                                for (final (only, label) in [
+                                  (_Only.all, tr('All')),
+                                  if (anyInCloud) ...[
+                                    (_Only.here, tr('On this phone')),
+                                    (_Only.cloud, tr('In the cloud')),
+                                  ],
+                                  (_Only.shared, tr('Shared')),
+                                  (_Only.live, tr('Live')),
+                                  (_Only.page, tr('Digital journal')),
                                 ])
                                   ChoiceChip(
                                     label: Text(label),
-                                    selected: _kind == kind && !_shared,
-                                    onSelected: (_) => setState(() {
-                                      _kind = kind;
-                                      _shared = false;
-                                    }),
+                                    selected: _only == only,
+                                    onSelected: (_) => setState(() => _only = only),
                                   ),
                               ],
                             ),
@@ -306,6 +354,7 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
                           _replay?.pause();
                           unawaited(SoundSavedPage.open(context, sound));
                         },
+                        onBring: () => unawaited(_bring(sound)),
                         onShare: (button) => unawaited(_share(button, sound)),
                         onRemove: () => unawaited(_remove(sound)),
                       );
@@ -428,6 +477,7 @@ class _Row extends ConsumerWidget {
     required this.onPlay,
     required this.onOpen,
     required this.onWho,
+    required this.onBring,
     required this.onShare,
     required this.onRemove,
     super.key,
@@ -441,6 +491,7 @@ class _Row extends ConsumerWidget {
   final VoidCallback onPlay;
   final VoidCallback onOpen;
   final VoidCallback onWho;
+  final VoidCallback onBring;
   final ValueChanged<BuildContext> onShare;
   final VoidCallback onRemove;
 
@@ -450,15 +501,29 @@ class _Row extends ConsumerWidget {
     _ => false,
   };
 
-  String get _where => sound.about.kind != SoundKind.passing
-      ? tr('Only on this phone')
-      : sound.pieces.every((piece) => piece.sent)
-      ? tr('Ready for the main phone')
-      : tr('Goes to the main phone once there’s internet');
+  ({IconData icon, String text}) _where(WidgetRef ref) {
+    if (sound.about.kind != SoundKind.passing) {
+      return whereItIs(
+        sound,
+        // How far it is changes all the time; that's of interest only while it goes.
+        now: sound.goesToCloud ? ref.watch(cloudProvider) : const CloudNow(),
+        may: ref.watch(keepsSoundProvider),
+      );
+    }
+    return (
+      icon: Icons.phone_android_rounded,
+      text: sound.pieces.every((piece) => piece.sent)
+          ? tr('Ready for the main phone')
+          : tr('Goes to the main phone once there’s internet'),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final by = ref.watch(heardByProvider(sound.about));
+    final where = _where(ref);
+    final (may, plan) = (ref.watch(keepsSoundProvider), ref.watch(soundPlanIsThereProvider));
+    final offers = !_elsewhere && plan && !sound.inCloud && !(sound.goesToCloud && may);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final muted = theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant);
@@ -497,27 +562,27 @@ class _Row extends ConsumerWidget {
                       ),
                       Text('$day · ${duration(Duration(milliseconds: sound.ms))}', style: muted),
                       const SizedBox(height: 2),
-                      Row(
-                        spacing: 6,
-                        children: [
-                          Icon(
-                            by.others ? Icons.group_outlined : Icons.phone_android_rounded,
-                            size: 16,
-                            color: colors.primary,
-                          ),
-                          Flexible(
-                            child: Text(
-                              by.others ? heardByText(by) : _where,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colors.primary,
-                                fontWeight: FontWeight.w600,
+                      for (final (:icon, :text) in [
+                        where,
+                        if (by.others) (icon: Icons.group_outlined, text: heardByText(by)),
+                      ])
+                        Row(
+                          spacing: 6,
+                          children: [
+                            Icon(icon, size: 16, color: colors.primary),
+                            Flexible(
+                              child: Text(
+                                text,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colors.primary,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
+                          ],
+                        ),
                     ],
                   ),
                 ),
@@ -530,6 +595,15 @@ class _Row extends ConsumerWidget {
                         PopupMenuItem(value: onOpen, child: Text(tr('Watch it with the sound'))),
                         PopupMenuItem(value: onWho, child: Text(tr('Who can hear it?'))),
                       ],
+                      if (offers)
+                        PopupMenuItem(
+                          value: may
+                              ? () => unawaited(ref.read(cloudProvider.notifier).want(sound.about))
+                              : () => seeSoundPlan(context),
+                          child: Text(tr('Keep it in the cloud too')),
+                        ),
+                      if (!sound.isHere)
+                        PopupMenuItem(value: onBring, child: Text(tr('Keep it on this phone too'))),
                       PopupMenuItem(
                         value: () => onShare(button),
                         child: Text(tr('Save the sound file')),

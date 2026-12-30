@@ -11,6 +11,7 @@ import 'package:snailog_api/api_v1.dart' show Handover;
 import '../../../config/app_config.dart';
 import '../../../core/network/api_providers.dart';
 import '../aac.dart';
+import '../cloud/cloud.dart';
 import '../sound_piece.dart';
 import '../sound_store.dart';
 import '../sounds.dart';
@@ -198,6 +199,7 @@ class Arrivals extends Notifier<List<RoomLog>> {
         await folder.delete(recursive: true);
       }
       log.got.add(one.id);
+      unawaited(ref.read(cloudProvider.notifier).go());
       log.total = one.total;
       await store.keepRoom(log);
     }

@@ -15,6 +15,7 @@ from apps.users.models import User
 
 FREE_VIDEOS, PRO_VIDEOS = 2, 30  # a month
 FREE_SOUNDS = 2  # creations a month of which excerpts are shared (apps/sound/shares.py)
+SOUND_HOURS = 500  # in the cloud, with PRO + Sound (apps/sound/cloud.py)
 # A renewal reaches us a little after the old period has ended.
 _RENEWING = dt.timedelta(hours=6)
 
@@ -34,6 +35,20 @@ def membership(user: User) -> Membership | None:
 
 def is_member(user: User) -> bool:
     return membership(user) is not None
+
+
+def sound_on_sale() -> bool:
+    """Unlike the rest of PRO nobody has it as long as it isn't: it's room that costs money."""
+    return on_sale() and bool(settings.SOUND_ON_SALE)
+
+
+def keeps_sound(user: User) -> bool:
+    """Whether they can put whole recordings in the cloud: PRO + Sound."""
+    kept = membership(user)
+    if kept is None or kept.sound_until is None:
+        return False
+    late = _RENEWING if kept.renews else dt.timedelta()
+    return kept.sound_until > timezone.now() - late
 
 
 def has_everything(user: User) -> bool:

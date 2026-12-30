@@ -32,6 +32,8 @@ def _mine(user: User) -> Response:
         "renews": kept is not None and kept.renews,
         "trial": kept is not None and kept.trial,
         "plan": kept.plan if kept else "",
+        "sound": plans.keeps_sound(user),
+        "sound_on_sale": plans.sound_on_sale(),
         "store": kept.store if kept else "",
     }
     return Response(ProSerializer(data).data)

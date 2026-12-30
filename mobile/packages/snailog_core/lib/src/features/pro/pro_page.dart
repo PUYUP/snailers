@@ -21,32 +21,41 @@ import '../live/application/live_providers.dart' show liveActionsProvider;
 import '../profile/presentation/color_preview.dart' show WashiRoll;
 import '../profile/presentation/home_page.dart' show meProvider;
 import '../share/share_look.dart';
+import '../sound/cloud/cloud.dart';
+import '../sound/cloud/where_it_is.dart';
+import '../sound/sound_panel.dart' show amberWave;
+import '../sound/sound_widgets.dart' show WavePainter;
 import 'journal_drawing.dart';
 import 'pro_entry.dart' show storeName;
 import 'pro_status.dart';
 import 'pro_store.dart';
+import 'sound_plan.dart';
 import '../../ui/packs/pack.dart';
 import '../../i18n/dates.dart';
 import '../../i18n/tr.dart';
 
 /// What snailog PRO adds and buying it; for a member, how it's doing.
 class ProPage extends ConsumerWidget {
-  const ProPage({super.key});
+  const ProPage({this.sound = false, super.key});
+
+  /// They come for PRO + Sound.
+  final bool sound;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => switch (ref.watch(proProvider)) {
-    final pro? when pro.member => _Member(pro),
-    final pro => _Selling(pro),
+    final pro? when pro.member && (pro.sound || !pro.soundOnSale || !sound) => _Member(pro),
+    final pro => _Selling(pro, sound: sound),
   };
 }
 
 TextStyle? _bold(TextStyle? style) => style?.copyWith(fontWeight: FontWeight.w800);
 
 class _Selling extends ConsumerStatefulWidget {
-  const _Selling(this.pro);
+  const _Selling(this.pro, {required this.sound});
 
   /// Null: not known yet.
   final Pro? pro;
+  final bool sound;
 
   @override
   ConsumerState<_Selling> createState() => _SellingState();
@@ -54,10 +63,18 @@ class _Selling extends ConsumerStatefulWidget {
 
 class _SellingState extends ConsumerState<_Selling> {
   ProPlan _plan = ProPlan.yearly;
+  late bool _sound = widget.sound;
+
+  /// Has PRO already, and looks at what comes on top.
+  bool get _more => widget.pro?.member ?? false;
   bool _busy = false;
 
   /// [ask] the store, then the server; [nothing] to say when that made no member of them.
-  Future<void> _with(Future<bool> Function(ProStore store) ask, String nothing) async {
+  Future<void> _with(
+    Future<bool> Function(ProStore store) ask,
+    String nothing, {
+    bool sound = false,
+  }) async {
     final store = ref.read(proStoreProvider);
     if (store == null || _busy) return;
     final messenger = ScaffoldMessenger.of(context);
@@ -68,7 +85,7 @@ class _SellingState extends ConsumerState<_Selling> {
     try {
       pro.storeUsed();
       if (!await ask(store)) return;
-      if (await pro.confirm()) {
+      if (await pro.confirm(sound: sound)) {
         if (overlay.mounted) celebrate(overlay);
       } else {
         say(nothing);
@@ -86,6 +103,7 @@ class _SellingState extends ConsumerState<_Selling> {
   void _buy(ProOffer offer) => _with(
     (store) => store.buy(widget.pro!.customer, offer),
     tr('Thank you! The store is still confirming it; snailog PRO starts by itself.'),
+    sound: _sound,
   );
 
   void _restore() => _with((store) async {
@@ -99,6 +117,8 @@ class _SellingState extends ConsumerState<_Selling> {
     final quiet = theme.colorScheme.onSurfaceVariant;
     final store = ref.watch(proStoreProvider) != null;
     final customer = widget.pro?.customer;
+    final both = widget.pro?.soundOnSale ?? false;
+    final sound = both && _sound;
     return Scaffold(
       body: DottedPage(
         child: SafeArea(
@@ -118,18 +138,37 @@ class _SellingState extends ConsumerState<_Selling> {
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),
               ),
-              const _Collage(),
+              if (sound) const SoundCollage() else const _Collage(),
               const SizedBox(height: 22),
-              const Center(child: Brand('snailog PRO', size: 34)),
+              Center(child: Brand(sound ? tr('snailog PRO + Sound') : 'snailog PRO', size: 34)),
               const SizedBox(height: 6),
+              if (sound)
+                Text(
+                  tr('Keep the sound of your journaling, all of it.'),
+                  textAlign: TextAlign.center,
+                  style: _bold(theme.textTheme.bodyLarge),
+                ),
               Text(
-                tr('More ways to show what you make, and you keep the snail going.'),
+                sound
+                    ? tr(
+                        'The strokes of a pen, a page being turned, rain outside the window. Play it again whenever you like, and be back in that afternoon.',
+                      )
+                    : tr('More ways to show what you make, and you keep the snail going.'),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyLarge?.copyWith(color: quiet),
               ),
               const SizedBox(height: 24),
+              if (both && !_more) ...[
+                _Levels(
+                  sound: sound,
+                  onChanged: _busy ? null : (sound) => setState(() => _sound = sound),
+                ),
+                const SizedBox(height: 16),
+              ],
               if (store && customer != null)
                 _Plans(
+                  sound: sound,
+                  more: _more,
                   customer: customer,
                   chosen: _plan,
                   busy: _busy,
@@ -150,18 +189,22 @@ class _SellingState extends ConsumerState<_Selling> {
                   style: _bold(theme.textTheme.bodyLarge),
                 ),
               const SizedBox(height: 44),
-              const _Adds(),
+              if (sound) const SoundAdds() else const _Adds(),
               const SizedBox(height: 40),
               Text(
-                tr('Always free'),
+                sound ? tr('Nothing is lost') : tr('Always free'),
                 textAlign: TextAlign.center,
                 style: AppTheme.handwritten(fontSize: 34, color: theme.colorScheme.onSurface),
               ),
               const SizedBox(height: 6),
               Text(
-                tr(
-                  'Unlimited creations, photos, materials and tools. Live sessions too. If you stop PRO, everything you made stays yours.',
-                ),
+                sound
+                    ? tr(
+                        'If you stop, you can still play and download what’s in the cloud. Recording stays free.',
+                      )
+                    : tr(
+                        'Unlimited creations, photos, materials and tools. Live sessions too. If you stop PRO, everything you made stays yours.',
+                      ),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(color: quiet),
               ),
@@ -186,8 +229,62 @@ class _SellingState extends ConsumerState<_Selling> {
   }
 }
 
+/// PRO, or PRO + Sound.
+class _Levels extends StatelessWidget {
+  const _Levels({required this.sound, required this.onChanged});
+
+  final bool sound;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Material(
+      color: colors.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(32),
+      child: Padding(
+        padding: const EdgeInsets.all(5),
+        child: Row(
+          children: [
+            for (final (here, label) in [(false, 'PRO'), (true, tr('PRO + Sound'))])
+              Expanded(
+                child: Semantics(
+                  inMutuallyExclusiveGroup: true,
+                  checked: here == sound,
+                  child: Material(
+                    key: Key(here ? 'level-sound' : 'level-pro'),
+                    color: here == sound
+                        ? AppTheme.lit(context, AppTheme.butter)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(27),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: onChanged == null ? null : () => onChanged!(here),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 13),
+                        child: Text(
+                          label,
+                          textAlign: TextAlign.center,
+                          style: _bold(theme.textTheme.titleMedium)
+                              ?.copyWith(color: here == sound ? AppTheme.ink : null),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _Plans extends ConsumerWidget {
   const _Plans({
+    required this.sound,
+    required this.more,
     required this.customer,
     required this.chosen,
     required this.busy,
@@ -195,6 +292,10 @@ class _Plans extends ConsumerWidget {
     required this.onBuy,
   });
 
+  final bool sound;
+
+  /// In place of the PRO they have.
+  final bool more;
   final String customer;
   final ProPlan chosen;
   final bool busy;
@@ -204,7 +305,8 @@ class _Plans extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final asked = ref.watch(proOffersProvider(customer));
+    final what = (customer: customer, sound: sound);
+    final asked = ref.watch(proOffersProvider(what));
     if (asked.isLoading) {
       return const SizedBox(
         height: 260,
@@ -227,7 +329,7 @@ class _Plans extends ConsumerWidget {
           ),
           const SizedBox(height: 14),
           OutlinedButton(
-            onPressed: () => ref.invalidate(proOffersProvider(customer)),
+            onPressed: () => ref.invalidate(proOffersProvider(what)),
             child: Text(tr('Try again')),
           ),
         ],
@@ -264,6 +366,8 @@ class _Plans extends ConsumerWidget {
                 ? tr('One moment…')
                 : offer.trialDays > 0
                 ? tr('Try {trialDays} days for free', {'trialDays': offer.trialDays})
+                : sound
+                ? tr('Get PRO + Sound')
                 : tr('Get snailog PRO'),
           ),
         ),
@@ -278,6 +382,14 @@ class _Plans extends ConsumerWidget {
           textAlign: TextAlign.center,
           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
+        if (more) ...[
+          const SizedBox(height: 8),
+          Text(
+            tr('It takes the place of your PRO. What’s left of that is added as time.'),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+        ],
       ],
     );
   }
@@ -516,6 +628,13 @@ class _Adds extends StatelessWidget {
         ),
       ),
       _Sheet(
+        tape: const Color(0xFFF5B63F),
+        pattern: WashiPattern.dots,
+        title: tr('Heard by others'),
+        words: tr('Let others hear excerpts of everything you make. Free has 2 creations a month.'),
+        child: const ExcludeSemantics(child: _Heard()),
+      ),
+      _Sheet(
         color: AppTheme.sage,
         tape: const Color(0xFFF2937E),
         pattern: WashiPattern.hearts,
@@ -648,6 +767,29 @@ class _Adds extends StatelessWidget {
       Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 15);
 }
 
+class _Heard extends StatelessWidget {
+  const _Heard();
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: 14,
+    children: [
+      const Shell(size: 46),
+      Expanded(
+        child: SizedBox(
+          height: 46,
+          child: CustomPaint(
+            painter: WavePainter([
+              for (var i = 0; i < 40; i++)
+                0.15 + 0.8 * (math.sin(i * 1.3) * math.cos(i * 0.4)).abs(),
+            ], color: amberWave(context)),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
 class _PackSwatch extends StatelessWidget {
   const _PackSwatch(this.pack);
 
@@ -751,6 +893,7 @@ class _Member extends ConsumerWidget {
     final name = ref.watch(meProvider).value?.name.trim().split(' ').first ?? '';
     final videos = ref.watch(_videosProvider).value;
     final plan = ProPlan.values.asNameMap()[pro.plan];
+    final cloud = ref.watch(cloudProvider);
     final manage = switch (pro.store) {
       'play_store' => 'https://play.google.com/store/account/subscriptions',
       'app_store' || 'mac_app_store' => 'https://apps.apple.com/account/subscriptions',
@@ -816,7 +959,23 @@ class _Member extends ConsumerWidget {
                     const SizedBox(height: 20),
                     const DashedRule(),
                   ],
-                  if (plan != null) ...[_Line(tr('Plan'), plan.label), const DashedRule()],
+                  if (pro.sound) ...[
+                    _Line(
+                      tr('Sound in the cloud'),
+                      tr('{used} of {limit} hours', {
+                        'used': cloudHours(cloud.usedMs),
+                        'limit': cloudHours(cloud.mostMs),
+                      }),
+                    ),
+                    const DashedRule(),
+                  ],
+                  if (plan != null) ...[
+                    _Line(
+                      tr('Plan'),
+                      pro.sound ? '${tr('PRO + Sound')} · ${plan.label}' : plan.label,
+                    ),
+                    const DashedRule(),
+                  ],
                   if (pro.until case final until?)
                     _Line(
                       !pro.renews
@@ -829,6 +988,7 @@ class _Member extends ConsumerWidget {
                 ],
               ),
             ),
+            if (!pro.sound && pro.soundOnSale) ...[const SizedBox(height: 40), const _MoreSound()],
             if (manage != null) ...[
               const SizedBox(height: 28),
               OutlinedButton(
@@ -849,6 +1009,32 @@ class _Member extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// For a member of PRO: what else there is.
+class _MoreSound extends StatelessWidget {
+  const _MoreSound();
+
+  @override
+  Widget build(BuildContext context) => _Sheet(
+    color: AppTheme.lilac,
+    tape: const Color(0xFFF5B63F),
+    pattern: WashiPattern.stripes,
+    title: tr('PRO + Sound'),
+    words: tr('Your full recordings are kept in the cloud.'),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 16,
+      children: [
+        const ExcludeSemantics(child: _Heard()),
+        FilledButton(
+          key: const Key('see-sound'),
+          onPressed: () => seeSoundPlan(context),
+          child: Text(tr('See PRO + Sound')),
+        ),
+      ],
+    ),
+  );
 }
 
 class _Line extends StatelessWidget {

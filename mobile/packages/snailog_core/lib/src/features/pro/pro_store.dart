@@ -53,9 +53,10 @@ abstract interface class ProStore {
   /// Finishes what was left unfinished, like a payment that came through later.
   Future<void> open(String customer);
 
-  Future<List<ProOffer>> offers(String customer);
+  /// Of PRO, or of PRO + [sound].
+  Future<List<ProOffer>> offers(String customer, {bool sound = false});
 
-  /// False: they changed their mind.
+  /// In place of what they have, if they have something. False: they changed their mind.
   Future<bool> buy(String customer, ProOffer offer);
 
   Future<void> restore(String customer);
@@ -72,8 +73,11 @@ final proStoreProvider = Provider<ProStore?>((ref) {
   return key.isEmpty ? null : RevenueCatStore(key);
 });
 
-final proOffersProvider = FutureProvider.autoDispose.family<List<ProOffer>, String>(
-  (ref, customer) async => await ref.watch(proStoreProvider)?.offers(customer) ?? const [],
+typedef WhatIsSold = ({String customer, bool sound});
+
+final proOffersProvider = FutureProvider.autoDispose.family<List<ProOffer>, WhatIsSold>(
+  (ref, what) async =>
+      await ref.watch(proStoreProvider)?.offers(what.customer, sound: what.sound) ?? const [],
   retry: (_, _) => null,
 );
 
@@ -109,14 +113,34 @@ class RevenueCatStore implements ProStore {
   }
 
   @override
-  Future<List<ProOffer>> offers(String customer) => _telling(() async {
+  Future<List<ProOffer>> offers(String customer, {bool sound = false}) => _telling(() async {
     await open(customer);
-    final offering = (await Purchases.getOfferings()).current;
+    final all = await Purchases.getOfferings();
+    final offering = sound ? all.getOffering(_sound) : all.current;
     return [
       if (offering?.annual case final package?) _offer(ProPlan.yearly, package),
       if (offering?.monthly case final package?) _offer(ProPlan.monthly, package),
     ];
   });
+
+  /// What RevenueCat calls the offering of PRO + Sound.
+  static const _sound = 'sound';
+
+  /// What they have by now, so the store replaces it and nobody pays twice. The App Store does
+  /// that by itself.
+  static Future<StoreProductChangeInfo?> _replaces(Package package) async {
+    if (defaultTargetPlatform != TargetPlatform.android) return null;
+    final has = (await Purchases.getCustomerInfo()).activeSubscriptions;
+    final old = has.where((one) => one != package.storeProduct.identifier).firstOrNull;
+    // What's left of the old one is counted as time of the new one.
+    return old == null
+        ? null
+        : StoreProductChangeInfo(
+            // Without the base plan: that's how Google Play knows it.
+            old.split(':').first,
+            replacementMode: StoreReplacementMode.withTimeProration,
+          );
+  }
 
   static ProOffer _offer(ProPlan plan, Package package) {
     final product = package.storeProduct;
@@ -150,7 +174,10 @@ class RevenueCatStore implements ProStore {
   Future<bool> buy(String customer, ProOffer offer) => _telling(() async {
     await open(customer);
     try {
-      await Purchases.purchase(PurchaseParams.package(offer.source! as Package));
+      final package = offer.source! as Package;
+      await Purchases.purchase(
+        PurchaseParams.package(package, productChangeInfo: await _replaces(package)),
+      );
       return true;
     } on PlatformException catch (error) {
       if (PurchasesErrorHelper.getErrorCode(error) == PurchasesErrorCode.purchaseCancelledError) {

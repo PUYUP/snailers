@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../i18n/tr.dart';
+import '../cloud/where_it_is.dart';
 import 'my_shares.dart';
 import 'share_wish.dart';
 import 'sharing.dart';
@@ -15,24 +16,41 @@ String heardByText(HeardBy by) => switch (by) {
     'Not shared yet: this month’s are used up',
   ),
   (others: _, waits: _, held: ShareHold.refused, full: _) => tr(
-    'Couldn’t be shared. Choose the excerpts again.',
+    'Couldn’t be shared. Try it again.',
   ),
+  (others: _, waits: _, held: ShareHold.noPlan, full: _) => tr(
+    'Not shared yet: that comes with PRO + Sound',
+  ),
+  (others: _, waits: true, held: _, full: true) => tr('The full session is on its way'),
   (others: _, waits: true, held: _, full: _) => tr('Excerpts are on their way'),
+  (others: _, waits: _, held: _, full: true) => tr('Full session shared'),
   _ => tr('Excerpts shared'),
 };
 
-/// Who can hear a recording: only its maker, or whoever sees what was made, the excerpts.
+/// What others hear of a recording.
+enum Hears { nothing, excerpts, all }
+
+/// Who can hear a recording: only its maker, or whoever sees what was made; the excerpts, or
+/// all of it.
 class WhoHears extends StatelessWidget {
   const WhoHears({
-    required this.others,
+    required this.chosen,
     required this.now,
+    required this.long,
+    required this.full,
     required this.mine,
     required this.usedUp,
     required this.onChanged,
     super.key,
   });
 
-  final bool others;
+  final Hears chosen;
+
+  /// How long all of it is, in words.
+  final String long;
+
+  /// Sharing all of it is something they can do, or could.
+  final bool full;
 
   /// How it is with what's shared already; null when nothing is.
   final HeardBy? now;
@@ -40,7 +58,9 @@ class WhoHears extends StatelessWidget {
 
   /// There are no more of it this month.
   final bool usedUp;
-  final ValueChanged<bool> onChanged;
+  final ValueChanged<Hears> onChanged;
+
+  static String _sentence(String words) => '$words.'.replaceFirst('..', '.');
 
   @override
   Widget build(BuildContext context) => Column(
@@ -51,18 +71,18 @@ class WhoHears extends StatelessWidget {
       _Option(
         title: tr('Only me'),
         about: tr('Not shared with anyone.'),
-        chosen: !others,
-        onTap: () => onChanged(false),
+        chosen: chosen == Hears.nothing,
+        onTap: () => onChanged(Hears.nothing),
       ),
       const SizedBox(height: 10),
       _Option(
         title: tr('Excerpts of every step'),
         about: [
           switch (now) {
-            final now? => '${heardByText(now)}.'.replaceFirst('..', '.'),
-            null => tr('Up to 15 seconds each, for whoever sees what you made.'),
+            final now? when !now.full => _sentence(heardByText(now)),
+            _ => tr('Up to 15 seconds each, for whoever sees what you made.'),
           },
-          if (now == null)
+          if (now == null || now!.full)
             switch (mine) {
               MyShares(left: final left?) when !usedUp => tr(
                 'Creations you can share this month: {count}.',
@@ -74,9 +94,22 @@ class WhoHears extends StatelessWidget {
               _ => null,
             },
         ].nonNulls.join(' '),
-        chosen: others,
-        onTap: () => onChanged(true),
+        chosen: chosen == Hears.excerpts,
+        onTap: () => onChanged(Hears.excerpts),
       ),
+      if (full) ...[
+        const SizedBox(height: 10),
+        _Option(
+          title: tr('Full session'),
+          badge: const SoundPlanBadge(),
+          about: switch (now) {
+            (others: true, full: true, waits: _, held: _) => _sentence(heardByText(now!)),
+            _ => tr('{long}, from beginning to end.', {'long': long}),
+          },
+          chosen: chosen == Hears.all,
+          onTap: () => onChanged(Hears.all),
+        ),
+      ],
     ],
   );
 }
@@ -87,9 +120,11 @@ class _Option extends StatelessWidget {
     required this.about,
     required this.chosen,
     required this.onTap,
+    this.badge,
   });
 
   final String title;
+  final Widget? badge;
   final String about;
   final bool chosen;
   final VoidCallback onTap;
@@ -128,7 +163,15 @@ class _Option extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 2,
                     children: [
-                      Text(title, style: theme.textTheme.titleMedium),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 2,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(title, style: theme.textTheme.titleMedium),
+                          ?badge,
+                        ],
+                      ),
                       Text(
                         about,
                         style: theme.textTheme.bodyMedium?.copyWith(

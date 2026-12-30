@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:purchases_flutter/purchases_flutter.dart' show Period, PeriodUnit;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:snailog_api/api_v1.dart';
+import 'package:snailog_api/api_v1.dart' hide Cloud;
 import 'package:snailog_core/snailog_core.dart';
 import 'package:snailog_core/src/core/storage/preferences.dart';
 import 'package:snailog_core/src/features/live/application/live_providers.dart';
@@ -24,11 +24,13 @@ import 'package:snailog_core/src/features/profile/presentation/home_page.dart';
 import 'package:snailog_core/src/features/profile/presentation/mix_colors_page.dart';
 import 'package:snailog_core/src/features/share/share_look.dart';
 import 'package:snailog_core/src/features/share/share_studio.dart';
+import 'package:snailog_core/src/features/sound/cloud/cloud.dart';
 import 'package:snailog_core/src/routing/router.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
 import 'package:snailog_core/src/theme/palette_choice.dart';
 
 import 'support/hobbies.dart';
+import 'support/shots.dart';
 
 class MockProClient extends Mock implements ProClient {}
 
@@ -42,6 +44,8 @@ Pro pro({
   bool renews = true,
   bool trial = false,
   String store = 'play_store',
+  bool sound = false,
+  bool soundOnSale = false,
 }) => Pro(
   onSale: onSale,
   member: member,
@@ -51,12 +55,24 @@ Pro pro({
   trial: trial,
   plan: member && store.isNotEmpty ? 'yearly' : '',
   store: member ? store : '',
+  sound: member && sound,
+  soundOnSale: soundOnSale,
 );
+
+/// Nothing is brought anywhere here.
+class _StillCloud extends Cloud {
+  @override
+  CloudNow build() => const CloudNow();
+}
 
 class FakeStore implements ProStore {
   List<ProOffer> selling = const [
     ProOffer(plan: ProPlan.yearly, price: 'Rp149.000', amount: 149000, trialDays: 7),
     ProOffer(plan: ProPlan.monthly, price: 'Rp19.000', amount: 19000),
+  ];
+  List<ProOffer> sellingSound = const [
+    ProOffer(plan: ProPlan.yearly, price: 'Rp219.000', amount: 219000, trialDays: 7),
+    ProOffer(plan: ProPlan.monthly, price: 'Rp28.000', amount: 28000),
   ];
   final done = <String>[];
   bool agrees = true;
@@ -66,11 +82,12 @@ class FakeStore implements ProStore {
   Future<void> open(String customer) async => done.add('open $customer');
 
   @override
-  Future<List<ProOffer>> offers(String customer) async => selling;
+  Future<List<ProOffer>> offers(String customer, {bool sound = false}) async =>
+      sound ? sellingSound : selling;
 
   @override
   Future<bool> buy(String customer, ProOffer offer) async {
-    done.add('buy ${offer.plan.name} $customer');
+    done.add('buy ${offer.plan.name}${offer.amount > 200000 ? ' with sound' : ''} $customer');
     if (refuses case final error?) throw error;
     return agrees;
   }
@@ -86,6 +103,7 @@ void main() {
   late SharedPreferences preferences;
   late ProviderContainer container;
 
+  setUpAll(loadLetters);
   setUp(() {
     api = MockProClient();
     store = FakeStore();
@@ -129,7 +147,10 @@ void main() {
           path: '/',
           builder: (_, _) => const Scaffold(body: ProEntry()),
         ),
-        GoRoute(path: Routes.pro, builder: (_, _) => const ProPage()),
+        GoRoute(
+          path: Routes.pro,
+          builder: (_, state) => ProPage(sound: state.uri.queryParameters.containsKey('sound')),
+        ),
         GoRoute(path: Routes.colors, builder: (_, _) => const ColorsPage()),
         GoRoute(path: Routes.mixColors, builder: (_, _) => const MixColorsPage()),
         GoRoute(path: Routes.washi, builder: (_, _) => const PackPage()),
@@ -147,6 +168,7 @@ void main() {
         preferencesProvider.overrideWithValue(preferences),
         packClockProvider.overrideWithValue(() => today),
         proApiProvider.overrideWithValue(api),
+        cloudProvider.overrideWith(_StillCloud.new),
         proStoreProvider.overrideWithValue(sells ? store : null),
         liveActionsProvider.overrideWithValue(live),
         meProvider.overrideWith(
@@ -255,6 +277,73 @@ void main() {
           );
           expect(tester.takeException(), isNull);
         }
+      }
+    });
+  });
+
+  group('PRO + Sound', () {
+    testWidgets('is beside PRO, once it is sold', (tester) async {
+      await pump(tester, Routes.pro, known: pro());
+      expect(find.byKey(const Key('level-sound')), findsNothing);
+
+      await pump(tester, Routes.pro, known: pro(soundOnSale: true));
+      expect(find.text('Rp149.000'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('level-sound')));
+      await tester.pumpAndSettle();
+      expect(find.text('Rp219.000'), findsOneWidget);
+      expect(find.text('Save 34%'), findsOneWidget);
+      expect(find.text('Room for 500 hours'), findsOneWidget);
+      expect(find.text('Sound in every plan'), findsOneWidget);
+      expect(find.text('Nothing is lost'), findsOneWidget);
+      await shot(tester, 'pro-sound');
+      when(api.proRefreshCreate).thenAnswer((_) async => pro(member: true, sound: true));
+      await tester.tap(find.byKey(const Key('buy-pro')));
+      await tester.pumpAndSettle();
+      expect(store.done, ['buy yearly with sound $me']);
+      expect(find.text('PRO + Sound · Yearly'), findsOneWidget);
+      expect(find.text('0 of 500 hours'), findsOneWidget);
+      await shot(tester, 'pro-sound-member');
+    });
+
+    testWidgets('a member of PRO sees what else there is, and what they have counts', (
+      tester,
+    ) async {
+      await pump(tester, Routes.pro, known: pro(member: true, soundOnSale: true));
+      await shot(tester, 'pro-member-more');
+      await tester.tap(find.byKey(const Key('see-sound')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('level-pro')), findsNothing);
+      expect(find.textContaining('takes the place of your PRO'), findsOneWidget);
+      // The server knows them as a member already; not of this yet.
+      final answers = [
+        pro(member: true, soundOnSale: true),
+        pro(member: true, sound: true, soundOnSale: true),
+      ];
+      when(api.proRefreshCreate).thenAnswer((_) async => answers.removeAt(0));
+      await tester.tap(find.byKey(const Key('plan-monthly')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('buy-pro')));
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(answers, isEmpty);
+      expect(find.textContaining('PRO + Sound · '), findsOneWidget);
+    });
+
+    testWidgets('fits small phones and large letters', (tester) async {
+      for (final known in [
+        pro(soundOnSale: true),
+        pro(member: true, soundOnSale: true),
+        pro(member: true, sound: true),
+      ]) {
+        await pump(
+          tester,
+          Routes.proSound,
+          known: known,
+          size: const Size(320, 6400),
+          text: 2,
+          dark: known.member,
+        );
+        expect(tester.takeException(), isNull);
       }
     });
   });

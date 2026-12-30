@@ -1,6 +1,7 @@
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'cloud/cloud.dart';
 import 'course.dart';
 import 'replay.dart';
 import 'sound_piece.dart';
@@ -13,7 +14,8 @@ final soundAddressProvider = Provider<Future<Uri?> Function(SoundPiece piece)>(
     final whole = piece.whole ?? piece;
     if (whole.source case final source?) return source;
     final store = await ref.read(soundStoreProvider.future);
-    return (await store.file(whole.id))?.uri;
+    if ((await store.file(whole.id))?.uri case final here?) return here;
+    return whole.here ? null : ref.read(cloudProvider.notifier).addressOf(whole);
   },
 );
 

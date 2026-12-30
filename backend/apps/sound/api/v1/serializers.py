@@ -7,7 +7,7 @@ from rest_framework import serializers
 
 from apps.core.media import signed_url
 from apps.sound.handovers import MAX_BYTES
-from apps.sound.models import Handover, Kind, Share
+from apps.sound.models import TITLE_LENGTH, Handover, Kept, Kind, Share
 from apps.sound.shares import MAX_BYTES as MAX_SHARED
 from apps.sound.shares import MOST_MS, MOST_PARTS
 
@@ -22,6 +22,10 @@ class LevelsField(serializers.CharField):
         kwargs.setdefault("allow_blank", True)
         kwargs.setdefault("help_text", "How loud it was: a byte, twice a second, in base64.")
         super().__init__(**kwargs)
+
+    def run_validation(self, data: Any = serializers.empty) -> Any:
+        # An empty text never gets to `to_internal_value`: less than half a second was heard.
+        return super().run_validation(data) or b""
 
     def to_internal_value(self, data: Any) -> Any:
         try:
@@ -151,7 +155,7 @@ class SharesSerializer(serializers.Serializer[Any]):
         "without a limit.",
     )
     shares = ShareSerializer(many=True, help_text="Mine, the last ones first.")
-    next = serializers.IntegerField(allow_null=True, help_text="For `after`; null: that's all.")
+    next = serializers.IntegerField(allow_null=True, help_text="For `after`; null: no more.")
 
 
 class HeardPartSerializer(PartSerializer):
@@ -169,3 +173,71 @@ class HeardSoundSerializer(serializers.Serializer[Any]):
 
 class HeardWithSerializer(serializers.Serializer[Any]):
     sounds = HeardSoundSerializer(many=True)
+
+
+# ----------------------------------------------------------- whole ones, in the cloud ----
+
+
+class KeptStartSerializer(serializers.Serializer[Any]):
+    id = serializers.UUIDField(help_text="The id the app gave the recording.")
+    size = serializers.IntegerField(min_value=8, max_value=MAX_BYTES)
+    ms = serializers.IntegerField(min_value=1, max_value=A_DAY)
+
+
+class KeptAddressSerializer(serializers.Serializer[Any]):
+    url = serializers.URLField(
+        allow_null=True, help_text="PUT it here, as audio/mp4. Null: it's here already."
+    )
+    token = serializers.CharField(allow_null=True, help_text="For `cloud/claim/`.")
+
+
+class KeptClaimSerializer(serializers.Serializer[Any]):
+    token = serializers.CharField(max_length=1000)
+    kind = serializers.ChoiceField(Kind.choices)
+    about = serializers.CharField(max_length=80, help_text="The live session, or the page.")
+    title = serializers.CharField(max_length=TITLE_LENGTH, allow_blank=True)
+    began = serializers.IntegerField(
+        min_value=0, max_value=1 << 52, help_text="Milliseconds since 1970."
+    )
+    levels = LevelsField(max_length=MAX_LEVELS * 4 // 3 + 4)
+
+
+class KeptSoundSerializer(serializers.ModelSerializer[Kept]):
+    class Meta:
+        model = Kept
+        fields = ("id", "kind", "about", "title", "began", "ms", "size")
+
+
+class CloudSerializer(serializers.Serializer[Any]):
+    used_ms = serializers.IntegerField(help_text="How long all of them are together.")
+    most_ms = serializers.IntegerField(help_text="How long they can be.")
+    pieces = KeptSoundSerializer(
+        many=True, help_text="Without how loud they were: `cloud/{kind}/…`."
+    )
+    next = serializers.UUIDField(allow_null=True, help_text="For `after`; null: no more.")
+
+
+class WholeSoundSerializer(KeptSoundSerializer):
+    levels = LevelsField()
+    url = serializers.SerializerMethodField(help_text="Signed, for a few hours.")
+
+    class Meta(KeptSoundSerializer.Meta):
+        fields = (*KeptSoundSerializer.Meta.fields, "levels", "url")  # type: ignore[assignment]
+
+    def get_url(self, one: Kept) -> str:
+        return signed_url(one.file, self.context.get("request")) or ""
+
+
+class CloudRecordingSerializer(serializers.Serializer[Any]):
+    pieces = WholeSoundSerializer(many=True, help_text="The oldest first.")
+
+
+class ShareFullSerializer(serializers.Serializer[Any]):
+    kind = serializers.ChoiceField(Kind.choices)
+    about = serializers.CharField(max_length=80, help_text="The live session, or the page.")
+    pieces = serializers.ListField(
+        child=serializers.UUIDField(),
+        allow_empty=False,
+        max_length=1000,
+        help_text="All of it that's to be heard; it has to be in the cloud.",
+    )

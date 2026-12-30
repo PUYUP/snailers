@@ -1,5 +1,5 @@
 """Subscriptions as RevenueCat knows them. It talks to the app stores; we only ask who has
-the `pro` entitlement and until when, and keep the answer in `Membership`.
+the `pro` and `pro_sound` entitlements and until when, and keep the answer in `Membership`.
 
 They know people by `User.id` alone: never send an email address or a name.
 """
@@ -23,6 +23,7 @@ from apps.users.models import User
 logger = logging.getLogger(__name__)
 
 ENTITLEMENT = "pro"
+SOUND = "pro_sound"  # comes with `pro`, never instead of it
 _API = "https://api.revenuecat.com/v1/subscribers/"
 _FOR_GOOD = dt.datetime(2999, 1, 1, tzinfo=dt.UTC)
 _TIMEOUT = 15
@@ -56,21 +57,30 @@ def _plan(name: str) -> str:
     return Membership.Plan.MONTHLY if "month" in name else ""
 
 
-def _membership(subscriber: Mapping[str, Any]) -> dict[str, Any] | None:
-    """What to keep of their answer; None: never had PRO from a store."""
-    entitlement = (subscriber.get("entitlements") or {}).get(ENTITLEMENT)
-    if entitlement is None:
-        return None
+def _until(entitlement: Mapping[str, Any]) -> dt.datetime:
     expires = _moment(entitlement.get("expires_date"))
     # A payment that failed gets some extra days to be put right.
     grace = _moment(entitlement.get("grace_period_expires_date"))
+    return max(expires, grace) if expires and grace else expires or _FOR_GOOD
+
+
+def _membership(subscriber: Mapping[str, Any]) -> dict[str, Any] | None:
+    """What to keep of their answer; None: never had PRO from a store."""
+    entitlements = subscriber.get("entitlements") or {}
+    # PRO + Sound is all of PRO: what lasts longest says how it is.
+    some = [one for one in map(entitlements.get, (ENTITLEMENT, SOUND)) if one is not None]
+    if not some:
+        return None
+    entitlement = max(some, key=_until)
+    sound = entitlements.get(SOUND)
     product, base_plan = (
         entitlement.get(key) or "" for key in ("product_identifier", "product_plan_identifier")
     )
     subscriptions = subscriber.get("subscriptions") or {}
     bought = subscriptions.get(product) or subscriptions.get(f"{product}:{base_plan}") or {}
     return {
-        "until": max(expires, grace) if expires and grace else expires or _FOR_GOOD,
+        "until": _until(entitlement),
+        "sound_until": _until(sound) if sound is not None else None,
         "store": bought.get("store") or "unknown",
         "plan": _plan(f"{product} {base_plan}".lower()),
         "renews": bool(bought)
@@ -96,6 +106,11 @@ def sync(user_id: uuid.UUID) -> None:
                 kept.delete()
             return
         if kept is not None and not kept.store and kept.until >= said["until"]:
+            # A longer gift stays; what's bought on top of it counts all the same.
+            sound = said["sound_until"]
+            if sound is not None and (kept.sound_until is None or kept.sound_until < sound):
+                kept.sound_until = sound
+                kept.save(update_fields=["sound_until"])
             return
         Membership.objects.update_or_create(user_id=user_id, defaults=said)
 

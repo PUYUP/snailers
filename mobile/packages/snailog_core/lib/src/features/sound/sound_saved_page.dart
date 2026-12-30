@@ -10,6 +10,8 @@ import '../../ui/brand.dart';
 import '../../ui/responsive.dart';
 import '../../ui/say.dart';
 import '../live/presentation/live_tab.dart' show duration;
+import 'cloud/cloud.dart';
+import 'cloud/where_it_is.dart';
 import 'course.dart';
 import 'replay.dart';
 import 'share/excerpts_page.dart';
@@ -53,7 +55,7 @@ class _SoundSavedPageState extends ConsumerState<SoundSavedPage>
   );
 
   /// What was picked here; null as long as it's what it was.
-  bool? _others;
+  Hears? _picked;
 
   @override
   void initState() {
@@ -65,6 +67,17 @@ class _SoundSavedPageState extends ConsumerState<SoundSavedPage>
     final (tell, navigator) = (voiceOf(context), Navigator.of(context));
     _replay.pause();
     if (!await ExcerptsPage.open(context, widget.sounds)) return;
+    if (mounted) navigator.pop();
+    tell(tr('Shared. It’s sent by itself, also when there’s no internet now.'));
+  }
+
+  Future<void> _all(List<SoundOf> sounds) async {
+    final (tell, navigator) = (voiceOf(context), Navigator.of(context));
+    _replay.pause();
+    final sharing = ref.read(sharingProvider.notifier);
+    for (final sound in sounds) {
+      await sharing.shareFull(sound);
+    }
     if (mounted) navigator.pop();
     tell(tr('Shared. It’s sent by itself, also when there’s no internet now.'));
   }
@@ -95,7 +108,19 @@ class _SoundSavedPageState extends ConsumerState<SoundSavedPage>
     final long = duration(Duration(milliseconds: _pieces.fold(0, (sum, piece) => sum + piece.ms)));
     final heard = [for (final sound in widget.sounds) ref.watch(heardByProvider(sound.about))];
     final shared = heard.any((by) => by.others);
-    final others = _others ?? shared;
+    final fullNow = heard.any((by) => by.others && by.full);
+    final chosen =
+        _picked ??
+        (fullNow
+            ? Hears.all
+            : shared
+            ? Hears.excerpts
+            : Hears.nothing);
+    final (may, isThere) = (ref.watch(keepsSoundProvider), ref.watch(soundPlanIsThereProvider));
+    // As they are now: they may be on their way to the cloud.
+    final sounds = [
+      for (final sound in widget.sounds) ref.watch(soundOfProvider(sound.about)) ?? sound,
+    ];
     final mine = _shareable ? ref.watch(mySharesProvider).value : null;
     final usedUp = mine != null && !widget.sounds.any((sound) => mine.allows(sound.about));
     return Scaffold(
@@ -109,10 +134,20 @@ class _SoundSavedPageState extends ConsumerState<SoundSavedPage>
             children: [
               if (!_shareable)
                 FilledButton(onPressed: () => Navigator.pop(context), child: Text(tr('Done')))
-              else if (!others)
+              else if (chosen == Hears.nothing)
                 FilledButton(
                   onPressed: () => unawaited(_keep(shared: shared)),
                   child: Text(tr('Keep it for me')),
+                )
+              else if (chosen == Hears.all)
+                FilledButton(
+                  onPressed: may
+                      ? () => unawaited(_all(sounds))
+                      : () {
+                          _replay.pause();
+                          seeSoundPlan(context);
+                        },
+                  child: Text(may ? tr('Share the full session') : tr('See PRO + Sound')),
                 )
               else if (usedUp && !shared)
                 FilledButton(
@@ -161,27 +196,17 @@ class _SoundSavedPageState extends ConsumerState<SoundSavedPage>
             const SizedBox(height: 20),
             SoundCard(_replay),
             const SizedBox(height: 14),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 12,
-              children: [
-                Icon(Icons.phone_android_rounded, color: colors.primary, size: 22),
-                Expanded(
-                  child: Text(
-                    tr('This recording is only on this phone.'),
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                ),
-              ],
-            ),
+            WhereItIs(sounds, onLeave: _replay.pause),
             if (_shareable) ...[
               const SizedBox(height: 26),
               WhoHears(
-                others: others,
+                chosen: chosen,
+                long: long,
+                full: isThere || fullNow,
                 now: heard.where((by) => by.others).firstOrNull,
                 mine: mine,
                 usedUp: usedUp,
-                onChanged: (others) => setState(() => _others = others),
+                onChanged: (hears) => setState(() => _picked = hears),
               ),
             ],
           ],

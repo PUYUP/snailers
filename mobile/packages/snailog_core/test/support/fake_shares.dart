@@ -17,6 +17,12 @@ class ShareServer implements HttpClientAdapter {
   final counted = <String>{};
   int? limit = 2;
   bool offline = false;
+
+  /// Whole recordings in the cloud, by their ids.
+  final cloud = <String, Map<String, Object?>>{};
+  bool plan = true;
+  int mostMs = 500 * 3600000;
+  final _sizes = <String, (String, int, int)>{};
   int brought = 0;
 
   /// The answer to `sound/heard/`.
@@ -42,6 +48,18 @@ class ShareServer implements HttpClientAdapter {
         'content-type': ['application/json'],
       },
     );
+    if (path.startsWith('/files/') && options.method == 'GET') {
+      final there = files[path];
+      return there == null
+          ? say(null, 404)
+          : ResponseBody.fromBytes(
+              there,
+              200,
+              headers: const {
+                'content-type': ['audio/mp4'],
+              },
+            );
+    }
     if (path.startsWith('/files/')) {
       files[path] = bytes.takeBytes();
       brought++;
@@ -73,6 +91,50 @@ class ShareServer implements HttpClientAdapter {
         }
         counted.add(about);
         return say(put(asked['kind']! as String, about, parts: asked['parts']! as List));
+      case ('GET', '/api/v1/sound/cloud/'):
+        final pieces = [
+          for (final one in cloud.values) ({...one}..removeWhere((key, _) => key == 'levels')),
+        ];
+        return say({'used_ms': _used, 'most_ms': mostMs, 'pieces': pieces, 'next': null});
+      case ('POST', '/api/v1/sound/cloud/'):
+        final asked = sent();
+        final id = asked['id']! as String;
+        if (cloud.containsKey(id)) return say({'url': null, 'token': null}, 201);
+        if (!plan) return say({'code': 'sound_plan_needed'}, 402);
+        if (_used + (asked['ms']! as int) > mostMs) return say({'code': 'cloud_full'}, 409);
+        final token = 'whole-$id';
+        _sizes[token] = (id, asked['size']! as int, asked['ms']! as int);
+        return say({'url': 'http://x/files/$token', 'token': token}, 201);
+      case ('POST', '/api/v1/sound/cloud/claim/'):
+        final asked = sent();
+        final token = asked['token']! as String;
+        if (!files.containsKey('/files/$token')) return say(null, 400);
+        final (id, size, ms) = _sizes[token]!;
+        cloud[id] = {...asked..remove('token'), 'id': id, 'size': size, 'ms': ms};
+        return say(null, 204);
+      case ('GET', _) when path.startsWith('/api/v1/sound/cloud/'):
+        final [kind, about] = path.split('/').where((part) => part.isNotEmpty).toList().sublist(4);
+        return say({
+          'pieces': [
+            for (final one in cloud.values)
+              if (one['kind'] == kind && one['about'] == about)
+                {...one, 'url': 'http://x/files/whole-${one['id']}'},
+          ],
+        });
+      case ('DELETE', _) when path.startsWith('/api/v1/sound/cloud/'):
+        final about = path.split('/').where((part) => part.isNotEmpty).last;
+        cloud.removeWhere((_, one) => one['about'] == about);
+        if (shares[about]?['heard'] == 'full') shares.remove(about);
+        return say(null, 204);
+      case ('POST', '/api/v1/sound/shares/full/'):
+        final asked = sent();
+        final about = asked['about']! as String;
+        if (!plan) return say({'code': 'sound_plan_needed'}, 402);
+        if (!seen.contains(about)) return say({'detail': 'Nothing yet.'}, 404);
+        final ids = (asked['pieces']! as List).cast<String>();
+        if (!ids.every(cloud.containsKey)) return say(null, 400);
+        put(asked['kind']! as String, about);
+        return say(shares[about]!..addAll({'heard': 'full', 'pieces': ids}));
       case ('DELETE', _):
         shares.remove(path.split('/').where((part) => part.isNotEmpty).last);
         return say(null, 204);
@@ -81,6 +143,8 @@ class ShareServer implements HttpClientAdapter {
     }
     return say(null, 404);
   }
+
+  int get _used => cloud.values.fold(0, (sum, one) => sum + (one['ms']! as int));
 
   Map<String, Object?> put(
     String kind,

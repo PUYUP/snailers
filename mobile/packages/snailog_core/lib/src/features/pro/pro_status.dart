@@ -46,15 +46,16 @@ class ProController extends Notifier<Pro?> {
     }
   }
 
-  /// Right after buying or restoring: the server asks the store. True once I'm a member.
-  Future<bool> confirm({Duration again = const Duration(seconds: 2)}) async {
+  /// Right after buying or restoring: the server asks the store. True once I'm a member, of
+  /// PRO + [sound] if that's what it was.
+  Future<bool> confirm({bool sound = false, Duration again = const Duration(seconds: 2)}) async {
     for (var tries = 0; tries < 4; tries++) {
       if (tries > 0) await Future<void>.delayed(again);
       try {
         final now = await ref.read(proApiProvider).proRefreshCreate();
         if (!ref.mounted) return false;
         _keep(now);
-        if (now.member) return true;
+        if (now.member && (now.sound || !sound)) return true;
       } on DioException {
         // Once more.
       }

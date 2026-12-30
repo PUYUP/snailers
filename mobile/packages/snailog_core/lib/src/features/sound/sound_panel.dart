@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../i18n/tr.dart';
 import '../../routing/router.dart';
+import 'cloud/cloud.dart';
+import 'cloud/where_it_is.dart';
 import 'course.dart';
 import 'replay.dart';
 import 'share/sharing.dart';
@@ -207,6 +209,9 @@ class _Recording extends ConsumerWidget {
               icon: Icons.lock_outline_rounded,
               text: live
                   ? tr('Whoever watches live doesn’t hear this')
+                  : ref.watch(keepsSoundProvider) &&
+                        ref.watch(cloudProvider.select((now) => now.all))
+                  ? tr('Kept on this phone, and then in the cloud')
                   : tr('Only kept on this phone'),
             ),
             const SizedBox(height: 16),
@@ -351,7 +356,12 @@ class _SoFarState extends ConsumerState<_SoFar> with SingleTickerProviderStateMi
                 text: tr('Your sound comes here from the second phone by itself.'),
               ),
             if (sounds.isNotEmpty) ...[
-              _Line(icon: Icons.phone_android_rounded, text: tr('Only kept on this phone')),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: WhereItIs([
+                  for (final sound in sounds) ref.watch(soundOfProvider(sound.about)) ?? sound,
+                ], onLeave: _replay.pause),
+              ),
               Consumer(
                 builder: (context, ref, _) {
                   final by = [for (final sound in sounds) ref.watch(heardByProvider(sound.about))];

@@ -105,6 +105,7 @@ const german = <String, String>{
   'All': 'Alle',
   'All caught up': 'Alles gelesen',
   'All fonts': 'Alle Schriften',
+  'All of PRO': 'Alles aus PRO',
   'All of {days} is private.': 'Alles aus {days} ist privat.',
   'All of {year}': 'Ganz {year}',
   'All photos ({count}) are on this phone too, in small.':
@@ -228,6 +229,7 @@ const german = <String, String>{
   'Call it off?': 'Absagen?',
   'Call off': 'Absagen',
   'Camera': 'Kamera',
+  'Can be shared': 'Teilbar sind',
   'Cancel': 'Abbrechen',
   'Cat': 'Katze',
   'cat, travel, food…': 'katze, reisen, essen…',
@@ -314,8 +316,7 @@ const german = <String, String>{
   'Couldn\'t share the video. Try again.':
       'Das Video konnte nicht geteilt werden. Versuche es noch einmal.',
   'Couldn’t be saved': 'Nicht gespeichert',
-  'Couldn’t be shared. Choose the excerpts again.':
-      'Konnte nicht geteilt werden. Wähle die Ausschnitte noch einmal.',
+  'Couldn’t be shared. Try it again.': 'Konnte nicht geteilt werden. Versuch es noch einmal.',
   'Couldn’t reach the main phone. Try again.':
       'Das Haupthandy ist nicht erreichbar. Versuch es noch einmal.',
   'Counted in': 'Gezählt in',
@@ -445,6 +446,8 @@ const german = <String, String>{
   'ended': 'beendet',
   'ended {ago} ago': 'vor {ago} beendet',
   'Enlarge': 'Vergrößern',
+  'Enough for an hour a day, for more than a year.':
+      'Genug für eine Stunde am Tag, länger als ein Jahr.',
   'Enter a valid email address': 'Gib eine gültige E-Mail-Adresse ein',
   'Enter how many to add (+) or remove (-).':
       'Gib an, wie viele dazukommen (+) oder wegfallen (-).',
@@ -472,9 +475,13 @@ const german = <String, String>{
   'Everything you keep here in one ZIP file: your lists as spreadsheets, your photos, and the pages of your digital journals. It’s free, and stays yours.': 'Alles, was du hier aufbewahrst, in einer ZIP-Datei: deine Listen als Tabellen, deine Fotos und die Seiten deiner digitalen Journale. Kostenlos, und es bleibt deins.',
   'Everything you keep in snailog, as it was on {date}.':
       'Alles, was du in snailog aufbewahrst, Stand {date}.',
+  'Everywhere': 'Überall',
   'Excerpts are on their way': 'Ausschnitte sind unterwegs',
   'Excerpts of every step': 'Ausschnitte von jedem Schritt',
+  'excerpts of everything': 'Ausschnitte von allem',
+  'excerpts or the full session': 'Ausschnitte oder die ganze Sitzung',
   'Excerpts shared': 'Ausschnitte geteilt',
+  'excerpts, 2 creations a month': 'Ausschnitte, 2 Werke im Monat',
   'Excerpts: {count}': 'Ausschnitte: {count}',
   'Expenses': 'Ausgaben',
   'Faint': 'Zart',
@@ -525,14 +532,20 @@ const german = <String, String>{
   'Fresh pages from everyone': 'Neue Seiten von allen',
   'Friday': 'Freitag',
   'From a photo': 'Aus einem Foto',
+  'From beginning to end': 'Von Anfang bis Ende',
   'From makers you follow': 'Von Leuten, denen du folgst',
   'From page {first} to {last}': 'Von Seite {first} bis {last}',
   'From snailog': 'Von snailog',
   'From your photos': 'Aus deinen Fotos',
   'Fruit and vegetables': 'Obst und Gemüse',
+  'Full recordings are': 'Ganze Aufnahmen sind',
+  'Full session': 'Die ganze Sitzung',
+  'Full session shared': 'Ganze Sitzung geteilt',
   'Gathering your pages…': 'Deine Seiten werden gesammelt…',
+  'Get PRO + Sound': 'PRO + Klang holen',
   'Get snailog PRO': 'snailog PRO holen',
   'Get them now': 'Jetzt holen',
+  'Getting it from the cloud…': 'Wird aus der Cloud geholt …',
   'Getting it ready…': 'Wird vorbereitet…',
   'Getting the automatic scissors ready. Only this once.':
       'Die automatische Schere wird vorbereitet. Nur dieses eine Mal.',
@@ -551,6 +564,7 @@ const german = <String, String>{
   'Go on recording': 'Weiter aufnehmen',
   'Go on with another': 'Mit einem anderen weitermachen',
   'Goes on recording without internet': 'Nimmt auch ohne Internet weiter auf',
+  'Goes to the cloud once there’s internet': 'Kommt in die Cloud, sobald es Internet gibt',
   'Goes to the main phone once there’s internet': 'Geht ans Haupthandy, sobald es Internet gibt',
   'Going live needs a connection. You can already plan one for later.':
       'Für ein Live brauchst du eine Verbindung. Du kannst aber schon eins für später planen.',
@@ -582,6 +596,7 @@ const german = <String, String>{
   'Hashtags you follow': 'Hashtags, denen du folgst',
   'Hear it being made': 'Hören, wie es entsteht',
   'Hear this step': 'Diesen Schritt hören',
+  'Heard by others': 'Für andere zu hören',
   'Heard by others once it’s in the feed': 'Für andere hörbar, sobald es im Feed ist',
   'Heart': 'Herz',
   'Hexagon': 'Sechseck',
@@ -620,8 +635,11 @@ const german = <String, String>{
   'I made': 'Ich habe gemacht',
   'I want one too': 'Will ich auch',
   'If an account exists for {trim}, we sent it a code. It expires in a few minutes.': 'Falls es ein Konto für {trim} gibt, haben wir einen Code geschickt. Er läuft in ein paar Minuten ab.',
+  'If you stop, you can still play and download what’s in the cloud. Recording stays free.': 'Wenn du aufhörst, kannst du alles in der Cloud weiter anhören und herunterladen. Aufnehmen bleibt kostenlos.',
+  'If you want to. At first only you can hear it.': 'Wenn du magst. Zuerst hörst nur du sie.',
   'In review': 'Wird geprüft',
   'In stock': 'Vorrat',
+  'In the cloud': 'In der Cloud',
   'in the last 3 months': 'in den letzten 3 Monaten',
   'in the last 30 days': 'in den letzten 30 Tagen',
   'in the last year': 'im letzten Jahr',
@@ -654,6 +672,8 @@ const german = <String, String>{
   'It stays here as well, until the main phone has it.':
       'Sie bleibt auch hier, bis das Haupthandy sie hat.',
   'It stays with this creation.': 'Es bleibt bei diesem Werk.',
+  'It takes the place of your PRO. What’s left of that is added as time.':
+      'Es ersetzt dein PRO. Was davon übrig ist, wird als Zeit angerechnet.',
   'It was made private or removed, or you hid it.':
       'Es wurde privat gestellt oder entfernt, oder du hast es ausgeblendet.',
   'Italic': 'Kursiv',
@@ -663,11 +683,18 @@ const german = <String, String>{
   'Its removal is noted in the history.': 'Das Entfernen wird im Verlauf vermerkt.',
   'It’s a draft now. For who’s watching it ends once you’re online again.':
       'Es ist jetzt ein Entwurf. Für alle, die zusehen, endet es, sobald du wieder online bist.',
+  'It’s full. Take something out to make room.':
+      'Sie ist voll. Nimm etwas heraus, um Platz zu schaffen.',
+  'It’s in the cloud, and gone for good then. What you made stays as it is.':
+      'Sie ist in der Cloud und dann endgültig weg. Was du gemacht hast, bleibt, wie es ist.',
   'It’s in your collection, but not all of its photos are there yet.':
       'Ist in deiner Sammlung, aber es sind noch nicht alle Fotos da.',
   'It’s in your collection.': 'Ist in deiner Sammlung.',
   'It’s on its way to the feed.': 'Sie ist auf dem Weg in den Feed.',
   'It’s on the main phone now': 'Sie ist jetzt auf dem Haupthandy',
+  'It’s on this phone and in the cloud. What you made stays as it is.':
+      'Sie ist auf diesem Handy und in der Cloud. Was du gemacht hast, bleibt, wie es ist.',
+  'It’s on this phone now.': 'Sie ist jetzt auf diesem Handy.',
   'It’s on your wishlist.': 'Es steht auf deiner Wunschliste.',
   'It’s only on this phone, so it can’t be brought back.':
       'Sie ist nur auf diesem Handy und lässt sich nicht zurückholen.',
@@ -693,12 +720,17 @@ const german = <String, String>{
   'Kartini': 'Kartini',
   'Keep': 'Behalten',
   'Keep editing': 'Weiter bearbeiten',
+  'Keep every recording in the cloud too': 'Jede Aufnahme auch in der Cloud behalten',
   'Keep it': 'Behalten',
   'Keep it for me': 'Für mich behalten',
+  'Keep it in the cloud too': 'Auch in der Cloud behalten',
+  'Keep it on this phone too': 'Auch auf diesem Handy behalten',
   'Keep snailog open until it’s done.': 'Lass snailog offen, bis es fertig ist.',
   'Keep sticker': 'Sticker behalten',
+  'Keep the sound of your journaling, all of it.': 'Behalte den Klang deines Journalings, ganz.',
   'Keep them': 'Behalten',
   'Keep this washi': 'Washi behalten',
+  'Kept on this phone, and then in the cloud': 'Bleibt auf diesem Handy, und dann in der Cloud',
   'Kind': 'Art',
   'Kitchen': 'Küche',
   'Label': 'Etikett',
@@ -729,6 +761,8 @@ const german = <String, String>{
   'less than once a month': 'weniger als einmal im Monat',
   'Let go to tear it off.': 'Loslassen, um es abzureißen.',
   'Let it go': 'Verwerfen',
+  'Let others hear excerpts of everything you make. Free has 2 creations a month.':
+      'Lass andere Ausschnitte von allem hören, was du machst. Kostenlos sind es 2 Werke im Monat.',
   'Let others watch it grow': 'Lass andere beim Entstehen zusehen',
   'Let this change go?': 'Diese Änderung verwerfen?',
   'Letters': 'Buchstaben',
@@ -750,6 +784,8 @@ const german = <String, String>{
   'Listed under Live; published to the feed when you finish.':
       'Steht unter Live und erscheint im Feed, wenn du abschließt.',
   'Listen': 'Anhören',
+  'Listen on any phone you’re signed in on.':
+      'Hör sie auf jedem Handy, auf dem du angemeldet bist.',
   'Listening… speak now': 'Ich höre zu… sprich jetzt',
   'LIVE': 'LIVE',
   'Live cancelled': 'Live abgebrochen',
@@ -835,9 +871,11 @@ const german = <String, String>{
   'Not sent yet': 'Noch nicht gesendet',
   'Not sent yet: {count}': 'Noch nicht gesendet: {count}',
   'Not shared with anyone.': 'Mit niemandem geteilt.',
+  'Not shared yet: that comes with PRO + Sound': 'Noch nicht geteilt: das gehört zu PRO + Klang',
   'Not shared yet: this month’s are used up': 'Noch nicht geteilt: für diesen Monat aufgebraucht',
   'Not yet, it isn’t finished': 'Noch nicht, sie ist nicht fertig',
   'Nothing hidden': 'Nichts verborgen',
+  'Nothing is lost': 'Nichts geht verloren',
   'Nothing of it stays on this phone or on our server.':
       'Nichts davon bleibt auf diesem Handy oder auf unserem Server.',
   'Nothing was heard': 'Es war nichts zu hören',
@@ -848,8 +886,14 @@ const german = <String, String>{
   'On everything you share, unless you choose otherwise for one of them.':
       'Gilt für alles, was du teilst, außer du wählst bei einem davon etwas anderes.',
   'On how many pages?': 'Auf wie vielen Seiten?',
+  'On its way to the cloud': 'Unterwegs in die Cloud',
+  'On its way to the cloud: {percent}%': 'Unterwegs in die Cloud: {percent} %',
   'On my profile': 'In meinem Profil',
   'On the days and at the hour you choose': 'An den Tagen und zu der Uhrzeit, die du wählst',
+  'on the phone and in the cloud': 'auf dem Handy und in der Cloud',
+  'On this phone': 'Auf diesem Handy',
+  'on this phone': 'auf diesem Handy',
+  'On this phone and in the cloud': 'Auf diesem Handy und in der Cloud',
   'On your creations, replies to you, and when someone mentions you':
       'Zu deinen Werken, Antworten an dich und wenn dich jemand erwähnt',
   'Once there was a drawer full of stickers.': 'Es war einmal eine Schublade voller Sticker.',
@@ -870,9 +914,12 @@ const german = <String, String>{
   'Only for me': 'Nur für mich',
   'Only for this one. What’s already said stays.':
       'Nur für dieses Werk. Was schon da steht, bleibt.',
+  'Only from the cloud': 'Nur aus der Cloud',
+  'Only from this phone': 'Nur von diesem Handy',
   'Only kept on this phone': 'Nur auf diesem Handy gespeichert',
   'Only me': 'Nur ich',
   'Only on this phone': 'Nur auf diesem Handy',
+  'Only on this phone: the cloud is full': 'Nur auf diesem Handy: die Cloud ist voll',
   'Only people they follow can comment here.':
       'Hier können nur Leute kommentieren, denen dieses Konto folgt.',
   'Only their followers can comment here.': 'Hier können nur Follower kommentieren.',
@@ -906,6 +953,8 @@ const german = <String, String>{
   'Others won’t hear the excerpts any more either.':
       'Auch andere hören die Ausschnitte dann nicht mehr.',
   'Our trip': 'Unsere Reise',
+  'Out of the cloud, others won’t hear it any more either.':
+      'Aus der Cloud genommen, hören andere sie auch nicht mehr.',
   'Outline': 'Umriss',
   'Page {number}': 'Seite {number}',
   'Pages': 'Seiten',
@@ -960,6 +1009,8 @@ const german = <String, String>{
   'Previous pages': 'Vorherige Seiten',
   'Print': 'Abzug',
   'Printed': 'Druckschrift',
+  'PRO + Sound': 'PRO + Klang',
+  'PRO + Sound is over. What’s in the cloud stays there: play it and download it whenever you like.': 'PRO + Klang ist zu Ende. Was in der Cloud ist, bleibt dort: Hör es an und lade es herunter, wann du willst.',
   'Profile photo': 'Profilfoto',
   'Pull a longer strip on the page.': 'Ziehe einen längeren Streifen auf der Seite.',
   'Pull washi on the page.': 'Ziehe Washi auf die Seite.',
@@ -976,12 +1027,14 @@ const german = <String, String>{
   'Recent|order': 'Neueste',
   'Recipe': 'Rezept',
   'Record': 'Aufnehmen',
+  'Record a full session': 'Eine ganze Sitzung aufnehmen',
   'Record the sound with': 'Ton aufnehmen mit',
   'Record your sound': 'Deinen Ton aufnehmen',
   'Recorded so far': 'Bisher aufgenommen',
   'Recording': 'Aufnahme',
   'Recording is paused': 'Aufnahme pausiert',
   'Recording your sound': 'Dein Ton wird aufgenommen',
+  'Recordings for the cloud: {count}': 'Aufnahmen für die Cloud: {count}',
   'Recordings for the main phone: {count}': 'Aufnahmen für das Haupthandy: {count}',
   'Recordings: {count}': 'Aufnahmen: {count}',
   'Redo': 'Wiederholen',
@@ -994,6 +1047,7 @@ const german = <String, String>{
   'Reply to {name}…': 'Antwort an {name} …',
   'Resume': 'Fortsetzen',
   'Right': 'Rechts',
+  'Room for 500 hours': 'Platz für 500 Stunden',
   'Round': 'Rund',
   'Rounded': 'Abgerundet',
   'Rub over the lines to erase.': 'Reibe über die Striche, die weg sollen.',
@@ -1012,6 +1066,7 @@ const german = <String, String>{
   'See it in the feed': 'Im Feed ansehen',
   'See more': 'Mehr zeigen',
   'See PRO': 'PRO ansehen',
+  'See PRO + Sound': 'PRO + Klang ansehen',
   'Select': 'Auswahl',
   'Sending it to the main phone': 'Wird ans Haupthandy gesendet',
   'Servings': 'Portionen',
@@ -1020,7 +1075,9 @@ const german = <String, String>{
   'Settings': 'Einstellungen',
   'Shadow': 'Schatten',
   'Shapes': 'Formen',
+  'Share a full session': 'Teile eine ganze Sitzung',
   'Share excerpts ({count})': 'Ausschnitte teilen ({count})',
+  'Share the full session': 'Ganze Sitzung teilen',
   'Shared': 'Geteilt',
   'Shared, and not on this phone': 'Geteilt und nicht auf diesem Handy',
   'Shared. It’s sent by itself, also when there’s no internet now.':
@@ -1038,10 +1095,13 @@ const german = <String, String>{
   'Slanted': 'Schräg',
   'Slanted the other way': 'Andersherum schräg',
   'Smaller': 'Kleiner',
+  'snailog PRO + Sound': 'snailog PRO + Klang',
   'Snip, snip…': 'Schnipp, schnapp…',
   'Solid': 'Deckend',
   'Something is missing': 'Etwas fehlt noch',
   'Sound for others to hear: {count}': 'Töne für andere: {count}',
+  'Sound in every plan': 'Klang in jeder Stufe',
+  'Sound in the cloud': 'Klang in der Cloud',
   'Sound recordings': 'Tonaufnahmen',
   'Space': 'Abstand',
   'Spacing': 'Abstände',
@@ -1055,6 +1115,7 @@ const german = <String, String>{
   'Steps': 'Zubereitung',
   'Sticker': 'Sticker',
   'Sticker all over': 'Sticker überall verteilt',
+  'Still there when your phone is lost or replaced': 'Noch da, wenn dein Handy weg ist oder neu',
   'Still waiting for a connection: {count}. Finish once everything is sent.':
       'Warten noch auf Verbindung: {count}. Schließe ab, sobald alles gesendet ist.',
   'Stock corrected by itself': 'Bestand automatisch korrigiert',
@@ -1101,6 +1162,7 @@ const german = <String, String>{
       'Am einfachsten. Ein angestecktes Mikrofon wird von selbst benutzt.',
   'The font couldn\'t be fetched. The first time it needs the internet.':
       'Die Schrift konnte nicht geladen werden. Beim ersten Mal braucht sie Internet.',
+  'The full session is on its way': 'Die ganze Sitzung ist unterwegs',
   'The microphone can’t be used now. Another app may be using it.':
       'Das Mikrofon ist gerade nicht verfügbar. Vielleicht nutzt es eine andere App.',
   'The microphone stopped. Tap Resume to go on.':
@@ -1115,6 +1177,7 @@ const german = <String, String>{
   'The sound as it was': 'Der Ton, wie er war',
   'The sound is faster too': 'Der Ton ist auch schneller',
   'The sound is slower too': 'Der Ton ist auch langsamer',
+  'The strokes of a pen, a page being turned, rain outside the window. Play it again whenever you like, and be back in that afternoon.': 'Das Kratzen des Stifts, eine umgeblätterte Seite, Regen vor dem Fenster. Hör es wieder, wann du willst, und sei zurück an jenem Nachmittag.',
   'The video couldn’t be made. Try again.':
       'Das Video konnte nicht erstellt werden. Versuch es noch einmal.',
   'Then a whole year of them.': 'Dann ein ganzes Jahr davon.',
@@ -1642,7 +1705,6 @@ const german = <String, String>{
       'Dieses Handy hält snailog stumm: Die Mitteilungen sind ausgeschaltet.',
   'This phone listens': 'Dieses Handy hört zu',
   'This photo can’t be opened.': 'Dieses Foto lässt sich nicht öffnen.',
-  'This recording is only on this phone.': 'Diese Aufnahme ist nur auf diesem Handy.',
   'This session': 'Diese Session',
   'This sound can’t be played now': 'Dieser Ton lässt sich gerade nicht abspielen',
   'This usage was already undone.': 'Diese Benutzung wurde schon zurückgenommen.',
@@ -1795,6 +1857,8 @@ const german = <String, String>{
   'Washi is free. PRO adds the others, and new ones as they come.':
       'Das Standard-Washi ist kostenlos. PRO bringt die anderen und alle neuen.',
   'washi tape': 'Washi-Tape',
+  'Washi that never runs out, 30 videos a month, PDF and the rest.':
+      'Washi, das nie ausgeht, 30 Videos im Monat, PDF und alles andere.',
   'Washi, stickers, photos and ink: a digital journal, for anywhere.':
       'Washi, Sticker, Fotos und Tinte: ein digitales Journal für überall.',
   'Watch': 'Ansehen',
@@ -1838,6 +1902,7 @@ const german = <String, String>{
       'Was du später an der Seite änderst, wird von selbst gezeigt.',
   'What you filled in is still here.': 'Was du ausgefüllt hast, ist noch da.',
   'What you filled in will be lost.': 'Was du ausgefüllt hast, geht verloren.',
+  'What you get with PRO + Sound': 'Was du mit PRO + Klang bekommst',
   'What you make on paper': 'Was du auf Papier machst',
   'What you report shows here, with what the moderators decided.':
       'Was du meldest, siehst du hier, samt Entscheidung der Moderation.',
@@ -1875,6 +1940,8 @@ const german = <String, String>{
   'Wishlist': 'Wunschliste',
   'With ': 'Mit ',
   ' with PRO': ' mit PRO',
+  'With PRO + Sound they’re still there when the phone is lost or replaced.':
+      'Mit PRO + Klang sind sie noch da, wenn das Handy weg ist oder neu.',
   'With PRO a page you set out can be saved as a layout, to use again and again.':
       'Mit PRO kannst du eine gestaltete Seite als Vorlage speichern und immer wieder benutzen.',
   'With PRO you can make as many as you like. Hold one of yours to change it.': 'Mit PRO kannst du so viele machen, wie du magst. Halte ein eigenes gedrückt, um es zu ändern.',
@@ -1899,6 +1966,7 @@ const german = <String, String>{
   'Yearly': 'Jährlich',
   'yellow': 'Gelb',
   'Yes': 'Ja',
+  'yes': 'ja',
   'Yes, record from here': 'Ja, von hier aufnehmen',
   'Yesterday': 'Gestern',
   'You': 'Du',
@@ -1948,6 +2016,7 @@ const german = <String, String>{
       'Deine Follower erfahren davon, sobald du wieder online bist.',
   'Your followers see this, and can ask for a reminder.':
       'Deine Follower sehen das und können sich erinnern lassen.',
+  'Your full recordings are kept in the cloud.': 'Deine ganzen Aufnahmen bleiben in der Cloud.',
   'Your journal, printed': 'Dein Journal, gedruckt',
   'Your own': 'Deine eigenen',
   'Your own colors': 'Deine eigenen Farben',
@@ -1960,6 +2029,7 @@ const german = <String, String>{
   'Your photos are in “photos”, the pages of your digital journals in “journals”, and your own stickers, stamps and paper in “made”.': 'Deine Fotos sind in „photos“, die Seiten deiner digitalen Journale in „journals“, und deine eigenen Sticker, Stempel und Papiere in „made“.',
   'Your photos become a short video. It takes about a minute.':
       'Aus deinen Fotos wird ein kurzes Video. Es dauert etwa eine Minute.',
+  'Your recordings are only on this phone': 'Deine Aufnahmen sind nur auf diesem Handy',
   'Your session': 'Deine Session',
   'Your snailog PRO isn’t stopped by this: you pay for it until you stop it in {storeName}.':
       'Das beendet dein snailog PRO nicht: Du zahlst, bis du es in {storeName} beendest.',
@@ -2015,6 +2085,7 @@ const german = <String, String>{
   '{length} packs of tape and paper, from Batik to Birthday. Each creation keeps the one it was made in.':
       '{length} Packs aus Tape und Papier, von Batik bis Geburtstag. Jedes Werk behält seins.',
   '{length} photos added, {time}': '{length} Fotos hinzugefügt, {time}',
+  '{long}, from beginning to end.': '{long}, von Anfang bis Ende.',
   '{materialsUsed} used': '{materialsUsed} benutzt',
   '{material} belongs to another hobby than {creation}.':
       '{material} gehört zu einem anderen Hobby als {creation}.',
@@ -2065,6 +2136,8 @@ const german = <String, String>{
   '{usageAmount} of “{name}” goes back into stock. The original use stays in the history.':
       '{usageAmount} von „{name}“ kommt zurück in den Bestand. Die Benutzung bleibt im Verlauf.',
   '{used} of {limit}': '{used} von {limit}',
+  '{used} of {limit} hours': '{used} von {limit} Stunden',
+  '{used} of {most} hours in the cloud': '{used} von {most} Stunden in der Cloud',
   '{waitingCount} never used yet': '{waitingCount} noch nie benutzt',
   '{waiting} waiting': '{waiting} warten',
   '{watching} watching': '{watching} schauen zu',

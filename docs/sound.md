@@ -25,8 +25,8 @@ Suara selama menjurnal, dari awal sampai selesai: di jurnal digital dan saat liv
 
 ## Disimpan
 
-- Rekaman utuhnya di HP ini saja: `sounds/<akun>/` di folder app, satu `.json` dan satu `.m4a` per potongan
-  (`sound_store.dart`). Tidak ikut pencadangan Android maupun ekspor data.
+- Rekaman utuhnya di HP: `sounds/<akun>/` di folder app, satu `.json` dan satu `.m4a` per potongan
+  (`sound_store.dart`). Tidak ikut pencadangan Android. Dengan PRO + Suara ada juga [di cloud](#di-cloud).
 - Hapus akun menghapus filenya juga. Keluar dari akun tidak: rekamannya ada lagi saat masuk kembali.
 - Daftarnya di Profil → "Rekaman suara" (`sounds_page.dart`), dengan cari dan saringan; dari sana bisa
   diputar, disimpan sebagai file, atau dihapus.
@@ -66,6 +66,28 @@ Yang tidak memilih apa-apa tidak membagikan apa-apa. Kode app di `features/sound
   bila halaman, karya, atau akunnya dihapus. Yang dibagikan dari HP lama tetap bisa dihentikan dari daftar.
 - Cuplikannya ikut di unduhan data ("sounds") dan bisa didengar di admin untuk memeriksa laporan.
 
+## Di cloud
+
+Rekaman utuh di R2, untuk PRO + Suara ([hak dan harga](pro.md#pro--suara)). Kode app di `features/sound/cloud/`, server
+di `apps/sound/cloud.py`.
+
+- **Sendiri.** "Simpan setiap rekaman di cloud juga" menyala dari awal (sakelarnya di kartu jam, di daftar rekaman).
+  Dimatikan, hanya yang dipilih yang dikirim. Yang dikeluarkan dari cloud tidak dikirim lagi dengan sendirinya
+  (`CloudPlace.never`).
+- **Dikirim** apa adanya, langsung ke R2: `POST /sound/cloud/` memberi alamat, `POST /sound/cloud/claim/` memindahkannya ke
+  `sound/kept/`. Yang belum terkirim ikut dihitung di "Tanpa internet".
+- **Batas** 500 jam (`SOUND_HOURS`), dihitung dari lamanya. Penuh: 409 `cloud_full`; tanpa haknya: 402
+  `sound_plan_needed`. Rekamannya tetap ada di HP.
+- **Di HP lain** muncul di daftar yang sama dan diputar langsung dari cloud; "Simpan di HP ini juga" mengunduhnya.
+  Menghapus: dari HP ini saja, dari cloud saja, atau dari keduanya.
+- **Sesi utuh untuk didengar orang lain** (`share_full`): menunjuk ke rekaman yang sudah ada di cloud, tanpa salinan
+  kedua. Yang direkam setelahnya tidak ikut. Dikeluarkan dari cloud, orang lain juga tidak bisa mendengarnya lagi.
+- **Langganan berakhir:** tidak ada yang bisa ditambah, dan tidak ada yang hilang. Yang di cloud tetap bisa diputar,
+  diunduh, dan dihapus.
+- Di unduhan data hanya daftarnya ("recordings"); suaranya diunduh dari app, karena bisa sampai 7 GB.
+- Yang sudah 30 hari pindah ke kelas penyimpanan yang lebih murah
+  ([aturan R2](deployment.md#photos-cloudflare-r2)).
+
 ## Dua HP
 
 Satu HP untuk gambar (HP utama), satu lagi di dekat kertas sebagai mikrofon, dengan akun yang sama. Kode app di
@@ -92,5 +114,6 @@ Satu HP untuk gambar (HP utama), satu lagi di dekat kertas sebagai mikrofon, den
 
 `sound_test.dart` (potongan, file, perekam, waktu), `sound_pages_test.dart` (layar), `sound_canvas_test.dart` (kanvas),
 `two_phones_test.dart` dan `two_phones_pages_test.dart` (dua HP dengan server tiruan), `sound_share_test.dart` dan
-`sound_share_pages_test.dart` (cuplikan). Server: `tests/test_sound.py` dan `tests/test_sound_shares.py`.
+`sound_share_pages_test.dart` (cuplikan), `sound_cloud_test.dart` (cloud). Server: `tests/test_sound.py`,
+`tests/test_sound_shares.py`, dan `tests/test_sound_cloud.py`.
 Mikrofon dan pemutar palsu ada di `test/support/fake_sound.dart`.

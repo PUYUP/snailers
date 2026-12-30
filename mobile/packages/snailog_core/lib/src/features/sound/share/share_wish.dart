@@ -11,6 +11,12 @@ enum ShareHold {
   /// This month's creations are used up.
   usedUp,
 
+  /// The full session has to be in the cloud first.
+  uploading,
+
+  /// The full session can only be shared with PRO + Sound.
+  noPlan,
+
   /// It wasn't taken.
   refused,
 }
@@ -25,6 +31,7 @@ class ShareWish {
     required this.id,
     required this.about,
     this.parts = const [],
+    this.full = const [],
     Uint8List? levels,
     this.token,
     this.sentAt = 0,
@@ -38,6 +45,7 @@ class ShareWish {
       for (final part in (json['parts'] as List? ?? const []).cast<List<Object?>>())
         (at: part[0]! as int, began: part[1]! as int, ms: part[2]! as int),
     ],
+    full: (json['full'] as List? ?? const []).cast<String>(),
     levels: base64Decode(json['levels'] as String? ?? ''),
     token: json['token'] as String?,
     sentAt: json['sent'] as int? ?? 0,
@@ -47,8 +55,11 @@ class ShareWish {
   final String id;
   final SoundAbout about;
 
-  /// None: only its maker hears it again.
+  /// None, and nothing in [full]: only its maker hears it again.
   final List<SharePart> parts;
+
+  /// The recordings that are heard from beginning to end, by their ids.
+  final List<String> full;
   final Uint8List levels;
 
   /// Its file was brought to the storage, then; the server knows it by this.
@@ -56,12 +67,13 @@ class ShareWish {
   final int sentAt;
   final ShareHold? held;
 
-  bool get takesBack => parts.isEmpty;
+  bool get takesBack => parts.isEmpty && full.isEmpty;
 
   ShareWish but({String? Function()? token, int? sentAt, ShareHold? Function()? held}) => ShareWish(
     id: id,
     about: about,
     parts: parts,
+    full: full,
     levels: levels,
     token: token == null ? this.token : token(),
     sentAt: sentAt ?? this.sentAt,
@@ -75,6 +87,7 @@ class ShareWish {
     'parts': [
       for (final part in parts) [part.at, part.began, part.ms],
     ],
+    if (full.isNotEmpty) 'full': full,
     'levels': base64Encode(levels),
     'token': ?token,
     'sent': sentAt,

@@ -1,5 +1,5 @@
 """What others hear of how something was made (docs/sound.md). The whole recording stays with
-its maker; what they share of it comes from their phone as one file."""
+its maker; excerpts come from their phone as one file. All of it: `cloud.share_full`."""
 
 import datetime as dt
 import uuid
@@ -139,7 +139,7 @@ def excerpts(
             raise refused
         file = uploads.move(data["f"], f"sound/shared/{uuid.uuid7().hex}.m4a")
         try:
-            return _put(
+            return put(
                 mine,
                 creation=creation,
                 heard=Share.Heard.EXCERPTS,
@@ -154,7 +154,7 @@ def excerpts(
             raise
 
 
-def _put(mine: dict[str, Any], **values: Any) -> Share:
+def put(mine: dict[str, Any], **values: Any) -> Share:
     old = Share.objects.filter(**mine).values_list("file", flat=True).first()
     share, _created = Share.objects.update_or_create(**mine, defaults=values)
     if old and old != values.get("file"):

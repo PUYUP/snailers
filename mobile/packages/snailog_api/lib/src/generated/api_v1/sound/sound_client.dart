@@ -4,15 +4,21 @@ import 'dart:convert' as convert;
 
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
+import 'models/cloud.dart' as models show Cloud;
+import 'models/cloud_recording.dart' as models show CloudRecording;
 import 'models/handover.dart' as models show Handover;
 import 'models/handover_address.dart' as models show HandoverAddress;
 import 'models/handover_kept_request.dart' as models show HandoverKeptRequest;
 import 'models/handover_start_request.dart' as models show HandoverStartRequest;
 import 'models/handovers.dart' as models show Handovers;
 import 'models/heard_with.dart' as models show HeardWith;
+import 'models/kept_address.dart' as models show KeptAddress;
+import 'models/kept_claim_request.dart' as models show KeptClaimRequest;
+import 'models/kept_start_request.dart' as models show KeptStartRequest;
 import 'models/room_now.dart' as models show RoomNow;
 import 'models/share.dart' as models show Share;
 import 'models/share_address.dart' as models show ShareAddress;
+import 'models/share_full_request.dart' as models show ShareFullRequest;
 import 'models/share_kept_request.dart' as models show ShareKeptRequest;
 import 'models/share_start_request.dart' as models show ShareStartRequest;
 import 'models/shares.dart' as models show Shares;
@@ -21,6 +27,207 @@ class SoundClient {
   SoundClient(this._transport);
 
   final Dio _transport;
+
+  /// Whole recordings of mine that are in the cloud
+  Future<models.Cloud> soundCloudMine({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// The `next` of the last answer.
+    String? after,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/sound/cloud/",
+      options: _options,
+      queryParameters: <String, Object?>{if (after != null) "after": after},
+      cancelToken: cancelToken,
+    );
+    return models.Cloud.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Where to put a whole recording to keep it
+  ///
+  /// 402 without PRO + Sound; 409 when there's no more room.
+  Future<models.KeptAddress> soundCloudCreate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required models.KeptStartRequest body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 201),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/sound/cloud/",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.KeptAddress.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// One whole recording of mine: to hear it, or to have it on this phone
+  Future<models.CloudRecording> soundCloudRetrieve({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String about,
+    required String kind,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(kind))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(about))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/sound/cloud/" + Uri.encodeComponent(kind) + "/" + Uri.encodeComponent(about) + "/",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.CloudRecording.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Out of the cloud
+  ///
+  /// Others who heard the full session don't any more. What's on a phone stays.
+  Future<void> soundCloudDestroy({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String about,
+    required String kind,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(kind))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(about))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "DELETE",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 204),
+    );
+    await _transport.request<dynamic>(
+      "/api/v1/sound/cloud/" + Uri.encodeComponent(kind) + "/" + Uri.encodeComponent(about) + "/",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+  }
+
+  /// The whole recording is there
+  Future<void> soundCloudClaimCreate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required models.KeptClaimRequest body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 204),
+    );
+    await _transport.request<dynamic>(
+      "/api/v1/sound/cloud/claim/",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+  }
 
   /// Recordings waiting for this phone
   Future<models.Handovers> soundHandoversWaiting({
@@ -400,6 +607,48 @@ class SoundClient {
       options: _options,
       cancelToken: cancelToken,
     );
+  }
+
+  /// Let others hear the full session, in place of what they heard before
+  ///
+  /// 402 without PRO + Sound. 404 while others can't see anything yet that it belongs to: try again later.
+  Future<models.Share> soundSharesFullCreate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required models.ShareFullRequest body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/sound/shares/full/",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.Share.fromJson(response.data as Map<String, Object?>);
   }
 
   /// Let others hear them, in place of what they heard before

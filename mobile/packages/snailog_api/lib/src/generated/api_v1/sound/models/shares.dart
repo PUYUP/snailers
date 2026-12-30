@@ -15,7 +15,7 @@ class Shares {
     /// Mine, the last ones first.
     required this.shares,
 
-    /// For `after`; null: that's all.
+    /// For `after`; null: no more.
     required this.next,
     this.additionalProperties = const {},
   });
@@ -56,7 +56,7 @@ class Shares {
   /// Mine, the last ones first.
   final List<Share> shares;
 
-  /// For `after`; null: that's all.
+  /// For `after`; null: no more.
   final int? next;
 
   static const _knownKeys = <String>{"limit", "used", "renews_at", "counted", "shares", "next"};

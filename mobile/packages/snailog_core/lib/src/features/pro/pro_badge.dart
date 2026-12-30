@@ -1,19 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../i18n/tr.dart';
 import '../../theme/app_theme.dart';
 
 /// Marks what comes with snailog PRO.
 class ProBadge extends StatelessWidget {
-  const ProBadge({this.small = false, super.key});
+  const ProBadge({this.small = false, this.sound = false, super.key});
 
   final bool small;
+
+  /// With PRO + Sound only.
+  final bool sound;
 
   @override
   Widget build(BuildContext context) => Container(
     padding: EdgeInsets.symmetric(horizontal: small ? 7 : 10, vertical: small ? 2 : 3),
     decoration: BoxDecoration(color: AppTheme.ink, borderRadius: BorderRadius.circular(9)),
     child: Text(
-      'PRO',
+      sound ? tr('PRO + Sound') : 'PRO',
       maxLines: 1,
       textScaler: small ? TextScaler.noScaling : null,
       style: Theme.of(context).textTheme.labelMedium?.copyWith(

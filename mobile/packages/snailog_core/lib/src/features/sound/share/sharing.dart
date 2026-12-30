@@ -8,7 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:snailog_api/api_v1.dart'
-    show PartRequest, ShareKeptRequest, ShareStartRequest, SoundKindEnum;
+    show PartRequest, ShareFullRequest, ShareKeptRequest, ShareStartRequest, SoundKindEnum;
 
 import '../../../core/network/api_providers.dart';
 import '../../../core/uuid.dart';
@@ -16,6 +16,7 @@ import '../../canvas/journal_stock.dart' show journalStockProvider;
 import '../../feed/application/feed_providers.dart' show feedItemProvider;
 import '../../kept/kept_collection.dart' show keptProvider;
 import '../aac.dart';
+import '../cloud/cloud.dart';
 import '../sound_piece.dart';
 import '../sound_store.dart';
 import '../sounds.dart';
@@ -102,6 +103,8 @@ class Sharing extends Notifier<List<ShareWish>> {
 
   /// Others hear [parts] of one thing from now on, and nothing else of it.
   Future<void> share(SoundAbout about, List<SoundPiece> parts) async {
+    // What's only in the cloud can't be cut here.
+    await ref.read(cloudProvider.notifier).bring(about);
     final store = await _store;
     final folder = await (await getTemporaryDirectory()).createTemp('share');
     try {
@@ -120,6 +123,15 @@ class Sharing extends Notifier<List<ShareWish>> {
       if (folder.existsSync()) await folder.delete(recursive: true);
     }
   }
+
+  /// Others hear all of [sound] from now on, as it is now.
+  Future<void> shareFull(SoundOf sound) => _wish(
+    ShareWish(
+      id: newUuid(),
+      about: sound.about,
+      full: [for (final piece in sound.pieces) piece.id],
+    ),
+  );
 
   /// Only I hear it from now on.
   Future<void> takeBack(SoundAbout about) => _wish(ShareWish(id: newUuid(), about: about));
@@ -175,6 +187,7 @@ class Sharing extends Notifier<List<ShareWish>> {
       await api.soundSharesDestroy(kind: kind.name, about: id);
       return _done(wish, null);
     }
+    if (wish.full.isNotEmpty) return _sendFull(wish);
     final now = await _brought(wish);
     if (now == null) return _done(wish, null);
     try {
@@ -203,6 +216,48 @@ class Sharing extends Notifier<List<ShareWish>> {
         case _:
           rethrow;
       }
+    }
+  }
+
+  Future<void> _sendFull(ShareWish wish) async {
+    final about = wish.about;
+    final pieces = [
+      for (final piece
+          in (await ref.read(soundsProvider.notifier).of(about))?.pieces ?? const <SoundPiece>[])
+        if (wish.full.contains(piece.id)) piece,
+    ];
+    if (pieces.isEmpty) return _done(wish, null);
+    if (pieces.any((piece) => piece.cloud != CloudPlace.kept)) {
+      // It says so itself once they're there.
+      if (wish.held != ShareHold.uploading) await _put(wish.but(held: () => ShareHold.uploading));
+      if (pieces.any(
+        (piece) => piece.cloud != CloudPlace.kept && piece.cloud != CloudPlace.wanted,
+      )) {
+        await ref.read(cloudProvider.notifier).want(about);
+      }
+      return;
+    }
+    try {
+      final share = await ref
+          .read(snailogApiProvider)
+          .sound
+          .soundSharesFullCreate(
+            body: ShareFullRequest(
+              kind: SoundKindEnum.fromJson(about.kind.name),
+              about: about.id,
+              pieces: [for (final piece in pieces) piece.id],
+            ),
+          );
+      await _done(wish, share.creation);
+    } on DioException catch (error) {
+      final held = switch (error.response?.statusCode) {
+        404 => ShareHold.notSeen,
+        402 => ShareHold.noPlan,
+        400 || 413 || 422 => ShareHold.refused,
+        _ => null,
+      };
+      if (held == null) rethrow;
+      await _put(wish.but(held: () => held));
     }
   }
 
@@ -273,14 +328,16 @@ final sharesUnsentProvider = Provider<int>(
   (ref) => ref.watch(sharingProvider).where((wish) => wish.held == null).length,
 );
 
-/// Who hears a recording: only its maker, or others the excerpts of it.
+/// Who hears a recording: only its maker, or others the excerpts of it, or all of it.
 typedef HeardBy = ({bool others, bool waits, ShareHold? held, bool full});
 
 final heardByProvider = Provider.autoDispose.family<HeardBy, SoundAbout>((ref, about) {
   final wish = ref.watch(
     sharingProvider.select((all) => all.where((one) => one.about == about).firstOrNull),
   );
-  if (wish != null) return (others: !wish.takesBack, waits: true, held: wish.held, full: false);
+  if (wish != null) {
+    return (others: !wish.takesBack, waits: true, held: wish.held, full: wish.full.isNotEmpty);
+  }
   final share = ref.watch(mySharesProvider.select((mine) => mine.value?.by[about]));
   return (others: share != null, waits: false, held: null, full: share?.heard.toJson() == 'full');
 });

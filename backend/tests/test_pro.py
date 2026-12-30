@@ -125,6 +125,50 @@ def test_what_moved_to_another_account_is_gone_here_but_a_gift_stays(me: Any) ->
     assert list(Membership.objects.all()) == [given]
 
 
+def _with_sound(until: dt.datetime, *, pro: dt.datetime | None = None) -> Any:
+    """PRO + Sound, perhaps after PRO alone."""
+    subscriber = _subscriber(pro or until)
+    ends = {"expires_date": _stamp(until), "grace_period_expires_date": None}
+    bought = {**ends, "product_identifier": "snailog_pro_sound"}
+    subscriber["entitlements"]["pro_sound"] = {**bought, "product_plan_identifier": "monthly"}
+    if pro is None:
+        subscriber["entitlements"]["pro"] = subscriber["entitlements"]["pro_sound"]
+    subscriber["subscriptions"]["snailog_pro_sound"] = {
+        **ends,
+        "store": "play_store",
+        "period_type": "normal",
+        "unsubscribe_detected_at": None,
+    }
+    return subscriber
+
+
+def test_pro_and_sound_is_all_of_pro_and_the_cloud(api_client: Any, me: Any, settings: Any) -> None:
+    settings.SOUND_ON_SALE = True
+    with _says(_with_sound(SOON)):
+        after = api_client.post("/api/v1/pro/refresh/").data
+    assert (after["member"], after["sound"], after["plan"]) == (True, True, "monthly")
+    assert after["sound_on_sale"] is True
+
+    # From one to the other, either way: what's over is only what's over.
+    later = SOON + dt.timedelta(days=300)
+    with _says(_with_sound(timezone.now() - dt.timedelta(days=2), pro=later)):
+        after = api_client.post("/api/v1/pro/refresh/").data
+    assert (after["member"], after["sound"], after["plan"]) == (True, False, "yearly")
+    with _says(_with_sound(later, pro=timezone.now() - dt.timedelta(days=2))):
+        after = api_client.post("/api/v1/pro/refresh/").data
+    assert (after["member"], after["sound"], after["plan"]) == (True, True, "monthly")
+
+
+def test_sound_on_top_of_a_longer_gift(me: Any) -> None:
+    Membership.objects.create(user=me, until=SOON + dt.timedelta(days=300))
+    assert not plans.keeps_sound(me)
+    with _says(_with_sound(SOON)):
+        store.sync(me.pk)
+    kept = Membership.objects.get()
+    assert (kept.store, kept.sound_until) == ("", SOON)
+    assert plans.keeps_sound(me)
+
+
 def test_a_longer_gift_isnt_cut_short_by_a_purchase(me: Any) -> None:
     Membership.objects.create(user=me, until=SOON + dt.timedelta(days=300))
     with _says(_subscriber(SOON)):

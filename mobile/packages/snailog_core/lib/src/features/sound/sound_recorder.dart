@@ -1,3 +1,5 @@
+import 'cloud/cloud.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -480,6 +482,7 @@ class SoundRecorder extends Notifier<SoundNow> {
     _store = null;
     _away = false;
     behind = 0;
+    unawaited(ref.read(cloudProvider.notifier).go());
     return done;
   }
 

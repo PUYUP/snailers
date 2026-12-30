@@ -4,7 +4,8 @@ from rest_framework import serializers
 
 
 class ProSerializer(serializers.Serializer[Any]):
-    """Everything but `on_sale`, `member` and `customer` is about a running membership."""
+    """Everything but `on_sale`, `sound_on_sale`, `member` and `customer` is about a running
+    membership."""
 
     on_sale = serializers.BooleanField(help_text="False: everyone has everything.")
     member = serializers.BooleanField()
@@ -13,6 +14,10 @@ class ProSerializer(serializers.Serializer[Any]):
     renews = serializers.BooleanField(help_text="False: it ends at `until`.")
     trial = serializers.BooleanField()
     plan = serializers.CharField(help_text="`monthly` or `yearly`; empty: neither.")
+    sound = serializers.BooleanField(
+        help_text="PRO + Sound: whole recordings can be kept in the cloud."
+    )
+    sound_on_sale = serializers.BooleanField(help_text="False: nobody is told about it.")
     store = serializers.CharField(
         help_text="Where it was bought (`play_store`, `app_store`, …); empty: a gift."
     )

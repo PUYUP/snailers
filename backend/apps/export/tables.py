@@ -28,7 +28,7 @@ from apps.comments.queries import by_itself
 from apps.feed.models import Collect, Follow, Like, TagFollow
 from apps.feed.queries import openable_creations, reachable_creations
 from apps.live.models import LiveSession, LiveUpdate
-from apps.sound.models import Share
+from apps.sound.models import Kept, Share
 from apps.users.models import Profile, User
 
 AT_ONCE = 100  # rows of a part
@@ -130,8 +130,11 @@ def _photo(photo: ItemPhoto) -> File:
     return File(_photo_path(photo.item, f"{photo.position + 1:03d}", photo.image), photo.image)
 
 
-def _sound(share: Share) -> File:
-    """What others hear of it: the whole recording is on the phone."""
+def _sound(share: Share) -> File | None:
+    """The excerpts others hear. Whole recordings are too large for this: the app gives them
+    one by one ("recordings" says which there are)."""
+    if not share.file:
+        return None
     return File(_photo_path(share.creation, f"sound-{share.pk}", share.file), share.file)
 
 
@@ -346,8 +349,23 @@ TABLES: dict[str, Table] = {
         lambda user: Share.objects.filter(
             owner=user, creation__archived_at__isnull=True
         ).select_related("creation"),
-        lambda row: (row.creation.name, row.ms // 1000, _sound(row).path, row.changed_at),
+        lambda row: (
+            row.creation.name,
+            row.ms // 1000,
+            sound.path if (sound := _sound(row)) else "",
+            row.changed_at,
+        ),
         _sound,
+    ),
+    "recordings": Table(
+        ("title", "seconds", "bytes", "recorded"),
+        lambda user: Kept.objects.filter(owner=user).defer("levels"),
+        lambda row: (
+            row.title,
+            row.ms // 1000,
+            row.size,
+            dt.datetime.fromtimestamp(row.began / 1000, dt.UTC),
+        ),
     ),
     # Last, as these take the longest.
     "photos": Table(

@@ -50,6 +50,31 @@ class _NoTokens extends TokenStorage {
   Future<AuthTokens?> read() async => null;
 }
 
+/// Each recording is a small file, to be sent.
+class _WithFiles extends MemorySoundStore {
+  _WithFiles(this.folder);
+
+  final Directory folder;
+
+  @override
+  Future<File?> file(String id) async => await super.file(id) == null
+      ? null
+      : (File('${folder.path}/$id.m4a')..writeAsBytesSync(Uint8List(64)));
+}
+
+Map<String, Object?> proJson(bool sound) => {
+  'on_sale': true,
+  'member': sound,
+  'customer': 'c',
+  'until': null,
+  'renews': sound,
+  'trial': false,
+  'plan': '',
+  'store': '',
+  'sound': sound,
+  'sound_on_sale': true,
+};
+
 void main() {
   late MemorySoundStore store;
   late FakeVoice voice;
@@ -60,12 +85,12 @@ void main() {
 
   setUpAll(loadLetters);
   setUp(() {
-    store = MemorySoundStore();
+    folder = Directory.systemTemp.createTempSync('shares');
+    store = _WithFiles(folder);
     voice = FakeVoice();
     live = MockLiveClient();
     server = ShareServer();
     cut = [];
-    folder = Directory.systemTemp.createTempSync('shares');
   });
   tearDown(() => folder.deleteSync(recursive: true));
 
@@ -81,7 +106,7 @@ void main() {
     levels: levels(minutes * 60),
   );
 
-  Future<void> pump(WidgetTester tester, Widget home, {FeedItem? item}) async {
+  Future<void> pump(WidgetTester tester, Widget home, {FeedItem? item, bool? sound}) async {
     tester.view
       ..physicalSize = const Size(1080, 2400)
       ..devicePixelRatio = 3;
@@ -90,7 +115,7 @@ void main() {
       const MethodChannel('plugins.flutter.io/path_provider'),
       (_) async => folder.path,
     );
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({if (sound != null) 'pro': jsonEncode(proJson(sound))});
     final preferences = await SharedPreferences.getInstance();
     final feed = fakeFeed();
     when(() => feed.feedRetrieve(id: any(named: 'id'))).thenAnswer(
@@ -140,9 +165,10 @@ void main() {
   }
 
   /// Over something else, as it's opened in the app.
-  Future<void> pumpOver(WidgetTester tester, List<SoundOf> sounds) async {
+  Future<void> pumpOver(WidgetTester tester, List<SoundOf> sounds, {bool? sound}) async {
     await pump(
       tester,
+      sound: sound,
       Builder(
         builder: (context) => Scaffold(
           body: TextButton(
@@ -446,6 +472,135 @@ void main() {
     await tester.tap(find.text('Stop sharing').first);
     await settle(tester, 4);
     expect(server.shares.length, 219);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a full session is shared with PRO + Sound, and leads there without', (tester) async {
+    server.seen.add(sessionId);
+    store.pieces['a'] = piece('a', minute, minutes: 47);
+    session([noteEntry('first pen', minutesAgo: 20)]);
+    final all = [SoundOf(aboutLive(sessionId), store.pieces.values)];
+    await pumpOver(tester, all, sound: false);
+    expect(find.text('Only on this phone'), findsOneWidget);
+    expect(find.text('Keep it in the cloud too'), findsOneWidget);
+    await tester.ensureVisible(find.text('Full session'));
+    await tester.pump();
+    await tester.tap(find.text('Full session'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await shot(tester, 'cloud-who');
+    await tester.tap(find.text('See PRO + Sound'));
+    await settle(tester, 4);
+    expect(find.text('PRO is this'), findsOneWidget);
+    expect(server.shares, isEmpty);
+    await tester.pumpWidget(const SizedBox());
+
+    await pumpOver(tester, all, sound: true);
+    await tester.ensureVisible(find.text('Full session'));
+    await tester.pump();
+    await tester.tap(find.text('Full session'));
+    await tester.pump();
+    await tester.tap(find.text('Share the full session'));
+    await settle(tester);
+    expect(server.cloud.keys, ['a']);
+    expect(server.shares[sessionId]!['heard'], 'full');
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('hundreds of recordings, here and in the cloud', (tester) async {
+    for (var i = 0; i < 300; i++) {
+      final at = DateTime(2026, 12, 27, 9).subtract(Duration(days: i));
+      store.pieces['$i'] = piece(
+        '$i',
+        at,
+        about: aboutLive('s$i'),
+      ).but(cloud: i % 3 == 0 ? CloudPlace.none : CloudPlace.kept, here: i % 3 != 1);
+      if (i % 3 != 0) {
+        server.cloud['$i'] = {
+          'id': '$i',
+          'kind': 'live',
+          'about': 's$i',
+          'title': 'Tuesday page',
+          'began': at.millisecondsSinceEpoch,
+          'ms': 720000,
+          'size': 64,
+          'levels': '',
+        };
+        server.files['/files/whole-$i'] = Uint8List(64);
+      }
+    }
+    store.notes['cloud'] = '{"used": 151200000, "most": 1800000000, "all": false, "gone": []}';
+    await pump(tester, const SoundsPage(), sound: true);
+    await settle(tester, 2);
+    expect(find.text('42 of 500 hours in the cloud'), findsOneWidget);
+    expect(find.text('Only on this phone'), findsWidgets);
+    expect(find.text('In the cloud'), findsWidgets);
+    expect(find.text('On this phone and in the cloud'), findsWidgets);
+    await shot(tester, 'cloud-list');
+
+    Future<void> only(String label, int count) async {
+      final chip = find.widgetWithText(ChoiceChip, label);
+      await tester.ensureVisible(chip);
+      await tester.pump();
+      await tester.tap(chip);
+      await tester.pump();
+      expect(find.textContaining('Recordings: $count '), findsOneWidget);
+    }
+
+    await only('In the cloud', 200);
+    await only('On this phone', 200);
+    await only('All', 300);
+
+    // Deleted from the phone alone, and fetched again.
+    Future<void> menu(int row, String what) async {
+      await tester.ensureVisible(find.byKey(ValueKey(aboutLive('s$row'))));
+      await tester.pump();
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(ValueKey(aboutLive('s$row'))),
+          matching: find.byTooltip('More'),
+        ),
+      );
+      await settle(tester, 4);
+      await tester.tap(find.text(what));
+      await settle(tester, 4);
+    }
+
+    await menu(2, 'Delete');
+    await shot(tester, 'cloud-delete');
+    await tester.tap(find.text('Only from this phone'));
+    await settle(tester, 4);
+    expect((store.pieces['2']!.here, server.cloud.containsKey('2')), (false, true));
+    await menu(2, 'Keep it on this phone too');
+    await settle(tester, 12);
+    expect(store.pieces['2']!.here, isTrue);
+    await menu(2, 'Delete');
+    await tester.tap(find.text('Everywhere'));
+    await settle(tester, 6);
+    expect((store.pieces['2'], server.cloud.containsKey('2')), (null, false));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('once the plan is over, what is in the cloud stays', (tester) async {
+    store.pieces['a'] = piece('a', minute).but(cloud: CloudPlace.kept, here: false);
+    server.cloud['a'] = {
+      'id': 'a',
+      'kind': 'live',
+      'about': sessionId,
+      'title': 'Tuesday page',
+      'began': minute.millisecondsSinceEpoch,
+      'ms': 720000,
+      'size': 64,
+      'levels': '',
+    };
+    server.plan = false;
+    await pump(tester, const SoundsPage(), sound: false);
+    await settle(tester, 2);
+    expect(find.textContaining('PRO + Sound is over'), findsOneWidget);
+    await tester.tap(find.byTooltip('Play'));
+    await settle(tester, 3);
+    expect(voice.playing!.id, 'a');
+    await shot(tester, 'cloud-over');
     await tester.pumpWidget(const SizedBox());
   });
 }

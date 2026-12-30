@@ -32,6 +32,9 @@ abstract interface class SoundStore {
   Future<File?> file(String id);
   Future<void> remove(String id);
 
+  /// Its sound is in the cloud and not needed here: only what's known of it stays.
+  Future<void> letGo(SoundPiece piece);
+
   /// A whole one that came from somewhere else: [from] is moved here.
   Future<void> take(SoundPiece piece, File from);
 
@@ -47,9 +50,9 @@ abstract interface class SoundStore {
   Future<File?> wishFile(String id);
   Future<void> dropWish(String id);
 
-  /// What others hear, as the server said the last time.
-  Future<String?> note();
-  Future<void> keepNote(String text);
+  /// What the server said the last time about what others hear, or about another thing.
+  Future<String?> note([String about]);
+  Future<void> keepNote(String text, [String about]);
 
   /// The account is gone, and all of it goes along.
   Future<void> erase();
@@ -152,6 +155,13 @@ class FileSoundStore implements SoundStore {
   }
 
   @override
+  Future<void> letGo(SoundPiece piece) async {
+    await keep(piece);
+    final file = await _file(piece.id, 'm4a');
+    if (file.existsSync()) await file.delete();
+  }
+
+  @override
   Future<void> take(SoundPiece piece, File from) async {
     final fresh = File('${(await _file(piece.id, 'm4a')).path}.new');
     await from.copy(fresh.path);
@@ -244,13 +254,14 @@ class FileSoundStore implements SoundStore {
   }
 
   @override
-  Future<String?> note() async {
-    final file = await _share('mine.json');
+  Future<String?> note([String about = 'mine']) async {
+    final file = await _share('$about.json');
     return file.existsSync() ? file.readAsString() : null;
   }
 
   @override
-  Future<void> keepNote(String text) async => _write(await _share('mine.json'), text);
+  Future<void> keepNote(String text, [String about = 'mine']) async =>
+      _write(await _share('$about.json'), text);
 
   @override
   Future<void> erase() async {
@@ -327,7 +338,7 @@ class MemorySoundStore implements SoundStore {
 
   @override
   Future<File?> file(String id) async =>
-      pieces.containsKey(id) && !pieces[id]!.open ? File('$id.m4a') : null;
+      pieces.containsKey(id) && !pieces[id]!.open && pieces[id]!.here ? File('$id.m4a') : null;
 
   @override
   Future<void> remove(String id) async {
@@ -336,6 +347,9 @@ class MemorySoundStore implements SoundStore {
   }
 
   final logs = <String, Object?>{};
+
+  @override
+  Future<void> letGo(SoundPiece piece) => keep(piece);
 
   @override
   Future<void> take(SoundPiece piece, File from) async => pieces[piece.id] = piece;
@@ -353,7 +367,8 @@ class MemorySoundStore implements SoundStore {
 
   final kept = <String, Object?>{};
   final files = <String, File>{};
-  String? noted;
+  final notes = <String, String>{};
+  String? get noted => notes['mine'];
 
   @override
   Future<List<ShareWish>> wishes() async => [
@@ -377,16 +392,16 @@ class MemorySoundStore implements SoundStore {
   }
 
   @override
-  Future<String?> note() async => noted;
+  Future<String?> note([String about = 'mine']) async => notes[about];
 
   @override
-  Future<void> keepNote(String text) async => noted = text;
+  Future<void> keepNote(String text, [String about = 'mine']) async => notes[about] = text;
 
   @override
   Future<void> erase() async {
     kept.clear();
     files.clear();
-    noted = null;
+    notes.clear();
     logs.clear();
     pieces.clear();
     heard.clear();

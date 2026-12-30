@@ -27,7 +27,7 @@ from apps.feed.models import Sticker as Stuck
 from apps.journal.models import Made, Page, Picture, Post, Recording, Shelf, Sticker, Taking, Thing
 from apps.live.models import LiveSession, LiveUpdate, PlannedLive
 from apps.notifications.models import Notification
-from apps.sound.models import Handover, Share
+from apps.sound.models import Handover, Kept, Share
 from apps.users.models import Profile, User
 
 pytestmark = pytest.mark.django_db
@@ -177,6 +177,20 @@ class Hoard:
                     for made in (*creations, one)
                 ],
                 ignore_conflicts=True,
+            )
+            Kept.objects.bulk_create(
+                Kept(
+                    id=uuid.uuid4(),
+                    owner=owner,
+                    kind="live",
+                    about="one" if i % 4 else f"other{i}",
+                    began=i,
+                    ms=60_000,
+                    levels=b"1" * 120,
+                    file="sound/kept/x.m4a",
+                    size=9,
+                )
+                for i in range(n)
             )
             Activity.objects.bulk_create(
                 Activity(actor=owner, module="journaling", type="published", item=item)
@@ -384,6 +398,8 @@ def _ways(hoard: Hoard) -> dict[str, list[str]]:
         "/notifications/writing/": [""],
         "/pro/": [""],
         "/public/items/{id}/": [f"/api/v1/public/items/{one['hers'].pk}/"],
+        "/sound/cloud/": ["", f"?after={uuid.UUID(int=1 << 127)}"],
+        "/sound/cloud/{kind}/{about}/": ["/api/v1/sound/cloud/live/one/"],
         "/sound/handovers/": [f"?rooms={hoard.me.pk}"],
         "/sound/handovers/{id}/": [
             f"/api/v1/sound/handovers/{Handover.objects.filter(owner=hoard.me)[0].pk}/"
