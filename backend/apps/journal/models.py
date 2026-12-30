@@ -150,6 +150,7 @@ class Thing(models.Model):
     blend_color = models.BigIntegerField(null=True)
     lean = models.CharField(max_length=20, blank=True)
     corner = models.FloatField(null=True)
+    line_width = models.FloatField(null=True)
     outline = ArrayField(models.FloatField(), null=True, blank=True)
     # Words; how they look is in `Lettering`.
     text = models.TextField(blank=True)

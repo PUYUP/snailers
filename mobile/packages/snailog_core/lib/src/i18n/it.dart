@@ -508,8 +508,8 @@ const italian = <String, String>{
   'February': 'Febbraio',
   'Feed': 'Feed',
   'Fetching…': 'Scarico…',
+  'Fill and line': 'Fondo e linea',
   'Fill my drawer': 'Riempi il mio cassetto',
-  'Fill/line': 'Fondo/linea',
   'Films to watch': 'Film da vedere',
   'Find it for me': 'Trovalo tu',
   'Finish': 'Termina',
@@ -963,6 +963,7 @@ const italian = <String, String>{
   'Only on this phone: the cloud is full': 'Solo su questo telefono: il cloud è pieno',
   'Only people they follow can comment here.':
       'Qui possono commentare solo le persone seguite da questo account.',
+  'Only the line': 'Solo la linea',
   'Only their followers can comment here.': 'Qui possono commentare solo i follower.',
   'Only to look at': 'Solo da guardare',
   'Only what you choose is seen here. You decide for each one whether others may use it.':
@@ -1945,6 +1946,7 @@ const italian = <String, String>{
   'Valentine': 'San Valentino',
   'Verification code': 'Codice di verifica',
   'Verify': 'Verifica',
+  'Very thick': 'Molto spesso',
   'Video': 'Video',
   'Video of this page': 'Video di questa pagina',
   'Video · {time}': 'Video · {time}',

@@ -714,6 +714,10 @@ class CanvasEditor extends ChangeNotifier {
   bool shaping = false;
   Color frameColor = const Color(0xFF84492A);
   Blend? frameBlend;
+
+  /// The line around the next shapes, and how wide it is; none for only the fill.
+  Color? frameEdge;
+  double frameWide = Frame.thinLine;
   WordStyle wordStyle = const WordStyle();
 
   String? message;
@@ -1144,20 +1148,17 @@ class CanvasEditor extends ChangeNotifier {
       size: form.size,
       filled: frameColor,
       blend: frameBlend,
+      line: frameEdge,
+      wide: frameWide,
     ),
   );
 
-  /// The colour for what's chosen, or for what comes next.
+  /// The fill of what's chosen, and of what comes next.
   void colour(Color color) {
     final frames = chosenThings.whereType<Frame>();
     if (tool == Tool.frames && frames.isNotEmpty) {
       _act(() {
-        _replace({
-          for (final frame in frames)
-            frame.id: frame.filled == null
-                ? frame.coloured(line: () => color)
-                : frame.coloured(filled: () => color),
-        });
+        _replace({for (final frame in frames) frame.id: frame.coloured(filled: () => color)});
       });
     }
     frameColor = color;
@@ -1172,9 +1173,7 @@ class CanvasEditor extends ChangeNotifier {
         _replace({
           for (final frame in frames)
             // Only what's filled can go from one colour to another.
-            frame.id: frame.filled == null
-                ? frame.coloured(filled: () => frame.line, line: () => null, blend: () => blend)
-                : frame.coloured(blend: () => blend),
+            frame.id: frame.coloured(filled: () => frame.filled ?? frameColor, blend: () => blend),
         });
       });
     }
@@ -1182,13 +1181,60 @@ class CanvasEditor extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Only the line of the chosen frames, or filled again.
-  void hollow() => _act(() {
+  /// The line around what's chosen and what comes next: its colour, how wide it is, or both.
+  void edge({Color? color, double? wide}) {
+    final frames = chosenThings.whereType<Frame>();
+    if (frames.isNotEmpty) {
+      _act(() {
+        _replace({
+          for (final frame in frames)
+            frame.id: frame.coloured(
+              line: () => color ?? frame.line ?? frameEdge ?? _edgeOn(frame.filled),
+              wide: wide,
+            ),
+        });
+      });
+    }
+    frameEdge = color ?? frameEdge ?? _edgeOn(frameColor);
+    frameWide = wide ?? frameWide;
+    notifyListeners();
+  }
+
+  /// A line that can be told from what it's around.
+  static Color _edgeOn(Color? filled) => filled != null && filled.computeLuminance() < 0.08
+      ? const Color(0xFFFFFFFF)
+      : const Color(0xFF2B211B);
+
+  /// No line: of one that was only a line, its colour is the fill then.
+  void noEdge() {
+    final frames = chosenThings.whereType<Frame>();
+    if (frames.isNotEmpty) {
+      _act(() {
+        _replace({
+          for (final frame in frames)
+            frame.id: frame.coloured(filled: () => frame.filled ?? frame.line, line: () => null),
+        });
+      });
+    }
+    frameEdge = null;
+    notifyListeners();
+  }
+
+  /// Only the line of the chosen frames, or its fill as well.
+  void hollow(bool only) => _act(() {
     _replace({
       for (final frame in chosenThings.whereType<Frame>())
-        frame.id: frame.filled == null
-            ? frame.coloured(filled: () => frame.line, line: () => null)
-            : frame.coloured(line: () => frame.filled, filled: () => null),
+        frame.id: only
+            ? frame.coloured(line: () => frame.line ?? frame.filled, filled: () => null)
+            : frame.coloured(
+                line: () => frame.line ?? _edgeOn(frame.filled),
+                // The same colour twice would look like no line at all.
+                filled: () =>
+                    frame.filled ??
+                    (frame.line == frameColor
+                        ? Color.lerp(frameColor, const Color(0xFFFFFFFF), 0.7)
+                        : frameColor),
+              ),
     });
   });
 
@@ -1333,12 +1379,13 @@ class CanvasEditor extends ChangeNotifier {
         }
         if (thing is Frame && thing.drawn != null) {
           final loop = thing.outline!;
-          return distanceTo([...loop, loop.first], spot) < reach + 1.5 / thing.pose.scale ||
+          return distanceTo([...loop, loop.first], spot) <
+                  reach + math.max(1.5, thing.wide / 2) / thing.pose.scale ||
               thing.filled != null && (Path()..addPolygon(loop, true)).contains(spot);
         }
         // An empty box is taken by its edge, so what's in it can be reached.
         if (thing is Frame && thing.filled == null) {
-          final edge = 3 / thing.pose.scale;
+          final edge = math.max(3, thing.wide / 2 + 1.5) / thing.pose.scale;
           return x > thing.size.width / 2 - edge || y > thing.size.height / 2 - edge;
         }
         if (thing is! Sticker || near > 0) return true;
@@ -1980,7 +2027,13 @@ class CanvasEditor extends ChangeNotifier {
           _remember();
           things = [
             ...things,
-            Frame(id: freshId(), pose: Pose(box.center), size: box.size, line: frameColor),
+            Frame(
+              id: freshId(),
+              pose: Pose(box.center),
+              size: box.size,
+              line: frameEdge ?? frameColor,
+              wide: frameWide,
+            ),
           ];
           unawaited(HapticFeedback.selectionClick());
           _changed();
@@ -2042,6 +2095,8 @@ class CanvasEditor extends ChangeNotifier {
         size: box.size,
         filled: frameColor,
         blend: frameBlend,
+        line: frameEdge,
+        wide: frameWide,
         drawn: [
           for (final point in loop)
             Offset(

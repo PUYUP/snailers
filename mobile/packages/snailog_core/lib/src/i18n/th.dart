@@ -496,8 +496,8 @@ const thai = <String, String>{
   'February': 'กุมภาพันธ์',
   'Feed': 'ฟีด',
   'Fetching…': 'กำลังดึง…',
+  'Fill and line': 'พื้นและเส้น',
   'Fill my drawer': 'เติมลิ้นชักของฉัน',
-  'Fill/line': 'พื้น/เส้น',
   'Films to watch': 'หนังที่อยากดู',
   'Find it for me': 'หาให้หน่อย',
   'Finish': 'เสร็จสิ้น',
@@ -935,6 +935,7 @@ const thai = <String, String>{
   'Only on this phone: the cloud is full': 'อยู่ในเครื่องนี้เท่านั้น: คลาวด์เต็มแล้ว',
   'Only people they follow can comment here.':
       'เฉพาะคนที่เจ้าของผลงานติดตามเท่านั้นที่แสดงความคิดเห็นได้',
+  'Only the line': 'เส้นอย่างเดียว',
   'Only their followers can comment here.': 'เฉพาะผู้ติดตามเท่านั้นที่แสดงความคิดเห็นได้',
   'Only to look at': 'ดูได้อย่างเดียว',
   'Only what you choose is seen here. You decide for each one whether others may use it.':
@@ -1906,6 +1907,7 @@ const thai = <String, String>{
   'Valentine': 'วาเลนไทน์',
   'Verification code': 'รหัสยืนยัน',
   'Verify': 'ยืนยัน',
+  'Very thick': 'หนามาก',
   'Video': 'วิดีโอ',
   'Video of this page': 'วิดีโอของหน้านี้',
   'Video · {time}': 'วิดีโอ · {time}',

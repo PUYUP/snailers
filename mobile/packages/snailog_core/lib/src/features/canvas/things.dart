@@ -802,6 +802,7 @@ class Frame extends Boxed {
     this.blend,
     this.drawn,
     this.corner = 1.6,
+    this.wide = thinLine,
     super.locked,
     super.printed,
     super.group,
@@ -826,6 +827,7 @@ class Frame extends Boxed {
       },
       drawn: json['drawn'] == null ? null : pointsOf(json['drawn']),
       corner: _number(json['corner'], 1.6),
+      wide: _number(json['wide'], thinLine),
       locked: box.locked,
       printed: box.printed,
       group: box.group,
@@ -852,21 +854,30 @@ class Frame extends Boxed {
   /// How round the corners of a box are.
   final double corner;
 
-  Frame coloured({Color? Function()? line, Color? Function()? filled, Blend? Function()? blend}) =>
-      Frame(
-        id: id,
-        pose: pose,
-        size: size,
-        form: form,
-        line: line == null ? this.line : line(),
-        filled: filled == null ? this.filled : filled(),
-        blend: blend == null ? this.blend : blend(),
-        drawn: drawn,
-        corner: corner,
-        locked: locked,
-        printed: printed,
-        group: group,
-      );
+  /// How wide [line] is on the page, however large the shape is pulled.
+  final double wide;
+  static const thinLine = 0.6;
+
+  Frame coloured({
+    Color? Function()? line,
+    Color? Function()? filled,
+    Blend? Function()? blend,
+    double? wide,
+  }) => Frame(
+    id: id,
+    pose: pose,
+    size: size,
+    form: form,
+    line: line == null ? this.line : line(),
+    filled: filled == null ? this.filled : filled(),
+    blend: blend == null ? this.blend : blend(),
+    drawn: drawn,
+    corner: corner,
+    wide: wide ?? this.wide,
+    locked: locked,
+    printed: printed,
+    group: group,
+  );
 
   @override
   Frame _with({Pose? pose, String? id, bool? locked, bool? printed, String? Function()? group}) =>
@@ -880,6 +891,7 @@ class Frame extends Boxed {
         blend: blend,
         drawn: drawn,
         corner: corner,
+        wide: wide,
         locked: locked ?? this.locked,
         printed: printed ?? this.printed,
         group: group == null ? this.group : group(),
@@ -895,6 +907,7 @@ class Frame extends Boxed {
     if (blend case final blend?) ...{'blend': blend.to.toARGB32(), 'lean': blend.lean.name},
     if (drawn case final drawn?) 'drawn': _flat(drawn),
     'corner': _short(corner),
+    if (wide != thinLine) 'wide': _short(wide),
   };
 }
 

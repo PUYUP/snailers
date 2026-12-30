@@ -26,6 +26,21 @@ import 'support/shots.dart';
 void main() {
   setUpAll(loadLetters);
 
+  test('how wide the line of a shape is, is kept; one from before is thin', () {
+    const thin = Frame(
+      id: 'a',
+      pose: Pose(Offset(50, 50)),
+      size: Size(30, 20),
+      line: Color(0xFF84492A),
+      filled: Color(0xFFFFE5A6),
+    );
+    expect(thin.toJson().containsKey('wide'), isFalse);
+    expect((Thing.fromJson(thin.toJson())! as Frame).wide, Frame.thinLine);
+    final thick = thin.coloured(wide: 2.4);
+    final again = Thing.fromJson(thick.toJson())! as Frame;
+    expect((again.wide, again.line, again.filled), (2.4, thin.line, thin.filled));
+  });
+
   late Directory folder;
   setUp(() => folder = Directory.systemTemp.createTempSync('choices'));
   tearDown(() async {
@@ -158,13 +173,42 @@ void main() {
     expect(find.text('Shapes'), findsNothing);
     final page = editor.toScreen(Offset(0, editor.book.page.height)).dy;
     expect(tester.getRect(colours.first).top, greaterThan(page));
-    // Only its line, and filled again.
-    await tester.tap(find.bySemanticsLabel('Fill/line'));
+    // A line around it: how wide, in what colour, and without the fill.
+    Frame now() => editor.single! as Frame;
+    final fill = now().filled;
+    final way = tester.getCenter(done);
+    expect(now().line, isNull);
+    await tester.tap(find.bySemanticsLabel('Outline'));
+    await settle();
+    expect(tester.getCenter(done), way);
+    await tester.tap(find.bySemanticsLabel('Thick'));
+    await settle();
+    expect(now().line, isNotNull);
+    expect(now().wide, 2.4);
+    expect(now().filled, fill);
+    await tester.tap(find.bySemanticsLabel('Colour 3').first);
+    await settle();
+    await shot(tester, 'set-shape-line');
+    final red = now().line;
+    expect(red, isNot(const Color(0xFF2B211B)));
+    expect(now().filled, fill);
+    await tester.tap(find.text('Only the line'));
+    await settle();
+    expect((now().filled, now().line), (null, red));
+    await shot(tester, 'set-shape-only');
+    await tester.tap(find.bySemanticsLabel('Very thick'));
     await tester.pump();
-    expect((editor.single! as Frame).filled, isNull);
-    await tester.tap(find.bySemanticsLabel('Fill/line'));
+    expect((now().filled, now().wide), (null, 4.0));
+    await tester.tap(find.text('Fill and line'));
     await tester.pump();
-    expect((editor.single! as Frame).filled, isNotNull);
+    expect((now().filled, now().line), (fill, red));
+    // The next one has it too, until there's none.
+    expect((editor.frameEdge, editor.frameWide), (red, 4.0));
+    await tester.tap(find.bySemanticsLabel('None'));
+    await settle();
+    expect((now().filled, now().line, editor.frameEdge), (fill, null, null));
+    await tester.tap(find.bySemanticsLabel('Outline'));
+    await settle();
     // One colour: its row alone, and the buttons where they were.
     final tick = tester.getCenter(done);
     await tester.tap(find.bySemanticsLabel('One colour'));

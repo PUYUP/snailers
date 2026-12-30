@@ -506,8 +506,8 @@ const spanish = <String, String>{
   'February': 'Febrero',
   'Feed': 'Feed',
   'Fetching…': 'Descargando…',
+  'Fill and line': 'Relleno y línea',
   'Fill my drawer': 'Llenar mi cajón',
-  'Fill/line': 'Relleno/línea',
   'Films to watch': 'Películas por ver',
   'Find it for me': 'Búscalo por mí',
   'Finish': 'Terminar',
@@ -957,6 +957,7 @@ const spanish = <String, String>{
   'Only on this phone: the cloud is full': 'Solo en este teléfono: la nube está llena',
   'Only people they follow can comment here.':
       'Aquí solo pueden comentar las personas a quienes sigue esta cuenta.',
+  'Only the line': 'Solo la línea',
   'Only their followers can comment here.': 'Aquí solo pueden comentar quienes siguen esta cuenta.',
   'Only to look at': 'Solo para mirar',
   'Only what you choose is seen here. You decide for each one whether others may use it.':
@@ -1936,6 +1937,7 @@ const spanish = <String, String>{
   'Valentine': 'San Valentín',
   'Verification code': 'Código de verificación',
   'Verify': 'Verificar',
+  'Very thick': 'Muy grueso',
   'Video': 'Video',
   'Video of this page': 'Video de esta página',
   'Video · {time}': 'Video · {time}',

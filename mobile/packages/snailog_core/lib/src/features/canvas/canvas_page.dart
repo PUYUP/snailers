@@ -447,8 +447,7 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
           groups: const [('', FrameForm.values)],
           pick: (form) => _FormPick(
             form,
-            color: editor.frameColor,
-            blend: editor.frameBlend,
+            editor: editor,
             onTap: () {
               Navigator.pop(context);
               _picked(editor.recentForms, form);
@@ -1720,12 +1719,16 @@ List<Widget> _settingsOf(
     ...switch (editor.tool) {
       Tool.washi => _washiSettings(editor),
       Tool.hand || Tool.stickers => const [],
-      Tool.frames => _frameSettings(editor),
+      Tool.frames => [_FrameSettings(editor, onDone: onDone)],
       Tool.pens => _penSettings(editor, onStamps: onStamps, onStamp: onStamp),
       Tool.words => [_WordSettings(editor, onDone: onDone)],
     },
   ];
-  return editor.tool == Tool.words ? rows : _besideDone(rows, onDone);
+  // Those with more than one page of settings lay out the way out themselves.
+  return switch (editor.tool) {
+    Tool.words || Tool.frames => rows,
+    _ => _besideDone(rows, onDone),
+  };
 }
 
 /// The way out is at the end of the first of [rows]; the others have all the room there is.
@@ -2489,8 +2492,7 @@ class _FrameTray extends StatelessWidget {
       for (final form in _front(FrameForm.values, editor.recentForms))
         _FormPick(
           form,
-          color: editor.frameColor,
-          blend: editor.frameBlend,
+          editor: editor,
           onTap: () => editor
             ..boxing = false
             ..shaping = false
@@ -2501,50 +2503,183 @@ class _FrameTray extends StatelessWidget {
   );
 }
 
-List<Widget> _frameSettings(CanvasEditor editor) {
-  final blend = _blendOf(editor);
-  final frames = editor.chosenThings.whereType<Frame>();
-  return [
-    _whole([
-      for (final (lean, icon, label) in [
-        (null, Icons.square_rounded, tr('One colour')),
-        (Lean.down, Icons.south_rounded, tr('Blend downwards')),
-        (Lean.across, Icons.east_rounded, tr('Blend sideways')),
-        (Lean.slant, Icons.south_east_rounded, tr('Blend aslant')),
-        (Lean.round, Icons.blur_circular_rounded, tr('Blend from the middle')),
-      ])
-        _Pill(
-          icon: icon,
-          spoken: label,
-          on: blend?.lean == lean,
-          field: true,
-          onTap: () => editor.blendTo(
-            lean == null ? null : (to: blend?.to ?? const Color(0xFFFFE5A6), lean: lean),
-          ),
-        ),
-      if (frames.isNotEmpty) ...[
+/// The fill of a shape, and behind the button beside the tick the line around it.
+class _FrameSettings extends StatefulWidget {
+  const _FrameSettings(this.editor, {required this.onDone});
+
+  final CanvasEditor editor;
+  final VoidCallback onDone;
+
+  @override
+  State<_FrameSettings> createState() => _FrameSettingsState();
+}
+
+class _FrameSettingsState extends State<_FrameSettings> {
+  late bool _edge = switch (widget.editor.single) {
+    Frame(:final filled) => filled == null,
+    _ => false,
+  };
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: _besideDone([
+      _whole([
+        ..._edge ? _widths() : _blends(),
         const SizedBox(height: 26, child: VerticalDivider(width: 5, thickness: 1.5)),
         _Pill(
           icon: Icons.crop_square_rounded,
-          spoken: tr('Fill/line'),
-          on: frames.every((frame) => frame.filled == null),
+          spoken: tr('Outline'),
+          on: _edge,
           field: true,
-          onTap: editor.hollow,
+          onTap: () => setState(() => _edge = !_edge),
         ),
-      ],
-    ]),
-    // The two colours of a blend belong together, one below the other.
-    _ColorRow(height: 47, chosen: editor.frameColor, onColor: editor.colour),
-    if (blend != null)
+      ]),
+      ..._edge ? _line() : _fill(),
+    ], widget.onDone),
+  );
+
+  Blend? get _blend => _blendOf(widget.editor);
+
+  List<Widget> _blends() => [
+    for (final (lean, icon, label) in [
+      (null, Icons.square_rounded, tr('One colour')),
+      (Lean.down, Icons.south_rounded, tr('Blend downwards')),
+      (Lean.across, Icons.east_rounded, tr('Blend sideways')),
+      (Lean.slant, Icons.south_east_rounded, tr('Blend aslant')),
+      (Lean.round, Icons.blur_circular_rounded, tr('Blend from the middle')),
+    ])
+      _Pill(
+        icon: icon,
+        spoken: label,
+        on: _blend?.lean == lean,
+        field: true,
+        onTap: () => widget.editor.blendTo(
+          lean == null ? null : (to: _blend?.to ?? const Color(0xFFFFE5A6), lean: lean),
+        ),
+      ),
+  ];
+
+  // The two colours of a blend belong together, one below the other.
+  List<Widget> _fill() => [
+    _ColorRow(
+      height: 47,
+      chosen: switch (widget.editor.single) {
+        Frame(:final filled) => filled,
+        _ => widget.editor.frameColor,
+      },
+      onColor: widget.editor.colour,
+    ),
+    if (_blend case final blend?)
       _ColorRow(
         height: 47,
         chosen: blend.to,
-        onColor: (color) => editor.blendTo((to: color, lean: blend.lean)),
+        onColor: (color) => widget.editor.blendTo((to: color, lean: blend.lean)),
       )
     else
       // So that the buttons stay under the finger that turns the blend off.
       const SizedBox(height: 47),
   ];
+
+  ({Color? color, double wide}) get _now => switch (widget.editor.single) {
+    Frame(:final line, :final wide) => (color: line, wide: wide),
+    _ => (color: widget.editor.frameEdge, wide: widget.editor.frameWide),
+  };
+
+  List<Widget> _widths() => [
+    _Pill(
+      icon: Icons.block_rounded,
+      spoken: tr('None'),
+      on: _now.color == null,
+      field: true,
+      onTap: widget.editor.noEdge,
+    ),
+    for (final (wide, thick, label) in [
+      (Frame.thinLine, 1.6, tr('Thin')),
+      (1.2, 3.2, tr('Medium')),
+      (2.4, 6.0, tr('Thick')),
+      (4.0, 10.0, tr('Very thick')),
+    ])
+      _WidthPick(
+        thick,
+        label: label,
+        on: _now.color != null && (_now.wide - wide).abs() < 0.05,
+        onTap: () => widget.editor.edge(wide: wide),
+      ),
+  ];
+
+  List<Widget> _line() {
+    final editor = widget.editor;
+    final frames = editor.chosenThings.whereType<Frame>();
+    final only = frames.every((frame) => frame.filled == null);
+    return [
+      _ColorRow(
+        height: 47,
+        chosen: _now.color,
+        onColor: (color) => editor.edge(color: color),
+      ),
+      if (frames.isEmpty)
+        const SizedBox(height: 47)
+      else
+        _row([
+          _Pill(
+            label: tr('Fill and line'),
+            on: frames.every((frame) => frame.filled != null && frame.line != null),
+            field: true,
+            onTap: () => editor.hollow(false),
+          ),
+          _Pill(
+            label: tr('Only the line'),
+            on: only,
+            field: true,
+            onTap: () => editor.hollow(true),
+          ),
+        ], height: 47),
+    ];
+  }
+}
+
+/// How wide a line is, by a piece of it.
+class _WidthPick extends StatelessWidget {
+  const _WidthPick(this.thick, {required this.label, required this.on, required this.onTap});
+
+  final double thick;
+  final String label;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      selected: on,
+      label: label,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Material(
+        color: on ? colors.primary : colors.surfaceContainerHighest,
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox.square(
+            dimension: 44,
+            child: Center(
+              child: Container(
+                width: 22,
+                height: thick,
+                decoration: BoxDecoration(
+                  color: on ? colors.onPrimary : colors.onSurface,
+                  borderRadius: BorderRadius.circular(thick / 2),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Of the shape that's chosen, or else of the next one.
@@ -2554,21 +2689,37 @@ Blend? _blendOf(CanvasEditor editor) => switch (editor.single) {
 };
 
 class _FormPainter extends CustomPainter {
-  const _FormPainter(this.form, this.color, this.blend);
+  const _FormPainter(this.form, this.color, this.blend, this.edge, this.wide);
 
   final FrameForm form;
   final Color color;
   final Blend? blend;
+  final Color? edge;
+  final double wide;
 
   @override
-  void paint(Canvas canvas, Size size) => canvas.drawPath(
-    frameOutline(form, Offset.zero & size, 4),
-    fillOf(color, blend, Offset.zero & size),
-  );
+  void paint(Canvas canvas, Size size) {
+    final outline = frameOutline(form, Offset.zero & size, 4);
+    canvas.drawPath(outline, fillOf(color, blend, Offset.zero & size));
+    if (edge case final edge?) {
+      canvas.drawPath(
+        outline,
+        Paint()
+          ..color = edge
+          ..style = PaintingStyle.stroke
+          ..strokeJoin = StrokeJoin.round
+          ..strokeWidth = wide,
+      );
+    }
+  }
 
   @override
   bool shouldRepaint(_FormPainter old) =>
-      old.color != color || old.form != form || old.blend != blend;
+      old.color != color ||
+      old.form != form ||
+      old.blend != blend ||
+      old.edge != edge ||
+      old.wide != wide;
 }
 
 /// A pen by the line it draws.

@@ -348,6 +348,7 @@ abstract final class Swatches {
             blend: frame.blend,
             drawn: frame.drawn,
             corner: frame.corner,
+            wide: math.min(frame.wide, 3),
           ),
           pictures,
         );

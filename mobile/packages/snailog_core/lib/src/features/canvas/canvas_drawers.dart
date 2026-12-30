@@ -31,11 +31,12 @@ class _More extends StatelessWidget {
 }
 
 class _FormPick extends StatelessWidget {
-  const _FormPick(this.form, {required this.color, required this.onTap, this.blend});
+  const _FormPick(this.form, {required this.editor, required this.onTap});
 
   final FrameForm form;
-  final Color color;
-  final Blend? blend;
+
+  /// How the next one looks.
+  final CanvasEditor editor;
   final VoidCallback onTap;
 
   @override
@@ -46,7 +47,13 @@ class _FormPick extends StatelessWidget {
       onTap: onTap,
       child: CustomPaint(
         size: size * (40 / size.longestSide),
-        painter: _FormPainter(form, color, blend),
+        painter: _FormPainter(
+          form,
+          editor.frameColor,
+          editor.frameBlend,
+          editor.frameEdge,
+          editor.frameWide * 40 / size.longestSide,
+        ),
       ),
     );
   }

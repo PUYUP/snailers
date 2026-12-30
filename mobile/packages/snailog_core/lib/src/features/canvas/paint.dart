@@ -257,7 +257,7 @@ void _paint(Canvas canvas, Thing thing, Pictures pictures) {
             ..color = line
             ..style = PaintingStyle.stroke
             ..strokeJoin = StrokeJoin.round
-            ..strokeWidth = 0.6 / boxed.pose.scale,
+            ..strokeWidth = boxed.wide / boxed.pose.scale,
         );
       }
     case Words():

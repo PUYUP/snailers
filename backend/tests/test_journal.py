@@ -96,6 +96,7 @@ THINGS: list[dict[str, Any]] = [
         "kind": "frame",
         "form": "arch",
         "line": 0xFF000000,
+        "wide": 2.4,
         "fill": 0xFFFFFFFF,
         "blend": 0xFFFF0000,
         "lean": "down",

@@ -508,8 +508,8 @@ const french = <String, String>{
   'February': 'Février',
   'Feed': 'Fil',
   'Fetching…': 'Chargement…',
+  'Fill and line': 'Fond et trait',
   'Fill my drawer': 'Remplir mon tiroir',
-  'Fill/line': 'Fond/trait',
   'Films to watch': 'Films à voir',
   'Find it for me': 'Trouve-le pour moi',
   'Finish': 'Terminer',
@@ -964,6 +964,7 @@ const french = <String, String>{
   'Only on this phone: the cloud is full': 'Seulement sur ce téléphone : le cloud est plein',
   'Only people they follow can comment here.':
       'Seules les personnes suivies par ce compte peuvent commenter ici.',
+  'Only the line': 'Trait seul',
   'Only their followers can comment here.':
       'Seules les personnes qui suivent ce compte peuvent commenter ici.',
   'Only to look at': 'Seulement à regarder',
@@ -1950,6 +1951,7 @@ const french = <String, String>{
   'Valentine': 'Saint-Valentin',
   'Verification code': 'Code de vérification',
   'Verify': 'Vérifier',
+  'Very thick': 'Très épais',
   'Video': 'Vidéo',
   'Video of this page': 'Vidéo de cette page',
   'Video · {time}': 'Vidéo · {time}',

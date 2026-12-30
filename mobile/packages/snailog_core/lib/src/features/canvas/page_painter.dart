@@ -183,7 +183,8 @@ Rect reachOf(Thing thing) => thing.bounds.inflate(switch (thing) {
     2 + pose.scale * 3 * strokes.fold(0, (most, one) => math.max(most, one.width)),
   Words(:final style, :final pose) => 3 + pose.scale * style.size * 1.6,
   final Photo photo => 4 + photo.pose.scale * edgeOf(photo),
-  Tape() || Sticker() || Frame() => 4,
+  Frame(:final wide) => 4 + wide / 2,
+  Tape() || Sticker() => 4,
 });
 
 class _Layer {
@@ -425,9 +426,9 @@ class HandPainter extends CustomPainter {
       canvas.drawRRect(
         RRect.fromRectAndRadius(box, const Radius.circular(1.6)),
         Paint()
-          ..color = editor.frameColor
+          ..color = editor.frameEdge ?? editor.frameColor
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.6,
+          ..strokeWidth = editor.frameWide,
       );
     }
     if (editor.shape case final loop? when loop.length > 1) {

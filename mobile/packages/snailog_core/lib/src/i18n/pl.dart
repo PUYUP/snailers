@@ -509,8 +509,8 @@ const polish = <String, String>{
   'February': 'Luty',
   'Feed': 'Feed',
   'Fetching…': 'Pobieranie…',
+  'Fill and line': 'Tło i linia',
   'Fill my drawer': 'Wypełnij moją szufladę',
-  'Fill/line': 'Tło/linia',
   'Films to watch': 'Filmy do obejrzenia',
   'Find it for me': 'Znajdź za mnie',
   'Finish': 'Zakończ',
@@ -965,6 +965,7 @@ const polish = <String, String>{
   'Only on this phone: the cloud is full': 'Tylko na tym telefonie: chmura jest pełna',
   'Only people they follow can comment here.':
       'Komentować mogą tu tylko osoby obserwowane przez to konto.',
+  'Only the line': 'Tylko linia',
   'Only their followers can comment here.':
       'Komentować mogą tu tylko osoby, które obserwują to konto.',
   'Only to look at': 'Tylko do oglądania',
@@ -1940,6 +1941,7 @@ const polish = <String, String>{
   'Valentine': 'Walentynki',
   'Verification code': 'Kod weryfikacyjny',
   'Verify': 'Zweryfikuj',
+  'Very thick': 'Bardzo gruba',
   'Video': 'Film',
   'Video of this page': 'Film z tej strony',
   'Video · {time}': 'Wideo · {time}',

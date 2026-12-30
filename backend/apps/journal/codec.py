@@ -206,6 +206,7 @@ THINGS: dict[str, Shape] = {
         {
             "form": ("form", word),
             "line": ("line_color", color),
+            "wide": ("line_width", number),
             "fill": ("fill_color", color),
             "blend": ("blend_color", color),
             "lean": ("lean", word),
