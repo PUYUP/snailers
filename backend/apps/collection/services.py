@@ -907,6 +907,38 @@ def update_photo(
     return photo
 
 
+@transaction.atomic
+def set_cover(
+    item: Item,
+    actor: User,
+    stored: StoredPhoto,
+    *,
+    instead_of: str = "",
+    occurred_at: dt.datetime | None = None,
+) -> ItemPhoto:
+    """A new picture as the cover: in the place of the one with the file `instead_of`, which is
+    then the caller's to throw away, or besides the others when that isn't there."""
+    photos = list(item.photos.select_for_update())
+    old = next((i for i, p in enumerate(photos) if instead_of and p.image.name == instead_of), None)
+    if old is None:
+        photo = _save_photo(item, actor, stored, "", uuid.uuid7(), occurred_at)
+        return update_photo(photo, actor, occurred_at=occurred_at, position=0)
+    photo = photos.pop(old)
+    photo.image, photo.thumbnail = stored.image, stored.thumbnail
+    photo.aspect_ratio = stored.aspect_ratio
+    photo.save(update_fields=["image", "thumbnail", "aspect_ratio", "updated_at"])
+    _number([photo, *photos])
+    changes = {"position": {"old": old, "new": 0}}
+    _event(
+        item,
+        actor,
+        ItemEvent.Type.PHOTO_UPDATED,
+        {"photo": str(photo.id), "changes": changes},
+        occurred_at,
+    )
+    return photo
+
+
 def _number(photos: Sequence[ItemPhoto]) -> None:
     """Their places as they are here now: there can be hundreds."""
     now, moved = timezone.now(), []

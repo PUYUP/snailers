@@ -135,6 +135,7 @@ const polish = <String, String>{
   'An empty page, ready to use.': 'Pusta strona, gotowa do użycia.',
   'an item': 'przedmiot',
   'and': 'i',
+  'And 100 hours of your videos': 'I 100 godzin twoich filmów',
   'And how many of each are on one.': 'I ile sztuk każdego jest w środku.',
   'and never without': 'i nigdy bez',
   ' and the ': ' oraz ',
@@ -264,6 +265,7 @@ const polish = <String, String>{
   'Choose excerpts': 'Wybierz fragmenty',
   'Choose for me': 'Wybierz za mnie',
   'Choose from library': 'Wybierz z galerii',
+  'Choose the cover': 'Wybierz okładkę',
   'Choose what to show': 'Wybierz, co pokazać',
   'Choose which design of each material you used.':
       'Wybierz, który wzór każdego materiału został użyty.',
@@ -325,6 +327,7 @@ const polish = <String, String>{
   'Couldn’t be shared. Try it again.': 'Nie udało się udostępnić. Spróbuj jeszcze raz.',
   'Couldn’t reach the main phone. Try again.':
       'Nie udało się połączyć z głównym telefonem. Spróbuj ponownie.',
+  'Couldn’t save the video. Try again.': 'Nie udało się zapisać filmu. Spróbuj ponownie.',
   'Counted in': 'Liczone w',
   'Counts instead of the {spentTime} measured live.':
       'Liczy się zamiast {spentTime} zmierzonych na żywo.',
@@ -538,6 +541,7 @@ const polish = <String, String>{
   'Free until': 'Za darmo do',
   'Free until {day}, then {paid}. Cancel before then and you pay nothing.':
       'Za darmo do {day}, potem {paid}. Zrezygnuj wcześniej, a nic nie zapłacisz.',
+  'Free up {size} on this phone': 'Zwolnij {size} na tym telefonie',
   'Fresh pages from everyone': 'Świeże strony od wszystkich',
   'Friday': 'Piątek',
   'From a photo': 'Ze zdjęcia',
@@ -574,7 +578,9 @@ const polish = <String, String>{
   'Go on recording': 'Nagrywaj dalej',
   'Go on with another': 'Dalej z innym',
   'Goes on recording without internet': 'Nagrywa dalej bez internetu',
+  'Goes to the cloud after recording': 'Trafi do chmury po nagraniu',
   'Goes to the cloud once there’s internet': 'Trafi do chmury, gdy będzie internet',
+  'Goes to the cloud once there’s Wi-Fi': 'Trafi do chmury, gdy będzie Wi-Fi',
   'Goes to the main phone once there’s internet': 'Trafi na główny telefon, gdy będzie internet',
   'Going live needs a connection. You can already plan one for later.':
       'Do rozpoczęcia live’a potrzebne jest połączenie. Możesz już zaplanować go na później.',
@@ -701,6 +707,8 @@ const polish = <String, String>{
   'It’s in your collection, but not all of its photos are there yet.':
       'Jest już w twojej kolekcji, ale brakuje jeszcze części zdjęć.',
   'It’s in your collection.': 'Jest już w twojej kolekcji.',
+  'It’s in your gallery now, in the folder snailog.':
+      'Film jest już w galerii, w folderze snailog.',
   'It’s on its way to the feed.': 'Jest w drodze do feed.',
   'It’s on the main phone now': 'Jest już na głównym telefonie',
   'It’s on this phone and in the cloud. What you made stays as it is.':
@@ -734,6 +742,7 @@ const polish = <String, String>{
   'Keep': 'Zachowaj',
   'Keep editing': 'Edytuj dalej',
   'Keep every recording in the cloud too': 'Każde nagranie także w chmurze',
+  'Keep every video in the cloud too': 'Zachowuj każdy film także w chmurze',
   'Keep it': 'Zachowaj',
   'Keep it for me': 'Zachowaj dla mnie',
   'Keep it in the cloud too': 'Zachowaj też w chmurze',
@@ -1057,6 +1066,8 @@ const polish = <String, String>{
   'Record': 'Nagraj',
   'Record a full session': 'Nagranie całej sesji',
   'Record a video': 'Nagraj wideo',
+  'Record a video while you’re live, and it’s kept here.':
+      'Nagraj film podczas transmisji, a będzie tu zachowany.',
   'Record the sound with': 'Nagrywaj dźwięk za pomocą',
   'Record your sound': 'Nagraj swój dźwięk',
   'Recorded so far': 'Nagrane do tej pory',
@@ -1089,12 +1100,16 @@ const polish = <String, String>{
   'Save or share': 'Zapisz lub udostępnij',
   'Save the sound file': 'Zapisz plik dźwiękowy',
   'Save this page': 'Własny',
+  'Save to the gallery': 'Zapisz w galerii',
   'Saved on this phone. It goes to your account as soon as it can.':
       'Zapisane na tym telefonie. Trafi na twoje konto, gdy tylko się da.',
+  'Saving the video…': 'Zapisywanie filmu…',
   'Saving to your account…': 'Zapisywanie na twoim koncie…',
   'Schedule': 'Plan dnia',
   'Search a title or date': 'Szukaj tytułu lub daty',
   'Search journals': 'Szukaj journali',
+  'Seconds back: {count}': 'Sekundy wstecz: {count}',
+  'Seconds on: {count}': 'Sekundy do przodu: {count}',
   'See all comments': 'Zobacz wszystkie komentarze',
   'See it being made': 'Zobacz, jak powstała',
   'See it in the feed': 'Zobacz w feed',
@@ -1102,7 +1117,10 @@ const polish = <String, String>{
   'See PRO': 'Zobacz PRO',
   'See PRO + Recording': 'Zobacz PRO + Nagranie',
   'Select': 'Zaznacz',
+  'Send videos only over Wi-Fi': 'Wysyłaj filmy tylko przez Wi-Fi',
   'Sending it to the main phone': 'Wysyłanie na główny telefon',
+  'Sent over Wi-Fi by themselves, so they needn’t fill your phone.':
+      'Wysyłają się same przez Wi-Fi, więc nie muszą zapełniać telefonu.',
   'Servings': 'Porcje',
   'Set out the boxes now, fill them any time. “Save this page” keeps the page that’s open.':
       'Ułóż ramki teraz, wypełnij, kiedy chcesz. „Własny” zapisuje otwartą stronę.',
@@ -1128,6 +1146,8 @@ const polish = <String, String>{
   'Size': 'Rozmiar',
   'Slanted': 'Ukośny',
   'Slanted the other way': 'Ukośny w drugą stronę',
+  'Slide to the moment that shows it best. Others see your creation by it.':
+      'Przesuń do najlepszego momentu. Tak inni zobaczą twoją pracę.',
   'Smaller': 'Mniejsze',
   'snailog PRO + Recording': 'snailog PRO + Nagranie',
   'Snip, snip…': 'Ciach, ciach…',
@@ -1708,7 +1728,10 @@ const polish = <String, String>{
   'Then one with just a finger.': 'Potem jedna samym palcem.',
   'There’s no running snailog PRO on this store account.':
       'Na tym koncie nie ma aktywnego snailog PRO.',
+  'There’s not enough room on this phone for that.': 'Na tym telefonie nie ma na to dość miejsca.',
   'These couldn’t be fetched:': 'Tego nie udało się pobrać:',
+  'These videos are only in the cloud then: {count}. You can still watch them, and get them back whenever you like.':
+      'Te filmy będą tylko w chmurze: {count}. Nadal możesz je oglądać i pobrać, kiedy chcesz.',
   'They run out as you use them': 'Zużywają się podczas używania',
   'They take it along for their own pages, with your name.':
       'Mogą wziąć to na własne strony, z twoim podpisem.',
@@ -1758,6 +1781,10 @@ const polish = <String, String>{
   'This verification has expired. Please sign in again.':
       'Ta weryfikacja wygasła. Zaloguj się ponownie.',
   'This video can’t be played.': 'Nie można odtworzyć tego wideo.',
+  'This video is in the cloud, and gone for good then. Your photos and notes stay.':
+      'Ten film jest w chmurze i zniknie na zawsze. Zdjęcia i notatki zostają.',
+  'This video is on this phone and in the cloud. Your photos and notes stay.':
+      'Ten film jest na tym telefonie i w chmurze. Zdjęcia i notatki zostają.',
   'This video is only on this phone, so it’s gone for good. Your photos and notes stay.': 'To wideo jest tylko na tym telefonie, więc zniknie na zawsze. Twoje zdjęcia i notatki zostają.',
   'This video isn’t on this phone.': 'Tego wideo nie ma na tym telefonie.',
   'This week': 'Ten tydzień',
@@ -1893,7 +1920,10 @@ const polish = <String, String>{
   'Video': 'Film',
   'Video of this page': 'Film z tej strony',
   'Video · {time}': 'Wideo · {time}',
+  'Videos for the cloud: {count}': 'Filmy do chmury: {count}',
+  'Videos in the cloud': 'Filmy w chmurze',
   'Videos this month': 'Filmy w tym miesiącu',
+  'Videos: {count}': 'Filmy: {count}',
   'View': 'Zobacz',
   'View 1 more reply': 'Zobacz jeszcze 1 odpowiedź',
   'View 1 reply': 'Zobacz 1 odpowiedź',
@@ -2099,6 +2129,8 @@ const polish = <String, String>{
       'Tu zaczynają się Twoje statystyki. Miłego tworzenia.',
   'Your video': 'Twój film',
   'Your video is kept on this phone.': 'Twoje wideo jest zapisane na tym telefonie.',
+  'Your videos': 'Twoje filmy',
+  'Your videos are only on this phone': 'Twoje filmy są tylko na tym telefonie',
   'Your whole collection, its history and photos are erased for good. This can’t be undone.':
       'Cała kolekcja, historia i zdjęcia zostaną usunięte na zawsze. Nie można tego cofnąć.',
   'Your wishlist is empty': 'Twoja lista życzeń jest pusta',
@@ -2182,6 +2214,7 @@ const polish = <String, String>{
   '{seconds} seconds': '{seconds} sekund',
   '{sent} of {count} moments sent': 'Wysłane chwile: {sent} z {count}',
   '{shown} in your drawer': '{shown} w Twojej szufladzie',
+  '{size} on this phone': '{size} na tym telefonie',
   '{spentTime} measured while you were live. Write your own to count that instead.':
       '{spentTime} zmierzone na żywo. Wpisz własny czas, aby liczył się zamiast tego.',
   '{timed} timed {x} · the longest {spentTime}': '{timed} {x} z czasem · najdłużej {spentTime}',

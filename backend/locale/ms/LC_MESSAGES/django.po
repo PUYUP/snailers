@@ -719,3 +719,7 @@ msgstr "Anda sedang menjurnal pada telefon lain. Ketik untuk merakam bunyinya da
 #: apps/live/services.py
 msgid "This moment isn't a video."
 msgstr "Momen ini bukan video."
+
+#: apps/live/services.py
+msgid "This session hasn't been published yet."
+msgstr "Sesi ini belum diterbitkan."

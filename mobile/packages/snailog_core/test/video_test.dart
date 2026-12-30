@@ -78,7 +78,7 @@ class _Live extends Mock implements LiveClient {}
 /// Stills that say which second they're of.
 class _Footage extends Footage {
   @override
-  Future<void> still(File video, File to, {int at = 0, int side = 480}) =>
+  Future<void> still(File video, File to, {int at = 0, int side = 480, bool exact = false}) =>
       to.writeAsBytes(List.filled(at ~/ 1000, 1));
 }
 
@@ -321,7 +321,9 @@ void main() {
       TestWidgetsFlutterBinding.instance.handleAppLifecycleStateChanged(state);
     }
     await pumpEventQueue();
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    for (var i = 0; i < 200 && now().done.isEmpty; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
     expect(now().phase, VideoPhase.paused);
     expect(now().problem, contains('you left the app'));
     expect(now().done, hasLength(1));

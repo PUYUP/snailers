@@ -8,7 +8,7 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         ThingsInPhoto(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         Film(this, flutterEngine.dartExecutor.binaryMessenger)
-        Footage(flutterEngine.dartExecutor.binaryMessenger)
+        Footage(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         Phone(this, flutterEngine.dartExecutor.binaryMessenger)
         Recording(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
     }

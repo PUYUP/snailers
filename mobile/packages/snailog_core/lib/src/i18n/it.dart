@@ -136,6 +136,7 @@ const italian = <String, String>{
   'An empty page, ready to use.': 'Una pagina vuota, pronta da usare.',
   'an item': 'un oggetto',
   'and': 'e',
+  'And 100 hours of your videos': 'E 100 ore dei tuoi video',
   'And how many of each are on one.': 'E quanti ce ne sono di ognuno.',
   'and never without': 'e mai senza',
   ' and the ': ' e l’',
@@ -265,6 +266,7 @@ const italian = <String, String>{
   'Choose excerpts': 'Scegli gli estratti',
   'Choose for me': 'Scegli per me',
   'Choose from library': 'Scegli dalla galleria',
+  'Choose the cover': 'Scegli la copertina',
   'Choose what to show': 'Scegli cosa mostrare',
   'Choose which design of each material you used.':
       'Scegli quale disegno di ogni materiale hai usato.',
@@ -325,6 +327,7 @@ const italian = <String, String>{
   'Couldn’t be shared. Try it again.': 'Condivisione non riuscita. Riprova.',
   'Couldn’t reach the main phone. Try again.':
       'Impossibile raggiungere il telefono principale. Riprova.',
+  'Couldn’t save the video. Try again.': 'Impossibile salvare il video. Riprova.',
   'Counted in': 'Contato in',
   'Counts instead of the {spentTime} measured live.':
       'Conta al posto di {spentTime} misurati in live.',
@@ -536,6 +539,7 @@ const italian = <String, String>{
   'Free until': 'Gratis fino al',
   'Free until {day}, then {paid}. Cancel before then and you pay nothing.':
       'Gratis fino al {day}, poi {paid}. Annulla prima e non paghi nulla.',
+  'Free up {size} on this phone': 'Libera {size} su questo telefono',
   'Fresh pages from everyone': 'Pagine nuove da tutti',
   'Friday': 'Venerdì',
   'From a photo': 'Da una foto',
@@ -572,7 +576,9 @@ const italian = <String, String>{
   'Go on recording': 'Continua a registrare',
   'Go on with another': 'Continua con un altro',
   'Goes on recording without internet': 'Continua a registrare senza internet',
+  'Goes to the cloud after recording': 'Va nel cloud dopo la registrazione',
   'Goes to the cloud once there’s internet': 'Va nel cloud appena c’è internet',
+  'Goes to the cloud once there’s Wi-Fi': 'Va nel cloud appena c’è il Wi-Fi',
   'Goes to the main phone once there’s internet': 'Va al telefono principale appena c’è internet',
   'Going live needs a connection. You can already plan one for later.':
       'Per andare in diretta serve una connessione. Puoi già pianificarne una per dopo.',
@@ -699,6 +705,8 @@ const italian = <String, String>{
   'It’s in your collection, but not all of its photos are there yet.':
       'È nella tua collezione, ma mancano ancora alcune foto.',
   'It’s in your collection.': 'È nella tua collezione.',
+  'It’s in your gallery now, in the folder snailog.':
+      'Ora è nella tua galleria, nella cartella snailog.',
   'It’s on its way to the feed.': 'Sta arrivando nel feed.',
   'It’s on the main phone now': 'Ora è sul telefono principale',
   'It’s on this phone and in the cloud. What you made stays as it is.':
@@ -731,6 +739,7 @@ const italian = <String, String>{
   'Keep': 'Tieni',
   'Keep editing': 'Continua a modificare',
   'Keep every recording in the cloud too': 'Tieni ogni registrazione anche nel cloud',
+  'Keep every video in the cloud too': 'Conserva ogni video anche nel cloud',
   'Keep it': 'Tieni',
   'Keep it for me': 'Tieni per me',
   'Keep it in the cloud too': 'Tienila anche nel cloud',
@@ -1055,6 +1064,8 @@ const italian = <String, String>{
   'Record': 'Registra',
   'Record a full session': 'Registrare una sessione intera',
   'Record a video': 'Registra un video',
+  'Record a video while you’re live, and it’s kept here.':
+      'Registra un video mentre sei in diretta e lo trovi qui.',
   'Record the sound with': 'Registra il suono con',
   'Record your sound': 'Registra il tuo suono',
   'Recorded so far': 'Registrato finora',
@@ -1087,12 +1098,16 @@ const italian = <String, String>{
   'Save or share': 'Salva o condividi',
   'Save the sound file': 'Salva il file audio',
   'Save this page': 'Il tuo',
+  'Save to the gallery': 'Salva nella galleria',
   'Saved on this phone. It goes to your account as soon as it can.':
       'Salvato su questo telefono. Passerà al tuo account appena possibile.',
+  'Saving the video…': 'Salvataggio del video…',
   'Saving to your account…': 'Salvataggio nel tuo account…',
   'Schedule': 'Orario',
   'Search a title or date': 'Cerca un titolo o una data',
   'Search journals': 'Cerca journal',
+  'Seconds back: {count}': 'Secondi indietro: {count}',
+  'Seconds on: {count}': 'Secondi avanti: {count}',
   'See all comments': 'Vedi tutti i commenti',
   'See it being made': 'Guarda come è nata',
   'See it in the feed': 'Vedila nel feed',
@@ -1100,7 +1115,10 @@ const italian = <String, String>{
   'See PRO': 'Vedi PRO',
   'See PRO + Recording': 'Vedi PRO + Registrazione',
   'Select': 'Seleziona',
+  'Send videos only over Wi-Fi': 'Invia i video solo con il Wi-Fi',
   'Sending it to the main phone': 'Invio al telefono principale',
+  'Sent over Wi-Fi by themselves, so they needn’t fill your phone.':
+      'Si inviano da soli con il Wi-Fi, senza riempire il telefono.',
   'Servings': 'Porzioni',
   'Set out the boxes now, fill them any time. “Save this page” keeps the page that’s open.':
       'Prepara ora i riquadri e riempili quando vuoi. “Il tuo” salva la pagina aperta.',
@@ -1126,6 +1144,8 @@ const italian = <String, String>{
   'Size': 'Dimensione',
   'Slanted': 'Obliquo',
   'Slanted the other way': 'Obliquo dall’altra parte',
+  'Slide to the moment that shows it best. Others see your creation by it.':
+      'Scorri fino al momento che lo mostra meglio. Gli altri vedranno così la tua creazione.',
   'Smaller': 'Più piccolo',
   'snailog PRO + Recording': 'snailog PRO + Registrazione',
   'Snip, snip…': 'Zac, zac…',
@@ -1712,7 +1732,10 @@ const italian = <String, String>{
   'Then one with just a finger.': 'Poi una, solo con un dito.',
   'There’s no running snailog PRO on this store account.':
       'Nessun snailog PRO attivo con questo account.',
+  'There’s not enough room on this phone for that.':
+      'Non c’è abbastanza spazio su questo telefono.',
   'These couldn’t be fetched:': 'Questi non è stato possibile recuperarli:',
+  'These videos are only in the cloud then: {count}. You can still watch them, and get them back whenever you like.': 'Questi video resteranno solo nel cloud: {count}. Potrai guardarli e riprenderli quando vuoi.',
   'They run out as you use them': 'Finiscono man mano che li usi',
   'They take it along for their own pages, with your name.':
       'Lo prendono per le loro pagine, con il tuo nome.',
@@ -1761,6 +1784,10 @@ const italian = <String, String>{
   'This verification has expired. Please sign in again.':
       'Questa verifica è scaduta. Accedi di nuovo.',
   'This video can’t be played.': 'Questo video non si può riprodurre.',
+  'This video is in the cloud, and gone for good then. Your photos and notes stay.':
+      'Questo video è nel cloud e andrà perso per sempre. Le tue foto e note restano.',
+  'This video is on this phone and in the cloud. Your photos and notes stay.':
+      'Questo video è su questo telefono e nel cloud. Le tue foto e note restano.',
   'This video is only on this phone, so it’s gone for good. Your photos and notes stay.': 'Questo video è solo su questo telefono, quindi andrà perso per sempre. Le tue foto e note restano.',
   'This video isn’t on this phone.': 'Questo video non è su questo telefono.',
   'This week': 'Questa settimana',
@@ -1897,7 +1924,10 @@ const italian = <String, String>{
   'Video': 'Video',
   'Video of this page': 'Video di questa pagina',
   'Video · {time}': 'Video · {time}',
+  'Videos for the cloud: {count}': 'Video per il cloud: {count}',
+  'Videos in the cloud': 'Video nel cloud',
   'Videos this month': 'Video questo mese',
+  'Videos: {count}': 'Video: {count}',
   'View': 'Vedi',
   'View 1 more reply': 'Vedi un’altra risposta',
   'View 1 reply': 'Vedi 1 risposta',
@@ -2107,6 +2137,8 @@ const italian = <String, String>{
       'Le tue statistiche iniziano da qui. Buon divertimento.',
   'Your video': 'Il tuo video',
   'Your video is kept on this phone.': 'Il tuo video è salvato su questo telefono.',
+  'Your videos': 'I tuoi video',
+  'Your videos are only on this phone': 'I tuoi video sono solo su questo telefono',
   'Your whole collection, its history and photos are erased for good. This can’t be undone.': 'Tutta la tua collezione, la cronologia e le foto vengono cancellate per sempre. Non si può annullare.',
   'Your wishlist is empty': 'La tua lista desideri è vuota',
   'Your year': 'Il tuo anno',
@@ -2188,6 +2220,7 @@ const italian = <String, String>{
   '{seconds} seconds': '{seconds} secondi',
   '{sent} of {count} moments sent': '{sent} di {count} momenti inviati',
   '{shown} in your drawer': '{shown} nel tuo cassetto',
+  '{size} on this phone': '{size} su questo telefono',
   '{spentTime} measured while you were live. Write your own to count that instead.':
       '{spentTime} misurati in live. Scrivi il tuo tempo per contare quello.',
   '{timed} timed {x} · the longest {spentTime}': '{timed} {x} con tempo · la più lunga {spentTime}',

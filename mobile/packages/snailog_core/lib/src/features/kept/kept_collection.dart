@@ -965,7 +965,10 @@ class KeptCollection extends Notifier<KeptNow> {
       if (ErrandRules.isTimed(act)) 'occurred_at': _at(act),
       ...act.body,
       if (sent.isNotEmpty)
-        if (act.errand!.kind == ErrandKind.face) 'photo': sent.first else 'photos': sent,
+        if (const {ErrandKind.face, ErrandKind.cover}.contains(act.errand!.kind))
+          'photo': sent.first
+        else
+          'photos': sent,
     }, act.id);
     return answer.data;
   }

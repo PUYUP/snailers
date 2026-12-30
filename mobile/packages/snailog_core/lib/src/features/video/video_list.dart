@@ -5,12 +5,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart' show KindEnum, TimelineEntry;
 
 import '../../i18n/tr.dart';
+import '../../ui/net_picture.dart';
 import '../../ui/say.dart';
 import '../collection/presentation/collection_widgets.dart' show ItemThumb;
-import '../live/application/live_providers.dart' show liveActionsProvider;
 import '../sound/sound_piece.dart';
 import '../sound/sound_recorder.dart' show soundRecorderProvider;
 import '../sound/sound_widgets.dart' show clockText;
+import 'cloud/where_a_video_is.dart';
+import 'video_menu.dart';
 import 'video_piece.dart';
 import 'video_recorder.dart';
 import 'video_watch_page.dart';
@@ -31,37 +33,28 @@ Future<void> watchVideo(BuildContext context, WidgetRef ref, VideoTake take) asy
   await Navigator.of(context, rootNavigator: true).push(VideoWatchPage.route(take));
 }
 
-/// Deletes it when they're sure of it.
-Future<void> removeVideo(BuildContext context, VideoTake take) async {
-  final all = ProviderScope.containerOf(context, listen: false);
-  final sure = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(tr('Delete this video?')),
-      content: Text(
-        tr('This video is only on this phone, so it’s gone for good. Your photos and notes stay.'),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
-        TextButton(
-          style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
-          onPressed: () => Navigator.pop(context, true),
-          child: Text(tr('Delete')),
-        ),
-      ],
-    ),
-  );
-  if (sure == true) await all.read(liveActionsProvider).removeVideo(take);
-}
-
 /// The videos of one thing that was made, the newest first.
 class VideoList extends ConsumerWidget {
-  const VideoList(this.about, {this.elsewhere = const [], this.onPick, this.onRemove, super.key});
+  const VideoList(
+    this.about, {
+    this.elsewhere = const [],
+    this.pictures = const {},
+    this.published = false,
+    this.onPick,
+    this.onRemove,
+    super.key,
+  });
 
   final SoundAbout about;
 
   /// Those of it that aren't on this phone.
   final List<TimelineEntry> elsewhere;
+
+  /// How the server shows them, by their id: for those that are only in the cloud.
+  final Map<String, String> pictures;
+
+  /// Others can see what was made: a video can give it another cover.
+  final bool published;
 
   /// In place of playing it by itself.
   final ValueChanged<String>? onPick;
@@ -119,28 +112,33 @@ class VideoList extends ConsumerWidget {
           key: ValueKey(take.id),
           contentPadding: const EdgeInsets.only(left: 20, right: 8),
           minTileHeight: 84,
-          leading: VideoStill(take),
+          leading: VideoStill(take, url: pictures[take.id]),
           title: Text(time),
-          subtitle: Text(
-            [
-              sizeText(take.bytes),
-              if (take.id == going)
-                tr('Still recording')
-              else if (take.heard)
-                tr('With sound')
-              else
-                tr('Without sound'),
-            ].join(' · '),
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                [
+                  sizeText(take.bytes),
+                  if (take.id == going)
+                    tr('Still recording')
+                  else if (take.heard)
+                    tr('With sound')
+                  else
+                    tr('Without sound'),
+                ].join(' · '),
+              ),
+              if (take.id != going) WhereAVideoIs(take),
+            ],
           ),
           onTap: () =>
               onPick == null ? unawaited(watchVideo(context, ref, take)) : onPick!(take.id),
           trailing: take.id == going
               ? null
-              : IconButton(
-                  tooltip: tr('Delete'),
-                  color: Theme.of(context).colorScheme.error,
-                  onPressed: () => unawaited(removeVideo(context, take)),
-                  icon: const Icon(Icons.delete_outline),
+              : VideoMenu(
+                  take,
+                  published: published,
+                  onLeave: published ? () => Navigator.pop(context) : null,
                 ),
         );
       },
@@ -150,11 +148,20 @@ class VideoList extends ConsumerWidget {
 
 /// A small picture of it, with how long it is.
 class VideoStill extends ConsumerWidget {
-  const VideoStill(this.take, {this.size = const Size(56, 68), this.tells = true, super.key});
+  const VideoStill(
+    this.take, {
+    this.size = const Size(56, 68),
+    this.tells = true,
+    this.url,
+    super.key,
+  });
 
   final VideoTake take;
   final Size size;
   final bool tells;
+
+  /// Where else there's a picture of it.
+  final String? url;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -171,8 +178,15 @@ class VideoStill extends ConsumerWidget {
               if (still != null)
                 Image.file(
                   still,
+                  key: ValueKey(ref.watch(pictureTurnsProvider)),
                   fit: BoxFit.cover,
                   cacheWidth: (size.width * MediaQuery.devicePixelRatioOf(context)).round(),
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                )
+              else if (url case final url?)
+                Image(
+                  image: netPicture(context, url),
+                  fit: BoxFit.cover,
                   errorBuilder: (_, _, _) => const SizedBox.shrink(),
                 ),
               if (!tells)

@@ -121,6 +121,6 @@ PRO + Rekaman, setelah PRO berjalan:
    uji coba 7 hari untuk pelanggan baru di `yearly` saja.
 2. RevenueCat: impor kedua produknya. Entitlement baru **`pro_rec`** berisi keduanya, dan tambahkan keduanya ke `pro` juga.
 3. RevenueCat: offering baru dengan id **`rec`**, paket **Annual** dan **Monthly**. Offering *default* tidak berubah.
-4. R2: aturan untuk `sound/kept/` ([langkah 5](deployment.md#photos-cloudflare-r2)).
+4. R2: aturan untuk `sound/kept/` dan `video/kept/` ([langkah 5](deployment.md#photos-cloudflare-r2)).
 5. `SOUND_ON_SALE=true` di `.env` server, lalu `./deploy.sh build` dan `./deploy.sh check`. Nyalakan hanya setelah versi app
    yang punya rekaman suara dipakai orang.

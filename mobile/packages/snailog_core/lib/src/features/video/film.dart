@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,7 +12,7 @@ import '../sound/sound_piece.dart';
 import '../sound/sound_source.dart';
 import '../sound/sound_voice.dart';
 import 'video_piece.dart';
-import 'video_store.dart';
+import 'video_address.dart';
 
 /// A stretch of video that's played among the sounds of a [Course], in the same way.
 class FilmPiece extends SoundPiece {
@@ -64,12 +63,12 @@ List<SoundPiece> besides(Iterable<FilmPiece> films, Iterable<SoundPiece> sounds)
 /// The screen on which films are played while a [Replay] goes on. A film is heard from here too,
 /// and then it's what the replay goes by; everything else is heard by the voice it was given.
 class FilmScreen extends ChangeNotifier implements SoundVoice {
-  FilmScreen(Iterable<FilmPiece> films, {required this._voice, required this._file})
+  FilmScreen(Iterable<FilmPiece> films, {required this._voice, required this._address})
     : films = [...films]..sort((a, b) => a.began.compareTo(b.began));
 
   final List<FilmPiece> films;
   final SoundVoice _voice;
-  final Future<File> Function(String id) _file;
+  final Future<Uri> Function(String id) _address;
 
   final _open = <String, Future<VideoPlayerController>>{};
   final _broken = <String>{};
@@ -237,10 +236,7 @@ class FilmScreen extends ChangeNotifier implements SoundVoice {
 
   Future<VideoPlayerController> _ready(FilmPiece film) => _open[film.id] ??= () async {
     // The sound of another phone may be heard with it.
-    final player = VideoPlayerController.file(
-      await _file(film.id),
-      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-    );
+    final player = playerOf(await _address(film.id), mixes: true);
     try {
       await player.initialize();
       return player;
@@ -287,11 +283,11 @@ class FilmScreen extends ChangeNotifier implements SoundVoice {
   Course course,
   Iterable<FilmPiece> films,
 ) {
-  final address = ref.read(soundAddressProvider), store = ref.read(videoStoreProvider.future);
+  final address = ref.read(soundAddressProvider);
   final screen = FilmScreen(
     films,
     voice: ref.read(soundVoiceProvider)(),
-    file: (id) async => (await store).file(id),
+    address: ref.read(videoAddressProvider),
   );
   final replay = Replay(
     course,

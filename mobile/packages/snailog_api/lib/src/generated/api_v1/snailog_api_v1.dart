@@ -20,7 +20,8 @@ import 'exports.dart'
         SoundClient,
         StatsClient,
         UploadsClient,
-        UsersClient;
+        UsersClient,
+        VideoClient;
 
 export 'exports.dart';
 
@@ -53,4 +54,5 @@ final class SnailogApiV1 {
   late final clients.StatsClient stats = clients.StatsClient(_client);
   late final clients.UploadsClient uploads = clients.UploadsClient(_client);
   late final clients.UsersClient users = clients.UsersClient(_client);
+  late final clients.VideoClient video = clients.VideoClient(_client);
 }

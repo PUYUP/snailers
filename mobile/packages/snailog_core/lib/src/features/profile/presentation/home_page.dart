@@ -21,7 +21,9 @@ import '../../kept/what_waits.dart';
 import '../../live/application/live_outbox.dart';
 import '../../pro/pro_entry.dart';
 import '../../pro/pro_status.dart';
+import '../../video/video_controls.dart' show videoIsThereProvider;
 import '../../video/video_store.dart';
+import '../../video/videos.dart';
 import '../../sound/microphone.dart';
 import '../../sound/sound_store.dart';
 import '../../sound/sounds.dart';
@@ -109,6 +111,15 @@ class HomePage extends ConsumerWidget {
                 onPressed: () => context.push(Routes.sounds),
                 icon: const Shell(size: 22),
                 label: Text(tr('Sound recordings')),
+              ),
+            ],
+            if (ref.watch(videoIsThereProvider) ||
+                (ref.watch(videosProvider).value ?? const []).isNotEmpty) ...[
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: () => context.push(Routes.videos),
+                icon: const Icon(Icons.videocam_outlined, size: 22),
+                label: Text(tr('Your videos')),
               ),
             ],
             if (ref.watch(keptProvider.notifier).isOn) ...[

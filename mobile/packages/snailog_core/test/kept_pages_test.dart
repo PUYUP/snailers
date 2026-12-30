@@ -27,6 +27,11 @@ import 'package:snailog_core/src/features/modules/hobbies.dart';
 import 'package:snailog_core/src/features/profile/presentation/home_page.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
 
+import 'package:snailog_core/src/features/video/video_store.dart' show videoStoreProvider;
+
+import 'package:snailog_core/src/features/video/cloud/video_cloud.dart';
+
+import 'support/fake_videos.dart';
 import 'support/fake_collection.dart';
 import 'support/hobbies.dart';
 import 'support/shots.dart';
@@ -199,6 +204,9 @@ void main() {
           journalSyncProvider.overrideWith(() => journals),
           journalStockProvider.overrideWith(() => stock),
           liveOutboxProvider.overrideWith(() => moments),
+          videoStoreProvider.overrideWith((_) async => NoVideos()),
+          tokenStorageProvider.overrideWithValue(NoTokens()),
+          videoCloudProvider.overrideWith(StillVideoCloud.new),
           ...more,
         ],
         child: MaterialApp.router(theme: AppTheme.light(), routerConfig: router),

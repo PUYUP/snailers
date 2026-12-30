@@ -29,6 +29,10 @@ import 'package:snailog_core/src/routing/router.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
 import 'package:snailog_core/src/theme/palette_choice.dart';
 
+import 'package:snailog_core/src/features/video/video_store.dart' show videoStoreProvider;
+import 'package:snailog_core/src/features/video/cloud/video_cloud.dart';
+
+import 'support/fake_videos.dart';
 import 'support/hobbies.dart';
 import 'support/shots.dart';
 
@@ -169,6 +173,8 @@ void main() {
         packClockProvider.overrideWithValue(() => today),
         proApiProvider.overrideWithValue(api),
         cloudProvider.overrideWith(_StillCloud.new),
+        videoCloudProvider.overrideWith(StillVideoCloud.new),
+        videoStoreProvider.overrideWith((_) async => NoVideos()),
         proStoreProvider.overrideWithValue(sells ? store : null),
         liveActionsProvider.overrideWithValue(live),
         meProvider.overrideWith(

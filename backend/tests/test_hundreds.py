@@ -29,6 +29,7 @@ from apps.live.models import LiveSession, LiveUpdate, PlannedLive
 from apps.notifications.models import Notification
 from apps.sound.models import Handover, Kept, Share
 from apps.users.models import Profile, User
+from apps.video.models import KeptVideo
 
 pytestmark = pytest.mark.django_db
 
@@ -188,6 +189,20 @@ class Hoard:
                     ms=60_000,
                     levels=b"1" * 120,
                     file="sound/kept/x.m4a",
+                    size=9,
+                )
+                for i in range(n)
+            )
+            KeptVideo.objects.bulk_create(
+                KeptVideo(
+                    id=uuid.uuid4(),
+                    owner=owner,
+                    session=uuid.UUID(int=1),
+                    take=uuid.UUID(int=1 if i % 4 else i),
+                    began=i,
+                    ms=300_000,
+                    heard=True,
+                    file="video/kept/x.mp4",
                     size=9,
                 )
                 for i in range(n)
@@ -411,6 +426,8 @@ def _ways(hoard: Hoard) -> dict[str, list[str]]:
         "/stats/book/": [f"?{year}", f"?{year}&limit=5"],
         "/users/me/": [""],
         "/users/me/profile/": [""],
+        "/video/cloud/": ["", f"?after={uuid.UUID(int=1 << 127)}"],
+        "/video/cloud/{take}/": [f"/api/v1/video/cloud/{uuid.UUID(int=1)}/"],
     }
 
 

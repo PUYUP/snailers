@@ -137,6 +137,7 @@ const malay = <String, String>{
   'An empty page, ready to use.': 'Halaman kosong, sedia digunakan.',
   'an item': 'satu barang',
   'and': 'dan',
+  'And 100 hours of your videos': 'Dan 100 jam video anda',
   'And how many of each are on one.': 'Dan berapa banyak setiap satu di dalamnya.',
   'and never without': 'dan tidak pernah tanpa',
   ' and the ': ' dan ',
@@ -266,6 +267,7 @@ const malay = <String, String>{
   'Choose excerpts': 'Pilih petikan',
   'Choose for me': 'Pilihkan untuk saya',
   'Choose from library': 'Pilih daripada galeri',
+  'Choose the cover': 'Pilih kulit',
   'Choose what to show': 'Pilih apa yang dipamerkan',
   'Choose which design of each material you used.': 'Pilih corak setiap bahan yang anda guna.',
   'Choose which part of this item was used.':
@@ -326,6 +328,7 @@ const malay = <String, String>{
   'Couldn’t be saved': 'Tidak dapat disimpan',
   'Couldn’t be shared. Try it again.': 'Gagal dikongsi. Cuba lagi.',
   'Couldn’t reach the main phone. Try again.': 'Telefon utama tidak dapat dihubungi. Cuba lagi.',
+  'Couldn’t save the video. Try again.': 'Video tidak dapat disimpan. Cuba lagi.',
   'Counted in': 'Dikira dalam',
   'Counts instead of the {spentTime} measured live.':
       'Dikira menggantikan {spentTime} yang diukur semasa live.',
@@ -537,6 +540,7 @@ const malay = <String, String>{
   'Free until': 'Percuma sehingga',
   'Free until {day}, then {paid}. Cancel before then and you pay nothing.':
       'Percuma sehingga {day}, kemudian {paid}. Batalkan sebelum itu dan anda tidak bayar apa-apa.',
+  'Free up {size} on this phone': 'Kosongkan {size} pada telefon ini',
   'Fresh pages from everyone': 'Halaman baharu daripada semua orang',
   'Friday': 'Jumaat',
   'From a photo': 'Daripada foto',
@@ -573,7 +577,9 @@ const malay = <String, String>{
   'Go on recording': 'Sambung rakam',
   'Go on with another': 'Teruskan dengan yang lain',
   'Goes on recording without internet': 'Terus merakam walaupun internet terputus',
+  'Goes to the cloud after recording': 'Dihantar ke awan selepas rakaman',
   'Goes to the cloud once there’s internet': 'Dihantar ke awan sebaik ada internet',
+  'Goes to the cloud once there’s Wi-Fi': 'Dihantar ke awan apabila ada Wi-Fi',
   'Goes to the main phone once there’s internet': 'Dihantar ke telefon utama apabila ada internet',
   'Going live needs a connection. You can already plan one for later.':
       'Memulakan siaran langsung memerlukan sambungan. Anda sudah boleh merancangnya untuk nanti.',
@@ -703,6 +709,8 @@ const malay = <String, String>{
   'It’s in your collection, but not all of its photos are there yet.':
       'Sudah masuk koleksi anda, tetapi belum semua fotonya ada.',
   'It’s in your collection.': 'Sudah masuk koleksi anda.',
+  'It’s in your gallery now, in the folder snailog.':
+      'Kini ada dalam galeri anda, dalam folder snailog.',
   'It’s on its way to the feed.': 'Sedang dihantar ke feed.',
   'It’s on the main phone now': 'Sudah sampai di telefon utama',
   'It’s on this phone and in the cloud. What you made stays as it is.':
@@ -734,6 +742,7 @@ const malay = <String, String>{
   'Keep': 'Simpan',
   'Keep editing': 'Terus mengedit',
   'Keep every recording in the cloud too': 'Simpan setiap rakaman di awan juga',
+  'Keep every video in the cloud too': 'Simpan setiap video di awan juga',
   'Keep it': 'Simpan',
   'Keep it for me': 'Simpan untuk saya',
   'Keep it in the cloud too': 'Simpan di awan juga',
@@ -1057,6 +1066,8 @@ const malay = <String, String>{
   'Record': 'Rakam',
   'Record a full session': 'Merakam sesi penuh',
   'Record a video': 'Rakam video',
+  'Record a video while you’re live, and it’s kept here.':
+      'Rakam video semasa anda live, dan ia disimpan di sini.',
   'Record the sound with': 'Rakam bunyi dengan',
   'Record your sound': 'Rakam bunyi anda',
   'Recorded so far': 'Sudah dirakam',
@@ -1089,12 +1100,16 @@ const malay = <String, String>{
   'Save or share': 'Simpan atau kongsi',
   'Save the sound file': 'Simpan fail bunyi',
   'Save this page': 'Buat sendiri',
+  'Save to the gallery': 'Simpan ke galeri',
   'Saved on this phone. It goes to your account as soon as it can.':
       'Disimpan pada telefon ini. Ia masuk ke akaun anda sebaik sahaja boleh.',
+  'Saving the video…': 'Menyimpan video…',
   'Saving to your account…': 'Menyimpan ke akaun anda…',
   'Schedule': 'Jadual',
   'Search a title or date': 'Cari tajuk atau tarikh',
   'Search journals': 'Cari jurnal',
+  'Seconds back: {count}': 'Undur {count} saat',
+  'Seconds on: {count}': 'Maju {count} saat',
   'See all comments': 'Lihat semua komen',
   'See it being made': 'Lihat cara ia dibuat',
   'See it in the feed': 'Lihat di feed',
@@ -1102,7 +1117,10 @@ const malay = <String, String>{
   'See PRO': 'Lihat PRO',
   'See PRO + Recording': 'Lihat PRO + Rakaman',
   'Select': 'Pilih',
+  'Send videos only over Wi-Fi': 'Hantar video melalui Wi-Fi sahaja',
   'Sending it to the main phone': 'Menghantar ke telefon utama',
+  'Sent over Wi-Fi by themselves, so they needn’t fill your phone.':
+      'Dihantar sendiri melalui Wi-Fi, jadi tidak perlu memenuhi telefon anda.',
   'Servings': 'Hidangan',
   'Set out the boxes now, fill them any time. “Save this page” keeps the page that’s open.': 'Sediakan kotaknya sekarang, isi bila-bila masa. “Buat sendiri” menyimpan halaman yang terbuka.',
   'Settings': 'Tetapan',
@@ -1127,6 +1145,8 @@ const malay = <String, String>{
   'Size': 'Saiz',
   'Slanted': 'Senget',
   'Slanted the other way': 'Senget ke arah lain',
+  'Slide to the moment that shows it best. Others see your creation by it.':
+      'Leret ke saat yang paling menarik. Orang lain melihat karya anda melalui gambar ini.',
   'Smaller': 'Lebih kecil',
   'snailog PRO + Recording': 'snailog PRO + Rakaman',
   'Snip, snip…': 'Krip, krap…',
@@ -1714,7 +1734,10 @@ const malay = <String, String>{
   'Then one with just a finger.': 'Kemudian satu lagi, hanya dengan jari.',
   'There’s no running snailog PRO on this store account.':
       'Tiada snailog PRO aktif pada akaun ini.',
+  'There’s not enough room on this phone for that.':
+      'Ruang pada telefon ini tidak cukup untuk itu.',
   'These couldn’t be fetched:': 'Ini tidak dapat diambil:',
+  'These videos are only in the cloud then: {count}. You can still watch them, and get them back whenever you like.': 'Video ini hanya akan ada di awan: {count}. Anda masih boleh menontonnya dan memuat turunnya semula bila-bila masa.',
   'They run out as you use them': 'Habis apabila anda menggunakannya',
   'They take it along for their own pages, with your name.':
       'Mereka boleh mengambilnya untuk halaman mereka, dengan nama anda.',
@@ -1765,6 +1788,10 @@ const malay = <String, String>{
   'This verification has expired. Please sign in again.':
       'Pengesahan ini telah tamat. Sila log masuk semula.',
   'This video can’t be played.': 'Video ini tidak dapat dimainkan.',
+  'This video is in the cloud, and gone for good then. Your photos and notes stay.':
+      'Video ini ada di awan dan akan hilang selamanya. Foto dan nota anda kekal.',
+  'This video is on this phone and in the cloud. Your photos and notes stay.':
+      'Video ini ada pada telefon ini dan di awan. Foto dan nota anda kekal.',
   'This video is only on this phone, so it’s gone for good. Your photos and notes stay.':
       'Video ini hanya ada pada telefon ini, jadi ia hilang selamanya. Foto dan nota anda kekal.',
   'This video isn’t on this phone.': 'Video ini tiada pada telefon ini.',
@@ -1901,7 +1928,10 @@ const malay = <String, String>{
   'Video': 'Video',
   'Video of this page': 'Video halaman ini',
   'Video · {time}': 'Video · {time}',
+  'Videos for the cloud: {count}': 'Video untuk awan: {count}',
+  'Videos in the cloud': 'Video di awan',
   'Videos this month': 'Video bulan ini',
+  'Videos: {count}': '{count} video',
   'View': 'Lihat',
   'View 1 more reply': 'Lihat 1 lagi balasan',
   'View 1 reply': 'Lihat 1 balasan',
@@ -2104,6 +2134,8 @@ const malay = <String, String>{
       'Statistik anda bermula di sini. Selamat berkarya.',
   'Your video': 'Video anda',
   'Your video is kept on this phone.': 'Video anda disimpan dalam telefon ini.',
+  'Your videos': 'Video anda',
+  'Your videos are only on this phone': 'Video anda hanya ada pada telefon ini',
   'Your whole collection, its history and photos are erased for good. This can’t be undone.':
       'Seluruh koleksi, sejarah dan foto anda dipadam selama-lamanya. Ini tidak boleh dibatalkan.',
   'Your wishlist is empty': 'Senarai hajat anda kosong',
@@ -2186,6 +2218,7 @@ const malay = <String, String>{
   '{seconds} seconds': '{seconds} saat',
   '{sent} of {count} moments sent': '{sent} daripada {count} momen dihantar',
   '{shown} in your drawer': '{shown} dalam laci anda',
+  '{size} on this phone': '{size} pada telefon ini',
   '{spentTime} measured while you were live. Write your own to count that instead.':
       '{spentTime} diukur semasa live. Tulis masa anda sendiri untuk menggantikannya.',
   '{timed} timed {x} · the longest {spentTime}':

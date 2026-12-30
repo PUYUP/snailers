@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,22 +7,23 @@ import 'package:video_player/video_player.dart';
 
 import '../../i18n/tr.dart';
 import '../sound/sound_widgets.dart' show ClockText, clockText;
+import 'video_address.dart';
 import 'video_piece.dart';
-import 'video_store.dart';
 
 /// Plays one video, all its pieces as if they were one: the next is ready before it's needed.
 class VideoPlayback extends ChangeNotifier {
-  VideoPlayback(this.take, {required this._file}) {
+  VideoPlayback(this.take, {required this._address, bool plays = true, int from = 0}) {
     var at = 0;
     for (final piece in take.pieces) {
       _begins.add(at);
       at += piece.ms;
     }
-    unawaited(_go(0, 0, plays: true));
+    final index = math.max(0, _begins.lastIndexWhere((begin) => begin <= from));
+    unawaited(_go(index, from - _begins[index], plays: plays));
   }
 
   final VideoTake take;
-  final Future<File> Function(String id) _file;
+  final Future<Uri> Function(String id) _address;
 
   final _open = <int, Future<VideoPlayerController>>{};
   final _begins = <int>[];
@@ -51,7 +51,7 @@ class VideoPlayback extends ChangeNotifier {
   int? _dragged;
 
   Future<VideoPlayerController> _ready(int index) => _open[index] ??= () async {
-    final player = VideoPlayerController.file(await _file(take.pieces[index].id));
+    final player = playerOf(await _address(take.pieces[index].id));
     try {
       await player.initialize();
     } on Object {
@@ -146,9 +146,9 @@ class VideoPlayback extends ChangeNotifier {
   }
 }
 
-/// Plays [take] from this phone.
-VideoPlayback playbackOf(WidgetRef ref, VideoTake take) =>
-    VideoPlayback(take, file: (id) async => (await ref.read(videoStoreProvider.future)).file(id));
+/// Plays [take], from this phone or from the cloud.
+VideoPlayback playbackOf(WidgetRef ref, VideoTake take, {bool plays = true, int from = 0}) =>
+    VideoPlayback(take, address: ref.read(videoAddressProvider), plays: plays, from: from);
 
 /// The picture of it, as large as it fits; a tap waits and goes on.
 class VideoPicture extends StatelessWidget {

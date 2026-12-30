@@ -134,6 +134,7 @@ const thai = <String, String>{
   'An empty page, ready to use.': 'หน้าเปล่าพร้อมใช้',
   'an item': 'สิ่งของ',
   'and': 'และ',
+  'And 100 hours of your videos': 'และวิดีโอของคุณอีก 100 ชั่วโมง',
   'And how many of each are on one.': 'และมีอย่างละกี่ชิ้นในนั้น',
   'and never without': 'และขาดไม่ได้',
   ' and the ': ' และ ',
@@ -262,6 +263,7 @@ const thai = <String, String>{
   'Choose excerpts': 'เลือกช่วงเสียง',
   'Choose for me': 'เลือกให้ฉัน',
   'Choose from library': 'เลือกจากแกลเลอรี',
+  'Choose the cover': 'เลือกภาพปก',
   'Choose what to show': 'เลือกสิ่งที่จะแสดง',
   'Choose which design of each material you used.': 'เลือกลายของวัสดุแต่ละอย่างที่คุณใช้',
   'Choose which part of this item was used.': 'เลือกว่าใช้ส่วนไหนของชิ้นนี้',
@@ -320,6 +322,7 @@ const thai = <String, String>{
   'Couldn’t be saved': 'บันทึกไม่ได้',
   'Couldn’t be shared. Try it again.': 'แชร์ไม่ได้ ลองอีกครั้ง',
   'Couldn’t reach the main phone. Try again.': 'ติดต่อเครื่องหลักไม่ได้ ลองใหม่อีกครั้ง',
+  'Couldn’t save the video. Try again.': 'บันทึกวิดีโอไม่ได้ ลองอีกครั้ง',
   'Counted in': 'นับเป็น',
   'Counts instead of the {spentTime} measured live.': 'นับแทนเวลา {spentTime} ที่วัดตอนไลฟ์',
   'Cover': 'ปก',
@@ -524,6 +527,7 @@ const thai = <String, String>{
   'Free until': 'ฟรีถึง',
   'Free until {day}, then {paid}. Cancel before then and you pay nothing.':
       'ฟรีถึง {day} จากนั้น {paid} ยกเลิกก่อนหน้านั้นไม่ต้องจ่ายเลย',
+  'Free up {size} on this phone': 'เพิ่มพื้นที่ {size} ในโทรศัพท์เครื่องนี้',
   'Fresh pages from everyone': 'หน้าใหม่ๆ จากทุกคน',
   'Friday': 'วันศุกร์',
   'From a photo': 'จากรูป',
@@ -559,7 +563,9 @@ const thai = <String, String>{
   'Go on recording': 'อัดต่อ',
   'Go on with another': 'ใช้ม้วนอื่นต่อ',
   'Goes on recording without internet': 'อัดต่อได้แม้ไม่มีเน็ต',
+  'Goes to the cloud after recording': 'จะส่งไปคลาวด์หลังบันทึกเสร็จ',
   'Goes to the cloud once there’s internet': 'จะส่งขึ้นคลาวด์เมื่อมีอินเทอร์เน็ต',
+  'Goes to the cloud once there’s Wi-Fi': 'จะส่งไปคลาวด์เมื่อมี Wi-Fi',
   'Goes to the main phone once there’s internet': 'จะส่งไปเครื่องหลักเมื่อมีเน็ต',
   'Going live needs a connection. You can already plan one for later.':
       'การเริ่มไลฟ์ต้องใช้การเชื่อมต่อ แต่คุณวางแผนไลฟ์ไว้ล่วงหน้าได้เลย',
@@ -679,6 +685,7 @@ const thai = <String, String>{
   'It’s in your collection, but not all of its photos are there yet.':
       'อยู่ในคอลเลกชันของคุณแล้ว แต่รูปยังมาไม่ครบ',
   'It’s in your collection.': 'อยู่ในคอลเลกชันของคุณแล้ว',
+  'It’s in your gallery now, in the folder snailog.': 'อยู่ในแกลเลอรีของคุณแล้ว ในโฟลเดอร์ snailog',
   'It’s on its way to the feed.': 'กำลังส่งไปที่ฟีด',
   'It’s on the main phone now': 'ถึงเครื่องหลักแล้ว',
   'It’s on this phone and in the cloud. What you made stays as it is.':
@@ -712,6 +719,7 @@ const thai = <String, String>{
   'Keep': 'เก็บ',
   'Keep editing': 'แก้ไขต่อ',
   'Keep every recording in the cloud too': 'เก็บเสียงบันทึกทั้งหมดไว้ในคลาวด์ด้วย',
+  'Keep every video in the cloud too': 'เก็บทุกวิดีโอไว้ในคลาวด์ด้วย',
   'Keep it': 'เก็บไว้',
   'Keep it for me': 'เก็บไว้ให้ฉันเอง',
   'Keep it in the cloud too': 'เก็บไว้ในคลาวด์ด้วย',
@@ -1026,6 +1034,8 @@ const thai = <String, String>{
   'Record': 'อัดเสียง',
   'Record a full session': 'บันทึกทั้งเซสชัน',
   'Record a video': 'ถ่ายวิดีโอ',
+  'Record a video while you’re live, and it’s kept here.':
+      'บันทึกวิดีโอขณะไลฟ์ แล้ววิดีโอจะเก็บไว้ที่นี่',
   'Record the sound with': 'อัดเสียงด้วย',
   'Record your sound': 'อัดเสียงของคุณ',
   'Recorded so far': 'อัดไว้แล้ว',
@@ -1058,12 +1068,16 @@ const thai = <String, String>{
   'Save or share': 'บันทึกหรือแชร์',
   'Save the sound file': 'บันทึกไฟล์เสียง',
   'Save this page': 'ทำเอง',
+  'Save to the gallery': 'บันทึกลงแกลเลอรี',
   'Saved on this phone. It goes to your account as soon as it can.':
       'บันทึกไว้ในโทรศัพท์เครื่องนี้แล้ว และจะเข้าบัญชีของคุณทันทีที่ทำได้',
+  'Saving the video…': 'กำลังบันทึกวิดีโอ…',
   'Saving to your account…': 'กำลังบันทึกลงบัญชีของคุณ…',
   'Schedule': 'ตารางเวลา',
   'Search a title or date': 'ค้นหาชื่อหรือวันที่',
   'Search journals': 'ค้นหาเจอร์นัล',
+  'Seconds back: {count}': 'ย้อนกลับ {count} วินาที',
+  'Seconds on: {count}': 'ไปข้างหน้า {count} วินาที',
   'See all comments': 'ดูความคิดเห็นทั้งหมด',
   'See it being made': 'ดูตอนทำ',
   'See it in the feed': 'ดูในฟีด',
@@ -1071,7 +1085,10 @@ const thai = <String, String>{
   'See PRO': 'ดู PRO',
   'See PRO + Recording': 'ดู PRO + บันทึก',
   'Select': 'เลือก',
+  'Send videos only over Wi-Fi': 'ส่งวิดีโอผ่าน Wi-Fi เท่านั้น',
   'Sending it to the main phone': 'กำลังส่งไปเครื่องหลัก',
+  'Sent over Wi-Fi by themselves, so they needn’t fill your phone.':
+      'ส่งเองผ่าน Wi-Fi จึงไม่ต้องกินพื้นที่โทรศัพท์',
   'Servings': 'จำนวนที่',
   'Set out the boxes now, fill them any time. “Save this page” keeps the page that’s open.':
       'จัดกล่องไว้ก่อน เติมเมื่อไรก็ได้ “ทำเอง” จะบันทึกหน้าที่เปิดอยู่',
@@ -1097,6 +1114,8 @@ const thai = <String, String>{
   'Size': 'ขนาด',
   'Slanted': 'เฉียง',
   'Slanted the other way': 'เฉียงอีกทาง',
+  'Slide to the moment that shows it best. Others see your creation by it.':
+      'เลื่อนไปยังช่วงที่เห็นชัดที่สุด คนอื่นจะเห็นผลงานของคุณด้วยภาพนี้',
   'Smaller': 'เล็กลง',
   'snailog PRO + Recording': 'snailog PRO + บันทึก',
   'Snip, snip…': 'ฉับ ฉับ…',
@@ -1674,7 +1693,10 @@ const thai = <String, String>{
   'Then one with just a finger.': 'แล้วก็อีกหน้า ด้วยนิ้วเดียว',
   'There’s no running snailog PRO on this store account.':
       'ไม่มี snailog PRO ที่ใช้งานอยู่ในบัญชีนี้',
+  'There’s not enough room on this phone for that.': 'พื้นที่ในโทรศัพท์เครื่องนี้ไม่พอ',
   'These couldn’t be fetched:': 'สิ่งที่ดึงมาไม่ได้:',
+  'These videos are only in the cloud then: {count}. You can still watch them, and get them back whenever you like.':
+      'วิดีโอ {count} รายการจะอยู่ในคลาวด์เท่านั้น ยังดูได้ และดึงกลับมาได้ทุกเมื่อ',
   'They run out as you use them': 'ใช้แล้วหมดไป',
   'They take it along for their own pages, with your name.':
       'คนอื่นหยิบไปใช้ในหน้าของตัวเองได้ โดยมีชื่อคุณติดไปด้วย',
@@ -1724,6 +1746,10 @@ const thai = <String, String>{
   'This verification has expired. Please sign in again.':
       'การยืนยันนี้หมดอายุแล้ว โปรดเข้าสู่ระบบอีกครั้ง',
   'This video can’t be played.': 'เล่นวิดีโอนี้ไม่ได้',
+  'This video is in the cloud, and gone for good then. Your photos and notes stay.':
+      'วิดีโอนี้อยู่ในคลาวด์ และจะหายไปถาวร รูปและโน้ตของคุณยังอยู่',
+  'This video is on this phone and in the cloud. Your photos and notes stay.':
+      'วิดีโอนี้อยู่ในโทรศัพท์เครื่องนี้และในคลาวด์ รูปและโน้ตของคุณยังอยู่',
   'This video is only on this phone, so it’s gone for good. Your photos and notes stay.':
       'วิดีโอนี้มีอยู่ในโทรศัพท์เครื่องนี้เท่านั้น จึงจะหายไปถาวร รูปและโน้ตของคุณยังอยู่',
   'This video isn’t on this phone.': 'วิดีโอนี้ไม่ได้อยู่ในโทรศัพท์เครื่องนี้',
@@ -1860,7 +1886,10 @@ const thai = <String, String>{
   'Video': 'วิดีโอ',
   'Video of this page': 'วิดีโอของหน้านี้',
   'Video · {time}': 'วิดีโอ · {time}',
+  'Videos for the cloud: {count}': 'วิดีโอสำหรับคลาวด์: {count}',
+  'Videos in the cloud': 'วิดีโอในคลาวด์',
   'Videos this month': 'วิดีโอเดือนนี้',
+  'Videos: {count}': 'วิดีโอ: {count}',
   'View': 'ดู',
   'View 1 more reply': 'ดูอีก 1 คำตอบ',
   'View 1 reply': 'ดู 1 คำตอบ',
@@ -2065,6 +2094,8 @@ const thai = <String, String>{
       'สถิติของคุณเริ่มที่นี่ ขอให้สนุกกับการทำ',
   'Your video': 'วิดีโอของคุณ',
   'Your video is kept on this phone.': 'วิดีโอเก็บไว้ในโทรศัพท์เครื่องนี้แล้ว',
+  'Your videos': 'วิดีโอของคุณ',
+  'Your videos are only on this phone': 'วิดีโอของคุณอยู่ในโทรศัพท์เครื่องนี้เท่านั้น',
   'Your whole collection, its history and photos are erased for good. This can’t be undone.':
       'คอลเลกชัน ประวัติ และรูปทั้งหมดของคุณจะถูกลบถาวร ย้อนกลับไม่ได้',
   'Your wishlist is empty': 'รายการอยากได้ของคุณว่างอยู่',
@@ -2146,6 +2177,7 @@ const thai = <String, String>{
   '{seconds} seconds': '{seconds} วินาที',
   '{sent} of {count} moments sent': 'ส่งแล้ว {sent} จาก {count} ช่วงเวลา',
   '{shown} in your drawer': '{shown} ในลิ้นชักของคุณ',
+  '{size} on this phone': '{size} ในโทรศัพท์เครื่องนี้',
   '{spentTime} measured while you were live. Write your own to count that instead.':
       'วัดตอนไลฟ์ได้ {spentTime} เขียนเวลาของคุณเองเพื่อใช้แทน',
   '{timed} timed {x} · the longest {spentTime}': '{timed} {x}ที่มีเวลา · นานที่สุด {spentTime}',

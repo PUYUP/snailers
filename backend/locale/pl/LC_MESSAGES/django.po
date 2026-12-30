@@ -719,3 +719,7 @@ msgstr "Tworzysz teraz swój journal na innym telefonie. Dotknij, aby nagrywać 
 #: apps/live/services.py
 msgid "This moment isn't a video."
 msgstr "Ta chwila nie jest filmem."
+
+#: apps/live/services.py
+msgid "This session hasn't been published yet."
+msgstr "Ta sesja nie jest jeszcze opublikowana."

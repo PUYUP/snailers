@@ -136,6 +136,7 @@ const indonesian = <String, String>{
   'An empty page, ready to use.': 'Halaman kosong siap dipakai.',
   'an item': 'sebuah barang',
   'and': 'dan',
+  'And 100 hours of your videos': 'Dan 100 jam videomu',
   'And how many of each are on one.': 'Dan ada berapa tiap desain dalam satu lembar.',
   'and never without': 'dan tidak pernah tanpa',
   ' and the ': ' serta ',
@@ -267,6 +268,7 @@ const indonesian = <String, String>{
   'Choose excerpts': 'Pilih cuplikan',
   'Choose for me': 'Pilihkan untukku',
   'Choose from library': 'Pilih dari galeri',
+  'Choose the cover': 'Pilih sampul',
   'Choose what to show': 'Pilih yang dipamerkan',
   'Choose which design of each material you used.':
       'Pilih desain mana yang kamu pakai dari tiap bahan.',
@@ -326,6 +328,7 @@ const indonesian = <String, String>{
   'Couldn’t be saved': 'Gagal disimpan',
   'Couldn’t be shared. Try it again.': 'Gagal dibagikan. Coba lagi.',
   'Couldn’t reach the main phone. Try again.': 'HP utama tidak bisa dihubungi. Coba lagi.',
+  'Couldn’t save the video. Try again.': 'Video gagal disimpan. Coba lagi.',
   'Counted in': 'Dihitung per',
   'Counts instead of the {spentTime} measured live.':
       'Dihitung sebagai ganti {spentTime} yang tercatat saat live.',
@@ -535,6 +538,7 @@ const indonesian = <String, String>{
   'Free until': 'Gratis sampai',
   'Free until {day}, then {paid}. Cancel before then and you pay nothing.':
       'Gratis sampai {day}, lalu {paid}. Batalkan sebelum itu dan kamu tidak membayar apa pun.',
+  'Free up {size} on this phone': 'Kosongkan {size} di HP ini',
   'Fresh pages from everyone': 'Halaman baru dari semua orang',
   'Friday': 'Jumat',
   'From a photo': 'Dari foto',
@@ -571,7 +575,9 @@ const indonesian = <String, String>{
   'Go on recording': 'Lanjut rekam',
   'Go on with another': 'Lanjut dengan yang lain',
   'Goes on recording without internet': 'Tetap merekam walau internet putus',
+  'Goes to the cloud after recording': 'Dikirim ke cloud setelah selesai merekam',
   'Goes to the cloud once there’s internet': 'Dikirim ke cloud begitu ada internet',
+  'Goes to the cloud once there’s Wi-Fi': 'Dikirim ke cloud kalau ada Wi-Fi',
   'Goes to the main phone once there’s internet': 'Dikirim ke HP utama begitu ada internet',
   'Going live needs a connection. You can already plan one for later.':
       'Mulai live butuh koneksi. Kamu sudah bisa merencanakannya untuk nanti.',
@@ -699,6 +705,7 @@ const indonesian = <String, String>{
   'It’s in your collection, but not all of its photos are there yet.':
       'Sudah masuk koleksimu, tapi belum semua fotonya terkirim.',
   'It’s in your collection.': 'Sudah masuk koleksimu.',
+  'It’s in your gallery now, in the folder snailog.': 'Sudah ada di galerimu, di folder snailog.',
   'It’s on its way to the feed.': 'Sedang dikirim ke feed.',
   'It’s on the main phone now': 'Sudah sampai di HP utama',
   'It’s on this phone and in the cloud. What you made stays as it is.':
@@ -731,6 +738,7 @@ const indonesian = <String, String>{
   'Keep': 'Simpan',
   'Keep editing': 'Lanjut mengubah',
   'Keep every recording in the cloud too': 'Simpan semua rekaman di cloud juga',
+  'Keep every video in the cloud too': 'Simpan setiap video di cloud juga',
   'Keep it': 'Biarkan',
   'Keep it for me': 'Simpan untuk saya',
   'Keep it in the cloud too': 'Simpan juga di cloud',
@@ -1052,6 +1060,8 @@ const indonesian = <String, String>{
   'Record': 'Rekam',
   'Record a full session': 'Merekam sesi penuh',
   'Record a video': 'Rekam video',
+  'Record a video while you’re live, and it’s kept here.':
+      'Rekam video saat kamu live, dan videonya tersimpan di sini.',
   'Record the sound with': 'Rekam suara dengan',
   'Record your sound': 'Rekam suaramu',
   'Recorded so far': 'Sudah terekam',
@@ -1084,12 +1094,16 @@ const indonesian = <String, String>{
   'Save or share': 'Simpan atau bagikan',
   'Save the sound file': 'Simpan berkas suara',
   'Save this page': 'Buat sendiri',
+  'Save to the gallery': 'Simpan ke galeri',
   'Saved on this phone. It goes to your account as soon as it can.':
       'Tersimpan di HP ini. Masuk ke akunmu begitu bisa.',
+  'Saving the video…': 'Menyimpan video…',
   'Saving to your account…': 'Menyimpan ke akunmu…',
   'Schedule': 'Jadwal',
   'Search a title or date': 'Cari judul atau tanggal',
   'Search journals': 'Cari jurnal',
+  'Seconds back: {count}': 'Mundur {count} detik',
+  'Seconds on: {count}': 'Maju {count} detik',
   'See all comments': 'Lihat semua komentar',
   'See it being made': 'Lihat pembuatannya',
   'See it in the feed': 'Lihat di feed',
@@ -1097,7 +1111,10 @@ const indonesian = <String, String>{
   'See PRO': 'Lihat PRO',
   'See PRO + Recording': 'Lihat PRO + Rekaman',
   'Select': 'Pilih',
+  'Send videos only over Wi-Fi': 'Kirim video hanya lewat Wi-Fi',
   'Sending it to the main phone': 'Mengirim ke HP utama',
+  'Sent over Wi-Fi by themselves, so they needn’t fill your phone.':
+      'Terkirim sendiri lewat Wi-Fi, jadi tidak perlu memenuhi HP-mu.',
   'Servings': 'Porsi',
   'Set out the boxes now, fill them any time. “Save this page” keeps the page that’s open.': 'Siapkan kotaknya sekarang, isi kapan saja. “Buat sendiri” menyimpan halaman yang sedang terbuka.',
   'Settings': 'Atur',
@@ -1122,6 +1139,8 @@ const indonesian = <String, String>{
   'Size': 'Ukuran',
   'Slanted': 'Miring',
   'Slanted the other way': 'Miring ke arah lain',
+  'Slide to the moment that shows it best. Others see your creation by it.':
+      'Geser ke saat yang paling bagus. Orang lain melihat karyamu lewat gambar ini.',
   'Smaller': 'Lebih kecil',
   'snailog PRO + Recording': 'snailog PRO + Rekaman',
   'Snip, snip…': 'Kres, kres…',
@@ -1702,7 +1721,9 @@ const indonesian = <String, String>{
   'Then one with just a finger.': 'Lalu satu lagi, cukup pakai jari.',
   'There’s no running snailog PRO on this store account.':
       'Tidak ada snailog PRO yang aktif di akun toko ini.',
+  'There’s not enough room on this phone for that.': 'Ruang di HP ini tidak cukup untuk itu.',
   'These couldn’t be fetched:': 'Yang ini tidak bisa diambil:',
+  'These videos are only in the cloud then: {count}. You can still watch them, and get them back whenever you like.': '{count} video nanti hanya ada di cloud. Tetap bisa ditonton, dan bisa diunduh lagi kapan saja.',
   'They run out as you use them': 'Habis kalau dipakai',
   'They take it along for their own pages, with your name.':
       'Mereka bisa mengambilnya untuk halaman mereka, dengan namamu tercatat.',
@@ -1752,6 +1773,10 @@ const indonesian = <String, String>{
   'This verification has expired. Please sign in again.':
       'Verifikasi ini sudah kedaluwarsa. Silakan masuk lagi.',
   'This video can’t be played.': 'Video ini tidak bisa diputar.',
+  'This video is in the cloud, and gone for good then. Your photos and notes stay.':
+      'Video ini ada di cloud, dan akan hilang selamanya. Foto dan catatanmu tetap ada.',
+  'This video is on this phone and in the cloud. Your photos and notes stay.':
+      'Video ini ada di HP ini dan di cloud. Foto dan catatanmu tetap ada.',
   'This video is only on this phone, so it’s gone for good. Your photos and notes stay.':
       'Video ini hanya ada di HP ini, jadi hilang selamanya. Foto dan catatanmu tetap ada.',
   'This video isn’t on this phone.': 'Video ini tidak ada di HP ini.',
@@ -1888,7 +1913,10 @@ const indonesian = <String, String>{
   'Video': 'Video',
   'Video of this page': 'Video halaman ini',
   'Video · {time}': 'Video · {time}',
+  'Videos for the cloud: {count}': 'Video untuk cloud: {count}',
+  'Videos in the cloud': 'Video di cloud',
   'Videos this month': 'Video bulan ini',
+  'Videos: {count}': '{count} video',
   'View': 'Lihat',
   'View 1 more reply': 'Lihat 1 balasan lagi',
   'View 1 reply': 'Lihat 1 balasan',
@@ -2094,6 +2122,8 @@ const indonesian = <String, String>{
       'Statistikmu mulai dihitung dari sini. Selamat berkarya.',
   'Your video': 'Videomu',
   'Your video is kept on this phone.': 'Videomu tersimpan di HP ini.',
+  'Your videos': 'Videomu',
+  'Your videos are only on this phone': 'Videomu hanya ada di HP ini',
   'Your whole collection, its history and photos are erased for good. This can’t be undone.':
       'Seluruh koleksi, riwayat, dan fotomu dihapus selamanya. Ini tidak bisa dibatalkan.',
   'Your wishlist is empty': 'Wishlist-mu kosong',
@@ -2176,6 +2206,7 @@ const indonesian = <String, String>{
   '{seconds} seconds': '{seconds} detik',
   '{sent} of {count} moments sent': '{sent} dari {count} momen terkirim',
   '{shown} in your drawer': '{shown} di lacimu',
+  '{size} on this phone': '{size} di HP ini',
   '{spentTime} measured while you were live. Write your own to count that instead.':
       'Tercatat {spentTime} saat kamu live. Tulis sendiri kalau mau pakai angka lain.',
   '{timed} timed {x} · the longest {spentTime}':

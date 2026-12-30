@@ -128,6 +128,7 @@ const japanese = <String, String>{
   'An empty page, ready to use.': '空のページができました。',
   'an item': 'アイテム',
   'and': 'と',
+  'And 100 hours of your videos': 'さらに動画100時間分',
   'And how many of each are on one.': '1枚にそれぞれいくつあるかも。',
   'and never without': 'そしていつもそばに',
   ' and the ': 'と',
@@ -255,6 +256,7 @@ const japanese = <String, String>{
   'Choose excerpts': '抜粋を選ぶ',
   'Choose for me': 'おまかせで選ぶ',
   'Choose from library': 'ライブラリから選ぶ',
+  'Choose the cover': '表紙を選ぶ',
   'Choose what to show': '見せるものを選ぶ',
   'Choose which design of each material you used.': '使った素材のデザインを選んでください。',
   'Choose which part of this item was used.': 'どの部分を使ったか選んでください。',
@@ -313,6 +315,7 @@ const japanese = <String, String>{
   'Couldn’t be saved': '保存できませんでした',
   'Couldn’t be shared. Try it again.': '共有できませんでした。もう一度お試しください。',
   'Couldn’t reach the main phone. Try again.': 'メインのスマホにつながりません。もう一度お試しください。',
+  'Couldn’t save the video. Try again.': '動画を保存できませんでした。もう一度お試しください。',
   'Counted in': '数える単位',
   'Counts instead of the {spentTime} measured live.': 'ライブで計った{spentTime}の代わりに数えます。',
   'Cover': '表紙',
@@ -509,6 +512,7 @@ const japanese = <String, String>{
   'Free until': '無料期間',
   'Free until {day}, then {paid}. Cancel before then and you pay nothing.':
       '{day}まで無料、その後{paid}。それまでに解約すれば料金はかかりません。',
+  'Free up {size} on this phone': 'このスマホの空きを{size}増やす',
   'Fresh pages from everyone': 'みんなの新しいページ',
   'Friday': '金曜日',
   'From a photo': '写真から',
@@ -543,7 +547,9 @@ const japanese = <String, String>{
   'Go on recording': '続きを録音する',
   'Go on with another': '別のマステで続ける',
   'Goes on recording without internet': 'ネットが切れても録音は続きます',
+  'Goes to the cloud after recording': '録画が終わるとクラウドに送られます',
   'Goes to the cloud once there’s internet': 'ネットにつながるとクラウドへ送ります',
+  'Goes to the cloud once there’s Wi-Fi': 'Wi-Fiにつながるとクラウドに送られます',
   'Goes to the main phone once there’s internet': 'ネットにつながるとメインのスマホへ送ります',
   'Going live needs a connection. You can already plan one for later.':
       'ライブを始めるには接続が必要です。あとで行うライブの予定は今から立てられます。',
@@ -660,6 +666,7 @@ const japanese = <String, String>{
   'It’s in your collection, but not all of its photos are there yet.':
       'コレクションに入りましたが、まだ届いていない写真があります。',
   'It’s in your collection.': 'コレクションに入りました。',
+  'It’s in your gallery now, in the folder snailog.': 'ギャラリーのsnailogフォルダに入りました。',
   'It’s on its way to the feed.': 'フィードに送っています。',
   'It’s on the main phone now': 'メインのスマホに届きました',
   'It’s on this phone and in the cloud. What you made stays as it is.':
@@ -691,6 +698,7 @@ const japanese = <String, String>{
   'Keep': '保存する',
   'Keep editing': '編集を続ける',
   'Keep every recording in the cloud too': 'すべての録音をクラウドにも残す',
+  'Keep every video in the cloud too': 'すべての動画をクラウドにも保存する',
   'Keep it': '残す',
   'Keep it for me': '自分だけに残す',
   'Keep it in the cloud too': 'クラウドにも残す',
@@ -995,6 +1003,7 @@ const japanese = <String, String>{
   'Record': '録音',
   'Record a full session': 'セッション全体の録音',
   'Record a video': '動画を撮る',
+  'Record a video while you’re live, and it’s kept here.': 'ライブ中に動画を撮ると、ここに保存されます。',
   'Record the sound with': '録音に使うスマホ',
   'Record your sound': '音を録音する',
   'Recorded so far': 'これまでの録音',
@@ -1026,12 +1035,16 @@ const japanese = <String, String>{
   'Save or share': '保存または共有',
   'Save the sound file': '音声ファイルを保存',
   'Save this page': '自分で作る',
+  'Save to the gallery': 'ギャラリーに保存',
   'Saved on this phone. It goes to your account as soon as it can.':
       'このスマホに保存しました。できるようになり次第、アカウントに保存します。',
+  'Saving the video…': '動画を保存しています…',
   'Saving to your account…': 'アカウントに保存中…',
   'Schedule': '予定',
   'Search a title or date': 'タイトルや日付で検索',
   'Search journals': 'ジャーナルを検索',
+  'Seconds back: {count}': '{count}秒戻る',
+  'Seconds on: {count}': '{count}秒進む',
   'See all comments': 'すべてのコメントを見る',
   'See it being made': 'できるまでを見る',
   'See it in the feed': 'フィードで見る',
@@ -1039,7 +1052,10 @@ const japanese = <String, String>{
   'See PRO': 'PRO を見る',
   'See PRO + Recording': 'PRO + レコーディング を見る',
   'Select': '選択',
+  'Send videos only over Wi-Fi': '動画はWi-Fiのときだけ送る',
   'Sending it to the main phone': 'メインのスマホへ送信中',
+  'Sent over Wi-Fi by themselves, so they needn’t fill your phone.':
+      'Wi-Fiで自動的に送られるので、スマホがいっぱいになりません。',
   'Servings': '何人分',
   'Set out the boxes now, fill them any time. “Save this page” keeps the page that’s open.':
       '枠を先に用意して、好きなときに書き込めます。「自分で作る」は開いているページを保存します。',
@@ -1065,6 +1081,8 @@ const japanese = <String, String>{
   'Size': '大きさ',
   'Slanted': 'ななめ',
   'Slanted the other way': '逆向きのななめ',
+  'Slide to the moment that shows it best. Others see your creation by it.':
+      'いちばんよく見える瞬間までスライドしてください。ほかの人にはこの絵で作品が表示されます。',
   'Smaller': '小さく',
   'snailog PRO + Recording': 'snailog PRO + レコーディング',
   'Snip, snip…': 'チョキチョキ…',
@@ -1626,7 +1644,10 @@ const japanese = <String, String>{
       '購入した{bought}{last}にはすでに含まれているため、在庫に追加されます。',
   'Then one with just a finger.': '次は、指だけで一ページ。',
   'There’s no running snailog PRO on this store account.': 'このストアアカウントに有効なsnailog PROはありません。',
+  'There’s not enough room on this phone for that.': 'このスマホには空き容量が足りません。',
   'These couldn’t be fetched:': '取得できなかったもの：',
+  'These videos are only in the cloud then: {count}. You can still watch them, and get them back whenever you like.':
+      '{count}本の動画がクラウドだけになります。そのまま見られ、いつでも取り戻せます。',
   'They run out as you use them': '使うとなくなるもの',
   'They take it along for their own pages, with your name.': '自分のページ用にもらえます。あなたの名前も残ります。',
   'They won’t know it was you. Block them too if you don’t want to see them.':
@@ -1673,6 +1694,10 @@ const japanese = <String, String>{
   'This usage was already undone.': 'この使用はすでに取り消されています。',
   'This verification has expired. Please sign in again.': '確認の期限が切れました。もう一度サインインしてください。',
   'This video can’t be played.': 'この動画は再生できません。',
+  'This video is in the cloud, and gone for good then. Your photos and notes stay.':
+      'この動画はクラウドにあり、削除すると元に戻せません。写真とメモはそのまま残ります。',
+  'This video is on this phone and in the cloud. Your photos and notes stay.':
+      'この動画はこのスマホとクラウドにあります。写真とメモはそのまま残ります。',
   'This video is only on this phone, so it’s gone for good. Your photos and notes stay.':
       'この動画はこのスマホにしかないので、完全に消えます。写真とメモは残ります。',
   'This video isn’t on this phone.': 'この動画はこのスマホにありません。',
@@ -1804,7 +1829,10 @@ const japanese = <String, String>{
   'Video': '動画',
   'Video of this page': 'このページの動画',
   'Video · {time}': '動画 · {time}',
+  'Videos for the cloud: {count}': 'クラウドに送る動画：{count}',
+  'Videos in the cloud': 'クラウドの動画',
   'Videos this month': '今月の動画',
+  'Videos: {count}': '動画：{count}本',
   'View': '見る',
   'View 1 more reply': 'ほか1件の返信を見る',
   'View 1 reply': '返信1件を見る',
@@ -1998,6 +2026,8 @@ const japanese = <String, String>{
   'Your stats start counting from here. Have fun making.': '統計はここから始まります。楽しんで作りましょう。',
   'Your video': 'あなたの動画',
   'Your video is kept on this phone.': '動画はこのスマホに保存されました。',
+  'Your videos': 'あなたの動画',
+  'Your videos are only on this phone': '動画はこのスマホにだけあります',
   'Your whole collection, its history and photos are erased for good. This can’t be undone.':
       'コレクション、履歴、写真がすべて完全に消えます。元に戻せません。',
   'Your wishlist is empty': 'ほしいものは空です',
@@ -2076,6 +2106,7 @@ const japanese = <String, String>{
   '{seconds} seconds': '{seconds}秒',
   '{sent} of {count} moments sent': '{count}場面中{sent}場面を送信済み',
   '{shown} in your drawer': '引き出しに{shown}点',
+  '{size} on this phone': 'このスマホに{size}',
   '{spentTime} measured while you were live. Write your own to count that instead.':
       'ライブ中に{spentTime}計りました。自分で書くと、そちらで数えます。',
   '{timed} timed {x} · the longest {spentTime}': '{timed}点の{x}を計測 · 最長{spentTime}',

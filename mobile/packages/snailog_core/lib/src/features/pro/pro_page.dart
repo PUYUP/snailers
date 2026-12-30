@@ -25,6 +25,8 @@ import '../sound/cloud/cloud.dart';
 import '../sound/cloud/where_it_is.dart';
 import '../sound/sound_panel.dart' show amberWave;
 import '../sound/sound_widgets.dart' show WavePainter;
+import '../video/cloud/video_cloud.dart' show videoCloudProvider;
+import '../video/video_controls.dart' show videoIsThereProvider;
 import 'journal_drawing.dart';
 import 'pro_entry.dart' show storeName;
 import 'pro_status.dart';
@@ -893,7 +895,7 @@ class _Member extends ConsumerWidget {
     final name = ref.watch(meProvider).value?.name.trim().split(' ').first ?? '';
     final videos = ref.watch(_videosProvider).value;
     final plan = ProPlan.values.asNameMap()[pro.plan];
-    final cloud = ref.watch(cloudProvider);
+    final (cloud, videoCloud) = (ref.watch(cloudProvider), ref.watch(videoCloudProvider));
     final manage = switch (pro.store) {
       'play_store' => 'https://play.google.com/store/account/subscriptions',
       'app_store' || 'mac_app_store' => 'https://apps.apple.com/account/subscriptions',
@@ -968,6 +970,16 @@ class _Member extends ConsumerWidget {
                       }),
                     ),
                     const DashedRule(),
+                    if (ref.watch(videoIsThereProvider)) ...[
+                      _Line(
+                        tr('Videos in the cloud'),
+                        tr('{used} of {limit} hours', {
+                          'used': cloudHours(videoCloud.usedMs),
+                          'limit': cloudHours(videoCloud.mostMs),
+                        }),
+                      ),
+                      const DashedRule(),
+                    ],
                   ],
                   if (plan != null) ...[
                     _Line(

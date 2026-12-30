@@ -23,6 +23,7 @@ import 'kept_pictures.dart' show KeptStock;
 import 'kept_rules.dart' show KeptRules;
 import 'kept_store.dart' show KeptAct;
 import '../sound/cloud/cloud.dart';
+import '../video/cloud/video_cloud.dart';
 import '../sound/share/sharing.dart';
 import '../sound/sound_widgets.dart' show clockText;
 import '../sound/two/passing.dart';
@@ -49,6 +50,8 @@ class _KeptPageState extends ConsumerState<KeptPage> {
 
   Future<void> _tryNow() async {
     setState(() => _trying = true);
+    // A video may take many minutes: nobody waits for that here.
+    unawaited(ref.read(videoCloudProvider.notifier).go());
     await Future.wait([
       ref.read(keptProvider.notifier).now(),
       ref.read(journalSyncProvider.notifier).now(),
@@ -271,6 +274,13 @@ class _Here extends ConsumerWidget {
             const SizedBox(height: 10),
             Text(
               tr('Recordings for the cloud: {count}', {'count': sounds}),
+              style: theme.textTheme.titleSmall,
+            ),
+          ],
+          if (ref.watch(videoCloudUnsentProvider) case final videos when videos > 0) ...[
+            const SizedBox(height: 10),
+            Text(
+              tr('Videos for the cloud: {count}', {'count': videos}),
               style: theme.textTheme.titleSmall,
             ),
           ],

@@ -30,6 +30,11 @@ import 'package:snailog_core/src/theme/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:snailog_core/src/core/storage/preferences.dart';
 
+import 'package:snailog_core/src/features/video/video_store.dart' show videoStoreProvider;
+
+import 'package:snailog_core/src/core/network/api_providers.dart' show tokenStorageProvider;
+
+import 'support/fake_videos.dart';
 import 'support/fake_collection.dart';
 import 'support/hobbies.dart';
 
@@ -89,6 +94,8 @@ Future<void> pumpHome(
       overrides: [
         hobbyProvider.overrideWithValue(hobby),
         hasDigitalProvider.overrideWithValue(digital),
+        videoStoreProvider.overrideWith((_) async => NoVideos()),
+        tokenStorageProvider.overrideWithValue(NoTokens()),
         if (digital) journalPeekProvider.overrideWith((_) async => const []),
         if (preferences != null) preferencesProvider.overrideWithValue(preferences),
         notificationsApiProvider.overrideWithValue(unread(unreadCount)),

@@ -95,7 +95,11 @@ void _echo(Ref ref, Heard heard) {
       ref.invalidate(writingReminderProvider); // when it rings next
     case ErrandKind.planned || ErrandKind.remind:
       ref.invalidate(plannedLivesProvider);
-    case ErrandKind.live || ErrandKind.moment || ErrandKind.finish || ErrandKind.cancel:
+    case ErrandKind.live ||
+        ErrandKind.moment ||
+        ErrandKind.finish ||
+        ErrandKind.cancel ||
+        ErrandKind.cover:
       final creation = answer is Map ? answer['creation_id'] as String? : null;
       ref.read(liveActionsProvider).refresh(way[1], creationId: creation);
       ref.invalidate(feedProvider);

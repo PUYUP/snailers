@@ -1,5 +1,6 @@
 package com.snailog.journal
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
 import android.os.Build
@@ -9,15 +10,20 @@ import io.flutter.plugin.common.StandardMethodCodec
 import java.io.File
 import kotlin.math.max
 
-/** Pictures out of the videos people recorded of their journaling, off the main thread. */
-class Footage(messenger: BinaryMessenger) {
+/**
+ * What's done with the videos people recorded of their journaling, off the main thread: pictures out
+ * of them, and one file of all their pieces ([Joining]).
+ */
+class Footage(context: Context, messenger: BinaryMessenger) {
     init {
-        MethodChannel(
+        val line = MethodChannel(
             messenger,
             "snailog/footage",
             StandardMethodCodec.INSTANCE,
             messenger.makeBackgroundTaskQueue(),
-        ).setMethodCallHandler { call, result ->
+        )
+        val joining = Joining(context, line)
+        line.setMethodCallHandler { call, result ->
             try {
                 when (call.method) {
                     "still" -> {
@@ -25,8 +31,14 @@ class Footage(messenger: BinaryMessenger) {
                             call.argument<String>("from")!!,
                             call.argument<Number>("at")!!.toLong(),
                             call.argument<Int>("side")!!,
+                            call.argument<Boolean>("exact") == true,
                             File(call.argument<String>("to")!!),
                         )
+                        result.success(null)
+                    }
+                    "join" -> joining.start(call, result)
+                    "stop" -> {
+                        joining.stop()
                         result.success(null)
                     }
                     else -> result.notImplemented()
@@ -37,12 +49,22 @@ class Footage(messenger: BinaryMessenger) {
         }
     }
 
-    /** How it looked [at] milliseconds, its longest side [side], as a JPEG. */
-    private fun still(from: String, at: Long, side: Int, to: File) {
+    /**
+     * How it looked [at] milliseconds, its longest side [side], as a JPEG. Not [exact]: near it, which
+     * is much faster.
+     */
+    private fun still(from: String, at: Long, side: Int, exact: Boolean, to: File) {
         val reader = MediaMetadataRetriever()
         try {
-            reader.setDataSource(from)
-            val picture = reader.getFrameAtTime(at * 1000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+            // Not on this phone: from where it's kept.
+            if (from.startsWith("http")) reader.setDataSource(from, emptyMap()) else reader.setDataSource(from)
+            val how = if (exact) {
+                MediaMetadataRetriever.OPTION_CLOSEST
+            } else {
+                MediaMetadataRetriever.OPTION_CLOSEST_SYNC
+            }
+            val picture = reader.getFrameAtTime(at * 1000, how)
+                ?: reader.getFrameAtTime(at * 1000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
                 ?: throw IllegalStateException("no picture in it")
             val longest = max(picture.width, picture.height)
             val small = if (longest <= side) {

@@ -135,6 +135,7 @@ const german = <String, String>{
   'An empty page, ready to use.': 'Eine leere Seite ist bereit.',
   'an item': 'ein Gegenstand',
   'and': 'und',
+  'And 100 hours of your videos': 'Und 100 Stunden deiner Videos',
   'And how many of each are on one.': 'Und wie viele davon auf einem sind.',
   'and never without': 'und nie ohne',
   ' and the ': ' und die ',
@@ -264,6 +265,7 @@ const german = <String, String>{
   'Choose excerpts': 'Ausschnitte wählen',
   'Choose for me': 'Für mich auswählen',
   'Choose from library': 'Aus der Galerie wählen',
+  'Choose the cover': 'Titelbild wählen',
   'Choose what to show': 'Auswählen, was zu sehen ist',
   'Choose which design of each material you used.':
       'Wähle, welches Design du von jedem Material benutzt hast.',
@@ -329,6 +331,8 @@ const german = <String, String>{
   'Couldn’t be shared. Try it again.': 'Konnte nicht geteilt werden. Versuch es noch einmal.',
   'Couldn’t reach the main phone. Try again.':
       'Das Haupthandy ist nicht erreichbar. Versuch es noch einmal.',
+  'Couldn’t save the video. Try again.':
+      'Das Video konnte nicht gespeichert werden. Versuch es noch einmal.',
   'Counted in': 'Gezählt in',
   'Counts instead of the {spentTime} measured live.':
       'Zählt statt der live gemessenen {spentTime}.',
@@ -540,6 +544,7 @@ const german = <String, String>{
   'Free until': 'Kostenlos bis',
   'Free until {day}, then {paid}. Cancel before then and you pay nothing.':
       'Kostenlos bis {day}, danach {paid}. Kündige vorher und du zahlst nichts.',
+  'Free up {size} on this phone': '{size} auf diesem Handy freigeben',
   'Fresh pages from everyone': 'Neue Seiten von allen',
   'Friday': 'Freitag',
   'From a photo': 'Aus einem Foto',
@@ -576,7 +581,9 @@ const german = <String, String>{
   'Go on recording': 'Weiter aufnehmen',
   'Go on with another': 'Mit einem anderen weitermachen',
   'Goes on recording without internet': 'Nimmt auch ohne Internet weiter auf',
+  'Goes to the cloud after recording': 'Geht nach der Aufnahme in die Cloud',
   'Goes to the cloud once there’s internet': 'Kommt in die Cloud, sobald es Internet gibt',
+  'Goes to the cloud once there’s Wi-Fi': 'Geht in die Cloud, sobald es WLAN gibt',
   'Goes to the main phone once there’s internet': 'Geht ans Haupthandy, sobald es Internet gibt',
   'Going live needs a connection. You can already plan one for later.':
       'Für ein Live brauchst du eine Verbindung. Du kannst aber schon eins für später planen.',
@@ -703,6 +710,8 @@ const german = <String, String>{
   'It’s in your collection, but not all of its photos are there yet.':
       'Ist in deiner Sammlung, aber es sind noch nicht alle Fotos da.',
   'It’s in your collection.': 'Ist in deiner Sammlung.',
+  'It’s in your gallery now, in the folder snailog.':
+      'Es ist jetzt in deiner Galerie, im Ordner snailog.',
   'It’s on its way to the feed.': 'Sie ist auf dem Weg in den Feed.',
   'It’s on the main phone now': 'Sie ist jetzt auf dem Haupthandy',
   'It’s on this phone and in the cloud. What you made stays as it is.':
@@ -734,6 +743,7 @@ const german = <String, String>{
   'Keep': 'Behalten',
   'Keep editing': 'Weiter bearbeiten',
   'Keep every recording in the cloud too': 'Jede Aufnahme auch in der Cloud behalten',
+  'Keep every video in the cloud too': 'Jedes Video auch in der Cloud behalten',
   'Keep it': 'Behalten',
   'Keep it for me': 'Für mich behalten',
   'Keep it in the cloud too': 'Auch in der Cloud behalten',
@@ -1058,6 +1068,8 @@ const german = <String, String>{
   'Record': 'Aufnehmen',
   'Record a full session': 'Eine ganze Sitzung aufnehmen',
   'Record a video': 'Video aufnehmen',
+  'Record a video while you’re live, and it’s kept here.':
+      'Nimm ein Video auf, während du live bist, und es wird hier aufbewahrt.',
   'Record the sound with': 'Ton aufnehmen mit',
   'Record your sound': 'Deinen Ton aufnehmen',
   'Recorded so far': 'Bisher aufgenommen',
@@ -1090,12 +1102,16 @@ const german = <String, String>{
   'Save or share': 'Speichern oder teilen',
   'Save the sound file': 'Tondatei speichern',
   'Save this page': 'Eigene',
+  'Save to the gallery': 'In der Galerie speichern',
   'Saved on this phone. It goes to your account as soon as it can.':
       'Auf diesem Handy gespeichert. Es kommt in dein Konto, sobald es geht.',
+  'Saving the video…': 'Video wird gespeichert…',
   'Saving to your account…': 'Wird in deinem Konto gespeichert…',
   'Schedule': 'Zeitplan',
   'Search a title or date': 'Titel oder Datum suchen',
   'Search journals': 'Journale suchen',
+  'Seconds back: {count}': 'Sekunden zurück: {count}',
+  'Seconds on: {count}': 'Sekunden weiter: {count}',
   'See all comments': 'Alle Kommentare ansehen',
   'See it being made': 'Entstehung ansehen',
   'See it in the feed': 'Im Feed ansehen',
@@ -1103,7 +1119,10 @@ const german = <String, String>{
   'See PRO': 'PRO ansehen',
   'See PRO + Recording': 'PRO + Aufnahme ansehen',
   'Select': 'Auswahl',
+  'Send videos only over Wi-Fi': 'Videos nur über WLAN senden',
   'Sending it to the main phone': 'Wird ans Haupthandy gesendet',
+  'Sent over Wi-Fi by themselves, so they needn’t fill your phone.':
+      'Sie gehen von selbst über WLAN raus und müssen dein Handy nicht füllen.',
   'Servings': 'Portionen',
   'Set out the boxes now, fill them any time. “Save this page” keeps the page that’s open.':
       'Lege die Kästen jetzt an und fülle sie, wann du magst. „Eigene“ speichert die offene Seite.',
@@ -1129,6 +1148,8 @@ const german = <String, String>{
   'Size': 'Größe',
   'Slanted': 'Schräg',
   'Slanted the other way': 'Andersherum schräg',
+  'Slide to the moment that shows it best. Others see your creation by it.':
+      'Schieb zu dem Moment, der es am besten zeigt. So sehen andere dein Werk.',
   'Smaller': 'Kleiner',
   'snailog PRO + Recording': 'snailog PRO + Aufnahme',
   'Snip, snip…': 'Schnipp, schnapp…',
@@ -1713,7 +1734,10 @@ const german = <String, String>{
   'Then one with just a finger.': 'Dann eine nur mit dem Finger.',
   'There’s no running snailog PRO on this store account.':
       'In diesem Store-Konto läuft kein snailog PRO.',
+  'There’s not enough room on this phone for that.':
+      'Dafür ist auf diesem Handy nicht genug Platz.',
   'These couldn’t be fetched:': 'Das konnte nicht geholt werden:',
+  'These videos are only in the cloud then: {count}. You can still watch them, and get them back whenever you like.': 'Diese Videos sind dann nur in der Cloud: {count}. Du kannst sie weiter ansehen und jederzeit zurückholen.',
   'They run out as you use them': 'Sie werden beim Benutzen weniger',
   'They take it along for their own pages, with your name.':
       'Sie nehmen es für ihre eigenen Seiten mit, mit deinem Namen dabei.',
@@ -1763,6 +1787,10 @@ const german = <String, String>{
   'This verification has expired. Please sign in again.':
       'Die Bestätigung ist abgelaufen. Bitte melde dich noch einmal an.',
   'This video can’t be played.': 'Dieses Video lässt sich nicht abspielen.',
+  'This video is in the cloud, and gone for good then. Your photos and notes stay.':
+      'Dieses Video ist in der Cloud und dann endgültig weg. Deine Fotos und Notizen bleiben.',
+  'This video is on this phone and in the cloud. Your photos and notes stay.':
+      'Dieses Video ist auf diesem Handy und in der Cloud. Deine Fotos und Notizen bleiben.',
   'This video is only on this phone, so it’s gone for good. Your photos and notes stay.': 'Dieses Video ist nur auf diesem Handy und danach für immer weg. Deine Fotos und Notizen bleiben.',
   'This video isn’t on this phone.': 'Dieses Video ist nicht auf diesem Handy.',
   'This week': 'Diese Woche',
@@ -1899,7 +1927,10 @@ const german = <String, String>{
   'Video': 'Video',
   'Video of this page': 'Video dieser Seite',
   'Video · {time}': 'Video · {time}',
+  'Videos for the cloud: {count}': 'Videos für die Cloud: {count}',
+  'Videos in the cloud': 'Videos in der Cloud',
   'Videos this month': 'Videos diesen Monat',
+  'Videos: {count}': 'Videos: {count}',
   'View': 'Ansehen',
   'View 1 more reply': '1 weitere Antwort ansehen',
   'View 1 reply': '1 Antwort ansehen',
@@ -2106,6 +2137,8 @@ const german = <String, String>{
       'Deine Statistik beginnt hier. Viel Spaß beim Gestalten.',
   'Your video': 'Dein Video',
   'Your video is kept on this phone.': 'Dein Video ist auf diesem Handy gespeichert.',
+  'Your videos': 'Deine Videos',
+  'Your videos are only on this phone': 'Deine Videos sind nur auf diesem Handy',
   'Your whole collection, its history and photos are erased for good. This can’t be undone.': 'Deine ganze Sammlung mit Verlauf und Fotos wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.',
   'Your wishlist is empty': 'Deine Wunschliste ist leer',
   'Your year': 'Dein Jahr',
@@ -2187,6 +2220,7 @@ const german = <String, String>{
   '{seconds} seconds': '{seconds} Sekunden',
   '{sent} of {count} moments sent': '{sent} von {count} Momenten gesendet',
   '{shown} in your drawer': '{shown} in deiner Schublade',
+  '{size} on this phone': '{size} auf diesem Handy',
   '{spentTime} measured while you were live. Write your own to count that instead.':
       '{spentTime} live gemessen. Schreib deine eigene Zeit, damit sie stattdessen zählt.',
   '{timed} timed {x} · the longest {spentTime}': '{timed} {x} mit Zeit · längste {spentTime}',

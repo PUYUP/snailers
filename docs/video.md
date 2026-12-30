@@ -29,7 +29,7 @@ dibuat dengan `--dart-define=VIDEO_TRIAL=true` (`videoIsThereProvider`).
   (`VideoTake`) adalah satu momen, berapa pun potongannya; id-nya id momen itu. Setelah mulai, tiap potongan, jeda, dan
   berhenti, momennya dikirim lagi dengan `client_id` yang sama (`VideoRecorder._tell` → `LiveOutbox.film`): panjangnya
   bertambah dan gambarnya diganti. Tanpa internet menunggu di antrean yang sama dengan foto, terhitung di "Tanpa internet".
-- Videonya sendiri tetap di HP. Orang lain melihat gambar diamnya dengan "Sedang merekam video" selama berjalan; sesudahnya
+- Videonya sendiri tetap di HP (dan, dengan PRO + Rekaman, di cloud). Orang lain melihat gambar diamnya dengan "Sedang merekam video" selama berjalan; sesudahnya
   gambar itu foto biasa. Di HP lain milik pembuatnya: "Video ini tidak ada di HP ini".
 - App mati di tengah rekaman: catatan di `VideoStore.note` membuat momennya ditutup saat sesi dibuka lagi (`tidy`), sepanjang
   yang tersimpan.
@@ -43,4 +43,35 @@ dibuat dengan `--dart-define=VIDEO_TRIAL=true` (`videoIsThereProvider`).
 - **Ditemukan di tempatnya** (`video_list.dart`): petak Video di "Sesi ini" dan bar "terakhir ditambahkan"; setelah selesai di
   lini masa dan diputar di panggung yang sama (`moment_video.dart`). Gambar kecilnya diambil dari
   videonya (`Footage.kt`, `Footage.swift`) dan disimpan sebagai `<id>.jpg`.
-- Uji coba: suhu, baterai, dan sisa ruang ditulis tiap 10 detik ke `Android/data/com.snailog.journal/files/video-trial.csv`.
+- **Semua video** (`videos_page.dart`, Profil → Video kamu): dicari dari judul atau tanggal, disaring menurut tempatnya. Yang bisa
+  dilakukan dengan satu video sama di semua tempat (`video_menu.dart`).
+- **Sampul dari video** (`video_cover_page.dart`), setelah creation terbit: pembuatnya menggeser ke detik yang diinginkan. Gambarnya
+  diambil tepat di situ (`Footage.still(exact: true)`), disimpan sebagai `<take>-cover.jpg`, dan dikirim lewat
+  `POST /live/{id}/cover/ {moment, photo}`. Server mengganti sampul creation dan gambar momennya. Tanpa internet ia menunggu di antrean
+  `errand` (`ErrandKind.cover`), dan gambarnya sudah terlihat di HP itu (`chosenCoverProvider`).
+- **Ke galeri sebagai satu mp4** (`Joining.kt`, `Footage.swift`): potongannya disambung apa adanya, tanpa dikodekan ulang, jadi secepat
+  menyalin dan setajam aslinya. Android 10 ke atas menulis langsung ke `Movies/snailog`; di bawahnya filenya dibagikan.
+  Potongan tanpa suara diberi hening, supaya suara potongan lain tetap pas. Butuh ruang sebesar videonya ditambah 200 MB, dan bisa
+  dibatalkan. Yang hanya ada di cloud diambil dulu. Diuji di HP uji dengan tiga potongan buatan (dengan suara, bisu, dengan suara):
+  tidak ada gambar atau suara yang hilang.
+
+## Cloud (PRO + Rekaman)
+
+Sama caranya dengan suara ([sound.md](sound.md)), kode di `cloud/video_cloud.dart` dan server `apps/video`:
+
+- Sampai **100 jam** (`plans.VIDEO_HOURS`), hanya untuk pembuatnya. Tiap potongan satu berkas di `video/kept/`, dikirim app langsung ke
+  R2 dengan alamat bertanda tangan. Setelah gagal di tengah, hanya potongan yang belum sampai yang dikirim lagi.
+- Semua video ikut dengan sendirinya (bisa dimatikan), **hanya lewat Wi-Fi** (bisa diubah). Selama merekam pengiriman menunggu,
+  supaya HP tidak tambah panas. Selama app terbuka ia melihat lagi tiap 2 menit apakah Wi-Fi sudah ada.
+- `VideoHold` mengatakan apa yang ditunggu: Wi-Fi, selesai merekam, internet, ruang, atau langganan. Yang menunggu terhitung di "Tanpa
+  internet".
+- Di HP lain videonya langsung terlihat, bisa ditonton dari cloud, atau disimpan di HP itu juga. "Kosongkan … di HP ini" melepas yang sudah
+  ada di cloud dari HP.
+- `GET/POST /video/cloud/`, `POST /video/cloud/claim/`, `GET/DELETE /video/cloud/{take}/`. **402** tanpa langganan, **409** kalau penuh.
+  Langganan berakhir: yang ada tetap bisa ditonton, diambil, dan dihapus.
+- Biaya: 100 jam × 540 MB = 54 GB, sekitar US$0,54 per bulan di *Infrequent Access* dan US$1,0 di penyimpanan biasa (harga R2 mulai
+  15 Maret 2027). Aturan pemindahannya: [deployment.md](deployment.md#photos-cloudflare-r2), langkah 5.
+
+## Uji coba
+
+- Suhu, baterai, dan sisa ruang ditulis tiap 10 detik ke `Android/data/com.snailog.journal/files/video-trial.csv`.

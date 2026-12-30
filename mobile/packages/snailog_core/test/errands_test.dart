@@ -100,6 +100,7 @@ class _Rest {
   final comments = <String, Json>{};
   final planned = <Json>[];
   final moments = <Json>[];
+  final covers = <(String, String)>[];
   bool isLive = true, published = false;
 
   Json comment(String id, String text, {bool mine = false, String? parent, String at = ''}) => {
@@ -279,6 +280,9 @@ class _Rest {
           'quantity': null,
         });
         return (201, session);
+      case ('POST', ['live', _, 'cover']):
+        covers.add((body['moment']! as String, body['photo']! as String));
+        return (200, session);
       case ('POST', ['live', _, 'finish']):
         isLive = false;
         published = true;
@@ -681,6 +685,24 @@ void main() {
       expect(written(), ['POST live/$_live/updates/', 'POST live/$_live/finish/']);
       expect(rest.published, isTrue);
       expect(app.read(whatWaitsProvider).waiting, 0);
+    });
+
+    test('another cover out of a video: its picture is kept, and sent later', () async {
+      await ready();
+      await app.read(liveApiProvider).liveRetrieve(id: _live);
+      lose();
+      await live().cover(_live, moment: 'v1', picture: Uint8List.fromList([1, 2, 3]));
+      expect(rest.covers, isEmpty);
+      expect(app.read(whatWaitsProvider).waiting, 1);
+      final act = now().acts.single;
+      expect((act.errand?.kind, act.body['moment']), (ErrandKind.cover, 'v1'));
+      await back();
+      expect(rest.covers, [('v1', 'photo-1')]);
+      expect(app.read(whatWaitsProvider).waiting, 0);
+
+      await live().cover(_live, moment: 'v1', picture: Uint8List.fromList([4]));
+      expect(rest.covers.last, ('v1', 'photo-2'));
+      expect(now().acts, isEmpty);
     });
 
     test('finished over a slow connection, without waiting for it', () async {

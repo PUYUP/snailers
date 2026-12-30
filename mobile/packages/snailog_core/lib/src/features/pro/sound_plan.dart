@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../i18n/tr.dart';
@@ -7,6 +8,7 @@ import '../../theme/app_theme.dart';
 import '../../ui/brand.dart';
 import '../../ui/washi.dart';
 import '../sound/sound_widgets.dart' show WavePainter;
+import '../video/video_controls.dart' show videoIsThereProvider;
 import 'journal_drawing.dart';
 
 TextStyle? _bold(TextStyle? style) => style?.copyWith(fontWeight: FontWeight.w800);
@@ -73,11 +75,11 @@ class SoundCollage extends StatelessWidget {
 }
 
 /// What PRO + Recording adds to PRO, one by one, and beside each other.
-class SoundAdds extends StatelessWidget {
+class SoundAdds extends ConsumerWidget {
   const SoundAdds({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -109,6 +111,13 @@ class SoundAdds extends StatelessWidget {
             tr('Room for 500 hours'),
             tr('Enough for an hour a day, for more than a year.'),
           ),
+          if (ref.watch(videoIsThereProvider))
+            (
+              Icons.videocam_outlined,
+              AppTheme.lilac,
+              tr('And 100 hours of your videos'),
+              tr('Sent over Wi-Fi by themselves, so they needn’t fill your phone.'),
+            ),
           (
             Icons.check_rounded,
             AppTheme.butter,

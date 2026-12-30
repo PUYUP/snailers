@@ -260,6 +260,28 @@ def stick(session: LiveSession, user: User, kind: str) -> None:
     realtime.send(session.pk, "sticker", sticker=kind)
 
 
+def cover(session: LiveSession, moment: uuid.UUID, photo: str) -> LiveSession:
+    """Another picture out of one of its videos, chosen by its maker: the video is shown by it
+    from now on, and so is the creation. `photo`: the token of an upload that's done."""
+    with claimed(session.owner, photo, "live") as still, transaction.atomic():
+        session = LiveSession.objects.select_for_update().get(pk=session.pk)
+        if not session.finished:
+            raise ValidationError(_("This session hasn't been published yet."))
+        update = LiveUpdate.objects.select_for_update().filter(session=session, pk=moment).first()
+        if update is None or update.video_ms is None:
+            raise NotFound(_("No such moment in this session."))
+        before = [name for name in (update.image.name, update.thumbnail.name) if name]
+        collection.set_cover(
+            session.creation, session.owner, still, instead_of=update.image.name or ""
+        )
+        update.image, update.thumbnail = still.image, still.thumbnail
+        update.aspect_ratio = still.aspect_ratio
+        update.save(update_fields=["image", "thumbnail", "aspect_ratio"])
+        session.save(update_fields=["updated_at"])
+        forget_files(before)
+    return session
+
+
 @transaction.atomic
 def remove_update(session: LiveSession, update_id: str) -> None:
     """Take a timeline entry back while live (an automatic photo that came out wrong).

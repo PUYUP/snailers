@@ -1,8 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../core/network/api_providers.dart';
+import '../../../core/network/photo_upload.dart';
 import '../../collection/application/collection_providers.dart';
 import '../../feed/application/feed_providers.dart';
 import '../../kept/errand.dart';
@@ -245,6 +248,25 @@ class LiveActions {
         [...outbox.waiting, ...outbox.refused].any((moment) => moment.id == video.id) ||
         (session?.timeline.any((entry) => entry.id == video.id) ?? false);
     if (told && (session?.isLive ?? false)) await removeUpdate(about.id, video.id);
+  }
+
+  /// Another picture out of one of its videos as the cover of what was made. The video is shown by
+  /// it from now on too.
+  Future<void> cover(String id, {required String moment, required Uint8List picture}) async {
+    final (kept, known) = (_ref.read(keptProvider.notifier), _known(id));
+    final uploader = _ref.read(photoUploaderProvider);
+    final photo = await uploader.prepare(picture);
+    final session = await kept.errand(
+      Errand(ErrandKind.cover, about: known?.name ?? ''),
+      () async => _api.liveCoverCreate(
+        id: id,
+        body: LiveCoverRequest(moment: moment, photo: await uploader.send(photo)),
+      ),
+      request: (method: 'POST', path: '/api/v1/live/$id/cover/', body: {'moment': moment}),
+      photos: [photo],
+    );
+    refresh(id, creationId: session?.creationId ?? known?.creationId);
+    _ref.invalidate(feedProvider);
   }
 
   /// Take back a material used in the session (its timeline entry id is the usage's);

@@ -7,6 +7,7 @@ import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 import '../feed/models/report_request.dart' as models show ReportRequest;
 import '../home/models/live_session.dart' as models show LiveSession;
 import 'models/end_live_request.dart' as models show EndLiveRequest;
+import 'models/live_cover_request.dart' as models show LiveCoverRequest;
 import 'models/live_list_module.dart' as models show LiveListModule;
 import 'models/live_list_state.dart' as models show LiveListState;
 import 'models/live_mine_list_state.dart' as models show LiveMineListState;
@@ -245,6 +246,54 @@ class LiveClient {
       "/api/v1/live/" + Uri.encodeComponent(id) + "/cancel/",
       options: _options,
       data: body == null ? null : convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.LiveSessionDetail.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Another picture out of a video of it as the cover of what was made
+  ///
+  /// Only once it's published. The video is shown by that picture too.
+  Future<models.LiveSessionDetail> liveCoverCreate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// A UUID string identifying this live session.
+    required String id,
+    required models.LiveCoverRequest body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/live/" + Uri.encodeComponent(id) + "/cover/",
+      options: _options,
+      data: convert.jsonEncode(body),
       cancelToken: cancelToken,
     );
     return models.LiveSessionDetail.fromJson(response.data as Map<String, Object?>);

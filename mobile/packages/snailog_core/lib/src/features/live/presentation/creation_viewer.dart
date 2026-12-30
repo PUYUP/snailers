@@ -200,6 +200,10 @@ class _CreationViewerState extends ConsumerState<CreationViewer> with TickerProv
                         for (final entry in _moments)
                           if (kindOf(entry) == MomentKind.video && !here.contains(entry.id)) entry,
                       ],
+                      pictures: {
+                        for (final entry in _moments) entry.id: ?(entry.thumbnail ?? entry.image),
+                      },
+                      published: widget.session.finished,
                       onPick: (id) => Navigator.pop(context, id),
                     );
                   },
@@ -518,6 +522,7 @@ class _CreationViewerState extends ConsumerState<CreationViewer> with TickerProv
                   entry: entry,
                   about: about,
                   mine: session.mine,
+                  published: session.mine && session.finished && _replay == null,
                   onPlay: () => _playFrom(entry.at.millisecondsSinceEpoch),
                 ),
                 final entry => LiveMoment(

@@ -49,7 +49,7 @@ abstract final class ErrandRules {
     ('DELETE', ['live', 'planned', _]) => true,
     ('PATCH', ['live', _]) => true,
     ('DELETE', ['live', _, 'updates', _]) => true,
-    ('POST', ['live', _, 'report' || 'finish' || 'cancel']) => true,
+    ('POST', ['live', _, 'report' || 'finish' || 'cancel' || 'cover']) => true,
     ('PUT', ['journal', 'made']) => true,
     ('POST', ['journal', 'made', _, 'report']) => true,
     _ => false,

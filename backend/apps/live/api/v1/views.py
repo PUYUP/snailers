@@ -24,6 +24,7 @@ from apps.live import plans, queries, services, videos
 from apps.live.api.v1.serializers import (
     ChangeSerializer,
     EndLiveSerializer,
+    LiveCoverSerializer,
     LiveSessionDetailSerializer,
     LiveSessionSerializer,
     LiveStickerSerializer,
@@ -182,6 +183,18 @@ class LiveViewSet(
         ended.is_valid(raise_exception=True)
         session = services.finish(self._mine(pk), _me(request), **ended.validated_data)
         return self._detail(session)
+
+    @extend_schema(
+        summary="Another picture out of a video of it as the cover of what was made",
+        description="Only once it's published. The video is shown by that picture too.",
+        request=LiveCoverSerializer,
+        responses=LiveSessionDetailSerializer,
+    )
+    @action(detail=True, methods=["post"])
+    def cover(self, request: Request, pk: str) -> Response:
+        chosen = LiveCoverSerializer(data=request.data)
+        chosen.is_valid(raise_exception=True)
+        return self._detail(services.cover(self._mine(pk), **chosen.validated_data))
 
     @extend_schema(
         summary="Take back a timeline photo or note (e.g. a photo taken automatically)",

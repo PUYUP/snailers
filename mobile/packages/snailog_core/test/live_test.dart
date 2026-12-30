@@ -1039,7 +1039,9 @@ void main() {
     expect(find.text('2 MB · Without sound'), findsOneWidget);
     await shot(tester, 'video-list');
 
-    await tester.tap(find.byTooltip('Delete').first);
+    await tester.tap(find.byTooltip('More').first);
+    await settle();
+    await tester.tap(find.text('Delete'));
     await settle();
     await tester.tap(find.widgetWithText(TextButton, 'Delete'));
     await settle();

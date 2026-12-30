@@ -19,6 +19,7 @@ import '../../sound/sound_widgets.dart' show clockText;
 import '../../sound/sounds.dart';
 import '../../video/video_controls.dart';
 import '../../video/video_list.dart';
+import '../../video/video_menu.dart';
 import '../../video/video_recorder.dart';
 import '../../video/videos.dart';
 import '../../../i18n/tr.dart';

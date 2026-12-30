@@ -719,3 +719,7 @@ msgstr "你正在另一支手機上寫手帳。點一下，就從這裡錄音。
 #: apps/live/services.py
 msgid "This moment isn't a video."
 msgstr "這個時刻不是影片。"
+
+#: apps/live/services.py
+msgid "This session hasn't been published yet."
+msgstr "這場直播尚未發布。"

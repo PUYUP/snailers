@@ -8,8 +8,10 @@ import 'package:snailog_api/api_v1.dart';
 import '../../../i18n/tr.dart';
 import '../../../ui/net_picture.dart';
 import '../../sound/sound_piece.dart';
+import '../../video/video_menu.dart';
 import '../../video/video_piece.dart';
 import '../../video/videos.dart';
+import 'live_stage.dart' show stageGlass;
 
 /// The video of a moment, when it's on this phone.
 final videoOfMomentProvider = Provider.autoDispose
@@ -26,6 +28,7 @@ class VideoMoment extends ConsumerWidget {
     required this.mine,
     required this.onPlay,
     this.blurred = false,
+    this.published = false,
     super.key,
   });
 
@@ -37,15 +40,20 @@ class VideoMoment extends ConsumerWidget {
   final VoidCallback onPlay;
   final bool blurred;
 
+  /// Others can see what was made.
+  final bool published;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final take = ref.watch(videoOfMomentProvider((about: about, id: entry.id)));
     final small = take == null || entry.image != null
         ? null
         : ref.watch(videoStillProvider(take.pieces.last.id)).value;
+    final chosen = take == null ? null : ref.watch(chosenCoverProvider(take.id)).value;
     final picture = switch (entry.image) {
+      _ when chosen != null => FileImage(chosen) as ImageProvider,
       final url? => netPicture(context, url),
-      null => small == null ? null : FileImage(small) as ImageProvider,
+      null => small == null ? null : FileImage(small),
     };
     final says = entry.videoGoing
         ? tr('Recording a video')
@@ -60,9 +68,24 @@ class VideoMoment extends ConsumerWidget {
             enabled: blurred,
             imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
             child: Image(
+              key: ValueKey(ref.watch(pictureTurnsProvider)),
               image: picture,
               fit: BoxFit.cover,
               errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
+          ),
+        if (take != null && published)
+          Positioned(
+            right: 12,
+            // Under what's on top of the stage.
+            top: MediaQuery.paddingOf(context).top + 64,
+            child: Material(
+              color: stageGlass,
+              shape: const CircleBorder(),
+              child: SizedBox.square(
+                dimension: 44,
+                child: VideoMenu(take, published: true, color: Colors.white),
+              ),
             ),
           ),
         Center(

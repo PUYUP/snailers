@@ -110,8 +110,8 @@ signs the addresses. (Exception: the `videos` worker fetches the few photos a vi
    ```
 4. Bucket → Settings → **Object lifecycle rules**: delete objects with the prefix `incoming/`
    after 1 day. Those are uploads nobody finished.
-5. In the same place, for the whole recordings of PRO + Recording: move objects with the prefix
-   `sound/kept/` to *Infrequent Access* after 30 days. They are large and seldom played.
+5. In the same place, for the recordings of PRO + Recording: two rules that move objects with the
+   prefixes `sound/kept/` and `video/kept/` to *Infrequent Access* after 30 days. They are large and seldom played.
 6. A second private bucket for the backups (`BACKUP_S3_BUCKET`), with a lifecycle rule that
    deletes objects after 30 days. Let the token of step 2 use both.
 

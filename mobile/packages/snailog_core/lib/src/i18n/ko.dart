@@ -128,6 +128,7 @@ const korean = <String, String>{
   'An empty page, ready to use.': '빈 페이지가 준비됐어요.',
   'an item': '항목',
   'and': '그리고',
+  'And 100 hours of your videos': '그리고 동영상 100시간',
   'And how many of each are on one.': '한 장에 각각 몇 개 있는지도요.',
   'and never without': '그리고 늘 함께한',
   ' and the ': ' 및 ',
@@ -255,6 +256,7 @@ const korean = <String, String>{
   'Choose excerpts': '발췌 고르기',
   'Choose for me': '대신 골라 주기',
   'Choose from library': '앨범에서 선택',
+  'Choose the cover': '표지 고르기',
   'Choose what to show': '보여 줄 것 고르기',
   'Choose which design of each material you used.': '사용한 재료의 디자인을 골라 주세요.',
   'Choose which part of this item was used.': '어느 부분을 썼는지 골라 주세요.',
@@ -313,6 +315,7 @@ const korean = <String, String>{
   'Couldn’t be saved': '저장하지 못했어요',
   'Couldn’t be shared. Try it again.': '공유하지 못했어요. 다시 시도해 보세요.',
   'Couldn’t reach the main phone. Try again.': '주 휴대폰에 연결할 수 없어요. 다시 시도해 주세요.',
+  'Couldn’t save the video. Try again.': '동영상을 저장하지 못했어요. 다시 시도해 주세요.',
   'Counted in': '세는 단위',
   'Counts instead of the {spentTime} measured live.': '라이브로 잰 {spentTime} 대신 계산돼요.',
   'Cover': '표지',
@@ -508,6 +511,7 @@ const korean = <String, String>{
   'Free until': '무료 기간',
   'Free until {day}, then {paid}. Cancel before then and you pay nothing.':
       '{day}까지 무료, 그 뒤 {paid}. 그 전에 해지하면 요금이 없어요.',
+  'Free up {size} on this phone': '이 폰에서 {size} 비우기',
   'Fresh pages from everyone': '모두의 새 페이지',
   'Friday': '금요일',
   'From a photo': '사진에서',
@@ -542,7 +546,9 @@ const korean = <String, String>{
   'Go on recording': '이어서 녹음',
   'Go on with another': '다른 테이프로 계속하기',
   'Goes on recording without internet': '인터넷이 끊겨도 계속 녹음해요',
+  'Goes to the cloud after recording': '녹화가 끝나면 클라우드로 보내요',
   'Goes to the cloud once there’s internet': '인터넷이 연결되면 클라우드로 보내요',
+  'Goes to the cloud once there’s Wi-Fi': 'Wi-Fi에 연결되면 클라우드로 보내요',
   'Goes to the main phone once there’s internet': '인터넷이 되면 주 휴대폰으로 보내요',
   'Going live needs a connection. You can already plan one for later.':
       '라이브를 시작하려면 연결이 필요해요. 나중에 할 라이브는 지금 예약할 수 있어요.',
@@ -660,6 +666,7 @@ const korean = <String, String>{
   'It’s in your collection, but not all of its photos are there yet.':
       '컬렉션에 들어갔지만 아직 올라가지 않은 사진이 있어요.',
   'It’s in your collection.': '컬렉션에 들어갔어요.',
+  'It’s in your gallery now, in the folder snailog.': '갤러리의 snailog 폴더에 저장됐어요.',
   'It’s on its way to the feed.': '피드로 보내는 중이에요.',
   'It’s on the main phone now': '주 휴대폰에 도착했어요',
   'It’s on this phone and in the cloud. What you made stays as it is.':
@@ -691,6 +698,7 @@ const korean = <String, String>{
   'Keep': '저장하기',
   'Keep editing': '계속 편집',
   'Keep every recording in the cloud too': '모든 녹음을 클라우드에도 보관',
+  'Keep every video in the cloud too': '모든 동영상을 클라우드에도 보관',
   'Keep it': '유지',
   'Keep it for me': '나만 간직하기',
   'Keep it in the cloud too': '클라우드에도 보관',
@@ -997,6 +1005,7 @@ const korean = <String, String>{
   'Record': '녹음',
   'Record a full session': '전체 세션 녹음',
   'Record a video': '동영상 촬영',
+  'Record a video while you’re live, and it’s kept here.': '라이브 중에 동영상을 찍으면 여기에 보관돼요.',
   'Record the sound with': '소리를 녹음할 휴대폰',
   'Record your sound': '내 소리 녹음하기',
   'Recorded so far': '지금까지 녹음된 소리',
@@ -1028,12 +1037,16 @@ const korean = <String, String>{
   'Save or share': '저장 또는 공유',
   'Save the sound file': '소리 파일 저장',
   'Save this page': '직접 만들기',
+  'Save to the gallery': '갤러리에 저장',
   'Saved on this phone. It goes to your account as soon as it can.':
       '이 휴대폰에 저장했어요. 가능해지면 바로 계정에 저장돼요.',
+  'Saving the video…': '동영상을 저장하는 중…',
   'Saving to your account…': '계정에 저장하는 중…',
   'Schedule': '일정',
   'Search a title or date': '제목이나 날짜 검색',
   'Search journals': '저널 검색',
+  'Seconds back: {count}': '{count}초 뒤로',
+  'Seconds on: {count}': '{count}초 앞으로',
   'See all comments': '모든 댓글 보기',
   'See it being made': '만드는 과정 보기',
   'See it in the feed': '피드에서 보기',
@@ -1041,7 +1054,10 @@ const korean = <String, String>{
   'See PRO': 'PRO 보기',
   'See PRO + Recording': 'PRO + 레코딩 보기',
   'Select': '선택',
+  'Send videos only over Wi-Fi': '동영상은 Wi-Fi로만 보내기',
   'Sending it to the main phone': '주 휴대폰으로 보내는 중',
+  'Sent over Wi-Fi by themselves, so they needn’t fill your phone.':
+      'Wi-Fi로 알아서 보내니 폰이 가득 찰 걱정이 없어요.',
   'Servings': '몇 인분',
   'Set out the boxes now, fill them any time. “Save this page” keeps the page that’s open.':
       '지금 칸을 만들어 두고 언제든 채우세요. “직접 만들기”는 열린 페이지를 저장해요.',
@@ -1067,6 +1083,8 @@ const korean = <String, String>{
   'Size': '크기',
   'Slanted': '비스듬히',
   'Slanted the other way': '반대로 비스듬히',
+  'Slide to the moment that shows it best. Others see your creation by it.':
+      '가장 잘 보이는 순간으로 밀어 주세요. 다른 사람에게는 이 모습으로 작품이 보여요.',
   'Smaller': '작게',
   'snailog PRO + Recording': 'snailog PRO + 레코딩',
   'Snip, snip…': '싹둑싹둑…',
@@ -1630,7 +1648,10 @@ const korean = <String, String>{
       '구매한 {bought}{last}에 이미 들어 있어서 재고에 추가돼요.',
   'Then one with just a finger.': '이번엔 손가락 하나로 한 페이지.',
   'There’s no running snailog PRO on this store account.': '이 스토어 계정에는 이용 중인 snailog PRO가 없어요.',
+  'There’s not enough room on this phone for that.': '이 폰에 공간이 부족해요.',
   'These couldn’t be fetched:': '가져오지 못한 것:',
+  'These videos are only in the cloud then: {count}. You can still watch them, and get them back whenever you like.':
+      '동영상 {count}개가 클라우드에만 남아요. 계속 볼 수 있고, 언제든 다시 받을 수 있어요.',
   'They run out as you use them': '쓰면 없어지는 것',
   'They take it along for their own pages, with your name.': '자기 페이지에 쓰려고 가져갈 수 있고, 내 이름이 함께 남아요.',
   'They won’t know it was you. Block them too if you don’t want to see them.':
@@ -1677,6 +1698,10 @@ const korean = <String, String>{
   'This usage was already undone.': '이 사용은 이미 취소됐어요.',
   'This verification has expired. Please sign in again.': '확인 시간이 지났어요. 다시 로그인해 주세요.',
   'This video can’t be played.': '이 동영상은 재생할 수 없어요.',
+  'This video is in the cloud, and gone for good then. Your photos and notes stay.':
+      '이 동영상은 클라우드에 있고, 지우면 되돌릴 수 없어요. 사진과 메모는 그대로 남아요.',
+  'This video is on this phone and in the cloud. Your photos and notes stay.':
+      '이 동영상은 이 폰과 클라우드에 있어요. 사진과 메모는 그대로 남아요.',
   'This video is only on this phone, so it’s gone for good. Your photos and notes stay.':
       '이 동영상은 이 휴대폰에만 있어서 완전히 사라져요. 사진과 메모는 남아요.',
   'This video isn’t on this phone.': '이 동영상은 이 휴대폰에 없어요.',
@@ -1810,7 +1835,10 @@ const korean = <String, String>{
   'Video': '동영상',
   'Video of this page': '이 페이지의 동영상',
   'Video · {time}': '동영상 · {time}',
+  'Videos for the cloud: {count}': '클라우드로 보낼 동영상: {count}',
+  'Videos in the cloud': '클라우드의 동영상',
   'Videos this month': '이번 달 동영상',
+  'Videos: {count}': '동영상 {count}개',
   'View': '보기',
   'View 1 more reply': '답글 1개 더 보기',
   'View 1 reply': '답글 1개 보기',
@@ -2006,6 +2034,8 @@ const korean = <String, String>{
   'Your stats start counting from here. Have fun making.': '통계는 여기서 시작돼요. 즐겁게 만드세요.',
   'Your video': '내 동영상',
   'Your video is kept on this phone.': '동영상이 이 휴대폰에 저장됐어요.',
+  'Your videos': '내 동영상',
+  'Your videos are only on this phone': '동영상이 이 폰에만 있어요',
   'Your whole collection, its history and photos are erased for good. This can’t be undone.':
       '컬렉션과 기록, 사진이 모두 완전히 지워져요. 되돌릴 수 없어요.',
   'Your wishlist is empty': '위시리스트가 비었어요',
@@ -2086,6 +2116,7 @@ const korean = <String, String>{
   '{seconds} seconds': '{seconds}초',
   '{sent} of {count} moments sent': '순간 {count}개 중 {sent}개 전송됨',
   '{shown} in your drawer': '서랍에 {shown}개',
+  '{size} on this phone': '이 폰에 {size}',
   '{spentTime} measured while you were live. Write your own to count that instead.':
       '라이브 중에 {spentTime}을 쟀어요. 직접 적으면 그 시간으로 계산해요.',
   '{timed} timed {x} · the longest {spentTime}': '{x} {timed}개 시간 기록 · 최장 {spentTime}',

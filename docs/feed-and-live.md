@@ -128,6 +128,8 @@ Tanpa video: status + progres.
   hasil jadinya (`live/film.py` menggambar, `live/videos.py` mengatur). Paling banyak 8 foto, tersebar
   merata. Dibuat ulang hanya bila isinya berubah. Di app: tombol **Make a video** di panggung →
   `live_video_page.dart` (putar, lalu Share). Di dev perlu `make worker`. Batas per bulan: [pro.md](pro.md).
+- **Sampul lain dari video** (pembuat, setelah terbit): `POST /live/{id}/cover/` dengan `moment` (id momen video) dan `photo`; lihat
+  [video.md](video.md).
 - **Setelan selama live** (`PATCH live/{id}/`, hanya yang dikirim yang berubah): `status`, `name`,
   `visibility`, `sensitive`, `pack`. Di app: tombol slider di bawah mode panggung pembuat
   (`live_settings.dart`). Sesi sensitif tampil buram di daftar Live, kecuali bagi pembuatnya.

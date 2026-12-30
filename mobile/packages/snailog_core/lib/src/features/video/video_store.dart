@@ -54,10 +54,23 @@ class VideoStore {
       await from.delete();
     }
     final kept = piece.but(bytes: await to.length());
-    final fresh = File('${(await _file(piece.id, 'json')).path}.new');
-    await fresh.writeAsString(jsonEncode(kept.toJson()), flush: true);
-    await fresh.rename((await _file(piece.id, 'json')).path);
+    await keep(kept);
     return kept;
+  }
+
+  /// What's known of it. Its video isn't touched, and needn't be here.
+  Future<void> keep(VideoPiece piece) async {
+    final file = await _file(piece.id, 'json');
+    final fresh = File('${file.path}.new');
+    await fresh.writeAsString(jsonEncode(piece.toJson()), flush: true);
+    await fresh.rename(file.path);
+  }
+
+  /// Its video goes from this phone; what's known of it, and how it looks, stay.
+  Future<void> letGo(VideoPiece piece) async {
+    await keep(piece.but(here: false));
+    final video = await file(piece.id);
+    if (video.existsSync()) await video.delete();
   }
 
   Future<File> file(String id) => _file(id, 'mp4');
@@ -65,15 +78,18 @@ class VideoStore {
   /// Where a small picture of it is kept.
   Future<File> still(String id) => _file(id, 'jpg');
 
+  /// The picture somebody chose for the video with this [take], until the server has it.
+  Future<File> cover(String take) => _file('$take-cover', 'jpg');
+
   /// Something to know after the app was closed, or null for nothing any more.
-  Future<void> note(String? text) async {
-    final file = await _file('going', 'note');
+  Future<void> note(String? text, {String of = 'going'}) async {
+    final file = await _file(of, 'note');
     if (text != null) return file.writeAsString(text, flush: true).then((_) {});
     if (file.existsSync()) await file.delete();
   }
 
-  Future<String?> noted() async {
-    final file = await _file('going', 'note');
+  Future<String?> noted({String of = 'going'}) async {
+    final file = await _file(of, 'note');
     return file.existsSync() ? file.readAsString() : null;
   }
 

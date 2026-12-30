@@ -34,6 +34,7 @@ enum ErrandKind {
   moment,
   finish,
   cancel,
+  cover,
   show;
 
   static ErrandKind? of(Object? name) => values.where((one) => one.name == name).firstOrNull;
@@ -67,6 +68,7 @@ enum ErrandKind {
     moment => (Icons.photo_outlined, tr('Moment removed')),
     finish => (Icons.flag_outlined, tr('Live finished')),
     cancel => (Icons.radio_button_unchecked, tr('Live cancelled')),
+    cover => (Icons.star_outline_rounded, tr('Cover')),
     show => (Icons.visibility_outlined, tr('On my profile')),
   };
 }

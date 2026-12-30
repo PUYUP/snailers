@@ -2781,6 +2781,36 @@ paths:
               schema:
                 $ref: '#/components/schemas/LiveSessionDetail'
           description: ''
+  /api/v1/live/{id}/cover/:
+    post:
+      operationId: live_cover_create
+      description: Only once it's published. The video is shown by that picture too.
+      summary: Another picture out of a video of it as the cover of what was made
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this live session.
+        required: true
+      tags:
+      - live
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LiveCoverRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LiveSessionDetail'
+          description: ''
   /api/v1/live/{id}/finish/:
     post:
       operationId: live_finish_create
@@ -4003,6 +4033,107 @@ paths:
       summary: Remove my avatar
       tags:
       - users
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/video/cloud/:
+    get:
+      operationId: video_cloud_mine
+      summary: Videos of mine that are in the cloud, in the pieces they were recorded
+        in
+      parameters:
+      - in: query
+        name: after
+        schema:
+          type: string
+          format: uuid
+        description: The `next` of the last answer.
+      tags:
+      - video
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VideoCloud'
+          description: ''
+    post:
+      operationId: video_cloud_create
+      description: 402 without PRO + Recording; 409 when there's no more room.
+      summary: Where to put a piece of a video to keep it
+      tags:
+      - video
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VideoStartRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VideoAddress'
+          description: ''
+  /api/v1/video/cloud/{take}/:
+    get:
+      operationId: video_cloud_retrieve
+      summary: 'One video of mine: to watch it, or to have it on this phone'
+      parameters:
+      - in: path
+        name: take
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - video
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KeptTake'
+          description: ''
+    delete:
+      operationId: video_cloud_destroy
+      description: What's on a phone stays.
+      summary: Out of the cloud
+      parameters:
+      - in: path
+        name: take
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - video
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/video/cloud/claim/:
+    post:
+      operationId: video_cloud_claim_create
+      summary: The piece is there
+      tags:
+      - video
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VideoClaimRequest'
+        required: true
       security:
       - jwtAuth: []
       responses:
@@ -6122,6 +6253,58 @@ components:
       - id
       - ms
       - size
+    KeptTake:
+      type: object
+      properties:
+        pieces:
+          type: array
+          items:
+            $ref: '#/components/schemas/WholeVideo'
+          description: The oldest first.
+      required:
+      - pieces
+    KeptVideo:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        session:
+          type: string
+          format: uuid
+          description: The live session, which may be gone by now.
+        take:
+          type: string
+          format: uuid
+          description: Also the id of its moment in the session.
+        title:
+          type: string
+          maxLength: 200
+        began:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        ms:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        heard:
+          type: boolean
+          description: It has its own sound.
+        size:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - began
+      - heard
+      - id
+      - ms
+      - session
+      - size
+      - take
+      - title
     KindEnum:
       enum:
       - consumable
@@ -6134,6 +6317,20 @@ components:
         * `durable` - Durable
         * `creation` - Creation
         * `page` - Page
+    LiveCoverRequest:
+      type: object
+      properties:
+        moment:
+          type: string
+          format: uuid
+          description: The video it's from.
+        photo:
+          type: string
+          minLength: 1
+          description: 'Of an upload that''s done: what `uploads/` called `photo`.'
+      required:
+      - moment
+      - photo
     LiveSession:
       type: object
       properties:
@@ -9087,6 +9284,21 @@ components:
       - has_password
       - id
       - name
+    VideoAddress:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+          nullable: true
+          description: 'PUT it here, as video/mp4. Null: it''s here already.'
+        token:
+          type: string
+          nullable: true
+          description: For `cloud/claim/`.
+      required:
+      - token
+      - url
     VideoAllowance:
       type: object
       description: |-
@@ -9115,6 +9327,82 @@ components:
       - pro_limit
       - renews_at
       - used
+    VideoClaimRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        session:
+          type: string
+          format: uuid
+          description: The live session.
+        take:
+          type: string
+          format: uuid
+          description: 'The video it''s a piece of: the id of its moment.'
+        title:
+          type: string
+          maxLength: 200
+        began:
+          type: integer
+          maximum: 4503599627370496
+          minimum: 0
+          format: int64
+          description: Milliseconds since 1970.
+        heard:
+          type: boolean
+          description: It has its own sound.
+      required:
+      - began
+      - heard
+      - session
+      - take
+      - title
+      - token
+    VideoCloud:
+      type: object
+      properties:
+        used_ms:
+          type: integer
+          description: How long all of them are together.
+        most_ms:
+          type: integer
+          description: How long they can be.
+        pieces:
+          type: array
+          items:
+            $ref: '#/components/schemas/KeptVideo'
+        next:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'For `after`; null: no more.'
+      required:
+      - most_ms
+      - next
+      - pieces
+      - used_ms
+    VideoStartRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: The id the app gave the piece.
+        size:
+          type: integer
+          maximum: 1073741824
+          minimum: 8
+        ms:
+          type: integer
+          maximum: 3600000
+          minimum: 1
+      required:
+      - id
+      - ms
+      - size
     VideoStateEnum:
       enum:
       - none
@@ -9199,6 +9487,52 @@ components:
       - levels
       - ms
       - size
+      - title
+      - url
+    WholeVideo:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        session:
+          type: string
+          format: uuid
+          description: The live session, which may be gone by now.
+        take:
+          type: string
+          format: uuid
+          description: Also the id of its moment in the session.
+        title:
+          type: string
+          maxLength: 200
+        began:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        ms:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        heard:
+          type: boolean
+          description: It has its own sound.
+        size:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        url:
+          type: string
+          description: Signed, for a few hours.
+      required:
+      - began
+      - heard
+      - id
+      - ms
+      - session
+      - size
+      - take
       - title
       - url
     WritingReminder:

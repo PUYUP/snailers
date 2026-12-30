@@ -465,3 +465,42 @@ def test_a_video_nobody_ended_is_over_with_its_session(ana):
     call(ana, "post", f"{url}/updates/", {"video_ms": -1}, 400)
     call(ana, "post", f"{url}/finish/")
     assert not LiveUpdate.objects.get().video_going
+
+
+@pytest.mark.django_db
+def test_another_picture_of_a_video_becomes_the_cover(
+    ana, budi, django_capture_on_commit_callbacks
+):
+    session = start(ana)
+    url = f"{LIVE}/{session['id']}"
+    film = {"client_id": str(uuid.uuid4()), "video_ms": 60_000}
+    call(ana, "post", f"{url}/updates/", {**film, "photo": uploaded(ana, photo())}, 201)
+    note = {"note": "dry", "client_id": str(uuid.uuid4())}
+    call(ana, "post", f"{url}/updates/", {**note, "photo": uploaded(ana, photo())}, 201)
+
+    def choose(client, moment: str, status: int) -> dict:
+        chosen = {"moment": moment, "photo": uploaded(client, photo())}
+        with django_capture_on_commit_callbacks(execute=True):
+            return call(client, "post", f"{url}/cover/", chosen, status)
+
+    choose(ana, film["client_id"], 400)  # not while it goes on
+    call(ana, "post", f"{url}/finish/")
+    before = LiveUpdate.objects.get(pk=film["client_id"]).image.name
+    assert ItemPhoto.objects.first().image.name != before  # the last one is the cover
+    choose(budi, film["client_id"], 403)
+    choose(ana, note["client_id"], 404)
+    seen = choose(ana, film["client_id"], 200)
+    after = LiveUpdate.objects.get(pk=film["client_id"]).image.name
+    assert [default_storage.exists(name) for name in (before, after)] == [False, True]
+    assert seen["timeline"][0]["image"]
+    photos = list(ItemPhoto.objects.all())
+    assert len(photos) == 2  # in the place of what it was shown by
+    assert (photos[0].image.name, [one.position for one in photos]) == (after, [0, 1])
+
+    # Taken off the creation it can still be its cover again.
+    photos[0].delete()
+    choose(ana, film["client_id"], 200)
+    assert (
+        ItemPhoto.objects.first().image.name == LiveUpdate.objects.get(video_ms=60_000).image.name
+    )
+    assert ItemPhoto.objects.count() == 2

@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -72,7 +71,7 @@ void main() {
       List<FilmPiece> films, {
       List<int> steps = const [],
     }) {
-      final screen = FilmScreen(films, voice: voice, file: (id) async => File('/$id.mp4'));
+      final screen = FilmScreen(films, voice: voice, address: (id) async => Uri.file('/$id.mp4'));
       final replay = Replay(
         Course(pieces: [...sounds, ...besides(films, sounds)], steps: steps),
         voice: screen,

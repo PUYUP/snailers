@@ -333,6 +333,13 @@ class VideoAllowanceSerializer(serializers.Serializer[Any]):
     made = MadeVideoSerializer(many=True)
 
 
+class LiveCoverSerializer(serializers.Serializer[Any]):
+    moment = serializers.UUIDField(help_text="The video it's from.")
+    photo = serializers.CharField(
+        help_text="Of an upload that's done: what `uploads/` called `photo`."
+    )
+
+
 class UpdateSerializer(serializers.Serializer[Any]):
     note = serializers.CharField(max_length=500, required=False, allow_blank=True)
     photo = serializers.CharField(

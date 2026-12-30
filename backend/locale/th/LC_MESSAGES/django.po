@@ -719,3 +719,7 @@ msgstr "คุณกำลังเขียนบันทึกในโทร
 #: apps/live/services.py
 msgid "This moment isn't a video."
 msgstr "ช่วงเวลานี้ไม่ใช่วิดีโอ"
+
+#: apps/live/services.py
+msgid "This session hasn't been published yet."
+msgstr "เซสชันนี้ยังไม่ได้เผยแพร่"

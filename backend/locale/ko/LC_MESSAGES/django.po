@@ -719,3 +719,7 @@ msgstr "다른 휴대폰에서 저널을 쓰고 있어요. 탭하면 여기서 �
 #: apps/live/services.py
 msgid "This moment isn't a video."
 msgstr "이 순간은 동영상이 아니에요."
+
+#: apps/live/services.py
+msgid "This session hasn't been published yet."
+msgstr "이 세션은 아직 게시되지 않았어요."

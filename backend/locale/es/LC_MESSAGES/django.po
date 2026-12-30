@@ -719,3 +719,7 @@ msgstr "Estás con tu diario en otro teléfono. Toca para grabar el sonido desde
 #: apps/live/services.py
 msgid "This moment isn't a video."
 msgstr "Este momento no es un vídeo."
+
+#: apps/live/services.py
+msgid "This session hasn't been published yet."
+msgstr "Esta sesión aún no está publicada."

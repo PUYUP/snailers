@@ -21,6 +21,7 @@ import 'features/pro/pro_status.dart';
 import 'features/shared_links/shared_links.dart';
 import 'features/sound/sound_recorder.dart';
 import 'features/sound/cloud/cloud.dart';
+import 'features/video/cloud/video_cloud.dart';
 import 'features/sound/share/sharing.dart';
 import 'features/sound/two/arrivals.dart';
 import 'features/sound/two/passing.dart';
@@ -127,6 +128,7 @@ class _SnailogAppState extends ConsumerState<SnailogApp> with WidgetsBindingObse
     unawaited(ref.read(secondPhoneProvider.notifier).look());
     unawaited(ref.read(sharingProvider.notifier).go());
     unawaited(ref.read(cloudProvider.notifier).go());
+    unawaited(ref.read(videoCloudProvider.notifier).go());
   }
 
   @override

@@ -16,6 +16,7 @@ from apps.users.models import User
 FREE_VIDEOS, PRO_VIDEOS = 2, 30  # a month
 FREE_SOUNDS = 2  # creations a month of which excerpts are shared (apps/sound/shares.py)
 SOUND_HOURS = 500  # in the cloud, with PRO + Recording (apps/sound/cloud.py)
+VIDEO_HOURS = 100  # the same (apps/video/cloud.py)
 # A renewal reaches us a little after the old period has ended.
 _RENEWING = dt.timedelta(hours=6)
 

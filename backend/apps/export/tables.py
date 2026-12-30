@@ -30,6 +30,7 @@ from apps.feed.queries import openable_creations, reachable_creations
 from apps.live.models import LiveSession, LiveUpdate
 from apps.sound.models import Kept, Share
 from apps.users.models import Profile, User
+from apps.video.models import KeptVideo
 
 AT_ONCE = 100  # rows of a part
 
@@ -361,6 +362,16 @@ TABLES: dict[str, Table] = {
     "recordings": Table(
         ("title", "seconds", "bytes", "recorded"),
         lambda user: Kept.objects.filter(owner=user).defer("levels"),
+        lambda row: (
+            row.title,
+            row.ms // 1000,
+            row.size,
+            dt.datetime.fromtimestamp(row.began / 1000, dt.UTC),
+        ),
+    ),
+    "videos_in_cloud": Table(
+        ("title", "seconds", "bytes", "recorded"),
+        lambda user: KeptVideo.objects.filter(owner=user),
         lambda row: (
             row.title,
             row.ms // 1000,

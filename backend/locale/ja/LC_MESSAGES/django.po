@@ -719,3 +719,7 @@ msgstr "別のスマホでジャーナルを書いています。タップする
 #: apps/live/services.py
 msgid "This moment isn't a video."
 msgstr "この場面は動画ではありません。"
+
+#: apps/live/services.py
+msgid "This session hasn't been published yet."
+msgstr "このセッションはまだ公開されていません。"
