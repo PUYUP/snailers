@@ -25,7 +25,7 @@ Suara selama menjurnal, dari awal sampai selesai: di jurnal digital dan saat liv
 
 ## Disimpan
 
-- Di HP ini saja: `sounds/<akun>/` di folder app, satu `.json` dan satu `.m4a` per potongan
+- Rekaman utuhnya di HP ini saja: `sounds/<akun>/` di folder app, satu `.json` dan satu `.m4a` per potongan
   (`sound_store.dart`). Tidak ikut pencadangan Android maupun ekspor data.
 - Hapus akun menghapus filenya juga. Keluar dari akun tidak: rekamannya ada lagi saat masuk kembali.
 - Daftarnya di Profil → "Rekaman suara" (`sounds_page.dart`), dengan cari dan saringan; dari sana bisa
@@ -41,6 +41,30 @@ Suara selama menjurnal, dari awal sampai selesai: di jurnal digital dan saat liv
 - Halaman digital: "Tonton" memakai suaranya bila ada (`HeardPage`). Langkahnya dari rekaman goresan, paling banyak 12.
   Karya live: tombol "Putar dengan suara" di halaman karya.
 - Rekaman tidak pernah terdengar oleh penonton selama live.
+
+## Dibagikan
+
+Yang tidak memilih apa-apa tidak membagikan apa-apa. Kode app di `features/sound/share/`, server di
+`apps/sound/shares.py`.
+
+- **Memilih.** Setelah sesi selesai, dari panel rekaman, atau dari daftar rekaman: "Siapa yang bisa mendengar?"
+  (`who_hears.dart`). "Cuplikan tiap langkah" membuka "Pilih cuplikan" (`excerpts_page.dart`).
+- **Cuplikan** paling lama 15 detik di sekitar tiap langkah (`excerpts.dart`): untuk live 10 detik sebelum foto sampai 5 detik
+  sesudahnya, untuk halaman digital 2 detik sebelum sampai 13 detik sesudah goresan. Yang bertumpuk jadi satu. Awalnya
+  dipilih 8 untuk setiap jam rekaman, tersebar dari awal sampai akhir; paling banyak 60 atau 16 menit.
+  Yang langkahnya tidak diketahui mendapat 6 yang tersebar rata.
+- **Dikirim.** Cuplikan dipotong di HP dan digabung jadi satu `.m4a`, tanpa disandikan ulang, lalu langsung ke R2
+  (`sharing.dart`). Pilihannya disimpan dulu di `sounds/<akun>/shares/`, jadi tanpa internet pun jadi, dan ikut
+  dihitung di "Tanpa internet". Halaman yang belum ada di feed menunggu (server menjawab 404); setelah ada, dicoba lagi.
+- **Didengar.** `GET /sound/heard/<karya>/` memberi bagian-bagian beserta jamnya, untuk siapa pun yang boleh membuka
+  karyanya. Di panggung: "Dengar langkah ini", lalu cuplikan berikutnya tanpa jeda, dan fotonya ikut. Di halaman
+  digital: "Dengar saat dibuat" (`heard_making.dart`), dengan goresannya bila pemiliknya mengizinkan. Kartu di feed
+  menulis "Ada suaranya" (`has_sound`). Tidak ada yang berbunyi sendiri.
+- **Jatah.** Tanpa PRO dua karya sebulan (`FREE_SOUNDS`); mengubah yang sudah dibagikan, atau halaman lain di kiriman yang sama,
+  tidak dihitung lagi. Habis: 402 `sounds_used_up`.
+- **Ditarik.** "Hanya saya", atau menghapus rekamannya, menghapus cuplikan dari server beserta berkasnya. Begitu juga
+  bila halaman, karya, atau akunnya dihapus. Yang dibagikan dari HP lama tetap bisa dihentikan dari daftar.
+- Cuplikannya ikut di unduhan data ("sounds") dan bisa didengar di admin untuk memeriksa laporan.
 
 ## Dua HP
 
@@ -67,5 +91,6 @@ Satu HP untuk gambar (HP utama), satu lagi di dekat kertas sebagai mikrofon, den
 ## Diuji
 
 `sound_test.dart` (potongan, file, perekam, waktu), `sound_pages_test.dart` (layar), `sound_canvas_test.dart` (kanvas),
-`two_phones_test.dart` dan `two_phones_pages_test.dart` (dua HP dengan server tiruan). Server: `tests/test_sound.py`.
+`two_phones_test.dart` dan `two_phones_pages_test.dart` (dua HP dengan server tiruan), `sound_share_test.dart` dan
+`sound_share_pages_test.dart` (cuplikan). Server: `tests/test_sound.py` dan `tests/test_sound_shares.py`.
 Mikrofon dan pemutar palsu ada di `test/support/fake_sound.dart`.

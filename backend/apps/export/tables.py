@@ -28,6 +28,7 @@ from apps.comments.queries import by_itself
 from apps.feed.models import Collect, Follow, Like, TagFollow
 from apps.feed.queries import openable_creations, reachable_creations
 from apps.live.models import LiveSession, LiveUpdate
+from apps.sound.models import Share
 from apps.users.models import Profile, User
 
 AT_ONCE = 100  # rows of a part
@@ -127,6 +128,11 @@ def _photo_path(item: Item, called: str, file: FieldFile) -> str:
 
 def _photo(photo: ItemPhoto) -> File:
     return File(_photo_path(photo.item, f"{photo.position + 1:03d}", photo.image), photo.image)
+
+
+def _sound(share: Share) -> File:
+    """What others hear of it: the whole recording is on the phone."""
+    return File(_photo_path(share.creation, f"sound-{share.pk}", share.file), share.file)
 
 
 def _moment_photo(update: Any) -> File | None:
@@ -334,6 +340,14 @@ TABLES: dict[str, Table] = {
         ("tags", "when"),
         lambda user: TagFollow.objects.filter(user=user),
         lambda row: (f"#{row.name}", row.created_at),
+    ),
+    "sounds": Table(
+        ("creation", "seconds", "file", "when"),
+        lambda user: Share.objects.filter(
+            owner=user, creation__archived_at__isnull=True
+        ).select_related("creation"),
+        lambda row: (row.creation.name, row.ms // 1000, _sound(row).path, row.changed_at),
+        _sound,
     ),
     # Last, as these take the longest.
     "photos": Table(

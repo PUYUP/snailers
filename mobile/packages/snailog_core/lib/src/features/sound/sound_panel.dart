@@ -8,6 +8,8 @@ import '../../i18n/tr.dart';
 import '../../routing/router.dart';
 import 'course.dart';
 import 'replay.dart';
+import 'share/sharing.dart';
+import 'share/who_hears.dart';
 import 'sound_piece.dart';
 import 'sound_recorder.dart';
 import 'sound_saved_page.dart';
@@ -348,8 +350,29 @@ class _SoFarState extends ConsumerState<_SoFar> with SingleTickerProviderStateMi
                 icon: Icons.phone_android_rounded,
                 text: tr('Your sound comes here from the second phone by itself.'),
               ),
-            if (sounds.isNotEmpty)
-              _Line(icon: Icons.lock_outline_rounded, text: tr('Only kept on this phone')),
+            if (sounds.isNotEmpty) ...[
+              _Line(icon: Icons.phone_android_rounded, text: tr('Only kept on this phone')),
+              Consumer(
+                builder: (context, ref, _) {
+                  final by = [for (final sound in sounds) ref.watch(heardByProvider(sound.about))];
+                  final others = by.where((one) => one.others).firstOrNull;
+                  return _Line(
+                    icon: others == null ? Icons.lock_outline_rounded : Icons.group_outlined,
+                    text: heardByText(others ?? by.first),
+                    action: others == null ? tr('Share') : tr('Change'),
+                    onAction: () {
+                      _replay.pause();
+                      unawaited(
+                        Navigator.of(
+                          context,
+                          rootNavigator: true,
+                        ).push<void>(SoundSavedPage.route(sounds)),
+                      );
+                    },
+                  );
+                },
+              ),
+            ],
             const SizedBox(height: 16),
             FilledButton.icon(
               style: FilledButton.styleFrom(

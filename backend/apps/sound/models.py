@@ -3,6 +3,8 @@
 from django.conf import settings
 from django.db import models
 
+from apps.journal.models import KEY_LENGTH
+
 
 class Handover(models.Model):
     """A recording on its way from the phone that listened to the one with the pictures. It's
@@ -32,3 +34,64 @@ class Handover(models.Model):
 
     def __str__(self) -> str:
         return str(self.pk)
+
+
+class Kind(models.TextChoices):
+    LIVE = "live"  # `about` is the id of the live session
+    PAGE = "page"  # `about` is the key of the page of a digital journal
+
+
+class Share(models.Model):
+    """What others hear of how something was made, as its maker chose. Without one they hear
+    nothing. Whoever may open the creation may hear it."""
+
+    class Heard(models.TextChoices):
+        EXCERPTS = "excerpts"
+        FULL = "full"
+
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+", db_index=False
+    )
+    kind = models.CharField(max_length=10, choices=Kind)
+    about = models.CharField(max_length=KEY_LENGTH)
+    creation = models.ForeignKey("collection.Item", on_delete=models.CASCADE, related_name="sounds")
+    heard = models.CharField(max_length=10, choices=Heard)
+    # The excerpts, one behind the other in one file.
+    file = models.FileField(blank=True)
+    size = models.PositiveIntegerField(default=0)
+    ms = models.PositiveIntegerField()
+    parts = models.JSONField(
+        default=list, blank=True, help_text="[{at, began, ms}]: where in the file, from when."
+    )
+    levels = models.BinaryField(default=b"")  # of the file, twice a second
+    changed_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-id"]
+        constraints = [
+            models.UniqueConstraint(fields=["owner", "kind", "about"], name="share_of_sound_once")
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.kind} {self.about}: {self.heard}"
+
+
+class ShareUse(models.Model):
+    """Something of which excerpts were shared, counted once however often they change. Stays
+    when they're taken back."""
+
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+", db_index=False
+    )
+    kind = models.CharField(max_length=10, choices=Kind)
+    about = models.CharField(max_length=KEY_LENGTH)
+    made_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["owner", "kind", "about"], name="share_use_once")
+        ]
+        indexes = [models.Index(fields=["owner", "made_at"], name="share_use_of_month")]
+
+    def __str__(self) -> str:
+        return f"{self.owner_id}: {self.made_at:%Y-%m-%d}"

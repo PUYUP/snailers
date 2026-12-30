@@ -11,6 +11,8 @@ class Handover {
 
     /// How many there are of this room.
     required this.total,
+
+    /// How loud it was: a byte, twice a second, in base64.
     required this.levels,
     required this.size,
 
@@ -53,6 +55,7 @@ class Handover {
   /// How many there are of this room.
   final int total;
 
+  /// How loud it was: a byte, twice a second, in base64.
   final String levels;
 
   final int size;

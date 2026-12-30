@@ -16,6 +16,7 @@ from apps.collection.services import set_tags
 from apps.core.media import forget_files, signed_url
 from apps.journal.models import Picture, Post, Recording
 from apps.modules.registry import Module
+from apps.sound import shares
 from apps.users.models import User
 
 type Count = Callable[[], int]  # the next revision of the journal
@@ -53,6 +54,8 @@ def show(post: Post, count: Count) -> None:
     if photos:
         _put(item, photos)
         _throw_away(post, count, but=_pictures(post).keys())
+    if not new:
+        shares.belong_to(item, [post.key, *(one["page"] for one in post.more)])
     if new:
         Post.objects.filter(pk=post.pk).update(creation=item)
         post.creation = item
@@ -76,6 +79,7 @@ def take_back(post: Post, count: Count) -> None:
         item.archived_at = timezone.now()
         item.save(update_fields=["archived_at", "updated_at"])
         _drop_photos(item)
+        shares.belong_to(item, [])
     _throw_away(post, count)
 
 

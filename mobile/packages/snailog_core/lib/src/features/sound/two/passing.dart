@@ -31,7 +31,7 @@ class Passing extends Notifier<PassingNow> {
   @override
   PassingNow build() {
     ref
-      ..watch(soundStoreProvider)
+      ..watch(soundStoreProvider.future)
       ..onDispose(() => _later?.cancel());
     return (sending: null, stuck: false);
   }

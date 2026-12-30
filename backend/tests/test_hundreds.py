@@ -27,7 +27,7 @@ from apps.feed.models import Sticker as Stuck
 from apps.journal.models import Made, Page, Picture, Post, Recording, Shelf, Sticker, Taking, Thing
 from apps.live.models import LiveSession, LiveUpdate, PlannedLive
 from apps.notifications.models import Notification
-from apps.sound.models import Handover
+from apps.sound.models import Handover, Share
 from apps.users.models import Profile, User
 
 pytestmark = pytest.mark.django_db
@@ -161,6 +161,22 @@ class Hoard:
                 LiveUpdate(session=live, image=f"live/{uuid.uuid4()}.jpg")
                 for live in (*sessions, *([self.session] if owner == ana else []))
                 for _ in range(4)
+            )
+            Share.objects.bulk_create(
+                [
+                    Share(
+                        owner=owner,
+                        kind="live",
+                        about=str(made.pk),
+                        creation=made,
+                        heard="excerpts",
+                        file="sound/shared/x.m4a",
+                        ms=9,
+                        parts=[{"at": 0, "began": 1, "ms": 9}],
+                    )
+                    for made in (*creations, one)
+                ],
+                ignore_conflicts=True,
             )
             Activity.objects.bulk_create(
                 Activity(actor=owner, module="journaling", type="published", item=item)
@@ -372,7 +388,9 @@ def _ways(hoard: Hoard) -> dict[str, list[str]]:
         "/sound/handovers/{id}/": [
             f"/api/v1/sound/handovers/{Handover.objects.filter(owner=hoard.me)[0].pk}/"
         ],
+        "/sound/heard/{creation}/": [f"/api/v1/sound/heard/{one['hers'].pk}/"],
         "/sound/room/": [""],
+        "/sound/shares/": ["", "?after=100"],
         "/stats/": ["", f"?{days}"],
         "/stats/book/": [f"?{year}", f"?{year}&limit=5"],
         "/users/me/": [""],

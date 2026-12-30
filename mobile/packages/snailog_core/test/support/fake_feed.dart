@@ -70,6 +70,7 @@ Map<String, Object?> feedItemJson({
   String? liveSessionId,
   List<Map<String, Object?>> photos = const [],
   String? challenge,
+  bool hasSound = false,
 }) => {
   'id': id,
   'kind': kind,
@@ -93,6 +94,7 @@ Map<String, Object?> feedItemJson({
   'collected': false,
   'stickers': stickers,
   'share_url': 'https://snail.example/s/1/',
+  'has_sound': hasSound,
   'live_session_id': liveSessionId,
   'pack': '',
   'mine': false,

@@ -10,6 +10,7 @@ from rest_framework.test import APIClient
 from apps.collection.models import Item, ItemPhoto, Lot, Usage
 from apps.export.tables import TABLES
 from apps.live.models import LiveSession, LiveUpdate
+from apps.sound.models import Share
 from tests.test_feed import call, client_for, creation
 from tests.test_hundreds import Hoard
 
@@ -63,7 +64,10 @@ def test_all_of_mine_and_nothing_of_others(settings):
     assert all(url.startswith("http://testserver/") for url in files.values())
     moments = LiveUpdate.objects.filter(session__owner=hoard.me).count()
     assert len(tables["moments"]) == moments
-    assert len(files) == photos + moments  # these sessions share none with their creation
+    sounds = Share.objects.filter(owner=hoard.me).count()
+    assert len(tables["sounds"]) == sounds > 0
+    # These sessions share no photo with their creation.
+    assert len(files) == photos + moments + sounds
 
     [me] = tables["profile"]
     assert (me["name"], me["handle"], me["email"]) == ("me", "me", "me@example.com")

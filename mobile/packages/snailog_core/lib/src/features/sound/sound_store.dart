@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'aac.dart';
+import 'share/share_wish.dart';
 import 'sound_piece.dart';
 import 'two/room_log.dart';
 
@@ -38,6 +39,17 @@ abstract interface class SoundStore {
   Future<List<RoomLog>> rooms();
   Future<void> keepRoom(RoomLog log);
   Future<void> dropRoom(String id);
+
+  /// What was chosen for others to hear and the server doesn't have yet, the oldest first. The
+  /// file of one, [from], is copied here.
+  Future<List<ShareWish>> wishes();
+  Future<void> keepWish(ShareWish wish, {File? from});
+  Future<File?> wishFile(String id);
+  Future<void> dropWish(String id);
+
+  /// What others hear, as the server said the last time.
+  Future<String?> note();
+  Future<void> keepNote(String text);
 
   /// The account is gone, and all of it goes along.
   Future<void> erase();
@@ -93,10 +105,14 @@ class FileSoundStore implements SoundStore {
   }
 
   @override
-  Future<void> keep(SoundPiece piece) async {
-    final file = await _file(piece.id, 'json');
+  Future<void> keep(SoundPiece piece) async =>
+      _write(await _file(piece.id, 'json'), jsonEncode(piece.toJson()));
+
+  /// Under another name until it's whole.
+  static Future<void> _write(File file, String text) async {
+    await file.parent.create(recursive: true);
     final fresh = File('${file.path}.new');
-    await fresh.writeAsString(jsonEncode(piece.toJson()), flush: true);
+    await fresh.writeAsString(text, flush: true);
     await fresh.rename(file.path);
   }
 
@@ -170,11 +186,7 @@ class FileSoundStore implements SoundStore {
     final text = jsonEncode(log.toJson());
     return _writing = _writing
         .then((_) async {
-          final file = await _room(log.id);
-          await file.parent.create(recursive: true);
-          final fresh = File('${file.path}.new');
-          await fresh.writeAsString(text, flush: true);
-          await fresh.rename(file.path);
+          await _write(await _room(log.id), text);
         })
         .catchError((Object error) => debugPrint('Sounds: $error'));
   }
@@ -186,6 +198,59 @@ class FileSoundStore implements SoundStore {
         if (file.existsSync()) await file.delete();
       })
       .catchError((Object error) => debugPrint('Sounds: $error'));
+
+  Future<File> _share(String name) async => File('${(await _ready).path}/shares/$name');
+
+  @override
+  Future<List<ShareWish>> wishes() async {
+    final folder = Directory('${(await _ready).path}/shares/wishes');
+    if (!folder.existsSync()) return const [];
+    final found = <(DateTime, ShareWish)>[];
+    await for (final file in folder.list()) {
+      if (file is! File || !file.path.endsWith('.json')) continue;
+      try {
+        final json = (jsonDecode(await file.readAsString()) as Map).cast<String, Object?>();
+        found.add((file.lastModifiedSync(), ShareWish.fromJson(json)));
+      } on Object catch (error) {
+        debugPrint('Sounds: ${file.path}: $error');
+      }
+    }
+    found.sort((a, b) => a.$1.compareTo(b.$1));
+    return [for (final (_, wish) in found) wish];
+  }
+
+  @override
+  Future<void> keepWish(ShareWish wish, {File? from}) async {
+    if (from != null) {
+      final file = await _share('wishes/${wish.id}.m4a');
+      await file.parent.create(recursive: true);
+      await from.copy(file.path);
+    }
+    await _write(await _share('wishes/${wish.id}.json'), jsonEncode(wish.toJson()));
+  }
+
+  @override
+  Future<File?> wishFile(String id) async {
+    final file = await _share('wishes/$id.m4a');
+    return file.existsSync() ? file : null;
+  }
+
+  @override
+  Future<void> dropWish(String id) async {
+    for (final kind in ['json', 'm4a']) {
+      final file = await _share('wishes/$id.$kind');
+      if (file.existsSync()) await file.delete();
+    }
+  }
+
+  @override
+  Future<String?> note() async {
+    final file = await _share('mine.json');
+    return file.existsSync() ? file.readAsString() : null;
+  }
+
+  @override
+  Future<void> keepNote(String text) async => _write(await _share('mine.json'), text);
 
   @override
   Future<void> erase() async {
@@ -286,8 +351,42 @@ class MemorySoundStore implements SoundStore {
   @override
   Future<void> dropRoom(String id) async => logs.remove(id);
 
+  final kept = <String, Object?>{};
+  final files = <String, File>{};
+  String? noted;
+
+  @override
+  Future<List<ShareWish>> wishes() async => [
+    for (final wish in kept.values) ShareWish.fromJson((jsonDecode(wish! as String) as Map).cast()),
+  ];
+
+  @override
+  Future<void> keepWish(ShareWish wish, {File? from}) async {
+    kept[wish.id] = jsonEncode(wish.toJson());
+    if (from == null) return;
+    files[wish.id] = await from.copy('${Directory.systemTemp.path}/${wish.id}.m4a');
+  }
+
+  @override
+  Future<File?> wishFile(String id) async => files[id];
+
+  @override
+  Future<void> dropWish(String id) async {
+    kept.remove(id);
+    await files.remove(id)?.delete();
+  }
+
+  @override
+  Future<String?> note() async => noted;
+
+  @override
+  Future<void> keepNote(String text) async => noted = text;
+
   @override
   Future<void> erase() async {
+    kept.clear();
+    files.clear();
+    noted = null;
     logs.clear();
     pieces.clear();
     heard.clear();

@@ -76,6 +76,9 @@ class FeedItem {
 
     /// The live session it was made in: its moments tell the story. Or null.
     required this.liveSessionId,
+
+    /// There's something to hear: `sound/heard/`.
+    required this.hasSound,
     required this.mine,
 
     /// The title of the weekly challenge it took part in, or null.
@@ -129,6 +132,7 @@ class FeedItem {
       canComment: json["can_comment"] as bool,
       shareUrl: json["share_url"] as String?,
       liveSessionId: json["live_session_id"] as String?,
+      hasSound: json["has_sound"] as bool,
       mine: json["mine"] as bool,
       challenge: json["challenge"] as String?,
       additionalProperties: {
@@ -212,6 +216,9 @@ class FeedItem {
   /// The live session it was made in: its moments tell the story. Or null.
   final String? liveSessionId;
 
+  /// There's something to hear: `sound/heard/`.
+  final bool hasSound;
+
   final bool mine;
 
   /// The title of the weekly challenge it took part in, or null.
@@ -242,6 +249,7 @@ class FeedItem {
     "can_comment",
     "share_url",
     "live_session_id",
+    "has_sound",
     "mine",
     "challenge",
   };
@@ -275,6 +283,7 @@ class FeedItem {
     "can_comment": this.canComment,
     "share_url": this.shareUrl,
     "live_session_id": this.liveSessionId,
+    "has_sound": this.hasSound,
     "mine": this.mine,
     "challenge": this.challenge,
   };

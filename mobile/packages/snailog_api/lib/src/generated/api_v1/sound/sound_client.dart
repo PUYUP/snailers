@@ -9,7 +9,13 @@ import 'models/handover_address.dart' as models show HandoverAddress;
 import 'models/handover_kept_request.dart' as models show HandoverKeptRequest;
 import 'models/handover_start_request.dart' as models show HandoverStartRequest;
 import 'models/handovers.dart' as models show Handovers;
+import 'models/heard_with.dart' as models show HeardWith;
 import 'models/room_now.dart' as models show RoomNow;
+import 'models/share.dart' as models show Share;
+import 'models/share_address.dart' as models show ShareAddress;
+import 'models/share_kept_request.dart' as models show ShareKeptRequest;
+import 'models/share_start_request.dart' as models show ShareStartRequest;
+import 'models/shares.dart' as models show Shares;
 
 class SoundClient {
   SoundClient(this._transport);
@@ -207,6 +213,45 @@ class SoundClient {
     );
   }
 
+  /// What there is to be heard with a creation
+  ///
+  /// As far as its maker shares it. Nobody hears it while it's being made live.
+  Future<models.HeardWith> soundHeardRetrieve({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String creation,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(creation))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/sound/heard/" + Uri.encodeComponent(creation) + "/",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.HeardWith.fromJson(response.data as Map<String, Object?>);
+  }
+
   /// Whether another phone of mine asks this one to listen
   Future<models.RoomNow> soundRoomRetrieve({
     Map<String, Object?> extra = const {
@@ -238,5 +283,164 @@ class SoundClient {
       cancelToken: cancelToken,
     );
     return models.RoomNow.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// What others hear of mine, and of how many more they can this month
+  Future<models.Shares> soundSharesMine({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// The `next` of the last answer.
+    int? after,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/sound/shares/",
+      options: _options,
+      queryParameters: <String, Object?>{if (after != null) "after": after},
+      cancelToken: cancelToken,
+    );
+    return models.Shares.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Where to put excerpts for others to hear
+  Future<models.ShareAddress> soundSharesCreate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required models.ShareStartRequest body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 201),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/sound/shares/",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.ShareAddress.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Only I hear it again
+  Future<void> soundSharesDestroy({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String about,
+    required String kind,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(kind))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(about))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "DELETE",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 204),
+    );
+    await _transport.request<dynamic>(
+      "/api/v1/sound/shares/" + Uri.encodeComponent(kind) + "/" + Uri.encodeComponent(about) + "/",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+  }
+
+  /// Let others hear them, in place of what they heard before
+  ///
+  /// 402 when this month's creations are used up. 404 while others can't see anything yet that it belongs to: try again later, with the same token.
+  Future<models.Share> soundSharesKeptCreate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"jwtAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "jwtAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Access token issued by the allauth headless login/refresh endpoints.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required models.ShareKeptRequest body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/sound/shares/kept/",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.Share.fromJson(response.data as Map<String, Object?>);
   }
 }

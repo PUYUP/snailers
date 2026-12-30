@@ -1,19 +1,29 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../i18n/tr.dart';
+import '../../routing/router.dart';
 import '../../ui/brand.dart';
 import '../../ui/responsive.dart';
+import '../../ui/say.dart';
 import '../live/presentation/live_tab.dart' show duration;
 import 'course.dart';
 import 'replay.dart';
+import 'share/excerpts_page.dart';
+import 'share/my_shares.dart';
+import 'share/sharing.dart';
+import 'share/who_hears.dart';
 import 'sound_piece.dart';
 import 'sound_source.dart';
 import 'sounds.dart';
 import 'sound_widgets.dart';
 import 'two/arrivals.dart';
 
-/// After a session with sound: it's in the shell now, to be heard right away.
+/// A recording by itself, and who can hear it: after a session with sound, and whenever that's
+/// to be changed.
 class SoundSavedPage extends ConsumerStatefulWidget {
   const SoundSavedPage(this.sounds, {super.key});
 
@@ -36,10 +46,39 @@ class _SoundSavedPageState extends ConsumerState<SoundSavedPage>
   late final Replay _replay = replayOf(ref, this, Course.excerpts(_pieces));
   late final AppLifecycleListener _seen = AppLifecycleListener(onHide: _replay.pause);
 
+  /// What it belongs to can be seen by others; what was recorded for another phone belongs to
+  /// something over there.
+  late final _shareable = widget.sounds.every(
+    (sound) => sound.about.kind == SoundKind.live || sound.about.kind == SoundKind.page,
+  );
+
+  /// What was picked here; null as long as it's what it was.
+  bool? _others;
+
   @override
   void initState() {
     super.initState();
     _seen;
+  }
+
+  Future<void> _choose() async {
+    final (tell, navigator) = (voiceOf(context), Navigator.of(context));
+    _replay.pause();
+    if (!await ExcerptsPage.open(context, widget.sounds)) return;
+    if (mounted) navigator.pop();
+    tell(tr('Shared. It’s sent by itself, also when there’s no internet now.'));
+  }
+
+  Future<void> _keep({required bool shared}) async {
+    final (tell, navigator) = (voiceOf(context), Navigator.of(context));
+    if (shared) {
+      final sharing = ref.read(sharingProvider.notifier);
+      for (final sound in widget.sounds) {
+        await sharing.takeBack(sound.about);
+      }
+      tell(tr('Only you can hear it now.'));
+    }
+    if (navigator.mounted && mounted) navigator.pop();
   }
 
   @override
@@ -54,11 +93,48 @@ class _SoundSavedPageState extends ConsumerState<SoundSavedPage>
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final long = duration(Duration(milliseconds: _pieces.fold(0, (sum, piece) => sum + piece.ms)));
+    final heard = [for (final sound in widget.sounds) ref.watch(heardByProvider(sound.about))];
+    final shared = heard.any((by) => by.others);
+    final others = _others ?? shared;
+    final mine = _shareable ? ref.watch(mySharesProvider).value : null;
+    final usedUp = mine != null && !widget.sounds.any((sound) => mine.allows(sound.about));
     return Scaffold(
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-          child: FilledButton(onPressed: () => Navigator.pop(context), child: Text(tr('Done'))),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 8,
+            children: [
+              if (!_shareable)
+                FilledButton(onPressed: () => Navigator.pop(context), child: Text(tr('Done')))
+              else if (!others)
+                FilledButton(
+                  onPressed: () => unawaited(_keep(shared: shared)),
+                  child: Text(tr('Keep it for me')),
+                )
+              else if (usedUp && !shared)
+                FilledButton(
+                  onPressed: () {
+                    _replay.pause();
+                    unawaited(context.push(Routes.pro));
+                  },
+                  child: Text(tr('See PRO')),
+                )
+              else
+                FilledButton(
+                  onPressed: () => unawaited(_choose()),
+                  child: Text(tr('Choose excerpts')),
+                ),
+              if (_shareable)
+                Text(
+                  tr('You can change this at any time.'),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+                ),
+            ],
+          ),
         ),
       ),
       body: SafeArea(
@@ -92,12 +168,22 @@ class _SoundSavedPageState extends ConsumerState<SoundSavedPage>
                 Icon(Icons.phone_android_rounded, color: colors.primary, size: 22),
                 Expanded(
                   child: Text(
-                    tr('This recording is only on this phone. Nobody else can hear it.'),
+                    tr('This recording is only on this phone.'),
                     style: theme.textTheme.bodyMedium,
                   ),
                 ),
               ],
             ),
+            if (_shareable) ...[
+              const SizedBox(height: 26),
+              WhoHears(
+                others: others,
+                now: heard.where((by) => by.others).firstOrNull,
+                mine: mine,
+                usedUp: usedUp,
+                onChanged: (others) => setState(() => _others = others),
+              ),
+            ],
           ],
         ),
       ),

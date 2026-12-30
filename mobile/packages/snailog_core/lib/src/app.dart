@@ -20,6 +20,7 @@ import 'features/notifications/application/push_service.dart';
 import 'features/pro/pro_status.dart';
 import 'features/shared_links/shared_links.dart';
 import 'features/sound/sound_recorder.dart';
+import 'features/sound/share/sharing.dart';
 import 'features/sound/two/arrivals.dart';
 import 'features/sound/two/passing.dart';
 import 'features/sound/two/second_phone.dart';
@@ -68,7 +69,7 @@ class _SnailogAppState extends ConsumerState<SnailogApp> with WidgetsBindingObse
         ref.read(proProvider.notifier).refresh();
         ref.read(journalSyncProvider.notifier).start();
         unawaited(ref.read(keptProvider.notifier).start());
-        _twoPhones();
+        _sounds();
       } else if (next.hasValue) {
         ref.read(journalSyncProvider.notifier).stop();
         unawaited(ref.read(soundRecorderProvider.notifier).stop());
@@ -92,7 +93,7 @@ class _SnailogAppState extends ConsumerState<SnailogApp> with WidgetsBindingObse
     ref.listenManual(keptProvider.select((now) => now.offline), (before, offline) {
       if (!(before ?? false) || offline) return;
       unawaited(ref.read(journalSyncProvider.notifier).now());
-      _twoPhones();
+      _sounds();
     });
     ref.listenManual(secondPhoneProvider.select((now) => now.phase), (before, phase) {
       if (before != SecondPhase.none || phase != SecondPhase.asked) return;
@@ -110,18 +111,20 @@ class _SnailogAppState extends ConsumerState<SnailogApp> with WidgetsBindingObse
           ref.read(journalSyncProvider.notifier).start();
           ref.read(pushServiceProvider).start();
           unawaited(ref.read(keptProvider.notifier).start());
-          _twoPhones();
+          _sounds();
         }
       },
       onPause: () => ref.read(keptProvider.notifier).pause(),
     );
   }
 
-  /// What was recorded with two phones gets to where it belongs; and perhaps this one is needed.
-  void _twoPhones() {
+  /// What was recorded with two phones gets to where it belongs, and what others may hear to
+  /// them; and perhaps this one is needed.
+  void _sounds() {
     unawaited(ref.read(arrivalsProvider.notifier).start());
     unawaited(ref.read(passingProvider.notifier).go());
     unawaited(ref.read(secondPhoneProvider.notifier).look());
+    unawaited(ref.read(sharingProvider.notifier).go());
   }
 
   @override

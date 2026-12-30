@@ -154,7 +154,7 @@ class Replay extends ChangeNotifier {
     final sound = course.soundAt(at);
     if (_heard case final heard? when sound?.piece.id == heard.id) {
       if (_coming) return; // it waits for its sound
-      final now = sound!.begins + _voice.at;
+      final now = sound!.begins + _voice.at - heard.offset;
       // Never back: what's told of it comes in jumps.
       if (now > position.value) position.value = math.min(now.toDouble(), sound.ends.toDouble());
       if (_voice.isOver) position.value = sound.ends.toDouble();
@@ -185,7 +185,9 @@ class Replay extends ChangeNotifier {
       final address = await _address(piece);
       if (turn != _turn) return;
       if (address == null) throw StateError('nowhere to be had');
-      await _voice.play(piece, address, from: from, speed: _speed).timeout(_patience);
+      await _voice
+          .play(piece, address, from: from + piece.offset, speed: _speed)
+          .timeout(_patience);
       if (turn == _turn) _coming = false;
     } on Object catch (error) {
       if (turn != _turn) return;

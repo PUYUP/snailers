@@ -57,15 +57,11 @@ import '../notifications/presentation/writing_reminder.dart';
 import 'colour_sheet.dart';
 import 'cover.dart';
 import 'crop_page.dart';
-import '../../ui/brand.dart' show Shell;
-import '../sound/course.dart';
+import '../sound/heard_making.dart';
 import '../sound/record_button.dart';
-import '../sound/replay.dart';
 import '../sound/sound_panel.dart';
 import '../sound/sound_piece.dart';
 import '../sound/sound_recorder.dart';
-import '../sound/sound_source.dart';
-import '../sound/sound_widgets.dart';
 import '../sound/sounds.dart';
 import 'cut_page.dart';
 import 'editor.dart';
@@ -694,7 +690,10 @@ Future<void> _showUsed(
 );
 
 /// The table the book lies on.
-Color _table(BuildContext context) => Theme.of(context).brightness == Brightness.dark
+Color _table(BuildContext context) => journalTable(context);
+
+/// What a page lies on.
+Color journalTable(BuildContext context) => Theme.of(context).brightness == Brightness.dark
     ? const Color(0xFF4A3A28)
     : const Color(0xFFFFD88A);
 

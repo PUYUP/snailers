@@ -11,4 +11,8 @@ urlpatterns = [
     path("sound/handovers/", views.HandoversView.as_view(), name="handovers"),
     path("sound/handovers/kept/", views.HandoverKeptView.as_view(), name="handover-kept"),
     path("sound/handovers/<uuid:pk>/", views.HandoverView.as_view(), name="handover"),
+    path("sound/shares/", views.SharesView.as_view(), name="shares"),
+    path("sound/shares/kept/", views.ShareKeptView.as_view(), name="share-kept"),
+    path("sound/shares/<str:kind>/<str:about>/", views.ShareView.as_view(), name="share"),
+    path("sound/heard/<uuid:creation>/", views.HeardView.as_view(), name="heard"),
 ]

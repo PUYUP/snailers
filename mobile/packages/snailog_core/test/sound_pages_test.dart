@@ -288,7 +288,7 @@ void main() {
     await wait();
     expect(find.text('Your sound is in the shell'), findsOneWidget);
     await shot(tester, 'rec-saved');
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('Keep it for me'));
     await wait();
 
     await tester.tap(find.text('go live'));
@@ -410,13 +410,21 @@ void main() {
     expect(find.textContaining('Recordings: 300'), findsOneWidget);
     expect(find.text('Evening 0'), findsOneWidget);
     await shot(tester, 'rec-list');
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Digital journal'));
+    await tester.pump();
     await tester.tap(find.widgetWithText(ChoiceChip, 'Digital journal'));
     await tester.pump();
     expect(find.textContaining('Recordings: 150'), findsOneWidget);
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'All'));
+    await tester.pump();
     await tester.tap(find.widgetWithText(ChoiceChip, 'All'));
     await tester.enterText(find.byType(TextField), 'evening 298');
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.textContaining('Recordings: 1 '), findsOneWidget);
+    // The list is much shorter now, and slides to where it begins.
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
     await tester.tap(find.byTooltip('Play'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));

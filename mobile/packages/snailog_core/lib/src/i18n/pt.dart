@@ -160,6 +160,7 @@ const portuguese = <String, String>{
   'Arrangement': 'Arranjo',
   'Arrow': 'Seta',
   'At least 1': 'Pelo menos 1',
+  'At most {count} excerpts, {time} together.': 'No máximo {count} trechos, {time} no total.',
   'at the table': 'na mesa',
   'at {place}': 'em {place}',
   'August': 'Agosto',
@@ -233,6 +234,7 @@ const portuguese = <String, String>{
   'Cats & Friends stickers': 'Adesivos Gatos e Amigos',
   'Centre': 'Centro',
   'Challenge of the week': 'Desafio da semana',
+  'Change': 'Mudar',
   'Change photo': 'Trocar foto',
   'Change the frames': 'Mudar as molduras',
   'Change the time': 'Mudar o horário',
@@ -248,6 +250,8 @@ const portuguese = <String, String>{
       'Escolha uma senha que você ainda não usou aqui.',
   'Choose a photo': 'Escolher uma foto',
   'Choose another': 'Escolher outra',
+  'Choose excerpts': 'Escolher trechos',
+  'Choose for me': 'Escolher por mim',
   'Choose from library': 'Escolher da galeria',
   'Choose what to show': 'Escolher o que mostrar',
   'Choose which design of each material you used.':
@@ -306,6 +310,8 @@ const portuguese = <String, String>{
       'Não foi possível compartilhar a imagem. Tente de novo.',
   'Couldn\'t share the video. Try again.': 'Não foi possível compartilhar o vídeo. Tente de novo.',
   'Couldn’t be saved': 'Não foram salvas',
+  'Couldn’t be shared. Choose the excerpts again.':
+      'Não foi possível compartilhar. Escolha os trechos de novo.',
   'Couldn’t reach the main phone. Try again.':
       'Não foi possível falar com o celular principal. Tente de novo.',
   'Counted in': 'Contado em',
@@ -319,6 +325,8 @@ const portuguese = <String, String>{
   'creation': 'criação',
   'creations': 'criações',
   'Creations are made, not bought.': 'Criações são feitas, não compradas.',
+  'Creations you can share this month: {count}.':
+      'Criações que você ainda pode compartilhar este mês: {count}.',
   'Creations you start live stay here until you finish them.':
       'As criações que você começa ao vivo ficam aqui até você terminar.',
   'Crop': 'Cortar',
@@ -459,6 +467,10 @@ const portuguese = <String, String>{
   'Everything you keep here in one ZIP file: your lists as spreadsheets, your photos, and the pages of your digital journals. It’s free, and stays yours.': 'Tudo o que você guarda aqui em um arquivo ZIP: suas listas como planilhas, suas fotos e as páginas dos seus journals digitais. É grátis e continua sendo seu.',
   'Everything you keep in snailog, as it was on {date}.':
       'Tudo o que você guarda no snailog, como estava em {date}.',
+  'Excerpts are on their way': 'Trechos a caminho',
+  'Excerpts of every step': 'Trechos de cada passo',
+  'Excerpts shared': 'Trechos compartilhados',
+  'Excerpts: {count}': 'Trechos: {count}',
   'Expenses': 'Gastos',
   'Faint': 'Suave',
   'Favorite': 'Favorito',
@@ -564,6 +576,9 @@ const portuguese = <String, String>{
   'Hashtag': 'Hashtag',
   'Hashtags': 'Hashtags',
   'Hashtags you follow': 'Hashtags que você segue',
+  'Hear it being made': 'Ouvir como foi feito',
+  'Hear this step': 'Ouvir este passo',
+  'Heard by others once it’s in the feed': 'Outros vão ouvir quando estiver no feed',
   'Heart': 'Coração',
   'Hexagon': 'Hexágono',
   'Hidden comments': 'Comentários ocultos',
@@ -672,6 +687,7 @@ const portuguese = <String, String>{
   'Keep': 'Guardar',
   'Keep editing': 'Continuar editando',
   'Keep it': 'Manter',
+  'Keep it for me': 'Guardar para mim',
   'Keep snailog open until it’s done.': 'Deixe o snailog aberto até terminar.',
   'Keep sticker': 'Guardar adesivo',
   'Keep them': 'Guardar',
@@ -809,6 +825,8 @@ const portuguese = <String, String>{
   'Not posted.': 'Não foi publicado.',
   'Not sent yet': 'Ainda não enviado',
   'Not sent yet: {count}': 'Ainda não enviados: {count}',
+  'Not shared with anyone.': 'Não é compartilhado com ninguém.',
+  'Not shared yet: this month’s are used up': 'Ainda não compartilhado: a cota do mês acabou',
   'Not yet, it isn’t finished': 'Ainda não, não está pronta',
   'Nothing hidden': 'Nada oculto',
   'Nothing of it stays on this phone or on our server.':
@@ -844,6 +862,7 @@ const portuguese = <String, String>{
   'Only for this one. What’s already said stays.':
       'Só para esta criação. O que já foi dito continua.',
   'Only kept on this phone': 'Fica só neste celular',
+  'Only me': 'Só eu',
   'Only on this phone': 'Só neste celular',
   'Only people they follow can comment here.': 'Só quem esta conta segue pode comentar aqui.',
   'Only their followers can comment here.': 'Só quem segue esta conta pode comentar aqui.',
@@ -853,6 +872,8 @@ const portuguese = <String, String>{
   'Only you and whoever wrote it see it now.': 'Agora só você e quem escreveu veem.',
   'Only you and whoever wrote them see these. Nobody was told.':
       'Só você e quem escreveu veem. Ninguém foi avisado.',
+  'Only you can hear it': 'Só você pode ouvir',
+  'Only you can hear it now.': 'Agora só você pode ouvir.',
   'Only you see it.': 'Só você vê.',
   'Only {left} left of {part}; can’t use {quantity}.':
       'Restam só {left} de {part}; não dá para usar {quantity}.',
@@ -867,8 +888,12 @@ const portuguese = <String, String>{
   'Order': 'Ordem',
   'Other news': 'Outras novidades',
   'Other photo': 'Outra foto',
+  'Others hear them once the page is in the feed.':
+      'Outros vão ouvi-los quando a página estiver no feed.',
   'Others may use it': 'Outras pessoas podem usar',
   'Others see it on your profile.': 'Outras pessoas veem no seu perfil.',
+  'Others won’t hear the excerpts any more either.':
+      'Os outros também não vão mais ouvir os trechos.',
   'Our trip': 'Nossa viagem',
   'Outline': 'Contorno',
   'Page {number}': 'Página {number}',
@@ -973,6 +998,7 @@ const portuguese = <String, String>{
   'See it being made': 'Ver como foi feito',
   'See it in the feed': 'Ver no feed',
   'See more': 'Ver mais',
+  'See PRO': 'Ver PRO',
   'Select': 'Selecionar',
   'Sending it to the main phone': 'Enviando para o celular principal',
   'Servings': 'Porções',
@@ -981,6 +1007,11 @@ const portuguese = <String, String>{
   'Settings': 'Configurações',
   'Shadow': 'Sombra',
   'Shapes': 'Formas',
+  'Share excerpts ({count})': 'Compartilhar trechos ({count})',
+  'Shared': 'Compartilhados',
+  'Shared, and not on this phone': 'Compartilhados, mas não neste celular',
+  'Shared. It’s sent by itself, also when there’s no internet now.':
+      'Compartilhado. O envio é automático, mesmo sem internet agora.',
   'Shopping list': 'Lista de compras',
   'Show again': 'Mostrar de novo',
   'Show how it was made': 'Mostrar como foi feito',
@@ -997,6 +1028,7 @@ const portuguese = <String, String>{
   'Snip, snip…': 'Tic, tic…',
   'Solid': 'Opaco',
   'Something is missing': 'Falta alguma coisa',
+  'Sound for others to hear: {count}': 'Sons para outros ouvirem: {count}',
   'Sound recordings': 'Gravações de som',
   'Space': 'Espaço',
   'Spacing': 'Espaçamento',
@@ -1013,6 +1045,7 @@ const portuguese = <String, String>{
   'Still waiting for a connection: {count}. Finish once everything is sent.':
       'Ainda esperando conexão: {count}. Termine quando tudo for enviado.',
   'Stock corrected by itself': 'Estoque corrigido automaticamente',
+  'Stop sharing': 'Parar de compartilhar',
   'Straight': 'Reto',
   'Strike through': 'Riscado',
   'Stripes': 'Listras',
@@ -1028,6 +1061,8 @@ const portuguese = <String, String>{
   'Take off': 'Descolar',
   'Take this colour out': 'Tirar esta cor',
   'Taken back: {what}': 'Desfeito: {what}',
+  'Taken from around every step. Listen first, and turn off what you don’t want to share.':
+      'Tirados de volta de cada passo. Ouça antes e desligue o que não quiser compartilhar.',
   'Tap a few things, or drag a box around them.':
       'Toque em algumas coisas ou arraste uma caixa em volta.',
   'Tap a sticker to stick it on.': 'Toque em um adesivo para colar.',
@@ -1044,6 +1079,7 @@ const portuguese = <String, String>{
   'Tear out': 'Arrancar',
   'Tear out page {number}?': 'Arrancar a página {number}?',
   'That can’t be played now. Try again later.': 'Não dá para reproduzir agora. Tente mais tarde.',
+  'That didn’t work. Try again.': 'Não deu certo. Tente de novo.',
   'That was the last of this roll.': 'Este rolo acabou aqui.',
   'That’s as many as fit. The covers come first.': 'Não cabem mais. As capas vêm primeiro.',
   'That’s cut out.': 'Recortado.',
@@ -1059,6 +1095,7 @@ const portuguese = <String, String>{
       'O microfone parou. Toque em Continuar para seguir.',
   'The others come by themselves on Wi-Fi.': 'As outras chegam sozinhas no Wi-Fi.',
   'The photo you just took': 'A foto que você acabou de tirar',
+  'The rest of the recording stays yours alone.': 'O resto da gravação fica só para você.',
   'The second phone can’t be reached. It goes on by itself.':
       'O segundo celular está fora de alcance. Ele continua sozinho.',
   'The second phone listens': 'O segundo celular está ouvindo',
@@ -1579,6 +1616,8 @@ const portuguese = <String, String>{
   'This item is {status}.': 'Status deste item: {status}.',
   'This item no longer exists.': 'Este item não existe mais.',
   'This month': 'Este mês',
+  'This month’s creations are used up. With PRO there’s no limit.':
+      'As criações deste mês acabaram. Com o PRO não há limite.',
   'This one is only to look at.': 'Este é só para olhar.',
   'This page isn’t in a journal here any more.': 'Esta página não está mais em um diário aqui.',
   'This phone': 'Este celular',
@@ -1588,8 +1627,7 @@ const portuguese = <String, String>{
       'Este celular deixa o snailog em silêncio: as notificações estão desativadas.',
   'This phone listens': 'Este celular está ouvindo',
   'This photo can’t be opened.': 'Não foi possível abrir esta foto.',
-  'This recording is only on this phone. Nobody else can hear it.':
-      'Esta gravação só está neste celular. Ninguém mais pode ouvi-la.',
+  'This recording is only on this phone.': 'Esta gravação só está neste celular.',
   'This session': 'Esta sessão',
   'This sound can’t be played now': 'Este som não pode ser reproduzido agora',
   'This usage was already undone.': 'Este uso já foi desfeito.',
@@ -1651,10 +1689,13 @@ const portuguese = <String, String>{
   'Tuesday': 'Terça-feira',
   'Tuesday night journal': 'Journal de terça à noite',
   'Turn': 'Girar',
+  'Turn all off': 'Desligar todos',
   'Turn off this page': 'Desativar esta página',
   'Turn on': 'Ativar',
   'Turn your photos into stickers, postage stamps, washi and paper.':
       'Transforme suas fotos em adesivos, selos postais, washi e papel.',
+  'Turned off': 'Desligados',
+  'Turned on': 'Ligados',
   'Type your email address': 'Digite seu e-mail',
   'Unblock': 'Desbloquear',
   'Underline': 'Sublinhado',
@@ -1674,6 +1715,8 @@ const portuguese = <String, String>{
   'Unread': 'Não lida',
   'until {formatShortMonthDay}': 'até {formatShortMonthDay}',
   'Up and down': 'Sobe e desce',
+  'Up to 15 seconds each, for whoever sees what you made.':
+      'Até 15 segundos cada, para quem vir a sua criação.',
   'Up to {count} postage stamps are free': 'Até {count} selos postais grátis',
   'Update': 'Atualizar',
   'Uploading…': 'Enviando…',
@@ -1802,6 +1845,7 @@ const portuguese = <String, String>{
   'Which washi, stickers, stamps and pens, and how much.':
       'Quais washis, adesivos, carimbos e canetas, e quanto.',
   'Who can comment': 'Quem pode comentar',
+  'Who can hear it?': 'Quem pode ouvir?',
   'Who can see it': 'Quem pode ver',
   'Who is this page for?': 'Para quem é esta página?',
   'Whoever watches live doesn’t hear this': 'Quem assiste ao vivo não ouve isto',
@@ -1824,6 +1868,7 @@ const portuguese = <String, String>{
   'With PRO you see the washi, stickers, stamps and colours you use the most.':
       'Com o PRO você vê os washis, adesivos, carimbos e cores que mais usa.',
   'With PRO, no washi ever runs out.': 'Com o PRO, nenhuma washi acaba.',
+  'With sound': 'Com som',
   'With the cover': 'Com a capa',
   'Within the rules': 'Dentro das regras',
   'Without internet': 'Sem internet',
@@ -1852,6 +1897,7 @@ const portuguese = <String, String>{
       'Você compra uma cartela com 20 adesivos e adiciona aqui.',
   'You can always do both.': 'Você sempre pode fazer os dois.',
   'You can change it later.': 'Você pode mudar depois.',
+  'You can change this at any time.': 'Você pode mudar isso quando quiser.',
   'You can pause it on the main phone too.': 'Você também pode pausar no celular principal.',
   'You can’t comment here.': 'Você não pode comentar aqui.',
   'You decorate a page and use 3 of them. Add them to that creation.':

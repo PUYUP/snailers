@@ -9,14 +9,14 @@ import 'sound_piece.dart';
 
 /// What makes a recording be heard. One at a time.
 abstract interface class SoundVoice {
-  /// [piece], which is at [address] (a file, or somewhere on the internet), from [from]
-  /// milliseconds on. Throws when it can't be heard.
+  /// What's at [address] (a file, or somewhere on the internet), with [piece] in it, from
+  /// [from] milliseconds on. Throws when it can't be heard.
   Future<void> play(SoundPiece piece, Uri address, {required int from, required double speed});
 
-  /// Where it is in the piece, in milliseconds.
+  /// Where it is in the file, in milliseconds.
   int get at;
 
-  /// Everything of the piece has been heard.
+  /// Everything of the file has been heard.
   bool get isOver;
   Future<void> setSpeed(double speed);
   Future<void> pause();
@@ -42,14 +42,16 @@ class PhoneVoice implements SoundVoice {
     required double speed,
   }) async {
     final turn = ++_turn;
-    if (_loaded != piece.id) {
+    // Parts of the same one are heard from the same file.
+    final whole = piece.whole ?? piece;
+    if (_loaded != whole.id) {
       _loaded = null;
       await _player.setAudioSource(
         AudioSource.uri(address),
         initialPosition: Duration(milliseconds: from),
       );
-      _loaded = piece.id;
-      unawaited(_loudness(piece));
+      _loaded = whole.id;
+      unawaited(_loudness(whole));
     } else {
       await _player.seek(Duration(milliseconds: from));
     }

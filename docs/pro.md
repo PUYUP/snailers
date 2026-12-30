@@ -15,6 +15,7 @@ Anggota = `Membership.until` masih di depan. Bisa diberikan lewat admin (mis. ak
 
 | | Gratis | PRO |
 |---|---|---|
+| Cuplikan suara dibagikan | 2 karya sebulan | tanpa batas ([rincian](sound.md#dibagikan)) |
 | Video sesi live | 2 sebulan, berlogo snailog | 30 sebulan, tanpa logo |
 | Statistik | semua, kecuali → | + belanja per toko, biaya tiap creation, pilih tanggal bebas |
 | Gaya gambar share | Washi | semua |

@@ -15,6 +15,8 @@ import '../../feed/application/feed_providers.dart' show feedActionsProvider, fe
 import '../../safety/report_sheet.dart';
 import '../../sound/course.dart';
 import '../../sound/replay.dart';
+import '../../sound/share/excerpts.dart' show aroundA;
+import '../../sound/share/heard_with.dart';
 import '../../sound/sound_piece.dart';
 import '../../sound/sound_source.dart';
 import '../../sound/sound_widgets.dart';
@@ -191,16 +193,39 @@ class _CreationViewerState extends ConsumerState<CreationViewer>
   late final _playedAt = ValueNotifier(widget.session.startedAt);
   late final AppLifecycleListener _seen = AppLifecycleListener(onHide: () => _replay?.pause());
 
-  int _timeOf(int index) => _moments[index].at.millisecondsSinceEpoch;
+  /// Only excerpts are heard: each belongs to the photo that came at the end of it, and that's
+  /// to be seen from its beginning.
+  bool _early = false;
 
-  /// From the moment that's on the stage; from the start when that's the result.
-  void _hear(SoundOf sound) {
-    final course = Course(
-      pieces: sound.pieces,
-      steps: [for (var i = 0; i < _moments.length; i++) _timeOf(i)],
-    );
+  int _timeOf(int index, {bool? early}) =>
+      _moments[index].at.millisecondsSinceEpoch -
+      (early ?? _early ? aroundA(SoundKind.live).before : 0);
+
+  /// Whether there's something to hear of that moment.
+  bool _isHeard(SharedSound sound, int index) {
+    final at = _timeOf(index, early: false);
+    return sound.pieces.any((piece) => piece.began - 1000 <= at && at <= piece.ended + 1000);
+  }
+
+  /// From the moment that's on the stage; from the start when that's the result, unless it's
+  /// that moment they want to hear.
+  void _hear(SharedSound sound) {
+    _early = sound.excerpts;
+    final course = sound.excerpts
+        ? Course.excerpts(
+            sound.pieces,
+            steps: [
+              for (var i = 0; i < _moments.length; i++)
+                if (_isHeard(sound, i)) _timeOf(i),
+            ],
+          )
+        : Course(
+            pieces: sound.pieces,
+            steps: [for (var i = 0; i < _moments.length; i++) _timeOf(i)],
+          );
     final replay = replayOf(ref, this, course);
-    if (_moments.isNotEmpty && _selected < _last) {
+    if (_moments.isNotEmpty &&
+        (_selected < _last || sound.excerpts && _isHeard(sound, _selected))) {
       replay.seek(course.positionOf(_timeOf(_selected)));
     }
     replay.position.addListener(_followSound);
@@ -304,6 +329,16 @@ class _CreationViewerState extends ConsumerState<CreationViewer>
         ),
       );
 
+  /// All of it when it's on this phone; otherwise what its maker lets others hear.
+  SharedSound? _sound() {
+    if (ref.watch(soundOfProvider(aboutLive(widget.session.id))) case final own?) {
+      return (page: 0, excerpts: false, pieces: own.pieces);
+    }
+    final card = widget.card;
+    if (card == null || !card.hasSound) return null;
+    return ref.watch(heardWithProvider(card.id)).value?.firstOrNull;
+  }
+
   Widget _menu(Widget menu) => Material(
     color: stageGlass,
     shape: const CircleBorder(),
@@ -333,7 +368,7 @@ class _CreationViewerState extends ConsumerState<CreationViewer>
     final newer = _last - _selected;
     final current = _moments.isEmpty ? null : _moments[_selected.clamp(0, _last)];
     final theme = Theme.of(context);
-    final sound = session.isLive ? null : ref.watch(soundOfProvider(aboutLive(session.id)));
+    final sound = session.isLive || blurred ? null : _sound();
     final replay = _replay;
     return StageLayout(
       // The timeline takes the rest of the screen, as on the maker's page.
@@ -495,7 +530,13 @@ class _CreationViewerState extends ConsumerState<CreationViewer>
                       if (sound != null)
                         Flexible(
                           child: HearButton(
-                            label: replay == null ? tr('Play with sound') : tr('Close the sound'),
+                            label: replay != null
+                                ? tr('Close the sound')
+                                : sound.excerpts &&
+                                      _moments.isNotEmpty &&
+                                      _isHeard(sound, _selected.clamp(0, _last))
+                                ? tr('Hear this step')
+                                : tr('Play with sound'),
                             onPressed: () => replay == null ? _hear(sound) : _endSound(),
                           ),
                         ),

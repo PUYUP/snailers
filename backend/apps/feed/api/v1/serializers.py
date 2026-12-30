@@ -267,6 +267,7 @@ class FeedItemSerializer(_StickersMixin):
     live_session_id = serializers.SerializerMethodField(
         help_text="The live session it was made in: its moments tell the story. Or null."
     )
+    has_sound = serializers.BooleanField(help_text="There's something to hear: `sound/heard/`.")
     mine = serializers.SerializerMethodField()
     challenge = serializers.SerializerMethodField(
         help_text="The title of the weekly challenge it took part in, or null."

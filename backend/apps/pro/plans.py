@@ -14,6 +14,7 @@ from apps.pro.models import Membership
 from apps.users.models import User
 
 FREE_VIDEOS, PRO_VIDEOS = 2, 30  # a month
+FREE_SOUNDS = 2  # creations a month of which excerpts are shared (apps/sound/shares.py)
 # A renewal reaches us a little after the old period has ended.
 _RENEWING = dt.timedelta(hours=6)
 
@@ -44,3 +45,8 @@ def videos_a_month(user: User) -> int | None:
     if not on_sale():
         return None
     return PRO_VIDEOS if is_member(user) else FREE_VIDEOS
+
+
+def sounds_a_month(user: User) -> int | None:
+    """None: of as many creations as they like."""
+    return None if has_everything(user) else FREE_SOUNDS

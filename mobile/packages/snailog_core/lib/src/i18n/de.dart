@@ -160,6 +160,7 @@ const german = <String, String>{
   'Arrangement': 'Anordnung',
   'Arrow': 'Pfeil',
   'At least 1': 'Mindestens 1',
+  'At most {count} excerpts, {time} together.': 'Höchstens {count} Ausschnitte, zusammen {time}.',
   'at the table': 'am Tisch',
   'at {place}': 'bei {place}',
   'August': 'August',
@@ -233,6 +234,7 @@ const german = <String, String>{
   'Cats & Friends stickers': 'Sticker „Katzen & Freunde“',
   'Centre': 'Mitte',
   'Challenge of the week': 'Challenge der Woche',
+  'Change': 'Ändern',
   'Change photo': 'Foto ändern',
   'Change the frames': 'Rahmen ändern',
   'Change the time': 'Uhrzeit ändern',
@@ -248,6 +250,8 @@ const german = <String, String>{
       'Wähle ein Passwort, das du hier noch nicht benutzt hast.',
   'Choose a photo': 'Foto wählen',
   'Choose another': 'Anderes wählen',
+  'Choose excerpts': 'Ausschnitte wählen',
+  'Choose for me': 'Für mich auswählen',
   'Choose from library': 'Aus der Galerie wählen',
   'Choose what to show': 'Auswählen, was zu sehen ist',
   'Choose which design of each material you used.':
@@ -310,6 +314,8 @@ const german = <String, String>{
   'Couldn\'t share the video. Try again.':
       'Das Video konnte nicht geteilt werden. Versuche es noch einmal.',
   'Couldn’t be saved': 'Nicht gespeichert',
+  'Couldn’t be shared. Choose the excerpts again.':
+      'Konnte nicht geteilt werden. Wähle die Ausschnitte noch einmal.',
   'Couldn’t reach the main phone. Try again.':
       'Das Haupthandy ist nicht erreichbar. Versuch es noch einmal.',
   'Counted in': 'Gezählt in',
@@ -324,6 +330,8 @@ const german = <String, String>{
   'creation': 'Werk',
   'creations': 'Werke',
   'Creations are made, not bought.': 'Werke werden gemacht, nicht gekauft.',
+  'Creations you can share this month: {count}.':
+      'Werke, die du diesen Monat noch teilen kannst: {count}.',
   'Creations you start live stay here until you finish them.':
       'Live begonnene Werke bleiben hier, bis du sie abschließt.',
   'Crop': 'Zuschnitt',
@@ -464,6 +472,10 @@ const german = <String, String>{
   'Everything you keep here in one ZIP file: your lists as spreadsheets, your photos, and the pages of your digital journals. It’s free, and stays yours.': 'Alles, was du hier aufbewahrst, in einer ZIP-Datei: deine Listen als Tabellen, deine Fotos und die Seiten deiner digitalen Journale. Kostenlos, und es bleibt deins.',
   'Everything you keep in snailog, as it was on {date}.':
       'Alles, was du in snailog aufbewahrst, Stand {date}.',
+  'Excerpts are on their way': 'Ausschnitte sind unterwegs',
+  'Excerpts of every step': 'Ausschnitte von jedem Schritt',
+  'Excerpts shared': 'Ausschnitte geteilt',
+  'Excerpts: {count}': 'Ausschnitte: {count}',
   'Expenses': 'Ausgaben',
   'Faint': 'Zart',
   'Favorite': 'Favorit',
@@ -568,6 +580,9 @@ const german = <String, String>{
   'Hashtag': 'Hashtag',
   'Hashtags': 'Hashtags',
   'Hashtags you follow': 'Hashtags, denen du folgst',
+  'Hear it being made': 'Hören, wie es entsteht',
+  'Hear this step': 'Diesen Schritt hören',
+  'Heard by others once it’s in the feed': 'Für andere hörbar, sobald es im Feed ist',
   'Heart': 'Herz',
   'Hexagon': 'Sechseck',
   'Hidden comments': 'Verborgene Kommentare',
@@ -679,6 +694,7 @@ const german = <String, String>{
   'Keep': 'Behalten',
   'Keep editing': 'Weiter bearbeiten',
   'Keep it': 'Behalten',
+  'Keep it for me': 'Für mich behalten',
   'Keep snailog open until it’s done.': 'Lass snailog offen, bis es fertig ist.',
   'Keep sticker': 'Sticker behalten',
   'Keep them': 'Behalten',
@@ -818,6 +834,8 @@ const german = <String, String>{
   'Not posted.': 'Nicht gepostet.',
   'Not sent yet': 'Noch nicht gesendet',
   'Not sent yet: {count}': 'Noch nicht gesendet: {count}',
+  'Not shared with anyone.': 'Mit niemandem geteilt.',
+  'Not shared yet: this month’s are used up': 'Noch nicht geteilt: für diesen Monat aufgebraucht',
   'Not yet, it isn’t finished': 'Noch nicht, sie ist nicht fertig',
   'Nothing hidden': 'Nichts verborgen',
   'Nothing of it stays on this phone or on our server.':
@@ -853,6 +871,7 @@ const german = <String, String>{
   'Only for this one. What’s already said stays.':
       'Nur für dieses Werk. Was schon da steht, bleibt.',
   'Only kept on this phone': 'Nur auf diesem Handy gespeichert',
+  'Only me': 'Nur ich',
   'Only on this phone': 'Nur auf diesem Handy',
   'Only people they follow can comment here.':
       'Hier können nur Leute kommentieren, denen dieses Konto folgt.',
@@ -864,6 +883,8 @@ const german = <String, String>{
       'Jetzt sehen ihn nur noch du und wer ihn geschrieben hat.',
   'Only you and whoever wrote them see these. Nobody was told.':
       'Die sehen nur du und wer sie geschrieben hat. Niemand wurde benachrichtigt.',
+  'Only you can hear it': 'Nur du kannst es hören',
+  'Only you can hear it now.': 'Jetzt kannst nur du es hören.',
   'Only you see it.': 'Nur du siehst sie.',
   'Only {left} left of {part}; can’t use {quantity}.':
       'Nur noch {left} von {part} übrig; {quantity} geht nicht.',
@@ -878,8 +899,12 @@ const german = <String, String>{
   'Order': 'Reihenfolge',
   'Other news': 'Andere Neuigkeiten',
   'Other photo': 'Anderes Foto',
+  'Others hear them once the page is in the feed.':
+      'Andere hören sie, sobald die Seite im Feed ist.',
   'Others may use it': 'Andere dürfen es benutzen',
   'Others see it on your profile.': 'Andere sehen es in deinem Profil.',
+  'Others won’t hear the excerpts any more either.':
+      'Auch andere hören die Ausschnitte dann nicht mehr.',
   'Our trip': 'Unsere Reise',
   'Outline': 'Umriss',
   'Page {number}': 'Seite {number}',
@@ -986,6 +1011,7 @@ const german = <String, String>{
   'See it being made': 'Entstehung ansehen',
   'See it in the feed': 'Im Feed ansehen',
   'See more': 'Mehr zeigen',
+  'See PRO': 'PRO ansehen',
   'Select': 'Auswahl',
   'Sending it to the main phone': 'Wird ans Haupthandy gesendet',
   'Servings': 'Portionen',
@@ -994,6 +1020,11 @@ const german = <String, String>{
   'Settings': 'Einstellungen',
   'Shadow': 'Schatten',
   'Shapes': 'Formen',
+  'Share excerpts ({count})': 'Ausschnitte teilen ({count})',
+  'Shared': 'Geteilt',
+  'Shared, and not on this phone': 'Geteilt und nicht auf diesem Handy',
+  'Shared. It’s sent by itself, also when there’s no internet now.':
+      'Geteilt. Es wird von selbst gesendet, auch wenn gerade kein Internet da ist.',
   'Shopping list': 'Einkaufsliste',
   'Show again': 'Wieder zeigen',
   'Show how it was made': 'Zeigen, wie sie entstanden ist',
@@ -1010,6 +1041,7 @@ const german = <String, String>{
   'Snip, snip…': 'Schnipp, schnapp…',
   'Solid': 'Deckend',
   'Something is missing': 'Etwas fehlt noch',
+  'Sound for others to hear: {count}': 'Töne für andere: {count}',
   'Sound recordings': 'Tonaufnahmen',
   'Space': 'Abstand',
   'Spacing': 'Abstände',
@@ -1026,6 +1058,7 @@ const german = <String, String>{
   'Still waiting for a connection: {count}. Finish once everything is sent.':
       'Warten noch auf Verbindung: {count}. Schließe ab, sobald alles gesendet ist.',
   'Stock corrected by itself': 'Bestand automatisch korrigiert',
+  'Stop sharing': 'Nicht mehr teilen',
   'Straight': 'Gerade',
   'Strike through': 'Durchgestrichen',
   'Stripes': 'Streifen',
@@ -1040,6 +1073,7 @@ const german = <String, String>{
   'Take off': 'Abnehmen',
   'Take this colour out': 'Diese Farbe entfernen',
   'Taken back: {what}': 'Zurückgenommen: {what}',
+  'Taken from around every step. Listen first, and turn off what you don’t want to share.': 'Rund um jeden Schritt genommen. Hör erst rein und schalte aus, was du nicht teilen möchtest.',
   'Tap a few things, or drag a box around them.':
       'Tippe mehrere Dinge an oder ziehe einen Rahmen darum.',
   'Tap a sticker to stick it on.': 'Tippe auf einen Sticker, um ihn aufzukleben.',
@@ -1057,6 +1091,7 @@ const german = <String, String>{
   'Tear out page {number}?': 'Seite {number} herausreißen?',
   'That can’t be played now. Try again later.':
       'Das lässt sich gerade nicht abspielen. Versuch es später noch einmal.',
+  'That didn’t work. Try again.': 'Das hat nicht geklappt. Versuch es noch einmal.',
   'That was the last of this roll.': 'Das war das Ende dieser Rolle.',
   'That’s as many as fit. The covers come first.': 'Mehr passen nicht hinein. Cover kommen zuerst.',
   'That’s cut out.': 'Ausgeschnitten.',
@@ -1072,6 +1107,7 @@ const german = <String, String>{
       'Das Mikrofon hat aufgehört. Tippe auf Fortsetzen, um weiterzumachen.',
   'The others come by themselves on Wi-Fi.': 'Der Rest kommt im WLAN von selbst.',
   'The photo you just took': 'Das Foto, das du gerade gemacht hast',
+  'The rest of the recording stays yours alone.': 'Der Rest der Aufnahme bleibt nur bei dir.',
   'The second phone can’t be reached. It goes on by itself.':
       'Das zweite Handy ist nicht erreichbar. Es macht von selbst weiter.',
   'The second phone listens': 'Das zweite Handy hört zu',
@@ -1595,6 +1631,8 @@ const german = <String, String>{
   'This item is {status}.': 'Status dieses Gegenstands: {status}.',
   'This item no longer exists.': 'Diesen Gegenstand gibt es nicht mehr.',
   'This month': 'Dieser Monat',
+  'This month’s creations are used up. With PRO there’s no limit.':
+      'Die Werke für diesen Monat sind aufgebraucht. Mit PRO gibt es keine Grenze.',
   'This one is only to look at.': 'Das hier ist nur zum Ansehen.',
   'This page isn’t in a journal here any more.': 'Diese Seite ist hier in keinem Journal mehr.',
   'This phone': 'Dieses Handy',
@@ -1604,8 +1642,7 @@ const german = <String, String>{
       'Dieses Handy hält snailog stumm: Die Mitteilungen sind ausgeschaltet.',
   'This phone listens': 'Dieses Handy hört zu',
   'This photo can’t be opened.': 'Dieses Foto lässt sich nicht öffnen.',
-  'This recording is only on this phone. Nobody else can hear it.':
-      'Diese Aufnahme ist nur auf diesem Handy. Niemand sonst kann sie hören.',
+  'This recording is only on this phone.': 'Diese Aufnahme ist nur auf diesem Handy.',
   'This session': 'Diese Session',
   'This sound can’t be played now': 'Dieser Ton lässt sich gerade nicht abspielen',
   'This usage was already undone.': 'Diese Benutzung wurde schon zurückgenommen.',
@@ -1667,10 +1704,13 @@ const german = <String, String>{
   'Tuesday': 'Dienstag',
   'Tuesday night journal': 'Dienstagabend-Journal',
   'Turn': 'Drehen',
+  'Turn all off': 'Alle ausschalten',
   'Turn off this page': 'Diese Seite ausschalten',
   'Turn on': 'Einschalten',
   'Turn your photos into stickers, postage stamps, washi and paper.':
       'Mach aus deinen Fotos Sticker, Briefmarken, Washi und Papier.',
+  'Turned off': 'Ausgeschaltet',
+  'Turned on': 'Eingeschaltet',
   'Type your email address': 'Gib deine E-Mail-Adresse ein',
   'Unblock': 'Nicht mehr blockieren',
   'Underline': 'Unterstrichen',
@@ -1690,6 +1730,8 @@ const german = <String, String>{
   'Unread': 'Ungelesen',
   'until {formatShortMonthDay}': 'bis {formatShortMonthDay}',
   'Up and down': 'Auf und ab',
+  'Up to 15 seconds each, for whoever sees what you made.':
+      'Je bis zu 15 Sekunden, für alle, die dein Werk sehen.',
   'Up to {count} postage stamps are free': 'Bis zu {count} Briefmarken sind gratis',
   'Update': 'Aktualisieren',
   'Uploading…': 'Wird hochgeladen…',
@@ -1819,6 +1861,7 @@ const german = <String, String>{
   'Which washi, stickers, stamps and pens, and how much.':
       'Welche Washis, Sticker, Stempel und Stifte, und wie viel davon.',
   'Who can comment': 'Wer kommentieren kann',
+  'Who can hear it?': 'Wer kann es hören?',
   'Who can see it': 'Wer es sehen kann',
   'Who is this page for?': 'Für wen ist diese Seite?',
   'Whoever watches live doesn’t hear this': 'Wer live zuschaut, hört das nicht',
@@ -1839,6 +1882,7 @@ const german = <String, String>{
   'With PRO you see the washi, stickers, stamps and colours you use the most.':
       'Mit PRO siehst du, welche Washis, Sticker, Stempel und Farben du am meisten verwendest.',
   'With PRO, no washi ever runs out.': 'Mit PRO geht kein Washi je aus.',
+  'With sound': 'Mit Ton',
   'With the cover': 'Mit dem Umschlag',
   'Within the rules': 'Entspricht den Regeln',
   'Without internet': 'Ohne Internet',
@@ -1868,6 +1912,7 @@ const german = <String, String>{
       'Du kaufst einen Bogen mit 20 Stickern und fügst ihn hier hinzu.',
   'You can always do both.': 'Beides geht jederzeit.',
   'You can change it later.': 'Du kannst es später ändern.',
+  'You can change this at any time.': 'Das kannst du jederzeit ändern.',
   'You can pause it on the main phone too.': 'Du kannst auch am Haupthandy pausieren.',
   'You can’t comment here.': 'Du kannst hier nicht kommentieren.',
   'You decorate a page and use 3 of them. Add them to that creation.':

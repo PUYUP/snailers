@@ -20,6 +20,7 @@ import 'page_viewer.dart';
 import 'used_item.dart';
 import '../../../ui/packs/pack.dart';
 import '../../../i18n/tr.dart';
+import '../../sound/sound_widgets.dart' show WithSound;
 import 'challenge.dart';
 import 'tags.dart';
 
@@ -205,7 +206,17 @@ class _FeedCardState extends ConsumerState<FeedCard> {
                     // A page is there to be looked at: right away, from close by.
                     onTap: (index) => _isPage ? _enlarge(index) : _open(),
                   ),
-                  Positioned(left: 10, top: 10, child: IgnorePointer(child: FeedBadge(_item))),
+                  Positioned(
+                    left: 10,
+                    top: 10,
+                    child: IgnorePointer(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 6,
+                        children: [FeedBadge(_item), if (_item.hasSound) const WithSound()],
+                      ),
+                    ),
+                  ),
                 ],
               );
               // A page of a digital journal is all there is to it.

@@ -333,6 +333,8 @@ SPECTACULAR_SETTINGS = {
         "ReportAboutEnum": "apps.feed.api.v1.serializers.ReportAbout",
         "StatusEnum": "apps.collection.models.Item.Status",
         "WhoCommentsEnum": "apps.users.models.WhoComments",
+        "SoundKindEnum": "apps.sound.models.Kind",
+        "SoundHeardEnum": "apps.sound.models.Share.Heard",
     },
     "POSTPROCESSING_HOOKS": [
         "drf_spectacular.hooks.postprocess_schema_enums",

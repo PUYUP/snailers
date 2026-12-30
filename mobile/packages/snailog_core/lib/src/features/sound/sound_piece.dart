@@ -35,6 +35,9 @@ class SoundPiece {
     Uint8List? levels,
     this.open = false,
     this.sent = false,
+    this.source,
+    this.whole,
+    this.offset = 0,
   }) : levels = levels ?? Uint8List(0);
 
   factory SoundPiece.fromJson(Map<String, Object?> json) => SoundPiece(
@@ -70,10 +73,36 @@ class SoundPiece {
   /// It was brought to where the other phone gets it.
   final bool sent;
 
+  /// Where it's to be heard from when that isn't this phone.
+  final Uri? source;
+
+  /// It's only a part of that one, from [offset] milliseconds on.
+  final SoundPiece? whole;
+  final int offset;
+
   static const levelsASecond = 2;
 
   int get ended => began + ms;
   DateTime get at => DateTime.fromMillisecondsSinceEpoch(began);
+
+  /// [ms] of it, from [from] on. It [began] by the clock when it did in here, unless what's
+  /// behind one another here wasn't then.
+  SoundPiece part(int from, int ms, {int? began}) => SoundPiece(
+    id: '$id@$from',
+    about: about,
+    title: title,
+    began: began ?? this.began + from,
+    ms: ms,
+    levels: levelsIn(levels, from, from + ms),
+    whole: this,
+    offset: from,
+  );
+
+  /// Of [levels], those from [begin] to [end] in milliseconds.
+  static Uint8List levelsIn(Uint8List levels, int begin, int end) {
+    int at(int ms) => math.min(levels.length, ms * levelsASecond ~/ 1000);
+    return levels.sublist(at(begin), math.max(at(begin), at(end)));
+  }
 
   SoundPiece but({
     SoundAbout? about,

@@ -566,6 +566,34 @@ class HearButton extends StatelessWidget {
   );
 }
 
+/// On a photo of something: there's a sound with it.
+class WithSound extends StatelessWidget {
+  const WithSound({super.key});
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const ShapeDecoration(color: Color(0xF2FFFFFF), shape: StadiumBorder()),
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(4, 4, 11, 4),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 6,
+        children: [
+          const Shell(size: 22),
+          Text(
+            tr('With sound'),
+            style: const TextStyle(
+              color: Color(0xFF211A16),
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 class _Round extends StatelessWidget {
   const _Round({required this.icon, required this.tooltip, required this.onPressed});
 

@@ -3489,6 +3489,30 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/sound/heard/{creation}/:
+    get:
+      operationId: sound_heard_retrieve
+      description: As far as its maker shares it. Nobody hears it while it's being
+        made live.
+      summary: What there is to be heard with a creation
+      parameters:
+      - in: path
+        name: creation
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - sound
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HeardWith'
+          description: ''
   /api/v1/sound/room/:
     get:
       operationId: sound_room_retrieve
@@ -3503,6 +3527,93 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RoomNow'
+          description: ''
+  /api/v1/sound/shares/:
+    get:
+      operationId: sound_shares_mine
+      summary: What others hear of mine, and of how many more they can this month
+      parameters:
+      - in: query
+        name: after
+        schema:
+          type: integer
+        description: The `next` of the last answer.
+      tags:
+      - sound
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shares'
+          description: ''
+    post:
+      operationId: sound_shares_create
+      summary: Where to put excerpts for others to hear
+      tags:
+      - sound
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShareStartRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShareAddress'
+          description: ''
+  /api/v1/sound/shares/{kind}/{about}/:
+    delete:
+      operationId: sound_shares_destroy
+      summary: Only I hear it again
+      parameters:
+      - in: path
+        name: about
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      tags:
+      - sound
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/sound/shares/kept/:
+    post:
+      operationId: sound_shares_kept_create
+      description: '402 when this month''s creations are used up. 404 while others
+        can''t see anything yet that it belongs to: try again later, with the same
+        token.'
+      summary: Let others hear them, in place of what they heard before
+      tags:
+      - sound
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShareKeptRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Share'
           description: ''
   /api/v1/stats/:
     get:
@@ -4833,6 +4944,9 @@ components:
           nullable: true
           description: 'The live session it was made in: its moments tell the story.
             Or null.'
+        has_sound:
+          type: boolean
+          description: 'There''s something to hear: `sound/heard/`.'
         mine:
           type: boolean
         challenge:
@@ -4847,6 +4961,7 @@ components:
       - collected
       - comment_count
       - description
+      - has_sound
       - hidden_materials
       - id
       - kind
@@ -4980,6 +5095,7 @@ components:
           description: How many there are of this room.
         levels:
           type: string
+          description: 'How loud it was: a byte, twice a second, in base64.'
         size:
           type: integer
           maximum: 2147483647
@@ -5078,6 +5194,69 @@ components:
       required:
       - handovers
       - more
+    HeardPart:
+      type: object
+      properties:
+        at:
+          type: integer
+          maximum: 86400000
+          minimum: 0
+          description: Where it begins in the file, in milliseconds.
+        began:
+          type: integer
+          maximum: 4503599627370496
+          minimum: 0
+          format: int64
+          description: 'When that was: milliseconds since 1970.'
+        ms:
+          type: integer
+          maximum: 86400000
+          minimum: 1
+        url:
+          type: string
+          format: uri
+          description: Signed; several parts can be in one file.
+        file:
+          type: string
+          description: The same for parts of the same file.
+      required:
+      - at
+      - began
+      - file
+      - ms
+      - url
+    HeardSound:
+      type: object
+      properties:
+        page:
+          type: integer
+          description: Of which page of the post; 0 when made live.
+        heard:
+          $ref: '#/components/schemas/SoundHeardEnum'
+        ms:
+          type: integer
+        levels:
+          type: string
+          description: Of all parts, one behind the other.
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/HeardPart'
+      required:
+      - heard
+      - levels
+      - ms
+      - page
+      - parts
+    HeardWith:
+      type: object
+      properties:
+        sounds:
+          type: array
+          items:
+            $ref: '#/components/schemas/HeardSound'
+      required:
+      - sounds
     Home:
       type: object
       description: A peek into each part of the app, for its home page.
@@ -6698,6 +6877,28 @@ components:
           description: How many per unit.
       required:
       - name
+    PartRequest:
+      type: object
+      properties:
+        at:
+          type: integer
+          maximum: 86400000
+          minimum: 0
+          description: Where it begins in the file, in milliseconds.
+        began:
+          type: integer
+          maximum: 4503599627370496
+          minimum: 0
+          format: int64
+          description: 'When that was: milliseconds since 1970.'
+        ms:
+          type: integer
+          maximum: 86400000
+          minimum: 1
+      required:
+      - at
+      - began
+      - ms
     PatchedChangeCommentRequest:
       type: object
       properties:
@@ -7609,6 +7810,88 @@ components:
       - reason
       - state
       - subject
+    Share:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/SoundKindEnum'
+        about:
+          type: string
+          maxLength: 80
+        heard:
+          $ref: '#/components/schemas/SoundHeardEnum'
+        ms:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        creation:
+          type: string
+          format: uuid
+          description: What it's heard with.
+        title:
+          type: string
+          description: What it's heard with.
+        changed_at:
+          type: string
+          format: date-time
+      required:
+      - about
+      - changed_at
+      - creation
+      - heard
+      - kind
+      - ms
+      - title
+    ShareAddress:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+          description: PUT it here, as audio/mp4.
+        token:
+          type: string
+          description: For `shares/kept/`.
+      required:
+      - token
+      - url
+    ShareKeptRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        kind:
+          $ref: '#/components/schemas/SoundKindEnum'
+        about:
+          type: string
+          minLength: 1
+          description: The live session, or the page.
+          maxLength: 80
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartRequest'
+        levels:
+          type: string
+          description: 'How loud it was: a byte, twice a second, in base64.'
+          maxLength: 4000
+      required:
+      - about
+      - kind
+      - levels
+      - parts
+      - token
+    ShareStartRequest:
+      type: object
+      properties:
+        size:
+          type: integer
+          maximum: 12582912
+          minimum: 8
+      required:
+      - size
     SharedAcquisitionFieldsEnum:
       enum:
       - price
@@ -7621,6 +7904,40 @@ components:
         * `place` - Place
         * `date` - Date
         * `reason` - Reason
+    Shares:
+      type: object
+      properties:
+        limit:
+          type: integer
+          nullable: true
+          description: 'Creations a month to share excerpts of; null: all.'
+        used:
+          type: integer
+        renews_at:
+          type: string
+          format: date-time
+        counted:
+          type: array
+          items:
+            type: string
+          description: Sessions and pages that can be shared also when that's used
+            up; empty without a limit.
+        shares:
+          type: array
+          items:
+            $ref: '#/components/schemas/Share'
+          description: Mine, the last ones first.
+        next:
+          type: integer
+          nullable: true
+          description: 'For `after`; null: that''s all.'
+      required:
+      - counted
+      - limit
+      - next
+      - renews_at
+      - shares
+      - used
     Shop:
       type: object
       properties:
@@ -7726,6 +8043,22 @@ components:
             $ref: '#/components/schemas/ShownPage'
       required:
       - pages
+    SoundHeardEnum:
+      enum:
+      - excerpts
+      - full
+      type: string
+      description: |-
+        * `excerpts` - Excerpts
+        * `full` - Full
+    SoundKindEnum:
+      enum:
+      - live
+      - page
+      type: string
+      description: |-
+        * `live` - Live
+        * `page` - Page
     StartRequest:
       type: object
       properties:

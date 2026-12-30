@@ -7,11 +7,13 @@ import 'sound_piece.dart';
 import 'sound_voice.dart';
 import 'sounds.dart';
 
-/// Where a piece can be heard from: this phone.
+/// Where a piece can be heard from: this phone, or where it says.
 final soundAddressProvider = Provider<Future<Uri?> Function(SoundPiece piece)>(
   (ref) => (piece) async {
+    final whole = piece.whole ?? piece;
+    if (whole.source case final source?) return source;
     final store = await ref.read(soundStoreProvider.future);
-    return (await store.file(piece.id))?.uri;
+    return (await store.file(whole.id))?.uri;
   },
 );
 

@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart' show ShareParams, SharePlus;
+import 'package:snailog_api/api_v1.dart' show Share;
 
 import '../../i18n/tr.dart';
 import '../../routing/router.dart';
@@ -19,6 +20,10 @@ import '../live/presentation/live_tab.dart' show duration;
 import 'aac.dart';
 import 'course.dart';
 import 'replay.dart';
+import 'share/my_shares.dart';
+import 'share/sharing.dart';
+import 'share/who_hears.dart';
+import 'sound_saved_page.dart';
 import 'sound_piece.dart';
 import 'sound_source.dart';
 import 'sound_widgets.dart';
@@ -37,6 +42,9 @@ class SoundsPage extends ConsumerStatefulWidget {
 class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStateMixin {
   String _wanted = '';
   SoundKind? _kind;
+
+  /// Only those that others hear.
+  bool _shared = false;
 
   /// The one that's open to be heard.
   SoundOf? _open;
@@ -76,12 +84,29 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
   }
 
   /// By its name, or its day as it's written here.
-  bool _fits(SoundOf sound) {
-    if (_kind != null && sound.about.kind != _kind) return false;
+  bool _fits(SoundAbout about, String title, DateTime at) {
+    if (_kind != null && about.kind != _kind) return false;
     if (_wanted.isEmpty) return true;
     final words = MaterialLocalizations.of(context);
-    final all = '${sound.title} ${_day(sound.at)} ${words.formatFullDate(sound.at)}'.toLowerCase();
+    final all = '$title ${_day(at)} ${words.formatFullDate(at)}'.toLowerCase();
     return _wanted.toLowerCase().split(' ').every(all.contains);
+  }
+
+  /// Heard by others, or to be heard by them once it's sent.
+  Set<SoundAbout> _heardByOthers() {
+    final wishes = ref.watch(sharingProvider);
+    return {...?ref.watch(mySharesProvider).value?.by.keys, for (final wish in wishes) wish.about}
+      ..removeAll([
+        for (final wish in wishes)
+          if (wish.takesBack) wish.about,
+      ]);
+  }
+
+  /// Of what isn't on this phone the excerpts can still be taken back.
+  Future<void> _takeBack(SoundAbout about) async {
+    final tell = voiceOf(context);
+    await ref.read(sharingProvider.notifier).takeBack(about);
+    tell(tr('Only you can hear it now.'));
   }
 
   void _show(SoundOf sound) {
@@ -120,12 +145,16 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
   }
 
   Future<void> _remove(SoundOf sound) async {
+    final shared = ref.read(heardByProvider(sound.about)).others;
     final sure = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(tr('Delete this recording?')),
         content: Text(
-          tr('It’s only on this phone, so it’s gone for good. What you made stays as it is.'),
+          [
+            tr('It’s only on this phone, so it’s gone for good. What you made stays as it is.'),
+            if (shared) tr('Others won’t hear the excerpts any more either.'),
+          ].join(' '),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
@@ -143,6 +172,7 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
       setState(() => _open = _replay = null);
       WidgetsBinding.instance.addPostFrameCallback((_) => before?.dispose());
     }
+    if (shared) await ref.read(sharingProvider.notifier).takeBack(sound.about);
     await ref.read(soundsProvider.notifier).remove(sound);
   }
 
@@ -150,14 +180,31 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final all = SoundOf.all(ref.watch(soundsProvider).value ?? const []);
-    final shown = all.where(_fits).toList();
+    final heard = _heardByOthers();
+    final shown = [
+      for (final sound in all)
+        if ((!_shared || heard.contains(sound.about)) && _fits(sound.about, sound.title, sound.at))
+          sound,
+    ];
+    final here = {for (final sound in all) sound.about};
+    // Recorded on another phone, or before this one was new.
+    final away = [
+      for (final share in ref.watch(mySharesProvider).value?.all ?? const <Share>[])
+        if (MyShares.aboutOf(share) case final about
+            when !here.contains(about) && heard.contains(about))
+          share,
+    ];
+    final others = [
+      for (final share in away)
+        if (_fits(MyShares.aboutOf(share), share.title, share.changedAt)) share,
+    ];
     final coming = ref.watch(arrivalsProvider);
     final loading = ref.watch(soundsProvider).isLoading && all.isEmpty;
     return Scaffold(
       appBar: AppBar(title: Text(tr('Sound recordings'))),
       body: loading
           ? const Center(child: CircularProgressIndicator())
-          : all.isEmpty && coming.isEmpty
+          : all.isEmpty && coming.isEmpty && away.isEmpty
           ? const _Nothing()
           : CustomScrollView(
               slivers: [
@@ -172,7 +219,7 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
                       ),
                     ),
                   ),
-                if (all.isNotEmpty)
+                if (all.isNotEmpty || away.isNotEmpty)
                   SliverPadding(
                     padding: readable(context, const EdgeInsets.fromLTRB(20, 8, 20, 4)),
                     sliver: SliverToBoxAdapter(
@@ -189,15 +236,33 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
                             child: Row(
                               spacing: 8,
                               children: [
+                                ChoiceChip(
+                                  label: Text(tr('All')),
+                                  selected: _kind == null && !_shared,
+                                  onSelected: (_) => setState(() {
+                                    _kind = null;
+                                    _shared = false;
+                                  }),
+                                ),
+                                ChoiceChip(
+                                  label: Text(tr('Shared')),
+                                  selected: _shared,
+                                  onSelected: (_) => setState(() {
+                                    _kind = null;
+                                    _shared = true;
+                                  }),
+                                ),
                                 for (final (kind, label) in [
-                                  (null, tr('All')),
                                   (SoundKind.live, tr('Live')),
                                   (SoundKind.page, tr('Digital journal')),
                                 ])
                                   ChoiceChip(
                                     label: Text(label),
-                                    selected: _kind == kind,
-                                    onSelected: (_) => setState(() => _kind = kind),
+                                    selected: _kind == kind && !_shared,
+                                    onSelected: (_) => setState(() {
+                                      _kind = kind;
+                                      _shared = false;
+                                    }),
                                   ),
                               ],
                             ),
@@ -212,7 +277,7 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
                       ),
                     ),
                   ),
-                if (shown.isEmpty && all.isNotEmpty)
+                if (shown.isEmpty && others.isEmpty && (all.isNotEmpty || away.isNotEmpty))
                   SliverFillRemaining(
                     hasScrollBody: false,
                     child: Center(
@@ -223,7 +288,7 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
                     ),
                   ),
                 SliverPadding(
-                  padding: readable(context, const EdgeInsets.fromLTRB(12, 4, 12, 32)),
+                  padding: readable(context, const EdgeInsets.fromLTRB(12, 4, 12, 0)),
                   sliver: SliverList.separated(
                     itemCount: shown.length,
                     separatorBuilder: (_, _) => const Divider(height: 1, indent: 76),
@@ -237,8 +302,43 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
                         replay: open ? _replay : null,
                         onPlay: () => _hear(sound),
                         onOpen: () => _show(sound),
+                        onWho: () {
+                          _replay?.pause();
+                          unawaited(SoundSavedPage.open(context, sound));
+                        },
                         onShare: (button) => unawaited(_share(button, sound)),
                         onRemove: () => unawaited(_remove(sound)),
+                      );
+                    },
+                  ),
+                ),
+                if (others.isNotEmpty)
+                  SliverPadding(
+                    padding: readable(context, const EdgeInsets.fromLTRB(20, 24, 20, 4)),
+                    sliver: SliverToBoxAdapter(
+                      child: Text(
+                        tr('Shared, and not on this phone'),
+                        style: theme.textTheme.titleMedium,
+                      ),
+                    ),
+                  ),
+                SliverPadding(
+                  padding: readable(context, const EdgeInsets.fromLTRB(20, 0, 8, 32)),
+                  sliver: SliverList.separated(
+                    itemCount: others.length,
+                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    itemBuilder: (_, index) {
+                      final share = others[index];
+                      return ListTile(
+                        key: ValueKey(MyShares.aboutOf(share)),
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(share.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                        subtitle: Text('${_day(share.changedAt)} · ${clockText(share.ms)}'),
+                        onTap: () => unawaited(context.push(Routes.feedItem(share.creation))),
+                        trailing: TextButton(
+                          onPressed: () => unawaited(_takeBack(MyShares.aboutOf(share))),
+                          child: Text(tr('Stop sharing')),
+                        ),
                       );
                     },
                   ),
@@ -320,13 +420,14 @@ class _Coming extends StatelessWidget {
   }
 }
 
-class _Row extends StatelessWidget {
+class _Row extends ConsumerWidget {
   const _Row({
     required this.sound,
     required this.day,
     required this.replay,
     required this.onPlay,
     required this.onOpen,
+    required this.onWho,
     required this.onShare,
     required this.onRemove,
     super.key,
@@ -339,6 +440,7 @@ class _Row extends StatelessWidget {
   final Replay? replay;
   final VoidCallback onPlay;
   final VoidCallback onOpen;
+  final VoidCallback onWho;
   final ValueChanged<BuildContext> onShare;
   final VoidCallback onRemove;
 
@@ -355,7 +457,8 @@ class _Row extends StatelessWidget {
       : tr('Goes to the main phone once there’s internet');
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final by = ref.watch(heardByProvider(sound.about));
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final muted = theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant);
@@ -397,11 +500,15 @@ class _Row extends StatelessWidget {
                       Row(
                         spacing: 6,
                         children: [
-                          Icon(Icons.phone_android_rounded, size: 16, color: colors.primary),
+                          Icon(
+                            by.others ? Icons.group_outlined : Icons.phone_android_rounded,
+                            size: 16,
+                            color: colors.primary,
+                          ),
                           Flexible(
                             child: Text(
-                              _where,
-                              maxLines: 1,
+                              by.others ? heardByText(by) : _where,
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: colors.primary,
@@ -419,8 +526,10 @@ class _Row extends StatelessWidget {
                     tooltip: tr('More'),
                     onSelected: (what) => what(),
                     itemBuilder: (_) => [
-                      if (!_elsewhere)
+                      if (!_elsewhere) ...[
                         PopupMenuItem(value: onOpen, child: Text(tr('Watch it with the sound'))),
+                        PopupMenuItem(value: onWho, child: Text(tr('Who can hear it?'))),
+                      ],
                       PopupMenuItem(
                         value: () => onShare(button),
                         child: Text(tr('Save the sound file')),

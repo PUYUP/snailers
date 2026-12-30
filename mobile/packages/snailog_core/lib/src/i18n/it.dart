@@ -161,6 +161,7 @@ const italian = <String, String>{
   'Arrangement': 'Disposizione',
   'Arrow': 'Freccia',
   'At least 1': 'Almeno 1',
+  'At most {count} excerpts, {time} together.': 'Al massimo {count} estratti, {time} in tutto.',
   'at the table': 'al tavolo',
   'at {place}': 'da {place}',
   'August': 'Agosto',
@@ -234,6 +235,7 @@ const italian = <String, String>{
   'Cats & Friends stickers': 'Sticker Gatti e amici',
   'Centre': 'Centro',
   'Challenge of the week': 'La sfida della settimana',
+  'Change': 'Cambia',
   'Change photo': 'Cambia foto',
   'Change the frames': 'Cambia le cornici',
   'Change the time': 'Cambia l’ora',
@@ -249,6 +251,8 @@ const italian = <String, String>{
       'Scegli una password che non hai mai usato qui.',
   'Choose a photo': 'Scegli una foto',
   'Choose another': 'Scegline un’altra',
+  'Choose excerpts': 'Scegli gli estratti',
+  'Choose for me': 'Scegli per me',
   'Choose from library': 'Scegli dalla galleria',
   'Choose what to show': 'Scegli cosa mostrare',
   'Choose which design of each material you used.':
@@ -306,6 +310,8 @@ const italian = <String, String>{
   'Couldn\'t share the picture. Try again.': 'Impossibile condividere l’immagine. Riprova.',
   'Couldn\'t share the video. Try again.': 'Impossibile condividere il video. Riprova.',
   'Couldn’t be saved': 'Non salvate',
+  'Couldn’t be shared. Choose the excerpts again.':
+      'Condivisione non riuscita. Scegli di nuovo gli estratti.',
   'Couldn’t reach the main phone. Try again.':
       'Impossibile raggiungere il telefono principale. Riprova.',
   'Counted in': 'Contato in',
@@ -320,6 +326,8 @@ const italian = <String, String>{
   'creation': 'creazione',
   'creations': 'creazioni',
   'Creations are made, not bought.': 'Le creazioni si fanno, non si comprano.',
+  'Creations you can share this month: {count}.':
+      'Creazioni che puoi ancora condividere questo mese: {count}.',
   'Creations you start live stay here until you finish them.':
       'Le creazioni iniziate in live restano qui finché non le finisci.',
   'Crop': 'Taglio',
@@ -460,6 +468,10 @@ const italian = <String, String>{
   'Everything you keep here in one ZIP file: your lists as spreadsheets, your photos, and the pages of your digital journals. It’s free, and stays yours.': 'Tutto ciò che tieni qui in un unico file ZIP: i tuoi elenchi come fogli di calcolo, le tue foto e le pagine dei tuoi journal digitali. È gratis, e resta tuo.',
   'Everything you keep in snailog, as it was on {date}.':
       'Tutto ciò che tieni in snailog, com’era il {date}.',
+  'Excerpts are on their way': 'Estratti in arrivo',
+  'Excerpts of every step': 'Estratti di ogni passo',
+  'Excerpts shared': 'Estratti condivisi',
+  'Excerpts: {count}': 'Estratti: {count}',
   'Expenses': 'Spese',
   'Faint': 'Tenue',
   'Favorite': 'Preferito',
@@ -564,6 +576,9 @@ const italian = <String, String>{
   'Hashtag': 'Hashtag',
   'Hashtags': 'Hashtag',
   'Hashtags you follow': 'Hashtag che segui',
+  'Hear it being made': 'Ascolta mentre nasce',
+  'Hear this step': 'Ascolta questo passo',
+  'Heard by others once it’s in the feed': 'Gli altri lo sentiranno quando sarà nel feed',
   'Heart': 'Cuore',
   'Hexagon': 'Esagono',
   'Hidden comments': 'Commenti nascosti',
@@ -676,6 +691,7 @@ const italian = <String, String>{
   'Keep': 'Tieni',
   'Keep editing': 'Continua a modificare',
   'Keep it': 'Tieni',
+  'Keep it for me': 'Tieni per me',
   'Keep snailog open until it’s done.': 'Tieni aperto snailog finché non ha finito.',
   'Keep sticker': 'Tieni lo sticker',
   'Keep them': 'Conserva',
@@ -815,6 +831,8 @@ const italian = <String, String>{
   'Not posted.': 'Non pubblicato.',
   'Not sent yet': 'Non ancora inviato',
   'Not sent yet: {count}': 'Non ancora inviati: {count}',
+  'Not shared with anyone.': 'Non condiviso con nessuno.',
+  'Not shared yet: this month’s are used up': 'Non ancora condiviso: quota del mese esaurita',
   'Not yet, it isn’t finished': 'Non ancora, non è finita',
   'Nothing hidden': 'Niente di nascosto',
   'Nothing of it stays on this phone or on our server.':
@@ -850,6 +868,7 @@ const italian = <String, String>{
   'Only for this one. What’s already said stays.':
       'Solo per questa creazione. Ciò che è già stato scritto resta.',
   'Only kept on this phone': 'Salvato solo su questo telefono',
+  'Only me': 'Solo io',
   'Only on this phone': 'Solo su questo telefono',
   'Only people they follow can comment here.':
       'Qui possono commentare solo le persone seguite da questo account.',
@@ -861,6 +880,8 @@ const italian = <String, String>{
   'Only you and whoever wrote it see it now.': 'Ora lo vedete solo tu e chi l’ha scritto.',
   'Only you and whoever wrote them see these. Nobody was told.':
       'Li vedete solo tu e chi li ha scritti. Nessuno è stato avvisato.',
+  'Only you can hear it': 'Solo tu puoi sentirlo',
+  'Only you can hear it now.': 'Ora puoi sentirlo solo tu.',
   'Only you see it.': 'La vedi solo tu.',
   'Only {left} left of {part}; can’t use {quantity}.':
       'Restano solo {left} di {part}; impossibile usarne {quantity}.',
@@ -875,8 +896,12 @@ const italian = <String, String>{
   'Order': 'Ordine',
   'Other news': 'Altre novità',
   'Other photo': 'Altra foto',
+  'Others hear them once the page is in the feed.':
+      'Gli altri li sentiranno quando la pagina sarà nel feed.',
   'Others may use it': 'Gli altri possono usarlo',
   'Others see it on your profile.': 'Gli altri lo vedono sul tuo profilo.',
+  'Others won’t hear the excerpts any more either.':
+      'Anche gli altri non sentiranno più gli estratti.',
   'Our trip': 'Il nostro viaggio',
   'Outline': 'Contorno',
   'Page {number}': 'Pagina {number}',
@@ -983,6 +1008,7 @@ const italian = <String, String>{
   'See it being made': 'Guarda come è nata',
   'See it in the feed': 'Vedila nel feed',
   'See more': 'Mostra altro',
+  'See PRO': 'Vedi PRO',
   'Select': 'Seleziona',
   'Sending it to the main phone': 'Invio al telefono principale',
   'Servings': 'Porzioni',
@@ -991,6 +1017,11 @@ const italian = <String, String>{
   'Settings': 'Impostazioni',
   'Shadow': 'Ombra',
   'Shapes': 'Forme',
+  'Share excerpts ({count})': 'Condividi estratti ({count})',
+  'Shared': 'Condivisi',
+  'Shared, and not on this phone': 'Condivisi, ma non su questo telefono',
+  'Shared. It’s sent by itself, also when there’s no internet now.':
+      'Condiviso. Si invia da solo, anche se ora non c’è internet.',
   'Shopping list': 'Lista della spesa',
   'Show again': 'Mostra di nuovo',
   'Show how it was made': 'Mostra come è stata fatta',
@@ -1007,6 +1038,7 @@ const italian = <String, String>{
   'Snip, snip…': 'Zac, zac…',
   'Solid': 'Coprente',
   'Something is missing': 'Manca qualcosa',
+  'Sound for others to hear: {count}': 'Suoni da far sentire agli altri: {count}',
   'Sound recordings': 'Registrazioni audio',
   'Space': 'Spazio',
   'Spacing': 'Spaziatura',
@@ -1023,6 +1055,7 @@ const italian = <String, String>{
   'Still waiting for a connection: {count}. Finish once everything is sent.':
       'In attesa di connessione: {count}. Termina quando è stato inviato tutto.',
   'Stock corrected by itself': 'Scorte corrette automaticamente',
+  'Stop sharing': 'Non condividere più',
   'Straight': 'Dritto',
   'Strike through': 'Barrato',
   'Stripes': 'Righe',
@@ -1038,6 +1071,8 @@ const italian = <String, String>{
   'Take off': 'Stacca',
   'Take this colour out': 'Togli questo colore',
   'Taken back: {what}': 'Annullato: {what}',
+  'Taken from around every step. Listen first, and turn off what you don’t want to share.':
+      'Presi intorno a ogni passo. Ascolta prima e disattiva ciò che non vuoi condividere.',
   'Tap a few things, or drag a box around them.':
       'Tocca alcune cose o traccia un riquadro intorno.',
   'Tap a sticker to stick it on.': 'Tocca uno sticker per attaccarlo.',
@@ -1054,6 +1089,7 @@ const italian = <String, String>{
   'Tear out': 'Strappa',
   'Tear out page {number}?': 'Strappare la pagina {number}?',
   'That can’t be played now. Try again later.': 'Ora non si può riprodurre. Riprova più tardi.',
+  'That didn’t work. Try again.': 'Non ha funzionato. Riprova.',
   'That was the last of this roll.': 'Questo rotolo finisce qui.',
   'That’s as many as fit. The covers come first.':
       'Di più non ce ne stanno. Le copertine vengono prima.',
@@ -1070,6 +1106,7 @@ const italian = <String, String>{
       'Il microfono si è fermato. Tocca Riprendi per continuare.',
   'The others come by themselves on Wi-Fi.': 'Le altre arrivano da sole con il Wi-Fi.',
   'The photo you just took': 'La foto che hai appena scattato',
+  'The rest of the recording stays yours alone.': 'Il resto della registrazione rimane solo tuo.',
   'The second phone can’t be reached. It goes on by itself.':
       'Il secondo telefono non è raggiungibile. Continua da solo.',
   'The second phone listens': 'Il secondo telefono ascolta',
@@ -1592,6 +1629,8 @@ const italian = <String, String>{
   'This item is {status}.': 'Stato di questo oggetto: {status}.',
   'This item no longer exists.': 'Questo oggetto non esiste più.',
   'This month': 'Questo mese',
+  'This month’s creations are used up. With PRO there’s no limit.':
+      'Le creazioni di questo mese sono finite. Con PRO non c’è limite.',
   'This one is only to look at.': 'Questo è solo da guardare.',
   'This page isn’t in a journal here any more.': 'Questa pagina non è più in un diario qui.',
   'This phone': 'Questo telefono',
@@ -1601,8 +1640,7 @@ const italian = <String, String>{
       'Questo telefono tiene snailog in silenzio: le notifiche sono disattivate.',
   'This phone listens': 'Questo telefono ascolta',
   'This photo can’t be opened.': 'Impossibile aprire questa foto.',
-  'This recording is only on this phone. Nobody else can hear it.':
-      'Questa registrazione è solo su questo telefono. Nessun altro può ascoltarla.',
+  'This recording is only on this phone.': 'Questa registrazione è solo su questo telefono.',
   'This session': 'Questa sessione',
   'This sound can’t be played now': 'Questo suono ora non si può riprodurre',
   'This usage was already undone.': 'Questo uso è già stato annullato.',
@@ -1664,10 +1702,13 @@ const italian = <String, String>{
   'Tuesday': 'Martedì',
   'Tuesday night journal': 'Journal del martedì sera',
   'Turn': 'Ruota',
+  'Turn all off': 'Disattiva tutti',
   'Turn off this page': 'Disattiva questa pagina',
   'Turn on': 'Attiva',
   'Turn your photos into stickers, postage stamps, washi and paper.':
       'Trasforma le tue foto in sticker, francobolli, washi e carta.',
+  'Turned off': 'Disattivati',
+  'Turned on': 'Attivati',
   'Type your email address': 'Scrivi la tua email',
   'Unblock': 'Sblocca',
   'Underline': 'Sottolineato',
@@ -1687,6 +1728,8 @@ const italian = <String, String>{
   'Unread': 'Non letta',
   'until {formatShortMonthDay}': 'fino al {formatShortMonthDay}',
   'Up and down': 'Su e giù',
+  'Up to 15 seconds each, for whoever sees what you made.':
+      'Fino a 15 secondi ciascuno, per chi vede la tua creazione.',
   'Up to {count} postage stamps are free': 'Fino a {count} francobolli gratis',
   'Update': 'Aggiorna',
   'Uploading…': 'Caricamento…',
@@ -1815,6 +1858,7 @@ const italian = <String, String>{
   'Which washi, stickers, stamps and pens, and how much.':
       'Quali washi, sticker, timbri e penne, e quanto.',
   'Who can comment': 'Chi può commentare',
+  'Who can hear it?': 'Chi può sentirlo?',
   'Who can see it': 'Chi può vederla',
   'Who is this page for?': 'Per chi è questa pagina?',
   'Whoever watches live doesn’t hear this': 'Chi guarda in diretta non sente questo',
@@ -1836,6 +1880,7 @@ const italian = <String, String>{
   'With PRO you see the washi, stickers, stamps and colours you use the most.':
       'Con PRO vedi i washi, gli sticker, i timbri e i colori che usi di più.',
   'With PRO, no washi ever runs out.': 'Con PRO nessun washi finisce mai.',
+  'With sound': 'Con il suono',
   'With the cover': 'Con la copertina',
   'Within the rules': 'Rispetta le regole',
   'Without internet': 'Senza internet',
@@ -1865,6 +1910,7 @@ const italian = <String, String>{
       'Compri un foglio con 20 sticker e lo aggiungi qui.',
   'You can always do both.': 'Puoi sempre fare entrambi.',
   'You can change it later.': 'Puoi cambiarlo più tardi.',
+  'You can change this at any time.': 'Puoi cambiarlo quando vuoi.',
   'You can pause it on the main phone too.':
       'Puoi metterla in pausa anche dal telefono principale.',
   'You can’t comment here.': 'Non puoi commentare qui.',

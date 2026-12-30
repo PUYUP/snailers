@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -47,7 +46,7 @@ class Arrivals extends Notifier<List<RoomLog>> {
   @override
   List<RoomLog> build() {
     ref
-      ..watch(soundStoreProvider)
+      ..watch(soundStoreProvider.future)
       ..onDispose(_hangUp);
     return const [];
   }
@@ -190,7 +189,7 @@ class Arrivals extends Notifier<List<RoomLog>> {
             began: one.began + cut.begin,
             ms: size.ms,
             bytes: size.bytes,
-            levels: levelsIn(levels, cut.begin, cut.end),
+            levels: SoundPiece.levelsIn(levels, cut.begin, cut.end),
           );
           await store.take(piece, part);
           ref.read(soundsProvider.notifier).put(piece.id, piece);
@@ -205,12 +204,6 @@ class Arrivals extends Notifier<List<RoomLog>> {
     // Only now: it's here.
     await api.soundHandoversDestroy(id: one.id);
     log.isWhole ? await _drop(log) : state = [...state];
-  }
-
-  /// Of a recording's [levels], those from [begin] to [end] in milliseconds.
-  static Uint8List levelsIn(Uint8List levels, int begin, int end) {
-    int at(int ms) => math.min(levels.length, ms * SoundPiece.levelsASecond ~/ 1000);
-    return levels.sublist(at(begin), math.max(at(begin), at(end)));
   }
 }
 
