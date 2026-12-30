@@ -1729,6 +1729,10 @@ const spanish = <String, String>{
       'Este teléfono no tiene más espacio para sonido. Lo grabado se conserva.',
   'This phone has no room left for video. What was recorded is kept.':
       'Este teléfono no tiene más espacio para video. Lo grabado se conserva.',
+  'This phone is getting hot. It pauses by itself if it has to.':
+      'Este teléfono se está calentando. El video se pausa solo si hace falta.',
+  'This phone is getting hot. Unplug the charger.':
+      'Este teléfono se está calentando. Desconecta el cargador.',
   'This phone is too hot for video. Let it cool down; what was recorded is kept.': 'Este teléfono está muy caliente para grabar video. Deja que se enfríe; lo grabado se conserva.',
   'This phone keeps snailog silent: its notifications are turned off.':
       'Este teléfono tiene a snailog en silencio: sus notificaciones están desactivadas.',

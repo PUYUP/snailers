@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
@@ -114,8 +115,9 @@ class LastActionBar extends ConsumerWidget {
           onTap: () => unawaited(watchVideo(context, ref, video)),
           child: VideoStill(video, size: const Size.square(36), tells: false),
         ),
-        text:
-            '${tr('Video · {time}', {'time': _time(context, video.at)})} · ${clockText(video.ms)}',
+        text: tr('Video · {time}', {'time': _time(context, video.at)}),
+        lasts: video.ms,
+        grows: video.id == going ? ref.watch(videoRecorderProvider.notifier).length : null,
         button: video.id == going ? null : removes(() => unawaited(removeVideo(context, video))),
       );
     }
@@ -123,8 +125,8 @@ class LastActionBar extends ConsumerWidget {
       return _bar(
         context,
         glyph: const _Glyph(Icons.mic_none_rounded),
-        text:
-            '${tr('Sound · {time}', {'time': _time(context, sound.at)})} · ${clockText(sound.ms)}',
+        text: tr('Sound · {time}', {'time': _time(context, sound.at)}),
+        lasts: sound.ms,
         button: removes(() => unawaited(removeSoundPiece(context, sound))),
       );
     }
@@ -149,8 +151,7 @@ class LastActionBar extends ConsumerWidget {
       },
       text: switch (kind) {
         MomentKind.photo => tr('Photo · {time}', {'time': _time(context, last!.at)}),
-        MomentKind.video =>
-          '${tr('Video · {time}', {'time': _time(context, last!.at)})} · ${clockText(last.videoMs ?? 0)}',
+        MomentKind.video => tr('Video · {time}', {'time': _time(context, last!.at)}),
         MomentKind.material => materialLabel(last!),
         MomentKind.note => '“${last!.note}”',
         null when waiting > 0 =>
@@ -159,6 +160,14 @@ class LastActionBar extends ConsumerWidget {
               : tr('Sending…'),
         null => tr('Nothing added yet'),
       },
+      lasts: kind == MomentKind.video ? last!.videoMs ?? 0 : null,
+      // The first part of it.
+      grows: kind == MomentKind.video && ref.watch(videoRecorderProvider.select((now) => now.on))
+          ? switch (ref.watch(videoRecorderProvider.notifier)) {
+              final film when film.take == last!.id => film.length,
+              _ => null,
+            }
+          : null,
       button: last == null || last.videoGoing
           ? null
           : TextButton(
@@ -176,8 +185,16 @@ class LastActionBar extends ConsumerWidget {
     required Widget glyph,
     required String text,
     required Widget? button,
+    int? lasts,
+    ValueListenable<int>? grows,
   }) {
     final theme = Theme.of(context);
+    Widget says(int? ms) => Text(
+      ms == null ? text : '$text · ${clockText(ms)}',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: theme.textTheme.bodyMedium,
+    );
     return Container(
       constraints: const BoxConstraints(minHeight: 52),
       padding: const EdgeInsets.only(left: 8),
@@ -191,12 +208,10 @@ class LastActionBar extends ConsumerWidget {
           SizedBox.square(dimension: 36, child: glyph),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
-              text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium,
-            ),
+            // As long as it is by now, while it's recorded.
+            child: grows == null
+                ? says(lasts)
+                : ValueListenableBuilder(valueListenable: grows, builder: (_, ms, _) => says(ms)),
           ),
           ?button,
           IconButton(

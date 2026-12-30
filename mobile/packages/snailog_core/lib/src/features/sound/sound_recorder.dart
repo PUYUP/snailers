@@ -31,6 +31,7 @@ class SoundNow {
     this.problem,
     this.far,
     this.before = 0,
+    this.waits = false,
   });
 
   final SoundPhase phase;
@@ -51,6 +52,10 @@ class SoundNow {
   /// What there already was with [about] when it began, in milliseconds: it goes on from there.
   final int before;
 
+  /// Someone else has the microphone for a while (a note that's spoken, a video): it goes on by
+  /// itself after that.
+  final bool waits;
+
   /// Someone began it, and didn't stop it yet.
   bool get on => phase != SoundPhase.idle;
   bool get listens => phase == SoundPhase.recording;
@@ -63,6 +68,7 @@ class SoundNow {
     String? Function()? problem,
     FarNow? Function()? far,
     int? before,
+    bool? waits,
   }) => SoundNow(
     phase: phase ?? this.phase,
     about: about ?? this.about,
@@ -71,6 +77,7 @@ class SoundNow {
     problem: problem == null ? this.problem : problem(),
     far: far == null ? this.far : far(),
     before: before ?? this.before,
+    waits: waits ?? this.waits,
   );
 }
 
@@ -131,9 +138,12 @@ class SoundRecorder extends Notifier<SoundNow> {
           if (one.about == about) (began: one.from, ended: one.to),
       ];
     }
-    return state.about == about && state.listens
-        ? [(began: _take?.piece.began ?? _now, ended: null)]
-        : const [];
+    return [
+      for (final piece in state.done)
+        if (piece.about == about) (began: piece.began, ended: piece.ended),
+      if (state.about == about && state.listens && !state.waits)
+        (began: _take?.piece.began ?? _now, ended: null),
+    ];
   }
 
   Microphone get _mic => ref.read(microphoneProvider);
@@ -637,6 +647,7 @@ class SoundRecorder extends Notifier<SoundNow> {
     if (!state.listens || _far != null) return;
     if (_away.isEmpty) {
       _away.add(who);
+      state = state.but(waits: true);
       await _shut();
     } else {
       _away.add(who);
@@ -644,7 +655,9 @@ class SoundRecorder extends Notifier<SoundNow> {
   }
 
   Future<void> comeBack([Object who = 'speech']) async {
-    if (!_away.remove(who) || _away.isNotEmpty || !state.listens) return;
+    if (!_away.remove(who) || _away.isNotEmpty) return;
+    if (state.waits) state = state.but(waits: false);
+    if (!state.listens) return;
     try {
       await _open();
     } on Object catch (error) {

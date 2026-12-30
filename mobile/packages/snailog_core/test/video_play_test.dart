@@ -259,10 +259,10 @@ void main() {
       await shot(tester, 'timeline-bands');
       final left = tester.getTopLeft(find.byType(LiveTimeline)).dx;
       final top = tester.getTopLeft(find.byType(LiveTimeline)).dy;
-      Offset on(double minutes, {double y = 22}) =>
+      Offset on(double minutes, {double y = 60}) =>
           Offset(left + 300 + (minutes - 10) * 20, top + y);
       final band = tester.getRect(find.byKey(const ValueKey(0)));
-      expect(band.left, on(10).dx - 16);
+      expect(band.left, on(10).dx - 11);
       expect(band.right, on(21).dx);
 
       await tester.tapAt(on(10));
@@ -273,12 +273,12 @@ void main() {
       await tester.tapAt(on(17)); // paused: what came after it
       expect(times.removeLast(), ('v', at(19)));
       picked.clear();
-      await tester.tapAt(on(14)); // the note is on top
+      await tester.tapAt(on(14, y: 22)); // the note has a row of its own
       expect(picked, [1]);
       expect(times, isEmpty);
-      await tester.tapAt(on(8, y: 55));
+      await tester.tapAt(on(8));
       expect(times.removeLast(), (null, at(8)));
-      await tester.tapAt(on(15, y: 55));
+      await tester.tapAt(on(21.2)); // nothing was heard yet
       expect(times.removeLast(), (null, at(21.5)));
     });
 
@@ -292,7 +292,7 @@ void main() {
           },
         ),
       );
-      expect(tester.getSize(find.byKey(const ValueKey(0))).width, 32);
+      expect(tester.getSize(find.byKey(const ValueKey(0))).width, 22);
       expect(find.byKey(const Key('sound-band')), findsNothing);
     });
 
@@ -308,9 +308,29 @@ void main() {
         ),
       );
       final box = tester.getRect(find.byType(LiveTimeline));
-      expect(tester.getCenter(find.byIcon(Icons.videocam_outlined)).dx, closeTo(box.left + 16, 1));
+      expect(tester.getCenter(find.byIcon(Icons.videocam_outlined)).dx, closeTo(box.left + 11, 1));
       // No wider than it has to be.
       expect(tester.getSize(find.byKey(const ValueKey(0))).width, 680);
+    });
+
+    testWidgets('no moment covers it, and with two phones neither covers the other', (
+      tester,
+    ) async {
+      await loadLetters();
+      final entries = [entry('n', 9), entry('v', 10, videoMs: 1), entry('m', 11)];
+      final videos = {
+        'v': [span(10, 12)],
+      };
+      Rect of(Finder what) => tester.getRect(what);
+      final (video, sound) = (find.byKey(const ValueKey(1)), find.byKey(const Key('sound-band')));
+      await pump(tester, entries, Lasted(videos: videos, sounds: [span(6, 10)]), selected: 2);
+      await shot(tester, 'timeline-turns');
+      expect(of(video).top, greaterThanOrEqualTo(of(find.byKey(const ValueKey(2))).bottom - 1));
+      expect(of(video).top, of(sound).top);
+      await pump(tester, entries, Lasted(videos: videos, sounds: [span(6, 14)]), selected: 2);
+      await shot(tester, 'timeline-together');
+      // What's drawn is six lower than what can be touched.
+      expect(of(sound).top + 6, greaterThanOrEqualTo(of(video).bottom - 6));
     });
 
     testWidgets('what’s still recorded grows, with its end in sight', (tester) async {

@@ -290,6 +290,7 @@ class VideoSays extends ConsumerWidget {
                   Expanded(child: AppConfig.videoTrial ? TrialNote() : SizedBox.shrink()),
                 ],
               ),
+              if (now.films && now.warm != null) ...[const SizedBox(height: 10), _Warm(now.warm!)],
               if (!paused && !now.films) ...[
                 const SizedBox(height: 10),
                 Text(
@@ -349,15 +350,61 @@ class _Paused extends StatelessWidget {
   );
 }
 
+/// The phone is getting hot.
+class _Warm extends StatelessWidget {
+  const _Warm(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFE5A6),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 8,
+          children: [
+            const Icon(Icons.device_thermostat_rounded, size: 20, color: Color(0xFFB3261E)),
+            Flexible(
+              child: Text(
+                text,
+                style: const TextStyle(
+                  color: Color(0xFF2B211B),
+                  fontSize: 13.5,
+                  height: 1.25,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 /// The camera isn't on the stage now, but it records.
 class VideoGoesOn extends ConsumerWidget {
   const VideoGoesOn({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      ref.watch(videoRecorderProvider.select((now) => now.films))
-      ? const Center(child: _Length())
-      : const SizedBox.shrink();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final (films, warm) = ref.watch(videoRecorderProvider.select((now) => (now.films, now.warm)));
+    if (!films) return const SizedBox.shrink();
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 8,
+        children: [const _Length(), if (warm != null) _Warm(warm)],
+      ),
+    );
+  }
 }
 
 class _Length extends ConsumerWidget {

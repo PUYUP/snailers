@@ -1701,6 +1701,9 @@ const thai = <String, String>{
       'โทรศัพท์เครื่องนี้ไม่มีที่ว่างสำหรับเสียงแล้ว ส่วนที่อัดไว้ยังอยู่',
   'This phone has no room left for video. What was recorded is kept.':
       'โทรศัพท์เครื่องนี้ไม่มีที่ว่างสำหรับวิดีโอแล้ว ส่วนที่ถ่ายไว้ยังอยู่',
+  'This phone is getting hot. It pauses by itself if it has to.':
+      'โทรศัพท์เริ่มร้อน วิดีโอจะหยุดชั่วคราวเองถ้าจำเป็น',
+  'This phone is getting hot. Unplug the charger.': 'โทรศัพท์เริ่มร้อน ถอดสายชาร์จออก',
   'This phone is too hot for video. Let it cool down; what was recorded is kept.':
       'โทรศัพท์ร้อนเกินไปสำหรับวิดีโอ พักให้เย็นก่อน ส่วนที่ถ่ายไว้ยังอยู่',
   'This phone keeps snailog silent: its notifications are turned off.':

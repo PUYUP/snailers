@@ -1739,6 +1739,10 @@ const german = <String, String>{
       'Auf diesem Handy ist kein Platz mehr für Ton. Das schon Aufgenommene bleibt.',
   'This phone has no room left for video. What was recorded is kept.':
       'Auf diesem Handy ist kein Platz mehr für Videos. Das schon Aufgenommene bleibt.',
+  'This phone is getting hot. It pauses by itself if it has to.':
+      'Dieses Handy wird heiß. Wenn nötig, pausiert das Video von selbst.',
+  'This phone is getting hot. Unplug the charger.':
+      'Dieses Handy wird heiß. Zieh das Ladekabel ab.',
   'This phone is too hot for video. Let it cool down; what was recorded is kept.':
       'Dieses Handy ist zu heiß für Videos. Lass es abkühlen; das schon Aufgenommene bleibt.',
   'This phone keeps snailog silent: its notifications are turned off.':

@@ -35,7 +35,10 @@ import 'package:video_player_platform_interface/video_player_platform_interface.
 
 import 'support/fake_sound.dart';
 import 'support/fake_video.dart';
+import 'live_test.dart' show sessionJson;
 import 'support/shots.dart';
+
+import 'package:snailog_core/src/features/live/presentation/live_moments.dart';
 
 class _Lens implements Lens {
   _Lens(this.log, this.folder, this.use);
@@ -334,6 +337,74 @@ void main() {
     expect(log, isEmpty);
   });
 
+  test('a battery that gets hot is said, and it pauses before it’s too much', () async {
+    PhoneState at(double celsius, {bool charging = false}) =>
+        PhoneState(heat: 0, celsius: celsius, charging: charging, free: 30000000000);
+    phone.now = at(44);
+    await recorder().start(about);
+    expect(now().warm, isNull);
+    phone.now = at(48, charging: true);
+    await recorder().look();
+    expect(now().warm, contains('Unplug the charger'));
+    phone.now = at(47.5);
+    await recorder().look();
+    expect(now().warm, contains('getting hot'));
+    phone.now = at(46.9);
+    await recorder().look();
+    expect((now().films, now().warm), (true, null));
+    clock = clock.add(const Duration(minutes: 1));
+    phone.now = at(52);
+    await recorder().look();
+    expect((now().phase, now().done.length), (VideoPhase.paused, 1));
+    expect(now().problem, contains('too hot'));
+    // Not at once again: it has to cool down first.
+    phone.now = at(51);
+    expect(await recorder().resume(), isFalse);
+    expect(now().phase, VideoPhase.paused);
+    phone.now = at(49);
+    expect(await recorder().resume(), isTrue);
+    expect(now().warm, isNotNull);
+    expect(await recorder().stop(), hasLength(2));
+  });
+
+  testWidgets('the bar with what was added last counts along while it’s recorded', (tester) async {
+    await loadLetters();
+    await tester.runAsync(() => recorder().start(about));
+    clock = clock.add(const Duration(minutes: 2, seconds: 19));
+    await tester.runAsync(() => recorder().pause());
+    await tester.runAsync(() => recorder().resume());
+    await tester.runAsync(() => recorder().told);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: Scaffold(
+            body: LastActionBar(
+              session: LiveSessionDetail.fromJson({...sessionJson(mine: true), 'id': about.id}),
+            ),
+          ),
+        ),
+      ),
+    );
+    Future<void> settle() async {
+      for (var i = 0; i < 8; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    await settle();
+    recorder().length.value = 333000;
+    await tester.pump();
+    expect(find.textContaining('· 5:33'), findsOneWidget);
+    await tester.runAsync(() => recorder().stop());
+    await tester.runAsync(() => recorder().told);
+    await settle();
+    expect(find.textContaining('· 2:19'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('a new piece every five minutes', (tester) async {
     await tester.runAsync(() => recorder().start(about));
     // The timer of the recorder is a real one there: the clock alone decides.
@@ -382,7 +453,12 @@ void main() {
     clock = clock.add(const Duration(minutes: 1, seconds: 5));
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('1:05'), findsOneWidget);
+    phone.now = const PhoneState(heat: 0, celsius: 49, charging: true, free: 30000000000);
+    await tester.runAsync(() => recorder().look());
+    await tester.pump();
+    expect(find.text('This phone is getting hot. Unplug the charger.'), findsOneWidget);
     await shot(tester, 'video-recording');
+    phone.now = const PhoneState(heat: 0, celsius: 40, free: 30000000000);
     // Not in the middle of it.
     await tester.tap(find.text('Photo'));
     await settle();

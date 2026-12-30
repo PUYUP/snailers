@@ -1729,6 +1729,9 @@ const indonesian = <String, String>{
       'Penyimpanan HP ini penuh untuk suara. Yang sudah terekam tetap tersimpan.',
   'This phone has no room left for video. What was recorded is kept.':
       'Penyimpanan HP ini penuh untuk video. Yang sudah terekam tetap tersimpan.',
+  'This phone is getting hot. It pauses by itself if it has to.':
+      'HP mulai panas. Kalau terlalu panas, video dijeda sendiri.',
+  'This phone is getting hot. Unplug the charger.': 'HP mulai panas. Cabut casnya.',
   'This phone is too hot for video. Let it cool down; what was recorded is kept.': 'HP ini terlalu panas untuk merekam video. Dinginkan dulu; yang sudah terekam tetap tersimpan.',
   'This phone keeps snailog silent: its notifications are turned off.':
       'HP ini membungkam snailog: notifikasinya dimatikan.',

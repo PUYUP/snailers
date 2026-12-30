@@ -1655,6 +1655,9 @@ const korean = <String, String>{
       '이 휴대폰에 소리를 저장할 공간이 없어요. 녹음된 것은 남아 있어요.',
   'This phone has no room left for video. What was recorded is kept.':
       '이 휴대폰에 동영상을 저장할 공간이 없어요. 촬영한 것은 남아 있어요.',
+  'This phone is getting hot. It pauses by itself if it has to.':
+      '휴대폰이 뜨거워지고 있어요. 필요하면 동영상이 저절로 일시 정지돼요.',
+  'This phone is getting hot. Unplug the charger.': '휴대폰이 뜨거워지고 있어요. 충전기를 빼 주세요.',
   'This phone is too hot for video. Let it cool down; what was recorded is kept.':
       '휴대폰이 너무 뜨거워서 촬영할 수 없어요. 식혀 주세요. 촬영한 것은 남아 있어요.',
   'This phone keeps snailog silent: its notifications are turned off.':

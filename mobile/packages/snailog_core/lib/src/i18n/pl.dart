@@ -1734,6 +1734,9 @@ const polish = <String, String>{
       'Na tym telefonie nie ma już miejsca na dźwięk. To, co nagrano, zostaje.',
   'This phone has no room left for video. What was recorded is kept.':
       'Na tym telefonie nie ma już miejsca na wideo. To, co nagrano, zostaje.',
+  'This phone is getting hot. It pauses by itself if it has to.':
+      'Telefon się nagrzewa. W razie potrzeby film sam się wstrzyma.',
+  'This phone is getting hot. Unplug the charger.': 'Telefon się nagrzewa. Odłącz ładowarkę.',
   'This phone is too hot for video. Let it cool down; what was recorded is kept.':
       'Ten telefon jest za gorący na wideo. Niech ostygnie; to, co nagrano, zostaje.',
   'This phone keeps snailog silent: its notifications are turned off.':

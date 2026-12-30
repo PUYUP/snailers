@@ -1741,6 +1741,9 @@ const malay = <String, String>{
       'Telefon ini tiada ruang lagi untuk bunyi. Yang sudah dirakam tetap disimpan.',
   'This phone has no room left for video. What was recorded is kept.':
       'Telefon ini tiada ruang lagi untuk video. Yang sudah dirakam tetap disimpan.',
+  'This phone is getting hot. It pauses by itself if it has to.':
+      'Telefon ini semakin panas. Video dijeda sendiri jika perlu.',
+  'This phone is getting hot. Unplug the charger.': 'Telefon ini semakin panas. Cabut pengecasnya.',
   'This phone is too hot for video. Let it cool down; what was recorded is kept.':
       'Telefon ini terlalu panas untuk video. Biarkan ia sejuk; yang sudah dirakam tetap disimpan.',
   'This phone keeps snailog silent: its notifications are turned off.':

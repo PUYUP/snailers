@@ -180,9 +180,15 @@ void main() {
       await hear(100);
       await recorder().makeWay();
       expect(mic.isOpen, isFalse);
-      expect(state().listens, isTrue);
+      expect((state().listens, state().waits), (true, true));
+      // Meanwhile it doesn't grow on the timeline.
+      final ended = recorder().goingOn(aboutLive('l')).single.ended;
+      expect(ended, isNotNull);
       now = now.add(const Duration(seconds: 20));
+      expect(recorder().goingOn(aboutLive('l')).single.ended, ended);
       await recorder().comeBack();
+      expect(state().waits, isFalse);
+      expect(recorder().goingOn(aboutLive('l')).last.ended, isNull);
       await hear(100);
       expect((await recorder().stop()).single.pieces, hasLength(2));
     });

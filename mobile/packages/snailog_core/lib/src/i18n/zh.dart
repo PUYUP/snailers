@@ -1625,6 +1625,8 @@ const chinese = <String, String>{
   'This phone': '這支手機',
   'This phone has no room left for sound. What was recorded is kept.': '這支手機沒有空間存聲音了。已錄下的會保留。',
   'This phone has no room left for video. What was recorded is kept.': '這支手機沒有空間存影片了。已錄下的會保留。',
+  'This phone is getting hot. It pauses by itself if it has to.': '手機越來越熱了，必要時影片會自動暫停。',
+  'This phone is getting hot. Unplug the charger.': '手機越來越熱了，請拔掉充電器。',
   'This phone is too hot for video. Let it cool down; what was recorded is kept.':
       '這支手機太燙，無法錄影。先讓它降溫；已錄下的會保留。',
   'This phone keeps snailog silent: its notifications are turned off.': '這支手機關閉了 snailog 的通知。',

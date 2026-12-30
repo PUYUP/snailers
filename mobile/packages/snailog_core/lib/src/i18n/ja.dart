@@ -1651,6 +1651,8 @@ const japanese = <String, String>{
       'このスマホに音の空きがありません。録音した分は残ります。',
   'This phone has no room left for video. What was recorded is kept.':
       'このスマホに動画の空きがありません。撮った分は残ります。',
+  'This phone is getting hot. It pauses by itself if it has to.': 'スマホが熱くなっています。必要なら動画は自動で一時停止します。',
+  'This phone is getting hot. Unplug the charger.': 'スマホが熱くなっています。充電器を外してください。',
   'This phone is too hot for video. Let it cool down; what was recorded is kept.':
       'スマホが熱くなりすぎて動画を撮れません。冷めるまでお待ちください。撮った分は残ります。',
   'This phone keeps snailog silent: its notifications are turned off.':

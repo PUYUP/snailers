@@ -15,6 +15,18 @@ class Lasted {
   final Map<String, List<Span>> videos;
   final List<Span> sounds;
 
+  bool get isEmpty => videos.isEmpty && sounds.isEmpty;
+
+  /// Sound and video at the same time: that takes two phones.
+  bool get together => [
+    for (final video in videos.values.expand((spans) => spans))
+      for (final sound in sounds)
+        if (_end(video) - sound.began > _touching && _end(sound) - video.began > _touching) video,
+  ].isNotEmpty;
+
+  static int _end(Span span) => span.ended ?? DateTime.now().millisecondsSinceEpoch;
+  static const _touching = 3000;
+
   /// Something is still being recorded.
   bool get grows => [
     ...videos.values,
@@ -29,7 +41,9 @@ extension LastedNow on WidgetRef {
     final about = aboutLive(session.id);
     final filming = watch(videoRecorderProvider.select((now) => now.about == about ? now : null));
     // What it's at, to look again when that changes.
-    watch(soundRecorderProvider.select((now) => (now.phase, now.about, now.far != null)));
+    watch(
+      soundRecorderProvider.select((now) => (now.phase, now.about, now.far != null, now.waits)),
+    );
     final film = read(videoRecorderProvider.notifier);
     final heard = sounds ?? watch(soundOfProvider(about))?.pieces ?? const <SoundPiece>[];
     final now = DateTime.now().millisecondsSinceEpoch;

@@ -20,8 +20,9 @@ double minutesSince(DateTime start, DateTime at) => at.difference(start).inMilli
 /// ones too close together to tap can be reached too. The other moments each hang on a
 /// thin dashed line, so their place in time can be read off the ruler.
 ///
-/// What went on for a while is as long as that: a video in the row of the moments, and the
-/// sound in one of its own, since photos and notes come while it's recorded.
+/// What went on for a while, sound and video, is as long as that, in a row of its own: photos and
+/// notes come while it's recorded, and would cover it. They take turns there; only with two
+/// phones they go on at the same time, and then the row is shared.
 class LiveTimeline extends StatefulWidget {
   const LiveTimeline({
     required this.start,
@@ -51,8 +52,8 @@ class LiveTimeline extends StatefulWidget {
   /// A point in a recording: when that was, and of which video; null of the sound.
   final void Function(String? video, int time)? onTime;
 
-  /// How much the row of the sound takes.
-  static const soundRow = 28.0;
+  /// How much the row of the recordings takes.
+  static const bandRow = 28.0;
 
   /// Minutes across the ruler's width.
   static const span = 30.0;
@@ -203,6 +204,7 @@ class _LiveTimelineState extends State<LiveTimeline> {
                   },
           );
           final onTime = widget.onTime;
+          final together = lasted.together;
           final needle = Positioned(
             left: box.maxWidth / 2 - 1,
             top: 0,
@@ -218,7 +220,7 @@ class _LiveTimelineState extends State<LiveTimeline> {
                     start: start,
                     center: center,
                     perMinute: perMinute,
-                    top: lasted.sounds.isEmpty ? 46 : 46 + LiveTimeline.soundRow,
+                    top: lasted.isEmpty ? 46 : 46 + LiveTimeline.bandRow,
                     tick: colors.outline,
                     label: theme.textTheme.bodySmall!.copyWith(
                       fontSize: 12,
@@ -233,7 +235,7 @@ class _LiveTimelineState extends State<LiveTimeline> {
                   painter: _MomentLines(
                     at: [
                       for (final (i, entry) in entries.indexed)
-                        if (i != index)
+                        if (i != index && !lasted.videos.containsKey(entry.id))
                           if (x(minutesSince(start, entry.at)) case final at
                               when at >= 0 && at <= box.maxWidth)
                             at,
@@ -245,8 +247,8 @@ class _LiveTimelineState extends State<LiveTimeline> {
               if (lasted.sounds.isNotEmpty)
                 ?band(
                   lasted.sounds,
-                  height: 22,
-                  top: 43,
+                  height: together ? 15 : 22,
+                  top: together ? 57 : 43,
                   color: AppTheme.lilac,
                   icon: Icons.mic_none_rounded,
                   label: tr('Sound'),
@@ -255,13 +257,12 @@ class _LiveTimelineState extends State<LiveTimeline> {
                   onTime: onTime == null ? null : (time) => onTime(null, time),
                 ),
               if (played == null) needle,
-              // Under what came while it was recorded.
               for (final (i, entry) in entries.indexed)
                 if (lasted.videos[entry.id] case final spans?)
                   ?band(
                     spans,
-                    height: 32,
-                    top: 0,
+                    height: together ? 15 : 22,
+                    top: together ? 40 : 43,
                     color: AppTheme.sand,
                     icon: Icons.videocam_outlined,
                     label: tr('Video'),
@@ -540,7 +541,7 @@ class _Band extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final size = height / 2;
+    final size = math.max(11.0, height / 2);
     return Semantics(
       button: onStart != null,
       selected: selected,
