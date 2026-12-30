@@ -1077,6 +1077,7 @@ const french = <String, String>{
   'Record a video': 'Filmer une vidéo',
   'Record a video while you’re live, and it’s kept here.':
       'Filme pendant ton live, et la vidéo est gardée ici.',
+  'Record sound': 'Enregistrer le son',
   'Record the sound with': 'Enregistrer le son avec',
   'Record your sound': 'Enregistrer ton son',
   'Recorded so far': 'Déjà enregistré',

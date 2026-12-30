@@ -1077,6 +1077,7 @@ const malay = <String, String>{
   'Record a video': 'Rakam video',
   'Record a video while you’re live, and it’s kept here.':
       'Rakam video semasa anda live, dan ia disimpan di sini.',
+  'Record sound': 'Rakam bunyi',
   'Record the sound with': 'Rakam bunyi dengan',
   'Record your sound': 'Rakam bunyi anda',
   'Recorded so far': 'Sudah dirakam',

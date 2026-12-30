@@ -997,6 +997,7 @@ const chinese = <String, String>{
   'Record a full session': '錄下完整過程',
   'Record a video': '錄影',
   'Record a video while you’re live, and it’s kept here.': '在直播時錄影，影片就會保存在這裡。',
+  'Record sound': '錄下聲音',
   'Record the sound with': '用哪支手機錄音',
   'Record your sound': '錄下你的聲音',
   'Recorded so far': '目前已錄下',

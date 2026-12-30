@@ -87,7 +87,7 @@ void main() {
 
     navigator.currentState!.push(MaterialPageRoute<void>(builder: (_) => const CanvasPage()));
     await settle();
-    expect(find.text('Record'), findsOneWidget);
+    expect(find.text('Record sound'), findsOneWidget);
     await shot(tester, 'canvas-rec-idle');
     final first = shelf.page;
     await tester.tap(find.byType(TableRecordButton));

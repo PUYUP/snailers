@@ -59,6 +59,8 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 - Potongan foto bisa diputar (`crop_page.dart`, `turned_frame.dart`, dipakai juga oleh bingkai perangko):
   dengan geseran, tombol 90° atau dua jari. Hasilnya selalu tegak. Putarannya disimpan di `tilt` (radian),
   hanya kalau tidak nol; versi lama tanpa `tilt` menampilkan potongannya tanpa putaran.
+- **Tidak ada tombol tetap di atas halaman.** Rekam suara, jam, dan **Pas** ada di baris tipis di bawah bilah atas
+  (`_TopBar`), di luar halaman.
 - **Gunting** (`scissors_page.dart`, `photo_cuts.dart`): jari melingkari bagian foto dengan bentuk bebas, atau
   HP mencarikan bendanya. Bagian itu lepas jadi potongan, dan fotonya berlubang. Keduanya tetap `Photo` dengan
   `picture` yang sama; yang disimpan hanya garisnya, dalam ukuran foto 0 sampai 1: `holes` di foto yang

@@ -83,17 +83,22 @@ mixin _Records<T extends ConsumerStatefulWidget> on ConsumerState<T> {
 
 /// What it does; or how long already, while it listens and when there's something to hear.
 class _Label extends StatelessWidget {
-  const _Label({required this.on, required this.kept, required this.style});
+  const _Label({required this.on, required this.kept, required this.style, this.idle});
 
   final bool on;
   final _Kept? kept;
   final TextStyle? style;
 
+  /// What it says when there's nothing yet, if more fits than on the stage.
+  final String? idle;
+
   @override
   Widget build(BuildContext context) {
     if (on) return RecordedTime(style: style);
     final kept = this.kept;
-    if (kept == null) return Text(tr('Record'), maxLines: 1, style: style);
+    if (kept == null) {
+      return Text(idle ?? tr('Record'), maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
+    }
     final size = style?.fontSize ?? 14;
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -201,7 +206,7 @@ class _StageRecordButtonState extends ConsumerState<StageRecordButton>
   }
 }
 
-/// On the table beside a page: the shell, with what it does or how long already beside it.
+/// In the narrow strip above a page: the shell, with what it does or how long already beside it.
 class TableRecordButton extends ConsumerStatefulWidget {
   const TableRecordButton({required this.about, required this.title, super.key});
 
@@ -224,9 +229,15 @@ class _TableRecordButtonState extends ConsumerState<TableRecordButton>
     if (!isThere) return const SizedBox.shrink();
     hearsTheEnd();
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final on = ref.watch(soundRecorderProvider.select((now) => now.on));
     final kept = this.kept;
-    final style = theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800);
+    final style = theme.textTheme.labelLarge?.copyWith(
+      fontSize: 14,
+      fontWeight: FontWeight.w700,
+      height: 1.2,
+      color: on ? colors.onSecondaryContainer : colors.onSurface,
+    );
     return Semantics(
       button: true,
       label: said(kept),
@@ -237,22 +248,25 @@ class _TableRecordButtonState extends ConsumerState<TableRecordButton>
           duration: const Duration(milliseconds: 200),
           alignment: Alignment.centerLeft,
           child: Container(
-            padding: const EdgeInsets.all(4),
+            height: 32,
+            padding: const EdgeInsets.only(left: 2, right: 12),
             decoration: ShapeDecoration(
-              color: theme.colorScheme.surfaceContainerLow,
+              color: on ? colors.secondaryContainer : colors.surfaceContainerLow,
               shape: const StadiumBorder(),
-              shadows: const [
-                BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 2)),
-              ],
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const ListeningShell(size: 46, stops: true),
-                ExcludeSemantics(
-                  child: Padding(
-                    padding: EdgeInsets.only(left: !on && kept != null ? 7 : 12, right: 14),
-                    child: _Label(on: on, kept: kept, style: style),
+                const ListeningShell(size: 28, stops: true),
+                const SizedBox(width: 7),
+                // It's the sound, not a video: that's said whatever it's doing.
+                if (on || kept != null) ...[
+                  Icon(Icons.mic_rounded, size: 17, color: style?.color),
+                  const SizedBox(width: 3),
+                ],
+                Flexible(
+                  child: ExcludeSemantics(
+                    child: _Label(on: on, kept: kept, style: style, idle: tr('Record sound')),
                   ),
                 ),
               ],

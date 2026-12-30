@@ -1079,6 +1079,7 @@ const german = <String, String>{
   'Record a video': 'Video aufnehmen',
   'Record a video while you’re live, and it’s kept here.':
       'Nimm ein Video auf, während du live bist, und es wird hier aufbewahrt.',
+  'Record sound': 'Ton aufnehmen',
   'Record the sound with': 'Ton aufnehmen mit',
   'Record your sound': 'Deinen Ton aufnehmen',
   'Recorded so far': 'Bisher aufgenommen',

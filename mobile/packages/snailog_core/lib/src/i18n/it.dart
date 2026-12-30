@@ -1075,6 +1075,7 @@ const italian = <String, String>{
   'Record a video': 'Registra un video',
   'Record a video while you’re live, and it’s kept here.':
       'Registra un video mentre sei in diretta e lo trovi qui.',
+  'Record sound': 'Registra audio',
   'Record the sound with': 'Registra il suono con',
   'Record your sound': 'Registra il tuo suono',
   'Recorded so far': 'Registrato finora',

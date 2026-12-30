@@ -1044,6 +1044,7 @@ const thai = <String, String>{
   'Record a video': 'ถ่ายวิดีโอ',
   'Record a video while you’re live, and it’s kept here.':
       'บันทึกวิดีโอขณะไลฟ์ แล้ววิดีโอจะเก็บไว้ที่นี่',
+  'Record sound': 'บันทึกเสียง',
   'Record the sound with': 'อัดเสียงด้วย',
   'Record your sound': 'อัดเสียงของคุณ',
   'Recorded so far': 'อัดไว้แล้ว',

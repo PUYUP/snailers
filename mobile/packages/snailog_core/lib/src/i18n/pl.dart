@@ -1077,6 +1077,7 @@ const polish = <String, String>{
   'Record a video': 'Nagraj wideo',
   'Record a video while you’re live, and it’s kept here.':
       'Nagraj film podczas transmisji, a będzie tu zachowany.',
+  'Record sound': 'Nagraj dźwięk',
   'Record the sound with': 'Nagrywaj dźwięk za pomocą',
   'Record your sound': 'Nagraj swój dźwięk',
   'Recorded so far': 'Nagrane do tej pory',

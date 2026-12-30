@@ -636,7 +636,7 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
                 child: _Stage(
                   editor,
                   covered: EdgeInsets.only(
-                    top: room.top + _TopBar.height,
+                    top: room.top + _TopBar.heightFor(editor),
                     bottom: room.bottom + _Dock.height,
                   ),
                   onTouch: () {
@@ -650,6 +650,10 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
                 top: 0,
                 child: _TopBar(
                   editor: editor,
+                  record: TableRecordButton(
+                    about: aboutPage(editor.shelf.page),
+                    title: _pageTitle(editor),
+                  ),
                   onBooks: () => _sheet((_) => _BooksSheet(editor)),
                   onAdd: _addPage,
                   onPaper: () => _sheet(
@@ -662,8 +666,6 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
                   ),
                 ),
               ),
-              if (editor.cover == null)
-                Positioned(top: room.top + _TopBar.height + 6, right: 10, child: _Clock(editor)),
               Positioned(
                 left: 0,
                 right: 0,
@@ -671,33 +673,6 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        if (editor.cover == null)
-                          // Out of the way of what's being drawn there.
-                          IgnorePointer(
-                            ignoring: editor.busy,
-                            child: AnimatedOpacity(
-                              duration: const Duration(milliseconds: 160),
-                              opacity: editor.busy ? 0.3 : 1,
-                              child: Padding(
-                                padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
-                                child: TableRecordButton(
-                                  about: aboutPage(editor.shelf.page),
-                                  title: _pageTitle(editor),
-                                ),
-                              ),
-                            ),
-                          ),
-                        const Spacer(),
-                        if (editor.zoomed && !editor.busy)
-                          Padding(
-                            padding: const EdgeInsets.all(8),
-                            child: _Pill(label: tr('Fit'), onTap: editor.fit),
-                          ),
-                      ],
-                    ),
                     // What has to be said is said whatever is chosen: that it can't be kept, say.
                     _Hint(
                       editor.message ??
@@ -781,14 +756,23 @@ Color journalTable(BuildContext context) => Theme.of(context).brightness == Brig
 class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.editor,
+    required this.record,
     required this.onBooks,
     required this.onAdd,
     required this.onPaper,
   });
 
-  static const height = 48.0;
+  static const _bar = 48.0;
+  static const _strip = 36.0;
+
+  /// A cover has no sound, and no time that's counted.
+  static double heightFor(CanvasEditor editor) => editor.cover == null ? _bar + _strip : _bar;
 
   final CanvasEditor editor;
+
+  /// The sound of this page. Like everything that's always there it's beside the page: what
+  /// lies on the page is only what was put there.
+  final Widget record;
   final VoidCallback onBooks;
 
   /// A new page after the last one.
@@ -812,56 +796,97 @@ class _TopBar extends StatelessWidget {
       color: _table(context).withValues(alpha: 0.94),
       child: SafeArea(
         bottom: false,
-        child: SizedBox(
-          height: height,
-          child: Row(
-            children: [
-              button(
-                Icons.arrow_back_rounded,
-                MaterialLocalizations.of(context).backButtonTooltip,
-                () => Navigator.maybePop(context),
-              ),
-              if (!page)
-                Expanded(
-                  child: Text(
-                    tr('Cover'),
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              height: _bar,
+              child: Row(
+                children: [
+                  button(
+                    Icons.arrow_back_rounded,
+                    MaterialLocalizations.of(context).backButtonTooltip,
+                    () => Navigator.maybePop(context),
                   ),
-                ),
-              if (page) ...[
-                button(
-                  Icons.chevron_left_rounded,
-                  tr('Page before'),
-                  editor.pageIndex > 0 ? () => editor.turn(-1) : null,
-                ),
-                Expanded(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: _Pill(
-                      icon: public ? Icons.public_rounded : Icons.lock_outline_rounded,
-                      label: '${editor.pageIndex + 1}/${editor.pageCount}',
-                      spoken: [
-                        tr('My journals, page {page} of {pages}', {
-                          'page': editor.pageIndex + 1,
-                          'pages': editor.pageCount,
-                        }),
-                        public ? tr('Public') : tr('Private'),
-                      ].join(', '),
-                      onTap: onBooks,
+                  if (!page)
+                    Expanded(
+                      child: Text(
+                        tr('Cover'),
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                      ),
                     ),
+                  if (page) ...[
+                    button(
+                      Icons.chevron_left_rounded,
+                      tr('Page before'),
+                      editor.pageIndex > 0 ? () => editor.turn(-1) : null,
+                    ),
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: _Pill(
+                          icon: public ? Icons.public_rounded : Icons.lock_outline_rounded,
+                          label: '${editor.pageIndex + 1}/${editor.pageCount}',
+                          spoken: [
+                            tr('My journals, page {page} of {pages}', {
+                              'page': editor.pageIndex + 1,
+                              'pages': editor.pageCount,
+                            }),
+                            public ? tr('Public') : tr('Private'),
+                          ].join(', '),
+                          onTap: onBooks,
+                        ),
+                      ),
+                    ),
+                    button(
+                      last ? Icons.add_rounded : Icons.chevron_right_rounded,
+                      last ? tr('Add a page') : tr('Next page'),
+                      last ? onAdd : () => editor.turn(1, more: false),
+                    ),
+                    button(Icons.dashboard_customize_outlined, tr('Paper and layouts'), onPaper),
+                  ],
+                  button(Icons.undo_rounded, tr('Undo'), editor.canUndo ? editor.undo : null),
+                  button(Icons.redo_rounded, tr('Redo'), editor.canRedo ? editor.redo : null),
+                ],
+              ),
+            ),
+            if (page)
+              SizedBox(
+                height: _strip,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+                  child: Row(
+                    spacing: 8,
+                    children: [
+                      Expanded(
+                        child: Align(alignment: Alignment.centerLeft, child: record),
+                      ),
+                      if (editor.zoomed)
+                        Semantics(
+                          button: true,
+                          child: Material(
+                            color: Theme.of(context).colorScheme.surfaceContainerLow,
+                            shape: const StadiumBorder(),
+                            clipBehavior: Clip.antiAlias,
+                            child: InkWell(
+                              onTap: editor.fit,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                                child: Text(
+                                  tr('Fit'),
+                                  maxLines: 1,
+                                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      _Clock(editor),
+                    ],
                   ),
                 ),
-                button(
-                  last ? Icons.add_rounded : Icons.chevron_right_rounded,
-                  last ? tr('Add a page') : tr('Next page'),
-                  last ? onAdd : () => editor.turn(1, more: false),
-                ),
-                button(Icons.dashboard_customize_outlined, tr('Paper and layouts'), onPaper),
-              ],
-              button(Icons.undo_rounded, tr('Undo'), editor.canUndo ? editor.undo : null),
-              button(Icons.redo_rounded, tr('Redo'), editor.canRedo ? editor.redo : null),
-            ],
-          ),
+              ),
+          ],
         ),
       ),
     );
