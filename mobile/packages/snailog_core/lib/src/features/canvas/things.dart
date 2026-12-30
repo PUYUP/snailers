@@ -355,8 +355,23 @@ enum PhotoLook {
 /// within another is a hole in it.
 typedef Cut = List<List<Offset>>;
 
-/// The edge of what was cut out of a photo.
+/// The edge of what was cut out of a photo, and of the hole it left.
 enum PieceEdge { plain, white, torn }
+
+/// What's gone from a photo; its edge is as that of the piece that came out of it.
+typedef Hole = ({Cut cut, PieceEdge edge});
+
+List<Hole> _holesFrom(Object? cuts, Object? edges) {
+  final all = edges is List<Object?> ? edges : const <Object?>[];
+  return [
+    if (cuts is List<Object?>)
+      for (final (index, one) in cuts.indexed)
+        (
+          cut: _cutFrom(one),
+          edge: PieceEdge.values.asNameMap()[all.elementAtOrNull(index)] ?? PieceEdge.plain,
+        ),
+  ];
+}
 
 List<Object?> _cutOut(Cut cut) => [
   for (final loop in cut)
@@ -403,10 +418,7 @@ class Photo extends Boxed {
               part[3].toDouble(),
             ),
       tilt: _number(json['tilt'], 0),
-      holes: switch (json['holes']) {
-        final List<Object?> all => [for (final one in all) _cutFrom(one)],
-        _ => const [],
-      },
+      holes: _holesFrom(json['holes'], json['rims']),
       piece: json['piece'] == null ? null : _cutFrom(json['piece']),
       edge: PieceEdge.values.asNameMap()[json['edge']] ?? PieceEdge.plain,
       pose: box.pose,
@@ -430,7 +442,7 @@ class Photo extends Boxed {
 
   /// What was cut out of it: what lies under it is seen there. They stay in their place on the
   /// photo, whatever becomes of it.
-  final List<Cut> holes;
+  final List<Hole> holes;
 
   /// When it's only what was cut out of a photo: along these lines, with this [edge].
   final Cut? piece;
@@ -473,7 +485,7 @@ class Photo extends Boxed {
   }
 
   /// The same with other holes, or with another edge.
-  Photo snipped({List<Cut>? holes, PieceEdge? edge}) => _with(holes: holes, edge: edge);
+  Photo snipped({List<Hole>? holes, PieceEdge? edge}) => _with(holes: holes, edge: edge);
 
   @override
   Photo _with({
@@ -482,7 +494,7 @@ class Photo extends Boxed {
     bool? locked,
     bool? printed,
     String? Function()? group,
-    List<Cut>? holes,
+    List<Hole>? holes,
     PieceEdge? edge,
   }) => Photo(
     id: id ?? this.id,
@@ -512,7 +524,9 @@ class Photo extends Boxed {
           (side * 100000).roundToDouble() / 100000,
       ],
     if (tilt != 0) 'tilt': (tilt * 100000).roundToDouble() / 100000,
-    if (holes.isNotEmpty) 'holes': [for (final one in holes) _cutOut(one)],
+    if (holes.isNotEmpty) 'holes': [for (final one in holes) _cutOut(one.cut)],
+    if (holes.any((one) => one.edge != PieceEdge.plain))
+      'rims': [for (final one in holes) one.edge.name],
     if (piece case final piece?) 'piece': _cutOut(piece),
     if (edge != PieceEdge.plain) 'edge': edge.name,
   };

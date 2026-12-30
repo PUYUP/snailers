@@ -194,6 +194,7 @@ THINGS: dict[str, Shape] = {
             "part": ("part", four),
             "tilt": ("tilt", number),
             "holes": ("holes", many(cut, most=MAX_CUTS)),
+            "rims": ("rims", many(word, most=MAX_CUTS)),
             "piece": ("piece", cut),
             "edge": ("edge", word),
             **_MARKS,

@@ -136,6 +136,7 @@ class Thing(models.Model):
     # Cut with scissors: what's gone from the photo, each a list of closed lines on it from 0 to
     # 1; or, when it is what came out of one, its own lines and how its edge looks.
     holes = models.JSONField(null=True, blank=True)
+    rims = ArrayField(models.CharField(max_length=20), null=True, blank=True)  # of each hole
     piece = models.JSONField(null=True, blank=True)
     edge = models.CharField(max_length=20, blank=True, default="", db_default="")
     # Washi: which roll, how it's torn, and the line it lies along.

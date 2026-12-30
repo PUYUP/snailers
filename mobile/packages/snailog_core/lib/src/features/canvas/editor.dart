@@ -1067,10 +1067,38 @@ class CanvasEditor extends ChangeNotifier {
     }
   }
 
+  /// The edge of the piece that's chosen; the hole it's from gets the same one.
   void edgePiece(PieceEdge edge) {
-    if (single case final Photo photo when photo.piece != null) {
-      _act(() => _replace({photo.id: photo.snipped(edge: edge)}));
-    }
+    final piece = single;
+    if (piece is! Photo) return;
+    final cut = piece.piece;
+    if (cut == null) return;
+    final (:home, :around) = _from(piece, cut);
+    Photo same(Photo photo) => photo.snipped(
+      holes: [
+        for (final hole in photo.holes) sameCut(hole.cut, cut) ? (cut: hole.cut, edge: edge) : hole,
+      ],
+    );
+    _act(
+      () => _replace({
+        piece.id: piece.snipped(edge: edge),
+        for (final one in [?home, ...around]) one.id: same(one),
+      }),
+    );
+  }
+
+  /// The photo that [piece] is from, if it's still on the page, and the larger pieces that miss
+  /// it as well. Of several the same photo the topmost that has its hole.
+  ({Photo? home, List<Photo> around}) _from(Photo piece, Cut cut) {
+    bool cutHere(Photo photo) => photo.holes.any((one) => sameCut(one.cut, cut));
+    final kin = things.whereType<Photo>().where(
+      (one) => one.id != piece.id && one.picture == piece.picture,
+    );
+    final photos = kin.where((one) => one.piece == null);
+    return (
+      home: photos.where(cutHere).lastOrNull ?? photos.lastOrNull,
+      around: [...kin.where((one) => one.piece != null && cutHere(one))],
+    );
   }
 
   /// The piece that's chosen goes back into its photo; when that isn't on the page any more
@@ -1080,28 +1108,21 @@ class CanvasEditor extends ChangeNotifier {
     if (piece is! Photo) return;
     final cut = piece.piece;
     if (cut == null) return;
-    bool cutHere(Photo photo) => photo.holes.any((one) => sameCut(one, cut));
-    final kin = things.whereType<Photo>().where(
-      (one) => one.id != piece.id && one.picture == piece.picture,
-    );
-    final photos = [...kin.where((one) => one.piece == null)];
-    // Of several the same, the topmost that misses it.
-    final home = photos.where(cutHere).lastOrNull ?? photos.lastOrNull;
+    final (:home, :around) = _from(piece, cut);
     final back = home == null
         ? wholeOf(piece, id: freshId(), most: Size(book.page.width * 0.9, book.page.height * 0.9))
         : null;
     Photo mended(Photo photo) => photo.snipped(
       holes: [
         for (final one in photo.holes)
-          if (!sameCut(one, cut)) one,
+          if (!sameCut(one.cut, cut)) one,
       ],
     );
     _act(() {
       _replace({
         if (home != null) home.id: mended(home),
         // Something larger that was cut out around it misses it as well.
-        for (final one in kin)
-          if (one.piece != null && cutHere(one)) one.id: mended(one),
+        for (final one in around) one.id: mended(one),
       });
       things = [
         for (final thing in things)
@@ -1306,7 +1327,9 @@ class CanvasEditor extends ChangeNotifier {
                 ], spot) <
                 reach,
           );
-          return thing.piece == null ? thing.holes.any(beside) : beside(thing.piece!);
+          return thing.piece == null
+              ? thing.holes.any((hole) => beside(hole.cut))
+              : beside(thing.piece!);
         }
         if (thing is Frame && thing.drawn != null) {
           final loop = thing.outline!;

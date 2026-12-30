@@ -223,12 +223,12 @@ void main() {
     final copy = editor.single! as Photo;
     expect(copy.id, isNot(photo.id));
     expect(copy.look, PhotoLook.polaroid);
-    expect(sameCut(copy.holes.single, letters), isTrue);
+    expect(sameCut(copy.holes.single.cut, letters), isTrue);
     await editor.save();
     final again = await open();
     expect(again.things, hasLength(3));
     final read = named(again, piece.id);
-    expect(sameCut(read.piece!, named(again, photo.id).holes.single), isTrue);
+    expect(sameCut(read.piece!, named(again, photo.id).holes.single.cut), isTrue);
     expect(read.toJson(), piece.toJson());
     // One picture, for all three.
     expect(picturesOn(Leaf(paper: again.paper, things: again.things)), {photo.picture});
@@ -300,6 +300,44 @@ void main() {
     expect((back.pose.outside(back.placeOf(alone.part.center)) - place).distance, lessThan(0.1));
     editor.undo();
     expect((editor.things.single as Photo).piece, isNotNull);
+  });
+
+  test('the hole has the edge of its piece, and they fit', () async {
+    final (editor, photo) = await withPhoto();
+    editor.cutPhoto(photo, [letters]);
+    final piece = editor.single! as Photo;
+    expect(named(editor, photo.id).toJson().containsKey('rims'), isFalse);
+    for (final edge in [PieceEdge.white, PieceEdge.torn]) {
+      editor.edgePiece(edge);
+      expect(named(editor, photo.id).holes.single.edge, edge);
+      expect(named(editor, piece.id).edge, edge);
+    }
+    // One step, both of them.
+    editor.undo();
+    expect(named(editor, photo.id).holes.single.edge, PieceEdge.white);
+    expect(named(editor, piece.id).edge, PieceEdge.white);
+    editor.redo();
+    // Also when the photo was made smaller and cropped, and after it was read again.
+    editor
+      ..choose([named(editor, photo.id)])
+      ..dressPhoto(part: const Rect.fromLTRB(0, 0, 1, 0.6), ratio: 0.8);
+    await editor.save();
+    final again = await open();
+    final (holed, torn) = (named(again, photo.id), named(again, piece.id));
+    expect(holed.holes.single.edge, PieceEdge.torn);
+    final (open_, shape) = (openIn(holed)!, tornShape(torn));
+    var other = 0;
+    var rim = 0;
+    for (var x = 0.02; x < 0.98; x += 0.01) {
+      for (var y = 0.02; y < 0.48; y += 0.01) {
+        final spot = Offset(x, y);
+        final gone = open_.contains(holed.placeOf(spot));
+        if (gone != shape.contains(torn.placeOf(spot))) other++;
+        if (gone && !pieceShape(torn)!.contains(torn.placeOf(spot))) rim++;
+      }
+    }
+    expect(rim, greaterThan(50), reason: 'the paper goes on past the picture');
+    expect(other, lessThan(12));
   });
 
   test('several times, and something larger around what was cut out already', () async {

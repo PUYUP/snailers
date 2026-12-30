@@ -64,7 +64,12 @@ final _torn = Expando<Path>();
 /// Where [photo] was cut out, its middle being zero; null when it's whole.
 Path? openIn(Photo photo) {
   if (photo.holes.isEmpty) return null;
-  return _open[photo] ??= [for (final hole in photo.holes) pathOf(_placed(photo, hole))]
+  return _open[photo] ??= photo.holes
+      .map(
+        (hole) => hole.edge == PieceEdge.torn
+            ? _raggedOf(photo, hole.cut)
+            : pathOf(_placed(photo, hole.cut)),
+      )
       .reduce((all, one) => combined(PathOperation.union, all, one));
 }
 
@@ -79,28 +84,54 @@ Path _without(Path shape, Path? open) =>
     open == null ? shape : combined(PathOperation.difference, shape, open);
 
 /// How far the paper goes on past the picture, at most.
-double edgeOf(Photo photo) {
-  if (photo.piece == null) return 0;
-  final side = photo.size.shortestSide;
-  return switch (photo.edge) {
+double edgeOf(Photo photo) => switch (photo.piece) {
+  final piece? => rimOf(photo, piece, photo.edge),
+  null => 0,
+};
+
+/// The same for something that was cut along [cut]: a hole and what came out of it have the
+/// same edge, whatever became of either.
+double rimOf(Photo photo, Cut cut, PieceEdge edge) {
+  final (short, high) = (_boxOf(photo, cut).size.shortestSide, photo._high);
+  return switch (edge) {
     PieceEdge.plain => 0,
-    PieceEdge.white => (side * 0.05).clamp(0.7, 2.0),
-    PieceEdge.torn => (side * 0.11).clamp(1.4, 4.0),
+    PieceEdge.white => (short * 0.05).clamp(high * 0.006, high * 0.018),
+    PieceEdge.torn => (short * 0.11).clamp(high * 0.012, high * 0.036),
   };
 }
 
-/// The paper of a torn piece: a white rim, sometimes wide and sometimes hardly there.
-Path tornShape(Photo photo) => _torn[photo] ??= () {
-  final most = edgeOf(photo);
-  final chance = math.Random(
-    photo.picture.codeUnits.fold<int>(photo.piece!.first.length, (sum, one) => sum + one),
+Rect _boxOf(Photo photo, Cut cut) {
+  // Straight on the photo: how a part of it is turned makes no difference.
+  var (left, top, right, bottom) = (1.0, 1.0, 0.0, 0.0);
+  for (final spot in cut.expand((loop) => loop)) {
+    (left, right) = (math.min(left, spot.dx), math.max(right, spot.dx));
+    (top, bottom) = (math.min(top, spot.dy), math.max(bottom, spot.dy));
+  }
+  final high = photo._high;
+  return Rect.fromLTRB(
+    left * high * photo._wide,
+    top * high,
+    right * high * photo._wide,
+    bottom * high,
   );
+}
+
+/// The paper of a torn piece: a white rim, sometimes wide and sometimes hardly there.
+Path tornShape(Photo photo) =>
+    _torn[photo] ??= _without(_raggedOf(photo, photo.piece!), openIn(photo));
+
+/// Torn along [cut]. It comes out the same for the piece and for the photo it's from: they fit.
+Path _raggedOf(Photo photo, Cut cut) {
+  final most = rimOf(photo, cut, PieceEdge.torn);
+  final chance = math.Random(
+    photo.picture.codeUnits.fold<int>(cut.first.length, (sum, one) => sum + one),
+  );
+  final placed = _placed(photo, cut);
   final loops = <List<Offset>>[];
-  for (final loop in _placed(photo, photo.piece!)) {
-    final closed = [...loop, loop.first];
-    final long = lengthOf(closed);
-    final count = (long / 0.55).round().clamp(12, 400);
-    final even = _evenly(closed, count);
+  for (final loop in placed) {
+    // As many teeth however large it is by now.
+    final count = loop.length > 60 ? 320 : math.max(12, loop.length * 5);
+    final even = _evenly([...loop, loop.first], count);
     var area = 0.0;
     for (final (index, point) in even.indexed) {
       final next = even[(index + 1) % count];
@@ -113,16 +144,26 @@ Path tornShape(Photo photo) => _torn[photo] ??= () {
     for (var i = 0; i < count; i++) {
       if (i % 7 == 0) to = 0.15 + chance.nextDouble() * 0.75;
       wave += (to - wave) * 0.3;
+      final tooth = (chance.nextDouble() - 0.5) * 0.24;
       final along = even[(i + 1) % count] - even[(i - 1) % count];
       if (along.distance == 0) continue;
       final out = Offset(-along.dy, along.dx) / along.distance * side;
-      ragged.add(even[i] + out * most * (wave + (chance.nextDouble() - 0.5) * 0.24).clamp(0.08, 1));
+      ragged.add(even[i] + out * most * (wave + tooth).clamp(0.08, 1));
     }
     loops.add(ragged);
   }
   // The rim is folded over itself in a sharp bend: the piece is always all there.
-  return _without(combined(PathOperation.union, pathOf(loops), pieceShape(photo)!), openIn(photo));
-}();
+  return combined(PathOperation.union, pathOf(loops), pathOf(placed));
+}
+
+/// The white rims there are on [photo] around what was cut out of it, to go along with a pen as
+/// wide as `wide`: half of it falls in the hole.
+Iterable<({Path along, double wide})> whiteRims(Photo photo) sync* {
+  for (final (:cut, :edge) in photo.holes) {
+    if (edge != PieceEdge.white) continue;
+    yield (along: pathOf(_placed(photo, cut)), wide: rimOf(photo, cut, edge) * 2);
+  }
+}
 
 /// [count] points at the same distance along the [closed] line, without its last one.
 List<Offset> _evenly(List<Offset> closed, int count) {
@@ -211,7 +252,7 @@ bool hasSome(Photo photo, Cut cut) {
   final (middle, inner) = (photo.spotAt(box.center), photo.inner);
   final taken = _open[photo];
   return (
-    left: photo.snipped(holes: [...photo.holes, cut]),
+    left: photo.snipped(holes: [...photo.holes, (cut: cut, edge: PieceEdge.plain)]),
     piece: Photo(
       id: id,
       picture: photo.picture,
@@ -226,7 +267,7 @@ bool hasSome(Photo photo, Cut cut) {
           ? const []
           : [
               for (final hole in photo.holes)
-                if (pathOf(_placed(photo, hole)).getBounds().overlaps(box)) hole,
+                if (pathOf(_placed(photo, hole.cut)).getBounds().overlaps(box)) hole,
             ],
       piece: cut,
       pose: Pose(photo.pose.outside(box.center), turn: photo.pose.turn, scale: photo.pose.scale),

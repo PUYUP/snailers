@@ -311,6 +311,7 @@ void paintPhoto(Canvas canvas, Photo photo, ui.Image? picture) {
     _pictureIn(canvas, photo, picture);
     canvas.restore();
   }
+  _rims(canvas, photo);
   if (look == PhotoLook.corners) {
     final side = math.min(9.0, inner.shortestSide * 0.24);
     const out = 1.2;
@@ -480,7 +481,21 @@ void paintPiece(Canvas canvas, Photo photo, ui.Image? picture, {bool shadow = tr
   } else {
     _pictureIn(canvas, photo, picture);
   }
+  _rims(canvas, photo);
   canvas.restore();
+}
+
+void _rims(Canvas canvas, Photo photo) {
+  for (final (:along, :wide) in whiteRims(photo)) {
+    canvas.drawPath(
+      along,
+      Paint()
+        ..color = const Color(0xFFFFFDF8)
+        ..style = PaintingStyle.stroke
+        ..strokeJoin = StrokeJoin.round
+        ..strokeWidth = wide,
+    );
+  }
 }
 
 typedef _Shadow = ({ui.Image image, double scale, double edge});

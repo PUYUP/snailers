@@ -64,6 +64,8 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   `picture` yang sama; yang disimpan hanya garisnya, dalam ukuran foto 0 sampai 1: `holes` di foto yang
   berlubang, `piece` dan `edge` (`plain`, `white`, `torn`) di potongannya. Jadi file fotonya tidak pernah berubah,
   dan lubangnya ikut digeser, diputar, dipotong, dan diduplikat, juga di PDF dan rekaman.
+  - Tepi lubang mengikuti tepi potongannya (`rims`, satu per lubang). Sobekannya dihitung dari garis dan nama fotonya
+    (`_raggedOf`), jadi di potongan dan di lubang selalu sama dan pas satu sama lain.
   - Paling banyak 160 titik per garis (`keptCut`), dibulatkan sama di lubang dan potongan, karena
     **Kembalikan** mencari lubangnya dengan garis yang persis sama (`sameCut`).
   - Ketukan di lubang mengenai apa yang ada di bawahnya; di luar garis potongan juga.

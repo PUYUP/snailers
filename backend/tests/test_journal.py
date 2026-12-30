@@ -72,6 +72,7 @@ THINGS: list[dict[str, Any]] = [
         "part": [0.0, 0.1, 0.9, 1.0],
         "tilt": -0.12,
         "holes": [[[0.2, 0.2, 0.4, 0.2, 0.3, 0.4]], [[0.6, 0.6, 0.8, 0.6, 0.7, 0.8]]],
+        "rims": ["torn", "plain"],
         **BOX,
     },
     {
@@ -333,6 +334,7 @@ def test_in_parts(me: APIClient, monkeypatch: pytest.MonkeyPatch) -> None:
         {"id": "a", "kind": "ink", "strokes": [3], **BOX},
         {"id": "a", "kind": "photo", "picture": "x", "holes": [[[0.1, 0.2, 0.3]]], **BOX},
         {"id": "a", "kind": "photo", "picture": "x", "piece": [[0.5] * 2_002], **BOX},
+        {"id": "a", "kind": "photo", "picture": "x", "rims": [3], **BOX},
         {"id": "a", "kind": "hologram", "much": "x" * 30_000},
     ],
 )
