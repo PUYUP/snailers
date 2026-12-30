@@ -4,6 +4,7 @@ Each kind says which name of the app goes into which column, and what it has to 
 isn't named goes into `extra` and comes back as it was, so a newer app loses nothing.
 """
 
+import datetime as dt
 import json
 import math
 import uuid
@@ -16,6 +17,7 @@ from rest_framework.exceptions import ValidationError
 from apps.journal.models import (
     KEY_LENGTH,
     Book,
+    Label,
     Layout,
     Lettering,
     Page,
@@ -81,6 +83,28 @@ def yes(value: Any) -> bool:
     return value
 
 
+def moment(value: Any) -> dt.datetime:
+    """The app counts milliseconds since 1970."""
+    value = whole(value)
+    if not 0 <= value < 1 << 42:  # until 2109
+        raise Wrong("a moment")
+    return dt.datetime.fromtimestamp(value / 1000, tz=dt.UTC)
+
+
+def place(value: Any) -> int:
+    value = whole(value)
+    if not 0 <= value < 1 << 31:
+        raise Wrong("a place")
+    return value
+
+
+def day(value: Any) -> dt.date:
+    try:
+        return dt.date.fromisoformat(word(value))
+    except ValueError as error:
+        raise Wrong("a day") from error
+
+
 def text(longest: int) -> Check:
     def check(value: Any) -> str:
         if not isinstance(value, str) or len(value) > longest or "\x00" in value:
@@ -141,6 +165,15 @@ four = many(number, exactly=4)
 cut = many(loop, most=MAX_LOOPS)
 
 
+def _plain(value: Any) -> Any:
+    """As the app wrote it."""
+    if isinstance(value, uuid.UUID):
+        return str(value)
+    if isinstance(value, dt.datetime):  # which is a date as well
+        return round(value.timestamp() * 1000)
+    return value.isoformat() if isinstance(value, dt.date) else value
+
+
 class Shape:
     """`must` always is there; `may` is left out when it isn't: its column is empty then."""
 
@@ -176,7 +209,7 @@ class Shape:
             data[name] = getattr(row, column)
         for name, (column, _) in self.may.items():
             if (value := getattr(row, column)) is not None and value != "":
-                data[name] = str(value) if isinstance(value, uuid.UUID) else value
+                data[name] = _plain(value)
         return data
 
     @property
@@ -406,6 +439,9 @@ KINDS: dict[str, tuple[type[models.Model], Shape]] = {
                 "photo": ("photo", key),
                 "source": ("source", key),
                 "part": ("part", four),
+                "thrown": ("thrown_at", moment),
+                "from": ("thrown_from", key),
+                "place": ("thrown_place", place),
             },
         ),
     ),
@@ -455,6 +491,7 @@ KINDS: dict[str, tuple[type[models.Model], Shape]] = {
             },
         ),
     ),
+    "label": (Label, Shape({}, {"name": ("name", text(100)), "day": ("day", day)})),
     "roll": (RollUse, Shape({"used": ("used", number)})),
 }
 PICTURE = Shape(

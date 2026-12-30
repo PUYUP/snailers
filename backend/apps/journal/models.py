@@ -81,6 +81,11 @@ class Book(Kept):
     photo = models.CharField(max_length=KEY_LENGTH, blank=True)
     source = models.CharField(max_length=KEY_LENGTH, blank=True)
     part = ArrayField(models.FloatField(), size=4, null=True, blank=True)
+    # In the bin since then. A page that was thrown away is there in a book of its own, which
+    # says where it came from: that way nothing of it is lost until the bin is emptied.
+    thrown_at = models.DateTimeField(null=True, blank=True)
+    thrown_from = models.CharField(max_length=KEY_LENGTH, blank=True, default="", db_default="")
+    thrown_place = models.PositiveIntegerField(null=True, blank=True)
 
 
 class Page(Kept):
@@ -299,6 +304,14 @@ class Post(Kept):
     creation = models.ForeignKey(
         "collection.Item", on_delete=models.SET_NULL, null=True, related_name="journal_pages"
     )
+
+
+class Label(Kept):
+    """What a page is called and the day it's about, to find it again; the key is that of the
+    page. Without one it's of the day it was begun."""
+
+    name = models.CharField(max_length=100, blank=True)
+    day = models.DateField(null=True, blank=True)
 
 
 class RollUse(Kept):

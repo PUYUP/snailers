@@ -234,6 +234,7 @@ class CanvasEditor extends ChangeNotifier {
     final (page, now) = (_page, (things: things, paper: paper));
     try {
       if (!identical(_kept?.things, now.things) || !identical(_kept?.paper, now.paper)) {
+        if ((_kept?.things.isEmpty ?? false) && now.things.isNotEmpty) shelf.beginsNow(page);
         _kept = now;
         await shelf.write(page, Leaf(paper: now.paper, things: now.things));
       }

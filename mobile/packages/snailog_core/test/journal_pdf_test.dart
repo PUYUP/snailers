@@ -157,8 +157,15 @@ void main() {
         ),
       ),
     );
-    await until(tester, () => find.byTooltip('Download as PDF').evaluate().isNotEmpty);
+    await until(tester, () => find.byTooltip('What to do with this journal').evaluate().isNotEmpty);
     return shelf;
+  }
+
+  Future<void> toPdf(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('What to do with this journal'));
+    await until(tester, () => find.text('Download as PDF').hitTestable().evaluate().isNotEmpty);
+    await settle(tester, 3);
+    await tester.tap(find.text('Download as PDF'));
   }
 
   /// The JPEGs in a PDF.
@@ -172,7 +179,7 @@ void main() {
 
   testWidgets('a journal is a PDF with its cover, each page as large as it is', (tester) async {
     final shelf = await open(tester, pro: true);
-    await tester.tap(find.byTooltip('Download as PDF'));
+    await toPdf(tester);
     await settle(tester);
     // The empty one at the end isn't in it.
     expect(find.textContaining('Pages: 4 · A5'), findsOneWidget);
@@ -220,7 +227,7 @@ void main() {
 
   testWidgets('choosing is free, the PDF comes with PRO', (tester) async {
     await open(tester, pro: false);
-    await tester.tap(find.byTooltip('Download as PDF'));
+    await toPdf(tester);
     await settle(tester);
     expect(find.text('PRO'), findsOneWidget);
     await tester.tap(find.text('Download PDF'));
@@ -233,7 +240,7 @@ void main() {
 
   testWidgets('what isn’t on the phone yet is told before it’s printed', (tester) async {
     await open(tester, pro: true, third: 'cut_far_away');
-    await tester.tap(find.byTooltip('Download as PDF'));
+    await toPdf(tester);
     await settle(tester);
     await tester.tap(find.text('Download PDF'));
     await until(tester, () => find.text('Something is missing').evaluate().isNotEmpty);
@@ -248,7 +255,7 @@ void main() {
 
   testWidgets('it can be stopped, and nothing is left of it', (tester) async {
     await open(tester, pro: true);
-    await tester.tap(find.byTooltip('Download as PDF'));
+    await toPdf(tester);
     await settle(tester);
     await tester.tap(find.text('Download PDF'));
     await tester.pump();
@@ -264,7 +271,7 @@ void main() {
   testWidgets('one page is a picture, for everyone', (tester) async {
     await open(tester, pro: false);
     await settle(tester);
-    await tester.longPress(find.text('2'));
+    await tester.tap(find.byTooltip('What to do with this page').at(1));
     await settle(tester);
     await save(tester, 'p3');
     await tester.tap(find.widgetWithText(FilledButton, 'Share'));

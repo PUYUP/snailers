@@ -24,6 +24,7 @@ import 'package:snailog_core/src/theme/app_theme.dart';
 import 'package:snailog_core/src/ui/washi.dart';
 
 import 'support/journal_server.dart';
+import 'support/tear.dart';
 
 /// Where to leave pictures of the screen, to look at: `--dart-define=SHOTS=/some/folder`.
 const _shots = String.fromEnvironment('SHOTS');
@@ -188,7 +189,8 @@ void main() {
     expect((await shelf.read('only')).isEmpty, isTrue);
     editor.dispose();
     final again = await Shelf.open(folder);
-    await again.tear('only');
+    await again.throwBook(again.bookById('b')!);
+    await again.burn(again.inBin);
     expect(again.books.map((one) => one.id), isNot(contains('b')));
     expect(again.left(roll, open: const {}, pro: false), closeTo(all - 100, 0.5));
     expect((await again.read('front_b')).isEmpty, isTrue);
@@ -449,8 +451,11 @@ void main() {
     });
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(app(JournalPagesPage(daily.id)));
-    await until(find.byTooltip('Edit the book'));
-    await tester.tap(find.byTooltip('Edit the book'));
+    await until(find.byTooltip('What to do with this journal'));
+    await tester.tap(find.byTooltip('What to do with this journal'));
+    await until(find.text('Edit the book'));
+    await settle();
+    await tester.tap(find.text('Edit the book'));
     await until(find.text('Drag or pinch to choose the part, and turn it if it’s crooked.'));
     expect(find.text('Checks'), findsNothing, reason: 'under a photo no pattern');
     await tester.dragFrom(const Offset(180, 200), const Offset(40, 0));
@@ -665,6 +670,8 @@ void main() {
     // To the oldest at once.
     await tester.tap(find.text('253–282 of 312'));
     await settle(4);
+    await tester.ensureVisible(find.text('1–12'));
+    await settle(2);
     await tester.tap(find.text('1–12'));
     await settle(4);
     expect(find.text('1–12 of 312'), findsOneWidget);

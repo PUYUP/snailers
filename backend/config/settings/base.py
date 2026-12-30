@@ -497,6 +497,11 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.journal.tasks.forget_old_names",
         "schedule": crontab(hour=3, minute=31),
     },
+    # Pages and journals that were thrown away long ago (apps/journal/services.py).
+    "journal-empty-bins": {
+        "task": "apps.journal.tasks.empty_bins",
+        "schedule": crontab(hour=3, minute=43),
+    },
     # Recordings nobody came for (apps/sound/handovers.py).
     "sound-forget-handovers": {
         "task": "apps.sound.tasks.forget_handovers",

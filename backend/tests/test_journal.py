@@ -1,9 +1,11 @@
 """The digital journal: what the app sends comes back the same, wherever it's asked for."""
 
 import base64
+import datetime as dt
 import gzip
 import io
 import json
+import math
 from typing import Any
 
 import pytest
@@ -16,16 +18,18 @@ from apps.collection.models import Item
 from apps.journal import recordings
 from apps.journal.models import (
     Book,
+    Label,
     Lettering,
     Page,
     Picture,
     Post,
     Recording,
+    RollUse,
     Shelf,
     Stroke,
     Thing,
 )
-from apps.journal.services import erase_owner_journal
+from apps.journal.services import empty_bins, erase_owner_journal
 from apps.users.models import User
 from tests.device import jpeg, put
 from tests.test_feed import call, client_for, creation
@@ -50,6 +54,7 @@ ENTITIES: dict[str, dict[str, Any]] = {
     "palette": {"colors": [0xFF112233, 0x80FFFFFF]},
     "tags": {"words": ["musim hujan", "kopi"]},
     "roll": {"used": 812.5},
+    "label": {"name": "Pasar malam", "day": "2026-12-28"},
 }
 BOX: dict[str, Any] = {"pose": [10.0, 20.0, 0.5, 1.5], "size": [30.0, 40.0]}
 THINGS: list[dict[str, Any]] = [
@@ -296,6 +301,11 @@ def test_throwing_away_a_book(me: APIClient) -> None:
     assert Page.objects.get(key="front_b1").kind == Page.Kind.FRONT
     (gone,) = keep(me, {"kind": "book", "key": "b1", "base": kept["revision"], "removed": True})
     assert (gone["saved"], gone["removed"]) == (True, True)
+    # Its cover goes with it. A page is only gone when that's said: it could be moving.
+    page = Page.objects.get(key="p1")
+    assert page.removed_at is None
+    assert {thing.page for thing in Thing.objects.all()} == {page}
+    keep(me, {"kind": "page", "key": "p1", "base": page.revision, "removed": True})
     assert not Thing.objects.exists()
     assert {one["key"] for one in changed(me)["changes"] if one["removed"]} == {
         "b1",
@@ -304,6 +314,90 @@ def test_throwing_away_a_book(me: APIClient) -> None:
     }
     (again,) = keep(me, {"kind": "book", "key": "b1", "base": 0, "removed": True})
     assert again["saved"]
+
+
+def test_a_page_goes_to_the_bin_and_back(me: APIClient) -> None:
+    (first,) = keep(me, book(pages=("p1", "p2")))
+    write(me, "p1", THINGS)
+    thrown = {"thrown": 1_798_653_336_123, "from": "b1", "place": 0}
+    label = {"kind": "label", "key": "p1", "data": {"name": "At the sea", "day": "2026-12-28"}}
+    # The book it goes to comes first, so it's never in none.
+    binned, left, named = keep(
+        me,
+        book("thrown_p1", pages=("p1",), **thrown),
+        book(base=first["revision"], pages=("p2",)),
+        label,
+    )
+    assert all(one["saved"] for one in (binned, left, named))
+    told = {one["key"]: one["data"] for one in changed(me)["changes"] if one["kind"] == "book"}
+    assert told["thrown_p1"] == {**book()["data"], **thrown, "pages": ["p1"]}
+    assert told["b1"]["pages"] == ["p2"]
+    assert named["data"] == label["data"]
+    assert Page.objects.get(key="p1").things.count() == len(THINGS)
+
+    # Back again; the journal it goes to is refused, and still nothing of the page is lost.
+    refused, gone = keep(
+        me,
+        book(base=first["revision"], pages=("p1", "p2")),
+        {
+            "kind": "book",
+            "key": "thrown_p1",
+            "base": binned["revision"],
+            "removed": True,
+        },
+    )
+    assert (refused["saved"], gone["saved"]) == (False, True)
+    assert Page.objects.get(key="p1").things.count() == len(THINGS)
+    (back,) = keep(me, book(base=left["revision"], pages=("p1", "p2")))
+    assert back["data"]["pages"] == ["p1", "p2"]
+    assert "thrown" not in back["data"]
+
+
+@pytest.mark.parametrize(
+    "wrong", [{"thrown": -1}, {"thrown": "today"}, {"place": -1}, {"from": 3}, {"thrown": 1 << 50}]
+)
+def test_what_a_bin_does_not_take(me: APIClient, wrong: dict[str, Any]) -> None:
+    changes = {"changes": [book(**wrong)]}
+    assert me.post(f"{JOURNAL}/changes/", changes, format="json").status_code == 400
+
+
+def test_a_label_has_a_day(me: APIClient) -> None:
+    for wrong in ("soon", "2026-13-01", 5):
+        change = {"kind": "label", "key": "p1", "data": {"day": wrong}}
+        answer = me.post(f"{JOURNAL}/changes/", {"changes": [change]}, format="json")
+        assert answer.status_code == 400
+
+
+def test_the_bin_is_emptied_after_a_while(me: APIClient) -> None:
+    def ago(days: int) -> int:
+        return round((timezone.now() - dt.timedelta(days=days)).timestamp() * 1000)
+
+    keep(
+        me,
+        book(pages=("p0",)),
+        book("old", pages=("p1", "p2"), thrown=ago(31)),
+        book("new", pages=("p3",), thrown=ago(29)),
+        {"kind": "label", "key": "p1", "data": {"name": "Old"}},
+    )
+    for name in ("p0", "p1", "p2", "p3", "front_old"):
+        write(me, name, THINGS)
+    # By the date of a phone, which can be any: here it came just now.
+    assert empty_bins() == 0
+    Book.objects.update(updated_at=timezone.now() - dt.timedelta(days=31))
+    assert empty_bins() == 1
+    here = Page.objects.filter(removed_at=None)
+    assert set(here.values_list("key", flat=True)) == {"p0", "p3"}
+    assert set(Thing.objects.values_list("page__key", flat=True)) == {"p0", "p3"}
+    gone = {one["key"] for one in changed(me)["changes"] if one["removed"]}
+    assert gone == {"old", "p1", "p2", "front_old"}
+    # As long as the strip on each of them.
+    line = next(one["line"] for one in THINGS if one["kind"] == "tape")
+    long = sum(
+        math.dist(line[at : at + 2], line[at + 2 : at + 4]) for at in range(0, len(line) - 2, 2)
+    )
+    assert RollUse.objects.get().used == pytest.approx(3 * long)
+    assert not Label.objects.filter(removed_at=None).exists()
+    assert empty_bins() == 0
 
 
 def test_the_front_is_no_page_of_the_book(me: APIClient) -> None:

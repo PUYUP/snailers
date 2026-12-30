@@ -541,6 +541,8 @@ class Recording {
     var paper = _firstPaper(all);
     var (at, last) = (0.0, 0);
     Size? size;
+    // Which moments are of a page of another size: it went to another journal since.
+    final sizes = <(int, Size)>[];
     final pictures = <String>{};
     final (washi, papers) = (<String, OwnWashi>{}, <String, PhotoPaper>{});
     final fonts = <(String, bool)>{};
@@ -548,6 +550,7 @@ class Recording {
     for (final piece in all) {
       if (piece['size'] case [final num width, final num height] when width > 0 && height > 0) {
         size = Size(width.toDouble(), height.toDouble());
+        if (sizes.lastOrNull?.$2 != size) sizes.add((moments.length, size));
       }
       for (final name in _list(piece['pictures'])) {
         if (name is String) pictures.add(name);
@@ -626,9 +629,35 @@ class Recording {
         }
       }
     }
+    if (sizes.length > 1) _fitAll(moments, sizes);
     return moments.isEmpty || size == null
         ? null
         : Recording._(moments, size, pictures, washi, papers, fonts, _bunched(came));
+  }
+
+  /// All of it on a page as large as the last one.
+  static void _fitAll(List<_Moment> moments, List<(int, Size)> sizes) {
+    final to = sizes.last.$2;
+    for (final (index, (from, size)) in sizes.indexed) {
+      if (size == to) continue;
+      final until = index + 1 < sizes.length ? sizes[index + 1].$1 : moments.length;
+      // Each is on many moments; it's the same one on all of them.
+      final done = Map<Thing, Thing>.identity();
+      Thing fit(Thing one) => done[one] ??= fittedThing(one, size, to);
+      for (var i = from; i < until; i++) {
+        final one = moments[i];
+        moments[i] = _Moment(
+          one.at,
+          [...one.things.map(fit)],
+          one.paper,
+          when: one.when,
+          took: one.took,
+          hand: one.hand,
+          drawn: one.drawn == null ? null : fit(one.drawn!),
+          moved: one.moved,
+        );
+      }
+    }
   }
 
   /// What the page was on from the start. The first pieces ever written don't say; if the

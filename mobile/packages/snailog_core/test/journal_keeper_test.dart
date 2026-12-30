@@ -17,6 +17,7 @@ import 'package:snailog_core/src/features/canvas/showing.dart';
 import 'package:snailog_core/src/features/canvas/things.dart';
 
 import 'support/journal_server.dart';
+import 'support/tear.dart';
 
 /// To run all of it against a real server: its address, and a file with an access token of a
 /// new account on each line, at least one for every test.
@@ -381,7 +382,7 @@ void main() {
     final two = await phone('two');
     await sync(two);
     expect(two.books, hasLength(2));
-    await two.tear('only');
+    await two.throwBook(two.bookById('other')!);
     expect(two.books, hasLength(1));
     await sync(two);
     final again = await phone('one');
@@ -389,7 +390,16 @@ void main() {
     expect(await sync(again), isTrue);
     expect(again.books, hasLength(1));
     expect(again.current.pages, contains(again.page));
+    expect(again.inBin.single.pages, ['only']);
+    expect((await again.read('only')).things.single.id, 'o');
+    await again.burn(again.inBin);
     expect(again.changedAt('only'), isNull);
+    expect(await sync(again), isTrue);
+    expect(again.burnt, isEmpty);
+    final last = await phone('two');
+    expect(await sync(last), isTrue);
+    expect(last.bin, isEmpty);
+    expect(last.changedAt('only'), isNull);
   });
 
   test('a page that someone has in hand is left alone until it’s put down', () async {

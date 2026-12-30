@@ -8,6 +8,7 @@ class _PageGroups extends StatelessWidget {
     required this.group,
     required this.onGroup,
     this.newestFirst = false,
+    this.about,
   });
 
   /// Pages seen at a time.
@@ -24,6 +25,9 @@ class _PageGroups extends StatelessWidget {
 
   /// The first group has the pages at the end of the book.
   final bool newestFirst;
+
+  /// What's said about the pages from one number to another: the months they're of.
+  final String Function(int from, int to)? about;
 
   /// The numbers of the first and the last page in [group].
   (int, int) _pages(int group) {
@@ -52,19 +56,15 @@ class _PageGroups extends StatelessWidget {
             children: [
               Text(tr('Which pages?'), style: _heading(context)),
               const SizedBox(height: 14),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (var one = 0; one < groups(count); one++)
-                    _Pill(
-                      label: _name(one),
-                      on: one == group,
-                      field: true,
-                      onTap: () => Navigator.pop(context, one),
-                    ),
-                ],
-              ),
+              for (var one = 0; one < groups(count); one++)
+                _GroupRow(
+                  name: _name(one),
+                  about: switch (_pages(one)) {
+                    (final from, final to) => about?.call(from, to) ?? '',
+                  },
+                  on: one == group,
+                  onTap: () => Navigator.pop(context, one),
+                ),
             ],
           ),
         ),
@@ -99,3 +99,72 @@ class _PageGroups extends StatelessWidget {
     ],
   );
 }
+
+class _GroupRow extends StatelessWidget {
+  const _GroupRow({required this.name, required this.about, required this.on, required this.onTap});
+
+  final String name;
+  final String about;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final ink = on ? colors.onPrimary : colors.onSurface;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Semantics(
+        button: true,
+        selected: on,
+        child: Material(
+          color: on ? colors.primary : colors.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(16),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
+                spacing: 12,
+                children: [
+                  Text(
+                    name,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: ink,
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      about,
+                      textAlign: TextAlign.end,
+                      style: theme.textTheme.bodyLarge?.copyWith(color: ink),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The months of [pages] from one number to another: "Nov – Dec 2026".
+String Function(int from, int to) _monthsOf(
+  BuildContext context,
+  Shelf shelf,
+  List<String> pages,
+) => (from, to) {
+  final days = [for (final page in pages.skip(from - 1).take(to - from + 1)) ?shelf.dayOf(page)]
+    ..sort();
+  if (days.isEmpty) return '';
+  final (first, last) = (days.first, days.last);
+  if ((first.year, first.month) == (last.year, last.month)) {
+    return monthOfYear(first.year, first.month);
+  }
+  return '${shortMonthOfYear(first)} – ${shortMonthOfYear(last)}';
+};

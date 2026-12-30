@@ -10,7 +10,8 @@ extension KeptShelf on Shelf {
   /// All there is but the pages, under `kind id`: what's told of it, encoded. Two texts are
   /// the same when nothing changed.
   Map<String, String> get told => {
-    for (final book in books)
+    // Those a page went to come before those it's gone from.
+    for (final book in [...bin, ...books])
       if (!isUntouched(book)) 'book ${book.id}': jsonEncode(_bookData(book)),
     for (final one in stickers) 'sticker ${one.id}': _keptAs(one, () => {'ratio': one.ratio}),
     for (final id in stamps) 'stamp $id': '{}',
@@ -20,12 +21,14 @@ extension KeptShelf on Shelf {
     if (ownColours.value.isNotEmpty) 'palette own': jsonEncode(_palette(ownColours.value)),
     for (final MapEntry(:key, :value) in tags.entries) 'tags $key': _tagsText(value),
     for (final MapEntry(:key, :value) in posts.entries) 'post $key': _onceTold(value, value.toJson),
+    for (final MapEntry(:key, :value) in labels.entries)
+      'label $key': _onceTold(value, value.toJson),
     for (final MapEntry(:key, :value) in _gone.entries) 'roll $key': jsonEncode({'used': value}),
   };
 
   /// The same of one of them; null when it isn't there.
   String? tell(String kind, String id) => switch (kind) {
-    'book' => switch (books.where((one) => one.id == id).firstOrNull) {
+    'book' => switch ([...books, ...bin].where((one) => one.id == id).firstOrNull) {
       final book? when !isUntouched(book) => jsonEncode(_bookData(book)),
       _ => null,
     },
@@ -55,6 +58,10 @@ extension KeptShelf on Shelf {
       final post? => _onceTold(post, post.toJson),
       null => null,
     },
+    'label' => switch (labels[id]) {
+      final label? => _onceTold(label, label.toJson),
+      null => null,
+    },
     'roll' => _gone.containsKey(id) ? jsonEncode({'used': _gone[id]}) : null,
     _ => null,
   };
@@ -75,6 +82,7 @@ extension KeptShelf on Shelf {
     'palette' => _palette(_colors(data)),
     'tags' => {'words': _words(_strings(data['words']))},
     'post' => Post.fromJson(data).toJson(),
+    'label' => PageLabel.fromJson(data).toJson(),
     'roll' => {'used': _double(data['used'])},
     _ => const <String, Object?>{},
   });
@@ -98,6 +106,7 @@ extension KeptShelf on Shelf {
       'color': book.cover.color.toARGB32(),
       'pattern': ?print,
       ...cover,
+      ...Moving.thrownData(book),
       'pages': [...book.pages],
     };
   }
@@ -108,6 +117,13 @@ extension KeptShelf on Shelf {
     size: BookSize.values.asNameMap()[data['size']] ?? BookSize.a5,
     cover: Cover.fromJson({...data, 'print': data['pattern']}, Color(data['color']! as int)),
     pages: _strings(data['pages']),
+    thrown: data['thrown'] == null
+        ? null
+        : Thrown(
+            DateTime.fromMillisecondsSinceEpoch(data['thrown']! as int),
+            from: data['from'] as String?,
+            place: data['place'] as int? ?? 0,
+          ),
   );
 
   static Json _layoutData(Layout one) => {
@@ -132,9 +148,10 @@ extension KeptShelf on Shelf {
       changedAt(book.front) == null &&
       (_times[book.pages.single] ?? 0) == 0;
 
-  /// Every page there is, covers too.
+  /// Every page there is, covers too, and what's in the bin.
   Iterable<String> get allPages => [
     for (final book in books) ...[...book.pages, book.front],
+    for (final book in bin) ...[...book.pages, if (!book.isOnePage) book.front],
   ];
 
   /// How often [page] was written since the app started, on file already or not.
@@ -192,6 +209,8 @@ extension KeptShelf on Shelf {
         for (final name in before) {
           if (!now.contains(name)) unawaited(dropPicture(name));
         }
+      case 'label':
+        data == null ? labels.remove(id) : labels[id] = PageLabel.fromJson(data);
       case 'roll':
         data == null ? _gone.remove(id) : _gone[id] = _double(data['used']);
     }
@@ -200,6 +219,7 @@ extension KeptShelf on Shelf {
   /// Everything in the order it has here, after [take].
   void tidy() {
     books.sort((a, b) => a.id.compareTo(b.id));
+    _once();
     stickers.sort((a, b) => a.id.compareTo(b.id));
     stamps.sort((a, b) => b.compareTo(a));
     washi.sort((a, b) => b.id.compareTo(a.id));
@@ -213,26 +233,27 @@ extension KeptShelf on Shelf {
   }
 
   void _takeBook(String id, Json? data) {
-    final old = books.where((one) => one.id == id).firstOrNull;
+    final old = [...books, ...bin].where((one) => one.id == id).firstOrNull;
     if (data == null) {
       if (old == null) return;
       books.remove(old);
+      bin.remove(old);
       unawaited(_dropCover(old.cover));
-      for (final page in [...old.pages, old.front]) {
-        _forgetPage(page);
-      }
+      // Of its pages it's told by itself that they're gone: one can have gone to another book.
+      _forgetPage(old.front);
       return;
     }
     final now = _bookOf(id, data);
-    if (old == null) {
-      books.add(now);
-      return;
-    }
+    books.remove(old);
+    bin.remove(old);
+    (now.thrown == null ? books : bin).add(old ?? now);
+    if (old == null) return;
     final before = old.cover;
     // The same one: pages of the app are holding it.
     old
       ..name = now.name
       ..cover = now.cover
+      ..thrown = now.thrown
       ..fresh = false
       ..pages.clear()
       ..pages.addAll(now.pages);
@@ -241,10 +262,13 @@ extension KeptShelf on Shelf {
 
   /// [page] was torn out on another device. Its washi is counted there.
   void dropPage(String page) {
-    for (final book in books) {
+    for (final book in [...books, ...bin]) {
       book.pages.remove(page);
       if (book.front == page) book.decorated = false;
     }
+    bin.removeWhere((book) => book.pages.isEmpty);
+    labels.remove(page);
+    burnt.remove(page);
     _forgetPage(page);
   }
 
@@ -257,6 +281,15 @@ extension KeptShelf on Shelf {
         await _forgetRecordings(page);
       }),
     );
+  }
+
+  /// A page that two phones took to different journals stays in one of them, the same one on
+  /// each phone.
+  void _once() {
+    final seen = <String>{};
+    for (final book in books) {
+      book.pages.retainWhere(seen.add);
+    }
   }
 
   /// The book nobody touched goes when there are others after all.

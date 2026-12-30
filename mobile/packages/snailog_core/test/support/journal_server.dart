@@ -195,11 +195,7 @@ class PretendServer implements HttpClientAdapter {
     }
     if (removed && now?.$2 == null) return {..._told(name, now?.$1 ?? 0, null), 'saved': true};
     if (change['kind'] == 'page') _tear('${change['key']}');
-    if (change['kind'] == 'book' && removed) {
-      for (final page in [...now!.$2!['pages']! as List<Object?>, 'front_${change['key']}']) {
-        _tear('$page');
-      }
-    }
+    if (change['kind'] == 'book' && removed) _tear('front_${change['key']}');
     if (change['kind'] != 'page') {
       kept[name] = (++revision, removed ? null : change['data']! as Json);
     }

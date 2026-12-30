@@ -12,9 +12,10 @@ import 'colour_sheet.dart';
 import 'recording.dart';
 import 'rolls.dart' show OwnWashi, endlessRolls, ownWashi;
 import 'things.dart';
-import 'used.dart' show PageUse;
+import 'used.dart' show PageUse, madeAt;
 import 'thumbs.dart';
 
+part 'shelf_bin.dart';
 part 'shelf_kept.dart';
 
 /// The books there are, by the size of their pages in millimetres.
@@ -258,6 +259,15 @@ class Cover {
   };
 }
 
+/// Since when something is in the bin, and the book and the place in it where a page was.
+class Thrown {
+  const Thrown(this.at, {this.from, this.place = 0});
+
+  final DateTime at;
+  final String? from;
+  final int place;
+}
+
 class Book {
   Book({
     required this.id,
@@ -267,6 +277,7 @@ class Book {
     required this.pages,
     this.decorated = false,
     this.fresh = false,
+    this.thrown,
   });
 
   final String id;
@@ -287,6 +298,38 @@ class Book {
 
   /// The ids of its pages, in order. Never none.
   final List<String> pages;
+
+  /// In the bin, if it's there. A page that was thrown away is there in a book of its own, so
+  /// all that belongs to it goes on as before, here and on the server.
+  Thrown? thrown;
+  bool get isOnePage => id.startsWith(pageMark);
+  static const pageMark = 'thrown_';
+}
+
+/// What someone calls a page, and the day it's about if that's another than the one it was
+/// begun on.
+class PageLabel {
+  const PageLabel({this.name = '', this.day});
+
+  factory PageLabel.fromJson(Map<String, Object?> json) => PageLabel(
+    name: json['name'] as String? ?? '',
+    day: DateTime.tryParse(json['day'] as String? ?? ''),
+  );
+
+  final String name;
+  final DateTime? day;
+
+  bool get isNothing => name.isEmpty && day == null;
+
+  Map<String, Object?> toJson() => {
+    if (name.isNotEmpty) 'name': name,
+    if (day case final day?) 'day': dayKey(day),
+  };
+
+  /// `2026-12-31`, wherever the phone is.
+  static String dayKey(DateTime day) =>
+      '${'${day.year}'.padLeft(4, '0')}-${'${day.month}'.padLeft(2, '0')}-'
+      '${'${day.day}'.padLeft(2, '0')}';
 }
 
 /// A sticker cut out of a photo.
@@ -516,6 +559,15 @@ class Shelf {
   final Directory _folder;
 
   final List<Book> books = [];
+
+  /// Books, and single pages in one of their own, that were thrown away: see `shelf_bin.dart`.
+  final List<Book> bin = [];
+
+  /// Pages that are gone for good, as long as the server hasn't heard of it.
+  final Set<String> burnt = {};
+
+  /// What pages are called, by their id.
+  final Map<String, PageLabel> labels = {};
   final List<CutSticker> stickers = [];
   final List<OwnWashi> washi = [];
 
@@ -682,6 +734,10 @@ class Shelf {
 
   File get _index => File('${_folder.path}/shelf.json');
   File _leafFile(String page) => File('${_folder.path}/page_$page.json');
+  File pageFile(String page) => _leafFile(page);
+
+  /// What's written on the pages, to find them by (`finding.dart`).
+  File get wordsFile => File('${_folder.path}/words.json');
 
   /// How pages were made (`recording.dart`): a file for each piece, those that are still being
   /// written, and what was on each page at the end of its last one.
@@ -762,21 +818,35 @@ class Shelf {
     }
     try {
       final json = jsonDecode(await _index.readAsString()) as Map<String, Object?>;
-      for (final one in json['books']! as List<Object?>) {
+      Book bookOf(Object? one) {
         final book = one! as Map<String, Object?>;
-        books.add(
-          Book(
-            id: book['id']! as String,
-            name: book['name']! as String,
-            size: BookSize.values.asNameMap()[book['size']] ?? BookSize.a5,
-            cover: Cover.fromJson(
-              book['cover'] as Map<String, Object?>? ?? const {},
-              Color(book['color']! as int),
-            ),
-            pages: [...(book['pages']! as List<Object?>).cast<String>()],
-            fresh: book['fresh'] == true,
+        return Book(
+          id: book['id']! as String,
+          name: book['name']! as String,
+          size: BookSize.values.asNameMap()[book['size']] ?? BookSize.a5,
+          cover: Cover.fromJson(
+            book['cover'] as Map<String, Object?>? ?? const {},
+            Color(book['color']! as int),
           ),
+          pages: [...(book['pages']! as List<Object?>).cast<String>()],
+          fresh: book['fresh'] == true,
+          thrown: switch (book['thrown']) {
+            final int at => Thrown(
+              DateTime.fromMillisecondsSinceEpoch(at),
+              from: book['from'] as String?,
+              place: book['place'] as int? ?? 0,
+            ),
+            _ => null,
+          },
         );
+      }
+
+      books.addAll((json['books']! as List<Object?>).map(bookOf));
+      bin.addAll((json['bin'] as List<Object?>? ?? const []).map(bookOf));
+      burnt.addAll((json['burnt'] as List<Object?>? ?? const []).cast());
+      for (final MapEntry(:key, :value)
+          in (json['labels'] as Map<String, Object?>? ?? const {}).entries) {
+        labels[key] = PageLabel.fromJson(value! as Map<String, Object?>);
       }
       for (final one in json['stickers'] as List<Object?>? ?? const []) {
         final sticker = one! as Map<String, Object?>;
@@ -822,7 +892,7 @@ class Shelf {
         _onPages[key] = lengths(value);
       }
       books.removeWhere((book) => book.pages.isEmpty);
-      for (final book in books) {
+      for (final book in [...books, ...bin]) {
         book.decorated = !(await read(book.front)).isEmpty;
       }
       final open = books.firstWhere((book) => book.id == json['book'], orElse: () => books.first);
@@ -835,6 +905,7 @@ class Shelf {
       }
       anew = true;
       books.clear();
+      bin.clear();
       _settle();
     }
   }
@@ -891,21 +962,20 @@ class Shelf {
       '}',
     ].join();
 
-    put(
-      'books',
-      jsonEncode([
-        for (final book in books)
-          {
-            'id': book.id,
-            'name': book.name,
-            'size': book.size.name,
-            'color': book.cover.color.toARGB32(),
-            'cover': book.cover.toJson(),
-            'pages': book.pages,
-            if (book.fresh) 'fresh': true,
-          },
-      ]),
-    );
+    Map<String, Object?> bookData(Book book) => {
+      'id': book.id,
+      'name': book.name,
+      'size': book.size.name,
+      'color': book.cover.color.toARGB32(),
+      'cover': book.cover.toJson(),
+      'pages': book.pages,
+      if (book.fresh) 'fresh': true,
+      ...Moving.thrownData(book),
+    };
+    put('books', jsonEncode([for (final book in books) bookData(book)]));
+    if (bin.isNotEmpty) put('bin', jsonEncode([for (final book in bin) bookData(book)]));
+    if (burnt.isNotEmpty) put('burnt', jsonEncode([...burnt]));
+    if (labels.isNotEmpty) put('labels', map(labels, (one) => _onceTold(one, one.toJson)));
     put(
       'stickers',
       list([
@@ -1029,7 +1099,7 @@ class Shelf {
       ..remove(page)
       ..[page] = leaf;
     if (_fresh.length > _mostFresh) _fresh.remove(_fresh.keys.first);
-    for (final book in books) {
+    for (final book in [...books, ...bin]) {
       if (book.front == page) book.decorated = !leaf.isEmpty;
     }
     final (file, text) = (_leafFile(page), leaf.text);
@@ -1104,45 +1174,6 @@ class Shelf {
   Future<void> _dropCover(Cover cover, {Cover? keep}) async {
     for (final id in [?cover.photo, ?cover.source]) {
       if (id == keep?.photo || id == keep?.source) continue;
-      await dropPicture(id);
-    }
-  }
-
-  /// Tears a page out; its washi is gone with it. A book without pages is gone too, but for
-  /// the last one, which gets a new page.
-  Future<void> tear(String torn) async {
-    _throwAway(torn);
-    final from = books.firstWhere((book) => book.pages.contains(torn));
-    final index = from.pages.indexOf(torn);
-    from.pages.removeAt(index);
-    final shown = [...?posts.remove(torn)?.pictures];
-    for (final one in [...posts.entries]) {
-      final left = one.value.without(torn);
-      if (identical(left, one.value)) continue;
-      posts[one.key] = left;
-      shown.addAll(one.value.pictures.where((name) => !left.pictures.contains(name)));
-    }
-    if (from.pages.isEmpty) {
-      books.length > 1 ? books.remove(from) : from.pages.add(freshId());
-    }
-    if (torn == page) {
-      final next = books.contains(from) ? from : books.first;
-      book = next.id;
-      page = next.pages[math.min(index, next.pages.length - 1)];
-    }
-    await save();
-    if (!books.contains(from)) {
-      await _dropCover(from.cover);
-      _throwAway(from.front);
-      thumbs.forget(from.front);
-      await save();
-      await _next(() => _dropLeaf(from.front));
-    }
-    thumbs.forget(torn);
-    await _forgetRecordings(torn);
-    // After what was still being written of it.
-    await _next(() => _dropLeaf(torn));
-    for (final id in shown) {
       await dropPicture(id);
     }
   }

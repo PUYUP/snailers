@@ -232,7 +232,14 @@ class Everything {
     // Drawing a page is faster than packing it.
     const atOnce = 3;
     final packing = Queue<Future<void>>();
-    final sheet = _sheets['journals'] = Sheet('journals', ['book', 'page', 'text', 'file']);
+    final sheet = _sheets['journals'] = Sheet('journals', [
+      'book',
+      'page',
+      'name',
+      'date',
+      'text',
+      'file',
+    ]);
     final folders = <String>{};
     _pages = 0;
     try {
@@ -257,7 +264,17 @@ class Everything {
             for (final thing in leaf.things)
               if (thing is Words && thing.text.trim().isNotEmpty) thing.text.trim(),
           ];
-          sheet.add([book.name, cover ? '' : '$number', words.join('\n'), path]);
+          sheet.add([
+            book.name,
+            cover ? '' : '$number',
+            shelf.nameOf(page),
+            switch (cover ? null : shelf.dayOf(page)) {
+              final day? => PageLabel.dayKey(day),
+              null => '',
+            },
+            words.join('\n'),
+            path,
+          ]);
           if (!_have.add(path)) continue;
           final (picture, :whole) = await shelf.thumbs.draw(
             page,

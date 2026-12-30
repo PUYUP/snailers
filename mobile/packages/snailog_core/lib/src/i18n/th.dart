@@ -29,6 +29,8 @@ const thai = <String, String>{
       '4 หน้าติดกันด้วยเลย์เอาต์เดียวกัน เช่น สำหรับ 4 สัปดาห์',
   '7 pages in a row with the same layout, for 7 days say.':
       '7 หน้าติดกันด้วยเลย์เอาต์เดียวกัน เช่น สำหรับ 7 วัน',
+  'A copy takes as much of {roll} again. With PRO it never runs out.':
+      'สำเนาใช้ {roll} เท่าเดิมอีกครั้ง มี PRO แล้วไม่มีวันหมด',
   'A creation always exists exactly once; its stock can’t change.':
       'ผลงานมีเพียงชิ้นเดียวเสมอ เปลี่ยนจำนวนไม่ได้',
   'A creation can’t be made from itself.': 'ผลงานทำจากตัวมันเองไม่ได้',
@@ -45,6 +47,8 @@ const thai = <String, String>{
   'A note for the people watching': 'โน้ตถึงคนที่กำลังดู',
   'a notebook': 'สมุดบันทึก',
   'A page is about to begin': 'อีกหน้ากำลังจะเริ่ม',
+  'A page or journal you throw away stays here for {days} days.':
+      'หน้าหรือเจอร์นัลที่ทิ้งจะอยู่ที่นี่ {days} วัน',
   'A photo couldn\'t be loaded, so the book isn\'t finished. Check your connection and try again.':
       'โหลดรูปไม่ได้ หนังสือจึงยังไม่เสร็จ ตรวจสอบการเชื่อมต่อแล้วลองใหม่',
   'A photo every {spoken}': 'ถ่ายรูปทุก {spoken}',
@@ -111,6 +115,7 @@ const thai = <String, String>{
   'All': 'ทั้งหมด',
   'All caught up': 'อ่านครบแล้ว',
   'All fonts': 'ฟอนต์ทั้งหมด',
+  'All journals': 'ทุกเจอร์นัล',
   'All of PRO': 'ทุกอย่างใน PRO',
   'All of {days} is private.': 'ทุกอย่างใน {days} เป็นส่วนตัว',
   'All of {year}': 'ทั้งปี {year}',
@@ -170,6 +175,8 @@ const thai = <String, String>{
   'As it is, without a frame or words.': 'ตามที่เป็น ไม่มีกรอบหรือข้อความ',
   'At least 1': 'อย่างน้อย 1',
   'At most {count} excerpts, {time} together.': 'ได้มากสุด {count} ช่วง รวม {time}',
+  'At the end': 'ท้ายสุด',
+  'At the start': 'หน้าสุด',
   'at the table': 'ที่โต๊ะ',
   'at {place}': 'ที่ {place}',
   'August': 'สิงหาคม',
@@ -178,6 +185,7 @@ const thai = <String, String>{
   'Aw, this washi is finished!': 'ว้า วาชินี้หมดแล้ว!',
   'Back': 'กลับ',
   'Back in stock': 'มีของอีกแล้ว',
+  'Back in “{name}”.': 'กลับไปอยู่ใน “{name}” แล้ว',
   'Back to live · {newer} newer': 'กลับไปที่ไลฟ์ · ใหม่ {newer}',
   'Back to sign in': 'กลับไปหน้าเข้าสู่ระบบ',
   'Back to {toLowerCase}': 'กลับไปที่{toLowerCase}',
@@ -194,6 +202,7 @@ const thai = <String, String>{
   'Being sent, {count} to go. Then it’s published by itself.':
       'กำลังส่ง เหลืออีก {count} แล้วจะเผยแพร่เอง',
   'Bends': 'โค้งตามนิ้ว',
+  'Between page {one} and {two}': 'ระหว่างหน้า {one} กับ {two}',
   'Bin': 'ทิ้ง',
   'Bio': 'แนะนำตัว',
   'Birthday': 'วันเกิด',
@@ -266,15 +275,18 @@ const thai = <String, String>{
   'Choose a design': 'เลือกลาย',
   'Choose a password you have not used here before.': 'เลือกรหัสผ่านที่ยังไม่เคยใช้ที่นี่',
   'Choose a photo': 'เลือกรูป',
+  'Choose all': 'เลือกทั้งหมด',
   'Choose another': 'เลือกรูปอื่น',
   'Choose excerpts': 'เลือกช่วงเสียง',
   'Choose for me': 'เลือกให้ฉัน',
   'Choose from library': 'เลือกจากแกลเลอรี',
+  'Choose pages': 'เลือกหน้า',
   'Choose the cover': 'เลือกภาพปก',
   'Choose what to show': 'เลือกสิ่งที่จะแสดง',
   'Choose which design of each material you used.': 'เลือกลายของวัสดุแต่ละอย่างที่คุณใช้',
   'Choose which part of this item was used.': 'เลือกว่าใช้ส่วนไหนของชิ้นนี้',
   'Chosen': 'ที่เลือก',
+  'Chosen: {count}': 'เลือกแล้ว {count}',
   'Christmas': 'คริสต์มาส',
   'Circle': 'วงกลม',
   'Clear': 'ล้าง',
@@ -314,8 +326,13 @@ const thai = <String, String>{
   'Continue with Google': 'ดำเนินการต่อด้วย Google',
   'Cool enough. Tap ▶ to go on.': 'เย็นพอแล้ว แตะ ▶ เพื่อไปต่อ',
   'Copied': 'คัดลอกแล้ว',
+  'Copied to “{name}”.': 'คัดลอกไปที่ “{name}” แล้ว',
+  'Copied.': 'คัดลอกแล้ว',
   'Copy': 'คัดลอก',
+  'Copy here': 'คัดลอกมาที่นี่',
   'Copy link': 'คัดลอกลิงก์',
+  'Copy page {number}': 'คัดลอกหน้า {number}',
+  'Copy pages ({count})': 'คัดลอก {count} หน้า',
   'Copy text': 'คัดลอกข้อความ',
   'Corners': 'มุมติดรูป',
   'Correct': 'แก้ไข',
@@ -368,11 +385,14 @@ const thai = <String, String>{
   'Day by day': 'วันแล้ววันเล่า',
   'Day {number}': 'วันที่ {number}',
   'Daylight maker': 'สายทำตอนกลางวัน',
+  'Days left: {count}': 'เหลืออีก {count} วัน',
   'December': 'ธันวาคม',
   'Decorate a page by hand': 'ตกแต่งหน้าด้วยนิ้ว',
   'Decorate like a page': 'ตกแต่งเหมือนหน้ากระดาษ',
   'Delete': 'ลบ',
   'Delete account': 'ลบบัญชี',
+  'Delete forever': 'ลบถาวร',
+  'Delete it forever?': 'ลบถาวรไหม',
   'Delete this comment?': 'ลบความคิดเห็นนี้ไหม',
   'Delete this recording?': 'ลบเสียงที่อัดนี้ไหม',
   'Delete this video?': 'ลบวิดีโอนี้ไหม',
@@ -421,6 +441,8 @@ const thai = <String, String>{
   'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.':
       'ลากกรอบและมุมให้พอดี ถ้าภาพเอียงให้หมุนกรอบ แสตมป์จะออกมาตรง',
   'Drag the thing to move it. Tap beside it when done.': 'ลากเพื่อย้าย เสร็จแล้วแตะด้านข้าง',
+  'Drag them to another place, or choose what to do below.':
+      'ลากไปไว้ที่อื่น หรือเลือกสิ่งที่จะทำด้านล่าง',
   'Draw': 'วาด',
   'Draw the boxes here first, then save them as a layout.':
       'วาดกล่องที่นี่ก่อน แล้วบันทึกเป็นเลย์เอาต์',
@@ -455,6 +477,8 @@ const thai = <String, String>{
   'Eid': 'อีด',
   'Email': 'อีเมล',
   'Empty': 'ว่าง',
+  'Empty the bin': 'ล้างถังขยะ',
+  'Empty the bin?': 'ล้างถังขยะไหม',
   'End without publishing (keep it as a draft)': 'จบโดยไม่เผยแพร่ (เก็บเป็นแบบร่าง)',
   'ended': 'จบแล้ว',
   'ended {ago} ago': 'จบเมื่อ {ago} ที่แล้ว',
@@ -479,13 +503,18 @@ const thai = <String, String>{
   'Everything else is saved. Try these again, or let them go.':
       'รายการอื่นบันทึกแล้ว ลองอีกครั้งหรือทิ้งไปได้เลย',
   'Everything has been sent': 'ส่งครบทุกอย่างแล้ว',
+  'Everything here is kept for {days} days. Tap one to put it back.':
+      'ทุกอย่างที่นี่เก็บไว้ {days} วัน แตะเพื่อนำกลับ',
   'Everything in this session': 'ทุกอย่างในเซสชันนี้',
+  'Everything is back in its place.': 'ทุกอย่างกลับเข้าที่แล้ว',
   'Everything is saved to your account.': 'ทุกอย่างบันทึกอยู่ในบัญชีของคุณแล้ว',
   'Everything you did on it can be seen, also what you undid, threw away or covered.':
       'ทุกอย่างที่คุณทำบนหน้านี้จะเห็นได้ รวมถึงสิ่งที่เลิกทำ ทิ้ง หรือปิดทับไว้',
   'Everything you keep here in one ZIP file: your lists as spreadsheets, your photos, and the pages of your digital journals. It’s free, and stays yours.': 'ทุกอย่างที่คุณเก็บไว้ที่นี่ในไฟล์ ZIP เดียว: รายการเป็นสเปรดชีต รูปภาพ และหน้าเจอร์นัลดิจิทัลของคุณ ฟรี และเป็นของคุณเสมอ',
   'Everything you keep in snailog, as it was on {date}.':
       'ทุกอย่างที่คุณเก็บใน snailog ณ วันที่ {date}',
+  'Everything you make is found here by its month and its words.':
+      'ทุกหน้าที่ทำค้นหาได้ที่นี่จากเดือนและข้อความ',
   'Everywhere': 'ทุกที่',
   'Excerpts are on their way': 'กำลังส่งช่วงเสียง',
   'Excerpts of every step': 'ช่วงเสียงของแต่ละขั้น',
@@ -506,6 +535,7 @@ const thai = <String, String>{
   'Fill and line': 'พื้นและเส้น',
   'Fill my drawer': 'เติมลิ้นชักของฉัน',
   'Films to watch': 'หนังที่อยากดู',
+  'Find a page': 'ค้นหาหน้า',
   'Find it for me': 'หาให้หน่อย',
   'Finish': 'เสร็จสิ้น',
   'Finish & publish': 'เสร็จและเผยแพร่',
@@ -614,6 +644,7 @@ const thai = <String, String>{
   'Heard by others': 'ให้คนอื่นได้ยิน',
   'Heard by others once it’s in the feed': 'คนอื่นจะได้ยินเมื่ออยู่ในฟีดแล้ว',
   'Heart': 'หัวใจ',
+  'Here': 'ตรงนี้',
   'Hexagon': 'หกเหลี่ยม',
   'Hidden comments': 'ความคิดเห็นที่ซ่อนไว้',
   'Hidden for everyone else': 'ซ่อนจากคนอื่น',
@@ -621,9 +652,9 @@ const thai = <String, String>{
   'Hide for everyone': 'ซ่อนจากทุกคน',
   'Hide password': 'ซ่อนรหัสผ่าน',
   'History': 'ประวัติ',
-  'Hold a book to change its cover.': 'กดสมุดค้างไว้เพื่อเปลี่ยนปก',
+  'Hold a book to change it or throw it away.': 'กดค้างที่เล่มเพื่อเปลี่ยนหรือทิ้ง',
   'Hold a card and drag it to where you want it.': 'กดการ์ดค้างไว้ แล้วลากไปวางตรงที่ต้องการ',
-  'Hold a page to tear it out.': 'กดค้างที่หน้าเพื่อฉีกออก',
+  'Hold a page to move, copy or throw it away.': 'กดค้างที่หน้าเพื่อย้าย คัดลอก หรือทิ้ง',
   'Hold and drag a small one to reorder.': 'กดรูปเล็กค้างไว้แล้วลากเพื่อเปลี่ยนลำดับ',
   'Hold one to give it a hashtag.': 'กดค้างเพื่อใส่แฮชแท็ก',
   'Home': 'หน้าหลัก',
@@ -673,10 +704,11 @@ const thai = <String, String>{
   'It came slowly, but it came. Updating is quicker.': 'มาช้าหน่อย แต่มาถึงแล้ว อัปเดตเร็วกว่า',
   'It can’t be brought back.': 'ลบแล้วกู้คืนไม่ได้',
   'It can’t be brought back. The replies to it stay.': 'ลบแล้วกู้คืนไม่ได้ คำตอบจะยังอยู่',
+  'It comes back as private. You can show it in the feed again after that.':
+      'จะกลับมาเป็นส่วนตัว หลังจากนั้นแสดงในฟีดได้อีก',
   'It goes back into stock.': 'กลับเข้าสต็อก',
   'It isn’t on your profile.': 'ไม่แสดงในโปรไฟล์ของคุณ',
   'It keeps the shape of the thing.': 'คงรูปทรงของสิ่งของไว้',
-  'It leaves the feed as well.': 'จะหายไปจากฟีดด้วย',
   'It leaves the feed. Its likes stay for when it’s back.':
       'จะหายไปจากฟีด ยอดถูกใจยังเก็บไว้ถ้ากลับมาแสดงอีก',
   'It lies close to the paper, so the pen is heard better.':
@@ -690,6 +722,7 @@ const thai = <String, String>{
   'Italic': 'ตัวเอียง',
   'item': 'ชิ้น',
   'items': 'ชิ้น',
+  'Its journal is gone. Choose another one.': 'เจอร์นัลเดิมไม่มีแล้ว เลือกเล่มอื่น',
   'Its materials, at what you paid for them.': 'วัสดุตามราคาที่คุณจ่าย',
   'Its removal is noted in the history.': 'การลบจะยังอยู่ในประวัติ',
   'It’s a draft now. For who’s watching it ends once you’re online again.':
@@ -701,6 +734,7 @@ const thai = <String, String>{
       'อยู่ในคอลเลกชันของคุณแล้ว แต่รูปยังมาไม่ครบ',
   'It’s in your collection.': 'อยู่ในคอลเลกชันของคุณแล้ว',
   'It’s in your gallery now, in the folder snailog.': 'อยู่ในแกลเลอรีของคุณแล้ว ในโฟลเดอร์ snailog',
+  'It’s no longer in the feed either.': 'จะหายไปจากฟีดด้วย',
   'It’s on its way to the feed.': 'กำลังส่งไปที่ฟีด',
   'It’s on the main phone now': 'ถึงเครื่องหลักแล้ว',
   'It’s on this phone and in the cloud. What you made stays as it is.':
@@ -728,6 +762,7 @@ const thai = <String, String>{
   'Journal pages, cards, collages you make on paper: take a photo, and note what went into it.':
       'หน้าเจอร์นัล การ์ด หรือคอลลาจที่คุณทำบนกระดาษ ถ่ายรูปแล้วจดว่าใช้อะไรไปบ้าง',
   'Journaling': 'การทำเจอร์นัล',
+  'Journals': 'เจอร์นัล',
   'July': 'กรกฎาคม',
   'June': 'มิถุนายน',
   'just ended': 'เพิ่งเสร็จ',
@@ -847,14 +882,21 @@ const thai = <String, String>{
   'More pages in this post?': 'เพิ่มหน้าอื่นในโพสต์นี้ไหม?',
   'More was used than there was, on a phone without a connection.':
       'มีการใช้มากกว่าที่มีอยู่ ในเครื่องที่ไม่ได้เชื่อมต่อ',
+  'Move': 'ย้าย',
   'Move down': 'เลื่อนลง',
+  'Move here': 'ย้ายมาที่นี่',
+  'Move page {number}': 'ย้ายหน้า {number}',
+  'Move pages ({count})': 'ย้าย {count} หน้า',
   'Move up': 'เลื่อนขึ้น',
+  'Moved to “{name}”.': 'ย้ายไปที่ “{name}” แล้ว',
+  'Moved.': 'ย้ายแล้ว',
   'My collection': 'คอลเลกชันของฉัน',
   'My journals': 'เจอร์นัลของฉัน',
   'My journals, page {page} of {pages}': 'เจอร์นัลของฉัน หน้า {page} จาก {pages}',
   'My layout': 'เลย์เอาต์ของฉัน',
   'My moods': 'อารมณ์ของฉัน',
   'My own way': 'ตามใจฉัน',
+  'Name and date': 'ชื่อและวันที่',
   'Name of the book': 'ชื่อเล่ม',
   'Name of the layout': 'ชื่อเลย์เอาต์',
   'Name on the cover': 'ชื่อบนปก',
@@ -873,6 +915,7 @@ const thai = <String, String>{
       'ไม่มีการเชื่อมต่อ: นี่คือข้อมูลที่เก็บไว้ในเครื่อง',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'ไม่เห็นหมึกตรงนี้ ลองซูมเข้า หรือเลื่อนเพิ่มหมึก',
+  'No pages yet': 'ยังไม่มีหน้า',
   'No photos are taken during a video': 'ไม่ถ่ายรูประหว่างวิดีโอ',
   'No sound yet.': 'ยังไม่มีเสียง',
   'No sound: too fast to hear': 'ไม่มีเสียง: เร็วเกินกว่าจะฟัง',
@@ -885,6 +928,7 @@ const thai = <String, String>{
   'None of these yet': 'ยังไม่มีรายการแบบนี้',
   'Normal': 'ปกติ',
   'Normal speed': 'ความเร็วปกติ',
+  'Not enough washi for a copy': 'วาชิไม่พอสำหรับทำสำเนา',
   'Not everything could be fetched: {count}. What’s missing is listed in README.txt.':
       'ดึงมาไม่ได้ทั้งหมด: {count} รายการ สิ่งที่ขาดอยู่ใน README.txt',
   'Not everything on these pages is on this phone yet: {pages}. Check your connection and try again.': 'บางอย่างในหน้าเหล่านี้ยังไม่อยู่ในโทรศัพท์เครื่องนี้: {pages} ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง',
@@ -898,6 +942,7 @@ const thai = <String, String>{
   'Not yet, it isn’t finished': 'ยังก่อน ยังไม่เสร็จ',
   'Nothing found by itself. Go around it with your finger.': 'ไม่พบอะไร ใช้นิ้ววาดรอบเองนะ',
   'Nothing hidden': 'ไม่มีอะไรที่ซ่อนไว้',
+  'Nothing in the bin': 'ถังขยะว่างเปล่า',
   'Nothing is lost': 'ไม่มีอะไรหายไป',
   'Nothing of it stays on this phone or on our server.':
       'ไม่มีอะไรเหลืออยู่ในเครื่องนี้หรือเซิร์ฟเวอร์ของเรา',
@@ -977,7 +1022,10 @@ const thai = <String, String>{
       'เมื่อลบออกจากคลาวด์ คนอื่นก็จะฟังไม่ได้อีก',
   'Outline': 'เส้นขอบ',
   'Page {number}': 'หน้า {number}',
+  'Page {number} is in the bin.': 'หน้า {number} อยู่ในถังขยะแล้ว',
   'Pages': 'หน้า',
+  'Pages in it: {count}.': 'มี {count} หน้าอยู่ข้างใน',
+  'Pages in the bin: {count}.': '{count} หน้าอยู่ในถังขยะแล้ว',
   'Pages in this post: {count}': 'หน้าในโพสต์นี้: {count}',
   'Pages made with it stay as they are.': 'หน้าที่ใช้เลย์เอาต์นี้จะยังเหมือนเดิม',
   'Pages: {count}': '{count} หน้า',
@@ -1048,8 +1096,10 @@ const thai = <String, String>{
       'วางกรอบบนรูป แล้วสิ่งที่อยู่ในกรอบจะกลายเป็นแสตมป์',
   'Put a photo on the page': 'ติดรูปลงบนหน้า',
   'Put back': 'ใส่กลับ',
+  'Put in the bin': 'ใส่ถังขยะ',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'วางห่างจากกระดาษ 10–15 ซม. หันไมโครโฟนเข้าหามือ',
+  'Put “{name}” in the bin?': 'ใส่ “{name}” ในถังขยะไหม',
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       'ตอนนี้ยังเงียบอยู่ ลองใส่แฮชแท็กในสิ่งที่คุณแชร์ แล้วอาจได้มาอยู่ตรงนี้',
   'Ready for the main phone': 'พร้อมให้เครื่องหลักรับ',
@@ -1103,6 +1153,7 @@ const thai = <String, String>{
   'Schedule': 'ตารางเวลา',
   'Search a title or date': 'ค้นหาชื่อหรือวันที่',
   'Search journals': 'ค้นหาเจอร์นัล',
+  'Search the bin': 'ค้นหาในถังขยะ',
   'Seconds back: {count}': 'ย้อนกลับ {count} วินาที',
   'Seconds on: {count}': 'ไปข้างหน้า {count} วินาที',
   'See all comments': 'ดูความคิดเห็นทั้งหมด',
@@ -1201,8 +1252,8 @@ const thai = <String, String>{
       'แตะสิ่งของเพื่อย้ายหรือแก้ไข หรือเลือกเครื่องมือด้านล่าง',
   'Tap one to find it on the page.': 'แตะเพื่อดูว่าอยู่ตรงไหนของหน้า',
   'Tap the corners to make round.': 'แตะมุมที่อยากให้มน',
-  'Tap the dots to choose who sees a page, or to tear it out.':
-      'แตะจุดเพื่อเลือกว่าใครเห็นหน้านี้ หรือฉีกออก',
+  'Tap the dots for all you can do. Hold a page to move it.':
+      'แตะจุดเพื่อดูทุกอย่างที่ทำได้ กดค้างที่หน้าเพื่อย้าย',
   'Tap the page to write.': 'แตะหน้ากระดาษเพื่อเขียน',
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.':
       'แตะเปลือกหอยทากขณะไลฟ์หรือในสมุดดิจิทัล แล้วเสียงปากกากับกระดาษจะเก็บไว้ที่นี่',
@@ -1210,15 +1261,16 @@ const thai = <String, String>{
   'Tap ▶ when you’re back.': 'แตะ ▶ เมื่อกลับมา',
   'Tape': 'เทป',
   'Taped': 'ติดเทป',
-  'Tear out': 'ฉีก',
-  'Tear out page {number}?': 'ฉีกหน้า {number} ไหม',
   'That can’t be played now. Try again later.': 'ตอนนี้ยังเล่นไม่ได้ ลองใหม่ภายหลัง',
   'That didn’t work. Try again.': 'ไม่สำเร็จ ลองอีกครั้ง',
   'That was the last of this roll.': 'ม้วนนี้หมดแค่ตรงนี้',
   'That’s as many as fit. The covers come first.': 'ใส่ได้เท่านี้แล้ว ปกมาก่อน',
   'That’s cut out.': 'ตัดออกแล้ว',
+  'That’s how you find this page again.': 'ไว้ใช้ค้นหาหน้านี้อีกครั้ง',
   'The .csv files open in any spreadsheet app, like Google Sheets or Excel.':
       'ไฟล์ .csv เปิดได้ในแอปสเปรดชีตใดก็ได้ เช่น Google Sheets หรือ Excel',
+  'The bin': 'ถังขยะ',
+  'The day it was begun: {date}': 'วันที่เริ่มทำ: {date}',
   'The easiest. A microphone that’s plugged in is used by itself.':
       'ง่ายที่สุด ถ้าเสียบไมโครโฟนไว้จะใช้ให้เอง',
   'The font couldn\'t be fetched. The first time it needs the internet.':
@@ -1744,6 +1796,7 @@ const thai = <String, String>{
   'thing used': 'ของที่ใช้',
   'Thing {number}': 'ชิ้นที่ {number}',
   'thing, start to finish': 'ผลงาน ตั้งแต่ต้นจนจบ',
+  'Things in it: {count}.': 'มี {count} รายการ',
   'things to show': 'ของที่จะโชว์',
   'things used': 'ของที่ใช้',
   'things, start to finish': 'ผลงาน ตั้งแต่ต้นจนจบ',
@@ -1759,6 +1812,9 @@ const thai = <String, String>{
       'ของชิ้นนี้นับทั้งชิ้นและมีประวัติสต็อกแล้ว',
   'This item is {status}.': 'สถานะของชิ้นนี้: {status}',
   'This item no longer exists.': 'ไม่มีของชิ้นนี้แล้ว',
+  'This journal': 'เจอร์นัลนี้',
+  'This journal has another size: what’s on the page is made to fit.':
+      'เจอร์นัลนี้มีขนาดต่างกัน เนื้อหาในหน้าจะถูกปรับให้พอดี',
   'This month': 'เดือนนี้',
   'This month’s creations are used up. With PRO there’s no limit.':
       'ใช้สิทธิ์ผลงานของเดือนนี้หมดแล้ว ถ้าเป็น PRO จะไม่จำกัด',
@@ -1793,6 +1849,7 @@ const thai = <String, String>{
   'This week: {title}': 'สัปดาห์นี้: {title}',
   'Three stamps to start': 'สามตราเพื่อเริ่มต้น',
   'through the year': 'ตลอดทั้งปี',
+  'Throw away the journal': 'ทิ้งเจอร์นัล',
   'Thrown away. Undo brings it back.': 'ทิ้งแล้ว กดเลิกทำเพื่อเอากลับมา',
   'Thursday': 'วันพฤหัสบดี',
   'Ticket': 'ตั๋ว',
@@ -1987,6 +2044,7 @@ const thai = <String, String>{
   'What is it, and how did it go?': 'นี่คืออะไร และเป็นอย่างไรบ้าง?',
   'What people make and share, and when they go live, shows here.':
       'สิ่งที่คนอื่นทำและแชร์ รวมถึงไลฟ์ จะแสดงที่นี่',
+  'What to do with this journal': 'สิ่งที่ทำได้กับเจอร์นัลนี้',
   'What to do with this page': 'ทำอะไรกับหน้านี้',
   'What to show': 'สิ่งที่จะแสดง',
   'What was used': 'สิ่งที่ใช้',
@@ -2001,7 +2059,6 @@ const thai = <String, String>{
       'สิ่งที่คุณรายงานจะแสดงที่นี่ พร้อมผลการตัดสินของผู้ดูแล',
   'What you spent per shop, what each creation cost, any days you like.':
       'ยอดใช้จ่ายแต่ละร้าน ต้นทุนแต่ละผลงาน วันไหนก็ได้',
-  'What\'s on it is gone for good.': 'สิ่งที่อยู่บนหน้านี้จะหายไปถาวร',
   'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.':
       'ทุกอย่างที่คุณทำหรือสร้างจะเก็บไว้ในโทรศัพท์เครื่องนี้ และส่งไปเองเมื่อคุณกลับมาออนไลน์',
   'What’s in my drawer': 'มีอะไรในลิ้นชักของฉัน',
@@ -2012,6 +2069,7 @@ const thai = <String, String>{
   'where it all began': 'จุดเริ่มต้น',
   'Where it all went': 'ไปอยู่ที่ไหนบ้าง',
   'Where it is': 'ตำแหน่ง',
+  'Where it is now': 'ตำแหน่งตอนนี้',
   'Where to': 'ไปที่ไหน',
   'Where to find it, the price you saw…': 'หาได้ที่ไหน ราคาที่เห็น…',
   'Which days?': 'วันไหน?',
@@ -2054,6 +2112,7 @@ const thai = <String, String>{
   'Without internet': 'ใช้แบบไม่มีอินเทอร์เน็ต',
   'Without sound': 'ไม่มีเสียง',
   'Without the snailog logo? That’s in PRO.': 'ไม่อยากมีโลโก้ snailog? มีใน PRO',
+  'Words, a name, a date or a #tag': 'ข้อความ ชื่อ วันที่ หรือ #แฮชแท็ก',
   'Write': 'เขียน',
   'Write here': 'เขียนตรงนี้',
   'Write or draw anywhere. Rest at the end of a line to make it straight.':
@@ -2083,6 +2142,7 @@ const thai = <String, String>{
   'You can go on below {less} °C. What was recorded is kept.':
       'ต่ำกว่า {less} °C จึงไปต่อได้ ส่วนที่บันทึกแล้วเก็บไว้แล้ว',
   'You can pause it on the main phone too.': 'หยุดชั่วคราวจากเครื่องหลักก็ได้',
+  'You can put it back for {days} days.': 'นำกลับได้ภายใน {days} วัน',
   'You can’t comment here.': 'คุณแสดงความคิดเห็นที่นี่ไม่ได้',
   'You decorate a page and use 3 of them. Add them to that creation.':
       'คุณตกแต่งหน้าหนึ่งและใช้ 3 ชิ้น เพิ่มลงในผลงานนั้น',
@@ -2253,5 +2313,6 @@ const thai = <String, String>{
   '{x} of {length}': '{x} จาก {length}',
   '{x}, the most': '{x}, มากที่สุด',
   '× = creations it was used in': '× = จำนวนผลงานที่ใช้',
+  '“{name}” is in the bin.': '“{name}” อยู่ในถังขยะแล้ว',
   '“{name}” will no longer count as used in “{name2}”.': '“{name}” จะไม่นับว่าใช้ใน “{name2}” อีก',
 };

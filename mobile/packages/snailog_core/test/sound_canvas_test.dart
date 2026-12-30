@@ -229,7 +229,13 @@ void main() {
       expect(find.bySemanticsLabel(RegExp('^Page 149, With sound')), findsOneWidget);
 
       // One page of it.
-      await tester.longPress(find.bySemanticsLabel(RegExp('^Page 149, With sound')));
+      final dots = find.descendant(
+        of: find.ancestor(of: find.text('149'), matching: find.byType(Column)).first,
+        matching: find.byTooltip('What to do with this page'),
+      );
+      await tester.ensureVisible(dots);
+      await settle(2);
+      await tester.tap(dots);
       await settle();
       await tester.ensureVisible(find.text('Recording · 3:28'));
       await shot(tester, 'book-page-sheet');

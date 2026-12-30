@@ -142,7 +142,29 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 - Buku yang panjang dilihat 30 halaman sekaligus (`page_groups.dart`), di daftar halaman (yang terbaru
   dulu) dan di lembar buku dalam kanvas; di bawah 31 halaman barisnya tidak ada. Server menerima paling
   banyak 2.000 halaman per buku (`MAX_PAGES_IN_BOOK`).
-- Jurnal jadi PDF (`journal_pdf.dart`, `pdf_page.dart`): ikon PDF di atas daftar halaman; pilih dari
+- **Tempat sampah** (`shelf_bin.dart`, `bin_page.dart`): halaman yang dibuang pindah ke `Shelf.bin` selama
+  30 hari, lengkap dengan rekaman, suara, nama, dan kirimannya. Halaman ada di buku kecil sendiri dengan id
+  `thrown_<halaman>`: id-nya selalu sama, jadi dua HP yang membuang halaman yang sama tidak membuat dua.
+  Jurnal utuh tetap dirinya sendiri, hanya bertanda `Book.thrown`.
+  - Membuang tidak bertanya; di bawah layar ada **Batalkan**. Hanya membuang seluruh jurnal yang ditanya dulu.
+  - Yang publik keluar dari feed dan kembali sebagai privat. Love-nya tetap tersimpan.
+  - Jurnal asalnya sudah tidak ada: ditanya mau masuk ke jurnal mana.
+  - Washi di halaman yang dibuang tetap terhitung, juga setelah hilang selamanya (`burn`).
+  - Yang menghapus setelah 30 hari hanya server (`empty_bins`, tiap malam): tanggal di HP bisa salah.
+  - Halaman yang tidak ada di jurnal mana pun, padahal tidak dibuang (dua HP bersamaan), muncul di sini.
+- **Pindah, urutkan, salin** (`page_moves.dart`): di daftar halaman, tahan satu halaman lalu geser; garis
+  menunjukkan tempatnya, dan daftar bergulir sendiri di dekat tepi. Halaman yang ditahan juga terpilih; ketuk
+  yang lain untuk memilih beberapa sekaligus, lintas kelompok 30 halaman. Untuk jurnal lain atau tempat yang
+  jauh ada layar tersendiri dengan deretan halaman dan penggeser. Ke jurnal berukuran lain, isinya dikecilkan
+  atau dibesarkan supaya muat (`fitted`), juga di rekaman pembuatannya. Semuanya bisa dibatalkan.
+  Salinan selalu privat dan bertanggal hari ini; tanpa PRO washi-nya harus cukup (`lackingFor`).
+- **Nama dan tanggal halaman** (`PageLabel`, `Shelf.labels`): tanggal bawaannya hari halaman itu mulai diisi;
+  dari lembar titik tiga bisa diganti, juga ke hari yang akan datang. Tampil di bawah setiap halaman.
+- **Cari halaman** (`finding.dart`, `find_page.dart`): lewat tulisan di halaman, nama, tanggal, nomor, deskripsi
+  kiriman, dan hashtag stiker, stempel, washi, atau kertas di atasnya. Semua kata harus ada; huruf besar dan
+  aksen tidak berpengaruh. Tanpa kata: per bulan. Isi halaman dibaca sekali di isolate lain dan diingat di
+  `words.json` menurut waktu ubahnya; berkas itu boleh hilang.
+- Jurnal jadi PDF (`journal_pdf.dart`, `pdf_page.dart`): titik tiga di atas daftar halaman; pilih dari
   halaman berapa sampai berapa, dengan atau tanpa sampul. Dibuat di HP, tiap halaman satu JPEG 258 titik
   per inci dalam ukuran asli bukunya, warna sampai ke sudut (`flat`), ditulis langsung ke berkas. Halaman
   terakhir yang masih kosong tidak ikut. Bila ada gambar atau font yang belum sampai di HP, halamannya
@@ -167,13 +189,15 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 | `Sticker`, `Stamp`, `Washi`, `Paper`, `Layout`, `Palette`, `Tagging`, `RollUse` | koleksi buatan sendiri |
 | `Picture` | file gambar: HP → R2 langsung, tanpa lewat VPS, tanpa data lokasi |
 | `Post` | siapa yang bisa melihat halaman, deskripsi dan hashtagnya, dan `Item`-nya di feed |
+| `Label` | nama halaman dan tanggalnya (`key` = halaman) |
 | `Shelf` | nomor perubahan terakhir pemiliknya (`revision`) |
 
 - Setiap baris dikenal lewat id dari app (`key`). App bertanya "apa yang berubah sejak nomor N"
   (`GET journal/changes/`), lalu mengirim perubahannya sendiri. Dari halaman hanya benda yang berubah
   yang dikirim (`PUT journal/pages/<id>/`).
 - Berubah di dua HP: digabung per benda (`merge.dart`). Benda yang sama diubah di keduanya: HP yang
-  menggabungkan yang menang. Halaman yang disobek tetap hilang.
+  menggabungkan yang menang. Halaman yang dihapus selamanya tetap hilang; yang
+  dibuang ada di tempat sampah (`Book.thrown_at`, `thrown_from`, `thrown_place`).
 - Halaman yang sedang dibuka tidak diubah dari luar; digabung setelah ditinggalkan.
 - **Gambar tidak pernah berganti di bawah nama yang sama.** Kertas dari foto yang dipotong atau diatur ulang
   mendapat gambar bernama baru (`PhotoPaper.picture`), jadi server dan HP lain mengambilnya. Yang dulu
@@ -204,8 +228,8 @@ Jurnal digital berdiri sendiri, terpisah dari Karyaku, tetapi bisa masuk feed.
   **Tampilkan sekarang** atau **Nanti saja**. Tidak ada isian lain dan tidak ada foto tambahan.
 - Perubahan di halaman publik ikut tampil sendiri begitu halamannya ditinggalkan (`showing.dart`:
   gambar `shown_<halaman>_<isi>` dan versi kecilnya, dibuat hanya kalau isinya berubah).
-- Titik tiga: lihat di feed, ubah deskripsi dan hashtag, jadikan privat atau publik, robek. Jadi privat:
-  hilang dari feed, love-nya tersimpan. Disobek: hilang untuk seterusnya, gambarnya ikut dihapus.
+- Titik tiga: lihat di feed, ubah deskripsi dan hashtag, jadikan privat atau publik, pindahkan, salin, buang.
+  Jadi privat atau dibuang: hilang dari feed, love-nya tersimpan. Dihapus selamanya: gambarnya ikut dihapus.
 - Di server (`apps/journal/showing.py`) halaman yang tampil adalah `Item` berjenis `page`: love, koleksi,
   stiker, lapor, tautan, dan notifikasi berlaku sama. Ia tidak pernah muncul di daftar karya, dan nama
   bukunya tidak ikut terkirim ke orang lain.
@@ -246,9 +270,9 @@ Dihitung di HP dari isi halaman (`used.dart`), jadi halaman lama ikut dan tidak 
   pena, font dan kertas hanya disebut. Garis kerangka dan tata letak tidak dihitung. Stempel tanggal
   dengan tanggal lain tetap satu stempel.
 - Yang dihitung adalah yang menempel sekarang. Sisa gulungan tetap dihitung seperti biasa, termasuk
-  dari halaman yang sudah disobek.
+  dari halaman yang sudah dihapus selamanya.
 - **Per halaman**: di kanvas lewat lembar Kertas, atau lewat titik tiga di daftar halaman. Di kanvas,
-  mengetuk satu benda memilih semua yang sama di halaman. **Per buku**: ikon daftar di atas daftar
+  mengetuk satu benda memilih semua yang sama di halaman. **Per buku**: titik tiga di atas daftar
   halaman; sampulnya ikut dihitung.
 - **Statistikku**: jumlah halaman dan panjang washi untuk semua; grafik per bulan, yang paling sering
   dipakai dan warna dengan PRO. Bulannya dibaca dari id halaman, yang diawali waktu pembuatannya.

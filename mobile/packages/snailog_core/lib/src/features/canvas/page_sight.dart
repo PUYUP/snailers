@@ -194,6 +194,9 @@ class _PageSheet extends ConsumerWidget {
     required this.onSound,
     required this.onUsed,
     required this.onShare,
+    required this.onLabel,
+    required this.onMove,
+    required this.onCopy,
     required this.onTear,
   });
 
@@ -209,6 +212,9 @@ class _PageSheet extends ConsumerWidget {
   final VoidCallback onSound;
   final VoidCallback onUsed;
   final VoidCallback onShare;
+  final VoidCallback onLabel;
+  final VoidCallback onMove;
+  final VoidCallback onCopy;
   final VoidCallback onTear;
 
   @override
@@ -232,10 +238,7 @@ class _PageSheet extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      tr('Page {number}', {'number': number}),
-                      style: AppTheme.handwritten(fontSize: 34, color: theme.colorScheme.onSurface),
-                    ),
+                    _PageName(shelf, page, number: number, onTap: () => done(onLabel)),
                     const SizedBox(height: 4),
                     _SightMark(post),
                     if (shelf.secondsOn(page) case final seconds when seconds > 0) ...[
@@ -269,6 +272,12 @@ class _PageSheet extends ConsumerWidget {
             icon: const Icon(Icons.ios_share_rounded),
             label: Text(tr('Share')),
           ),
+          const SizedBox(height: 12),
+          _Doings([
+            (Icons.drive_file_move_outline, tr('Move'), () => done(onMove)),
+            (Icons.copy_rounded, tr('Copy'), () => done(onCopy)),
+            (Icons.delete_outline_rounded, tr('Bin'), () => done(onTear)),
+          ]),
           const SizedBox(height: 12),
           if (post.isShown)
             IntrinsicHeight(
@@ -328,13 +337,173 @@ class _PageSheet extends ConsumerWidget {
             icon: const Icon(Icons.checklist_rounded),
             label: Text(tr('What was used')),
           ),
-          const SizedBox(height: 10),
-          TextButton.icon(
-            onPressed: () => done(onTear),
-            style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
-            icon: const Icon(Icons.content_cut_rounded, size: 20),
-            label: Text(tr('Tear out')),
+        ],
+      ),
+    );
+  }
+}
+
+/// What a page is called and its day, to change with a tap.
+class _PageName extends StatelessWidget {
+  const _PageName(this.shelf, this.page, {required this.number, this.onTap});
+
+  final Shelf shelf;
+  final String page;
+  final int number;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final plainName = tr('Page {number}', {'number': number});
+    final name = shelf.nameOf(page);
+    final about = [
+      if (name.isNotEmpty) plainName,
+      if (shelf.dayOf(page) case final day?) dayAndYear(context, day),
+    ].join(' · ');
+    return Semantics(
+      button: onTap != null,
+      hint: onTap == null ? null : tr('Name and date'),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name.isEmpty ? plainName : name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTheme.handwritten(
+                      fontSize: name.length > 16 ? 27 : 34,
+                      height: 1.05,
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                  if (about.isNotEmpty) Text(about, style: theme.textTheme.bodyLarge),
+                ],
+              ),
+            ),
+            if (onTap != null)
+              Padding(
+                padding: const EdgeInsets.all(10),
+                child: Icon(Icons.edit_outlined, size: 22, color: theme.colorScheme.primary),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The page something is about, at the top of a sheet.
+class _PageTitle extends StatelessWidget {
+  const _PageTitle(this.shelf, this.page, {required this.number, required this.size});
+
+  final Shelf shelf;
+  final String page;
+  final int number;
+  final BookSize size;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      _TapedPage(shelf, page, size, width: 66),
+      const SizedBox(width: 16),
+      Expanded(child: _PageName(shelf, page, number: number)),
+    ],
+  );
+}
+
+/// What to call a page, and the day it's about.
+class _LabelSheet extends StatefulWidget {
+  const _LabelSheet(this.shelf, this.page, {required this.number, required this.size});
+
+  final Shelf shelf;
+  final String page;
+  final int number;
+  final BookSize size;
+
+  @override
+  State<_LabelSheet> createState() => _LabelSheetState();
+}
+
+class _LabelSheetState extends State<_LabelSheet> {
+  late final _name = TextEditingController(text: widget.shelf.nameOf(widget.page));
+  late DateTime? _day = widget.shelf.dayOf(widget.page);
+
+  /// The day it was begun.
+  late final DateTime? _begun = switch (madeAt(widget.page)) {
+    final at? => DateTime(at.year, at.month, at.day),
+    null => null,
+  };
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pick() async {
+    FocusScope.of(context).unfocus();
+    final now = DateTime.now();
+    // A page can be about a day that's still to come: a plan, a trip.
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _day ?? now,
+      firstDate: DateTime(1900),
+      lastDate: DateTime(now.year + 20, 12, 31),
+    );
+    if (picked != null && mounted) setState(() => _day = picked);
+  }
+
+  void _keep() =>
+      Navigator.pop<({String name, DateTime? day})>(context, (name: _name.text.trim(), day: _day));
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final day = _day;
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(22, 0, 22, 22 + MediaQuery.viewInsetsOf(context).bottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(tr('Name and date'), style: _heading(context)),
+          Text(tr('That’s how you find this page again.'), style: theme.textTheme.bodyLarge),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _name,
+            maxLength: 60,
+            textCapitalization: TextCapitalization.sentences,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _keep(),
+            decoration: InputDecoration(
+              labelText: tr('Name'),
+              hintText: tr('Page {number}', {'number': widget.number}),
+              counterText: '',
+            ),
           ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: _pick,
+            icon: const Icon(Icons.calendar_today_rounded, size: 20),
+            label: Text(day == null ? tr('Date') : dayAndYear(context, day)),
+          ),
+          if (_begun case final begun? when day != begun)
+            TextButton(
+              onPressed: () => setState(() => _day = begun),
+              child: Text(
+                tr('The day it was begun: {date}', {'date': dayAndYear(context, begun)}),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          const SizedBox(height: 16),
+          FilledButton(onPressed: _keep, child: Text(tr('Save'))),
         ],
       ),
     );

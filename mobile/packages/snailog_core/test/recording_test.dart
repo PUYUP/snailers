@@ -17,6 +17,8 @@ import 'package:snailog_core/src/features/canvas/rolls.dart';
 import 'package:snailog_core/src/features/canvas/shelf.dart';
 import 'package:snailog_core/src/features/canvas/things.dart';
 
+import 'support/tear.dart';
+
 /// Where to leave pictures, to look at: `--dart-define=SHOTS=/some/folder`.
 const _shots = String.fromEnvironment('SHOTS');
 

@@ -18,7 +18,7 @@ import 'used.dart';
 extension Showing on Shelf {
   /// The first page of the post that [page] goes with, if it's not a first one itself.
   String? hostOf(String page) => posts.entries
-      .where((one) => one.value.more.any((other) => other.page == page))
+      .where((one) => one.value.more.any((other) => other.page == page) && !isInBin(one.key))
       .firstOrNull
       ?.key;
 
@@ -142,7 +142,10 @@ extension Showing on Shelf {
     final names = <String>[];
     final layouts = <Map<String, Object?>?>[];
     final used = <List<Map<String, Object?>>>[];
+    final first = size;
     for (final one in [page, for (final other in post.more) other.page]) {
+      // One that went along can be in another journal by now.
+      final size = bookOf(one)?.size ?? first;
       final leaf = await read(one);
       if (one == page && leaf.isEmpty) return true;
       if (post.making && !leaf.isEmpty && recordedUntil(one) == null) {

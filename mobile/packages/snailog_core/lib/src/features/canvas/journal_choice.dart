@@ -158,11 +158,14 @@ class _JournalChoiceState extends ConsumerState<_JournalChoice> {
 }
 
 class _JournalRow extends StatelessWidget {
-  const _JournalRow(this.editor, this.book, {required this.onTap, super.key});
+  const _JournalRow(this.editor, this.book, {required this.onTap, this.change = false, super.key});
 
   final CanvasEditor editor;
   final Book book;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
+
+  /// It's the one that's chosen, and it can be another.
+  final bool change;
 
   static const _room = Size(62, 82);
 
@@ -211,7 +214,19 @@ class _JournalRow extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, color: theme.colorScheme.onSurfaceVariant),
+              if (change)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: Text(
+                    tr('Change'),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                )
+              else if (onTap != null)
+                Icon(Icons.chevron_right_rounded, color: theme.colorScheme.onSurfaceVariant),
             ],
           ),
         ),

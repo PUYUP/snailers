@@ -344,7 +344,7 @@ void main() {
       expect((page.width, page.height), (1503, 2133));
       final rows = utf8.decode(files['journals.csv']!).trim().split('\r\n');
       expect(rows, hasLength(4));
-      expect(rows[2], contains(',1,Dear diary,journals/'));
+      expect(rows[2], matches(r',1,,\d{4}-\d\d-\d\d,Dear diary,journals/'));
       expect(files['made/stickers/001.png'], png);
       expect(told.last.what, Gathering.pages);
       expect((told.last.at, told.last.of), (book.pages.length, book.pages.length + 1));

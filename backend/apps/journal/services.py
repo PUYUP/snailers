@@ -1,9 +1,11 @@
 """Keeping journals: what the app brings, and what changed since it last asked."""
 
 import datetime as dt
+import math
 from collections import defaultdict
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
+from itertools import batched, pairwise
 from typing import Any, cast
 
 from django.db import models, transaction
@@ -27,11 +29,13 @@ from apps.journal.codec import (
 from apps.journal.models import (
     Book,
     Kept,
+    Label,
     Lettering,
     Page,
     Picture,
     Post,
     Recording,
+    RollUse,
     Shelf,
     Stamp,
     Sticker,
@@ -47,6 +51,7 @@ MAX_NAMES = 200_000  # the same, with those that were thrown away
 MAX_PAGES_IN_BOOK = 2_000
 MAX_READ = 3_000_000  # characters, about: how much of the pages asked for goes in one answer
 NAMES_STAY = dt.timedelta(days=60)
+BIN_STAYS = dt.timedelta(days=30)
 
 
 class Turn:
@@ -172,7 +177,9 @@ def _throw_away(turn: Turn, row: Any) -> None:
     row.removed_at, row.revision = timezone.now(), turn.next()
     row.save(update_fields=["removed_at", "revision", "updated_at"])
     if isinstance(row, Book):
-        _clear(turn, list(row.pages.filter(removed_at=None)))
+        # Only what's on its cover goes with it. Of its pages the app says so itself: one can be
+        # on its way to another book, which may not have come through yet.
+        _clear(turn, list(row.pages.filter(removed_at=None, kind=Page.Kind.FRONT)))
     if isinstance(row, Post):
         showing.take_back(row, turn.next)
     if isinstance(row, Sticker | Stamp | Washi):
@@ -229,7 +236,10 @@ def _clear(turn: Turn, pages: list[Page]) -> None:
     posts = Post.objects.filter(owner=turn.owner, key__in=keys, removed_at=None)
     for post in posts.select_related("creation"):
         _throw_away(turn, post)
+    for label in Label.objects.filter(owner=turn.owner, key__in=keys, removed_at=None):
+        _throw_away(turn, label)
     turn.forget("post", keys)
+    turn.forget("label", keys)
 
 
 def _told(kind: str, row: Any, *, saved: bool) -> Json:
@@ -412,6 +422,37 @@ def erase_owner_journal(user: User) -> None:
         on_pages,
     ):
         rows._raw_delete(rows.db)
+
+
+def empty_bins() -> int:
+    """What has been in the bin for long enough. Here and not in the app: a phone can have any
+    date, so the one it says it was thrown away on isn't enough either. The washi on it is used
+    up all the same, as the app counts it."""
+    before = timezone.now() - BIN_STAYS
+    late = Book.objects.filter(thrown_at__lt=before, updated_at__lt=before, removed_at=None)
+    count = 0
+    for owner in User.objects.filter(pk__in=late.values("owner")):
+        with writing(owner) as turn:
+            for book in late.filter(owner=owner):
+                pages = list(book.pages.filter(removed_at=None))
+                _use_up(turn, pages)
+                _clear(turn, pages)
+                _throw_away(turn, book)
+                count += 1
+    return count
+
+
+def _use_up(turn: Turn, pages: list[Page]) -> None:
+    used: dict[str, float] = defaultdict(float)
+    tapes = Thing.objects.filter(page__in=pages, kind="tape").values_list("roll", "line")
+    for roll, line in tapes:
+        spots = list(batched(line or [], 2, strict=False))
+        used[roll] += sum(math.dist(a, b) for a, b in pairwise(spots))
+    for roll, length in used.items():
+        row = turn.row("roll", roll) or RollUse(owner=turn.owner, key=roll, used=0)
+        row.used = length if row.removed_at else row.used + length
+        row.removed_at, row.revision = None, turn.next()
+        row.save()
 
 
 def forget_old_names() -> int:

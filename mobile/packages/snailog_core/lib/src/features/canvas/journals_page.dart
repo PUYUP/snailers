@@ -83,7 +83,7 @@ class JournalsPage extends ConsumerStatefulWidget {
   ConsumerState<JournalsPage> createState() => _JournalsPageState();
 }
 
-class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnShelf {
+class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnShelf, _Moves {
   String _wanted = '';
 
   Future<void> _things(OwnKind kind, {bool make = false}) => Navigator.push<void>(
@@ -126,11 +126,42 @@ class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnSh
     if (mounted) setState(() {});
   }
 
+  Future<void> _options(Book book) => _bookSheet(
+    book,
+    onEdit: () => _change(book),
+    onThrow: () async {
+      if (await _throwBook(book) && mounted) setState(() {});
+    },
+  );
+
+  Future<void> _toBin() async {
+    await _BinPage.open(context);
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: Text(tr('Digital journal')),
       actions: [
+        if (_editor case final editor?) ...[
+          IconButton(
+            tooltip: tr('Find a page'),
+            onPressed: () => unawaited(_FindPage.open(context)),
+            icon: const Icon(Icons.search_rounded),
+          ),
+          if (editor.shelf.inBin.length case final count when count > 0)
+            IconButton(
+              tooltip: '${tr('The bin')}, $count',
+              onPressed: _toBin,
+              icon: Badge(
+                label: Text('$count'),
+                backgroundColor: Theme.of(context).colorScheme.primary,
+                textColor: Theme.of(context).colorScheme.onPrimary,
+                child: const Icon(Icons.delete_outline_rounded),
+              ),
+            ),
+        ],
         IconButton(
           tooltip: tr('Time to write'),
           onPressed: () => WritingReminderChoice.open(context),
@@ -156,7 +187,7 @@ class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnSh
                 children: [
                   Text(tr('My journals'), style: _heading(context)),
                   Text(
-                    tr('Hold a book to change its cover.'),
+                    tr('Hold a book to change it or throw it away.'),
                     style: Theme.of(context).textTheme.bodyLarge,
                   ),
                   const SizedBox(height: 6),
@@ -206,7 +237,7 @@ class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnSh
                       ? tr('Pages: {count}', {'count': book.pages.length})
                       : book.name,
                   onTap: () => _toBook(book),
-                  onLongPress: () => _change(book),
+                  onLongPress: () => _options(book),
                   child: Expanded(
                     child: Align(
                       alignment: Alignment.bottomCenter,
@@ -287,24 +318,126 @@ class _Found extends StatelessWidget {
   );
 }
 
-Future<bool> _sureToTear(BuildContext context, int number, {bool shown = false}) async =>
-    await showDialog<bool>(
+/// What can be done with a whole journal. Each choice closes it first.
+extension _OfABook<T extends ConsumerStatefulWidget> on _Moves<T> {
+  Future<void> _bookSheet(
+    Book book, {
+    required VoidCallback onEdit,
+    required VoidCallback onThrow,
+    VoidCallback? onChoose,
+    VoidCallback? onBin,
+  }) async {
+    final blank = await _moving.blankOf(book);
+    if (!mounted) return;
+    final pages = [...book.pages.where((page) => page != blank)];
+    final chosen = await showModalBottomSheet<VoidCallback>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(tr('Tear out page {number}?', {'number': number})),
-        content: Text(
-          [
-            tr('What\'s on it is gone for good.'),
-            if (shown) tr('It leaves the feed as well.'),
-          ].join(' '),
+      isScrollControlled: true,
+      showDragHandle: true,
+      useSafeArea: true,
+      builder: (context) {
+        Widget row(
+          IconData icon,
+          String label,
+          VoidCallback then, {
+          int? count,
+          bool away = false,
+        }) => _BookChoice(
+          icon: icon,
+          label: label,
+          count: count,
+          away: away,
+          onTap: () => Navigator.pop(context, then),
+        );
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _JournalRow(_maker, book, onTap: null),
+              const SizedBox(height: 8),
+              if (onChoose != null && pages.isNotEmpty)
+                row(Icons.checklist_rtl_rounded, tr('Choose pages'), onChoose),
+              row(Icons.edit_outlined, tr('Edit the book'), onEdit),
+              if (pages.isNotEmpty)
+                row(
+                  Icons.picture_as_pdf_outlined,
+                  tr('Download as PDF'),
+                  () => unawaited(
+                    Navigator.push<void>(
+                      this.context,
+                      MaterialPageRoute(builder: (_) => _PdfPage(_maker, book, pages)),
+                    ),
+                  ),
+                ),
+              row(Icons.palette_outlined, tr('What was used'), () => unawaited(_usedIn(book))),
+              if (onBin != null)
+                row(
+                  Icons.delete_outline_rounded,
+                  tr('The bin'),
+                  onBin,
+                  count: _moving.inBin.length,
+                ),
+              row(Icons.delete_outline_rounded, tr('Throw away the journal'), onThrow, away: true),
+            ],
+          ),
+        );
+      },
+    );
+    if (mounted) chosen?.call();
+  }
+
+  Future<void> _usedIn(Book book) async {
+    final used = await _moving.usedInBook(book);
+    if (mounted) await _showUsed(context, _moving, book.name, used);
+  }
+}
+
+class _BookChoice extends StatelessWidget {
+  const _BookChoice({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.count,
+    this.away = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final int? count;
+
+  /// It takes something away.
+  final bool away;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final ink = away ? theme.colorScheme.error : theme.colorScheme.onSurface;
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+          child: Row(
+            spacing: 16,
+            children: [
+              Icon(icon, size: 24, color: ink),
+              Expanded(
+                child: Text(label, style: theme.textTheme.titleMedium?.copyWith(color: ink)),
+              ),
+              if (count case final count? when count > 0)
+                Text('$count', style: theme.textTheme.titleMedium),
+            ],
+          ),
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('Tear out'))),
-        ],
       ),
-    ) ??
-    false;
+    );
+  }
+}
 
 /// All pages of a journal: first an empty one to begin on, then those there are, the newest
 /// at the end.
@@ -324,7 +457,8 @@ class JournalPagesPage extends ConsumerStatefulWidget {
   ConsumerState<JournalPagesPage> createState() => _JournalPagesPageState();
 }
 
-class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Makers, _OnShelf {
+class _JournalPagesPageState extends ConsumerState<JournalPagesPage>
+    with _Makers, _OnShelf, _Moves {
   /// Which pages of a long book are seen, the newest first.
   int _group = 0;
 
@@ -412,13 +546,154 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
     if (mounted) setState(() {});
   }
 
-  Future<void> _tear(String page, int number) async {
-    if (!await _sureToTear(context, number, shown: _shelf.postWith(page)?.isShown ?? false)) return;
-    if (!mounted) return;
-    await _done(() => _shelf.tear(page));
-    if (!mounted) return;
-    if (_book == null) return Navigator.pop(context);
+  /// Into the bin with [pages]; the journal has always one left.
+  Future<void> _tear(List<String> pages) async {
+    if (!await _throw(_book!, pages) || !mounted) return;
+    setState(() => _chosen = null);
     await _look();
+  }
+
+  Future<void> _bringTo(List<String> pages, {required bool copy}) async {
+    if (!await _bring(_book!, pages, copy: copy) || !mounted) return;
+    setState(() => _chosen = null);
+    await _look();
+  }
+
+  Future<void> _label(String page, int number) async {
+    final said = await showModalBottomSheet<({String name, DateTime? day})>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      useSafeArea: true,
+      builder: (_) => _LabelSheet(_shelf, page, number: number, size: _book!.size),
+    );
+    if (said == null || !mounted) return;
+    await _done(() => _shelf.label(page, name: said.name, day: said.day));
+    if (mounted) setState(() {});
+  }
+
+  /// What can be done with all of the journal.
+  Future<void> _bookOptions() => _bookSheet(
+    _book!,
+    onChoose: () => setState(() => _chosen = {}),
+    onEdit: _change,
+    onThrow: () async {
+      if (await _throwBook(_book!) && mounted) Navigator.pop(context);
+    },
+    onBin: () async {
+      await _BinPage.open(context);
+      if (!mounted) return;
+      _book == null ? Navigator.pop(context) : await _look();
+    },
+  );
+
+  // ------------------------------------------------------------------------ choosing ----
+
+  /// Pages that are chosen, to do something with at once; null while nobody's choosing.
+  Set<String>? _chosen;
+
+  /// Those that are being dragged.
+  List<String> _carried = const [];
+  final _scroll = ScrollController();
+  final _seen = GlobalKey();
+  Timer? _rolling;
+  double _speed = 0;
+
+  @override
+  void dispose() {
+    _rolling?.cancel();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  List<String> _inOrder(Set<String> pages) => [...?_book?.pages.where(pages.contains)];
+
+  void _flip(String page) => setState(() {
+    final chosen = _chosen ??= {};
+    if (!chosen.remove(page)) chosen.add(page);
+  });
+
+  /// Held: it's chosen, and goes along with the finger with all others that are.
+  void _lift(String page) => setState(() {
+    _chosen = {...?_chosen, page};
+    _carried = _inOrder(_chosen!);
+  });
+
+  void _put() {
+    _rolling?.cancel();
+    _rolling = null;
+    if (mounted) setState(() => _carried = const []);
+  }
+
+  /// Near the edges the list goes on by itself.
+  void _carry(Offset finger) {
+    final box = _seen.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    const edge = 90.0;
+    final at = box.globalToLocal(finger).dy;
+    final under = at - (box.size.height - edge);
+    _speed = at < edge
+        ? (at - edge).clamp(-edge, 0) / edge * 14
+        : under > 0
+        ? under.clamp(0, edge) / edge * 14
+        : 0;
+    if (_speed == 0) {
+      _rolling?.cancel();
+      _rolling = null;
+      return;
+    }
+    _rolling ??= Timer.periodic(const Duration(milliseconds: 16), (_) {
+      if (!_scroll.hasClients) return;
+      final position = _scroll.position;
+      final to = (position.pixels + _speed).clamp(
+        position.minScrollExtent,
+        position.maxScrollExtent,
+      );
+      if (to != position.pixels) _scroll.jumpTo(to);
+    });
+  }
+
+  /// Let go beside the page called [by]: the [newer] side of it is the one further on.
+  Future<void> _drop(String by, {required bool newer}) async {
+    final (book, carried) = (_book, _carried);
+    if (book == null || carried.isEmpty || carried.contains(by)) return;
+    final rest = [...book.pages.where((page) => !carried.contains(page))];
+    final at = rest.indexOf(by) + (newer ? 1 : 0);
+    // Where they were already.
+    if (listEquals([...rest]..insertAll(at, carried), book.pages)) return;
+    final tell = _undoneFrom(context, _shelf);
+    final undo = await _stored(context, () => _shelf.movePages(carried, book, at));
+    if (undo == null || !mounted) return;
+    tell(tr('Moved.'), undo);
+    setState(() => _chosen = null);
+    await _look();
+  }
+
+  Widget _chosenDoings(Set<String> chosen) {
+    final pages = _inOrder(chosen);
+    VoidCallback? when(VoidCallback then) => pages.isEmpty ? null : then;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+      child: _Doings(ground: Theme.of(context).colorScheme.surfaceContainerLow, [
+        (
+          Icons.ios_share_rounded,
+          tr('Share'),
+          when(() {
+            if (pages.length > SharePage.most) {
+              return say(context, tr('Up to {count} at once.', {'count': SharePage.most}));
+            }
+            unawaited(_share(pages));
+          }),
+        ),
+        (
+          Icons.drive_file_move_outline,
+          tr('Move'),
+          when(() => unawaited(_bringTo(pages, copy: false))),
+        ),
+        (Icons.copy_rounded, tr('Copy'), when(() => unawaited(_bringTo(pages, copy: true)))),
+        (Icons.delete_outline_rounded, tr('Bin'), when(() => unawaited(_tear(pages)))),
+      ]),
+    );
   }
 
   /// What can be done with a page from here.
@@ -449,8 +724,11 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
         ),
         onSound: () => unawaited(openSoundOf(context, page)),
         onUsed: () => unawaited(_usedOn(page, number)),
-        onShare: () => unawaited(_share(page)),
-        onTear: () => unawaited(_tear(page, number)),
+        onShare: () => unawaited(_share([page])),
+        onLabel: () => unawaited(_label(page, number)),
+        onMove: () => unawaited(_bringTo([page], copy: false)),
+        onCopy: () => unawaited(_bringTo([page], copy: true)),
+        onTear: () => unawaited(_tear([page])),
       ),
     );
     if (mounted) chosen?.call();
@@ -464,13 +742,14 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
 
   /// Pages to keep or to send on, whoever sees them here: as they are, framed, or how one was
   /// made. Free, unlike the PDF of a book.
-  Future<void> _share(String page) {
+  Future<void> _share(List<String> chosen) {
     final book = _book!;
     final shelf = _shelf;
+    final page = chosen.first;
     final words = shelf.postWith(page)?.words ?? '';
     final pages = [
       for (final (index, one) in book.pages.indexed)
-        if (one == page || one != _blank) (one, index + 1),
+        if (chosen.contains(one) || one != _blank) (one, index + 1),
     ];
     final sharp = <String, _SharpPage>{};
     return Navigator.push<void>(
@@ -479,6 +758,10 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
         builder: (_) => SharePage(
           name: words.isEmpty ? book.name : words,
           first: pages.indexWhere((one) => one.$1 == page),
+          chosen: [
+            for (final (index, (one, _)) in pages.indexed)
+              if (chosen.contains(one)) index,
+          ],
           onVideo: (context, index) => unawaited(FilmPage.open(context, shelf, pages[index].$1)),
           aboutVideo: tr('The page is made again, from the first thing on it to the last.'),
           items: [
@@ -495,20 +778,6 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
         ),
       ),
     );
-  }
-
-  Future<void> _toPdf() => Navigator.push<void>(
-    context,
-    MaterialPageRoute(
-      builder: (_) => _PdfPage(_editor!, _book!, [..._book!.pages.where((page) => page != _blank)]),
-    ),
-  );
-
-  /// The same, of all its pages.
-  Future<void> _usedInBook() async {
-    final book = _book!;
-    final used = await _shelf.usedInBook(book);
-    if (mounted) await _showUsed(context, _shelf, book.name, used);
   }
 
   Future<void> _takeOut(String host, String page) async {
@@ -572,6 +841,10 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
         others: [
           for (final (index, other) in book.pages.indexed)
             if (free(other)) (index + 1, other),
+          // Those that went along, and to another journal since.
+          for (final (page: other, photo: _) in before.more)
+            if (!book.pages.contains(other))
+              if (_shelf.bookOf(other) case final its?) (its.pages.indexOf(other) + 1, other),
         ],
         // As it was chosen the last time.
         making: before.creation != null || before.making
@@ -607,33 +880,49 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
   Future<void> _renew() => _shelf.renewAll();
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => PopScope(
+    canPop: _chosen == null,
+    onPopInvokedWithResult: (popped, _) {
+      if (!popped) setState(() => _chosen = null);
+    },
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) => Scaffold(
     backgroundColor: _table(context),
-    appBar: AppBar(
-      backgroundColor: _table(context),
-      title: Text(_editor == null ? '' : _book?.name ?? ''),
-      actions: [
-        if (_editor != null && _book != null) ...[
-          if (_read && _book!.pages.any((page) => page != _blank))
+    appBar: switch (_chosen) {
+      final chosen? => _chosenBar(
+        context,
+        chosen.length,
+        onNone: () => setState(() => _chosen = null),
+        onAll: () {
+          final all = {...?_book?.pages.where((page) => page != _blank)};
+          setState(() => _chosen = chosen.length == all.length ? {} : all);
+        },
+      ),
+      null => AppBar(
+        backgroundColor: _table(context),
+        title: Text(_editor == null ? '' : _book?.name ?? ''),
+        actions: [
+          if (_editor != null && _book != null) ...[
             IconButton(
-              tooltip: tr('Download as PDF'),
-              icon: const Icon(Icons.picture_as_pdf_outlined),
-              onPressed: _toPdf,
+              tooltip: tr('Find a page'),
+              icon: const Icon(Icons.search_rounded),
+              onPressed: () async {
+                await _FindPage.open(context, book: widget.book);
+                if (mounted) await _look();
+              },
             ),
-          IconButton(
-            tooltip: tr('What was used'),
-            icon: const Icon(Icons.checklist_rounded),
-            onPressed: _usedInBook,
-          ),
-          IconButton(
-            tooltip: tr('Edit the book'),
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: _change,
-          ),
+            IconButton(
+              tooltip: tr('What to do with this journal'),
+              icon: const Icon(Icons.more_vert_rounded),
+              onPressed: _bookOptions,
+            ),
+          ],
+          const SizedBox(width: 8),
         ],
-        const SizedBox(width: 8),
-      ],
-    ),
+      ),
+    },
     body: _whenOpen((editor) {
       final book = _book;
       if (book == null || !_read) return const Center(child: CircularProgressIndicator());
@@ -650,14 +939,18 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
       final newer = group * _PageGroups.each;
       final here = math.min(_PageGroups.each, pages.length - newer);
       final empty = group == 0 ? 1 : 0;
+      // Some can have gone on another phone.
+      final chosen = _chosen?.intersection({...pages});
       final list = LayoutBuilder(
+        key: _seen,
         builder: (context, box) {
-          const label = 40.0;
+          final label = _PageTile.labelIn(context, detail: true);
           final across = math.max(2, (box.maxWidth / 210).floor());
           final wide = (box.maxWidth - 24) / across - 20;
           return CustomScrollView(
             // Others begin at their top.
             key: ValueKey(group),
+            controller: _scroll,
             slivers: [
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(22, 0, 22, 4),
@@ -669,7 +962,9 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
                       Text(
                         pages.isEmpty
                             ? tr('Your first page is waiting.')
-                            : tr('Tap the dots to choose who sees a page, or to tear it out.'),
+                            : chosen != null
+                            ? tr('Drag them to another place, or choose what to do below.')
+                            : tr('Tap the dots for all you can do. Hold a page to move it.'),
                         style: Theme.of(context).textTheme.bodyLarge,
                       ),
                       if (pages.fold(0, (sum, page) => sum + editor.shelf.secondsOn(page))
@@ -704,21 +999,50 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
                     if (index < empty) {
                       return _PageTile(
                         label: tr('New page'),
-                        onTap: _new,
+                        // As large as the others.
+                        detail: '',
+                        // Nothing new is begun in the middle of something else.
+                        onTap: chosen == null ? _new : () {},
                         child: const Center(child: _Make(Icons.add_rounded)),
                       );
                     }
                     final number = pages.length - newer - (index - empty);
                     final page = pages[number - 1];
-                    return _PageTile(
+                    final name = editor.shelf.nameOf(page);
+                    final day = switch (editor.shelf.dayOf(page)) {
+                      final day? => dayAndYear(context, day),
+                      null => null,
+                    };
+                    return _Movable(
                       key: ValueKey(page),
-                      label: '$number',
-                      spoken: tr('Page {number}', {'number': number}),
-                      onTap: () => _go(page),
-                      mark: _SightMark(editor.shelf.postWith(page)),
-                      onLongPress: () => _options(page, number),
-                      heard: recorded.contains(page),
-                      child: _PageThumb(editor.shelf, page, size),
+                      page: page,
+                      lifted: _carried.contains(page),
+                      onLift: () => _lift(page),
+                      onCarry: _carry,
+                      onPut: _put,
+                      onDrop: ({required newer}) => unawaited(_drop(page, newer: newer)),
+                      load: Builder(
+                        builder: (_) => SizedBox(
+                          width: wide * 0.62,
+                          height: wide * 0.62 * size.height / size.width,
+                          child: _Carried(editor.shelf, _carried.isEmpty ? [page] : _carried, size),
+                        ),
+                      ),
+                      child: _PageTile(
+                        label: '$number',
+                        spoken: [
+                          tr('Page {number}', {'number': number}),
+                          if (name.isNotEmpty) name,
+                        ].join(', '),
+                        detail: name.isEmpty ? day ?? '' : name,
+                        chosen: chosen?.contains(page),
+                        onTap: () => chosen == null ? _go(page) : _flip(page),
+                        mark: _SightMark(editor.shelf.postWith(page)),
+                        onMore: () => _options(page, number),
+                        onHold: () => _flip(page),
+                        heard: recorded.contains(page),
+                        child: _PageThumb(editor.shelf, page, size),
+                      ),
                     );
                   },
                 ),
@@ -727,20 +1051,28 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
           );
         },
       );
-      if (pages.length <= _PageGroups.each) return list;
+      if (pages.length <= _PageGroups.each && chosen == null) return list;
       return Column(
         children: [
           Expanded(child: list),
           SafeArea(
             top: false,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: _PageGroups(
-                count: pages.length,
-                group: group,
-                newestFirst: true,
-                onGroup: (group) => setState(() => _group = group),
-              ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (pages.length > _PageGroups.each)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: _PageGroups(
+                      count: pages.length,
+                      group: group,
+                      newestFirst: true,
+                      about: _monthsOf(context, editor.shelf, pages),
+                      onGroup: (group) => setState(() => _group = group),
+                    ),
+                  ),
+                if (chosen != null) _chosenDoings(chosen),
+              ],
             ),
           ),
         ],
@@ -755,113 +1087,304 @@ class _PageTile extends StatelessWidget {
     required this.onTap,
     required this.child,
     this.spoken,
-    this.onLongPress,
+    this.detail,
+    this.onMore,
+    this.onHold,
+    this.chosen,
     this.mark,
+    this.bare = false,
     this.heard = false,
     super.key,
   });
 
   final String label;
   final String? spoken;
+
+  /// A line below it.
+  final String? detail;
   final VoidCallback onTap;
 
-  /// Also behind the dots.
-  final VoidCallback? onLongPress;
+  /// Behind the dots.
+  final VoidCallback? onMore;
+
+  /// For whoever can't see it, when it isn't something to drag; else held long.
+  final VoidCallback? onHold;
+
+  /// Whether it's one of those that are chosen; null while nobody's choosing.
+  final bool? chosen;
 
   /// Who can see it.
   final Widget? mark;
+
+  /// [child] has paper of its own.
+  final bool bare;
 
   /// There's a recording with it.
   final bool heard;
   final Widget child;
 
+  static const _row = 40.0;
+  static double _line(BuildContext context) => MediaQuery.textScalerOf(context).scale(13) * 1.5;
+
+  /// The room for what's below the page.
+  static double labelIn(BuildContext context, {required bool detail}) =>
+      _row + (detail ? _line(context) : 0);
+
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: [spoken ?? label, if (heard) tr('With sound')].join(', '),
-    onTap: onTap,
-    onLongPress: onLongPress,
-    // The name below it as well.
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      excludeFromSemantics: true,
-      onTap: onTap,
-      onLongPress: onLongPress,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
-        child: Column(
-          children: [
-            Expanded(
-              child: Material(
-                color: const Paper().color,
-                elevation: 3,
-                shadowColor: const Color(0x884A3420),
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final picked = chosen ?? false;
+    final body = Stack(
+      fit: StackFit.expand,
+      children: [
+        child,
+        if (heard)
+          const Align(
+            alignment: Alignment.topRight,
+            child: Padding(
+              padding: EdgeInsets.all(6),
+              child: DecoratedBox(
+                decoration: ShapeDecoration(color: Color(0xF2FFFFFF), shape: CircleBorder()),
+                child: Padding(padding: EdgeInsets.all(4), child: Shell(size: 22)),
+              ),
+            ),
+          ),
+        Material(
+          type: MaterialType.transparency,
+          child: InkWell(onTap: onTap, onLongPress: bare ? onHold : null),
+        ),
+        if (chosen != null)
+          IgnorePointer(
+            child: Container(
+              alignment: Alignment.topLeft,
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(6),
-                clipBehavior: Clip.antiAlias,
-                child: Stack(
-                  fit: StackFit.expand,
+                border: picked ? Border.all(color: colors.primary, width: 3.5) : null,
+              ),
+              child: Container(
+                width: 28,
+                height: 28,
+                decoration: ShapeDecoration(
+                  color: picked ? colors.primary : colors.surfaceContainerLow,
+                  shape: CircleBorder(side: BorderSide(color: colors.primary, width: 2)),
+                ),
+                child: picked ? Icon(Icons.check_rounded, size: 19, color: colors.onPrimary) : null,
+              ),
+            ),
+          ),
+      ],
+    );
+    return Semantics(
+      button: true,
+      selected: chosen,
+      label: [
+        spoken ?? label,
+        if (heard) tr('With sound'),
+        // A name was said already.
+        if (detail case final detail? when !(spoken ?? '').endsWith(detail)) detail,
+      ].join(', '),
+      onTap: onTap,
+      onLongPress: onHold,
+      // The name below it as well.
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: onTap,
+        onLongPress: bare ? onHold : null,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
+          child: Column(
+            children: [
+              Expanded(
+                child: bare
+                    ? body
+                    : Material(
+                        color: const Paper().color,
+                        elevation: 3,
+                        shadowColor: const Color(0x884A3420),
+                        borderRadius: BorderRadius.circular(6),
+                        clipBehavior: Clip.antiAlias,
+                        child: body,
+                      ),
+              ),
+              SizedBox(
+                height: _row,
+                child: Row(
+                  mainAxisAlignment: mark == null
+                      ? MainAxisAlignment.center
+                      : MainAxisAlignment.start,
                   children: [
-                    child,
-                    if (heard)
-                      const Align(
-                        alignment: Alignment.topRight,
-                        child: Padding(
-                          padding: EdgeInsets.all(6),
-                          child: DecoratedBox(
-                            decoration: ShapeDecoration(
-                              color: Color(0xF2FFFFFF),
-                              shape: CircleBorder(),
-                            ),
-                            child: Padding(padding: EdgeInsets.all(4), child: Shell(size: 22)),
-                          ),
+                    Flexible(
+                      flex: mark == null ? 1 : 0,
+                      child: ExcludeSemantics(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                         ),
                       ),
-                    Material(
-                      type: MaterialType.transparency,
-                      child: InkWell(onTap: onTap, onLongPress: onLongPress),
                     ),
+                    if (mark case final mark?) ...[
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Align(alignment: Alignment.centerLeft, child: mark),
+                      ),
+                    ],
+                    if (onMore case final more? when chosen == null)
+                      IconButton(
+                        tooltip: tr('What to do with this page'),
+                        onPressed: more,
+                        icon: const Icon(Icons.more_horiz_rounded, size: 22),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(width: 44, height: 40),
+                        style: IconButton.styleFrom(
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                      ),
                   ],
                 ),
               ),
-            ),
-            SizedBox(
-              height: 40,
-              child: Row(
-                mainAxisAlignment: mark == null
-                    ? MainAxisAlignment.center
-                    : MainAxisAlignment.start,
-                children: [
-                  ExcludeSemantics(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+              if (detail case final detail?)
+                SizedBox(
+                  height: _line(context),
+                  width: double.infinity,
+                  child: ExcludeSemantics(
+                    child: Transform.translate(
+                      // Close to what it's below.
+                      offset: const Offset(0, -6),
+                      child: Text(
+                        detail,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: mark == null ? TextAlign.center : null,
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                      ),
                     ),
                   ),
-                  if (mark case final mark?) ...[
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Align(alignment: Alignment.centerLeft, child: mark),
-                    ),
-                  ],
-                  if (onLongPress case final more?)
-                    IconButton(
-                      tooltip: tr('What to do with this page'),
-                      onPressed: more,
-                      icon: const Icon(Icons.more_horiz_rounded, size: 22),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints.tightFor(width: 44, height: 40),
-                      style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-                    ),
-                ],
-              ),
-            ),
-          ],
+                ),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
+}
+
+/// A page of the list that can be held and brought to another place, and where others are let
+/// go beside.
+class _Movable extends StatefulWidget {
+  const _Movable({
+    required this.page,
+    required this.lifted,
+    required this.onLift,
+    required this.onCarry,
+    required this.onPut,
+    required this.onDrop,
+    required this.load,
+    required this.child,
+    super.key,
+  });
+
+  final String page;
+
+  /// It's on its way right now.
+  final bool lifted;
+  final VoidCallback onLift;
+  final ValueChanged<Offset> onCarry;
+  final VoidCallback onPut;
+
+  /// The newest page is seen first: the left side of a page is the newer one.
+  final void Function({required bool newer}) onDrop;
+
+  /// What's seen under the finger.
+  final Widget load;
+  final Widget child;
+
+  @override
+  State<_Movable> createState() => _MovableState();
+}
+
+class _MovableState extends State<_Movable> with AutomaticKeepAliveClientMixin {
+  bool _held = false;
+
+  /// The side something would go to; null when nothing is over it.
+  bool? _newer;
+
+  // Scrolled out of sight it still has to be told where it's let go.
+  @override
+  bool get wantKeepAlive => _held;
+
+  void _hold(bool held) {
+    _held = held;
+    updateKeepAlive();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    final colors = Theme.of(context).colorScheme;
+    return DragTarget<String>(
+      // What's held is over itself to begin with.
+      onWillAcceptWithDetails: (details) => details.data != widget.page && !widget.lifted,
+      onMove: (details) {
+        if (widget.lifted) return;
+        final box = context.findRenderObject()! as RenderBox;
+        final newer = box.globalToLocal(details.offset).dx < box.size.width / 2;
+        if (newer == _newer) return;
+        unawaited(HapticFeedback.selectionClick());
+        setState(() => _newer = newer);
+      },
+      onLeave: (_) => setState(() => _newer = null),
+      onAcceptWithDetails: (_) {
+        final newer = _newer;
+        setState(() => _newer = null);
+        if (newer != null) widget.onDrop(newer: newer);
+      },
+      builder: (context, _, _) => Stack(
+        clipBehavior: Clip.none,
+        fit: StackFit.expand,
+        children: [
+          LongPressDraggable<String>(
+            data: widget.page,
+            maxSimultaneousDrags: 1,
+            dragAnchorStrategy: pointerDragAnchorStrategy,
+            // Above the finger, so that where it goes can be seen.
+            feedback: FractionalTranslation(
+              translation: const Offset(-0.5, -0.86),
+              child: Opacity(opacity: 0.94, child: widget.load),
+            ),
+            onDragStarted: () {
+              _hold(true);
+              widget.onLift();
+            },
+            onDragUpdate: (details) => widget.onCarry(details.globalPosition),
+            onDragEnd: (_) {
+              _hold(false);
+              widget.onPut();
+            },
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 160),
+              opacity: widget.lifted ? 0.35 : 1,
+              child: widget.child,
+            ),
+          ),
+          if (_newer case final newer?)
+            Positioned(
+              top: 4,
+              bottom: 40,
+              left: newer ? -3 : null,
+              right: newer ? null : -3,
+              child: Container(
+                width: 6,
+                decoration: ShapeDecoration(color: colors.primary, shape: const StadiumBorder()),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 /// A page as sharp as it's printed, drawn when it's needed.

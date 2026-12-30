@@ -98,6 +98,7 @@ class SharePage extends ConsumerStatefulWidget {
     required this.name,
     required this.items,
     this.first = 0,
+    this.chosen = const [],
     this.made,
     this.pack,
     this.onVideo,
@@ -117,6 +118,9 @@ class SharePage extends ConsumerStatefulWidget {
   /// The one to start with.
   final int first;
 
+  /// All of them to start with, when there are more; at most [most].
+  final List<int> chosen;
+
   /// When: an old album says so under the photo.
   final DateTime? made;
 
@@ -134,7 +138,7 @@ class SharePage extends ConsumerStatefulWidget {
 
 class _SharePageState extends ConsumerState<SharePage> {
   /// In the order they were chosen in: that of the slides.
-  late List<int> _chosen = [widget.first];
+  late List<int> _chosen = widget.chosen.isEmpty ? [widget.first] : widget.chosen;
 
   /// The one that's seen, of those.
   int _at = 0;

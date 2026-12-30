@@ -77,6 +77,11 @@ String monthOfYear(int year, int month) {
   };
 }
 
+/// "Dec 2026", "2026年12月".
+String shortMonthOfYear(DateTime day) => _eastAsian
+    ? monthOfYear(day.year, day.month)
+    : '${nameInside(shortMonth(day.month))} ${day.year}';
+
 /// "Saturday", as it's written inside a sentence.
 String weekdayOf(DateTime day) => nameInside(weekdayNames[day.weekday - 1]);
 

@@ -27,6 +27,8 @@ import 'package:snailog_core/src/features/canvas/things.dart';
 import 'package:snailog_core/src/features/pro/pro_status.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
 
+import 'support/tear.dart';
+
 /// Where to leave pictures of the screen, to look at: `--dart-define=SHOTS=/some/folder`.
 const _shots = String.fromEnvironment('SHOTS');
 

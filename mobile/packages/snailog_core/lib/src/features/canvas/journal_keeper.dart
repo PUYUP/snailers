@@ -156,6 +156,9 @@ class JournalKeeper {
   /// Something changed on both sides while a page was in hand: to be settled after that.
   bool _unsettled = false;
 
+  /// Everything the server told is taken in.
+  bool _caughtUp = false;
+
   /// No longer: the account was left.
   void close() {
     _closed = true;
@@ -281,7 +284,7 @@ class JournalKeeper {
       for (final page in pages)
         if (shelf.changedAt(page) case final at? when at != _pages[page]?.at) 'page $page',
       for (final MapEntry(:key, :value) in _pages.entries)
-        if (!pages.contains(key) || value.pictures.any(lacks)) 'page $key',
+        if (shelf.burnt.contains(key) || value.pictures.any(lacks)) 'page $key',
       for (final one in shelf.stickers)
         if (lacks(one.id)) 'sticker ${one.id}',
       for (final id in shelf.stamps)
@@ -311,6 +314,7 @@ class JournalKeeper {
         _unsettled = false;
         await _pushThings();
         await _pushPages();
+        await _findLost();
         // Changed on both: once more, unless a page is in hand.
         if (!_unsettled || shelf.inHand) break;
       }
@@ -336,6 +340,7 @@ class JournalKeeper {
 
   Future<void> _pull() async {
     var changed = false;
+    _caughtUp = false;
     for (var more = true; more && !_closed && !shelf.inHand;) {
       final news = await _server.journalChangesRetrieve(after: _revision);
       if (news.revision < _seen) {
@@ -350,6 +355,7 @@ class JournalKeeper {
       }
       _revision = news.revision;
       more = news.more;
+      _caughtUp = !more;
     }
     if (_closed) return;
     if (_kept.entries.any((one) => one.key.startsWith('book ') && one.value.$2 != null)) {
@@ -379,6 +385,7 @@ class JournalKeeper {
     'palette',
     'tags',
     'post',
+    'label',
     'roll',
   };
 
@@ -578,19 +585,37 @@ class JournalKeeper {
 
   // ------------------------------------------------------------------------- bringing ----
 
+  /// Pages in no journal at all, and not thrown away for good either.
+  Future<void> _findLost() async {
+    if (_closed || !_caughtUp || _unsettled || shelf.inHand) return;
+    final here = {...shelf.allPages, ...shelf.burnt};
+    final lost = [
+      for (final page in _pages.keys)
+        if (!here.contains(page) && !page.startsWith(Book.frontMark)) page,
+    ];
+    if (lost.isEmpty) return;
+    lost.forEach(shelf.rescue);
+    await shelf.save();
+    _news = true;
+    _unsettled = true; // that has to be told as well
+  }
+
   Future<void> _pushThings() async {
     if (_closed) return;
     final now = shelf.told;
-    final alive = shelf.allPages.toSet();
+    if (_caughtUp) {
+      // Those it never had.
+      shelf.burnt.removeWhere((page) => !_pages.containsKey(page) && !_toFetch.containsKey(page));
+    }
     final changes = <(KeepRequest, String?)>[
       for (final MapEntry(:key, :value) in now.entries)
         if (_kept[key]?.$2 != value && _refused[key] != value)
           (_change(key, _kept[key]?.$1 ?? 0, value), value),
       for (final MapEntry(:key, value: (revision, data)) in _kept.entries)
         if (data != null && !now.containsKey(key)) (_change(key, revision, null), null),
-      // After the books: a page can have gone to another one.
-      for (final MapEntry(:key, :value) in _pages.entries)
-        if (!alive.contains(key)) (_change('page $key', value.revision, null), null),
+      for (final page in shelf.burnt)
+        if (_pages[page]?.revision ?? _toFetch[page] case final revision?)
+          (_change('page $page', revision, null), null),
     ];
     for (var from = 0; from < changes.length && !_closed;) {
       var (to, size) = (from, 0);
@@ -600,6 +625,7 @@ class JournalKeeper {
       await _keep(changes.sublist(from, to));
       from = to;
     }
+    await shelf.save();
   }
 
   static KeepRequest _change(String name, int base, String? data) {
@@ -653,6 +679,7 @@ class JournalKeeper {
       }
       _refused.remove(name);
       if (answer.kind == 'page') {
+        shelf.burnt.remove(answer.key);
         _pages.remove(answer.key);
         _toFetch.remove(answer.key);
       } else {

@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart' show BaseOptions, Dio, ResponseType;
-import 'package:flutter/foundation.dart' show SynchronousFuture, Uint8List;
+import 'package:flutter/foundation.dart' show SynchronousFuture, Uint8List, listEquals;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
@@ -54,6 +54,7 @@ import '../share/share_page.dart';
 import '../../ui/responsive.dart';
 import '../pro/pro_badge.dart';
 import '../pro/pro_status.dart';
+import '../../i18n/dates.dart';
 import '../../i18n/tr.dart';
 import '../notifications/presentation/writing_reminder.dart';
 import 'colour_sheet.dart';
@@ -70,6 +71,7 @@ import '../sound/sounds_page.dart' show SoundsPage;
 import 'cut_page.dart';
 import 'editor.dart';
 import 'film_page.dart' show FilmPage;
+import 'finding.dart';
 import 'fonts.dart';
 import 'page_painter.dart';
 import 'paint.dart';
@@ -96,12 +98,15 @@ import 'used_view.dart';
 
 export 'own_kind.dart';
 
+part 'bin_page.dart';
 part 'book_page.dart';
 part 'canvas_drawers.dart';
+part 'find_page.dart';
 part 'journal_choice.dart';
 part 'journals_page.dart';
 part 'makers.dart';
 part 'page_groups.dart';
+part 'page_moves.dart';
 part 'page_sight.dart';
 part 'pdf_page.dart';
 part 'made_view.dart';
@@ -3686,22 +3691,27 @@ class _Small extends StatelessWidget {
 }
 
 /// The books on the shelf, and the pages of the open one.
-class _BooksSheet extends StatefulWidget {
+class _BooksSheet extends ConsumerStatefulWidget {
   const _BooksSheet(this.editor);
 
   final CanvasEditor editor;
 
   @override
-  State<_BooksSheet> createState() => _BooksSheetState();
+  ConsumerState<_BooksSheet> createState() => _BooksSheetState();
 }
 
-class _BooksSheetState extends State<_BooksSheet> {
+class _BooksSheetState extends ConsumerState<_BooksSheet> with _Makers {
   bool _ready = false;
   int? _group;
   String _wanted = '';
 
   CanvasEditor get _editor => widget.editor;
+  @override
+  CanvasEditor get _maker => widget.editor;
   Shelf get _shelf => widget.editor.shelf;
+
+  /// What was just done to a page, and the way back: a snack bar would be behind this.
+  (String, Undo)? _did;
 
   /// The one that's open, then the most used. They stay in their places while this is open.
   late final List<String> _order = [
@@ -3749,14 +3759,71 @@ class _BooksSheetState extends State<_BooksSheet> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _tear(String page, int number) async {
-    final shown = _shelf.postWith(page)?.isShown ?? false;
-    if (!await _sureToTear(context, number, shown: shown)) return;
-    await _editor.save();
-    final open = page == _shelf.page;
-    await _shelf.tear(page);
-    if (open) await _editor.load();
+  /// What's done to a page while one of them is open: that one is kept first, and read again
+  /// if it was about it.
+  Future<void> _to(String page, Future<(String, Undo)?> Function() change) async {
+    if (!await _editor.save() || !mounted) return;
+    final (book, open) = (_shelf.book, _shelf.page);
+    final did = await change();
+    if (did == null) return;
+    if (page == open || (_shelf.book, _shelf.page) != (book, open)) await _editor.load();
+    if (!mounted) return;
+    setState(() => _did = did);
+    unawaited(_read());
+  }
+
+  Future<void> _back(Undo undo) async {
+    if (!await _editor.save()) return;
+    setState(() => _did = null);
+    if (!mounted) return;
+    await _done(undo);
+    await _editor.load();
     if (mounted) unawaited(_read());
+  }
+
+  Future<void> _options(Book book, String page, int number) async {
+    Future<(String, Undo)?> bring({required bool copy}) => Navigator.push<(String, Undo)>(
+      context,
+      MaterialPageRoute(builder: (_) => _PlacePage(_editor, book, [page], copy: copy)),
+    );
+    final chosen = await showModalBottomSheet<Future<(String, Undo)?> Function()>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      useSafeArea: true,
+      builder: (context) => Padding(
+        padding: const EdgeInsets.fromLTRB(22, 0, 22, 22),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 16,
+          children: [
+            _PageTitle(_shelf, page, number: number, size: book.size),
+            _Doings([
+              (
+                Icons.drive_file_move_outline,
+                tr('Move'),
+                () => Navigator.pop(context, () => bring(copy: false)),
+              ),
+              (
+                Icons.copy_rounded,
+                tr('Copy'),
+                () => Navigator.pop(context, () => bring(copy: true)),
+              ),
+              (
+                Icons.delete_outline_rounded,
+                tr('Bin'),
+                () => Navigator.pop(context, () async {
+                  final shown = _shelf.postWith(page)?.isShown ?? false;
+                  final undo = await _stored(this.context, () => _shelf.throwPages([page]));
+                  return undo == null ? null : (_binned([number], shown: shown), undo);
+                }),
+              ),
+            ]),
+          ],
+        ),
+      ),
+    );
+    if (chosen != null && mounted) await _to(page, chosen);
   }
 
   @override
@@ -3839,15 +3906,36 @@ class _BooksSheetState extends State<_BooksSheet> {
             child: Text(
               [
                 tr('Pages: {count}.', {'count': book.pages.length}),
-                tr('Hold a page to tear it out.'),
+                tr('Hold a page to move, copy or throw it away.'),
               ].join(' '),
               style: theme.textTheme.bodyLarge,
             ),
           ),
+          if (_did case (final text, final undo))
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+              child: Semantics(
+                liveRegion: true,
+                child: Material(
+                  color: theme.colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(16),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 6, 4),
+                    child: Row(
+                      children: [
+                        Expanded(child: Text(text, style: theme.textTheme.bodyLarge)),
+                        TextButton(onPressed: () => _back(undo), child: Text(tr('Undo'))),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
           if (count > _PageGroups.each)
             _PageGroups(
               count: count,
               group: group,
+              about: _monthsOf(context, _shelf, book.pages),
               onGroup: (group) => setState(() => _group = group),
             ),
           Padding(
@@ -3863,7 +3951,7 @@ class _BooksSheetState extends State<_BooksSheet> {
                       Navigator.pop(context);
                       if (page != _shelf.page) unawaited(_editor.open(book.id, page));
                     },
-                    onLongPress: () => _tear(page, index + 1),
+                    onLongPress: () => _options(book, page, index + 1),
                     child: SizedBox(
                       width: 112 * book.size.width / book.size.height,
                       height: 112,

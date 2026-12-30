@@ -25,7 +25,10 @@ Future<void> useLayout(BuildContext context, Map<String, Object?> layout) async 
   final page = await _stored(context, () async {
     final last = book.pages.last;
     final free = !shelf.coming.contains(last) && (await shelf.read(last)).isEmpty;
-    if (free) await shelf.write(last, leaf);
+    if (free) {
+      shelf.beginsNow(last);
+      await shelf.write(last, leaf);
+    }
     final page = free ? last : await shelf.append(book, leaf);
     await shelf.letSee(page, everyone: everyone);
     await shelf.save();

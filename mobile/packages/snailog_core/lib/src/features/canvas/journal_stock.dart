@@ -88,12 +88,16 @@ class JournalStock {
     final space = name.indexOf(' ');
     final id = name.substring(space + 1);
     return switch (name.substring(0, space)) {
+      'book' when id.startsWith(Book.pageMark) => (
+        JournalPart.pages,
+        id.substring(Book.pageMark.length),
+      ),
       'book' => (JournalPart.books, id),
       'page' when id.startsWith(Book.frontMark) => (
         JournalPart.books,
         id.substring(Book.frontMark.length),
       ),
-      'page' || 'post' => (JournalPart.pages, id),
+      'page' || 'post' || 'label' => (JournalPart.pages, id),
       'sticker' => (id.startsWith('post_') ? JournalPart.postage : JournalPart.stickers, id),
       'stamp' => (JournalPart.stamps, id),
       'paper' => (JournalPart.papers, id),

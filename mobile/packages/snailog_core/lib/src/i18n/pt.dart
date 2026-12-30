@@ -29,6 +29,8 @@ const portuguese = <String, String>{
       '4 páginas seguidas com o mesmo modelo, por exemplo para 4 semanas.',
   '7 pages in a row with the same layout, for 7 days say.':
       '7 páginas seguidas com o mesmo modelo, por exemplo para 7 dias.',
+  'A copy takes as much of {roll} again. With PRO it never runs out.':
+      'Uma cópia gasta outra vez o mesmo de {roll}. Com PRO nunca acaba.',
   'A creation always exists exactly once; its stock can’t change.':
       'Uma criação existe sempre uma única vez; o estoque dela não muda.',
   'A creation can’t be made from itself.': 'Uma criação não pode ser feita dela mesma.',
@@ -44,6 +46,8 @@ const portuguese = <String, String>{
   'A note for the people watching': 'Um recado para quem está assistindo',
   'a notebook': 'um caderno',
   'A page is about to begin': 'Uma página está prestes a começar',
+  'A page or journal you throw away stays here for {days} days.':
+      'Uma página ou um journal que você jogar fora fica aqui por {days} dias.',
   'A photo couldn\'t be loaded, so the book isn\'t finished. Check your connection and try again.': 'Não foi possível carregar uma foto, então o livro não ficou pronto. Verifique sua conexão e tente de novo.',
   'A photo every {spoken}': 'Uma foto a cada {spoken}',
   'a photo printer': 'uma impressora de fotos',
@@ -111,6 +115,7 @@ const portuguese = <String, String>{
   'All': 'Tudo',
   'All caught up': 'Tudo em dia',
   'All fonts': 'Todas as fontes',
+  'All journals': 'Todos os journals',
   'All of PRO': 'Tudo do PRO',
   'All of {days} is private.': 'Tudo de {days} é privado.',
   'All of {year}': 'Todo o ano de {year}',
@@ -172,6 +177,8 @@ const portuguese = <String, String>{
   'As it is, without a frame or words.': 'Como está, sem moldura nem texto.',
   'At least 1': 'Pelo menos 1',
   'At most {count} excerpts, {time} together.': 'No máximo {count} trechos, {time} no total.',
+  'At the end': 'No fim',
+  'At the start': 'No início',
   'at the table': 'na mesa',
   'at {place}': 'em {place}',
   'August': 'Agosto',
@@ -180,6 +187,7 @@ const portuguese = <String, String>{
   'Aw, this washi is finished!': 'Ah, esta washi acabou!',
   'Back': 'Voltar',
   'Back in stock': 'De volta ao estoque',
+  'Back in “{name}”.': 'De volta em “{name}”.',
   'Back to live · {newer} newer': 'Voltar ao vivo · {newer} novos',
   'Back to sign in': 'Voltar para entrar',
   'Back to {toLowerCase}': 'Voltar para {toLowerCase}',
@@ -196,6 +204,7 @@ const portuguese = <String, String>{
   'Being sent, {count} to go. Then it’s published by itself.':
       'Enviando, faltam {count}. Depois é publicado sozinho.',
   'Bends': 'Flexível',
+  'Between page {one} and {two}': 'Entre as páginas {one} e {two}',
   'Bin': 'Tirar',
   'Bio': 'Bio',
   'Birthday': 'Aniversário',
@@ -269,16 +278,19 @@ const portuguese = <String, String>{
   'Choose a password you have not used here before.':
       'Escolha uma senha que você ainda não usou aqui.',
   'Choose a photo': 'Escolher uma foto',
+  'Choose all': 'Escolher tudo',
   'Choose another': 'Escolher outra',
   'Choose excerpts': 'Escolher trechos',
   'Choose for me': 'Escolher por mim',
   'Choose from library': 'Escolher da galeria',
+  'Choose pages': 'Escolher páginas',
   'Choose the cover': 'Escolher a capa',
   'Choose what to show': 'Escolher o que mostrar',
   'Choose which design of each material you used.':
       'Escolha qual desenho de cada material você usou.',
   'Choose which part of this item was used.': 'Escolha qual parte deste item foi usada.',
   'Chosen': 'Escolhidas',
+  'Chosen: {count}': 'Escolhidas: {count}',
   'Christmas': 'Natal',
   'Circle': 'Círculo',
   'Clear': 'Limpar',
@@ -318,8 +330,13 @@ const portuguese = <String, String>{
   'Continue with Google': 'Continuar com o Google',
   'Cool enough. Tap ▶ to go on.': 'Já esfriou o bastante. Toque em ▶ para continuar.',
   'Copied': 'Copiado',
+  'Copied to “{name}”.': 'Copiado para “{name}”.',
+  'Copied.': 'Copiado.',
   'Copy': 'Copiar',
+  'Copy here': 'Copiar aqui',
   'Copy link': 'Copiar link',
+  'Copy page {number}': 'Copiar a página {number}',
+  'Copy pages ({count})': 'Copiar páginas ({count})',
   'Copy text': 'Copiar texto',
   'Corners': 'Cantoneiras',
   'Correct': 'Corrigir',
@@ -375,11 +392,14 @@ const portuguese = <String, String>{
   'Day by day': 'Dia após dia',
   'Day {number}': 'Dia {number}',
   'Daylight maker': 'Cria de dia',
+  'Days left: {count}': 'Dias restantes: {count}',
   'December': 'Dezembro',
   'Decorate a page by hand': 'Decore uma página à mão',
   'Decorate like a page': 'Decorar como uma página',
   'Delete': 'Excluir',
   'Delete account': 'Excluir conta',
+  'Delete forever': 'Excluir para sempre',
+  'Delete it forever?': 'Excluir para sempre?',
   'Delete this comment?': 'Excluir este comentário?',
   'Delete this recording?': 'Excluir esta gravação?',
   'Delete this video?': 'Excluir este vídeo?',
@@ -429,6 +449,8 @@ const portuguese = <String, String>{
       'Ajuste a moldura e os cantos. Gire se a imagem estiver torta: o selo sai reto.',
   'Drag the thing to move it. Tap beside it when done.':
       'Arraste para mover. Toque ao lado quando terminar.',
+  'Drag them to another place, or choose what to do below.':
+      'Arraste para outro lugar ou escolha abaixo o que fazer.',
   'Draw': 'Desenhar',
   'Draw the boxes here first, then save them as a layout.':
       'Desenhe as caixas aqui primeiro e depois salve como modelo.',
@@ -464,6 +486,8 @@ const portuguese = <String, String>{
   'Eid': 'Eid',
   'Email': 'E-mail',
   'Empty': 'Vazia',
+  'Empty the bin': 'Esvaziar a lixeira',
+  'Empty the bin?': 'Esvaziar a lixeira?',
   'End without publishing (keep it as a draft)': 'Terminar sem publicar (fica como rascunho)',
   'ended': 'terminou',
   'ended {ago} ago': 'terminou há {ago}',
@@ -491,13 +515,18 @@ const portuguese = <String, String>{
   'Everything else is saved. Try these again, or let them go.':
       'Todo o resto está salvo. Tente de novo com estas ou descarte.',
   'Everything has been sent': 'Tudo foi enviado',
+  'Everything here is kept for {days} days. Tap one to put it back.':
+      'Tudo aqui fica guardado por {days} dias. Toque em um item para devolver.',
   'Everything in this session': 'Tudo desta sessão',
+  'Everything is back in its place.': 'Tudo voltou ao seu lugar.',
   'Everything is saved to your account.': 'Está tudo salvo na sua conta.',
   'Everything you did on it can be seen, also what you undid, threw away or covered.':
       'Tudo o que você fez pode ser visto, também o que desfez, jogou fora ou cobriu.',
   'Everything you keep here in one ZIP file: your lists as spreadsheets, your photos, and the pages of your digital journals. It’s free, and stays yours.': 'Tudo o que você guarda aqui em um arquivo ZIP: suas listas como planilhas, suas fotos e as páginas dos seus journals digitais. É grátis e continua sendo seu.',
   'Everything you keep in snailog, as it was on {date}.':
       'Tudo o que você guarda no snailog, como estava em {date}.',
+  'Everything you make is found here by its month and its words.':
+      'Tudo o que você faz é encontrado aqui pelo mês e pelas palavras.',
   'Everywhere': 'De todos os lugares',
   'Excerpts are on their way': 'Trechos a caminho',
   'Excerpts of every step': 'Trechos de cada passo',
@@ -518,6 +547,7 @@ const portuguese = <String, String>{
   'Fill and line': 'Fundo e linha',
   'Fill my drawer': 'Encher minha gaveta',
   'Films to watch': 'Filmes para ver',
+  'Find a page': 'Encontrar uma página',
   'Find it for me': 'Encontre para mim',
   'Finish': 'Terminar',
   'Finish & publish': 'Terminar e publicar',
@@ -629,6 +659,7 @@ const portuguese = <String, String>{
   'Heard by others': 'Para os outros ouvirem',
   'Heard by others once it’s in the feed': 'Outros vão ouvir quando estiver no feed',
   'Heart': 'Coração',
+  'Here': 'Aqui',
   'Hexagon': 'Hexágono',
   'Hidden comments': 'Comentários ocultos',
   'Hidden for everyone else': 'Oculto para as outras pessoas',
@@ -636,9 +667,10 @@ const portuguese = <String, String>{
   'Hide for everyone': 'Ocultar para todos',
   'Hide password': 'Ocultar senha',
   'History': 'Histórico',
-  'Hold a book to change its cover.': 'Segure um caderno para mudar a capa.',
+  'Hold a book to change it or throw it away.': 'Segure um livro para mudar ou jogar fora.',
   'Hold a card and drag it to where you want it.': 'Segure um cartão e arraste para onde quiser.',
-  'Hold a page to tear it out.': 'Segure uma página para arrancá-la.',
+  'Hold a page to move, copy or throw it away.':
+      'Segure uma página para mover, copiar ou jogar fora.',
   'Hold and drag a small one to reorder.': 'Segure uma foto pequena e arraste para mudar a ordem.',
   'Hold one to give it a hashtag.': 'Segure um para dar a ele uma hashtag.',
   'Home': 'Início',
@@ -690,10 +722,11 @@ const portuguese = <String, String>{
   'It can’t be brought back.': 'Não dá para desfazer.',
   'It can’t be brought back. The replies to it stay.':
       'Não dá para desfazer. As respostas continuam lá.',
+  'It comes back as private. You can show it in the feed again after that.':
+      'Volta como privado. Depois você pode mostrar de novo no feed.',
   'It goes back into stock.': 'Volta para o estoque.',
   'It isn’t on your profile.': 'Não aparece no seu perfil.',
   'It keeps the shape of the thing.': 'Mantém a forma do objeto.',
-  'It leaves the feed as well.': 'Também sai do feed.',
   'It leaves the feed. Its likes stay for when it’s back.':
       'Sai do feed. As curtidas ficam guardadas para quando voltar.',
   'It lies close to the paper, so the pen is heard better.':
@@ -708,6 +741,7 @@ const portuguese = <String, String>{
   'Italic': 'Itálico',
   'item': 'item',
   'items': 'itens',
+  'Its journal is gone. Choose another one.': 'O journal dela não existe mais. Escolha outro.',
   'Its materials, at what you paid for them.': 'Os materiais dela, pelo preço que você pagou.',
   'Its removal is noted in the history.': 'A remoção fica anotada no histórico.',
   'It’s a draft now. For who’s watching it ends once you’re online again.': 'Agora é um rascunho. Para quem está assistindo, termina assim que você ficar online de novo.',
@@ -718,6 +752,7 @@ const portuguese = <String, String>{
       'Já está na sua coleção, mas ainda faltam algumas fotos.',
   'It’s in your collection.': 'Já está na sua coleção.',
   'It’s in your gallery now, in the folder snailog.': 'Já está na sua galeria, na pasta snailog.',
+  'It’s no longer in the feed either.': 'Também saiu do feed.',
   'It’s on its way to the feed.': 'Está a caminho do feed.',
   'It’s on the main phone now': 'Já está no celular principal',
   'It’s on this phone and in the cloud. What you made stays as it is.':
@@ -744,6 +779,7 @@ const portuguese = <String, String>{
   'Journal book': 'Livro do journal',
   'Journal pages, cards, collages you make on paper: take a photo, and note what went into it.': 'Páginas de journal, cartões e colagens que você faz no papel: tire uma foto e anote o que usou.',
   'Journaling': 'Journaling',
+  'Journals': 'Journals',
   'July': 'Julho',
   'June': 'Junho',
   'just ended': 'acabou de terminar',
@@ -865,14 +901,21 @@ const portuguese = <String, String>{
   'More pages in this post?': 'Mais páginas nesta publicação?',
   'More was used than there was, on a phone without a connection.':
       'Foi usado mais do que havia, em um celular sem conexão.',
+  'Move': 'Mover',
   'Move down': 'Mover para baixo',
+  'Move here': 'Mover para cá',
+  'Move page {number}': 'Mover a página {number}',
+  'Move pages ({count})': 'Mover páginas ({count})',
   'Move up': 'Mover para cima',
+  'Moved to “{name}”.': 'Movido para “{name}”.',
+  'Moved.': 'Movido.',
   'My collection': 'Minha coleção',
   'My journals': 'Meus journals',
   'My journals, page {page} of {pages}': 'Meus journals, página {page} de {pages}',
   'My layout': 'Meu modelo',
   'My moods': 'Meu humor',
   'My own way': 'Do meu jeito',
+  'Name and date': 'Nome e data',
   'Name of the book': 'Nome do caderno',
   'Name of the layout': 'Nome do modelo',
   'Name on the cover': 'Nome na capa',
@@ -890,6 +933,7 @@ const portuguese = <String, String>{
   'No connection: this is what your phone keeps': 'Sem conexão: isto é o que seu celular guardou',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Nenhuma tinta visível aqui. Aproxime ou deslize para mais tinta.',
+  'No pages yet': 'Ainda não há páginas',
   'No photos are taken during a video': 'Sem fotos durante o vídeo',
   'No sound yet.': 'Nenhum som ainda.',
   'No sound: too fast to hear': 'Sem som: rápido demais para ouvir',
@@ -902,6 +946,7 @@ const portuguese = <String, String>{
   'None of these yet': 'Ainda não há nada deste tipo',
   'Normal': 'Normal',
   'Normal speed': 'Velocidade normal',
+  'Not enough washi for a copy': 'Não há washi suficiente para uma cópia',
   'Not everything could be fetched: {count}. What’s missing is listed in README.txt.':
       'Não foi possível buscar tudo: {count}. O que falta está em README.txt.',
   'Not everything on these pages is on this phone yet: {pages}. Check your connection and try again.': 'Nem tudo destas páginas já está neste celular: {pages}. Verifique sua conexão e tente de novo.',
@@ -917,6 +962,7 @@ const portuguese = <String, String>{
   'Nothing found by itself. Go around it with your finger.':
       'Nada encontrado. Contorne com o dedo.',
   'Nothing hidden': 'Nada oculto',
+  'Nothing in the bin': 'A lixeira está vazia',
   'Nothing is lost': 'Nada se perde',
   'Nothing of it stays on this phone or on our server.':
       'Nada fica neste celular nem no nosso servidor.',
@@ -998,7 +1044,10 @@ const portuguese = <String, String>{
       'Fora da nuvem, os outros também não ouvem mais.',
   'Outline': 'Contorno',
   'Page {number}': 'Página {number}',
+  'Page {number} is in the bin.': 'A página {number} está na lixeira.',
   'Pages': 'Páginas',
+  'Pages in it: {count}.': 'Páginas nele: {count}.',
+  'Pages in the bin: {count}.': 'Páginas na lixeira: {count}.',
   'Pages in this post: {count}': 'Páginas nesta publicação: {count}',
   'Pages made with it stay as they are.': 'As páginas feitas com ele ficam como estão.',
   'Pages: {count}': 'Páginas: {count}',
@@ -1071,8 +1120,10 @@ const portuguese = <String, String>{
       'Ponha uma moldura numa foto, e o que estiver dentro vira selo.',
   'Put a photo on the page': 'Colocar uma foto na página',
   'Put back': 'Devolver',
+  'Put in the bin': 'Mover para a lixeira',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'Coloque a 10–15 cm do papel, com o microfone virado para as suas mãos.',
+  'Put “{name}” in the bin?': 'Mover “{name}” para a lixeira?',
   'Quiet for now. Put a hashtag on what you share, and it can be here.': 'Está calmo por enquanto. Coloque uma hashtag no que você compartilha e ela pode aparecer aqui.',
   'Ready for the main phone': 'Pronto para o celular principal',
   'Real': 'Real',
@@ -1125,6 +1176,7 @@ const portuguese = <String, String>{
   'Schedule': 'Horários',
   'Search a title or date': 'Buscar título ou data',
   'Search journals': 'Buscar journals',
+  'Search the bin': 'Buscar na lixeira',
   'Seconds back: {count}': 'Segundos para trás: {count}',
   'Seconds on: {count}': 'Segundos para a frente: {count}',
   'See all comments': 'Ver todos os comentários',
@@ -1225,23 +1277,24 @@ const portuguese = <String, String>{
       'Toque em algo para mover ou mudar, ou escolha uma ferramenta abaixo.',
   'Tap one to find it on the page.': 'Toque em um para encontrá-lo na página.',
   'Tap the corners to make round.': 'Toque nos cantos que quer arredondar.',
-  'Tap the dots to choose who sees a page, or to tear it out.':
-      'Toque nos pontos para escolher quem vê uma página, ou para arrancá-la.',
+  'Tap the dots for all you can do. Hold a page to move it.':
+      'Toque nos pontos para ver tudo o que dá para fazer. Segure uma página para mover.',
   'Tap the page to write.': 'Toque na página para escrever.',
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.': 'Toque na concha enquanto estiver ao vivo ou em um diário digital, e o som das suas canetas e do papel fica guardado aqui.',
   'Tap what should come along': 'Toque no que deve ir junto',
   'Tap ▶ when you’re back.': 'Toque em ▶ quando voltar.',
   'Tape': 'Fita',
   'Taped': 'Com fita',
-  'Tear out': 'Arrancar',
-  'Tear out page {number}?': 'Arrancar a página {number}?',
   'That can’t be played now. Try again later.': 'Não dá para reproduzir agora. Tente mais tarde.',
   'That didn’t work. Try again.': 'Não deu certo. Tente de novo.',
   'That was the last of this roll.': 'Este rolo acabou aqui.',
   'That’s as many as fit. The covers come first.': 'Não cabem mais. As capas vêm primeiro.',
   'That’s cut out.': 'Recortado.',
+  'That’s how you find this page again.': 'É assim que você encontra esta página de novo.',
   'The .csv files open in any spreadsheet app, like Google Sheets or Excel.':
       'Os arquivos .csv abrem em qualquer planilha, como Google Sheets ou Excel.',
+  'The bin': 'Lixeira',
+  'The day it was begun: {date}': 'O dia em que foi começada: {date}',
   'The easiest. A microphone that’s plugged in is used by itself.':
       'O mais fácil. Um microfone conectado é usado sozinho.',
   'The font couldn\'t be fetched. The first time it needs the internet.':
@@ -1772,6 +1825,7 @@ const portuguese = <String, String>{
   'thing used': 'coisa usada',
   'Thing {number}': 'Objeto {number}',
   'thing, start to finish': 'criação, do começo ao fim',
+  'Things in it: {count}.': 'Itens: {count}.',
   'things to show': 'coisas para mostrar',
   'things used': 'coisas usadas',
   'things, start to finish': 'criações, do começo ao fim',
@@ -1788,6 +1842,9 @@ const portuguese = <String, String>{
       'Este item é contado por inteiro e já tem histórico de estoque.',
   'This item is {status}.': 'Status deste item: {status}.',
   'This item no longer exists.': 'Este item não existe mais.',
+  'This journal': 'Este journal',
+  'This journal has another size: what’s on the page is made to fit.':
+      'Este journal tem outro tamanho: o conteúdo da página é ajustado para caber.',
   'This month': 'Este mês',
   'This month’s creations are used up. With PRO there’s no limit.':
       'As criações deste mês acabaram. Com o PRO não há limite.',
@@ -1821,6 +1878,7 @@ const portuguese = <String, String>{
   'This week: {title}': 'Esta semana: {title}',
   'Three stamps to start': 'Três carimbos para começar',
   'through the year': 'ao longo do ano',
+  'Throw away the journal': 'Jogar fora o journal',
   'Thrown away. Undo brings it back.': 'Jogado fora. Desfazer traz de volta.',
   'Thursday': 'Quinta-feira',
   'Ticket': 'Ingresso',
@@ -2015,6 +2073,7 @@ const portuguese = <String, String>{
   'What is it, and how did it go?': 'O que é, e como foi?',
   'What people make and share, and when they go live, shows here.':
       'O que as pessoas criam e compartilham, e as lives delas, aparece aqui.',
+  'What to do with this journal': 'O que fazer com este journal',
   'What to do with this page': 'O que fazer com esta página',
   'What to show': 'O que mostrar',
   'What was used': 'O que foi usado',
@@ -2029,7 +2088,6 @@ const portuguese = <String, String>{
       'O que você denuncia aparece aqui, com a decisão da moderação.',
   'What you spent per shop, what each creation cost, any days you like.':
       'Quanto gastou por loja, o custo de cada criação, os dias que quiser.',
-  'What\'s on it is gone for good.': 'O que está nela se perde de vez.',
   'Whatever you do or make is kept on this phone, and sent by itself once you’re online again.': 'Tudo o que você faz ou cria fica guardado neste celular e é enviado sozinho quando você volta a ficar online.',
   'What’s in my drawer': 'O que tem na minha gaveta',
   'When': 'Quando',
@@ -2039,6 +2097,7 @@ const portuguese = <String, String>{
   'where it all began': 'onde tudo começou',
   'Where it all went': 'Para onde foi tudo',
   'Where it is': 'Posição',
+  'Where it is now': 'Onde está agora',
   'Where to': 'Para onde',
   'Where to find it, the price you saw…': 'Onde encontrar, o preço que você viu…',
   'Which days?': 'Quais dias?',
@@ -2081,6 +2140,7 @@ const portuguese = <String, String>{
   'Without internet': 'Sem internet',
   'Without sound': 'Sem som',
   'Without the snailog logo? That’s in PRO.': 'Sem o logo do snailog? Está no PRO.',
+  'Words, a name, a date or a #tag': 'Palavras, um nome, uma data ou #hashtag',
   'Write': 'Escrever',
   'Write here': 'Escreva aqui',
   'Write or draw anywhere. Rest at the end of a line to make it straight.':
@@ -2110,6 +2170,7 @@ const portuguese = <String, String>{
   'You can go on below {less} °C. What was recorded is kept.':
       'Você pode continuar abaixo de {less} °C. O que foi gravado está salvo.',
   'You can pause it on the main phone too.': 'Você também pode pausar no celular principal.',
+  'You can put it back for {days} days.': 'Você pode devolver durante {days} dias.',
   'You can’t comment here.': 'Você não pode comentar aqui.',
   'You decorate a page and use 3 of them. Add them to that creation.':
       'Você enfeita uma página e usa 3. Adicione-os àquela criação.',
@@ -2283,6 +2344,7 @@ const portuguese = <String, String>{
   '{x} of {length}': '{x} de {length}',
   '{x}, the most': '{x}, o máximo',
   '× = creations it was used in': '× = criações em que foi usado',
+  '“{name}” is in the bin.': '“{name}” está na lixeira.',
   '“{name}” will no longer count as used in “{name2}”.':
       '“{name}” não contará mais como usado em “{name2}”.',
 };
