@@ -453,7 +453,7 @@ class HandPainter extends CustomPainter {
         ..drawRect(rect, Paint()..color = _yellow.withValues(alpha: 0.22))
         ..drawPath(_dashed(Path()..addRect(rect)), _line(1.6));
     }
-    if (!editor.lifting &&
+    if ((!editor.lifting || editor.stretching) &&
         editor.pulled == null &&
         editor.drawing == null &&
         editor.shape == null) {
@@ -510,6 +510,7 @@ class HandPainter extends CustomPainter {
       );
     }
     if (locked) return;
+    _sides(canvas);
     // The end that's being cut stands out, so it's clear which one that is.
     final here = single is Tape ? editor.endAt : null;
     for (final (index, handle) in editor.handles.indexed) {
@@ -517,6 +518,30 @@ class HandPainter extends CustomPainter {
       canvas
         ..drawCircle(editor.toScreen(handle), size, Paint()..color = color)
         ..drawCircle(editor.toScreen(handle), size, _line(1.8));
+    }
+  }
+
+  /// A short bar along each side of a box of words.
+  void _sides(Canvas canvas) {
+    final sides = editor.sides;
+    if (sides.isEmpty) return;
+    final turn = switch (editor.single) {
+      final Boxed boxed => boxed.pose.turn,
+      _ => 0.0,
+    };
+    for (final (index, side) in sides.indexed) {
+      final at = editor.toScreen(side);
+      final bar = RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset.zero, width: 22, height: 9),
+        const Radius.circular(4.5),
+      );
+      canvas
+        ..save()
+        ..translate(at.dx, at.dy)
+        ..rotate(turn + (index.isOdd ? math.pi / 2 : 0))
+        ..drawRRect(bar, Paint()..color = _yellow)
+        ..drawRRect(bar, _line(1.8))
+        ..restore();
     }
   }
 

@@ -1012,6 +1012,8 @@ const polish = <String, String>{
   'PRO + Sound is over. What’s in the cloud stays there: play it and download it whenever you like.': 'PRO + Dźwięk się skończył. To, co jest w chmurze, tam zostaje: odtwarzaj i pobieraj, kiedy chcesz.',
   'Profile photo': 'Zdjęcie profilowe',
   'Pull a longer strip on the page.': 'Pociągnij dłuższy pasek po stronie.',
+  'Pull a side: the words move to the next row by themselves.':
+      'Pociągnij za bok: tekst sam przejdzie do następnego wiersza.',
   'Pull washi on the page.': 'Pociągnij washi po stronie.',
   'Pull washi on the page. {left} left.': 'Pociągnij washi po stronie. Zostało {left}.',
   'Put a frame on a photo, and what’s in it becomes a stamp.':

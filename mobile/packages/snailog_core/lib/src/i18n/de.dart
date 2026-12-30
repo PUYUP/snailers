@@ -1013,6 +1013,8 @@ const german = <String, String>{
   'PRO + Sound is over. What’s in the cloud stays there: play it and download it whenever you like.': 'PRO + Klang ist zu Ende. Was in der Cloud ist, bleibt dort: Hör es an und lade es herunter, wann du willst.',
   'Profile photo': 'Profilfoto',
   'Pull a longer strip on the page.': 'Ziehe einen längeren Streifen auf der Seite.',
+  'Pull a side: the words move to the next row by themselves.':
+      'Zieh an einer Seite: Der Text rutscht von selbst in die nächste Zeile.',
   'Pull washi on the page.': 'Ziehe Washi auf die Seite.',
   'Pull washi on the page. {left} left.': 'Ziehe Washi auf die Seite. Noch {left}.',
   'Put a frame on a photo, and what’s in it becomes a stamp.':

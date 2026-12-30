@@ -1008,6 +1008,8 @@ const indonesian = <String, String>{
   'PRO + Sound is over. What’s in the cloud stays there: play it and download it whenever you like.': 'PRO + Suara sudah berakhir. Yang ada di cloud tetap di sana: putar dan unduh kapan pun kamu mau.',
   'Profile photo': 'Foto profil',
   'Pull a longer strip on the page.': 'Tarik lebih panjang di atas kertas.',
+  'Pull a side: the words move to the next row by themselves.':
+      'Tarik salah satu sisi: teksnya turun sendiri ke baris berikutnya.',
   'Pull washi on the page.': 'Tarik washi di halaman.',
   'Pull washi on the page. {left} left.': 'Tarik washi di halaman. Sisa {left}.',
   'Put a frame on a photo, and what’s in it becomes a stamp.':

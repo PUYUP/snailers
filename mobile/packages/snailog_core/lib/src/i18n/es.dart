@@ -1003,6 +1003,8 @@ const spanish = <String, String>{
   'PRO + Sound is over. What’s in the cloud stays there: play it and download it whenever you like.': 'PRO + Sonido terminó. Lo que hay en la nube se queda ahí: óyelo y descárgalo cuando quieras.',
   'Profile photo': 'Foto de perfil',
   'Pull a longer strip on the page.': 'Tira una tira más larga sobre la página.',
+  'Pull a side: the words move to the next row by themselves.':
+      'Tira de un lado: el texto pasa solo a la línea siguiente.',
   'Pull washi on the page.': 'Tira del washi sobre la página.',
   'Pull washi on the page. {left} left.': 'Tira del washi sobre la página. Quedan {left}.',
   'Put a frame on a photo, and what’s in it becomes a stamp.':

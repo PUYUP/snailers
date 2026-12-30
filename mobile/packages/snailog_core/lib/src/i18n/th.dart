@@ -983,6 +983,8 @@ const thai = <String, String>{
       'PRO + เสียง สิ้นสุดแล้ว เสียงในคลาวด์ยังอยู่ ฟังและดาวน์โหลดได้ทุกเมื่อ',
   'Profile photo': 'รูปโปรไฟล์',
   'Pull a longer strip on the page.': 'ดึงให้ยาวขึ้นบนหน้ากระดาษ',
+  'Pull a side: the words move to the next row by themselves.':
+      'ดึงด้านใดด้านหนึ่ง ข้อความจะเลื่อนลงบรรทัดถัดไปเอง',
   'Pull washi on the page.': 'ดึงวาชิบนหน้ากระดาษ',
   'Pull washi on the page. {left} left.': 'ดึงวาชิบนหน้ากระดาษ เหลือ {left}',
   'Put a frame on a photo, and what’s in it becomes a stamp.':

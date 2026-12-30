@@ -1001,6 +1001,8 @@ const portuguese = <String, String>{
       'PRO + Som acabou. O que está na nuvem fica lá: ouça e baixe quando quiser.',
   'Profile photo': 'Foto do perfil',
   'Pull a longer strip on the page.': 'Puxe uma tira mais longa sobre a página.',
+  'Pull a side: the words move to the next row by themselves.':
+      'Puxe um lado: o texto passa sozinho para a linha seguinte.',
   'Pull washi on the page.': 'Puxe a washi sobre a página.',
   'Pull washi on the page. {left} left.': 'Puxe a washi sobre a página. Restam {left}.',
   'Put a frame on a photo, and what’s in it becomes a stamp.':

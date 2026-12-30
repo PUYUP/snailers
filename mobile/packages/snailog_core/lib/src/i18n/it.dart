@@ -1011,6 +1011,8 @@ const italian = <String, String>{
       'PRO + Suono è finito. Ciò che è nel cloud resta lì: ascoltalo e scaricalo quando vuoi.',
   'Profile photo': 'Foto del profilo',
   'Pull a longer strip on the page.': 'Tira una striscia più lunga sulla pagina.',
+  'Pull a side: the words move to the next row by themselves.':
+      'Tira un lato: il testo va a capo da solo.',
   'Pull washi on the page.': 'Tira il washi sulla pagina.',
   'Pull washi on the page. {left} left.': 'Tira il washi sulla pagina. Restano {left}.',
   'Put a frame on a photo, and what’s in it becomes a stamp.':

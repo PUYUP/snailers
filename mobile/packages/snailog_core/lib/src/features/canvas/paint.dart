@@ -1690,6 +1690,14 @@ Size wordsSize(String text, WordStyle style, {double? width, double room = 130})
   return Size(width ?? setter.width / _pt + 0.6, setter.height / _pt);
 }
 
+/// How narrow a box can be before a word of [text] has to be broken.
+double narrowest(String text, WordStyle style) {
+  final setter = _setWords(text.isEmpty ? ' ' : text, style)..layout();
+  final width = setter.minIntrinsicWidth / _pt + 0.6;
+  setter.dispose();
+  return width;
+}
+
 // ---- stickers
 
 /// [draw] in a square, cut out with a white edge around it.

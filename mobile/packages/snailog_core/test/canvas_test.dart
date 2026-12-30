@@ -405,6 +405,87 @@ void main() {
     }
   });
 
+  test('a box of words is made another size by its sides, and the words run on in it', () async {
+    final editor = await open();
+    editor
+      ..use(() => editor.tool = Tool.words)
+      ..beginWords(const Offset(20, 60))
+      ..type('Hujan sejak subuh dan kopi pertama')
+      ..endWords();
+    Words now() => editor.things.single as Words;
+    final before = now();
+    double left(Words one) => one.bounds.left;
+    expect(before.fitted, isTrue);
+    expect(editor.sides, hasLength(4));
+
+    // The right one, to the left: narrower and higher, with the letters as they were.
+    drag(editor, editor.sides[1], editor.sides[1] - Offset(before.size.width / 2, 0));
+    final narrow = now();
+    expect(narrow.size.width, closeTo(before.size.width / 2, 0.5));
+    expect(narrow.size.height, greaterThan(before.size.height * 1.5));
+    expect(left(narrow), closeTo(left(before), 0.01));
+    expect(narrow.bounds.top, closeTo(before.bounds.top, 0.01));
+    expect((narrow.pose.scale, narrow.style.size), (1, before.style.size));
+    expect(narrow.fitted, isFalse);
+    expect(editor.stretched, isTrue);
+
+    // One tap back for all of it. Then the left one: what's across from it stays.
+    editor.undo();
+    expect(now().size, before.size);
+    editor.choose([now()]);
+    drag(editor, editor.sides[3], editor.sides[3] + const Offset(20, 0));
+    expect(now().bounds.right, closeTo(before.bounds.right, 0.01));
+    expect(left(now()), closeTo(left(before) + 20, 0.5));
+    expect(now().bounds.top, closeTo(before.bounds.top, 0.01));
+
+    // No narrower than its longest word, and wide again it's one row again.
+    drag(editor, editor.sides[1], editor.sides[1] - const Offset(300, 0));
+    expect(now().size.width, closeTo(narrowest(before.text, before.style), 0.01));
+    expect(now().size.width, greaterThan(5));
+    drag(editor, editor.sides[1], editor.sides[1] + const Offset(130, 0));
+    expect(now().size.height, closeTo(before.size.height, 0.01));
+
+    // Lower than the words it can't be; higher it can, and stays while there's room.
+    drag(editor, editor.sides[2], editor.sides[2] - const Offset(0, 30));
+    expect(now().size.height, closeTo(before.size.height, 0.01));
+    drag(editor, editor.sides[2], editor.sides[2] + const Offset(0, 40));
+    final high = now();
+    expect(high.size.height, closeTo(before.size.height + 40, 0.5));
+    expect(high.bounds.top, closeTo(before.bounds.top, 0.01));
+    drag(editor, editor.sides[1], editor.sides[1] - const Offset(60, 0));
+    expect(now().size.height, closeTo(high.size.height, 0.01));
+    drag(editor, editor.sides[0], editor.sides[0] + const Offset(0, 10));
+    expect(now().size.height, closeTo(high.size.height - 10, 0.5));
+    expect(now().bounds.bottom, closeTo(high.bounds.bottom, 0.5));
+
+    // Written on, it's as wide as it was made, also when it's opened again.
+    final width = now().size.width;
+    editor
+      ..editWords(now())
+      ..type('${before.text}, lalu menulis lagi sampai sore tanpa berhenti')
+      ..endWords();
+    expect(now().size.width, width);
+    expect((Thing.fromJson(now().toJson())! as Words).fitted, isFalse);
+
+    // Turned and larger, a side still moves as the finger does.
+    editor.use(
+      () =>
+          editor.things = [now().posed(const Pose(Offset(74, 105), turn: math.pi / 2, scale: 1.5))],
+    );
+    final turned = now();
+    editor.choose([turned]);
+    drag(editor, editor.sides[1], editor.sides[1] + const Offset(0, 15));
+    expect(now().bounds.bottom, closeTo(turned.bounds.bottom + 15, 0.5));
+    expect(now().bounds.top, closeTo(turned.bounds.top, 0.5));
+    expect(now().size.width, closeTo(turned.size.width + 10, 0.5));
+
+    // Held in place, there's nothing to take it by.
+    editor.use(() => editor.things = [for (final one in editor.things) one.marked(locked: true)]);
+    editor.choose(editor.things);
+    expect(editor.single, isNotNull);
+    expect(editor.sides, isEmpty);
+  });
+
   test('words keep how they look', () async {
     final editor = await open();
     editor

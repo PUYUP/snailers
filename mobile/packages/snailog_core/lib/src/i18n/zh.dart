@@ -941,6 +941,7 @@ const chinese = <String, String>{
       'PRO + 聲音 已到期。雲端裡的錄音會留著，隨時都能播放和下載。',
   'Profile photo': '個人檔案照片',
   'Pull a longer strip on the page.': '在頁面上拉長一點。',
+  'Pull a side: the words move to the next row by themselves.': '拉動任一邊，文字會自動換到下一行。',
   'Pull washi on the page.': '在頁面上拉出紙膠帶。',
   'Pull washi on the page. {left} left.': '在頁面上拉出紙膠帶。剩 {left}。',
   'Put a frame on a photo, and what’s in it becomes a stamp.': '在照片上放一個框，框內就會變成郵票。',

@@ -33,6 +33,7 @@ enum _Doing {
   shaping,
   moving,
   corner,
+  side,
   end,
   picking,
 }
@@ -812,6 +813,29 @@ class CanvasEditor extends ChangeNotifier {
     final Thing thing => thing.corners,
   };
 
+  /// How far the handles of the sides are from the box, on the screen: with a single row of
+  /// words they'd be on top of those of the corners.
+  static const _aside = 15.0;
+
+  /// Where words are taken by to make their box wider, narrower, higher or lower: in the middle
+  /// of each side, clockwise from the top. The words stay as large, and run on in their rows.
+  List<Offset> get sides {
+    if (single case Words(:final pose, :final size, locked: false)) {
+      final off = _aside / (scale * pose.scale);
+      final (w, h) = (size.width / 2 + off, size.height / 2 + off);
+      return [
+        for (final (x, y) in [(0.0, -h), (w, 0.0), (0.0, h), (-w, 0.0)]) pose.outside(Offset(x, y)),
+      ];
+    }
+    return const [];
+  }
+
+  /// A side of words is being pulled: its box is what's looked at.
+  bool get stretching => _marked && _doing == _Doing.side;
+
+  /// They know by now that it can be done.
+  bool stretched = false;
+
   void _replace(Map<String, Thing> changed) =>
       things = [for (final thing in things) changed[thing.id] ?? thing];
 
@@ -1073,14 +1097,22 @@ class CanvasEditor extends ChangeNotifier {
   }
 
   /// [words] with its box made to fit, its top left corner staying where it is.
-  Words _set(Words words, {String? text, WordStyle? style, double? width}) {
-    final fitted = width == null && words.fitted;
-    final size = wordsSize(
+  /// Its box is never lower than the words are.
+  Words _set(Words words, {String? text, WordStyle? style, double? width, double? height}) {
+    final fitted = width == null && height == null && words.fitted;
+    var size = wordsSize(
       text ?? words.text,
       style ?? words.style,
       width: fitted ? null : width ?? words.size.width,
       room: book.width - 16,
     );
+    // Made higher than its words, it stays that as long as they fit.
+    if (!fitted) {
+      size = Size(
+        size.width,
+        math.max(size.height, height ?? (_isHigher(words) ? words.size.height : 0)),
+      );
+    }
     final corner = Offset(words.size.width - size.width, words.size.height - size.height) / 2;
     return words.changed(
       text: text,
@@ -1088,6 +1120,34 @@ class CanvasEditor extends ChangeNotifier {
       size: size,
       fitted: fitted,
       pose: Pose(words.pose.outside(-corner), turn: words.pose.turn, scale: words.pose.scale),
+    );
+  }
+
+  static bool _isHigher(Words words) =>
+      !words.fitted &&
+      words.size.height - wordsSize(words.text, words.style, width: words.size.width).height > 0.5;
+
+  /// [words] with one of its [sides] moved from where it was taken to [point]; the one across
+  /// from it stays.
+  Words _stretch(Words words, int side, Offset point) {
+    final by = words.pose.inside(point) - words.pose.inside(_start);
+    final Size(:width, :height) = words.size;
+    final most = book.page.longestSide * 1.5 / words.pose.scale;
+    // One long word can be broken already; it doesn't have to be made wider for that.
+    final least = math.min(width, narrowest(words.text, words.style));
+    final next = switch (side) {
+      0 => _set(words, height: math.min(height - by.dy, most)),
+      1 => _set(words, width: (width + by.dx).clamp(least, math.max(least, most))),
+      2 => _set(words, height: math.min(height + by.dy, most)),
+      _ => _set(words, width: (width - by.dx).clamp(least, math.max(least, most))),
+    };
+    final (dx, dy) = ((next.size.width - width) / 2, (next.size.height - height) / 2);
+    return next.changed(
+      pose: Pose(
+        words.pose.outside(Offset(side == 3 ? -dx : dx, side == 0 ? -dy : dy)),
+        turn: words.pose.turn,
+        scale: words.pose.scale,
+      ),
     );
   }
 
@@ -1271,7 +1331,8 @@ class CanvasEditor extends ChangeNotifier {
   bool get busy => _doing != _Doing.nothing || _pinch != null;
 
   /// Things that are drawn above the page while they're moved.
-  bool get lifting => _marked && (_doing == _Doing.moving || _doing == _Doing.corner);
+  bool get lifting =>
+      _marked && (_doing == _Doing.moving || _doing == _Doing.corner || _doing == _Doing.side);
 
   /// [tilt] and [button] are those of a stylus.
   void down(
@@ -1330,11 +1391,19 @@ class CanvasEditor extends ChangeNotifier {
 
     // The handles of what's chosen, unless something small is taken in the middle.
     if (chosen.isNotEmpty && !chosenThings.every((thing) => thing.locked)) {
-      final all = handles;
+      final ends = handles;
+      final all = [...ends, ...sides];
       final inside = _within(point);
-      for (final (index, handle) in all.indexed) {
-        if ((toScreen(handle) - screen).distance > (inside ? 12 : 25)) continue;
-        if (single is Tape) {
+      double far(int index) => (toScreen(all[index]) - screen).distance;
+      // The nearest: on something small they're close together.
+      final index = all.indexed
+          .map((one) => one.$1)
+          .fold(0, (near, one) => far(one) < far(near) ? one : near);
+      if (all.isNotEmpty && far(index) <= (inside ? 12 : 25)) {
+        if (index >= ends.length) {
+          _doing = _Doing.side;
+          _end = index - ends.length;
+        } else if (single is Tape) {
           _doing = _Doing.end;
           _end = index;
         } else {
@@ -1491,7 +1560,7 @@ class CanvasEditor extends ChangeNotifier {
         });
       case _Doing.picking:
         picking = Rect.fromPoints(_start, point);
-      case _Doing.moving || _Doing.corner || _Doing.end:
+      case _Doing.moving || _Doing.corner || _Doing.side || _Doing.end:
         if (!_marked) {
           if (far < 4) return;
           _remember();
@@ -1668,6 +1737,10 @@ class CanvasEditor extends ChangeNotifier {
             (id, thing) => MapEntry(id, thing.moved(_center, _center, scale: size, turn: turn)),
           ),
         );
+      case _Doing.side:
+        if (mine.values.firstOrNull case final Words words) {
+          _replace({words.id: _stretch(words, _end, point)});
+        }
       case _Doing.end:
         if (mine.values.firstOrNull case final Tape tape) {
           final fixed = _end == 0 ? tape.line.last : tape.line.first;
@@ -1801,7 +1874,8 @@ class CanvasEditor extends ChangeNotifier {
               if (!thing.locked && thing.bounds.overlaps(box)) thing,
           ]);
         }
-      case _Doing.moving || _Doing.corner || _Doing.end:
+      case _Doing.moving || _Doing.corner || _Doing.side || _Doing.end:
+        if (did == _Doing.side && _marked) stretched = true;
         final page = Offset.zero & book.page;
         if (!_marked) {
           if (did == _Doing.moving && !_peeled) _touched(_start);

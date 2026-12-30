@@ -68,6 +68,10 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 - **Halaman baru dari home** dan jalan pintas kamera: dengan lebih dari satu jurnal ditanya dulu mau
   masuk ke mana (`journal_choice.dart`), yang paling sering dipakai di atas (`booksByUse`), dengan pencarian
   dan "Lainnya". Dengan satu jurnal langsung terbuka.
+- **Kotak teks** (`Words`): sudutnya memperbesar dan memutar semuanya; batang di tengah tiap sisi hanya mengubah
+  kotaknya (`CanvasEditor.sides`), hurufnya tetap dan teksnya turun sendiri ke baris berikutnya. Sisi di seberangnya
+  diam. Paling sempit selebar kata terpanjang, paling rendah setinggi teksnya; yang dibuat lebih tinggi tetap setinggi itu.
+  Sejak itu lebarnya tidak mengikuti ketikan lagi (`fitted: false`).
 - Stempel langsung terpilih setelah ditempel, jadi sentuhan berikutnya mengubahnya, bukan menempel
   lagi. Stempel dari foto (`stamp_page.dart`): tinta dikenali dari yang lebih gelap daripada kertas di
   sekitarnya; yang disimpan hanya bentuk tintanya, sehingga warnanya bebas. Untuk benda (koin, daun)

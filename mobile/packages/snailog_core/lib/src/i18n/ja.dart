@@ -955,6 +955,7 @@ const japanese = <String, String>{
       'PRO + サウンド は終了しました。クラウドの録音はそのまま残り、いつでも再生やダウンロードができます。',
   'Profile photo': 'プロフィール写真',
   'Pull a longer strip on the page.': 'ページの上でもう少し長く引っぱってください。',
+  'Pull a side: the words move to the next row by themselves.': '横や上下の端を引くと、文字は自動で次の行に送られます。',
   'Pull washi on the page.': 'ページの上でマステを引っぱってください。',
   'Pull washi on the page. {left} left.': 'ページの上でマステを引っぱってください。残り{left}。',
   'Put a frame on a photo, and what’s in it becomes a stamp.': '写真に枠を置くと、その中が切手になります。',

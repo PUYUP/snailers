@@ -630,7 +630,14 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
                       ],
                     ),
                     // What has to be said is said whatever is chosen: that it can't be kept, say.
-                    _Hint(editor.message ?? (editor.chosen.isEmpty ? _help(editor) : '')),
+                    _Hint(
+                      editor.message ??
+                          (editor.chosen.isEmpty
+                              ? _help(editor)
+                              : editor.sides.isNotEmpty && !editor.stretched && !_writing
+                              ? tr('Pull a side: the words move to the next row by themselves.')
+                              : ''),
+                    ),
                     if (editor.chosen.isNotEmpty && !editor.busy)
                       _Choices(editor, onEnds: () => setState(() => _settings = !_settings)),
                     if (_settings) _SettingsCard(editor, onStamps: _more, onStamp: _makeStamp),

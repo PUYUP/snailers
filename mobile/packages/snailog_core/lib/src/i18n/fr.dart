@@ -1013,6 +1013,8 @@ const french = <String, String>{
   'PRO + Sound is over. What’s in the cloud stays there: play it and download it whenever you like.': 'PRO + Son est terminé. Ce qui est dans le cloud y reste : écoute-le et télécharge-le quand tu veux.',
   'Profile photo': 'Photo de profil',
   'Pull a longer strip on the page.': 'Tire une bande plus longue sur la page.',
+  'Pull a side: the words move to the next row by themselves.':
+      'Tire un côté : le texte passe tout seul à la ligne suivante.',
   'Pull washi on the page.': 'Tire du washi sur la page.',
   'Pull washi on the page. {left} left.': 'Tire du washi sur la page. Reste {left}.',
   'Put a frame on a photo, and what’s in it becomes a stamp.':

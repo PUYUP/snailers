@@ -957,6 +957,7 @@ const korean = <String, String>{
       'PRO + 사운드 이용이 끝났어요. 클라우드에 있는 녹음은 그대로 남아 언제든 듣고 내려받을 수 있어요.',
   'Profile photo': '프로필 사진',
   'Pull a longer strip on the page.': '페이지 위에서 더 길게 당기세요.',
+  'Pull a side: the words move to the next row by themselves.': '옆면을 당기면 글이 저절로 다음 줄로 넘어가요.',
   'Pull washi on the page.': '페이지 위에서 테이프를 당기세요.',
   'Pull washi on the page. {left} left.': '페이지 위에서 테이프를 당기세요. {left} 남음.',
   'Put a frame on a photo, and what’s in it becomes a stamp.': '사진에 틀을 놓으면 그 안이 우표가 됩니다.',
