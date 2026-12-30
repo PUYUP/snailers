@@ -360,14 +360,15 @@ void main() {
     phone.now = at(52);
     await recorder().look();
     expect((now().phase, now().done.length), (VideoPhase.paused, 1));
-    expect(now().problem, contains('too hot'));
+    expect(now().problem, contains('52.0 °C'));
+    expect(now().hot, isTrue);
     // Not at once again: it has to cool down first.
     phone.now = at(51);
     expect(await recorder().resume(), isFalse);
     expect(now().phase, VideoPhase.paused);
     phone.now = at(49);
     expect(await recorder().resume(), isTrue);
-    expect(now().warm, isTrue);
+    expect((now().warm, now().hot), (true, false));
     expect(await recorder().stop(), hasLength(2));
   });
 
@@ -552,6 +553,7 @@ void main() {
     // Small, and out of the way; it shakes now and then.
     final warm = find.byTooltip('This phone is getting hot');
     expect(tester.getSize(warm).width, lessThanOrEqualTo(44));
+    expect(find.descendant(of: warm, matching: find.text('49°')), findsOneWidget);
     expect(tester.hasRunningAnimations, isTrue);
     await shot(tester, 'video-recording');
     // On a small phone it's over what the camera sees, at the right under it.
@@ -572,10 +574,29 @@ void main() {
     await tester.tapAt(const Offset(180, 20));
     await settle();
     phone.now = const PhoneState(heat: 0, celsius: 40, free: 30000000000);
-    // Not in the middle of it.
-    await tester.tap(find.text('Photo'));
-    await settle();
+    // Nothing to choose in the middle of it.
+    expect(find.text('Photo'), findsNothing);
     expect(now().films, isTrue);
+
+    // Too hot: how hot, and from when on it can go on; also on a small phone.
+    phone.now = const PhoneState(heat: 0, celsius: 52.4, free: 30000000000);
+    unawaited(recorder().look());
+    tester.view.physicalSize = const Size(1080, 1500);
+    await settle(find.text('52.4 °C'));
+    expect(find.text('Paused: too hot'), findsOneWidget);
+    expect(find.textContaining('You can go on below 50 °C'), findsOneWidget);
+    expect(
+      tester.getRect(find.textContaining('You can go on below')).bottom,
+      lessThan(tester.getRect(find.text('With sound')).top),
+    );
+    await shot(tester, 'video-too-hot');
+    phone.now = const PhoneState(heat: 0, celsius: 41, free: 30000000000);
+    await tester.pump(const Duration(seconds: 5));
+    await settle(find.text('41.0 °C'));
+    expect(find.text('Cool enough. Tap ▶ to go on.'), findsOneWidget);
+    tester.view.physicalSize = const Size(1080, 2400);
+    await tester.tap(find.byTooltip('Go on filming'));
+    await settle(find.byTooltip('Pause'));
 
     await tester.tap(find.byTooltip('Pause'));
     await settle(find.text('Paused'));

@@ -55,7 +55,7 @@ class SoundPanel extends ConsumerStatefulWidget {
     if (!messenger.mounted) return;
     if (comes) {
       messenger
-        ..hideCurrentSnackBar()
+        ..removeCurrentSnackBar()
         ..showSnackBar(
           SnackBar(content: Text(tr('Your sound comes here from the second phone by itself.'))),
         );
@@ -63,7 +63,7 @@ class SoundPanel extends ConsumerStatefulWidget {
     }
     if (heard.isEmpty) return;
     messenger
-      ..hideCurrentSnackBar()
+      ..removeCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           content: Text(tr('Your sound is kept on this phone.')),

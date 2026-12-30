@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../config/app_config.dart';
 import '../../core/phone.dart';
 import '../../i18n/tr.dart';
+import '../../ui/nudge.dart';
 import '../live/presentation/live_stage.dart';
 import '../live/presentation/live_tab.dart' show duration;
 import 'video_list.dart' show sizeText;
@@ -14,79 +15,74 @@ import 'video_recorder.dart';
 import 'video_trial.dart';
 
 /// The phone is getting hot from the video: a small button that shakes now and then, so what the
-/// camera sees stays free. A tap says more. Nothing as long as all is well.
-class WarmButton extends ConsumerStatefulWidget {
+/// camera sees stays free, with how many degrees it is. A tap says more. Nothing as long as all is well.
+class WarmButton extends ConsumerWidget {
   const WarmButton({super.key});
 
-  static const size = 40.0;
+  static const size = 44.0;
 
   @override
-  ConsumerState<WarmButton> createState() => _WarmButtonState();
-}
-
-class _WarmButtonState extends ConsumerState<WarmButton> with SingleTickerProviderStateMixin {
-  static const _every = Duration(seconds: 6);
-
-  late final _shake = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
-  Timer? _again;
-
-  void _follow({required bool warm}) {
-    if (!warm) {
-      _again?.cancel();
-      _again = null;
-    } else if (_again == null) {
-      unawaited(_shake.forward(from: 0));
-      _again = Timer.periodic(_every, (_) => unawaited(_shake.forward(from: 0)));
-    }
-  }
-
-  @override
-  void dispose() {
-    _again?.cancel();
-    _shake.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final warm = ref.watch(videoRecorderProvider.select((now) => now.on && now.warm));
     // While it's tried out all is told, also when nothing is the matter.
     if (AppConfig.videoTrial) ref.watch(videoTrialProvider);
-    _follow(warm: warm && !MediaQuery.disableAnimationsOf(context));
     if (!warm && !AppConfig.videoTrial) return const SizedBox.shrink();
-    void open() => unawaited(
-      showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        builder: (_) => const PhoneSheet(),
-      ),
-    );
-    if (!warm) {
-      return StageButton(
-        icon: Icons.device_thermostat_rounded,
-        tooltip: tr('How the phone is doing'),
-        onPressed: open,
-        size: WarmButton.size,
-      );
-    }
+    final (ink, red) = warm
+        ? (const Color(0xFF2B211B), const Color(0xFFB3261E))
+        : (Colors.white, Colors.white);
     return Semantics(
-      liveRegion: true,
-      child: AnimatedBuilder(
-        animation: _shake,
-        builder: (_, child) => Transform.rotate(
-          angle: 0.32 * math.sin(_shake.value * 6 * math.pi) * (1 - _shake.value),
+      liveRegion: warm,
+      child: Nudge(
+        on: warm,
+        every: const Duration(seconds: 6),
+        lasts: const Duration(milliseconds: 700),
+        builder: (_, moved, child) => Transform.rotate(
+          angle: 0.32 * math.sin(moved * 6 * math.pi) * (1 - moved),
           child: child,
         ),
-        child: Material(
-          color: const Color(0xFFFFE5A6),
-          shape: const CircleBorder(),
-          elevation: 2,
-          child: SizedBox.square(
-            dimension: WarmButton.size,
-            child: IconButton(
-              tooltip: tr('This phone is getting hot'),
-              onPressed: open,
-              icon: const Icon(Icons.device_thermostat_rounded, size: 22, color: Color(0xFFB3261E)),
+        child: Tooltip(
+          message: warm ? tr('This phone is getting hot') : tr('How the phone is doing'),
+          child: Material(
+            color: warm ? const Color(0xFFFFE5A6) : stageGlass,
+            shape: const CircleBorder(),
+            elevation: warm ? 2 : 0,
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: () => unawaited(
+                showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  builder: (_) => const PhoneSheet(),
+                ),
+              ),
+              child: SizedBox.square(
+                dimension: size,
+                child: ValueListenableBuilder(
+                  valueListenable: ref.watch(videoRecorderProvider.notifier).phone,
+                  builder: (_, phone, _) => Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.device_thermostat_rounded,
+                        size: phone?.celsius == null ? 22 : 18,
+                        color: red,
+                      ),
+                      if (phone?.celsius case final celsius?)
+                        MediaQuery.withNoTextScaling(
+                          child: Text(
+                            '${celsius.round()}°',
+                            style: TextStyle(
+                              color: ink,
+                              fontSize: 12,
+                              height: 1.1,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
         ),

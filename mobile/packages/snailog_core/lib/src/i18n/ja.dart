@@ -294,6 +294,7 @@ const japanese = <String, String>{
   'Connected to the main phone': 'メインのスマホに接続中',
   'Continue': '続ける',
   'Continue with Google': 'Googleで続ける',
+  'Cool enough. Tap ▶ to go on.': '十分に冷えました。▶をタップすると続けられます。',
   'Copied': 'コピーしました',
   'Copy link': 'リンクをコピー',
   'Copy text': 'テキストをコピー',
@@ -933,6 +934,7 @@ const japanese = <String, String>{
   'Pause the recording first.': '先に録音を一時停止してください。',
   'Pause the video you’re recording first.': '先に撮影中の動画を一時停止してください。',
   'Paused': '一時停止中',
+  'Paused: too hot': '一時停止中：熱すぎます',
   'Peeled off. Move it, or drop it off the page.': 'はがれました。動かすか、ページの外で離してください。',
   'Pen': 'ペン',
   'Pencil': '鉛筆',
@@ -1702,6 +1704,8 @@ const japanese = <String, String>{
   'today': '今日',
   'Today was nice.': '今日はいい日。',
   'tomorrow': '明日',
+  'Too hot for video now: {degrees} °C. It can go on below {less} °C.':
+      'いまは{degrees} °Cで、動画には熱すぎます。{less} °Cより下がると続けられます。',
   'Too many attempts. Please wait a moment and try again.': '試行回数が多すぎます。少し待ってからお試しください。',
   'took {duration}': '{duration}かかりました',
   'Took {spentTime}': '{spentTime}かかりました',
@@ -1936,6 +1940,8 @@ const japanese = <String, String>{
   'You can always do both.': 'いつでも両方できます。',
   'You can change it later.': 'あとで変えられます。',
   'You can change this at any time.': 'いつでも変更できます。',
+  'You can go on below {less} °C. What was recorded is kept.':
+      '{less} °Cより下がると続けられます。録画した分は保存されています。',
   'You can pause it on the main phone too.': 'メインのスマホからも一時停止できます。',
   'You can’t comment here.': 'ここにはコメントできません。',
   'You decorate a page and use 3 of them. Add them to that creation.':
@@ -1987,6 +1993,8 @@ const japanese = <String, String>{
   'Your sound is in the shell': '音が殻に入りました',
   'Your sound is kept on this phone.': '音をこのスマホに保存しました。',
   'Your sound is on its way from the second phone': '2台目のスマホから音が届くところです',
+  'Your sound is recorded. Tap the shell again to pause or stop.':
+      '音を録音しています。もう一度殻をタップすると、一時停止や停止ができます。',
   'Your stats start counting from here. Have fun making.': '統計はここから始まります。楽しんで作りましょう。',
   'Your video': 'あなたの動画',
   'Your video is kept on this phone.': '動画はこのスマホに保存されました。',

@@ -20,8 +20,15 @@ import 'outbox_store.dart';
 final outboxStoreProvider = Provider<OutboxStore>((_) => MemoryOutboxStore());
 
 /// What's still on this device. [refused]: what the server doesn't take, after nobody was there
-/// to be told. [offline]: the last try found no connection.
-typedef Outbox = ({List<PendingMoment> waiting, List<PendingMoment> refused, bool offline});
+/// to be told. [sent]: the server has it, but the session as it was last read doesn't yet; without
+/// it the moment would be gone from the timeline for a while. [offline]: the last try found no
+/// connection.
+typedef Outbox = ({
+  List<PendingMoment> waiting,
+  List<PendingMoment> refused,
+  List<PendingMoment> sent,
+  bool offline,
+});
 
 /// Photos and notes of a live session go through here: kept on the device first, then
 /// sent one by one in the order they were made. Without a connection they wait, and are
@@ -47,7 +54,7 @@ class LiveOutbox extends Notifier<Outbox> {
   @override
   Outbox build() {
     ref.onDispose(() => _retry?.cancel());
-    return (waiting: const [], refused: const [], offline: false);
+    return (waiting: const [], refused: const [], sent: const [], offline: false);
   }
 
   /// The videos the server has heard of since the app was opened.
@@ -115,12 +122,17 @@ class LiveOutbox extends Notifier<Outbox> {
     await settled.future;
   }
 
-  void _now({List<PendingMoment>? waiting, List<PendingMoment>? refused, bool? offline}) =>
-      state = (
-        waiting: waiting ?? state.waiting,
-        refused: refused ?? state.refused,
-        offline: offline ?? state.offline,
-      );
+  void _now({
+    List<PendingMoment>? waiting,
+    List<PendingMoment>? refused,
+    List<PendingMoment>? sent,
+    bool? offline,
+  }) => state = (
+    waiting: waiting ?? state.waiting,
+    refused: refused ?? state.refused,
+    sent: sent ?? state.sent,
+    offline: offline ?? state.offline,
+  );
 
   static List<PendingMoment> _without(String id, List<PendingMoment> moments) => [
     for (final moment in moments)
@@ -169,7 +181,7 @@ class LiveOutbox extends Notifier<Outbox> {
   Future<void> signedOut({bool forGood = false}) async {
     _retry?.cancel();
     final left = [...state.waiting, ...state.refused];
-    state = (waiting: const [], refused: const [], offline: false);
+    state = (waiting: const [], refused: const [], sent: const [], offline: false);
     for (final moment in left) {
       _settled.remove(moment.id)?.complete();
       if (forGood) await _store.remove(moment.id);
@@ -179,6 +191,7 @@ class LiveOutbox extends Notifier<Outbox> {
   /// Taken back before the server had it. False when the server has it: it isn't here (any more),
   /// or only what's new of it.
   Future<bool> takeBack(String id) async {
+    if (state.sent.any((moment) => moment.id == id)) _now(sent: _without(id, state.sent));
     final moment = [
       ...state.waiting,
       ...state.refused,
@@ -273,7 +286,12 @@ class LiveOutbox extends Notifier<Outbox> {
         );
         continue;
       }
-      _now(waiting: _without(moment.id, state.waiting), offline: false);
+      final stays = refused == null && !unwanted;
+      _now(
+        waiting: _without(moment.id, state.waiting),
+        sent: stays ? [..._without(moment.id, state.sent), moment] : null,
+        offline: false,
+      );
       await _inTurn(() => _store.remove(moment.id));
       if (!ref.mounted) return;
       refused == null ? settled?.complete() : settled?.completeError(refused);
@@ -282,8 +300,22 @@ class LiveOutbox extends Notifier<Outbox> {
         live.removeUpdate(moment.sessionId, moment.id).ignore();
       } else {
         live.refresh(moment.sessionId);
+        if (stays) unawaited(_read(moment));
       }
     }
+  }
+
+  /// The session is read again: from then on it's in there, and not needed from here any more.
+  Future<void> _read(PendingMoment moment) async {
+    final session = liveSessionProvider(moment.sessionId);
+    if (ref.read(session.exists)) {
+      try {
+        await ref.read(session.future);
+      } on Object {
+        return; // still the one from before: it stays, until it's taken back
+      }
+    }
+    if (ref.mounted) _now(sent: _without(moment.id, state.sent));
   }
 
   /// Names its photo for the server, or null if it has none.

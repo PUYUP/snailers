@@ -305,6 +305,7 @@ const polish = <String, String>{
   'Connected to the main phone': 'Połączono z głównym telefonem',
   'Continue': 'Dalej',
   'Continue with Google': 'Kontynuuj z Google',
+  'Cool enough. Tap ▶ to go on.': 'Wystarczająco chłodny. Stuknij ▶, aby kontynuować.',
   'Copied': 'Skopiowano',
   'Copy link': 'Kopiuj link',
   'Copy text': 'Kopiuj tekst',
@@ -991,6 +992,7 @@ const polish = <String, String>{
   'Pause the recording first.': 'Najpierw wstrzymaj nagrywanie.',
   'Pause the video you’re recording first.': 'Najpierw wstrzymaj nagrywane wideo.',
   'Paused': 'Pauza',
+  'Paused: too hot': 'Wstrzymano: za gorąco',
   'Peeled off. Move it, or drop it off the page.': 'Odklejone. Przesuń albo upuść poza stroną.',
   'Pen': 'Długopis',
   'Pencil': 'Ołówek',
@@ -1788,6 +1790,8 @@ const polish = <String, String>{
   'today': 'dzisiaj',
   'Today was nice.': 'Dziś było miło.',
   'tomorrow': 'jutro',
+  'Too hot for video now: {degrees} °C. It can go on below {less} °C.':
+      'Za gorąco na film: {degrees} °C. Można kontynuować poniżej {less} °C.',
   'Too many attempts. Please wait a moment and try again.':
       'Za dużo prób. Poczekaj chwilę i spróbuj ponownie.',
   'took {duration}': 'trwało {duration}',
@@ -2031,6 +2035,8 @@ const polish = <String, String>{
   'You can always do both.': 'Zawsze możesz robić jedno i drugie.',
   'You can change it later.': 'Możesz to później zmienić.',
   'You can change this at any time.': 'Możesz to zmienić w każdej chwili.',
+  'You can go on below {less} °C. What was recorded is kept.':
+      'Możesz kontynuować poniżej {less} °C. Nagranie jest zapisane.',
   'You can pause it on the main phone too.': 'Pauzę można włączyć też na głównym telefonie.',
   'You can’t comment here.': 'Nie możesz tu komentować.',
   'You decorate a page and use 3 of them. Add them to that creation.':
@@ -2087,6 +2093,8 @@ const polish = <String, String>{
   'Your sound is in the shell': 'Twój dźwięk jest w muszli',
   'Your sound is kept on this phone.': 'Twój dźwięk jest zapisany na tym telefonie.',
   'Your sound is on its way from the second phone': 'Dźwięk jest w drodze z drugiego telefonu',
+  'Your sound is recorded. Tap the shell again to pause or stop.':
+      'Dźwięk jest nagrywany. Stuknij muszlę jeszcze raz, aby wstrzymać lub zatrzymać.',
   'Your stats start counting from here. Have fun making.':
       'Tu zaczynają się Twoje statystyki. Miłego tworzenia.',
   'Your video': 'Twój film',

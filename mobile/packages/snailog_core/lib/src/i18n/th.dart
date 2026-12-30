@@ -301,6 +301,7 @@ const thai = <String, String>{
   'Connected to the main phone': 'เชื่อมต่อกับเครื่องหลักแล้ว',
   'Continue': 'ดำเนินการต่อ',
   'Continue with Google': 'ดำเนินการต่อด้วย Google',
+  'Cool enough. Tap ▶ to go on.': 'เย็นพอแล้ว แตะ ▶ เพื่อไปต่อ',
   'Copied': 'คัดลอกแล้ว',
   'Copy link': 'คัดลอกลิงก์',
   'Copy text': 'คัดลอกข้อความ',
@@ -960,6 +961,7 @@ const thai = <String, String>{
   'Pause the recording first.': 'หยุดการบันทึกชั่วคราวก่อน',
   'Pause the video you’re recording first.': 'หยุดวิดีโอที่กำลังถ่ายชั่วคราวก่อน',
   'Paused': 'หยุดชั่วคราว',
+  'Paused: too hot': 'หยุดชั่วคราว: ร้อนเกินไป',
   'Peeled off. Move it, or drop it off the page.': 'ลอกออกแล้ว ย้ายได้ หรือปล่อยนอกหน้ากระดาษ',
   'Pen': 'ปากกา',
   'Pencil': 'ดินสอ',
@@ -1755,6 +1757,8 @@ const thai = <String, String>{
   'today': 'วันนี้',
   'Today was nice.': 'วันนี้ดีจัง',
   'tomorrow': 'พรุ่งนี้',
+  'Too hot for video now: {degrees} °C. It can go on below {less} °C.':
+      'ตอนนี้ {degrees} °C ร้อนเกินไปสำหรับวิดีโอ ต่ำกว่า {less} °C จึงไปต่อได้',
   'Too many attempts. Please wait a moment and try again.':
       'ลองหลายครั้งเกินไป รอสักครู่แล้วลองใหม่',
   'took {duration}': 'ใช้เวลา {duration}',
@@ -2000,6 +2004,8 @@ const thai = <String, String>{
   'You can always do both.': 'จะทำทั้งสองอย่างเมื่อไรก็ได้',
   'You can change it later.': 'เปลี่ยนได้ภายหลัง',
   'You can change this at any time.': 'เปลี่ยนได้ทุกเมื่อ',
+  'You can go on below {less} °C. What was recorded is kept.':
+      'ต่ำกว่า {less} °C จึงไปต่อได้ ส่วนที่บันทึกแล้วเก็บไว้แล้ว',
   'You can pause it on the main phone too.': 'หยุดชั่วคราวจากเครื่องหลักก็ได้',
   'You can’t comment here.': 'คุณแสดงความคิดเห็นที่นี่ไม่ได้',
   'You decorate a page and use 3 of them. Add them to that creation.':
@@ -2053,6 +2059,8 @@ const thai = <String, String>{
   'Your sound is in the shell': 'เสียงของคุณอยู่ในเปลือกแล้ว',
   'Your sound is kept on this phone.': 'เก็บเสียงของคุณไว้ในโทรศัพท์เครื่องนี้แล้ว',
   'Your sound is on its way from the second phone': 'เสียงของคุณกำลังมาจากเครื่องที่สอง',
+  'Your sound is recorded. Tap the shell again to pause or stop.':
+      'กำลังบันทึกเสียงของคุณ แตะเปลือกหอยอีกครั้งเพื่อหยุดชั่วคราวหรือหยุด',
   'Your stats start counting from here. Have fun making.':
       'สถิติของคุณเริ่มที่นี่ ขอให้สนุกกับการทำ',
   'Your video': 'วิดีโอของคุณ',

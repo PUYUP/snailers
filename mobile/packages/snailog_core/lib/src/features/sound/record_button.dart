@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/storage/preferences.dart';
 import '../../i18n/tr.dart';
 import '../../ui/say.dart';
 import '../video/video_recorder.dart';
@@ -24,6 +25,9 @@ typedef _Kept = ({int ms, bool here});
 mixin _Records<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   SoundAbout get about;
   String get title;
+
+  /// Whether they've been told how to stop it.
+  static const _known = 'sound.stop.known';
 
   bool get isThere => ref.watch(microphoneProvider).isThere;
 
@@ -53,10 +57,18 @@ mixin _Records<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     if (ref.read(videoRecorderProvider).on && ref.read(soundRecorderProvider).far == null) {
       return tell(tr('A video is being recorded. After it you can record your sound here.'));
     }
+    final preferences = ref.read(preferencesProvider);
     if (kept != null || ref.read(soundRecorderProvider).on) {
+      // They found how to stop it.
+      if (ref.read(soundRecorderProvider).on) unawaited(preferences?.setBool(_known, true));
       if (!await SoundPanel.open(context, about) || !mounted) return;
     }
-    if (await ref.read(soundRecorderProvider.notifier).start(about, title: title)) return;
+    if (await ref.read(soundRecorderProvider.notifier).start(about, title: title)) {
+      if (!(preferences?.getBool(_known) ?? false)) {
+        tell(tr('Your sound is recorded. Tap the shell again to pause or stop.'));
+      }
+      return;
+    }
     if (ref.read(soundRecorderProvider).problem case final problem?) tell(problem);
   }
 
@@ -106,7 +118,10 @@ class StageRecordButton extends ConsumerStatefulWidget {
   final String title;
 
   static const width = 68.0;
-  static const height = 86.0;
+  static const height = 72.0;
+
+  /// As large as the other buttons of the stage.
+  static const shell = 44.0;
 
   @override
   ConsumerState<StageRecordButton> createState() => _StageRecordButtonState();
@@ -144,7 +159,7 @@ class _StageRecordButtonState extends ConsumerState<StageRecordButton>
             child: Column(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                const ListeningShell(),
+                const ListeningShell(size: StageRecordButton.shell, stops: true),
                 const SizedBox(height: 6),
                 ExcludeSemantics(
                   child: Container(
@@ -227,7 +242,7 @@ class _TableRecordButtonState extends ConsumerState<TableRecordButton>
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const ListeningShell(size: 46),
+                const ListeningShell(size: 46, stops: true),
                 ExcludeSemantics(
                   child: Padding(
                     padding: EdgeInsets.only(left: !on && kept != null ? 7 : 12, right: 14),

@@ -23,6 +23,7 @@ import 'package:snailog_core/src/features/sound/record_button.dart';
 import 'package:snailog_core/src/features/sound/sound_piece.dart';
 import 'package:snailog_core/src/features/sound/sound_store.dart';
 import 'package:snailog_core/src/features/sound/sound_voice.dart';
+import 'package:snailog_core/src/features/sound/sound_widgets.dart' show ListeningShell;
 import 'package:snailog_core/src/features/sound/sounds.dart';
 import 'package:snailog_core/src/features/sound/sounds_page.dart';
 import 'package:snailog_core/src/routing/router.dart' show Routes;
@@ -352,6 +353,42 @@ void main() {
     }
     expect(mic.isOpen, isFalse);
     expect(find.text('Your sound is in the shell'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the shell is as large as the buttons above it, and says it can be stopped', (
+    tester,
+  ) async {
+    session(sessionJson(mine: true, timeline: [noteEntry('tea first', minutesAgo: 5)]));
+    await pump(tester, const LiveSessionPage(sessionId: sessionId));
+    final shell = find.byType(ListeningShell);
+    final above = tester.getRect(find.byTooltip('Live settings'));
+    expect(tester.getSize(shell), above.size);
+    expect(tester.getCenter(shell).dx, above.center.dx);
+    expect(find.byIcon(Icons.stop_rounded), findsNothing);
+    await shot(tester, 'shell-idle');
+    await tester.tap(shell);
+    await tester.pump();
+    await tester.pump();
+    await hear(tester, 3);
+    expect(find.descendant(of: shell, matching: find.byIcon(Icons.stop_rounded)), findsOneWidget);
+    const hint = 'Your sound is recorded. Tap the shell again to pause or stop.';
+    expect(find.text(hint), findsOneWidget);
+    await shot(tester, 'shell-records');
+    await hear(tester, 4); // the words are gone
+    await tester.tap(shell);
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    await tester.tap(find.text('Stop'));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(mic.isOpen, isFalse);
+    await tester.tap(find.text('Go on recording'));
+    await tester.pump();
+    await hear(tester, 1);
+    expect(find.text(hint), findsNothing); // they know by now
     await tester.pumpWidget(const SizedBox());
   });
 

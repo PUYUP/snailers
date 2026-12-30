@@ -240,7 +240,8 @@ memori di browser), lalu dikirim satu per satu sesuai urutan. Tanpa koneksi, ata
 antrean dicoba lagi sendiri (3-30 detik), juga setelah app dibuka ulang; bar aksi terakhir menulis
 "No connection · N kept, sent later". `client_id` membuat kiriman ulang tidak pernah dobel, `taken_at`
 menjaga jam aslinya (dibatasi antara mulai sesi dan sekarang). Fotonya langsung ke storage
-([collection.md](collection.md#foto)), diolah sekali walau dikirim berkali-kali. Yang menunggu sudah tampil di garis waktu (`live_waiting.dart`). Finish atau
+([collection.md](collection.md#foto)), diolah sekali walau dikirim berkali-kali. Yang menunggu sudah tampil di garis waktu (`live_waiting.dart`). Yang sudah
+terkirim tetap di situ (`Outbox.sent`) sampai sesinya dimuat ulang, supaya garis waktunya tidak mundur lalu maju lagi. Finish atau
 akhiri saat offline: di HP langsung selesai, dan server diberi tahu setelah antreannya kosong. Yang ditolak server
 (mis. sesi sudah berakhir) tetap ada dengan alasannya, untuk dicoba lagi atau dibuang di halaman "Tanpa internet".
 Antreannya per akun: keluar akun tidak membuang apa pun, dan akun lain di HP yang sama tidak mengirimnya. Selebihnya

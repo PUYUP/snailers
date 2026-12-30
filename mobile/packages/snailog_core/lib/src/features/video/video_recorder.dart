@@ -32,6 +32,7 @@ class VideoNow {
     this.done = const [],
     this.problem,
     this.warm = false,
+    this.hot = false,
   });
 
   final VideoPhase phase;
@@ -47,6 +48,9 @@ class VideoNow {
   /// The phone is getting hot.
   final bool warm;
 
+  /// It's too hot, and paused for that.
+  final bool hot;
+
   /// Someone began it, and didn't stop it yet.
   bool get on => phase != VideoPhase.idle;
   bool get films => phase == VideoPhase.recording;
@@ -56,6 +60,7 @@ class VideoNow {
     List<VideoPiece>? done,
     String? Function()? problem,
     bool? warm,
+    bool? hot,
   }) => VideoNow(
     phase: phase ?? this.phase,
     about: about,
@@ -63,6 +68,7 @@ class VideoNow {
     done: done ?? this.done,
     problem: problem == null ? this.problem : problem(),
     warm: warm ?? this.warm,
+    hot: hot ?? this.hot,
   );
 }
 
@@ -172,9 +178,9 @@ class VideoRecorder extends Notifier<VideoNow> {
   Future<void> pause() => _rest(null);
 
   /// It waits; [why] when nobody asked for it.
-  Future<void> _rest(String? why) => _then(() async {
+  Future<void> _rest(String? why, {bool hot = false}) => _then(() async {
     if (!state.films) return;
-    state = state.but(phase: VideoPhase.paused, problem: () => why);
+    state = state.but(phase: VideoPhase.paused, problem: () => why, hot: hot);
     await _cut();
     _camera.release();
     _tell(going: true);
@@ -306,8 +312,9 @@ class VideoRecorder extends Notifier<VideoNow> {
   /// A new piece begins.
   Future<bool> _roll({bool goesOn = false}) async {
     try {
-      final phone = await ref.read(phoneProvider).state();
-      if (_stops(phone, from: goesOn ? battery.$2 : battery.$3) case final why?) return _cant(why);
+      final phone = this.phone.value = await ref.read(phoneProvider).state();
+      final from = goesOn ? battery.$2 : battery.$3;
+      if (_stops(phone, from: from) case final why?) return _cant(why, hot: _hot(phone, from));
       // Another phone of theirs that listens goes on: the video needs no sound then.
       final far = ref.read(soundRecorderProvider).far != null;
       await _sound.makeWay(this);
@@ -318,8 +325,12 @@ class VideoRecorder extends Notifier<VideoNow> {
       _lens = lens;
       _began = _clock().millisecondsSinceEpoch;
       _second ??= Timer.periodic(const Duration(seconds: 1), (_) => _tick());
-      this.phone.value = phone;
-      state = state.but(phase: VideoPhase.recording, problem: () => null, warm: _warms(phone));
+      state = state.but(
+        phase: VideoPhase.recording,
+        problem: () => null,
+        warm: _warms(phone),
+        hot: false,
+      );
       await _sound.waitsFor(tr('Recording a video'));
       return true;
     } on Object catch (error) {
@@ -328,9 +339,9 @@ class VideoRecorder extends Notifier<VideoNow> {
     }
   }
 
-  bool _cant(String why) {
+  bool _cant(String why, {bool hot = false}) {
     _camera.release();
-    state = state.but(problem: () => why);
+    state = state.but(problem: () => why, hot: hot);
     return false;
   }
 
@@ -361,10 +372,21 @@ class VideoRecorder extends Notifier<VideoNow> {
     if (!ref.mounted) return;
     this.phone.value = phone;
     onLook?.call(phone);
-    if (_stops(phone, from: battery.$2) case final why?) return _rest(why);
+    if (_stops(phone, from: battery.$2) case final why?) {
+      return _rest(why, hot: _hot(phone, battery.$2));
+    }
     final warm = _warms(phone);
     if (state.films && warm != state.warm) state = state.but(warm: warm);
   }
+
+  /// How warm it is by now, while it's paused.
+  Future<void> feel() async {
+    final now = await ref.read(phoneProvider).state();
+    if (ref.mounted) phone.value = now;
+  }
+
+  static bool _hot(PhoneState phone, double from) =>
+      (phone.heat ?? 0) >= tooHot || (phone.celsius ?? 0) >= from;
 
   /// Once it's said it stays a little longer, so it doesn't come and go.
   bool _warms(PhoneState phone) =>
@@ -374,8 +396,13 @@ class VideoRecorder extends Notifier<VideoNow> {
     PhoneState(:final free?) when free < leastRoom => tr(
       'This phone has no room left for video. What was recorded is kept.',
     ),
-    PhoneState(:final heat, :final celsius) when (heat ?? 0) >= tooHot || (celsius ?? 0) >= from =>
-      tr('This phone is too hot for video. Let it cool down; what was recorded is kept.'),
+    PhoneState(:final celsius?) when celsius >= from => tr(
+      'Too hot for video now: {degrees} °C. It can go on below {less} °C.',
+      {'degrees': celsius.toStringAsFixed(1), 'less': battery.$3.round()},
+    ),
+    PhoneState(:final heat?) when heat >= tooHot => tr(
+      'This phone is too hot for video. Let it cool down; what was recorded is kept.',
+    ),
     _ => null,
   };
 

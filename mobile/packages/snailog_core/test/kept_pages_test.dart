@@ -176,7 +176,7 @@ void main() {
     KeptNow now, {
     JournalStock? digital,
     JournalKept sent = JournalKept.waiting,
-    Outbox live = (waiting: const [], refused: const [], offline: false),
+    Outbox live = (waiting: const [], refused: const [], sent: const [], offline: false),
     List<Override> more = const [],
   }) {
     kept = _Kept(now);
@@ -429,6 +429,7 @@ void main() {
           moment('m2', photo: 'a.jpg'),
         ],
         refused: [moment('m3', note: 'Too late', refused: 'This session has ended.')],
+        sent: const [],
         offline: true,
       ),
     );
@@ -470,14 +471,14 @@ void main() {
       tester,
       const Scaffold(body: Column(children: [KeptBar()])),
       const KeptNow(),
-      live: (waiting: [moment('a'), moment('b')], refused: const [], offline: true),
+      live: (waiting: [moment('a'), moment('b')], refused: const [], sent: const [], offline: true),
     );
     expect(find.text('No connection · 2 kept, sent later'), findsOneWidget);
     // On its way as always.
-    moments.is_ = (waiting: [moment('a')], refused: const [], offline: false);
+    moments.is_ = (waiting: [moment('a')], refused: const [], sent: const [], offline: false);
     await tester.pump();
     expect(tester.getSize(find.byType(KeptBar)), Size.zero);
-    moments.is_ = (waiting: const [], refused: [moment('a')], offline: false);
+    moments.is_ = (waiting: const [], refused: [moment('a')], sent: const [], offline: false);
     await tester.pump();
     expect(find.text('1 change couldn’t be saved'), findsOneWidget);
   });

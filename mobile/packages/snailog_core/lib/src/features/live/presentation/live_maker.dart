@@ -200,6 +200,8 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
     final films =
         ref.watch(videoIsThereProvider) &&
         (!ref.watch(soundHereProvider) || ref.watch(videoRecorderProvider.select((now) => now.on)));
+    // While it records there's nothing to choose.
+    final offers = films && !ref.watch(videoRecorderProvider.select((now) => now.on));
     ref.listen(soundHereProvider, (_, here) {
       if (here && _video && !ref.read(videoRecorderProvider).on) _turnTo(video: false);
     });
@@ -277,7 +279,9 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
                                 ),
                               )
                             else if (_video)
-                              const Positioned.fill(child: VideoSays())
+                              Positioned.fill(
+                                child: VideoSays(under: below ? 0 : VideoControls.height + 14),
+                              )
                             else
                               Positioned(
                                 top: 12,
@@ -301,7 +305,7 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
                               ),
                             // On a short phone the controls float on the preview, like a camera
                             // app; with room to spare they sit under it (see below).
-                            if (lens != null && films && below)
+                            if (lens != null && offers && below)
                               Positioned(
                                 left: 8,
                                 right: 8,
@@ -316,7 +320,7 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    if (films) ...[_choice(), const SizedBox(height: 12)],
+                                    if (offers) ...[_choice(), const SizedBox(height: 12)],
                                     _controls(onPreview: true),
                                   ],
                                 ),

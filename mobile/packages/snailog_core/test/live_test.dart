@@ -1661,6 +1661,58 @@ void main() {
       expect(find.textContaining('No connection'), findsNothing);
     });
 
+    testWidgets('sent, it stays on the timeline until the session is read again', (tester) async {
+      final api = fakeLive();
+      final [sent, read] = [Completer<void>(), Completer<void>()];
+      String? id;
+      when(() => api.liveRetrieve(id: sessionId)).thenAnswer((_) async {
+        if (id == null) {
+          return LiveSessionDetail.fromJson(
+            sessionJson(mine: true, timeline: [noteEntry('Base', minutesAgo: 9)]),
+          );
+        }
+        await read.future;
+        return LiveSessionDetail.fromJson(
+          sessionJson(
+            mine: true,
+            timeline: [
+              noteEntry('Base', minutesAgo: 9),
+              {...noteEntry('Washi', minutesAgo: 0), 'id': id},
+            ],
+          ),
+        );
+      });
+      sending(api).thenAnswer((call) async {
+        await sent.future;
+        id = (call.namedArguments[#body] as UpdateRequest).clientId;
+        return LiveSessionDetail.fromJson(sessionJson(mine: true));
+      });
+      await pump(tester, api, const LiveSessionPage(sessionId: sessionId));
+      await tester.pumpAndSettle();
+      List<String> notes() => [
+        for (final entry in tester.widget<LiveTimeline>(find.byType(LiveTimeline)).entries)
+          entry.note,
+      ];
+      expect(notes(), ['Base']);
+      final app = ProviderScope.containerOf(tester.element(find.byType(LiveSessionPage)));
+      unawaited(app.read(liveOutboxProvider.notifier).add(sessionId, note: 'Washi'));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(notes(), ['Base', 'Washi']);
+      sent.complete();
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(notes(), ['Base', 'Washi']);
+      }
+      expect(app.read(liveOutboxProvider).sent, hasLength(1));
+      read.complete();
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(notes(), ['Base', 'Washi']);
+      }
+      expect(app.read(liveOutboxProvider).sent, isEmpty);
+      await tester.pumpWidget(const SizedBox());
+    });
+
     test('what the server refuses is said, and not tried again', () async {
       final api = fakeLive();
       sending(api).thenAnswer(

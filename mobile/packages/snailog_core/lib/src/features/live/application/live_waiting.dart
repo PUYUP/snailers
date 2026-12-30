@@ -13,12 +13,14 @@ import 'outbox_store.dart';
 
 /// [session] with what its maker added and took back on this phone, whether the server has heard
 /// of it or not: the photos, notes and videos that are still here, and the materials used
-/// meanwhile. [videos] are those that were recorded on this phone.
+/// meanwhile. [videos] are those that were recorded on this phone, and [sent] what the server has
+/// since [session] was read.
 LiveSessionDetail withWhatWaits(
   LiveSessionDetail session, {
   required List<PendingMoment> moments,
   required List<KeptAct> acts,
   List<VideoTake> videos = const [],
+  List<PendingMoment> sent = const [],
 }) {
   final known = {for (final entry in session.timeline) entry.id: entry}, gone = <String>{};
   // A video grows: what's here is newer than what the server has of it.
@@ -27,6 +29,11 @@ LiveSessionDetail withWhatWaits(
     if (moment.sessionId != session.id) continue;
     if (moment.video != null || !known.containsKey(moment.id)) {
       here[moment.id] = _ofMoment(moment, known[moment.id]);
+    }
+  }
+  for (final moment in sent) {
+    if (moment.sessionId == session.id && !known.containsKey(moment.id)) {
+      here[moment.id] ??= _ofMoment(moment);
     }
   }
   for (final video in videos) {
@@ -146,6 +153,7 @@ extension LiveNow on WidgetRef {
           session,
           moments: watch(liveOutboxProvider.select((now) => now.waiting)),
           acts: watch(keptProvider.select((now) => now.acts)),
+          sent: watch(liveOutboxProvider.select((now) => now.sent)),
           videos: watch(videosOfProvider(aboutLive(session.id))),
         );
 }

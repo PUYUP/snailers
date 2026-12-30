@@ -294,6 +294,7 @@ const korean = <String, String>{
   'Connected to the main phone': '주 휴대폰에 연결됨',
   'Continue': '계속',
   'Continue with Google': 'Google로 계속하기',
+  'Cool enough. Tap ▶ to go on.': '충분히 식었어요. ▶를 눌러 계속하세요.',
   'Copied': '복사됨',
   'Copy link': '링크 복사',
   'Copy text': '텍스트 복사',
@@ -935,6 +936,7 @@ const korean = <String, String>{
   'Pause the recording first.': '먼저 녹음을 일시 정지하세요.',
   'Pause the video you’re recording first.': '먼저 촬영 중인 동영상을 일시 정지하세요.',
   'Paused': '일시 정지',
+  'Paused: too hot': '일시 정지됨: 너무 뜨거워요',
   'Peeled off. Move it, or drop it off the page.': '떨어졌어요. 옮기거나 페이지 밖에 놓으세요.',
   'Pen': '펜',
   'Pencil': '연필',
@@ -1707,6 +1709,8 @@ const korean = <String, String>{
   'today': '오늘',
   'Today was nice.': '오늘 참 좋았다.',
   'tomorrow': '내일',
+  'Too hot for video now: {degrees} °C. It can go on below {less} °C.':
+      '지금 {degrees} °C라 동영상을 찍기엔 너무 뜨거워요. {less} °C 아래면 계속할 수 있어요.',
   'Too many attempts. Please wait a moment and try again.': '시도가 너무 많아요. 잠시 후 다시 시도해 주세요.',
   'took {duration}': '{duration} 걸림',
   'Took {spentTime}': '{spentTime} 걸림',
@@ -1944,6 +1948,8 @@ const korean = <String, String>{
   'You can always do both.': '언제든 둘 다 할 수 있어요.',
   'You can change it later.': '나중에 바꿀 수 있어요.',
   'You can change this at any time.': '언제든지 바꿀 수 있어요.',
+  'You can go on below {less} °C. What was recorded is kept.':
+      '{less} °C 아래면 계속할 수 있어요. 찍은 것은 저장됐어요.',
   'You can pause it on the main phone too.': '주 휴대폰에서도 일시정지할 수 있어요.',
   'You can’t comment here.': '여기에는 댓글을 달 수 없어요.',
   'You decorate a page and use 3 of them. Add them to that creation.':
@@ -1995,6 +2001,8 @@ const korean = <String, String>{
   'Your sound is in the shell': '소리가 껍데기 안에 담겼어요',
   'Your sound is kept on this phone.': '소리가 이 휴대폰에 저장됐어요.',
   'Your sound is on its way from the second phone': '두 번째 휴대폰에서 소리가 오고 있어요',
+  'Your sound is recorded. Tap the shell again to pause or stop.':
+      '소리를 녹음하고 있어요. 껍데기를 다시 누르면 멈추거나 끝낼 수 있어요.',
   'Your stats start counting from here. Have fun making.': '통계는 여기서 시작돼요. 즐겁게 만드세요.',
   'Your video': '내 동영상',
   'Your video is kept on this phone.': '동영상이 이 휴대폰에 저장됐어요.',

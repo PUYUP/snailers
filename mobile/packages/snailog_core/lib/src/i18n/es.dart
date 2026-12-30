@@ -302,6 +302,7 @@ const spanish = <String, String>{
   'Connected to the main phone': 'Conectado al teléfono principal',
   'Continue': 'Continuar',
   'Continue with Google': 'Continuar con Google',
+  'Cool enough. Tap ▶ to go on.': 'Ya está lo bastante frío. Toca ▶ para seguir.',
   'Copied': 'Copiado',
   'Copy link': 'Copiar enlace',
   'Copy text': 'Copiar texto',
@@ -981,6 +982,7 @@ const spanish = <String, String>{
   'Pause the recording first.': 'Primero pausa la grabación.',
   'Pause the video you’re recording first.': 'Primero pausa el video que estás grabando.',
   'Paused': 'En pausa',
+  'Paused: too hot': 'En pausa: demasiado caliente',
   'Peeled off. Move it, or drop it off the page.':
       'Despegado. Muévelo o suéltalo fuera de la página.',
   'Pen': 'Bolígrafo',
@@ -1782,6 +1784,8 @@ const spanish = <String, String>{
   'today': 'hoy',
   'Today was nice.': 'Hoy fue bonito.',
   'tomorrow': 'mañana',
+  'Too hot for video now: {degrees} °C. It can go on below {less} °C.':
+      'Demasiado caliente para grabar: {degrees} °C. Podrá seguir por debajo de {less} °C.',
   'Too many attempts. Please wait a moment and try again.':
       'Demasiados intentos. Espera un momento e inténtalo de nuevo.',
   'took {duration}': 'llevó {duration}',
@@ -2027,6 +2031,8 @@ const spanish = <String, String>{
   'You can always do both.': 'Siempre puedes hacer los dos.',
   'You can change it later.': 'Puedes cambiarlo después.',
   'You can change this at any time.': 'Puedes cambiarlo cuando quieras.',
+  'You can go on below {less} °C. What was recorded is kept.':
+      'Puedes seguir por debajo de {less} °C. Lo grabado está guardado.',
   'You can pause it on the main phone too.': 'También puedes pausarlo en el teléfono principal.',
   'You can’t comment here.': 'No puedes comentar aquí.',
   'You decorate a page and use 3 of them. Add them to that creation.':
@@ -2084,6 +2090,8 @@ const spanish = <String, String>{
   'Your sound is in the shell': 'Tu sonido está en la concha',
   'Your sound is kept on this phone.': 'Tu sonido se guardó en este teléfono.',
   'Your sound is on its way from the second phone': 'Tu sonido viene del segundo teléfono',
+  'Your sound is recorded. Tap the shell again to pause or stop.':
+      'Se está grabando tu sonido. Toca otra vez la concha para pausar o parar.',
   'Your stats start counting from here. Have fun making.':
       'Tus estadísticas empiezan aquí. Diviértete creando.',
   'Your video': 'Tu video',

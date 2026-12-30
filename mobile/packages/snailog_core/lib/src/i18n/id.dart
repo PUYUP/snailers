@@ -307,6 +307,7 @@ const indonesian = <String, String>{
   'Connected to the main phone': 'Tersambung ke HP utama',
   'Continue': 'Lanjut',
   'Continue with Google': 'Lanjut dengan Google',
+  'Cool enough. Tap ▶ to go on.': 'Sudah cukup dingin. Ketuk ▶ untuk lanjut.',
   'Copied': 'Disalin',
   'Copy link': 'Salin link',
   'Copy text': 'Salin teks',
@@ -986,6 +987,7 @@ const indonesian = <String, String>{
   'Pause the recording first.': 'Jeda dulu rekamannya.',
   'Pause the video you’re recording first.': 'Jeda dulu video yang sedang direkam.',
   'Paused': 'Dijeda',
+  'Paused: too hot': 'Dijeda: HP terlalu panas',
   'Peeled off. Move it, or drop it off the page.': 'Terkelupas. Geser, atau buang ke luar kertas.',
   'Pen': 'Pulpen',
   'Pencil': 'Pensil',
@@ -1783,6 +1785,8 @@ const indonesian = <String, String>{
   'today': 'hari ini',
   'Today was nice.': 'Hari ini asyik.',
   'tomorrow': 'besok',
+  'Too hot for video now: {degrees} °C. It can go on below {less} °C.':
+      'Terlalu panas untuk video: {degrees} °C. Bisa lanjut di bawah {less} °C.',
   'Too many attempts. Please wait a moment and try again.':
       'Terlalu sering mencoba. Tunggu sebentar, lalu coba lagi.',
   'took {duration}': 'selama {duration}',
@@ -2026,6 +2030,8 @@ const indonesian = <String, String>{
   'You can always do both.': 'Dua-duanya juga boleh, kapan saja.',
   'You can change it later.': 'Bisa diubah nanti.',
   'You can change this at any time.': 'Bisa kamu ubah kapan saja.',
+  'You can go on below {less} °C. What was recorded is kept.':
+      'Bisa lanjut di bawah {less} °C. Yang sudah terekam tersimpan.',
   'You can pause it on the main phone too.': 'Bisa juga dijeda dari HP utama.',
   'You can’t comment here.': 'Kamu tidak bisa berkomentar di sini.',
   'You decorate a page and use 3 of them. Add them to that creation.':
@@ -2082,6 +2088,8 @@ const indonesian = <String, String>{
   'Your sound is in the shell': 'Suaramu sudah di cangkang',
   'Your sound is kept on this phone.': 'Suaramu tersimpan di HP ini.',
   'Your sound is on its way from the second phone': 'Suaramu sedang dikirim dari HP kedua',
+  'Your sound is recorded. Tap the shell again to pause or stop.':
+      'Suaramu sedang direkam. Ketuk siputnya lagi untuk menjeda atau berhenti.',
   'Your stats start counting from here. Have fun making.':
       'Statistikmu mulai dihitung dari sini. Selamat berkarya.',
   'Your video': 'Videomu',

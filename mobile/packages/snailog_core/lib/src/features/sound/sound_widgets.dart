@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../i18n/tr.dart';
 import '../../ui/brand.dart';
+import '../../ui/nudge.dart';
 import '../modules/hobbies.dart' show amberShell;
 import 'replay.dart';
 import 'sound_recorder.dart';
@@ -37,9 +38,12 @@ String speedText(double speed) {
 /// The shell that's pressed to record. While it listens, rings around it grow with what it
 /// hears; nothing moves by itself.
 class ListeningShell extends ConsumerWidget {
-  const ListeningShell({this.size = 56, super.key});
+  const ListeningShell({this.size = 56, this.stops = false, super.key});
 
   final double size;
+
+  /// It's a button to stop it with: that's in the middle of it then, and beats now and then.
+  final bool stops;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -74,6 +78,21 @@ class ListeningShell extends ConsumerWidget {
               child: Shell(size: size),
             ),
           ),
+          if (listens && stops)
+            Nudge(
+              every: const Duration(seconds: 2),
+              lasts: const Duration(milliseconds: 650),
+              builder: (_, moved, child) =>
+                  Transform.scale(scale: 1 + 0.2 * math.sin(moved * math.pi), child: child),
+              child: Center(
+                child: Container(
+                  width: size * 0.6,
+                  height: size * 0.6,
+                  decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
+                  child: Icon(Icons.stop_rounded, size: size * 0.5, color: const Color(0xFFD9363B)),
+                ),
+              ),
+            ),
           if (phase == SoundPhase.paused)
             Center(
               child: Container(

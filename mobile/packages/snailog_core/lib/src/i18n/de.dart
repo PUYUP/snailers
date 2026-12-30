@@ -304,6 +304,7 @@ const german = <String, String>{
   'Connected to the main phone': 'Mit dem Haupthandy verbunden',
   'Continue': 'Weiter',
   'Continue with Google': 'Weiter mit Google',
+  'Cool enough. Tap ▶ to go on.': 'Kühl genug. Tippe auf ▶, um weiterzumachen.',
   'Copied': 'Kopiert',
   'Copy link': 'Link kopieren',
   'Copy text': 'Text kopieren',
@@ -991,6 +992,7 @@ const german = <String, String>{
   'Pause the recording first.': 'Pausiere zuerst die Aufnahme.',
   'Pause the video you’re recording first.': 'Pausiere zuerst das Video, das du aufnimmst.',
   'Paused': 'Pause',
+  'Paused: too hot': 'Pausiert: zu heiß',
   'Peeled off. Move it, or drop it off the page.':
       'Abgelöst. Bewege es oder lass es neben der Seite fallen.',
   'Pen': 'Kuli',
@@ -1793,6 +1795,8 @@ const german = <String, String>{
   'today': 'heute',
   'Today was nice.': 'Heute war schön.',
   'tomorrow': 'morgen',
+  'Too hot for video now: {degrees} °C. It can go on below {less} °C.':
+      'Gerade zu heiß für Video: {degrees} °C. Unter {less} °C geht es weiter.',
   'Too many attempts. Please wait a moment and try again.':
       'Zu viele Versuche. Warte einen Moment und versuche es noch einmal.',
   'took {duration}': 'dauerte {duration}',
@@ -2038,6 +2042,8 @@ const german = <String, String>{
   'You can always do both.': 'Beides geht jederzeit.',
   'You can change it later.': 'Du kannst es später ändern.',
   'You can change this at any time.': 'Das kannst du jederzeit ändern.',
+  'You can go on below {less} °C. What was recorded is kept.':
+      'Unter {less} °C geht es weiter. Das Aufgenommene ist gespeichert.',
   'You can pause it on the main phone too.': 'Du kannst auch am Haupthandy pausieren.',
   'You can’t comment here.': 'Du kannst hier nicht kommentieren.',
   'You decorate a page and use 3 of them. Add them to that creation.':
@@ -2095,6 +2101,7 @@ const german = <String, String>{
   'Your sound is in the shell': 'Dein Ton ist im Schneckenhaus',
   'Your sound is kept on this phone.': 'Dein Ton ist auf diesem Handy gespeichert.',
   'Your sound is on its way from the second phone': 'Dein Ton ist unterwegs vom zweiten Handy',
+  'Your sound is recorded. Tap the shell again to pause or stop.': 'Dein Ton wird aufgenommen. Tippe noch einmal auf das Schneckenhaus, um zu pausieren oder zu stoppen.',
   'Your stats start counting from here. Have fun making.':
       'Deine Statistik beginnt hier. Viel Spaß beim Gestalten.',
   'Your video': 'Dein Video',

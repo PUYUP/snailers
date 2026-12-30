@@ -103,6 +103,9 @@ class VideoControls extends ConsumerWidget {
   final String title;
   final bool onPreview;
 
+  /// The row about the sound, and the one with the buttons.
+  static const height = WarmButton.size + 6 + 68;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final phase = ref.watch(videoRecorderProvider.select((now) => now.phase));
@@ -143,7 +146,7 @@ class VideoControls extends ConsumerWidget {
             const SizedBox.square(dimension: WarmButton.size, child: WarmButton()),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 6),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -280,7 +283,10 @@ class _HeardState extends ConsumerState<_Heard> {
 /// Over what the camera sees: how long already at the top left, and in large that it's paused,
 /// and why.
 class VideoSays extends ConsumerWidget {
-  const VideoSays({super.key});
+  const VideoSays({this.under = 0, super.key});
+
+  /// So much of its lower part is under the buttons.
+  final double under;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -290,7 +296,7 @@ class VideoSays extends ConsumerWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (paused) _Paused(why: now.problem),
+        if (paused) _Paused(why: now.problem, hot: now.hot, under: under),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
           child: Column(
@@ -319,40 +325,130 @@ class VideoSays extends ConsumerWidget {
   }
 }
 
-class _Paused extends StatelessWidget {
-  const _Paused({this.why});
+class _Paused extends ConsumerStatefulWidget {
+  const _Paused({required this.hot, required this.under, this.why});
+
+  final double under;
 
   final String? why;
 
+  /// Because of the heat: then how warm it is, and from when on it can go on.
+  final bool hot;
+
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: const Color(0xA6000000),
-    child: Center(
+  ConsumerState<_Paused> createState() => _PausedState();
+}
+
+class _PausedState extends ConsumerState<_Paused> {
+  Timer? _feels;
+  late final VideoRecorder _recorder;
+
+  @override
+  void initState() {
+    super.initState();
+    _recorder = ref.read(videoRecorderProvider.notifier);
+    _feels = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (widget.hot) unawaited(_recorder.feel());
+    });
+  }
+
+  @override
+  void dispose() {
+    _feels?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const words = TextStyle(color: Colors.white, fontSize: 15, height: 1.35);
+    const large = TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800);
+    return ColoredBox(
+      color: const Color(0xA6000000),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 10,
-          children: [
-            const Icon(Icons.pause_circle_filled_rounded, size: 56, color: Colors.white),
-            Text(
-              tr('Paused'),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 30,
-                fontWeight: FontWeight.w800,
+        // Under how long it is, and above the buttons.
+        padding: EdgeInsets.fromLTRB(16, 56, 16, 8 + widget.under),
+        child: LayoutBuilder(
+          builder: (context, box) => Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: SizedBox(
+                width: box.maxWidth,
+                child: !widget.hot
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 10,
+                        children: [
+                          if (box.maxHeight > 160)
+                            const Icon(
+                              Icons.pause_circle_filled_rounded,
+                              size: 56,
+                              color: Colors.white,
+                            ),
+                          Text(tr('Paused'), style: large),
+                          Text(
+                            widget.why ?? tr('Tap ▶ when you’re back.'),
+                            textAlign: TextAlign.center,
+                            style: words,
+                          ),
+                        ],
+                      )
+                    : ValueListenableBuilder(
+                        valueListenable: _recorder.phone,
+                        builder: (_, phone, _) {
+                          final celsius = phone?.celsius, less = VideoRecorder.battery.$3;
+                          final cool =
+                              celsius != null &&
+                              celsius < less &&
+                              (phone!.heat ?? 0) < VideoRecorder.tooHot;
+                          return Column(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: 6,
+                            children: [
+                              Text(
+                                tr('Paused: too hot'),
+                                textAlign: TextAlign.center,
+                                style: words.copyWith(fontWeight: FontWeight.w800, fontSize: 17),
+                              ),
+                              if (celsius != null)
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  spacing: 4,
+                                  children: [
+                                    Icon(
+                                      Icons.device_thermostat_rounded,
+                                      size: 30,
+                                      color: cool
+                                          ? const Color(0xFFBFE3A0)
+                                          : const Color(0xFFFFB3A7),
+                                    ),
+                                    Text('${celsius.toStringAsFixed(1)} °C', style: large),
+                                  ],
+                                ),
+                              Text(
+                                cool
+                                    ? tr('Cool enough. Tap ▶ to go on.')
+                                    : celsius != null
+                                    ? tr(
+                                        'You can go on below {less} °C. What was recorded is kept.',
+                                        {'less': less.round()},
+                                      )
+                                    : tr(
+                                        'This phone is too hot for video. Let it cool down; what was recorded is kept.',
+                                      ),
+                                textAlign: TextAlign.center,
+                                style: words,
+                              ),
+                            ],
+                          );
+                        },
+                      ),
               ),
             ),
-            Text(
-              why ?? tr('Tap ▶ when you’re back.'),
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.35),
-            ),
-          ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// The camera isn't on the stage now, but it records.

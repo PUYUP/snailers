@@ -14,7 +14,11 @@ dibuat dengan `--dart-define=VIDEO_TRIAL=true` (`videoIsThereProvider`).
 - Dijeda sendiri, dengan alasannya, saat pindah aplikasi, layar mati, sisa penyimpanan di bawah 500 MB, atau HP terlalu panas
   (`Phone.state()`: `heat` 3 ke atas, atau baterai 52 °C; mulai lagi baru bisa di bawah 50 °C). Dari 48 °C ada tombol kecil
   di kanan bawah yang bergetar sesekali (`phone_warmth.dart`); sentuhannya membuka suhu, baterai, sisa ruang, dan sarannya. HP uji tetap melapor `heat` 0 di 49 °C, jadi suhu baterainya dibaca sendiri; iOS tidak
-  memberi suhu baterai, di sana hanya `heat`. Meninggalkan halaman live, atau memilih Finish, mengakhirinya. Yang sudah terekam selalu tersimpan.
+  memberi suhu baterai, di sana hanya `heat`. Tombolnya 44, sebesar tombol lain di panggung, dengan derajatnya. Setiap pemberitahuan terlalu panas
+  menyebut suhunya sekarang dan mulai berapa derajat bisa lanjut; selama dijeda suhunya dibaca lagi tiap 5 detik.
+- Selama video direkam pilihan Foto | Video hilang, supaya hanya tombol jeda dan berhenti yang tersisa. Siput yang merekam menjadi
+  tombol berhenti: kotak merah di lingkaran putih yang berdetak, dengan petunjuk sampai panelnya pernah dibuka saat merekam (`sound.stop.known`).
+- Meninggalkan halaman live, atau memilih Finish, mengakhirinya. Yang sudah terekam selalu tersimpan.
 - Tersimpan di `videos/<akun>/`: `<id>.mp4` dan `<id>.json`. **480p** (720×480), 850 kbps, sekitar
   540 MB per jam di HP uji (30 Des 2026, 193 detik: 28,9 MB; per potongan 280 sampai 640 MB per jam, ikut isi gambarnya). Android 12 ke atas menaikkan bitrate yang diminta sampai batas minimum yang ikut
   jumlah piksel (lebar × tinggi × 2,7): 720p jadi 2,49 Mbps, 1,1 GB per jam. Terlihat di `dumpsys media.metrics` sebagai

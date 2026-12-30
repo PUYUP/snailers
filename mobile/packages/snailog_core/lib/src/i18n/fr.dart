@@ -306,6 +306,7 @@ const french = <String, String>{
   'Connected to the main phone': 'Relié au téléphone principal',
   'Continue': 'Continuer',
   'Continue with Google': 'Continuer avec Google',
+  'Cool enough. Tap ▶ to go on.': 'Assez froid. Touche ▶ pour continuer.',
   'Copied': 'Copié',
   'Copy link': 'Copier le lien',
   'Copy text': 'Copier le texte',
@@ -991,6 +992,7 @@ const french = <String, String>{
   'Pause the recording first.': 'Mets d’abord l’enregistrement en pause.',
   'Pause the video you’re recording first.': 'Mets d’abord en pause la vidéo en cours.',
   'Paused': 'En pause',
+  'Paused: too hot': 'En pause : trop chaud',
   'Peeled off. Move it, or drop it off the page.':
       'Décollé. Déplace-le ou lâche-le hors de la page.',
   'Pen': 'Stylo',
@@ -1797,6 +1799,8 @@ const french = <String, String>{
   'today': 'aujourd’hui',
   'Today was nice.': 'Belle journée.',
   'tomorrow': 'demain',
+  'Too hot for video now: {degrees} °C. It can go on below {less} °C.':
+      'Trop chaud pour filmer : {degrees} °C. Ça reprend en dessous de {less} °C.',
   'Too many attempts. Please wait a moment and try again.':
       'Trop d’essais. Attends un instant et réessaie.',
   'took {duration}': 'a pris {duration}',
@@ -2042,6 +2046,8 @@ const french = <String, String>{
   'You can always do both.': 'Tu peux toujours faire les deux.',
   'You can change it later.': 'Tu pourras changer plus tard.',
   'You can change this at any time.': 'Tu peux changer cela à tout moment.',
+  'You can go on below {less} °C. What was recorded is kept.':
+      'Tu peux reprendre en dessous de {less} °C. Ce qui est filmé est gardé.',
   'You can pause it on the main phone too.':
       'Tu peux aussi mettre en pause sur le téléphone principal.',
   'You can’t comment here.': 'Tu ne peux pas commenter ici.',
@@ -2100,6 +2106,8 @@ const french = <String, String>{
   'Your sound is in the shell': 'Ton son est dans la coquille',
   'Your sound is kept on this phone.': 'Ton son est gardé sur ce téléphone.',
   'Your sound is on its way from the second phone': 'Ton son arrive du second téléphone',
+  'Your sound is recorded. Tap the shell again to pause or stop.':
+      'Ton son est enregistré. Touche encore la coquille pour mettre en pause ou arrêter.',
   'Your stats start counting from here. Have fun making.':
       'Tes stats commencent ici. Amuse-toi bien.',
   'Your video': 'Ta vidéo',

@@ -457,7 +457,7 @@ class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_Ma
                 return Align(
                   alignment: Alignment.topLeft,
                   child: Padding(
-                    padding: EdgeInsets.only(left: 2, top: end - StageRecordButton.height),
+                    padding: EdgeInsets.only(top: end - StageRecordButton.height),
                     child: StageRecordButton(about: aboutLive(session.id), title: session.name),
                   ),
                 );
