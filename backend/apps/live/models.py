@@ -8,6 +8,7 @@ publishes the creation; cancelling ends the session and keeps the draft.
 """
 
 import datetime as dt
+import itertools
 import uuid
 from collections.abc import Iterable
 from itertools import pairwise
@@ -36,6 +37,11 @@ def all_along(start: dt.datetime, ms: int) -> list[dt.datetime]:
     end = start + dt.timedelta(milliseconds=ms)
     steps = range((end - start) // LONGEST_PAUSE + 1)
     return [*(start + LONGEST_PAUSE * step for step in steps), end]
+
+
+def pairs(parts: list[int] | None) -> list[tuple[int, int]]:
+    """Of `LiveUpdate.video_parts`: when each part begins, and how long it is."""
+    return list(itertools.batched(parts or [], 2, strict=False))  # type: ignore[arg-type]
 
 
 class LiveSession(models.Model):
@@ -77,8 +83,11 @@ class LiveSession(models.Model):
         moments = [
             *(
                 moment
-                for at, ms in self.updates.values_list("created_at", "video_ms")
-                for moment in all_along(at, ms or 0)
+                for at, ms, parts in self.updates.values_list(
+                    "created_at", "video_ms", "video_parts"
+                )
+                for after, lasts in pairs(parts) or [(0, ms or 0)]
+                for moment in all_along(at + dt.timedelta(milliseconds=after), lasts)
             ),
             *self.creation.materials_used.values_list("occurred_at", flat=True),
         ]
@@ -137,6 +146,9 @@ class LiveUpdate(models.Model):
     created_at = models.DateTimeField(default=timezone.now)
     # So long is the video by now, its pauses left out; null for what isn't one.
     video_ms = models.PositiveIntegerField(null=True, blank=True)
+    # Where it was paused: its parts one after the other, each when it begins (in milliseconds from
+    # `created_at` on) and how long it is.
+    video_parts = models.JSONField(null=True, blank=True)
     video_heard = models.BooleanField(
         default=False, db_default=False, help_text="It has its own sound."
     )

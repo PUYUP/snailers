@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
+import '../application/lasted.dart';
 import 'live_timeline.dart';
 import 'summary.dart';
 import '../../../ui/packs/pack.dart';
@@ -121,8 +122,14 @@ class TimelineCard extends StatelessWidget {
     this.fill = false,
     this.summary,
     this.at,
+    this.lasted = const Lasted(),
+    this.onTime,
     super.key,
   });
+
+  /// What went on for a while, and a point in that: see [LiveTimeline].
+  final Lasted lasted;
+  final void Function(String? video, int time)? onTime;
 
   /// Where it's played, second by second.
   final ValueListenable<DateTime>? at;
@@ -135,8 +142,14 @@ class TimelineCard extends StatelessWidget {
   final bool fill;
 
   /// The least height it needs with [fill] and a [summary]: title, ruler, summary.
-  static double atLeast(BuildContext context, {double summary = SummaryGrid.height}) =>
-      84 + summary + 26 + MediaQuery.textScalerOf(context).scale(20);
+  static double atLeast(
+    BuildContext context, {
+    double summary = SummaryGrid.height,
+    Lasted lasted = const Lasted(),
+  }) => _rulerAtLeast(lasted) + summary + 26 + MediaQuery.textScalerOf(context).scale(20);
+
+  static double _rulerAtLeast(Lasted lasted) =>
+      lasted.sounds.isEmpty ? 84 : 84 + LiveTimeline.soundRow;
 
   /// How many of each kind, under the ruler.
   final Widget? summary;
@@ -152,6 +165,8 @@ class TimelineCard extends StatelessWidget {
     selected: selected,
     onSelect: onSelect,
     at: at,
+    lasted: lasted,
+    onTime: onTime,
   );
 
   @override
@@ -177,7 +192,10 @@ class TimelineCard extends StatelessWidget {
                 ],
               ),
             ),
-            if (fill) Expanded(child: _ruler()) else SizedBox(height: 84, child: _ruler()),
+            if (fill)
+              Expanded(child: _ruler())
+            else
+              SizedBox(height: _rulerAtLeast(lasted), child: _ruler()),
             if (summary case final summary?)
               Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 6), child: summary),
           ],

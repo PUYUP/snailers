@@ -1004,6 +1004,7 @@ const polish = <String, String>{
   'Plain': 'Gładki',
   'Planned live': 'Zaplanowany live',
   'Play': 'Odtwórz',
+  'Play all': 'Odtwórz wszystko',
   'Play the last video': 'Odtwórz ostatnie wideo',
   'Play with sound': 'Odtwórz z dźwiękiem',
   'Playful': 'Zabawne',
@@ -1203,6 +1204,7 @@ const polish = <String, String>{
   'The video can’t be recorded now. Another app may be using the camera.':
       'Nie można teraz nagrać wideo. Być może aparatu używa inna aplikacja.',
   'The video couldn’t be made. Try again.': 'Nie udało się utworzyć filmu. Spróbuj ponownie.',
+  'The video has no sound': 'Wideo jest bez dźwięku',
   'The video paused because you left the app. What was recorded is kept.':
       'Wideo wstrzymano, bo aplikacja zeszła z ekranu. To, co nagrano, zostaje.',
   'The video records the sound now. The shell can go on after it.':

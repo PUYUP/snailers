@@ -1004,6 +1004,7 @@ const malay = <String, String>{
   'Plain': 'Kosong',
   'Planned live': 'Rancangan siaran langsung',
   'Play': 'Main',
+  'Play all': 'Main semua',
   'Play the last video': 'Mainkan video terakhir',
   'Play with sound': 'Main dengan bunyi',
   'Playful': 'Ceria',
@@ -1204,6 +1205,7 @@ const malay = <String, String>{
   'The video can’t be recorded now. Another app may be using the camera.':
       'Video tidak dapat dirakam sekarang. Mungkin aplikasi lain sedang menggunakan kamera.',
   'The video couldn’t be made. Try again.': 'Video tidak dapat dibuat. Cuba lagi.',
+  'The video has no sound': 'Video ini tiada bunyi',
   'The video paused because you left the app. What was recorded is kept.':
       'Video dijeda kerana anda keluar dari aplikasi. Yang sudah dirakam tetap disimpan.',
   'The video records the sound now. The shell can go on after it.':

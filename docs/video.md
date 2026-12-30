@@ -26,7 +26,14 @@ dibuat dengan `--dart-define=VIDEO_TRIAL=true` (`videoIsThereProvider`).
   gambar itu foto biasa. Di HP lain milik pembuatnya: "Video ini tidak ada di HP ini".
 - App mati di tengah rekaman: catatan di `VideoStore.note` membuat momennya ditutup saat sesi dibuka lagi (`tidy`), sepanjang
   yang tersimpan.
+- **Memanjang di lini masa** (`live_timeline.dart` `_Band`, `lasted.dart`): foto, catatan, dan bahan adalah titik; video dan
+  suara adalah pita sepanjang waktu aslinya, dengan garis tipis di bagian yang dijeda. Video di baris momen, suara di baris
+  sendiri di bawahnya. Yang masih direkam tumbuh sendiri, juga saat HP kedua yang mendengar. Letak jedanya ada di server
+  (`video_parts`: pasangan mulai dan panjang), hanya untuk pembuatnya; orang lain melihat satu titik.
+- **Diputar berurutan bersama suara dan foto** (`film.dart`): video adalah `FilmPiece` di dalam `Course` yang sama. Kalau ada
+  suaranya, videonya yang memimpin waktu; kalau bisu di samping suara HP kedua, suaranya yang memimpin dan videonya
+  mengikuti. Sentuhan di pita memutar dari titik itu.
 - **Ditemukan di tempatnya** (`video_list.dart`): petak Video di "Sesi ini" dan bar "terakhir ditambahkan"; setelah selesai di
-  lini masa dan diputar di panggung yang sama (`moment_video.dart`, `video_playback.dart`). Gambar kecilnya diambil dari
+  lini masa dan diputar di panggung yang sama (`moment_video.dart`). Gambar kecilnya diambil dari
   videonya (`Footage.kt`, `Footage.swift`) dan disimpan sebagai `<id>.jpg`.
 - Uji coba: suhu, baterai, dan sisa ruang ditulis tiap 10 detik ke `Android/data/com.snailog.journal/files/video-trial.csv`.

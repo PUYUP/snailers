@@ -491,6 +491,8 @@ String heardText(Heard heard) => switch (heard) {
   Heard.tooSlow => tr('No sound: too slow to hear'),
   Heard.nothing => tr('Nothing was recorded here'),
   Heard.missing => tr('This sound can’t be played now'),
+  Heard.silent => tr('The video has no sound'),
+  Heard.unseen => tr('This video can’t be played.'),
 };
 
 class PlayButton extends StatelessWidget {
@@ -527,10 +529,13 @@ class PlayButton extends StatelessWidget {
 
 /// On the stage: there's a sound with this.
 class HearButton extends StatelessWidget {
-  const HearButton({required this.label, required this.onPressed, this.time, super.key});
+  const HearButton({required this.label, required this.onPressed, this.time, this.icon, super.key});
 
   final String label;
   final VoidCallback onPressed;
+
+  /// In place of the shell, when it isn't about a sound.
+  final IconData? icon;
 
   /// How long it is in milliseconds, never cut off.
   final int? time;
@@ -555,7 +560,10 @@ class HearButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: 10,
           children: [
-            const Shell(size: 36),
+            if (icon case final icon?)
+              SizedBox.square(dimension: 36, child: Icon(icon, color: const Color(0xFF84492A)))
+            else
+              const Shell(size: 36),
             if (time case final time?) ClockText(time, style: _style),
             Flexible(
               child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: _style),

@@ -271,6 +271,7 @@ class _Rest {
           'video_ms': null,
           'video_heard': false,
           'video_going': false,
+          'video_parts': <int>[],
           'material_name': null,
           'material_kind': null,
           'part_name': null,

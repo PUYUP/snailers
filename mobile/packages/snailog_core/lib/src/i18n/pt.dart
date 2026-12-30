@@ -992,6 +992,7 @@ const portuguese = <String, String>{
   'Plain': 'Liso',
   'Planned live': 'Live planejada',
   'Play': 'Reproduzir',
+  'Play all': 'Reproduzir tudo',
   'Play the last video': 'Reproduzir o último vídeo',
   'Play with sound': 'Reproduzir com som',
   'Playful': 'Divertida',
@@ -1194,6 +1195,7 @@ const portuguese = <String, String>{
   'The video can’t be recorded now. Another app may be using the camera.':
       'Não dá para gravar o vídeo agora. Talvez outro app esteja usando a câmera.',
   'The video couldn’t be made. Try again.': 'Não foi possível criar o vídeo. Tente de novo.',
+  'The video has no sound': 'O vídeo não tem som',
   'The video paused because you left the app. What was recorded is kept.':
       'O vídeo foi pausado porque você saiu do app. O que foi gravado fica guardado.',
   'The video records the sound now. The shell can go on after it.':

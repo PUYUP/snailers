@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show PointMode;
 
@@ -6,6 +7,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
 import '../../../i18n/tr.dart';
+import '../../../theme/app_theme.dart';
+import '../application/lasted.dart';
+import '../application/span.dart';
 
 /// Minutes from [start] to [at].
 double minutesSince(DateTime start, DateTime at) => at.difference(start).inMilliseconds / 60000;
@@ -15,6 +19,9 @@ double minutesSince(DateTime start, DateTime at) => at.difference(start).inMilli
 /// the ruler so it comes under the needle. Swiping it steps from moment to moment, so
 /// ones too close together to tap can be reached too. The other moments each hang on a
 /// thin dashed line, so their place in time can be read off the ruler.
+///
+/// What went on for a while is as long as that: a video in the row of the moments, and the
+/// sound in one of its own, since photos and notes come while it's recorded.
 class LiveTimeline extends StatefulWidget {
   const LiveTimeline({
     required this.start,
@@ -22,6 +29,8 @@ class LiveTimeline extends StatefulWidget {
     required this.selected,
     this.onSelect,
     this.at,
+    this.lasted = const Lasted(),
+    this.onTime,
     super.key,
   });
 
@@ -36,6 +45,14 @@ class LiveTimeline extends StatefulWidget {
 
   /// Picking a moment; null where they only show (the maker's view).
   final ValueChanged<int>? onSelect;
+
+  final Lasted lasted;
+
+  /// A point in a recording: when that was, and of which video; null of the sound.
+  final void Function(String? video, int time)? onTime;
+
+  /// How much the row of the sound takes.
+  static const soundRow = 28.0;
 
   /// Minutes across the ruler's width.
   static const span = 30.0;
@@ -52,6 +69,36 @@ class _LiveTimelineState extends State<LiveTimeline> {
   int _from = 0;
   int _at = 0;
   double _dragged = 0;
+
+  /// What's being recorded grows by itself.
+  Timer? _growing;
+
+  @override
+  void initState() {
+    super.initState();
+    _grow();
+  }
+
+  @override
+  void didUpdateWidget(LiveTimeline old) {
+    super.didUpdateWidget(old);
+    _grow();
+  }
+
+  void _grow() {
+    if (!widget.lasted.grows) {
+      _growing?.cancel();
+      _growing = null;
+    } else {
+      _growing ??= Timer.periodic(const Duration(seconds: 5), (_) => setState(() {}));
+    }
+  }
+
+  @override
+  void dispose() {
+    _growing?.cancel();
+    super.dispose();
+  }
 
   void _swipeStart(DragStartDetails details) {
     _from = _at = widget.selected ?? 0;
@@ -92,15 +139,18 @@ class _LiveTimelineState extends State<LiveTimeline> {
   }
 
   Widget _ruler(BuildContext context) {
-    final LiveTimeline(:start, :entries, :onSelect, selected: index) = widget;
+    final LiveTimeline(:start, :entries, :onSelect, :lasted, selected: index) = widget;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final played = widget.at;
-    final anchor = played != null
+    final now = minutesSince(start, DateTime.now());
+    var anchor = played != null
         ? minutesSince(start, played)
         : index == null || entries.isEmpty
-        ? minutesSince(start, DateTime.now())
+        ? now
         : minutesSince(start, entries[index].at);
+    // Its end stays in sight while it's recorded.
+    if (onSelect == null && lasted.grows) anchor = math.max(anchor, now - LiveTimeline.span * 0.4);
     return TweenAnimationBuilder<double>(
       tween: Tween(end: anchor),
       duration: MediaQuery.disableAnimationsOf(context)
@@ -111,6 +161,54 @@ class _LiveTimelineState extends State<LiveTimeline> {
         builder: (context, box) {
           final perMinute = box.maxWidth / LiveTimeline.span;
           double x(double minutes) => box.maxWidth / 2 + (minutes - center) * perMinute;
+          double xOf(int time) => x((time - start.millisecondsSinceEpoch) / 60000);
+          Widget? band(
+            List<Span> spans, {
+            required double height,
+            required double top,
+            required Color color,
+            required IconData icon,
+            required String label,
+            Key? key,
+            bool selected = false,
+            VoidCallback? onStart,
+            ValueChanged<int>? onTime,
+          }) => _Band.over(
+            [
+              for (final (:began, :ended) in spans)
+                (xOf(began), ended == null ? x(now) : xOf(ended)),
+            ],
+            width: box.maxWidth,
+            height: height,
+            top: top,
+            color: color,
+            icon: icon,
+            label: tr('{kind} at {time}', {
+              'kind': label,
+              'time': MaterialLocalizations.of(context).formatTimeOfDay(
+                TimeOfDay.fromDateTime(DateTime.fromMillisecondsSinceEpoch(spans.first.began)),
+              ),
+            }),
+            key: key,
+            selected: selected,
+            onStart: onStart,
+            onTap: onTime == null
+                ? null
+                : (at) {
+                    final minutes = center + (at - box.maxWidth / 2) / perMinute;
+                    final time = start.millisecondsSinceEpoch + (minutes * 60000).round();
+                    // In a pause: what came after it.
+                    final span = spans.where((span) => (span.ended ?? time + 1) > time).firstOrNull;
+                    if (span != null) onTime(math.max(time, span.began));
+                  },
+          );
+          final onTime = widget.onTime;
+          final needle = Positioned(
+            left: box.maxWidth / 2 - 1,
+            top: 0,
+            bottom: 20,
+            child: IgnorePointer(child: Container(width: 2, color: colors.primary)),
+          );
           return Stack(
             clipBehavior: Clip.hardEdge,
             children: [
@@ -120,6 +218,7 @@ class _LiveTimelineState extends State<LiveTimeline> {
                     start: start,
                     center: center,
                     perMinute: perMinute,
+                    top: lasted.sounds.isEmpty ? 46 : 46 + LiveTimeline.soundRow,
                     tick: colors.outline,
                     label: theme.textTheme.bodySmall!.copyWith(
                       fontSize: 12,
@@ -143,12 +242,36 @@ class _LiveTimelineState extends State<LiveTimeline> {
                   ),
                 ),
               ),
-              Positioned(
-                left: box.maxWidth / 2 - 1,
-                top: 0,
-                bottom: 20,
-                child: Container(width: 2, color: colors.primary),
-              ),
+              if (lasted.sounds.isNotEmpty)
+                ?band(
+                  lasted.sounds,
+                  height: 22,
+                  top: 43,
+                  color: AppTheme.lilac,
+                  icon: Icons.mic_none_rounded,
+                  label: tr('Sound'),
+                  key: const Key('sound-band'),
+                  onStart: onTime == null ? null : () => onTime(null, lasted.sounds.first.began),
+                  onTime: onTime == null ? null : (time) => onTime(null, time),
+                ),
+              if (played == null) needle,
+              // Under what came while it was recorded.
+              for (final (i, entry) in entries.indexed)
+                if (lasted.videos[entry.id] case final spans?)
+                  ?band(
+                    spans,
+                    height: 32,
+                    top: 0,
+                    color: AppTheme.sand,
+                    icon: Icons.videocam_outlined,
+                    label: tr('Video'),
+                    key: ValueKey(i),
+                    selected: i == index,
+                    onStart: onSelect == null ? null : () => onSelect(i),
+                    onTime: onTime == null ? null : (time) => onTime(entry.id, time),
+                  ),
+              // Where it is in one that's played.
+              if (played != null) needle,
               // The one on stage last, so it's on top of its neighbours.
               for (final (i, entry) in [
                 for (final each in entries.indexed)
@@ -156,7 +279,9 @@ class _LiveTimelineState extends State<LiveTimeline> {
                 if (index != null && index < entries.length) (index, entries[index]),
               ])
                 if (x(minutesSince(start, entry.at)) case final left
-                    when left > -24 && left < box.maxWidth + 24)
+                    when left > -24 &&
+                        left < box.maxWidth + 24 &&
+                        !lasted.videos.containsKey(entry.id))
                   Positioned(
                     key: ValueKey(i),
                     left: left - 22,
@@ -180,6 +305,7 @@ class _Ticks extends CustomPainter {
     required this.start,
     required this.center,
     required this.perMinute,
+    required this.top,
     required this.tick,
     required this.label,
   });
@@ -187,6 +313,9 @@ class _Ticks extends CustomPainter {
   final DateTime start;
   final double center;
   final double perMinute;
+
+  /// Where the markers above end.
+  final double top;
   final Color tick;
   final TextStyle label;
 
@@ -199,7 +328,7 @@ class _Ticks extends CustomPainter {
     final base = size.height - 20;
     // Ticks grow with the ruler's height (a tall timeline on a tall screen), clear of
     // the markers along the top.
-    final room = math.max(0.0, base - 46);
+    final room = math.max(0.0, base - top);
     final majorTick = math.max(22.0, room * 0.7);
     final minorTick = math.max(11.0, room * 0.35);
     // Ticks on whole clock minutes, wherever the session started.
@@ -232,7 +361,7 @@ class _Ticks extends CustomPainter {
 
   @override
   bool shouldRepaint(_Ticks old) =>
-      old.center != center || old.perMinute != perMinute || old.start != start;
+      old.center != center || old.perMinute != perMinute || old.start != start || old.top != top;
 }
 
 /// A thin dashed line from each moment's marker down to the ruler's base.
@@ -323,4 +452,168 @@ class _Marker extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Something that went on for a while, over the ruler: as long as it took, a thin line where it
+/// was paused, and never smaller than the marker of a moment.
+class _Band extends StatelessWidget {
+  const _Band._({
+    required this.parts,
+    required this.height,
+    required this.iconAt,
+    required this.startEnds,
+    required this.color,
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onStart,
+    required this.onTap,
+  });
+
+  /// Its [parts] from left to right on a ruler of this [width]. Null when it's out of sight.
+  static Widget? over(
+    List<(double, double)> parts, {
+    required double width,
+    required double height,
+    required double top,
+    required Color color,
+    required IconData icon,
+    required String label,
+    required bool selected,
+    required VoidCallback? onStart,
+    required ValueChanged<double>? onTap,
+    Key? key,
+  }) {
+    final half = height / 2;
+    // Its beginning is as wide as a marker, with the moment it began in the middle.
+    final start = parts.first.$1;
+    final drawn = <(double, double)>[];
+    for (final (i, (from, to)) in parts.indexed) {
+      final left = i == 0 ? from - half : math.max(from, drawn.last.$2);
+      drawn.add((left, math.max(to, i == 0 ? from + half : left + 4)));
+    }
+    if (drawn.last.$2 < 0 || drawn.first.$1 > width) return null;
+    // Only what's to be seen of it: an evening is many screens long.
+    const beyond = 40.0;
+    double near(double at) => at.clamp(-beyond, width + beyond);
+    final left = near(drawn.first.$1);
+    // What it is can always be read, also in the middle of it.
+    final shows = drawn.firstWhere((part) => part.$2 >= half * 2, orElse: () => drawn.last);
+    final iconAt = math.max(shows.$1 + half, half);
+    return Positioned(
+      key: key,
+      left: left,
+      top: top,
+      width: math.max(1, near(drawn.last.$2) - left),
+      height: height + 12,
+      child: _Band._(
+        parts: [
+          for (final (from, to) in drawn)
+            if (to > -beyond && from < width + beyond) (near(from) - left, near(to) - left),
+        ],
+        height: height,
+        iconAt: iconAt - left,
+        startEnds: start + half - left,
+        color: color,
+        icon: icon,
+        label: label,
+        selected: selected,
+        onStart: onStart,
+        onTap: onTap == null ? null : (at) => onTap(at + left),
+      ),
+    );
+  }
+
+  final List<(double, double)> parts;
+  final double height;
+  final double iconAt;
+
+  /// Until here a tap is on its beginning.
+  final double startEnds;
+  final Color color;
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback? onStart;
+  final ValueChanged<double>? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final size = height / 2;
+    return Semantics(
+      button: onStart != null,
+      selected: selected,
+      label: label,
+      onTap: onStart,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapUp: onStart == null
+            ? null
+            : (details) {
+                final at = details.localPosition.dx, tap = onTap;
+                at <= startEnds || tap == null ? onStart!() : tap(at);
+              },
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 6,
+              height: height,
+              child: CustomPaint(
+                painter: _BandPainter(
+                  parts: parts,
+                  fill: selected ? colors.tertiary : color,
+                  line: selected ? colors.primary : colors.onSurfaceVariant,
+                ),
+              ),
+            ),
+            Positioned(
+              left: iconAt - size / 2,
+              top: 6 + (height - size) / 2,
+              child: Icon(icon, size: size, color: selected ? colors.onTertiary : AppTheme.ink),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BandPainter extends CustomPainter {
+  _BandPainter({required this.parts, required this.fill, required this.line});
+
+  final List<(double, double)> parts;
+  final Color fill;
+  final Color line;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (parts.isEmpty) return;
+    final edge = Paint()
+      ..color = line
+      ..strokeWidth = 2
+      ..style = PaintingStyle.stroke;
+    final middle = size.height / 2;
+    canvas.drawLine(Offset(parts.first.$2 - 1, middle), Offset(parts.last.$1 + 1, middle), edge);
+    for (final (from, to) in parts) {
+      final part = RRect.fromLTRBR(
+        from,
+        0,
+        to,
+        size.height,
+        Radius.circular(math.min(middle, (to - from) / 2)),
+      );
+      canvas
+        ..drawRRect(part, Paint()..color = fill)
+        ..drawRRect(part.deflate(1), edge);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BandPainter old) =>
+      old.fill != fill || old.line != line || !listEquals(old.parts, parts);
 }

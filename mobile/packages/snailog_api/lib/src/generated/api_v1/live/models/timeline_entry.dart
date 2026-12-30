@@ -30,6 +30,9 @@ class TimelineEntry {
     /// A video that's still being recorded.
     required this.videoGoing,
 
+    /// Of a video of mine: its parts, with the pauses between them. Each is two numbers: when it begins, in milliseconds from `at` on, and how long it is.
+    required this.videoParts,
+
     /// Null if private.
     required this.materialName,
 
@@ -76,6 +79,7 @@ class TimelineEntry {
       videoMs: json["video_ms"] as int?,
       videoHeard: json["video_heard"] as bool,
       videoGoing: json["video_going"] as bool,
+      videoParts: (json["video_parts"] as List<Object?>).map((item) => item as int).toList(),
       materialName: json["material_name"] as String?,
       materialKind: json["material_kind"] as String?,
       partName: json["part_name"] as String?,
@@ -114,6 +118,9 @@ class TimelineEntry {
   /// A video that's still being recorded.
   final bool videoGoing;
 
+  /// Of a video of mine: its parts, with the pauses between them. Each is two numbers: when it begins, in milliseconds from `at` on, and how long it is.
+  final List<int> videoParts;
+
   /// Null if private.
   final String? materialName;
 
@@ -135,6 +142,7 @@ class TimelineEntry {
     "video_ms",
     "video_heard",
     "video_going",
+    "video_parts",
     "material_name",
     "material_kind",
     "part_name",
@@ -156,6 +164,7 @@ class TimelineEntry {
     "video_ms": this.videoMs,
     "video_heard": this.videoHeard,
     "video_going": this.videoGoing,
+    "video_parts": this.videoParts.map((item) => item).toList(),
     "material_name": this.materialName,
     "material_kind": this.materialKind,
     "part_name": this.partName,

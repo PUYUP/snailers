@@ -1,3 +1,4 @@
+import '../live/application/span.dart';
 import '../sound/sound_piece.dart';
 
 /// One stretch of video without a gap. A pause begins a new one, and so do every
@@ -92,6 +93,15 @@ class VideoTake {
   int get ended => pieces.last.ended;
   int get ms => pieces.fold(0, (sum, piece) => sum + piece.ms);
   int get bytes => pieces.fold(0, (sum, piece) => sum + piece.bytes);
+
+  /// When it was recorded and when it was paused: each part as when it begins, in milliseconds
+  /// from the first on, and how long it is.
+  List<int> get parts {
+    final spans = spansOf([for (final piece in pieces) (began: piece.began, ended: piece.ended)]);
+    return [
+      for (final span in spans) ...[span.began - spans.first.began, span.ended! - span.began],
+    ];
+  }
 
   /// Some of it has sound.
   bool get heard => pieces.any((piece) => piece.heard);

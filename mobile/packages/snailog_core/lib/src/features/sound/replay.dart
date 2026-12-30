@@ -26,6 +26,12 @@ enum Heard {
 
   /// It was, but it can't be had now.
   missing,
+
+  /// A video without a sound.
+  silent,
+
+  /// A video that can't be played.
+  unseen,
 }
 
 /// Goes through a [Course]. As long as there's sound that's the clock: a picture can wait a
@@ -66,6 +72,7 @@ class Replay extends ChangeNotifier {
   bool get isOver => at >= course.ms;
 
   /// A finger is on it.
+  bool get held => _held;
   bool _held = false;
 
   /// What's being heard, and what couldn't be.
@@ -78,7 +85,9 @@ class Replay extends ChangeNotifier {
   Heard get heard {
     final sound = course.soundAt(math.min(at, math.max(0, course.ms - 1)));
     if (sound == null) return Heard.nothing;
-    if (_missing.contains(sound.piece.id)) return Heard.missing;
+    final whole = sound.piece.whole ?? sound.piece;
+    if (_missing.contains(sound.piece.id)) return whole.isFilm ? Heard.unseen : Heard.missing;
+    if (whole.isSilent) return Heard.silent;
     if (_speed > 2) return Heard.tooFast;
     if (_speed < 0.5) return Heard.tooSlow;
     if (_speed < 1) return Heard.slower;

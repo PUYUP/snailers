@@ -432,6 +432,31 @@ def test_a_video_is_a_moment_that_grows(ana, budi, django_capture_on_commit_call
 
 
 @pytest.mark.django_db
+def test_where_a_video_was_paused_is_known_to_its_maker(ana, budi):
+    session = start(ana)
+    LiveSession.objects.update(started_at=timezone.now() - dt.timedelta(hours=5))
+    url = f"{LIVE}/{session['id']}"
+    hour = 3_600_000
+    film = {
+        "client_id": str(uuid.uuid4()),
+        "taken_at": (timezone.now() - dt.timedelta(hours=5)).isoformat(),
+        "video_ms": hour,
+        "video_going": True,
+        "video_parts": [0, hour],
+    }
+    call(ana, "post", f"{url}/updates/", film, 201)
+    film |= {"video_ms": 2 * hour, "video_parts": [0, hour, 4 * hour, hour]}
+    call(ana, "post", f"{url}/updates/", film, 201)
+    (mine,), (theirs,) = (call(who, "get", f"{url}/")["timeline"] for who in (ana, budi))
+    assert (mine["video_parts"], theirs["video_parts"]) == (film["video_parts"], [])
+    for wrong in ([0], [0, -1], [0, "long"]):
+        call(ana, "post", f"{url}/updates/", {**film, "video_parts": wrong}, 400)
+    call(ana, "post", f"{url}/finish/")
+    # Two hours at it, and no more of the pause than of any other.
+    assert 120 <= LiveSession.objects.get().minutes < 200
+
+
+@pytest.mark.django_db
 def test_a_video_nobody_ended_is_over_with_its_session(ana):
     session = start(ana)
     url = f"{LIVE}/{session['id']}"

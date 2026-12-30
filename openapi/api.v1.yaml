@@ -8757,6 +8757,13 @@ components:
         video_going:
           type: boolean
           description: A video that's still being recorded.
+        video_parts:
+          type: array
+          items:
+            type: integer
+          description: 'Of a video of mine: its parts, with the pauses between them.
+            Each is two numbers: when it begins, in milliseconds from `at` on, and
+            how long it is.'
         material_name:
           type: string
           nullable: true
@@ -8786,6 +8793,7 @@ components:
       - video_going
       - video_heard
       - video_ms
+      - video_parts
     TimelineKindEnum:
       enum:
       - update
@@ -8884,6 +8892,16 @@ components:
           type: boolean
           default: false
           description: It's still being recorded.
+        video_parts:
+          type: array
+          items:
+            type: integer
+            maximum: 604800000
+            minimum: 0
+          description: 'Its parts by now, with the pauses between them. Each is two
+            numbers: when it begins, in milliseconds from `taken_at` on, and how long
+            it is.'
+          maxItems: 1000
     Upload:
       type: object
       properties:

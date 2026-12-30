@@ -91,6 +91,9 @@ class VideoRecorder extends Notifier<VideoNow> {
   String _take = '';
   DateTime _start = DateTime(0);
 
+  /// When what's recorded right now began, in milliseconds since 1970; null while nothing is.
+  int? get since => _began;
+
   /// The one that's recorded now; null when none is.
   String? get take => state.on ? _take : null;
   int _ticks = 0;
@@ -236,7 +239,12 @@ class VideoRecorder extends Notifier<VideoNow> {
           session,
           id: take,
           at: since,
-          video: (ms: done.fold(0, (sum, piece) => sum + piece.ms), heard: heard, going: going),
+          video: (
+            ms: done.fold(0, (sum, piece) => sum + piece.ms),
+            heard: heard,
+            going: going,
+            parts: done.isEmpty ? const [] : VideoTake(done).parts,
+          ),
           still: still,
         );
   }
@@ -267,7 +275,7 @@ class VideoRecorder extends Notifier<VideoNow> {
             session,
             id: take,
             at: DateTime.fromMillisecondsSinceEpoch(json['began']! as int),
-            video: (ms: video.ms, heard: video.heard, going: false),
+            video: (ms: video.ms, heard: video.heard, going: false, parts: video.parts),
             there: true,
           );
     }

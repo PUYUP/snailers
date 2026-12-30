@@ -14,8 +14,7 @@ import '../../collection/presentation/collection_widgets.dart' show runAction;
 import '../../feed/application/feed_providers.dart' show feedActionsProvider, feedItemProvider;
 import '../../safety/report_sheet.dart';
 import '../../video/video_list.dart';
-import '../../video/video_piece.dart';
-import '../../video/video_playback.dart';
+import '../../video/film.dart';
 import '../../video/videos.dart';
 import '../../sound/course.dart';
 import '../../sound/replay.dart';
@@ -29,6 +28,7 @@ import '../../sound/sounds.dart';
 import '../../sound/two/arrivals.dart' show comingOfProvider;
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar, FeedItemMenu, ReactionBar;
 import '../../share/creation_share_page.dart';
+import '../application/lasted.dart';
 import '../application/live_providers.dart';
 import '../application/live_socket.dart';
 import '../../kept/errand.dart';
@@ -66,8 +66,7 @@ class CreationViewer extends ConsumerStatefulWidget {
   ConsumerState<CreationViewer> createState() => _CreationViewerState();
 }
 
-class _CreationViewerState extends ConsumerState<CreationViewer>
-    with SingleTickerProviderStateMixin {
+class _CreationViewerState extends ConsumerState<CreationViewer> with TickerProviderStateMixin {
   late int _selected = _first();
   late final _pages = PageController(initialPage: _selected);
 
@@ -213,25 +212,8 @@ class _CreationViewerState extends ConsumerState<CreationViewer>
     if (picked == null || !mounted) return;
     final index = _moments.indexWhere((entry) => entry.id == picked);
     if (index < 0) return;
-    _go(index);
-    if (ref.read(videoOfMomentProvider((about: about, id: picked))) case final take?) _watch(take);
-  }
-
-  /// The video of the moment that's on the stage, while it's played there.
-  VideoPlayback? _playback;
-
-  void _watch(VideoTake take) {
-    if (_replay != null) _endSound();
-    _endVideo();
-    setState(() => _playback = playbackOf(ref, take));
-  }
-
-  void _endVideo() {
-    final before = _playback;
-    if (before == null) return;
-    setState(() => _playback = null);
-    // Once nothing shows it any more.
-    WidgetsBinding.instance.addPostFrameCallback((_) => before.dispose());
+    final take = ref.read(videoOfMomentProvider((about: about, id: picked)));
+    take == null ? _go(index) : _playFrom(take.at.millisecondsSinceEpoch);
   }
 
   @override
@@ -239,10 +221,12 @@ class _CreationViewerState extends ConsumerState<CreationViewer>
     super.didUpdateWidget(old);
     if (_moments.isEmpty) return;
     final target = _following && widget.session.isLive ? _last : _selected.clamp(0, _last);
-    // It was deleted while it played.
-    if (_playback case final playback?
-        when !_moments.any((entry) => entry.id == playback.take.id)) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _endVideo());
+    // A video was deleted while it's played.
+    if (_screen case final screen?
+        when !screen.films.every((film) => _moments.any((entry) => entry.id == film.take))) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _screen == screen) _endPlay();
+      });
     }
     if (target != _selected || old.session.timeline.length != _moments.length) {
       _selected = target;
@@ -254,23 +238,21 @@ class _CreationViewerState extends ConsumerState<CreationViewer>
   void dispose() {
     _seen.dispose();
     _replay?.dispose();
-    _playback?.dispose();
     _playedAt.dispose();
     _pages.dispose();
     super.dispose();
   }
 
-  // ---- with the sound of then
+  // ---- played again, in the time it took
 
-  /// While it's played: the sound leads, and the stage shows what there was at that moment.
+  /// While it's played: the sound and the videos lead, one after the other, and the stage shows
+  /// what there was at that moment.
   Replay? _replay;
+
+  /// Where the videos are seen; null when there are none of them here.
+  FilmScreen? _screen;
   late final _playedAt = ValueNotifier(widget.session.startedAt);
-  late final AppLifecycleListener _seen = AppLifecycleListener(
-    onHide: () {
-      _replay?.pause();
-      _playback?.pause();
-    },
-  );
+  late final AppLifecycleListener _seen = AppLifecycleListener(onHide: () => _replay?.pause());
 
   /// Only excerpts are heard: each belongs to the photo that came at the end of it, and that's
   /// to be seen from its beginning.
@@ -286,36 +268,72 @@ class _CreationViewerState extends ConsumerState<CreationViewer>
     return sound.pieces.any((piece) => piece.began - 1000 <= at && at <= piece.ended + 1000);
   }
 
-  /// From the moment that's on the stage; from the start when that's the result, unless it's
-  /// that moment they want to hear.
-  void _hear(SharedSound sound) {
-    _endVideo();
-    _early = sound.excerpts;
-    final course = sound.excerpts
+  /// All there is of it, in the order it was: from the time [from] on, or from the moment that's on
+  /// the stage; from the start when that's the result, unless it's that moment they want to hear.
+  void _play(SharedSound? sound, {int? from}) {
+    final films = _films();
+    _early = films.isEmpty && (sound?.excerpts ?? false);
+    final sounds = sound?.pieces ?? const <SoundPiece>[];
+    final course = _early
         ? Course.excerpts(
-            sound.pieces,
+            sounds,
             steps: [
               for (var i = 0; i < _moments.length; i++)
-                if (_isHeard(sound, i)) _timeOf(i),
+                if (_isHeard(sound!, i)) _timeOf(i),
             ],
           )
         : Course(
-            pieces: sound.pieces,
+            pieces: [...sounds, ...besides(films, sounds)],
             steps: [for (var i = 0; i < _moments.length; i++) _timeOf(i)],
           );
-    final replay = replayOf(ref, this, course);
-    if (_moments.isNotEmpty &&
-        (_selected < _last || sound.excerpts && _isHeard(sound, _selected))) {
+    final (replay, screen) = films.isEmpty
+        ? (replayOf(ref, this, course), null)
+        : filmsOf(ref, this, course, films);
+    if (from != null) {
+      replay.seek(course.positionOf(from));
+    } else if (_moments.isNotEmpty &&
+        (_selected < _last || _early && _isHeard(sound!, _selected))) {
       replay.seek(course.positionOf(_timeOf(_selected)));
     }
     replay.position.addListener(_followSound);
-    setState(() => _replay = replay..play());
+    setState(() {
+      _replay = replay..play();
+      _screen = screen;
+    });
     _followSound();
   }
 
-  void _endSound() {
+  /// The videos of it that are on this phone.
+  List<FilmPiece> _films() => !widget.session.mine
+      ? const []
+      : [
+          for (final take in ref.read(videosOfProvider(aboutLive(widget.session.id))))
+            for (final piece in take.pieces) FilmPiece(piece),
+        ];
+
+  void _playFrom(int time) {
     final replay = _replay;
-    setState(() => _replay = null);
+    if (replay == null) return _play(_shared, from: time);
+    replay
+      ..seek(replay.course.positionOf(time))
+      ..play();
+  }
+
+  /// Somewhere in a recording on the timeline: from there. A video that isn't here is only shown.
+  void _toTime(String? video, int time) {
+    if (video != null &&
+        ref.read(videoOfMomentProvider((about: aboutLive(widget.session.id), id: video))) == null) {
+      return _go(_moments.indexWhere((entry) => entry.id == video));
+    }
+    _playFrom(time);
+  }
+
+  /// What there is to hear, as the page shows it now.
+  SharedSound? _shared;
+
+  void _endPlay() {
+    final replay = _replay;
+    setState(() => _replay = _screen = null);
     // Once nothing shows it any more.
     WidgetsBinding.instance.addPostFrameCallback((_) => replay?.dispose());
   }
@@ -351,7 +369,6 @@ class _CreationViewerState extends ConsumerState<CreationViewer>
 
   void _paged(int index) {
     if (_sliding) return;
-    if (index != _selected) _endVideo();
     setState(() {
       _selected = index;
       _following = index == _last;
@@ -388,7 +405,6 @@ class _CreationViewerState extends ConsumerState<CreationViewer>
   }
 
   void _go(int index) {
-    if (index != _selected) _endVideo();
     setState(() {
       _selected = index;
       _following = index == _last;
@@ -426,7 +442,7 @@ class _CreationViewerState extends ConsumerState<CreationViewer>
     final about = aboutLive(widget.session.id);
     if (!await SoundPanel.open(context, about, finished: true) || !mounted) return;
     final own = ref.read(soundOfProvider(about));
-    if (own != null) _hear((page: 0, excerpts: false, pieces: own.pieces));
+    if (own != null) _play((page: 0, excerpts: false, pieces: own.pieces));
   }
 
   Widget _menu(Widget menu) => Material(
@@ -458,18 +474,20 @@ class _CreationViewerState extends ConsumerState<CreationViewer>
     final newer = _last - _selected;
     final current = _moments.isEmpty ? null : _moments[_selected.clamp(0, _last)];
     final theme = Theme.of(context);
-    final sound = session.isLive || blurred ? null : _sound();
+    final sound = _shared = session.isLive || blurred ? null : _sound();
     final replay = _replay;
     final about = aboutLive(session.id);
     final (own, coming) = session.isLive || !session.mine
         ? (null, null)
         : (ref.watch(soundOfProvider(about)), ref.watch(comingOfProvider(about)));
     final recorded = own != null || coming != null;
+    final filmed = !session.isLive && session.mine && ref.watch(videosOfProvider(about)).isNotEmpty;
+    final lasted = ref.lasted(session, sounds: session.mine ? null : sound?.pieces ?? const []);
     return StageLayout(
       // The timeline takes the rest of the screen, as on the maker's page.
       lastAtLeast: replay == null
-          ? TimelineCard.atLeast(context)
-          : TimelineCard.atLeast(context, summary: ReplayControls.height(context)),
+          ? TimelineCard.atLeast(context, lasted: lasted)
+          : TimelineCard.atLeast(context, summary: ReplayControls.height(context), lasted: lasted),
       stage: Stack(
         fit: StackFit.expand,
         children: [
@@ -499,8 +517,7 @@ class _CreationViewerState extends ConsumerState<CreationViewer>
                   entry: entry,
                   about: about,
                   mine: session.mine,
-                  playback: _playback?.take.id == entry.id ? _playback : null,
-                  onPlay: _watch,
+                  onPlay: () => _playFrom(entry.at.millisecondsSinceEpoch),
                 ),
                 final entry => LiveMoment(
                   entry: entry,
@@ -509,6 +526,9 @@ class _CreationViewerState extends ConsumerState<CreationViewer>
                 ),
               },
             ),
+          // Whoever swipes goes on to the next moment, also while a video is played.
+          if (_screen case final screen?)
+            Positioned.fill(child: IgnorePointer(child: FilmView(screen))),
           Positioned(
             left: 12,
             right: 12,
@@ -623,30 +643,11 @@ class _CreationViewerState extends ConsumerState<CreationViewer>
               mainAxisSize: MainAxisSize.min,
               spacing: 10,
               children: [
-                if (_playback case final playback?)
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(8, 6, 4, 6),
-                    decoration: BoxDecoration(
-                      color: stageGlass,
-                      borderRadius: BorderRadius.circular(22),
-                    ),
-                    child: VideoBar(
-                      playback,
-                      trailing: IconButton(
-                        tooltip: tr('Close'),
-                        color: Colors.white,
-                        onPressed: _endVideo,
-                        icon: const Icon(Icons.close_rounded),
-                      ),
-                    ),
-                  ),
                 if (session.isLive && !session.mine) ..._stickerTray(),
-                if (_playback != null)
-                  const SizedBox.shrink()
-                else if (sound != null || recorded || !session.isLive && session.mine)
+                if (sound != null || recorded || !session.isLive && session.mine)
                   Row(
                     spacing: 10,
-                    mainAxisAlignment: sound == null && !recorded
+                    mainAxisAlignment: sound == null && !recorded && !filmed
                         ? MainAxisAlignment.end
                         : MainAxisAlignment.spaceBetween,
                     children: [
@@ -658,17 +659,26 @@ class _CreationViewerState extends ConsumerState<CreationViewer>
                             onPressed: () => unawaited(_open()),
                           ),
                         )
-                      else if (sound != null)
+                      else if (replay != null || sound != null || filmed)
                         Flexible(
                           child: HearButton(
+                            icon: sound != null
+                                ? null
+                                : replay == null
+                                ? Icons.play_arrow_rounded
+                                : Icons.close_rounded,
                             label: replay != null
-                                ? tr('Close the sound')
+                                ? sound == null
+                                      ? tr('Close')
+                                      : tr('Close the sound')
+                                : sound == null
+                                ? tr('Play all')
                                 : sound.excerpts &&
                                       _moments.isNotEmpty &&
                                       _isHeard(sound, _selected.clamp(0, _last))
                                 ? tr('Hear this step')
                                 : tr('Play with sound'),
-                            onPressed: () => replay == null ? _hear(sound) : _endSound(),
+                            onPressed: () => replay == null ? _play(sound) : _endPlay(),
                           ),
                         ),
                       if (!session.isLive &&
@@ -686,13 +696,18 @@ class _CreationViewerState extends ConsumerState<CreationViewer>
                         ),
                     ],
                   ),
-                if (current != null && _playback == null)
-                  _Caption(
-                    entry: current,
-                    position: tr('{x} of {length}', {
-                      'x': _selected + 1,
-                      'length': _moments.length,
-                    }),
+                if (current != null)
+                  ListenableBuilder(
+                    listenable: Listenable.merge([_screen]),
+                    builder: (context, _) => _Caption(
+                      entry: current,
+                      // What was written meanwhile is read under the video.
+                      words: _screen?.shown != null,
+                      position: tr('{x} of {length}', {
+                        'x': _selected + 1,
+                        'length': _moments.length,
+                      }),
+                    ),
                   ),
               ],
             ),
@@ -727,6 +742,8 @@ class _CreationViewerState extends ConsumerState<CreationViewer>
           onSelect: _go,
           fill: true,
           at: replay == null ? null : _playedAt,
+          lasted: lasted,
+          onTime: blurred || session.isLive ? null : _toTime,
           summary: replay == null
               ? SummaryGrid(
                   moments: _moments,
@@ -910,10 +927,13 @@ class _FollowNote extends StatelessWidget {
 }
 
 class _Caption extends StatelessWidget {
-  const _Caption({required this.entry, required this.position});
+  const _Caption({required this.entry, required this.position, this.words = false});
 
   final TimelineEntry entry;
   final String position;
+
+  /// The words of a note too, when it isn't on the stage itself.
+  final bool words;
 
   @override
   Widget build(BuildContext context) {
@@ -928,7 +948,7 @@ class _Caption extends StatelessWidget {
       _ => tr('Note'),
     };
     // A note is on the stage already, in full.
-    final text = kindOf(entry) == MomentKind.note ? null : entry.note;
+    final text = kindOf(entry) == MomentKind.note && !words ? null : entry.note;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),

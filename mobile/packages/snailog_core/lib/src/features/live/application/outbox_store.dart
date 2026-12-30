@@ -2,8 +2,9 @@ import 'dart:typed_data';
 
 import 'outbox_files.dart' if (dart.library.js_interop) 'outbox_web.dart' as device;
 
-/// How long a video is by now, whether it has its own sound, and whether it's still recorded.
-typedef MomentVideo = ({int ms, bool heard, bool going});
+/// How long a video is by now, whether it has its own sound, whether it's still recorded, and its
+/// parts with the pauses between them ([VideoTake.parts]).
+typedef MomentVideo = ({int ms, bool heard, bool going, List<int> parts});
 
 /// A photo, note or video of a live session on its way to the server. Of a video only a still
 /// goes there.
@@ -31,6 +32,7 @@ class PendingMoment {
         ms: ms,
         heard: json['video_heard'] == true,
         going: json['video_going'] == true,
+        parts: (json['video_parts'] as List<Object?>? ?? const []).cast<int>(),
       ),
       _ => null,
     },
@@ -84,6 +86,7 @@ class PendingMoment {
       'video_ms': video.ms,
       'video_heard': video.heard,
       'video_going': video.going,
+      'video_parts': video.parts,
     },
     if (there) 'there': true,
     'account': ?account,

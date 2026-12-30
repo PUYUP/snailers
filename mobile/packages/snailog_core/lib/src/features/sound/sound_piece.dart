@@ -103,6 +103,10 @@ class SoundPiece {
 
   static const levelsASecond = 2;
 
+  /// It's the picture that's played, with its sound if it isn't [isSilent] (`video/film.dart`).
+  bool get isFilm => false;
+  bool get isSilent => false;
+
   int get ended => began + ms;
   DateTime get at => DateTime.fromMillisecondsSinceEpoch(began);
 

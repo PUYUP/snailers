@@ -19,6 +19,7 @@ import '../../video/video_controls.dart';
 import '../../video/video_recorder.dart';
 import '../../sound/sound_saved_page.dart';
 import '../../sound/sounds.dart';
+import '../application/lasted.dart';
 import '../application/live_providers.dart';
 import '../application/live_socket.dart';
 import '../application/live_waiting.dart';
@@ -451,6 +452,7 @@ class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_Ma
               session: session,
               selected: session.timeline.isEmpty ? null : session.timeline.length - 1,
               fill: true,
+              lasted: ref.lasted(session),
             ),
           ),
         ],

@@ -973,6 +973,7 @@ const thai = <String, String>{
   'Plain': 'เรียบ',
   'Planned live': 'ไลฟ์ที่วางแผนไว้',
   'Play': 'เล่น',
+  'Play all': 'เล่นทั้งหมด',
   'Play the last video': 'เล่นวิดีโอล่าสุด',
   'Play with sound': 'เล่นพร้อมเสียง',
   'Playful': 'สนุก',
@@ -1174,6 +1175,7 @@ const thai = <String, String>{
   'The video can’t be recorded now. Another app may be using the camera.':
       'ถ่ายวิดีโอตอนนี้ไม่ได้ แอปอื่นอาจกำลังใช้กล้องอยู่',
   'The video couldn’t be made. Try again.': 'สร้างวิดีโอไม่สำเร็จ ลองอีกครั้ง',
+  'The video has no sound': 'วิดีโอนี้ไม่มีเสียง',
   'The video paused because you left the app. What was recorded is kept.':
       'วิดีโอหยุดชั่วคราวเพราะคุณออกจากแอป ส่วนที่ถ่ายไว้ยังอยู่',
   'The video records the sound now. The shell can go on after it.':

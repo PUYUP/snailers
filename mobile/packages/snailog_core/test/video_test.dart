@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -35,6 +34,7 @@ import 'package:snailog_core/src/theme/app_theme.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
 import 'support/fake_sound.dart';
+import 'support/fake_video.dart';
 import 'support/shots.dart';
 
 class _Lens implements Lens {
@@ -408,7 +408,7 @@ void main() {
   });
 
   testWidgets('the pieces of a video are played as one', (tester) async {
-    final players = VideoPlayerPlatform.instance = _Players();
+    final players = VideoPlayerPlatform.instance = FakePlayers();
     await tester.runAsync(() async {
       final store = await container.read(videoStoreProvider.future);
       for (final (id, begins) in [('a', 0), ('b', 400000)]) {
@@ -460,61 +460,3 @@ void main() {
 }
 
 class _Session extends Fake implements LiveSessionDetail {}
-
-/// Players without a picture, by the name of the file.
-class _Players extends VideoPlayerPlatform {
-  final open = <int, String>{};
-  final _events = <int, StreamController<VideoEvent>>{};
-  final _at = <int, Duration>{};
-  int _last = 0;
-  String? playing;
-
-  void ends(String name) {
-    final id = open.entries.firstWhere((one) => one.value == name).key;
-    _at[id] = const Duration(minutes: 1);
-    _events[id]!.add(VideoEvent(eventType: VideoEventType.completed));
-  }
-
-  @override
-  Future<void> init() async {}
-  @override
-  Future<int?> createWithOptions(VideoCreationOptions options) async {
-    final id = ++_last;
-    open[id] = options.dataSource.uri!.split('/').last.split('.').first;
-    _events[id] = StreamController()
-      ..add(
-        VideoEvent(
-          eventType: VideoEventType.initialized,
-          duration: const Duration(minutes: 1),
-          size: const Size(720, 1280),
-        ),
-      );
-    return id;
-  }
-
-  @override
-  Stream<VideoEvent> videoEventsFor(int playerId) => _events[playerId]!.stream;
-  @override
-  Future<void> play(int playerId) async => playing = open[playerId];
-  @override
-  Future<void> pause(int playerId) async {
-    if (playing == open[playerId]) playing = null;
-  }
-
-  @override
-  Future<void> dispose(int playerId) async => open.remove(playerId);
-  @override
-  Future<void> seekTo(int playerId, Duration position) async => _at[playerId] = position;
-  @override
-  Future<Duration> getPosition(int playerId) async => _at[playerId] ?? Duration.zero;
-  @override
-  Future<void> setLooping(int playerId, bool looping) async {}
-  @override
-  Future<void> setVolume(int playerId, double volume) async {}
-  @override
-  Future<void> setPlaybackSpeed(int playerId, double speed) async {}
-  @override
-  Future<void> setMixWithOthers(bool mixWithOthers) async {}
-  @override
-  Widget buildViewWithOptions(VideoViewOptions options) => const SizedBox.expand();
-}

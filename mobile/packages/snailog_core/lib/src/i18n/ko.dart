@@ -947,6 +947,7 @@ const korean = <String, String>{
   'Plain': '무지',
   'Planned live': '예약된 라이브',
   'Play': '재생',
+  'Play all': '모두 재생',
   'Play the last video': '마지막 동영상 재생',
   'Play with sound': '소리와 함께 재생',
   'Playful': '발랄한',
@@ -1142,6 +1143,7 @@ const korean = <String, String>{
   'The video can’t be recorded now. Another app may be using the camera.':
       '지금은 동영상을 촬영할 수 없어요. 다른 앱이 카메라를 쓰고 있을 수 있어요.',
   'The video couldn’t be made. Try again.': '동영상을 만들지 못했어요. 다시 시도해 주세요.',
+  'The video has no sound': '이 동영상에는 소리가 없어요',
   'The video paused because you left the app. What was recorded is kept.':
       '앱을 벗어나서 동영상이 일시 정지됐어요. 촬영한 것은 남아 있어요.',
   'The video records the sound now. The shell can go on after it.':

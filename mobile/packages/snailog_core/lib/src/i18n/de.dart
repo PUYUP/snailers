@@ -1005,6 +1005,7 @@ const german = <String, String>{
   'Plain': 'Blanko',
   'Planned live': 'Geplantes Live',
   'Play': 'Abspielen',
+  'Play all': 'Alles abspielen',
   'Play the last video': 'Letztes Video abspielen',
   'Play with sound': 'Mit Ton abspielen',
   'Playful': 'Verspielt',
@@ -1204,6 +1205,7 @@ const german = <String, String>{
   'The video can’t be recorded now. Another app may be using the camera.': 'Das Video kann gerade nicht aufgenommen werden. Vielleicht nutzt eine andere App die Kamera.',
   'The video couldn’t be made. Try again.':
       'Das Video konnte nicht erstellt werden. Versuch es noch einmal.',
+  'The video has no sound': 'Das Video hat keinen Ton',
   'The video paused because you left the app. What was recorded is kept.':
       'Das Video pausiert, weil du die App verlassen hast. Das schon Aufgenommene bleibt.',
   'The video records the sound now. The shell can go on after it.':

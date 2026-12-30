@@ -232,6 +232,7 @@ class LiveOutbox extends Notifier<Outbox> {
                 videoMs: moment.video?.ms,
                 videoHeard: moment.video?.heard ?? false,
                 videoGoing: moment.video?.going ?? false,
+                videoParts: moment.video?.parts,
               ),
             );
       } on Object catch (error) {

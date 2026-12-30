@@ -999,6 +999,7 @@ const indonesian = <String, String>{
   'Plain': 'Polos',
   'Planned live': 'Rencana live',
   'Play': 'Putar',
+  'Play all': 'Putar semua',
   'Play the last video': 'Putar video terakhir',
   'Play with sound': 'Putar dengan suara',
   'Playful': 'Ceria',
@@ -1198,6 +1199,7 @@ const indonesian = <String, String>{
   'The video can’t be recorded now. Another app may be using the camera.':
       'Video tidak bisa direkam sekarang. Mungkin kamera sedang dipakai aplikasi lain.',
   'The video couldn’t be made. Try again.': 'Videonya gagal dibuat. Coba lagi.',
+  'The video has no sound': 'Videonya tanpa suara',
   'The video paused because you left the app. What was recorded is kept.':
       'Video dijeda karena kamu keluar dari aplikasi. Yang sudah terekam tetap tersimpan.',
   'The video records the sound now. The shell can go on after it.':

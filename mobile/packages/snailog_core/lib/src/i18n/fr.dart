@@ -1005,6 +1005,7 @@ const french = <String, String>{
   'Plain': 'Uni',
   'Planned live': 'Live prévu',
   'Play': 'Lecture',
+  'Play all': 'Tout lire',
   'Play the last video': 'Lire la dernière vidéo',
   'Play with sound': 'Lire avec le son',
   'Playful': 'Amusante',
@@ -1207,6 +1208,7 @@ const french = <String, String>{
   'The video can’t be recorded now. Another app may be using the camera.':
       'Impossible de filmer maintenant. Une autre appli utilise peut-être la caméra.',
   'The video couldn’t be made. Try again.': 'La vidéo n’a pas pu être créée. Réessaie.',
+  'The video has no sound': 'La vidéo n’a pas de son',
   'The video paused because you left the app. What was recorded is kept.':
       'La vidéo est en pause, car tu as quitté l’appli. Ce qui est filmé est gardé.',
   'The video records the sound now. The shell can go on after it.':

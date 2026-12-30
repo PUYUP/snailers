@@ -57,8 +57,7 @@ class HeardMakingPage extends ConsumerStatefulWidget {
   ConsumerState<HeardMakingPage> createState() => _HeardMakingPageState();
 }
 
-class _HeardMakingPageState extends ConsumerState<HeardMakingPage>
-    with SingleTickerProviderStateMixin {
+class _HeardMakingPageState extends ConsumerState<HeardMakingPage> with TickerProviderStateMixin {
   Playable? _playable;
   Replay? _replay;
   List<MakingStep> _steps = const [];

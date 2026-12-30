@@ -130,6 +130,11 @@ class TimelineEntrySerializer(serializers.Serializer[Any]):
     )
     video_heard = serializers.BooleanField(help_text="A video with its own sound.")
     video_going = serializers.BooleanField(help_text="A video that's still being recorded.")
+    video_parts = serializers.ListField(
+        child=serializers.IntegerField(),
+        help_text="Of a video of mine: its parts, with the pauses between them. Each is two "
+        "numbers: when it begins, in milliseconds from `at` on, and how long it is.",
+    )
     material_name = serializers.CharField(allow_null=True, help_text="Null if private.")
     material_kind = serializers.CharField(
         allow_null=True, help_text="consumable / durable / creation, for material entries."
@@ -169,6 +174,7 @@ class LiveSessionDetailSerializer(LiveSessionSerializer):
                 "video_ms": update.video_ms if mine or update.video_going else None,
                 "video_heard": update.video_heard and (mine or update.video_going),
                 "video_going": update.video_going,
+                "video_parts": update.video_parts or [] if mine else [],
                 "material_name": None,
                 "material_kind": None,
                 "part_name": None,
@@ -191,6 +197,7 @@ class LiveSessionDetailSerializer(LiveSessionSerializer):
                 "video_ms": None,
                 "video_heard": False,
                 "video_going": False,
+                "video_parts": [],
                 "material_name": None,
                 "material_kind": None,
                 "part_name": None,
@@ -213,6 +220,7 @@ class LiveSessionDetailSerializer(LiveSessionSerializer):
                     "video_ms": None,
                     "video_heard": False,
                     "video_going": False,
+                    "video_parts": [],
                     "material_name": usage.material.name if visible else None,
                     "material_kind": usage.material.kind,
                     "part_name": (usage.part.name or None) if visible and usage.part else None,
@@ -347,3 +355,15 @@ class UpdateSerializer(serializers.Serializer[Any]):
     )
     video_heard = serializers.BooleanField(default=False, help_text="It has its own sound.")
     video_going = serializers.BooleanField(default=False, help_text="It's still being recorded.")
+    video_parts = serializers.ListField(
+        child=serializers.IntegerField(min_value=0, max_value=7 * 24 * 60 * 60 * 1000),
+        required=False,
+        max_length=1000,
+        help_text="Its parts by now, with the pauses between them. Each is two numbers: when it "
+        "begins, in milliseconds from `taken_at` on, and how long it is.",
+    )
+
+    def validate_video_parts(self, parts: list[int]) -> list[int]:
+        if len(parts) % 2:
+            raise serializers.ValidationError("Each part is two numbers.")
+        return parts

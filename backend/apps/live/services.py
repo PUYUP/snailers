@@ -93,6 +93,7 @@ def add_update(
     video_ms: int | None = None,
     video_heard: bool = False,
     video_going: bool = False,
+    video_parts: list[int] | None = None,
 ) -> LiveUpdate:
     """A timeline entry: a note, a photo (the token of one the app uploaded, see
     `apps.core.uploads`), or both. If the entry doesn't make it into the database, its
@@ -101,7 +102,7 @@ def add_update(
     it's as long as it says now, with the newest still of it."""
     if not note and photo is None and video_ms is None:
         raise ValidationError(_("Add a photo or a note."))
-    video = (video_ms, video_heard, video_going)
+    video = (video_ms, video_heard, video_going, video_parts)
     if client_id is not None:
         if sent := LiveUpdate.objects.filter(pk=client_id).first():
             _same_session(sent, session)
@@ -109,7 +110,7 @@ def add_update(
         update = LiveUpdate(id=client_id, note=note)
     else:
         update = LiveUpdate(note=note)
-    _as_video(update, *video)
+    _as_video(update, video)
     if taken_at is not None:
         update.created_at = min(max(taken_at, session.started_at), timezone.now())
     try:
@@ -138,18 +139,19 @@ def _put_on(session: LiveSession, update: LiveUpdate) -> LiveUpdate:
     return update
 
 
-type _Video = tuple[int | None, bool, bool]
+type _Video = tuple[int | None, bool, bool, list[int] | None]
 
 
-def _as_video(update: LiveUpdate, ms: int | None, heard: bool, going: bool) -> None:
-    update.video_ms, update.video_heard, update.video_going = ms, heard, going
+def _as_video(update: LiveUpdate, video: _Video) -> None:
+    update.video_ms, update.video_heard, update.video_going, update.video_parts = video
 
 
 def _go_on(
     session: LiveSession, update: LiveUpdate, video: _Video, photo: str | None
 ) -> LiveUpdate:
     """The video is longer by now. Its last still is the one that's shown."""
-    if update.image and video == (update.video_ms, update.video_heard, update.video_going):
+    known = (update.video_ms, update.video_heard, update.video_going, update.video_parts)
+    if update.image and video == known:
         return update  # the answer didn't arrive the last time
     if photo is None:
         return _longer(session, update.pk, video)
@@ -168,7 +170,7 @@ def _longer(
     update = LiveUpdate.objects.select_for_update().get(pk=update_id)
     if update.video_ms is None:
         raise ValidationError(_("This moment isn't a video."))
-    _as_video(update, *video)
+    _as_video(update, video)
     before = [name for name in (update.image.name, update.thumbnail.name) if name]
     if still is not None:
         update.image, update.thumbnail = still.image, still.thumbnail

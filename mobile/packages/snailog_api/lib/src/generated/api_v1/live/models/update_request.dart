@@ -21,6 +21,9 @@ class UpdateRequest {
 
     /// It's still being recorded.
     this.videoGoing = false,
+
+    /// Its parts by now, with the pauses between them. Each is two numbers: when it begins, in milliseconds from `taken_at` on, and how long it is.
+    this.videoParts,
     this.additionalProperties = const {},
   });
 
@@ -34,6 +37,9 @@ class UpdateRequest {
     videoMs: json.containsKey("video_ms") ? json["video_ms"] as int : null,
     videoHeard: json.containsKey("video_heard") ? json["video_heard"] as bool : false,
     videoGoing: json.containsKey("video_going") ? json["video_going"] as bool : false,
+    videoParts: json.containsKey("video_parts")
+        ? (json["video_parts"] as List<Object?>).map((item) => item as int).toList()
+        : null,
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -60,6 +66,9 @@ class UpdateRequest {
   /// It's still being recorded.
   final bool videoGoing;
 
+  /// Its parts by now, with the pauses between them. Each is two numbers: when it begins, in milliseconds from `taken_at` on, and how long it is.
+  final List<int>? videoParts;
+
   static const _knownKeys = <String>{
     "note",
     "photo",
@@ -68,6 +77,7 @@ class UpdateRequest {
     "video_ms",
     "video_heard",
     "video_going",
+    "video_parts",
   };
 
   final Map<String, Object?> additionalProperties;
@@ -82,5 +92,6 @@ class UpdateRequest {
     if (this.videoMs != null) "video_ms": this.videoMs,
     "video_heard": this.videoHeard,
     "video_going": this.videoGoing,
+    if (this.videoParts != null) "video_parts": this.videoParts?.map((item) => item).toList(),
   };
 }

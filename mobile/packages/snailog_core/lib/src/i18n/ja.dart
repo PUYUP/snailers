@@ -945,6 +945,7 @@ const japanese = <String, String>{
   'Plain': '無地',
   'Planned live': 'ライブの予定',
   'Play': '再生',
+  'Play all': 'すべて再生',
   'Play the last video': '最後の動画を再生',
   'Play with sound': '音つきで再生',
   'Playful': 'ポップ',
@@ -1141,6 +1142,7 @@ const japanese = <String, String>{
   'The video can’t be recorded now. Another app may be using the camera.':
       '今は動画を撮れません。ほかのアプリがカメラを使っているかもしれません。',
   'The video couldn’t be made. Try again.': '動画を作れませんでした。もう一度お試しください。',
+  'The video has no sound': 'この動画に音声はありません',
   'The video paused because you left the app. What was recorded is kept.':
       'アプリを離れたため、動画を一時停止しました。撮った分は残ります。',
   'The video records the sound now. The shell can go on after it.':

@@ -30,7 +30,11 @@ LiveSessionDetail withWhatWaits(
     }
   }
   for (final video in videos) {
-    if (!known.containsKey(video.id)) here[video.id] ??= _ofVideo(video);
+    final there = known[video.id];
+    // The server may not know its parts, from an app of before.
+    if (there == null || !there.videoGoing && there.videoParts.isEmpty) {
+      here[video.id] ??= _ofVideo(video, there);
+    }
   }
   for (final act in acts) {
     if (!act.waiting) continue;
@@ -87,6 +91,7 @@ TimelineEntry _ofMoment(PendingMoment moment, [TimelineEntry? known]) {
     videoMs: moment.video?.ms,
     videoHeard: moment.video?.heard ?? false,
     videoGoing: moment.video?.going ?? false,
+    videoParts: moment.video?.parts ?? const [],
     materialName: null,
     materialKind: null,
     partName: null,
@@ -94,17 +99,18 @@ TimelineEntry _ofMoment(PendingMoment moment, [TimelineEntry? known]) {
   );
 }
 
-TimelineEntry _ofVideo(VideoTake video) => TimelineEntry(
+TimelineEntry _ofVideo(VideoTake video, [TimelineEntry? known]) => TimelineEntry(
   id: video.id,
   kind: TimelineKindEnum.update,
   at: video.at.toUtc(),
   note: '',
-  image: null,
-  thumbnail: null,
-  aspectRatio: null,
+  image: known?.image,
+  thumbnail: known?.thumbnail,
+  aspectRatio: known?.aspectRatio,
   videoMs: video.ms,
   videoHeard: video.heard,
   videoGoing: false,
+  videoParts: video.parts,
   materialName: null,
   materialKind: null,
   partName: null,
@@ -124,6 +130,7 @@ TimelineEntry _ofUse(KeptAct act) {
     videoMs: null,
     videoHeard: false,
     videoGoing: false,
+    videoParts: const [],
     materialName: act.items[act.body['material']],
     materialKind: quantity == null ? 'durable' : 'consumable',
     partName: (act.event?['payload'] as Map?)?['part'] as String?,

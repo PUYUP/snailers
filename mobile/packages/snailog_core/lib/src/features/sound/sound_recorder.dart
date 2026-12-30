@@ -11,6 +11,7 @@ import '../../core/uuid.dart';
 import '../../i18n/tr.dart';
 import 'aac.dart';
 import 'microphone.dart';
+import '../live/application/span.dart';
 import 'sound_piece.dart';
 import 'sound_store.dart';
 import 'sounds.dart';
@@ -120,6 +121,20 @@ class SoundRecorder extends Notifier<SoundNow> {
 
   /// What's being recorded; null when nothing is.
   SoundAbout? get of => state.on ? state.about : null;
+
+  /// What's being recorded with [about] right now, here or by another phone, which has all of it
+  /// until it's over.
+  List<Span> goingOn(SoundAbout about) {
+    if (_far case final far?) {
+      return [
+        for (final one in far.log.stretches)
+          if (one.about == about) (began: one.from, ended: one.to),
+      ];
+    }
+    return state.about == about && state.listens
+        ? [(began: _take?.piece.began ?? _now, ended: null)]
+        : const [];
+  }
 
   Microphone get _mic => ref.read(microphoneProvider);
 

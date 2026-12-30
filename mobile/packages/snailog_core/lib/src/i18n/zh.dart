@@ -931,6 +931,7 @@ const chinese = <String, String>{
   'Plain': '空白',
   'Planned live': '預定的直播',
   'Play': '播放',
+  'Play all': '全部播放',
   'Play the last video': '播放最近的影片',
   'Play with sound': '連同聲音播放',
   'Playful': '俏皮',
@@ -1121,6 +1122,7 @@ const chinese = <String, String>{
   'The video can’t be recorded now. Another app may be using the camera.':
       '現在無法錄影。可能有其他應用程式正在使用相機。',
   'The video couldn’t be made. Try again.': '無法製作影片，請再試一次。',
+  'The video has no sound': '這部影片沒有聲音',
   'The video paused because you left the app. What was recorded is kept.':
       '你離開了應用程式，錄影已暫停。已錄下的會保留。',
   'The video records the sound now. The shell can go on after it.': '聲音正隨影片一起錄下。之後可以再用蝸牛殼按鈕。',

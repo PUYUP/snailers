@@ -19,12 +19,12 @@ import 'package:snailog_core/src/features/live/application/live_providers.dart';
 import 'package:snailog_core/src/features/sound/sound_piece.dart';
 import 'package:snailog_core/src/features/sound/sound_store.dart';
 import 'package:snailog_core/src/features/sound/sound_voice.dart' show soundVoiceProvider;
-import 'package:snailog_core/src/features/sound/sound_widgets.dart' show WaveSlider;
+import 'package:snailog_core/src/features/sound/sound_widgets.dart' show ReplayControls, WaveSlider;
 import 'package:snailog_core/src/features/sound/sounds.dart' show soundStoreProvider;
 import 'package:snailog_core/src/features/video/stage_camera.dart' show camerasProvider;
 import 'package:snailog_core/src/features/video/video_controls.dart' show videoIsThereProvider;
 import 'package:snailog_core/src/features/live/presentation/moment_video.dart';
-import 'package:snailog_core/src/features/video/video_playback.dart' show VideoBar;
+import 'package:snailog_core/src/features/video/film.dart' show FilmView;
 import 'package:snailog_core/src/features/video/video_piece.dart';
 import 'package:snailog_core/src/features/video/video_store.dart';
 import 'package:snailog_core/src/config/app_config.dart';
@@ -48,9 +48,13 @@ import 'package:snailog_api/api_v1.dart';
 import 'package:snailog_core/src/core/network/photo_upload.dart';
 import 'package:snailog_core/src/core/storage/preferences.dart';
 
+// ignore: depend_on_referenced_packages, it comes with video_player
+import 'package:video_player_platform_interface/video_player_platform_interface.dart';
+
 import 'support/fake_collection.dart';
 import 'support/fake_feed.dart';
 import 'support/fake_sound.dart';
+import 'support/fake_video.dart';
 import 'support/shots.dart';
 
 class MockLiveClient extends Mock implements LiveClient {}
@@ -101,6 +105,7 @@ Map<String, Object?> materialEntry({String? name, int? quantity = 1, int minutes
   'video_ms': null,
   'video_heard': false,
   'video_going': false,
+  'video_parts': <int>[],
   'material_name': name,
   'material_kind': 'consumable',
   'part_name': null,
@@ -118,6 +123,7 @@ Map<String, Object?> noteEntry(String note, {int minutesAgo = 0}) => {
   'video_ms': null,
   'video_heard': false,
   'video_going': false,
+  'video_parts': <int>[],
   'material_name': null,
   'material_kind': null,
   'part_name': null,
@@ -977,6 +983,9 @@ void main() {
 
   testWidgets('videos are found with their session, played there and deleted', (tester) async {
     await loadLetters();
+    final before = VideoPlayerPlatform.instance;
+    addTearDown(() => VideoPlayerPlatform.instance = before);
+    final players = VideoPlayerPlatform.instance = FakePlayers(lasts: const Duration(minutes: 5));
     final folder = Directory.systemTemp.createTempSync('videos');
     addTearDown(() => folder.deleteSync(recursive: true));
     final store = VideoStore(() async => folder);
@@ -1049,11 +1058,28 @@ void main() {
     await tester.tap(find.text('2 MB · Without sound'));
     await settle();
     expect(find.byType(VideoMoment), findsOneWidget);
-    expect(find.byType(VideoBar), findsOneWidget);
-    await tester.tap(find.byTooltip('Close'));
+    expect(find.byType(FilmView), findsOneWidget);
+    expect((players.playing, players.volumes['1']), ('1', 0));
+    expect(find.byType(ReplayControls), findsOneWidget);
+    expect(find.text('The video has no sound'), findsOneWidget);
+    // On to the end: what came after it follows by itself.
+    players.ends('1');
     await settle();
-    expect(find.byType(VideoBar), findsNothing);
-    expect(find.textContaining('Video 5:00'), findsOneWidget);
+    expect(find.text('Glue'), findsOneWidget);
+    expect(players.playing, isNull);
+    await tester.tap(find.text('Close'));
+    await settle();
+    expect(find.byType(FilmView), findsNothing);
+    expect(find.text('Play all'), findsOneWidget);
+    // From the middle of it, by a tap on the timeline.
+    final band = tester.getRect(find.byKey(const ValueKey(0)));
+    await tester.tapAt(band.centerRight - const Offset(8, 0));
+    await settle();
+    expect(players.playing, '1');
+    expect(players.whereIs('1')!.inSeconds, greaterThan(180));
+    await shot(tester, 'video-playing');
+    await tester.tap(find.text('Close'));
+    await settle();
     await shot(tester, 'video-finished');
     await tester.pumpWidget(const SizedBox());
   });
@@ -1717,7 +1743,7 @@ void main() {
         sessionId,
         id: 'v',
         at: DateTime.utc(2026, 12, 30, 9),
-        video: (ms: minutes * 60000, heard: true, going: going),
+        video: (ms: minutes * 60000, heard: true, going: going, parts: [0, minutes * 60000]),
         still: still == 0 ? null : Uint8List(still),
       );
       // Without a connection: only as long as it is in the end, with its last still.
@@ -1733,6 +1759,7 @@ void main() {
       expect(sent, hasLength(1));
       expect((sent.single.clientId, sent.single.videoMs), ('v', 12 * 60000));
       expect((sent.single.photo, sent.single.videoGoing), ('token-6', false));
+      expect(sent.single.videoParts, [0, 12 * 60000]);
       expect(container.read(liveOutboxProvider).waiting, isEmpty);
       expect(folder.listSync(), isEmpty);
 
