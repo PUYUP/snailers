@@ -651,10 +651,13 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
                   // What has to be said is said whatever is chosen: that it can't be kept, say.
                   say:
                       editor.message ??
+                      editor.measured ??
                       (editor.chosen.isEmpty
                           ? _help(editor)
                           : editor.sides.isNotEmpty && !editor.stretched && !_writing
-                          ? tr('Pull a side: the words move to the next row by themselves.')
+                          ? editor.frameNow == null
+                                ? tr('Pull a side: the words move to the next row by themselves.')
+                                : tr('Pull a side to make it longer or wider.')
                           : ''),
                   record: TableRecordButton(
                     about: aboutPage(editor.shelf.page),

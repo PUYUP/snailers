@@ -1031,6 +1031,7 @@ const thai = <String, String>{
   'Profile photo': 'รูปโปรไฟล์',
   'Publishing your creation': 'กำลังเผยแพร่ผลงานของคุณ',
   'Pull a longer strip on the page.': 'ดึงให้ยาวขึ้นบนหน้ากระดาษ',
+  'Pull a side to make it longer or wider.': 'ดึงด้านข้างเพื่อให้ยาวขึ้นหรือกว้างขึ้น',
   'Pull a side: the words move to the next row by themselves.':
       'ดึงด้านใดด้านหนึ่ง ข้อความจะเลื่อนลงบรรทัดถัดไปเอง',
   'Pull washi on the page.': 'ดึงวาชิบนหน้ากระดาษ',

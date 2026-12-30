@@ -422,6 +422,28 @@ void main() {
     await settle();
     expect((editor.single! as Ink).strokes.single.size, 1);
     expect(tester.getSemantics(said('Medium')), on());
+    await shut();
+
+    // A side of a shape is pulled, and the strip says how large it is.
+    editor.use(
+      () => editor.choose(editor.things.where((one) => one.id == 'both')),
+      keepChoice: true,
+    );
+    await settle();
+    expect(find.text('Pull a side to make it longer or wider.'), findsOneWidget);
+    await shot(tester, 'side-hint');
+    final low = editor.toScreen(editor.sides[2]);
+    final far = editor.toScreen(editor.sides[2] + const Offset(0, 20));
+    final pull = await tester.startGesture(low);
+    await pull.moveTo(Offset.lerp(low, far, 0.5)!);
+    await pull.moveTo(far);
+    await settle();
+    expect((editor.single! as Frame).size.height, closeTo(40, 0.01));
+    expect(find.text('30 × 40 mm'), findsOneWidget);
+    await shot(tester, 'side-pulled');
+    await pull.up();
+    await settle();
+    expect(find.text('30 × 40 mm'), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await settle();
     handle.dispose();

@@ -908,10 +908,13 @@ class CanvasEditor extends ChangeNotifier {
   /// words they'd be on top of those of the corners.
   static const _aside = 15.0;
 
-  /// Where words are taken by to make their box wider, narrower, higher or lower: in the middle
-  /// of each side, clockwise from the top. The words stay as large, and run on in their rows.
+  /// Where words or a shape are taken by to make them wider, narrower, higher or lower: in the
+  /// middle of each side, clockwise from the top. The words stay as large, and run on in their
+  /// rows. A photo or a sticker would only be pulled out of shape.
   List<Offset> get sides {
-    if (single case Words(:final pose, :final size, locked: false)) {
+    if (single
+        case Words(:final pose, :final size, locked: false) ||
+            Frame(:final pose, :final size, locked: false)) {
       final off = _aside / (scale * pose.scale);
       final (w, h) = (size.width / 2 + off, size.height / 2 + off);
       return [
@@ -921,7 +924,7 @@ class CanvasEditor extends ChangeNotifier {
     return const [];
   }
 
-  /// A side of words is being pulled: its box is what's looked at.
+  /// A side is being pulled: the box is what's looked at.
   bool get stretching => _marked && _doing == _Doing.side;
 
   /// They know by now that it can be done.
@@ -1390,6 +1393,38 @@ class CanvasEditor extends ChangeNotifier {
       ),
     );
   }
+
+  /// [frame] with one of its [sides] moved to [point]; the one across from it stays. The side
+  /// keeps to the dots of the paper when it's close to them.
+  Frame _reshape(Frame frame, int side, Offset point) {
+    final Pose(:scale, :turn) = frame.pose;
+    final by = frame.pose.inside(point) - frame.pose.inside(_start);
+    final Size(:width, :height) = frame.size;
+    // Which way is out, and how long it is that way.
+    final (across, out) = (side.isOdd, side == 1 || side == 2 ? 1.0 : -1.0);
+    final had = across ? width : height;
+    var long = had + (across ? by.dx : by.dy) * out;
+    if (turn == 0) {
+      final middle = across ? frame.pose.at.dx : frame.pose.at.dy;
+      final edge = middle + out * (long - had / 2) * scale;
+      final dot = (edge / 2.5).round() * 2.5;
+      if ((edge - dot).abs() < 0.5) long += (dot - edge) * out / scale;
+    }
+    final least = math.min(had, 4 / scale);
+    long = long.clamp(least, math.max(had, book.page.longestSide * 1.5 / scale));
+    final off = out * (long - had) / 2;
+    return frame.sized(
+      across ? Size(long, height) : Size(width, long),
+      Pose(frame.pose.outside(across ? Offset(off, 0) : Offset(0, off)), turn: turn, scale: scale),
+    );
+  }
+
+  /// How large the shape is while a side of it is being pulled, in millimetres.
+  String? get measured => switch (single) {
+    Frame(:final size, :final pose) when stretching =>
+      '${(size.width * pose.scale).round()} × ${(size.height * pose.scale).round()} mm',
+    _ => null,
+  };
 
   // Words being typed: one step back for all of it, however long it takes.
   void beginWords(Offset? at) {
@@ -1997,6 +2032,8 @@ class CanvasEditor extends ChangeNotifier {
       case _Doing.side:
         if (mine.values.firstOrNull case final Words words) {
           _replace({words.id: _stretch(words, _end, point)});
+        } else if (mine.values.firstOrNull case final Frame frame) {
+          _replace({frame.id: _reshape(frame, _end, point)});
         }
       case _Doing.end:
         if (mine.values.firstOrNull case final Tape tape) {

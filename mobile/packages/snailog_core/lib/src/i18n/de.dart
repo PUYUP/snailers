@@ -1066,6 +1066,8 @@ const german = <String, String>{
   'Profile photo': 'Profilfoto',
   'Publishing your creation': 'Dein Werk wird veröffentlicht',
   'Pull a longer strip on the page.': 'Ziehe einen längeren Streifen auf der Seite.',
+  'Pull a side to make it longer or wider.':
+      'Zieh an einer Seite, um es länger oder breiter zu machen.',
   'Pull a side: the words move to the next row by themselves.':
       'Zieh an einer Seite: Der Text rutscht von selbst in die nächste Zeile.',
   'Pull washi on the page.': 'Ziehe Washi auf die Seite.',

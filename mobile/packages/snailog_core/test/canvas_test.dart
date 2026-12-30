@@ -309,6 +309,48 @@ void main() {
     expect((next.filled, next.line, next.wide), (null, const Color(0xFF123456), 2.4));
   });
 
+  test('a shape is made longer or wider by its sides', () async {
+    final editor = await open();
+    editor
+      ..use(() => editor.tool = Tool.frames)
+      ..use(() => editor.boxing = true);
+    drag(editor, const Offset(20, 20), const Offset(60, 60));
+    Frame now() => editor.things.single as Frame;
+    final before = now();
+    expect(editor.sides, hasLength(4));
+
+    // Wider to the right, with the left where it was; it stops on the dots of the paper.
+    drag(editor, editor.sides[1], editor.sides[1] + const Offset(30.3, 7));
+    expect(now().bounds, const Rect.fromLTRB(20, 20, 90, 60));
+    expect((now().wide, now().corner, now().pose.scale), (before.wide, before.corner, 1));
+    drag(editor, editor.sides[0], editor.sides[0] + const Offset(0, 15));
+    expect(now().bounds, const Rect.fromLTRB(20, 35, 90, 60));
+    drag(editor, editor.sides[3], editor.sides[3] + const Offset(10, 0));
+    drag(editor, editor.sides[2], editor.sides[2] + const Offset(0, 50));
+    expect(now().bounds, const Rect.fromLTRB(30, 35, 90, 110));
+    editor.undo();
+    expect(now().bounds, const Rect.fromLTRB(30, 35, 90, 60));
+    // Not turned inside out.
+    editor.choose([now()]);
+    drag(editor, editor.sides[1], editor.sides[1] - const Offset(100, 0));
+    expect(now().bounds, const Rect.fromLTRB(30, 35, 34, 60));
+    editor.undo();
+
+    // Turned and made larger: the side across from it stays where it is as well.
+    editor
+      ..things = [now().posed(const Pose(Offset(70, 90), turn: 0.5, scale: 1.5))]
+      ..choose([now()]);
+    Offset left() => now().pose.outside(Offset(-now().size.width / 2, 0));
+    final (still, long) = (left(), now().size.width);
+    drag(editor, editor.sides[1], editor.sides[1] + Offset.fromDirection(0.5, 15));
+    expect(now().size.width, closeTo(long + 10, 0.1));
+    expect((left() - still).distance, lessThan(0.01));
+
+    // What's locked has none.
+    editor.lock();
+    expect(editor.sides, isEmpty);
+  });
+
   test('what is chosen comes from another roll, or shows another stamp', () async {
     final editor = await open();
     final [first, other, ...] = [for (final roll in allRolls.skip(4)) roll.id];

@@ -1064,6 +1064,7 @@ const malay = <String, String>{
   'Profile photo': 'Foto profil',
   'Publishing your creation': 'Menerbitkan karya anda',
   'Pull a longer strip on the page.': 'Tarik jalur yang lebih panjang di halaman.',
+  'Pull a side to make it longer or wider.': 'Tarik sisinya untuk memanjangkan atau melebarkannya.',
   'Pull a side: the words move to the next row by themselves.':
       'Tarik mana-mana sisi: teksnya turun sendiri ke baris seterusnya.',
   'Pull washi on the page.': 'Tarik washi di halaman.',

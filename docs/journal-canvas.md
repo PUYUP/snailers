@@ -72,6 +72,9 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   yang lain mengganti benda itu; sisa gulungan ikut dihitung (kurang → "Only … cm left."). Tanpa yang
   terpilih, itu untuk yang berikutnya. Urutan deretnya tidak berubah selama terbuka (`_AsOpened`).
 - **Kotak garis** sekali pakai: begitu digambar, kotaknya terpilih dan `boxing` mati.
+- **Sisi bentuk ditarik** (`sides`, `_reshape`): panjang dan lebar sendiri-sendiri, sisi seberangnya diam, tebal
+  garis tetap; yang tidak miring menempel ke titik kertas (2,5 mm). Ukurannya (mm) tampil di strip atas selama
+  ditarik (`measured`). Sudut tetap untuk memperbesar dan memutar.
 - **Garis bentuk** (`_FrameSettings`): isi (`filled`, `blend`) dan garis (`line`) berdiri sendiri. Tombol kotak di
   samping ✓ membuka pilihan garis: tanpa, 0,6, 1,2, 2,4, atau 4 mm (`wide`, `Thing.line_width`), warnanya, dan
   isi dan garis atau hanya garis. Tebalnya tetap walau bentuknya dibesarkan. `wide` hanya disimpan kalau bukan 0,6,

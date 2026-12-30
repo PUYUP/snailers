@@ -1001,6 +1001,7 @@ const japanese = <String, String>{
   'Profile photo': 'プロフィール写真',
   'Publishing your creation': '作品を公開しています',
   'Pull a longer strip on the page.': 'ページの上でもう少し長く引っぱってください。',
+  'Pull a side to make it longer or wider.': '辺を引っぱると、長さや幅を変えられます。',
   'Pull a side: the words move to the next row by themselves.': '横や上下の端を引くと、文字は自動で次の行に送られます。',
   'Pull washi on the page.': 'ページの上でマステを引っぱってください。',
   'Pull washi on the page. {left} left.': 'ページの上でマステを引っぱってください。残り{left}。',

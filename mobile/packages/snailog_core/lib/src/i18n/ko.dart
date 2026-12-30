@@ -1003,6 +1003,7 @@ const korean = <String, String>{
   'Profile photo': '프로필 사진',
   'Publishing your creation': '작품을 게시하는 중',
   'Pull a longer strip on the page.': '페이지 위에서 더 길게 당기세요.',
+  'Pull a side to make it longer or wider.': '변을 당기면 길이나 너비를 바꿀 수 있어요.',
   'Pull a side: the words move to the next row by themselves.': '옆면을 당기면 글이 저절로 다음 줄로 넘어가요.',
   'Pull washi on the page.': '페이지 위에서 테이프를 당기세요.',
   'Pull washi on the page. {left} left.': '페이지 위에서 테이프를 당기세요. {left} 남음.',

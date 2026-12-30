@@ -986,6 +986,7 @@ const chinese = <String, String>{
   'Profile photo': '個人檔案照片',
   'Publishing your creation': '正在發布你的作品',
   'Pull a longer strip on the page.': '在頁面上拉長一點。',
+  'Pull a side to make it longer or wider.': '拉動邊緣即可調整長度或寬度。',
   'Pull a side: the words move to the next row by themselves.': '拉動任一邊，文字會自動換到下一行。',
   'Pull washi on the page.': '在頁面上拉出紙膠帶。',
   'Pull washi on the page. {left} left.': '在頁面上拉出紙膠帶。剩 {left}。',

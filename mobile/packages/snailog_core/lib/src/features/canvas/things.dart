@@ -883,6 +883,23 @@ class Frame extends Boxed {
   /// its middle.
   final List<Offset>? drawn;
 
+  /// The same one, longer or wider: its line stays as wide, its corners as round.
+  Frame sized(Size size, Pose pose) => Frame(
+    id: id,
+    pose: pose,
+    size: size,
+    form: form,
+    line: line,
+    filled: filled,
+    blend: blend,
+    drawn: drawn,
+    corner: corner,
+    wide: wide,
+    locked: locked,
+    printed: printed,
+    group: group,
+  );
+
   /// [drawn] as large as it is.
   List<Offset>? get outline => drawn == null
       ? null

@@ -1058,6 +1058,7 @@ const indonesian = <String, String>{
   'Profile photo': 'Foto profil',
   'Publishing your creation': 'Menerbitkan karyamu',
   'Pull a longer strip on the page.': 'Tarik lebih panjang di atas kertas.',
+  'Pull a side to make it longer or wider.': 'Tarik sisinya supaya lebih panjang atau lebar.',
   'Pull a side: the words move to the next row by themselves.':
       'Tarik salah satu sisi: teksnya turun sendiri ke baris berikutnya.',
   'Pull washi on the page.': 'Tarik washi di halaman.',

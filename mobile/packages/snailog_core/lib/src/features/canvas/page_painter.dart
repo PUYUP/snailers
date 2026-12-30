@@ -524,7 +524,7 @@ class HandPainter extends CustomPainter {
     }
   }
 
-  /// A short bar along each side of a box of words.
+  /// A short bar along each side of a box of words, or of a shape.
   void _sides(Canvas canvas) {
     final sides = editor.sides;
     if (sides.isEmpty) return;

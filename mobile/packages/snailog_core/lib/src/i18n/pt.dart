@@ -1052,6 +1052,8 @@ const portuguese = <String, String>{
   'Profile photo': 'Foto do perfil',
   'Publishing your creation': 'Publicando sua criação',
   'Pull a longer strip on the page.': 'Puxe uma tira mais longa sobre a página.',
+  'Pull a side to make it longer or wider.':
+      'Puxe um lado para deixar mais comprido ou mais largo.',
   'Pull a side: the words move to the next row by themselves.':
       'Puxe um lado: o texto passa sozinho para a linha seguinte.',
   'Pull washi on the page.': 'Puxe a washi sobre a página.',

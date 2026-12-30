@@ -1063,6 +1063,7 @@ const polish = <String, String>{
   'Profile photo': 'Zdjęcie profilowe',
   'Publishing your creation': 'Publikowanie twojej pracy',
   'Pull a longer strip on the page.': 'Pociągnij dłuższy pasek po stronie.',
+  'Pull a side to make it longer or wider.': 'Pociągnij za bok, aby wydłużyć lub poszerzyć.',
   'Pull a side: the words move to the next row by themselves.':
       'Pociągnij za bok: tekst sam przejdzie do następnego wiersza.',
   'Pull washi on the page.': 'Pociągnij washi po stronie.',
