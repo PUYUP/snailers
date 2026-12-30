@@ -1026,6 +1026,7 @@ const spanish = <String, String>{
   'Recording your sound': 'Grabando tu sonido',
   'Recordings for the cloud: {count}': 'Grabaciones para la nube: {count}',
   'Recordings for the main phone: {count}': 'Grabaciones para el teléfono principal: {count}',
+  'Recordings in this journal': 'Grabaciones de este diario',
   'Recordings: {count}': 'Grabaciones: {count}',
   'Redo': 'Rehacer',
   'Redone.': 'Rehecho.',

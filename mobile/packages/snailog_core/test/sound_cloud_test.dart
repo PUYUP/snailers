@@ -248,6 +248,7 @@ void main() {
     await until(() => one.read(sharingProvider).isEmpty);
     expect((await store.wishes()), isEmpty);
 
+    // One more to bring, and the plan is over: it says so, and doesn't seem to be on its way.
     server.plan = false;
     server.shares.clear();
     await sharing.shareFull((await of(one, evening))!);

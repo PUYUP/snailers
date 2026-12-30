@@ -14,12 +14,15 @@ import '../../../ui/brand.dart' show Shell;
 import '../../../ui/near.dart';
 import '../../../ui/net_picture.dart';
 import '../../../core/network/api_providers.dart';
-import '../../canvas/canvas_page.dart' show useLayout;
+import '../../canvas/canvas_page.dart' show openSoundOf, recordedPagesProvider, useLayout;
 import '../../canvas/recording_player.dart';
 import '../../canvas/used.dart';
 import '../../canvas/used_view.dart';
 import '../../sound/heard_making.dart';
 import '../../sound/share/heard_with.dart';
+import '../../sound/sound_piece.dart';
+import '../../sound/sound_widgets.dart' show clockText;
+import '../../sound/sounds.dart';
 import '../application/feed_providers.dart';
 
 /// The pages of a digital journal over the whole screen, to look at from close by: straight
@@ -140,12 +143,24 @@ class PageExtras extends ConsumerWidget {
               ?.where((sound) => sound.page == page)
               .firstOrNull
         : null;
+    // One's own: all of it, and everything that can be done with it.
+    final pages = item.mine
+        ? ref.watch(recordedPagesProvider(item.id)).value ?? const <String>[]
+        : const <String>[];
+    // Changed here and not there yet, it could be another page.
+    final mine = pages.length == item.photos.length ? pages.elementAtOrNull(page) : null;
+    final own = mine == null ? null : ref.watch(soundOfProvider(aboutPage(mine)));
     final now = switch (shown) {
       null => const SizedBox.shrink(),
       _ when on.playing => MakingControls(on),
       final shown => _buttons(
         watch: shown.recorded ? on.play : null,
-        hear: heard == null ? null : () => unawaited(_hear(context, ref, shown, heard)),
+        hear: own != null
+            ? () => unawaited(openSoundOf(context, mine!))
+            : heard == null
+            ? null
+            : () => unawaited(_hear(context, ref, shown, heard)),
+        time: own?.ms,
         copy: AppConfig.journalCanvas && shown.layout.isNotEmpty
             ? () => unawaited(useLayout(context, shown.layout))
             : null,
@@ -169,7 +184,7 @@ class PageExtras extends ConsumerWidget {
               maintainState: true,
               child: _buttons(
                 watch: () {},
-                hear: item.hasSound ? () {} : null,
+                hear: item.hasSound || own != null ? () {} : null,
                 copy: AppConfig.journalCanvas ? () {} : null,
                 used: () {},
                 minutes: 90,
@@ -178,7 +193,7 @@ class PageExtras extends ConsumerWidget {
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 200),
             child: KeyedSubtree(
-              key: ValueKey((shown == null, on.playing, heard == null)),
+              key: ValueKey((shown == null, on.playing, heard == null, own?.ms)),
               child: now,
             ),
           ),
@@ -238,6 +253,7 @@ class PageExtras extends ConsumerWidget {
     VoidCallback? copy,
     VoidCallback? used,
     int minutes = 0,
+    int? time,
   }) => Wrap(
     crossAxisAlignment: WrapCrossAlignment.center,
     alignment: WrapAlignment.center,
@@ -248,7 +264,9 @@ class PageExtras extends ConsumerWidget {
         FilledButton.icon(
           onPressed: hear,
           icon: const Shell(size: 24),
-          label: Text(tr('Hear it being made')),
+          label: Text(
+            time == null ? tr('Hear it being made') : '${tr('Recording')} · ${clockText(time)}',
+          ),
         ),
       if (watch != null)
         FilledButton.tonalIcon(

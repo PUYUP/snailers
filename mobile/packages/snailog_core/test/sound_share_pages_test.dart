@@ -15,6 +15,7 @@ import 'package:snailog_core/src/core/storage/token_storage.dart';
 import 'package:snailog_core/src/features/auth/application/auth_controller.dart';
 import 'package:snailog_core/src/features/collection/application/collection_providers.dart';
 import 'package:snailog_core/src/features/feed/application/feed_providers.dart';
+import 'package:snailog_core/src/features/canvas/canvas_page.dart' show recordedPagesProvider;
 import 'package:snailog_core/src/features/feed/presentation/feed_card.dart';
 import 'package:snailog_core/src/features/feed/presentation/page_detail.dart';
 import 'package:snailog_core/src/features/live/application/live_providers.dart';
@@ -428,6 +429,57 @@ void main() {
     expect(voice.playing!.from, 0);
     expect(find.text('The sound as it was'), findsOneWidget);
     await shot(tester, 'share-page-heard');
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('with their own page in the feed its maker finds all that was recorded', (
+    tester,
+  ) async {
+    final item = FeedItem.fromJson({
+      ...feedItemJson(
+        id: creationId,
+        kind: 'page',
+        photos: [
+          {
+            'id': 'p1',
+            'image': 'https://x/1.jpg',
+            'thumbnail': 'https://x/1s.jpg',
+            'aspect_ratio': 0.7,
+            'caption': '',
+          },
+        ],
+      ),
+      'mine': true,
+    });
+    store.pieces['a'] = piece('a', start, about: aboutPage('page-1'));
+    await pump(
+      tester,
+      ProviderScope(
+        overrides: [
+          recordedPagesProvider.overrideWith((ref, id) async => ['page-1']),
+          shownPagesProvider.overrideWith(
+            (ref, id) async => [
+              const ShownPage(
+                recorded: false,
+                minutes: 12,
+                making: null,
+                layout: {},
+                used: [],
+                swatches: null,
+              ),
+            ],
+          ),
+        ],
+        child: PageDetail(item: item),
+      ),
+    );
+    await settle(tester, 3);
+    expect(find.text('Hear it being made'), findsNothing);
+    await shot(tester, 'own-page');
+    await tester.tap(find.text('Recording · 12:00'));
+    await settle(tester, 4);
+    expect(find.text('Watch it with the sound'), findsOneWidget);
+    expect(find.text('Recordings in this journal'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 

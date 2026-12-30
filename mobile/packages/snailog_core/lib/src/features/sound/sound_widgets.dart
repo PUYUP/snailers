@@ -527,10 +527,19 @@ class PlayButton extends StatelessWidget {
 
 /// On the stage: there's a sound with this.
 class HearButton extends StatelessWidget {
-  const HearButton({required this.label, required this.onPressed, super.key});
+  const HearButton({required this.label, required this.onPressed, this.time, super.key});
 
   final String label;
   final VoidCallback onPressed;
+
+  /// How long it is in milliseconds, never cut off.
+  final int? time;
+
+  static const _style = TextStyle(
+    color: Color(0xFF211A16),
+    fontSize: 15,
+    fontWeight: FontWeight.w700,
+  );
 
   @override
   Widget build(BuildContext context) => Material(
@@ -547,17 +556,9 @@ class HearButton extends StatelessWidget {
           spacing: 10,
           children: [
             const Shell(size: 36),
+            if (time case final time?) ClockText(time, style: _style),
             Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Color(0xFF211A16),
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: _style),
             ),
           ],
         ),

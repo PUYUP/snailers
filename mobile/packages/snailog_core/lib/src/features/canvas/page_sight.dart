@@ -180,7 +180,7 @@ class _TapedPage extends StatelessWidget {
 }
 
 /// What can be done with a page, from the list. Each choice closes it first.
-class _PageSheet extends StatelessWidget {
+class _PageSheet extends ConsumerWidget {
   const _PageSheet({
     required this.shelf,
     required this.page,
@@ -191,6 +191,7 @@ class _PageSheet extends StatelessWidget {
     required this.onSight,
     required this.onTakeOut,
     required this.onWatch,
+    required this.onSound,
     required this.onUsed,
     required this.onPicture,
     required this.onTear,
@@ -205,13 +206,15 @@ class _PageSheet extends StatelessWidget {
   final ValueChanged<bool> onSight;
   final VoidCallback onTakeOut;
   final VoidCallback onWatch;
+  final VoidCallback onSound;
   final VoidCallback onUsed;
   final VoidCallback onPicture;
   final VoidCallback onTear;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final sound = ref.watch(soundOfProvider(aboutPage(page)));
     final host = shelf.hostOf(page);
     final post = shelf.postWith(page) ?? const Post();
     void done(VoidCallback then) => Navigator.pop(context, then);
@@ -306,6 +309,14 @@ class _PageSheet extends StatelessWidget {
             label: Text(tr('Watch how I made it')),
           ),
           const SizedBox(height: 10),
+          if (sound != null) ...[
+            OutlinedButton.icon(
+              onPressed: () => done(onSound),
+              icon: const Shell(size: 22),
+              label: Text('${tr('Recording')} · ${clockText(sound.ms)}'),
+            ),
+            const SizedBox(height: 10),
+          ],
           OutlinedButton.icon(
             onPressed: () => done(onUsed),
             icon: const Icon(Icons.checklist_rounded),

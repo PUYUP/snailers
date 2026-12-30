@@ -172,7 +172,11 @@ class Sharing extends Notifier<List<ShareWish>> {
       } on Object catch (error) {
         debugPrint('Shared sounds: $error');
         if (ref.mounted) {
-          _later = Timer(Duration(seconds: 5 * (1 << (_tries++).clamp(0, 6))), go);
+          // Asked for once more in the meantime: there may be a connection by now.
+          _later = Timer(
+            _again ? Duration.zero : Duration(seconds: 5 * (1 << (_tries++).clamp(0, 6))),
+            go,
+          );
         }
       } finally {
         _going = null;
@@ -228,8 +232,13 @@ class Sharing extends Notifier<List<ShareWish>> {
     ];
     if (pieces.isEmpty) return _done(wish, null);
     if (pieces.any((piece) => piece.cloud != CloudPlace.kept)) {
-      // It says so itself once they're there.
-      if (wish.held != ShareHold.uploading) await _put(wish.but(held: () => ShareHold.uploading));
+      // It says so itself once they're there, or can't get there.
+      final held = switch (ref.read(cloudProvider).stop) {
+        CloudStop.plan => ShareHold.noPlan,
+        _ when !ref.read(keepsSoundProvider) => ShareHold.noPlan,
+        _ => ShareHold.uploading,
+      };
+      if (wish.held != held) await _put(wish.but(held: () => held));
       if (pieces.any(
         (piece) => piece.cloud != CloudPlace.kept && piece.cloud != CloudPlace.wanted,
       )) {

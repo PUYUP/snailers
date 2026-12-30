@@ -1036,6 +1036,7 @@ const malay = <String, String>{
   'Recording your sound': 'Merakam bunyi anda',
   'Recordings for the cloud: {count}': 'Rakaman untuk awan: {count}',
   'Recordings for the main phone: {count}': 'Rakaman untuk telefon utama: {count}',
+  'Recordings in this journal': 'Rakaman dalam jurnal ini',
   'Recordings: {count}': '{count} rakaman',
   'Redo': 'Buat semula',
   'Redone.': 'Dibuat semula.',

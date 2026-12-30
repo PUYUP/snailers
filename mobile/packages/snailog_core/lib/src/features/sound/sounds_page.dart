@@ -1,12 +1,8 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:material_ui/material_ui.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart' show ShareParams, SharePlus;
 import 'package:snailog_api/api_v1.dart' show Share;
 
 import '../../i18n/tr.dart';
@@ -17,7 +13,6 @@ import '../../ui/say.dart';
 import '../../ui/search_box.dart';
 import '../canvas/canvas_page.dart' show openMakingOf;
 import '../live/presentation/live_tab.dart' show duration;
-import 'aac.dart';
 import 'cloud/cloud.dart';
 import 'cloud/where_it_is.dart';
 import 'course.dart';
@@ -25,28 +20,47 @@ import 'replay.dart';
 import 'share/my_shares.dart';
 import 'share/sharing.dart';
 import 'share/who_hears.dart';
+import 'sound_menu.dart';
 import 'sound_saved_page.dart';
-import 'sound_piece.dart';
 import 'sound_source.dart';
+import 'sound_piece.dart';
 import 'sound_widgets.dart';
 import 'sounds.dart';
 import 'two/arrivals.dart';
 import 'two/room_log.dart';
 
-enum _From { here, cloud, everywhere }
-
 /// Which of them are shown.
 enum _Only { all, here, cloud, shared, live, page }
 
+/// A digital journal: its name, and its pages in their order.
+typedef SoundsWithin = ({String name, List<String> pages});
+
 /// Everything that was recorded, to find again and to hear.
 class SoundsPage extends ConsumerStatefulWidget {
-  const SoundsPage({super.key});
+  const SoundsPage({this.within, super.key});
+
+  /// Only those of this journal, with the way to all of them.
+  final SoundsWithin? within;
 
   @override
   ConsumerState<SoundsPage> createState() => _SoundsPageState();
 }
 
 class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStateMixin {
+  /// The number of each page, in the journal it's about.
+  late final Map<SoundAbout, int>? _numbers = switch (widget.within) {
+    final within? => {for (final (index, page) in within.pages.indexed) aboutPage(page): index + 1},
+    null => null,
+  };
+
+  bool _within(SoundAbout about) => _numbers?.containsKey(about) ?? true;
+
+  /// In its journal the number of the page says enough, and it's what it is now.
+  String _titled(SoundOf sound) => switch (_numbers?[sound.about]) {
+    final number? => tr('Page {number}', {'number': number}),
+    null => sound.title,
+  };
+
   String _wanted = '';
   _Only _only = _Only.all;
 
@@ -126,45 +140,6 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
     }
   }
 
-  Future<void> _share(BuildContext button, SoundOf sound) async {
-    final tell = voiceOf(context);
-    final box = button.findRenderObject() as RenderBox?;
-    final from = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
-    try {
-      final store = await ref.read(soundStoreProvider.future);
-      if (!sound.isHere) {
-        tell(tr('Getting it from the cloud…'));
-        await ref.read(cloudProvider.notifier).bring(sound.about);
-      }
-      final files = [for (final piece in sound.pieces) ?await store.file(piece.id)];
-      final folder = await getTemporaryDirectory();
-      final day = sound.at.toIso8601String().substring(0, 10);
-      final out = File('${folder.path}/snailog-$day.m4a');
-      if (await joined(files, out) == null) throw StateError('nothing to share');
-      await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile(out.path, mimeType: 'audio/mp4')],
-          sharePositionOrigin: from,
-        ),
-      );
-    } on Object catch (error) {
-      debugPrint('Sounds: $error');
-      tell(tr('Couldn\'t save the recording. Try again.'));
-    }
-  }
-
-  Future<void> _bring(SoundOf sound) async {
-    final tell = voiceOf(context);
-    tell(tr('Getting it from the cloud…'));
-    try {
-      await ref.read(cloudProvider.notifier).bring(sound.about);
-      tell(tr('It’s on this phone now.'));
-    } on Object catch (error) {
-      debugPrint('Sounds: $error');
-      tell(tr('That didn’t work. Try again in a moment.'));
-    }
-  }
-
   void _close(SoundOf sound) {
     if (_open?.about != sound.about) return;
     final before = _replay;
@@ -172,64 +147,13 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
     WidgetsBinding.instance.addPostFrameCallback((_) => before?.dispose());
   }
 
-  /// Everywhere; or only from here, or from the cloud, when it's in both.
-  Future<void> _remove(SoundOf sound) async {
-    final by = ref.read(heardByProvider(sound.about));
-    final (cloud, both) = (sound.partInCloud, sound.isHere && sound.inCloud);
-    final from = await showDialog<_From>(
-      context: context,
-      builder: (context) {
-        TextButton button(_From from, String label) => TextButton(
-          style: from == _From.everywhere
-              ? TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error)
-              : null,
-          onPressed: () => Navigator.pop(context, from),
-          child: Text(label),
-        );
-        return AlertDialog(
-          title: Text(tr('Delete this recording?')),
-          content: Text(
-            [
-              if (both)
-                tr('It’s on this phone and in the cloud. What you made stays as it is.')
-              else if (cloud)
-                tr('It’s in the cloud, and gone for good then. What you made stays as it is.')
-              else
-                tr('It’s only on this phone, so it’s gone for good. What you made stays as it is.'),
-              if (by.others && by.full)
-                tr('Out of the cloud, others won’t hear it any more either.')
-              else if (by.others)
-                tr('Others won’t hear the excerpts any more either.'),
-            ].join(' '),
-          ),
-          actionsOverflowButtonSpacing: 2,
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
-            if (both) ...[
-              button(_From.here, tr('Only from this phone')),
-              button(_From.cloud, tr('Only from the cloud')),
-              button(_From.everywhere, tr('Everywhere')),
-            ] else
-              button(_From.everywhere, tr('Delete')),
-          ],
-        );
-      },
-    );
-    if (from == null || !mounted) return;
-    _close(sound);
-    final clouds = ref.read(cloudProvider.notifier);
-    if (from == _From.here) return clouds.letGo(sound.about);
-    if (by.others && (by.full || from == _From.everywhere)) {
-      await ref.read(sharingProvider.notifier).takeBack(sound.about);
-    }
-    if (cloud || sound.goesToCloud) await clouds.takeOut(sound.about);
-    if (from == _From.everywhere) await ref.read(soundsProvider.notifier).remove(sound);
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final all = SoundOf.all(ref.watch(soundsProvider).value ?? const []);
+    final all = [
+      for (final sound in SoundOf.all(ref.watch(soundsProvider).value ?? const []))
+        if (_within(sound.about)) sound,
+    ];
     final heard = _heardByOthers();
     final shown = [
       for (final sound in all)
@@ -239,7 +163,7 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
               _Only.shared => heard.contains(sound.about),
               _ => true,
             } &&
-            _fits(sound.about, sound.title, sound.at))
+            _fits(sound.about, _titled(sound), sound.at))
           sound,
     ];
     final anyInCloud = all.any((sound) => sound.partInCloud);
@@ -248,7 +172,7 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
     final away = [
       for (final share in ref.watch(mySharesProvider).value?.all ?? const <Share>[])
         if (MyShares.aboutOf(share) case final about
-            when !here.contains(about) && heard.contains(about))
+            when _within(about) && !here.contains(about) && heard.contains(about))
           share,
     ];
     final others = [
@@ -258,7 +182,10 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
             _fits(MyShares.aboutOf(share), share.title, share.changedAt))
           share,
     ];
-    final coming = ref.watch(arrivalsProvider);
+    final coming = [
+      for (final log in ref.watch(arrivalsProvider))
+        if (_numbers == null || _numbers.keys.any(log.isOf)) log,
+    ];
     final loading = ref.watch(soundsProvider).isLoading && all.isEmpty;
     return Scaffold(
       appBar: AppBar(title: Text(tr('Sound recordings'))),
@@ -286,7 +213,10 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          CloudCard(any: anyInCloud),
+                          if (widget.within case final within?)
+                            _Within(within.name)
+                          else
+                            CloudCard(any: anyInCloud),
                           SearchBox(
                             hint: tr('Search a title or date'),
                             onChanged: (wanted) => setState(() => _wanted = wanted),
@@ -304,8 +234,10 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
                                     (_Only.cloud, tr('In the cloud')),
                                   ],
                                   (_Only.shared, tr('Shared')),
-                                  (_Only.live, tr('Live')),
-                                  (_Only.page, tr('Digital journal')),
+                                  if (widget.within == null) ...[
+                                    (_Only.live, tr('Live')),
+                                    (_Only.page, tr('Digital journal')),
+                                  ],
                                 ])
                                   ChoiceChip(
                                     label: Text(label),
@@ -346,6 +278,7 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
                       return _Row(
                         key: ValueKey(sound.about),
                         sound: sound,
+                        title: _titled(sound),
                         day: _day(sound.at),
                         replay: open ? _replay : null,
                         onPlay: () => _hear(sound),
@@ -354,9 +287,8 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
                           _replay?.pause();
                           unawaited(SoundSavedPage.open(context, sound));
                         },
-                        onBring: () => unawaited(_bring(sound)),
-                        onShare: (button) => unawaited(_share(button, sound)),
-                        onRemove: () => unawaited(_remove(sound)),
+                        onRemove: () =>
+                            unawaited(removeSound(context, sound, onSure: () => _close(sound))),
                       );
                     },
                   ),
@@ -396,6 +328,41 @@ class _SoundsPageState extends ConsumerState<SoundsPage> with TickerProviderStat
             ),
     );
   }
+}
+
+/// Which journal they're of, and that there are more.
+class _Within extends StatelessWidget {
+  const _Within(this.name);
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Row(
+      spacing: 8,
+      children: [
+        Expanded(
+          child: Text(
+            name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+        Flexible(
+          child: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            heightFactor: 1,
+            child: TextButton(
+              onPressed: () => unawaited(context.push(Routes.sounds)),
+              child: Text(tr('All recordings'), textAlign: TextAlign.end),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _Nothing extends StatelessWidget {
@@ -472,18 +439,18 @@ class _Coming extends StatelessWidget {
 class _Row extends ConsumerWidget {
   const _Row({
     required this.sound,
+    required this.title,
     required this.day,
     required this.replay,
     required this.onPlay,
     required this.onOpen,
     required this.onWho,
-    required this.onBring,
-    required this.onShare,
     required this.onRemove,
     super.key,
   });
 
   final SoundOf sound;
+  final String title;
   final String day;
 
   /// While it's open to be heard.
@@ -491,8 +458,6 @@ class _Row extends ConsumerWidget {
   final VoidCallback onPlay;
   final VoidCallback onOpen;
   final VoidCallback onWho;
-  final VoidCallback onBring;
-  final ValueChanged<BuildContext> onShare;
   final VoidCallback onRemove;
 
   /// What was made with it is on another phone.
@@ -555,7 +520,7 @@ class _Row extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        sound.title.isEmpty ? tr('Recording') : sound.title,
+                        title.isEmpty ? tr('Recording') : title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleMedium,
@@ -586,31 +551,12 @@ class _Row extends ConsumerWidget {
                     ],
                   ),
                 ),
-                Builder(
-                  builder: (button) => PopupMenuButton<VoidCallback>(
-                    tooltip: tr('More'),
-                    onSelected: (what) => what(),
-                    itemBuilder: (_) => [
-                      if (!_elsewhere) ...[
-                        PopupMenuItem(value: onOpen, child: Text(tr('Watch it with the sound'))),
-                        PopupMenuItem(value: onWho, child: Text(tr('Who can hear it?'))),
-                      ],
-                      if (offers)
-                        PopupMenuItem(
-                          value: may
-                              ? () => unawaited(ref.read(cloudProvider.notifier).want(sound.about))
-                              : () => seeSoundPlan(context),
-                          child: Text(tr('Keep it in the cloud too')),
-                        ),
-                      if (!sound.isHere)
-                        PopupMenuItem(value: onBring, child: Text(tr('Keep it on this phone too'))),
-                      PopupMenuItem(
-                        value: () => onShare(button),
-                        child: Text(tr('Save the sound file')),
-                      ),
-                      PopupMenuItem(value: onRemove, child: Text(tr('Delete'))),
-                    ],
-                  ),
+                SoundMenu(
+                  sound,
+                  onWatch: _elsewhere ? null : onOpen,
+                  onWho: _elsewhere ? null : onWho,
+                  offers: offers,
+                  onRemove: onRemove,
                 ),
               ],
             ),

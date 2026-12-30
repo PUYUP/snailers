@@ -17,10 +17,12 @@ import '../../sound/course.dart';
 import '../../sound/replay.dart';
 import '../../sound/share/excerpts.dart' show aroundA;
 import '../../sound/share/heard_with.dart';
+import '../../sound/sound_panel.dart';
 import '../../sound/sound_piece.dart';
 import '../../sound/sound_source.dart';
 import '../../sound/sound_widgets.dart';
 import '../../sound/sounds.dart';
+import '../../sound/two/arrivals.dart' show comingOfProvider;
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar, FeedItemMenu, ReactionBar;
 import '../../share/creation_share_page.dart';
 import '../application/live_providers.dart';
@@ -339,6 +341,14 @@ class _CreationViewerState extends ConsumerState<CreationViewer>
     return ref.watch(heardWithProvider(card.id)).value?.firstOrNull;
   }
 
+  /// Their own recording: how long it is, and with it everything that can be done with it.
+  Future<void> _open() async {
+    final about = aboutLive(widget.session.id);
+    if (!await SoundPanel.open(context, about, finished: true) || !mounted) return;
+    final own = ref.read(soundOfProvider(about));
+    if (own != null) _hear((page: 0, excerpts: false, pieces: own.pieces));
+  }
+
   Widget _menu(Widget menu) => Material(
     color: stageGlass,
     shape: const CircleBorder(),
@@ -370,6 +380,11 @@ class _CreationViewerState extends ConsumerState<CreationViewer>
     final theme = Theme.of(context);
     final sound = session.isLive || blurred ? null : _sound();
     final replay = _replay;
+    final about = aboutLive(session.id);
+    final (own, coming) = session.isLive || !session.mine
+        ? (null, null)
+        : (ref.watch(soundOfProvider(about)), ref.watch(comingOfProvider(about)));
+    final recorded = own != null || coming != null;
     return StageLayout(
       // The timeline takes the rest of the screen, as on the maker's page.
       lastAtLeast: replay == null
@@ -520,14 +535,22 @@ class _CreationViewerState extends ConsumerState<CreationViewer>
               spacing: 10,
               children: [
                 if (session.isLive && !session.mine) ..._stickerTray(),
-                if (sound != null || !session.isLive && session.mine)
+                if (sound != null || recorded || !session.isLive && session.mine)
                   Row(
                     spacing: 10,
-                    mainAxisAlignment: sound == null
+                    mainAxisAlignment: sound == null && !recorded
                         ? MainAxisAlignment.end
                         : MainAxisAlignment.spaceBetween,
                     children: [
-                      if (sound != null)
+                      if (recorded && replay == null)
+                        Flexible(
+                          child: HearButton(
+                            time: (own?.ms ?? 0) + (coming ?? 0),
+                            label: tr('Recording'),
+                            onPressed: () => unawaited(_open()),
+                          ),
+                        )
+                      else if (sound != null)
                         Flexible(
                           child: HearButton(
                             label: replay != null

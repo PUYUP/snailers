@@ -963,6 +963,7 @@ const chinese = <String, String>{
   'Recording your sound': '正在錄下你的聲音',
   'Recordings for the cloud: {count}': '要傳到雲端的錄音：{count}',
   'Recordings for the main phone: {count}': '要給主要手機的錄音：{count}',
+  'Recordings in this journal': '這本手帳的錄音',
   'Recordings: {count}': '{count} 段錄音',
   'Redo': '重做',
   'Redone.': '已重做。',

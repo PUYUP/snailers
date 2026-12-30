@@ -109,7 +109,8 @@ void main() {
           microphoneProvider.overrideWithValue(mic),
           speechInputProvider.overrideWithValue(speech),
           soundStoreProvider.overrideWith((ref) async => store),
-          soundVoiceProvider.overrideWithValue(() => voice),
+          // Each player has one of its own; the newest is the one that's heard.
+          soundVoiceProvider.overrideWithValue(() => voice = FakeVoice()),
         ],
         child: MaterialApp.router(
           debugShowCheckedModeBanner: false,
@@ -367,8 +368,16 @@ void main() {
     await pump(tester, const LiveSessionPage(sessionId: sessionId));
     await tester.pump(const Duration(milliseconds: 400));
     await shot(tester, 'hear-closed');
-    await tester.tap(find.text('Play with sound'));
+    // How long it is, and with it all there is to do.
+    expect(find.text('12:00'), findsOneWidget);
+    await tester.tap(find.text('Recording'));
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Go on recording'), findsNothing);
+    await shot(tester, 'hear-panel');
+    await tester.tap(find.text('Watch it with the sound'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 500));
     expect(voice.playing!.from, 0);
     expect(find.text('tea first'), findsWidgets);
@@ -390,7 +399,25 @@ void main() {
     expect(find.text('No sound: too fast to hear'), findsOneWidget);
     await tester.tap(find.text('Close the sound'));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Play with sound'), findsOneWidget);
+    // It can be thrown away here too; what was made stays.
+    await tester.tap(find.text('Recording'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.byTooltip('More'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await shot(tester, 'hear-panel-more');
+    await tester.tap(find.text('Delete'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(store.pieces, isEmpty);
+    expect(find.text('Watch it with the sound'), findsNothing);
+    expect(find.text('12:00'), findsNothing);
+    expect(find.byType(LiveTimeline), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 

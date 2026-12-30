@@ -1035,6 +1035,7 @@ const polish = <String, String>{
   'Recording your sound': 'Nagrywanie dźwięku',
   'Recordings for the cloud: {count}': 'Nagrania do chmury: {count}',
   'Recordings for the main phone: {count}': 'Nagrania dla głównego telefonu: {count}',
+  'Recordings in this journal': 'Nagrania w tym journalu',
   'Recordings: {count}': 'Nagrania: {count}',
   'Redo': 'Ponów',
   'Redone.': 'Ponowiono.',

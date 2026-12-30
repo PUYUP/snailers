@@ -28,8 +28,15 @@ Suara selama menjurnal, dari awal sampai selesai: di jurnal digital dan saat liv
 - Rekaman utuhnya di HP: `sounds/<akun>/` di folder app, satu `.json` dan satu `.m4a` per potongan
   (`sound_store.dart`). Tidak ikut pencadangan Android. Dengan PRO + Suara ada juga [di cloud](#di-cloud).
 - Hapus akun menghapus filenya juga. Keluar dari akun tidak: rekamannya ada lagi saat masuk kembali.
-- Daftarnya di Profil → "Rekaman suara" (`sounds_page.dart`), dengan cari dan saringan; dari sana bisa
-  diputar, disimpan sebagai file, atau dihapus.
+- **Di jurnalnya sendiri.** Rekaman selalu terlihat di tempat ia dibuat, lamanya di tombol, dan mengetuknya membuka panel
+  yang sama (`sound_panel.dart`): putar, tonton dengan suaranya, siapa yang mendengar, cloud, simpan file, hapus.
+  - Karya live yang selesai: "12:00 Rekaman" di panggung, untuk pemiliknya.
+  - Jurnal digital: tanda cangkang di halaman yang direkam, "Rekaman · 3:28" di pilihan halamannya, dan
+    "Rekaman suara · 12" di atas daftar halaman. Yang terakhir membuka daftar rekaman jurnal itu saja
+    (`SoundsPage(within:)`), dengan nomor halaman yang sekarang.
+  - Halaman sendiri di feed: "Rekaman · 12:00" (`recordedPagesProvider` mencari halamannya di HP).
+- Semuanya sekaligus di Profil → "Rekaman suara" (`sounds_page.dart`), dengan cari dan saringan.
+- Pilihan untuk satu rekaman ada di satu tempat (`sound_menu.dart`), dipakai daftar dan panel.
 
 ## Memutar lagi
 
@@ -39,7 +46,7 @@ Suara selama menjurnal, dari awal sampai selesai: di jurnal digital dan saat liv
 - 0,25× sampai 8×. Suara ikut melambat dan mempercepat dengan nada yang sama; yang terlalu lambat atau terlalu cepat untuk
   didengar tampil tanpa suara, dan layarnya mengatakan itu.
 - Halaman digital: "Tonton" memakai suaranya bila ada (`HeardPage`). Langkahnya dari rekaman goresan, paling banyak 12.
-  Karya live: tombol "Putar dengan suara" di halaman karya.
+  Karya live: "Tonton dengan suaranya" di panel rekamannya; yang dibagikan orang lain langsung "Putar dengan suara".
 - Rekaman tidak pernah terdengar oleh penonton selama live.
 
 ## Dibagikan

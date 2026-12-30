@@ -25,8 +25,23 @@ final soundStoreProvider = FutureProvider<SoundStore>((ref) async {
 
 /// Everything recorded that's on this phone, the oldest first.
 class Sounds extends AsyncNotifier<List<SoundPiece>> {
+  /// What changed while they're being read, which can be from before that; and what was read,
+  /// as long as nobody has it yet.
+  var _since = <String, SoundPiece?>{};
+  List<SoundPiece>? _read;
+
+  static void _change(List<SoundPiece> all, String id, SoundPiece? piece) => all
+    ..removeWhere((one) => one.id == id)
+    ..addAll([?piece])
+    ..sort((a, b) => a.began.compareTo(b.began));
+
   @override
   Future<List<SoundPiece>> build() async {
+    final since = _since = {};
+    _read = null;
+    listenSelf((_, next) {
+      if (identical(next.value, _read)) _read = null;
+    });
     final store = await ref.watch(soundStoreProvider.future);
     final all = <SoundPiece>[];
     for (final piece in await store.load()) {
@@ -41,6 +56,8 @@ class Sounds extends AsyncNotifier<List<SoundPiece>> {
         debugPrint('Sounds: $error');
       }
     }
+    since.forEach((id, piece) => _change(all, id, piece));
+    if (identical(since, _since)) _read = all;
     return all;
   }
 
@@ -51,18 +68,15 @@ class Sounds extends AsyncNotifier<List<SoundPiece>> {
   /// It's complete now; null: there was nothing to it.
   void put(String id, SoundPiece? piece) {
     _going.remove(id);
-    final now = state.value;
-    if (now == null) {
+    _since[id] = piece;
+    if (_read case final read?) _change(read, id, piece);
+    if (state.value case final now?) {
+      final all = [...now];
+      _change(all, id, piece);
+      state = AsyncData(all);
+    } else if (!state.isLoading) {
       ref.invalidateSelf();
-      return;
     }
-    state = AsyncData(
-      [
-        for (final one in now)
-          if (one.id != id) one,
-        ?piece,
-      ]..sort((a, b) => a.began.compareTo(b.began)),
-    );
   }
 
   /// What there is with [about], once it's known what there is.

@@ -6,12 +6,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../i18n/tr.dart';
 import '../../routing/router.dart';
+import '../canvas/canvas_page.dart' show openSoundsWith;
 import 'cloud/cloud.dart';
 import 'cloud/where_it_is.dart';
 import 'course.dart';
 import 'replay.dart';
 import 'share/sharing.dart';
 import 'share/who_hears.dart';
+import 'sound_menu.dart';
 import 'sound_piece.dart';
 import 'sound_recorder.dart';
 import 'sound_saved_page.dart';
@@ -26,17 +28,20 @@ import 'two/record_with.dart';
 /// it, and the way to pause or to stop. Otherwise what there is by now, to hear it or to go on
 /// with it: whoever comes back to their journal finds it here.
 class SoundPanel extends ConsumerStatefulWidget {
-  const SoundPanel(this.about, {super.key});
+  const SoundPanel(this.about, {this.finished = false, super.key});
 
   final SoundAbout about;
 
-  /// True when they want to record, or go on with it.
-  static Future<bool> open(BuildContext context, SoundAbout about) async =>
+  /// Nothing is added to it from here: it's to be watched with its sound instead.
+  final bool finished;
+
+  /// True when they want to record, or go on with it; when it's [finished], to watch it.
+  static Future<bool> open(BuildContext context, SoundAbout about, {bool finished = false}) async =>
       await showModalBottomSheet<bool>(
         context: context,
         isScrollControlled: true,
         showDragHandle: false,
-        builder: (_) => SoundPanel(about),
+        builder: (_) => SoundPanel(about, finished: finished),
       ) ??
       false;
 
@@ -91,7 +96,9 @@ class _SoundPanelState extends ConsumerState<SoundPanel> {
     final on = ref.watch(soundRecorderProvider.select((now) => now.on));
     final own = ref.watch(soundOfProvider(widget.about));
     final coming = ref.watch(comingOfProvider(widget.about));
-    if (on) return _Recording(live: widget.about.kind == SoundKind.live, onStop: _stop);
+    if (on && !widget.finished) {
+      return _Recording(live: widget.about.kind == SoundKind.live, onStop: _stop);
+    }
     final all = _heard ?? [?own];
     if (all.isEmpty && coming == null) {
       // Not a moment of it was heard: there's nothing to show.
@@ -101,7 +108,10 @@ class _SoundPanelState extends ConsumerState<SoundPanel> {
     }
     return _SoFar(
       all,
+      about: widget.about,
       coming: coming,
+      finished: widget.finished,
+      onRemoved: () => setState(() => _heard = null),
       key: ValueKey(
         [
           for (final sound in all)
@@ -250,10 +260,11 @@ class _Recording extends ConsumerWidget {
 
 /// What it's at and how long already, and the way out.
 class _Head extends StatelessWidget {
-  const _Head(this.text, {required this.time});
+  const _Head(this.text, {required this.time, this.menu});
 
   final String text;
   final Widget time;
+  final Widget? menu;
 
   static TextStyle? style(ThemeData theme) =>
       theme.textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w800);
@@ -276,6 +287,7 @@ class _Head extends StatelessWidget {
             ],
           ),
         ),
+        ?menu,
         IconButton.filledTonal(
           tooltip: tr('Close'),
           onPressed: () => Navigator.pop(context),
@@ -288,9 +300,19 @@ class _Head extends StatelessWidget {
 
 /// What was recorded until now.
 class _SoFar extends ConsumerStatefulWidget {
-  const _SoFar(this.sounds, {required this.coming, super.key});
+  const _SoFar(
+    this.sounds, {
+    required this.about,
+    required this.coming,
+    required this.finished,
+    required this.onRemoved,
+    super.key,
+  });
 
   final List<SoundOf> sounds;
+  final SoundAbout about;
+  final bool finished;
+  final VoidCallback onRemoved;
 
   /// So many milliseconds of it are still on their way from the second phone; null: nothing is.
   final int? coming;
@@ -313,6 +335,13 @@ class _SoFarState extends ConsumerState<_SoFar> with SingleTickerProviderStateMi
     _seen;
   }
 
+  Future<void> _remove(SoundAbout about) async {
+    final now = ref.read(soundOfProvider(about));
+    if (now == null) return;
+    await removeSound(context, now, onSure: _replay.pause);
+    if (mounted) widget.onRemoved();
+  }
+
   @override
   void dispose() {
     _seen.dispose();
@@ -325,6 +354,7 @@ class _SoFarState extends ConsumerState<_SoFar> with SingleTickerProviderStateMi
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final sounds = widget.sounds;
+    final inJournal = widget.about.kind == SoundKind.page;
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(24, 22, 24, 12),
@@ -333,11 +363,18 @@ class _SoFarState extends ConsumerState<_SoFar> with SingleTickerProviderStateMi
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _Head(
-              tr('Recorded so far'),
+              widget.finished ? tr('Recording') : tr('Recorded so far'),
               time: ClockText(
                 sounds.fold(widget.coming ?? 0, (sum, sound) => sum + sound.ms),
                 style: _Head.style(theme),
               ),
+              // Of several pages at once each has its own, in the list.
+              menu: sounds.length != 1
+                  ? null
+                  : SoundMenu(
+                      ref.watch(soundOfProvider(sounds.single.about)) ?? sounds.single,
+                      onRemove: () => unawaited(_remove(sounds.single.about)),
+                    ),
             ),
             if (sounds.length > 1)
               Text(
@@ -389,17 +426,26 @@ class _SoFarState extends ConsumerState<_SoFar> with SingleTickerProviderStateMi
                 backgroundColor: colors.primary,
                 foregroundColor: colors.onPrimary,
               ),
-              onPressed: () => Navigator.pop(context, true),
-              icon: const Icon(Icons.mic_none_rounded),
-              label: Text(tr('Go on recording')),
+              onPressed: widget.finished && sounds.isEmpty
+                  ? null
+                  : () {
+                      _replay.pause();
+                      Navigator.pop(context, true);
+                    },
+              icon: Icon(widget.finished ? Icons.play_arrow_rounded : Icons.mic_none_rounded),
+              label: Text(widget.finished ? tr('Watch it with the sound') : tr('Go on recording')),
             ),
             const SizedBox(height: 4),
             TextButton(
               onPressed: () {
                 _replay.pause();
-                unawaited(context.push(Routes.sounds));
+                unawaited(
+                  inJournal
+                      ? openSoundsWith(context, widget.about.id)
+                      : context.push(Routes.sounds),
+                );
               },
-              child: Text(tr('All recordings')),
+              child: Text(inJournal ? tr('Recordings in this journal') : tr('All recordings')),
             ),
           ],
         ),

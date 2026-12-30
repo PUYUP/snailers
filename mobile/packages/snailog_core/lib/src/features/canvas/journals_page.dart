@@ -447,6 +447,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
             title: tr('Page {number}', {'number': number}),
           ),
         ),
+        onSound: () => unawaited(openSoundOf(context, page)),
         onUsed: () => unawaited(_usedOn(page, number)),
         onPicture: () => unawaited(_picture(page, number)),
         onTear: () => unawaited(_tear(page, number)),
@@ -635,6 +636,12 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
       if (book == null || !_read) return const Center(child: CircularProgressIndicator());
       final pages = [...book.pages.where((page) => page != _blank)];
       final size = book.size;
+      // Which of them were recorded; also one with nothing on it.
+      final recorded = {
+        for (final piece in ref.watch(soundsProvider).value ?? const <SoundPiece>[])
+          if (piece.about.kind == SoundKind.page) piece.about.id,
+      };
+      final heard = book.pages.where(recorded.contains).length;
       final group = _PageGroups.within(_group, pages.length);
       // How many are newer than those seen here; at the very front is the empty one.
       final newer = group * _PageGroups.each;
@@ -665,6 +672,18 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
                       if (pages.fold(0, (sum, page) => sum + editor.shelf.secondsOn(page))
                           case final seconds when seconds > 0)
                         _TimeTaken(seconds),
+                      if (heard > 0)
+                        FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
+                            foregroundColor: Theme.of(context).colorScheme.onSurface,
+                            minimumSize: const Size(0, 44),
+                            padding: const EdgeInsets.fromLTRB(10, 0, 16, 0),
+                          ),
+                          onPressed: () => unawaited(_soundsOf(context, book)),
+                          icon: const Shell(size: 24),
+                          label: Text('${tr('Sound recordings')} · $heard'),
+                        ),
                     ],
                   ),
                 ),
@@ -695,6 +714,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
                       onTap: () => _go(page),
                       mark: _SightMark(editor.shelf.postWith(page)),
                       onLongPress: () => _options(page, number),
+                      heard: recorded.contains(page),
                       child: _PageThumb(editor.shelf, page, size),
                     );
                   },
@@ -734,6 +754,7 @@ class _PageTile extends StatelessWidget {
     this.spoken,
     this.onLongPress,
     this.mark,
+    this.heard = false,
     super.key,
   });
 
@@ -746,12 +767,15 @@ class _PageTile extends StatelessWidget {
 
   /// Who can see it.
   final Widget? mark;
+
+  /// There's a recording with it.
+  final bool heard;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: spoken ?? label,
+    label: [spoken ?? label, if (heard) tr('With sound')].join(', '),
     onTap: onTap,
     onLongPress: onLongPress,
     // The name below it as well.
@@ -775,6 +799,20 @@ class _PageTile extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     child,
+                    if (heard)
+                      const Align(
+                        alignment: Alignment.topRight,
+                        child: Padding(
+                          padding: EdgeInsets.all(6),
+                          child: DecoratedBox(
+                            decoration: ShapeDecoration(
+                              color: Color(0xF2FFFFFF),
+                              shape: CircleBorder(),
+                            ),
+                            child: Padding(padding: EdgeInsets.all(4), child: Shell(size: 22)),
+                          ),
+                        ),
+                      ),
                     Material(
                       type: MaterialType.transparency,
                       child: InkWell(onTap: onTap, onLongPress: onLongPress),

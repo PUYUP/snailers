@@ -1006,6 +1006,7 @@ const thai = <String, String>{
   'Recording your sound': 'กำลังอัดเสียงของคุณ',
   'Recordings for the cloud: {count}': 'เสียงบันทึกที่จะขึ้นคลาวด์: {count}',
   'Recordings for the main phone: {count}': 'เสียงที่อัดไว้ให้เครื่องหลัก: {count}',
+  'Recordings in this journal': 'เสียงที่บันทึกในเจอร์นัลนี้',
   'Recordings: {count}': 'เสียงที่อัด: {count}',
   'Redo': 'ทำซ้ำ',
   'Redone.': 'ทำซ้ำแล้ว',

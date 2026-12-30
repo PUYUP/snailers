@@ -977,6 +977,7 @@ const japanese = <String, String>{
   'Recording your sound': '音を録音中',
   'Recordings for the cloud: {count}': 'クラウドへ送る録音：{count}',
   'Recordings for the main phone: {count}': 'メインのスマホ用の録音：{count}',
+  'Recordings in this journal': 'このジャーナルの録音',
   'Recordings: {count}': '録音：{count}件',
   'Redo': 'やり直す',
   'Redone.': 'やり直しました。',

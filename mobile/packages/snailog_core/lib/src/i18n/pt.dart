@@ -1023,6 +1023,7 @@ const portuguese = <String, String>{
   'Recording your sound': 'Gravando o seu som',
   'Recordings for the cloud: {count}': 'Gravações para a nuvem: {count}',
   'Recordings for the main phone: {count}': 'Gravações para o celular principal: {count}',
+  'Recordings in this journal': 'Gravações deste journal',
   'Recordings: {count}': 'Gravações: {count}',
   'Redo': 'Refazer',
   'Redone.': 'Refeito.',

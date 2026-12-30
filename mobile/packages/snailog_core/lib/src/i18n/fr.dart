@@ -1035,6 +1035,7 @@ const french = <String, String>{
   'Recording your sound': 'Enregistrement de ton son',
   'Recordings for the cloud: {count}': 'Enregistrements pour le cloud : {count}',
   'Recordings for the main phone: {count}': 'Enregistrements pour le téléphone principal : {count}',
+  'Recordings in this journal': 'Les enregistrements de ce journal',
   'Recordings: {count}': 'Enregistrements : {count}',
   'Redo': 'Rétablir',
   'Redone.': 'Rétabli.',

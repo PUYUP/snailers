@@ -1034,6 +1034,7 @@ const italian = <String, String>{
   'Recording your sound': 'Registrazione del tuo suono',
   'Recordings for the cloud: {count}': 'Registrazioni per il cloud: {count}',
   'Recordings for the main phone: {count}': 'Registrazioni per il telefono principale: {count}',
+  'Recordings in this journal': 'Registrazioni di questo journal',
   'Recordings: {count}': 'Registrazioni: {count}',
   'Redo': 'Ripeti',
   'Redone.': 'Ripetuto.',

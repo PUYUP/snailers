@@ -1031,6 +1031,7 @@ const indonesian = <String, String>{
   'Recording your sound': 'Merekam suaramu',
   'Recordings for the cloud: {count}': 'Rekaman untuk cloud: {count}',
   'Recordings for the main phone: {count}': 'Rekaman untuk HP utama: {count}',
+  'Recordings in this journal': 'Rekaman di jurnal ini',
   'Recordings: {count}': '{count} rekaman',
   'Redo': 'Ulangi',
   'Redone.': 'Diulangi.',

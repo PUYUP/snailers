@@ -1036,6 +1036,7 @@ const german = <String, String>{
   'Recording your sound': 'Dein Ton wird aufgenommen',
   'Recordings for the cloud: {count}': 'Aufnahmen für die Cloud: {count}',
   'Recordings for the main phone: {count}': 'Aufnahmen für das Haupthandy: {count}',
+  'Recordings in this journal': 'Aufnahmen in diesem Journal',
   'Recordings: {count}': 'Aufnahmen: {count}',
   'Redo': 'Wiederholen',
   'Redone.': 'Wiederholt.',

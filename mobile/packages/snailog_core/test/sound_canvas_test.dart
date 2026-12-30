@@ -9,6 +9,7 @@ import 'package:snailog_api/api_v1.dart' show SnailogApiV1;
 import 'package:snailog_core/src/core/network/api_providers.dart';
 import 'package:snailog_core/src/features/canvas/canvas_page.dart';
 import 'package:snailog_core/src/features/canvas/editor.dart';
+import 'package:snailog_core/src/features/canvas/things.dart';
 import 'package:snailog_core/src/features/canvas/rolls.dart';
 import 'package:snailog_core/src/features/canvas/shelf.dart';
 import 'package:snailog_core/src/features/pro/pro_status.dart';
@@ -149,4 +150,110 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await settle(2);
   });
+
+  testWidgets(
+    'a journal says which of its hundreds of pages were recorded, and has them together',
+    (tester) async {
+      tester.view
+        ..physicalSize = const Size(1080, 2400)
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/path_provider'),
+        (_) async => folder.path,
+      );
+      late final Shelf shelf;
+      late final Book book;
+      final store = MemorySoundStore();
+      final voice = FakeVoice();
+      await tester.runAsync(() async {
+        shelf = await Shelf.open();
+        book = shelf.current;
+        for (var i = 0; i < 150; i++) {
+          await shelf.append(
+            book,
+            Leaf(
+              things: [
+                Sticker(
+                  id: 's$i',
+                  picture: allStickers[i % 9],
+                  pose: const Pose(Offset(74, 120)),
+                  size: const Size(60, 60),
+                ),
+              ],
+            ),
+          );
+        }
+      });
+      final day = DateTime(2026, 12, 1, 20);
+      void heard(String id, SoundAbout about, int index) => store.pieces[id] = SoundPiece(
+        id: id,
+        about: about,
+        title: 'An old name · Page 999',
+        began: day.add(Duration(minutes: 30 * index)).millisecondsSinceEpoch,
+        ms: 60000 + index * 1000,
+        levels: Uint8List.fromList([for (var i = 0; i < 120; i++) 40 + (i * 7919) % 180]),
+      );
+      // Every page but the newest two, and what isn't of this journal.
+      for (var i = 0; i < book.pages.length - 2; i++) {
+        heard('p$i', aboutPage(book.pages[i]), i);
+      }
+      heard('other', aboutPage('of-another-journal'), 400);
+      heard('live', aboutLive('evening'), 401);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            snailogApiProvider.overrideWithValue(SnailogApiV1(Dio())),
+            hasEverythingProvider.overrideWithValue(true),
+            soundStoreProvider.overrideWith((ref) async => store),
+            soundVoiceProvider.overrideWithValue(() => voice),
+          ],
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light(),
+            home: JournalPagesPage(book.id),
+          ),
+        ),
+      );
+      Future<void> settle([int times = 6]) async {
+        for (var i = 0; i < times; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+          await tester.pump(const Duration(milliseconds: 120));
+        }
+      }
+
+      await settle(10);
+      await shot(tester, 'book-heard');
+      expect(find.text('Sound recordings · 149'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('^Page 151(?!, With sound)')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('^Page 149, With sound')), findsOneWidget);
+
+      // One page of it.
+      await tester.longPress(find.bySemanticsLabel(RegExp('^Page 149, With sound')));
+      await settle();
+      await tester.ensureVisible(find.text('Recording · 3:28'));
+      await shot(tester, 'book-page-sheet');
+      await tester.tap(find.textContaining('Recording · '));
+      await settle();
+      expect(find.text('Watch it with the sound'), findsOneWidget);
+      await shot(tester, 'book-page-panel');
+
+      // And all of this journal, by the numbers its pages have now.
+      await tester.tap(find.text('Recordings in this journal'));
+      await settle();
+      expect(find.textContaining('Recordings: 149'), findsOneWidget);
+      expect(find.text('Page 149'), findsOneWidget);
+      expect(find.textContaining('An old name'), findsNothing);
+      expect(find.widgetWithText(ChoiceChip, 'Live'), findsNothing);
+      await shot(tester, 'book-sounds');
+      await tester.enterText(find.byType(TextField), 'page 73');
+      await settle(8);
+      expect(find.textContaining('Recordings: 1 '), findsOneWidget);
+      await tester.tap(find.byTooltip('Play'));
+      await settle(2);
+      expect(voice.playing!.id, 'p72');
+      await tester.pumpWidget(const SizedBox());
+      await settle(2);
+    },
+  );
 }

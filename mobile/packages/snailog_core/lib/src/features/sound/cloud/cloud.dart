@@ -293,7 +293,11 @@ class Cloud extends Notifier<CloudNow> {
         debugPrint('Sound in the cloud: $error');
         if (!ref.mounted) return;
         state = state.but(stop: () => CloudStop.stuck);
-        _later = Timer(Duration(seconds: 5 * (1 << (_tries++).clamp(0, 6))), go);
+        // Asked for once more in the meantime: there may be a connection by now.
+        _later = Timer(
+          _again ? Duration.zero : Duration(seconds: 5 * (1 << (_tries++).clamp(0, 6))),
+          go,
+        );
       } finally {
         _going = _goingWith = null;
         if (ref.mounted && state.sending != null) state = state.but(sending: () => null);
@@ -409,6 +413,7 @@ class Cloud extends Notifier<CloudNow> {
           if (stop == null) rethrow;
           state = state.but(stop: () => stop, sending: () => null);
           if (stop == CloudStop.plan) {
+            unawaited(ref.read(sharingProvider.notifier).go()); // what waits for it knows why
             return unawaited(ref.read(proProvider.notifier).refresh());
           }
           full = true; // something shorter may still fit

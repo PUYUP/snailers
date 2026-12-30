@@ -979,6 +979,7 @@ const korean = <String, String>{
   'Recording your sound': '내 소리 녹음 중',
   'Recordings for the cloud: {count}': '클라우드로 보낼 녹음: {count}',
   'Recordings for the main phone: {count}': '주 휴대폰용 녹음: {count}',
+  'Recordings in this journal': '이 저널의 녹음',
   'Recordings: {count}': '녹음 {count}개',
   'Redo': '다시 실행',
   'Redone.': '다시 실행했어요.',

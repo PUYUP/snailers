@@ -131,3 +131,45 @@ Future<void> openMakingOf(BuildContext context, String page) async {
     title: tr('Page {number}', {'number': book.pages.indexOf(page) + 1}),
   );
 }
+
+/// What was heard at [page], and from there how it was made with it.
+Future<void> openSoundOf(BuildContext context, String page) async {
+  final watches = await SoundPanel.open(context, aboutPage(page), finished: true);
+  if (watches && context.mounted) await openMakingOf(context, page);
+}
+
+/// All recordings of the journal [page] is in; of a page that isn't in one any more, everything.
+Future<void> openSoundsWith(BuildContext context, String page) async {
+  final shelf = await Shelf.open();
+  if (!context.mounted) return;
+  final book = shelf.books.where((book) => book.pages.contains(page)).firstOrNull;
+  if (book == null) return unawaited(context.push(Routes.sounds));
+  await _soundsOf(context, book);
+}
+
+Future<void> _soundsOf(BuildContext context, Book book) => Navigator.push<void>(
+  context,
+  MaterialPageRoute(builder: (_) => SoundsPage(within: (name: book.name, pages: [...book.pages]))),
+);
+
+/// Those of one's own pages that are together in the feed as a post, in their order. It's only
+/// asked where there's something recorded: empty when that's nothing.
+final recordedPagesProvider = FutureProvider.autoDispose.family<List<String>, String>((
+  ref,
+  creation,
+) async {
+  final any = ref.watch(
+    soundsProvider.select(
+      (all) => all.value?.any((piece) => piece.about.kind == SoundKind.page) ?? false,
+    ),
+  );
+  if (!any) return const [];
+  try {
+    for (final MapEntry(key: host, value: post) in (await Shelf.open()).posts.entries) {
+      if (post.creation == creation) return [host, for (final other in post.more) other.page];
+    }
+  } on Object catch (error) {
+    debugPrint('journal: whose sound it is: $error');
+  }
+  return const [];
+});
