@@ -2993,6 +2993,11 @@ class _PaperSheetState extends State<_PaperSheet> {
     if (mounted) widget.editor.use(() {}, keepChoice: true);
   }
 
+  static Widget _part(String name) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 10, 20, 4),
+    child: Text(name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+  );
+
   @override
   Widget build(BuildContext context) {
     final editor = widget.editor;
@@ -3022,20 +3027,13 @@ class _PaperSheetState extends State<_PaperSheet> {
               ],
             ),
           ),
+          // What the paper is: a colour, or one of the photos.
+          _part(tr('Colour or photo')),
           _ColorRow(
             colors: _papers,
             chosen: editor.paper.photo == null ? editor.paper.color : null,
             onColor: (color) => editor.usePaper(editor.paper.withColor(color)),
           ),
-          _row([
-            for (final ruling in Ruling.values)
-              _Pill(
-                label: rulingLabel(ruling),
-                on: editor.paper.ruling == ruling,
-                field: true,
-                onTap: () => editor.usePaper(editor.paper.withRuling(ruling)),
-              ),
-          ]),
           SizedBox(
             height: 128,
             child: ListView(
@@ -3065,6 +3063,31 @@ class _PaperSheetState extends State<_PaperSheet> {
                           Navigator.pop(over);
                           editor.usePaper(editor.paper.withPhoto(paper.id));
                         },
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          // And what's printed on it.
+          _part(tr('Dots and lines')),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Row(
+              children: [
+                for (final ruling in Ruling.values)
+                  Expanded(
+                    child: _Small(
+                      label: rulingLabel(ruling),
+                      on: editor.paper.ruling == ruling,
+                      onTap: () => editor.usePaper(editor.paper.withRuling(ruling)),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: CustomPaint(
+                          size: const Size(double.infinity, 46),
+                          painter: _RulingPainter(editor, editor.paper.withRuling(ruling)),
+                          foregroundPainter: const _RimPainter(),
+                        ),
                       ),
                     ),
                   ),
@@ -3145,6 +3168,43 @@ class _PaperSheetState extends State<_PaperSheet> {
       ),
     );
   }
+}
+
+/// A thin line around something light, that's hard to see on white.
+class _RimPainter extends CustomPainter {
+  const _RimPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawRRect(
+    RRect.fromRectAndRadius((Offset.zero & size).deflate(0.5), const Radius.circular(9.5)),
+    Paint()
+      ..color = const Color(0x333C230F)
+      ..style = PaintingStyle.stroke,
+  );
+
+  @override
+  bool shouldRepaint(_RimPainter old) => false;
+}
+
+/// A bit of paper from nearby, to see what's printed on it.
+class _RulingPainter extends CustomPainter {
+  _RulingPainter(this.editor, this.paper) : super(repaint: editor.smalls);
+
+  final CanvasEditor editor;
+  final Paper paper;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas
+      ..clipRect(Offset.zero & size)
+      ..scale(2.6)
+      // Not where the page is bound, nor above its first line.
+      ..translate(-14, -31);
+    paintPaper(canvas, editor.book.page, paper, editor.small);
+  }
+
+  @override
+  bool shouldRepaint(_RulingPainter old) => old.paper != paper;
 }
 
 class _Small extends StatelessWidget {

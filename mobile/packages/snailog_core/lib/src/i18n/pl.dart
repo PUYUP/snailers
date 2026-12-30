@@ -291,6 +291,7 @@ const polish = <String, String>{
   'Colour code': 'Kod koloru',
   'Colour of the cover': 'Kolor okładki',
   'Colour of the tape': 'Kolor taśmy',
+  'Colour or photo': 'Kolor lub zdjęcie',
   'Colour {number}': 'Kolor {number}',
   'Comes from the second phone. Open snailog there if it takes long.':
       'Nadchodzi z drugiego telefonu. Otwórz tam snailog, jeśli to długo trwa.',
@@ -401,6 +402,7 @@ const polish = <String, String>{
   'Don’t forget': 'Nie zapomnij',
   'Don’t wait for it': 'Nie czekaj na to',
   'Dots': 'Kropki',
+  'Dots and lines': 'Wzór',
   'Download as PDF': 'Pobierz jako PDF',
   'Download my data': 'Pobierz moje dane',
   'Download PDF': 'Pobierz PDF',

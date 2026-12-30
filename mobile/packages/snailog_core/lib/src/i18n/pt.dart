@@ -290,6 +290,7 @@ const portuguese = <String, String>{
   'Colour code': 'Código da cor',
   'Colour of the cover': 'Cor da capa',
   'Colour of the tape': 'Cor da fita',
+  'Colour or photo': 'Cor ou foto',
   'Colour {number}': 'Cor {number}',
   'Comes from the second phone. Open snailog there if it takes long.':
       'Vem do segundo celular. Abra o snailog lá se demorar.',
@@ -400,6 +401,7 @@ const portuguese = <String, String>{
   'Don’t forget': 'Não esquecer',
   'Don’t wait for it': 'Não esperar',
   'Dots': 'Pontos',
+  'Dots and lines': 'Pauta',
   'Download as PDF': 'Baixar em PDF',
   'Download my data': 'Baixar meus dados',
   'Download PDF': 'Baixar PDF',

@@ -287,6 +287,7 @@ const thai = <String, String>{
   'Colour code': 'รหัสสี',
   'Colour of the cover': 'สีปก',
   'Colour of the tape': 'สีของเทป',
+  'Colour or photo': 'สีหรือรูป',
   'Colour {number}': 'สี {number}',
   'Comes from the second phone. Open snailog there if it takes long.':
       'กำลังมาจากเครื่องที่สอง ถ้านานให้เปิด snailog ที่เครื่องนั้น',
@@ -394,6 +395,7 @@ const thai = <String, String>{
   'Don’t forget': 'อย่าลืม',
   'Don’t wait for it': 'ไม่ต้องรอ',
   'Dots': 'จุด',
+  'Dots and lines': 'ลาย',
   'Download as PDF': 'ดาวน์โหลดเป็น PDF',
   'Download my data': 'ดาวน์โหลดข้อมูลของฉัน',
   'Download PDF': 'ดาวน์โหลด PDF',

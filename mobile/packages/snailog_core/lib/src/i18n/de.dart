@@ -290,6 +290,7 @@ const german = <String, String>{
   'Colour code': 'Farbcode',
   'Colour of the cover': 'Farbe des Einbands',
   'Colour of the tape': 'Farbe des Bandes',
+  'Colour or photo': 'Farbe oder Foto',
   'Colour {number}': 'Farbe {number}',
   'Comes from the second phone. Open snailog there if it takes long.':
       'Kommt vom zweiten Handy. Öffne dort snailog, wenn es lange dauert.',
@@ -405,6 +406,7 @@ const german = <String, String>{
   'Don’t forget': 'Nicht vergessen',
   'Don’t wait for it': 'Nicht darauf warten',
   'Dots': 'Punkte',
+  'Dots and lines': 'Muster',
   'Download as PDF': 'Als PDF laden',
   'Download my data': 'Meine Daten herunterladen',
   'Download PDF': 'PDF herunterladen',

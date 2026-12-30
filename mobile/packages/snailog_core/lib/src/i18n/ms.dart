@@ -293,6 +293,7 @@ const malay = <String, String>{
   'Colour code': 'Kod warna',
   'Colour of the cover': 'Warna kulit',
   'Colour of the tape': 'Warna pita',
+  'Colour or photo': 'Warna atau foto',
   'Colour {number}': 'Warna {number}',
   'Comes from the second phone. Open snailog there if it takes long.':
       'Datang dari telefon kedua. Buka snailog di sana jika lama.',
@@ -401,6 +402,7 @@ const malay = <String, String>{
   'Don’t forget': 'Jangan lupa',
   'Don’t wait for it': 'Tidak perlu tunggu',
   'Dots': 'Titik',
+  'Dots and lines': 'Corak',
   'Download as PDF': 'Muat turun sebagai PDF',
   'Download my data': 'Muat turun data saya',
   'Download PDF': 'Muat turun PDF',

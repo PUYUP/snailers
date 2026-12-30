@@ -280,6 +280,7 @@ const korean = <String, String>{
   'Colour code': '색상 코드',
   'Colour of the cover': '표지 색',
   'Colour of the tape': '테이프 색',
+  'Colour or photo': '색 또는 사진',
   'Colour {number}': '색 {number}',
   'Comes from the second phone. Open snailog there if it takes long.':
       '두 번째 휴대폰에서 오고 있어요. 오래 걸리면 그 휴대폰에서 snailog를 열어 주세요.',
@@ -385,6 +386,7 @@ const korean = <String, String>{
   'Don’t forget': '잊지 말기',
   'Don’t wait for it': '기다리지 않기',
   'Dots': '점',
+  'Dots and lines': '무늬',
   'Download as PDF': 'PDF로 내려받기',
   'Download my data': '내 데이터 다운로드',
   'Download PDF': 'PDF 다운로드',

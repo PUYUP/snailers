@@ -291,6 +291,7 @@ const italian = <String, String>{
   'Colour code': 'Codice colore',
   'Colour of the cover': 'Colore della copertina',
   'Colour of the tape': 'Colore del nastro',
+  'Colour or photo': 'Colore o foto',
   'Colour {number}': 'Colore {number}',
   'Comes from the second phone. Open snailog there if it takes long.':
       'Arriva dal secondo telefono. Apri snailog lì se ci mette molto.',
@@ -401,6 +402,7 @@ const italian = <String, String>{
   'Don’t forget': 'Da non dimenticare',
   'Don’t wait for it': 'Non aspettarla',
   'Dots': 'Puntini',
+  'Dots and lines': 'Rigatura',
   'Download as PDF': 'Scarica in PDF',
   'Download my data': 'Scarica i miei dati',
   'Download PDF': 'Scarica PDF',

@@ -280,6 +280,7 @@ const japanese = <String, String>{
   'Colour code': 'カラーコード',
   'Colour of the cover': '表紙の色',
   'Colour of the tape': 'テープの色',
+  'Colour or photo': '色または写真',
   'Colour {number}': '色{number}',
   'Comes from the second phone. Open snailog there if it takes long.':
       '2台目のスマホから届きます。時間がかかるときは、そちらでsnailogを開いてください。',
@@ -385,6 +386,7 @@ const japanese = <String, String>{
   'Don’t forget': '忘れずに',
   'Don’t wait for it': '待たない',
   'Dots': 'ドット',
+  'Dots and lines': '罫線',
   'Download as PDF': 'PDFでダウンロード',
   'Download my data': '自分のデータをダウンロード',
   'Download PDF': 'PDFをダウンロード',

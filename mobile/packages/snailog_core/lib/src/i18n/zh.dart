@@ -274,6 +274,7 @@ const chinese = <String, String>{
   'Colour code': '色碼',
   'Colour of the cover': '封面顏色',
   'Colour of the tape': '膠帶顏色',
+  'Colour or photo': '顏色或照片',
   'Colour {number}': '顏色 {number}',
   'Comes from the second phone. Open snailog there if it takes long.':
       '正從第二支手機傳來。如果很久，請在那支手機打開 snailog。',
@@ -377,6 +378,7 @@ const chinese = <String, String>{
   'Don’t forget': '別忘了',
   'Don’t wait for it': '不等了',
   'Dots': '點點',
+  'Dots and lines': '格線',
   'Download as PDF': '下載成 PDF',
   'Download my data': '下載我的資料',
   'Download PDF': '下載 PDF',

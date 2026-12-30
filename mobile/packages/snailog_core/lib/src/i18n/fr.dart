@@ -292,6 +292,7 @@ const french = <String, String>{
   'Colour code': 'Code couleur',
   'Colour of the cover': 'Couleur de la couverture',
   'Colour of the tape': 'Couleur du ruban',
+  'Colour or photo': 'Couleur ou photo',
   'Colour {number}': 'Couleur {number}',
   'Comes from the second phone. Open snailog there if it takes long.':
       'Arrive du second téléphone. Ouvre snailog là-bas si c’est long.',
@@ -402,6 +403,7 @@ const french = <String, String>{
   'Don’t forget': 'À ne pas oublier',
   'Don’t wait for it': 'Ne pas l’attendre',
   'Dots': 'Points',
+  'Dots and lines': 'Motif',
   'Download as PDF': 'Télécharger en PDF',
   'Download my data': 'Télécharger mes données',
   'Download PDF': 'Télécharger le PDF',
