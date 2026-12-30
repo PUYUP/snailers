@@ -834,6 +834,7 @@ class _TopBar extends StatelessWidget {
                             }),
                             public ? tr('Public') : tr('Private'),
                           ].join(', '),
+                          bare: true,
                           onTap: onBooks,
                         ),
                       ),
@@ -865,8 +866,13 @@ class _TopBar extends StatelessWidget {
                         Semantics(
                           button: true,
                           child: Material(
-                            color: Theme.of(context).colorScheme.surfaceContainerLow,
-                            shape: const StadiumBorder(),
+                            type: MaterialType.transparency,
+                            shape: StadiumBorder(
+                              side: BorderSide(
+                                color: Theme.of(context).colorScheme.onSurface,
+                                width: 1.4,
+                              ),
+                            ),
                             clipBehavior: Clip.antiAlias,
                             child: InkWell(
                               onTap: editor.fit,
@@ -943,34 +949,25 @@ class _ClockState extends State<_Clock> {
         child: AnimatedOpacity(
           duration: const Duration(milliseconds: 300),
           opacity: _ran ? 0.95 : 0.55,
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              color: colors.surfaceContainerLow,
-              shape: const StadiumBorder(),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 4, 11, 4),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 4,
-                children: [
-                  Icon(
-                    _ran ? Icons.timer_outlined : Icons.pause_rounded,
-                    size: 16,
-                    color: colors.onSurface,
-                  ),
-                  Text(
-                    text,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: colors.onSurface,
-                      fontFeatures: const [ui.FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ],
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 4,
+            children: [
+              Icon(
+                _ran ? Icons.timer_outlined : Icons.pause_rounded,
+                size: 16,
+                color: colors.onSurface,
               ),
-            ),
+              Text(
+                text,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: colors.onSurface,
+                  fontFeatures: const [ui.FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -1007,6 +1004,7 @@ class _Pill extends StatelessWidget {
     this.on = false,
     this.spoken,
     this.field = false,
+    this.bare = false,
     this.face,
   });
 
@@ -1014,6 +1012,9 @@ class _Pill extends StatelessWidget {
   final IconData? icon;
   final bool on;
   final String? spoken;
+
+  /// In the bar at the top, where nothing has a ground of its own.
+  final bool bare;
 
   /// On the panel, which is as light as the pill would be.
   final bool field;
@@ -1035,6 +1036,8 @@ class _Pill extends StatelessWidget {
       child: Material(
         color: on
             ? colors.primary
+            : bare
+            ? Colors.transparent
             : field
             ? colors.surfaceContainerHighest
             : colors.surfaceContainerLow,

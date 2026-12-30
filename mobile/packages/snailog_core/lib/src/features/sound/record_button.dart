@@ -251,7 +251,8 @@ class _TableRecordButtonState extends ConsumerState<TableRecordButton>
             height: 32,
             padding: const EdgeInsets.only(left: 2, right: 12),
             decoration: ShapeDecoration(
-              color: on ? colors.secondaryContainer : colors.surfaceContainerLow,
+              // Only while it's recording: otherwise the bar at the top is one clean ground.
+              color: on ? colors.secondaryContainer : Colors.transparent,
               shape: const StadiumBorder(),
             ),
             child: Row(
