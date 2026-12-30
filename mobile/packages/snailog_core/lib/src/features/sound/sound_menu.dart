@@ -14,6 +14,7 @@ import 'cloud/cloud.dart';
 import 'cloud/where_it_is.dart';
 import 'share/sharing.dart';
 import 'sound_piece.dart';
+import 'sound_recorder.dart';
 import 'sounds.dart';
 
 /// What can be done with a recording, the same wherever it's shown.
@@ -105,6 +106,55 @@ Future<void> _bring(BuildContext context, SoundOf sound) async {
     debugPrint('Sounds: $error');
     tell(tr('That didn’t work. Try again in a moment.'));
   }
+}
+
+/// Deletes one stretch of a recording when they're sure of it, everywhere. What others hear of
+/// it goes along when that's excerpts: they could be of this one.
+Future<void> removeSoundPiece(
+  BuildContext context,
+  SoundPiece piece, {
+  VoidCallback? onSure,
+}) async {
+  final all = ProviderScope.containerOf(context, listen: false);
+  final sound = await all.read(soundsProvider.notifier).of(piece.about);
+  if (!context.mounted || sound == null) return;
+  if (sound.pieces.length == 1 && !all.read(soundRecorderProvider).on) {
+    return removeSound(context, sound, onSure: onSure);
+  }
+  final excerpts = switch (all.read(heardByProvider(piece.about))) {
+    (:final others, :final full, held: _, waits: _) => others && !full,
+  };
+  final cloud = piece.cloud == CloudPlace.kept;
+  final sure = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(tr('Delete this recording?')),
+      content: Text(
+        [
+          if (piece.here && cloud)
+            tr('It’s on this phone and in the cloud. What you made stays as it is.')
+          else if (cloud)
+            tr('It’s in the cloud, and gone for good then. What you made stays as it is.')
+          else
+            tr('It’s only on this phone, so it’s gone for good. What you made stays as it is.'),
+          if (excerpts) tr('Others won’t hear the excerpts any more either.'),
+        ].join(' '),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
+        TextButton(
+          style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(tr('Delete')),
+        ),
+      ],
+    ),
+  );
+  if (sure != true) return;
+  onSure?.call();
+  if (excerpts) await all.read(sharingProvider.notifier).takeBack(piece.about);
+  await all.read(cloudProvider.notifier).throwAway(piece);
+  all.read(soundRecorderProvider.notifier).forget(piece);
 }
 
 enum _From { here, cloud, everywhere }

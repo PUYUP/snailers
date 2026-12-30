@@ -234,7 +234,8 @@ void main() {
     await tester.tap(find.byTooltip('Play').at(2));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-    expect(voice.playing!.from, closeTo(8 * 60000 - 10000, 1500));
+    // The moments are from when the page was opened, the sound from a little before.
+    expect(voice.playing!.from, closeTo(8 * 60000 - 10000, 5000));
     await tester.tap(find.byType(Switch).at(1));
     await tester.pump();
     await tester.tap(find.text('Share excerpts (4)'));

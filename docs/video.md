@@ -13,4 +13,8 @@ dibuat dengan `--dart-define=VIDEO_TRIAL=true` (`videoIsThereProvider`).
 - Dijeda sendiri, dengan alasannya, saat pindah aplikasi, layar mati, sisa penyimpanan di bawah 500 MB, atau HP terlalu panas
   (`Phone.state()`: `heat` 3 ke atas). Meninggalkan halaman live mengakhirinya. Yang sudah terekam selalu tersimpan.
 - Tersimpan di `videos/<akun>/`: `<id>.mp4` dan `<id>.json`. 720p, 850 kbps, sekitar 400 MB per jam.
+- **Ditemukan di tempatnya** (`video_list.dart`): petak Video di "Sesi ini", bar "terakhir ditambahkan", dan tombol di halaman
+  karya yang sudah selesai. Satu kali merekam (`VideoTake`) tampil sebagai satu video, berapa pun potongannya, dan diputar
+  sebagai satu (`video_watch_page.dart`). Gambar kecilnya diambil dari videonya (`Footage.kt`, `Footage.swift`) dan disimpan
+  sebagai `<id>.jpg`.
 - Uji coba: suhu, baterai, dan sisa ruang ditulis tiap 10 detik ke `Android/data/com.snailog.journal/files/video-trial.csv`.

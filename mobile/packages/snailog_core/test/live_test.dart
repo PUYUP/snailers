@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io' show Directory;
+import 'dart:io' show Directory, File;
 
 import 'package:camera/camera.dart' show CameraDescription;
 import 'package:dio/dio.dart';
@@ -16,7 +16,16 @@ import 'package:snailog_core/src/features/collection/application/collection_prov
 import 'package:snailog_core/src/features/feed/application/feed_providers.dart';
 import 'package:snailog_core/src/features/live/presentation/creation_page.dart';
 import 'package:snailog_core/src/features/live/application/live_providers.dart';
+import 'package:snailog_core/src/features/sound/sound_piece.dart';
+import 'package:snailog_core/src/features/sound/sound_store.dart';
+import 'package:snailog_core/src/features/sound/sound_voice.dart' show soundVoiceProvider;
+import 'package:snailog_core/src/features/sound/sound_widgets.dart' show WaveSlider;
+import 'package:snailog_core/src/features/sound/sounds.dart' show soundStoreProvider;
 import 'package:snailog_core/src/features/video/stage_camera.dart' show camerasProvider;
+import 'package:snailog_core/src/features/video/video_controls.dart' show videoIsThereProvider;
+import 'package:snailog_core/src/features/video/video_list.dart' show VideosButton;
+import 'package:snailog_core/src/features/video/video_piece.dart';
+import 'package:snailog_core/src/features/video/video_store.dart';
 import 'package:snailog_core/src/config/app_config.dart';
 import 'package:snailog_core/src/features/live/application/live_outbox.dart';
 import 'package:snailog_core/src/features/live/application/live_socket.dart';
@@ -40,6 +49,8 @@ import 'package:snailog_core/src/core/storage/preferences.dart';
 
 import 'support/fake_collection.dart';
 import 'support/fake_feed.dart';
+import 'support/fake_sound.dart';
+import 'support/shots.dart';
 
 class MockLiveClient extends Mock implements LiveClient {}
 
@@ -178,6 +189,8 @@ Future<MockFeedClient> pump(
   MockCollectionClient? collection,
   SpeechInput? speech,
   SharedPreferences? preferences,
+  VideoStore? videos,
+  SoundStore? sounds,
 }) async {
   tester.view
     ..physicalSize = const Size(1206, 2622)
@@ -215,6 +228,14 @@ Future<MockFeedClient> pump(
         camerasProvider.overrideWithValue(() async => <CameraDescription>[]),
         if (speech != null) speechInputProvider.overrideWithValue(speech),
         if (preferences != null) preferencesProvider.overrideWithValue(preferences),
+        if (videos != null) ...[
+          videoStoreProvider.overrideWith((_) async => videos),
+          videoIsThereProvider.overrideWithValue(true),
+        ],
+        if (sounds != null) ...[
+          soundStoreProvider.overrideWith((_) async => sounds),
+          soundVoiceProvider.overrideWithValue(FakeVoice.new),
+        ],
       ],
       child: MaterialApp.router(theme: AppTheme.light(), routerConfig: router),
     ),
@@ -945,6 +966,137 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Remove').last);
     await tester.pumpAndSettle();
     verify(() => api.liveUpdatesDestroy(id: sessionId, updateId: 'n-Base layer done')).called(1);
+  });
+
+  testWidgets('videos are found with their session, played there and deleted', (tester) async {
+    await loadLetters();
+    final folder = Directory.systemTemp.createTempSync('videos');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final store = VideoStore(() async => folder);
+    Future<void> kept(String id, String take, DateTime at, {bool heard = true}) async {
+      final raw = File('${folder.path}/raw')..writeAsBytesSync(List.filled(2000000, 0));
+      await store.take(
+        VideoPiece(
+          id: id,
+          about: aboutLive(take == 'other' ? 'other' : sessionId),
+          take: take,
+          began: at.millisecondsSinceEpoch,
+          ms: 300000,
+          heard: heard,
+        ),
+        raw,
+      );
+    }
+
+    Future<void> settle() async {
+      for (var i = 0; i < 40; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 4)));
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
+
+    final now = DateTime.now();
+    await tester.runAsync(() async {
+      await kept('1', 'a', now.subtract(const Duration(minutes: 40)), heard: false);
+      await kept('2', 'b', now.subtract(const Duration(minutes: 20)));
+      await kept('3', 'b', now.subtract(const Duration(minutes: 5)));
+      await kept('4', 'other', now);
+    });
+    final api = fakeLive();
+    var live = true;
+    when(() => api.liveRetrieve(id: sessionId)).thenAnswer(
+      (_) async => LiveSessionDetail.fromJson(
+        sessionJson(mine: true, live: live, timeline: [noteEntry('Glue', minutesAgo: 30)]),
+      ),
+    );
+    await pump(tester, api, const LiveSessionPage(sessionId: sessionId), videos: store);
+    await settle();
+    // The last thing added is the video; two pieces of one are one.
+    expect(find.textContaining('· 10:00'), findsOneWidget);
+    await tester.tap(find.byTooltip('Everything in this session'));
+    await settle();
+    await tester.tap(find.bySemanticsLabel('2 video'));
+    await settle();
+    expect(find.text('10:00'), findsOneWidget);
+    expect(find.text('5:00'), findsOneWidget);
+    expect(find.text('4 MB · With sound'), findsOneWidget);
+    expect(find.text('2 MB · Without sound'), findsOneWidget);
+    await shot(tester, 'video-list');
+
+    await tester.tap(find.byTooltip('Delete').first);
+    await settle();
+    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+    await settle();
+    expect(find.bySemanticsLabel('1 video'), findsOneWidget);
+    expect((await tester.runAsync(store.load))!.map((piece) => piece.id), ['1', '4']);
+    await tester.pumpWidget(const SizedBox());
+
+    // Over, it's found on the page of what was made.
+    live = false;
+    await pump(tester, api, const LiveSessionPage(sessionId: sessionId), videos: store);
+    await settle();
+    await shot(tester, 'video-finished');
+    await tester.tap(find.byType(VideosButton));
+    await settle();
+    expect(find.text('2 MB · Without sound'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('sound is found with its session like everything else', (tester) async {
+    await loadLetters();
+    final folder = Directory.systemTemp.createTempSync('sounds');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final store = FileSoundStore(() async => folder);
+    final now = DateTime.now();
+    Future<void> settle() async {
+      for (var i = 0; i < 40; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 4)));
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
+
+    await tester.runAsync(() async {
+      for (final (id, minutes, of) in [('a', 40, sessionId), ('b', 9, sessionId), ('c', 1, 'x')]) {
+        final from = File('${folder.path}/from')..writeAsStringSync('the sound');
+        await store.take(
+          SoundPiece(
+            id: id,
+            about: aboutLive(of),
+            began: now.subtract(Duration(minutes: minutes)).millisecondsSinceEpoch,
+            ms: 150000,
+            levels: Uint8List.fromList(List.generate(300, (i) => 30 + i * 7 % 200)),
+          ),
+          from,
+        );
+      }
+    });
+    final api = fakeLive();
+    when(() => api.liveRetrieve(id: sessionId)).thenAnswer(
+      (_) async => LiveSessionDetail.fromJson(
+        sessionJson(mine: true, live: true, timeline: [noteEntry('Glue', minutesAgo: 30)]),
+      ),
+    );
+    await pump(tester, api, const LiveSessionPage(sessionId: sessionId), sounds: store);
+    await settle();
+    expect(find.textContaining('Sound · '), findsOneWidget);
+    expect(find.textContaining('· 2:30'), findsOneWidget);
+    await tester.tap(find.byTooltip('Everything in this session'));
+    await settle();
+    await tester.tap(find.bySemanticsLabel('2 sound'));
+    await settle();
+    expect(find.text('2:30 · Only on this phone'), findsNWidgets(2));
+    await tester.tap(find.byTooltip('Play').first);
+    await settle();
+    expect(find.byType(WaveSlider), findsOneWidget);
+    await shot(tester, 'sound-list');
+
+    await tester.tap(find.byTooltip('Delete').first);
+    await settle();
+    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+    await settle();
+    expect(find.bySemanticsLabel('1 sound'), findsOneWidget);
+    expect((await tester.runAsync(store.load))!.map((piece) => piece.id), ['a', 'c']);
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('finishing turns the stage into the page of the creation', (tester) async {

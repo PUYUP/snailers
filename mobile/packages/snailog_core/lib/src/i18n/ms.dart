@@ -359,6 +359,7 @@ const malay = <String, String>{
   'Delete account': 'Padam akaun',
   'Delete this comment?': 'Padam komen ini?',
   'Delete this recording?': 'Padam rakaman ini?',
+  'Delete this video?': 'Padam video ini?',
   'Delete your account?': 'Padam akaun anda?',
   'Delete “{name}”?': 'Padam “{name}”?',
   'Deleting…': 'Memadam…',
@@ -854,8 +855,10 @@ const malay = <String, String>{
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Tiada dakwat kelihatan di sini. Dekatkan, atau leret ke lebih dakwat.',
   'No photos are taken during a video': 'Tiada foto semasa video',
+  'No sound yet.': 'Belum ada bunyi.',
   'No sound: too fast to hear': 'Tanpa bunyi: terlalu laju untuk didengar',
   'No sound: too slow to hear': 'Tanpa bunyi: terlalu perlahan untuk didengar',
+  'No videos yet.': 'Belum ada video.',
   'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.': 'Washi tidak akan habis. Rangka, washi, kertas, cap dan setem buatan anda juga. Dan PDF jurnal anda untuk dicetak.',
   'Nobody': 'Tiada sesiapa',
   'Nobody took it yet.': 'Belum ada sesiapa mengambilnya.',
@@ -971,6 +974,8 @@ const malay = <String, String>{
   'Paper journal': 'Jurnal fizikal',
   'Pattern': 'Corak',
   'Pause': 'Jeda',
+  'Pause the recording first.': 'Jeda dahulu rakaman itu.',
+  'Pause the video you’re recording first.': 'Jeda dahulu video yang sedang dirakam.',
   'Paused': 'Dijeda',
   'Peeled off. Move it, or drop it off the page.':
       'Tertanggal. Alihkan, atau lepaskan di luar halaman.',
@@ -999,6 +1004,7 @@ const malay = <String, String>{
   'Plain': 'Kosong',
   'Planned live': 'Rancangan siaran langsung',
   'Play': 'Main',
+  'Play the last video': 'Mainkan video terakhir',
   'Play with sound': 'Main dengan bunyi',
   'Playful': 'Ceria',
   'Pointed': 'Runcing',
@@ -1106,11 +1112,13 @@ const malay = <String, String>{
   'Snip, snip…': 'Krip, krap…',
   'Solid': 'Pekat',
   'Something is missing': 'Ada yang belum lengkap',
+  'Sound': 'Bunyi',
   'Sound for others to hear: {count}': 'Bunyi untuk didengar orang lain: {count}',
   'Sound from your other phone': 'Bunyi dari telefon kedua',
   'Sound in every plan': 'Bunyi dalam setiap pelan',
   'Sound in the cloud': 'Bunyi di awan',
   'Sound recordings': 'Rakaman bunyi',
+  'Sound · {time}': 'Bunyi · {time}',
   'Space': 'Jarak',
   'Spacing': 'Jarak',
   'Speed': 'Kelajuan',
@@ -1123,6 +1131,7 @@ const malay = <String, String>{
   'Steps': 'Langkah',
   'Sticker': 'Pelekat',
   'Sticker all over': 'Pelekat bertaburan',
+  'Still recording': 'Masih merakam',
   'Still there when your phone is lost or replaced':
       'Masih ada walaupun telefon hilang atau ditukar',
   'Still waiting for a connection: {count}. Finish once everything is sent.':
@@ -1255,7 +1264,6 @@ const malay = <String, String>{
   'Materials need stock and tools must be in use.':
       'Bahan mesti ada stok, dan alat mesti sedang digunakan.',
   'Materials you finish end up here.': 'Bahan yang habis dipindahkan ke sini.',
-  'Materials {count}': 'Bahan {count}',
   'May': 'Mei',
   'Maya': 'Maya',
   'maybe on the next page?': 'mungkin di halaman seterusnya?',
@@ -1344,7 +1352,6 @@ const malay = <String, String>{
       'Catat apa yang anda mahu beli. Rekod pembelian dan ia berpindah ke barang milik anda.',
   'Notes': 'Nota',
   'notes': 'nota',
-  'Notes {count}': 'Nota {count}',
   'Nothing': 'Tiada',
   'Nothing added yet': 'Belum ada yang ditambah',
   'Nothing collected': 'Tiada yang disimpan',
@@ -1453,7 +1460,6 @@ const malay = <String, String>{
   'Photos': 'Foto',
   'Photos are blurred until someone taps to view.':
       'Foto dikaburkan sehingga seseorang mengetik untuk melihat.',
-  'Photos {count}': 'Foto {count}',
   'Pick': 'Pilih',
   'Pick a @handle first: it’s part of the link.':
       'Pilih @nama dahulu: ia sebahagian daripada pautan.',
@@ -1735,6 +1741,9 @@ const malay = <String, String>{
   'This usage was already undone.': 'Penggunaan ini sudah dibatalkan.',
   'This verification has expired. Please sign in again.':
       'Pengesahan ini telah tamat. Sila log masuk semula.',
+  'This video can’t be played.': 'Video ini tidak dapat dimainkan.',
+  'This video is only on this phone, so it’s gone for good. Your photos and notes stay.':
+      'Video ini hanya ada pada telefon ini, jadi ia hilang selamanya. Foto dan nota anda kekal.',
   'This week': 'Minggu ini',
   'This week: {title}': 'Minggu ini: {title}',
   'Three stamps to start': 'Tiga cap untuk bermula',
@@ -1863,7 +1872,9 @@ const malay = <String, String>{
   'Verify': 'Sahkan',
   'Video': 'Video',
   'Video of this page': 'Video halaman ini',
+  'Video · {time}': 'Video · {time}',
   'Videos this month': 'Video bulan ini',
+  'Videos {count}': 'Video {count}',
   'View': 'Lihat',
   'View 1 more reply': 'Lihat 1 lagi balasan',
   'View 1 reply': 'Lihat 1 balasan',

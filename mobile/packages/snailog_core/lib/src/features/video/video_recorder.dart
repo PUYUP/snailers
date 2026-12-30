@@ -14,6 +14,7 @@ import '../sound/sound_recorder.dart';
 import 'stage_camera.dart';
 import 'video_piece.dart';
 import 'video_store.dart';
+import 'videos.dart';
 
 enum VideoPhase { idle, starting, recording, paused }
 
@@ -80,6 +81,9 @@ class VideoRecorder extends Notifier<VideoNow> {
   int? _began;
   bool _hears = false;
   Timer? _second;
+
+  /// Which time this is.
+  String _take = '';
   int _ticks = 0;
 
   /// Whoever began, paused or stopped is served one after the other.
@@ -113,6 +117,7 @@ class VideoRecorder extends Notifier<VideoNow> {
   Future<bool> start(SoundAbout about, {String title = ''}) => _then(() async {
     if (state.on) return true;
     length.value = 0;
+    _take = newUuid();
     state = VideoNow(phase: VideoPhase.starting, about: about, title: title);
     if (await _roll()) return true;
     state = VideoNow(problem: state.problem);
@@ -243,12 +248,14 @@ class VideoRecorder extends Notifier<VideoNow> {
       final piece = VideoPiece(
         id: newUuid(),
         about: state.about!,
+        take: _take,
         title: state.title,
         began: began,
         ms: ms,
         heard: _hears,
       );
       final kept = await store.take(piece, File(path));
+      ref.read(videosProvider.notifier).put(kept);
       state = state.but(done: [...state.done, kept]);
     } on Object catch (error) {
       debugPrint('Video: $error');

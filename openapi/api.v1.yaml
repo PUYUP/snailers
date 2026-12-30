@@ -3461,8 +3461,8 @@ paths:
           description: ''
     delete:
       operationId: sound_cloud_destroy
-      description: Others who heard the full session don't any more. What's on a phone
-        stays.
+      description: Others who heard the full session don't any more, or don't hear
+        that `piece` of it. What's on a phone stays.
       summary: Out of the cloud
       parameters:
       - in: path
@@ -3475,6 +3475,12 @@ paths:
         schema:
           type: string
         required: true
+      - in: query
+        name: piece
+        schema:
+          type: string
+          format: uuid
+        description: Only this one of it.
       tags:
       - sound
       security:

@@ -429,9 +429,11 @@ class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_Ma
             session: session,
             // The list opens on what the stage is making now.
             tab: switch (_mode) {
-              MakerMode.camera => MomentKind.photo,
-              MakerMode.text => MomentKind.note,
-              MakerMode.material => MomentKind.material,
+              MakerMode.camera when ref.watch(videoRecorderProvider.select((now) => now.on)) =>
+                SessionList.videos,
+              MakerMode.camera => SessionList.photos,
+              MakerMode.text => SessionList.notes,
+              MakerMode.material => SessionList.materials,
             },
           ),
           const SizedBox(height: 10),

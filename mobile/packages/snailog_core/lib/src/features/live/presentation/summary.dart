@@ -8,6 +8,7 @@ import '../../../theme/palette.dart';
 import '../../collection/presentation/collection_widgets.dart' show ItemThumb;
 import '../../collection/presentation/labels.dart';
 import 'live_moments.dart';
+import 'summary_tile.dart';
 import '../../../i18n/tr.dart';
 
 /// What a creation is made of, for its summary.
@@ -35,80 +36,31 @@ enum SummaryKind {
 class SummaryGrid extends StatelessWidget {
   const SummaryGrid({required this.moments, required this.onOpen, super.key});
 
-  static const height = 68.0;
+  static const height = SummaryTile.height;
 
   final List<TimelineEntry> moments;
   final ValueChanged<SummaryKind> onOpen;
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     return Row(
       children: [
         for (final kind in SummaryKind.values) ...[
           if (kind.index > 0) const SizedBox(width: 6),
-          Expanded(child: _tile(context, kind, text)),
+          Expanded(child: _tile(kind)),
         ],
       ],
     );
   }
 
-  Widget _tile(BuildContext context, SummaryKind kind, TextTheme text) {
+  Widget _tile(SummaryKind kind) {
     final count = moments.where((entry) => SummaryKind.of(entry) == kind).length;
-    return Semantics(
-      button: true,
-      enabled: count > 0,
-      label: '$count ${small(kind.label)}',
-      excludeSemantics: true,
+    return SummaryTile(
+      icon: kind.icon,
+      color: kind.color,
+      label: kind.label,
+      count: count,
       onTap: count == 0 ? null : () => onOpen(kind),
-      child: Opacity(
-        opacity: count == 0 ? 0.45 : 1,
-        child: Material(
-          color: kind.color.of(context),
-          borderRadius: BorderRadius.circular(16),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: count == 0 ? null : () => onOpen(kind),
-            child: SizedBox(
-              height: height,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(kind.icon, size: 22, color: AppTheme.ink),
-                          const SizedBox(width: 6),
-                          Text(
-                            '$count',
-                            style: text.titleLarge?.copyWith(
-                              color: AppTheme.ink,
-                              fontWeight: FontWeight.w800,
-                              height: 1.2,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        kind.label,
-                        style: text.labelMedium?.copyWith(
-                          color: AppTheme.ink,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

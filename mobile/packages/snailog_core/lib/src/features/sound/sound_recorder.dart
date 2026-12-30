@@ -496,6 +496,22 @@ class SoundRecorder extends Notifier<SoundNow> {
     }
   }
 
+  /// A stretch of it was thrown away meanwhile: how long it is by now goes without.
+  void forget(SoundPiece piece) {
+    if (!state.on) return;
+    if (state.done.any((one) => one.id == piece.id)) {
+      state = state.but(
+        done: [
+          for (final one in state.done)
+            if (one.id != piece.id) one,
+        ],
+      );
+      heard.value = math.max(0, heard.value - piece.ms);
+    } else if (piece.about == state.about) {
+      state = state.but(before: math.max(0, state.before - piece.ms));
+    }
+  }
+
   /// Another phone of theirs listens from here on, closer to the paper; it has to say yes there
   /// first. Whether something is being recorded already or not.
   Future<void> useOther(SoundAbout about, {String title = ''}) async {

@@ -150,7 +150,7 @@ class SoundClient {
 
   /// Out of the cloud
   ///
-  /// Others who heard the full session don't any more. What's on a phone stays.
+  /// Others who heard the full session don't any more, or don't hear that `piece` of it. What's on a phone stays.
   Future<void> soundCloudDestroy({
     Map<String, Object?> extra = const {
       "openapi.security": [
@@ -169,6 +169,9 @@ class SoundClient {
     Options? options,
     required String about,
     required String kind,
+
+    /// Only this one of it.
+    String? piece,
   }) async {
     if (const {'', '.', '..'}.contains(Uri.encodeComponent(kind))) {
       throw ArgumentError('Invalid path segment.');
@@ -186,6 +189,7 @@ class SoundClient {
     await _transport.request<dynamic>(
       "/api/v1/sound/cloud/" + Uri.encodeComponent(kind) + "/" + Uri.encodeComponent(about) + "/",
       options: _options,
+      queryParameters: <String, Object?>{if (piece != null) "piece": piece},
       cancelToken: cancelToken,
     );
   }

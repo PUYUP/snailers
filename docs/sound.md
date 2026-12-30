@@ -87,6 +87,8 @@ di `apps/sound/cloud.py`.
   `sound_plan_needed`. Rekamannya tetap ada di HP.
 - **Di HP lain** muncul di daftar yang sama dan diputar langsung dari cloud; "Simpan di HP ini juga" mengunduhnya.
   Menghapus: dari HP ini saja, dari cloud saja, atau dari keduanya.
+- **Satu potongan** bisa dihapus dari daftar Suara di "Sesi ini" (`sound_list.dart`): `DELETE /sound/cloud/<jenis>/<id>/?piece=`.
+  Tanpa koneksi ia menunggu (`CloudNow.gonePieces`). Sesi utuh yang dibagikan terdengar tanpa potongan itu; cuplikan ditarik.
 - **Sesi utuh untuk didengar orang lain** (`share_full`): menunjuk ke rekaman yang sudah ada di cloud, tanpa salinan
   kedua. Yang direkam setelahnya tidak ikut. Dikeluarkan dari cloud, orang lain juga tidak bisa mendengarnya lagi.
 - **Langganan berakhir:** tidak ada yang bisa ditambah, dan tidak ada yang hilang. Yang di cloud tetap bisa diputar,

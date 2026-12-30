@@ -5,6 +5,7 @@ import UIKit
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var thingsInPhoto: ThingsInPhoto?
   private var film: Film?
+  private var footage: Footage?
   private var phone: Phone?
   private var recording: Recording?
 
@@ -19,6 +20,7 @@ import UIKit
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     thingsInPhoto = ThingsInPhoto(messenger: engineBridge.applicationRegistrar.messenger())
     film = Film(messenger: engineBridge.applicationRegistrar.messenger())
+    footage = Footage(messenger: engineBridge.applicationRegistrar.messenger())
     phone = Phone(messenger: engineBridge.applicationRegistrar.messenger())
     recording = Recording(messenger: engineBridge.applicationRegistrar.messenger())
   }

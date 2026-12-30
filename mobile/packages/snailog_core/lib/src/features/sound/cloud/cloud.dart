@@ -38,6 +38,7 @@ class CloudNow {
     this.mostMs = 500 * 3600000,
     this.all = true,
     this.gone = const {},
+    this.gonePieces = const {},
     this.sending,
     this.stop,
   });
@@ -49,6 +50,13 @@ class CloudNow {
     gone: {
       for (final one in (json['gone']! as List).cast<List<Object?>>())
         (kind: SoundKind.values.byName(one[0]! as String), id: one[1]! as String),
+    },
+    gonePieces: {
+      for (final one in (json['gone_pieces'] as List? ?? const []).cast<List<Object?>>())
+        one[2]! as String: (
+          kind: SoundKind.values.byName(one[0]! as String),
+          id: one[1]! as String,
+        ),
     },
   );
 
@@ -62,6 +70,9 @@ class CloudNow {
   /// Thrown out here, and the server is yet to be told.
   final Set<SoundAbout> gone;
 
+  /// The same of single stretches, by their id, with what they're of.
+  final Map<String, SoundAbout> gonePieces;
+
   /// Of what's being sent, 0 to 1. Null when nothing is.
   final double? sending;
   final CloudStop? stop;
@@ -71,6 +82,7 @@ class CloudNow {
     int? mostMs,
     bool? all,
     Set<SoundAbout>? gone,
+    Map<String, SoundAbout>? gonePieces,
     double? Function()? sending,
     CloudStop? Function()? stop,
   }) => CloudNow(
@@ -78,6 +90,7 @@ class CloudNow {
     mostMs: mostMs ?? this.mostMs,
     all: all ?? this.all,
     gone: gone ?? this.gone,
+    gonePieces: gonePieces ?? this.gonePieces,
     sending: sending == null ? this.sending : sending(),
     stop: stop == null ? this.stop : stop(),
   );
@@ -88,6 +101,9 @@ class CloudNow {
     'all': all,
     'gone': [
       for (final (:kind, :id) in gone) [kind.name, id],
+    ],
+    'gone_pieces': [
+      for (final MapEntry(:key, value: (:kind, :id)) in gonePieces.entries) [kind.name, id, key],
     ],
   };
 }
@@ -209,6 +225,15 @@ class Cloud extends Notifier<CloudNow> {
     unawaited(go());
   }
 
+  /// Only this stretch of it, from everywhere.
+  Future<void> throwAway(SoundPiece piece) async {
+    await _here;
+    final there = piece.cloud == CloudPlace.kept;
+    if (there) await _put(state.but(gonePieces: {...state.gonePieces, piece.id: piece.about}));
+    await _sounds.removePiece(piece);
+    if (there) unawaited(go());
+  }
+
   /// From this phone only.
   Future<void> letGo(SoundAbout about) async {
     final store = await _store;
@@ -314,6 +339,12 @@ class Cloud extends Notifier<CloudNow> {
       await _put(state.but(gone: {...state.gone}..remove(about)));
       ref.invalidate(mySharesProvider); // what was shared in full went along
     }
+    for (final MapEntry(key: id, value: about) in {...state.gonePieces}.entries) {
+      await api.soundCloudDestroy(kind: about.kind.name, about: about.id, piece: id);
+      _asked.remove(about);
+      await _put(state.but(gonePieces: {...state.gonePieces}..remove(id)));
+      ref.invalidate(mySharesProvider);
+    }
   }
 
   /// What's there now: another phone may have brought something, or thrown something out.
@@ -335,6 +366,7 @@ class Cloud extends Notifier<CloudNow> {
     if (!ref.mounted) return;
     final here = {for (final piece in mine) piece.id};
     for (final piece in mine) {
+      if (state.gonePieces.containsKey(piece.id)) continue;
       if (there.containsKey(piece.id)) {
         if (piece.cloud != CloudPlace.kept && !state.gone.contains(piece.about)) {
           await _keep(piece.but(cloud: CloudPlace.kept));
@@ -348,11 +380,11 @@ class Cloud extends Notifier<CloudNow> {
     }
     final others = {
       for (final MapEntry(:key, value: about) in there.entries)
-        if (!here.contains(key) && !state.gone.contains(about)) about,
+        if (!here.contains(key) && !_isGone(key, about)) about,
     };
     for (final about in others) {
       for (final one in (await _ask(about)).pieces) {
-        if (!here.contains(one.id)) await _keep(_away(one, about));
+        if (!here.contains(one.id) && !_isGone(one.id, about)) await _keep(_away(one, about));
       }
     }
     if (_known || there.isNotEmpty || used > 0) {
@@ -361,6 +393,9 @@ class Cloud extends Notifier<CloudNow> {
       await _put(state.but(mostMs: most));
     }
   }
+
+  bool _isGone(String id, SoundAbout about) =>
+      state.gone.contains(about) || state.gonePieces.containsKey(id);
 
   static SoundPiece _away(WholeSound one, SoundAbout about) => SoundPiece(
     id: one.id,
@@ -460,8 +495,12 @@ class Cloud extends Notifier<CloudNow> {
     }
     _asked.remove(piece.about);
     final now = (await _of(piece.about)).where((one) => one.id == piece.id).firstOrNull;
-    if (now == null || now.cloud == CloudPlace.never) {
-      // Thrown away, or taken out, while it was on its way.
+    if (now == null) {
+      // Thrown away while it was on its way.
+      return _put(state.but(gonePieces: {...state.gonePieces, piece.id: piece.about}));
+    }
+    if (now.cloud == CloudPlace.never) {
+      // The same, only from the cloud.
       return _put(state.but(gone: {...state.gone, piece.about}));
     }
     await _keep(now.but(cloud: CloudPlace.kept));
@@ -477,7 +516,9 @@ final cloudProvider = NotifierProvider<Cloud, CloudNow>(Cloud.new);
 
 /// Recordings that aren't in the cloud yet, or not out of it, for lack of a connection.
 final cloudUnsentProvider = Provider<int>((ref) {
-  final now = ref.watch(cloudProvider.select((now) => (now.gone.length, now.stop)));
+  final now = ref.watch(
+    cloudProvider.select((now) => (now.gone.length + now.gonePieces.length, now.stop)),
+  );
   if (!ref.watch(keepsSoundProvider) || now.$2 == CloudStop.full) return now.$1;
   return now.$1 +
       (ref.watch(soundsProvider).value ?? const <SoundPiece>[])

@@ -100,6 +100,27 @@ def claim(owner: User, token: str, **about: Any) -> None:
         raise refused from error
 
 
+def remove_piece(owner: User, kind: str, about: str, key: uuid.UUID) -> None:
+    """Only this stretch of it. Others who hear the full session hear the rest."""
+    with transaction.atomic():
+        for one in Kept.objects.filter(owner=owner, kind=kind, about=about, pk=key):
+            one.delete()
+        share = (
+            Share.objects.select_for_update()
+            .filter(owner=owner, kind=kind, about=about, heard=Share.Heard.FULL)
+            .first()
+        )
+        if share is None or str(key) not in share.parts:
+            return
+        share.parts = [part for part in share.parts if part != str(key)]
+        left = Kept.objects.filter(owner=owner, pk__in=share.parts).aggregate(all=Sum("ms"))["all"]
+        if not left:
+            share.delete()
+            return
+        share.ms = left
+        share.save(update_fields=["parts", "ms", "changed_at"])
+
+
 def remove(owner: User, kind: str, about: str) -> None:
     """Out of the cloud. What's shared of it in full can't be heard any more either. The files
     go with the rows (`signals`)."""

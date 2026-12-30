@@ -123,6 +123,10 @@ class ShareServer implements HttpClientAdapter {
         });
       case ('DELETE', _) when path.startsWith('/api/v1/sound/cloud/'):
         final about = path.split('/').where((part) => part.isNotEmpty).last;
+        if (options.uri.queryParameters['piece'] case final piece?) {
+          cloud.removeWhere((id, one) => id == piece && one['about'] == about);
+          return say(null, 204);
+        }
         cloud.removeWhere((_, one) => one['about'] == about);
         if (shares[about]?['heard'] == 'full') shares.remove(about);
         return say(null, 204);

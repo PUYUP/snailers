@@ -88,12 +88,16 @@ class Sounds extends AsyncNotifier<List<SoundPiece>> {
     return own.isEmpty ? null : SoundOf(about, own);
   }
 
+  /// One stretch of it, from this phone.
+  Future<void> removePiece(SoundPiece piece) async {
+    await (await ref.read(soundStoreProvider.future)).remove(piece.id);
+    put(piece.id, null);
+  }
+
   /// From this phone; out of the cloud it goes with [Cloud.takeOut].
   Future<void> remove(SoundOf sound) async {
-    final store = await ref.read(soundStoreProvider.future);
     for (final piece in sound.pieces) {
-      await store.remove(piece.id);
-      put(piece.id, null);
+      await removePiece(piece);
     }
   }
 }

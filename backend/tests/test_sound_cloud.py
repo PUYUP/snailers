@@ -187,6 +187,29 @@ def test_others_hear_a_full_session_from_beginning_to_end(ana, budi):
     assert heard(budi, creation) == []
 
 
+def test_one_stretch_is_thrown_away_and_the_rest_stays(ana, budi):
+    session, creation = made_live(ana)
+    first, second = keep(ana, session), keep(ana, session, began=200_000, ms=30_000)
+    full(ana, session, [first, second])
+    here = f"{CLOUD}/live/{session}/"
+    call(budi, "delete", f"{here}?piece={first}", status=204)
+    call(ana, "delete", f"{CLOUD}/live/other/?piece={first}", status=204)
+    assert Kept.objects.count() == 2
+    call(ana, "delete", f"{here}?piece=x", status=400)
+
+    file = Kept.objects.get(pk=first).file.name
+    call(ana, "delete", f"{here}?piece={first}", status=204)
+    call(ana, "delete", f"{here}?piece={first}", status=204)  # the answer didn't arrive
+    assert not default_storage.exists(file)
+    (sound,) = heard(budi, creation)
+    assert (sound["ms"], [one["began"] for one in sound["parts"]]) == (30_000, [200_000])
+    assert Share.objects.get().ms == 30_000
+    # The last one: there's nothing to hear any more.
+    call(ana, "delete", f"{here}?piece={second}", status=204)
+    assert heard(budi, creation) == []
+    assert not Share.objects.exists()
+
+
 def test_a_full_session_waits_for_what_it_belongs_to(ana, budi):
     going, creation = made_live(ana, end="")
     key = keep(ana, going)

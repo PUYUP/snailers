@@ -273,11 +273,21 @@ class CloudRecordingView(APIView):
 
     @extend_schema(
         summary="Out of the cloud",
-        description="Others who heard the full session don't any more. What's on a phone stays.",
+        description=(
+            "Others who heard the full session don't any more, or don't hear that `piece` of it. "
+            "What's on a phone stays."
+        ),
+        parameters=[OpenApiParameter("piece", uuid.UUID, description="Only this one of it.")],
         responses={204: None},
     )
     def delete(self, request: Request, kind: str, about: str) -> Response:
-        cloud.remove(_me(request), kind, about)
+        if piece := request.query_params.get("piece"):
+            try:
+                cloud.remove_piece(_me(request), kind, about, uuid.UUID(piece))
+            except ValueError as error:
+                raise ValidationError({"piece": ["Not an id."]}) from error
+        else:
+            cloud.remove(_me(request), kind, about)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

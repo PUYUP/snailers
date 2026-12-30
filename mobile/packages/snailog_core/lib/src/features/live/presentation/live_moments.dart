@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
@@ -7,7 +9,20 @@ import '../../collection/presentation/labels.dart';
 import '../application/live_outbox.dart';
 import '../application/live_providers.dart';
 import '../application/live_waiting.dart';
+import '../../sound/microphone.dart';
+import '../../sound/sound_list.dart';
+import '../../sound/sound_menu.dart' show removeSoundPiece;
+import '../../sound/sound_piece.dart';
+import '../../sound/sound_recorder.dart';
+import '../../sound/sound_widgets.dart' show clockText;
+import '../../sound/sounds.dart';
+import '../../video/video_controls.dart';
+import '../../video/video_list.dart';
+import '../../video/video_recorder.dart';
+import '../../video/videos.dart';
 import '../../../i18n/tr.dart';
+import '../../../theme/app_theme.dart';
+import 'summary_tile.dart';
 
 /// What sort of moment an entry is, for the maker's review.
 enum MomentKind { photo, note, material }
@@ -18,6 +33,23 @@ MomentKind kindOf(TimelineEntry entry) => switch (entry) {
   TimelineEntry(image: _?) => MomentKind.photo,
   _ => MomentKind.note,
 };
+
+/// The lists of a session: its moments by kind, and the videos and the sound of it.
+enum SessionList {
+  photos(MomentKind.photo, 'Photos', AppTheme.butter, Icons.photo_camera_outlined),
+  videos(null, 'Video', AppTheme.lilac, Icons.videocam_outlined),
+  sound(null, 'Sound', AppTheme.sand, Icons.mic_none_rounded),
+  notes(MomentKind.note, 'Notes', AppTheme.peach, Icons.notes),
+  materials(MomentKind.material, 'Materials', AppTheme.sage, Icons.inventory_2_outlined);
+
+  const SessionList(this.kind, this._label, this.color, this.icon);
+
+  final MomentKind? kind;
+  final String _label;
+  String get label => tr(_label);
+  final Color color;
+  final IconData icon;
+}
 
 /// "2 × Cat from Cats & Friends", for a material moment.
 String materialLabel(TimelineEntry entry) => [
@@ -41,12 +73,12 @@ Future<void> takeBack(BuildContext context, WidgetRef ref, String sessionId, Tim
 /// Under the maker's stage: the last thing they added, to undo it, and the way to every
 /// moment of the session. Stays put, so it never covers the timeline.
 class LastActionBar extends ConsumerWidget {
-  const LastActionBar({required this.session, this.tab = MomentKind.photo, super.key});
+  const LastActionBar({required this.session, this.tab = SessionList.photos, super.key});
 
   final LiveSessionDetail session;
 
   /// The list to open on: the kind the stage is making right now.
-  final MomentKind tab;
+  final SessionList tab;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -54,7 +86,90 @@ class LastActionBar extends ConsumerWidget {
     final outbox = ref.watch(liveOutboxProvider);
     final waiting = outbox.waiting.where((moment) => moment.sessionId == session.id).length;
     final last = waiting > 0 ? null : session.timeline.lastOrNull;
+    final about = aboutLive(session.id);
+    final video = ref.watch(videosOfProvider(about)).firstOrNull;
+    final sound = ref.watch(soundOfProvider(about))?.pieces.last;
+    // Whichever of them came last.
+    final (at, filmed, heard) = (
+      last?.at.millisecondsSinceEpoch ?? 0,
+      video?.ended ?? 0,
+      sound?.ended ?? 0,
+    );
+    TextButton removes(VoidCallback onPressed) => TextButton(
+      style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
+      onPressed: onPressed,
+      child: Text(tr('Remove')),
+    );
+    if (waiting == 0 && video != null && filmed > at && filmed >= heard) {
+      final going = ref.watch(videoRecorderProvider.select((now) => now.done.firstOrNull?.take));
+      return _bar(
+        context,
+        glyph: GestureDetector(
+          onTap: () => unawaited(watchVideo(context, ref, video)),
+          child: VideoStill(video, size: const Size.square(36), tells: false),
+        ),
+        text:
+            '${tr('Video · {time}', {'time': _time(context, video.at)})} · ${clockText(video.ms)}',
+        button: video.id == going ? null : removes(() => unawaited(removeVideo(context, video))),
+      );
+    }
+    if (waiting == 0 && sound != null && heard > at) {
+      return _bar(
+        context,
+        glyph: const _Glyph(Icons.mic_none_rounded),
+        text:
+            '${tr('Sound · {time}', {'time': _time(context, sound.at)})} · ${clockText(sound.ms)}',
+        button: removes(() => unawaited(removeSoundPiece(context, sound))),
+      );
+    }
     final kind = last == null ? null : kindOf(last);
+    return _bar(
+      context,
+      glyph: switch (kind) {
+        MomentKind.photo => ItemThumb(
+          photoUrl: last!.thumbnail,
+          kind: KindEnum.creation,
+          radius: 10,
+        ),
+        MomentKind.material => _Glyph(KindEnum.fromJson(last!.materialKind ?? 'consumable').icon),
+        MomentKind.note => const _Glyph(Icons.notes),
+        null => _Glyph(
+          waiting == 0
+              ? Icons.schedule
+              : outbox.offline
+              ? Icons.cloud_off_outlined
+              : Icons.cloud_upload_outlined,
+        ),
+      },
+      text: switch (kind) {
+        MomentKind.photo => tr('Photo · {time}', {'time': _time(context, last!.at)}),
+        MomentKind.material => materialLabel(last!),
+        MomentKind.note => '“${last!.note}”',
+        null when waiting > 0 =>
+          outbox.offline
+              ? tr('No connection · {waiting} kept, sent later', {'waiting': waiting})
+              : tr('Sending…'),
+        null => tr('Nothing added yet'),
+      },
+      button: last == null
+          ? null
+          : TextButton(
+              style: TextButton.styleFrom(
+                foregroundColor: kind == MomentKind.material ? null : theme.colorScheme.error,
+              ),
+              onPressed: () => takeBack(context, ref, session.id, last),
+              child: Text(kind == MomentKind.material ? tr('Undo') : tr('Remove')),
+            ),
+    );
+  }
+
+  Widget _bar(
+    BuildContext context, {
+    required Widget glyph,
+    required String text,
+    required Widget? button,
+  }) {
+    final theme = Theme.of(context);
     return Container(
       constraints: const BoxConstraints(minHeight: 52),
       padding: const EdgeInsets.only(left: 8),
@@ -65,53 +180,17 @@ class LastActionBar extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          SizedBox.square(
-            dimension: 36,
-            child: switch (kind) {
-              MomentKind.photo => ItemThumb(
-                photoUrl: last!.thumbnail,
-                kind: KindEnum.creation,
-                radius: 10,
-              ),
-              MomentKind.material => _Glyph(
-                KindEnum.fromJson(last!.materialKind ?? 'consumable').icon,
-              ),
-              MomentKind.note => const _Glyph(Icons.notes),
-              null => _Glyph(
-                waiting == 0
-                    ? Icons.schedule
-                    : outbox.offline
-                    ? Icons.cloud_off_outlined
-                    : Icons.cloud_upload_outlined,
-              ),
-            },
-          ),
+          SizedBox.square(dimension: 36, child: glyph),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              switch (kind) {
-                MomentKind.photo => tr('Photo · {time}', {'time': _time(context, last!.at)}),
-                MomentKind.material => materialLabel(last!),
-                MomentKind.note => '“${last!.note}”',
-                null when waiting > 0 =>
-                  outbox.offline
-                      ? tr('No connection · {waiting} kept, sent later', {'waiting': waiting})
-                      : tr('Sending…'),
-                null => tr('Nothing added yet'),
-              },
+              text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodyMedium,
             ),
           ),
-          if (last != null)
-            TextButton(
-              style: TextButton.styleFrom(
-                foregroundColor: kind == MomentKind.material ? null : theme.colorScheme.error,
-              ),
-              onPressed: () => takeBack(context, ref, session.id, last),
-              child: Text(kind == MomentKind.material ? tr('Undo') : tr('Remove')),
-            ),
+          ?button,
           IconButton(
             tooltip: tr('Everything in this session'),
             onPressed: () => showModalBottomSheet<void>(
@@ -148,17 +227,17 @@ class _Glyph extends StatelessWidget {
 /// Every moment of the session by kind (photos, notes, materials), to review and take
 /// back any of them. Follows the session as it changes.
 class MomentsSheet extends ConsumerStatefulWidget {
-  const MomentsSheet({required this.sessionId, this.initialTab = MomentKind.photo, super.key});
+  const MomentsSheet({required this.sessionId, this.initialTab = SessionList.photos, super.key});
 
   final String sessionId;
-  final MomentKind initialTab;
+  final SessionList initialTab;
 
   @override
   ConsumerState<MomentsSheet> createState() => _MomentsSheetState();
 }
 
 class _MomentsSheetState extends ConsumerState<MomentsSheet> {
-  late MomentKind _tab = widget.initialTab;
+  late SessionList _tab = widget.initialTab;
 
   @override
   Widget build(BuildContext context) {
@@ -169,9 +248,29 @@ class _MomentsSheetState extends ConsumerState<MomentsSheet> {
     };
     final shown = [
       for (final entry in all.reversed)
-        if (kindOf(entry) == _tab) entry,
+        if (kindOf(entry) == _tab.kind) entry,
     ];
-    int count(MomentKind kind) => all.where((entry) => kindOf(entry) == kind).length;
+    final about = aboutLive(widget.sessionId);
+    final videos = ref.watch(videosOfProvider(about)).length;
+    final sounds =
+        (ref.watch(soundOfProvider(about))?.pieces.length ?? 0) +
+        (ref.watch(soundRecorderProvider.select((now) => now.listens && now.about == about))
+            ? 1
+            : 0);
+    int count(SessionList list) => switch (list) {
+      SessionList.videos => videos,
+      SessionList.sound => sounds,
+      _ => all.where((entry) => kindOf(entry) == list.kind).length,
+    };
+    final lists = [
+      for (final list in SessionList.values)
+        if (switch (list) {
+          SessionList.videos => videos > 0 || ref.watch(videoIsThereProvider),
+          SessionList.sound => sounds > 0 || ref.watch(microphoneProvider).isThere,
+          _ => true,
+        })
+          list,
+    ];
     return SafeArea(
       child: SizedBox(
         height: MediaQuery.sizeOf(context).height * 0.7,
@@ -184,37 +283,38 @@ class _MomentsSheetState extends ConsumerState<MomentsSheet> {
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: SegmentedButton<MomentKind>(
-                segments: [
-                  ButtonSegment(
-                    value: MomentKind.photo,
-                    label: Text(tr('Photos {count}', {'count': count(MomentKind.photo)})),
-                  ),
-                  ButtonSegment(
-                    value: MomentKind.note,
-                    label: Text(tr('Notes {count}', {'count': count(MomentKind.note)})),
-                  ),
-                  ButtonSegment(
-                    value: MomentKind.material,
-                    label: Text(tr('Materials {count}', {'count': count(MomentKind.material)})),
-                  ),
+              child: Row(
+                spacing: 6,
+                children: [
+                  for (final list in lists)
+                    Expanded(
+                      child: SummaryTile(
+                        icon: list.icon,
+                        color: list.color,
+                        label: list.label,
+                        count: count(list),
+                        selected: list == _tab,
+                        onTap: () => setState(() => _tab = list),
+                      ),
+                    ),
                 ],
-                selected: {_tab},
-                showSelectedIcon: false,
-                onSelectionChanged: (selection) => setState(() => _tab = selection.first),
               ),
             ),
             const SizedBox(height: 8),
             Expanded(
-              child: shown.isEmpty
+              child: _tab == SessionList.videos
+                  ? VideoList(about)
+                  : _tab == SessionList.sound
+                  ? SoundList(about)
+                  : shown.isEmpty
                   ? Center(
                       child: Text(switch (_tab) {
-                        MomentKind.photo => tr('No photos yet.'),
-                        MomentKind.note => tr('No notes yet.'),
-                        MomentKind.material => tr('No materials used yet.'),
+                        SessionList.photos => tr('No photos yet.'),
+                        SessionList.notes => tr('No notes yet.'),
+                        _ => tr('No materials used yet.'),
                       }, style: theme.textTheme.bodyMedium),
                     )
-                  : _tab == MomentKind.photo
+                  : _tab == SessionList.photos
                   ? GridView.builder(
                       padding: const EdgeInsets.all(16),
                       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
@@ -234,7 +334,7 @@ class _MomentsSheetState extends ConsumerState<MomentsSheet> {
                       separatorBuilder: (_, _) => const Divider(indent: 24, endIndent: 24),
                       itemBuilder: (context, index) {
                         final entry = shown[index];
-                        final material = _tab == MomentKind.material;
+                        final material = _tab == SessionList.materials;
                         return ListTile(
                           contentPadding: const EdgeInsets.only(left: 24, right: 12),
                           title: Text(material ? materialLabel(entry) : entry.note),

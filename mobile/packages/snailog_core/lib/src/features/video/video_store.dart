@@ -62,8 +62,11 @@ class VideoStore {
 
   Future<File> file(String id) => _file(id, 'mp4');
 
+  /// Where a small picture of it is kept.
+  Future<File> still(String id) => _file(id, 'jpg');
+
   Future<void> remove(String id) async {
-    for (final kind in ['json', 'mp4']) {
+    for (final kind in ['json', 'mp4', 'jpg']) {
       final file = await _file(id, kind);
       if (file.existsSync()) await file.delete();
     }

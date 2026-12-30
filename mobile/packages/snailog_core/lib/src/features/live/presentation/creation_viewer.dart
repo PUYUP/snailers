@@ -13,6 +13,7 @@ import '../../collection/application/collection_providers.dart' show itemProvide
 import '../../collection/presentation/collection_widgets.dart' show runAction;
 import '../../feed/application/feed_providers.dart' show feedActionsProvider, feedItemProvider;
 import '../../safety/report_sheet.dart';
+import '../../video/video_list.dart';
 import '../../sound/course.dart';
 import '../../sound/replay.dart';
 import '../../sound/share/excerpts.dart' show aroundA;
@@ -535,6 +536,11 @@ class _CreationViewerState extends ConsumerState<CreationViewer>
               spacing: 10,
               children: [
                 if (session.isLive && !session.mine) ..._stickerTray(),
+                if (session.mine && !session.isLive && replay == null)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: VideosButton(aboutLive(session.id)),
+                  ),
                 if (sound != null || recorded || !session.isLive && session.mine)
                   Row(
                     spacing: 10,

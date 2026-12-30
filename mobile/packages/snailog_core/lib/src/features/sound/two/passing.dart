@@ -143,7 +143,8 @@ class Passing extends Notifier<PassingNow> {
   /// The main phone has it.
   Future<void> taken(String id) async {
     await (await ref.read(soundStoreProvider.future)).remove(id);
-    ref.read(soundsProvider.notifier).put(id, null);
+    // Nobody waits for this: they may have signed out by now.
+    if (ref.mounted) ref.read(soundsProvider.notifier).put(id, null);
   }
 }
 

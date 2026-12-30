@@ -12,8 +12,10 @@ import '../sound/sound_piece.dart';
 import '../sound/sound_recorder.dart';
 import '../sound/sound_widgets.dart' show clockText;
 import 'stage_camera.dart';
+import 'video_list.dart';
 import 'video_recorder.dart';
 import 'video_trial.dart';
+import 'videos.dart';
 
 /// Whether a video can be recorded here.
 final videoIsThereProvider = Provider<bool>(
@@ -108,6 +110,7 @@ class VideoControls extends ConsumerWidget {
     final on = phase != VideoPhase.idle;
     final busy = phase == VideoPhase.starting;
     final tell = voiceOf(context);
+    final latest = ref.watch(videosOfProvider(about)).firstOrNull;
 
     Future<void> main() async {
       if (on) {
@@ -179,15 +182,17 @@ class VideoControls extends ConsumerWidget {
             const SizedBox(width: 32),
             SizedBox.square(
               dimension: 44,
-              child: AppConfig.videoTrial && !on
-                  ? StageButton(
-                      icon: Icons.video_library_outlined,
-                      tooltip: tr('Play'),
-                      onPressed: () => unawaited(
-                        Navigator.of(context, rootNavigator: true).push(VideoTrialPage.route()),
+              child: latest == null
+                  ? null
+                  : Semantics(
+                      button: true,
+                      label: tr('Play the last video'),
+                      excludeSemantics: true,
+                      child: GestureDetector(
+                        onTap: () => unawaited(watchVideo(context, ref, latest)),
+                        child: VideoStill(latest, size: const Size.square(44), tells: false),
                       ),
-                    )
-                  : null,
+                    ),
             ),
           ],
         ),
@@ -258,7 +263,8 @@ class _HeardState extends ConsumerState<_Heard> {
   }
 }
 
-/// Over what the camera sees: how long already, or in large that it's paused, and why.
+/// Over what the camera sees: how long already at the top left, and in large that it's paused,
+/// and why.
 class VideoSays extends ConsumerWidget {
   const VideoSays({super.key});
 
@@ -266,60 +272,81 @@ class VideoSays extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final now = ref.watch(videoRecorderProvider);
     final opened = ref.watch(stageCameraProvider.select((camera) => camera.lens != null));
-    if (now.phase == VideoPhase.paused) {
-      return ColoredBox(
-        color: const Color(0xA6000000),
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 28),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 10,
-              children: [
-                const Icon(Icons.pause_circle_filled_rounded, size: 56, color: Colors.white),
+    final paused = now.phase == VideoPhase.paused;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (paused) _Paused(why: now.problem),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+          child: Column(
+            children: [
+              const Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 12,
+                children: [
+                  _Length(),
+                  // As much as fits beside it, and the rest under that.
+                  Expanded(child: AppConfig.videoTrial ? TrialNote() : SizedBox.shrink()),
+                ],
+              ),
+              if (!paused && !now.films) ...[
+                const SizedBox(height: 10),
                 Text(
-                  tr('Paused'),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 30,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                Text(
-                  now.problem ?? tr('Tap ▶ when you’re back.'),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.35),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-    return Align(
-      alignment: Alignment.topCenter,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 6,
-          children: [
-            if (now.films)
-              const _Length()
-            else
-              StagePill(
-                child: Text(
                   now.phase == VideoPhase.starting || !opened
                       ? tr('One moment…')
                       : tr('No photos are taken during a video'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    shadows: [Shadow(blurRadius: 4), Shadow(blurRadius: 2)],
+                  ),
                 ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Paused extends StatelessWidget {
+  const _Paused({this.why});
+
+  final String? why;
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: const Color(0xA6000000),
+    child: Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 10,
+          children: [
+            const Icon(Icons.pause_circle_filled_rounded, size: 56, color: Colors.white),
+            Text(
+              tr('Paused'),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 30,
+                fontWeight: FontWeight.w800,
               ),
-            if (AppConfig.videoTrial) const TrialPill(),
+            ),
+            Text(
+              why ?? tr('Tap ▶ when you’re back.'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.35),
+            ),
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// The camera isn't on the stage now, but it records.
@@ -342,10 +369,11 @@ class _Length extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: 7,
       children: [
-        Semantics(
-          label: tr('Recording a video'),
-          child: const Icon(Icons.circle, size: 11, color: _red),
-        ),
+        if (ref.watch(videoRecorderProvider.select((now) => now.films)))
+          Semantics(
+            label: tr('Recording a video'),
+            child: const Icon(Icons.circle, size: 11, color: _red),
+          ),
         ValueListenableBuilder(
           valueListenable: ref.watch(videoRecorderProvider.notifier).length,
           builder: (_, ms, _) => Text(

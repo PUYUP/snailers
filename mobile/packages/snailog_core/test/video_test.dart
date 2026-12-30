@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:camera/camera.dart' show XFile;
@@ -14,9 +15,14 @@ import 'package:snailog_core/src/features/sound/sounds.dart' show soundStoreProv
 import 'package:snailog_core/src/features/video/stage_camera.dart';
 import 'package:snailog_core/src/features/video/video_controls.dart' show videoIsThereProvider;
 import 'package:snailog_core/src/features/video/video_recorder.dart';
+import 'package:snailog_core/src/features/video/video_piece.dart';
 import 'package:snailog_core/src/features/video/video_store.dart';
+import 'package:snailog_core/src/features/video/video_watch_page.dart';
 
 import 'package:snailog_core/src/theme/app_theme.dart';
+
+// ignore: depend_on_referenced_packages, it comes with video_player
+import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
 import 'support/fake_sound.dart';
 import 'support/shots.dart';
@@ -51,7 +57,7 @@ class _Lens implements Lens {
 }
 
 class _Phone extends Phone {
-  PhoneState now = const PhoneState(heat: 0, free: 30000000000);
+  PhoneState now = const PhoneState(heat: 0, celsius: 38.4, battery: 87, free: 30000000000);
 
   @override
   Future<PhoneState> state() async => now;
@@ -272,4 +278,113 @@ void main() {
     await settle();
     expect(log.last, 'close');
   });
+
+  testWidgets('the pieces of a video are played as one', (tester) async {
+    final players = VideoPlayerPlatform.instance = _Players();
+    await tester.runAsync(() async {
+      final store = await container.read(videoStoreProvider.future);
+      for (final (id, begins) in [('a', 0), ('b', 400000)]) {
+        final raw = File('${folder.path}/raw')..writeAsBytesSync([1]);
+        await store.take(
+          VideoPiece(id: id, about: about, take: 't', began: begins, ms: 60000, heard: true),
+          raw,
+        );
+      }
+    });
+    final pieces = await tester.runAsync(
+      () async => (await container.read(videoStoreProvider.future)).load(),
+    );
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: VideoWatchPage(VideoTake.all(pieces!).single),
+        ),
+      ),
+    );
+    Future<void> settle() async {
+      for (var i = 0; i < 10; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    await settle();
+    expect(find.text('2:00'), findsOneWidget);
+    expect(players.playing, 'a');
+    // The first ends, and the next goes on by itself.
+    players.ends('a');
+    await settle();
+    expect(players.playing, 'b');
+    expect(find.text('1:00'), findsOneWidget);
+    // To another place: that's in the first again.
+    await tester.tapAt(tester.getTopLeft(find.byType(Slider)) + const Offset(150, 20));
+    await settle();
+    expect(players.playing, 'a');
+    await tester.tap(find.byTooltip('Pause'));
+    await settle();
+    expect(players.playing, isNull);
+    await tester.pumpWidget(const SizedBox());
+    await settle();
+    expect(players.open, isEmpty);
+  });
+}
+
+/// Players without a picture, by the name of the file.
+class _Players extends VideoPlayerPlatform {
+  final open = <int, String>{};
+  final _events = <int, StreamController<VideoEvent>>{};
+  final _at = <int, Duration>{};
+  int _last = 0;
+  String? playing;
+
+  void ends(String name) {
+    final id = open.entries.firstWhere((one) => one.value == name).key;
+    _at[id] = const Duration(minutes: 1);
+    _events[id]!.add(VideoEvent(eventType: VideoEventType.completed));
+  }
+
+  @override
+  Future<void> init() async {}
+  @override
+  Future<int?> createWithOptions(VideoCreationOptions options) async {
+    final id = ++_last;
+    open[id] = options.dataSource.uri!.split('/').last.split('.').first;
+    _events[id] = StreamController()
+      ..add(
+        VideoEvent(
+          eventType: VideoEventType.initialized,
+          duration: const Duration(minutes: 1),
+          size: const Size(720, 1280),
+        ),
+      );
+    return id;
+  }
+
+  @override
+  Stream<VideoEvent> videoEventsFor(int playerId) => _events[playerId]!.stream;
+  @override
+  Future<void> play(int playerId) async => playing = open[playerId];
+  @override
+  Future<void> pause(int playerId) async {
+    if (playing == open[playerId]) playing = null;
+  }
+
+  @override
+  Future<void> dispose(int playerId) async => open.remove(playerId);
+  @override
+  Future<void> seekTo(int playerId, Duration position) async => _at[playerId] = position;
+  @override
+  Future<Duration> getPosition(int playerId) async => _at[playerId] ?? Duration.zero;
+  @override
+  Future<void> setLooping(int playerId, bool looping) async {}
+  @override
+  Future<void> setVolume(int playerId, double volume) async {}
+  @override
+  Future<void> setPlaybackSpeed(int playerId, double speed) async {}
+  @override
+  Future<void> setMixWithOthers(bool mixWithOthers) async {}
+  @override
+  Widget buildViewWithOptions(VideoViewOptions options) => const SizedBox.expand();
 }

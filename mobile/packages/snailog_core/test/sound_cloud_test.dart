@@ -196,6 +196,28 @@ void main() {
     expect((await of(one, page))!.pieces.single.cloud, CloudPlace.never);
   });
 
+  test('one stretch is thrown away, also without a connection', () async {
+    final (one, store) = await phone('one');
+    await store.record('a', evening);
+    await store.record('b', evening, began: 90000);
+    final cloud = one.read(cloudProvider.notifier);
+    await cloud.go();
+    server.offline = true;
+    await cloud.throwAway((await of(one, evening))!.pieces.first);
+    await cloud.go();
+    expect((await of(one, evening))!.pieces.single.id, 'b');
+    expect((server.cloud.length, one.read(cloudUnsentProvider)), (2, 1));
+
+    // The app was closed in between; it doesn't come back from the cloud.
+    one.invalidate(cloudProvider);
+    server.offline = false;
+    await one.read(cloudProvider.notifier).go();
+    expect(server.cloud.keys, ['b']);
+    expect(one.read(cloudUnsentProvider), 0);
+    expect((await of(one, evening))!.pieces.single.id, 'b');
+    expect((await store.load()).single.id, 'b');
+  });
+
   test('only those that are picked, when not all of them go', () async {
     final (one, store) = await phone('one');
     await one.read(cloudProvider.notifier).keepAll(on: false);
