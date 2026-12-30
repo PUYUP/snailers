@@ -376,3 +376,67 @@ def test_a_moment_sent_later_keeps_its_time_and_is_never_doubled(ana, budi):
 
     other = start(budi, "Mine")
     call(budi, "post", f"{LIVE}/{other['id']}/updates/", late, 400)
+
+
+@pytest.mark.django_db
+def test_a_video_is_a_moment_that_grows(ana, budi, django_capture_on_commit_callbacks):
+    session = start(ana)
+    LiveSession.objects.update(started_at=timezone.now() - dt.timedelta(hours=3))
+    url = f"{LIVE}/{session['id']}"
+    began = timezone.now() - dt.timedelta(minutes=100)
+    film = {
+        "client_id": str(uuid.uuid4()),
+        "taken_at": began.isoformat(),
+        "video_ms": 0,
+        "video_heard": True,
+        "video_going": True,
+    }
+    call(ana, "post", f"{url}/updates/", film, 201)  # it began: there's no still yet
+    (seen,) = call(budi, "get", f"{url}/")["timeline"]
+    assert (seen["kind"], seen["image"]) == ("update", None)
+    assert (seen["video_ms"], seen["video_heard"], seen["video_going"]) == (0, True, True)
+
+    names = []
+    for minutes, going in ((5, True), (90, False)):
+        film |= {"video_ms": minutes * 60_000, "video_going": going}
+        film["photo"] = uploaded(ana, photo())
+        with django_capture_on_commit_callbacks(execute=True):
+            call(ana, "post", f"{url}/updates/", film, 201)
+            call(ana, "post", f"{url}/updates/", film, 201)  # the answer didn't arrive
+        names.append(LiveUpdate.objects.get().image.name)
+    assert [default_storage.exists(name) for name in names] == [False, True]
+    call(ana, "post", f"{url}/updates/", {"note": "dry"}, 201)
+    video, note = call(budi, "get", f"{url}/")["timeline"]
+    assert (video["video_ms"], video["note"]) == (None, "")  # a photo, for others
+    assert video["image"]
+    video, note = call(ana, "get", f"{url}/")["timeline"]
+    assert (video["video_ms"], video["video_going"]) == (90 * 60_000, False)
+    assert video["image"]
+    assert note["video_ms"] is None
+    assert dt.datetime.fromisoformat(video["at"]) == began
+
+    # Only a video can become a longer one.
+    plain = {"note": "words", "client_id": str(uuid.uuid4())}
+    call(ana, "post", f"{url}/updates/", plain, 201)
+    call(ana, "post", f"{url}/updates/", {**plain, "video_ms": 5}, 400)
+
+    call(ana, "post", f"{url}/finish/")
+    ended = LiveSession.objects.get()
+    # Half an hour of nothing before it, and then all of the video.
+    assert ended.minutes == pytest.approx(30 + 100, abs=1)
+    assert ItemPhoto.objects.get().image.name == names[1]
+    # Without its still it was a video all the same.
+    ItemPhoto.objects.get().delete()
+    assert LiveUpdate.objects.filter(video_ms__gt=0, image="").count() == 1
+    assert [len(call(who, "get", f"{url}/")["timeline"]) for who in (ana, budi)] == [3, 2]
+
+
+@pytest.mark.django_db
+def test_a_video_nobody_ended_is_over_with_its_session(ana):
+    session = start(ana)
+    url = f"{LIVE}/{session['id']}"
+    film = {"video_ms": 0, "video_going": True}
+    call(ana, "post", f"{url}/updates/", film, 201)
+    call(ana, "post", f"{url}/updates/", {"video_ms": -1}, 400)
+    call(ana, "post", f"{url}/finish/")
+    assert not LiveUpdate.objects.get().video_going

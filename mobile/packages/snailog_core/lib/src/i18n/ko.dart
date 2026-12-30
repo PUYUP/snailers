@@ -1659,6 +1659,7 @@ const korean = <String, String>{
   'This video can’t be played.': '이 동영상은 재생할 수 없어요.',
   'This video is only on this phone, so it’s gone for good. Your photos and notes stay.':
       '이 동영상은 이 휴대폰에만 있어서 완전히 사라져요. 사진과 메모는 남아요.',
+  'This video isn’t on this phone.': '이 동영상은 이 휴대폰에 없어요.',
   'This week': '이번 주',
   'This week: {title}': '이번 주: {title}',
   'Three stamps to start': '시작 도장 세 개',
@@ -1787,7 +1788,6 @@ const korean = <String, String>{
   'Video of this page': '이 페이지의 동영상',
   'Video · {time}': '동영상 · {time}',
   'Videos this month': '이번 달 동영상',
-  'Videos {count}': '동영상 {count}',
   'View': '보기',
   'View 1 more reply': '답글 1개 더 보기',
   'View 1 reply': '답글 1개 보기',

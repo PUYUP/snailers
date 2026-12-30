@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,9 +10,12 @@ import 'package:material_ui/material_ui.dart' show AppLifecycleListener;
 import '../../core/phone.dart';
 import '../../core/uuid.dart';
 import '../../i18n/tr.dart';
+import '../live/application/live_outbox.dart';
+import '../live/application/live_providers.dart';
 import '../sound/microphone.dart';
 import '../sound/sound_piece.dart';
 import '../sound/sound_recorder.dart';
+import 'footage.dart';
 import 'stage_camera.dart';
 import 'video_piece.dart';
 import 'video_store.dart';
@@ -82,8 +87,12 @@ class VideoRecorder extends Notifier<VideoNow> {
   bool _hears = false;
   Timer? _second;
 
-  /// Which time this is.
+  /// Which time this is, and since when.
   String _take = '';
+  DateTime _start = DateTime(0);
+
+  /// The one that's recorded now; null when none is.
+  String? get take => state.on ? _take : null;
   int _ticks = 0;
 
   /// Whoever began, paused or stopped is served one after the other.
@@ -118,8 +127,12 @@ class VideoRecorder extends Notifier<VideoNow> {
     if (state.on) return true;
     length.value = 0;
     _take = newUuid();
+    _start = _clock();
     state = VideoNow(phase: VideoPhase.starting, about: about, title: title);
-    if (await _roll()) return true;
+    if (await _roll()) {
+      _tell(going: true);
+      return true;
+    }
     state = VideoNow(problem: state.problem);
     await _giveBack();
     return false;
@@ -141,6 +154,7 @@ class VideoRecorder extends Notifier<VideoNow> {
     state = state.but(phase: VideoPhase.paused, problem: () => why);
     await _cut();
     _camera.release();
+    _tell(going: true);
   });
 
   /// Done. The pieces of this time.
@@ -152,6 +166,7 @@ class VideoRecorder extends Notifier<VideoNow> {
       await _cut();
       _camera.release();
       final done = state.done;
+      _tell(going: false);
       state = const VideoNow();
       await _giveBack();
       return done;
@@ -168,6 +183,96 @@ class VideoRecorder extends Notifier<VideoNow> {
       if (!await _roll()) state = state.but(phase: VideoPhase.paused);
     });
   }
+
+  /// It's a moment of the live session, like a photo or a note: kept here and sent from here in
+  /// the same way (`live_outbox.dart`), with how it looks by now. Again after each piece.
+  void _tell({required bool going}) {
+    final about = state.about;
+    if (about == null || about.kind != SoundKind.live) return;
+    final (take, done, start) = (_take, state.done, _start);
+    final heard = _hears || done.any((piece) => piece.heard);
+    told = told
+        .then((_) => _tellNow(about.id, take, done, start: start, heard: heard, going: going))
+        .catchError((Object error) => debugPrint('Video: $error'));
+  }
+
+  /// Ends once all of it is with what waits to be sent.
+  Future<void> told = Future.value();
+
+  Future<void> _tellNow(
+    String session,
+    String take,
+    List<VideoPiece> done, {
+    required DateTime start,
+    required bool heard,
+    required bool going,
+  }) async {
+    final last = done.lastOrNull;
+    final since = done.firstOrNull?.at ?? start;
+    await _note(
+      going ? {'take': take, 'about': session, 'began': since.millisecondsSinceEpoch} : null,
+    );
+    if (!going && last == null) {
+      // Nothing of it could be kept: then it wasn't one.
+      return ref.read(liveActionsProvider).removeUpdate(session, take);
+    }
+    Uint8List? still;
+    if (last != null) {
+      try {
+        final store = await ref.read(videoStoreProvider.future);
+        final file = File('${(await store.still(last.id)).path}.now');
+        await ref
+            .read(footageProvider)
+            .still(await store.file(last.id), file, at: math.max(0, last.ms - 1500), side: 1600);
+        still = await file.readAsBytes();
+        await file.delete();
+      } on Object catch (error) {
+        debugPrint('Video: $error');
+      }
+    }
+    await ref
+        .read(liveOutboxProvider.notifier)
+        .film(
+          session,
+          id: take,
+          at: since,
+          video: (ms: done.fold(0, (sum, piece) => sum + piece.ms), heard: heard, going: going),
+          still: still,
+        );
+  }
+
+  /// What's being recorded, for when the app is gone in the middle of it.
+  Future<void> _note(Map<String, Object?>? what) async =>
+      (await ref.read(videoStoreProvider.future)).note(what == null ? null : jsonEncode(what));
+
+  /// The app was gone while it was recording: it's over, as long as what was kept of it.
+  Future<void> tidy() => _then(() async {
+    if (state.on) return;
+    final store = await ref.read(videoStoreProvider.future);
+    final left = await store.noted();
+    if (left == null) return;
+    final json = jsonDecode(left) as Map<String, Object?>;
+    final (take, session) = (json['take']! as String, json['about']! as String);
+    final pieces = [
+      for (final piece in await store.load())
+        if (piece.take == take) piece,
+    ];
+    if (pieces.isEmpty) {
+      await ref.read(liveActionsProvider).removeUpdate(session, take);
+    } else {
+      final video = VideoTake(pieces);
+      await ref
+          .read(liveOutboxProvider.notifier)
+          .film(
+            session,
+            id: take,
+            at: DateTime.fromMillisecondsSinceEpoch(json['began']! as int),
+            video: (ms: video.ms, heard: video.heard, going: false),
+            there: true,
+          );
+    }
+    await store.note(null);
+  });
 
   /// A new piece begins.
   Future<bool> _roll() async {
@@ -216,6 +321,7 @@ class VideoRecorder extends Notifier<VideoNow> {
     if (_began != began || !state.films) return;
     await _cut();
     if (!await _roll()) state = state.but(phase: VideoPhase.paused);
+    _tell(going: true);
   });
 
   Future<void> _look() async {

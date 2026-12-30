@@ -12,6 +12,15 @@ class UpdateRequest {
 
     /// When it really was, for one sent later (default: now).
     this.takenAt,
+
+    /// It's a video, so long by now, and the photo a still of it. Sent again with the same `client_id` while it's recorded: it grew, and that's its newest still.
+    this.videoMs,
+
+    /// It has its own sound.
+    this.videoHeard = false,
+
+    /// It's still being recorded.
+    this.videoGoing = false,
     this.additionalProperties = const {},
   });
 
@@ -22,6 +31,9 @@ class UpdateRequest {
     takenAt: json.containsKey("taken_at")
         ? DateTime.parse(json["taken_at"] as String).toUtc()
         : null,
+    videoMs: json.containsKey("video_ms") ? json["video_ms"] as int : null,
+    videoHeard: json.containsKey("video_heard") ? json["video_heard"] as bool : false,
+    videoGoing: json.containsKey("video_going") ? json["video_going"] as bool : false,
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -39,7 +51,24 @@ class UpdateRequest {
   /// When it really was, for one sent later (default: now).
   final DateTime? takenAt;
 
-  static const _knownKeys = <String>{"note", "photo", "client_id", "taken_at"};
+  /// It's a video, so long by now, and the photo a still of it. Sent again with the same `client_id` while it's recorded: it grew, and that's its newest still.
+  final int? videoMs;
+
+  /// It has its own sound.
+  final bool videoHeard;
+
+  /// It's still being recorded.
+  final bool videoGoing;
+
+  static const _knownKeys = <String>{
+    "note",
+    "photo",
+    "client_id",
+    "taken_at",
+    "video_ms",
+    "video_heard",
+    "video_going",
+  };
 
   final Map<String, Object?> additionalProperties;
 
@@ -50,5 +79,8 @@ class UpdateRequest {
     if (this.photo != null) "photo": this.photo,
     if (this.clientId != null) "client_id": this.clientId,
     if (this.takenAt != null) "taken_at": this.takenAt?.toUtc().toIso8601String(),
+    if (this.videoMs != null) "video_ms": this.videoMs,
+    "video_heard": this.videoHeard,
+    "video_going": this.videoGoing,
   };
 }

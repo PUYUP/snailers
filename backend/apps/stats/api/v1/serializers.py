@@ -230,4 +230,5 @@ class BookCreationSerializer(serializers.Serializer[Any]):
                 "thumbnail": signed_url(update.thumbnail or update.image, request),
             }
             for update in session.updates.all()
+            if update.note or update.image
         ]

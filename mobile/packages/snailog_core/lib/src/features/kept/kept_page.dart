@@ -24,6 +24,7 @@ import 'kept_rules.dart' show KeptRules;
 import 'kept_store.dart' show KeptAct;
 import '../sound/cloud/cloud.dart';
 import '../sound/share/sharing.dart';
+import '../sound/sound_widgets.dart' show clockText;
 import '../sound/two/passing.dart';
 import 'what_waits.dart';
 
@@ -494,9 +495,14 @@ class _Row extends StatelessWidget {
   /// What it looks like, what it's about, and what was done.
   (IconData, String, String) get _words => switch (one) {
     _Moment(:final moment) => (
-      moment.photoName == null ? Icons.notes_rounded : Icons.photo_outlined,
+      switch (moment) {
+        PendingMoment(video: _?) => Icons.videocam_outlined,
+        PendingMoment(photoName: _?) => Icons.photo_outlined,
+        _ => Icons.notes_rounded,
+      },
       tr('Live'),
       switch (moment.note ?? '') {
+        '' when moment.video != null => '${tr('Video')} · ${clockText(moment.video!.ms)}',
         '' => tr('Photo'),
         final note => note,
       },

@@ -23,7 +23,8 @@ import 'package:snailog_core/src/features/sound/sound_widgets.dart' show WaveSli
 import 'package:snailog_core/src/features/sound/sounds.dart' show soundStoreProvider;
 import 'package:snailog_core/src/features/video/stage_camera.dart' show camerasProvider;
 import 'package:snailog_core/src/features/video/video_controls.dart' show videoIsThereProvider;
-import 'package:snailog_core/src/features/video/video_list.dart' show VideosButton;
+import 'package:snailog_core/src/features/live/presentation/moment_video.dart';
+import 'package:snailog_core/src/features/video/video_playback.dart' show VideoBar;
 import 'package:snailog_core/src/features/video/video_piece.dart';
 import 'package:snailog_core/src/features/video/video_store.dart';
 import 'package:snailog_core/src/config/app_config.dart';
@@ -97,6 +98,9 @@ Map<String, Object?> materialEntry({String? name, int? quantity = 1, int minutes
   'image': null,
   'thumbnail': null,
   'aspect_ratio': null,
+  'video_ms': null,
+  'video_heard': false,
+  'video_going': false,
   'material_name': name,
   'material_kind': 'consumable',
   'part_name': null,
@@ -111,6 +115,9 @@ Map<String, Object?> noteEntry(String note, {int minutesAgo = 0}) => {
   'image': null,
   'thumbnail': null,
   'aspect_ratio': null,
+  'video_ms': null,
+  'video_heard': false,
+  'video_going': false,
   'material_name': null,
   'material_kind': null,
   'part_name': null,
@@ -1031,14 +1038,23 @@ void main() {
     expect((await tester.runAsync(store.load))!.map((piece) => piece.id), ['1', '4']);
     await tester.pumpWidget(const SizedBox());
 
-    // Over, it's found on the page of what was made.
+    // Over, it's on the timeline of what was made, and plays on the stage.
     live = false;
     await pump(tester, api, const LiveSessionPage(sessionId: sessionId), videos: store);
     await settle();
-    await shot(tester, 'video-finished');
-    await tester.tap(find.byType(VideosButton));
+    expect(find.text('2 moments'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('1 video'));
     await settle();
     expect(find.text('2 MB · Without sound'), findsOneWidget);
+    await tester.tap(find.text('2 MB · Without sound'));
+    await settle();
+    expect(find.byType(VideoMoment), findsOneWidget);
+    expect(find.byType(VideoBar), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
+    await settle();
+    expect(find.byType(VideoBar), findsNothing);
+    expect(find.textContaining('Video 5:00'), findsOneWidget);
+    await shot(tester, 'video-finished');
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -1666,6 +1682,78 @@ void main() {
       expect(container.read(liveOutboxProvider).waiting, isEmpty);
       expect(sent.single.photo, 'token-3');
       expect(uploader.prepared, 1);
+    });
+
+    test('a video grows while it waits, and is one moment', () async {
+      final api = fakeLive();
+      final uploader = _FakeUploader();
+      final sent = <UpdateRequest>[];
+      Completer<void>? slow;
+      sending(api).thenAnswer((call) async {
+        sent.add(call.namedArguments[#body] as UpdateRequest);
+        await slow?.future;
+        return LiveSessionDetail.fromJson(sessionJson(mine: true));
+      });
+      final taken = <String>[];
+      when(
+        () => api.liveUpdatesDestroy(
+          id: any(named: 'id'),
+          updateId: any(named: 'updateId'),
+        ),
+      ).thenAnswer((call) async => taken.add(call.namedArguments[#updateId] as String));
+      final folder = Directory.systemTemp.createTempSync('outbox');
+      addTearDown(() => folder.deleteSync(recursive: true));
+      final container = ProviderContainer(
+        overrides: [
+          liveApiProvider.overrideWithValue(api),
+          photoUploaderProvider.overrideWithValue(uploader),
+          tokenStorageProvider.overrideWithValue(_NoTokens()),
+          outboxStoreProvider.overrideWithValue(FileOutboxStore(() async => folder)),
+        ],
+      );
+      addTearDown(container.dispose);
+      final outbox = container.read(liveOutboxProvider.notifier);
+      Future<void> film(int minutes, {bool going = true, int still = 0}) => outbox.film(
+        sessionId,
+        id: 'v',
+        at: DateTime.utc(2026, 12, 30, 9),
+        video: (ms: minutes * 60000, heard: true, going: going),
+        still: still == 0 ? null : Uint8List(still),
+      );
+      // Without a connection: only as long as it is in the end, with its last still.
+      await film(5, still: 5);
+      await outbox.send();
+      await film(10, still: 6);
+      await film(12, going: false);
+      expect(container.read(liveOutboxProvider).waiting, hasLength(1));
+      expect(await FileOutboxStore(() async => folder).load(), hasLength(1));
+      expect(sent, isEmpty);
+      uploader.connected = true;
+      await outbox.send();
+      expect(sent, hasLength(1));
+      expect((sent.single.clientId, sent.single.videoMs), ('v', 12 * 60000));
+      expect((sent.single.photo, sent.single.videoGoing), ('token-6', false));
+      expect(container.read(liveOutboxProvider).waiting, isEmpty);
+      expect(folder.listSync(), isEmpty);
+
+      // It grows while it's on its way: that goes there after it, and nothing gets lost.
+      slow = Completer();
+      await film(15, still: 7);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await film(20, still: 8);
+      slow.complete();
+      await outbox.send();
+      expect([for (final one in sent) one.videoMs], [12 * 60000, 15 * 60000, 20 * 60000]);
+      expect(sent.last.photo, 'token-8');
+      expect(folder.listSync(), isEmpty);
+
+      // The server had it already: it's told when what's new of it is taken back.
+      uploader.connected = false;
+      await film(25, still: 9);
+      await outbox.send();
+      await container.read(liveActionsProvider).removeUpdate(sessionId, 'v');
+      expect(taken, ['v']);
+      expect(container.read(liveOutboxProvider).waiting, isEmpty);
     });
 
     test('photos and notes outlive the app, in order', () async {

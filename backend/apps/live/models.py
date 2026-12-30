@@ -31,6 +31,13 @@ def active_minutes(start: dt.datetime, end: dt.datetime, moments: Iterable[dt.da
     return sum(spent, dt.timedelta()).total_seconds() / 60
 
 
+def all_along(start: dt.datetime, ms: int) -> list[dt.datetime]:
+    """Moments of something that went on for `ms`, close enough for none of it to be a pause."""
+    end = start + dt.timedelta(milliseconds=ms)
+    steps = range((end - start) // LONGEST_PAUSE + 1)
+    return [*(start + LONGEST_PAUSE * step for step in steps), end]
+
+
 class LiveSession(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
     owner = models.ForeignKey(
@@ -68,7 +75,11 @@ class LiveSession(models.Model):
         if self.ended_at is None:
             return 0
         moments = [
-            *self.updates.values_list("created_at", flat=True),
+            *(
+                moment
+                for at, ms in self.updates.values_list("created_at", "video_ms")
+                for moment in all_along(at, ms or 0)
+            ),
             *self.creation.materials_used.values_list("occurred_at", flat=True),
         ]
         return active_minutes(self.started_at, self.ended_at, moments)
@@ -111,7 +122,8 @@ class VideoUse(models.Model):
 
 
 class LiveUpdate(models.Model):
-    """A timeline entry the maker added: a photo and/or a note."""
+    """A timeline entry the maker added: a photo and/or a note, or a video. Of a video only a
+    still is here (`image`): the video itself stays on the maker's phone."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
     session = models.ForeignKey(
@@ -123,13 +135,21 @@ class LiveUpdate(models.Model):
     aspect_ratio = models.FloatField(default=1.0, help_text="Width / height.")
     # When it was taken, which is before it arrives if the phone had no connection.
     created_at = models.DateTimeField(default=timezone.now)
+    # So long is the video by now, its pauses left out; null for what isn't one.
+    video_ms = models.PositiveIntegerField(null=True, blank=True)
+    video_heard = models.BooleanField(
+        default=False, db_default=False, help_text="It has its own sound."
+    )
+    video_going = models.BooleanField(
+        default=False, db_default=False, help_text="It's still being recorded."
+    )
 
     class Meta:
         ordering = ["created_at", "id"]
         indexes = [models.Index(fields=["session", "created_at"], name="live_timeline")]
 
     def __str__(self) -> str:
-        return self.note or "photo"
+        return self.note or ("photo" if self.video_ms is None else "video")
 
 
 class PlannedLive(models.Model):

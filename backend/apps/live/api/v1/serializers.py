@@ -122,6 +122,14 @@ class TimelineEntrySerializer(serializers.Serializer[Any]):
     aspect_ratio = serializers.FloatField(
         allow_null=True, help_text="Width / height of the photo; null without one."
     )
+    video_ms = serializers.IntegerField(
+        allow_null=True,
+        help_text="Of a video of mine: so long, its pauses left out. It stays on my phone; the "
+        "photo is a still of it, null while there's none yet. Of someone else's only while it's "
+        "recorded. Null for everything else.",
+    )
+    video_heard = serializers.BooleanField(help_text="A video with its own sound.")
+    video_going = serializers.BooleanField(help_text="A video that's still being recorded.")
     material_name = serializers.CharField(allow_null=True, help_text="Null if private.")
     material_kind = serializers.CharField(
         allow_null=True, help_text="consumable / durable / creation, for material entries."
@@ -157,12 +165,17 @@ class LiveSessionDetailSerializer(LiveSessionSerializer):
                 "image": signed_url(update.image, request),
                 "thumbnail": signed_url(update.thumbnail or update.image, request),
                 "aspect_ratio": update.aspect_ratio if update.image else None,
+                # For others the still is a photo like any other, once it's recorded.
+                "video_ms": update.video_ms if mine or update.video_going else None,
+                "video_heard": update.video_heard and (mine or update.video_going),
+                "video_going": update.video_going,
                 "material_name": None,
                 "material_kind": None,
                 "part_name": None,
                 "quantity": None,
             }
             for update in session.updates.all()
+            if mine or update.video_ms is None or update.video_going or update.image
         ]
         # Photos of the finished work, added to the creation itself.
         shown = {update.image.name for update in session.updates.all()}
@@ -175,6 +188,9 @@ class LiveSessionDetailSerializer(LiveSessionSerializer):
                 "image": signed_url(photo.image, request),
                 "thumbnail": signed_url(photo.thumbnail or photo.image, request),
                 "aspect_ratio": photo.aspect_ratio,
+                "video_ms": None,
+                "video_heard": False,
+                "video_going": False,
                 "material_name": None,
                 "material_kind": None,
                 "part_name": None,
@@ -194,6 +210,9 @@ class LiveSessionDetailSerializer(LiveSessionSerializer):
                     "image": None,
                     "thumbnail": _thumbnail(usage.material, request) if visible else None,
                     "aspect_ratio": None,
+                    "video_ms": None,
+                    "video_heard": False,
+                    "video_going": False,
                     "material_name": usage.material.name if visible else None,
                     "material_kind": usage.material.kind,
                     "part_name": (usage.part.name or None) if visible and usage.part else None,
@@ -319,3 +338,12 @@ class UpdateSerializer(serializers.Serializer[Any]):
     taken_at = serializers.DateTimeField(
         required=False, help_text="When it really was, for one sent later (default: now)."
     )
+    video_ms = serializers.IntegerField(
+        required=False,
+        min_value=0,
+        max_value=24 * 60 * 60 * 1000,
+        help_text="It's a video, so long by now, and the photo a still of it. Sent again with the "
+        "same `client_id` while it's recorded: it grew, and that's its newest still.",
+    )
+    video_heard = serializers.BooleanField(default=False, help_text="It has its own sound.")
+    video_going = serializers.BooleanField(default=False, help_text="It's still being recorded.")

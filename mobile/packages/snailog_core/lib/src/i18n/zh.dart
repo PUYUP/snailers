@@ -1628,6 +1628,7 @@ const chinese = <String, String>{
   'This video can’t be played.': '無法播放這部影片。',
   'This video is only on this phone, so it’s gone for good. Your photos and notes stay.':
       '這部影片只在這支手機上，刪除後就找不回來了。你的照片和筆記會留著。',
+  'This video isn’t on this phone.': '這部影片不在這支手機上。',
   'This week': '本週',
   'This week: {title}': '本週：{title}',
   'Three stamps to start': '先蓋三個印章',
@@ -1754,7 +1755,6 @@ const chinese = <String, String>{
   'Video of this page': '這一頁的影片',
   'Video · {time}': '影片 · {time}',
   'Videos this month': '本月影片',
-  'Videos {count}': '影片 {count}',
   'View': '查看',
   'View 1 more reply': '再看 1 則回覆',
   'View 1 reply': '查看 1 則回覆',

@@ -1731,6 +1731,7 @@ const indonesian = <String, String>{
   'This video can’t be played.': 'Video ini tidak bisa diputar.',
   'This video is only on this phone, so it’s gone for good. Your photos and notes stay.':
       'Video ini hanya ada di HP ini, jadi hilang selamanya. Foto dan catatanmu tetap ada.',
+  'This video isn’t on this phone.': 'Video ini tidak ada di HP ini.',
   'This week': 'Minggu ini',
   'This week: {title}': 'Minggu ini: {title}',
   'Three stamps to start': 'Tiga stempel untuk mulai',
@@ -1861,7 +1862,6 @@ const indonesian = <String, String>{
   'Video of this page': 'Video halaman ini',
   'Video · {time}': 'Video · {time}',
   'Videos this month': 'Video bulan ini',
-  'Videos {count}': 'Video {count}',
   'View': 'Lihat',
   'View 1 more reply': 'Lihat 1 balasan lagi',
   'View 1 reply': 'Lihat 1 balasan',

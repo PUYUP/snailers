@@ -5,31 +5,44 @@ import '../../kept/errand_rules.dart';
 import '../../kept/kept_collection.dart';
 import '../../kept/kept_rules.dart' show KeptRules;
 import '../../kept/kept_store.dart' show KeptAct;
+import '../../sound/sound_piece.dart' show aboutLive;
+import '../../video/video_piece.dart';
+import '../../video/videos.dart';
 import 'live_outbox.dart';
 import 'outbox_store.dart';
 
 /// [session] with what its maker added and took back on this phone, whether the server has heard
-/// of it or not: the photos and notes that are still here, and the materials used meanwhile.
+/// of it or not: the photos, notes and videos that are still here, and the materials used
+/// meanwhile. [videos] are those that were recorded on this phone.
 LiveSessionDetail withWhatWaits(
   LiveSessionDetail session, {
   required List<PendingMoment> moments,
   required List<KeptAct> acts,
+  List<VideoTake> videos = const [],
 }) {
-  final known = {for (final entry in session.timeline) entry.id}, gone = <String>{};
-  final added = <TimelineEntry>[
-    for (final moment in moments)
-      if (moment.sessionId == session.id && !known.contains(moment.id)) _ofMoment(moment),
-  ];
+  final known = {for (final entry in session.timeline) entry.id: entry}, gone = <String>{};
+  // A video grows: what's here is newer than what the server has of it.
+  final here = <String, TimelineEntry>{};
+  for (final moment in moments) {
+    if (moment.sessionId != session.id) continue;
+    if (moment.video != null || !known.containsKey(moment.id)) {
+      here[moment.id] = _ofMoment(moment, known[moment.id]);
+    }
+  }
+  for (final video in videos) {
+    if (!known.containsKey(video.id)) here[video.id] ??= _ofVideo(video);
+  }
   for (final act in acts) {
     if (!act.waiting) continue;
     switch (ErrandRules.way(act.path)) {
       case ['collection', 'usages'] when act.body['creation'] == session.creationId:
-        if (!known.contains(act.body['id'])) added.add(_ofUse(act));
+        final use = _ofUse(act);
+        if (!known.containsKey(use.id)) here[use.id] = use;
       case ['collection', 'usages', final id, 'reverse']:
         gone.add(id);
     }
   }
-  if (added.isEmpty && !known.any(gone.contains)) return session;
+  if (here.isEmpty && !known.keys.any(gone.contains)) return session;
   return LiveSessionDetail(
     id: session.id,
     author: session.author,
@@ -50,7 +63,7 @@ LiveSessionDetail withWhatWaits(
     materialsUsed: session.materialsUsed,
     materialPhotos: session.materialPhotos,
     timeline: [
-      for (final entry in [...session.timeline, ...added])
+      for (final entry in {...known, ...here}.values)
         if (!gone.contains(entry.id)) entry,
     ]..sort((a, b) => a.at.compareTo(b.at)),
     isFollowing: session.isFollowing,
@@ -59,8 +72,10 @@ LiveSessionDetail withWhatWaits(
   );
 }
 
-TimelineEntry _ofMoment(PendingMoment moment) {
-  final photo = moment.photoName == null ? null : KeptRules.addressOf(moment.id, small: false);
+TimelineEntry _ofMoment(PendingMoment moment, [TimelineEntry? known]) {
+  final photo = moment.photoName == null
+      ? known?.image
+      : KeptRules.addressOf(moment.id, small: false);
   return TimelineEntry(
     id: moment.id,
     kind: TimelineKindEnum.update,
@@ -68,13 +83,33 @@ TimelineEntry _ofMoment(PendingMoment moment) {
     note: moment.note ?? '',
     image: photo,
     thumbnail: photo,
-    aspectRatio: null,
+    aspectRatio: known?.aspectRatio,
+    videoMs: moment.video?.ms,
+    videoHeard: moment.video?.heard ?? false,
+    videoGoing: moment.video?.going ?? false,
     materialName: null,
     materialKind: null,
     partName: null,
     quantity: null,
   );
 }
+
+TimelineEntry _ofVideo(VideoTake video) => TimelineEntry(
+  id: video.id,
+  kind: TimelineKindEnum.update,
+  at: video.at.toUtc(),
+  note: '',
+  image: null,
+  thumbnail: null,
+  aspectRatio: null,
+  videoMs: video.ms,
+  videoHeard: video.heard,
+  videoGoing: false,
+  materialName: null,
+  materialKind: null,
+  partName: null,
+  quantity: null,
+);
 
 TimelineEntry _ofUse(KeptAct act) {
   final quantity = act.body['quantity'] as int?;
@@ -86,6 +121,9 @@ TimelineEntry _ofUse(KeptAct act) {
     image: null,
     thumbnail: null,
     aspectRatio: null,
+    videoMs: null,
+    videoHeard: false,
+    videoGoing: false,
     materialName: act.items[act.body['material']],
     materialKind: quantity == null ? 'durable' : 'consumable',
     partName: (act.event?['payload'] as Map?)?['part'] as String?,
@@ -101,5 +139,6 @@ extension LiveNow on WidgetRef {
           session,
           moments: watch(liveOutboxProvider.select((now) => now.waiting)),
           acts: watch(keptProvider.select((now) => now.acts)),
+          videos: watch(videosOfProvider(aboutLive(session.id))),
         );
 }

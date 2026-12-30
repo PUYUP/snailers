@@ -12,9 +12,19 @@ dibuat dengan `--dart-define=VIDEO_TRIAL=true` (`videoIsThereProvider`).
   selesai. Kalau HP kedua yang mendengar, videonya bisu dan HP kedua jalan terus.
 - Dijeda sendiri, dengan alasannya, saat pindah aplikasi, layar mati, sisa penyimpanan di bawah 500 MB, atau HP terlalu panas
   (`Phone.state()`: `heat` 3 ke atas). Meninggalkan halaman live mengakhirinya. Yang sudah terekam selalu tersimpan.
-- Tersimpan di `videos/<akun>/`: `<id>.mp4` dan `<id>.json`. 720p, 850 kbps, sekitar 400 MB per jam.
-- **Ditemukan di tempatnya** (`video_list.dart`): petak Video di "Sesi ini", bar "terakhir ditambahkan", dan tombol di halaman
-  karya yang sudah selesai. Satu kali merekam (`VideoTake`) tampil sebagai satu video, berapa pun potongannya, dan diputar
-  sebagai satu (`video_watch_page.dart`). Gambar kecilnya diambil dari videonya (`Footage.kt`, `Footage.swift`) dan disimpan
-  sebagai `<id>.jpg`.
+- Tersimpan di `videos/<akun>/`: `<id>.mp4` dan `<id>.json`. 720p. Diminta 850 kbps, tapi **Android 12 ke atas menaikkannya
+  sendiri** (batas mutu minimum: lebar × tinggi × 2,7 → 2,49 Mbps; terlihat di `dumpsys media.metrics` sebagai
+  `original.bitrate` dan `bitrate`): di HP uji sekitar 1,1 GB per jam. Kalau
+  batas itu ikut jumlah piksel, 480p hampir tidak terkena (belum diukur).
+- **Momen seperti foto, catatan, dan bahan** (`LiveUpdate.video_ms`, `video_heard`, `video_going`). Satu kali merekam
+  (`VideoTake`) adalah satu momen, berapa pun potongannya; id-nya id momen itu. Setelah mulai, tiap potongan, jeda, dan
+  berhenti, momennya dikirim lagi dengan `client_id` yang sama (`VideoRecorder._tell` → `LiveOutbox.film`): panjangnya
+  bertambah dan gambarnya diganti. Tanpa internet menunggu di antrean yang sama dengan foto, terhitung di "Tanpa internet".
+- Videonya sendiri tetap di HP. Orang lain melihat gambar diamnya dengan "Sedang merekam video" selama berjalan; sesudahnya
+  gambar itu foto biasa. Di HP lain milik pembuatnya: "Video ini tidak ada di HP ini".
+- App mati di tengah rekaman: catatan di `VideoStore.note` membuat momennya ditutup saat sesi dibuka lagi (`tidy`), sepanjang
+  yang tersimpan.
+- **Ditemukan di tempatnya** (`video_list.dart`): petak Video di "Sesi ini" dan bar "terakhir ditambahkan"; setelah selesai di
+  lini masa dan diputar di panggung yang sama (`moment_video.dart`, `video_playback.dart`). Gambar kecilnya diambil dari
+  videonya (`Footage.kt`, `Footage.swift`) dan disimpan sebagai `<id>.jpg`.
 - Uji coba: suhu, baterai, dan sisa ruang ditulis tiap 10 detik ke `Android/data/com.snailog.journal/files/video-trial.csv`.

@@ -90,19 +90,26 @@ def add_update(
     photo: str | None = None,
     client_id: uuid.UUID | None = None,
     taken_at: dt.datetime | None = None,
+    video_ms: int | None = None,
+    video_heard: bool = False,
+    video_going: bool = False,
 ) -> LiveUpdate:
     """A timeline entry: a note, a photo (the token of one the app uploaded, see
     `apps.core.uploads`), or both. If the entry doesn't make it into the database, its
     photo is removed again. Sent again with the same `client_id`, it's the one that's
-    already there."""
-    if not note and photo is None:
+    already there. A video (`video_ms`) is one too, and grows while it's recorded: sent again
+    it's as long as it says now, with the newest still of it."""
+    if not note and photo is None and video_ms is None:
         raise ValidationError(_("Add a photo or a note."))
+    video = (video_ms, video_heard, video_going)
     if client_id is not None:
         if sent := LiveUpdate.objects.filter(pk=client_id).first():
-            return _same_session(sent, session)
+            _same_session(sent, session)
+            return sent if video_ms is None else _go_on(session, sent, video, photo)
         update = LiveUpdate(id=client_id, note=note)
     else:
         update = LiveUpdate(note=note)
+    _as_video(update, *video)
     if taken_at is not None:
         update.created_at = min(max(taken_at, session.started_at), timezone.now())
     try:
@@ -128,6 +135,49 @@ def _put_on(session: LiveSession, update: LiveUpdate) -> LiveUpdate:
         if update.image and update.session.offered_at is None:
             session_id = str(session.pk)
             transaction.on_commit(lambda: _offer_later(session_id))
+    return update
+
+
+type _Video = tuple[int | None, bool, bool]
+
+
+def _as_video(update: LiveUpdate, ms: int | None, heard: bool, going: bool) -> None:
+    update.video_ms, update.video_heard, update.video_going = ms, heard, going
+
+
+def _go_on(
+    session: LiveSession, update: LiveUpdate, video: _Video, photo: str | None
+) -> LiveUpdate:
+    """The video is longer by now. Its last still is the one that's shown."""
+    if update.image and video == (update.video_ms, update.video_heard, update.video_going):
+        return update  # the answer didn't arrive the last time
+    if photo is None:
+        return _longer(session, update.pk, video)
+    with claimed(session.owner, photo, "live") as still:
+        return _longer(session, update.pk, video, still)
+
+
+@transaction.atomic
+def _longer(
+    session: LiveSession,
+    update_id: uuid.UUID,
+    video: _Video,
+    still: collection.StoredPhoto | None = None,
+) -> LiveUpdate:
+    locked = _lock_live(session)
+    update = LiveUpdate.objects.select_for_update().get(pk=update_id)
+    if update.video_ms is None:
+        raise ValidationError(_("This moment isn't a video."))
+    _as_video(update, *video)
+    before = [name for name in (update.image.name, update.thumbnail.name) if name]
+    if still is not None:
+        update.image, update.thumbnail = still.image, still.thumbnail
+        update.aspect_ratio = still.aspect_ratio
+    update.save()
+    locked.save(update_fields=["updated_at"])
+    if still is not None:
+        forget_files(before)
+    realtime.announce(locked.pk)
     return update
 
 
@@ -191,6 +241,7 @@ def cancel(session: LiveSession, *, occurred_at: dt.datetime | None = None) -> L
 
 
 def _end(session: LiveSession, occurred_at: dt.datetime | None) -> None:
+    session.updates.filter(video_going=True).update(video_going=False)
     session.ended_at = max(occurred_at or timezone.now(), session.started_at)
     session.minutes = session.active_minutes()
     session.save(update_fields=["ended_at", "minutes", "finished", "updated_at"])

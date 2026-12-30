@@ -281,6 +281,7 @@ class _Marker extends StatelessWidget {
     final icon = switch (entry) {
       TimelineEntry(kind: TimelineKindEnumKnown(value: TimelineKindEnumValue.material)) =>
         Icons.inventory_2_outlined,
+      TimelineEntry(videoMs: _?) => Icons.videocam_outlined,
       TimelineEntry(image: _?) => Icons.photo_camera_outlined,
       _ => Icons.notes,
     };
@@ -288,6 +289,7 @@ class _Marker extends StatelessWidget {
         .formatTimeOfDay(TimeOfDay.fromDateTime(entry.at.toLocal()));
     final kind = switch (icon) {
       Icons.inventory_2_outlined => tr('Material'),
+      Icons.videocam_outlined => tr('Video'),
       Icons.photo_camera_outlined => tr('Photo'),
       _ => tr('Note'),
     };

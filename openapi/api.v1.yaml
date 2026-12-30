@@ -8745,6 +8745,18 @@ components:
           format: double
           nullable: true
           description: Width / height of the photo; null without one.
+        video_ms:
+          type: integer
+          nullable: true
+          description: 'Of a video of mine: so long, its pauses left out. It stays
+            on my phone; the photo is a still of it, null while there''s none yet.
+            Of someone else''s only while it''s recorded. Null for everything else.'
+        video_heard:
+          type: boolean
+          description: A video with its own sound.
+        video_going:
+          type: boolean
+          description: A video that's still being recorded.
         material_name:
           type: string
           nullable: true
@@ -8771,6 +8783,9 @@ components:
       - part_name
       - quantity
       - thumbnail
+      - video_going
+      - video_heard
+      - video_ms
     TimelineKindEnum:
       enum:
       - update
@@ -8854,6 +8869,21 @@ components:
           type: string
           format: date-time
           description: 'When it really was, for one sent later (default: now).'
+        video_ms:
+          type: integer
+          maximum: 86400000
+          minimum: 0
+          description: 'It''s a video, so long by now, and the photo a still of it.
+            Sent again with the same `client_id` while it''s recorded: it grew, and
+            that''s its newest still.'
+        video_heard:
+          type: boolean
+          default: false
+          description: It has its own sound.
+        video_going:
+          type: boolean
+          default: false
+          description: It's still being recorded.
     Upload:
       type: object
       properties:

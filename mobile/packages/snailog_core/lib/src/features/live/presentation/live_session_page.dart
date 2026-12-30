@@ -199,6 +199,7 @@ class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_Ma
   @override
   void initState() {
     super.initState();
+    unawaited(ref.read(videoRecorderProvider.notifier).tidy());
     // Posted behind another app: it doesn't come back to be posted again.
     _note.addListener(() {
       if (_note.text.isEmpty) keepAgain();
@@ -301,13 +302,15 @@ class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_Ma
       }
     }
 
+    // Its last still goes along with everything else.
+    if (video.of == aboutLive(id)) await video.stop();
+    await video.told;
     LiveSessionDetail? ended;
     // This page shows the creation then.
     final done = await _do(
       (actions) async => ended = await (choice ? actions.finish(id) : actions.cancel(id)),
     );
     if (!done) return;
-    if (video.of == aboutLive(id)) await video.stop();
     await keepSound();
     if (ended != null) return;
     tell(
@@ -323,7 +326,7 @@ class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_Ma
     final top = MediaQuery.paddingOf(context).top + 8;
     final photos = [
       for (final entry in session.timeline)
-        if (entry.image != null) entry,
+        if (kindOf(entry) == MomentKind.photo) entry,
     ];
     final lastPhoto = photos.lastOrNull;
     final panelTop = top + 52;

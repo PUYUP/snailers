@@ -1,23 +1,33 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:camera/camera.dart' show XFile;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:snailog_api/api_v1.dart' show LiveClient, LiveSessionDetail, UpdateRequest;
+import 'package:snailog_core/src/core/network/api_providers.dart';
+import 'package:snailog_core/src/core/network/photo_upload.dart';
 import 'package:snailog_core/src/core/phone.dart';
+import 'package:snailog_core/src/core/storage/token_storage.dart';
+import 'package:snailog_core/src/features/live/application/live_outbox.dart';
+import 'package:snailog_core/src/features/live/application/live_providers.dart';
 import 'package:snailog_core/src/features/live/presentation/live_maker.dart' show CameraPanel;
 import 'package:snailog_core/src/features/sound/microphone.dart';
 import 'package:snailog_core/src/features/sound/sound_piece.dart';
 import 'package:snailog_core/src/features/sound/sound_recorder.dart';
 import 'package:snailog_core/src/features/sound/sound_store.dart';
 import 'package:snailog_core/src/features/sound/sounds.dart' show soundStoreProvider;
+import 'package:snailog_core/src/features/video/footage.dart';
 import 'package:snailog_core/src/features/video/stage_camera.dart';
 import 'package:snailog_core/src/features/video/video_controls.dart' show videoIsThereProvider;
 import 'package:snailog_core/src/features/video/video_recorder.dart';
 import 'package:snailog_core/src/features/video/video_piece.dart';
 import 'package:snailog_core/src/features/video/video_store.dart';
 import 'package:snailog_core/src/features/video/video_watch_page.dart';
+import 'package:snailog_core/src/features/video/videos.dart';
 
 import 'package:snailog_core/src/theme/app_theme.dart';
 
@@ -56,6 +66,28 @@ class _Lens implements Lens {
   Future<void> close() async => log.add('close');
 }
 
+class _Live extends Mock implements LiveClient {}
+
+/// Stills that say which second they're of.
+class _Footage extends Footage {
+  @override
+  Future<void> still(File video, File to, {int at = 0, int side = 480}) =>
+      to.writeAsBytes(List.filled(at ~/ 1000, 1));
+}
+
+class _Uploader implements PhotoUploader {
+  @override
+  Future<PreparedPhoto> prepare(Uint8List file, {bool square = false}) async =>
+      PreparedPhoto(photo: file, thumbnail: file);
+  @override
+  Future<String> send(PreparedPhoto photo) async => 'at ${photo.photo.length}';
+}
+
+class _NoTokens extends TokenStorage {
+  @override
+  Future<AuthTokens?> read() async => null;
+}
+
 class _Phone extends Phone {
   PhoneState now = const PhoneState(heat: 0, celsius: 38.4, battery: 87, free: 30000000000);
 
@@ -73,7 +105,31 @@ void main() {
   late FakeMicrophone microphone;
   var clock = DateTime(2026, 12, 30, 9);
 
+  /// What the server was told, and what was taken back there.
+  final told = <UpdateRequest>[];
+  final takenBack = <String>[];
+
+  setUpAll(() => registerFallbackValue(const UpdateRequest()));
+
   setUp(() {
+    told.clear();
+    takenBack.clear();
+    final live = _Live();
+    when(
+      () => live.liveUpdatesCreate(
+        id: any(named: 'id'),
+        body: any(named: 'body'),
+      ),
+    ).thenAnswer((call) async {
+      told.add(call.namedArguments[#body] as UpdateRequest);
+      return _Session();
+    });
+    when(
+      () => live.liveUpdatesDestroy(
+        id: any(named: 'id'),
+        updateId: any(named: 'updateId'),
+      ),
+    ).thenAnswer((call) async => takenBack.add(call.namedArguments[#updateId] as String));
     folder = Directory.systemTemp.createTempSync('video');
     log = [];
     phone = _Phone();
@@ -81,6 +137,10 @@ void main() {
     clock = DateTime(2026, 12, 30, 9);
     container = ProviderContainer(
       overrides: [
+        liveApiProvider.overrideWithValue(live),
+        photoUploaderProvider.overrideWithValue(_Uploader()),
+        footageProvider.overrideWithValue(_Footage()),
+        tokenStorageProvider.overrideWithValue(_NoTokens()),
         openLensProvider.overrideWithValue(({required heard}) async {
           log.add(heard ? 'open heard' : 'open');
           return _Lens(log, folder, heard: heard);
@@ -146,6 +206,57 @@ void main() {
     await pumpEventQueue();
     expect(log.last, 'close');
     expect(container.read(stageCameraProvider).lens, isNull);
+  });
+
+  Future<void> until(bool Function() there) async {
+    for (var i = 0; i < 200 && !there(); i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+    expect(there(), isTrue);
+  }
+
+  test('it’s a moment of the session, which grows with every piece', () async {
+    await recorder().start(about);
+    await until(() => told.length == 1);
+    expect((told.single.videoMs, told.single.videoGoing, told.single.photo), (0, true, null));
+    clock = clock.add(const Duration(seconds: 90));
+    await recorder().pause();
+    await until(() => told.length == 2);
+    expect((told.last.videoMs, told.last.videoGoing, told.last.photo), (90000, true, 'at 88'));
+    await recorder().resume();
+    clock = clock.add(const Duration(seconds: 30));
+    await recorder().stop();
+    await until(() => told.length == 3);
+    expect((told.last.videoMs, told.last.videoGoing, told.last.photo), (120000, false, 'at 28'));
+    expect({for (final one in told) one.clientId}, hasLength(1));
+    expect({for (final one in told) one.takenAt}, {DateTime(2026, 12, 30, 9)});
+    expect(container.read(liveOutboxProvider).waiting, isEmpty);
+
+    final take = container.read(videosOfProvider(about)).single;
+    expect(take.id, told.first.clientId);
+  });
+
+  test('the app was gone in the middle of it: it’s over, as long as what was kept', () async {
+    await recorder().start(about);
+    await until(() => told.length == 1);
+    clock = clock.add(const Duration(seconds: 20));
+    await recorder().pause();
+    await until(() => told.length == 2);
+    container.invalidate(videoRecorderProvider);
+    await recorder().tidy();
+    await until(() => told.length == 3);
+    expect((told.last.videoMs, told.last.videoGoing, told.last.photo), (20000, false, null));
+    expect(told.last.clientId, told.first.clientId);
+    await recorder().tidy();
+    expect(told, hasLength(3));
+
+    // Nothing of it was kept yet: then there's no video.
+    await recorder().start(about);
+    await until(() => told.length == 4);
+    container.invalidate(videoRecorderProvider);
+    await recorder().tidy();
+    await until(() => takenBack.isNotEmpty);
+    expect(takenBack.single, told.last.clientId);
   });
 
   test('without sound from the middle on', () async {
@@ -330,6 +441,8 @@ void main() {
     expect(players.open, isEmpty);
   });
 }
+
+class _Session extends Fake implements LiveSessionDetail {}
 
 /// Players without a picture, by the name of the file.
 class _Players extends VideoPlayerPlatform {

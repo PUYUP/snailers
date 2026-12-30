@@ -2,12 +2,15 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:snailog_api/api_v1.dart' show KindEnum, TimelineEntry;
 
 import '../../i18n/tr.dart';
 import '../../ui/say.dart';
+import '../collection/presentation/collection_widgets.dart' show ItemThumb;
+import '../live/application/live_providers.dart' show liveActionsProvider;
 import '../sound/sound_piece.dart';
 import '../sound/sound_recorder.dart' show soundRecorderProvider;
-import '../sound/sound_widgets.dart' show ClockText, clockText;
+import '../sound/sound_widgets.dart' show clockText;
 import 'video_piece.dart';
 import 'video_recorder.dart';
 import 'video_watch_page.dart';
@@ -48,21 +51,30 @@ Future<void> removeVideo(BuildContext context, VideoTake take) async {
       ],
     ),
   );
-  if (sure == true) await all.read(videosProvider.notifier).remove(take);
+  if (sure == true) await all.read(liveActionsProvider).removeVideo(take);
 }
 
 /// The videos of one thing that was made, the newest first.
 class VideoList extends ConsumerWidget {
-  const VideoList(this.about, {super.key});
+  const VideoList(this.about, {this.elsewhere = const [], this.onPick, this.onRemove, super.key});
 
   final SoundAbout about;
+
+  /// Those of it that aren't on this phone.
+  final List<TimelineEntry> elsewhere;
+
+  /// In place of playing it by itself.
+  final ValueChanged<String>? onPick;
+
+  /// Takes back one of [elsewhere]; null when that can't be any more.
+  final ValueChanged<TimelineEntry>? onRemove;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final takes = ref.watch(videosOfProvider(about));
     // The one that isn't over yet stays until it is.
     final going = ref.watch(videoRecorderProvider.select((now) => now.done.firstOrNull?.take));
-    if (takes.isEmpty) {
+    if (takes.isEmpty && elsewhere.isEmpty) {
       return Center(
         child: ref.watch(videosProvider).isLoading
             ? const CircularProgressIndicator()
@@ -71,11 +83,38 @@ class VideoList extends ConsumerWidget {
     }
     return ListView.builder(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      itemCount: takes.length,
+      itemCount: takes.length + elsewhere.length,
       itemBuilder: (context, index) {
+        String clock(DateTime at) =>
+            MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(at));
+        if (index >= takes.length) {
+          final one = elsewhere[index - takes.length];
+          return ListTile(
+            key: ValueKey(one.id),
+            contentPadding: const EdgeInsets.only(left: 20, right: 8),
+            minTileHeight: 84,
+            leading: SizedBox(
+              width: 56,
+              height: 68,
+              child: ItemThumb(photoUrl: one.thumbnail, kind: KindEnum.creation, radius: 10),
+            ),
+            title: Text(clock(one.at.toLocal())),
+            subtitle: Text(
+              '${clockText(one.videoMs ?? 0)} · ${tr('This video isn’t on this phone.')}',
+            ),
+            onTap: onPick == null ? null : () => onPick!(one.id),
+            trailing: onRemove == null
+                ? null
+                : IconButton(
+                    tooltip: tr('Delete'),
+                    color: Theme.of(context).colorScheme.error,
+                    onPressed: () => onRemove!(one),
+                    icon: const Icon(Icons.delete_outline),
+                  ),
+          );
+        }
         final take = takes[index];
-        final time = MaterialLocalizations.of(context)
-            .formatTimeOfDay(TimeOfDay.fromDateTime(take.at));
+        final time = clock(take.at);
         return ListTile(
           key: ValueKey(take.id),
           contentPadding: const EdgeInsets.only(left: 20, right: 8),
@@ -93,7 +132,8 @@ class VideoList extends ConsumerWidget {
                 tr('Without sound'),
             ].join(' · '),
           ),
-          onTap: () => unawaited(watchVideo(context, ref, take)),
+          onTap: () =>
+              onPick == null ? unawaited(watchVideo(context, ref, take)) : onPick!(take.id),
           trailing: take.id == going
               ? null
               : IconButton(
@@ -104,65 +144,6 @@ class VideoList extends ConsumerWidget {
                 ),
         );
       },
-    );
-  }
-}
-
-/// On the page of what was made: how much video there is of it, and the way to it. Nothing when
-/// there's none.
-class VideosButton extends ConsumerWidget {
-  const VideosButton(this.about, {super.key});
-
-  final SoundAbout about;
-
-  Future<void> _list(BuildContext context) => showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    builder: (context) => SafeArea(
-      child: SizedBox(
-        height: MediaQuery.sizeOf(context).height * 0.7,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 4),
-              child: Text(tr('Video'), style: Theme.of(context).textTheme.titleLarge),
-            ),
-            Expanded(child: VideoList(about)),
-          ],
-        ),
-      ),
-    ),
-  );
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final takes = ref.watch(videosOfProvider(about));
-    if (takes.isEmpty) return const SizedBox.shrink();
-    const style = TextStyle(color: Color(0xFF211A16), fontSize: 15, fontWeight: FontWeight.w700);
-    return Material(
-      color: Colors.white,
-      elevation: 2,
-      shape: const StadiumBorder(),
-      child: InkWell(
-        customBorder: const StadiumBorder(),
-        onTap: () => unawaited(_list(context)),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(6, 5, 16, 5),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 10,
-            children: [
-              VideoStill(takes.first, size: const Size.square(36), tells: false),
-              ClockText(takes.fold(0, (sum, take) => sum + take.ms), style: style),
-              Text(
-                takes.length == 1 ? tr('Video') : tr('Videos {count}', {'count': takes.length}),
-                style: style,
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

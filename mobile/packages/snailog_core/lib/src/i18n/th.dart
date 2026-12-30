@@ -1704,6 +1704,7 @@ const thai = <String, String>{
   'This video can’t be played.': 'เล่นวิดีโอนี้ไม่ได้',
   'This video is only on this phone, so it’s gone for good. Your photos and notes stay.':
       'วิดีโอนี้มีอยู่ในโทรศัพท์เครื่องนี้เท่านั้น จึงจะหายไปถาวร รูปและโน้ตของคุณยังอยู่',
+  'This video isn’t on this phone.': 'วิดีโอนี้ไม่ได้อยู่ในโทรศัพท์เครื่องนี้',
   'This week': 'สัปดาห์นี้',
   'This week: {title}': 'สัปดาห์นี้: {title}',
   'Three stamps to start': 'สามตราเพื่อเริ่มต้น',
@@ -1835,7 +1836,6 @@ const thai = <String, String>{
   'Video of this page': 'วิดีโอของหน้านี้',
   'Video · {time}': 'วิดีโอ · {time}',
   'Videos this month': 'วิดีโอเดือนนี้',
-  'Videos {count}': 'วิดีโอ {count}',
   'View': 'ดู',
   'View 1 more reply': 'ดูอีก 1 คำตอบ',
   'View 1 reply': 'ดู 1 คำตอบ',

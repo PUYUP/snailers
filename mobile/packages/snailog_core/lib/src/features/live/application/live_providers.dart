@@ -7,6 +7,9 @@ import '../../collection/application/collection_providers.dart';
 import '../../feed/application/feed_providers.dart';
 import '../../kept/errand.dart';
 import '../../kept/kept_collection.dart';
+import '../../sound/sound_piece.dart' show SoundKind;
+import '../../video/video_piece.dart';
+import '../../video/videos.dart';
 import 'live_outbox.dart';
 
 final liveApiProvider = Provider<LiveClient>((ref) => ref.watch(snailogApiProvider).live);
@@ -226,6 +229,19 @@ class LiveActions {
       () => _api.liveUpdatesDestroy(id: id, updateId: updateId),
     );
     refresh(id);
+  }
+
+  /// Take a video back: off this phone, and out of the session while that goes on. Published, how
+  /// it looked stays there like a photo.
+  Future<void> removeVideo(VideoTake video) async {
+    await _ref.read(videosProvider.notifier).remove(video);
+    final about = video.pieces.first.about;
+    if (about.kind != SoundKind.live) return;
+    final (outbox, session) = (_ref.read(liveOutboxProvider), _known(about.id));
+    final told =
+        [...outbox.waiting, ...outbox.refused].any((moment) => moment.id == video.id) ||
+        (session?.timeline.any((entry) => entry.id == video.id) ?? false);
+    if (told && (session?.isLive ?? false)) await removeUpdate(about.id, video.id);
   }
 
   /// Take back a material used in the session (its timeline entry id is the usage's);

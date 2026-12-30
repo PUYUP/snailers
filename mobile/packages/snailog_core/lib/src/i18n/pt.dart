@@ -1728,6 +1728,7 @@ const portuguese = <String, String>{
   'This video can’t be played.': 'Não dá para reproduzir este vídeo.',
   'This video is only on this phone, so it’s gone for good. Your photos and notes stay.':
       'Este vídeo só está neste celular, então some para sempre. Suas fotos e notas ficam.',
+  'This video isn’t on this phone.': 'Este vídeo não está neste celular.',
   'This week': 'Esta semana',
   'This week: {title}': 'Esta semana: {title}',
   'Three stamps to start': 'Três carimbos para começar',
@@ -1859,7 +1860,6 @@ const portuguese = <String, String>{
   'Video of this page': 'Vídeo desta página',
   'Video · {time}': 'Vídeo · {time}',
   'Videos this month': 'Vídeos este mês',
-  'Videos {count}': 'Vídeos {count}',
   'View': 'Ver',
   'View 1 more reply': 'Ver mais 1 resposta',
   'View 1 reply': 'Ver 1 resposta',

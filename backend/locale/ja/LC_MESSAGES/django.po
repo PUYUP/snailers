@@ -715,3 +715,7 @@ msgstr "このスマホをマイクにしますか？"
 #: apps/sound/tasks.py
 msgid "You're at your journal on another phone. Tap to record its sound from here."
 msgstr "別のスマホでジャーナルを書いています。タップすると、ここから音を録音します。"
+
+#: apps/live/services.py
+msgid "This moment isn't a video."
+msgstr "この場面は動画ではありません。"

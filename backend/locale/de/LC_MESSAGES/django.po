@@ -715,3 +715,7 @@ msgstr "Dieses Handy als Mikrofon nutzen?"
 #: apps/sound/tasks.py
 msgid "You're at your journal on another phone. Tap to record its sound from here."
 msgstr "Du bist auf einem anderen Handy an deinem Journal. Tippe hier, um den Ton von hier aufzunehmen."
+
+#: apps/live/services.py
+msgid "This moment isn't a video."
+msgstr "Dieser Moment ist kein Video."

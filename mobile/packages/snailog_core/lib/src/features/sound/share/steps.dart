@@ -25,6 +25,7 @@ final stepsOfProvider = FutureProvider.autoDispose.family<Steps, SoundAbout>((re
             name: kindOf(entry) == MomentKind.material ? materialLabel(entry) : entry.note,
             what: switch (kindOf(entry)) {
               MomentKind.photo => tr('Photo'),
+              MomentKind.video => tr('Video'),
               MomentKind.note => tr('Note'),
               MomentKind.material => tr('Material used'),
             },

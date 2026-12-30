@@ -21,6 +21,15 @@ class TimelineEntry {
     /// Width / height of the photo; null without one.
     required this.aspectRatio,
 
+    /// Of a video of mine: so long, its pauses left out. It stays on my phone; the photo is a still of it, null while there's none yet. Of someone else's only while it's recorded. Null for everything else.
+    required this.videoMs,
+
+    /// A video with its own sound.
+    required this.videoHeard,
+
+    /// A video that's still being recorded.
+    required this.videoGoing,
+
     /// Null if private.
     required this.materialName,
 
@@ -40,6 +49,9 @@ class TimelineEntry {
     }
     if (!json.containsKey("aspect_ratio")) {
       throw ArgumentError("Missing required property: aspect_ratio");
+    }
+    if (!json.containsKey("video_ms")) {
+      throw ArgumentError("Missing required property: video_ms");
     }
     if (!json.containsKey("material_name")) {
       throw ArgumentError("Missing required property: material_name");
@@ -61,6 +73,9 @@ class TimelineEntry {
       image: json["image"] as String?,
       thumbnail: json["thumbnail"] as String?,
       aspectRatio: json["aspect_ratio"] as num?,
+      videoMs: json["video_ms"] as int?,
+      videoHeard: json["video_heard"] as bool,
+      videoGoing: json["video_going"] as bool,
       materialName: json["material_name"] as String?,
       materialKind: json["material_kind"] as String?,
       partName: json["part_name"] as String?,
@@ -90,6 +105,15 @@ class TimelineEntry {
   /// Width / height of the photo; null without one.
   final num? aspectRatio;
 
+  /// Of a video of mine: so long, its pauses left out. It stays on my phone; the photo is a still of it, null while there's none yet. Of someone else's only while it's recorded. Null for everything else.
+  final int? videoMs;
+
+  /// A video with its own sound.
+  final bool videoHeard;
+
+  /// A video that's still being recorded.
+  final bool videoGoing;
+
   /// Null if private.
   final String? materialName;
 
@@ -108,6 +132,9 @@ class TimelineEntry {
     "image",
     "thumbnail",
     "aspect_ratio",
+    "video_ms",
+    "video_heard",
+    "video_going",
     "material_name",
     "material_kind",
     "part_name",
@@ -126,6 +153,9 @@ class TimelineEntry {
     "image": this.image,
     "thumbnail": this.thumbnail,
     "aspect_ratio": this.aspectRatio,
+    "video_ms": this.videoMs,
+    "video_heard": this.videoHeard,
+    "video_going": this.videoGoing,
     "material_name": this.materialName,
     "material_kind": this.materialKind,
     "part_name": this.partName,

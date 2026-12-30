@@ -65,6 +65,18 @@ class VideoStore {
   /// Where a small picture of it is kept.
   Future<File> still(String id) => _file(id, 'jpg');
 
+  /// Something to know after the app was closed, or null for nothing any more.
+  Future<void> note(String? text) async {
+    final file = await _file('going', 'note');
+    if (text != null) return file.writeAsString(text, flush: true).then((_) {});
+    if (file.existsSync()) await file.delete();
+  }
+
+  Future<String?> noted() async {
+    final file = await _file('going', 'note');
+    return file.existsSync() ? file.readAsString() : null;
+  }
+
   Future<void> remove(String id) async {
     for (final kind in ['json', 'mp4', 'jpg']) {
       final file = await _file(id, kind);

@@ -1655,6 +1655,7 @@ const japanese = <String, String>{
   'This video can’t be played.': 'この動画は再生できません。',
   'This video is only on this phone, so it’s gone for good. Your photos and notes stay.':
       'この動画はこのスマホにしかないので、完全に消えます。写真とメモは残ります。',
+  'This video isn’t on this phone.': 'この動画はこのスマホにありません。',
   'This week': '今週',
   'This week: {title}': '今週：{title}',
   'Three stamps to start': 'はじめのスタンプ3つ',
@@ -1781,7 +1782,6 @@ const japanese = <String, String>{
   'Video of this page': 'このページの動画',
   'Video · {time}': '動画 · {time}',
   'Videos this month': '今月の動画',
-  'Videos {count}': '動画 {count}',
   'View': '見る',
   'View 1 more reply': 'ほか1件の返信を見る',
   'View 1 reply': '返信1件を見る',

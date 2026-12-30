@@ -715,3 +715,7 @@ msgstr "Jadikan HP ini mikrofon?"
 #: apps/sound/tasks.py
 msgid "You're at your journal on another phone. Tap to record its sound from here."
 msgstr "Kamu sedang menjurnal di HP lain. Ketuk untuk merekam suaranya dari sini."
+
+#: apps/live/services.py
+msgid "This moment isn't a video."
+msgstr "Momen ini bukan video."

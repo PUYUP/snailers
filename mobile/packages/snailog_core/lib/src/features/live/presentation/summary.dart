@@ -16,6 +16,7 @@ enum SummaryKind {
   tools('Tools', AppTheme.lilac, Icons.handyman_outlined),
   materials('Materials', AppTheme.sage, Icons.inventory_2_outlined),
   photos('Photos', AppTheme.butter, Icons.photo_camera_outlined),
+  videos('Video', AppTheme.sand, Icons.videocam_outlined),
   notes('Notes', AppTheme.peach, Icons.notes);
 
   const SummaryKind(this._label, this.color, this.icon);
@@ -27,6 +28,7 @@ enum SummaryKind {
 
   static SummaryKind of(TimelineEntry entry) => switch (kindOf(entry)) {
     MomentKind.photo => photos,
+    MomentKind.video => videos,
     MomentKind.note => notes,
     MomentKind.material => entry.materialKind == 'durable' ? tools : materials,
   };
@@ -43,18 +45,22 @@ class SummaryGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final counts = <SummaryKind, int>{};
+    for (final entry in moments) {
+      counts.update(SummaryKind.of(entry), (count) => count + 1, ifAbsent: () => 1);
+    }
     return Row(
+      spacing: 6,
       children: [
-        for (final kind in SummaryKind.values) ...[
-          if (kind.index > 0) const SizedBox(width: 6),
-          Expanded(child: _tile(kind)),
-        ],
+        for (final kind in SummaryKind.values)
+          // Most have no video.
+          if (kind != SummaryKind.videos || counts.containsKey(kind))
+            Expanded(child: _tile(kind, counts[kind] ?? 0)),
       ],
     );
   }
 
-  Widget _tile(SummaryKind kind) {
-    final count = moments.where((entry) => SummaryKind.of(entry) == kind).length;
+  Widget _tile(SummaryKind kind, int count) {
     return SummaryTile(
       icon: kind.icon,
       color: kind.color,
@@ -99,7 +105,7 @@ class SummarySheet extends StatelessWidget {
             ),
             if (shown.isNotEmpty)
               Flexible(
-                child: kind == SummaryKind.photos
+                child: kind == SummaryKind.photos || kind == SummaryKind.videos
                     ? GridView.builder(
                         shrinkWrap: true,
                         padding: padding,

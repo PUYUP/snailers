@@ -2,7 +2,11 @@ import 'dart:typed_data';
 
 import 'outbox_files.dart' if (dart.library.js_interop) 'outbox_web.dart' as device;
 
-/// A photo or note of a live session on its way to the server.
+/// How long a video is by now, whether it has its own sound, and whether it's still recorded.
+typedef MomentVideo = ({int ms, bool heard, bool going});
+
+/// A photo, note or video of a live session on its way to the server. Of a video only a still
+/// goes there.
 class PendingMoment {
   const PendingMoment({
     required this.id,
@@ -10,6 +14,8 @@ class PendingMoment {
     required this.at,
     this.note,
     this.photoName,
+    this.video,
+    this.there = false,
     this.account,
     this.refused,
   });
@@ -20,6 +26,15 @@ class PendingMoment {
     at: DateTime.parse(json['at']! as String),
     note: json['note'] as String?,
     photoName: json['photo_name'] as String?,
+    video: switch (json['video_ms']) {
+      final int ms => (
+        ms: ms,
+        heard: json['video_heard'] == true,
+        going: json['video_going'] == true,
+      ),
+      _ => null,
+    },
+    there: json['there'] == true,
     account: json['account'] as String?,
     refused: json['refused'] as String?,
   );
@@ -33,18 +48,28 @@ class PendingMoment {
   /// Null for a note alone.
   final String? photoName;
 
+  final MomentVideo? video;
+
+  /// The server has it already, only not as long as it is by now.
+  final bool there;
+
   /// Whose it is: it waits for them when they sign out. Null in what an older version kept.
   final String? account;
 
   /// Why the server doesn't take it.
   final String? refused;
 
-  PendingMoment but({String? account, String? Function()? refused}) => PendingMoment(
+  /// The server has it now.
+  PendingMoment known() => but(there: true);
+
+  PendingMoment but({String? account, String? Function()? refused, bool? there}) => PendingMoment(
     id: id,
     sessionId: sessionId,
     at: at,
     note: note,
     photoName: photoName,
+    video: video,
+    there: there ?? this.there,
     account: account ?? this.account,
     refused: refused == null ? this.refused : refused(),
   );
@@ -55,6 +80,12 @@ class PendingMoment {
     'at': at.toUtc().toIso8601String(),
     'note': note,
     'photo_name': photoName,
+    if (video case final video?) ...{
+      'video_ms': video.ms,
+      'video_heard': video.heard,
+      'video_going': video.going,
+    },
+    if (there) 'there': true,
     'account': ?account,
     'refused': ?refused,
   };

@@ -33,7 +33,7 @@ class LiveOutbox extends Notifier<Outbox> {
   int _attempts = 0;
 
   /// The one being tried: made ready once, however often it has to be sent.
-  ({String id, PreparedPhoto photo})? _ready;
+  ({PendingMoment moment, PreparedPhoto photo})? _ready;
 
   /// The one the server hears of right now, and whether it was taken back meanwhile.
   String? _telling;
@@ -45,6 +45,52 @@ class LiveOutbox extends Notifier<Outbox> {
   Outbox build() {
     ref.onDispose(() => _retry?.cancel());
     return (waiting: const [], refused: const [], offline: false);
+  }
+
+  /// The videos the server has heard of since the app was opened.
+  final _there = <String>{};
+
+  /// A video of a live session, by the time it was recorded: from when it begins, and again each
+  /// time it's longer, with a newer [still] of it. Ends once it's kept here. [there]: the server
+  /// had it before.
+  Future<void> film(
+    String sessionId, {
+    required String id,
+    required DateTime at,
+    required MomentVideo video,
+    Uint8List? still,
+    bool there = false,
+  }) async {
+    final me = await _me();
+    final before = state.waiting.where((moment) => moment.id == id).firstOrNull;
+    final moment = PendingMoment(
+      id: id,
+      sessionId: sessionId,
+      at: at,
+      video: video,
+      photoName: still == null ? before?.photoName : 'still.jpg',
+      there: there || _there.contains(id) || (before?.there ?? false),
+      account: me,
+    );
+    if (!ref.mounted) return;
+    _now(
+      waiting: state.waiting.any((one) => one.id == id)
+          ? [for (final one in state.waiting) one.id == id ? moment : one]
+          : [...state.waiting, moment],
+      refused: _without(id, state.refused),
+    );
+    await _inTurn(() => _store.save(moment, still));
+    unawaited(send());
+  }
+
+  /// A video is kept again and again, also while it's being sent: its files are written and
+  /// deleted one after the other.
+  Future<void> _files = Future.value();
+
+  Future<void> _inTurn(Future<void> Function() what) {
+    final done = _files.then((_) => what());
+    _files = done.then((_) {}, onError: (_) {});
+    return done;
   }
 
   /// Ends once it's sent, or safely waiting here for a connection. Throws what the
@@ -127,14 +173,19 @@ class LiveOutbox extends Notifier<Outbox> {
     }
   }
 
-  /// Taken back before the server had it. False: it isn't here (any more).
+  /// Taken back before the server had it. False when the server has it: it isn't here (any more),
+  /// or only what's new of it.
   Future<bool> takeBack(String id) async {
-    if (![...state.waiting, ...state.refused].any((moment) => moment.id == id)) return false;
+    final moment = [
+      ...state.waiting,
+      ...state.refused,
+    ].where((moment) => moment.id == id).firstOrNull;
+    if (moment == null) return false;
     if (_telling == id) _unwanted = true;
     _now(waiting: _without(id, state.waiting), refused: _without(id, state.refused));
     _settled.remove(id)?.complete();
     await _store.remove(id);
-    return true;
+    return !moment.there;
   }
 
   /// Tells the server once more what it didn't take.
@@ -161,6 +212,8 @@ class LiveOutbox extends Notifier<Outbox> {
   Future<void> _sendAll() async {
     _retry?.cancel();
     while (state.waiting.isNotEmpty) {
+      await _files;
+      if (!ref.mounted || state.waiting.isEmpty) return;
       final moment = state.waiting.first;
       Object? refused;
       _telling = moment.id;
@@ -176,6 +229,9 @@ class LiveOutbox extends Notifier<Outbox> {
                 photo: photo,
                 clientId: moment.id,
                 takenAt: moment.at,
+                videoMs: moment.video?.ms,
+                videoHeard: moment.video?.heard ?? false,
+                videoGoing: moment.video?.going ?? false,
               ),
             );
       } on Object catch (error) {
@@ -188,6 +244,17 @@ class LiveOutbox extends Notifier<Outbox> {
       _attempts = 0;
       _ready = null;
       final (settled, unwanted) = (_settled.remove(moment.id), _unwanted);
+      if (refused == null && moment.video != null) _there.add(moment.id);
+      if (state.waiting.where((one) => one.id == moment.id).firstOrNull case final newer?
+          when !identical(newer, moment)) {
+        // It grew while it was sent: that goes there now.
+        if (refused == null && !newer.there) {
+          final known = newer.known();
+          _now(waiting: [for (final one in state.waiting) identical(one, newer) ? known : one]);
+          await _inTurn(() => _store.save(known, null));
+        }
+        continue;
+      }
       if (refused != null && settled == null && state.waiting.contains(moment)) {
         // Nobody is waiting to be told: it stays, with why.
         final why = describeApiError(refused), after = moment.but(refused: () => why);
@@ -200,9 +267,9 @@ class LiveOutbox extends Notifier<Outbox> {
         );
         continue;
       }
-      await _store.remove(moment.id);
-      if (!ref.mounted) return;
       _now(waiting: _without(moment.id, state.waiting), offline: false);
+      await _inTurn(() => _store.remove(moment.id));
+      if (!ref.mounted) return;
       refused == null ? settled?.complete() : settled?.completeError(refused);
       final live = ref.read(liveActionsProvider);
       if (unwanted && refused == null) {
@@ -217,10 +284,10 @@ class LiveOutbox extends Notifier<Outbox> {
   Future<String?> _upload(PendingMoment moment) async {
     if (moment.photoName == null) return null;
     final uploader = ref.read(photoUploaderProvider);
-    if (_ready?.id != moment.id) {
+    if (!identical(_ready?.moment, moment)) {
       final file = await _store.photo(moment);
       if (file == null) return null;
-      _ready = (id: moment.id, photo: await uploader.prepare(file));
+      _ready = (moment: moment, photo: await uploader.prepare(file));
     }
     return uploader.send(_ready!.photo);
   }

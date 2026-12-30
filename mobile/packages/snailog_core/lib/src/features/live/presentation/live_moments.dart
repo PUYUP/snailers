@@ -25,11 +25,12 @@ import '../../../theme/app_theme.dart';
 import 'summary_tile.dart';
 
 /// What sort of moment an entry is, for the maker's review.
-enum MomentKind { photo, note, material }
+enum MomentKind { photo, video, note, material }
 
 MomentKind kindOf(TimelineEntry entry) => switch (entry) {
   TimelineEntry(kind: TimelineKindEnumKnown(value: TimelineKindEnumValue.material)) =>
     MomentKind.material,
+  TimelineEntry(videoMs: _?) => MomentKind.video,
   TimelineEntry(image: _?) => MomentKind.photo,
   _ => MomentKind.note,
 };
@@ -37,8 +38,8 @@ MomentKind kindOf(TimelineEntry entry) => switch (entry) {
 /// The lists of a session: its moments by kind, and the videos and the sound of it.
 enum SessionList {
   photos(MomentKind.photo, 'Photos', AppTheme.butter, Icons.photo_camera_outlined),
-  videos(null, 'Video', AppTheme.lilac, Icons.videocam_outlined),
-  sound(null, 'Sound', AppTheme.sand, Icons.mic_none_rounded),
+  videos(MomentKind.video, 'Video', AppTheme.sand, Icons.videocam_outlined),
+  sound(null, 'Sound', AppTheme.lilac, Icons.mic_none_rounded),
   notes(MomentKind.note, 'Notes', AppTheme.peach, Icons.notes),
   materials(MomentKind.material, 'Materials', AppTheme.sage, Icons.inventory_2_outlined);
 
@@ -85,9 +86,14 @@ class LastActionBar extends ConsumerWidget {
     final theme = Theme.of(context);
     final outbox = ref.watch(liveOutboxProvider);
     final waiting = outbox.waiting.where((moment) => moment.sessionId == session.id).length;
-    final last = waiting > 0 ? null : session.timeline.lastOrNull;
     final about = aboutLive(session.id);
-    final video = ref.watch(videosOfProvider(about)).firstOrNull;
+    final videos = ref.watch(videosOfProvider(about));
+    final video = videos.firstOrNull;
+    final here = {for (final one in videos) one.id};
+    // A video that's here is known better than the timeline does: until when it goes, too.
+    final last = waiting > 0
+        ? null
+        : session.timeline.where((entry) => !here.contains(entry.id)).lastOrNull;
     final sound = ref.watch(soundOfProvider(about))?.pieces.last;
     // Whichever of them came last.
     final (at, filmed, heard) = (
@@ -126,7 +132,7 @@ class LastActionBar extends ConsumerWidget {
     return _bar(
       context,
       glyph: switch (kind) {
-        MomentKind.photo => ItemThumb(
+        MomentKind.photo || MomentKind.video => ItemThumb(
           photoUrl: last!.thumbnail,
           kind: KindEnum.creation,
           radius: 10,
@@ -143,6 +149,8 @@ class LastActionBar extends ConsumerWidget {
       },
       text: switch (kind) {
         MomentKind.photo => tr('Photo · {time}', {'time': _time(context, last!.at)}),
+        MomentKind.video =>
+          '${tr('Video · {time}', {'time': _time(context, last!.at)})} · ${clockText(last.videoMs ?? 0)}',
         MomentKind.material => materialLabel(last!),
         MomentKind.note => '“${last!.note}”',
         null when waiting > 0 =>
@@ -151,7 +159,7 @@ class LastActionBar extends ConsumerWidget {
               : tr('Sending…'),
         null => tr('Nothing added yet'),
       },
-      button: last == null
+      button: last == null || last.videoGoing
           ? null
           : TextButton(
               style: TextButton.styleFrom(
@@ -251,7 +259,13 @@ class _MomentsSheetState extends ConsumerState<MomentsSheet> {
         if (kindOf(entry) == _tab.kind) entry,
     ];
     final about = aboutLive(widget.sessionId);
-    final videos = ref.watch(videosOfProvider(about)).length;
+    final here = {for (final take in ref.watch(videosOfProvider(about))) take.id};
+    final elsewhere = [
+      for (final entry in all.reversed)
+        if (kindOf(entry) == MomentKind.video && !here.contains(entry.id) && !entry.videoGoing)
+          entry,
+    ];
+    final videos = here.length + elsewhere.length;
     final sounds =
         (ref.watch(soundOfProvider(about))?.pieces.length ?? 0) +
         (ref.watch(soundRecorderProvider.select((now) => now.listens && now.about == about))
@@ -303,7 +317,11 @@ class _MomentsSheetState extends ConsumerState<MomentsSheet> {
             const SizedBox(height: 8),
             Expanded(
               child: _tab == SessionList.videos
-                  ? VideoList(about)
+                  ? VideoList(
+                      about,
+                      elsewhere: elsewhere,
+                      onRemove: (entry) => takeBack(context, ref, widget.sessionId, entry),
+                    )
                   : _tab == SessionList.sound
                   ? SoundList(about)
                   : shown.isEmpty

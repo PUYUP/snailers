@@ -1744,6 +1744,7 @@ const malay = <String, String>{
   'This video can’t be played.': 'Video ini tidak dapat dimainkan.',
   'This video is only on this phone, so it’s gone for good. Your photos and notes stay.':
       'Video ini hanya ada pada telefon ini, jadi ia hilang selamanya. Foto dan nota anda kekal.',
+  'This video isn’t on this phone.': 'Video ini tiada pada telefon ini.',
   'This week': 'Minggu ini',
   'This week: {title}': 'Minggu ini: {title}',
   'Three stamps to start': 'Tiga cap untuk bermula',
@@ -1874,7 +1875,6 @@ const malay = <String, String>{
   'Video of this page': 'Video halaman ini',
   'Video · {time}': 'Video · {time}',
   'Videos this month': 'Video bulan ini',
-  'Videos {count}': 'Video {count}',
   'View': 'Lihat',
   'View 1 more reply': 'Lihat 1 lagi balasan',
   'View 1 reply': 'Lihat 1 balasan',

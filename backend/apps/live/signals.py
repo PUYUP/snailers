@@ -40,7 +40,7 @@ def photo_removed(sender: type[ItemPhoto], instance: ItemPhoto, **kwargs: Any) -
         return
     shown = LiveUpdate.objects.filter(session__creation_id=instance.item_id)
     for update in shown.filter(image=instance.image.name):
-        if update.note:
+        if update.note or update.video_ms is not None:
             update.image = update.thumbnail = ""
             update.save(update_fields=["image", "thumbnail"])
         else:

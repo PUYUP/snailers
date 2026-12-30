@@ -299,13 +299,14 @@ TABLES: dict[str, Table] = {
         ),
     ),
     "moments": Table(
-        ("creation", "when", "notes", "file"),
+        ("creation", "when", "notes", "file", "video_seconds"),
         _moments,
         lambda row: (
             row.session.creation.name,
             row.created_at,
             row.note,
             photo.path if (photo := _moment_photo(row)) else "",
+            None if row.video_ms is None else row.video_ms // 1000,
         ),
         lambda row: _moment_photo(row) if row.photo_at is None else None,
     ),
