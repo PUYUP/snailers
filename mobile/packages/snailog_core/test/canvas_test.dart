@@ -278,12 +278,94 @@ void main() {
     expect(again.left('/0'), closeTo(1900, 1));
   });
 
+  test('a box that was drawn is chosen, to be moved and sized; no other comes by itself', () async {
+    final editor = await open();
+    editor
+      ..use(() => editor.tool = Tool.frames)
+      ..use(() => editor.boxing = true);
+    drag(editor, const Offset(20, 20), const Offset(60, 60));
+    final id = editor.things.single.id;
+    expect(editor.chosen, {id});
+    expect(editor.boxing, isFalse);
+    // From its middle it's moved, from a corner it's sized.
+    drag(editor, const Offset(40, 40), const Offset(60, 50));
+    expect(editor.things.single.bounds.center, const Offset(60, 50));
+    final wide = editor.things.single.bounds.width;
+    drag(editor, editor.things.single.bounds.bottomRight, const Offset(100, 90));
+    expect(editor.things.single.bounds.width, greaterThan(wide + 5));
+    // Beside it, it's let go, and nothing is drawn.
+    tap(editor, const Offset(130, 180));
+    expect(editor.chosen, isEmpty);
+    drag(editor, const Offset(110, 150), const Offset(140, 190));
+    expect(editor.things, hasLength(1));
+    // The hand is out again. The next box looks like the next shape would.
+    expect(editor.tool, Tool.hand);
+    editor
+      ..take(Tool.frames)
+      ..edge(color: const Color(0xFF123456), wide: 2.4)
+      ..use(() => editor.boxing = true);
+    drag(editor, const Offset(100, 140), const Offset(140, 190));
+    final next = editor.things.last as Frame;
+    expect((next.filled, next.line, next.wide), (null, const Color(0xFF123456), 2.4));
+  });
+
+  test('what is chosen comes from another roll, or shows another stamp', () async {
+    final editor = await open();
+    final [first, other, ...] = [for (final roll in allRolls.skip(4)) roll.id];
+    editor
+      ..use(() => editor.tool = Tool.washi)
+      ..use(() => editor.roll = first);
+    drag(editor, const Offset(20, 20), const Offset(120, 20));
+    final strip = editor.things.single as Tape;
+    final had = editor.left(first);
+    editor
+      ..choose([strip])
+      ..pickRoll(other);
+    final now = editor.things.single as Tape;
+    expect((now.roll, now.id, now.line, now.width), (other, strip.id, strip.line, strip.width));
+    expect(editor.chosen, {strip.id});
+    // What it was made of is on its roll again.
+    expect(editor.left(first), closeTo(had + strip.length, 0.1));
+    editor.undo();
+    expect((editor.things.single as Tape).roll, first);
+
+    // Not from a roll that has less than that.
+    editor
+      ..letGo()
+      ..use(() => editor.roll = other);
+    while (editor.left(other) > 60) {
+      final long = math.min(120.0, editor.left(other) - 30);
+      if (long < 10) break;
+      drag(editor, const Offset(10, 100), Offset(10 + long, 100));
+    }
+    final rest = editor.left(other);
+    expect(rest, lessThan(strip.length));
+    editor
+      ..choose([editor.things.first])
+      ..pickRoll(other);
+    expect((editor.things.first as Tape).roll, first);
+    expect(editor.message, contains('left'));
+
+    editor
+      ..letGo()
+      ..use(() => editor.tool = Tool.pens)
+      ..pickStamp('round');
+    drag(editor, const Offset(70, 160), const Offset(71, 160));
+    expect((editor.single! as Ink).strokes.single.print, startsWith('round:'));
+    editor.pickStamp('bar');
+    expect((editor.single! as Ink).strokes.single.print, startsWith('bar:'));
+    editor.pickStamp(allStickers.first);
+    expect((editor.single! as Ink).strokes.single.print, allStickers.first);
+    expect(editor.stampNow, allStickers.first);
+  });
+
   test('things are chosen, grouped, moved, locked and kept on the paper', () async {
     final editor = await open();
     editor
       ..use(() => editor.tool = Tool.frames)
       ..use(() => editor.boxing = true);
     drag(editor, const Offset(20, 20), const Offset(50, 50));
+    editor.use(() => editor.boxing = true);
     drag(editor, const Offset(70, 21), const Offset(101, 49));
     expect(editor.things, hasLength(2));
     // Corners go to the dots.

@@ -345,14 +345,14 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
 
   Future<void> _makeWashi([OwnWashi? old]) async {
     final id = await _newWashi(old);
-    if (id != null && mounted) _editor!.use(() => _editor!.roll = id);
+    if (id != null && mounted) _editor!.pickRoll(id);
   }
 
   Future<void> _makeStamp() async {
     final id = await _newStamp();
     if (id == null || !mounted) return;
     _picked(_editor!.recentStamps, id);
-    _editor!.use(() => _editor!.stamp = id);
+    _editor!.pickStamp(id);
   }
 
   Future<void> _fromPhoto() async {
@@ -420,14 +420,12 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
         (_) => _allRolls(
           editor,
           onRoll: (id) {
-            if (editor.left(id) < 5) {
+            if (editor.left(id) < 5 && !(editor.hasTape && editor.rollNow == id)) {
               unawaited(_rollEmpty(id));
               return;
             }
-            editor.use(() {
-              _picked(editor.recentRolls, id);
-              editor.roll = id;
-            });
+            _picked(editor.recentRolls, id);
+            editor.pickRoll(id);
           },
         ),
       ),
@@ -469,7 +467,7 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
           onStamp: (id) {
             Navigator.pop(context);
             _picked(editor.recentStamps, id);
-            editor.use(() => editor.stamp = id);
+            editor.pickStamp(id);
           },
         ),
       ),
@@ -1897,12 +1895,14 @@ class _Pick extends StatelessWidget {
                 const SizedBox(height: 2),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textScaler: TextScaler.noScaling,
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: ink),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      textScaler: TextScaler.noScaling,
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: ink),
+                    ),
                   ),
                 ),
               ],
@@ -1945,6 +1945,25 @@ Widget _row(List<Widget> children, {double height = 50, double inset = 12}) => S
 
 const _nearlyOut = Color(0xFFB4481E);
 
+/// Picks with [first] in front, as it was when they came out: one that's tapped stays under
+/// the finger.
+class _AsOpened extends StatefulWidget {
+  const _AsOpened(this.first, {required this.builder, super.key});
+
+  final String? first;
+  final Widget Function(String? first) builder;
+
+  @override
+  State<_AsOpened> createState() => _AsOpenedState();
+}
+
+class _AsOpenedState extends State<_AsOpened> {
+  late final _first = widget.first;
+
+  @override
+  Widget build(BuildContext context) => widget.builder(_first);
+}
+
 class _WashiTray extends StatelessWidget {
   const _WashiTray(
     this.editor, {
@@ -1965,36 +1984,37 @@ class _WashiTray extends StatelessWidget {
       for (final roll in allRolls) roll.id: roll.name,
     };
     // That of the strip that's chosen is in sight.
-    final rolls = _front(
-      [...names.keys],
-      [if (editor.hasTape) editor.rollNow, ...editor.recentRolls],
-    );
-    return ListView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(4, 6, 10, 6),
-      children: [
-        _Pick(
-          label: tr('Make'),
-          spoken: tr('Your own washi'),
-          onTap: onMake,
-          child: const _Make(Icons.add_rounded),
-        ),
-        for (final id in rolls)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2),
-            child: _RollPick(
-              editor,
-              id,
-              name: names[id]!,
-              left: editor.left(id),
-              on: id == editor.rollNow,
-              onTap: () =>
-                  editor.left(id) < 5 ? onRollEmpty(id) : editor.use(() => editor.roll = id),
-              onLongPress: ownWashi[id] == null ? null : () => onMake(ownWashi[id]),
-            ),
+    return _AsOpened(
+      key: ValueKey(editor.stripId),
+      editor.hasTape ? editor.rollNow : null,
+      builder: (first) => ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(4, 6, 10, 6),
+        children: [
+          _Pick(
+            label: tr('Make'),
+            spoken: tr('Your own washi'),
+            onTap: onMake,
+            child: const _Make(Icons.add_rounded),
           ),
-        _More(onTap: onMore),
-      ],
+          for (final id in _front([...names.keys], [?first, ...editor.recentRolls]))
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: _RollPick(
+                editor,
+                id,
+                name: names[id]!,
+                left: editor.left(id),
+                on: id == editor.rollNow,
+                onTap: () => editor.left(id) < 5 && !(editor.hasTape && editor.rollNow == id)
+                    ? onRollEmpty(id)
+                    : editor.pickRoll(id),
+                onLongPress: ownWashi[id] == null ? null : () => onMake(ownWashi[id]),
+              ),
+            ),
+          _More(onTap: onMore),
+        ],
+      ),
     );
   }
 }
@@ -2876,29 +2896,28 @@ List<Widget> _penSettings(
   required VoidCallback onStamp,
 }) => [
   if (editor.nibNow == Nib.stamp && !editor.erasingNow)
-    _row(height: 80, [
-      _Pick(
-        label: tr('Make'),
-        spoken: tr('Make a stamp from a photo'),
-        onTap: onStamp,
-        child: const _Make(Icons.add_a_photo_outlined),
-      ),
-      for (final print in _front(
-        [..._dateStamps, ...editor.shelf.stamps, ...allStickers],
-        [editor.stampNow, ...editor.recentStamps],
-      ))
-        _StampPick(
-          editor,
-          print,
-          onTap: () => editor.use(
-            () => editor
-              ..nib = Nib.stamp
-              ..stamp = print,
-          ),
-          onLongPress: (context) => _stampSheet(context, editor, print),
+    _AsOpened(
+      editor.stampNow,
+      builder: (first) => _row(height: 80, [
+        _Pick(
+          label: tr('Make'),
+          spoken: tr('Make a stamp from a photo'),
+          onTap: onStamp,
+          child: const _Make(Icons.add_a_photo_outlined),
         ),
-      _More(onTap: onStamps),
-    ]),
+        for (final print in _front(
+          [..._dateStamps, ...editor.shelf.stamps, ...allStickers],
+          [?first, ...editor.recentStamps],
+        ))
+          _StampPick(
+            editor,
+            print,
+            onTap: () => editor.pickStamp(print),
+            onLongPress: (context) => _stampSheet(context, editor, print),
+          ),
+        _More(onTap: onStamps),
+      ]),
+    ),
   if (editor.nibNow == Nib.stamp && !editor.erasingNow)
     Row(
       children: [

@@ -141,6 +141,7 @@ class Tape extends Thing {
 
   Tape _with({
     String? id,
+    String? roll,
     double? width,
     List<Offset>? line,
     (TapeEnd, TapeEnd)? ends,
@@ -149,7 +150,7 @@ class Tape extends Thing {
     String? Function()? group,
   }) => Tape(
     id: id ?? this.id,
-    roll: roll,
+    roll: roll ?? this.roll,
     width: width ?? this.width,
     seed: seed,
     line: line ?? this.line,
@@ -164,6 +165,9 @@ class Tape extends Thing {
   Tape cut((TapeEnd, TapeEnd) ends) => _with(ends: ends);
 
   Tape widened(double width) => _with(width: width);
+
+  /// The same strip, torn from another roll.
+  Tape from(String roll) => _with(roll: roll);
 
   @override
   List<Offset> get corners {
@@ -627,6 +631,18 @@ class Stroke {
     nib: nib,
     color: color,
     size: size * (1 + 5 * flat),
+    points: points,
+    pressures: pressures,
+    flat: flat,
+    seed: seed,
+    print: print,
+  );
+
+  /// With something else on the stamp.
+  Stroke printed(String print) => Stroke(
+    nib: nib,
+    color: color,
+    size: size,
     points: points,
     pressures: pressures,
     flat: flat,

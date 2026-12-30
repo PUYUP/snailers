@@ -685,6 +685,52 @@ class CanvasEditor extends ChangeNotifier {
     _act(() => _replace({for (final tape in tapes) tape.id: tape.widened(width)}));
   }
 
+  /// The strips that are chosen come from [id] then, as far as there's enough of it; and the
+  /// next ones do.
+  void pickRoll(String id) {
+    final tapes = [
+      for (final thing in chosenThings)
+        if (thing is Tape && !thing.locked) thing,
+    ];
+    if (tapes.isEmpty) return use(() => roll = id);
+    final others = tapes.where((tape) => tape.roll != id);
+    final room = left(id);
+    if (others.fold<double>(0, (sum, tape) => sum + tape.length) > room) {
+      return tell(tr('Only {rest} cm left.', {'rest': room ~/ 10}));
+    }
+    roll = id;
+    if (others.isEmpty) return notifyListeners();
+    _act(() => _replace({for (final tape in others) tape.id: tape.from(id)}));
+  }
+
+  /// The strip that's chosen, to tell one from the next.
+  String? get stripId => _strip?.id;
+
+  /// What's on the stamps that are chosen, and on the next one.
+  void pickStamp(String id) {
+    final stamps = [
+      for (final thing in chosenThings)
+        if (thing is Ink && !thing.locked && thing.strokes.any((one) => one.nib == Nib.stamp))
+          thing,
+    ];
+    if (stamps.isEmpty) {
+      return use(() {
+        nib = Nib.stamp;
+        stamp = id;
+      });
+    }
+    stamp = id;
+    _act(
+      () => _replace({
+        for (final ink in stamps)
+          ink.id: ink.keeping([
+            for (final stroke in ink.strokes)
+              stroke.nib == Nib.stamp ? stroke.printed(stampPrint) : stroke,
+          ]),
+      }),
+    );
+  }
+
   /// The drawings that are chosen, and what's drawn next.
   void widenInk(double size) {
     nibSize = size;
@@ -2064,9 +2110,9 @@ class CanvasEditor extends ChangeNotifier {
         if (box == null || box.width < 4 || box.height < 4) {
           message = tr('Drag a little further.');
         } else {
-          _remember();
-          things = [
-            ...things,
+          // Chosen, to be moved and sized; and the next finger doesn't draw one more.
+          boxing = false;
+          _add(
             Frame(
               id: freshId(),
               pose: Pose(box.center),
@@ -2074,9 +2120,7 @@ class CanvasEditor extends ChangeNotifier {
               line: frameEdge ?? frameColor,
               wide: frameWide,
             ),
-          ];
-          unawaited(HapticFeedback.selectionClick());
-          _changed();
+          );
         }
       case _Doing.shaping:
         final loop = shape!;

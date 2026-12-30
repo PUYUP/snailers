@@ -68,6 +68,10 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 - **Atur menampilkan benda yang dipilih**, bukan setelan untuk yang berikutnya: `rollNow`, `widthNow`, `endsNow`,
   `nibNow`, `nibSizeNow`, `inkNow`, `stampNow`, `frameNow` di `CanvasEditor`. Yang diubah di sana mengubah benda itu dan
   juga yang berikutnya. Bentuk yang bergaris membuka pilihan garisnya, dan baris warna membuka di warna yang dipakai.
+- **Gulungan dan cap untuk yang dipilih** (`pickRoll`, `pickStamp`): dengan washi atau cap terpilih, mengetuk
+  yang lain mengganti benda itu; sisa gulungan ikut dihitung (kurang → "Only … cm left."). Tanpa yang
+  terpilih, itu untuk yang berikutnya. Urutan deretnya tidak berubah selama terbuka (`_AsOpened`).
+- **Kotak garis** sekali pakai: begitu digambar, kotaknya terpilih dan `boxing` mati.
 - **Garis bentuk** (`_FrameSettings`): isi (`filled`, `blend`) dan garis (`line`) berdiri sendiri. Tombol kotak di
   samping ✓ membuka pilihan garis: tanpa, 0,6, 1,2, 2,4, atau 4 mm (`wide`, `Thing.line_width`), warnanya, dan
   isi dan garis atau hanya garis. Tebalnya tetap walau bentuknya dibesarkan. `wide` hanya disimpan kalau bukan 0,6,

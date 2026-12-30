@@ -396,6 +396,19 @@ void main() {
     await settle();
     expect((editor.single! as Tape).width, 15);
     await shut();
+    // Another roll for it: it stays chosen, and the roll that's tapped stays where it is.
+    final rolls = find.byWidgetPredicate((one) => '${one.runtimeType}' == '_RollPick');
+    final spot = tester.getCenter(rolls.at(2));
+    await tester.tapAt(spot);
+    await settle();
+    final roll = (editor.single! as Tape).roll;
+    expect(roll, isNot(washi));
+    // ignore: avoid_dynamic_calls
+    expect((tester.widget(rolls.at(2)) as dynamic).roll, roll);
+    // ignore: avoid_dynamic_calls
+    expect((tester.widget(rolls.at(2)) as dynamic).on, isTrue);
+    expect(tester.getCenter(rolls.at(2)), spot);
+    await shot(tester, 'now-roll');
 
     // And the line that was drawn.
     editor
