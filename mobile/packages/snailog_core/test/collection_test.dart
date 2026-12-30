@@ -131,7 +131,7 @@ class _FakeUploader implements PhotoUploader {
       PreparedPhoto(photo: file, thumbnail: file);
 
   @override
-  Future<String> send(PreparedPhoto photo) async => 'token';
+  Future<String> send(PreparedPhoto photo, {void Function(double)? onProgress}) async => 'token';
 }
 
 void main() {

@@ -274,7 +274,7 @@ class _FakeUploader implements PhotoUploader {
   }
 
   @override
-  Future<String> send(PreparedPhoto photo) async {
+  Future<String> send(PreparedPhoto photo, {void Function(double)? onProgress}) async {
     if (!connected) {
       throw DioException.connectionError(requestOptions: RequestOptions(), reason: 'offline');
     }
@@ -584,7 +584,7 @@ void main() {
     final screen = tester.view.physicalSize.height / tester.view.devicePixelRatio;
     expect(screen - timeline.bottom, lessThan(20));
     expect(timeline.height, greaterThan(120));
-    expect(find.text('Your status · shown to everyone watching'), findsOneWidget);
+    expect(find.text('Status · seen by everyone watching'), findsOneWidget);
 
     final barOnCamera = tester.getTopLeft(find.text('Nothing added yet')).dy;
     await tester.tap(find.byTooltip('Text'));

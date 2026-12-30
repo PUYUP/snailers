@@ -306,19 +306,35 @@ class LiveMoment extends StatelessWidget {
   }
 }
 
-/// What the maker says they're doing now; the maker can change it.
-class NowCard extends StatelessWidget {
+/// What the maker says they're doing now; the maker can change it. A long one is cut off after
+/// two lines: the maker sees all of it when changing it, others when they tap it.
+class NowCard extends StatefulWidget {
   const NowCard({required this.status, this.onEdit, this.heading, super.key});
+
+  /// As high as it gets with a [heading].
+  static double height(BuildContext context) =>
+      16 + MediaQuery.textScalerOf(context).scale(_headingLine + 2 * _line);
+
+  static const _headingLine = 19.0;
+  static const _line = 25.0;
 
   final String status;
   final VoidCallback? onEdit;
   final String? heading;
 
   @override
+  State<NowCard> createState() => _NowCardState();
+}
+
+class _NowCardState extends State<NowCard> {
+  bool _whole = false;
+
+  @override
   Widget build(BuildContext context) {
+    final NowCard(:status, :onEdit, :heading) = widget;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    return Container(
+    final card = Container(
       constraints: const BoxConstraints(minHeight: 56),
       padding: EdgeInsets.fromLTRB(16, 8, onEdit == null ? 16 : 8, 8),
       decoration: BoxDecoration(
@@ -336,12 +352,25 @@ class NowCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (heading case final heading?) Text(heading, style: theme.textTheme.bodySmall),
+                if (heading != null)
+                  Text(
+                    heading,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      height: NowCard._headingLine / theme.textTheme.bodySmall!.fontSize!,
+                    ),
+                  ),
                 Text(
                   status.isEmpty
                       ? tr('Tap ✎ to say what you’re doing')
+                      : heading != null
+                      ? status
                       : tr('Now: {status}', {'status': status}),
+                  maxLines: _whole ? null : 2,
+                  overflow: _whole ? null : TextOverflow.ellipsis,
                   style: theme.textTheme.titleMedium?.copyWith(
+                    height: NowCard._line / theme.textTheme.titleMedium!.fontSize!,
                     color: status.isEmpty ? colors.onSurfaceVariant : colors.onSurface,
                   ),
                 ),
@@ -356,6 +385,11 @@ class NowCard extends StatelessWidget {
             ),
         ],
       ),
+    );
+    return GestureDetector(
+      excludeFromSemantics: true,
+      onTap: onEdit ?? () => setState(() => _whole = !_whole),
+      child: card,
     );
   }
 }

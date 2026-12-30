@@ -125,6 +125,7 @@ const polish = <String, String>{
       'Pozwól tej aplikacji używać mikrofonu, aby nagrywać dźwięk.',
   'Allow the microphone for this app to speak a note.':
       'Pozwól aplikacji używać mikrofonu, aby podyktować notatkę.',
+  'Almost done…': 'Prawie gotowe…',
   'Already have an account?': 'Masz już konto?',
   'Always free': 'Zawsze za darmo',
   'Amount': 'Kwota',
@@ -181,6 +182,8 @@ const polish = <String, String>{
   'Be the first to say something.': 'Napisz pierwszy komentarz.',
   'Before': 'Przed',
   'Behind': 'Tło',
+  'Being sent, {count} to go. Then it’s published by itself.':
+      'Wysyłanie, zostało {count}. Potem opublikuje się samo.',
   'Bends': 'Giętkie',
   'Bio': 'Bio',
   'Birthday': 'Urodziny',
@@ -733,6 +736,7 @@ const polish = <String, String>{
       'Zachowaj dźwięk swojego journalingu, w całości.',
   'Keep them': 'Zachowaj',
   'Keep this washi': 'Zachowaj to washi',
+  'Keeping it as a draft': 'Zapisywanie jako szkic',
   'Kept on this phone, and then in the cloud': 'Zostaje na tym telefonie, a potem w chmurze',
   'Kind': 'Rodzaj',
   'Kitchen': 'Kuchnia',
@@ -1022,6 +1026,7 @@ const polish = <String, String>{
   'PRO + Recording': 'PRO + Nagranie',
   'PRO + Recording is over. What’s in the cloud stays there: play it and download it whenever you like.': 'PRO + Nagranie się skończyło. To, co jest w chmurze, tam zostaje: odtwarzaj i pobieraj, kiedy chcesz.',
   'Profile photo': 'Zdjęcie profilowe',
+  'Publishing your creation': 'Publikowanie twojej pracy',
   'Pull a longer strip on the page.': 'Pociągnij dłuższy pasek po stronie.',
   'Pull a side: the words move to the next row by themselves.':
       'Pociągnij za bok: tekst sam przejdzie do następnego wiersza.',
@@ -1046,6 +1051,8 @@ const polish = <String, String>{
   'Recorded so far': 'Nagrane do tej pory',
   'Recording': 'Nagranie',
   'Recording a video': 'Trwa nagrywanie wideo',
+  'Recording has stopped. It’s kept on this phone.':
+      'Nagrywanie zakończone i zapisane na tym telefonie.',
   'Recording is paused': 'Nagrywanie wstrzymane',
   'Recording your sound': 'Nagrywanie dźwięku',
   'Recordings for the cloud: {count}': 'Nagrania do chmury: {count}',
@@ -1128,6 +1135,7 @@ const polish = <String, String>{
   'Stamp': 'Znaczek',
   'Stamps': 'Stemple',
   'Star': 'Gwiazda',
+  'Status · seen by everyone watching': 'Status · widzą go oglądający',
   'Step before': 'Poprzedni krok',
   'Step {x} of {count}': 'Krok {x} z {count}',
   'Steps': 'Kroki',
@@ -1192,6 +1200,7 @@ const polish = <String, String>{
       'Mikrofon się zatrzymał. Dotknij Wznów, aby kontynuować.',
   'The others come by themselves on Wi-Fi.': 'Pozostałe pobiorą się same przez Wi-Fi.',
   'The photo you just took': 'Zdjęcie zrobione przed chwilą',
+  'The rest is sent by itself, also later.': 'Reszta wyśle się sama, także później.',
   'The rest of the recording stays yours alone.': 'Reszta nagrania zostaje tylko dla ciebie.',
   'The second phone can’t be reached. It goes on by itself.':
       'Brak łączności z drugim telefonem. Nagrywa dalej sam.',
@@ -2068,7 +2077,6 @@ const polish = <String, String>{
   'Your sound is on its way from the second phone': 'Dźwięk jest w drodze z drugiego telefonu',
   'Your stats start counting from here. Have fun making.':
       'Tu zaczynają się Twoje statystyki. Miłego tworzenia.',
-  'Your status · shown to everyone watching': 'Twój status · widoczny dla oglądających',
   'Your video': 'Twój film',
   'Your video is kept on this phone.': 'Twoje wideo jest zapisane na tym telefonie.',
   'Your whole collection, its history and photos are erased for good. This can’t be undone.':
@@ -2152,6 +2160,7 @@ const polish = <String, String>{
   '{remaining} of {total} left': 'Zostało {remaining} z {total}',
   '{round}% bright': 'Jasność {round}%',
   '{seconds} seconds': '{seconds} sekund',
+  '{sent} of {count} moments sent': 'Wysłane chwile: {sent} z {count}',
   '{shown} in your drawer': '{shown} w Twojej szufladzie',
   '{spentTime} measured while you were live. Write your own to count that instead.':
       '{spentTime} zmierzone na żywo. Wpisz własny czas, aby liczył się zamiast tego.',

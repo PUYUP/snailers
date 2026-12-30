@@ -147,23 +147,30 @@ class PhotoUploader {
       preparePhoto(file, square: square);
 
   /// Returns what names the photo in the request that uses it.
-  Future<String> send(PreparedPhoto photo) async {
+  /// [onProgress] hears how much of it is there, up to 1.
+  Future<String> send(PreparedPhoto photo, {void Function(double sent)? onProgress}) async {
     final upload = await _api.uploadsCreate(
       body: UploadCreateRequest(size: photo.photo.length, thumbnailSize: photo.thumbnail.length),
     );
+    final sent = [0, 0], all = photo.photo.length + photo.thumbnail.length;
+    void Function(int, int) tell(int which) => (bytes, _) {
+      sent[which] = bytes;
+      onProgress?.call(all == 0 ? 0 : math.min(1, (sent[0] + sent[1]) / all));
+    };
     await Future.wait([
-      _put(upload.photoUrl, photo.photo),
-      _put(upload.thumbnailUrl, photo.thumbnail),
+      _put(upload.photoUrl, photo.photo, tell(0)),
+      _put(upload.thumbnailUrl, photo.thumbnail, tell(1)),
     ]);
     return upload.photo;
   }
 
-  Future<void> _put(String url, Uint8List bytes) async {
+  Future<void> _put(String url, Uint8List bytes, void Function(int, int) onSent) async {
     try {
       await _storage.put<void>(
         url,
         data: bytes,
         options: Options(contentType: 'image/jpeg', responseType: ResponseType.plain),
+        onSendProgress: onSent,
       );
     } on DioException catch (error) {
       if (error.response == null) rethrow;
@@ -182,7 +189,8 @@ final photoUploaderProvider = Provider<PhotoUploader>((ref) {
   final storage = Dio(
     BaseOptions(
       connectTimeout: AppConfig.connectTimeout,
-      sendTimeout: const Duration(minutes: 2),
+      // A slow connection gets there too.
+      sendTimeout: const Duration(minutes: 5),
       receiveTimeout: const Duration(seconds: 30),
     ),
   );

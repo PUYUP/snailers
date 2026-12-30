@@ -124,6 +124,7 @@ const thai = <String, String>{
   'Allow the microphone for this app to record your sound.':
       'อนุญาตให้แอปนี้ใช้ไมโครโฟนเพื่ออัดเสียงของคุณ',
   'Allow the microphone for this app to speak a note.': 'อนุญาตให้แอปใช้ไมโครโฟนเพื่อพูดโน้ต',
+  'Almost done…': 'ใกล้เสร็จแล้ว…',
   'Already have an account?': 'มีบัญชีแล้ว?',
   'Always free': 'ฟรีเสมอ',
   'Amount': 'จำนวนเงิน',
@@ -180,6 +181,8 @@ const thai = <String, String>{
   'Be the first to say something.': 'มาเขียนความคิดเห็นแรกกัน',
   'Before': 'ก่อน',
   'Behind': 'พื้นหลัง',
+  'Being sent, {count} to go. Then it’s published by itself.':
+      'กำลังส่ง เหลืออีก {count} แล้วจะเผยแพร่เอง',
   'Bends': 'โค้งตามนิ้ว',
   'Bio': 'แนะนำตัว',
   'Birthday': 'วันเกิด',
@@ -710,6 +713,7 @@ const thai = <String, String>{
   'Keep the sound of your journaling, all of it.': 'เก็บเสียงตอนทำเจอร์นัลของคุณไว้ทั้งหมด',
   'Keep them': 'เก็บไว้',
   'Keep this washi': 'เก็บวาชินี้',
+  'Keeping it as a draft': 'กำลังเก็บเป็นฉบับร่าง',
   'Kept on this phone, and then in the cloud': 'เก็บไว้ในเครื่องนี้ แล้วจึงขึ้นคลาวด์',
   'Kind': 'ประเภท',
   'Kitchen': 'ครัว',
@@ -992,6 +996,7 @@ const thai = <String, String>{
   'PRO + Recording is over. What’s in the cloud stays there: play it and download it whenever you like.':
       'PRO + บันทึก สิ้นสุดแล้ว เสียงในคลาวด์ยังอยู่ ฟังและดาวน์โหลดได้ทุกเมื่อ',
   'Profile photo': 'รูปโปรไฟล์',
+  'Publishing your creation': 'กำลังเผยแพร่ผลงานของคุณ',
   'Pull a longer strip on the page.': 'ดึงให้ยาวขึ้นบนหน้ากระดาษ',
   'Pull a side: the words move to the next row by themselves.':
       'ดึงด้านใดด้านหนึ่ง ข้อความจะเลื่อนลงบรรทัดถัดไปเอง',
@@ -1016,6 +1021,8 @@ const thai = <String, String>{
   'Recorded so far': 'อัดไว้แล้ว',
   'Recording': 'เสียงที่อัด',
   'Recording a video': 'กำลังถ่ายวิดีโอ',
+  'Recording has stopped. It’s kept on this phone.':
+      'หยุดบันทึกแล้ว และเก็บไว้ในโทรศัพท์เครื่องนี้',
   'Recording is paused': 'หยุดอัดชั่วคราว',
   'Recording your sound': 'กำลังอัดเสียงของคุณ',
   'Recordings for the cloud: {count}': 'เสียงบันทึกที่จะขึ้นคลาวด์: {count}',
@@ -1098,6 +1105,7 @@ const thai = <String, String>{
   'Stamp': 'แสตมป์',
   'Stamps': 'ตราประทับ',
   'Star': 'ดาว',
+  'Status · seen by everyone watching': 'สถานะ · ทุกคนที่ดูอยู่เห็น',
   'Step before': 'ขั้นก่อนหน้า',
   'Step {x} of {count}': 'ขั้นที่ {x} จาก {count}',
   'Steps': 'ขั้นตอน',
@@ -1162,6 +1170,7 @@ const thai = <String, String>{
   'The microphone stopped. Tap Resume to go on.': 'ไมโครโฟนหยุดแล้ว แตะ “อัดต่อ” เพื่อทำต่อ',
   'The others come by themselves on Wi-Fi.': 'รูปที่เหลือจะเข้ามาเองเมื่อมี Wi-Fi',
   'The photo you just took': 'รูปที่เพิ่งถ่าย',
+  'The rest is sent by itself, also later.': 'ส่วนที่เหลือจะส่งเอง แม้ภายหลังก็ได้',
   'The rest of the recording stays yours alone.': 'ส่วนที่เหลือของเสียงยังเป็นของคุณคนเดียว',
   'The second phone can’t be reached. It goes on by itself.':
       'ติดต่อเครื่องที่สองไม่ได้ แต่ยังอัดต่อเอง',
@@ -2036,7 +2045,6 @@ const thai = <String, String>{
   'Your sound is on its way from the second phone': 'เสียงของคุณกำลังมาจากเครื่องที่สอง',
   'Your stats start counting from here. Have fun making.':
       'สถิติของคุณเริ่มที่นี่ ขอให้สนุกกับการทำ',
-  'Your status · shown to everyone watching': 'สถานะของคุณ · ทุกคนที่ดูอยู่จะเห็น',
   'Your video': 'วิดีโอของคุณ',
   'Your video is kept on this phone.': 'วิดีโอเก็บไว้ในโทรศัพท์เครื่องนี้แล้ว',
   'Your whole collection, its history and photos are erased for good. This can’t be undone.':
@@ -2118,6 +2126,7 @@ const thai = <String, String>{
   '{remaining} of {total} left': 'เหลือ {remaining} จาก {total}',
   '{round}% bright': 'สว่าง {round}%',
   '{seconds} seconds': '{seconds} วินาที',
+  '{sent} of {count} moments sent': 'ส่งแล้ว {sent} จาก {count} ช่วงเวลา',
   '{shown} in your drawer': '{shown} ในลิ้นชักของคุณ',
   '{spentTime} measured while you were live. Write your own to count that instead.':
       'วัดตอนไลฟ์ได้ {spentTime} เขียนเวลาของคุณเองเพื่อใช้แทน',

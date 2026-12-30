@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +12,7 @@ import 'package:snailog_core/src/core/storage/preferences.dart';
 import 'package:snailog_core/src/core/storage/token_storage.dart';
 import 'package:snailog_core/src/features/collection/application/collection_providers.dart';
 import 'package:snailog_core/src/features/feed/application/feed_providers.dart';
+import 'package:snailog_core/src/features/live/application/live_outbox.dart';
 import 'package:snailog_core/src/features/live/application/live_providers.dart';
 import 'package:snailog_core/src/features/live/application/speech_input.dart';
 import 'package:snailog_core/src/features/video/stage_camera.dart' show camerasProvider;
@@ -45,7 +48,10 @@ void main() {
   late MockLiveClient api;
   late FakeSpeech speech;
 
-  setUpAll(loadLetters);
+  setUpAll(() {
+    registerFallbackValue(const UpdateRequest());
+    return loadLetters();
+  });
   setUp(() {
     mic = FakeMicrophone();
     store = MemorySoundStore();
@@ -345,6 +351,91 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
     }
     expect(mic.isOpen, isFalse);
+    expect(find.text('Your sound is in the shell'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('while live its sound is on the ruler, on a small phone with a long status', (
+    tester,
+  ) async {
+    session(
+      sessionJson(
+        mine: true,
+        timeline: [noteEntry('tea first', minutesAgo: 5)],
+        status: 'Gluing washi and flower stickers on the page of Tuesday, with a cup of tea ' * 2,
+      ),
+    );
+    await pump(tester, const LiveSessionPage(sessionId: sessionId));
+    tester.view
+      ..physicalSize = const Size(1080, 2400)
+      ..padding = const FakeViewPadding(top: 90, bottom: 72);
+    await tester.pump();
+    await tester.tap(find.byType(StageRecordButton));
+    await tester.pump();
+    await tester.pump();
+    await hear(tester, 3);
+    final ruler = tester.getRect(find.byType(LiveTimeline));
+    final band = tester.getRect(find.byKey(const Key('sound-band')));
+    // Above the ticks and the clock under them.
+    expect(band.top, greaterThan(ruler.top));
+    expect(band.bottom, lessThanOrEqualTo(ruler.bottom - 28));
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('finished over a slow connection: nothing is recorded any more, and it says how far '
+      'it is', (tester) async {
+    session(sessionJson(mine: true, timeline: [noteEntry('tea first', minutesAgo: 5)]));
+    final sending = [Completer<void>(), Completer<void>()];
+    var sent = 0;
+    when(
+      () => api.liveUpdatesCreate(
+        id: sessionId,
+        body: any(named: 'body'),
+      ),
+    ).thenAnswer((_) async {
+      await sending[sent++].future;
+      return LiveSessionDetail.fromJson(sessionJson(mine: true));
+    });
+    when(() => api.liveFinishCreate(id: sessionId))
+        .thenAnswer((_) async => LiveSessionDetail.fromJson(sessionJson(mine: true, live: false)));
+    await pump(tester, const LiveSessionPage(sessionId: sessionId));
+    await tester.tap(find.byType(StageRecordButton));
+    await tester.pump();
+    await tester.pump();
+    await hear(tester, 3);
+    final app = ProviderScope.containerOf(tester.element(find.byType(LiveSessionPage)));
+    for (final note in ['one', 'two']) {
+      unawaited(app.read(liveOutboxProvider.notifier).add(sessionId, note: note));
+    }
+    await tester.pump();
+    await tester.tap(find.text('Finish'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('Finish & publish'));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect((mic.isOpen, mic.awake), (false, false));
+    expect(find.text('0 of 2 moments sent'), findsOneWidget);
+    expect(find.text('0%'), findsOneWidget);
+    expect(find.text('Recording has stopped. It’s kept on this phone.'), findsOneWidget);
+    verifyNever(() => api.liveFinishCreate(id: sessionId));
+    sending[0].complete();
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.text('1 of 2 moments sent'), findsOneWidget);
+    expect(find.text('33%'), findsOneWidget);
+    app.read(liveOutboxProvider.notifier).sending.value = 0.5;
+    await tester.pump();
+    expect(find.text('50%'), findsOneWidget);
+    await shot(tester, 'finishing');
+    sending[1].complete();
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    verify(() => api.liveFinishCreate(id: sessionId)).called(1);
     expect(find.text('Your sound is in the shell'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });

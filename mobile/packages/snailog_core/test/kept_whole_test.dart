@@ -45,7 +45,7 @@ class _Uploader implements PhotoUploader {
       PreparedPhoto(photo: file, thumbnail: file);
 
   @override
-  Future<String> send(PreparedPhoto photo) async =>
+  Future<String> send(PreparedPhoto photo, {void Function(double)? onProgress}) async =>
       server.unreachable ? throw FakeServer.noConnection() : 'sent';
 }
 

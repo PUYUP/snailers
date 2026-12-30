@@ -166,18 +166,21 @@ class LiveActions {
       _ref.read(liveOutboxProvider.notifier).add(id, note: note, photo: photo);
 
   /// What's still on this phone goes first: nothing can be added to one that's over. Where that
-  /// can't be sent now, ending it waits behind it.
+  /// can't be sent now, ending it waits behind it; and also once they don't want to wait for it
+  /// any more ([later]).
   Future<LiveSessionDetail?> _end(
     String id,
     ErrandKind how,
-    Future<LiveSessionDetail> Function() tell,
-  ) async {
+    Future<LiveSessionDetail> Function() tell, {
+    Future<void>? later,
+  }) async {
     final (kept, known) = (_ref.read(keptProvider.notifier), _known(id));
     final keeps = await kept.keeps();
     int left() =>
         _ref.read(liveOutboxProvider).waiting.where((moment) => moment.sessionId == id).length;
     if (left() > 0 && !(keeps && _ref.read(keptProvider).offline)) {
-      await _ref.read(liveOutboxProvider.notifier).send();
+      final sent = _ref.read(liveOutboxProvider.notifier).send();
+      await (keeps && later != null ? Future.any([sent, later]) : sent);
     }
     if (left() case final count when count > 0 && !keeps) throw StillWaiting(count);
     if (left() == 0) await kept.told();
@@ -254,8 +257,13 @@ class LiveActions {
   }
 
   /// Null: it's over here, and published once there's a connection.
-  Future<LiveSessionDetail?> finish(String id) async {
-    final session = await _end(id, ErrandKind.finish, () => _api.liveFinishCreate(id: id));
+  Future<LiveSessionDetail?> finish(String id, {Future<void>? later}) async {
+    final session = await _end(
+      id,
+      ErrandKind.finish,
+      () => _api.liveFinishCreate(id: id),
+      later: later,
+    );
     _ref
       ..invalidate(feedProvider)
       ..invalidate(activityProvider);
@@ -263,8 +271,8 @@ class LiveActions {
   }
 
   /// Null: it's over here, and for who's watching once there's a connection.
-  Future<LiveSessionDetail?> cancel(String id) =>
-      _end(id, ErrandKind.cancel, () => _api.liveCancelCreate(id: id));
+  Future<LiveSessionDetail?> cancel(String id, {Future<void>? later}) =>
+      _end(id, ErrandKind.cancel, () => _api.liveCancelCreate(id: id), later: later);
 
   /// Only what's on the stage: something was added to it.
   void refreshStage(String id) => _ref.invalidate(liveSessionProvider(id));

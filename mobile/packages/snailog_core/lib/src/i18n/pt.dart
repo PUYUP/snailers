@@ -125,6 +125,7 @@ const portuguese = <String, String>{
       'Permita o microfone neste app para gravar o seu som.',
   'Allow the microphone for this app to speak a note.':
       'Permita que o app use o microfone para ditar uma nota.',
+  'Almost done…': 'Quase pronto…',
   'Already have an account?': 'Já tem uma conta?',
   'Always free': 'Sempre grátis',
   'Amount': 'Valor',
@@ -181,6 +182,8 @@ const portuguese = <String, String>{
   'Be the first to say something.': 'Deixe o primeiro comentário.',
   'Before': 'Antes',
   'Behind': 'Fundo',
+  'Being sent, {count} to go. Then it’s published by itself.':
+      'Enviando, faltam {count}. Depois é publicado sozinho.',
   'Bends': 'Flexível',
   'Bio': 'Bio',
   'Birthday': 'Aniversário',
@@ -725,6 +728,7 @@ const portuguese = <String, String>{
   'Keep the sound of your journaling, all of it.': 'Guarde o som do seu journaling, inteiro.',
   'Keep them': 'Guardar',
   'Keep this washi': 'Guardar esta washi',
+  'Keeping it as a draft': 'Guardando como rascunho',
   'Kept on this phone, and then in the cloud': 'Fica neste celular e depois na nuvem',
   'Kind': 'Tipo',
   'Kitchen': 'Cozinha',
@@ -1011,6 +1015,7 @@ const portuguese = <String, String>{
   'PRO + Recording is over. What’s in the cloud stays there: play it and download it whenever you like.':
       'PRO + Gravação acabou. O que está na nuvem fica lá: ouça e baixe quando quiser.',
   'Profile photo': 'Foto do perfil',
+  'Publishing your creation': 'Publicando sua criação',
   'Pull a longer strip on the page.': 'Puxe uma tira mais longa sobre a página.',
   'Pull a side: the words move to the next row by themselves.':
       'Puxe um lado: o texto passa sozinho para a linha seguinte.',
@@ -1034,6 +1039,8 @@ const portuguese = <String, String>{
   'Recorded so far': 'Gravado até agora',
   'Recording': 'Gravação',
   'Recording a video': 'Gravando um vídeo',
+  'Recording has stopped. It’s kept on this phone.':
+      'A gravação parou e está guardada neste celular.',
   'Recording is paused': 'Gravação pausada',
   'Recording your sound': 'Gravando o seu som',
   'Recordings for the cloud: {count}': 'Gravações para a nuvem: {count}',
@@ -1116,6 +1123,7 @@ const portuguese = <String, String>{
   'Stamp': 'Selo',
   'Stamps': 'Carimbos',
   'Star': 'Estrela',
+  'Status · seen by everyone watching': 'Status · visível para todos',
   'Step before': 'Passo anterior',
   'Step {x} of {count}': 'Passo {x} de {count}',
   'Steps': 'Passos',
@@ -1182,6 +1190,7 @@ const portuguese = <String, String>{
       'O microfone parou. Toque em Continuar para seguir.',
   'The others come by themselves on Wi-Fi.': 'As outras chegam sozinhas no Wi-Fi.',
   'The photo you just took': 'A foto que você acabou de tirar',
+  'The rest is sent by itself, also later.': 'O resto é enviado sozinho, mesmo mais tarde.',
   'The rest of the recording stays yours alone.': 'O resto da gravação fica só para você.',
   'The second phone can’t be reached. It goes on by itself.':
       'O segundo celular está fora de alcance. Ele continua sozinho.',
@@ -2062,7 +2071,6 @@ const portuguese = <String, String>{
   'Your sound is on its way from the second phone': 'O seu som está vindo do segundo celular',
   'Your stats start counting from here. Have fun making.':
       'Suas estatísticas começam aqui. Divirta-se criando.',
-  'Your status · shown to everyone watching': 'Seu status · visível para todos que assistem',
   'Your video': 'Seu vídeo',
   'Your video is kept on this phone.': 'Seu vídeo está guardado neste celular.',
   'Your whole collection, its history and photos are erased for good. This can’t be undone.':
@@ -2145,6 +2153,7 @@ const portuguese = <String, String>{
   '{remaining} of {total} left': 'Restam {remaining} de {total}',
   '{round}% bright': '{round}% de brilho',
   '{seconds} seconds': '{seconds} segundos',
+  '{sent} of {count} moments sent': '{sent} de {count} momentos enviados',
   '{shown} in your drawer': '{shown} na sua gaveta',
   '{spentTime} measured while you were live. Write your own to count that instead.':
       '{spentTime} medidos ao vivo. Escreva seu tempo para contar ele no lugar.',

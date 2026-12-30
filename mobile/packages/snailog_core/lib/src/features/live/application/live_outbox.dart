@@ -39,6 +39,9 @@ class LiveOutbox extends Notifier<Outbox> {
   String? _telling;
   bool _unwanted = false;
 
+  /// How much of the one that's being sent is there, 0 to 1.
+  final sending = ValueNotifier<double>(0);
+
   OutboxStore get _store => ref.read(outboxStoreProvider);
 
   @override
@@ -217,6 +220,7 @@ class LiveOutbox extends Notifier<Outbox> {
       final moment = state.waiting.first;
       Object? refused;
       _telling = moment.id;
+      sending.value = 0;
       _unwanted = false;
       try {
         final photo = await _upload(moment);
@@ -240,6 +244,7 @@ class LiveOutbox extends Notifier<Outbox> {
         refused = error;
       } finally {
         _telling = null;
+        sending.value = 0;
       }
       if (!ref.mounted) return;
       _attempts = 0;
@@ -290,7 +295,7 @@ class LiveOutbox extends Notifier<Outbox> {
       if (file == null) return null;
       _ready = (moment: moment, photo: await uploader.prepare(file));
     }
-    return uploader.send(_ready!.photo);
+    return uploader.send(_ready!.photo, onProgress: (sent) => sending.value = sent);
   }
 
   void _park() {

@@ -46,7 +46,7 @@ class _Uploader implements PhotoUploader {
       PreparedPhoto(photo: file, thumbnail: file);
 
   @override
-  Future<String> send(PreparedPhoto photo) async => 'token';
+  Future<String> send(PreparedPhoto photo, {void Function(double)? onProgress}) async => 'token';
 }
 
 Finder onStep(String name) => find.byWidgetPredicate(

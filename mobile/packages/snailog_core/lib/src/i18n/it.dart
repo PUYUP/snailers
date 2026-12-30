@@ -126,6 +126,7 @@ const italian = <String, String>{
       'Consenti il microfono a questa app per registrare il tuo suono.',
   'Allow the microphone for this app to speak a note.':
       'Consenti all’app di usare il microfono per dettare una nota.',
+  'Almost done…': 'Quasi fatto…',
   'Already have an account?': 'Hai già un account?',
   'Always free': 'Sempre gratis',
   'Amount': 'Importo',
@@ -182,6 +183,8 @@ const italian = <String, String>{
   'Be the first to say something.': 'Lascia tu il primo commento.',
   'Before': 'Prima',
   'Behind': 'Sfondo',
+  'Being sent, {count} to go. Then it’s published by itself.':
+      'Invio in corso, ne mancano {count}. Poi si pubblica da solo.',
   'Bends': 'Flessibile',
   'Bio': 'Bio',
   'Birthday': 'Compleanno',
@@ -730,6 +733,7 @@ const italian = <String, String>{
       'Tieni il suono del tuo journaling, tutto intero.',
   'Keep them': 'Conserva',
   'Keep this washi': 'Tieni questo washi',
+  'Keeping it as a draft': 'Salvataggio come bozza',
   'Kept on this phone, and then in the cloud': 'Resta su questo telefono, poi nel cloud',
   'Kind': 'Tipo',
   'Kitchen': 'Cucina',
@@ -1020,6 +1024,7 @@ const italian = <String, String>{
   'PRO + Recording': 'PRO + Registrazione',
   'PRO + Recording is over. What’s in the cloud stays there: play it and download it whenever you like.': 'PRO + Registrazione è finito. Ciò che è nel cloud resta lì: ascoltalo e scaricalo quando vuoi.',
   'Profile photo': 'Foto del profilo',
+  'Publishing your creation': 'Pubblicazione della tua creazione',
   'Pull a longer strip on the page.': 'Tira una striscia più lunga sulla pagina.',
   'Pull a side: the words move to the next row by themselves.':
       'Tira un lato: il testo va a capo da solo.',
@@ -1044,6 +1049,8 @@ const italian = <String, String>{
   'Recorded so far': 'Registrato finora',
   'Recording': 'Registrazione',
   'Recording a video': 'Registrazione video in corso',
+  'Recording has stopped. It’s kept on this phone.':
+      'La registrazione è terminata ed è salvata su questo telefono.',
   'Recording is paused': 'Registrazione in pausa',
   'Recording your sound': 'Registrazione del tuo suono',
   'Recordings for the cloud: {count}': 'Registrazioni per il cloud: {count}',
@@ -1126,6 +1133,7 @@ const italian = <String, String>{
   'Stamp': 'Francobollo',
   'Stamps': 'Timbri',
   'Star': 'Stella',
+  'Status · seen by everyone watching': 'Stato · visibile a chi guarda',
   'Step before': 'Passo precedente',
   'Step {x} of {count}': 'Passo {x} di {count}',
   'Steps': 'Passaggi',
@@ -1192,6 +1200,7 @@ const italian = <String, String>{
       'Il microfono si è fermato. Tocca Riprendi per continuare.',
   'The others come by themselves on Wi-Fi.': 'Le altre arrivano da sole con il Wi-Fi.',
   'The photo you just took': 'La foto che hai appena scattato',
+  'The rest is sent by itself, also later.': 'Il resto si invia da solo, anche più tardi.',
   'The rest of the recording stays yours alone.': 'Il resto della registrazione rimane solo tuo.',
   'The second phone can’t be reached. It goes on by itself.':
       'Il secondo telefono non è raggiungibile. Continua da solo.',
@@ -2076,7 +2085,6 @@ const italian = <String, String>{
       'Il tuo suono sta arrivando dal secondo telefono',
   'Your stats start counting from here. Have fun making.':
       'Le tue statistiche iniziano da qui. Buon divertimento.',
-  'Your status · shown to everyone watching': 'Il tuo stato · visibile a chi guarda',
   'Your video': 'Il tuo video',
   'Your video is kept on this phone.': 'Il tuo video è salvato su questo telefono.',
   'Your whole collection, its history and photos are erased for good. This can’t be undone.': 'Tutta la tua collezione, la cronologia e le foto vengono cancellate per sempre. Non si può annullare.',
@@ -2158,6 +2166,7 @@ const italian = <String, String>{
   '{remaining} of {total} left': '{remaining} su {total} rimasti',
   '{round}% bright': '{round}% di luminosità',
   '{seconds} seconds': '{seconds} secondi',
+  '{sent} of {count} moments sent': '{sent} di {count} momenti inviati',
   '{shown} in your drawer': '{shown} nel tuo cassetto',
   '{spentTime} measured while you were live. Write your own to count that instead.':
       '{spentTime} misurati in live. Scrivi il tuo tempo per contare quello.',

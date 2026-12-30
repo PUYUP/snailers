@@ -127,6 +127,7 @@ const malay = <String, String>{
       'Benarkan mikrofon untuk aplikasi ini supaya bunyi anda dapat dirakam.',
   'Allow the microphone for this app to speak a note.':
       'Benarkan apl menggunakan mikrofon untuk menyebut nota.',
+  'Almost done…': 'Hampir siap…',
   'Already have an account?': 'Sudah ada akaun?',
   'Always free': 'Sentiasa percuma',
   'Amount': 'Jumlah',
@@ -183,6 +184,8 @@ const malay = <String, String>{
   'Be the first to say something.': 'Jadilah orang pertama yang memberi komen.',
   'Before': 'Sebelum',
   'Behind': 'Latar',
+  'Being sent, {count} to go. Then it’s published by itself.':
+      'Sedang dihantar, tinggal {count}. Selepas itu terbit sendiri.',
   'Bends': 'Ikut jari',
   'Bio': 'Bio',
   'Birthday': 'Hari lahir',
@@ -732,6 +735,7 @@ const malay = <String, String>{
   'Keep the sound of your journaling, all of it.': 'Simpan bunyi anda menjurnal, sepenuhnya.',
   'Keep them': 'Simpan',
   'Keep this washi': 'Simpan washi ini',
+  'Keeping it as a draft': 'Menyimpannya sebagai draf',
   'Kept on this phone, and then in the cloud': 'Disimpan di telefon ini, kemudian di awan',
   'Kind': 'Jenis',
   'Kitchen': 'Dapur',
@@ -1022,6 +1026,7 @@ const malay = <String, String>{
   'PRO + Recording': 'PRO + Rakaman',
   'PRO + Recording is over. What’s in the cloud stays there: play it and download it whenever you like.': 'PRO + Rakaman sudah tamat. Apa yang ada di awan kekal di situ: mainkan dan muat turun bila-bila masa.',
   'Profile photo': 'Foto profil',
+  'Publishing your creation': 'Menerbitkan karya anda',
   'Pull a longer strip on the page.': 'Tarik jalur yang lebih panjang di halaman.',
   'Pull a side: the words move to the next row by themselves.':
       'Tarik mana-mana sisi: teksnya turun sendiri ke baris seterusnya.',
@@ -1046,6 +1051,8 @@ const malay = <String, String>{
   'Recorded so far': 'Sudah dirakam',
   'Recording': 'Rakaman',
   'Recording a video': 'Sedang merakam video',
+  'Recording has stopped. It’s kept on this phone.':
+      'Rakaman sudah berhenti dan disimpan di telefon ini.',
   'Recording is paused': 'Rakaman dijeda',
   'Recording your sound': 'Merakam bunyi anda',
   'Recordings for the cloud: {count}': 'Rakaman untuk awan: {count}',
@@ -1127,6 +1134,7 @@ const malay = <String, String>{
   'Stamp': 'Setem',
   'Stamps': 'Cap',
   'Star': 'Bintang',
+  'Status · seen by everyone watching': 'Status · dilihat semua penonton',
   'Step before': 'Langkah sebelumnya',
   'Step {x} of {count}': 'Langkah {x} daripada {count}',
   'Steps': 'Langkah',
@@ -1193,6 +1201,7 @@ const malay = <String, String>{
       'Mikrofon berhenti. Ketik Sambung rakam untuk meneruskan.',
   'The others come by themselves on Wi-Fi.': 'Yang lain masuk sendiri apabila ada Wi-Fi.',
   'The photo you just took': 'Foto yang baru anda ambil',
+  'The rest is sent by itself, also later.': 'Selebihnya dihantar sendiri, kemudian pun boleh.',
   'The rest of the recording stays yours alone.': 'Baki rakaman kekal untuk anda sahaja.',
   'The second phone can’t be reached. It goes on by itself.':
       'Telefon kedua tidak dapat dihubungi. Ia terus merakam sendiri.',
@@ -2073,7 +2082,6 @@ const malay = <String, String>{
   'Your sound is on its way from the second phone': 'Bunyi anda sedang dihantar dari telefon kedua',
   'Your stats start counting from here. Have fun making.':
       'Statistik anda bermula di sini. Selamat berkarya.',
-  'Your status · shown to everyone watching': 'Status anda · dilihat semua yang menonton',
   'Your video': 'Video anda',
   'Your video is kept on this phone.': 'Video anda disimpan dalam telefon ini.',
   'Your whole collection, its history and photos are erased for good. This can’t be undone.':
@@ -2156,6 +2164,7 @@ const malay = <String, String>{
   '{remaining} of {total} left': '{remaining} daripada {total} berbaki',
   '{round}% bright': '{round}% cerah',
   '{seconds} seconds': '{seconds} saat',
+  '{sent} of {count} moments sent': '{sent} daripada {count} momen dihantar',
   '{shown} in your drawer': '{shown} dalam laci anda',
   '{spentTime} measured while you were live. Write your own to count that instead.':
       '{spentTime} diukur semasa live. Tulis masa anda sendiri untuk menggantikannya.',

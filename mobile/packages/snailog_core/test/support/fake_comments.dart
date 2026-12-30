@@ -32,7 +32,7 @@ class PretendUploader implements PhotoUploader {
       PreparedPhoto(photo: file, thumbnail: file, aspectRatio: aspectRatio);
 
   @override
-  Future<String> send(PreparedPhoto photo) async {
+  Future<String> send(PreparedPhoto photo, {void Function(double)? onProgress}) async {
     if (offline) {
       throw DioException.connectionError(requestOptions: RequestOptions(), reason: 'offline');
     }

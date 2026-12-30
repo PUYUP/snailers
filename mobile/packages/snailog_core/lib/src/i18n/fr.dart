@@ -126,6 +126,7 @@ const french = <String, String>{
       'Autorise le micro pour cette application afin d’enregistrer ton son.',
   'Allow the microphone for this app to speak a note.':
       'Autorise le micro pour cette app afin de dicter une note.',
+  'Almost done…': 'Presque fini…',
   'Already have an account?': 'Tu as déjà un compte ?',
   'Always free': 'Toujours gratuit',
   'Amount': 'Montant',
@@ -182,6 +183,8 @@ const french = <String, String>{
   'Be the first to say something.': 'Laisse le premier commentaire.',
   'Before': 'Avant',
   'Behind': 'Fond',
+  'Being sent, {count} to go. Then it’s published by itself.':
+      'Envoi en cours, encore {count}. Ensuite, c’est publié tout seul.',
   'Bends': 'Souple',
   'Bio': 'Bio',
   'Birthday': 'Anniversaire',
@@ -732,6 +735,7 @@ const french = <String, String>{
       'Garde le son de tes moments de journal, en entier.',
   'Keep them': 'Garder',
   'Keep this washi': 'Garder ce washi',
+  'Keeping it as a draft': 'Enregistrement comme brouillon',
   'Kept on this phone, and then in the cloud': 'Gardé sur ce téléphone, puis dans le cloud',
   'Kind': 'Type',
   'Kitchen': 'Cuisine',
@@ -1023,6 +1027,7 @@ const french = <String, String>{
   'PRO + Recording': 'PRO + Enregistrement',
   'PRO + Recording is over. What’s in the cloud stays there: play it and download it whenever you like.': 'PRO + Enregistrement est terminé. Ce qui est dans le cloud y reste : écoute-le et télécharge-le quand tu veux.',
   'Profile photo': 'Photo de profil',
+  'Publishing your creation': 'Publication de ta création',
   'Pull a longer strip on the page.': 'Tire une bande plus longue sur la page.',
   'Pull a side: the words move to the next row by themselves.':
       'Tire un côté : le texte passe tout seul à la ligne suivante.',
@@ -1046,6 +1051,8 @@ const french = <String, String>{
   'Recorded so far': 'Déjà enregistré',
   'Recording': 'Enregistrement',
   'Recording a video': 'Vidéo en cours',
+  'Recording has stopped. It’s kept on this phone.':
+      'L’enregistrement est arrêté et gardé sur ce téléphone.',
   'Recording is paused': 'Enregistrement en pause',
   'Recording your sound': 'Enregistrement de ton son',
   'Recordings for the cloud: {count}': 'Enregistrements pour le cloud : {count}',
@@ -1127,6 +1134,7 @@ const french = <String, String>{
   'Stamp': 'Timbre',
   'Stamps': 'Tampons',
   'Star': 'Étoile',
+  'Status · seen by everyone watching': 'Statut · visible par tous',
   'Step before': 'Étape précédente',
   'Step {x} of {count}': 'Étape {x} sur {count}',
   'Steps': 'Étapes',
@@ -1195,6 +1203,7 @@ const french = <String, String>{
       'Le micro s’est arrêté. Touche Reprendre pour continuer.',
   'The others come by themselves on Wi-Fi.': 'Les autres arrivent toutes seules en Wi-Fi.',
   'The photo you just took': 'La photo que tu viens de prendre',
+  'The rest is sent by itself, also later.': 'Le reste s’envoie tout seul, même plus tard.',
   'The rest of the recording stays yours alone.': 'Le reste de l’enregistrement reste à toi.',
   'The second phone can’t be reached. It goes on by itself.':
       'Le second téléphone est injoignable. Il continue tout seul.',
@@ -2082,8 +2091,6 @@ const french = <String, String>{
   'Your sound is on its way from the second phone': 'Ton son arrive du second téléphone',
   'Your stats start counting from here. Have fun making.':
       'Tes stats commencent ici. Amuse-toi bien.',
-  'Your status · shown to everyone watching':
-      'Ton statut · visible par toutes les personnes qui regardent',
   'Your video': 'Ta vidéo',
   'Your video is kept on this phone.': 'Ta vidéo est gardée sur ce téléphone.',
   'Your whole collection, its history and photos are erased for good. This can’t be undone.': 'Toute ta collection, son historique et ses photos sont effacés pour de bon. C’est irréversible.',
@@ -2166,6 +2173,7 @@ const french = <String, String>{
   '{remaining} of {total} left': 'Reste {remaining} sur {total}',
   '{round}% bright': '{round} % de luminosité',
   '{seconds} seconds': '{seconds} secondes',
+  '{sent} of {count} moments sent': '{sent} moments envoyés sur {count}',
   '{shown} in your drawer': '{shown} dans ton tiroir',
   '{spentTime} measured while you were live. Write your own to count that instead.':
       '{spentTime} mesurés pendant ton direct. Écris ton temps pour qu’il compte à la place.',

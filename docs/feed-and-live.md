@@ -225,8 +225,13 @@ putus-putus di momen lain).
   terakhir ditambahkan, dengan Remove/Undo, tanpa toast yang menutupi garis waktu) dan ikon daftar
   yang membuka **This session**: Photos · Notes · Materials untuk meninjau dan menarik kembali
   apa saja (terbuka di tab yang sesuai mode kanvas: Camera → Photos, Text → Notes, Material →
-  Materials). Lalu kartu **Your status** (status yang dilihat penonton, bisa diubah) dan garis waktu.
-  **Finish** membuka pilihan terbitkan atau akhiri tanpa terbit.
+  Materials). Lalu kartu **Status** (dilihat penonton, bisa diubah; paling panjang 140 huruf, tampil dua baris
+  lalu elipsis, utuh saat diubah atau saat penonton menyentuhnya) dan garis waktu. Tingginya tetap, dan garis waktu
+  selalu punya tempat untuk pita suara (`TimelineCard.bareAtLeast`), juga di HP kecil.
+  **Finish** membuka pilihan terbitkan atau akhiri tanpa terbit. Begitu dipilih, suara, video, dan kamera langsung
+  berhenti, sebelum apa pun dikirim. Panggungnya diganti `finishing.dart`: persen dan "N dari M momen terkirim", sampai
+  karyanya tampil. "Tidak usah ditunggu", keluar dari halaman, atau pindah aplikasi menaruh Finish di antrean di belakang
+  momen yang tersisa (`LiveActions.finish(later:)`), jadi tetap terbit walau aplikasi ditutup.
 
 ### Tanpa koneksi
 

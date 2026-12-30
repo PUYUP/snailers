@@ -125,6 +125,7 @@ const german = <String, String>{
       'Erlaube dieser App das Mikrofon, um deinen Ton aufzunehmen.',
   'Allow the microphone for this app to speak a note.':
       'Erlaube der App das Mikrofon, um eine Notiz zu sprechen.',
+  'Almost done…': 'Fast fertig…',
   'Already have an account?': 'Schon ein Konto?',
   'Always free': 'Immer kostenlos',
   'Amount': 'Betrag',
@@ -181,6 +182,8 @@ const german = <String, String>{
   'Be the first to say something.': 'Schreib den ersten Kommentar.',
   'Before': 'Vorher',
   'Behind': 'Hintergrund',
+  'Being sent, {count} to go. Then it’s published by itself.':
+      'Wird gesendet, noch {count}. Danach wird es von selbst veröffentlicht.',
   'Bends': 'Biegsam',
   'Bio': 'Über mich',
   'Birthday': 'Geburtstag',
@@ -732,6 +735,7 @@ const german = <String, String>{
   'Keep the sound of your journaling, all of it.': 'Behalte den Klang deines Journalings, ganz.',
   'Keep them': 'Behalten',
   'Keep this washi': 'Washi behalten',
+  'Keeping it as a draft': 'Wird als Entwurf behalten',
   'Kept on this phone, and then in the cloud': 'Bleibt auf diesem Handy, und dann in der Cloud',
   'Kind': 'Art',
   'Kitchen': 'Küche',
@@ -1023,6 +1027,7 @@ const german = <String, String>{
   'PRO + Recording': 'PRO + Aufnahme',
   'PRO + Recording is over. What’s in the cloud stays there: play it and download it whenever you like.': 'PRO + Aufnahme ist zu Ende. Was in der Cloud ist, bleibt dort: Hör es an und lade es herunter, wann du willst.',
   'Profile photo': 'Profilfoto',
+  'Publishing your creation': 'Dein Werk wird veröffentlicht',
   'Pull a longer strip on the page.': 'Ziehe einen längeren Streifen auf der Seite.',
   'Pull a side: the words move to the next row by themselves.':
       'Zieh an einer Seite: Der Text rutscht von selbst in die nächste Zeile.',
@@ -1047,6 +1052,8 @@ const german = <String, String>{
   'Recorded so far': 'Bisher aufgenommen',
   'Recording': 'Aufnahme',
   'Recording a video': 'Video wird aufgenommen',
+  'Recording has stopped. It’s kept on this phone.':
+      'Die Aufnahme ist beendet und auf diesem Handy gespeichert.',
   'Recording is paused': 'Aufnahme pausiert',
   'Recording your sound': 'Dein Ton wird aufgenommen',
   'Recordings for the cloud: {count}': 'Aufnahmen für die Cloud: {count}',
@@ -1129,6 +1136,7 @@ const german = <String, String>{
   'Stamp': 'Briefmarke',
   'Stamps': 'Stempel',
   'Star': 'Stern',
+  'Status · seen by everyone watching': 'Status · für alle Zuschauenden',
   'Step before': 'Vorheriger Schritt',
   'Step {x} of {count}': 'Schritt {x} von {count}',
   'Steps': 'Zubereitung',
@@ -1193,6 +1201,7 @@ const german = <String, String>{
       'Das Mikrofon hat aufgehört. Tippe auf Fortsetzen, um weiterzumachen.',
   'The others come by themselves on Wi-Fi.': 'Der Rest kommt im WLAN von selbst.',
   'The photo you just took': 'Das Foto, das du gerade gemacht hast',
+  'The rest is sent by itself, also later.': 'Der Rest wird von selbst gesendet, auch später.',
   'The rest of the recording stays yours alone.': 'Der Rest der Aufnahme bleibt nur bei dir.',
   'The second phone can’t be reached. It goes on by itself.':
       'Das zweite Handy ist nicht erreichbar. Es macht von selbst weiter.',
@@ -2076,7 +2085,6 @@ const german = <String, String>{
   'Your sound is on its way from the second phone': 'Dein Ton ist unterwegs vom zweiten Handy',
   'Your stats start counting from here. Have fun making.':
       'Deine Statistik beginnt hier. Viel Spaß beim Gestalten.',
-  'Your status · shown to everyone watching': 'Dein Status · sichtbar für alle, die zuschauen',
   'Your video': 'Dein Video',
   'Your video is kept on this phone.': 'Dein Video ist auf diesem Handy gespeichert.',
   'Your whole collection, its history and photos are erased for good. This can’t be undone.': 'Deine ganze Sammlung mit Verlauf und Fotos wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.',
@@ -2158,6 +2166,7 @@ const german = <String, String>{
   '{remaining} of {total} left': '{remaining} von {total} übrig',
   '{round}% bright': '{round} % hell',
   '{seconds} seconds': '{seconds} Sekunden',
+  '{sent} of {count} moments sent': '{sent} von {count} Momenten gesendet',
   '{shown} in your drawer': '{shown} in deiner Schublade',
   '{spentTime} measured while you were live. Write your own to count that instead.':
       '{spentTime} live gemessen. Schreib deine eigene Zeit, damit sie stattdessen zählt.',

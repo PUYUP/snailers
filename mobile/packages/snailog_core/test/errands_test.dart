@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -51,7 +52,7 @@ class _Uploader implements PhotoUploader {
       PreparedPhoto(photo: file, thumbnail: file, aspectRatio: 0.75);
 
   @override
-  Future<String> send(PreparedPhoto photo) async =>
+  Future<String> send(PreparedPhoto photo, {void Function(double)? onProgress}) async =>
       server.unreachable ? throw FakeServer.noConnection() : 'photo-${++sent}';
 }
 
@@ -675,6 +676,38 @@ void main() {
         ..unreachable = false
         ..forgetAsked();
       await kept().now();
+      await outbox().send();
+      await kept().now();
+      expect(written(), ['POST live/$_live/updates/', 'POST live/$_live/finish/']);
+      expect(rest.published, isTrue);
+      expect(app.read(whatWaitsProvider).waiting, 0);
+    });
+
+    test('finished over a slow connection, without waiting for it', () async {
+      await ready();
+      await app.read(liveApiProvider).liveRetrieve(id: _live);
+      final (slow, enough) = (Completer<void>(), Completer<void>());
+      server
+        ..forgetAsked()
+        ..wait = slow.future;
+      unawaited(live().addUpdate(_live, note: 'The last one'));
+      await pumpEventQueue();
+      LiveSessionDetail? ended;
+      var over = false;
+      unawaited(
+        live().finish(_live, later: enough.future).then((session) {
+          ended = session;
+          over = true;
+        }),
+      );
+      await pumpEventQueue();
+      expect(over, isFalse);
+      enough.complete();
+      await pumpEventQueue();
+      expect((over, ended), (true, null));
+      expect(rest.published, isFalse);
+      server.wait = null;
+      slow.complete();
       await outbox().send();
       await kept().now();
       expect(written(), ['POST live/$_live/updates/', 'POST live/$_live/finish/']);

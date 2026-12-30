@@ -29,6 +29,7 @@ import '../../sound/two/arrivals.dart' show comingOfProvider;
 import '../../feed/presentation/feed_card.dart' show AuthorAvatar, FeedItemMenu, ReactionBar;
 import '../../share/creation_share_page.dart';
 import '../application/lasted.dart';
+import '../application/live_outbox.dart' show liveOutboxProvider;
 import '../application/live_providers.dart';
 import '../application/live_socket.dart';
 import '../../kept/errand.dart';
@@ -733,7 +734,7 @@ class _CreationViewerState extends ConsumerState<CreationViewer> with TickerProv
           _About(item: card),
           const SizedBox(height: 8),
         ] else if (_isWaiting(session)) ...[
-          const _PublishedLater(),
+          _PublishedLater(session.id),
           const SizedBox(height: 8),
         ],
         TimelineCard(
@@ -756,22 +757,34 @@ class _CreationViewerState extends ConsumerState<CreationViewer> with TickerProv
   }
 }
 
-/// Finished on this phone, while it had no connection.
-class _PublishedLater extends StatelessWidget {
-  const _PublishedLater();
+/// Finished on this phone, while not everything was sent yet.
+class _PublishedLater extends ConsumerWidget {
+  const _PublishedLater(this.sessionId);
+
+  final String sessionId;
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context, WidgetRef ref) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 4),
     child: Row(
       children: [
         const Icon(Icons.cloud_upload_outlined, size: 20),
         const SizedBox(width: 10),
         Expanded(
-          child: Text(
-            tr('It’s published once you’re online again.'),
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
+          child: Text(switch (ref.watch(
+            liveOutboxProvider.select(
+              (now) => (
+                now.offline,
+                now.waiting.where((moment) => moment.sessionId == sessionId).length,
+              ),
+            ),
+          )) {
+            (false, final left) when left > 0 && !ref.watch(keptProvider).offline => tr(
+              'Being sent, {count} to go. Then it’s published by itself.',
+              {'count': left},
+            ),
+            _ => tr('It’s published once you’re online again.'),
+          }, style: Theme.of(context).textTheme.bodyMedium),
         ),
       ],
     ),

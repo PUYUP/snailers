@@ -148,6 +148,11 @@ class TimelineCard extends StatelessWidget {
     Lasted lasted = const Lasted(),
   }) => _rulerAtLeast(lasted) + summary + 26 + MediaQuery.textScalerOf(context).scale(20);
 
+  /// The least height it needs without one, also when sound is recorded: its title, the moments,
+  /// the row of the sound, and the clock under it.
+  static double bareAtLeast(BuildContext context) =>
+      22 + MediaQuery.textScalerOf(context).scale(20) + 46 + LiveTimeline.soundRow + 34;
+
   static double _rulerAtLeast(Lasted lasted) =>
       lasted.sounds.isEmpty ? 84 : 84 + LiveTimeline.soundRow;
 

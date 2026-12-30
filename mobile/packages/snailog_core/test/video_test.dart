@@ -80,7 +80,8 @@ class _Uploader implements PhotoUploader {
   Future<PreparedPhoto> prepare(Uint8List file, {bool square = false}) async =>
       PreparedPhoto(photo: file, thumbnail: file);
   @override
-  Future<String> send(PreparedPhoto photo) async => 'at ${photo.photo.length}';
+  Future<String> send(PreparedPhoto photo, {void Function(double)? onProgress}) async =>
+      'at ${photo.photo.length}';
 }
 
 class _NoTokens extends TokenStorage {

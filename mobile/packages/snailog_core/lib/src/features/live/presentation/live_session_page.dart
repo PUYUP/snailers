@@ -5,12 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
+import '../../../core/network/api_errors.dart';
 import '../../../ui/limits.dart';
 import '../../../ui/say.dart';
 import '../../../ui/stickers.dart';
 import '../../../ui/unfinished.dart';
 import '../../collection/presentation/collection_widgets.dart';
 import '../../feed/application/feed_providers.dart' show feedItemProvider;
+import '../../kept/kept_collection.dart';
 import '../../sound/record_button.dart';
 import '../../sound/sound_panel.dart';
 import '../../sound/sound_piece.dart';
@@ -20,9 +22,11 @@ import '../../video/video_recorder.dart';
 import '../../sound/sound_saved_page.dart';
 import '../../sound/sounds.dart';
 import '../application/lasted.dart';
+import '../application/live_outbox.dart';
 import '../application/live_providers.dart';
 import '../application/live_socket.dart';
 import '../application/live_waiting.dart';
+import 'finishing.dart';
 import 'live_maker.dart';
 import 'live_moments.dart';
 import 'live_settings.dart';
@@ -187,10 +191,23 @@ class _MakerView extends ConsumerStatefulWidget {
 class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_MakerView> {
   /// The least room left under the stage: the last-action bar, the status, a short
   /// timeline, and the gaps between.
-  static const _belowAtLeast = 52.0 + 10 + 60 + 10 + 128 + 22;
+  static double _belowAtLeast(BuildContext context) =>
+      52 + 10 + NowCard.height(context) + 10 + TimelineCard.bareAtLeast(context) + 22;
 
   MakerMode _mode = MakerMode.camera;
   bool _busy = false;
+
+  /// It's over, and the rest is on its way.
+  Finishing? _finishing;
+  bool _canLeave = false;
+
+  /// Whoever leaves meanwhile doesn't wait for that: from then on it goes by itself, also when
+  /// the app is closed.
+  Completer<void>? _later;
+  late final _hides = AppLifecycleListener(onHide: _leave);
+  void _leave() {
+    if (_later case final later? when !later.isCompleted) later.complete();
+  }
 
   /// The note being written: still there after a look at the camera.
   final _note = TextEditingController();
@@ -200,6 +217,7 @@ class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_Ma
   @override
   void initState() {
     super.initState();
+    _hides;
     unawaited(ref.read(videoRecorderProvider.notifier).tidy());
     // Posted behind another app: it doesn't come back to be posted again.
     _note.addListener(() {
@@ -223,6 +241,8 @@ class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_Ma
 
   @override
   void dispose() {
+    _leave();
+    _hides.dispose();
     _note.dispose();
     super.dispose();
   }
@@ -281,49 +301,89 @@ class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_Ma
       ),
     );
     if (choice == null || !mounted) return;
+    await _finish(publish: choice);
+  }
+
+  /// It's over: from here on nothing is recorded, whatever still has to be sent.
+  Future<void> _finish({required bool publish}) async {
+    // Read here: this page is another one once it's over, or gone when they leave it.
     final (tell, id) = (voiceOf(context), _session.id);
-    final navigator = Navigator.of(context, rootNavigator: true);
-    // Read here: this page is another one once it's over.
-    final (recorder, sounds, video) = (
+    final (messenger, navigator) = (
+      ScaffoldMessenger.of(context),
+      Navigator.of(context, rootNavigator: true),
+    );
+    final (route, about) = (ModalRoute.of(context), aboutLive(id));
+    final (recorder, sounds, video, actions, kept) = (
       ref.read(soundRecorderProvider.notifier),
       ref.read(soundsProvider.notifier),
       ref.read(videoRecorderProvider.notifier),
+      ref.read(liveActionsProvider),
+      ref.read(keptProvider.notifier),
     );
-    Future<void> keepSound() async {
-      if (recorder.of == aboutLive(id)) {
-        await recorder.stop();
-        if (recorder.comes) {
-          if (navigator.mounted) await navigator.push(SoundComingPage.route(aboutLive(id)));
-          return;
-        }
-      }
-      final sound = await sounds.of(aboutLive(id));
-      if (sound != null && navigator.mounted) {
-        await navigator.push<void>(SoundSavedPage.route([sound]));
-      }
+    final app = ProviderScope.containerOf(context, listen: false);
+    final (sound, film) = (recorder.of == about, video.of == about);
+    final later = _later = Completer<void>();
+    void now(int? moments) {
+      if (!mounted) return;
+      setState(() => _finishing = (publish: publish, recorded: sound || film, moments: moments));
     }
 
-    // Its last still goes along with everything else.
-    if (video.of == aboutLive(id)) await video.stop();
-    await video.told;
-    LiveSessionDetail? ended;
-    // This page shows the creation then.
-    final done = await _do(
-      (actions) async => ended = await (choice ? actions.finish(id) : actions.cancel(id)),
-    );
-    if (!done) return;
-    await keepSound();
-    if (ended != null) return;
-    tell(
-      choice
-          ? tr('It’s published once you’re online again.')
-          : tr('It’s a draft now. For who’s watching it ends once you’re online again.'),
+    now(null);
+    try {
+      await Future.wait([if (sound) recorder.stop(), if (film) video.stop()]);
+      // Its last still goes along with everything else.
+      await video.told;
+    } on Object catch (error) {
+      debugPrint('Finishing: $error'); // what was recorded is kept
+    }
+    final keeps = await kept.keeps();
+    if (mounted) {
+      _canLeave = keeps;
+      now(ref.read(liveOutboxProvider).waiting.where((one) => one.sessionId == id).length);
+    }
+    final LiveSessionDetail? ended;
+    try {
+      ended = await (publish
+          ? actions.finish(id, later: later.future)
+          : actions.cancel(id, later: later.future));
+    } on Object catch (error) {
+      if (mounted) setState(() => _finishing = null);
+      return tell(describeApiError(error));
+    }
+    // This page shows the creation now.
+    if (ended == null) {
+      tell(
+        !app.read(keptProvider).offline
+            ? tr('The rest is sent by itself, also later.')
+            : publish
+            ? tr('It’s published once you’re online again.')
+            : tr('It’s a draft now. For who’s watching it ends once you’re online again.'),
+      );
+    }
+    final comes = sound && recorder.comes;
+    final heard = comes ? null : await sounds.of(about);
+    if (!navigator.mounted || !comes && heard == null) return;
+    // They went on to something else: it's said there, and doesn't come in between.
+    if (!(route?.isCurrent ?? true)) {
+      if (sound) SoundPanel.tellKept(messenger, navigator, [?heard], comes: comes);
+      return;
+    }
+    await navigator.push<void>(
+      comes ? SoundComingPage.route(about) : SoundSavedPage.route([heard!]),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final session = _session;
+    if (_finishing case final now?) {
+      return FinishingView(
+        sessionId: session.id,
+        name: session.name,
+        now: now,
+        onLater: _canLeave ? _leave : null,
+      );
+    }
     final top = MediaQuery.paddingOf(context).top + 8;
     final photos = [
       for (final entry in session.timeline)
@@ -342,7 +402,7 @@ class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_Ma
           ? height
           : makerStageHeight(
               width: width,
-              maxHeight: height - _belowAtLeast - MediaQuery.paddingOf(context).bottom,
+              maxHeight: height - _belowAtLeast(context) - MediaQuery.paddingOf(context).bottom,
               top: panelTop,
             ),
       stage: Stack(
@@ -443,7 +503,7 @@ class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_Ma
           const SizedBox(height: 10),
           NowCard(
             status: session.status,
-            heading: tr('Your status · shown to everyone watching'),
+            heading: tr('Status · seen by everyone watching'),
             onEdit: _status,
           ),
           const SizedBox(height: 10),
@@ -494,6 +554,10 @@ class _TextDialogState extends State<_TextDialog> {
         controller: _text,
         autofocus: true,
         maxLength: Limits.liveStatus,
+        // All of it can be read here.
+        minLines: 1,
+        maxLines: 4,
+        textInputAction: TextInputAction.done,
         decoration: InputDecoration(hintText: widget.hint),
         textCapitalization: TextCapitalization.sentences,
         onSubmitted: (text) => Navigator.pop(context, text.trim()),

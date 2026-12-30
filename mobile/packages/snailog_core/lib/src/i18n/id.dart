@@ -126,6 +126,7 @@ const indonesian = <String, String>{
       'Izinkan mikrofon untuk aplikasi ini supaya suaramu bisa direkam.',
   'Allow the microphone for this app to speak a note.':
       'Izinkan mikrofon untuk app ini supaya bisa mendikte catatan.',
+  'Almost done…': 'Hampir selesai…',
   'Already have an account?': 'Sudah punya akun?',
   'Always free': 'Selalu gratis',
   'Amount': 'Jumlah',
@@ -183,6 +184,8 @@ const indonesian = <String, String>{
   'Be the first to say something.': 'Jadilah yang pertama berkomentar.',
   'Before': 'Sebelum',
   'Behind': 'Latar',
+  'Being sent, {count} to go. Then it’s published by itself.':
+      'Sedang dikirim, sisa {count}. Setelah itu terbit sendiri.',
   'Bends': 'Ikuti jari',
   'Bio': 'Bio',
   'Birthday': 'Ulang tahun',
@@ -729,6 +732,7 @@ const indonesian = <String, String>{
   'Keep the sound of your journaling, all of it.': 'Simpan suara menjurnalmu, utuh.',
   'Keep them': 'Simpan',
   'Keep this washi': 'Simpan washi',
+  'Keeping it as a draft': 'Menyimpannya sebagai draf',
   'Kept on this phone, and then in the cloud': 'Tersimpan di HP ini, lalu di cloud',
   'Kind': 'Jenis',
   'Kitchen': 'Dapur',
@@ -1017,6 +1021,7 @@ const indonesian = <String, String>{
   'PRO + Recording': 'PRO + Rekaman',
   'PRO + Recording is over. What’s in the cloud stays there: play it and download it whenever you like.': 'PRO + Rekaman sudah berakhir. Yang ada di cloud tetap di sana: putar dan unduh kapan pun kamu mau.',
   'Profile photo': 'Foto profil',
+  'Publishing your creation': 'Menerbitkan karyamu',
   'Pull a longer strip on the page.': 'Tarik lebih panjang di atas kertas.',
   'Pull a side: the words move to the next row by themselves.':
       'Tarik salah satu sisi: teksnya turun sendiri ke baris berikutnya.',
@@ -1041,6 +1046,8 @@ const indonesian = <String, String>{
   'Recorded so far': 'Sudah terekam',
   'Recording': 'Rekaman',
   'Recording a video': 'Sedang merekam video',
+  'Recording has stopped. It’s kept on this phone.':
+      'Rekaman sudah berhenti dan tersimpan di HP ini.',
   'Recording is paused': 'Rekaman dijeda',
   'Recording your sound': 'Merekam suaramu',
   'Recordings for the cloud: {count}': 'Rekaman untuk cloud: {count}',
@@ -1122,6 +1129,7 @@ const indonesian = <String, String>{
   'Stamp': 'Prangko',
   'Stamps': 'Stempel',
   'Star': 'Bintang',
+  'Status · seen by everyone watching': 'Status · dilihat semua penonton',
   'Step before': 'Langkah sebelumnya',
   'Step {x} of {count}': 'Langkah {x} dari {count}',
   'Steps': 'Langkah',
@@ -1187,6 +1195,7 @@ const indonesian = <String, String>{
       'Mikrofonnya berhenti. Ketuk Lanjut rekam untuk meneruskan.',
   'The others come by themselves on Wi-Fi.': 'Sisanya masuk sendiri saat ada Wi-Fi.',
   'The photo you just took': 'Foto yang baru kamu ambil',
+  'The rest is sent by itself, also later.': 'Sisanya terkirim sendiri, nanti pun bisa.',
   'The rest of the recording stays yours alone.': 'Sisa rekamannya tetap hanya untukmu.',
   'The second phone can’t be reached. It goes on by itself.':
       'HP kedua tidak bisa dihubungi. HP itu tetap merekam sendiri.',
@@ -2063,7 +2072,6 @@ const indonesian = <String, String>{
   'Your sound is on its way from the second phone': 'Suaramu sedang dikirim dari HP kedua',
   'Your stats start counting from here. Have fun making.':
       'Statistikmu mulai dihitung dari sini. Selamat berkarya.',
-  'Your status · shown to everyone watching': 'Statusmu · terlihat oleh semua yang menonton',
   'Your video': 'Videomu',
   'Your video is kept on this phone.': 'Videomu tersimpan di HP ini.',
   'Your whole collection, its history and photos are erased for good. This can’t be undone.':
@@ -2146,6 +2154,7 @@ const indonesian = <String, String>{
   '{remaining} of {total} left': 'sisa {remaining} dari {total}',
   '{round}% bright': '{round}% cerah',
   '{seconds} seconds': '{seconds} detik',
+  '{sent} of {count} moments sent': '{sent} dari {count} momen terkirim',
   '{shown} in your drawer': '{shown} di lacimu',
   '{spentTime} measured while you were live. Write your own to count that instead.':
       'Tercatat {spentTime} saat kamu live. Tulis sendiri kalau mau pakai angka lain.',
