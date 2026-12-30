@@ -52,6 +52,8 @@ const spanish = <String, String>{
   'A quiet year': 'Un año tranquilo',
   'A second phone': 'Un segundo teléfono',
   'A shape by hand': 'Una forma a mano',
+  'A short video of how it was made, photo after photo.':
+      'Un vídeo corto de cómo se hizo, foto a foto.',
   'A snail needs {time} to crawl along all that washi.':
       'Un caracol tarda {time} en recorrer todo ese washi.',
   'a sticker sheet': 'una hoja de stickers',
@@ -166,6 +168,7 @@ const spanish = <String, String>{
   'around ': 'cerca del ',
   'Arrangement': 'Disposición',
   'Arrow': 'Flecha',
+  'As it is, without a frame or words.': 'Tal cual, sin marco ni texto.',
   'At least 1': 'Al menos 1',
   'At most {count} excerpts, {time} together.': 'Como máximo {count} fragmentos, {time} en total.',
   'at the table': 'en la mesa',
@@ -273,6 +276,7 @@ const spanish = <String, String>{
   'Choose what to show': 'Elegir qué mostrar',
   'Choose which design of each material you used.': 'Elige qué diseño de cada material usaste.',
   'Choose which part of this item was used.': 'Elige qué parte de este objeto se usó.',
+  'Chosen': 'Elegidas',
   'Christmas': 'Navidad',
   'Circle': 'Círculo',
   'Clear': 'Borrar',
@@ -846,6 +850,7 @@ const spanish = <String, String>{
   'Make your own washi': 'Hacer tu propio washi',
   'Make {count} stamps': 'Crear {count} sellos',
   'Maker': 'Autor/a',
+  'Making picture {x} of {count}…': 'Haciendo la imagen {x} de {count}…',
   'Making the video… {percent}%': 'Creando el video… {percent} %',
   'Marked as read': 'Marcado como leído',
   'Marker': 'Marcador',
@@ -1112,7 +1117,6 @@ const spanish = <String, String>{
   'Rounder': 'Más redondas',
   'Rounding': 'Esquinas',
   'Rub over the lines to erase.': 'Frota las líneas que quieras borrar.',
-  'Save as a picture': 'Guardar como imagen',
   'Save or share': 'Guardar o compartir',
   'Save the sound file': 'Guardar el archivo de sonido',
   'Save this page': 'La tuya',
@@ -1146,6 +1150,7 @@ const spanish = <String, String>{
   'Share a full session': 'Comparte una sesión completa',
   'Share excerpts ({count})': 'Compartir fragmentos ({count})',
   'Share the full session': 'Compartir la sesión completa',
+  'Share {count} pictures': 'Compartir {count} imágenes',
   'Shared': 'Compartidos',
   'Shared, and not on this phone': 'Compartidos, pero no en este teléfono',
   'Shared. It’s sent by itself, also when there’s no internet now.':
@@ -1251,6 +1256,8 @@ const spanish = <String, String>{
   'The microphone stopped. Tap Resume to go on.':
       'El micrófono se detuvo. Toca Continuar para seguir.',
   'The others come by themselves on Wi-Fi.': 'Las demás llegan solas con wifi.',
+  'The page is made again, from the first thing on it to the last.':
+      'La página se hace otra vez, de lo primero a lo último.',
   'The photo you just took': 'La foto que acabas de hacer',
   'The piece comes off, and the photo has a hole on this page. The photo itself is kept whole.': 'El trozo se suelta y la foto queda con un hueco en esta página. La original se guarda entera.',
   'The rest is sent by itself, also later.': 'El resto se envía solo, también más tarde.',
@@ -1904,6 +1911,7 @@ const spanish = <String, String>{
   'Up and down': 'En zigzag',
   'Up to 15 seconds each, for whoever sees what you made.':
       'Hasta 15 segundos cada uno, para quien vea tu creación.',
+  'Up to {count} at once.': 'Hasta {count} a la vez.',
   'Up to {count} postage stamps are free': 'Hasta {count} sellos postales gratis',
   'Update': 'Actualizar',
   'Uploading…': 'Subiendo…',
@@ -1924,6 +1932,7 @@ const spanish = <String, String>{
   'Use this phone': 'Usar este teléfono',
   'Use this phone as the microphone?': '¿Usar este teléfono como micrófono?',
   'Use Washi instead': 'Mejor usar Washi',
+  'Use {count}': 'Usar {count}',
   'Use {label} with PRO': 'Usar {label} con PRO',
   'Use {label}{x}': 'Usar {label}{x}',
   'Used': 'Usado',
@@ -2037,6 +2046,7 @@ const spanish = <String, String>{
   'Where to find it, the price you saw…': 'Dónde encontrarlo, el precio que viste…',
   'Which days?': '¿Qué días?',
   'Which design?': '¿Qué diseño?',
+  'Which ones?': '¿Cuáles?',
   'Which pages?': '¿Qué páginas?',
   'Which washi, stickers, stamps and pens, and how much.':
       'Qué washis, stickers, sellos y plumas, y cuánto.',

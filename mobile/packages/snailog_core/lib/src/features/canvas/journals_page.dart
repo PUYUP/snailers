@@ -449,7 +449,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
         ),
         onSound: () => unawaited(openSoundOf(context, page)),
         onUsed: () => unawaited(_usedOn(page, number)),
-        onPicture: () => unawaited(_picture(page, number)),
+        onShare: () => unawaited(_share(page)),
         onTear: () => unawaited(_tear(page, number)),
       ),
     );
@@ -462,37 +462,40 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage> with _Maker
     await _showUsed(context, _shelf, tr('Page {number}', {'number': number}), use.used);
   }
 
-  /// One page as a picture, to keep or to send on. Free, unlike the PDF of a book.
-  Future<void> _picture(String page, int number) async {
-    final book = _book;
-    if (book == null || _drawing) return;
-    _drawing = true;
-    try {
-      final (picture, :whole) = await JournalPrint.picture(_shelf, page, book.size);
-      if (!mounted) return;
-      if (!whole) {
-        // On its way from the server still.
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(tr('Something is missing'))));
-      }
-      final name = JournalPrint.fileName(book.name, 'jpg', page: number);
-      final all = context.findRenderObject()! as RenderBox;
-      await ref.read(shareBookProvider)(
-        XFile.fromData(picture.jpeg, mimeType: 'image/jpeg', name: name),
-        name,
-        Rect.fromCenter(center: all.size.center(Offset.zero), width: 2, height: 2),
-      );
-    } on Object catch (error) {
-      debugPrint('Making the picture failed: $error');
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(tr('That didn’t work. Try again in a moment.'))));
-    } finally {
-      _drawing = false;
-    }
+  /// Pages to keep or to send on, whoever sees them here: as they are, framed, or how one was
+  /// made. Free, unlike the PDF of a book.
+  Future<void> _share(String page) {
+    final book = _book!;
+    final shelf = _shelf;
+    final words = shelf.postWith(page)?.words ?? '';
+    final pages = [
+      for (final (index, one) in book.pages.indexed)
+        if (one == page || one != _blank) (one, index + 1),
+    ];
+    final sharp = <String, _SharpPage>{};
+    return Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => SharePage(
+          name: words.isEmpty ? book.name : words,
+          first: pages.indexWhere((one) => one.$1 == page),
+          onVideo: (context, index) => unawaited(FilmPage.open(context, shelf, pages[index].$1)),
+          aboutVideo: tr('The page is made again, from the first thing on it to the last.'),
+          items: [
+            for (final (one, number) in pages)
+              ShareItem(
+                label: tr('Page {number}', {'number': number}),
+                aspectRatio: book.size.width / book.size.height,
+                thumb: (_) => _PageThumb(shelf, one, book.size),
+                picture: (_) => sharp[one] ??= _SharpPage(shelf, one, book.size),
+                file: JournalPrint.fileName(book.name, 'jpg', page: number),
+                whole: () => sharp[one]?.whole ?? true,
+              ),
+          ],
+        ),
+      ),
+    );
   }
-
-  bool _drawing = false;
 
   Future<void> _toPdf() => Navigator.push<void>(
     context,
@@ -859,6 +862,29 @@ class _PageTile extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// A page as sharp as it's printed, drawn when it's needed.
+class _SharpPage extends ImageProvider<_SharpPage> {
+  _SharpPage(this.shelf, this.page, this.size);
+
+  final Shelf shelf;
+  final String page;
+  final BookSize size;
+
+  /// Nothing on it was missing: a sticker still on its way from the server.
+  bool whole = true;
+
+  @override
+  Future<_SharpPage> obtainKey(ImageConfiguration configuration) => SynchronousFuture(this);
+
+  @override
+  ImageStreamCompleter loadImage(_SharpPage key, ImageDecoderCallback decode) =>
+      OneFrameImageStreamCompleter(() async {
+        final (image, :whole) = await JournalPrint.picture(shelf, page, size);
+        this.whole = whole;
+        return ImageInfo(image: image);
+      }());
 }
 
 /// A page in small, from its file.

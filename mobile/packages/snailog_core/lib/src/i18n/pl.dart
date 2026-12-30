@@ -52,6 +52,8 @@ const polish = <String, String>{
   'A quiet year': 'Spokojny rok',
   'A second phone': 'Drugi telefon',
   'A shape by hand': 'Kształt odręczny',
+  'A short video of how it was made, photo after photo.':
+      'Krótki film o tym, jak powstawało, zdjęcie po zdjęciu.',
   'A snail needs {time} to crawl along all that washi.':
       'Ślimak potrzebuje {time}, żeby przepełznąć po całym tym washi.',
   'a sticker sheet': 'arkusz naklejek',
@@ -167,6 +169,7 @@ const polish = <String, String>{
   'around ': 'około ',
   'Arrangement': 'Układ',
   'Arrow': 'Strzałka',
+  'As it is, without a frame or words.': 'Tak jak jest, bez ramki i napisów.',
   'At least 1': 'Co najmniej 1',
   'At most {count} excerpts, {time} together.': 'Najwyżej {count} fragmentów, razem {time}.',
   'at the table': 'przy stole',
@@ -275,6 +278,7 @@ const polish = <String, String>{
   'Choose which design of each material you used.':
       'Wybierz, który wzór każdego materiału został użyty.',
   'Choose which part of this item was used.': 'Wybierz, której części tej rzeczy użyto.',
+  'Chosen': 'Wybrane',
   'Christmas': 'Boże Narodzenie',
   'Circle': 'Koło',
   'Clear': 'Wyczyść',
@@ -852,6 +856,7 @@ const polish = <String, String>{
   'Make your own washi': 'Zrób własne washi',
   'Make {count} stamps': 'Zrób znaczki: {count}',
   'Maker': 'Autor(ka)',
+  'Making picture {x} of {count}…': 'Tworzę obraz {x} z {count}…',
   'Making the video… {percent}%': 'Tworzenie filmu… {percent}%',
   'Marked as read': 'Oznaczone jako przeczytane',
   'Marker': 'Zakreślacz',
@@ -1120,7 +1125,6 @@ const polish = <String, String>{
   'Rounder': 'Bardziej zaokrąglone',
   'Rounding': 'Rogi',
   'Rub over the lines to erase.': 'Pocieraj linie, które chcesz wymazać.',
-  'Save as a picture': 'Zapisz jako obraz',
   'Save or share': 'Zapisz lub udostępnij',
   'Save the sound file': 'Zapisz plik dźwiękowy',
   'Save this page': 'Własny',
@@ -1154,6 +1158,7 @@ const polish = <String, String>{
   'Share a full session': 'Udostępnij całą sesję',
   'Share excerpts ({count})': 'Udostępnij fragmenty ({count})',
   'Share the full session': 'Udostępnij tę całą sesję',
+  'Share {count} pictures': 'Udostępnij obrazy: {count}',
   'Shared': 'Udostępnione',
   'Shared, and not on this phone': 'Udostępnione, ale nie na tym telefonie',
   'Shared. It’s sent by itself, also when there’s no internet now.':
@@ -1258,6 +1263,8 @@ const polish = <String, String>{
   'The microphone stopped. Tap Resume to go on.':
       'Mikrofon się zatrzymał. Dotknij Wznów, aby kontynuować.',
   'The others come by themselves on Wi-Fi.': 'Pozostałe pobiorą się same przez Wi-Fi.',
+  'The page is made again, from the first thing on it to the last.':
+      'Strona powstaje jeszcze raz, od pierwszej rzeczy do ostatniej.',
   'The photo you just took': 'Zdjęcie zrobione przed chwilą',
   'The piece comes off, and the photo has a hole on this page. The photo itself is kept whole.':
       'Kawałek odchodzi, a zdjęcie ma na tej stronie dziurę. Oryginał zostaje w całości.',
@@ -1910,6 +1917,7 @@ const polish = <String, String>{
   'Up and down': 'Góra-dół',
   'Up to 15 seconds each, for whoever sees what you made.':
       'Do 15 sekund każdy, dla każdego, kto widzi twoją pracę.',
+  'Up to {count} at once.': 'Najwyżej {count} naraz.',
   'Up to {count} postage stamps are free': 'Do {count} znaczków za darmo',
   'Update': 'Aktualizuj',
   'Uploading…': 'Przesyłanie…',
@@ -1930,6 +1938,7 @@ const polish = <String, String>{
   'Use this phone': 'Użyj tego telefonu',
   'Use this phone as the microphone?': 'Użyć tego telefonu jako mikrofonu?',
   'Use Washi instead': 'Użyj zamiast tego Washi',
+  'Use {count}': 'Użyj: {count}',
   'Use {label} with PRO': 'Użyj {label} z PRO',
   'Use {label}{x}': 'Użyj {label}{x}',
   'Used': 'Użyto',
@@ -2041,6 +2050,7 @@ const polish = <String, String>{
   'Where to find it, the price you saw…': 'Gdzie to jest, widziana cena…',
   'Which days?': 'Które dni?',
   'Which design?': 'Który wzór?',
+  'Which ones?': 'Które?',
   'Which pages?': 'Które strony?',
   'Which washi, stickers, stamps and pens, and how much.':
       'Jakie washi, naklejki, stemple i pisaki, i ile.',

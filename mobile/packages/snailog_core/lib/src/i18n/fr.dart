@@ -53,6 +53,8 @@ const french = <String, String>{
   'A quiet year': 'Une année calme',
   'A second phone': 'Un second téléphone',
   'A shape by hand': 'Une forme à la main',
+  'A short video of how it was made, photo after photo.':
+      'Une courte vidéo de sa création, photo après photo.',
   'A snail needs {time} to crawl along all that washi.':
       'Un escargot met {time} à parcourir tout ce washi.',
   'a sticker sheet': 'une planche de stickers',
@@ -168,6 +170,7 @@ const french = <String, String>{
   'around ': 'vers le ',
   'Arrangement': 'Disposition',
   'Arrow': 'Flèche',
+  'As it is, without a frame or words.': 'Tel quel, sans cadre ni texte.',
   'At least 1': 'Au moins 1',
   'At most {count} excerpts, {time} together.': 'Au plus {count} extraits, {time} en tout.',
   'at the table': 'à la table',
@@ -277,6 +280,7 @@ const french = <String, String>{
   'Choose which design of each material you used.':
       'Choisis le motif utilisé pour chaque matériau.',
   'Choose which part of this item was used.': 'Choisis quelle partie de cet objet a été utilisée.',
+  'Chosen': 'Choisies',
   'Christmas': 'Noël',
   'Circle': 'Cercle',
   'Clear': 'Effacer',
@@ -850,6 +854,7 @@ const french = <String, String>{
   'Make your own washi': 'Créer ton propre washi',
   'Make {count} stamps': 'Créer {count} timbres',
   'Maker': 'Auteur·rice',
+  'Making picture {x} of {count}…': 'Image {x} sur {count}…',
   'Making the video… {percent}%': 'Création de la vidéo… {percent} %',
   'Marked as read': 'Marqué comme lu',
   'Marker': 'Surligneur',
@@ -1120,7 +1125,6 @@ const french = <String, String>{
   'Rounder': 'Plus arrondis',
   'Rounding': 'Coins',
   'Rub over the lines to erase.': 'Frotte les traits à effacer.',
-  'Save as a picture': 'Enregistrer en image',
   'Save or share': 'Enregistrer ou partager',
   'Save the sound file': 'Enregistrer le fichier son',
   'Save this page': 'À toi',
@@ -1153,6 +1157,7 @@ const french = <String, String>{
   'Share a full session': 'Partage une séance entière',
   'Share excerpts ({count})': 'Partager les extraits ({count})',
   'Share the full session': 'Partager la séance entière',
+  'Share {count} pictures': 'Partager {count} images',
   'Shared': 'Partagés',
   'Shared, and not on this phone': 'Partagés, mais pas sur ce téléphone',
   'Shared. It’s sent by itself, also when there’s no internet now.':
@@ -1261,6 +1266,8 @@ const french = <String, String>{
   'The microphone stopped. Tap Resume to go on.':
       'Le micro s’est arrêté. Touche Reprendre pour continuer.',
   'The others come by themselves on Wi-Fi.': 'Les autres arrivent toutes seules en Wi-Fi.',
+  'The page is made again, from the first thing on it to the last.':
+      'La page se refait, du premier élément au dernier.',
   'The photo you just took': 'La photo que tu viens de prendre',
   'The piece comes off, and the photo has a hole on this page. The photo itself is kept whole.':
       'Le morceau se détache et la photo a un trou sur cette page. L’originale reste entière.',
@@ -1918,6 +1925,7 @@ const french = <String, String>{
   'Up and down': 'En vague',
   'Up to 15 seconds each, for whoever sees what you made.':
       'Jusqu’à 15 secondes chacun, pour qui voit ta création.',
+  'Up to {count} at once.': '{count} à la fois au maximum.',
   'Up to {count} postage stamps are free': 'Jusqu’à {count} timbres gratuits',
   'Update': 'Mettre à jour',
   'Uploading…': 'Envoi…',
@@ -1938,6 +1946,7 @@ const french = <String, String>{
   'Use this phone': 'Utiliser ce téléphone',
   'Use this phone as the microphone?': 'Utiliser ce téléphone comme micro ?',
   'Use Washi instead': 'Utiliser plutôt le washi',
+  'Use {count}': 'Utiliser ({count})',
   'Use {label} with PRO': 'Utiliser {label} avec PRO',
   'Use {label}{x}': 'Utiliser {label}{x}',
   'Used': 'Utilisé',
@@ -2052,6 +2061,7 @@ const french = <String, String>{
   'Where to find it, the price you saw…': 'Où le trouver, le prix que tu as vu…',
   'Which days?': 'Quels jours ?',
   'Which design?': 'Quel motif ?',
+  'Which ones?': 'Lesquelles ?',
   'Which pages?': 'Quelles pages ?',
   'Which washi, stickers, stamps and pens, and how much.':
       'Quels washis, stickers, tampons et stylos, et combien.',

@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart' show BaseOptions, Dio, ResponseType;
-import 'package:flutter/foundation.dart' show Uint8List;
+import 'package:flutter/foundation.dart' show SynchronousFuture, Uint8List;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
@@ -50,6 +50,7 @@ import '../kept/errand.dart';
 import '../kept/kept_collection.dart' show keptProvider;
 import '../live/presentation/live_tab.dart' show duration;
 import '../safety/report_sheet.dart';
+import '../share/share_page.dart';
 import '../../ui/responsive.dart';
 import '../pro/pro_badge.dart';
 import '../pro/pro_status.dart';

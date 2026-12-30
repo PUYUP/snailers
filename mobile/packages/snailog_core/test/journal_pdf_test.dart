@@ -10,14 +10,22 @@ import 'package:go_router/go_router.dart';
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart' hide Ink;
 import 'package:share_plus/share_plus.dart' show XFile;
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:snailog_core/snailog_core.dart';
+import 'package:snailog_core/src/core/storage/preferences.dart';
 import 'package:snailog_core/src/features/book/book_maker.dart';
 import 'package:snailog_core/src/features/canvas/canvas_page.dart';
 import 'package:snailog_core/src/features/canvas/journal_pdf.dart';
 import 'package:snailog_core/src/features/canvas/rolls.dart';
 import 'package:snailog_core/src/features/canvas/shelf.dart';
 import 'package:snailog_core/src/features/canvas/things.dart';
+import 'package:snailog_core/src/features/feed/application/feed_providers.dart';
 import 'package:snailog_core/src/features/pro/pro_status.dart';
+import 'package:snailog_core/src/features/share/share_page.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
+
+import 'support/fake_feed.dart';
+import 'support/hobbies.dart';
 
 /// Where to leave pictures of the screen, to look at: `--dart-define=SHOTS=/some/folder`.
 const _shots = String.fromEnvironment('SHOTS');
@@ -118,6 +126,8 @@ void main() {
       const MethodChannel('plugins.flutter.io/path_provider'),
       (_) async => folder.path,
     );
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
     final shelf = (await tester.runAsync(() => filled(third: third)))!;
     await tester.pumpWidget(
       RepaintBoundary(
@@ -125,6 +135,12 @@ void main() {
         child: ProviderScope(
           overrides: [
             hasEverythingProvider.overrideWithValue(pro),
+            hobbyProvider.overrideWithValue(journalApp),
+            preferencesProvider.overrideWithValue(preferences),
+            myProfileProvider.overrideWith((ref) async => profile()),
+            sharePicturesProvider.overrideWithValue((files, _) async {
+              shared.addAll([for (final file in files) (file.name, file.bytes)]);
+            }),
             shareBookProvider.overrideWithValue(
               (XFile file, name, _) async => shared.add((name, await file.readAsBytes())),
             ),
@@ -250,10 +266,22 @@ void main() {
     await settle(tester);
     await tester.longPress(find.text('2'));
     await settle(tester);
-    await tester.ensureVisible(find.text('Save as a picture'));
-    await settle(tester, 3);
     await save(tester, 'p3');
-    await tester.tap(find.text('Save as a picture'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Share'));
+    await settle(tester, 40);
+    await save(tester, 'p4');
+    await tester.tap(find.bySemanticsLabel('Page 1'));
+    await settle(tester, 40);
+    await save(tester, 'p5');
+    await tester.tap(find.bySemanticsLabel('Page 1'));
+    await tester.tap(find.text('Video'));
+    await settle(tester, 20);
+    await save(tester, 'p6');
+    expect(find.text('snailog journal · @ana'), findsOneWidget);
+    await tester.tap(find.text('Plain'));
+    await settle(tester, 20);
+    await save(tester, 'p7');
+    await tester.tap(find.widgetWithText(FilledButton, 'Share'));
     await until(tester, () => shared.isNotEmpty);
     final (name, jpeg) = shared.single;
     expect(name, endsWith('-2.jpg'));

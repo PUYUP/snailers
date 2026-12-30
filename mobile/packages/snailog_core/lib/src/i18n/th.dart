@@ -54,6 +54,7 @@ const thai = <String, String>{
   'A quiet year': 'ปีที่เงียบสงบ',
   'A second phone': 'โทรศัพท์เครื่องที่สอง',
   'A shape by hand': 'รูปทรงวาดมือ',
+  'A short video of how it was made, photo after photo.': 'วิดีโอสั้นแสดงขั้นตอนการทำ ทีละภาพ',
   'A snail needs {time} to crawl along all that washi.':
       'หอยทากต้องใช้เวลา {time} เพื่อคลานไปตามวาชิทั้งหมดนั้น',
   'a sticker sheet': 'สติกเกอร์หนึ่งแผ่น',
@@ -166,6 +167,7 @@ const thai = <String, String>{
   'around ': 'ประมาณ ',
   'Arrangement': 'การจัดเรียง',
   'Arrow': 'ลูกศร',
+  'As it is, without a frame or words.': 'ตามที่เป็น ไม่มีกรอบหรือข้อความ',
   'At least 1': 'อย่างน้อย 1',
   'At most {count} excerpts, {time} together.': 'ได้มากสุด {count} ช่วง รวม {time}',
   'at the table': 'ที่โต๊ะ',
@@ -272,6 +274,7 @@ const thai = <String, String>{
   'Choose what to show': 'เลือกสิ่งที่จะแสดง',
   'Choose which design of each material you used.': 'เลือกลายของวัสดุแต่ละอย่างที่คุณใช้',
   'Choose which part of this item was used.': 'เลือกว่าใช้ส่วนไหนของชิ้นนี้',
+  'Chosen': 'ที่เลือก',
   'Christmas': 'คริสต์มาส',
   'Circle': 'วงกลม',
   'Clear': 'ล้าง',
@@ -827,6 +830,7 @@ const thai = <String, String>{
   'Make your own washi': 'ทำวาชิของคุณเอง',
   'Make {count} stamps': 'ทำแสตมป์ {count} ดวง',
   'Maker': 'เจ้าของผลงาน',
+  'Making picture {x} of {count}…': 'กำลังทำภาพที่ {x} จาก {count}…',
   'Making the video… {percent}%': 'กำลังสร้างวิดีโอ… {percent}%',
   'Marked as read': 'ทำเครื่องหมายว่าอ่านแล้ว',
   'Marker': 'ไฮไลต์',
@@ -1088,7 +1092,6 @@ const thai = <String, String>{
   'Rounder': 'มนมากขึ้น',
   'Rounding': 'มุม',
   'Rub over the lines to erase.': 'ถูเส้นที่ต้องการลบ',
-  'Save as a picture': 'บันทึกเป็นรูปภาพ',
   'Save or share': 'บันทึกหรือแชร์',
   'Save the sound file': 'บันทึกไฟล์เสียง',
   'Save this page': 'ทำเอง',
@@ -1122,6 +1125,7 @@ const thai = <String, String>{
   'Share a full session': 'แชร์ทั้งเซสชัน',
   'Share excerpts ({count})': 'แชร์ช่วงเสียง ({count})',
   'Share the full session': 'แชร์เซสชันนี้ทั้งหมด',
+  'Share {count} pictures': 'แชร์ {count} ภาพ',
   'Shared': 'แชร์แล้ว',
   'Shared, and not on this phone': 'แชร์แล้ว แต่ไม่มีในโทรศัพท์เครื่องนี้',
   'Shared. It’s sent by itself, also when there’s no internet now.':
@@ -1226,6 +1230,8 @@ const thai = <String, String>{
       'ตอนนี้ใช้ไมโครโฟนไม่ได้ อาจมีแอปอื่นใช้อยู่',
   'The microphone stopped. Tap Resume to go on.': 'ไมโครโฟนหยุดแล้ว แตะ “อัดต่อ” เพื่อทำต่อ',
   'The others come by themselves on Wi-Fi.': 'รูปที่เหลือจะเข้ามาเองเมื่อมี Wi-Fi',
+  'The page is made again, from the first thing on it to the last.':
+      'หน้านี้จะถูกทำใหม่ตั้งแต่ชิ้นแรกจนถึงชิ้นสุดท้าย',
   'The photo you just took': 'รูปที่เพิ่งถ่าย',
   'The piece comes off, and the photo has a hole on this page. The photo itself is kept whole.':
       'ชิ้นที่ตัดจะหลุดออก และรูปในหน้านี้จะเป็นรู ส่วนรูปต้นฉบับยังเก็บไว้ครบทั้งรูป',
@@ -1876,6 +1882,7 @@ const thai = <String, String>{
   'Up and down': 'ขึ้นลง',
   'Up to 15 seconds each, for whoever sees what you made.':
       'ช่วงละไม่เกิน 15 วินาที สำหรับทุกคนที่เห็นผลงานของคุณ',
+  'Up to {count} at once.': 'ครั้งละไม่เกิน {count} ภาพ',
   'Up to {count} postage stamps are free': 'แสตมป์ฟรีสูงสุด {count} ดวง',
   'Update': 'อัปเดต',
   'Uploading…': 'กำลังอัปโหลด…',
@@ -1896,6 +1903,7 @@ const thai = <String, String>{
   'Use this phone': 'ใช้เครื่องนี้',
   'Use this phone as the microphone?': 'ใช้โทรศัพท์เครื่องนี้เป็นไมโครโฟนไหม',
   'Use Washi instead': 'ใช้ Washi แทน',
+  'Use {count}': 'ใช้ {count} ภาพ',
   'Use {label} with PRO': 'ใช้ {label} ด้วย PRO',
   'Use {label}{x}': 'ใช้ {label}{x}',
   'Used': 'ใช้แล้ว',
@@ -2008,6 +2016,7 @@ const thai = <String, String>{
   'Where to find it, the price you saw…': 'หาได้ที่ไหน ราคาที่เห็น…',
   'Which days?': 'วันไหน?',
   'Which design?': 'ลายไหน?',
+  'Which ones?': 'เลือกอันไหน',
   'Which pages?': 'หน้าไหน',
   'Which washi, stickers, stamps and pens, and how much.':
       'วาชิ สติกเกอร์ ตราประทับ และปากกาอะไรบ้าง และใช้ไปเท่าไร',

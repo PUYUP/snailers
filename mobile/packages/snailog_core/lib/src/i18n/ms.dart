@@ -54,6 +54,8 @@ const malay = <String, String>{
   'A quiet year': 'Tahun yang tenang',
   'A second phone': 'Telefon kedua',
   'A shape by hand': 'Bentuk lukisan tangan',
+  'A short video of how it was made, photo after photo.':
+      'Video pendek proses pembuatannya, foto demi foto.',
   'A snail needs {time} to crawl along all that washi.':
       'Seekor siput perlu {time} untuk merayap di sepanjang semua washi itu.',
   'a sticker sheet': 'sehelai pelekat',
@@ -169,6 +171,7 @@ const malay = <String, String>{
   'around ': 'sekitar ',
   'Arrangement': 'Susunan',
   'Arrow': 'Anak panah',
+  'As it is, without a frame or words.': 'Seadanya, tanpa bingkai atau tulisan.',
   'At least 1': 'Sekurang-kurangnya 1',
   'At most {count} excerpts, {time} together.': 'Paling banyak {count} petikan, {time} kesemuanya.',
   'at the table': 'di meja',
@@ -277,6 +280,7 @@ const malay = <String, String>{
   'Choose which design of each material you used.': 'Pilih corak setiap bahan yang anda guna.',
   'Choose which part of this item was used.':
       'Pilih bahagian mana daripada barang ini yang digunakan.',
+  'Chosen': 'Dipilih',
   'Christmas': 'Krismas',
   'Circle': 'Bulatan',
   'Clear': 'Kosongkan',
@@ -852,6 +856,7 @@ const malay = <String, String>{
   'Make your own washi': 'Buat washi sendiri',
   'Make {count} stamps': 'Buat {count} setem',
   'Maker': 'Pembuat',
+  'Making picture {x} of {count}…': 'Membuat gambar {x} daripada {count}…',
   'Making the video… {percent}%': 'Membuat videonya… {percent}%',
   'Marked as read': 'Ditanda sudah dibaca',
   'Marker': 'Penyerlah',
@@ -1121,7 +1126,6 @@ const malay = <String, String>{
   'Rounder': 'Lebih bulat',
   'Rounding': 'Bucu',
   'Rub over the lines to erase.': 'Gosok garisan yang mahu dipadam.',
-  'Save as a picture': 'Simpan sebagai gambar',
   'Save or share': 'Simpan atau kongsi',
   'Save the sound file': 'Simpan fail bunyi',
   'Save this page': 'Buat sendiri',
@@ -1154,6 +1158,7 @@ const malay = <String, String>{
   'Share a full session': 'Kongsi satu sesi penuh',
   'Share excerpts ({count})': 'Kongsi petikan ({count})',
   'Share the full session': 'Kongsi sesi penuh ini',
+  'Share {count} pictures': 'Kongsi {count} gambar',
   'Shared': 'Dikongsi',
   'Shared, and not on this phone': 'Dikongsi, tetapi tiada pada telefon ini',
   'Shared. It’s sent by itself, also when there’s no internet now.':
@@ -1260,6 +1265,8 @@ const malay = <String, String>{
   'The microphone stopped. Tap Resume to go on.':
       'Mikrofon berhenti. Ketik Sambung rakam untuk meneruskan.',
   'The others come by themselves on Wi-Fi.': 'Yang lain masuk sendiri apabila ada Wi-Fi.',
+  'The page is made again, from the first thing on it to the last.':
+      'Halaman ini dibuat semula dari mula hingga siap.',
   'The photo you just took': 'Foto yang baru anda ambil',
   'The piece comes off, and the photo has a hole on this page. The photo itself is kept whole.': 'Kepingannya tertanggal dan fotonya berlubang di halaman ini. Foto asalnya tetap disimpan utuh.',
   'The rest is sent by itself, also later.': 'Selebihnya dihantar sendiri, kemudian pun boleh.',
@@ -1917,6 +1924,7 @@ const malay = <String, String>{
   'Up and down': 'Naik turun',
   'Up to 15 seconds each, for whoever sees what you made.':
       'Sehingga 15 saat setiap satu, untuk sesiapa yang melihat karya anda.',
+  'Up to {count} at once.': 'Paling banyak {count} sekali gus.',
   'Up to {count} postage stamps are free': 'Percuma sehingga {count} setem',
   'Update': 'Kemas kini',
   'Uploading…': 'Memuat naik…',
@@ -1937,6 +1945,7 @@ const malay = <String, String>{
   'Use this phone': 'Guna telefon ini',
   'Use this phone as the microphone?': 'Jadikan telefon ini mikrofon?',
   'Use Washi instead': 'Guna Washi sahaja',
+  'Use {count}': 'Guna {count}',
   'Use {label} with PRO': 'Guna {label} dengan PRO',
   'Use {label}{x}': 'Guna {label}{x}',
   'Used': 'Digunakan',
@@ -2049,6 +2058,7 @@ const malay = <String, String>{
   'Where to find it, the price you saw…': 'Di mana ada, harga yang anda lihat…',
   'Which days?': 'Hari yang mana?',
   'Which design?': 'Corak yang mana?',
+  'Which ones?': 'Yang mana?',
   'Which pages?': 'Halaman yang mana?',
   'Which washi, stickers, stamps and pens, and how much.':
       'Washi, pelekat, cap dan pen yang mana, dan sebanyak mana.',

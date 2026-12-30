@@ -53,6 +53,8 @@ const italian = <String, String>{
   'A quiet year': 'Un anno tranquillo',
   'A second phone': 'Un secondo telefono',
   'A shape by hand': 'Una forma a mano',
+  'A short video of how it was made, photo after photo.':
+      'Un breve video di com’è nato, foto dopo foto.',
   'A snail needs {time} to crawl along all that washi.':
       'Una lumaca impiega {time} per percorrere tutto quel washi.',
   'a sticker sheet': 'un foglio di sticker',
@@ -168,6 +170,7 @@ const italian = <String, String>{
   'around ': 'verso il ',
   'Arrangement': 'Disposizione',
   'Arrow': 'Freccia',
+  'As it is, without a frame or words.': 'Così com’è, senza cornice né testo.',
   'At least 1': 'Almeno 1',
   'At most {count} excerpts, {time} together.': 'Al massimo {count} estratti, {time} in tutto.',
   'at the table': 'al tavolo',
@@ -276,6 +279,7 @@ const italian = <String, String>{
   'Choose which design of each material you used.':
       'Scegli quale disegno di ogni materiale hai usato.',
   'Choose which part of this item was used.': 'Scegli quale parte di questo oggetto è stata usata.',
+  'Chosen': 'Scelte',
   'Christmas': 'Natale',
   'Circle': 'Cerchio',
   'Clear': 'Cancella',
@@ -850,6 +854,7 @@ const italian = <String, String>{
   'Make your own washi': 'Crea il tuo washi',
   'Make {count} stamps': 'Crea {count} francobolli',
   'Maker': 'Creator',
+  'Making picture {x} of {count}…': 'Immagine {x} di {count}…',
   'Making the video… {percent}%': 'Creazione del video… {percent}%',
   'Marked as read': 'Segnato come letto',
   'Marker': 'Evidenziatore',
@@ -1119,7 +1124,6 @@ const italian = <String, String>{
   'Rounder': 'Più arrotondati',
   'Rounding': 'Angoli',
   'Rub over the lines to erase.': 'Strofina le linee da cancellare.',
-  'Save as a picture': 'Salva come immagine',
   'Save or share': 'Salva o condividi',
   'Save the sound file': 'Salva il file audio',
   'Save this page': 'Il tuo',
@@ -1153,6 +1157,7 @@ const italian = <String, String>{
   'Share a full session': 'Condividi una sessione intera',
   'Share excerpts ({count})': 'Condividi estratti ({count})',
   'Share the full session': 'Condividi tutta la sessione',
+  'Share {count} pictures': 'Condividi {count} immagini',
   'Shared': 'Condivisi',
   'Shared, and not on this phone': 'Condivisi, ma non su questo telefono',
   'Shared. It’s sent by itself, also when there’s no internet now.':
@@ -1259,6 +1264,8 @@ const italian = <String, String>{
   'The microphone stopped. Tap Resume to go on.':
       'Il microfono si è fermato. Tocca Riprendi per continuare.',
   'The others come by themselves on Wi-Fi.': 'Le altre arrivano da sole con il Wi-Fi.',
+  'The page is made again, from the first thing on it to the last.':
+      'La pagina si rifà, dal primo elemento all’ultimo.',
   'The photo you just took': 'La foto che hai appena scattato',
   'The piece comes off, and the photo has a hole on this page. The photo itself is kept whole.':
       'Il pezzo si stacca e la foto ha un buco in questa pagina. L’originale resta intera.',
@@ -1914,6 +1921,7 @@ const italian = <String, String>{
   'Up and down': 'Su e giù',
   'Up to 15 seconds each, for whoever sees what you made.':
       'Fino a 15 secondi ciascuno, per chi vede la tua creazione.',
+  'Up to {count} at once.': 'Al massimo {count} alla volta.',
   'Up to {count} postage stamps are free': 'Fino a {count} francobolli gratis',
   'Update': 'Aggiorna',
   'Uploading…': 'Caricamento…',
@@ -1934,6 +1942,7 @@ const italian = <String, String>{
   'Use this phone': 'Usa questo telefono',
   'Use this phone as the microphone?': 'Usare questo telefono come microfono?',
   'Use Washi instead': 'Usa invece Washi',
+  'Use {count}': 'Usa {count}',
   'Use {label} with PRO': 'Usa {label} con PRO',
   'Use {label}{x}': 'Usa {label}{x}',
   'Used': 'Usato',
@@ -2046,6 +2055,7 @@ const italian = <String, String>{
   'Where to find it, the price you saw…': 'Dove si trova, il prezzo che hai visto…',
   'Which days?': 'Quali giorni?',
   'Which design?': 'Quale disegno?',
+  'Which ones?': 'Quali?',
   'Which pages?': 'Quali pagine?',
   'Which washi, stickers, stamps and pens, and how much.':
       'Quali washi, sticker, timbri e penne, e quanto.',

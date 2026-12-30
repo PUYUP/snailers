@@ -146,7 +146,12 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   halaman berapa sampai berapa, dengan atau tanpa sampul. Dibuat di HP, tiap halaman satu JPEG 258 titik
   per inci dalam ukuran asli bukunya, warna sampai ke sudut (`flat`), ditulis langsung ke berkas. Halaman
   terakhir yang masih kosong tidak ikut. Bila ada gambar atau font yang belum sampai di HP, halamannya
-  disebut dulu sebelum PDF-nya diserahkan. Satu halaman jadi gambar: titik tiga di bawah halaman.
+  disebut dulu sebelum PDF-nya diserahkan. Satu halaman jadi gambar: titik tiga di bawah
+  halaman → Bagikan → Polos.
+- Layar bagikan (`share/share_page.dart`) dipakai halaman jurnal digital dan foto jurnal fisik. Sampai
+  sepuluh sekaligus; nomornya urutan slide. Bentuknya Polos, Story, Post, dan Video (halaman: rekaman
+  pembuatannya; jurnal fisik: hanya yang dibuat live). Halaman pribadi yang tidak ada di feed juga bisa.
+  Tiap gambar dibuat satu per satu, supaya memori HP cukup. Polos dan Washi gratis, tiga bingkai lain PRO.
 - Kolom hashtag (`tag_spot.dart`) ada di pembuatan stiker, stempel, kertas, dan washi; bentuknya sama
   dengan form karya (`TagStickers`). Hashtag yang pernah dipakai tinggal diketuk.
 - Hashtag stiker, stempel, dan washi ada di `shelf.json` (`tags`); milik washi diawali `washi:`,

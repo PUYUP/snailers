@@ -142,7 +142,7 @@ class _ShareStudioState extends ConsumerState<ShareStudio> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Looks(sample: widget.sample),
+              ShareLooks(sample: widget.sample),
               for (final option in widget.options) ...[const SizedBox(height: 10), option],
               const SizedBox(height: 14),
               if (locked) ...[
@@ -170,8 +170,8 @@ class _ShareStudioState extends ConsumerState<ShareStudio> {
 }
 
 /// A small example of each look.
-class _Looks extends ConsumerWidget {
-  const _Looks({required this.sample});
+class ShareLooks extends ConsumerWidget {
+  const ShareLooks({required this.sample, super.key});
 
   final Widget sample;
 
@@ -271,6 +271,54 @@ class SnailSample extends StatelessWidget {
   );
 }
 
+/// The papers to choose from.
+class SharePapers extends StatelessWidget {
+  const SharePapers({required this.paper, required this.onPaper, this.pack, super.key});
+
+  /// Its paper comes before the others.
+  final WashiPack? pack;
+
+  /// Which of them, [pack]'s and [sharePapers].
+  final int paper;
+  final ValueChanged<int> onPaper;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (index, color) in [
+          ?pack?.paper,
+          for (final (paper, _) in sharePapers) paper.of(context),
+        ].indexed)
+          Semantics(
+            button: true,
+            selected: index == paper,
+            label: tr('Paper {x}', {'x': index + 1}),
+            child: InkResponse(
+              onTap: () => onPaper(index),
+              radius: 24,
+              child: Container(
+                width: 30,
+                height: 30,
+                margin: const EdgeInsets.only(right: 6, top: 4, bottom: 4),
+                decoration: BoxDecoration(
+                  color: color,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: index == paper ? colors.onSurface : colors.outline,
+                    width: index == paper ? 2.5 : 1,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 /// Its paper, for a look that has a choice of them, and its shape.
 class PaperAndShape extends ConsumerWidget {
   const PaperAndShape({
@@ -293,44 +341,13 @@ class PaperAndShape extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = Theme.of(context).colorScheme;
     return Wrap(
       alignment: WrapAlignment.spaceBetween,
       crossAxisAlignment: WrapCrossAlignment.center,
       runSpacing: 4,
       children: [
         if (ref.watch(shareLookProvider).onPaper)
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final (index, color) in [
-                ?pack?.paper,
-                for (final (paper, _) in sharePapers) paper.of(context),
-              ].indexed)
-                Semantics(
-                  button: true,
-                  selected: index == paper,
-                  label: tr('Paper {x}', {'x': index + 1}),
-                  child: InkResponse(
-                    onTap: () => onPaper(index),
-                    radius: 24,
-                    child: Container(
-                      width: 30,
-                      height: 30,
-                      margin: const EdgeInsets.only(right: 6, top: 4, bottom: 4),
-                      decoration: BoxDecoration(
-                        color: color,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: index == paper ? colors.onSurface : colors.outline,
-                          width: index == paper ? 2.5 : 1,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          )
+          SharePapers(pack: pack, paper: paper, onPaper: onPaper)
         else
           // The shapes stay where they are.
           const SizedBox.shrink(),

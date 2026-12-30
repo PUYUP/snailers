@@ -53,6 +53,8 @@ const indonesian = <String, String>{
   'A quiet year': 'Tahun yang tenang',
   'A second phone': 'HP kedua',
   'A shape by hand': 'Bentuk buatan tangan',
+  'A short video of how it was made, photo after photo.':
+      'Video pendek proses pembuatannya, foto demi foto.',
   'A snail needs {time} to crawl along all that washi.':
       'Siput butuh {time} untuk merayapi semua washi itu.',
   'a sticker sheet': 'selembar stiker',
@@ -168,6 +170,7 @@ const indonesian = <String, String>{
   'around ': 'sekitar ',
   'Arrangement': 'Susunan',
   'Arrow': 'Panah',
+  'As it is, without a frame or words.': 'Apa adanya, tanpa bingkai dan tulisan.',
   'At least 1': 'Paling sedikit 1',
   'At most {count} excerpts, {time} together.':
       'Paling banyak {count} cuplikan, {time} seluruhnya.',
@@ -278,6 +281,7 @@ const indonesian = <String, String>{
   'Choose which design of each material you used.':
       'Pilih desain mana yang kamu pakai dari tiap bahan.',
   'Choose which part of this item was used.': 'Pilih desain mana yang dipakai.',
+  'Chosen': 'Terpilih',
   'Christmas': 'Natal',
   'Circle': 'Bulat',
   'Clear': 'Kosongkan',
@@ -849,6 +853,7 @@ const indonesian = <String, String>{
   'Make your own washi': 'Buat washi sendiri',
   'Make {count} stamps': 'Buat {count} perangko',
   'Maker': 'Pembuat',
+  'Making picture {x} of {count}…': 'Membuat gambar {x} dari {count}…',
   'Making the video… {percent}%': 'Membuat videonya… {percent}%',
   'Marked as read': 'Ditandai sudah dibaca',
   'Marker': 'Stabilo',
@@ -1115,7 +1120,6 @@ const indonesian = <String, String>{
   'Rounder': 'Lebih bulat',
   'Rounding': 'Sudut',
   'Rub over the lines to erase.': 'Gosok goresan yang ingin dihapus.',
-  'Save as a picture': 'Simpan jadi gambar',
   'Save or share': 'Simpan atau bagikan',
   'Save the sound file': 'Simpan berkas suara',
   'Save this page': 'Buat sendiri',
@@ -1148,6 +1152,7 @@ const indonesian = <String, String>{
   'Share a full session': 'Bagikan satu sesi penuh',
   'Share excerpts ({count})': 'Bagikan cuplikan ({count})',
   'Share the full session': 'Bagikan sesi penuh',
+  'Share {count} pictures': 'Bagikan {count} gambar',
   'Shared': 'Dibagikan',
   'Shared, and not on this phone': 'Dibagikan, tapi tidak ada di HP ini',
   'Shared. It’s sent by itself, also when there’s no internet now.':
@@ -1253,6 +1258,8 @@ const indonesian = <String, String>{
   'The microphone stopped. Tap Resume to go on.':
       'Mikrofonnya berhenti. Ketuk Lanjut rekam untuk meneruskan.',
   'The others come by themselves on Wi-Fi.': 'Sisanya masuk sendiri saat ada Wi-Fi.',
+  'The page is made again, from the first thing on it to the last.':
+      'Halaman ini dibuat lagi dari awal sampai jadi.',
   'The photo you just took': 'Foto yang baru kamu ambil',
   'The piece comes off, and the photo has a hole on this page. The photo itself is kept whole.':
       'Potongannya lepas dan fotonya berlubang di halaman ini. Foto aslinya tetap tersimpan utuh.',
@@ -1904,6 +1911,7 @@ const indonesian = <String, String>{
   'Up and down': 'Naik turun',
   'Up to 15 seconds each, for whoever sees what you made.':
       'Masing-masing sampai 15 detik, untuk siapa pun yang melihat karyamu.',
+  'Up to {count} at once.': 'Paling banyak {count} sekaligus.',
   'Up to {count} postage stamps are free': 'Gratis sampai {count} perangko',
   'Update': 'Perbarui',
   'Uploading…': 'Mengunggah…',
@@ -1924,6 +1932,7 @@ const indonesian = <String, String>{
   'Use this phone': 'Pakai HP ini',
   'Use this phone as the microphone?': 'Jadikan HP ini mikrofon?',
   'Use Washi instead': 'Pakai Washi saja',
+  'Use {count}': 'Pakai {count}',
   'Use {label} with PRO': 'Pakai {label} dengan PRO',
   'Use {label}{x}': 'Pakai {label}{x}',
   'Used': 'Dipakai',
@@ -2035,6 +2044,7 @@ const indonesian = <String, String>{
   'Where to find it, the price you saw…': 'Belinya di mana, harganya berapa…',
   'Which days?': 'Hari apa saja?',
   'Which design?': 'Desain yang mana?',
+  'Which ones?': 'Yang mana saja?',
   'Which pages?': 'Halaman yang mana?',
   'Which washi, stickers, stamps and pens, and how much.':
       'Washi, stiker, stempel, dan pena apa saja, dan seberapa banyak.',

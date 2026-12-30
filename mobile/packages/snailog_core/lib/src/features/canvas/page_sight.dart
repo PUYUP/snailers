@@ -193,7 +193,7 @@ class _PageSheet extends ConsumerWidget {
     required this.onWatch,
     required this.onSound,
     required this.onUsed,
-    required this.onPicture,
+    required this.onShare,
     required this.onTear,
   });
 
@@ -208,7 +208,7 @@ class _PageSheet extends ConsumerWidget {
   final VoidCallback onWatch;
   final VoidCallback onSound;
   final VoidCallback onUsed;
-  final VoidCallback onPicture;
+  final VoidCallback onShare;
   final VoidCallback onTear;
 
   @override
@@ -264,6 +264,12 @@ class _PageSheet extends ConsumerWidget {
             ),
             const SizedBox(height: 12),
           ],
+          FilledButton.icon(
+            onPressed: () => done(onShare),
+            icon: const Icon(Icons.ios_share_rounded),
+            label: Text(tr('Share')),
+          ),
+          const SizedBox(height: 12),
           if (post.isShown)
             IntrinsicHeight(
               child: Row(
@@ -290,7 +296,7 @@ class _PageSheet extends ConsumerWidget {
               ),
             )
           else if (post.public)
-            FilledButton.icon(
+            OutlinedButton.icon(
               onPressed: () => done(onSay),
               icon: const Icon(Icons.dynamic_feed_rounded),
               label: Text(tr('Show it in the feed')),
@@ -323,12 +329,6 @@ class _PageSheet extends ConsumerWidget {
             label: Text(tr('What was used')),
           ),
           const SizedBox(height: 10),
-          OutlinedButton.icon(
-            onPressed: () => done(onPicture),
-            icon: const Icon(Icons.image_outlined),
-            label: Text(tr('Save as a picture')),
-          ),
-          const SizedBox(height: 8),
           TextButton.icon(
             onPressed: () => done(onTear),
             style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),

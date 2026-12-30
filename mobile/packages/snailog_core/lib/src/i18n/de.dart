@@ -52,6 +52,8 @@ const german = <String, String>{
   'A quiet year': 'Ein ruhiges Jahr',
   'A second phone': 'Ein zweites Handy',
   'A shape by hand': 'Eine Form von Hand',
+  'A short video of how it was made, photo after photo.':
+      'Ein kurzes Video der Entstehung, Foto für Foto.',
   'A snail needs {time} to crawl along all that washi.':
       'Eine Schnecke braucht {time}, um an all dem Washi entlangzukriechen.',
   'a sticker sheet': 'ein Stickerbogen',
@@ -167,6 +169,7 @@ const german = <String, String>{
   'around ': 'um den ',
   'Arrangement': 'Anordnung',
   'Arrow': 'Pfeil',
+  'As it is, without a frame or words.': 'So, wie es ist, ohne Rahmen und Text.',
   'At least 1': 'Mindestens 1',
   'At most {count} excerpts, {time} together.': 'Höchstens {count} Ausschnitte, zusammen {time}.',
   'at the table': 'am Tisch',
@@ -275,6 +278,7 @@ const german = <String, String>{
   'Choose which design of each material you used.':
       'Wähle, welches Design du von jedem Material benutzt hast.',
   'Choose which part of this item was used.': 'Wähle, welcher Teil davon benutzt wurde.',
+  'Chosen': 'Ausgewählt',
   'Christmas': 'Weihnachten',
   'Circle': 'Kreis',
   'Clear': 'Leeren',
@@ -854,6 +858,7 @@ const german = <String, String>{
   'Make your own washi': 'Eigenes Washi machen',
   'Make {count} stamps': '{count} Briefmarken machen',
   'Maker': 'Autor:in',
+  'Making picture {x} of {count}…': 'Bild {x} von {count} wird gemacht…',
   'Making the video… {percent}%': 'Video wird erstellt… {percent} %',
   'Marked as read': 'Als gelesen markiert',
   'Marker': 'Textmarker',
@@ -1124,7 +1129,6 @@ const german = <String, String>{
   'Rounder': 'Runder',
   'Rounding': 'Ecken',
   'Rub over the lines to erase.': 'Reibe über die Striche, die weg sollen.',
-  'Save as a picture': 'Als Bild speichern',
   'Save or share': 'Speichern oder teilen',
   'Save the sound file': 'Tondatei speichern',
   'Save this page': 'Eigene',
@@ -1158,6 +1162,7 @@ const german = <String, String>{
   'Share a full session': 'Teile eine ganze Sitzung',
   'Share excerpts ({count})': 'Ausschnitte teilen ({count})',
   'Share the full session': 'Ganze Sitzung teilen',
+  'Share {count} pictures': '{count} Bilder teilen',
   'Shared': 'Geteilt',
   'Shared, and not on this phone': 'Geteilt und nicht auf diesem Handy',
   'Shared. It’s sent by itself, also when there’s no internet now.':
@@ -1262,6 +1267,8 @@ const german = <String, String>{
   'The microphone stopped. Tap Resume to go on.':
       'Das Mikrofon hat aufgehört. Tippe auf Fortsetzen, um weiterzumachen.',
   'The others come by themselves on Wi-Fi.': 'Der Rest kommt im WLAN von selbst.',
+  'The page is made again, from the first thing on it to the last.':
+      'Die Seite entsteht noch einmal, vom ersten Teil bis zum letzten.',
   'The photo you just took': 'Das Foto, das du gerade gemacht hast',
   'The piece comes off, and the photo has a hole on this page. The photo itself is kept whole.': 'Das Stück löst sich, und das Foto hat auf dieser Seite ein Loch. Das Original bleibt ganz erhalten.',
   'The rest is sent by itself, also later.': 'Der Rest wird von selbst gesendet, auch später.',
@@ -1917,6 +1924,7 @@ const german = <String, String>{
   'Up and down': 'Auf und ab',
   'Up to 15 seconds each, for whoever sees what you made.':
       'Je bis zu 15 Sekunden, für alle, die dein Werk sehen.',
+  'Up to {count} at once.': 'Höchstens {count} auf einmal.',
   'Up to {count} postage stamps are free': 'Bis zu {count} Briefmarken sind gratis',
   'Update': 'Aktualisieren',
   'Uploading…': 'Wird hochgeladen…',
@@ -1937,6 +1945,7 @@ const german = <String, String>{
   'Use this phone': 'Dieses Handy nutzen',
   'Use this phone as the microphone?': 'Dieses Handy als Mikrofon nutzen?',
   'Use Washi instead': 'Stattdessen Washi nehmen',
+  'Use {count}': '{count} verwenden',
   'Use {label} with PRO': '{label} mit PRO nehmen',
   'Use {label}{x}': '{label} nehmen{x}',
   'Used': 'Benutzt',
@@ -2050,6 +2059,7 @@ const german = <String, String>{
   'Where to find it, the price you saw…': 'Wo es das gibt, welchen Preis du gesehen hast…',
   'Which days?': 'Welche Tage?',
   'Which design?': 'Welches Design?',
+  'Which ones?': 'Welche?',
   'Which pages?': 'Welche Seiten?',
   'Which washi, stickers, stamps and pens, and how much.':
       'Welche Washis, Sticker, Stempel und Stifte, und wie viel davon.',

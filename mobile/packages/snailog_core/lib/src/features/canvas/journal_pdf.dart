@@ -27,11 +27,9 @@ abstract final class JournalPrint {
     return '${['snailog', if (short.isNotEmpty) short, ?page].join('-')}.$kind';
   }
 
-  /// [page] as a JPEG; `whole` when nothing on it was missing.
-  static Future<(PackedPage, {bool whole})> picture(Shelf shelf, String page, BookSize size) async {
-    final (image, :whole) = await shelf.thumbs.draw(page, size, dotsAcross(size), print: true);
-    return (await packPage(image), whole: whole);
-  }
+  /// [page] as sharp as it's printed; `whole` when nothing on it was missing.
+  static Future<(ui.Image, {bool whole})> picture(Shelf shelf, String page, BookSize size) =>
+      shelf.thumbs.draw(page, size, dotsAcross(size), print: true);
 
   /// A PDF of [pages] of [book], after its cover if that's wanted. [onPage] is told of each as
   /// it begins, by its place in the PDF. Gives the places where something was missing as well:

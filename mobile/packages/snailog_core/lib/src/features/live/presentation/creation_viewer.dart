@@ -152,6 +152,9 @@ class _CreationViewerState extends ConsumerState<CreationViewer> with TickerProv
       name: widget.session.name,
       pack: WashiPack.of(widget.session.pack),
       made: widget.session.endedAt,
+      onVideo: widget.session.isLive
+          ? null
+          : (context) => context.push(Routes.liveVideo(widget.session.id)),
       first: shown < 0 ? photos.length - 1 : shown,
       photos: [
         for (final photo in photos)
