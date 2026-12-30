@@ -23,7 +23,8 @@ import 'package:snailog_core/src/features/sound/record_button.dart';
 import 'package:snailog_core/src/features/sound/sound_piece.dart';
 import 'package:snailog_core/src/features/sound/sound_store.dart';
 import 'package:snailog_core/src/features/sound/sound_voice.dart';
-import 'package:snailog_core/src/features/sound/sound_widgets.dart' show ListeningShell;
+import 'package:snailog_core/src/features/sound/sound_widgets.dart'
+    show ListeningShell, PlayButton, ReplayControls;
 import 'package:snailog_core/src/features/sound/sounds.dart';
 import 'package:snailog_core/src/features/sound/sounds_page.dart';
 import 'package:snailog_core/src/routing/router.dart' show Routes;
@@ -522,7 +523,20 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.textContaining('3 of 3'), findsOneWidget);
     expect(voice.playing!.from, closeTo(8 * 60000, 2000));
+    // Playing is in the middle, and one button beside it has every speed.
+    final middle = tester.getCenter(find.byType(PlayButton)).dx;
+    expect(middle, closeTo(tester.getCenter(find.byType(ReplayControls)).dx, 0.5));
+    expect(find.text('4×'), findsNothing);
+    expect(
+      tester.getCenter(find.text('The sound as it was')).dy,
+      closeTo(tester.getCenter(find.text('12:00')).dy, 3),
+    );
+    await tester.tap(find.byTooltip('Speed'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await shot(tester, 'hear-speeds');
     await tester.tap(find.text('4×'));
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('No sound: too fast to hear'), findsOneWidget);
     await tester.tap(find.text('Close the sound'));

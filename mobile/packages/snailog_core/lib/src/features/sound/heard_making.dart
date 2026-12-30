@@ -173,7 +173,7 @@ class _HeardMakingPageState extends ConsumerState<HeardMakingPage> with TickerPr
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
                   child: ReadableWidth(
                     child: replay == null
-                        ? const SizedBox(width: double.infinity, height: 210)
+                        ? SizedBox(width: double.infinity, height: ReplayControls.height(context))
                         : ReplayControls(replay),
                   ),
                 ),

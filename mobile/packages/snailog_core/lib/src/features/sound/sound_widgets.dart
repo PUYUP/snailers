@@ -332,9 +332,12 @@ class _WaveSliderState extends State<WaveSlider> {
 
 /// Where it is and how long it is, under its wave.
 class ReplayTimes extends StatelessWidget {
-  const ReplayTimes(this.replay, {super.key});
+  const ReplayTimes(this.replay, {this.heard = false, super.key});
 
   final Replay replay;
+
+  /// With what there is to hear at this speed, beside where it is.
+  final bool heard;
 
   @override
   Widget build(BuildContext context) {
@@ -342,14 +345,45 @@ class ReplayTimes extends StatelessWidget {
       color: Theme.of(context).colorScheme.onSurfaceVariant,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
-    return ExcludeSemantics(
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          _Seconds(replay, style),
-          Text(clockText(replay.course.ms), style: style),
-        ],
-      ),
+    return Row(
+      children: [
+        ExcludeSemantics(child: _Seconds(replay, style)),
+        const SizedBox(width: 10),
+        Expanded(child: heard ? _Heard(replay) : const SizedBox.shrink()),
+        const SizedBox(width: 10),
+        ExcludeSemantics(child: Text(clockText(replay.course.ms), style: style)),
+      ],
+    );
+  }
+}
+
+class _Heard extends StatelessWidget {
+  const _Heard(this.replay);
+
+  final Replay replay;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      spacing: 5,
+      children: [
+        const Shell(size: 15),
+        Flexible(
+          child: AnimatedBuilder(
+            animation: replay,
+            builder: (_, _) => Text(
+              heardText(replay.heard),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.primary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -398,106 +432,100 @@ class _SecondsState extends State<_Seconds> {
   Widget build(BuildContext context) => Text(clockText(_shown * 1000), style: widget.style);
 }
 
-/// Everything to go through a recording with: its wave, the steps, how fast, and how the sound
-/// is at that speed.
+/// Everything to go through a recording with: its wave, how it sounds, the steps, and how fast.
 class ReplayControls extends StatelessWidget {
   const ReplayControls(this.replay, {super.key});
 
   final Replay replay;
 
   static double height(BuildContext context) =>
-      56 + 2 + 60 + 8 + 44 + 6 + MediaQuery.textScalerOf(context).scale(44);
+      56 + 2 + MediaQuery.textScalerOf(context).scale(22) + 6 + 60;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     final steps = replay.course.steps.isNotEmpty;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         WaveSlider(replay),
         const SizedBox(height: 2),
-        ReplayTimes(replay),
+        ReplayTimes(replay, heard: true),
+        const SizedBox(height: 6),
         AnimatedBuilder(
           animation: replay,
-          builder: (context, _) => Column(
-            mainAxisSize: MainAxisSize.min,
+          builder: (context, _) => Row(
+            spacing: 12,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: 22,
-                children: [
-                  if (steps)
-                    _Round(
-                      icon: Icons.skip_previous_rounded,
-                      tooltip: tr('Step before'),
-                      onPressed: () => replay.step(-1),
-                    ),
-                  PlayButton(replay),
-                  if (steps)
-                    _Round(
-                      icon: Icons.skip_next_rounded,
-                      tooltip: tr('Next step'),
-                      onPressed: replay.isOver ? null : () => replay.step(1),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  for (final speed in Replay.speeds)
-                    Expanded(
-                      child: Semantics(
-                        button: true,
-                        selected: speed == replay.speed,
-                        label: '${tr('Speed')} ${speedText(speed)}',
-                        excludeSemantics: true,
-                        child: Material(
-                          color: speed == replay.speed
-                              ? colors.secondaryContainer
-                              : Colors.transparent,
-                          shape: const StadiumBorder(),
-                          child: InkWell(
-                            customBorder: const StadiumBorder(),
-                            onTap: () => replay.go(speed),
-                            child: SizedBox(
-                              height: 44,
-                              child: Center(
-                                child: FittedBox(
-                                  child: Text(speedText(speed), style: theme.textTheme.titleSmall),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: 8,
-                children: [
-                  const Shell(size: 18),
-                  Flexible(
-                    child: Text(
-                      heardText(replay.heard),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colors.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
+              // As wide as what's at the other side, so playing stays in the middle.
+              const Spacer(),
+              if (steps)
+                _Round(
+                  icon: Icons.skip_previous_rounded,
+                  tooltip: tr('Step before'),
+                  onPressed: () => replay.step(-1),
+                ),
+              PlayButton(replay),
+              if (steps)
+                _Round(
+                  icon: Icons.skip_next_rounded,
+                  tooltip: tr('Next step'),
+                  onPressed: replay.isOver ? null : () => replay.step(1),
+                ),
+              Expanded(
+                child: Align(alignment: Alignment.centerRight, child: _SpeedButton(replay)),
               ),
             ],
           ),
         ),
       ],
+    );
+  }
+}
+
+/// How fast it goes; a tap shows the others.
+class _SpeedButton extends StatelessWidget {
+  const _SpeedButton(this.replay);
+
+  final Replay replay;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return PopupMenuButton<double>(
+      tooltip: tr('Speed'),
+      initialValue: replay.speed,
+      onSelected: replay.go,
+      borderRadius: BorderRadius.circular(22),
+      itemBuilder: (_) => [
+        for (final speed in Replay.speeds)
+          PopupMenuItem(
+            value: speed,
+            child: Text(
+              speed == 1 ? '${speedText(speed)}  ${tr('Normal speed')}' : speedText(speed),
+            ),
+          ),
+      ],
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.only(left: 11, right: 5),
+        decoration: ShapeDecoration(
+          shape: StadiumBorder(side: BorderSide(color: theme.colorScheme.outlineVariant)),
+        ),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(speedText(replay.speed), style: theme.textTheme.titleSmall),
+              Icon(
+                Icons.arrow_drop_down_rounded,
+                size: 20,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

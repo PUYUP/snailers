@@ -187,8 +187,9 @@ void main() {
   }
 
   /// Files are made in the time that takes.
-  Future<void> settle(WidgetTester tester, [int times = 8]) async {
-    for (var i = 0; i < times; i++) {
+  /// [gone]: files are really written meanwhile, which takes longer on a busy computer.
+  Future<void> settle(WidgetTester tester, [int times = 8, Finder? gone]) async {
+    for (var i = 0; i < times || i < 150 && gone != null && gone.evaluate().isNotEmpty; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
       await tester.pump(const Duration(milliseconds: 120));
     }
@@ -239,7 +240,7 @@ void main() {
     await tester.tap(find.byType(Switch).at(1));
     await tester.pump();
     await tester.tap(find.text('Share excerpts (4)'));
-    await settle(tester);
+    await settle(tester, 8, find.byType(ExcerptsPage));
     expect(find.byType(ExcerptsPage), findsNothing);
     expect(cut.single.$2, hasLength(4));
     expect(server.shares[sessionId]!['ms'], 60000);
