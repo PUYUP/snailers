@@ -190,6 +190,7 @@ const spanish = <String, String>{
   'Being sent, {count} to go. Then it’s published by itself.':
       'Enviando, faltan {count}. Después se publica solo.',
   'Bends': 'Flexible',
+  'Bin': 'Quitar',
   'Bio': 'Biografía',
   'Birthday': 'Cumpleaños',
   'Birthdays': 'Cumpleaños',
@@ -307,6 +308,7 @@ const spanish = <String, String>{
   'Continue with Google': 'Continuar con Google',
   'Cool enough. Tap ▶ to go on.': 'Ya está lo bastante frío. Toca ▶ para seguir.',
   'Copied': 'Copiado',
+  'Copy': 'Copiar',
   'Copy link': 'Copiar enlace',
   'Copy text': 'Copiar texto',
   'Corners': 'Esquinas',
@@ -400,6 +402,7 @@ const spanish = <String, String>{
   'Don’t wait for it': 'No esperarlo',
   'Dots': 'Puntos',
   'Dots and lines': 'Trama',
+  'Down': 'Bajar',
   'Download as PDF': 'Descargar en PDF',
   'Download my data': 'Descargar mis datos',
   'Download PDF': 'Descargar PDF',
@@ -416,7 +419,6 @@ const spanish = <String, String>{
       'Ajusta el marco y sus esquinas. Gíralo si la imagen está torcida: el sello saldrá recto.',
   'Drag the thing to move it. Tap beside it when done.':
       'Arrástralo para moverlo. Toca al lado cuando termines.',
-  'Drag to look, tap a thing to change it.': 'Arrastra para mirar, toca algo para cambiarlo.',
   'Draw': 'Dibujar',
   'Draw the boxes here first, then save them as a layout.':
       'Primero dibuja aquí las cajas y luego guárdalas como plantilla.',
@@ -456,6 +458,7 @@ const spanish = <String, String>{
   'End without publishing (keep it as a draft)': 'Terminar sin publicar (queda como borrador)',
   'ended': 'terminó',
   'ended {ago} ago': 'terminó hace {ago}',
+  'Ends': 'Puntas',
   'Enlarge': 'Ampliar',
   'Enough for an hour a day, for more than a year.':
       'Alcanza para una hora al día durante más de un año.',
@@ -731,6 +734,7 @@ const spanish = <String, String>{
   'It’s with your stickers now': 'Ya está con tus pegatinas',
   'January': 'Enero',
   'Japan': 'Japón',
+  'Join': 'Agrupar',
   'Journal book': 'Libro del diario',
   'Journal pages, cards, collages you make on paper: take a photo, and note what went into it.': 'Páginas de journal, tarjetas y collages que haces en papel: toma una foto y anota qué usaste.',
   'Journaling': 'Journaling',
@@ -815,6 +819,9 @@ const spanish = <String, String>{
   'Live cancelled': 'Directo cancelado',
   'Live finished': 'Directo terminado',
   'Lock': 'Bloquear',
+  'Locked': 'Bloqueado',
+  'Locked: it stays where it is. Tap Locked to free it.':
+      'Bloqueado: se queda donde está. Toca Bloqueado para soltarlo.',
   'Log a creation': 'Anotar una creación',
   'Long stripes': 'Rayas a lo largo',
   'Looking for the thing…': 'Buscando el objeto…',
@@ -1164,6 +1171,7 @@ const spanish = <String, String>{
   'Space': 'Espacio',
   'Spacing': 'Espaciado',
   'Speed': 'Velocidad',
+  'Split': 'Separar',
   'Sponge': 'Esponja',
   'Stamp': 'Sello',
   'Stamps': 'Sellos',
@@ -1207,7 +1215,6 @@ const spanish = <String, String>{
       'Toca los puntos para elegir quién ve una página, o para arrancarla.',
   'Tap the page to write.': 'Toca la página para escribir.',
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.': 'Toca la concha mientras estás en vivo o en un diario digital, y el sonido de tus bolígrafos y tu papel se guarda aquí.',
-  'Tap things, or drag a box around them.': 'Toca cosas o traza un cuadro alrededor.',
   'Tap what should come along': 'Toca lo que quieras llevarte',
   'Tap ▶ when you’re back.': 'Toca ▶ cuando vuelvas.',
   'Tape': 'Cinta',
@@ -1881,6 +1888,7 @@ const spanish = <String, String>{
       'Desconecta el cargador y mantenlo lejos del sol.',
   'Unread': 'Sin leer',
   'until {formatShortMonthDay}': 'hasta el {formatShortMonthDay}',
+  'Up': 'Subir',
   'Up and down': 'En zigzag',
   'Up to 15 seconds each, for whoever sees what you made.':
       'Hasta 15 segundos cada uno, para quien vea tu creación.',
@@ -2175,6 +2183,8 @@ const spanish = <String, String>{
   '{count} people took it.': '{count} personas se lo han llevado.',
   '{count} photos added': '{count} fotos agregadas',
   '{count} posts': '{count} publicaciones',
+  '{count} things chosen. Move, turn or resize them together.':
+      '{count} cosas elegidas. Muévelas, gíralas o cambia su tamaño a la vez.',
   '{count} things done': '{count} cosas hechas',
   '{field} changed': '{field}: cambiado',
   '{fold} left': 'Quedan {fold}',

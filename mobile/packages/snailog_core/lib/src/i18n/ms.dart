@@ -193,6 +193,7 @@ const malay = <String, String>{
   'Being sent, {count} to go. Then it’s published by itself.':
       'Sedang dihantar, tinggal {count}. Selepas itu terbit sendiri.',
   'Bends': 'Ikut jari',
+  'Bin': 'Buang',
   'Bio': 'Bio',
   'Birthday': 'Hari lahir',
   'Birthdays': 'Hari jadi',
@@ -312,6 +313,7 @@ const malay = <String, String>{
   'Continue with Google': 'Teruskan dengan Google',
   'Cool enough. Tap ▶ to go on.': 'Sudah cukup sejuk. Ketik ▶ untuk sambung.',
   'Copied': 'Disalin',
+  'Copy': 'Salin',
   'Copy link': 'Salin pautan',
   'Copy text': 'Salin teks',
   'Corners': 'Bucu',
@@ -403,6 +405,7 @@ const malay = <String, String>{
   'Don’t wait for it': 'Tidak perlu tunggu',
   'Dots': 'Titik',
   'Dots and lines': 'Corak',
+  'Down': 'Turun',
   'Download as PDF': 'Muat turun sebagai PDF',
   'Download my data': 'Muat turun data saya',
   'Download PDF': 'Muat turun PDF',
@@ -419,7 +422,6 @@ const malay = <String, String>{
       'Laraskan bingkai dan bucunya. Putar jika gambar senget: setem tetap jadi tegak.',
   'Drag the thing to move it. Tap beside it when done.':
       'Seret benda untuk mengalihnya. Ketik di sebelahnya apabila selesai.',
-  'Drag to look, tap a thing to change it.': 'Seret untuk melihat, ketik benda untuk mengubahnya.',
   'Draw': 'Lukis',
   'Draw the boxes here first, then save them as a layout.':
       'Lukis kotaknya di sini dahulu, kemudian simpan sebagai rangka.',
@@ -459,6 +461,7 @@ const malay = <String, String>{
   'End without publishing (keep it as a draft)': 'Tamatkan tanpa menyiarkan (kekal sebagai draf)',
   'ended': 'tamat',
   'ended {ago} ago': 'tamat {ago} lalu',
+  'Ends': 'Hujung',
   'Enlarge': 'Besarkan',
   'Enough for an hour a day, for more than a year.':
       'Cukup untuk sejam sehari selama lebih setahun.',
@@ -737,6 +740,7 @@ const malay = <String, String>{
   'It’s with your stickers now': 'Kini bersama pelekat anda',
   'January': 'Januari',
   'Japan': 'Jepun',
+  'Join': 'Gabung',
   'Journal book': 'Buku jurnal',
   'Journal pages, cards, collages you make on paper: take a photo, and note what went into it.': 'Halaman jurnal, kad atau kolaj yang anda buat di atas kertas: ambil gambar dan catat bahan yang digunakan.',
   'Journaling': 'Menjurnal',
@@ -821,6 +825,9 @@ const malay = <String, String>{
   'Live cancelled': 'Siaran langsung dibatalkan',
   'Live finished': 'Siaran langsung tamat',
   'Lock': 'Kunci',
+  'Locked': 'Dikunci',
+  'Locked: it stays where it is. Tap Locked to free it.':
+      'Dikunci, jadi ia kekal di tempatnya. Ketik Dikunci untuk membukanya.',
   'Log a creation': 'Catat karya',
   'Long stripes': 'Jalur memanjang',
   'Looking for the thing…': 'Mencari bendanya…',
@@ -1172,6 +1179,7 @@ const malay = <String, String>{
   'Space': 'Jarak',
   'Spacing': 'Jarak',
   'Speed': 'Kelajuan',
+  'Split': 'Pisah',
   'Sponge': 'Span',
   'Stamp': 'Setem',
   'Stamps': 'Cap',
@@ -1217,7 +1225,6 @@ const malay = <String, String>{
       'Ketik titik-titik untuk memilih siapa yang boleh melihat, atau mengoyak halamannya.',
   'Tap the page to write.': 'Ketik halaman untuk menulis.',
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.': 'Ketik cangkerangnya semasa anda live atau dalam jurnal digital, dan bunyi pen serta kertas anda disimpan di sini.',
-  'Tap things, or drag a box around them.': 'Ketik benda, atau seret kotak mengelilinginya.',
   'Tap what should come along': 'Ketik yang mahu turut digunting',
   'Tap ▶ when you’re back.': 'Ketik ▶ apabila anda kembali.',
   'Tape': 'Pita',
@@ -1894,6 +1901,7 @@ const malay = <String, String>{
       'Cabut pengecasnya, dan jauhkan daripada cahaya matahari.',
   'Unread': 'Belum dibaca',
   'until {formatShortMonthDay}': 'hingga {formatShortMonthDay}',
+  'Up': 'Naik',
   'Up and down': 'Naik turun',
   'Up to 15 seconds each, for whoever sees what you made.':
       'Sehingga 15 saat setiap satu, untuk sesiapa yang melihat karya anda.',
@@ -2183,6 +2191,8 @@ const malay = <String, String>{
   '{count} people took it.': '{count} orang telah mengambilnya.',
   '{count} photos added': '{count} foto ditambah',
   '{count} posts': '{count} siaran',
+  '{count} things chosen. Move, turn or resize them together.':
+      '{count} benda dipilih. Alih, pusing atau ubah saiznya bersama.',
   '{count} things done': '{count} benda dibuat',
   '{field} changed': '{field}: diubah',
   '{fold} left': '{fold} berbaki',

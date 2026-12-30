@@ -191,6 +191,7 @@ const polish = <String, String>{
   'Being sent, {count} to go. Then it’s published by itself.':
       'Wysyłanie, zostało {count}. Potem opublikuje się samo.',
   'Bends': 'Giętkie',
+  'Bin': 'Usuń',
   'Bio': 'Bio',
   'Birthday': 'Urodziny',
   'Birthdays': 'Urodziny',
@@ -310,6 +311,7 @@ const polish = <String, String>{
   'Continue with Google': 'Kontynuuj z Google',
   'Cool enough. Tap ▶ to go on.': 'Wystarczająco chłodny. Stuknij ▶, aby kontynuować.',
   'Copied': 'Skopiowano',
+  'Copy': 'Kopiuj',
   'Copy link': 'Kopiuj link',
   'Copy text': 'Kopiuj tekst',
   'Corners': 'Narożniki',
@@ -403,6 +405,7 @@ const polish = <String, String>{
   'Don’t wait for it': 'Nie czekaj na to',
   'Dots': 'Kropki',
   'Dots and lines': 'Wzór',
+  'Down': 'Niżej',
   'Download as PDF': 'Pobierz jako PDF',
   'Download my data': 'Pobierz moje dane',
   'Download PDF': 'Pobierz PDF',
@@ -419,8 +422,6 @@ const polish = <String, String>{
       'Dopasuj ramkę i jej rogi. Obróć ją, jeśli obrazek jest krzywy: znaczek wyjdzie prosty.',
   'Drag the thing to move it. Tap beside it when done.':
       'Przeciągnij, aby przesunąć. Dotknij obok, gdy skończysz.',
-  'Drag to look, tap a thing to change it.':
-      'Przesuń, aby oglądać, dotknij rzeczy, aby ją zmienić.',
   'Draw': 'Rysuj',
   'Draw the boxes here first, then save them as a layout.':
       'Najpierw narysuj tu ramki, a potem zapisz je jako szablon.',
@@ -460,6 +461,7 @@ const polish = <String, String>{
   'End without publishing (keep it as a draft)': 'Zakończ bez publikowania (zostanie szkicem)',
   'ended': 'koniec',
   'ended {ago} ago': 'koniec {ago} temu',
+  'Ends': 'Końce',
   'Enlarge': 'Powiększ',
   'Enough for an hour a day, for more than a year.':
       'Wystarczy na godzinę dziennie przez ponad rok.',
@@ -736,6 +738,7 @@ const polish = <String, String>{
   'It’s with your stickers now': 'Jest teraz wśród twoich naklejek',
   'January': 'Styczeń',
   'Japan': 'Japonia',
+  'Join': 'Połącz',
   'Journal book': 'Książka z journala',
   'Journal pages, cards, collages you make on paper: take a photo, and note what went into it.':
       'Strony journala, kartki i kolaże robione na papierze: zrób zdjęcie i zapisz, czego użyto.',
@@ -822,6 +825,9 @@ const polish = <String, String>{
   'Live cancelled': 'Live anulowany',
   'Live finished': 'Live zakończony',
   'Lock': 'Zablokuj',
+  'Locked': 'Blokada',
+  'Locked: it stays where it is. Tap Locked to free it.':
+      'Zablokowane: zostaje na miejscu. Dotknij Blokada, aby odblokować.',
   'Log a creation': 'Zapisz pracę',
   'Long stripes': 'Paski wzdłuż',
   'Looking for the thing…': 'Szukam rzeczy na zdjęciu…',
@@ -1173,6 +1179,7 @@ const polish = <String, String>{
   'Space': 'Odstęp',
   'Spacing': 'Odstępy',
   'Speed': 'Tempo',
+  'Split': 'Rozdziel',
   'Sponge': 'Gąbka',
   'Stamp': 'Znaczek',
   'Stamps': 'Stemple',
@@ -1215,7 +1222,6 @@ const polish = <String, String>{
       'Dotknij kropek, aby wybrać, kto widzi stronę, albo ją wyrwać.',
   'Tap the page to write.': 'Dotknij strony, aby pisać.',
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.': 'Dotknij muszli podczas transmisji na żywo lub w cyfrowym dzienniku, a dźwięk piór i papieru zostanie tutaj.',
-  'Tap things, or drag a box around them.': 'Dotykaj rzeczy lub zaznacz je ramką.',
   'Tap what should come along': 'Dotknij tego, co ma być wycięte',
   'Tap ▶ when you’re back.': 'Dotknij ▶, gdy wrócisz.',
   'Tape': 'Taśma',
@@ -1888,6 +1894,7 @@ const polish = <String, String>{
       'Odłącz ładowarkę i trzymaj go z dala od słońca.',
   'Unread': 'Nieprzeczytane',
   'until {formatShortMonthDay}': 'do {formatShortMonthDay}',
+  'Up': 'Wyżej',
   'Up and down': 'Góra-dół',
   'Up to 15 seconds each, for whoever sees what you made.':
       'Do 15 sekund każdy, dla każdego, kto widzi twoją pracę.',
@@ -2179,6 +2186,8 @@ const polish = <String, String>{
   '{count} people took it.': 'Liczba osób, które to wzięły: {count}.',
   '{count} photos added': 'Dodano zdjęcia: {count}',
   '{count} posts': 'Posty: {count}',
+  '{count} things chosen. Move, turn or resize them together.':
+      'Wybrano: {count}. Przesuwaj, obracaj i zmieniaj rozmiar razem.',
   '{count} things done': 'Zrobione rzeczy: {count}',
   '{field} changed': '{field}: zmieniono',
   '{fold} left': 'Zostało {fold}',

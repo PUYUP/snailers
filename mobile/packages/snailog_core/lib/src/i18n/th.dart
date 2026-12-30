@@ -190,6 +190,7 @@ const thai = <String, String>{
   'Being sent, {count} to go. Then it’s published by itself.':
       'กำลังส่ง เหลืออีก {count} แล้วจะเผยแพร่เอง',
   'Bends': 'โค้งตามนิ้ว',
+  'Bin': 'ทิ้ง',
   'Bio': 'แนะนำตัว',
   'Birthday': 'วันเกิด',
   'Birthdays': 'วันเกิด',
@@ -306,6 +307,7 @@ const thai = <String, String>{
   'Continue with Google': 'ดำเนินการต่อด้วย Google',
   'Cool enough. Tap ▶ to go on.': 'เย็นพอแล้ว แตะ ▶ เพื่อไปต่อ',
   'Copied': 'คัดลอกแล้ว',
+  'Copy': 'คัดลอก',
   'Copy link': 'คัดลอกลิงก์',
   'Copy text': 'คัดลอกข้อความ',
   'Corners': 'มุมติดรูป',
@@ -396,6 +398,7 @@ const thai = <String, String>{
   'Don’t wait for it': 'ไม่ต้องรอ',
   'Dots': 'จุด',
   'Dots and lines': 'ลาย',
+  'Down': 'ลง',
   'Download as PDF': 'ดาวน์โหลดเป็น PDF',
   'Download my data': 'ดาวน์โหลดข้อมูลของฉัน',
   'Download PDF': 'ดาวน์โหลด PDF',
@@ -411,7 +414,6 @@ const thai = <String, String>{
   'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.':
       'ลากกรอบและมุมให้พอดี ถ้าภาพเอียงให้หมุนกรอบ แสตมป์จะออกมาตรง',
   'Drag the thing to move it. Tap beside it when done.': 'ลากเพื่อย้าย เสร็จแล้วแตะด้านข้าง',
-  'Drag to look, tap a thing to change it.': 'ลากเพื่อดู แตะสิ่งของเพื่อแก้ไข',
   'Draw': 'วาด',
   'Draw the boxes here first, then save them as a layout.':
       'วาดกล่องที่นี่ก่อน แล้วบันทึกเป็นเลย์เอาต์',
@@ -449,6 +451,7 @@ const thai = <String, String>{
   'End without publishing (keep it as a draft)': 'จบโดยไม่เผยแพร่ (เก็บเป็นแบบร่าง)',
   'ended': 'จบแล้ว',
   'ended {ago} ago': 'จบเมื่อ {ago} ที่แล้ว',
+  'Ends': 'ปลาย',
   'Enlarge': 'ขยาย',
   'Enough for an hour a day, for more than a year.': 'พอสำหรับวันละหนึ่งชั่วโมง นานกว่าหนึ่งปี',
   'Enter a valid email address': 'ใส่อีเมลที่ถูกต้อง',
@@ -713,6 +716,7 @@ const thai = <String, String>{
   'It’s with your stickers now': 'อยู่กับสติกเกอร์ของคุณแล้ว',
   'January': 'มกราคม',
   'Japan': 'ญี่ปุ่น',
+  'Join': 'รวม',
   'Journal book': 'หนังสือเจอร์นัล',
   'Journal pages, cards, collages you make on paper: take a photo, and note what went into it.':
       'หน้าเจอร์นัล การ์ด หรือคอลลาจที่คุณทำบนกระดาษ ถ่ายรูปแล้วจดว่าใช้อะไรไปบ้าง',
@@ -796,6 +800,9 @@ const thai = <String, String>{
   'Live cancelled': 'ยกเลิกไลฟ์แล้ว',
   'Live finished': 'จบไลฟ์แล้ว',
   'Lock': 'ล็อก',
+  'Locked': 'ล็อกอยู่',
+  'Locked: it stays where it is. Tap Locked to free it.':
+      'ล็อกอยู่ จึงไม่ขยับ แตะ “ล็อกอยู่” เพื่อปลดล็อก',
   'Log a creation': 'บันทึกผลงาน',
   'Long stripes': 'ลายทางยาว',
   'Looking for the thing…': 'กำลังหาสิ่งของ…',
@@ -1140,6 +1147,7 @@ const thai = <String, String>{
   'Space': 'ช่องว่าง',
   'Spacing': 'ระยะห่าง',
   'Speed': 'ความเร็ว',
+  'Split': 'แยก',
   'Sponge': 'ฟองน้ำ',
   'Stamp': 'แสตมป์',
   'Stamps': 'ตราประทับ',
@@ -1184,7 +1192,6 @@ const thai = <String, String>{
   'Tap the page to write.': 'แตะหน้ากระดาษเพื่อเขียน',
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.':
       'แตะเปลือกหอยทากขณะไลฟ์หรือในสมุดดิจิทัล แล้วเสียงปากกากับกระดาษจะเก็บไว้ที่นี่',
-  'Tap things, or drag a box around them.': 'แตะสิ่งต่าง ๆ หรือลากกรอบล้อมไว้',
   'Tap what should come along': 'แตะสิ่งที่อยากตัดไปด้วย',
   'Tap ▶ when you’re back.': 'แตะ ▶ เมื่อกลับมา',
   'Tape': 'เทป',
@@ -1853,6 +1860,7 @@ const thai = <String, String>{
   'Unplug the charger, and keep it out of the sun.': 'ถอดสายชาร์จออก และอย่าให้โดนแดด',
   'Unread': 'ยังไม่ได้อ่าน',
   'until {formatShortMonthDay}': 'ถึง {formatShortMonthDay}',
+  'Up': 'ขึ้น',
   'Up and down': 'ขึ้นลง',
   'Up to 15 seconds each, for whoever sees what you made.':
       'ช่วงละไม่เกิน 15 วินาที สำหรับทุกคนที่เห็นผลงานของคุณ',
@@ -2143,6 +2151,8 @@ const thai = <String, String>{
   '{count} people took it.': 'มี {count} คนหยิบไป',
   '{count} photos added': 'เพิ่มรูปแล้ว {count} รูป',
   '{count} posts': '{count} โพสต์',
+  '{count} things chosen. Move, turn or resize them together.':
+      'เลือกไว้ {count} ชิ้น ย้าย หมุน หรือปรับขนาดพร้อมกันได้',
   '{count} things done': 'ทำแล้ว {count} ชิ้น',
   '{field} changed': '{field}: เปลี่ยนแล้ว',
   '{fold} left': 'เหลือ {fold}',

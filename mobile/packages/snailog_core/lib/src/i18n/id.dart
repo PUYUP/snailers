@@ -193,6 +193,7 @@ const indonesian = <String, String>{
   'Being sent, {count} to go. Then it’s published by itself.':
       'Sedang dikirim, sisa {count}. Setelah itu terbit sendiri.',
   'Bends': 'Ikuti jari',
+  'Bin': 'Buang',
   'Bio': 'Bio',
   'Birthday': 'Ulang tahun',
   'Birthdays': 'Ulang tahun',
@@ -312,6 +313,7 @@ const indonesian = <String, String>{
   'Continue with Google': 'Lanjut dengan Google',
   'Cool enough. Tap ▶ to go on.': 'Sudah cukup dingin. Ketuk ▶ untuk lanjut.',
   'Copied': 'Disalin',
+  'Copy': 'Salin',
   'Copy link': 'Salin link',
   'Copy text': 'Salin teks',
   'Corners': 'Sudut',
@@ -403,6 +405,7 @@ const indonesian = <String, String>{
   'Don’t wait for it': 'Tidak usah ditunggu',
   'Dots': 'Titik',
   'Dots and lines': 'Corak',
+  'Down': 'Turun',
   'Download as PDF': 'Unduh jadi PDF',
   'Download my data': 'Unduh dataku',
   'Download PDF': 'Unduh PDF',
@@ -418,7 +421,6 @@ const indonesian = <String, String>{
   'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.': 'Geser bingkai dan sudutnya sampai pas. Putar kalau gambarnya miring: perangkonya tetap jadi tegak.',
   'Drag the thing to move it. Tap beside it when done.':
       'Geser bendanya untuk memindah. Ketuk di luar benda kalau sudah.',
-  'Drag to look, tap a thing to change it.': 'Geser untuk melihat, ketuk benda untuk mengubah.',
   'Draw': 'Gambar',
   'Draw the boxes here first, then save them as a layout.':
       'Gambar kotaknya dulu di sini, lalu simpan sebagai kerangka.',
@@ -458,6 +460,7 @@ const indonesian = <String, String>{
   'End without publishing (keep it as a draft)': 'Akhiri tanpa menerbitkan (simpan sebagai draf)',
   'ended': 'selesai',
   'ended {ago} ago': 'selesai {ago} lalu',
+  'Ends': 'Ujung',
   'Enlarge': 'Perbesar',
   'Enough for an hour a day, for more than a year.':
       'Cukup untuk satu jam setiap hari selama lebih dari setahun.',
@@ -733,6 +736,7 @@ const indonesian = <String, String>{
   'It’s with your stickers now': 'Tersimpan di laci Stiker',
   'January': 'Januari',
   'Japan': 'Jepang',
+  'Join': 'Gabung',
   'Journal book': 'Buku jurnal',
   'Journal pages, cards, collages you make on paper: take a photo, and note what went into it.': 'Halaman jurnal, kartu, atau kolase yang kamu buat di kertas: foto hasilnya, lalu catat bahan yang dipakai.',
   'Journaling': 'Jurnal',
@@ -818,6 +822,9 @@ const indonesian = <String, String>{
   'Live cancelled': 'Live dibatalkan',
   'Live finished': 'Live selesai',
   'Lock': 'Kunci',
+  'Locked': 'Terkunci',
+  'Locked: it stays where it is. Tap Locked to free it.':
+      'Terkunci, jadi tidak bisa bergeser. Ketuk Terkunci untuk membukanya.',
   'Log a creation': 'Catat karya',
   'Long stripes': 'Garis memanjang',
   'Looking for the thing…': 'Mencari bendanya…',
@@ -1166,6 +1173,7 @@ const indonesian = <String, String>{
   'Space': 'Jarak',
   'Spacing': 'Jarak',
   'Speed': 'Kecepatan',
+  'Split': 'Pisah',
   'Sponge': 'Spons',
   'Stamp': 'Prangko',
   'Stamps': 'Stempel',
@@ -1210,7 +1218,6 @@ const indonesian = <String, String>{
       'Ketuk titik-titik untuk memilih siapa yang bisa melihat, atau merobek halamannya.',
   'Tap the page to write.': 'Ketuk halaman untuk menulis.',
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.': 'Ketuk cangkangnya saat kamu live atau di jurnal digital, dan suara pena serta kertasmu tersimpan di sini.',
-  'Tap things, or drag a box around them.': 'Ketuk beberapa benda, atau tarik kotak.',
   'Tap what should come along': 'Ketuk yang mau ikut digunting',
   'Tap ▶ when you’re back.': 'Ketuk ▶ kalau kamu sudah kembali.',
   'Tape': 'Pita',
@@ -1881,6 +1888,7 @@ const indonesian = <String, String>{
       'Cabut casnya, dan jauhkan dari sinar matahari.',
   'Unread': 'Belum dibaca',
   'until {formatShortMonthDay}': 'sampai {formatShortMonthDay}',
+  'Up': 'Naik',
   'Up and down': 'Naik turun',
   'Up to 15 seconds each, for whoever sees what you made.':
       'Masing-masing sampai 15 detik, untuk siapa pun yang melihat karyamu.',
@@ -2172,6 +2180,8 @@ const indonesian = <String, String>{
   '{count} people took it.': '{count} orang sudah mengambilnya.',
   '{count} photos added': '{count} foto ditambahkan',
   '{count} posts': '{count} kiriman',
+  '{count} things chosen. Move, turn or resize them together.':
+      '{count} benda dipilih. Geser, putar, atau ubah ukurannya bersama.',
   '{count} things done': '{count} kegiatan',
   '{field} changed': '{field} diubah',
   '{fold} left': 'sisa {fold}',

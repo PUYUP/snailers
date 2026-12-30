@@ -191,6 +191,7 @@ const portuguese = <String, String>{
   'Being sent, {count} to go. Then it’s published by itself.':
       'Enviando, faltam {count}. Depois é publicado sozinho.',
   'Bends': 'Flexível',
+  'Bin': 'Tirar',
   'Bio': 'Bio',
   'Birthday': 'Aniversário',
   'Birthdays': 'Aniversários',
@@ -309,6 +310,7 @@ const portuguese = <String, String>{
   'Continue with Google': 'Continuar com o Google',
   'Cool enough. Tap ▶ to go on.': 'Já esfriou o bastante. Toque em ▶ para continuar.',
   'Copied': 'Copiado',
+  'Copy': 'Copiar',
   'Copy link': 'Copiar link',
   'Copy text': 'Copiar texto',
   'Corners': 'Cantoneiras',
@@ -402,6 +404,7 @@ const portuguese = <String, String>{
   'Don’t wait for it': 'Não esperar',
   'Dots': 'Pontos',
   'Dots and lines': 'Pauta',
+  'Down': 'Descer',
   'Download as PDF': 'Baixar em PDF',
   'Download my data': 'Baixar meus dados',
   'Download PDF': 'Baixar PDF',
@@ -418,7 +421,6 @@ const portuguese = <String, String>{
       'Ajuste a moldura e os cantos. Gire se a imagem estiver torta: o selo sai reto.',
   'Drag the thing to move it. Tap beside it when done.':
       'Arraste para mover. Toque ao lado quando terminar.',
-  'Drag to look, tap a thing to change it.': 'Arraste para olhar, toque em algo para mudar.',
   'Draw': 'Desenhar',
   'Draw the boxes here first, then save them as a layout.':
       'Desenhe as caixas aqui primeiro e depois salve como modelo.',
@@ -457,6 +459,7 @@ const portuguese = <String, String>{
   'End without publishing (keep it as a draft)': 'Terminar sem publicar (fica como rascunho)',
   'ended': 'terminou',
   'ended {ago} ago': 'terminou há {ago}',
+  'Ends': 'Pontas',
   'Enlarge': 'Ampliar',
   'Enough for an hour a day, for more than a year.':
       'Dá para uma hora por dia, por mais de um ano.',
@@ -729,6 +732,7 @@ const portuguese = <String, String>{
   'It’s with your stickers now': 'Agora está com seus adesivos',
   'January': 'Janeiro',
   'Japan': 'Japão',
+  'Join': 'Agrupar',
   'Journal book': 'Livro do journal',
   'Journal pages, cards, collages you make on paper: take a photo, and note what went into it.': 'Páginas de journal, cartões e colagens que você faz no papel: tire uma foto e anote o que usou.',
   'Journaling': 'Journaling',
@@ -813,6 +817,9 @@ const portuguese = <String, String>{
   'Live cancelled': 'Live cancelada',
   'Live finished': 'Live finalizada',
   'Lock': 'Bloquear',
+  'Locked': 'Bloqueado',
+  'Locked: it stays where it is. Tap Locked to free it.':
+      'Bloqueado: fica onde está. Toque em Bloqueado para soltar.',
   'Log a creation': 'Registrar criação',
   'Long stripes': 'Listras compridas',
   'Looking for the thing…': 'Procurando o objeto…',
@@ -1160,6 +1167,7 @@ const portuguese = <String, String>{
   'Space': 'Espaço',
   'Spacing': 'Espaçamento',
   'Speed': 'Velocidade',
+  'Split': 'Separar',
   'Sponge': 'Esponja',
   'Stamp': 'Selo',
   'Stamps': 'Carimbos',
@@ -1205,7 +1213,6 @@ const portuguese = <String, String>{
       'Toque nos pontos para escolher quem vê uma página, ou para arrancá-la.',
   'Tap the page to write.': 'Toque na página para escrever.',
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.': 'Toque na concha enquanto estiver ao vivo ou em um diário digital, e o som das suas canetas e do papel fica guardado aqui.',
-  'Tap things, or drag a box around them.': 'Toque nas coisas ou arraste uma caixa em volta.',
   'Tap what should come along': 'Toque no que deve ir junto',
   'Tap ▶ when you’re back.': 'Toque em ▶ quando voltar.',
   'Tape': 'Fita',
@@ -1878,6 +1885,7 @@ const portuguese = <String, String>{
   'Unplug the charger, and keep it out of the sun.': 'Tire do carregador e deixe longe do sol.',
   'Unread': 'Não lida',
   'until {formatShortMonthDay}': 'até {formatShortMonthDay}',
+  'Up': 'Subir',
   'Up and down': 'Sobe e desce',
   'Up to 15 seconds each, for whoever sees what you made.':
       'Até 15 segundos cada, para quem vir a sua criação.',
@@ -2171,6 +2179,8 @@ const portuguese = <String, String>{
   '{count} people took it.': '{count} pessoas pegaram.',
   '{count} photos added': '{count} fotos adicionadas',
   '{count} posts': '{count} publicações',
+  '{count} things chosen. Move, turn or resize them together.':
+      '{count} itens escolhidos. Mova, gire ou mude o tamanho deles juntos.',
   '{count} things done': '{count} coisas feitas',
   '{field} changed': '{field}: alterado',
   '{fold} left': 'Restam {fold}',

@@ -650,6 +650,15 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
                 top: 0,
                 child: _TopBar(
                   editor: editor,
+                  recording: ref.watch(soundRecorderProvider.select((now) => now.on)),
+                  // What has to be said is said whatever is chosen: that it can't be kept, say.
+                  say:
+                      editor.message ??
+                      (editor.chosen.isEmpty
+                          ? _help(editor)
+                          : editor.sides.isNotEmpty && !editor.stretched && !_writing
+                          ? tr('Pull a side: the words move to the next row by themselves.')
+                          : ''),
                   record: TableRecordButton(
                     about: aboutPage(editor.shelf.page),
                     title: _pageTitle(editor),
@@ -673,20 +682,10 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // What has to be said is said whatever is chosen: that it can't be kept, say.
-                    _Hint(
-                      editor.message ??
-                          (editor.chosen.isEmpty
-                              ? _help(editor)
-                              : editor.sides.isNotEmpty && !editor.stretched && !_writing
-                              ? tr('Pull a side: the words move to the next row by themselves.')
-                              : ''),
-                    ),
-                    if (editor.chosen.isNotEmpty && !editor.busy)
-                      _Choices(editor, onEnds: () => setState(() => _settings = !_settings)),
                     if (_settings) _SettingsCard(editor, onStamps: _more, onStamp: _makeStamp),
                     _Dock(
                       editor,
+                      writing: _writing,
                       settings: _settings,
                       onSettings: () => setState(() => _settings = !_settings),
                       onPhoto: _wholePhoto,
@@ -756,6 +755,8 @@ Color journalTable(BuildContext context) => Theme.of(context).brightness == Brig
 class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.editor,
+    required this.say,
+    required this.recording,
     required this.record,
     required this.onBooks,
     required this.onAdd,
@@ -769,6 +770,13 @@ class _TopBar extends StatelessWidget {
   static double heightFor(CanvasEditor editor) => editor.cover == null ? _bar + _strip : _bar;
 
   final CanvasEditor editor;
+
+  /// A word of help. It's here for a moment, in place of what's beside the page anyway: on the
+  /// page it would lie over what somebody made.
+  final String say;
+
+  /// Then the way to stop stays, whatever there is to say.
+  final bool recording;
 
   /// The sound of this page. Like everything that's always there it's beside the page: what
   /// lies on the page is only what was put there.
@@ -792,111 +800,129 @@ class _TopBar extends StatelessWidget {
       constraints: const BoxConstraints.tightFor(width: 44, height: 44),
       style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
     );
-    return ColoredBox(
-      color: _table(context).withValues(alpha: 0.94),
-      child: SafeArea(
-        bottom: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              height: _bar,
-              child: Row(
-                children: [
-                  button(
-                    Icons.arrow_back_rounded,
-                    MaterialLocalizations.of(context).backButtonTooltip,
-                    () => Navigator.maybePop(context),
-                  ),
-                  if (!page)
-                    Expanded(
-                      child: Text(
-                        tr('Cover'),
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-                      ),
-                    ),
-                  if (page) ...[
-                    button(
-                      Icons.chevron_left_rounded,
-                      tr('Page before'),
-                      editor.pageIndex > 0 ? () => editor.turn(-1) : null,
-                    ),
-                    Expanded(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: _Pill(
-                          icon: public ? Icons.public_rounded : Icons.lock_outline_rounded,
-                          label: '${editor.pageIndex + 1}/${editor.pageCount}',
-                          spoken: [
-                            tr('My journals, page {page} of {pages}', {
-                              'page': editor.pageIndex + 1,
-                              'pages': editor.pageCount,
-                            }),
-                            public ? tr('Public') : tr('Private'),
-                          ].join(', '),
-                          bare: true,
-                          onTap: onBooks,
-                        ),
-                      ),
-                    ),
-                    button(
-                      last ? Icons.add_rounded : Icons.chevron_right_rounded,
-                      last ? tr('Add a page') : tr('Next page'),
-                      last ? onAdd : () => editor.turn(1, more: false),
-                    ),
-                    button(Icons.dashboard_customize_outlined, tr('Paper and layouts'), onPaper),
-                  ],
-                  button(Icons.undo_rounded, tr('Undo'), editor.canUndo ? editor.undo : null),
-                  button(Icons.redo_rounded, tr('Redo'), editor.canRedo ? editor.redo : null),
-                ],
-              ),
-            ),
-            if (page)
+    return _ForAMoment(
+      say,
+      builder: (context, said, away) => ColoredBox(
+        color: _table(context).withValues(alpha: 0.94),
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
               SizedBox(
-                height: _strip,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
-                  child: Row(
-                    spacing: 8,
-                    children: [
+                height: _bar,
+                child: Row(
+                  children: [
+                    button(
+                      Icons.arrow_back_rounded,
+                      MaterialLocalizations.of(context).backButtonTooltip,
+                      () => Navigator.maybePop(context),
+                    ),
+                    if (!page)
                       Expanded(
-                        child: Align(alignment: Alignment.centerLeft, child: record),
+                        child: said == null
+                            ? Text(
+                                tr('Cover'),
+                                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                              )
+                            : _Told(said, onAway: away),
                       ),
-                      if (editor.zoomed)
-                        Semantics(
-                          button: true,
-                          child: Material(
-                            type: MaterialType.transparency,
-                            shape: StadiumBorder(
-                              side: BorderSide(
-                                color: Theme.of(context).colorScheme.onSurface,
-                                width: 1.4,
-                              ),
-                            ),
-                            clipBehavior: Clip.antiAlias,
-                            child: InkWell(
-                              onTap: editor.fit,
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-                                child: Text(
-                                  tr('Fit'),
-                                  maxLines: 1,
-                                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                                ),
-                              ),
-                            ),
+                    if (page) ...[
+                      button(
+                        Icons.chevron_left_rounded,
+                        tr('Page before'),
+                        editor.pageIndex > 0 ? () => editor.turn(-1) : null,
+                      ),
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: _Pill(
+                            icon: public ? Icons.public_rounded : Icons.lock_outline_rounded,
+                            label: '${editor.pageIndex + 1}/${editor.pageCount}',
+                            spoken: [
+                              tr('My journals, page {page} of {pages}', {
+                                'page': editor.pageIndex + 1,
+                                'pages': editor.pageCount,
+                              }),
+                              public ? tr('Public') : tr('Private'),
+                            ].join(', '),
+                            bare: true,
+                            onTap: onBooks,
                           ),
                         ),
-                      _Clock(editor),
+                      ),
+                      button(
+                        last ? Icons.add_rounded : Icons.chevron_right_rounded,
+                        last ? tr('Add a page') : tr('Next page'),
+                        last ? onAdd : () => editor.turn(1, more: false),
+                      ),
+                      button(Icons.dashboard_customize_outlined, tr('Paper and layouts'), onPaper),
                     ],
-                  ),
+                    button(Icons.undo_rounded, tr('Undo'), editor.canUndo ? editor.undo : null),
+                    button(Icons.redo_rounded, tr('Redo'), editor.canRedo ? editor.redo : null),
+                  ],
                 ),
               ),
-          ],
+              if (page)
+                SizedBox(
+                  height: _strip,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+                    child: Stack(
+                      children: [
+                        Visibility.maintain(
+                          visible: said == null || recording,
+                          child: Row(
+                            spacing: 8,
+                            children: [
+                              Expanded(
+                                flex: 2,
+                                child: Align(alignment: Alignment.centerLeft, child: record),
+                              ),
+                              if (said != null && recording)
+                                Expanded(flex: 3, child: _Told(said, onAway: away))
+                              else ...[
+                                if (editor.zoomed) _fit(context),
+                                _Clock(editor),
+                              ],
+                            ],
+                          ),
+                        ),
+                        if (said != null && !recording)
+                          Positioned.fill(child: _Told(said, onAway: away)),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
   }
+
+  /// Back to the whole page.
+  Widget _fit(BuildContext context) => Semantics(
+    button: true,
+    child: Material(
+      type: MaterialType.transparency,
+      shape: StadiumBorder(
+        side: BorderSide(color: Theme.of(context).colorScheme.onSurface, width: 1.4),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: editor.fit,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+          child: Text(
+            tr('Fit'),
+            maxLines: 1,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// How long someone was at this page. It goes on by itself, and stands still, with less ink,
@@ -1167,12 +1193,11 @@ String _much(double left) => switch (left) {
   _ => '${(left / 1000).toStringAsFixed(1)} m',
 };
 
+/// What the tool in hand does. For the hand and for choosing it's said below the page already.
 String _help(CanvasEditor editor) {
-  if (editor.selecting) {
-    return tr('Tap things, or drag a box around them.');
-  }
+  if (editor.selecting) return '';
   return switch (editor.tool) {
-    Tool.hand => tr('Drag to look, tap a thing to change it.'),
+    Tool.hand => '',
     Tool.washi => () {
       final left = editor.left(editor.roll);
       if (left == double.infinity) {
@@ -1201,26 +1226,32 @@ String _help(CanvasEditor editor) {
   };
 }
 
-/// A word of help on the page, that goes away by itself.
-class _Hint extends StatefulWidget {
-  const _Hint(this.text);
+/// Something to say, that goes away by itself or when it's tapped.
+class _ForAMoment extends StatefulWidget {
+  const _ForAMoment(this.text, {required this.builder});
 
   final String text;
 
+  /// Null once it's been said.
+  final Widget Function(BuildContext context, String? said, VoidCallback away) builder;
+
   @override
-  State<_Hint> createState() => _HintState();
+  State<_ForAMoment> createState() => _ForAMomentState();
 }
 
-class _HintState extends State<_Hint> {
+class _ForAMomentState extends State<_ForAMoment> {
   bool _shown = true;
-  Timer? _away;
+  Timer? _timer;
 
   void _start() {
-    _away?.cancel();
-    _shown = true;
-    _away = Timer(const Duration(milliseconds: 2600), () {
-      if (mounted) setState(() => _shown = false);
-    });
+    _timer?.cancel();
+    _shown = widget.text.isNotEmpty;
+    if (_shown) _timer = Timer(const Duration(milliseconds: 2800), _away);
+  }
+
+  void _away() {
+    _timer?.cancel();
+    if (mounted) setState(() => _shown = false);
   }
 
   @override
@@ -1230,44 +1261,49 @@ class _HintState extends State<_Hint> {
   }
 
   @override
-  void didUpdateWidget(_Hint old) {
+  void didUpdateWidget(_ForAMoment old) {
     super.didUpdateWidget(old);
     if (old.text != widget.text) _start();
   }
 
   @override
   void dispose() {
-    _away?.cancel();
+    _timer?.cancel();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (widget.text.isEmpty) return const SizedBox.shrink();
-    return IgnorePointer(
-      child: AnimatedOpacity(
-        opacity: _shown ? 1 : 0,
-        duration: const Duration(milliseconds: 220),
-        child: Container(
-          margin: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: const ShapeDecoration(color: Color(0xE62B211B), shape: StadiumBorder()),
-          child: Text(
-            widget.text,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 13.5,
-              height: 1.25,
-              fontWeight: FontWeight.w500,
-              color: Color(0xFFFFF8EB),
+  Widget build(BuildContext context) => widget.builder(context, _shown ? widget.text : null, _away);
+}
+
+/// What's said, in a row that's only so high: a long text gets smaller, so none is cut off.
+class _Told extends StatelessWidget {
+  const _Told(this.text, {required this.onAway});
+
+  final String text;
+  final VoidCallback onAway;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: onAway,
+    child: Semantics(
+      liveRegion: true,
+      child: LayoutBuilder(
+        builder: (context, box) => FittedBox(
+          fit: BoxFit.scaleDown,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: box.maxWidth),
+            child: Text(
+              text,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 13.5, height: 1.2, fontWeight: FontWeight.w700),
             ),
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// What floats over the page, above the dock.
@@ -1290,65 +1326,108 @@ class _Floating extends StatelessWidget {
   );
 }
 
-/// What to do with what's chosen.
+/// What to do with what's chosen: in place of the tools, for as long as it's chosen.
 class _Choices extends StatelessWidget {
-  const _Choices(this.editor, {required this.onEnds});
+  const _Choices(this.editor, {required this.ends, required this.onEnds});
 
   final CanvasEditor editor;
 
-  /// How the ends of washi are cut.
+  /// How the ends of washi are cut, and whether that's open.
+  final bool ends;
   final VoidCallback onEnds;
 
   @override
   Widget build(BuildContext context) {
-    final all = editor.chosen;
-    return _Floating(
-      child: SizedBox(
-        height: 52,
-        child: Row(
-          children: [
-            Expanded(
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.only(left: 6),
+    final colors = Theme.of(context).colorScheme;
+    Widget act(
+      IconData icon,
+      String label,
+      VoidCallback onTap, {
+      String? spoken,
+      bool on = false,
+      bool done = false,
+    }) {
+      final (ground, ink) = done
+          ? (colors.tertiary, colors.onTertiary)
+          : on
+          ? (colors.primary, colors.onPrimary)
+          : (colors.surfaceContainerHighest, colors.onSurface);
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: on,
+          label: spoken ?? label,
+          excludeSemantics: true,
+          onTap: onTap,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(16),
+            child: SizedBox(
+              height: 56,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 2,
                 children: [
-                  if (all.length > 1)
-                    _act(null, editor.isGroup ? tr('Ungroup') : tr('Group'), editor.groupOrPart),
-                  if (editor.tool == Tool.washi && !editor.selecting)
-                    _act(Icons.content_cut_rounded, tr('Cut the ends'), onEnds),
-                  _act(Icons.copy_rounded, tr('Duplicate'), editor.duplicate),
-                  _act(Icons.delete_outline_rounded, tr('Take off'), editor.remove),
-                  _act(Icons.arrow_upward_rounded, tr('To the front'), editor.toFront),
-                  _act(Icons.arrow_downward_rounded, tr('To the back'), editor.toBack),
-                  _act(
-                    editor.allLocked ? Icons.lock_rounded : Icons.lock_open_rounded,
-                    editor.allLocked ? tr('Unlock') : tr('Lock'),
-                    editor.lock,
-                    on: editor.allLocked,
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(color: ground, shape: BoxShape.circle),
+                    child: Icon(icon, size: 20, color: ink),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        textScaler: TextScaler.noScaling,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          height: 1.3,
+                          fontWeight: done ? FontWeight.w800 : FontWeight.w500,
+                          color: colors.onSurface,
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
             ),
-            _act(Icons.check_rounded, tr('Done'), editor.letGo),
-          ],
+          ),
         ),
-      ),
+      );
+    }
+
+    final locked = editor.allLocked;
+    return Row(
+      children: [
+        if (editor.chosen.length > 1)
+          editor.isGroup
+              ? act(
+                  Icons.layers_clear_outlined,
+                  tr('Split'),
+                  editor.groupOrPart,
+                  spoken: tr('Ungroup'),
+                )
+              : act(Icons.layers_outlined, tr('Join'), editor.groupOrPart, spoken: tr('Group')),
+        if (editor.tool == Tool.washi && !editor.selecting)
+          act(Icons.content_cut_rounded, tr('Ends'), onEnds, spoken: tr('Cut the ends'), on: ends),
+        act(Icons.copy_rounded, tr('Copy'), editor.duplicate, spoken: tr('Duplicate')),
+        act(Icons.delete_outline_rounded, tr('Bin'), editor.remove, spoken: tr('Take off')),
+        act(Icons.arrow_upward_rounded, tr('Up'), editor.toFront, spoken: tr('To the front')),
+        act(Icons.arrow_downward_rounded, tr('Down'), editor.toBack, spoken: tr('To the back')),
+        act(
+          locked ? Icons.lock_rounded : Icons.lock_open_rounded,
+          locked ? tr('Locked') : tr('Lock'),
+          editor.lock,
+          spoken: locked ? tr('Unlock') : tr('Lock'),
+          on: locked,
+        ),
+        act(Icons.check_rounded, tr('Done'), editor.letGo, done: true),
+      ],
     );
   }
-
-  Widget _act(IconData? icon, String label, VoidCallback onTap, {bool on = false}) => Padding(
-    padding: const EdgeInsets.only(right: 6),
-    child: Center(
-      child: _Pill(
-        icon: icon,
-        label: icon == null ? label : null,
-        spoken: label,
-        on: on,
-        field: true,
-        onTap: onTap,
-      ),
-    ),
-  );
 }
 
 // ---- the drawer of things
@@ -1358,6 +1437,7 @@ class _Choices extends StatelessWidget {
 class _Dock extends StatelessWidget {
   const _Dock(
     this.editor, {
+    required this.writing,
     required this.settings,
     required this.onSettings,
     required this.onPhoto,
@@ -1374,6 +1454,9 @@ class _Dock extends StatelessWidget {
   static const height = 144.0;
 
   final CanvasEditor editor;
+
+  /// Words are being typed: that has a button of its own to finish.
+  final bool writing;
   final bool settings;
   final VoidCallback onSettings;
   final VoidCallback onPhoto;
@@ -1402,7 +1485,13 @@ class _Dock extends StatelessWidget {
                 height: 86,
                 child: editor.selecting || editor.tool == Tool.hand
                     ? _Explained(
-                        !editor.selecting
+                        editor.chosen.isNotEmpty && editor.allLocked
+                            ? tr('Locked: it stays where it is. Tap Locked to free it.')
+                            : editor.chosen.length > 1
+                            ? tr('{count} things chosen. Move, turn or resize them together.', {
+                                'count': editor.chosen.length,
+                              })
+                            : !editor.selecting
                             ? editor.chosen.isEmpty
                                   ? tr('Tap a thing to move or change it, or pick a tool below.')
                                   : tr('Drag the thing to move it. Tap beside it when done.')
@@ -1455,27 +1544,29 @@ class _Dock extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: _Tabs(
-                  labels: [
-                    (Icons.back_hand_outlined, tr('Hand')),
-                    (Icons.highlight_alt_rounded, tr('Select')),
-                    (Icons.album_outlined, 'Washi'),
-                    (Icons.emoji_emotions_outlined, tr('Stickers')),
-                    (Icons.category_outlined, tr('Shapes')),
-                    (Icons.edit_outlined, tr('Pens')),
-                    (Icons.title_rounded, tr('Text')),
-                  ],
-                  selected: switch (editor) {
-                    CanvasEditor(selecting: true) => 1,
-                    CanvasEditor(tool: Tool.hand) => 0,
-                    _ => editor.tool.index + 1,
-                  },
-                  onSelected: (index) => editor.take(switch (index) {
-                    0 => Tool.hand,
-                    1 => null,
-                    _ => Tool.values[index - 1],
-                  }),
-                ),
+                child: editor.chosen.isNotEmpty && !writing
+                    ? _Choices(editor, ends: settings, onEnds: onSettings)
+                    : _Tabs(
+                        labels: [
+                          (Icons.back_hand_outlined, tr('Hand')),
+                          (Icons.highlight_alt_rounded, tr('Select')),
+                          (Icons.album_outlined, 'Washi'),
+                          (Icons.emoji_emotions_outlined, tr('Stickers')),
+                          (Icons.category_outlined, tr('Shapes')),
+                          (Icons.edit_outlined, tr('Pens')),
+                          (Icons.title_rounded, tr('Text')),
+                        ],
+                        selected: switch (editor) {
+                          CanvasEditor(selecting: true) => 1,
+                          CanvasEditor(tool: Tool.hand) => 0,
+                          _ => editor.tool.index + 1,
+                        },
+                        onSelected: (index) => editor.take(switch (index) {
+                          0 => Tool.hand,
+                          1 => null,
+                          _ => Tool.values[index - 1],
+                        }),
+                      ),
               ),
             ],
           ),

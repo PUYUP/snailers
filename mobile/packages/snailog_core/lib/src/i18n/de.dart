@@ -191,6 +191,7 @@ const german = <String, String>{
   'Being sent, {count} to go. Then it’s published by itself.':
       'Wird gesendet, noch {count}. Danach wird es von selbst veröffentlicht.',
   'Bends': 'Biegsam',
+  'Bin': 'Weg',
   'Bio': 'Über mich',
   'Birthday': 'Geburtstag',
   'Birthdays': 'Geburtstage',
@@ -309,6 +310,7 @@ const german = <String, String>{
   'Continue with Google': 'Weiter mit Google',
   'Cool enough. Tap ▶ to go on.': 'Kühl genug. Tippe auf ▶, um weiterzumachen.',
   'Copied': 'Kopiert',
+  'Copy': 'Kopieren',
   'Copy link': 'Link kopieren',
   'Copy text': 'Text kopieren',
   'Corners': 'Fotoecken',
@@ -407,6 +409,7 @@ const german = <String, String>{
   'Don’t wait for it': 'Nicht darauf warten',
   'Dots': 'Punkte',
   'Dots and lines': 'Muster',
+  'Down': 'Runter',
   'Download as PDF': 'Als PDF laden',
   'Download my data': 'Meine Daten herunterladen',
   'Download PDF': 'PDF herunterladen',
@@ -422,7 +425,6 @@ const german = <String, String>{
   'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.': 'Zieh den Rahmen und seine Ecken passend. Dreh ihn, wenn das Bild schief ist: Die Marke wird gerade.',
   'Drag the thing to move it. Tap beside it when done.':
       'Ziehe es, um es zu bewegen. Tippe daneben, wenn du fertig bist.',
-  'Drag to look, tap a thing to change it.': 'Ziehen zum Ansehen, Antippen zum Ändern.',
   'Draw': 'Zeichnen',
   'Draw the boxes here first, then save them as a layout.':
       'Zeichne hier zuerst die Kästen und speichere sie dann als Vorlage.',
@@ -463,6 +465,7 @@ const german = <String, String>{
       'Beenden ohne Veröffentlichen (als Entwurf behalten)',
   'ended': 'beendet',
   'ended {ago} ago': 'vor {ago} beendet',
+  'Ends': 'Enden',
   'Enlarge': 'Vergrößern',
   'Enough for an hour a day, for more than a year.':
       'Genug für eine Stunde am Tag, länger als ein Jahr.',
@@ -738,6 +741,7 @@ const german = <String, String>{
   'It’s with your stickers now': 'Liegt jetzt bei deinen Stickern',
   'January': 'Januar',
   'Japan': 'Japan',
+  'Join': 'Verbinden',
   'Journal book': 'Journalbuch',
   'Journal pages, cards, collages you make on paper: take a photo, and note what went into it.': 'Journalseiten, Karten, Collagen, die du auf Papier machst: Mach ein Foto und halte fest, was drinsteckt.',
   'Journaling': 'Journaling',
@@ -823,6 +827,9 @@ const german = <String, String>{
   'Live cancelled': 'Live abgebrochen',
   'Live finished': 'Live beendet',
   'Lock': 'Sperren',
+  'Locked': 'Gesperrt',
+  'Locked: it stays where it is. Tap Locked to free it.':
+      'Gesperrt: Es bleibt, wo es ist. Tippe auf Gesperrt, um es zu lösen.',
   'Log a creation': 'Werk eintragen',
   'Long stripes': 'Längsstreifen',
   'Looking for the thing…': 'Das Motiv wird gesucht …',
@@ -1175,6 +1182,7 @@ const german = <String, String>{
   'Space': 'Abstand',
   'Spacing': 'Abstände',
   'Speed': 'Tempo',
+  'Split': 'Trennen',
   'Sponge': 'Schwamm',
   'Stamp': 'Briefmarke',
   'Stamps': 'Stempel',
@@ -1217,7 +1225,6 @@ const german = <String, String>{
       'Tippe auf die Punkte, um zu wählen, wer eine Seite sieht, oder um sie herauszureißen.',
   'Tap the page to write.': 'Tippe auf die Seite, um zu schreiben.',
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.': 'Tippe auf das Schneckenhaus, während du live bist oder in einem digitalen Journal, und der Klang deiner Stifte und deines Papiers bleibt hier.',
-  'Tap things, or drag a box around them.': 'Tippe Dinge an oder ziehe einen Rahmen darum.',
   'Tap what should come along': 'Tippe an, was mit soll',
   'Tap ▶ when you’re back.': 'Tippe auf ▶, wenn du zurück bist.',
   'Tape': 'Band',
@@ -1893,6 +1900,7 @@ const german = <String, String>{
       'Zieh das Ladekabel ab und halte es aus der Sonne.',
   'Unread': 'Ungelesen',
   'until {formatShortMonthDay}': 'bis {formatShortMonthDay}',
+  'Up': 'Hoch',
   'Up and down': 'Auf und ab',
   'Up to 15 seconds each, for whoever sees what you made.':
       'Je bis zu 15 Sekunden, für alle, die dein Werk sehen.',
@@ -2185,6 +2193,8 @@ const german = <String, String>{
   '{count} people took it.': '{count} Personen haben es mitgenommen.',
   '{count} photos added': '{count} Fotos hinzugefügt',
   '{count} posts': '{count} Beiträge',
+  '{count} things chosen. Move, turn or resize them together.':
+      '{count} Dinge ausgewählt. Verschiebe, drehe oder vergrößere sie zusammen.',
   '{count} things done': '{count} Sachen erledigt',
   '{field} changed': '{field} geändert',
   '{fold} left': '{fold} übrig',

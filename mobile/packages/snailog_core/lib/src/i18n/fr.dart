@@ -192,6 +192,7 @@ const french = <String, String>{
   'Being sent, {count} to go. Then it’s published by itself.':
       'Envoi en cours, encore {count}. Ensuite, c’est publié tout seul.',
   'Bends': 'Souple',
+  'Bin': 'Jeter',
   'Bio': 'Bio',
   'Birthday': 'Anniversaire',
   'Birthdays': 'Anniversaires',
@@ -311,6 +312,7 @@ const french = <String, String>{
   'Continue with Google': 'Continuer avec Google',
   'Cool enough. Tap ▶ to go on.': 'Assez froid. Touche ▶ pour continuer.',
   'Copied': 'Copié',
+  'Copy': 'Copier',
   'Copy link': 'Copier le lien',
   'Copy text': 'Copier le texte',
   'Corners': 'Coins',
@@ -404,6 +406,7 @@ const french = <String, String>{
   'Don’t wait for it': 'Ne pas l’attendre',
   'Dots': 'Points',
   'Dots and lines': 'Motif',
+  'Down': 'Descendre',
   'Download as PDF': 'Télécharger en PDF',
   'Download my data': 'Télécharger mes données',
   'Download PDF': 'Télécharger le PDF',
@@ -418,8 +421,6 @@ const french = <String, String>{
   'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.': 'Ajuste le cadre et ses coins. Tourne-le si l’image est de travers : le timbre sera bien droit.',
   'Drag the thing to move it. Tap beside it when done.':
       'Glisse l’élément pour le déplacer. Touche à côté quand c’est fini.',
-  'Drag to look, tap a thing to change it.':
-      'Glisse pour regarder, touche un élément pour le modifier.',
   'Draw': 'Dessiner',
   'Draw the boxes here first, then save them as a layout.':
       'Dessine d’abord les cadres ici, puis enregistre-les comme modèle.',
@@ -459,6 +460,7 @@ const french = <String, String>{
   'End without publishing (keep it as a draft)': 'Terminer sans publier (garder en brouillon)',
   'ended': 'terminé',
   'ended {ago} ago': 'terminé il y a {ago}',
+  'Ends': 'Bouts',
   'Enlarge': 'Agrandir',
   'Enough for an hour a day, for more than a year.':
       'De quoi garder une heure par jour pendant plus d’un an.',
@@ -736,6 +738,7 @@ const french = <String, String>{
   'It’s with your stickers now': 'C’est maintenant avec tes autocollants',
   'January': 'Janvier',
   'Japan': 'Japon',
+  'Join': 'Grouper',
   'Journal book': 'Livre-journal',
   'Journal pages, cards, collages you make on paper: take a photo, and note what went into it.': 'Pages de journal, cartes, collages faits sur papier : prends une photo et note ce que tu as utilisé.',
   'Journaling': 'Journaling',
@@ -820,6 +823,9 @@ const french = <String, String>{
   'Live cancelled': 'Live annulé',
   'Live finished': 'Live terminé',
   'Lock': 'Verrouiller',
+  'Locked': 'Verrouillé',
+  'Locked: it stays where it is. Tap Locked to free it.':
+      'Verrouillé : ça ne bouge plus. Touche Verrouillé pour le libérer.',
   'Log a creation': 'Noter une création',
   'Long stripes': 'Rayures en long',
   'Looking for the thing…': 'Recherche de l’objet…',
@@ -1172,6 +1178,7 @@ const french = <String, String>{
   'Space': 'Espace',
   'Spacing': 'Espacement',
   'Speed': 'Vitesse',
+  'Split': 'Séparer',
   'Sponge': 'Éponge',
   'Stamp': 'Timbre',
   'Stamps': 'Tampons',
@@ -1217,7 +1224,6 @@ const french = <String, String>{
       'Touche les points pour choisir qui voit une page, ou pour l’arracher.',
   'Tap the page to write.': 'Touche la page pour écrire.',
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.': 'Touche la coquille quand tu es en direct ou dans un journal numérique : le son de tes stylos et de ton papier est gardé ici.',
-  'Tap things, or drag a box around them.': 'Touche des éléments ou trace un cadre autour.',
   'Tap what should come along': 'Touche ce qui doit venir avec',
   'Tap ▶ when you’re back.': 'Touche ▶ à ton retour.',
   'Tape': 'Ruban',
@@ -1896,6 +1902,7 @@ const french = <String, String>{
   'Unplug the charger, and keep it out of the sun.': 'Débranche le chargeur et garde-le à l’ombre.',
   'Unread': 'Non lu',
   'until {formatShortMonthDay}': 'jusqu’au {formatShortMonthDay}',
+  'Up': 'Monter',
   'Up and down': 'En vague',
   'Up to 15 seconds each, for whoever sees what you made.':
       'Jusqu’à 15 secondes chacun, pour qui voit ta création.',
@@ -2191,6 +2198,8 @@ const french = <String, String>{
   '{count} people took it.': '{count} personnes l’ont pris.',
   '{count} photos added': '{count} photos ajoutées',
   '{count} posts': '{count} publications',
+  '{count} things chosen. Move, turn or resize them together.':
+      '{count} éléments choisis. Déplace, tourne ou redimensionne-les ensemble.',
   '{count} things done': '{count} choses faites',
   '{field} changed': '{field} modifié',
   '{fold} left': 'Reste {fold}',

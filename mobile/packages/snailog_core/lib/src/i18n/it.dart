@@ -192,6 +192,7 @@ const italian = <String, String>{
   'Being sent, {count} to go. Then it’s published by itself.':
       'Invio in corso, ne mancano {count}. Poi si pubblica da solo.',
   'Bends': 'Flessibile',
+  'Bin': 'Togli',
   'Bio': 'Bio',
   'Birthday': 'Compleanno',
   'Birthdays': 'Compleanni',
@@ -310,6 +311,7 @@ const italian = <String, String>{
   'Continue with Google': 'Continua con Google',
   'Cool enough. Tap ▶ to go on.': 'Abbastanza freddo. Tocca ▶ per continuare.',
   'Copied': 'Copiato',
+  'Copy': 'Copia',
   'Copy link': 'Copia link',
   'Copy text': 'Copia testo',
   'Corners': 'Angolini',
@@ -403,6 +405,7 @@ const italian = <String, String>{
   'Don’t wait for it': 'Non aspettarla',
   'Dots': 'Puntini',
   'Dots and lines': 'Rigatura',
+  'Down': 'Giù',
   'Download as PDF': 'Scarica in PDF',
   'Download my data': 'Scarica i miei dati',
   'Download PDF': 'Scarica PDF',
@@ -418,7 +421,6 @@ const italian = <String, String>{
   'Drag the frame and its corners to fit. Turn it if the picture is crooked: the stamp comes out straight.': 'Adatta la cornice e i suoi angoli. Girala se l’immagine è storta: il francobollo verrà dritto.',
   'Drag the thing to move it. Tap beside it when done.':
       'Trascinala per spostarla. Tocca accanto quando hai finito.',
-  'Drag to look, tap a thing to change it.': 'Trascina per guardare, tocca una cosa per cambiarla.',
   'Draw': 'Disegna',
   'Draw the boxes here first, then save them as a layout.':
       'Prima disegna qui i riquadri, poi salvali come modello.',
@@ -458,6 +460,7 @@ const italian = <String, String>{
   'End without publishing (keep it as a draft)': 'Termina senza pubblicare (resta come bozza)',
   'ended': 'finita',
   'ended {ago} ago': 'finita {ago} fa',
+  'Ends': 'Estremità',
   'Enlarge': 'Ingrandisci',
   'Enough for an hour a day, for more than a year.':
       'Basta per un’ora al giorno, per più di un anno.',
@@ -734,6 +737,7 @@ const italian = <String, String>{
   'It’s with your stickers now': 'Ora è tra i tuoi adesivi',
   'January': 'Gennaio',
   'Japan': 'Giappone',
+  'Join': 'Unisci',
   'Journal book': 'Libro del journal',
   'Journal pages, cards, collages you make on paper: take a photo, and note what went into it.': 'Pagine di journal, biglietti e collage che fai su carta: scatta una foto e annota cosa hai usato.',
   'Journaling': 'Journaling',
@@ -819,6 +823,9 @@ const italian = <String, String>{
   'Live cancelled': 'Diretta annullata',
   'Live finished': 'Diretta terminata',
   'Lock': 'Blocca',
+  'Locked': 'Bloccato',
+  'Locked: it stays where it is. Tap Locked to free it.':
+      'Bloccato: resta dov’è. Tocca Bloccato per liberarlo.',
   'Log a creation': 'Annota una creazione',
   'Long stripes': 'Righe lunghe',
   'Looking for the thing…': 'Cerco l’oggetto…',
@@ -1171,6 +1178,7 @@ const italian = <String, String>{
   'Space': 'Spazio',
   'Spacing': 'Spaziatura',
   'Speed': 'Velocità',
+  'Split': 'Dividi',
   'Sponge': 'Spugna',
   'Stamp': 'Francobollo',
   'Stamps': 'Timbri',
@@ -1215,7 +1223,6 @@ const italian = <String, String>{
       'Tocca i puntini per scegliere chi vede una pagina, o per strapparla.',
   'Tap the page to write.': 'Tocca la pagina per scrivere.',
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.': 'Tocca il guscio mentre sei in diretta o in un diario digitale: il suono delle penne e della carta resta qui.',
-  'Tap things, or drag a box around them.': 'Tocca le cose o traccia un riquadro intorno.',
   'Tap what should come along': 'Tocca ciò che vuoi portare con te',
   'Tap ▶ when you’re back.': 'Tocca ▶ quando torni.',
   'Tape': 'Nastro',
@@ -1891,6 +1898,7 @@ const italian = <String, String>{
       'Stacca il caricatore e tienilo lontano dal sole.',
   'Unread': 'Non letta',
   'until {formatShortMonthDay}': 'fino al {formatShortMonthDay}',
+  'Up': 'Su',
   'Up and down': 'Su e giù',
   'Up to 15 seconds each, for whoever sees what you made.':
       'Fino a 15 secondi ciascuno, per chi vede la tua creazione.',
@@ -2186,6 +2194,8 @@ const italian = <String, String>{
   '{count} people took it.': '{count} persone l’hanno preso.',
   '{count} photos added': '{count} foto aggiunte',
   '{count} posts': '{count} post',
+  '{count} things chosen. Move, turn or resize them together.':
+      '{count} elementi scelti. Spostali, ruotali o ridimensionali insieme.',
   '{count} things done': '{count} cose fatte',
   '{field} changed': '{field}: modificato',
   '{fold} left': '{fold} rimasti',

@@ -5,7 +5,8 @@ Suara selama menjurnal, dari awal sampai selesai: di jurnal digital dan saat liv
 
 ## Merekam
 
-- Tombol cangkang: di panggung live (`StageRecordButton`) dan di atas alat kanvas (`TableRecordButton`).
+- Tombol cangkang: di panggung live (`StageRecordButton`) dan di baris tipis di bawah bilah atas
+  kanvas (`TableRecordButton`, "Rekam suara").
   Diketuk saat merekam, panelnya terbuka (`sound_panel.dart`): jeda, lanjut, selesai.
 - Yang sudah punya rekaman menampilkan lamanya di tombol itu (▶ 0:42) menggantikan "Rekam". Diketuk, panel yang sama
   memutarnya dan menawarkan "Lanjut rekam"; hitungannya meneruskan yang sudah ada (`SoundNow.before`), dan

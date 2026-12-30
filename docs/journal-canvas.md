@@ -60,7 +60,9 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   dengan geseran, tombol 90° atau dua jari. Hasilnya selalu tegak. Putarannya disimpan di `tilt` (radian),
   hanya kalau tidak nol; versi lama tanpa `tilt` menampilkan potongannya tanpa putaran.
 - **Tidak ada tombol tetap di atas halaman.** Rekam suara, jam, dan **Pas** ada di baris tipis di bawah bilah atas
-  (`_TopBar`), di luar halaman.
+  (`_TopBar`), di luar halaman. Selama ada benda yang dipilih, baris alat berganti jadi Salin, Buang, Naik, Turun,
+  Kunci, dan ✓ Selesai (`_Choices`); setelah ✓ alatnya kembali. Petunjuk dan pesan singkat tampil sebentar di
+  baris tipis itu (`_ForAMoment`), hilang kalau diketuk; tombol berhenti merekam tetap ada selama merekam.
 - **Gunting** (`scissors_page.dart`, `photo_cuts.dart`): jari melingkari bagian foto dengan bentuk bebas, atau
   HP mencarikan bendanya. Bagian itu lepas jadi potongan, dan fotonya berlubang. Keduanya tetap `Photo` dengan
   `picture` yang sama; yang disimpan hanya garisnya, dalam ukuran foto 0 sampai 1: `holes` di foto yang
@@ -275,7 +277,7 @@ biasa untuk hasil buatan, misalnya "49 karya". Panduan di situs berganti bersama
 - Aplikasi dan server menghitung dengan cara yang sama: `Recorder._count` dan `recordings.seconds_in`;
   ubah keduanya bersamaan. Saat halaman ditutup, `end` ditulis di rekaman supaya detik terakhir ikut.
 - `times.json` menyimpan detik per potongan rekaman; yang dibuat di HP lain datang dari `journal/times/`.
-- Terlihat di atas halaman saat dihias (jam kecil), di menu titik tiga, di atas daftar halaman (total
+- Terlihat di baris tipis di bawah bilah atas saat dihias (jam kecil), di menu titik tiga, di atas daftar halaman (total
   buku), di Statistik (bersama jurnal kertas), dan di feed. Mematikan "Yang dipakai" juga
   menyembunyikan durasinya dari orang lain.
 

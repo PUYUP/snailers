@@ -1117,6 +1117,16 @@ void main() {
       await tester.pump();
     }
 
+    // While something is chosen, what can be done with it is in place of the tools.
+    Future<void> tool(String name) async {
+      final done = find.bySemanticsLabel('Done');
+      if (find.text(name).evaluate().isEmpty) {
+        await tester.tap(done.last);
+        await tester.pump();
+      }
+      await tester.tap(find.text(name));
+    }
+
     List<Offset> way(Offset from, Offset to) => [
       for (var i = 1; i <= 12; i++) Offset.lerp(from, to, i / 12)!,
     ];
@@ -1125,7 +1135,7 @@ void main() {
       await settle();
     }
     await save('h1');
-    await tester.tap(find.text('Washi'));
+    await tool('Washi');
     await tester.pump();
     await pull(const Offset(60, 110), way(const Offset(60, 110), const Offset(250, 112)));
     await tester.tap(find.text('Adjust'));
@@ -1158,12 +1168,12 @@ void main() {
     await save('w1');
     await tester.tap(find.bySemanticsLabel('Cut the ends'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Stickers'));
+    await tool('Stickers');
     await settle();
     await save('a2');
     await tester.tap(find.bySemanticsLabel('Sticker').at(2));
     await settle();
-    await tester.tap(find.text('Pens'));
+    await tool('Pens');
     await tester.pump();
     await take('Paint');
     await pull(const Offset(90, 300), way(const Offset(90, 300), const Offset(270, 305)));
@@ -1172,7 +1182,7 @@ void main() {
     await take('Marker');
     await pull(const Offset(90, 400), way(const Offset(90, 400), const Offset(270, 402)));
     await save('a3');
-    await tester.tap(find.text('Text'));
+    await tool('Text');
     await tester.pump();
     await tester.tap(find.text('Write'));
     await settle();
@@ -1199,7 +1209,7 @@ void main() {
     await save('e1');
     await tester.tap(find.text('Adjust'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Shapes'));
+    await tool('Shapes');
     await tester.pump();
     await tester.ensureVisible(find.text('Heart'));
     await tester.pumpAndSettle();
@@ -1249,7 +1259,7 @@ void main() {
     for (var i = 0; i < 20 && find.text('3/3').evaluate().isEmpty; i++) {
       await settle();
     }
-    await tester.tap(find.text('Pens'));
+    await tool('Pens');
     await tester.pump();
     const pens = [
       'Pencil',
@@ -1282,7 +1292,7 @@ void main() {
     for (var i = 0; i < 20 && find.text('4/4').evaluate().isEmpty; i++) {
       await settle();
     }
-    await tester.tap(find.text('Pens'));
+    await tool('Pens');
     await tester.pump();
     await take('Sponge');
     for (final at in const [Offset(80, 160), Offset(95, 170), Offset(84, 180), Offset(110, 158)]) {
@@ -1358,7 +1368,7 @@ void main() {
     mine.stamps.clear();
 
     // All there is, behind the first ten.
-    await tester.tap(find.text('Shapes'));
+    await tool('Shapes');
     await tester.pump();
     await tester.drag(find.text('Draw'), const Offset(-1200, 0));
     await tester.pumpAndSettle();
@@ -1367,7 +1377,7 @@ void main() {
     await save('d1');
     await tester.tap(find.text('Leaf'));
     await settle();
-    await tester.tap(find.text('Stickers'));
+    await tool('Stickers');
     await tester.pump();
     await tester.drag(find.bySemanticsLabel('Sticker').at(1), const Offset(-1400, 0));
     await tester.pumpAndSettle();
@@ -1408,7 +1418,7 @@ void main() {
     await settle();
     await tester.tap(find.text('Upright'));
     await tester.pump();
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('Done').last);
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 2));
     await save('d9');
@@ -1464,7 +1474,7 @@ void main() {
     await save('f3');
 
     // Washi of one's own.
-    await tester.tap(find.text('Washi'));
+    await tool('Washi');
     await tester.pump();
     await tester.tap(find.text('Make'));
     await settle();
@@ -1484,7 +1494,7 @@ void main() {
     await pull(const Offset(30, 520), way(const Offset(30, 520), const Offset(330, 522)));
     await settle();
     await save('d4');
-    await tester.tap(find.text('Text'));
+    await tool('Text');
     await tester.pump();
     await tester.tap(find.text('All fonts'));
     await settle();
@@ -1494,7 +1504,7 @@ void main() {
     expect(tester.takeException(), isNull);
 
     // Hearts, all of it: the drawer tells, and there's a way on.
-    await tester.tap(find.text('Washi'));
+    await tool('Washi');
     await tester.pump();
     await tester.drag(find.text('∞').first, const Offset(900, 0));
     await tester.pumpAndSettle();
