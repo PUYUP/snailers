@@ -37,6 +37,7 @@ const french = <String, String>{
   'a day off': 'un jour de repos',
   'A few words about it, if you like': 'Quelques mots à son sujet, si tu veux',
   'A journal without end': 'Un journal sans fin',
+  'A little round': 'Un peu arrondis',
   'a month': 'par mois',
   'A month or a year as a book: a PDF in A5 for the printer or a gift. Looking inside is free.': 'Un mois ou une année en livre : un PDF A5 à imprimer ou à offrir. Le feuilleter est gratuit.',
   'A new code is on its way.': 'Un nouveau code arrive.',
@@ -115,6 +116,7 @@ const french = <String, String>{
   'All photos ({count}) are on this phone too, in small.':
       'Toutes les photos ({count}) sont aussi sur ce téléphone, en petit.',
   'All recordings': 'Tous les enregistrements',
+  'All round': 'Tout arrondis',
   'All shapes': 'Toutes les formes',
   'All stamps': 'Tous les tampons',
   'All stickers': 'Tous les stickers',
@@ -217,6 +219,8 @@ const french = <String, String>{
   'Botanical': 'Botanique',
   'Botanical spread': 'Page botanique',
   'Both ends': 'Les deux bouts',
+  'Bottom left': 'En bas à gauche',
+  'Bottom right': 'En bas à droite',
   'Bought': 'Acheté',
   'Bought {x}': '{x} achetés',
   'box': 'boîte',
@@ -1113,6 +1117,8 @@ const french = <String, String>{
   'Room left': 'Place restante',
   'Round': 'Arrondi',
   'Rounded': 'Arrondi',
+  'Rounder': 'Plus arrondis',
+  'Rounding': 'Coins',
   'Rub over the lines to erase.': 'Frotte les traits à effacer.',
   'Save as a picture': 'Enregistrer en image',
   'Save or share': 'Enregistrer ou partager',
@@ -1151,6 +1157,7 @@ const french = <String, String>{
   'Shared, and not on this phone': 'Partagés, mais pas sur ce téléphone',
   'Shared. It’s sent by itself, also when there’s no internet now.':
       'Partagé. L’envoi se fait tout seul, même sans internet pour l’instant.',
+  'Sharp corners': 'Coins droits',
   'Shopping list': 'Liste de courses',
   'Show again': 'Réafficher',
   'Show how it was made': 'Montrer comment elle a été faite',
@@ -1222,6 +1229,7 @@ const french = <String, String>{
   'Tap a thing to move or change it, or pick a tool below.':
       'Touche un élément pour le déplacer ou le modifier, ou choisis un outil en bas.',
   'Tap one to find it on the page.': 'Touches-en un pour le trouver sur la page.',
+  'Tap the corners to make round.': 'Touche les coins à arrondir.',
   'Tap the dots to choose who sees a page, or to tear it out.':
       'Touche les points pour choisir qui voit une page, ou pour l’arracher.',
   'Tap the page to write.': 'Touche la page pour écrire.',
@@ -1860,6 +1868,8 @@ const french = <String, String>{
   'Tools': 'Outils',
   'tools': 'outils',
   'Tools that break or get lost end up here.': 'Les outils cassés ou perdus arrivent ici.',
+  'Top left': 'En haut à gauche',
+  'Top right': 'En haut à droite',
   'Top|order': 'Populaires',
   'Torn': 'Déchiré',
   'Torn edge': 'Déchiré',

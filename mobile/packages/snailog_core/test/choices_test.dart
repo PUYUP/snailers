@@ -444,6 +444,27 @@ void main() {
     await pull.up();
     await settle();
     expect(find.text('30 × 40 mm'), findsNothing);
+
+    // Its corners have a panel of their own, and what it's taken by is out of the way.
+    await shot(tester, 'corner-bar');
+    await tester.tap(find.text('Rounding'));
+    await settle();
+    expect(find.text('Tap the corners to make round.'), findsOneWidget);
+    expect(tester.getSemantics(said('A little round')), on());
+    await tester.tap(said('Rounder'));
+    await tester.tap(said('Bottom left'));
+    await tester.tap(said('Bottom right'));
+    await settle();
+    expect(tester.getSemantics(said('Rounder')), on());
+    expect(tester.getSemantics(said('Top left')), on());
+    expect(tester.getSemantics(said('Bottom left')), isNot(on()));
+    expect((editor.single! as Frame).square, 12);
+    expect(editor.handles, isEmpty);
+    await shot(tester, 'corners');
+    await shut();
+    expect(editor.chosen, {'both'});
+    expect(editor.handles, hasLength(4));
+    expect(find.text('Rounding'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await settle();
     handle.dispose();

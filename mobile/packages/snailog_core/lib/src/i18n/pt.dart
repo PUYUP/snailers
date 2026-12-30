@@ -36,6 +36,7 @@ const portuguese = <String, String>{
   'a day off': 'um dia de folga',
   'A few words about it, if you like': 'Algumas palavras sobre ela, se quiser',
   'A journal without end': 'Um journal sem fim',
+  'A little round': 'Um pouco redondos',
   'a month': 'por mês',
   'A month or a year as a book: a PDF in A5 for the printer or a gift. Looking inside is free.': 'Um mês ou um ano em forma de livro: um PDF em A5 para imprimir ou dar de presente. Olhar por dentro é grátis.',
   'A new code is on its way.': 'Um novo código está a caminho.',
@@ -114,6 +115,7 @@ const portuguese = <String, String>{
   'All photos ({count}) are on this phone too, in small.':
       'Todas as fotos ({count}) também estão neste celular, em tamanho pequeno.',
   'All recordings': 'Todas as gravações',
+  'All round': 'Totalmente redondos',
   'All shapes': 'Todas as formas',
   'All stamps': 'Todos os carimbos',
   'All stickers': 'Todos os adesivos',
@@ -216,6 +218,8 @@ const portuguese = <String, String>{
   'Botanical': 'Botânico',
   'Botanical spread': 'Página botânica',
   'Both ends': 'As duas pontas',
+  'Bottom left': 'Embaixo à esquerda',
+  'Bottom right': 'Embaixo à direita',
   'Bought': 'Comprado',
   'Bought {x}': '{x} comprados',
   'box': 'caixa',
@@ -1102,6 +1106,8 @@ const portuguese = <String, String>{
   'Room left': 'Espaço livre',
   'Round': 'Redondo',
   'Rounded': 'Arredondada',
+  'Rounder': 'Mais redondos',
+  'Rounding': 'Cantos',
   'Rub over the lines to erase.': 'Esfregue as linhas que quer apagar.',
   'Save as a picture': 'Salvar como imagem',
   'Save or share': 'Salvar ou compartilhar',
@@ -1141,6 +1147,7 @@ const portuguese = <String, String>{
   'Shared, and not on this phone': 'Compartilhados, mas não neste celular',
   'Shared. It’s sent by itself, also when there’s no internet now.':
       'Compartilhado. O envio é automático, mesmo sem internet agora.',
+  'Sharp corners': 'Cantos retos',
   'Shopping list': 'Lista de compras',
   'Show again': 'Mostrar de novo',
   'Show how it was made': 'Mostrar como foi feito',
@@ -1212,6 +1219,7 @@ const portuguese = <String, String>{
   'Tap a thing to move or change it, or pick a tool below.':
       'Toque em algo para mover ou mudar, ou escolha uma ferramenta abaixo.',
   'Tap one to find it on the page.': 'Toque em um para encontrá-lo na página.',
+  'Tap the corners to make round.': 'Toque nos cantos que quer arredondar.',
   'Tap the dots to choose who sees a page, or to tear it out.':
       'Toque nos pontos para escolher quem vê uma página, ou para arrancá-la.',
   'Tap the page to write.': 'Toque na página para escrever.',
@@ -1844,6 +1852,8 @@ const portuguese = <String, String>{
   'Tools': 'Ferramentas',
   'tools': 'ferramentas',
   'Tools that break or get lost end up here.': 'Ferramentas quebradas ou perdidas vêm para cá.',
+  'Top left': 'Em cima à esquerda',
+  'Top right': 'Em cima à direita',
   'Top|order': 'Principais',
   'Torn': 'Rasgado',
   'Torn edge': 'Rasgada',

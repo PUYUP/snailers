@@ -101,6 +101,7 @@ THINGS: list[dict[str, Any]] = [
         "blend": 0xFFFF0000,
         "lean": "down",
         "corner": 3.0,
+        "square": 12,
         "drawn": [0.0, 0.0, 1.0, 1.0],
         **BOX,
     },

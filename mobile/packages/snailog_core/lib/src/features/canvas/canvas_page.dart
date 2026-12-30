@@ -638,6 +638,7 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
                   ),
                   onTouch: () {
                     if (_settings) setState(() => _settings = false);
+                    if (editor.cornering) editor.cornering = false;
                   },
                 ),
               ),
@@ -652,6 +653,7 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
                   say:
                       editor.message ??
                       editor.measured ??
+                      (editor.cornering ? tr('Tap the corners to make round.') : null) ??
                       (editor.chosen.isEmpty
                           ? _help(editor)
                           : editor.sides.isNotEmpty && !editor.stretched && !_writing
@@ -686,7 +688,14 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
                       editor,
                       writing: _writing,
                       settings: _settings,
-                      onSettings: () => setState(() => _settings = !_settings),
+                      onSettings: () {
+                        setState(() => _settings = !_settings);
+                        if (editor.cornering) editor.cornering = false;
+                      },
+                      onCorners: () {
+                        setState(() => _settings = true);
+                        editor.cornering = true;
+                      },
                       onPhoto: _wholePhoto,
                       onCut: _fromPhoto,
                       onPostage: _postage,
@@ -1308,12 +1317,15 @@ class _Told extends StatelessWidget {
 
 /// What to do with what's chosen: in place of the tools, for as long as it's chosen.
 class _Choices extends StatelessWidget {
-  const _Choices(this.editor, {required this.onEnds});
+  const _Choices(this.editor, {required this.onEnds, required this.onCorners});
 
   final CanvasEditor editor;
 
   /// How the ends of washi are cut.
   final VoidCallback onEnds;
+
+  /// Which corners of a box are round, and how much.
+  final VoidCallback onCorners;
 
   @override
   Widget build(BuildContext context) {
@@ -1342,6 +1354,7 @@ class _Choices extends StatelessWidget {
               : act(Icons.layers_outlined, tr('Join'), editor.groupOrPart, spoken: tr('Group')),
         if (editor.tool == Tool.washi && !editor.selecting)
           act(Icons.content_cut_rounded, tr('Ends'), onEnds, spoken: tr('Cut the ends')),
+        if (editor.boxes.isNotEmpty) act(Icons.rounded_corner_rounded, tr('Rounding'), onCorners),
         act(Icons.copy_rounded, tr('Copy'), editor.duplicate, spoken: tr('Duplicate')),
         act(Icons.delete_outline_rounded, tr('Bin'), editor.remove, spoken: tr('Take off')),
         act(Icons.arrow_upward_rounded, tr('Up'), editor.toFront, spoken: tr('To the front')),
@@ -1445,6 +1458,7 @@ class _Dock extends StatelessWidget {
     required this.writing,
     required this.settings,
     required this.onSettings,
+    required this.onCorners,
     required this.onPhoto,
     required this.onCut,
     required this.onPostage,
@@ -1465,6 +1479,7 @@ class _Dock extends StatelessWidget {
   final bool writing;
   final bool settings;
   final VoidCallback onSettings;
+  final VoidCallback onCorners;
   final VoidCallback onPhoto;
   final VoidCallback onCut;
   final VoidCallback onPostage;
@@ -1571,7 +1586,7 @@ class _Dock extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       child: editor.chosen.isNotEmpty && !writing
-                          ? _Choices(editor, onEnds: onSettings)
+                          ? _Choices(editor, onEnds: onSettings, onCorners: onCorners)
                           : _Tabs(
                               labels: [
                                 (Icons.back_hand_outlined, tr('Hand')),
@@ -1718,6 +1733,7 @@ List<Widget> _settingsOf(
   required VoidCallback onStamp,
   required VoidCallback onDone,
 }) {
+  if (editor.cornering) return _cornerSettings(editor, onDone);
   if (editor.selecting) return const [];
   final rows = <Widget>[
     ...switch (editor.tool) {

@@ -36,6 +36,7 @@ const polish = <String, String>{
   'a day off': 'dzień przerwy',
   'A few words about it, if you like': 'Kilka słów o niej, jeśli chcesz',
   'A journal without end': 'Journal bez końca',
+  'A little round': 'Lekko zaokrąglone',
   'a month': 'miesięcznie',
   'A month or a year as a book: a PDF in A5 for the printer or a gift. Looking inside is free.': 'Miesiąc albo rok w formie książki: PDF w formacie A5 do druku lub na prezent. Zajrzeć do środka można za darmo.',
   'A new code is on its way.': 'Nowy kod jest w drodze.',
@@ -114,6 +115,7 @@ const polish = <String, String>{
   'All photos ({count}) are on this phone too, in small.':
       'Wszystkie zdjęcia ({count}) też są w tym telefonie, w małym rozmiarze.',
   'All recordings': 'Wszystkie nagrania',
+  'All round': 'Całkiem okrągłe',
   'All shapes': 'Wszystkie kształty',
   'All stamps': 'Wszystkie stemple',
   'All stickers': 'Wszystkie naklejki',
@@ -216,6 +218,8 @@ const polish = <String, String>{
   'Botanical': 'Botaniczny',
   'Botanical spread': 'Strona botaniczna',
   'Both ends': 'Oba końce',
+  'Bottom left': 'Lewy dolny',
+  'Bottom right': 'Prawy dolny',
   'Bought': 'Kupiono',
   'Bought {x}': 'Kupiono {x}',
   'box': 'pudełko',
@@ -1113,6 +1117,8 @@ const polish = <String, String>{
   'Room left': 'Wolne miejsce',
   'Round': 'Okrągły',
   'Rounded': 'Zaokrąglone',
+  'Rounder': 'Bardziej zaokrąglone',
+  'Rounding': 'Rogi',
   'Rub over the lines to erase.': 'Pocieraj linie, które chcesz wymazać.',
   'Save as a picture': 'Zapisz jako obraz',
   'Save or share': 'Zapisz lub udostępnij',
@@ -1152,6 +1158,7 @@ const polish = <String, String>{
   'Shared, and not on this phone': 'Udostępnione, ale nie na tym telefonie',
   'Shared. It’s sent by itself, also when there’s no internet now.':
       'Udostępnione. Wyśle się samo, nawet jeśli teraz nie ma internetu.',
+  'Sharp corners': 'Ostre rogi',
   'Shopping list': 'Lista zakupów',
   'Show again': 'Pokaż ponownie',
   'Show how it was made': 'Pokaż, jak powstała',
@@ -1220,6 +1227,7 @@ const polish = <String, String>{
   'Tap a thing to move or change it, or pick a tool below.':
       'Dotknij rzeczy, aby ją przesunąć lub zmienić, albo wybierz narzędzie poniżej.',
   'Tap one to find it on the page.': 'Dotknij, aby znaleźć to na stronie.',
+  'Tap the corners to make round.': 'Dotknij rogów, które mają być zaokrąglone.',
   'Tap the dots to choose who sees a page, or to tear it out.':
       'Dotknij kropek, aby wybrać, kto widzi stronę, albo ją wyrwać.',
   'Tap the page to write.': 'Dotknij strony, aby pisać.',
@@ -1851,6 +1859,8 @@ const polish = <String, String>{
   'Tools': 'Narzędzia',
   'tools': 'narzędzia',
   'Tools that break or get lost end up here.': 'Tu trafiają zepsute lub zgubione narzędzia.',
+  'Top left': 'Lewy górny',
+  'Top right': 'Prawy górny',
   'Top|order': 'Najlepsze',
   'Torn': 'Oddarty',
   'Torn edge': 'Podarty',

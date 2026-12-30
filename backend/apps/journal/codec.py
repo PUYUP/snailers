@@ -61,6 +61,13 @@ def whole(value: Any) -> int:
     return value
 
 
+def corners(value: Any) -> int:
+    value = whole(value)
+    if not 0 <= value <= 15:
+        raise Wrong("some of four corners")
+    return value
+
+
 def color(value: Any) -> int:
     value = whole(value)
     if not 0 <= value <= 0xFFFFFFFF:
@@ -211,6 +218,7 @@ THINGS: dict[str, Shape] = {
             "blend": ("blend_color", color),
             "lean": ("lean", word),
             "corner": ("corner", number),
+            "square": ("square_corners", corners),
             "drawn": ("outline", points),
             **_MARKS,
         },

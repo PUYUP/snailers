@@ -36,6 +36,7 @@ const italian = <String, String>{
   'a day off': 'un giorno di pausa',
   'A few words about it, if you like': 'Qualche parola, se vuoi',
   'A journal without end': 'Un journal senza fine',
+  'A little round': 'Un po’ arrotondati',
   'a month': 'al mese',
   'A month or a year as a book: a PDF in A5 for the printer or a gift. Looking inside is free.':
       'Un mese o un anno in un libro: un PDF in A5 da stampare o regalare. Sfogliarlo è gratis.',
@@ -115,6 +116,7 @@ const italian = <String, String>{
   'All photos ({count}) are on this phone too, in small.':
       'Anche tutte le foto ({count}) sono su questo telefono, in piccolo.',
   'All recordings': 'Tutte le registrazioni',
+  'All round': 'Tutti tondi',
   'All shapes': 'Tutte le forme',
   'All stamps': 'Tutti i timbri',
   'All stickers': 'Tutti gli sticker',
@@ -217,6 +219,8 @@ const italian = <String, String>{
   'Botanical': 'Botanico',
   'Botanical spread': 'Pagina botanica',
   'Both ends': 'Entrambe le estremità',
+  'Bottom left': 'In basso a sinistra',
+  'Bottom right': 'In basso a destra',
   'Bought': 'Acquistato',
   'Bought {x}': '{x} acquistati',
   'box': 'scatola',
@@ -1112,6 +1116,8 @@ const italian = <String, String>{
   'Room left': 'Spazio libero',
   'Round': 'Rotondo',
   'Rounded': 'Arrotondata',
+  'Rounder': 'Più arrotondati',
+  'Rounding': 'Angoli',
   'Rub over the lines to erase.': 'Strofina le linee da cancellare.',
   'Save as a picture': 'Salva come immagine',
   'Save or share': 'Salva o condividi',
@@ -1151,6 +1157,7 @@ const italian = <String, String>{
   'Shared, and not on this phone': 'Condivisi, ma non su questo telefono',
   'Shared. It’s sent by itself, also when there’s no internet now.':
       'Condiviso. Si invia da solo, anche se ora non c’è internet.',
+  'Sharp corners': 'Angoli vivi',
   'Shopping list': 'Lista della spesa',
   'Show again': 'Mostra di nuovo',
   'Show how it was made': 'Mostra come è stata fatta',
@@ -1221,6 +1228,7 @@ const italian = <String, String>{
   'Tap a thing to move or change it, or pick a tool below.':
       'Tocca una cosa per spostarla o cambiarla, o scegli uno strumento qui sotto.',
   'Tap one to find it on the page.': 'Toccane uno per trovarlo nella pagina.',
+  'Tap the corners to make round.': 'Tocca gli angoli da arrotondare.',
   'Tap the dots to choose who sees a page, or to tear it out.':
       'Tocca i puntini per scegliere chi vede una pagina, o per strapparla.',
   'Tap the page to write.': 'Tocca la pagina per scrivere.',
@@ -1855,6 +1863,8 @@ const italian = <String, String>{
   'Tools': 'Strumenti',
   'tools': 'strumenti',
   'Tools that break or get lost end up here.': 'Gli strumenti rotti o persi arrivano qui.',
+  'Top left': 'In alto a sinistra',
+  'Top right': 'In alto a destra',
   'Top|order': 'Popolari',
   'Torn': 'Strappato',
   'Torn edge': 'Strappato',

@@ -351,6 +351,84 @@ void main() {
     expect(editor.sides, isEmpty);
   });
 
+  test('the corners of a box are round or square, each of them', () async {
+    final editor = await open();
+    editor
+      ..use(() => editor.tool = Tool.frames)
+      ..addFrame(FrameForm.box);
+    Frame now() => editor.things.last as Frame;
+    List<bool> round() => [for (var at = 0; at < 4; at++) now().rounded(at)];
+    expect(editor.roundNow, 1);
+    expect(round(), everyElement(isTrue));
+    expect(now().toJson().containsKey('square'), isFalse);
+
+    // A tab: the two below are square.
+    editor
+      ..round(2)
+      ..turnCorner(2)
+      ..turnCorner(3);
+    expect((editor.roundNow, now().corner, now().square), (2, 5, 12));
+    expect(round(), [true, true, false, false]);
+    final again = Thing.fromJson(now().toJson())! as Frame;
+    expect((again.corner, again.square), (5, 12));
+    final outline = frameOutline(
+      FrameForm.box,
+      const Rect.fromLTWH(0, 0, 40, 20),
+      Frame.wholeCorner,
+      square: 12,
+    );
+    expect(outline.contains(const Offset(1, 1)), isFalse);
+    expect(outline.contains(const Offset(39, 1)), isFalse);
+    expect(outline.contains(const Offset(0.2, 19.8)), isTrue);
+    expect(outline.contains(const Offset(39.8, 19.8)), isTrue);
+    // Never rounder than half of the shorter side.
+    expect(outline.contains(const Offset(10, 0.2)), isTrue);
+
+    // Another roundness is for the same corners; one step back for each.
+    editor.round(3);
+    expect((editor.roundNow, now().square), (3, 12));
+    editor.undo();
+    expect(now().corner, 5);
+    editor.choose([now()]);
+
+    // The last round one off: it's square, and any corner makes it round again.
+    editor
+      ..turnCorner(0)
+      ..turnCorner(1);
+    expect(editor.roundNow, 0);
+    editor.turnCorner(1);
+    expect(round(), [false, true, false, false]);
+    editor.round(0);
+    expect((round().contains(true), editor.roundNow), (false, 0));
+    editor.turnCorner(2);
+    expect(round(), [false, false, true, false]);
+    editor
+      ..round(0)
+      ..round(1);
+    expect(round(), everyElement(isTrue));
+
+    // The next box is as round, with all of its corners; pulled wider it keeps them.
+    editor
+      ..round(2)
+      ..turnCorner(0)
+      ..addFrame(FrameForm.box);
+    expect((now().corner, now().square), (5, 0));
+    editor.turnCorner(0);
+    expect(now().sized(const Size(90, 10), now().pose).square, 1);
+
+    // Only a box has them, and not while it's locked.
+    editor.cornering = true;
+    expect(editor.cornering, isTrue);
+    expect([...editor.handles, ...editor.sides], isEmpty);
+    editor.addFrame(FrameForm.circle);
+    expect((editor.boxes.length, editor.cornering), (0, false));
+    editor.choose([editor.things.first]);
+    expect((editor.boxes.length, editor.cornering), (1, false));
+    expect(editor.handles, hasLength(4));
+    editor.lock();
+    expect(editor.boxes, isEmpty);
+  });
+
   test('what is chosen comes from another roll, or shows another stamp', () async {
     final editor = await open();
     final [first, other, ...] = [for (final roll in allRolls.skip(4)) roll.id];
@@ -1547,7 +1625,10 @@ void main() {
     await settle();
     await save('d8');
     await tester.tap(find.text('Crop'));
-    await settle();
+    // The photo is read first: on a busy computer that takes longer.
+    for (var i = 0; i < 20 && find.text('Upright').evaluate().isEmpty; i++) {
+      await settle();
+    }
     await tester.tap(find.text('Upright'));
     await tester.pump();
     await tester.tap(find.text('Done').last);

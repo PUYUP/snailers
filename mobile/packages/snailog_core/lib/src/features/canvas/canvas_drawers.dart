@@ -1357,3 +1357,170 @@ class _PhotoPaperPainter extends CustomPainter {
       old.frame.turn != frame.turn ||
       old.strength != strength;
 }
+
+// ---- the corners of a box
+
+/// How round they are, and which of them: four buttons that lie as the corners do.
+List<Widget> _cornerSettings(CanvasEditor editor, VoidCallback onDone) => [
+  ..._besideDone([
+    _whole([
+      for (final (kind, label) in [
+        tr('Sharp corners'),
+        tr('A little round'),
+        tr('Rounder'),
+        tr('All round'),
+      ].indexed)
+        _RoundPick(
+          kind,
+          label: label,
+          on: editor.roundNow == kind,
+          onTap: () => editor.round(kind),
+        ),
+    ]),
+  ], onDone),
+  Padding(
+    padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 4,
+      children: [
+        for (final row in [
+          [(0, tr('Top left')), (1, tr('Top right'))],
+          [(3, tr('Bottom left')), (2, tr('Bottom right'))],
+        ])
+          Row(
+            spacing: 4,
+            children: [
+              for (final (at, label) in row)
+                Expanded(
+                  child: _CornerPick(
+                    at,
+                    label: label,
+                    on: editor.boxes.firstOrNull?.rounded(at) ?? false,
+                    onTap: () => editor.turnCorner(at),
+                  ),
+                ),
+            ],
+          ),
+      ],
+    ),
+  ),
+];
+
+class _RoundPick extends StatelessWidget {
+  const _RoundPick(this.kind, {required this.label, required this.on, required this.onTap});
+
+  final int kind;
+  final String label;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      selected: on,
+      label: label,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Material(
+        color: on ? colors.primary : colors.surfaceContainerHighest,
+        shape: const StadiumBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox(
+            width: 58,
+            height: 44,
+            child: Center(
+              child: CustomPaint(
+                size: const Size(24, 17),
+                painter: _CornerPainter(kind, on ? colors.onPrimary : colors.onSurface),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CornerPick extends StatelessWidget {
+  const _CornerPick(this.at, {required this.label, required this.on, required this.onTap});
+
+  /// Clockwise from the upper left.
+  final int at;
+  final String label;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    Radius outer(int index) => Radius.circular(on && index == at ? 20 : 4);
+    return Semantics(
+      button: true,
+      selected: on,
+      label: label,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Material(
+        color: on ? colors.primary : colors.surfaceContainerHighest,
+        borderRadius: BorderRadius.only(
+          topLeft: outer(0),
+          topRight: outer(1),
+          bottomRight: outer(2),
+          bottomLeft: outer(3),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            height: 44,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            alignment: at == 0 || at == 3 ? Alignment.centerLeft : Alignment.centerRight,
+            child: RotatedBox(
+              quarterTurns: at,
+              child: CustomPaint(
+                size: const Size.square(18),
+                painter: _CornerPainter(on ? 2 : 0, on ? colors.onPrimary : colors.onSurface),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The upper left corner of a box, as round as [kind] says; the last one is the whole box.
+class _CornerPainter extends CustomPainter {
+  const _CornerPainter(this.kind, this.color);
+
+  final int kind;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Size(:width, :height) = size;
+    final round = [0.0, 5.0, 11.0][math.min(kind, 2)];
+    canvas.drawPath(
+      kind == 3
+          ? (Path()
+              ..addRRect(RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(height / 2))))
+          : (Path()
+              ..moveTo(0, height)
+              ..lineTo(0, round)
+              ..arcToPoint(Offset(round, 0), radius: Radius.circular(round))
+              ..lineTo(width, 0)),
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.4,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_CornerPainter old) => old.kind != kind || old.color != color;
+}

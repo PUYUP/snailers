@@ -423,8 +423,8 @@ class HandPainter extends CustomPainter {
       paintStroke(canvas, stroke, live: true, pictures: editor.picture);
     }
     if (editor.framing case final box?) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(box, const Radius.circular(1.6)),
+      canvas.drawPath(
+        frameOutline(FrameForm.box, box, editor.frameCorner),
         Paint()
           ..color = editor.frameEdge ?? editor.frameColor
           ..style = PaintingStyle.stroke
@@ -481,7 +481,8 @@ class HandPainter extends CustomPainter {
 
   void _choice(Canvas canvas) {
     final all = editor.chosenThings;
-    if (all.isEmpty) return;
+    // Their corners are looked at: nothing lies on them.
+    if (all.isEmpty || editor.cornering) return;
     Path around(List<Offset> corners) =>
         Path()..addPolygon([for (final corner in corners) editor.toScreen(corner)], true);
     if (all.length > 1) {

@@ -841,7 +841,8 @@ class Frame extends Boxed {
     this.filled,
     this.blend,
     this.drawn,
-    this.corner = 1.6,
+    this.corner = softCorner,
+    this.square = 0,
     this.wide = thinLine,
     super.locked,
     super.printed,
@@ -866,7 +867,8 @@ class Frame extends Boxed {
         _ => null,
       },
       drawn: json['drawn'] == null ? null : pointsOf(json['drawn']),
-      corner: _number(json['corner'], 1.6),
+      corner: _number(json['corner'], softCorner),
+      square: _number(json['square'], 0).round() & allSquare,
       wide: _number(json['wide'], thinLine),
       locked: box.locked,
       printed: box.printed,
@@ -883,23 +885,6 @@ class Frame extends Boxed {
   /// its middle.
   final List<Offset>? drawn;
 
-  /// The same one, longer or wider: its line stays as wide, its corners as round.
-  Frame sized(Size size, Pose pose) => Frame(
-    id: id,
-    pose: pose,
-    size: size,
-    form: form,
-    line: line,
-    filled: filled,
-    blend: blend,
-    drawn: drawn,
-    corner: corner,
-    wide: wide,
-    locked: locked,
-    printed: printed,
-    group: group,
-  );
-
   /// [drawn] as large as it is.
   List<Offset>? get outline => drawn == null
       ? null
@@ -910,6 +895,21 @@ class Frame extends Boxed {
 
   /// How round the corners of a box are.
   final double corner;
+  static const softCorner = 1.6;
+
+  /// How round they are when a side of the box is one half circle, however large it is.
+  static const wholeCorner = 500.0;
+
+  /// The corners of a box that aren't rounded: 1, 2, 4 and 8, clockwise from the upper left,
+  /// added up.
+  final int square;
+  static const allSquare = 15;
+
+  /// It's a box, and not one drawn by hand: its corners can be set.
+  bool get isBox => form == FrameForm.box && drawn == null;
+
+  /// Whether the corner [at] is rounded, counted clockwise from the upper left.
+  bool rounded(int at) => corner > 0.05 && square & (1 << at) == 0;
 
   /// How wide [line] is on the page, however large the shape is pulled.
   final double wide;
@@ -920,39 +920,43 @@ class Frame extends Boxed {
     Color? Function()? filled,
     Blend? Function()? blend,
     double? wide,
+  }) => _with(line: line, filled: filled, blend: blend, wide: wide);
+
+  /// The same one, longer or wider: its line stays as wide, its corners as round.
+  Frame sized(Size size, Pose pose) => _with(size: size, pose: pose);
+
+  Frame cornered(double corner, int square) => _with(corner: corner, square: square);
+
+  @override
+  Frame _with({
+    Pose? pose,
+    String? id,
+    bool? locked,
+    bool? printed,
+    String? Function()? group,
+    Size? size,
+    Color? Function()? line,
+    Color? Function()? filled,
+    Blend? Function()? blend,
+    double? wide,
+    double? corner,
+    int? square,
   }) => Frame(
-    id: id,
-    pose: pose,
-    size: size,
+    id: id ?? this.id,
+    pose: pose ?? this.pose,
+    size: size ?? this.size,
     form: form,
     line: line == null ? this.line : line(),
     filled: filled == null ? this.filled : filled(),
     blend: blend == null ? this.blend : blend(),
     drawn: drawn,
-    corner: corner,
+    corner: corner ?? this.corner,
+    square: square ?? this.square,
     wide: wide ?? this.wide,
-    locked: locked,
-    printed: printed,
-    group: group,
+    locked: locked ?? this.locked,
+    printed: printed ?? this.printed,
+    group: group == null ? this.group : group(),
   );
-
-  @override
-  Frame _with({Pose? pose, String? id, bool? locked, bool? printed, String? Function()? group}) =>
-      Frame(
-        id: id ?? this.id,
-        pose: pose ?? this.pose,
-        size: size,
-        form: form,
-        line: line,
-        filled: filled,
-        blend: blend,
-        drawn: drawn,
-        corner: corner,
-        wide: wide,
-        locked: locked ?? this.locked,
-        printed: printed ?? this.printed,
-        group: group == null ? this.group : group(),
-      );
 
   @override
   Map<String, Object?> toJson() => {
@@ -964,6 +968,7 @@ class Frame extends Boxed {
     if (blend case final blend?) ...{'blend': blend.to.toARGB32(), 'lean': blend.lean.name},
     if (drawn case final drawn?) 'drawn': _flat(drawn),
     'corner': _short(corner),
+    if (square != 0) 'square': square,
     if (wide != thinLine) 'wide': _short(wide),
   };
 }

@@ -75,6 +75,10 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 - **Sisi bentuk ditarik** (`sides`, `_reshape`): panjang dan lebar sendiri-sendiri, sisi seberangnya diam, tebal
   garis tetap; yang tidak miring menempel ke titik kertas (2,5 mm). Ukurannya (mm) tampil di strip atas selama
   ditarik (`measured`). Sudut tetap untuk memperbesar dan memutar.
+- **Sudut kotak** (`_cornerSettings`, tombol Sudut di `_Choices`, hanya bila yang terpilih kotak semua): empat
+  kebulatan (`CanvasEditor.rounds`: 0, 1,6, 5 mm, penuh) dan sudut mana yang bulat. `Frame.square` = sudut yang
+  siku (1, 2, 4, 8 searah jarum jam dari kiri atas; server: `Thing.square_corners`). Selama panelnya terbuka
+  (`cornering`) pegangan dan garis pilihannya tidak digambar. Kotak berikutnya ikut kebulatannya, tidak ikut sudut sikunya.
 - **Garis bentuk** (`_FrameSettings`): isi (`filled`, `blend`) dan garis (`line`) berdiri sendiri. Tombol kotak di
   samping ✓ membuka pilihan garis: tanpa, 0,6, 1,2, 2,4, atau 4 mm (`wide`, `Thing.line_width`), warnanya, dan
   isi dan garis atau hanya garis. Tebalnya tetap walau bentuknya dibesarkan. `wide` hanya disimpan kalau bukan 0,6,

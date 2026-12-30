@@ -36,6 +36,7 @@ const thai = <String, String>{
   'a day off': 'พักหนึ่งวัน',
   'A few words about it, if you like': 'คำบรรยายสั้น ๆ ถ้าอยากใส่',
   'A journal without end': 'เจอร์นัลที่ไม่มีวันจบ',
+  'A little round': 'มนเล็กน้อย',
   'a month': 'ต่อเดือน',
   'A month or a year as a book: a PDF in A5 for the printer or a gift. Looking inside is free.':
       'หนึ่งเดือนหรือหนึ่งปีเป็นหนังสือ: PDF ขนาด A5 สำหรับพิมพ์หรือให้เป็นของขวัญ ดูข้างในได้ฟรี',
@@ -115,6 +116,7 @@ const thai = <String, String>{
   'All photos ({count}) are on this phone too, in small.':
       'รูปทั้งหมด ({count}) ก็อยู่ในเครื่องนี้แล้วในขนาดเล็ก',
   'All recordings': 'เสียงที่อัดไว้ทั้งหมด',
+  'All round': 'มนเต็มที่',
   'All shapes': 'รูปทรงทั้งหมด',
   'All stamps': 'ตราประทับทั้งหมด',
   'All stickers': 'สติกเกอร์ทั้งหมด',
@@ -215,6 +217,8 @@ const thai = <String, String>{
   'Botanical': 'พฤกษา',
   'Botanical spread': 'หน้าพฤกษา',
   'Both ends': 'ปลายทั้งสอง',
+  'Bottom left': 'ล่างซ้าย',
+  'Bottom right': 'ล่างขวา',
   'Bought': 'ซื้อแล้ว',
   'Bought {x}': 'ซื้อแล้ว {x}',
   'box': 'กล่อง',
@@ -1081,6 +1085,8 @@ const thai = <String, String>{
   'Room left': 'พื้นที่เหลือ',
   'Round': 'โค้งมน',
   'Rounded': 'มุมมน',
+  'Rounder': 'มนมากขึ้น',
+  'Rounding': 'มุม',
   'Rub over the lines to erase.': 'ถูเส้นที่ต้องการลบ',
   'Save as a picture': 'บันทึกเป็นรูปภาพ',
   'Save or share': 'บันทึกหรือแชร์',
@@ -1120,6 +1126,7 @@ const thai = <String, String>{
   'Shared, and not on this phone': 'แชร์แล้ว แต่ไม่มีในโทรศัพท์เครื่องนี้',
   'Shared. It’s sent by itself, also when there’s no internet now.':
       'แชร์แล้ว จะส่งให้เองแม้ตอนนี้ไม่มีอินเทอร์เน็ต',
+  'Sharp corners': 'มุมเหลี่ยม',
   'Shopping list': 'รายการซื้อของ',
   'Show again': 'แสดงอีกครั้ง',
   'Show how it was made': 'แสดงขั้นตอนการทำ',
@@ -1189,6 +1196,7 @@ const thai = <String, String>{
   'Tap a thing to move or change it, or pick a tool below.':
       'แตะสิ่งของเพื่อย้ายหรือแก้ไข หรือเลือกเครื่องมือด้านล่าง',
   'Tap one to find it on the page.': 'แตะเพื่อดูว่าอยู่ตรงไหนของหน้า',
+  'Tap the corners to make round.': 'แตะมุมที่อยากให้มน',
   'Tap the dots to choose who sees a page, or to tear it out.':
       'แตะจุดเพื่อเลือกว่าใครเห็นหน้านี้ หรือฉีกออก',
   'Tap the page to write.': 'แตะหน้ากระดาษเพื่อเขียน',
@@ -1817,6 +1825,8 @@ const thai = <String, String>{
   'Tools': 'เครื่องมือ',
   'tools': 'เครื่องมือ',
   'Tools that break or get lost end up here.': 'เครื่องมือที่พังหรือหายจะย้ายมาที่นี่',
+  'Top left': 'บนซ้าย',
+  'Top right': 'บนขวา',
   'Top|order': 'ยอดนิยม',
   'Torn': 'ฉีก',
   'Torn edge': 'ขอบฉีก',

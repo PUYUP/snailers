@@ -245,7 +245,7 @@ void _paint(Canvas canvas, Thing thing, Pictures pictures) {
     case Frame():
       final outline = switch (boxed.outline) {
         final drawn? => loopOf(drawn),
-        _ => frameOutline(boxed.form, box, boxed.corner),
+        _ => frameOutline(boxed.form, box, boxed.corner, square: boxed.square),
       };
       if (boxed.filled case final filled?) {
         canvas.drawPath(outline, fillOf(filled, boxed.blend, box));
@@ -1523,7 +1523,8 @@ Path _polygon(Rect box, List<(double, double)> points) => Path()
   return (tip + 0.38 + math.cos(angle) * (deep + 0.38), 0.5 + math.sin(angle) * 0.5);
 }
 
-Path frameOutline(FrameForm form, Rect box, double corner) {
+/// [square] are the corners of a box that aren't rounded, as in [Frame.square].
+Path frameOutline(FrameForm form, Rect box, double corner, {int square = 0}) {
   final center = box.center;
   Path round(double Function(double angle) reach) {
     const count = 120;
@@ -1548,7 +1549,20 @@ Path frameOutline(FrameForm form, Rect box, double corner) {
   }
 
   return switch (form) {
-    FrameForm.box => Path()..addRRect(RRect.fromRectAndRadius(box, Radius.circular(corner))),
+    FrameForm.box => () {
+      Radius at(int index) => square & (1 << index) != 0
+          ? Radius.zero
+          : Radius.circular(math.min(corner, box.shortestSide / 2));
+      return Path()..addRRect(
+        RRect.fromRectAndCorners(
+          box,
+          topLeft: at(0),
+          topRight: at(1),
+          bottomRight: at(2),
+          bottomLeft: at(3),
+        ),
+      );
+    }(),
     FrameForm.circle => Path()..addOval(box),
     FrameForm.star =>
       Path()..addPolygon([

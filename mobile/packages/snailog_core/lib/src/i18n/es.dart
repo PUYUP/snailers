@@ -36,6 +36,7 @@ const spanish = <String, String>{
   'a day off': 'un día libre',
   'A few words about it, if you like': 'Unas palabras sobre ella, si quieres',
   'A journal without end': 'Un diario sin fin',
+  'A little round': 'Un poco redondas',
   'a month': 'al mes',
   'A month or a year as a book: a PDF in A5 for the printer or a gift. Looking inside is free.': 'Un mes o un año en forma de libro: un PDF en A5 para imprimir o regalar. Mirarlo por dentro es gratis.',
   'A new code is on its way.': 'Un código nuevo va en camino.',
@@ -113,6 +114,7 @@ const spanish = <String, String>{
   'All photos ({count}) are on this phone too, in small.':
       'Todas las fotos ({count}) también están en este teléfono, en pequeño.',
   'All recordings': 'Todas las grabaciones',
+  'All round': 'Totalmente redondas',
   'All shapes': 'Todas las formas',
   'All stamps': 'Todos los sellos',
   'All stickers': 'Todos los stickers',
@@ -215,6 +217,8 @@ const spanish = <String, String>{
   'Botanical': 'Botánico',
   'Botanical spread': 'Página botánica',
   'Both ends': 'Los dos extremos',
+  'Bottom left': 'Abajo a la izquierda',
+  'Bottom right': 'Abajo a la derecha',
   'Bought': 'Comprado',
   'Bought {x}': '{x} comprados',
   'box': 'caja',
@@ -1105,6 +1109,8 @@ const spanish = <String, String>{
   'Room left': 'Espacio libre',
   'Round': 'Redondo',
   'Rounded': 'Redondeada',
+  'Rounder': 'Más redondas',
+  'Rounding': 'Esquinas',
   'Rub over the lines to erase.': 'Frota las líneas que quieras borrar.',
   'Save as a picture': 'Guardar como imagen',
   'Save or share': 'Guardar o compartir',
@@ -1144,6 +1150,7 @@ const spanish = <String, String>{
   'Shared, and not on this phone': 'Compartidos, pero no en este teléfono',
   'Shared. It’s sent by itself, also when there’s no internet now.':
       'Compartido. Se envía solo, aunque ahora no haya internet.',
+  'Sharp corners': 'Esquinas rectas',
   'Shopping list': 'Lista de compras',
   'Show again': 'Mostrar de nuevo',
   'Show how it was made': 'Mostrar cómo se hizo',
@@ -1213,6 +1220,7 @@ const spanish = <String, String>{
   'Tap a thing to move or change it, or pick a tool below.':
       'Toca algo para moverlo o cambiarlo, o elige una herramienta abajo.',
   'Tap one to find it on the page.': 'Toca uno para encontrarlo en la página.',
+  'Tap the corners to make round.': 'Toca las esquinas que quieras redondear.',
   'Tap the dots to choose who sees a page, or to tear it out.':
       'Toca los puntos para elegir quién ve una página, o para arrancarla.',
   'Tap the page to write.': 'Toca la página para escribir.',
@@ -1845,6 +1853,8 @@ const spanish = <String, String>{
   'Tools': 'Herramientas',
   'tools': 'herramientas',
   'Tools that break or get lost end up here.': 'Las herramientas rotas o perdidas llegan aquí.',
+  'Top left': 'Arriba a la izquierda',
+  'Top right': 'Arriba a la derecha',
   'Top|order': 'Destacados',
   'Torn': 'Rasgado',
   'Torn edge': 'Rasgado',

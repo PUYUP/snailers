@@ -639,6 +639,7 @@ class CanvasEditor extends ChangeNotifier {
 
   @override
   void notifyListeners() {
+    if (_cornering && boxes.isEmpty) _cornering = false;
     if (_lent && chosen.isEmpty) {
       _lent = false;
       tool = Tool.hand;
@@ -804,6 +805,7 @@ class CanvasEditor extends ChangeNotifier {
   /// The line around the next shapes, and how wide it is; none for only the fill.
   Color? frameEdge;
   double frameWide = Frame.thinLine;
+  double frameCorner = Frame.softCorner;
   WordStyle wordStyle = const WordStyle();
 
   String? message;
@@ -896,6 +898,7 @@ class CanvasEditor extends ChangeNotifier {
 
   /// Where it's taken by to turn or size it.
   List<Offset> get handles => switch (single) {
+    _ when cornering => const [],
     null => switch (chosenBounds) {
       null => const [],
       final box => [box.topLeft, box.topRight, box.bottomRight, box.bottomLeft],
@@ -912,6 +915,7 @@ class CanvasEditor extends ChangeNotifier {
   /// middle of each side, clockwise from the top. The words stay as large, and run on in their
   /// rows. A photo or a sticker would only be pulled out of shape.
   List<Offset> get sides {
+    if (cornering) return const [];
     if (single
         case Words(:final pose, :final size, locked: false) ||
             Frame(:final pose, :final size, locked: false)) {
@@ -1239,6 +1243,7 @@ class CanvasEditor extends ChangeNotifier {
       blend: frameBlend,
       line: frameEdge,
       wide: frameWide,
+      corner: form == FrameForm.box ? frameCorner : Frame.softCorner,
     ),
   );
 
@@ -1287,6 +1292,65 @@ class CanvasEditor extends ChangeNotifier {
     frameEdge = color ?? frameEdge ?? _edgeOn(frameColor);
     frameWide = wide ?? frameWide;
     notifyListeners();
+  }
+
+  /// The boxes that are chosen, when it's nothing but boxes: their corners can be set.
+  List<Frame> get boxes =>
+      chosen.isNotEmpty && chosenThings.every((one) => one is Frame && one.isBox)
+      ? [
+          for (final box in chosenThings.cast<Frame>())
+            if (!box.locked) box,
+        ]
+      : const [];
+
+  bool _cornering = false;
+
+  /// Their corners are being set: what they're taken by isn't in the way of them meanwhile.
+  bool get cornering => _cornering && boxes.isNotEmpty;
+  set cornering(bool value) {
+    _cornering = value;
+    notifyListeners();
+  }
+
+  /// Not at all, a little, more, and as round as can be.
+  static const rounds = [0.0, Frame.softCorner, 5.0, Frame.wholeCorner];
+
+  static bool _isSquare(Frame box) => box.corner <= 0.05 || box.square == Frame.allSquare;
+
+  /// Which of [rounds] the box that's chosen has.
+  int get roundNow => switch (boxes.firstOrNull) {
+    null => 0,
+    final box when _isSquare(box) => 0,
+    Frame(corner: < 3) => 1,
+    Frame(corner: < Frame.wholeCorner) => 2,
+    _ => 3,
+  };
+
+  void round(int kind) {
+    _act(() {
+      _replace({
+        for (final box in boxes)
+          box.id: box.cornered(rounds[kind], kind == 0 || _isSquare(box) ? 0 : box.square),
+      });
+    });
+    frameCorner = rounds[kind];
+  }
+
+  /// The corner [at] square when it's round, and round when it's square; clockwise from the
+  /// upper left. Of a box without any it's the only one.
+  void turnCorner(int at) {
+    final off = boxes.firstOrNull?.rounded(at) ?? false;
+    _act(() {
+      _replace({
+        for (final box in boxes)
+          box.id: () {
+            final (corner, square) = box.corner <= 0.05
+                ? (rounds[2], Frame.allSquare)
+                : (box.corner, box.square);
+            return box.cornered(corner, off ? square | 1 << at : square & ~(1 << at));
+          }(),
+      });
+    });
   }
 
   /// A line that can be told from what it's around.
@@ -2156,6 +2220,7 @@ class CanvasEditor extends ChangeNotifier {
               size: box.size,
               line: frameEdge ?? frameColor,
               wide: frameWide,
+              corner: frameCorner,
             ),
           );
         }

@@ -37,6 +37,7 @@ const indonesian = <String, String>{
   'a day off': 'hari libur',
   'A few words about it, if you like': 'Deskripsi singkat, kalau mau',
   'A journal without end': 'Jurnal tanpa batas',
+  'A little round': 'Sedikit bulat',
   'a month': 'per bulan',
   'A month or a year as a book: a PDF in A5 for the printer or a gift. Looking inside is free.': 'Sebulan atau setahun jadi buku: PDF A5 untuk dicetak atau dijadikan kado. Melihat isinya gratis.',
   'A new code is on its way.': 'Kode baru sedang dikirim.',
@@ -115,6 +116,7 @@ const indonesian = <String, String>{
   'All photos ({count}) are on this phone too, in small.':
       'Semua foto ({count}) juga sudah ada di HP ini, ukuran kecil.',
   'All recordings': 'Semua rekaman',
+  'All round': 'Bulat penuh',
   'All shapes': 'Semua bentuk',
   'All stamps': 'Semua stempel',
   'All stickers': 'Semua stiker',
@@ -218,6 +220,8 @@ const indonesian = <String, String>{
   'Botanical': 'Botani',
   'Botanical spread': 'Halaman botani',
   'Both ends': 'Kedua ujung',
+  'Bottom left': 'Kiri bawah',
+  'Bottom right': 'Kanan bawah',
   'Bought': 'Dibeli',
   'Bought {x}': 'Membeli {x}',
   'box': 'kotak',
@@ -1108,6 +1112,8 @@ const indonesian = <String, String>{
   'Room left': 'Sisa ruang',
   'Round': 'Bulat',
   'Rounded': 'Membulat',
+  'Rounder': 'Lebih bulat',
+  'Rounding': 'Sudut',
   'Rub over the lines to erase.': 'Gosok goresan yang ingin dihapus.',
   'Save as a picture': 'Simpan jadi gambar',
   'Save or share': 'Simpan atau bagikan',
@@ -1146,6 +1152,7 @@ const indonesian = <String, String>{
   'Shared, and not on this phone': 'Dibagikan, tapi tidak ada di HP ini',
   'Shared. It’s sent by itself, also when there’s no internet now.':
       'Dibagikan. Terkirim sendiri, juga kalau sekarang sedang tidak ada internet.',
+  'Sharp corners': 'Sudut siku',
   'Shopping list': 'Daftar belanja',
   'Show again': 'Tampilkan lagi',
   'Show how it was made': 'Tampilkan proses pembuatannya',
@@ -1216,6 +1223,7 @@ const indonesian = <String, String>{
   'Tap a thing to move or change it, or pick a tool below.':
       'Ketuk benda untuk memindah atau mengubahnya, atau pilih alat di bawah.',
   'Tap one to find it on the page.': 'Ketuk salah satu untuk menemukannya di halaman.',
+  'Tap the corners to make round.': 'Tap sudut yang mau dibulatkan.',
   'Tap the dots to choose who sees a page, or to tear it out.':
       'Ketuk titik-titik untuk memilih siapa yang bisa melihat, atau merobek halamannya.',
   'Tap the page to write.': 'Ketuk halaman untuk menulis.',
@@ -1845,6 +1853,8 @@ const indonesian = <String, String>{
   'Tools': 'Alat',
   'tools': 'alat',
   'Tools that break or get lost end up here.': 'Alat yang rusak atau hilang masuk ke sini.',
+  'Top left': 'Kiri atas',
+  'Top right': 'Kanan atas',
   'Top|order': 'Teratas',
   'Torn': 'Sobekan',
   'Torn edge': 'Sobek',

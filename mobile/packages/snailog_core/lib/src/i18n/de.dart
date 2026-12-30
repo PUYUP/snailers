@@ -36,6 +36,7 @@ const german = <String, String>{
   'a day off': 'ein freier Tag',
   'A few words about it, if you like': 'Ein paar Worte dazu, wenn du magst',
   'A journal without end': 'Ein Journal ohne Ende',
+  'A little round': 'Leicht rund',
   'a month': 'pro Monat',
   'A month or a year as a book: a PDF in A5 for the printer or a gift. Looking inside is free.': 'Ein Monat oder ein Jahr als Buch: ein PDF in A5 zum Drucken oder Verschenken. Hineinschauen ist kostenlos.',
   'A new code is on its way.': 'Ein neuer Code ist unterwegs.',
@@ -114,6 +115,7 @@ const german = <String, String>{
   'All photos ({count}) are on this phone too, in small.':
       'Auch alle Fotos ({count}) sind auf diesem Handy, in klein.',
   'All recordings': 'Alle Aufnahmen',
+  'All round': 'Ganz rund',
   'All shapes': 'Alle Formen',
   'All stamps': 'Alle Stempel',
   'All stickers': 'Alle Sticker',
@@ -216,6 +218,8 @@ const german = <String, String>{
   'Botanical': 'Botanik',
   'Botanical spread': 'Botanische Seite',
   'Both ends': 'Beide Enden',
+  'Bottom left': 'Unten links',
+  'Bottom right': 'Unten rechts',
   'Bought': 'Gekauft',
   'Bought {x}': '{x} gekauft',
   'box': 'Schachtel',
@@ -1117,6 +1121,8 @@ const german = <String, String>{
   'Room left': 'Freier Platz',
   'Round': 'Rund',
   'Rounded': 'Abgerundet',
+  'Rounder': 'Runder',
+  'Rounding': 'Ecken',
   'Rub over the lines to erase.': 'Reibe über die Striche, die weg sollen.',
   'Save as a picture': 'Als Bild speichern',
   'Save or share': 'Speichern oder teilen',
@@ -1156,6 +1162,7 @@ const german = <String, String>{
   'Shared, and not on this phone': 'Geteilt und nicht auf diesem Handy',
   'Shared. It’s sent by itself, also when there’s no internet now.':
       'Geteilt. Es wird von selbst gesendet, auch wenn gerade kein Internet da ist.',
+  'Sharp corners': 'Eckig',
   'Shopping list': 'Einkaufsliste',
   'Show again': 'Wieder zeigen',
   'Show how it was made': 'Zeigen, wie sie entstanden ist',
@@ -1224,6 +1231,7 @@ const german = <String, String>{
   'Tap a thing to move or change it, or pick a tool below.':
       'Tippe etwas an, um es zu bewegen oder zu ändern, oder wähle unten ein Werkzeug.',
   'Tap one to find it on the page.': 'Tippe eins an, um es auf der Seite zu finden.',
+  'Tap the corners to make round.': 'Tippe auf die Ecken, die rund werden sollen.',
   'Tap the dots to choose who sees a page, or to tear it out.':
       'Tippe auf die Punkte, um zu wählen, wer eine Seite sieht, oder um sie herauszureißen.',
   'Tap the page to write.': 'Tippe auf die Seite, um zu schreiben.',
@@ -1858,6 +1866,8 @@ const german = <String, String>{
   'Tools': 'Werkzeuge',
   'tools': 'Werkzeuge',
   'Tools that break or get lost end up here.': 'Kaputte oder verlorene Werkzeuge landen hier.',
+  'Top left': 'Oben links',
+  'Top right': 'Oben rechts',
   'Top|order': 'Top',
   'Torn': 'Gerissen',
   'Torn edge': 'Gerissen',

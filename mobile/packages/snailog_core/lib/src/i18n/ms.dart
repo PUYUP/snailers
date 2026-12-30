@@ -37,6 +37,7 @@ const malay = <String, String>{
   'a day off': 'sehari rehat',
   'A few words about it, if you like': 'Penerangan ringkas, jika mahu',
   'A journal without end': 'Jurnal tanpa penghujung',
+  'A little round': 'Sedikit bulat',
   'a month': 'sebulan',
   'A month or a year as a book: a PDF in A5 for the printer or a gift. Looking inside is free.': 'Sebulan atau setahun dalam bentuk buku: PDF saiz A5 untuk dicetak atau dihadiahkan. Melihat isinya percuma.',
   'A new code is on its way.': 'Kod baharu sedang dihantar.',
@@ -116,6 +117,7 @@ const malay = <String, String>{
   'All photos ({count}) are on this phone too, in small.':
       'Semua foto ({count}) juga ada dalam telefon ini, bersaiz kecil.',
   'All recordings': 'Semua rakaman',
+  'All round': 'Bulat penuh',
   'All shapes': 'Semua bentuk',
   'All stamps': 'Semua cap',
   'All stickers': 'Semua pelekat',
@@ -218,6 +220,8 @@ const malay = <String, String>{
   'Botanical': 'Botani',
   'Botanical spread': 'Halaman botani',
   'Both ends': 'Kedua-dua hujung',
+  'Bottom left': 'Kiri bawah',
+  'Bottom right': 'Kanan bawah',
   'Bought': 'Dibeli',
   'Bought {x}': '{x} dibeli',
   'box': 'kotak',
@@ -1114,6 +1118,8 @@ const malay = <String, String>{
   'Room left': 'Ruang yang tinggal',
   'Round': 'Bulat',
   'Rounded': 'Bulat',
+  'Rounder': 'Lebih bulat',
+  'Rounding': 'Bucu',
   'Rub over the lines to erase.': 'Gosok garisan yang mahu dipadam.',
   'Save as a picture': 'Simpan sebagai gambar',
   'Save or share': 'Simpan atau kongsi',
@@ -1152,6 +1158,7 @@ const malay = <String, String>{
   'Shared, and not on this phone': 'Dikongsi, tetapi tiada pada telefon ini',
   'Shared. It’s sent by itself, also when there’s no internet now.':
       'Dikongsi. Ia dihantar sendiri, walaupun sekarang tiada internet.',
+  'Sharp corners': 'Bucu tajam',
   'Shopping list': 'Senarai beli-belah',
   'Show again': 'Paparkan semula',
   'Show how it was made': 'Tunjukkan cara ia dibuat',
@@ -1223,6 +1230,7 @@ const malay = <String, String>{
   'Tap a thing to move or change it, or pick a tool below.':
       'Ketik benda untuk mengalih atau mengubahnya, atau pilih alat di bawah.',
   'Tap one to find it on the page.': 'Ketik salah satu untuk mencarinya pada halaman.',
+  'Tap the corners to make round.': 'Ketik bucu yang mahu dibulatkan.',
   'Tap the dots to choose who sees a page, or to tear it out.':
       'Ketik titik-titik untuk memilih siapa yang boleh melihat, atau mengoyak halamannya.',
   'Tap the page to write.': 'Ketik halaman untuk menulis.',
@@ -1859,6 +1867,8 @@ const malay = <String, String>{
   'Tools': 'Alat',
   'tools': 'alat',
   'Tools that break or get lost end up here.': 'Alat yang rosak atau hilang dipindahkan ke sini.',
+  'Top left': 'Kiri atas',
+  'Top right': 'Kanan atas',
   'Top|order': 'Teratas',
   'Torn': 'Koyakan',
   'Torn edge': 'Koyak',
