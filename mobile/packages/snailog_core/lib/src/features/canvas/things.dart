@@ -163,6 +163,8 @@ class Tape extends Thing {
 
   Tape cut((TapeEnd, TapeEnd) ends) => _with(ends: ends);
 
+  Tape widened(double width) => _with(width: width);
+
   @override
   List<Offset> get corners {
     var box = Rect.fromCircle(center: line.first, radius: width / 2);
@@ -618,6 +620,20 @@ class Stroke {
     print: print,
   );
 
+  /// [size] without what a pencil that's laid down adds to it.
+  double get chosenSize => size / (1 + 5 * flat);
+
+  Stroke widened(double size) => Stroke(
+    nib: nib,
+    color: color,
+    size: size * (1 + 5 * flat),
+    points: points,
+    pressures: pressures,
+    flat: flat,
+    seed: seed,
+    print: print,
+  );
+
   double get width => nib.size * size;
 
   /// Its first [count] points.
@@ -717,11 +733,19 @@ class Ink extends Boxed {
   /// The lines where they lie on the page, if it was never turned or sized.
   List<Stroke> get onPage => [for (final stroke in strokes) stroke.shifted(pose.at)];
 
-  Ink keeping(List<Stroke> strokes) => Ink(
+  /// With lines [size] times as wide as their nib.
+  Ink widened(double size) {
+    double most(List<Stroke> all) => all.fold(0, (most, one) => math.max(most, one.width));
+    final wider = [for (final stroke in strokes) stroke.widened(size)];
+    final more = most(wider) - most(strokes);
+    return keeping(wider, size: Size(this.size.width + more, this.size.height + more));
+  }
+
+  Ink keeping(List<Stroke> strokes, {Size? size}) => Ink(
     id: id,
     strokes: strokes,
     pose: pose,
-    size: size,
+    size: size ?? this.size,
     locked: locked,
     printed: printed,
     group: group,

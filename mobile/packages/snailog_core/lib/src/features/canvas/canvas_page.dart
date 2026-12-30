@@ -1678,16 +1678,19 @@ class _Lead extends StatelessWidget {
                       Tool.hand => const SizedBox(),
                       Tool.stickers => Icon(Icons.add_a_photo_outlined, color: ink),
                       Tool.washi => Text(
-                        '${editor.tapeWidth.round()} mm',
+                        '${editor.widthNow.round()} mm',
                         textScaler: TextScaler.noScaling,
                         style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: ink),
                       ),
-                      Tool.pens => dot(editor.inks[editor.nib]!, switch (editor.nibSize) {
+                      Tool.pens => dot(editor.inkNow, switch (editor.nibSizeNow) {
                         < 1 => 14,
                         1 => 20,
                         _ => 27,
                       }),
-                      Tool.frames => dot(editor.frameColor, 24),
+                      Tool.frames => dot(switch (editor.frameNow) {
+                        final frame? => frame.filled ?? frame.line ?? editor.frameColor,
+                        null => editor.frameColor,
+                      }, 24),
                       Tool.words => dot(style.color, 24),
                     },
                   ),
@@ -1961,7 +1964,11 @@ class _WashiTray extends StatelessWidget {
       for (final own in editor.shelf.washi) own.id: tr('Your own'),
       for (final roll in allRolls) roll.id: roll.name,
     };
-    final rolls = _front([...names.keys], editor.recentRolls);
+    // That of the strip that's chosen is in sight.
+    final rolls = _front(
+      [...names.keys],
+      [if (editor.hasTape) editor.rollNow, ...editor.recentRolls],
+    );
     return ListView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.fromLTRB(4, 6, 10, 6),
@@ -1980,7 +1987,7 @@ class _WashiTray extends StatelessWidget {
               id,
               name: names[id]!,
               left: editor.left(id),
-              on: id == editor.roll,
+              on: id == editor.rollNow,
               onTap: () =>
                   editor.left(id) < 5 ? onRollEmpty(id) : editor.use(() => editor.roll = id),
               onLongPress: ownWashi[id] == null ? null : () => onMake(ownWashi[id]),
@@ -2039,17 +2046,18 @@ List<Widget> _washiSettings(CanvasEditor editor) => [
     for (final width in const [7.0, 15.0, 30.0])
       _Pill(
         label: '${width.round()} mm',
-        on: editor.tapeWidth == width,
+        on: (editor.widthNow - width).abs() < 0.5,
         field: true,
-        onTap: () => editor.use(() => editor.tapeWidth = width),
+        onTap: () => editor.widenTape(width),
       ),
-    _Pill(
-      icon: Icons.gesture_rounded,
-      label: tr('Bends'),
-      on: editor.bendy,
-      field: true,
-      onTap: () => editor.use(() => editor.bendy = !editor.bendy),
-    ),
+    if (!editor.hasTape)
+      _Pill(
+        icon: Icons.gesture_rounded,
+        label: tr('Bends'),
+        on: editor.bendy,
+        field: true,
+        onTap: () => editor.use(() => editor.bendy = !editor.bendy),
+      ),
   ], height: 45),
   _row([
     for (final (at, label) in [(null, tr('Both ends')), (0, tr('First end')), (1, tr('Last end'))])
@@ -2064,14 +2072,15 @@ List<Widget> _washiSettings(CanvasEditor editor) => [
     for (final end in TapeEnd.values)
       _EndPick(
         end,
-        roll: editor.single is Tape ? (editor.single! as Tape).roll : editor.roll,
+        roll: editor.rollNow,
         pictures: editor.small,
         news: editor.smalls,
         first: editor.endAt == 0,
         on: switch (editor.endAt) {
           0 => editor.endsNow.$1 == end,
           1 => editor.endsNow.$2 == end,
-          _ => editor.endsNow == (end, end),
+          // Two that differ are both told.
+          _ => editor.endsNow.$1 == end || editor.endsNow.$2 == end,
         },
         onTap: () => editor.cutEnds(end),
       ),
@@ -2445,6 +2454,7 @@ class _ColorRow extends StatelessWidget {
     required this.onColor,
     this.colors = _colors,
     this.height = 50,
+    super.key,
   });
 
   final Color? chosen;
@@ -2515,10 +2525,8 @@ class _FrameSettings extends StatefulWidget {
 }
 
 class _FrameSettingsState extends State<_FrameSettings> {
-  late bool _edge = switch (widget.editor.single) {
-    Frame(:final filled) => filled == null,
-    _ => false,
-  };
+  /// It opens at what the shape has: one with a line around it at that line.
+  late bool _edge = widget.editor.frameNow?.line != null;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -2563,15 +2571,17 @@ class _FrameSettingsState extends State<_FrameSettings> {
   // The two colours of a blend belong together, one below the other.
   List<Widget> _fill() => [
     _ColorRow(
+      key: const ValueKey('fill'),
       height: 47,
-      chosen: switch (widget.editor.single) {
-        Frame(:final filled) => filled,
-        _ => widget.editor.frameColor,
+      chosen: switch (widget.editor.frameNow) {
+        final frame? => frame.filled,
+        null => widget.editor.frameColor,
       },
       onColor: widget.editor.colour,
     ),
     if (_blend case final blend?)
       _ColorRow(
+        key: const ValueKey('blend'),
         height: 47,
         chosen: blend.to,
         onColor: (color) => widget.editor.blendTo((to: color, lean: blend.lean)),
@@ -2581,9 +2591,9 @@ class _FrameSettingsState extends State<_FrameSettings> {
       const SizedBox(height: 47),
   ];
 
-  ({Color? color, double wide}) get _now => switch (widget.editor.single) {
+  ({Color? color, double wide}) get _now => switch (widget.editor.frameNow) {
     Frame(:final line, :final wide) => (color: line, wide: wide),
-    _ => (color: widget.editor.frameEdge, wide: widget.editor.frameWide),
+    null => (color: widget.editor.frameEdge, wide: widget.editor.frameWide),
   };
 
   List<Widget> _widths() => [
@@ -2614,6 +2624,7 @@ class _FrameSettingsState extends State<_FrameSettings> {
     final only = frames.every((frame) => frame.filled == null);
     return [
       _ColorRow(
+        key: const ValueKey('line'),
         height: 47,
         chosen: _now.color,
         onColor: (color) => editor.edge(color: color),
@@ -2683,9 +2694,9 @@ class _WidthPick extends StatelessWidget {
 }
 
 /// Of the shape that's chosen, or else of the next one.
-Blend? _blendOf(CanvasEditor editor) => switch (editor.single) {
-  Frame(:final blend) => blend,
-  _ => editor.frameBlend,
+Blend? _blendOf(CanvasEditor editor) => switch (editor.frameNow) {
+  final frame? => frame.blend,
+  null => editor.frameBlend,
 };
 
 class _FormPainter extends CustomPainter {
@@ -2824,7 +2835,7 @@ class _PenTray extends StatelessWidget {
     ])
       _PenPick(
         label: nibLabel(nib),
-        on: !editor.erasing && editor.nib == nib,
+        on: !editor.erasingNow && editor.nibNow == nib,
         onTap: () {
           editor.use(
             () => editor
@@ -2848,7 +2859,7 @@ class _PenTray extends StatelessWidget {
       ),
     _PenPick(
       label: tr('Erase'),
-      on: editor.erasing,
+      on: editor.erasingNow,
       onTap: () => editor.use(
         () => editor
           ..erasing = true
@@ -2864,7 +2875,7 @@ List<Widget> _penSettings(
   required VoidCallback onStamps,
   required VoidCallback onStamp,
 }) => [
-  if (editor.nib == Nib.stamp && !editor.erasing)
+  if (editor.nibNow == Nib.stamp && !editor.erasingNow)
     _row(height: 80, [
       _Pick(
         label: tr('Make'),
@@ -2872,33 +2883,36 @@ List<Widget> _penSettings(
         onTap: onStamp,
         child: const _Make(Icons.add_a_photo_outlined),
       ),
-      for (final print in _front([
-        ..._dateStamps,
-        ...editor.shelf.stamps,
-        ...allStickers,
-      ], editor.recentStamps))
+      for (final print in _front(
+        [..._dateStamps, ...editor.shelf.stamps, ...allStickers],
+        [editor.stampNow, ...editor.recentStamps],
+      ))
         _StampPick(
           editor,
           print,
-          onTap: () => editor.use(() => editor.stamp = print),
+          onTap: () => editor.use(
+            () => editor
+              ..nib = Nib.stamp
+              ..stamp = print,
+          ),
           onLongPress: (context) => _stampSheet(context, editor, print),
         ),
       _More(onTap: onStamps),
     ]),
-  if (editor.nib == Nib.stamp && !editor.erasing)
+  if (editor.nibNow == Nib.stamp && !editor.erasingNow)
     Row(
       children: [
         const SizedBox(width: 12),
         for (final dot in _sizes(editor, 46))
           Padding(padding: const EdgeInsets.only(right: 4), child: dot),
         Expanded(
-          child: _ColorRow(chosen: editor.inks[editor.nib]!, onColor: editor.inkColour),
+          child: _ColorRow(chosen: editor.inkNow, onColor: editor.inkColour),
         ),
       ],
     )
   else ...[
     _row(_sizes(editor, 60)),
-    _ColorRow(chosen: editor.inks[editor.nib]!, onColor: editor.inkColour),
+    _ColorRow(chosen: editor.inkNow, onColor: editor.inkColour),
   ],
 ];
 
@@ -2912,10 +2926,10 @@ List<Widget> _sizes(CanvasEditor editor, double width) => [
       icon: null,
       label: null,
       spoken: label,
-      on: editor.nibSize == size,
+      on: (editor.nibSizeNow - size).abs() < 0.05,
       field: true,
-      onTap: () => editor.use(() => editor.nibSize = size),
-    ).withDot(dot, width: width, on: editor.nibSize == size),
+      onTap: () => editor.widenInk(size),
+    ).withDot(dot, width: width, on: (editor.nibSizeNow - size).abs() < 0.05),
 ];
 
 const _dateStamps = ['round', 'bar'];
@@ -2932,7 +2946,7 @@ class _StampPick extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final on = editor.stamp == stamp;
+    final on = editor.stampNow == stamp;
     final date = _dateStamps.contains(stamp);
     return Semantics(
       button: true,

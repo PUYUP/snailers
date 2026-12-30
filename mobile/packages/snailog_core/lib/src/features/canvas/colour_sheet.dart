@@ -92,6 +92,8 @@ class ColourRow extends StatelessWidget {
       if (chosen case final chosen? when !all.contains(chosen)) all.insert(0, chosen);
       final row = [
         Semantics(
+          // On its own, not one with the row it's in.
+          container: true,
           button: true,
           label: tr('Mix a colour'),
           excludeSemantics: true,
@@ -157,13 +159,65 @@ class ColourRow extends StatelessWidget {
       ];
       return SizedBox(
         height: height,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          itemCount: row.length,
-          separatorBuilder: (_, _) => const SizedBox(width: 6),
-          itemBuilder: (_, index) => Center(child: row[index]),
+        child: Row(
+          children: [
+            // Mixing one is always at hand; the colours go along beside it.
+            const SizedBox(width: 12),
+            row.first,
+            const SizedBox(width: 6),
+            Expanded(
+              child: _FromChosen(
+                at: chosen == null ? 0 : all.indexOf(chosen!),
+                count: all.length,
+                child: (index) => Center(child: row[index + 1]),
+              ),
+            ),
+          ],
         ),
+      );
+    },
+  );
+}
+
+/// A row that opens with the colour that's chosen in sight, however far along it is.
+class _FromChosen extends StatefulWidget {
+  const _FromChosen({required this.at, required this.count, required this.child});
+
+  final int at;
+  final int count;
+  final Widget Function(int index) child;
+
+  @override
+  State<_FromChosen> createState() => _FromChosenState();
+}
+
+class _FromChosenState extends State<_FromChosen> {
+  static const _each = 50.0;
+  static const _edge = 12.0;
+  ScrollController? _along;
+
+  @override
+  void dispose() {
+    _along?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final end = (widget.at + 1) * _each;
+      final last = math.max(0.0, _edge + widget.count * _each - 6 - box.maxWidth);
+      return ListView.separated(
+        controller: _along ??= ScrollController(
+          initialScrollOffset: end <= box.maxWidth
+              ? 0
+              : (end - box.maxWidth / 2 - _each / 2).clamp(0.0, last),
+        ),
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.only(right: _edge),
+        itemCount: widget.count,
+        separatorBuilder: (_, _) => const SizedBox(width: 6),
+        itemBuilder: (_, index) => widget.child(index),
       );
     },
   );

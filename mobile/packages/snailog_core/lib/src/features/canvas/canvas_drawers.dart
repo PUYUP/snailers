@@ -899,6 +899,7 @@ class _WordSettingsState extends State<_WordSettings> {
           ),
         ]),
         _ColorRow(
+          key: ValueKey(_part),
           chosen: style.color,
           onColor: (color) => change((one) => one.copyWith(color: color)),
         ),
@@ -961,6 +962,7 @@ class _WordSettingsState extends State<_WordSettings> {
             ),
         ]),
         _ColorRow(
+          key: ValueKey(_part),
           chosen: style.edgeColor,
           // A colour is asked for: then there's an edge too.
           onColor: (color) => change(
@@ -983,6 +985,7 @@ class _WordSettingsState extends State<_WordSettings> {
             ),
         ]),
         _ColorRow(
+          key: ValueKey(_part),
           chosen: style.shadowColor,
           onColor: (color) => change(
             (one) => one.copyWith(
@@ -1006,6 +1009,7 @@ class _WordSettingsState extends State<_WordSettings> {
             ),
         ]),
         _ColorRow(
+          key: ValueKey(_part),
           chosen: style.backColor,
           onColor: (color) => change(
             (one) => one.copyWith(

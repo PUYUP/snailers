@@ -65,6 +65,9 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   halaman: tingginya tidak boleh lebih dari `_Dock.height`. ✓ di ujung baris pertamanya, tanpa
   teks, menutup panel itu. Untuk bentuk: baris pertama jenis gradasi dan isi/garis, lalu kedua warnanya berurutan. Petunjuk dan pesan singkat tampil sebentar di
   baris tipis itu (`_ForAMoment`), hilang kalau diketuk; tombol berhenti merekam tetap ada selama merekam.
+- **Atur menampilkan benda yang dipilih**, bukan setelan untuk yang berikutnya: `rollNow`, `widthNow`, `endsNow`,
+  `nibNow`, `nibSizeNow`, `inkNow`, `stampNow`, `frameNow` di `CanvasEditor`. Yang diubah di sana mengubah benda itu dan
+  juga yang berikutnya. Bentuk yang bergaris membuka pilihan garisnya, dan baris warna membuka di warna yang dipakai.
 - **Garis bentuk** (`_FrameSettings`): isi (`filled`, `blend`) dan garis (`line`) berdiri sendiri. Tombol kotak di
   samping ✓ membuka pilihan garis: tanpa, 0,6, 1,2, 2,4, atau 4 mm (`wide`, `Thing.line_width`), warnanya, dan
   isi dan garis atau hanya garis. Tebalnya tetap walau bentuknya dibesarkan. `wide` hanya disimpan kalau bukan 0,6,

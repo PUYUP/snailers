@@ -209,6 +209,7 @@ void main() {
     expect((now().filled, now().line, editor.frameEdge), (fill, null, null));
     await tester.tap(find.bySemanticsLabel('Outline'));
     await settle();
+    expect(find.bySemanticsLabel('Blend aslant'), findsOneWidget);
     // One colour: its row alone, and the buttons where they were.
     final tick = tester.getCenter(done);
     await tester.tap(find.bySemanticsLabel('One colour'));
@@ -261,5 +262,155 @@ void main() {
     expect(find.text('Peeled off. Move it, or drop it off the page.'), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await settle();
+  });
+
+  testWidgets('what is chosen says how it is set, each time that is opened', (tester) async {
+    final handle = tester.ensureSemantics();
+    tester.view
+      ..physicalSize = const Size(1080, 2400)
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (_) async => folder.path,
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          snailogApiProvider.overrideWithValue(SnailogApiV1(Dio())),
+          hasEverythingProvider.overrideWithValue(true),
+        ],
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light(),
+          home: const CanvasPage(),
+        ),
+      ),
+    );
+    Future<void> settle([int times = 3]) async {
+      for (var i = 0; i < times; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+    }
+
+    for (var i = 0; i < 100 && find.text('Washi').evaluate().isEmpty; i++) {
+      await settle(1);
+    }
+    // ignore: avoid_dynamic_calls
+    final editor = (tester.state(find.byType(CanvasPage)) as dynamic).editorForTest as CanvasEditor;
+    const green = Color(0xFF7FA06B);
+    const last = Color(0xFF123456);
+    final washi = allRolls[5].id;
+    editor.use(() {
+      editor.things = [
+        const Frame(
+          id: 'both',
+          pose: Pose(Offset(30, 40)),
+          size: Size(30, 20),
+          filled: green,
+          line: last,
+          wide: 2.4,
+        ),
+        const Frame(id: 'fill', pose: Pose(Offset(30, 80)), size: Size(30, 20), filled: green),
+        Tape(
+          id: 'tape',
+          roll: washi,
+          width: 7,
+          seed: 1,
+          line: const [Offset(80, 40), Offset(140, 40)],
+          ends: const (TapeEnd.ribbon, TapeEnd.straight),
+        ),
+        Ink.drawn('ink', const [
+          Stroke(
+            nib: Nib.marker,
+            color: last,
+            size: 1.8,
+            points: [Offset(80, 100), Offset(120, 110)],
+          ),
+        ]),
+      ];
+    });
+    await settle();
+
+    Matcher on() => isSemantics(isSelected: true);
+    Finder said(String label) => find.bySemanticsLabel(label).hitTestable();
+    Future<void> open(String id, Tool tool) async {
+      editor.use(() {
+        editor
+          ..tool = tool
+          ..choose(editor.things.where((one) => one.id == id));
+      }, keepChoice: true);
+      await settle();
+      await tester.tap(find.text('Adjust'));
+      await settle();
+    }
+
+    Future<void> shut() async {
+      await tester.tap(said('Done').first);
+      await settle();
+    }
+
+    /// The one with a ring around it, in sight.
+    void ringed(Color color) {
+      final row = tester.widget<ColourRow>(find.byType(ColourRow).first);
+      expect(row.chosen, color);
+      final ring = find.byWidgetPredicate(
+        (one) =>
+            one is Container &&
+            (one.decoration is BoxDecoration) &&
+            ((one.decoration! as BoxDecoration).border as Border?)?.top.width == 3,
+      );
+      expect(ring.hitTestable(), findsWidgets);
+    }
+
+    // A shape with a line opens at its line, twice as well.
+    for (var time = 0; time < 2; time++) {
+      await open('both', Tool.frames);
+      expect(tester.getSemantics(said('Outline')), on());
+      expect(tester.getSemantics(said('Thick')), on());
+      ringed(last);
+      await shot(tester, 'now-line');
+      await shut();
+    }
+    // One without, at its fill.
+    await open('fill', Tool.frames);
+    expect(said('Blend aslant'), findsOneWidget);
+    ringed(green);
+    await shot(tester, 'now-fill');
+    await shut();
+
+    // The strip's own width, ends and roll, not those of the next one.
+    editor
+      ..letGo()
+      ..widenTape(30);
+    await open('tape', Tool.washi);
+    expect(editor.rollNow, washi);
+    expect(tester.getSemantics(said('7 mm')), on());
+    expect(tester.getSemantics(said('30 mm')), isNot(on()));
+    expect(tester.getSemantics(find.bySemanticsLabel('Like a ribbon')), on());
+    expect(tester.getSemantics(find.bySemanticsLabel('Straight')), on());
+    expect(find.text('Bends'), findsNothing);
+    await shot(tester, 'now-tape');
+    await tester.tap(said('15 mm'));
+    await settle();
+    expect((editor.single! as Tape).width, 15);
+    await shut();
+
+    // And the line that was drawn.
+    editor
+      ..letGo()
+      ..widenInk(0.6);
+    await open('ink', Tool.pens);
+    expect(tester.getSemantics(said('Thick')), on());
+    ringed(last);
+    await shot(tester, 'now-ink');
+    await tester.tap(said('Medium'));
+    await settle();
+    expect((editor.single! as Ink).strokes.single.size, 1);
+    expect(tester.getSemantics(said('Medium')), on());
+    await tester.pumpWidget(const SizedBox());
+    await settle();
+    handle.dispose();
   });
 }

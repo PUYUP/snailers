@@ -653,6 +653,49 @@ class CanvasEditor extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ---- how it's set: what's chosen says so itself, else it's for the next one
+
+  Tape? get _strip => chosenThings.whereType<Tape>().firstOrNull;
+  Stroke? get _strokeNow => chosenThings.whereType<Ink>().firstOrNull?.strokes.first;
+
+  /// The shape that's chosen, or the first of them.
+  Frame? get frameNow => chosenThings.whereType<Frame>().firstOrNull;
+
+  /// A strip is chosen: it lies as it lies, so whether it bends isn't asked.
+  bool get hasTape => _strip != null;
+  String get rollNow => _strip?.roll ?? roll;
+  double get widthNow => _strip?.width ?? tapeWidth;
+  Nib get nibNow => _strokeNow?.nib ?? nib;
+  bool get erasingNow => erasing && _strokeNow == null;
+  double get nibSizeNow => _strokeNow?.chosenSize ?? nibSize;
+  Color get inkNow => _strokeNow?.color ?? inks[nib]!;
+  String get stampNow => switch (_strokeNow?.print?.split(':').first) {
+    final print? => print,
+    null => stamp,
+  };
+
+  /// The strips that are chosen, and those still to come.
+  void widenTape(double width) {
+    tapeWidth = width;
+    final tapes = [
+      for (final thing in chosenThings)
+        if (thing is Tape && !thing.locked) thing,
+    ];
+    if (tapes.isEmpty) return notifyListeners();
+    _act(() => _replace({for (final tape in tapes) tape.id: tape.widened(width)}));
+  }
+
+  /// The drawings that are chosen, and what's drawn next.
+  void widenInk(double size) {
+    nibSize = size;
+    final all = [
+      for (final thing in chosenThings)
+        if (thing is Ink && !thing.locked) thing,
+    ];
+    if (all.isEmpty) return notifyListeners();
+    _act(() => _replace({for (final ink in all) ink.id: ink.widened(size)}));
+  }
+
   String roll = allRolls.first.id;
   double tapeWidth = 15;
   bool bendy = false;
@@ -662,10 +705,7 @@ class CanvasEditor extends ChangeNotifier {
   int? endAt;
 
   /// The strip that's chosen, else the next ones.
-  (TapeEnd, TapeEnd) get endsNow => switch (chosenThings.whereType<Tape>().firstOrNull) {
-    final tape? => tape.ends,
-    null => tapeEnds,
-  };
+  (TapeEnd, TapeEnd) get endsNow => _strip?.ends ?? tapeEnds;
 
   /// Cuts the strips that are chosen like that, and those still to come.
   void cutEnds(TapeEnd end) {
