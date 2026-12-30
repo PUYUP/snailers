@@ -8,8 +8,10 @@ import 'package:material_ui/material_ui.dart' hide Ink;
 import 'package:snailog_api/api_v1.dart' show SnailogApiV1;
 import 'package:snailog_core/src/core/network/api_providers.dart';
 import 'package:snailog_core/src/features/canvas/canvas_page.dart';
+import 'package:snailog_core/src/features/canvas/colour_sheet.dart';
 import 'package:snailog_core/src/features/canvas/editor.dart';
 import 'package:snailog_core/src/features/canvas/rolls.dart';
+import 'package:snailog_core/src/features/canvas/things.dart';
 import 'package:snailog_core/src/features/pro/pro_status.dart';
 import 'package:snailog_core/src/features/sound/microphone.dart';
 import 'package:snailog_core/src/features/sound/record_button.dart';
@@ -135,6 +137,59 @@ void main() {
     await tester.pump();
     expect(help, findsNothing);
     expect(find.text('Record sound').hitTestable(), findsOneWidget);
+
+    // How a tool is set takes the place of the dock as well: the page stays in sight.
+    final done = find.bySemanticsLabel('Done');
+    await tester.tap(find.text('Shapes'));
+    await tester.pump();
+    await tester.drag(find.text('Circle'), const Offset(-60, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Circle'));
+    await settle();
+    final circle = editor.single!;
+    final spot = tester.getTopLeft(find.text('Circle'));
+    await tester.tap(find.text('Adjust'));
+    await settle();
+    await tester.tap(find.bySemanticsLabel('Blend from the middle'));
+    await settle();
+    await shot(tester, 'set-shape');
+    final colours = find.byType(ColourRow);
+    expect(colours, findsNWidgets(2));
+    expect(find.text('Shapes'), findsNothing);
+    final page = editor.toScreen(Offset(0, editor.book.page.height)).dy;
+    expect(tester.getRect(colours.first).top, greaterThan(page));
+    // The way out closes that first, and lets go after that.
+    await tester.tap(done);
+    await settle();
+    expect(colours, findsNothing);
+    expect(editor.single?.id, circle.id);
+    // The drawer is where it was.
+    expect(tester.getTopLeft(find.text('Circle')), spot);
+    await tester.tap(done);
+    await settle();
+    expect(editor.chosen, isEmpty);
+
+    for (final (tool, nib) in [
+      (Tool.washi, null),
+      (Tool.words, null),
+      (Tool.pens, Nib.marker),
+      (Tool.pens, Nib.stamp),
+    ]) {
+      editor.use(() {
+        editor.tool = tool;
+        if (nib != null) editor.nib = nib;
+      });
+      await settle(2);
+      await tester.tap(find.text('Adjust').first);
+      await settle();
+      await shot(tester, 'set-${nib?.name ?? tool.name}');
+      expect(tester.takeException(), isNull);
+      expect(find.text('Pens'), findsNothing);
+      await tester.tap(done);
+      await settle(2);
+      expect(find.text('Pens'), findsOneWidget);
+    }
+    await tester.pump(const Duration(seconds: 3));
 
     // While the sound is recorded, the way to stop stays whatever is said.
     await tester.tap(find.byType(TableRecordButton));

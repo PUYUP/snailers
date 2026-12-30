@@ -1051,7 +1051,7 @@ class _WordSettingsState extends State<_WordSettings> {
             ],
           ),
         ),
-        ...rows,
+        ..._besideDone(rows),
       ],
     );
   }

@@ -1105,6 +1105,11 @@ void main() {
 
     Future<void> take(String pen) async {
       final any = find.byWidgetPredicate((one) => '${one.runtimeType}' == '_PenPick');
+      // How it's set is in place of the pens.
+      if (any.evaluate().isEmpty) {
+        await tester.tap(find.bySemanticsLabel('Done'));
+        await tester.pump();
+      }
       await tester.drag(any.at(1), const Offset(900, 0));
       await tester.pumpAndSettle();
       for (var i = 0; i < 12 && find.text(pen).evaluate().isEmpty; i++) {
@@ -1166,7 +1171,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Straight'));
     await tester.pump();
     await save('w1');
-    await tester.tap(find.bySemanticsLabel('Cut the ends'));
+    await tester.tap(find.bySemanticsLabel('Done'));
     await tester.pumpAndSettle();
     await tool('Stickers');
     await settle();
@@ -1207,7 +1212,7 @@ void main() {
     await tester.tap(find.text('Marker'));
     await tester.pumpAndSettle();
     await save('e1');
-    await tester.tap(find.text('Adjust'));
+    await tester.tap(find.bySemanticsLabel('Done'));
     await tester.pumpAndSettle();
     await tool('Shapes');
     await tester.pump();
@@ -1220,7 +1225,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Blend aslant'));
     await tester.pumpAndSettle();
     await save('g1');
-    await tester.tap(find.text('Adjust'));
+    await tester.tap(find.bySemanticsLabel('Done'));
     await tester.pumpAndSettle();
     await tester.drag(find.text('Heart'), const Offset(900, 0));
     await tester.pumpAndSettle();
@@ -1309,7 +1314,7 @@ void main() {
     for (final (index, x) in const [(0, 280.0), (2, 90.0), (5, 190.0), (8, 290.0)]) {
       await take('Ink stamp');
       if (find.bySemanticsLabel('Date stamp').evaluate().isEmpty) await take('Ink stamp');
-      await tester.tap(find.bySemanticsLabel('Ink stamp').at(1 + index % 2));
+      await tester.tap(find.bySemanticsLabel('Ink stamp').at(index % 2));
       await tester.pump();
       final y = index == 0 ? 290.0 : 400.0;
       await pull(Offset(x, y), [Offset(x + 1, y)]);

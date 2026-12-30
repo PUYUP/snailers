@@ -64,7 +64,15 @@ Future<Color?> mixColour(BuildContext context, Color start, {bool own = false}) 
 
 /// Colours to pick from: a way to mix one, then those someone mixed, then [colors].
 class ColourRow extends StatelessWidget {
-  const ColourRow({required this.chosen, required this.onColor, required this.colors, super.key});
+  const ColourRow({
+    required this.chosen,
+    required this.onColor,
+    required this.colors,
+    this.height = 50,
+    super.key,
+  });
+
+  final double height;
 
   final Color? chosen;
   final List<Color> colors;
@@ -148,7 +156,7 @@ class ColourRow extends StatelessWidget {
           ),
       ];
       return SizedBox(
-        height: 50,
+        height: height,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 12),
