@@ -72,7 +72,7 @@ class SoundCollage extends StatelessWidget {
   );
 }
 
-/// What PRO + Sound adds to PRO, one by one, and beside each other.
+/// What PRO + Recording adds to PRO, one by one, and beside each other.
 class SoundAdds extends StatelessWidget {
   const SoundAdds({super.key});
 
@@ -82,7 +82,7 @@ class SoundAdds extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(tr('What you get with PRO + Sound'), style: _bold(theme.textTheme.titleLarge)),
+        Text(tr('What you get with PRO + Recording'), style: _bold(theme.textTheme.titleLarge)),
         const SizedBox(height: 16),
         for (final (icon, color, title, words) in [
           (
@@ -218,7 +218,7 @@ class _Beside extends StatelessWidget {
       3: FlexColumnWidth(1.05),
     },
     children: [
-      row('', [tr('Free'), 'PRO', tr('PRO + Sound')], head: true),
+      row('', [tr('Free'), 'PRO', tr('PRO + Recording')], head: true),
       row(tr('Record a full session'), [tr('yes'), tr('yes'), tr('yes')]),
       row(tr('Full recordings are'), [
         tr('on this phone'),

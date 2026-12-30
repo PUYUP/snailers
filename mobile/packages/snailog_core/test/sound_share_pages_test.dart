@@ -527,7 +527,9 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('a full session is shared with PRO + Sound, and leads there without', (tester) async {
+  testWidgets('a full session is shared with PRO + Recording, and leads there without', (
+    tester,
+  ) async {
     server.seen.add(sessionId);
     store.pieces['a'] = piece('a', minute, minutes: 47);
     session([noteEntry('first pen', minutesAgo: 20)]);
@@ -541,7 +543,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     await shot(tester, 'cloud-who');
-    await tester.tap(find.text('See PRO + Sound'));
+    await tester.tap(find.text('See PRO + Recording'));
     await settle(tester, 4);
     expect(find.text('PRO is this'), findsOneWidget);
     expect(server.shares, isEmpty);
@@ -648,7 +650,7 @@ void main() {
     server.plan = false;
     await pump(tester, const SoundsPage(), sound: false);
     await settle(tester, 2);
-    expect(find.textContaining('PRO + Sound is over'), findsOneWidget);
+    expect(find.textContaining('PRO + Recording is over'), findsOneWidget);
     await tester.tap(find.byTooltip('Play'));
     await settle(tester, 3);
     expect(voice.playing!.id, 'a');

@@ -4,9 +4,13 @@ import android.app.Activity
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Intent
+import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.net.Uri
+import android.os.BatteryManager
 import android.os.Build
+import android.os.PowerManager
+import android.os.StatFs
 import android.provider.Settings
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
@@ -24,6 +28,7 @@ class Phone(private val activity: Activity, messenger: BinaryMessenger) {
                 "metered" -> result.success(
                     activity.getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered,
                 )
+                "state" -> result.success(state())
                 "notifications" -> try {
                     activity.startActivity(notifications())
                     result.success(null)
@@ -37,6 +42,29 @@ class Phone(private val activity: Activity, messenger: BinaryMessenger) {
                 else -> result.notImplemented()
             }
         }
+    }
+
+    /** How warm it is, how full its battery, and how much room it has left. */
+    private fun state(): Map<String, Any?> {
+        val battery = activity.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val warmth = battery?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0
+        val level = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val most = battery?.getIntExtra(BatteryManager.EXTRA_SCALE, 0) ?: 0
+        return mapOf(
+            "heat" to if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                activity.getSystemService(PowerManager::class.java).currentThermalStatus
+            } else {
+                null
+            },
+            "celsius" to if (warmth > 0) warmth / 10.0 else null,
+            "battery" to if (level >= 0 && most > 0) level * 100 / most else null,
+            "charging" to battery?.let { it.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0 },
+            "free" to try {
+                StatFs(activity.filesDir.path).availableBytes
+            } catch (error: IllegalArgumentException) {
+                null
+            },
+        )
     }
 
     /**

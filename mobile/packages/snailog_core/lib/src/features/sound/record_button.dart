@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../i18n/tr.dart';
 import '../../ui/say.dart';
+import '../video/video_recorder.dart';
 import 'microphone.dart';
 import 'sound_panel.dart';
 import 'sound_piece.dart';
@@ -48,6 +49,10 @@ mixin _Records<T extends ConsumerStatefulWidget> on ConsumerState<T> {
 
   Future<void> tapped(_Kept? kept) async {
     final tell = voiceOf(context);
+    // The microphone is the video's until that's over, unless another phone listens.
+    if (ref.read(videoRecorderProvider).on && ref.read(soundRecorderProvider).far == null) {
+      return tell(tr('The video records the sound now. The shell can go on after it.'));
+    }
     if (kept != null || ref.read(soundRecorderProvider).on) {
       if (!await SoundPanel.open(context, about) || !mounted) return;
     }

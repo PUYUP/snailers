@@ -191,7 +191,7 @@ class ShareFullView(APIView):
     @extend_schema(
         summary="Let others hear the full session, in place of what they heard before",
         description=(
-            "402 without PRO + Sound. 404 while others can't see anything yet that it belongs "
+            "402 without PRO + Recording. 404 while others can't see anything yet that it belongs "
             "to: try again later."
         ),
         request=ShareFullSerializer,
@@ -235,7 +235,7 @@ class CloudView(APIView):
 
     @extend_schema(
         summary="Where to put a whole recording to keep it",
-        description="402 without PRO + Sound; 409 when there's no more room.",
+        description="402 without PRO + Recording; 409 when there's no more room.",
         request=KeptStartSerializer,
         responses={201: KeptAddressSerializer},
     )

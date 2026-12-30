@@ -12,7 +12,7 @@ import 'package:snailog_core/src/features/collection/application/collection_prov
 import 'package:snailog_core/src/features/feed/application/feed_providers.dart';
 import 'package:snailog_core/src/features/live/application/live_providers.dart';
 import 'package:snailog_core/src/features/live/application/speech_input.dart';
-import 'package:snailog_core/src/features/live/presentation/live_maker.dart' show camerasProvider;
+import 'package:snailog_core/src/features/video/stage_camera.dart' show camerasProvider;
 import 'package:snailog_core/src/features/live/presentation/live_session_page.dart';
 import 'package:snailog_core/src/features/live/presentation/live_timeline.dart';
 import 'package:snailog_core/src/features/sound/microphone.dart';

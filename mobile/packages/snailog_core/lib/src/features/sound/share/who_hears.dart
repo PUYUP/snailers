@@ -19,7 +19,7 @@ String heardByText(HeardBy by) => switch (by) {
     'Couldn’t be shared. Try it again.',
   ),
   (others: _, waits: _, held: ShareHold.noPlan, full: _) => tr(
-    'Not shared yet: that comes with PRO + Sound',
+    'Not shared yet: that comes with PRO + Recording',
   ),
   (others: _, waits: true, held: _, full: true) => tr('The full session is on its way'),
   (others: _, waits: true, held: _, full: _) => tr('Excerpts are on their way'),

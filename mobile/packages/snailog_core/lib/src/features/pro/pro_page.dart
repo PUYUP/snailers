@@ -38,7 +38,7 @@ import '../../i18n/tr.dart';
 class ProPage extends ConsumerWidget {
   const ProPage({this.sound = false, super.key});
 
-  /// They come for PRO + Sound.
+  /// They come for PRO + Recording.
   final bool sound;
 
   @override
@@ -140,7 +140,7 @@ class _SellingState extends ConsumerState<_Selling> {
               ),
               if (sound) const SoundCollage() else const _Collage(),
               const SizedBox(height: 22),
-              Center(child: Brand(sound ? tr('snailog PRO + Sound') : 'snailog PRO', size: 34)),
+              Center(child: Brand(sound ? tr('snailog PRO + Recording') : 'snailog PRO', size: 34)),
               const SizedBox(height: 6),
               if (sound)
                 Text(
@@ -229,7 +229,7 @@ class _SellingState extends ConsumerState<_Selling> {
   }
 }
 
-/// PRO, or PRO + Sound.
+/// PRO, or PRO + Recording.
 class _Levels extends StatelessWidget {
   const _Levels({required this.sound, required this.onChanged});
 
@@ -247,7 +247,7 @@ class _Levels extends StatelessWidget {
         padding: const EdgeInsets.all(5),
         child: Row(
           children: [
-            for (final (here, label) in [(false, 'PRO'), (true, tr('PRO + Sound'))])
+            for (final (here, label) in [(false, 'PRO'), (true, tr('PRO + Recording'))])
               Expanded(
                 child: Semantics(
                   inMutuallyExclusiveGroup: true,
@@ -367,7 +367,7 @@ class _Plans extends ConsumerWidget {
                 : offer.trialDays > 0
                 ? tr('Try {trialDays} days for free', {'trialDays': offer.trialDays})
                 : sound
-                ? tr('Get PRO + Sound')
+                ? tr('Get PRO + Recording')
                 : tr('Get snailog PRO'),
           ),
         ),
@@ -972,7 +972,7 @@ class _Member extends ConsumerWidget {
                   if (plan != null) ...[
                     _Line(
                       tr('Plan'),
-                      pro.sound ? '${tr('PRO + Sound')} · ${plan.label}' : plan.label,
+                      pro.sound ? '${tr('PRO + Recording')} · ${plan.label}' : plan.label,
                     ),
                     const DashedRule(),
                   ],
@@ -1020,7 +1020,7 @@ class _MoreSound extends StatelessWidget {
     color: AppTheme.lilac,
     tape: const Color(0xFFF5B63F),
     pattern: WashiPattern.stripes,
-    title: tr('PRO + Sound'),
+    title: tr('PRO + Recording'),
     words: tr('Your full recordings are kept in the cloud.'),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1030,7 +1030,7 @@ class _MoreSound extends StatelessWidget {
         FilledButton(
           key: const Key('see-sound'),
           onPressed: () => seeSoundPlan(context),
-          child: Text(tr('See PRO + Sound')),
+          child: Text(tr('See PRO + Recording')),
         ),
       ],
     ),

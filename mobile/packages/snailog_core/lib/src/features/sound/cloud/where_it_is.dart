@@ -44,7 +44,7 @@ String cloudHours(int ms) {
       : hours.toStringAsFixed(1);
 }
 
-/// To the page of PRO + Sound.
+/// To the page of PRO + Recording.
 void seeSoundPlan(BuildContext context) => unawaited(context.push(Routes.proSound));
 
 /// Where [sounds] are, with the way to the cloud when they aren't there.
@@ -128,17 +128,11 @@ class CloudCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              spacing: 10,
-              children: [
-                Expanded(
-                  child: Text(
-                    may || any ? used : tr('Your recordings are only on this phone'),
-                    style: theme.textTheme.titleMedium,
-                  ),
-                ),
-                const SoundPlanBadge(),
-              ],
+            const Align(alignment: AlignmentDirectional.centerStart, child: SoundPlanBadge()),
+            const SizedBox(height: 8),
+            Text(
+              may || any ? used : tr('Your recordings are only on this phone'),
+              style: theme.textTheme.titleMedium,
             ),
             if (may || any) ...[
               const SizedBox(height: 10),
@@ -176,10 +170,10 @@ class CloudCard extends ConsumerWidget {
               Text(
                 any
                     ? tr(
-                        'PRO + Sound is over. What’s in the cloud stays there: play it and download it whenever you like.',
+                        'PRO + Recording is over. What’s in the cloud stays there: play it and download it whenever you like.',
                       )
                     : tr(
-                        'With PRO + Sound they’re still there when the phone is lost or replaced.',
+                        'With PRO + Recording they’re still there when the phone is lost or replaced.',
                       ),
                 style: muted,
               ),
@@ -189,7 +183,7 @@ class CloudCard extends ConsumerWidget {
                   child: TextButton(
                     style: TextButton.styleFrom(padding: EdgeInsets.zero),
                     onPressed: () => seeSoundPlan(context),
-                    child: Text(tr('See PRO + Sound')),
+                    child: Text(tr('See PRO + Recording')),
                   ),
                 ),
             ],
@@ -200,7 +194,7 @@ class CloudCard extends ConsumerWidget {
   }
 }
 
-/// Marks what comes with PRO + Sound.
+/// Marks what comes with PRO + Recording.
 class SoundPlanBadge extends StatelessWidget {
   const SoundPlanBadge({super.key});
 

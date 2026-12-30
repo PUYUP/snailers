@@ -111,7 +111,7 @@ def _legal() -> str:
 def _pro() -> str:
     selling = "on sale" if settings.PRO_ON_SALE else "not on sale"
     if plans.sound_on_sale():
-        selling += ", with PRO + Sound"
+        selling += ", with PRO + Recording"
     if not store.is_configured() or not settings.REVENUECAT_WEBHOOK_AUTH:
         raise _Missing(f"{selling}; without REVENUECAT_* nobody can buy it")
     store.sync(uuid.UUID(int=0))  # nobody's: only to see the key is taken

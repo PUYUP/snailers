@@ -123,8 +123,8 @@ class RevenueCatStore implements ProStore {
     ];
   });
 
-  /// What RevenueCat calls the offering of PRO + Sound.
-  static const _sound = 'sound';
+  /// What RevenueCat calls the offering of PRO + Recording.
+  static const _sound = 'rec';
 
   /// What they have by now, so the store replaces it and nobody pays twice. The App Store does
   /// that by itself.

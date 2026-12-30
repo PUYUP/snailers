@@ -67,7 +67,7 @@ class SoundClient {
 
   /// Where to put a whole recording to keep it
   ///
-  /// 402 without PRO + Sound; 409 when there's no more room.
+  /// 402 without PRO + Recording; 409 when there's no more room.
   Future<models.KeptAddress> soundCloudCreate({
     Map<String, Object?> extra = const {
       "openapi.security": [
@@ -611,7 +611,7 @@ class SoundClient {
 
   /// Let others hear the full session, in place of what they heard before
   ///
-  /// 402 without PRO + Sound. 404 while others can't see anything yet that it belongs to: try again later.
+  /// 402 without PRO + Recording. 404 while others can't see anything yet that it belongs to: try again later.
   Future<models.Share> soundSharesFullCreate({
     Map<String, Object?> extra = const {
       "openapi.security": [

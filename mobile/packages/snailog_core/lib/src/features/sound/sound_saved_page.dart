@@ -147,7 +147,7 @@ class _SoundSavedPageState extends ConsumerState<SoundSavedPage>
                           _replay.pause();
                           seeSoundPlan(context);
                         },
-                  child: Text(may ? tr('Share the full session') : tr('See PRO + Sound')),
+                  child: Text(may ? tr('Share the full session') : tr('See PRO + Recording')),
                 )
               else if (usedUp && !shared)
                 FilledButton(

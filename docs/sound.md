@@ -26,7 +26,7 @@ Suara selama menjurnal, dari awal sampai selesai: di jurnal digital dan saat liv
 ## Disimpan
 
 - Rekaman utuhnya di HP: `sounds/<akun>/` di folder app, satu `.json` dan satu `.m4a` per potongan
-  (`sound_store.dart`). Tidak ikut pencadangan Android. Dengan PRO + Suara ada juga [di cloud](#di-cloud).
+  (`sound_store.dart`). Tidak ikut pencadangan Android. Dengan PRO + Rekaman ada juga [di cloud](#di-cloud).
 - Hapus akun menghapus filenya juga. Keluar dari akun tidak: rekamannya ada lagi saat masuk kembali.
 - **Di jurnalnya sendiri.** Rekaman selalu terlihat di tempat ia dibuat, lamanya di tombol, dan mengetuknya membuka panel
   yang sama (`sound_panel.dart`): putar, tonton dengan suaranya, siapa yang mendengar, cloud, simpan file, hapus.
@@ -75,7 +75,7 @@ Yang tidak memilih apa-apa tidak membagikan apa-apa. Kode app di `features/sound
 
 ## Di cloud
 
-Rekaman utuh di R2, untuk PRO + Suara ([hak dan harga](pro.md#pro--suara)). Kode app di `features/sound/cloud/`, server
+Rekaman utuh di R2, untuk PRO + Rekaman ([hak dan harga](pro.md#pro--rekaman)). Kode app di `features/sound/cloud/`, server
 di `apps/sound/cloud.py`.
 
 - **Sendiri.** "Simpan setiap rekaman di cloud juga" menyala dari awal (sakelarnya di kartu jam, di daftar rekaman).

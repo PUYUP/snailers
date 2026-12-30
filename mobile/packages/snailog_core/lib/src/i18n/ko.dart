@@ -511,7 +511,7 @@ const korean = <String, String>{
   'Full session': '전체 세션',
   'Full session shared': '전체 세션 공유됨',
   'Gathering your pages…': '페이지를 모으는 중…',
-  'Get PRO + Sound': 'PRO + 사운드 시작하기',
+  'Get PRO + Recording': 'PRO + 레코딩 시작하기',
   'Get snailog PRO': 'snailog PRO 시작하기',
   'Get them now': '지금 받기',
   'Getting it from the cloud…': '클라우드에서 가져오는 중…',
@@ -528,6 +528,7 @@ const korean = <String, String>{
   'Go live': '라이브 시작',
   'Go live while you make something, or write on a creation how long it took.':
       '만들면서 라이브를 하거나, 작품에 걸린 시간을 적어 보세요.',
+  'Go on filming': '계속 촬영',
   'Go on recording': '이어서 녹음',
   'Go on with another': '다른 테이프로 계속하기',
   'Goes on recording without internet': '인터넷이 끊겨도 계속 녹음해요',
@@ -807,6 +808,7 @@ const korean = <String, String>{
   'No connection: this is what your phone keeps': '연결 없음: 휴대폰에 저장된 내용이에요',
   'No ink to be seen here. Move closer, or slide to more ink.':
       '잉크가 보이지 않아요. 더 확대하거나 잉크를 진하게 해 보세요.',
+  'No photos are taken during a video': '동영상 중에는 사진을 찍지 않아요',
   'No sound: too fast to hear': '소리 없음: 너무 빨라요',
   'No sound: too slow to hear': '소리 없음: 너무 느려요',
   'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.':
@@ -826,7 +828,7 @@ const korean = <String, String>{
   'Not sent yet': '아직 보내지 않음',
   'Not sent yet: {count}': '아직 보내지 않음: {count}',
   'Not shared with anyone.': '아무와도 공유하지 않아요.',
-  'Not shared yet: that comes with PRO + Sound': '아직 공유 안 됨: PRO + 사운드에서 할 수 있어요',
+  'Not shared yet: that comes with PRO + Recording': '아직 공유 안 됨: PRO + 레코딩에서 할 수 있어요',
   'Not shared yet: this month’s are used up': '아직 공유 안 됨: 이번 달 횟수를 다 썼어요',
   'Not yet, it isn’t finished': '아직 완성 전이에요',
   'Nothing hidden': '숨긴 댓글이 없어요',
@@ -916,6 +918,7 @@ const korean = <String, String>{
   'Paper journal': '종이 저널',
   'Pattern': '무늬',
   'Pause': '일시정지',
+  'Paused': '일시 정지',
   'Peeled off. Move it, or drop it off the page.': '떨어졌어요. 옮기거나 페이지 밖에 놓으세요.',
   'Pen': '펜',
   'Pencil': '연필',
@@ -952,9 +955,9 @@ const korean = <String, String>{
   'Previous pages': '이전 페이지',
   'Print': '인화 사진',
   'Printed': '인쇄체',
-  'PRO + Sound': 'PRO + 사운드',
-  'PRO + Sound is over. What’s in the cloud stays there: play it and download it whenever you like.':
-      'PRO + 사운드 이용이 끝났어요. 클라우드에 있는 녹음은 그대로 남아 언제든 듣고 내려받을 수 있어요.',
+  'PRO + Recording': 'PRO + 레코딩',
+  'PRO + Recording is over. What’s in the cloud stays there: play it and download it whenever you like.':
+      'PRO + 레코딩 이용이 끝났어요. 클라우드에 있는 녹음은 그대로 남아 언제든 듣고 내려받을 수 있어요.',
   'Profile photo': '프로필 사진',
   'Pull a longer strip on the page.': '페이지 위에서 더 길게 당기세요.',
   'Pull a side: the words move to the next row by themselves.': '옆면을 당기면 글이 저절로 다음 줄로 넘어가요.',
@@ -972,10 +975,12 @@ const korean = <String, String>{
   'Recipe': '레시피',
   'Record': '녹음',
   'Record a full session': '전체 세션 녹음',
+  'Record a video': '동영상 촬영',
   'Record the sound with': '소리를 녹음할 휴대폰',
   'Record your sound': '내 소리 녹음하기',
   'Recorded so far': '지금까지 녹음된 소리',
   'Recording': '녹음',
+  'Recording a video': '동영상 촬영 중',
   'Recording is paused': '녹음 일시정지됨',
   'Recording your sound': '내 소리 녹음 중',
   'Recordings for the cloud: {count}': '클라우드로 보낼 녹음: {count}',
@@ -1011,7 +1016,7 @@ const korean = <String, String>{
   'See it in the feed': '피드에서 보기',
   'See more': '더 보기',
   'See PRO': 'PRO 보기',
-  'See PRO + Sound': 'PRO + 사운드 보기',
+  'See PRO + Recording': 'PRO + 레코딩 보기',
   'Select': '선택',
   'Sending it to the main phone': '주 휴대폰으로 보내는 중',
   'Servings': '몇 인분',
@@ -1040,11 +1045,12 @@ const korean = <String, String>{
   'Slanted': '비스듬히',
   'Slanted the other way': '반대로 비스듬히',
   'Smaller': '작게',
-  'snailog PRO + Sound': 'snailog PRO + 사운드',
+  'snailog PRO + Recording': 'snailog PRO + 레코딩',
   'Snip, snip…': '싹둑싹둑…',
   'Solid': '불투명',
   'Something is missing': '빠진 것이 있어요',
   'Sound for others to hear: {count}': '다른 사람에게 들려줄 소리: {count}',
+  'Sound from your other phone': '다른 휴대폰의 소리',
   'Sound in every plan': '플랜별 소리',
   'Sound in the cloud': '클라우드의 소리',
   'Sound recordings': '소리 녹음',
@@ -1065,6 +1071,7 @@ const korean = <String, String>{
       '아직 연결을 기다리는 중: {count}개. 모두 전송된 뒤에 완료해 주세요.',
   'Stock corrected by itself': '재고가 자동으로 수정됨',
   'Stop sharing': '공유 그만하기',
+  'Stop the video': '동영상 끝내기',
   'Straight': '똑바로',
   'Strike through': '취소선',
   'Stripes': '줄무늬',
@@ -1091,6 +1098,7 @@ const korean = <String, String>{
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.':
       '라이브 중이나 디지털 저널에서 껍데기를 누르면 펜과 종이 소리가 여기에 남아요.',
   'Tap things, or drag a box around them.': '탭하거나 둘레를 끌어 고르세요.',
+  'Tap ▶ when you’re back.': '돌아오면 ▶ 를 누르세요.',
   'Tape': '테이프',
   'Taped': '테이프',
   'Tear out': '뜯어내기',
@@ -1106,6 +1114,8 @@ const korean = <String, String>{
   'The font couldn\'t be fetched. The first time it needs the internet.':
       '글꼴을 가져오지 못했어요. 처음에는 인터넷이 필요해요.',
   'The full session is on its way': '전체 세션을 보내는 중',
+  'The last part of the video couldn’t be kept. What was before it is.':
+      '동영상의 마지막 부분을 저장하지 못했어요. 그 앞은 남아 있어요.',
   'The microphone can’t be used now. Another app may be using it.':
       '지금은 마이크를 쓸 수 없어요. 다른 앱이 쓰고 있을 수 있어요.',
   'The microphone stopped. Tap Resume to go on.': '마이크가 멈췄어요. 계속하려면 ‘계속 녹음’을 누르세요.',
@@ -1120,7 +1130,13 @@ const korean = <String, String>{
   'The sound is slower too': '소리도 느려져요',
   'The strokes of a pen, a page being turned, rain outside the window. Play it again whenever you like, and be back in that afternoon.':
       '펜이 스치는 소리, 넘어가는 종이, 창밖의 비. 언제든 다시 들으며 그날 오후로 돌아가세요.',
+  'The video can’t be recorded now. Another app may be using the camera.':
+      '지금은 동영상을 촬영할 수 없어요. 다른 앱이 카메라를 쓰고 있을 수 있어요.',
   'The video couldn’t be made. Try again.': '동영상을 만들지 못했어요. 다시 시도해 주세요.',
+  'The video paused because you left the app. What was recorded is kept.':
+      '앱을 벗어나서 동영상이 일시 정지됐어요. 촬영한 것은 남아 있어요.',
+  'The video records the sound now. The shell can go on after it.':
+      '지금은 소리가 동영상과 함께 녹음돼요. 달팽이집 버튼은 그 뒤에 쓸 수 있어요.',
   'Then a whole year of them.': '그리고 어느새 한 해가 가득.',
   'Every page kept, and you know how many stickers are left.':
       '모든 페이지가 남고, 스티커가 몇 개 남았는지도 알 수 있어요.',
@@ -1622,6 +1638,10 @@ const korean = <String, String>{
   'This phone': '이 휴대폰',
   'This phone has no room left for sound. What was recorded is kept.':
       '이 휴대폰에 소리를 저장할 공간이 없어요. 녹음된 것은 남아 있어요.',
+  'This phone has no room left for video. What was recorded is kept.':
+      '이 휴대폰에 동영상을 저장할 공간이 없어요. 촬영한 것은 남아 있어요.',
+  'This phone is too hot for video. Let it cool down; what was recorded is kept.':
+      '휴대폰이 너무 뜨거워서 촬영할 수 없어요. 식혀 주세요. 촬영한 것은 남아 있어요.',
   'This phone keeps snailog silent: its notifications are turned off.':
       '이 휴대폰에서 snailog 알림이 꺼져 있어요.',
   'This phone listens': '이 휴대폰 마이크',
@@ -1816,7 +1836,7 @@ const korean = <String, String>{
   'What you change on the page later is shown by itself.': '나중에 페이지를 바꾸면 피드에도 저절로 반영돼요.',
   'What you filled in is still here.': '입력한 내용이 그대로 남아 있어요.',
   'What you filled in will be lost.': '입력한 내용이 사라져요.',
-  'What you get with PRO + Sound': 'PRO + 사운드에 담긴 것',
+  'What you get with PRO + Recording': 'PRO + 레코딩에 담긴 것',
   'What you make on paper': '종이에 만든 것',
   'What you report shows here, with what the moderators decided.': '신고한 것과 운영자의 결정이 여기에 보여요.',
   'What you spent per shop, what each creation cost, any days you like.': '가게별 지출, 작품별 비용, 원하는 기간.',
@@ -1852,8 +1872,8 @@ const korean = <String, String>{
   'Wishlist': '위시리스트',
   'With ': '재료: ',
   ' with PRO': ' (PRO)',
-  'With PRO + Sound they’re still there when the phone is lost or replaced.':
-      'PRO + 사운드라면 휴대폰을 잃어버리거나 바꿔도 그대로 남아요.',
+  'With PRO + Recording they’re still there when the phone is lost or replaced.':
+      'PRO + 레코딩이라면 휴대폰을 잃어버리거나 바꿔도 그대로 남아요.',
   'With PRO a page you set out can be saved as a layout, to use again and again.':
       'PRO라면 꾸민 페이지를 레이아웃으로 저장해 몇 번이고 쓸 수 있어요.',
   'With PRO you can make as many as you like. Hold one of yours to change it.':
@@ -1867,6 +1887,7 @@ const korean = <String, String>{
   'With the cover': '표지도 넣기',
   'Within the rules': '규칙에 맞음',
   'Without internet': '인터넷 없이',
+  'Without sound': '소리 없음',
   'Without the snailog logo? That’s in PRO.': 'snailog 로고 없이? PRO에서 가능해요.',
   'Write': '쓰기',
   'Write here': '여기에 쓰세요',
@@ -1947,6 +1968,7 @@ const korean = <String, String>{
   'Your stats start counting from here. Have fun making.': '통계는 여기서 시작돼요. 즐겁게 만드세요.',
   'Your status · shown to everyone watching': '내 상태 · 보는 모두에게 표시',
   'Your video': '내 동영상',
+  'Your video is kept on this phone.': '동영상이 이 휴대폰에 저장됐어요.',
   'Your whole collection, its history and photos are erased for good. This can’t be undone.':
       '컬렉션과 기록, 사진이 모두 완전히 지워져요. 되돌릴 수 없어요.',
   'Your wishlist is empty': '위시리스트가 비었어요',

@@ -1,12 +1,10 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:camera/camera.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
-import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../../core/network/api_errors.dart';
 import '../../../ui/limits.dart';
@@ -20,7 +18,11 @@ import '../../collection/presentation/labels.dart';
 import '../../modules/presentation/module_scope.dart';
 import '../application/live_providers.dart';
 import '../application/speech_input.dart';
+import '../../sound/sound_piece.dart';
 import '../../sound/sound_recorder.dart';
+import '../../video/stage_camera.dart';
+import '../../video/video_controls.dart';
+import '../../video/video_recorder.dart';
 import 'live_stage.dart';
 import '../../../i18n/tr.dart';
 
@@ -49,11 +51,6 @@ double makerStageHeight({required double width, required double maxHeight, requi
       : math.min(viewfinder, room);
   return math.min(maxHeight, top + 12 + content + 12);
 }
-
-/// The device's cameras (a seam for tests, which have none).
-final camerasProvider = Provider<Future<List<CameraDescription>> Function()>(
-  (ref) => availableCameras,
-);
 
 /// The three modes, floating down the left of the stage.
 class MakerModes extends StatelessWidget {
@@ -89,9 +86,18 @@ class MakerModes extends StatelessWidget {
 /// stays on while it runs. Where there is no camera (a browser without one, a refused
 /// permission) a photo can be picked instead.
 class CameraPanel extends ConsumerStatefulWidget {
-  const CameraPanel({required this.sessionId, required this.top, this.lastPhoto, super.key});
+  const CameraPanel({
+    required this.sessionId,
+    required this.title,
+    required this.top,
+    this.lastPhoto,
+    super.key,
+  });
 
   final String sessionId;
+
+  /// What's being made.
+  final String title;
 
   /// Room left at the top for the floating bar.
   final double top;
@@ -104,77 +110,35 @@ class CameraPanel extends ConsumerStatefulWidget {
 class _CameraPanelState extends ConsumerState<CameraPanel> {
   static const _intervals = [30, 60, 120, 300];
 
-  CameraController? _camera;
-  String? _problem;
   Timer? _tick;
   int _interval = 60;
   int _remaining = 60;
   bool _paused = false;
   bool _taking = false;
-  bool _opening = false;
 
-  /// Another app may want the camera, and the phone takes it away from one that isn't on
-  /// the screen: it's given back, and opened again on return (perhaps allowed by now).
-  late final _seen = AppLifecycleListener(onHide: _close, onShow: _open);
+  /// Photos or a video: never both.
+  late bool _video = ref.read(videoRecorderProvider).on;
+
+  late final StageCamera _camera = ref.read(stageCameraProvider.notifier);
 
   @override
   void initState() {
     super.initState();
-    _seen;
-    unawaited(_open());
+    _camera.watch(this);
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) => _second());
   }
 
-  Future<void> _open() async {
-    if (_opening || _camera != null) return;
-    _opening = true;
-    if (_problem != null) setState(() => _problem = null);
-    try {
-      final cameras = await ref.read(camerasProvider)();
-      if (cameras.isEmpty) throw CameraException('none', 'No camera on this device.');
-      final back = cameras.firstWhere(
-        (camera) => camera.lensDirection == CameraLensDirection.back,
-        orElse: () => cameras.first,
-      );
-      final camera = CameraController(back, ResolutionPreset.high, enableAudio: false);
-      try {
-        await camera.initialize();
-      } on Object {
-        await camera.dispose();
-        rethrow;
-      }
-      if (!mounted || _isHidden) {
-        await camera.dispose();
-        return;
-      }
-      setState(() => _camera = camera);
-      _tick = Timer.periodic(const Duration(seconds: 1), (_) => _second());
-      unawaited(WakelockPlus.enable().catchError((Object _) {}));
-    } on Object catch (error) {
-      if (mounted) setState(() => _problem = tr('The camera isn’t available here.'));
-      debugPrint('Live camera: $error');
-    } finally {
-      _opening = false;
-    }
-  }
-
-  bool get _isHidden => switch (WidgetsBinding.instance.lifecycleState) {
-    AppLifecycleState.hidden || AppLifecycleState.paused || AppLifecycleState.detached => true,
-    _ => false,
-  };
-
-  /// The countdown waits where it is.
-  void _close() {
-    final camera = _camera;
-    _tick?.cancel();
-    _tick = null;
-    if (camera == null) return;
-    if (mounted) setState(() => _camera = null);
-    unawaited(camera.dispose());
-    unawaited(WakelockPlus.disable().catchError((Object _) {}));
+  void _turnTo({required bool video}) {
+    setState(() {
+      _video = video;
+      _remaining = _interval;
+    });
+    _camera.listen(heard: video && ref.read(videoRecorderProvider.notifier).heard);
   }
 
   void _second() {
-    if (_paused || _taking) return;
+    // It waits where it is as long as the camera is closed.
+    if (_paused || _taking || _video || ref.read(stageCameraProvider).lens == null) return;
     if (_remaining <= 1) {
       unawaited(_take());
       setState(() => _remaining = _interval);
@@ -184,11 +148,11 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
   }
 
   Future<void> _take() async {
-    final camera = _camera;
-    if (camera == null || _taking) return;
+    final lens = ref.read(stageCameraProvider).lens;
+    if (lens == null || _taking) return;
     setState(() => _taking = true);
     try {
-      final photo = await camera.takePicture();
+      final photo = await lens.photo();
       // Sent on its own time: a slow connection never holds up the next one.
       if (mounted) unawaited(runAction(context, () => _add(photo)));
     } on Exception catch (error) {
@@ -212,10 +176,8 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
 
   @override
   void dispose() {
-    _seen.dispose();
     _tick?.cancel();
-    unawaited(_camera?.dispose());
-    if (_camera != null) unawaited(WakelockPlus.disable().catchError((Object _) {}));
+    _camera.leave(this);
     super.dispose();
   }
 
@@ -227,7 +189,8 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final camera = _camera;
+    final StageCameraNow(:lens, :failed) = ref.watch(stageCameraProvider);
+    final films = ref.watch(videoIsThereProvider);
     const white = TextStyle(color: Colors.white);
     return ColoredBox(
       color: theme.colorScheme.surface,
@@ -256,15 +219,11 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
-                            if (camera != null)
+                            if (lens != null)
                               FittedBox(
                                 fit: BoxFit.cover,
                                 clipBehavior: Clip.hardEdge,
-                                child: SizedBox(
-                                  width: camera.value.previewSize?.height ?? 1080,
-                                  height: camera.value.previewSize?.width ?? 1440,
-                                  child: CameraPreview(camera),
-                                ),
+                                child: SizedBox.fromSize(size: lens.size, child: lens.view()),
                               ),
                             for (final (alignment, edges) in const [
                               (Alignment.topLeft, (true, true)),
@@ -281,7 +240,7 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
                                   ),
                                 ),
                               ),
-                            if (_problem case final problem?)
+                            if (failed)
                               Center(
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -289,7 +248,7 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
-                                        problem,
+                                        tr('The camera isn’t available here.'),
                                         textAlign: TextAlign.center,
                                         style: white.copyWith(fontSize: 16),
                                       ),
@@ -305,6 +264,8 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
                                   ),
                                 ),
                               )
+                            else if (_video)
+                              const Positioned.fill(child: VideoSays())
                             else
                               Positioned(
                                 top: 12,
@@ -317,7 +278,7 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
                                           ? tr('Taking a photo…')
                                           : _paused
                                           ? tr('Auto photos paused')
-                                          : camera == null
+                                          : lens == null
                                           ? tr('Opening the camera…')
                                           : tr('Next photo in {countdown}', {
                                               'countdown': _countdown,
@@ -328,19 +289,32 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
                               ),
                             // On a short phone the controls float on the preview, like a camera
                             // app; with room to spare they sit under it (see below).
-                            if (camera != null && !below)
+                            if (lens != null && films && below)
                               Positioned(
                                 left: 8,
                                 right: 8,
                                 bottom: 14,
-                                child: _controls(onPreview: true),
+                                child: Center(child: _choice()),
+                              ),
+                            if (lens != null && !below)
+                              Positioned(
+                                left: 8,
+                                right: 8,
+                                bottom: 14,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (films) ...[_choice(), const SizedBox(height: 12)],
+                                    _controls(onPreview: true),
+                                  ],
+                                ),
                               ),
                           ],
                         ),
                       ),
                     ),
                   ),
-                  if (below && camera != null) ...[
+                  if (below && lens != null) ...[
                     const SizedBox(height: 16),
                     _controls(onPreview: false),
                   ],
@@ -353,8 +327,23 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
     );
   }
 
+  Widget _choice() => PhotoOrVideo(
+    video: _video,
+    // What's being recorded is stopped first, on purpose.
+    onChanged: ref.watch(videoRecorderProvider.select((now) => now.on))
+        ? null
+        : (video) => _turnTo(video: video),
+  );
+
   /// Interval choices, then Pause, the shutter and the last photo.
   Widget _controls({required bool onPreview}) {
+    if (_video) {
+      return VideoControls(
+        about: aboutLive(widget.sessionId),
+        title: widget.title,
+        onPreview: onPreview,
+      );
+    }
     final colors = Theme.of(context).colorScheme;
     return Column(
       children: [

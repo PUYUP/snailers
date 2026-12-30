@@ -9,7 +9,7 @@ class ProBadge extends StatelessWidget {
 
   final bool small;
 
-  /// With PRO + Sound only.
+  /// With PRO + Recording only.
   final bool sound;
 
   @override
@@ -17,7 +17,7 @@ class ProBadge extends StatelessWidget {
     padding: EdgeInsets.symmetric(horizontal: small ? 7 : 10, vertical: small ? 2 : 3),
     decoration: BoxDecoration(color: AppTheme.ink, borderRadius: BorderRadius.circular(9)),
     child: Text(
-      sound ? tr('PRO + Sound') : 'PRO',
+      sound ? tr('PRO + Recording') : 'PRO',
       maxLines: 1,
       textScaler: small ? TextScaler.noScaling : null,
       style: Theme.of(context).textTheme.labelMedium?.copyWith(

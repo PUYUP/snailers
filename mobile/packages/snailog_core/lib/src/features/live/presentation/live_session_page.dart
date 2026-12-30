@@ -15,6 +15,8 @@ import '../../sound/record_button.dart';
 import '../../sound/sound_panel.dart';
 import '../../sound/sound_piece.dart';
 import '../../sound/sound_recorder.dart';
+import '../../video/video_controls.dart';
+import '../../video/video_recorder.dart';
 import '../../sound/sound_saved_page.dart';
 import '../../sound/sounds.dart';
 import '../application/live_providers.dart';
@@ -88,6 +90,8 @@ class _LiveSessionPageState extends ConsumerState<LiveSessionPage> {
   // Its sound is recorded as long as this page is there: whoever leaves it stops it, and
   // begins again themselves.
   late final SoundRecorder _recorder = ref.read(soundRecorderProvider.notifier);
+  // So is its video.
+  late final VideoRecorder _video = ref.read(videoRecorderProvider.notifier);
   late ScaffoldMessengerState _messenger;
   late NavigatorState _navigator;
 
@@ -95,8 +99,18 @@ class _LiveSessionPageState extends ConsumerState<LiveSessionPage> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _recorder;
+    _video;
     _messenger = ScaffoldMessenger.of(context);
     _navigator = Navigator.of(context, rootNavigator: true);
+  }
+
+  void _stopVideo() {
+    if (_video.of != aboutLive(widget.sessionId)) return;
+    final (video, messenger) = (_video, _messenger);
+    scheduleMicrotask(() async {
+      if ((await video.stop()).isEmpty) return;
+      messenger.showSnackBar(SnackBar(content: Text(tr('Your video is kept on this phone.'))));
+    });
   }
 
   void _stopSound() {
@@ -110,6 +124,7 @@ class _LiveSessionPageState extends ConsumerState<LiveSessionPage> {
 
   @override
   void dispose() {
+    _stopVideo();
     _stopSound();
     _seen.dispose();
     _poll?.cancel();
@@ -267,9 +282,10 @@ class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_Ma
     final (tell, id) = (voiceOf(context), _session.id);
     final navigator = Navigator.of(context, rootNavigator: true);
     // Read here: this page is another one once it's over.
-    final (recorder, sounds) = (
+    final (recorder, sounds, video) = (
       ref.read(soundRecorderProvider.notifier),
       ref.read(soundsProvider.notifier),
+      ref.read(videoRecorderProvider.notifier),
     );
     Future<void> keepSound() async {
       if (recorder.of == aboutLive(id)) {
@@ -291,6 +307,7 @@ class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_Ma
       (actions) async => ended = await (choice ? actions.finish(id) : actions.cancel(id)),
     );
     if (!done) return;
+    if (video.of == aboutLive(id)) await video.stop();
     await keepSound();
     if (ended != null) return;
     tell(
@@ -330,6 +347,7 @@ class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_Ma
           switch (_mode) {
             MakerMode.camera => CameraPanel(
               sessionId: session.id,
+              title: session.name,
               top: panelTop,
               lastPhoto: lastPhoto?.thumbnail,
             ),
@@ -382,6 +400,9 @@ class _MakerViewState extends ConsumerState<_MakerView> with KeepsUnfinished<_Ma
               },
             ),
           ),
+          // Whatever is on the stage, it says that it's recording.
+          if (_mode != MakerMode.camera)
+            Positioned(left: makerRail, right: 12, top: panelTop + 2, child: const VideoGoesOn()),
           // In line with Home above them.
           Positioned(
             left: 12,

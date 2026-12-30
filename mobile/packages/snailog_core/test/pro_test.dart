@@ -281,7 +281,7 @@ void main() {
     });
   });
 
-  group('PRO + Sound', () {
+  group('PRO + Recording', () {
     testWidgets('is beside PRO, once it is sold', (tester) async {
       await pump(tester, Routes.pro, known: pro());
       expect(find.byKey(const Key('level-sound')), findsNothing);
@@ -300,7 +300,7 @@ void main() {
       await tester.tap(find.byKey(const Key('buy-pro')));
       await tester.pumpAndSettle();
       expect(store.done, ['buy yearly with sound $me']);
-      expect(find.text('PRO + Sound · Yearly'), findsOneWidget);
+      expect(find.text('PRO + Recording · Yearly'), findsOneWidget);
       expect(find.text('0 of 500 hours'), findsOneWidget);
       await shot(tester, 'pro-sound-member');
     });
@@ -326,7 +326,7 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
       await tester.pumpAndSettle();
       expect(answers, isEmpty);
-      expect(find.textContaining('PRO + Sound · '), findsOneWidget);
+      expect(find.textContaining('PRO + Recording · '), findsOneWidget);
     });
 
     testWidgets('fits small phones and large letters', (tester) async {

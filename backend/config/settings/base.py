@@ -376,7 +376,7 @@ SUPPORT_EMAIL = env.str("SUPPORT_EMAIL", default="")
 
 # Off: everyone has everything, and nothing is held back for snailog PRO (`apps.pro`).
 PRO_ON_SALE = env.bool("PRO_ON_SALE", default=False)
-# PRO + Sound too, once the stores sell it.
+# PRO + Recording too, once the stores sell it.
 SOUND_ON_SALE = env.bool("SOUND_ON_SALE", default=False)
 # RevenueCat, which tells who has bought it: its secret API key, and the Authorization header
 # it sends with every event (one we make up).

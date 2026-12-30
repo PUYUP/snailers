@@ -1,0 +1,263 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart' show AppLifecycleListener;
+
+import '../../core/phone.dart';
+import '../../core/uuid.dart';
+import '../../i18n/tr.dart';
+import '../sound/microphone.dart';
+import '../sound/sound_piece.dart';
+import '../sound/sound_recorder.dart';
+import 'stage_camera.dart';
+import 'video_piece.dart';
+import 'video_store.dart';
+
+enum VideoPhase { idle, starting, recording, paused }
+
+/// What the video recorder is at.
+class VideoNow {
+  const VideoNow({
+    this.phase = VideoPhase.idle,
+    this.about,
+    this.title = '',
+    this.done = const [],
+    this.problem,
+  });
+
+  final VideoPhase phase;
+  final SoundAbout? about;
+  final String title;
+
+  /// The pieces of this time that are complete.
+  final List<VideoPiece> done;
+
+  /// Why it stopped by itself, or couldn't begin.
+  final String? problem;
+
+  /// Someone began it, and didn't stop it yet.
+  bool get on => phase != VideoPhase.idle;
+  bool get films => phase == VideoPhase.recording;
+
+  VideoNow but({VideoPhase? phase, List<VideoPiece>? done, String? Function()? problem}) =>
+      VideoNow(
+        phase: phase ?? this.phase,
+        about: about,
+        title: title,
+        done: done ?? this.done,
+        problem: problem == null ? this.problem : problem(),
+      );
+}
+
+/// Records a video of what someone makes, from when they say so until they stop, whatever panel
+/// is on the stage in between. In that time no photos are taken by themselves, and the sound is
+/// the video's own: the recording of the sound alone waits, and goes on after it.
+class VideoRecorder extends Notifier<VideoNow> {
+  static const pieceLasts = Duration(minutes: 5);
+
+  /// Less room than this on the phone, and it stops: photos and the app itself need some too.
+  static const leastRoom = 500 * 1000 * 1000;
+
+  /// From here on a phone turns things off by itself, and what's being recorded can be lost.
+  static const tooHot = 3;
+
+  /// How long it's been recording this time, without the pauses, in milliseconds.
+  final length = ValueNotifier(0);
+
+  /// Whether videos have their own sound, from the next one on.
+  bool heard = true;
+
+  /// What it sees of the phone every ten seconds, for whoever wants to know.
+  void Function(PhoneState state)? onLook;
+
+  DateTime Function() get _clock => ref.read(soundClockProvider);
+  StageCamera get _camera => ref.read(stageCameraProvider.notifier);
+  SoundRecorder get _sound => ref.read(soundRecorderProvider.notifier);
+
+  Lens? _lens;
+  int? _began;
+  bool _hears = false;
+  Timer? _second;
+  int _ticks = 0;
+
+  /// Whoever began, paused or stopped is served one after the other.
+  Future<void> _doing = Future.value();
+
+  Future<T> _then<T>(Future<T> Function() what) {
+    final done = _doing.then((_) => what());
+    _doing = done.then((_) {}, onError: (Object error) => debugPrint('Video: $error'));
+    return done;
+  }
+
+  @override
+  VideoNow build() {
+    // Behind another app, or with the screen off, the phone takes the camera away.
+    final seen = AppLifecycleListener(
+      onHide: () => unawaited(
+        _rest(tr('The video paused because you left the app. What was recorded is kept.')),
+      ),
+    );
+    ref.onDispose(() {
+      seen.dispose();
+      _second?.cancel();
+    });
+    return const VideoNow();
+  }
+
+  /// What's being recorded; null when nothing is.
+  SoundAbout? get of => state.on ? state.about : null;
+
+  /// False when it can't: [VideoNow.problem] says why.
+  Future<bool> start(SoundAbout about, {String title = ''}) => _then(() async {
+    if (state.on) return true;
+    length.value = 0;
+    state = VideoNow(phase: VideoPhase.starting, about: about, title: title);
+    if (await _roll()) return true;
+    state = VideoNow(problem: state.problem);
+    await _giveBack();
+    return false;
+  });
+
+  Future<bool> resume() => _then(() async {
+    if (state.phase != VideoPhase.paused) return state.films;
+    state = state.but(phase: VideoPhase.starting, problem: () => null);
+    if (await _roll()) return true;
+    state = state.but(phase: VideoPhase.paused);
+    return false;
+  });
+
+  Future<void> pause() => _rest(null);
+
+  /// It waits; [why] when nobody asked for it.
+  Future<void> _rest(String? why) => _then(() async {
+    if (!state.films) return;
+    state = state.but(phase: VideoPhase.paused, problem: () => why);
+    await _cut();
+    _camera.release();
+  });
+
+  /// Done. The pieces of this time.
+  Future<List<VideoPiece>> stop() async {
+    if (!ref.mounted) return const [];
+    return _then(() async {
+      if (!state.on) return const [];
+      state = state.but(phase: VideoPhase.starting, problem: () => null);
+      await _cut();
+      _camera.release();
+      final done = state.done;
+      state = const VideoNow();
+      await _giveBack();
+      return done;
+    });
+  }
+
+  /// With its own sound or without, also in the middle of it.
+  Future<void> hear({required bool on}) async {
+    heard = on;
+    if (!state.films) return _camera.listen(heard: on);
+    await _then(() async {
+      if (!state.films) return;
+      await _cut();
+      if (!await _roll()) state = state.but(phase: VideoPhase.paused);
+    });
+  }
+
+  /// A new piece begins.
+  Future<bool> _roll() async {
+    try {
+      final phone = await ref.read(phoneProvider).state();
+      if (_stops(phone) case final why?) return _cant(why);
+      // Another phone of theirs that listens goes on: the video needs no sound then.
+      final far = ref.read(soundRecorderProvider).far != null;
+      await _sound.makeWay(this);
+      _hears = heard && !far && await ref.read(microphoneProvider).isAllowed();
+      final lens = await _camera.hold(heard: _hears);
+      if (lens == null) return _cant(tr('The camera isn’t available here.'));
+      await lens.film();
+      _lens = lens;
+      _began = _clock().millisecondsSinceEpoch;
+      _second ??= Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+      state = state.but(phase: VideoPhase.recording, problem: () => null);
+      return true;
+    } on Object catch (error) {
+      debugPrint('Video: $error');
+      return _cant(tr('The video can’t be recorded now. Another app may be using the camera.'));
+    }
+  }
+
+  bool _cant(String why) {
+    _camera.release();
+    state = state.but(problem: () => why);
+    return false;
+  }
+
+  Future<void> _giveBack() => _sound.comeBack(this);
+
+  int get _doneMs => state.done.fold(0, (sum, piece) => sum + piece.ms);
+
+  void _tick() {
+    final began = _began;
+    if (began == null || !state.films) return;
+    final lasts = _clock().millisecondsSinceEpoch - began;
+    length.value = _doneMs + lasts;
+    if (++_ticks % 10 == 0) unawaited(_look());
+    if (lasts >= pieceLasts.inMilliseconds) unawaited(_turn(began));
+  }
+
+  /// It goes on in a new piece.
+  Future<void> _turn(int began) => _then(() async {
+    if (_began != began || !state.films) return;
+    await _cut();
+    if (!await _roll()) state = state.but(phase: VideoPhase.paused);
+  });
+
+  Future<void> _look() async {
+    final phone = await ref.read(phoneProvider).state();
+    if (!ref.mounted) return;
+    onLook?.call(phone);
+    if (_stops(phone) case final why?) await _rest(why);
+  }
+
+  static String? _stops(PhoneState phone) => switch (phone) {
+    PhoneState(:final free?) when free < leastRoom => tr(
+      'This phone has no room left for video. What was recorded is kept.',
+    ),
+    PhoneState(:final heat?) when heat >= tooHot => tr(
+      'This phone is too hot for video. Let it cool down; what was recorded is kept.',
+    ),
+    _ => null,
+  };
+
+  /// The piece ends, and it's kept.
+  Future<void> _cut() async {
+    final (lens, began) = (_lens, _began);
+    _second?.cancel();
+    _second = _lens = _began = null;
+    if (lens == null || began == null) return;
+    final ms = _clock().millisecondsSinceEpoch - began;
+    try {
+      final path = await lens.cut();
+      final store = await ref.read(videoStoreProvider.future);
+      final piece = VideoPiece(
+        id: newUuid(),
+        about: state.about!,
+        title: state.title,
+        began: began,
+        ms: ms,
+        heard: _hears,
+      );
+      final kept = await store.take(piece, File(path));
+      state = state.but(done: [...state.done, kept]);
+    } on Object catch (error) {
+      debugPrint('Video: $error');
+      state = state.but(
+        problem: () => tr('The last part of the video couldn’t be kept. What was before it is.'),
+      );
+    }
+    length.value = _doneMs;
+  }
+}
+
+final videoRecorderProvider = NotifierProvider<VideoRecorder, VideoNow>(VideoRecorder.new);

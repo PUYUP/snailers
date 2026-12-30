@@ -27,7 +27,7 @@ enum CloudStop {
   /// There's no more room.
   full,
 
-  /// Only with PRO + Sound.
+  /// Only with PRO + Recording.
   plan,
 }
 
@@ -92,7 +92,7 @@ class CloudNow {
   };
 }
 
-/// PRO + Sound: they can put whole recordings in the cloud.
+/// PRO + Recording: they can put whole recordings in the cloud.
 final keepsSoundProvider = Provider<bool>(
   (ref) => ref.watch(proProvider.select((pro) => pro?.sound ?? false)),
 );

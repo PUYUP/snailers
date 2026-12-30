@@ -126,14 +126,14 @@ def test_what_moved_to_another_account_is_gone_here_but_a_gift_stays(me: Any) ->
 
 
 def _with_sound(until: dt.datetime, *, pro: dt.datetime | None = None) -> Any:
-    """PRO + Sound, perhaps after PRO alone."""
+    """PRO + Recording, perhaps after PRO alone."""
     subscriber = _subscriber(pro or until)
     ends = {"expires_date": _stamp(until), "grace_period_expires_date": None}
-    bought = {**ends, "product_identifier": "snailog_pro_sound"}
-    subscriber["entitlements"]["pro_sound"] = {**bought, "product_plan_identifier": "monthly"}
+    bought = {**ends, "product_identifier": "snailog_pro_rec"}
+    subscriber["entitlements"]["pro_rec"] = {**bought, "product_plan_identifier": "monthly"}
     if pro is None:
-        subscriber["entitlements"]["pro"] = subscriber["entitlements"]["pro_sound"]
-    subscriber["subscriptions"]["snailog_pro_sound"] = {
+        subscriber["entitlements"]["pro"] = subscriber["entitlements"]["pro_rec"]
+    subscriber["subscriptions"]["snailog_pro_rec"] = {
         **ends,
         "store": "play_store",
         "period_type": "normal",

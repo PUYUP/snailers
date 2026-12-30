@@ -1,5 +1,5 @@
 """Subscriptions as RevenueCat knows them. It talks to the app stores; we only ask who has
-the `pro` and `pro_sound` entitlements and until when, and keep the answer in `Membership`.
+the `pro` and `pro_rec` entitlements and until when, and keep the answer in `Membership`.
 
 They know people by `User.id` alone: never send an email address or a name.
 """
@@ -23,7 +23,7 @@ from apps.users.models import User
 logger = logging.getLogger(__name__)
 
 ENTITLEMENT = "pro"
-SOUND = "pro_sound"  # comes with `pro`, never instead of it
+SOUND = "pro_rec"  # comes with `pro`, never instead of it
 _API = "https://api.revenuecat.com/v1/subscribers/"
 _FOR_GOOD = dt.datetime(2999, 1, 1, tzinfo=dt.UTC)
 _TIMEOUT = 15
@@ -67,7 +67,7 @@ def _until(entitlement: Mapping[str, Any]) -> dt.datetime:
 def _membership(subscriber: Mapping[str, Any]) -> dict[str, Any] | None:
     """What to keep of their answer; None: never had PRO from a store."""
     entitlements = subscriber.get("entitlements") or {}
-    # PRO + Sound is all of PRO: what lasts longest says how it is.
+    # PRO + Recording is all of PRO: what lasts longest says how it is.
     some = [one for one in map(entitlements.get, (ENTITLEMENT, SOUND)) if one is not None]
     if not some:
         return None

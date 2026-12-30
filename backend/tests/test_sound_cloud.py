@@ -1,4 +1,4 @@
-"""Whole recordings in the cloud: what PRO + Sound adds."""
+"""Whole recordings in the cloud: what PRO + Recording adds."""
 
 import base64
 import datetime as dt

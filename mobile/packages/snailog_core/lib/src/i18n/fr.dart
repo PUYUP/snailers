@@ -540,7 +540,7 @@ const french = <String, String>{
   'Full session': 'La séance entière',
   'Full session shared': 'Séance entière partagée',
   'Gathering your pages…': 'On rassemble tes pages…',
-  'Get PRO + Sound': 'Prendre PRO + Son',
+  'Get PRO + Recording': 'Prendre PRO + Enregistrement',
   'Get snailog PRO': 'Obtenir snailog PRO',
   'Get them now': 'Les récupérer maintenant',
   'Getting it from the cloud…': 'Récupération depuis le cloud…',
@@ -559,6 +559,7 @@ const french = <String, String>{
   'Go live': 'Passer en direct',
   'Go live while you make something, or write on a creation how long it took.':
       'Passe en direct pendant que tu crées, ou note sur une création le temps passé.',
+  'Go on filming': 'Continuer à filmer',
   'Go on recording': 'Continuer l’enregistrement',
   'Go on with another': 'Continuer avec un autre',
   'Goes on recording without internet': 'Continue d’enregistrer sans Internet',
@@ -853,6 +854,7 @@ const french = <String, String>{
       'Pas de connexion : voici ce que ton téléphone a gardé',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'Aucune encre visible ici. Rapproche-toi ou augmente l’encre.',
+  'No photos are taken during a video': 'Pas de photos pendant la vidéo',
   'No sound: too fast to hear': 'Sans son : trop rapide pour entendre',
   'No sound: too slow to hear': 'Sans son : trop lent pour entendre',
   'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.': 'Aucun washi ne s’épuise. Tes propres modèles, washis, papiers, tampons et timbres-poste aussi. Et un PDF de ton journal à imprimer.',
@@ -870,7 +872,8 @@ const french = <String, String>{
   'Not sent yet': 'Pas encore envoyé',
   'Not sent yet: {count}': 'Pas encore envoyés : {count}',
   'Not shared with anyone.': 'Partagé avec personne.',
-  'Not shared yet: that comes with PRO + Sound': 'Pas encore partagé : c’est avec PRO + Son',
+  'Not shared yet: that comes with PRO + Recording':
+      'Pas encore partagé : c’est avec PRO + Enregistrement',
   'Not shared yet: this month’s are used up': 'Pas encore partagé : quota du mois épuisé',
   'Not yet, it isn’t finished': 'Pas encore, elle n’est pas finie',
   'Nothing hidden': 'Rien de masqué',
@@ -969,6 +972,7 @@ const french = <String, String>{
   'Paper journal': 'Journal papier',
   'Pattern': 'Motif',
   'Pause': 'Pause',
+  'Paused': 'En pause',
   'Peeled off. Move it, or drop it off the page.':
       'Décollé. Déplace-le ou lâche-le hors de la page.',
   'Pen': 'Stylo',
@@ -1009,8 +1013,8 @@ const french = <String, String>{
   'Previous pages': 'Pages précédentes',
   'Print': 'Tirage',
   'Printed': 'Imprimée',
-  'PRO + Sound': 'PRO + Son',
-  'PRO + Sound is over. What’s in the cloud stays there: play it and download it whenever you like.': 'PRO + Son est terminé. Ce qui est dans le cloud y reste : écoute-le et télécharge-le quand tu veux.',
+  'PRO + Recording': 'PRO + Enregistrement',
+  'PRO + Recording is over. What’s in the cloud stays there: play it and download it whenever you like.': 'PRO + Enregistrement est terminé. Ce qui est dans le cloud y reste : écoute-le et télécharge-le quand tu veux.',
   'Profile photo': 'Photo de profil',
   'Pull a longer strip on the page.': 'Tire une bande plus longue sur la page.',
   'Pull a side: the words move to the next row by themselves.':
@@ -1029,10 +1033,12 @@ const french = <String, String>{
   'Recipe': 'Recette',
   'Record': 'Enregistrer',
   'Record a full session': 'Enregistrer une séance entière',
+  'Record a video': 'Filmer une vidéo',
   'Record the sound with': 'Enregistrer le son avec',
   'Record your sound': 'Enregistrer ton son',
   'Recorded so far': 'Déjà enregistré',
   'Recording': 'Enregistrement',
+  'Recording a video': 'Vidéo en cours',
   'Recording is paused': 'Enregistrement en pause',
   'Recording your sound': 'Enregistrement de ton son',
   'Recordings for the cloud: {count}': 'Enregistrements pour le cloud : {count}',
@@ -1068,7 +1074,7 @@ const french = <String, String>{
   'See it in the feed': 'La voir dans le fil',
   'See more': 'Voir plus',
   'See PRO': 'Voir PRO',
-  'See PRO + Sound': 'Voir PRO + Son',
+  'See PRO + Recording': 'Voir PRO + Enregistrement',
   'Select': 'Choisir',
   'Sending it to the main phone': 'Envoi au téléphone principal',
   'Servings': 'Portions',
@@ -1096,11 +1102,12 @@ const french = <String, String>{
   'Slanted': 'En biais',
   'Slanted the other way': 'En biais dans l’autre sens',
   'Smaller': 'Plus petit',
-  'snailog PRO + Sound': 'snailog PRO + Son',
+  'snailog PRO + Recording': 'snailog PRO + Enregistrement',
   'Snip, snip…': 'Clic, clic…',
   'Solid': 'Opaque',
   'Something is missing': 'Il manque quelque chose',
   'Sound for others to hear: {count}': 'Sons à faire entendre : {count}',
+  'Sound from your other phone': 'Son de ton autre téléphone',
   'Sound in every plan': 'Le son dans chaque formule',
   'Sound in the cloud': 'Son dans le cloud',
   'Sound recordings': 'Enregistrements sonores',
@@ -1122,6 +1129,7 @@ const french = <String, String>{
       'En attente de connexion : {count}. Termine une fois que tout est envoyé.',
   'Stock corrected by itself': 'Stock corrigé automatiquement',
   'Stop sharing': 'Ne plus partager',
+  'Stop the video': 'Arrêter la vidéo',
   'Straight': 'Droit',
   'Strike through': 'Barré',
   'Stripes': 'Rayures',
@@ -1150,6 +1158,7 @@ const french = <String, String>{
   'Tap the page to write.': 'Touche la page pour écrire.',
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.': 'Touche la coquille quand tu es en direct ou dans un journal numérique : le son de tes stylos et de ton papier est gardé ici.',
   'Tap things, or drag a box around them.': 'Touche des éléments ou trace un cadre autour.',
+  'Tap ▶ when you’re back.': 'Touche ▶ à ton retour.',
   'Tape': 'Ruban',
   'Taped': 'Scotchée',
   'Tear out': 'Arracher',
@@ -1168,6 +1177,8 @@ const french = <String, String>{
   'The font couldn\'t be fetched. The first time it needs the internet.':
       'La police n’a pas pu être chargée. La première fois, il faut Internet.',
   'The full session is on its way': 'La séance entière est en cours d’envoi',
+  'The last part of the video couldn’t be kept. What was before it is.':
+      'La dernière partie de la vidéo n’a pas pu être gardée. Ce qui la précède l’est.',
   'The microphone can’t be used now. Another app may be using it.':
       'Le micro n’est pas disponible. Une autre application l’utilise peut-être.',
   'The microphone stopped. Tap Resume to go on.':
@@ -1184,7 +1195,13 @@ const french = <String, String>{
   'The sound is faster too': 'Le son accélère aussi',
   'The sound is slower too': 'Le son ralentit aussi',
   'The strokes of a pen, a page being turned, rain outside the window. Play it again whenever you like, and be back in that afternoon.': 'Le trait d’un stylo, une page qu’on tourne, la pluie derrière la fenêtre. Réécoute quand tu veux, et retrouve cet après-midi-là.',
+  'The video can’t be recorded now. Another app may be using the camera.':
+      'Impossible de filmer maintenant. Une autre appli utilise peut-être la caméra.',
   'The video couldn’t be made. Try again.': 'La vidéo n’a pas pu être créée. Réessaie.',
+  'The video paused because you left the app. What was recorded is kept.':
+      'La vidéo est en pause, car tu as quitté l’appli. Ce qui est filmé est gardé.',
+  'The video records the sound now. The shell can go on after it.':
+      'Le son est enregistré avec la vidéo. La coquille pourra reprendre après.',
   'Then a whole year of them.': 'Puis toute une année.',
   'Every page kept, and you know how many stickers are left.':
       'Chaque page est gardée, et tu sais combien de stickers il reste.',
@@ -1707,6 +1724,10 @@ const french = <String, String>{
   'This phone': 'Ce téléphone',
   'This phone has no room left for sound. What was recorded is kept.':
       'Ce téléphone n’a plus de place pour le son. Ce qui est enregistré est gardé.',
+  'This phone has no room left for video. What was recorded is kept.':
+      'Ce téléphone n’a plus de place pour la vidéo. Ce qui est filmé est gardé.',
+  'This phone is too hot for video. Let it cool down; what was recorded is kept.':
+      'Ce téléphone est trop chaud pour filmer. Laisse-le refroidir ; ce qui est filmé est gardé.',
   'This phone keeps snailog silent: its notifications are turned off.':
       'Ce téléphone garde snailog muet : ses notifications sont désactivées.',
   'This phone listens': 'Ce téléphone écoute',
@@ -1909,7 +1930,7 @@ const french = <String, String>{
       'Ce que tu changes ensuite sur la page se met à jour tout seul.',
   'What you filled in is still here.': 'Ce que tu as rempli est toujours là.',
   'What you filled in will be lost.': 'Ce que tu as rempli sera perdu.',
-  'What you get with PRO + Sound': 'Ce que tu as avec PRO + Son',
+  'What you get with PRO + Recording': 'Ce que tu as avec PRO + Enregistrement',
   'What you make on paper': 'Ce que tu fais sur papier',
   'What you report shows here, with what the moderators decided.':
       'Tes signalements s’affichent ici, avec la décision de la modération.',
@@ -1947,8 +1968,8 @@ const french = <String, String>{
   'Wishlist': 'Liste d’envies',
   'With ': 'Avec ',
   ' with PRO': ' avec PRO',
-  'With PRO + Sound they’re still there when the phone is lost or replaced.':
-      'Avec PRO + Son, ils sont toujours là si le téléphone est perdu ou remplacé.',
+  'With PRO + Recording they’re still there when the phone is lost or replaced.':
+      'Avec PRO + Enregistrement, ils sont toujours là si le téléphone est perdu ou remplacé.',
   'With PRO a page you set out can be saved as a layout, to use again and again.':
       'Avec PRO, une page que tu as composée peut servir de modèle, encore et encore.',
   'With PRO you can make as many as you like. Hold one of yours to change it.': 'Avec PRO, tu peux en faire autant que tu veux. Appuie longuement sur l’un des tiens pour le modifier.',
@@ -1960,6 +1981,7 @@ const french = <String, String>{
   'With the cover': 'Avec la couverture',
   'Within the rules': 'Conforme aux règles',
   'Without internet': 'Sans internet',
+  'Without sound': 'Sans le son',
   'Without the snailog logo? That’s in PRO.': 'Sans le logo snailog ? C’est dans PRO.',
   'Write': 'Écrire',
   'Write here': 'Écris ici',
@@ -2051,6 +2073,7 @@ const french = <String, String>{
   'Your status · shown to everyone watching':
       'Ton statut · visible par toutes les personnes qui regardent',
   'Your video': 'Ta vidéo',
+  'Your video is kept on this phone.': 'Ta vidéo est gardée sur ce téléphone.',
   'Your whole collection, its history and photos are erased for good. This can’t be undone.': 'Toute ta collection, son historique et ses photos sont effacés pour de bon. C’est irréversible.',
   'Your wishlist is empty': 'Ta liste d’envies est vide',
   'Your year': 'Ton année',

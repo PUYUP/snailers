@@ -44,4 +44,7 @@ abstract final class AppConfig {
 
   /// How long the canvas takes to draw is written to the log.
   static const canvasTimings = bool.fromEnvironment('CANVAS_TIMINGS');
+
+  /// Recording a video of a live session, while it's being tried out on a phone.
+  static const videoTrial = bool.fromEnvironment('VIDEO_TRIAL');
 }

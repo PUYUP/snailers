@@ -512,7 +512,7 @@ const japanese = <String, String>{
   'Full session': 'セッション全体',
   'Full session shared': 'セッション全体を共有中',
   'Gathering your pages…': 'ページを集めています…',
-  'Get PRO + Sound': 'PRO + サウンド にする',
+  'Get PRO + Recording': 'PRO + レコーディング にする',
   'Get snailog PRO': 'snailog PROを始める',
   'Get them now': '今すぐ取り込む',
   'Getting it from the cloud…': 'クラウドから取得中…',
@@ -529,6 +529,7 @@ const japanese = <String, String>{
   'Go live': 'ライブを始める',
   'Go live while you make something, or write on a creation how long it took.':
       '作りながらライブをするか、作品にかかった時間を書きましょう。',
+  'Go on filming': '撮影を続ける',
   'Go on recording': '続きを録音する',
   'Go on with another': '別のマステで続ける',
   'Goes on recording without internet': 'ネットが切れても録音は続きます',
@@ -805,6 +806,7 @@ const japanese = <String, String>{
   'No connection to the main phone right now': '今はメインのスマホにつながっていません',
   'No connection: this is what your phone keeps': 'オフライン：スマホに保存した内容を表示中',
   'No ink to be seen here. Move closer, or slide to more ink.': 'インクが見つかりません。近づけるか、インクを濃くしてください。',
+  'No photos are taken during a video': '動画中は写真を撮りません',
   'No sound: too fast to hear': '音なし：速すぎて聞こえません',
   'No sound: too slow to hear': '音なし：遅すぎて聞こえません',
   'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.':
@@ -824,7 +826,7 @@ const japanese = <String, String>{
   'Not sent yet': '未送信',
   'Not sent yet: {count}': '未送信：{count}',
   'Not shared with anyone.': 'だれとも共有しません。',
-  'Not shared yet: that comes with PRO + Sound': '未共有：PRO + サウンド で使えます',
+  'Not shared yet: that comes with PRO + Recording': '未共有：PRO + レコーディング で使えます',
   'Not shared yet: this month’s are used up': '未共有：今月の分を使い切りました',
   'Not yet, it isn’t finished': 'まだ完成していない',
   'Nothing hidden': '非表示のコメントはありません',
@@ -914,6 +916,7 @@ const japanese = <String, String>{
   'Paper journal': '紙のジャーナル',
   'Pattern': '柄',
   'Pause': '一時停止',
+  'Paused': '一時停止中',
   'Peeled off. Move it, or drop it off the page.': 'はがれました。動かすか、ページの外で離してください。',
   'Pen': 'ペン',
   'Pencil': '鉛筆',
@@ -950,9 +953,9 @@ const japanese = <String, String>{
   'Previous pages': '前のページ',
   'Print': 'プリント',
   'Printed': '活字',
-  'PRO + Sound': 'PRO + サウンド',
-  'PRO + Sound is over. What’s in the cloud stays there: play it and download it whenever you like.':
-      'PRO + サウンド は終了しました。クラウドの録音はそのまま残り、いつでも再生やダウンロードができます。',
+  'PRO + Recording': 'PRO + レコーディング',
+  'PRO + Recording is over. What’s in the cloud stays there: play it and download it whenever you like.':
+      'PRO + レコーディング は終了しました。クラウドの録音はそのまま残り、いつでも再生やダウンロードができます。',
   'Profile photo': 'プロフィール写真',
   'Pull a longer strip on the page.': 'ページの上でもう少し長く引っぱってください。',
   'Pull a side: the words move to the next row by themselves.': '横や上下の端を引くと、文字は自動で次の行に送られます。',
@@ -970,10 +973,12 @@ const japanese = <String, String>{
   'Recipe': 'レシピ',
   'Record': '録音',
   'Record a full session': 'セッション全体の録音',
+  'Record a video': '動画を撮る',
   'Record the sound with': '録音に使うスマホ',
   'Record your sound': '音を録音する',
   'Recorded so far': 'これまでの録音',
   'Recording': '録音',
+  'Recording a video': '動画を撮影中',
   'Recording is paused': '録音を一時停止中',
   'Recording your sound': '音を録音中',
   'Recordings for the cloud: {count}': 'クラウドへ送る録音：{count}',
@@ -1009,7 +1014,7 @@ const japanese = <String, String>{
   'See it in the feed': 'フィードで見る',
   'See more': 'もっと見る',
   'See PRO': 'PRO を見る',
-  'See PRO + Sound': 'PRO + サウンド を見る',
+  'See PRO + Recording': 'PRO + レコーディング を見る',
   'Select': '選択',
   'Sending it to the main phone': 'メインのスマホへ送信中',
   'Servings': '何人分',
@@ -1038,11 +1043,12 @@ const japanese = <String, String>{
   'Slanted': 'ななめ',
   'Slanted the other way': '逆向きのななめ',
   'Smaller': '小さく',
-  'snailog PRO + Sound': 'snailog PRO + サウンド',
+  'snailog PRO + Recording': 'snailog PRO + レコーディング',
   'Snip, snip…': 'チョキチョキ…',
   'Solid': '不透明',
   'Something is missing': 'まだ足りないものがあります',
   'Sound for others to hear: {count}': 'ほかの人に聞いてもらう音：{count}',
+  'Sound from your other phone': 'もう1台のスマホの音',
   'Sound in every plan': 'プランごとの録音',
   'Sound in the cloud': 'クラウドの録音',
   'Sound recordings': '音の録音',
@@ -1063,6 +1069,7 @@ const japanese = <String, String>{
       '接続待ち：{count}件。すべて送信されてから完了してください。',
   'Stock corrected by itself': '在庫を自動で訂正',
   'Stop sharing': '共有をやめる',
+  'Stop the video': '動画を終える',
   'Straight': 'まっすぐ',
   'Strike through': '取り消し線',
   'Stripes': 'ストライプ',
@@ -1090,6 +1097,7 @@ const japanese = <String, String>{
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.':
       'ライブ中やデジタル手帳で殻をタップすると、ペンや紙の音がここに残ります。',
   'Tap things, or drag a box around them.': 'タップするか、囲んで選びます。',
+  'Tap ▶ when you’re back.': '戻ったら ▶ をタップしてください。',
   'Tape': 'テープ',
   'Taped': 'テープ留め',
   'Tear out': '破り取る',
@@ -1105,6 +1113,8 @@ const japanese = <String, String>{
   'The font couldn\'t be fetched. The first time it needs the internet.':
       'フォントを取得できませんでした。初回はインターネットが必要です。',
   'The full session is on its way': 'セッション全体を送信中',
+  'The last part of the video couldn’t be kept. What was before it is.':
+      '動画の最後の部分を保存できませんでした。その前の分は残ります。',
   'The microphone can’t be used now. Another app may be using it.':
       '今はマイクを使えません。ほかのアプリが使っているかもしれません。',
   'The microphone stopped. Tap Resume to go on.': 'マイクが止まりました。「再開」をタップすると続けられます。',
@@ -1119,7 +1129,13 @@ const japanese = <String, String>{
   'The sound is slower too': '音もゆっくりになります',
   'The strokes of a pen, a page being turned, rain outside the window. Play it again whenever you like, and be back in that afternoon.':
       'ペンの走る音、ページをめくる音、窓の外の雨。いつでも聞き返して、あの午後に戻れます。',
+  'The video can’t be recorded now. Another app may be using the camera.':
+      '今は動画を撮れません。ほかのアプリがカメラを使っているかもしれません。',
   'The video couldn’t be made. Try again.': '動画を作れませんでした。もう一度お試しください。',
+  'The video paused because you left the app. What was recorded is kept.':
+      'アプリを離れたため、動画を一時停止しました。撮った分は残ります。',
+  'The video records the sound now. The shell can go on after it.':
+      '音は今、動画と一緒に録っています。殻のボタンは動画のあとに使えます。',
   'Then a whole year of them.': 'そして、1年分のページに。',
   'Every page kept, and you know how many stickers are left.': 'ページはすべて残り、シールの残りもわかります。',
   'Skip the story': 'お話をスキップ',
@@ -1618,6 +1634,10 @@ const japanese = <String, String>{
   'This phone': 'このスマホ',
   'This phone has no room left for sound. What was recorded is kept.':
       'このスマホに音の空きがありません。録音した分は残ります。',
+  'This phone has no room left for video. What was recorded is kept.':
+      'このスマホに動画の空きがありません。撮った分は残ります。',
+  'This phone is too hot for video. Let it cool down; what was recorded is kept.':
+      'スマホが熱くなりすぎて動画を撮れません。冷めるまでお待ちください。撮った分は残ります。',
   'This phone keeps snailog silent: its notifications are turned off.':
       'このスマホではsnailogの通知がオフになっています。',
   'This phone listens': 'このスマホのマイク',
@@ -1808,7 +1828,7 @@ const japanese = <String, String>{
   'What you change on the page later is shown by itself.': 'あとでページを変えると、公開中のページも自動で変わります。',
   'What you filled in is still here.': '入力した内容はそのまま残っています。',
   'What you filled in will be lost.': '入力した内容は失われます。',
-  'What you get with PRO + Sound': 'PRO + サウンド でできること',
+  'What you get with PRO + Recording': 'PRO + レコーディング でできること',
   'What you make on paper': '紙で作ったもの',
   'What you report shows here, with what the moderators decided.': '報告したものと、モデレーターの判断がここに出ます。',
   'What you spent per shop, what each creation cost, any days you like.': 'お店ごとの支出、作品ごとの費用、好きな期間。',
@@ -1844,8 +1864,8 @@ const japanese = <String, String>{
   'Wishlist': 'ほしいもの',
   'With ': '使用：',
   ' with PRO': '（PRO）',
-  'With PRO + Sound they’re still there when the phone is lost or replaced.':
-      'PRO + サウンド なら、スマホをなくしても機種変更しても残ります。',
+  'With PRO + Recording they’re still there when the phone is lost or replaced.':
+      'PRO + レコーディング なら、スマホをなくしても機種変更しても残ります。',
   'With PRO a page you set out can be saved as a layout, to use again and again.':
       'PROなら、整えたページをレイアウトとして保存し、何度でも使えます。',
   'With PRO you can make as many as you like. Hold one of yours to change it.':
@@ -1859,6 +1879,7 @@ const japanese = <String, String>{
   'With the cover': '表紙も入れる',
   'Within the rules': 'ルールの範囲内',
   'Without internet': 'インターネットなしで',
+  'Without sound': '音なし',
   'Without the snailog logo? That’s in PRO.': 'snailogのロゴなしにするにはPROで。',
   'Write': '書く',
   'Write here': 'ここに書く',
@@ -1939,6 +1960,7 @@ const japanese = <String, String>{
   'Your stats start counting from here. Have fun making.': '統計はここから始まります。楽しんで作りましょう。',
   'Your status · shown to everyone watching': 'いまの状況 · 見ている全員に表示',
   'Your video': 'あなたの動画',
+  'Your video is kept on this phone.': '動画はこのスマホに保存されました。',
   'Your whole collection, its history and photos are erased for good. This can’t be undone.':
       'コレクション、履歴、写真がすべて完全に消えます。元に戻せません。',
   'Your wishlist is empty': 'ほしいものは空です',

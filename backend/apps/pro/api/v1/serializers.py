@@ -15,7 +15,7 @@ class ProSerializer(serializers.Serializer[Any]):
     trial = serializers.BooleanField()
     plan = serializers.CharField(help_text="`monthly` or `yearly`; empty: neither.")
     sound = serializers.BooleanField(
-        help_text="PRO + Sound: whole recordings can be kept in the cloud."
+        help_text="PRO + Recording: whole recordings can be kept in the cloud."
     )
     sound_on_sale = serializers.BooleanField(help_text="False: nobody is told about it.")
     store = serializers.CharField(

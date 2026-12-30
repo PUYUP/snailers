@@ -21,6 +21,7 @@ import '../../kept/what_waits.dart';
 import '../../live/application/live_outbox.dart';
 import '../../pro/pro_entry.dart';
 import '../../pro/pro_status.dart';
+import '../../video/video_store.dart';
 import '../../sound/microphone.dart';
 import '../../sound/sound_store.dart';
 import '../../sound/sounds.dart';
@@ -267,7 +268,11 @@ Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {
   final sounds = await ref
       .read(soundStoreProvider.future)
       .then<SoundStore?>((store) => store, onError: (_) => null);
+  final videos = await ref
+      .read(videoStoreProvider.future)
+      .then<VideoStore?>((store) => store, onError: (_) => null);
   await auth.signOut();
+  await videos?.erase().onError((error, _) => debugPrint('Videos not erased: $error'));
   await sounds?.erase().onError((error, _) => debugPrint('Sounds not erased: $error'));
   if (journals == null) return;
   await Shelf.erase(journals).onError((error, _) => debugPrint('Journals not erased: $error'));

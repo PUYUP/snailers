@@ -526,7 +526,7 @@ const thai = <String, String>{
   'Full session': 'ทั้งเซสชัน',
   'Full session shared': 'แชร์ทั้งเซสชันแล้ว',
   'Gathering your pages…': 'กำลังรวบรวมหน้าของคุณ…',
-  'Get PRO + Sound': 'รับ PRO + เสียง',
+  'Get PRO + Recording': 'รับ PRO + บันทึก',
   'Get snailog PRO': 'รับ snailog PRO',
   'Get them now': 'ดาวน์โหลดตอนนี้',
   'Getting it from the cloud…': 'กำลังดึงจากคลาวด์…',
@@ -544,6 +544,7 @@ const thai = <String, String>{
   'Go live': 'เริ่มไลฟ์',
   'Go live while you make something, or write on a creation how long it took.':
       'ไลฟ์ขณะที่คุณทำ หรือเขียนไว้ในผลงานว่าใช้เวลานานแค่ไหน',
+  'Go on filming': 'ถ่ายต่อ',
   'Go on recording': 'อัดต่อ',
   'Go on with another': 'ใช้ม้วนอื่นต่อ',
   'Goes on recording without internet': 'อัดต่อได้แม้ไม่มีเน็ต',
@@ -829,6 +830,7 @@ const thai = <String, String>{
       'ไม่มีการเชื่อมต่อ: นี่คือข้อมูลที่เก็บไว้ในเครื่อง',
   'No ink to be seen here. Move closer, or slide to more ink.':
       'ไม่เห็นหมึกตรงนี้ ลองซูมเข้า หรือเลื่อนเพิ่มหมึก',
+  'No photos are taken during a video': 'ไม่ถ่ายรูประหว่างวิดีโอ',
   'No sound: too fast to hear': 'ไม่มีเสียง: เร็วเกินกว่าจะฟัง',
   'No sound: too slow to hear': 'ไม่มีเสียง: ช้าเกินกว่าจะฟัง',
   'No washi ever runs out. Your own layouts, washi, paper, ink and postage stamps too. And a PDF of your journal to print.': 'วาชิไม่มีวันหมด รวมถึงเลย์เอาต์ วาชิ กระดาษ ตราประทับ และแสตมป์ของคุณเอง และ PDF ของเจอร์นัลไว้พิมพ์',
@@ -846,7 +848,7 @@ const thai = <String, String>{
   'Not sent yet': 'ยังไม่ได้ส่ง',
   'Not sent yet: {count}': 'ยังไม่ได้ส่ง: {count}',
   'Not shared with anyone.': 'ไม่แชร์กับใคร',
-  'Not shared yet: that comes with PRO + Sound': 'ยังไม่ได้แชร์: มาพร้อมกับ PRO + เสียง',
+  'Not shared yet: that comes with PRO + Recording': 'ยังไม่ได้แชร์: มาพร้อมกับ PRO + บันทึก',
   'Not shared yet: this month’s are used up': 'ยังไม่ได้แชร์: ใช้สิทธิ์ของเดือนนี้หมดแล้ว',
   'Not yet, it isn’t finished': 'ยังก่อน ยังไม่เสร็จ',
   'Nothing hidden': 'ไม่มีอะไรที่ซ่อนไว้',
@@ -940,6 +942,7 @@ const thai = <String, String>{
   'Paper journal': 'เจอร์นัลกระดาษ',
   'Pattern': 'ลวดลาย',
   'Pause': 'หยุดชั่วคราว',
+  'Paused': 'หยุดชั่วคราว',
   'Peeled off. Move it, or drop it off the page.': 'ลอกออกแล้ว ย้ายได้ หรือปล่อยนอกหน้ากระดาษ',
   'Pen': 'ปากกา',
   'Pencil': 'ดินสอ',
@@ -978,9 +981,9 @@ const thai = <String, String>{
   'Previous pages': 'หน้าก่อนหน้า',
   'Print': 'รูปอัด',
   'Printed': 'ตัวพิมพ์',
-  'PRO + Sound': 'PRO + เสียง',
-  'PRO + Sound is over. What’s in the cloud stays there: play it and download it whenever you like.':
-      'PRO + เสียง สิ้นสุดแล้ว เสียงในคลาวด์ยังอยู่ ฟังและดาวน์โหลดได้ทุกเมื่อ',
+  'PRO + Recording': 'PRO + บันทึก',
+  'PRO + Recording is over. What’s in the cloud stays there: play it and download it whenever you like.':
+      'PRO + บันทึก สิ้นสุดแล้ว เสียงในคลาวด์ยังอยู่ ฟังและดาวน์โหลดได้ทุกเมื่อ',
   'Profile photo': 'รูปโปรไฟล์',
   'Pull a longer strip on the page.': 'ดึงให้ยาวขึ้นบนหน้ากระดาษ',
   'Pull a side: the words move to the next row by themselves.':
@@ -1000,10 +1003,12 @@ const thai = <String, String>{
   'Recipe': 'สูตรอาหาร',
   'Record': 'อัดเสียง',
   'Record a full session': 'บันทึกทั้งเซสชัน',
+  'Record a video': 'ถ่ายวิดีโอ',
   'Record the sound with': 'อัดเสียงด้วย',
   'Record your sound': 'อัดเสียงของคุณ',
   'Recorded so far': 'อัดไว้แล้ว',
   'Recording': 'เสียงที่อัด',
+  'Recording a video': 'กำลังถ่ายวิดีโอ',
   'Recording is paused': 'หยุดอัดชั่วคราว',
   'Recording your sound': 'กำลังอัดเสียงของคุณ',
   'Recordings for the cloud: {count}': 'เสียงบันทึกที่จะขึ้นคลาวด์: {count}',
@@ -1039,7 +1044,7 @@ const thai = <String, String>{
   'See it in the feed': 'ดูในฟีด',
   'See more': 'ดูเพิ่มเติม',
   'See PRO': 'ดู PRO',
-  'See PRO + Sound': 'ดู PRO + เสียง',
+  'See PRO + Recording': 'ดู PRO + บันทึก',
   'Select': 'เลือก',
   'Sending it to the main phone': 'กำลังส่งไปเครื่องหลัก',
   'Servings': 'จำนวนที่',
@@ -1068,11 +1073,12 @@ const thai = <String, String>{
   'Slanted': 'เฉียง',
   'Slanted the other way': 'เฉียงอีกทาง',
   'Smaller': 'เล็กลง',
-  'snailog PRO + Sound': 'snailog PRO + เสียง',
+  'snailog PRO + Recording': 'snailog PRO + บันทึก',
   'Snip, snip…': 'ฉับ ฉับ…',
   'Solid': 'ทึบ',
   'Something is missing': 'ยังมีบางอย่างขาดอยู่',
   'Sound for others to hear: {count}': 'เสียงที่ให้คนอื่นฟัง: {count}',
+  'Sound from your other phone': 'เสียงจากโทรศัพท์อีกเครื่อง',
   'Sound in every plan': 'เสียงในแต่ละแพ็กเกจ',
   'Sound in the cloud': 'เสียงในคลาวด์',
   'Sound recordings': 'เสียงที่อัดไว้',
@@ -1093,6 +1099,7 @@ const thai = <String, String>{
       'ยังรอการเชื่อมต่ออยู่: {count} กดเสร็จสิ้นเมื่อส่งครบแล้ว',
   'Stock corrected by itself': 'แก้จำนวนคงเหลืออัตโนมัติ',
   'Stop sharing': 'เลิกแชร์',
+  'Stop the video': 'จบวิดีโอ',
   'Straight': 'ตรง',
   'Strike through': 'ขีดฆ่า',
   'Stripes': 'ลายทาง',
@@ -1121,6 +1128,7 @@ const thai = <String, String>{
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.':
       'แตะเปลือกหอยทากขณะไลฟ์หรือในสมุดดิจิทัล แล้วเสียงปากกากับกระดาษจะเก็บไว้ที่นี่',
   'Tap things, or drag a box around them.': 'แตะสิ่งต่าง ๆ หรือลากกรอบล้อมไว้',
+  'Tap ▶ when you’re back.': 'แตะ ▶ เมื่อกลับมา',
   'Tape': 'เทป',
   'Taped': 'ติดเทป',
   'Tear out': 'ฉีก',
@@ -1137,6 +1145,8 @@ const thai = <String, String>{
   'The font couldn\'t be fetched. The first time it needs the internet.':
       'ดึงฟอนต์ไม่ได้ ครั้งแรกต้องใช้อินเทอร์เน็ต',
   'The full session is on its way': 'กำลังส่งทั้งเซสชัน',
+  'The last part of the video couldn’t be kept. What was before it is.':
+      'เก็บส่วนสุดท้ายของวิดีโอไม่ได้ ส่วนก่อนหน้ายังอยู่',
   'The microphone can’t be used now. Another app may be using it.':
       'ตอนนี้ใช้ไมโครโฟนไม่ได้ อาจมีแอปอื่นใช้อยู่',
   'The microphone stopped. Tap Resume to go on.': 'ไมโครโฟนหยุดแล้ว แตะ “อัดต่อ” เพื่อทำต่อ',
@@ -1152,7 +1162,13 @@ const thai = <String, String>{
   'The sound is slower too': 'เสียงช้าลงด้วย',
   'The strokes of a pen, a page being turned, rain outside the window. Play it again whenever you like, and be back in that afternoon.':
       'เสียงปากกาขีดเขียน กระดาษที่พลิก ฝนนอกหน้าต่าง ฟังอีกเมื่อไรก็ได้ แล้วกลับไปในบ่ายวันนั้น',
+  'The video can’t be recorded now. Another app may be using the camera.':
+      'ถ่ายวิดีโอตอนนี้ไม่ได้ แอปอื่นอาจกำลังใช้กล้องอยู่',
   'The video couldn’t be made. Try again.': 'สร้างวิดีโอไม่สำเร็จ ลองอีกครั้ง',
+  'The video paused because you left the app. What was recorded is kept.':
+      'วิดีโอหยุดชั่วคราวเพราะคุณออกจากแอป ส่วนที่ถ่ายไว้ยังอยู่',
+  'The video records the sound now. The shell can go on after it.':
+      'ตอนนี้เสียงถูกอัดไปพร้อมวิดีโอ ใช้ปุ่มเปลือกหอยต่อได้หลังจากนั้น',
   'Then a whole year of them.': 'แล้วก็ครบหนึ่งปีเต็ม',
   'Every page kept, and you know how many stickers are left.':
       'ทุกหน้าถูกเก็บไว้ และคุณรู้ว่าเหลือสติกเกอร์กี่ชิ้น',
@@ -1666,6 +1682,10 @@ const thai = <String, String>{
   'This phone': 'โทรศัพท์เครื่องนี้',
   'This phone has no room left for sound. What was recorded is kept.':
       'โทรศัพท์เครื่องนี้ไม่มีที่ว่างสำหรับเสียงแล้ว ส่วนที่อัดไว้ยังอยู่',
+  'This phone has no room left for video. What was recorded is kept.':
+      'โทรศัพท์เครื่องนี้ไม่มีที่ว่างสำหรับวิดีโอแล้ว ส่วนที่ถ่ายไว้ยังอยู่',
+  'This phone is too hot for video. Let it cool down; what was recorded is kept.':
+      'โทรศัพท์ร้อนเกินไปสำหรับวิดีโอ พักให้เย็นก่อน ส่วนที่ถ่ายไว้ยังอยู่',
   'This phone keeps snailog silent: its notifications are turned off.':
       'โทรศัพท์เครื่องนี้ปิดการแจ้งเตือนของ snailog อยู่',
   'This phone listens': 'ไมโครโฟนของเครื่องนี้',
@@ -1866,7 +1886,7 @@ const thai = <String, String>{
       'ถ้าแก้หน้านี้ภายหลัง ในฟีดจะเปลี่ยนตามเอง',
   'What you filled in is still here.': 'สิ่งที่กรอกไว้ยังอยู่ตรงนี้',
   'What you filled in will be lost.': 'สิ่งที่คุณกรอกไว้จะหายไป',
-  'What you get with PRO + Sound': 'สิ่งที่คุณได้จาก PRO + เสียง',
+  'What you get with PRO + Recording': 'สิ่งที่คุณได้จาก PRO + บันทึก',
   'What you make on paper': 'สิ่งที่คุณทำบนกระดาษ',
   'What you report shows here, with what the moderators decided.':
       'สิ่งที่คุณรายงานจะแสดงที่นี่ พร้อมผลการตัดสินของผู้ดูแล',
@@ -1905,8 +1925,8 @@ const thai = <String, String>{
   'Wishlist': 'อยากได้',
   'With ': 'ด้วย ',
   ' with PRO': ' ด้วย PRO',
-  'With PRO + Sound they’re still there when the phone is lost or replaced.':
-      'ด้วย PRO + เสียง เสียงบันทึกยังอยู่แม้โทรศัพท์หายหรือเปลี่ยนเครื่อง',
+  'With PRO + Recording they’re still there when the phone is lost or replaced.':
+      'ด้วย PRO + บันทึก เสียงบันทึกยังอยู่แม้โทรศัพท์หายหรือเปลี่ยนเครื่อง',
   'With PRO a page you set out can be saved as a layout, to use again and again.':
       'เมื่อมี PRO หน้าที่คุณจัดไว้บันทึกเป็นเลย์เอาต์ใช้ซ้ำได้เรื่อย ๆ',
   'With PRO you can make as many as you like. Hold one of yours to change it.':
@@ -1920,6 +1940,7 @@ const thai = <String, String>{
   'With the cover': 'รวมปกด้วย',
   'Within the rules': 'ไม่ผิดกฎ',
   'Without internet': 'ใช้แบบไม่มีอินเทอร์เน็ต',
+  'Without sound': 'ไม่มีเสียง',
   'Without the snailog logo? That’s in PRO.': 'ไม่อยากมีโลโก้ snailog? มีใน PRO',
   'Write': 'เขียน',
   'Write here': 'เขียนตรงนี้',
@@ -2004,6 +2025,7 @@ const thai = <String, String>{
       'สถิติของคุณเริ่มที่นี่ ขอให้สนุกกับการทำ',
   'Your status · shown to everyone watching': 'สถานะของคุณ · ทุกคนที่ดูอยู่จะเห็น',
   'Your video': 'วิดีโอของคุณ',
+  'Your video is kept on this phone.': 'วิดีโอเก็บไว้ในโทรศัพท์เครื่องนี้แล้ว',
   'Your whole collection, its history and photos are erased for good. This can’t be undone.':
       'คอลเลกชัน ประวัติ และรูปทั้งหมดของคุณจะถูกลบถาวร ย้อนกลับไม่ได้',
   'Your wishlist is empty': 'รายการอยากได้ของคุณว่างอยู่',

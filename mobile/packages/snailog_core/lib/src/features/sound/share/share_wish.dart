@@ -14,7 +14,7 @@ enum ShareHold {
   /// The full session has to be in the cloud first.
   uploading,
 
-  /// The full session can only be shared with PRO + Sound.
+  /// The full session can only be shared with PRO + Recording.
   noPlan,
 
   /// It wasn't taken.

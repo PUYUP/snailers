@@ -144,8 +144,8 @@ class SoundRecorder extends Notifier<SoundNow> {
   int? _lateSince;
   int _lateBegan = 0;
 
-  /// Someone dictates: the microphone is theirs for a moment.
-  bool _away = false;
+  /// Who has the microphone for a while: someone dictates, or records a video with its own sound.
+  final _away = <Object>{};
 
   int get _now => ref.read(soundClockProvider)().millisecondsSinceEpoch + behind;
 
@@ -244,7 +244,7 @@ class SoundRecorder extends Notifier<SoundNow> {
       onDone: () {
         if (!ended.isCompleted) ended.complete();
         // Nobody asked for it: the phone took the microphone away.
-        if (identical(_ended, ended) && state.listens && !_away) {
+        if (identical(_ended, ended) && state.listens && _away.isEmpty) {
           unawaited(_lost(tr('The microphone stopped. Tap Resume to go on.')));
         }
       },
@@ -480,7 +480,7 @@ class SoundRecorder extends Notifier<SoundNow> {
     final done = [for (final sound in SoundOf.all(state.done)) await _whole(sound)];
     state = const SoundNow();
     _store = null;
-    _away = false;
+    _away.clear();
     behind = 0;
     unawaited(ref.read(cloudProvider.notifier).go());
     return done;
@@ -601,17 +601,19 @@ class SoundRecorder extends Notifier<SoundNow> {
     });
   }
 
-  /// Someone speaks a note instead of typing it, and that needs the microphone.
-  Future<void> makeWay() async {
+  /// [who] needs the microphone: someone speaks a note instead of typing it.
+  Future<void> makeWay([Object who = 'speech']) async {
     if (!state.listens || _far != null) return;
-    _away = true;
-    await _shut();
+    if (_away.isEmpty) {
+      _away.add(who);
+      await _shut();
+    } else {
+      _away.add(who);
+    }
   }
 
-  Future<void> comeBack() async {
-    if (!_away) return;
-    _away = false;
-    if (!state.listens) return;
+  Future<void> comeBack([Object who = 'speech']) async {
+    if (!_away.remove(who) || _away.isNotEmpty || !state.listens) return;
     try {
       await _open();
     } on Object catch (error) {

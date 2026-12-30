@@ -5,6 +5,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// `loud`: over the screen, and not only in the list.
 typedef NewsKind = ({String id, String name, bool loud});
 
+/// How the phone is doing; null is what it doesn't tell. [heat] goes from 0, nothing special, to 6,
+/// about to turn itself off. [free] is the room it has left, in bytes.
+class PhoneState {
+  const PhoneState({this.heat, this.celsius, this.battery, this.charging, this.free});
+
+  final int? heat;
+  final double? celsius;
+  final int? battery;
+  final bool? charging;
+  final int? free;
+}
+
 /// What only the phone knows (`Phone.kt`, `Phone.swift`).
 class Phone {
   const Phone();
@@ -17,6 +29,17 @@ class Phone {
   /// Whether what's loaded now may cost something, as with mobile data. When the phone doesn't
   /// tell, it may.
   Future<bool> isMetered() async => await _ask<bool>('metered') ?? true;
+
+  Future<PhoneState> state() async {
+    final now = await _ask<Map<Object?, Object?>>('state') ?? const {};
+    return PhoneState(
+      heat: now['heat'] as int?,
+      celsius: (now['celsius'] as num?)?.toDouble(),
+      battery: now['battery'] as int?,
+      charging: now['charging'] as bool?,
+      free: now['free'] as int?,
+    );
+  }
 
   /// Opens the phone's own page about the notifications of this app.
   Future<void> notificationSettings() => _ask<void>('notifications');

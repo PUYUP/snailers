@@ -9,7 +9,7 @@ Play, dibaca oleh RevenueCat.
 tetap berlogo. Nyalakan hanya setelah halaman PRO dan pembayaran ada di versi app yang dipakai orang;
 kalau tidak, orang tertahan tanpa bisa membeli. Setelah mengubahnya di server: `./deploy.sh build`.
 
-`SOUND_ON_SALE` (env, default mati): tingkat **PRO + Suara** ditawarkan. Mati: tidak disebut di mana pun, kecuali kepada yang
+`SOUND_ON_SALE` (env, default mati): tingkat **PRO + Rekaman** ditawarkan. Mati: tidak disebut di mana pun, kecuali kepada yang
 sudah memilikinya. Hanya berarti bila `PRO_ON_SALE` menyala.
 
 Anggota = `Membership.until` masih di depan. Bisa diberikan lewat admin (mis. akun penguji Google Play).
@@ -29,11 +29,11 @@ Anggota = `Membership.until` masih di depan. Bisa diberikan lewat admin (mis. ak
 
 Creation, foto, material, tool dan live selalu tanpa batas.
 
-## PRO + Suara
+## PRO + Rekaman
 
 Satu langganan, dua tingkat: semua yang ada di PRO, ditambah rekaman utuh.
 
-| | PRO | PRO + Suara |
+| | PRO | PRO + Rekaman |
 |---|---|---|
 | Rekaman utuh | di HP yang merekam | + di cloud, sampai 500 jam, di semua HP |
 | Yang didengar orang lain | cuplikan tiap langkah | + sesi utuh |
@@ -115,12 +115,12 @@ app ──beli──▶ Google Play ──▶ RevenueCat ──event──▶ PO
    akun *license tester*. Halaman PRO baru terlihat setelah `PRO_ON_SALE=true`; pengguna lain ikut
    memakai paket gratis sejak saat itu, jadi uji sebelum app dibuka untuk umum.
 
-PRO + Suara, setelah PRO berjalan:
+PRO + Rekaman, setelah PRO berjalan:
 
-1. Play Console → Subscriptions: langganan kedua `snailog_pro_sound` dengan base plan `yearly` dan `monthly`, dan offer
+1. Play Console → Subscriptions: langganan kedua `snailog_pro_rec` dengan base plan `yearly` dan `monthly`, dan offer
    uji coba 7 hari untuk pelanggan baru di `yearly` saja.
-2. RevenueCat: impor kedua produknya. Entitlement baru **`pro_sound`** berisi keduanya, dan tambahkan keduanya ke `pro` juga.
-3. RevenueCat: offering baru dengan id **`sound`**, paket **Annual** dan **Monthly**. Offering *default* tidak berubah.
+2. RevenueCat: impor kedua produknya. Entitlement baru **`pro_rec`** berisi keduanya, dan tambahkan keduanya ke `pro` juga.
+3. RevenueCat: offering baru dengan id **`rec`**, paket **Annual** dan **Monthly**. Offering *default* tidak berubah.
 4. R2: aturan untuk `sound/kept/` ([langkah 5](deployment.md#photos-cloudflare-r2)).
 5. `SOUND_ON_SALE=true` di `.env` server, lalu `./deploy.sh build` dan `./deploy.sh check`. Nyalakan hanya setelah versi app
    yang punya rekaman suara dipakai orang.

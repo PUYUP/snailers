@@ -1,7 +1,7 @@
 """Whole recordings of someone, kept for them (docs/sound.md). They come from the phone straight
 to the storage, and only their maker gets them back; unless they share the full session.
 
-Adding to it comes with PRO + Sound. Once that's over nothing is lost: what's here can still be
+Adding to it comes with PRO + Recording. Once that's over nothing is lost: what's here can still be
 heard, downloaded and thrown away."""
 
 import uuid
@@ -30,7 +30,7 @@ _TOKEN = "sound.kept.token"  # noqa: S105 (a salt)
 class SoundPlanNeeded(APIException):
     status_code = 402
     default_code = "sound_plan_needed"
-    default_detail = "Keeping whole recordings comes with PRO + Sound."
+    default_detail = "Keeping whole recordings comes with PRO + Recording."
 
 
 class CloudFull(APIException):

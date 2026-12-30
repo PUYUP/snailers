@@ -19,7 +19,7 @@ class Pro {
     /// `monthly` or `yearly`; empty: neither.
     required this.plan,
 
-    /// PRO + Sound: whole recordings can be kept in the cloud.
+    /// PRO + Recording: whole recordings can be kept in the cloud.
     required this.sound,
 
     /// False: nobody is told about it.
@@ -70,7 +70,7 @@ class Pro {
   /// `monthly` or `yearly`; empty: neither.
   final String plan;
 
-  /// PRO + Sound: whole recordings can be kept in the cloud.
+  /// PRO + Recording: whole recordings can be kept in the cloud.
   final bool sound;
 
   /// False: nobody is told about it.
