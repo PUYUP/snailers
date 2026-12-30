@@ -1314,7 +1314,10 @@ void main() {
     for (final (index, x) in const [(0, 280.0), (2, 90.0), (5, 190.0), (8, 290.0)]) {
       await take('Ink stamp');
       if (find.bySemanticsLabel('Date stamp').evaluate().isEmpty) await take('Ink stamp');
-      await tester.tap(find.bySemanticsLabel('Ink stamp').at(index % 2));
+      final stamp = find.bySemanticsLabel('Ink stamp').at(index % 2);
+      await tester.ensureVisible(stamp);
+      await tester.pumpAndSettle();
+      await tester.tap(stamp);
       await tester.pump();
       final y = index == 0 ? 290.0 : 400.0;
       await pull(Offset(x, y), [Offset(x + 1, y)]);
@@ -1344,7 +1347,7 @@ void main() {
     // Hundreds of them: by kind, behind the first ten.
     await take('Ink stamp');
     await save('s3');
-    await tester.drag(find.bySemanticsLabel('Ink stamp').at(1), const Offset(-1200, 0));
+    await tester.drag(find.bySemanticsLabel('Ink stamp').at(0), const Offset(-1200, 0));
     await tester.pumpAndSettle();
     await tester.tap(find.text('See more').hitTestable());
     await settle();
@@ -1362,7 +1365,7 @@ void main() {
     mine.stamps.addAll(['stamp_a', 'stamp_b']);
     await take('Ink stamp');
     if (find.text('Make').evaluate().isEmpty) await take('Ink stamp');
-    await tester.drag(find.bySemanticsLabel('Ink stamp').at(1), const Offset(1200, 0));
+    await tester.drag(find.bySemanticsLabel('Ink stamp').at(0), const Offset(1200, 0));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Make'));
     await settle();

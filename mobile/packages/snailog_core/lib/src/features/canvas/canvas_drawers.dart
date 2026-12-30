@@ -827,7 +827,9 @@ enum _WordPart { letters, room, edge, shadow, back }
 
 /// All about how words look, part by part.
 class _WordSettings extends StatefulWidget {
-  const _WordSettings(this.editor);
+  const _WordSettings(this.editor, {required this.onDone});
+
+  final VoidCallback onDone;
 
   final CanvasEditor editor;
 
@@ -1009,50 +1011,46 @@ class _WordSettingsState extends State<_WordSettings> {
     };
     return Column(
       mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox(
-          height: 44,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            children: [
-              for (final (part, label) in [
-                (_WordPart.letters, tr('Letters')),
-                (_WordPart.edge, tr('Outline')),
-                (_WordPart.shadow, tr('Shadow')),
-                (_WordPart.back, tr('Behind')),
-                (_WordPart.room, tr('Spacing')),
-              ])
-                Semantics(
-                  button: true,
-                  selected: part == _part,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
-                    onTap: () => setState(() => _part = part),
-                    child: Container(
-                      alignment: Alignment.center,
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Text(
-                        label,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
-                          color: part == _part
-                              ? Theme.of(context).colorScheme.primary
-                              : Theme.of(context).colorScheme.onSurfaceVariant,
-                          decoration: part == _part ? TextDecoration.underline : null,
-                          decorationThickness: 2,
-                          decorationColor: Theme.of(context).colorScheme.primary,
-                        ),
+      children: _besideDone([
+        _whole(height: 44, [
+          for (final (part, label) in [
+            (_WordPart.letters, tr('Letters')),
+            (_WordPart.edge, tr('Outline')),
+            (_WordPart.shadow, tr('Shadow')),
+            (_WordPart.back, tr('Behind')),
+            (_WordPart.room, tr('Spacing')),
+          ])
+            Semantics(
+              button: true,
+              selected: part == _part,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => setState(() => _part = part),
+                child: Container(
+                  height: 44,
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Center(
+                    widthFactor: 1,
+                    child: Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: part == _part
+                            ? Theme.of(context).colorScheme.primary
+                            : Theme.of(context).colorScheme.onSurfaceVariant,
+                        decoration: part == _part ? TextDecoration.underline : null,
+                        decorationThickness: 2,
+                        decorationColor: Theme.of(context).colorScheme.primary,
                       ),
                     ),
                   ),
                 ),
-            ],
-          ),
-        ),
-        ..._besideDone(rows),
-      ],
+              ),
+            ),
+        ]),
+        ...rows,
+      ], widget.onDone),
     );
   }
 }

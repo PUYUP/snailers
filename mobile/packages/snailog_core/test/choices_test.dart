@@ -158,6 +158,19 @@ void main() {
     expect(find.text('Shapes'), findsNothing);
     final page = editor.toScreen(Offset(0, editor.book.page.height)).dy;
     expect(tester.getRect(colours.first).top, greaterThan(page));
+    // Only its line, and filled again.
+    await tester.tap(find.bySemanticsLabel('Fill/line'));
+    await tester.pump();
+    expect((editor.single! as Frame).filled, isNull);
+    await tester.tap(find.bySemanticsLabel('Fill/line'));
+    await tester.pump();
+    expect((editor.single! as Frame).filled, isNotNull);
+    // One colour: its row alone, and the buttons where they were.
+    final tick = tester.getCenter(done);
+    await tester.tap(find.bySemanticsLabel('One colour'));
+    await settle();
+    expect(colours, findsOneWidget);
+    expect(tester.getCenter(done), tick);
     // The way out closes that first, and lets go after that.
     await tester.tap(done);
     await settle();

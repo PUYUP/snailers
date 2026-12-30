@@ -62,7 +62,8 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 - **Tidak ada tombol tetap di atas halaman.** Rekam suara, jam, dan **Pas** ada di baris tipis di bawah bilah atas
   (`_TopBar`), di luar halaman. Selama ada benda yang dipilih, baris alat berganti jadi Salin, Buang, Naik, Turun,
   Kunci, dan ✓ Selesai (`_Choices`); setelah ✓ alatnya kembali. Panel **Atur** (warna, tebal, ujung washi, gaya huruf) juga mengisi panel bawah, bukan mengambang di atas
-  halaman: tingginya tidak boleh lebih dari `_Dock.height`. ✓ pertama menutup panel itu, ✓ berikutnya melepas benda. Petunjuk dan pesan singkat tampil sebentar di
+  halaman: tingginya tidak boleh lebih dari `_Dock.height`. ✓ di ujung baris pertamanya, tanpa
+  teks, menutup panel itu. Untuk bentuk: baris pertama jenis gradasi dan isi/garis, lalu kedua warnanya berurutan. Petunjuk dan pesan singkat tampil sebentar di
   baris tipis itu (`_ForAMoment`), hilang kalau diketuk; tombol berhenti merekam tetap ada selama merekam.
 - **Gunting** (`scissors_page.dart`, `photo_cuts.dart`): jari melingkari bagian foto dengan bentuk bebas, atau
   HP mencarikan bendanya. Bagian itu lepas jadi potongan, dan fotonya berlubang. Keduanya tetap `Photo` dengan

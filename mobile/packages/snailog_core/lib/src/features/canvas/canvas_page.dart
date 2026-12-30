@@ -1480,7 +1480,7 @@ class _Dock extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final rows = settings && !writing
-        ? _settingsOf(editor, onStamps: onMore, onStamp: onStamp)
+        ? _settingsOf(editor, onStamps: onMore, onStamp: onStamp, onDone: onSettings)
         : const <Widget>[];
     return Material(
       color: colors.surfaceContainerLow,
@@ -1492,18 +1492,10 @@ class _Dock extends StatelessWidget {
           height: height,
           child: Stack(
             children: [
-              if (rows.isNotEmpty) ...[
+              if (rows.isNotEmpty)
                 Center(
                   child: Column(mainAxisSize: MainAxisSize.min, children: rows),
                 ),
-                // Where it is for what's chosen as well.
-                Positioned(
-                  right: 10,
-                  bottom: 2,
-                  width: 56,
-                  child: _Act(Icons.check_rounded, tr('Done'), onTap: onSettings, done: true),
-                ),
-              ],
               // Out of sight, not away: a drawer stays where it was pushed to.
               Offstage(
                 key: const ValueKey('drawer'),
@@ -1721,6 +1713,7 @@ List<Widget> _settingsOf(
   CanvasEditor editor, {
   required VoidCallback onStamps,
   required VoidCallback onStamp,
+  required VoidCallback onDone,
 }) {
   if (editor.selecting) return const [];
   final rows = <Widget>[
@@ -1729,17 +1722,67 @@ List<Widget> _settingsOf(
       Tool.hand || Tool.stickers => const [],
       Tool.frames => _frameSettings(editor),
       Tool.pens => _penSettings(editor, onStamps: onStamps, onStamp: onStamp),
-      Tool.words => [_WordSettings(editor)],
+      Tool.words => [_WordSettings(editor, onDone: onDone)],
     },
   ];
-  return editor.tool == Tool.words ? rows : _besideDone(rows);
+  return editor.tool == Tool.words ? rows : _besideDone(rows, onDone);
 }
 
-/// The last of [rows] ends before the button at the right.
-List<Widget> _besideDone(List<Widget> rows) => [
+/// The way out is at the end of the first of [rows]; the others have all the room there is.
+List<Widget> _besideDone(List<Widget> rows, VoidCallback onDone) => [
   for (final (index, row) in rows.indexed)
-    index < rows.length - 1 ? row : Padding(padding: const EdgeInsets.only(right: 66), child: row),
+    if (index > 0)
+      row
+    else
+      Row(
+        children: [
+          Expanded(child: row),
+          const SizedBox(width: 2),
+          _DoneTick(onDone),
+          const SizedBox(width: 8),
+        ],
+      ),
 ];
+
+class _DoneTick extends StatelessWidget {
+  const _DoneTick(this.onTap);
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      label: tr('Done'),
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Material(
+        color: colors.tertiary,
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox.square(
+            dimension: 44,
+            child: Icon(Icons.check_rounded, size: 24, color: colors.onTertiary),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A row that's seen whole: where a language needs more room, it all gets a little smaller.
+Widget _whole(List<Widget> children, {double height = 46}) => Container(
+  height: height,
+  padding: const EdgeInsets.only(left: 12, right: 4),
+  alignment: Alignment.centerLeft,
+  child: FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Row(mainAxisSize: MainAxisSize.min, spacing: 4, children: children),
+  ),
+);
 
 class _Tabs extends StatelessWidget {
   const _Tabs({required this.labels, required this.selected, required this.onSelected});
@@ -1989,7 +2032,7 @@ class _RollPick extends StatelessWidget {
 }
 
 List<Widget> _washiSettings(CanvasEditor editor) => [
-  _row([
+  _whole([
     for (final width in const [7.0, 15.0, 30.0])
       _Pill(
         label: '${width.round()} mm',
@@ -2458,44 +2501,51 @@ class _FrameTray extends StatelessWidget {
   );
 }
 
-List<Widget> _frameSettings(CanvasEditor editor) => [
-  Row(
-    children: [
-      if (editor.chosenThings.any((thing) => thing is Frame))
-        Padding(
-          padding: const EdgeInsets.only(left: 14),
-          child: _Pill(label: tr('Fill/line'), field: true, onTap: editor.hollow),
+List<Widget> _frameSettings(CanvasEditor editor) {
+  final blend = _blendOf(editor);
+  final frames = editor.chosenThings.whereType<Frame>();
+  return [
+    _whole([
+      for (final (lean, icon, label) in [
+        (null, Icons.square_rounded, tr('One colour')),
+        (Lean.down, Icons.south_rounded, tr('Blend downwards')),
+        (Lean.across, Icons.east_rounded, tr('Blend sideways')),
+        (Lean.slant, Icons.south_east_rounded, tr('Blend aslant')),
+        (Lean.round, Icons.blur_circular_rounded, tr('Blend from the middle')),
+      ])
+        _Pill(
+          icon: icon,
+          spoken: label,
+          on: blend?.lean == lean,
+          field: true,
+          onTap: () => editor.blendTo(
+            lean == null ? null : (to: blend?.to ?? const Color(0xFFFFE5A6), lean: lean),
+          ),
         ),
-      Expanded(
-        child: _ColorRow(height: 47, chosen: editor.frameColor, onColor: editor.colour),
-      ),
-    ],
-  ),
-  _row([
-    for (final (lean, icon, label) in [
-      (null, Icons.square_rounded, tr('One colour')),
-      (Lean.down, Icons.south_rounded, tr('Blend downwards')),
-      (Lean.across, Icons.east_rounded, tr('Blend sideways')),
-      (Lean.slant, Icons.south_east_rounded, tr('Blend aslant')),
-      (Lean.round, Icons.blur_circular_rounded, tr('Blend from the middle')),
-    ])
-      _Pill(
-        icon: icon,
-        spoken: label,
-        on: _blendOf(editor)?.lean == lean,
-        field: true,
-        onTap: () => editor.blendTo(
-          lean == null ? null : (to: _blendOf(editor)?.to ?? const Color(0xFFFFE5A6), lean: lean),
+      if (frames.isNotEmpty) ...[
+        const SizedBox(height: 26, child: VerticalDivider(width: 5, thickness: 1.5)),
+        _Pill(
+          icon: Icons.crop_square_rounded,
+          spoken: tr('Fill/line'),
+          on: frames.every((frame) => frame.filled == null),
+          field: true,
+          onTap: editor.hollow,
         ),
-      ),
-  ], height: 46),
-  if (_blendOf(editor) case final blend?)
-    _ColorRow(
-      height: 47,
-      chosen: blend.to,
-      onColor: (color) => editor.blendTo((to: color, lean: blend.lean)),
-    ),
-];
+      ],
+    ]),
+    // The two colours of a blend belong together, one below the other.
+    _ColorRow(height: 47, chosen: editor.frameColor, onColor: editor.colour),
+    if (blend != null)
+      _ColorRow(
+        height: 47,
+        chosen: blend.to,
+        onColor: (color) => editor.blendTo((to: color, lean: blend.lean)),
+      )
+    else
+      // So that the buttons stay under the finger that turns the blend off.
+      const SizedBox(height: 47),
+  ];
+}
 
 /// Of the shape that's chosen, or else of the next one.
 Blend? _blendOf(CanvasEditor editor) => switch (editor.single) {
