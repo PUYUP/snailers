@@ -5,10 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+/// What a camera is opened for: photos, or a video ([film]) with the sound that's there or not.
+typedef LensUse = ({bool film, bool heard});
+
 /// An open camera: what it sees, a photo of it, and a video.
 abstract interface class Lens {
-  /// The video has the sound that's there. That's decided when it opens.
-  bool get heard;
+  /// Decided when it opens.
+  LensUse get use;
 
   /// Upright, as it's shown.
   Size get size;
@@ -29,9 +32,9 @@ final camerasProvider = Provider<Future<List<CameraDescription>> Function()>(
 );
 
 /// Opens the camera on the back.
-final openLensProvider = Provider<Future<Lens> Function({required bool heard})>((ref) {
+final openLensProvider = Provider<Future<Lens> Function(LensUse use)>((ref) {
   final all = ref.watch(camerasProvider);
-  return ({required heard}) async {
+  return (use) async {
     final cameras = await all();
     if (cameras.isEmpty) throw CameraException('none', 'No camera on this device.');
     final back = cameras.firstWhere(
@@ -40,8 +43,10 @@ final openLensProvider = Provider<Future<Lens> Function({required bool heard})>(
     );
     final camera = CameraController(
       back,
-      ResolutionPreset.high,
-      enableAudio: heard,
+      // The package has one setting for both. A video is to be enjoyed, not to be admired: 480p keeps
+      // it small and the phone cool. Photos stay as sharp as they were.
+      use.film ? ResolutionPreset.medium : ResolutionPreset.high,
+      enableAudio: use.heard,
       videoBitrate: _CameraLens.bitrate,
     );
     try {
@@ -50,19 +55,20 @@ final openLensProvider = Provider<Future<Lens> Function({required bool heard})>(
       await camera.dispose();
       rethrow;
     }
-    return _CameraLens(camera, heard: heard);
+    return _CameraLens(camera, use);
   };
 });
 
 class _CameraLens implements Lens {
-  _CameraLens(this._camera, {required this.heard});
+  _CameraLens(this._camera, this.use);
 
   final CameraController _camera;
 
   @override
-  final bool heard;
+  final LensUse use;
 
-  /// 720p of a table with hands on it: about 400 MB an hour with its sound.
+  /// 480p of a table with hands on it: about 400 MB an hour with its sound. Android 12 and later
+  /// raise what's asked to 2.7 bits for each pixel of the picture: 720p took 1.1 GB.
   static const bitrate = 850000;
 
   @override
@@ -104,7 +110,7 @@ class StageCamera extends Notifier<StageCameraNow> {
   final _watched = <Object>{};
   Lens? _open;
   bool _held = false;
-  bool _heard = false;
+  LensUse _use = (film: false, heard: false);
   bool _hidden = false;
 
   /// Opening and closing are done one after the other.
@@ -145,7 +151,7 @@ class StageCamera extends Notifier<StageCameraNow> {
   /// A video is recorded with it: it stays open until [release]. Null when there's none.
   Future<Lens?> hold({required bool heard}) async {
     _held = true;
-    _heard = heard;
+    _use = (film: true, heard: heard);
     await _settle();
     if (state.lens == null) release();
     return state.lens;
@@ -156,17 +162,17 @@ class StageCamera extends Notifier<StageCameraNow> {
     unawaited(_settle());
   }
 
-  /// The sound for a video, before it begins: it opens anew for that.
-  void listen({required bool heard}) {
-    if (_held || _heard == heard) return;
-    _heard = heard;
+  /// What it's for from now on: it opens anew for that. A video that's recorded goes on.
+  void turnTo(LensUse use) {
+    if (_held || _use == use) return;
+    _use = use;
     unawaited(_settle());
   }
 
   Future<void> _settle() => _doing = _doing.then((_) async {
     if (!ref.mounted) return;
     final lens = state.lens;
-    if (lens != null && (!_wanted || lens.heard != _heard)) {
+    if (lens != null && (!_wanted || lens.use != _use)) {
       state = const StageCameraNow();
       _open = null;
       try {
@@ -179,7 +185,7 @@ class StageCamera extends Notifier<StageCameraNow> {
     if (!ref.mounted || !_wanted || state.lens != null) return;
     if (state.failed) state = const StageCameraNow();
     try {
-      final lens = await ref.read(openLensProvider)(heard: _heard);
+      final lens = await ref.read(openLensProvider)(_use);
       if (!ref.mounted) return await lens.close();
       state = StageCameraNow(lens: _open = lens);
       unawaited(WakelockPlus.enable().catchError((Object _) {}));

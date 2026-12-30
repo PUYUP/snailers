@@ -12,10 +12,12 @@ dibuat dengan `--dart-define=VIDEO_TRIAL=true` (`videoIsThereProvider`).
   selesai. Kalau HP kedua yang mendengar, videonya bisu dan HP kedua jalan terus.
 - Dijeda sendiri, dengan alasannya, saat pindah aplikasi, layar mati, sisa penyimpanan di bawah 500 MB, atau HP terlalu panas
   (`Phone.state()`: `heat` 3 ke atas). Meninggalkan halaman live mengakhirinya. Yang sudah terekam selalu tersimpan.
-- Tersimpan di `videos/<akun>/`: `<id>.mp4` dan `<id>.json`. 720p. Diminta 850 kbps, tapi **Android 12 ke atas menaikkannya
-  sendiri** (batas mutu minimum: lebar × tinggi × 2,7 → 2,49 Mbps; terlihat di `dumpsys media.metrics` sebagai
-  `original.bitrate` dan `bitrate`): di HP uji sekitar 1,1 GB per jam. Kalau
-  batas itu ikut jumlah piksel, 480p hampir tidak terkena (belum diukur).
+- Tersimpan di `videos/<akun>/`: `<id>.mp4` dan `<id>.json`. **480p** (720×480), 850 kbps, sekitar
+  400 MB per jam (hitungan, belum diukur). Android 12 ke atas menaikkan bitrate yang diminta sampai batas minimum yang ikut
+  jumlah piksel (lebar × tinggi × 2,7): 720p jadi 2,49 Mbps, 1,1 GB per jam. Terlihat di `dumpsys media.metrics` sebagai
+  `original.bitrate` dan `bitrate`.
+- Paket `camera` punya satu setelan untuk foto dan video, jadi kameranya dibuka lagi saat berganti (`LensUse`): foto tetap
+  setajam sebelumnya.
 - **Momen seperti foto, catatan, dan bahan** (`LiveUpdate.video_ms`, `video_heard`, `video_going`). Satu kali merekam
   (`VideoTake`) adalah satu momen, berapa pun potongannya; id-nya id momen itu. Setelah mulai, tiap potongan, jeda, dan
   berhenti, momennya dikirim lagi dengan `client_id` yang sama (`VideoRecorder._tell` → `LiveOutbox.film`): panjangnya

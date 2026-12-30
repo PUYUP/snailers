@@ -124,6 +124,7 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
   @override
   void initState() {
     super.initState();
+    _aim();
     _camera.watch(this);
     _tick = Timer.periodic(const Duration(seconds: 1), (_) => _second());
   }
@@ -133,8 +134,13 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
       _video = video;
       _remaining = _interval;
     });
-    _camera.listen(heard: video && ref.read(videoRecorderProvider.notifier).heard);
+    _aim();
   }
+
+  void _aim() => _camera.turnTo((
+    film: _video,
+    heard: _video && ref.read(videoRecorderProvider.notifier).heard,
+  ));
 
   void _second() {
     // It waits where it is as long as the camera is closed.

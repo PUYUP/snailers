@@ -176,7 +176,7 @@ class VideoRecorder extends Notifier<VideoNow> {
   /// With its own sound or without, also in the middle of it.
   Future<void> hear({required bool on}) async {
     heard = on;
-    if (!state.films) return _camera.listen(heard: on);
+    if (!state.films) return _camera.turnTo((film: true, heard: on));
     await _then(() async {
       if (!state.films) return;
       await _cut();

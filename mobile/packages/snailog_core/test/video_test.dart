@@ -38,12 +38,12 @@ import 'support/fake_sound.dart';
 import 'support/shots.dart';
 
 class _Lens implements Lens {
-  _Lens(this.log, this.folder, {required this.heard});
+  _Lens(this.log, this.folder, this.use);
 
   final List<String> log;
   final Directory folder;
   @override
-  final bool heard;
+  final LensUse use;
   var _count = 0;
 
   @override
@@ -141,9 +141,9 @@ void main() {
         photoUploaderProvider.overrideWithValue(_Uploader()),
         footageProvider.overrideWithValue(_Footage()),
         tokenStorageProvider.overrideWithValue(_NoTokens()),
-        openLensProvider.overrideWithValue(({required heard}) async {
-          log.add(heard ? 'open heard' : 'open');
-          return _Lens(log, folder, heard: heard);
+        openLensProvider.overrideWithValue((use) async {
+          log.add(['open', if (use.film) 'video', if (use.heard) 'heard'].join(' '));
+          return _Lens(log, folder, use);
         }),
         videoIsThereProvider.overrideWithValue(true),
         phoneProvider.overrideWithValue(phone),
@@ -169,7 +169,7 @@ void main() {
 
   test('a pause ends a piece, and what was recorded is there again', () async {
     expect(await recorder().start(about, title: 'Tuesday page'), isTrue);
-    expect(log, ['open heard', 'film']);
+    expect(log, ['open video heard', 'film']);
     expect(recorder().of, about);
     clock = clock.add(const Duration(seconds: 90));
     await recorder().pause();
@@ -196,7 +196,7 @@ void main() {
 
   test('it goes on while nobody looks through the camera, which closes after it', () async {
     camera()
-      ..listen(heard: true)
+      ..turnTo((film: true, heard: true))
       ..watch('panel');
     await recorder().start(about);
     camera().leave('panel');
@@ -206,6 +206,23 @@ void main() {
     await pumpEventQueue();
     expect(log.last, 'close');
     expect(container.read(stageCameraProvider).lens, isNull);
+  });
+
+  test('photos have a camera of their own, and a video isn’t disturbed by who looks', () async {
+    camera().watch('panel');
+    await pumpEventQueue();
+    expect(log, ['open']);
+    camera().turnTo((film: true, heard: true));
+    await pumpEventQueue();
+    expect(log, ['open', 'close', 'open video heard']);
+    await recorder().start(about);
+    camera().turnTo((film: false, heard: false));
+    await pumpEventQueue();
+    expect(log.last, 'film');
+    await recorder().stop();
+    camera().turnTo((film: false, heard: false));
+    await pumpEventQueue();
+    expect(log.sublist(log.length - 2), ['close', 'open']);
   });
 
   Future<void> until(bool Function() there) async {
@@ -263,7 +280,7 @@ void main() {
     await recorder().start(about);
     clock = clock.add(const Duration(seconds: 10));
     await recorder().hear(on: false);
-    expect(log, ['open heard', 'film', 'cut', 'close', 'open', 'film']);
+    expect(log, ['open video heard', 'film', 'cut', 'close', 'open video', 'film']);
     clock = clock.add(const Duration(seconds: 5));
     final done = await recorder().stop();
     expect([for (final piece in done) piece.heard], [true, false]);
@@ -272,7 +289,7 @@ void main() {
   test('nobody allows the microphone: it’s a silent one', () async {
     microphone.allowed = false;
     await recorder().start(about);
-    expect(log.first, 'open');
+    expect(log.first, 'open video');
     expect((await recorder().stop()).single.heard, isFalse);
   });
 
@@ -321,7 +338,7 @@ void main() {
     // The timer of the recorder is a real one there: the clock alone decides.
     clock = clock.add(const Duration(minutes: 5, seconds: 1));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 1300)));
-    expect(log, ['open heard', 'film', 'cut', 'film']);
+    expect(log, ['open video heard', 'film', 'cut', 'film']);
     expect(now().films, isTrue);
     expect(now().done, hasLength(1));
     await tester.runAsync(() => recorder().stop());
