@@ -8,11 +8,12 @@ dibuat dengan `--dart-define=VIDEO_TRIAL=true` (`videoIsThereProvider`).
   Teks dan Material bisa dibuka tanpa memutus rekaman.
 - Rekaman terdiri dari potongan (`VideoPiece`): baru setiap 5 menit, setelah dijeda, dan saat suaranya dinyalakan atau
   dimatikan. Tiap potongan tahu jam mulainya sendiri, dan yang rusak tidak merusak yang lain.
-- Suaranya suara video itu sendiri. Rekaman siput menunggu (`SoundRecorder.makeWay`) dan lanjut sendiri setelah video
-  selesai. Kalau HP kedua yang mendengar, videonya bisu dan HP kedua jalan terus.
+- Suaranya suara video itu sendiri. **Suara atau video, tidak pernah dua-duanya di satu HP**: selama siput merekam atau dijeda
+  (`soundHereProvider`) pilihan Foto | Video hilang dan kameranya untuk foto; selama video direkam tombol siput
+  redup, dan sentuhannya memberi tahu kenapa. Kalau HP kedua yang mendengar, videonya bisu dan HP kedua jalan terus.
 - Dijeda sendiri, dengan alasannya, saat pindah aplikasi, layar mati, sisa penyimpanan di bawah 500 MB, atau HP terlalu panas
-  (`Phone.state()`: `heat` 3 ke atas, atau baterai 52 °C; mulai lagi baru bisa di bawah 50 °C). Dari 48 °C ada peringatan di
-  atas gambar kamera: cabut casnya. HP uji tetap melapor `heat` 0 di 49 °C, jadi suhu baterainya dibaca sendiri; iOS tidak
+  (`Phone.state()`: `heat` 3 ke atas, atau baterai 52 °C; mulai lagi baru bisa di bawah 50 °C). Dari 48 °C ada tombol kecil
+  di kanan bawah yang bergetar sesekali (`phone_warmth.dart`); sentuhannya membuka suhu, baterai, sisa ruang, dan sarannya. HP uji tetap melapor `heat` 0 di 49 °C, jadi suhu baterainya dibaca sendiri; iOS tidak
   memberi suhu baterai, di sana hanya `heat`. Meninggalkan halaman live, atau memilih Finish, mengakhirinya. Yang sudah terekam selalu tersimpan.
 - Tersimpan di `videos/<akun>/`: `<id>.mp4` dan `<id>.json`. **480p** (720×480), 850 kbps, sekitar
   540 MB per jam di HP uji (30 Des 2026, 193 detik: 28,9 MB; per potongan 280 sampai 640 MB per jam, ikut isi gambarnya). Android 12 ke atas menaikkan bitrate yang diminta sampai batas minimum yang ikut

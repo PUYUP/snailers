@@ -11,10 +11,10 @@ import '../live/presentation/live_stage.dart';
 import '../sound/sound_piece.dart';
 import '../sound/sound_recorder.dart';
 import '../sound/sound_widgets.dart' show clockText;
+import 'phone_warmth.dart';
 import 'stage_camera.dart';
 import 'video_list.dart';
 import 'video_recorder.dart';
-import 'video_trial.dart';
 import 'videos.dart';
 
 /// Whether a video can be recorded here.
@@ -125,11 +125,25 @@ class VideoControls extends ConsumerWidget {
 
     return Column(
       children: [
-        SizedBox(
-          height: 36,
-          child: _Heard(recorder: recorder, busy: busy),
+        // How the phone is doing, in the lower right corner, clear of what's made.
+        Row(
+          children: [
+            const SizedBox(width: WarmButton.size),
+            Expanded(
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: SizedBox(
+                    height: 36,
+                    child: _Heard(recorder: recorder, busy: busy),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox.square(dimension: WarmButton.size, child: WarmButton()),
+          ],
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 10),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -281,16 +295,7 @@ class VideoSays extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
           child: Column(
             children: [
-              const Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 12,
-                children: [
-                  _Length(),
-                  // As much as fits beside it, and the rest under that.
-                  Expanded(child: AppConfig.videoTrial ? TrialNote() : SizedBox.shrink()),
-                ],
-              ),
-              if (now.films && now.warm != null) ...[const SizedBox(height: 10), _Warm(now.warm!)],
+              const Align(alignment: Alignment.centerLeft, child: _Length()),
               if (!paused && !now.films) ...[
                 const SizedBox(height: 10),
                 Text(
@@ -350,61 +355,21 @@ class _Paused extends StatelessWidget {
   );
 }
 
-/// The phone is getting hot.
-class _Warm extends StatelessWidget {
-  const _Warm(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    liveRegion: true,
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFE5A6),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 8,
-          children: [
-            const Icon(Icons.device_thermostat_rounded, size: 20, color: Color(0xFFB3261E)),
-            Flexible(
-              child: Text(
-                text,
-                style: const TextStyle(
-                  color: Color(0xFF2B211B),
-                  fontSize: 13.5,
-                  height: 1.25,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
 /// The camera isn't on the stage now, but it records.
 class VideoGoesOn extends ConsumerWidget {
   const VideoGoesOn({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final (films, warm) = ref.watch(videoRecorderProvider.select((now) => (now.films, now.warm)));
-    if (!films) return const SizedBox.shrink();
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 8,
-        children: [const _Length(), if (warm != null) _Warm(warm)],
-      ),
-    );
-  }
+  Widget build(BuildContext context, WidgetRef ref) =>
+      ref.watch(videoRecorderProvider.select((now) => now.films))
+      ? const Center(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 10,
+            children: [_Length(), WarmButton()],
+          ),
+        )
+      : const SizedBox.shrink();
 }
 
 class _Length extends ConsumerWidget {

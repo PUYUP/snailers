@@ -55,6 +55,8 @@ const indonesian = <String, String>{
   'A snail needs {time} to crawl along all that washi.':
       'Siput butuh {time} untuk merayapi semua washi itu.',
   'a sticker sheet': 'selembar stiker',
+  'A video is being recorded. After it you can record your sound here.':
+      'Video sedang direkam. Setelah selesai, suara bisa direkam di sini.',
   'a year': 'per tahun',
   'A {toLowerCase} is used without counting.': '{toLowerCase} dipakai tanpa dihitung.',
   'About': 'Tentang',
@@ -65,6 +67,7 @@ const indonesian = <String, String>{
   'about {few} days': 'sekitar {few} hari',
   'about {money} of materials in each creation': 'sekitar {money} bahan di tiap karya',
   'about {round} weeks': 'sekitar {round} minggu',
+  'About {time} of video': 'Cukup untuk sekitar {time} video',
   'Account': 'Akun',
   'acquired at': 'tanggal',
   'acquired on': 'tanggal',
@@ -180,6 +183,8 @@ const indonesian = <String, String>{
   'Banner': 'Pita',
   'Basics': 'Dasar',
   'Batik': 'Batik',
+  'Battery': 'Baterai',
+  'Battery temperature': 'Suhu baterai',
   'Be the first': 'Jadi yang pertama',
   'Be the first to say something.': 'Jadilah yang pertama berkomentar.',
   'Before': 'Sebelum',
@@ -250,6 +255,7 @@ const indonesian = <String, String>{
   'Changes that weren’t sent yet: {count}. They stay on this phone, and go on when you sign in here again.': 'Perubahan yang belum terkirim: {count}. Semuanya tetap di HP ini dan dikirim saat kamu masuk lagi di sini.',
   'Changing or stopping your plan happens there.':
       'Mengganti atau menghentikan paket dilakukan di sana.',
+  'Charging': 'Sedang dicas',
   'Check your inbox': 'Cek emailmu',
   'Checks': 'Kotak-kotak',
   'Choose': 'Pilih',
@@ -629,6 +635,7 @@ const indonesian = <String, String>{
   'How many?': 'Berapa?',
   'How many{unitWord}': 'Berapa{unitWord}',
   'How others find and mention you.': 'Cara orang lain menemukan dan menyebutmu.',
+  'How the phone is doing': 'Keadaan HP',
   'https://… (optional)': 'https://… (opsional)',
   'Hue': 'Rona',
   'I bought it': 'Sudah kubeli',
@@ -727,6 +734,8 @@ const indonesian = <String, String>{
   'Keep it for me': 'Simpan untuk saya',
   'Keep it in the cloud too': 'Simpan juga di cloud',
   'Keep it on this phone too': 'Simpan juga di HP ini',
+  'Keep it out of the sun, or pause the video for a while.':
+      'Jauhkan dari sinar matahari, atau jeda videonya sebentar.',
   'Keep snailog open until it’s done.': 'Biarkan snailog terbuka sampai selesai.',
   'Keep sticker': 'Simpan stiker',
   'Keep the sound of your journaling, all of it.': 'Simpan suara menjurnalmu, utuh.',
@@ -1065,6 +1074,7 @@ const indonesian = <String, String>{
   'Resume': 'Lanjut rekam',
   'Right': 'Rata kanan',
   'Room for 500 hours': 'Ruang 500 jam',
+  'Room left': 'Sisa ruang',
   'Round': 'Bulat',
   'Rounded': 'Membulat',
   'Rub over the lines to erase.': 'Gosok goresan yang ingin dihapus.',
@@ -1211,8 +1221,7 @@ const indonesian = <String, String>{
   'The video has no sound': 'Videonya tanpa suara',
   'The video paused because you left the app. What was recorded is kept.':
       'Video dijeda karena kamu keluar dari aplikasi. Yang sudah terekam tetap tersimpan.',
-  'The video records the sound now. The shell can go on after it.':
-      'Suara sedang direkam bersama video. Tombol siput bisa dipakai lagi setelahnya.',
+  'The video pauses by itself at {degrees} °C': 'Video dijeda sendiri di {degrees} °C',
   'Then a whole year of them.': 'Lalu genap setahun.',
   'Every page kept, and you know how many stickers are left.':
       'Semua halaman tersimpan, dan kamu tahu sisa stikermu.',
@@ -1729,9 +1738,7 @@ const indonesian = <String, String>{
       'Penyimpanan HP ini penuh untuk suara. Yang sudah terekam tetap tersimpan.',
   'This phone has no room left for video. What was recorded is kept.':
       'Penyimpanan HP ini penuh untuk video. Yang sudah terekam tetap tersimpan.',
-  'This phone is getting hot. It pauses by itself if it has to.':
-      'HP mulai panas. Kalau terlalu panas, video dijeda sendiri.',
-  'This phone is getting hot. Unplug the charger.': 'HP mulai panas. Cabut casnya.',
+  'This phone is getting hot': 'HP mulai panas',
   'This phone is too hot for video. Let it cool down; what was recorded is kept.': 'HP ini terlalu panas untuk merekam video. Dinginkan dulu; yang sudah terekam tetap tersimpan.',
   'This phone keeps snailog silent: its notifications are turned off.':
       'HP ini membungkam snailog: notifikasinya dimatikan.',
@@ -1825,6 +1832,8 @@ const indonesian = <String, String>{
   'Unlimited creations, photos, materials and tools. Live sessions too. If you stop PRO, everything you made stays yours.': 'Karya, foto, bahan, dan alat tanpa batas. Live juga. Kalau kamu berhenti PRO, semua karyamu tetap milikmu.',
   'Unlock': 'Buka kunci',
   'Unpin': 'Lepas sematan',
+  'Unplug the charger, and keep it out of the sun.':
+      'Cabut casnya, dan jauhkan dari sinar matahari.',
   'Unread': 'Belum dibaca',
   'until {formatShortMonthDay}': 'sampai {formatShortMonthDay}',
   'Up and down': 'Naik turun',

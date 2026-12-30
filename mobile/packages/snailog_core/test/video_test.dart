@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -21,7 +22,8 @@ import 'package:snailog_core/src/features/sound/sound_store.dart';
 import 'package:snailog_core/src/features/sound/sounds.dart' show soundStoreProvider;
 import 'package:snailog_core/src/features/video/footage.dart';
 import 'package:snailog_core/src/features/video/stage_camera.dart';
-import 'package:snailog_core/src/features/video/video_controls.dart' show videoIsThereProvider;
+import 'package:snailog_core/src/features/video/video_controls.dart'
+    show VideoSays, videoIsThereProvider;
 import 'package:snailog_core/src/features/video/video_recorder.dart';
 import 'package:snailog_core/src/features/video/video_piece.dart';
 import 'package:snailog_core/src/features/video/video_store.dart';
@@ -37,6 +39,8 @@ import 'support/fake_sound.dart';
 import 'support/fake_video.dart';
 import 'live_test.dart' show sessionJson;
 import 'support/shots.dart';
+
+import 'package:snailog_core/src/features/sound/record_button.dart';
 
 import 'package:snailog_core/src/features/live/presentation/live_moments.dart';
 
@@ -342,16 +346,16 @@ void main() {
         PhoneState(heat: 0, celsius: celsius, charging: charging, free: 30000000000);
     phone.now = at(44);
     await recorder().start(about);
-    expect(now().warm, isNull);
+    expect(now().warm, isFalse);
     phone.now = at(48, charging: true);
     await recorder().look();
-    expect(now().warm, contains('Unplug the charger'));
+    expect(now().warm, isTrue);
     phone.now = at(47.5);
     await recorder().look();
-    expect(now().warm, contains('getting hot'));
+    expect(now().warm, isTrue);
     phone.now = at(46.9);
     await recorder().look();
-    expect((now().films, now().warm), (true, null));
+    expect((now().films, now().warm), (true, false));
     clock = clock.add(const Duration(minutes: 1));
     phone.now = at(52);
     await recorder().look();
@@ -363,7 +367,7 @@ void main() {
     expect(now().phase, VideoPhase.paused);
     phone.now = at(49);
     expect(await recorder().resume(), isTrue);
-    expect(now().warm, isNotNull);
+    expect(now().warm, isTrue);
     expect(await recorder().stop(), hasLength(2));
   });
 
@@ -405,6 +409,21 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  test('meanwhile the phone says what goes on, not that sound is recorded', () async {
+    final sound = container.read(soundRecorderProvider.notifier);
+    await sound.start(about);
+    expect(microphone.says, 'Recording your sound');
+    await recorder().start(about);
+    expect(microphone.says, 'Recording a video');
+    await recorder().pause();
+    expect((microphone.awake, microphone.says), (true, 'Recording is paused'));
+    await recorder().resume();
+    expect(microphone.says, 'Recording a video');
+    await recorder().stop();
+    expect((microphone.isOpen, microphone.says), (true, 'Recording your sound'));
+    await sound.stop();
+  });
+
   testWidgets('a new piece every five minutes', (tester) async {
     await tester.runAsync(() => recorder().start(about));
     // The timer of the recorder is a real one there: the clock alone decides.
@@ -414,6 +433,78 @@ void main() {
     expect(now().films, isTrue);
     expect(now().done, hasLength(1));
     await tester.runAsync(() => recorder().stop());
+  });
+
+  testWidgets('sound or a video: who records the one isn’t offered the other', (tester) async {
+    await loadLetters();
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: Scaffold(
+            body: Stack(
+              children: [
+                const CameraPanel(sessionId: 'a', title: 'Tuesday page', top: 60),
+                StageRecordButton(about: about, title: 'Tuesday page'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    // Files are really written meanwhile: that takes longer on a busy computer.
+    Future<void> settle([Finder? until]) async {
+      for (var i = 0; i < 14 || i < 150 && until != null && until.evaluate().isEmpty; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    final sound = container.read(soundRecorderProvider.notifier);
+    await settle();
+    await tester.tap(find.text('Video'));
+    await settle();
+    expect(find.bySemanticsLabel('Record a video'), findsOneWidget);
+    unawaited(sound.start(about));
+    await settle();
+    expect(find.text('Video'), findsNothing);
+    expect(find.bySemanticsLabel('Record a video'), findsNothing);
+    expect(find.textContaining('Next photo in'), findsOneWidget);
+    unawaited(sound.pause());
+    await settle();
+    expect(find.text('Video'), findsNothing);
+    await shot(tester, 'sound-no-video');
+    unawaited(sound.stop());
+    await settle();
+    expect(find.text('Record'), findsOneWidget);
+    await tester.tap(find.text('Video'));
+    await settle();
+    await tester.tap(find.bySemanticsLabel('Record a video'));
+    await settle(find.bySemanticsLabel('Stop the video'));
+    // Still there, but resting: a tap says why.
+    double shell() => tester
+        .widget<AnimatedOpacity>(
+          find.descendant(
+            of: find.byType(StageRecordButton),
+            matching: find.byType(AnimatedOpacity),
+          ),
+        )
+        .opacity;
+    expect(shell(), lessThan(0.5));
+    await tester.tap(find.byType(StageRecordButton));
+    await settle();
+    expect(find.textContaining('A video is being recorded'), findsOneWidget);
+    expect(container.read(soundRecorderProvider).on, isFalse);
+    await shot(tester, 'video-no-shell');
+    await tester.tap(find.bySemanticsLabel('Stop the video'));
+    await settle(find.text('Your video is kept on this phone.'));
+    expect(shell(), 1);
+    await tester.pumpWidget(const SizedBox());
+    await settle();
   });
 
   testWidgets('photo or video, a pause in large, and the sound on or off', (tester) async {
@@ -432,8 +523,9 @@ void main() {
         ),
       ),
     );
-    Future<void> settle() async {
-      for (var i = 0; i < 14; i++) {
+    // Files are really written meanwhile: that takes longer on a busy computer.
+    Future<void> settle([Finder? until]) async {
+      for (var i = 0; i < 14 || i < 150 && until != null && until.evaluate().isEmpty; i++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
         await tester.pump(const Duration(milliseconds: 100));
       }
@@ -448,7 +540,7 @@ void main() {
     await shot(tester, 'video-ready');
 
     await tester.tap(find.bySemanticsLabel('Record a video'));
-    await settle();
+    await settle(find.bySemanticsLabel('Stop the video'));
     expect(now().films, isTrue);
     clock = clock.add(const Duration(minutes: 1, seconds: 5));
     await tester.pump(const Duration(seconds: 1));
@@ -456,8 +548,29 @@ void main() {
     phone.now = const PhoneState(heat: 0, celsius: 49, charging: true, free: 30000000000);
     await tester.runAsync(() => recorder().look());
     await tester.pump();
-    expect(find.text('This phone is getting hot. Unplug the charger.'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 60));
+    // Small, and out of the way; it shakes now and then.
+    final warm = find.byTooltip('This phone is getting hot');
+    expect(tester.getSize(warm).width, lessThanOrEqualTo(44));
+    expect(tester.hasRunningAnimations, isTrue);
     await shot(tester, 'video-recording');
+    // On a small phone it's over what the camera sees, at the right under it.
+    tester.view.physicalSize = const Size(1080, 1500);
+    await tester.pump(const Duration(seconds: 1));
+    final panel = tester.getRect(find.byType(VideoSays));
+    expect(tester.getCenter(warm).dx, greaterThan(panel.center.dx + panel.width / 4));
+    expect(tester.getCenter(warm).dy, greaterThan(panel.center.dy));
+    await shot(tester, 'video-warm-small');
+    tester.view.physicalSize = const Size(1080, 2400);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(warm);
+    await settle();
+    expect(find.text('Unplug the charger, and keep it out of the sun.'), findsOneWidget);
+    expect(find.text('49.0 °C'), findsOneWidget);
+    expect(find.text('About 49 h 10 m of video'), findsOneWidget);
+    await shot(tester, 'video-warm-sheet');
+    await tester.tapAt(const Offset(180, 20));
+    await settle();
     phone.now = const PhoneState(heat: 0, celsius: 40, free: 30000000000);
     // Not in the middle of it.
     await tester.tap(find.text('Photo'));
@@ -465,16 +578,16 @@ void main() {
     expect(now().films, isTrue);
 
     await tester.tap(find.byTooltip('Pause'));
-    await settle();
+    await settle(find.text('Paused'));
     expect(find.text('Paused'), findsOneWidget);
     await shot(tester, 'video-paused');
     await tester.tap(find.byTooltip('Go on filming'));
-    await settle();
+    await settle(find.byTooltip('Pause'));
     await tester.tap(find.text('With sound'));
-    await settle();
+    await settle(find.text('Without sound'));
     expect(find.text('Without sound'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Stop the video'));
-    await settle();
+    await settle(find.text('Your video is kept on this phone.'));
     expect(find.text('Your video is kept on this phone.'), findsOneWidget);
     await tester.tap(find.text('Photo'));
     await settle();

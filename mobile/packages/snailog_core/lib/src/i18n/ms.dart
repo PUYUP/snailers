@@ -56,6 +56,8 @@ const malay = <String, String>{
   'A snail needs {time} to crawl along all that washi.':
       'Seekor siput perlu {time} untuk merayap di sepanjang semua washi itu.',
   'a sticker sheet': 'sehelai pelekat',
+  'A video is being recorded. After it you can record your sound here.':
+      'Video sedang dirakam. Selepas itu anda boleh merakam bunyi di sini.',
   'a year': 'setahun',
   'A {toLowerCase} is used without counting.': '{toLowerCase} digunakan tanpa dikira.',
   'About': 'Perihal',
@@ -66,6 +68,7 @@ const malay = <String, String>{
   'about {few} days': 'kira-kira {few} hari',
   'about {money} of materials in each creation': 'kira-kira {money} bahan bagi setiap karya',
   'about {round} weeks': 'kira-kira {round} minggu',
+  'About {time} of video': 'Kira-kira {time} video',
   'Account': 'Akaun',
   'acquired at': 'dibeli di',
   'acquired on': 'dibeli pada',
@@ -180,6 +183,8 @@ const malay = <String, String>{
   'Banner': 'Sepanduk',
   'Basics': 'Asas',
   'Batik': 'Batik',
+  'Battery': 'Bateri',
+  'Battery temperature': 'Suhu bateri',
   'Be the first': 'Jadi yang pertama',
   'Be the first to say something.': 'Jadilah orang pertama yang memberi komen.',
   'Before': 'Sebelum',
@@ -249,6 +254,7 @@ const malay = <String, String>{
   'Changed': 'Diubah',
   'Changes that weren’t sent yet: {count}. They stay on this phone, and go on when you sign in here again.': 'Perubahan yang belum dihantar: {count}. Semuanya kekal dalam telefon ini dan dihantar apabila anda log masuk semula di sini.',
   'Changing or stopping your plan happens there.': 'Di situ anda menukar atau menghentikan pelan.',
+  'Charging': 'Sedang dicas',
   'Check your inbox': 'Semak e-mel anda',
   'Checks': 'Petak-petak',
   'Choose': 'Pilih',
@@ -632,6 +638,7 @@ const malay = <String, String>{
   'How many?': 'Berapa banyak?',
   'How many{unitWord}': 'Berapa banyak{unitWord}',
   'How others find and mention you.': 'Beginilah orang lain mencari dan menyebut anda.',
+  'How the phone is doing': 'Keadaan telefon',
   'https://… (optional)': 'https://… (pilihan)',
   'Hue': 'Rona',
   'I bought it': 'Saya beli',
@@ -730,6 +737,8 @@ const malay = <String, String>{
   'Keep it for me': 'Simpan untuk saya',
   'Keep it in the cloud too': 'Simpan di awan juga',
   'Keep it on this phone too': 'Simpan di telefon ini juga',
+  'Keep it out of the sun, or pause the video for a while.':
+      'Jauhkan daripada cahaya matahari, atau jeda video seketika.',
   'Keep snailog open until it’s done.': 'Biarkan snailog terbuka sehingga selesai.',
   'Keep sticker': 'Simpan pelekat',
   'Keep the sound of your journaling, all of it.': 'Simpan bunyi anda menjurnal, sepenuhnya.',
@@ -1070,6 +1079,7 @@ const malay = <String, String>{
   'Resume': 'Sambung rakam',
   'Right': 'Kanan',
   'Room for 500 hours': 'Ruang untuk 500 jam',
+  'Room left': 'Ruang yang tinggal',
   'Round': 'Bulat',
   'Rounded': 'Bulat',
   'Rub over the lines to erase.': 'Gosok garisan yang mahu dipadam.',
@@ -1217,8 +1227,7 @@ const malay = <String, String>{
   'The video has no sound': 'Video ini tiada bunyi',
   'The video paused because you left the app. What was recorded is kept.':
       'Video dijeda kerana anda keluar dari aplikasi. Yang sudah dirakam tetap disimpan.',
-  'The video records the sound now. The shell can go on after it.':
-      'Bunyi sedang dirakam bersama video. Butang siput boleh digunakan semula selepas itu.',
+  'The video pauses by itself at {degrees} °C': 'Video dijeda sendiri pada {degrees} °C',
   'Then a whole year of them.': 'Kemudian, setahun penuh dengannya.',
   'Every page kept, and you know how many stickers are left.':
       'Setiap halaman disimpan, dan anda tahu berapa pelekat yang tinggal.',
@@ -1741,9 +1750,7 @@ const malay = <String, String>{
       'Telefon ini tiada ruang lagi untuk bunyi. Yang sudah dirakam tetap disimpan.',
   'This phone has no room left for video. What was recorded is kept.':
       'Telefon ini tiada ruang lagi untuk video. Yang sudah dirakam tetap disimpan.',
-  'This phone is getting hot. It pauses by itself if it has to.':
-      'Telefon ini semakin panas. Video dijeda sendiri jika perlu.',
-  'This phone is getting hot. Unplug the charger.': 'Telefon ini semakin panas. Cabut pengecasnya.',
+  'This phone is getting hot': 'Telefon ini semakin panas',
   'This phone is too hot for video. Let it cool down; what was recorded is kept.':
       'Telefon ini terlalu panas untuk video. Biarkan ia sejuk; yang sudah dirakam tetap disimpan.',
   'This phone keeps snailog silent: its notifications are turned off.':
@@ -1837,6 +1844,8 @@ const malay = <String, String>{
   'Unlimited creations, photos, materials and tools. Live sessions too. If you stop PRO, everything you made stays yours.': 'Karya, foto, bahan dan alat tanpa had. Live juga. Jika PRO anda tamat, semua yang anda buat tetap milik anda.',
   'Unlock': 'Buka kunci',
   'Unpin': 'Nyahsemat',
+  'Unplug the charger, and keep it out of the sun.':
+      'Cabut pengecasnya, dan jauhkan daripada cahaya matahari.',
   'Unread': 'Belum dibaca',
   'until {formatShortMonthDay}': 'hingga {formatShortMonthDay}',
   'Up and down': 'Naik turun',

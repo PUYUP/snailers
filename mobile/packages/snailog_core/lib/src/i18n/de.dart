@@ -54,6 +54,8 @@ const german = <String, String>{
   'A snail needs {time} to crawl along all that washi.':
       'Eine Schnecke braucht {time}, um an all dem Washi entlangzukriechen.',
   'a sticker sheet': 'ein Stickerbogen',
+  'A video is being recorded. After it you can record your sound here.':
+      'Gerade wird ein Video aufgenommen. Danach kannst du hier deinen Ton aufnehmen.',
   'a year': 'pro Jahr',
   'A {toLowerCase} is used without counting.': '{toLowerCase} wird ohne Zählen benutzt.',
   'About': 'Über',
@@ -64,6 +66,7 @@ const german = <String, String>{
   'about {few} days': 'etwa {few} Tage',
   'about {money} of materials in each creation': 'etwa {money} Material pro Werk',
   'about {round} weeks': 'etwa {round} Wochen',
+  'About {time} of video': 'Etwa {time} Video',
   'Account': 'Konto',
   'acquired at': 'gekauft bei',
   'acquired on': 'gekauft am',
@@ -178,6 +181,8 @@ const german = <String, String>{
   'Banner': 'Banner',
   'Basics': 'Grundlagen',
   'Batik': 'Batik',
+  'Battery': 'Akku',
+  'Battery temperature': 'Akkutemperatur',
   'Be the first': 'Mach den Anfang',
   'Be the first to say something.': 'Schreib den ersten Kommentar.',
   'Before': 'Vorher',
@@ -247,6 +252,7 @@ const german = <String, String>{
   'Changed': 'Geändert',
   'Changes that weren’t sent yet: {count}. They stay on this phone, and go on when you sign in here again.': 'Noch nicht gesendete Änderungen: {count}. Sie bleiben auf diesem Handy und werden gesendet, sobald du dich hier wieder anmeldest.',
   'Changing or stopping your plan happens there.': 'Dort änderst oder beendest du dein Abo.',
+  'Charging': 'Wird geladen',
   'Check your inbox': 'Schau in dein Postfach',
   'Checks': 'Karos',
   'Choose': 'Wählen',
@@ -634,6 +640,7 @@ const german = <String, String>{
   'How many?': 'Wie viele?',
   'How many{unitWord}': 'Wie viele{unitWord}',
   'How others find and mention you.': 'So finden und erwähnen dich andere.',
+  'How the phone is doing': 'Wie es dem Handy geht',
   'https://… (optional)': 'https://… (optional)',
   'Hue': 'Farbton',
   'I bought it': 'Ich habe es gekauft',
@@ -730,6 +737,8 @@ const german = <String, String>{
   'Keep it for me': 'Für mich behalten',
   'Keep it in the cloud too': 'Auch in der Cloud behalten',
   'Keep it on this phone too': 'Auch auf diesem Handy behalten',
+  'Keep it out of the sun, or pause the video for a while.':
+      'Halte es aus der Sonne oder pausiere das Video kurz.',
   'Keep snailog open until it’s done.': 'Lass snailog offen, bis es fertig ist.',
   'Keep sticker': 'Sticker behalten',
   'Keep the sound of your journaling, all of it.': 'Behalte den Klang deines Journalings, ganz.',
@@ -1071,6 +1080,7 @@ const german = <String, String>{
   'Resume': 'Fortsetzen',
   'Right': 'Rechts',
   'Room for 500 hours': 'Platz für 500 Stunden',
+  'Room left': 'Freier Platz',
   'Round': 'Rund',
   'Rounded': 'Abgerundet',
   'Rub over the lines to erase.': 'Reibe über die Striche, die weg sollen.',
@@ -1217,8 +1227,7 @@ const german = <String, String>{
   'The video has no sound': 'Das Video hat keinen Ton',
   'The video paused because you left the app. What was recorded is kept.':
       'Das Video pausiert, weil du die App verlassen hast. Das schon Aufgenommene bleibt.',
-  'The video records the sound now. The shell can go on after it.':
-      'Der Ton wird gerade mit dem Video aufgenommen. Danach geht es mit dem Schneckenhaus weiter.',
+  'The video pauses by itself at {degrees} °C': 'Bei {degrees} °C pausiert das Video von selbst',
   'Then a whole year of them.': 'Dann ein ganzes Jahr davon.',
   'Every page kept, and you know how many stickers are left.':
       'Jede Seite bleibt, und du weißt, wie viele Sticker übrig sind.',
@@ -1739,10 +1748,7 @@ const german = <String, String>{
       'Auf diesem Handy ist kein Platz mehr für Ton. Das schon Aufgenommene bleibt.',
   'This phone has no room left for video. What was recorded is kept.':
       'Auf diesem Handy ist kein Platz mehr für Videos. Das schon Aufgenommene bleibt.',
-  'This phone is getting hot. It pauses by itself if it has to.':
-      'Dieses Handy wird heiß. Wenn nötig, pausiert das Video von selbst.',
-  'This phone is getting hot. Unplug the charger.':
-      'Dieses Handy wird heiß. Zieh das Ladekabel ab.',
+  'This phone is getting hot': 'Dieses Handy wird heiß',
   'This phone is too hot for video. Let it cool down; what was recorded is kept.':
       'Dieses Handy ist zu heiß für Videos. Lass es abkühlen; das schon Aufgenommene bleibt.',
   'This phone keeps snailog silent: its notifications are turned off.':
@@ -1836,6 +1842,8 @@ const german = <String, String>{
   'Unlimited creations, photos, materials and tools. Live sessions too. If you stop PRO, everything you made stays yours.': 'Unbegrenzt Werke, Fotos, Materialien und Werkzeuge. Live-Sessions auch. Wenn du PRO beendest, bleibt alles deins.',
   'Unlock': 'Entsperren',
   'Unpin': 'Nicht mehr anheften',
+  'Unplug the charger, and keep it out of the sun.':
+      'Zieh das Ladekabel ab und halte es aus der Sonne.',
   'Unread': 'Ungelesen',
   'until {formatShortMonthDay}': 'bis {formatShortMonthDay}',
   'Up and down': 'Auf und ab',

@@ -54,6 +54,8 @@ const portuguese = <String, String>{
   'A snail needs {time} to crawl along all that washi.':
       'Um caracol leva {time} para percorrer todo esse washi.',
   'a sticker sheet': 'uma cartela de adesivos',
+  'A video is being recorded. After it you can record your sound here.':
+      'Um vídeo está sendo gravado. Depois você pode gravar o som aqui.',
   'a year': 'por ano',
   'A {toLowerCase} is used without counting.': '{toLowerCase}: usado sem contar.',
   'About': 'Sobre',
@@ -64,6 +66,7 @@ const portuguese = <String, String>{
   'about {few} days': 'cerca de {few} dias',
   'about {money} of materials in each creation': 'cerca de {money} em materiais por criação',
   'about {round} weeks': 'cerca de {round} semanas',
+  'About {time} of video': 'Cerca de {time} de vídeo',
   'Account': 'Conta',
   'acquired at': 'comprado em',
   'acquired on': 'comprado no dia',
@@ -178,6 +181,8 @@ const portuguese = <String, String>{
   'Banner': 'Faixa',
   'Basics': 'Básico',
   'Batik': 'Batik',
+  'Battery': 'Bateria',
+  'Battery temperature': 'Temperatura da bateria',
   'Be the first': 'Comece você',
   'Be the first to say something.': 'Deixe o primeiro comentário.',
   'Before': 'Antes',
@@ -247,6 +252,7 @@ const portuguese = <String, String>{
   'Changed': 'Alterado',
   'Changes that weren’t sent yet: {count}. They stay on this phone, and go on when you sign in here again.': 'Alterações que ainda não foram enviadas: {count}. Elas ficam neste celular e são enviadas quando você entrar de novo aqui.',
   'Changing or stopping your plan happens there.': 'É lá que você muda ou encerra seu plano.',
+  'Charging': 'Carregando',
   'Check your inbox': 'Confira seu e-mail',
   'Checks': 'Xadrez',
   'Choose': 'Escolher',
@@ -628,6 +634,7 @@ const portuguese = <String, String>{
   'How many?': 'Quantos?',
   'How many{unitWord}': 'Quantos{unitWord}',
   'How others find and mention you.': 'É assim que encontram e mencionam você.',
+  'How the phone is doing': 'Como está o celular',
   'https://… (optional)': 'https://… (opcional)',
   'Hue': 'Matiz',
   'I bought it': 'Eu comprei',
@@ -723,6 +730,8 @@ const portuguese = <String, String>{
   'Keep it for me': 'Guardar para mim',
   'Keep it in the cloud too': 'Guardar também na nuvem',
   'Keep it on this phone too': 'Guardar também neste celular',
+  'Keep it out of the sun, or pause the video for a while.':
+      'Deixe longe do sol ou pause o vídeo um pouco.',
   'Keep snailog open until it’s done.': 'Deixe o snailog aberto até terminar.',
   'Keep sticker': 'Guardar adesivo',
   'Keep the sound of your journaling, all of it.': 'Guarde o som do seu journaling, inteiro.',
@@ -1058,6 +1067,7 @@ const portuguese = <String, String>{
   'Resume': 'Continuar',
   'Right': 'Direita',
   'Room for 500 hours': 'Espaço para 500 horas',
+  'Room left': 'Espaço livre',
   'Round': 'Redondo',
   'Rounded': 'Arredondada',
   'Rub over the lines to erase.': 'Esfregue as linhas que quer apagar.',
@@ -1207,8 +1217,7 @@ const portuguese = <String, String>{
   'The video has no sound': 'O vídeo não tem som',
   'The video paused because you left the app. What was recorded is kept.':
       'O vídeo foi pausado porque você saiu do app. O que foi gravado fica guardado.',
-  'The video records the sound now. The shell can go on after it.':
-      'O som está sendo gravado com o vídeo. A concha pode continuar depois.',
+  'The video pauses by itself at {degrees} °C': 'O vídeo pausa sozinho a {degrees} °C',
   'Then a whole year of them.': 'E depois, um ano inteiro delas.',
   'Every page kept, and you know how many stickers are left.':
       'Cada página fica guardada, e você sabe quantos adesivos restam.',
@@ -1726,10 +1735,7 @@ const portuguese = <String, String>{
       'Este celular não tem mais espaço para som. O que foi gravado fica guardado.',
   'This phone has no room left for video. What was recorded is kept.':
       'Este celular não tem mais espaço para vídeo. O que foi gravado fica guardado.',
-  'This phone is getting hot. It pauses by itself if it has to.':
-      'Este celular está esquentando. O vídeo pausa sozinho se precisar.',
-  'This phone is getting hot. Unplug the charger.':
-      'Este celular está esquentando. Tire do carregador.',
+  'This phone is getting hot': 'Este celular está esquentando',
   'This phone is too hot for video. Let it cool down; what was recorded is kept.': 'Este celular está quente demais para gravar vídeo. Deixe esfriar; o que foi gravado fica guardado.',
   'This phone keeps snailog silent: its notifications are turned off.':
       'Este celular deixa o snailog em silêncio: as notificações estão desativadas.',
@@ -1823,6 +1829,7 @@ const portuguese = <String, String>{
   'Unlimited creations, photos, materials and tools. Live sessions too. If you stop PRO, everything you made stays yours.': 'Criações, fotos, materiais e ferramentas ilimitados. Lives também. Se você parar o PRO, tudo o que fez continua seu.',
   'Unlock': 'Desbloquear',
   'Unpin': 'Desafixar',
+  'Unplug the charger, and keep it out of the sun.': 'Tire do carregador e deixe longe do sol.',
   'Unread': 'Não lida',
   'until {formatShortMonthDay}': 'até {formatShortMonthDay}',
   'Up and down': 'Sobe e desce',

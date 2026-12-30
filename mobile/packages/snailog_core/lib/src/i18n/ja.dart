@@ -52,6 +52,8 @@ const japanese = <String, String>{
   'A shape by hand': '手描きの図形',
   'A snail needs {time} to crawl along all that washi.': 'カタツムリがこのマステを全部はうには{time}かかります。',
   'a sticker sheet': 'シールシート',
+  'A video is being recorded. After it you can record your sound here.':
+      '動画を録画中です。終わったら、ここで音を録音できます。',
   'a year': '/年',
   'A {toLowerCase} is used without counting.': '{toLowerCase}は数を数えずに使います。',
   'About': '自己紹介',
@@ -62,6 +64,7 @@ const japanese = <String, String>{
   'about {few} days': '約{few}日',
   'about {money} of materials in each creation': '作品1点あたり素材 約{money}',
   'about {round} weeks': '約{round}週間',
+  'About {time} of video': '動画で約{time}',
   'Account': 'アカウント',
   'acquired at': '入手した場所',
   'acquired on': '入手した日',
@@ -171,6 +174,8 @@ const japanese = <String, String>{
   'Banner': 'リボン',
   'Basics': '基本',
   'Batik': 'バティック',
+  'Battery': 'バッテリー',
+  'Battery temperature': 'バッテリーの温度',
   'Be the first': '最初のひとりになろう',
   'Be the first to say something.': '最初のコメントを書いてみませんか。',
   'Before': 'まえ',
@@ -239,6 +244,7 @@ const japanese = <String, String>{
   'Changes that weren’t sent yet: {count}. They stay on this phone, and go on when you sign in here again.':
       'まだ送信していない変更：{count}件。このスマホに残り、次にここでサインインすると送信されます。',
   'Changing or stopping your plan happens there.': 'プランの変更や停止はそちらで行います。',
+  'Charging': '充電中',
   'Check your inbox': '受信箱をご確認ください',
   'Checks': 'チェック',
   'Choose': '選ぶ',
@@ -597,6 +603,7 @@ const japanese = <String, String>{
   'How many?': 'いくつ？',
   'How many{unitWord}': '数{unitWord}',
   'How others find and mention you.': 'みんなに見つけてもらい、呼んでもらう名前です。',
+  'How the phone is doing': 'スマホの状態',
   'https://… (optional)': 'https://…（任意）',
   'Hue': '色合い',
   'I bought it': '買いました',
@@ -687,6 +694,7 @@ const japanese = <String, String>{
   'Keep it for me': '自分だけに残す',
   'Keep it in the cloud too': 'クラウドにも残す',
   'Keep it on this phone too': 'このスマホにも残す',
+  'Keep it out of the sun, or pause the video for a while.': '直射日光を避けるか、しばらく動画を一時停止してください。',
   'Keep snailog open until it’s done.': '終わるまでsnailogを開いたままにしてください。',
   'Keep sticker': 'シールを保存',
   'Keep the sound of your journaling, all of it.': 'ジャーナルの時間の音を、まるごと。',
@@ -1008,6 +1016,7 @@ const japanese = <String, String>{
   'Resume': '再開',
   'Right': '右',
   'Room for 500 hours': '500時間分の保存場所',
+  'Room left': '空き容量',
   'Round': 'まるい形',
   'Rounded': '角丸',
   'Rub over the lines to erase.': '消したい線をこすってください。',
@@ -1152,8 +1161,7 @@ const japanese = <String, String>{
   'The video has no sound': 'この動画に音声はありません',
   'The video paused because you left the app. What was recorded is kept.':
       'アプリを離れたため、動画を一時停止しました。撮った分は残ります。',
-  'The video records the sound now. The shell can go on after it.':
-      '音は今、動画と一緒に録っています。殻のボタンは動画のあとに使えます。',
+  'The video pauses by itself at {degrees} °C': '{degrees} °Cで動画は自動で一時停止します',
   'Then a whole year of them.': 'そして、1年分のページに。',
   'Every page kept, and you know how many stickers are left.': 'ページはすべて残り、シールの残りもわかります。',
   'Skip the story': 'お話をスキップ',
@@ -1651,8 +1659,7 @@ const japanese = <String, String>{
       'このスマホに音の空きがありません。録音した分は残ります。',
   'This phone has no room left for video. What was recorded is kept.':
       'このスマホに動画の空きがありません。撮った分は残ります。',
-  'This phone is getting hot. It pauses by itself if it has to.': 'スマホが熱くなっています。必要なら動画は自動で一時停止します。',
-  'This phone is getting hot. Unplug the charger.': 'スマホが熱くなっています。充電器を外してください。',
+  'This phone is getting hot': 'スマホが熱くなっています',
   'This phone is too hot for video. Let it cool down; what was recorded is kept.':
       'スマホが熱くなりすぎて動画を撮れません。冷めるまでお待ちください。撮った分は残ります。',
   'This phone keeps snailog silent: its notifications are turned off.':
@@ -1743,6 +1750,7 @@ const japanese = <String, String>{
       '作品、写真、素材、道具は無制限。ライブも。PROをやめても、作ったものはすべてあなたのものです。',
   'Unlock': 'ロック解除',
   'Unpin': '固定を外す',
+  'Unplug the charger, and keep it out of the sun.': '充電器を外し、直射日光を避けてください。',
   'Unread': '未読',
   'until {formatShortMonthDay}': '{formatShortMonthDay}まで',
   'Up and down': '上下に',

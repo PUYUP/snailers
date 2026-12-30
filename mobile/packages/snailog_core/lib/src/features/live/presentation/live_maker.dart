@@ -196,7 +196,13 @@ class _CameraPanelState extends ConsumerState<CameraPanel> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final StageCameraNow(:lens, :failed) = ref.watch(stageCameraProvider);
-    final films = ref.watch(videoIsThereProvider);
+    // Sound or a video: whoever records the one isn't offered the other.
+    final films =
+        ref.watch(videoIsThereProvider) &&
+        (!ref.watch(soundHereProvider) || ref.watch(videoRecorderProvider.select((now) => now.on)));
+    ref.listen(soundHereProvider, (_, here) {
+      if (here && _video && !ref.read(videoRecorderProvider).on) _turnTo(video: false);
+    });
     const white = TextStyle(color: Colors.white);
     return ColoredBox(
       color: theme.colorScheme.surface,

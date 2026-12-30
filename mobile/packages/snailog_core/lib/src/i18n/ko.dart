@@ -52,6 +52,8 @@ const korean = <String, String>{
   'A shape by hand': '손으로 그린 도형',
   'A snail needs {time} to crawl along all that washi.': '달팽이가 이 테이프를 다 기어가려면 {time} 걸려요.',
   'a sticker sheet': '스티커 시트',
+  'A video is being recorded. After it you can record your sound here.':
+      '동영상을 녹화하고 있어요. 끝나면 여기서 소리를 녹음할 수 있어요.',
   'a year': '/년',
   'A {toLowerCase} is used without counting.': '{toLowerCase}은(는) 수량을 세지 않고 써요.',
   'About': '소개',
@@ -62,6 +64,7 @@ const korean = <String, String>{
   'about {few} days': '약 {few}일',
   'about {money} of materials in each creation': '작품마다 재료 약 {money}',
   'about {round} weeks': '약 {round}주',
+  'About {time} of video': '동영상 약 {time}',
   'Account': '계정',
   'acquired at': '구한 곳',
   'acquired on': '구한 날',
@@ -171,6 +174,8 @@ const korean = <String, String>{
   'Banner': '리본',
   'Basics': '기본',
   'Batik': '바틱',
+  'Battery': '배터리',
+  'Battery temperature': '배터리 온도',
   'Be the first': '첫 번째로 참여해 보세요',
   'Be the first to say something.': '첫 댓글을 남겨 보세요.',
   'Before': '앞',
@@ -239,6 +244,7 @@ const korean = <String, String>{
   'Changes that weren’t sent yet: {count}. They stay on this phone, and go on when you sign in here again.':
       '아직 보내지 않은 변경: {count}개. 이 휴대폰에 남아 있다가 여기서 다시 로그인하면 보내요.',
   'Changing or stopping your plan happens there.': '요금제 변경이나 중지는 그곳에서 할 수 있어요.',
+  'Charging': '충전 중',
   'Check your inbox': '메일함을 확인해 주세요',
   'Checks': '체크',
   'Choose': '선택',
@@ -597,6 +603,7 @@ const korean = <String, String>{
   'How many?': '몇 개인가요?',
   'How many{unitWord}': '개수{unitWord}',
   'How others find and mention you.': '다른 사람이 나를 찾고 언급하는 이름이에요.',
+  'How the phone is doing': '휴대폰 상태',
   'https://… (optional)': 'https://… (선택)',
   'Hue': '색조',
   'I bought it': '샀어요',
@@ -687,6 +694,7 @@ const korean = <String, String>{
   'Keep it for me': '나만 간직하기',
   'Keep it in the cloud too': '클라우드에도 보관',
   'Keep it on this phone too': '이 휴대폰에도 보관',
+  'Keep it out of the sun, or pause the video for a while.': '햇빛을 피하거나 동영상을 잠시 멈춰 주세요.',
   'Keep snailog open until it’s done.': '끝날 때까지 snailog를 열어 두세요.',
   'Keep sticker': '스티커 저장',
   'Keep the sound of your journaling, all of it.': '저널 쓰는 소리를 통째로 간직하세요.',
@@ -1010,6 +1018,7 @@ const korean = <String, String>{
   'Resume': '계속 녹음',
   'Right': '오른쪽',
   'Room for 500 hours': '500시간을 담는 공간',
+  'Room left': '남은 공간',
   'Round': '둥글게',
   'Rounded': '둥글게',
   'Rub over the lines to erase.': '지울 선을 문지르세요.',
@@ -1153,8 +1162,7 @@ const korean = <String, String>{
   'The video has no sound': '이 동영상에는 소리가 없어요',
   'The video paused because you left the app. What was recorded is kept.':
       '앱을 벗어나서 동영상이 일시 정지됐어요. 촬영한 것은 남아 있어요.',
-  'The video records the sound now. The shell can go on after it.':
-      '지금은 소리가 동영상과 함께 녹음돼요. 달팽이집 버튼은 그 뒤에 쓸 수 있어요.',
+  'The video pauses by itself at {degrees} °C': '{degrees} °C가 되면 동영상이 저절로 멈춰요',
   'Then a whole year of them.': '그리고 어느새 한 해가 가득.',
   'Every page kept, and you know how many stickers are left.':
       '모든 페이지가 남고, 스티커가 몇 개 남았는지도 알 수 있어요.',
@@ -1655,9 +1663,7 @@ const korean = <String, String>{
       '이 휴대폰에 소리를 저장할 공간이 없어요. 녹음된 것은 남아 있어요.',
   'This phone has no room left for video. What was recorded is kept.':
       '이 휴대폰에 동영상을 저장할 공간이 없어요. 촬영한 것은 남아 있어요.',
-  'This phone is getting hot. It pauses by itself if it has to.':
-      '휴대폰이 뜨거워지고 있어요. 필요하면 동영상이 저절로 일시 정지돼요.',
-  'This phone is getting hot. Unplug the charger.': '휴대폰이 뜨거워지고 있어요. 충전기를 빼 주세요.',
+  'This phone is getting hot': '휴대폰이 뜨거워지고 있어요',
   'This phone is too hot for video. Let it cool down; what was recorded is kept.':
       '휴대폰이 너무 뜨거워서 촬영할 수 없어요. 식혀 주세요. 촬영한 것은 남아 있어요.',
   'This phone keeps snailog silent: its notifications are turned off.':
@@ -1750,6 +1756,7 @@ const korean = <String, String>{
       '작품, 사진, 재료, 도구는 무제한. 라이브도요. PRO를 그만둬도 만든 것은 모두 내 것이에요.',
   'Unlock': '잠금 해제',
   'Unpin': '고정 해제',
+  'Unplug the charger, and keep it out of the sun.': '충전기를 빼고 햇빛을 피해 주세요.',
   'Unread': '읽지 않음',
   'until {formatShortMonthDay}': '{formatShortMonthDay}까지',
   'Up and down': '위아래로',

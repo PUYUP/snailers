@@ -32,6 +32,9 @@ Uint8List adts(int count) {
 class FakeMicrophone implements Microphone {
   bool allowed = true;
   bool awake = false;
+
+  /// What the phone says about it meanwhile.
+  String says = '';
   double loud = 0.5;
   StreamController<Uint8List>? _open;
 
@@ -58,8 +61,10 @@ class FakeMicrophone implements Microphone {
   }
 
   @override
-  Future<void> stayAwake({required bool on, String title = '', String text = ''}) async =>
-      awake = on;
+  Future<void> stayAwake({required bool on, String title = '', String text = ''}) async {
+    awake = on;
+    says = title;
+  }
 
   @override
   Future<int?> battery() async => 82;

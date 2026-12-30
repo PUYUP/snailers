@@ -654,11 +654,18 @@ class SoundRecorder extends Notifier<SoundNow> {
     }
   }
 
+  /// What the phone says of it meanwhile, in place of that it's heard: [what] goes on.
+  Future<void> waitsFor(String what) async {
+    if (!state.listens || !state.waits) return;
+    await _mic.stayAwake(on: true, title: what, text: state.title);
+  }
+
   Future<void> comeBack([Object who = 'speech']) async {
     if (!_away.remove(who) || _away.isNotEmpty) return;
     if (state.waits) state = state.but(waits: false);
     if (!state.listens) return;
     try {
+      await _mic.stayAwake(on: true, title: tr('Recording your sound'), text: state.title);
       await _open();
     } on Object catch (error) {
       debugPrint('Recording: $error');
@@ -681,3 +688,9 @@ final soundClockProvider = Provider<DateTime Function()>(
 );
 
 final soundRecorderProvider = NotifierProvider<SoundRecorder, SoundNow>(SoundRecorder.new);
+
+/// This phone records the sound itself, or paused that: there's no video then. With another phone
+/// that listens there can be one.
+final soundHereProvider = Provider<bool>(
+  (ref) => ref.watch(soundRecorderProvider.select((now) => now.on && now.far == null)),
+);

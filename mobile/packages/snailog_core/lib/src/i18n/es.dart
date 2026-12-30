@@ -54,6 +54,8 @@ const spanish = <String, String>{
   'A snail needs {time} to crawl along all that washi.':
       'Un caracol tarda {time} en recorrer todo ese washi.',
   'a sticker sheet': 'una hoja de stickers',
+  'A video is being recorded. After it you can record your sound here.':
+      'Se está grabando un video. Después puedes grabar tu sonido aquí.',
   'a year': 'al año',
   'A {toLowerCase} is used without counting.': '{toLowerCase}: se usa sin contar.',
   'About': 'Acerca de',
@@ -64,6 +66,7 @@ const spanish = <String, String>{
   'about {few} days': 'unos {few} días',
   'about {money} of materials in each creation': 'unos {money} de materiales en cada creación',
   'about {round} weeks': 'unas {round} semanas',
+  'About {time} of video': 'Unos {time} de video',
   'Account': 'Cuenta',
   'acquired at': 'comprado en',
   'acquired on': 'comprado el',
@@ -177,6 +180,8 @@ const spanish = <String, String>{
   'Banner': 'Cinta',
   'Basics': 'Lo básico',
   'Batik': 'Batik',
+  'Battery': 'Batería',
+  'Battery temperature': 'Temperatura de la batería',
   'Be the first': 'Empieza tú',
   'Be the first to say something.': 'Deja el primer comentario.',
   'Before': 'Antes',
@@ -246,6 +251,7 @@ const spanish = <String, String>{
   'Changed': 'Cambiado',
   'Changes that weren’t sent yet: {count}. They stay on this phone, and go on when you sign in here again.': 'Cambios que aún no se enviaron: {count}. Se quedan en este teléfono y se envían cuando vuelvas a iniciar sesión aquí.',
   'Changing or stopping your plan happens there.': 'Ahí puedes cambiar o detener tu plan.',
+  'Charging': 'Cargando',
   'Check your inbox': 'Revisa tu correo',
   'Checks': 'Cuadros',
   'Choose': 'Elegir',
@@ -630,6 +636,7 @@ const spanish = <String, String>{
   'How many?': '¿Cuántos?',
   'How many{unitWord}': 'Cuántos{unitWord}',
   'How others find and mention you.': 'Así te encuentran y te mencionan.',
+  'How the phone is doing': 'Cómo está el teléfono',
   'https://… (optional)': 'https://… (opcional)',
   'Hue': 'Tono',
   'I bought it': 'Lo compré',
@@ -724,6 +731,8 @@ const spanish = <String, String>{
   'Keep it for me': 'Guardar para mí',
   'Keep it in the cloud too': 'Guardarla también en la nube',
   'Keep it on this phone too': 'Guardarla también en este teléfono',
+  'Keep it out of the sun, or pause the video for a while.':
+      'Mantenlo lejos del sol o pausa el video un rato.',
   'Keep snailog open until it’s done.': 'Deja snailog abierto hasta que termine.',
   'Keep sticker': 'Guardar sticker',
   'Keep the sound of your journaling, all of it.':
@@ -1061,6 +1070,7 @@ const spanish = <String, String>{
   'Resume': 'Continuar',
   'Right': 'Derecha',
   'Room for 500 hours': 'Espacio para 500 horas',
+  'Room left': 'Espacio libre',
   'Round': 'Redondo',
   'Rounded': 'Redondeada',
   'Rub over the lines to erase.': 'Frota las líneas que quieras borrar.',
@@ -1209,8 +1219,7 @@ const spanish = <String, String>{
   'The video has no sound': 'El video no tiene sonido',
   'The video paused because you left the app. What was recorded is kept.':
       'El video se pausó porque saliste de la app. Lo grabado se conserva.',
-  'The video records the sound now. The shell can go on after it.':
-      'El sonido se graba ahora con el video. La concha puede seguir después.',
+  'The video pauses by itself at {degrees} °C': 'El video se pausa solo a {degrees} °C',
   'Then a whole year of them.': 'Y luego, todo un año.',
   'Every page kept, and you know how many stickers are left.':
       'Cada página se guarda, y sabes cuántos stickers te quedan.',
@@ -1729,10 +1738,7 @@ const spanish = <String, String>{
       'Este teléfono no tiene más espacio para sonido. Lo grabado se conserva.',
   'This phone has no room left for video. What was recorded is kept.':
       'Este teléfono no tiene más espacio para video. Lo grabado se conserva.',
-  'This phone is getting hot. It pauses by itself if it has to.':
-      'Este teléfono se está calentando. El video se pausa solo si hace falta.',
-  'This phone is getting hot. Unplug the charger.':
-      'Este teléfono se está calentando. Desconecta el cargador.',
+  'This phone is getting hot': 'Este teléfono se está calentando',
   'This phone is too hot for video. Let it cool down; what was recorded is kept.': 'Este teléfono está muy caliente para grabar video. Deja que se enfríe; lo grabado se conserva.',
   'This phone keeps snailog silent: its notifications are turned off.':
       'Este teléfono tiene a snailog en silencio: sus notificaciones están desactivadas.',
@@ -1825,6 +1831,8 @@ const spanish = <String, String>{
   'Unlimited creations, photos, materials and tools. Live sessions too. If you stop PRO, everything you made stays yours.': 'Creaciones, fotos, materiales y herramientas sin límite. Los vivos también. Si dejas PRO, todo lo que hiciste sigue siendo tuyo.',
   'Unlock': 'Desbloquear',
   'Unpin': 'Dejar de fijar',
+  'Unplug the charger, and keep it out of the sun.':
+      'Desconecta el cargador y mantenlo lejos del sol.',
   'Unread': 'Sin leer',
   'until {formatShortMonthDay}': 'hasta el {formatShortMonthDay}',
   'Up and down': 'En zigzag',

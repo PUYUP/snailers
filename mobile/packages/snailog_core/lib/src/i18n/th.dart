@@ -56,6 +56,8 @@ const thai = <String, String>{
   'A snail needs {time} to crawl along all that washi.':
       'หอยทากต้องใช้เวลา {time} เพื่อคลานไปตามวาชิทั้งหมดนั้น',
   'a sticker sheet': 'สติกเกอร์หนึ่งแผ่น',
+  'A video is being recorded. After it you can record your sound here.':
+      'กำลังบันทึกวิดีโอ เสร็จแล้วบันทึกเสียงที่นี่ได้',
   'a year': 'ต่อปี',
   'A {toLowerCase} is used without counting.': '{toLowerCase}ใช้โดยไม่นับจำนวน',
   'About': 'เกี่ยวกับ',
@@ -66,6 +68,7 @@ const thai = <String, String>{
   'about {few} days': 'ประมาณ {few} วัน',
   'about {money} of materials in each creation': 'วัสดุประมาณ {money} ต่อผลงาน',
   'about {round} weeks': 'ประมาณ {round} สัปดาห์',
+  'About {time} of video': 'วิดีโอประมาณ {time}',
   'Account': 'บัญชี',
   'acquired at': 'ซื้อที่',
   'acquired on': 'ซื้อเมื่อ',
@@ -177,6 +180,8 @@ const thai = <String, String>{
   'Banner': 'ริบบิ้น',
   'Basics': 'พื้นฐาน',
   'Batik': 'บาติก',
+  'Battery': 'แบตเตอรี่',
+  'Battery temperature': 'อุณหภูมิแบตเตอรี่',
   'Be the first': 'มาเป็นคนแรก',
   'Be the first to say something.': 'มาเขียนความคิดเห็นแรกกัน',
   'Before': 'ก่อน',
@@ -246,6 +251,7 @@ const thai = <String, String>{
   'Changed': 'เปลี่ยนแล้ว',
   'Changes that weren’t sent yet: {count}. They stay on this phone, and go on when you sign in here again.': 'การเปลี่ยนแปลงที่ยังไม่ได้ส่ง: {count} รายการ จะอยู่ในเครื่องนี้ต่อไป และส่งเมื่อคุณเข้าสู่ระบบที่นี่อีกครั้ง',
   'Changing or stopping your plan happens there.': 'เปลี่ยนหรือหยุดแพ็กเกจได้ที่นั่น',
+  'Charging': 'กำลังชาร์จ',
   'Check your inbox': 'ตรวจสอบอีเมลของคุณ',
   'Checks': 'ลายตาราง',
   'Choose': 'เลือก',
@@ -614,6 +620,7 @@ const thai = <String, String>{
   'How many?': 'กี่ชิ้น?',
   'How many{unitWord}': 'จำนวน{unitWord}',
   'How others find and mention you.': 'คนอื่นใช้ชื่อนี้ค้นหาและกล่าวถึงคุณ',
+  'How the phone is doing': 'สภาพโทรศัพท์',
   'https://… (optional)': 'https://… (ไม่บังคับ)',
   'Hue': 'เฉดสี',
   'I bought it': 'ซื้อแล้ว',
@@ -708,6 +715,7 @@ const thai = <String, String>{
   'Keep it for me': 'เก็บไว้ให้ฉันเอง',
   'Keep it in the cloud too': 'เก็บไว้ในคลาวด์ด้วย',
   'Keep it on this phone too': 'เก็บไว้ในเครื่องนี้ด้วย',
+  'Keep it out of the sun, or pause the video for a while.': 'อย่าให้โดนแดด หรือหยุดวิดีโอสักครู่',
   'Keep snailog open until it’s done.': 'เปิด snailog ค้างไว้จนกว่าจะเสร็จ',
   'Keep sticker': 'เก็บสติกเกอร์',
   'Keep the sound of your journaling, all of it.': 'เก็บเสียงตอนทำเจอร์นัลของคุณไว้ทั้งหมด',
@@ -1040,6 +1048,7 @@ const thai = <String, String>{
   'Resume': 'อัดต่อ',
   'Right': 'ชิดขวา',
   'Room for 500 hours': 'พื้นที่ 500 ชั่วโมง',
+  'Room left': 'พื้นที่เหลือ',
   'Round': 'โค้งมน',
   'Rounded': 'มุมมน',
   'Rub over the lines to erase.': 'ถูเส้นที่ต้องการลบ',
@@ -1187,8 +1196,7 @@ const thai = <String, String>{
   'The video has no sound': 'วิดีโอนี้ไม่มีเสียง',
   'The video paused because you left the app. What was recorded is kept.':
       'วิดีโอหยุดชั่วคราวเพราะคุณออกจากแอป ส่วนที่ถ่ายไว้ยังอยู่',
-  'The video records the sound now. The shell can go on after it.':
-      'ตอนนี้เสียงถูกอัดไปพร้อมวิดีโอ ใช้ปุ่มเปลือกหอยต่อได้หลังจากนั้น',
+  'The video pauses by itself at {degrees} °C': 'วิดีโอจะหยุดชั่วคราวเองที่ {degrees} °C',
   'Then a whole year of them.': 'แล้วก็ครบหนึ่งปีเต็ม',
   'Every page kept, and you know how many stickers are left.':
       'ทุกหน้าถูกเก็บไว้ และคุณรู้ว่าเหลือสติกเกอร์กี่ชิ้น',
@@ -1701,9 +1709,7 @@ const thai = <String, String>{
       'โทรศัพท์เครื่องนี้ไม่มีที่ว่างสำหรับเสียงแล้ว ส่วนที่อัดไว้ยังอยู่',
   'This phone has no room left for video. What was recorded is kept.':
       'โทรศัพท์เครื่องนี้ไม่มีที่ว่างสำหรับวิดีโอแล้ว ส่วนที่ถ่ายไว้ยังอยู่',
-  'This phone is getting hot. It pauses by itself if it has to.':
-      'โทรศัพท์เริ่มร้อน วิดีโอจะหยุดชั่วคราวเองถ้าจำเป็น',
-  'This phone is getting hot. Unplug the charger.': 'โทรศัพท์เริ่มร้อน ถอดสายชาร์จออก',
+  'This phone is getting hot': 'โทรศัพท์เริ่มร้อน',
   'This phone is too hot for video. Let it cool down; what was recorded is kept.':
       'โทรศัพท์ร้อนเกินไปสำหรับวิดีโอ พักให้เย็นก่อน ส่วนที่ถ่ายไว้ยังอยู่',
   'This phone keeps snailog silent: its notifications are turned off.':
@@ -1799,6 +1805,7 @@ const thai = <String, String>{
       'ผลงาน รูป วัสดุ และเครื่องมือไม่จำกัด ไลฟ์ด้วย ถ้า PRO หมดลง ทุกสิ่งที่คุณทำยังเป็นของคุณ',
   'Unlock': 'ปลดล็อก',
   'Unpin': 'เลิกปักหมุด',
+  'Unplug the charger, and keep it out of the sun.': 'ถอดสายชาร์จออก และอย่าให้โดนแดด',
   'Unread': 'ยังไม่ได้อ่าน',
   'until {formatShortMonthDay}': 'ถึง {formatShortMonthDay}',
   'Up and down': 'ขึ้นลง',

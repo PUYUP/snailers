@@ -51,7 +51,7 @@ mixin _Records<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     final tell = voiceOf(context);
     // The microphone is the video's until that's over, unless another phone listens.
     if (ref.read(videoRecorderProvider).on && ref.read(soundRecorderProvider).far == null) {
-      return tell(tr('The video records the sound now. The shell can go on after it.'));
+      return tell(tr('A video is being recorded. After it you can record your sound here.'));
     }
     if (kept != null || ref.read(soundRecorderProvider).on) {
       if (!await SoundPanel.open(context, about) || !mounted) return;
@@ -125,6 +125,8 @@ class _StageRecordButtonState extends ConsumerState<StageRecordButton>
     hearsTheEnd();
     final theme = Theme.of(context);
     final on = ref.watch(soundRecorderProvider.select((now) => now.on));
+    // The video has the sound then; a tap says so.
+    final rests = !on && ref.watch(videoRecorderProvider.select((now) => now.on));
     final kept = this.kept;
     final style = theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.2);
     return Semantics(
@@ -133,40 +135,44 @@ class _StageRecordButtonState extends ConsumerState<StageRecordButton>
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => unawaited(tapped(kept)),
-        child: SizedBox(
-          width: StageRecordButton.width,
-          height: StageRecordButton.height,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              const ListeningShell(),
-              const SizedBox(height: 6),
-              ExcludeSemantics(
-                child: Container(
-                  height: 22,
-                  padding: on
-                      ? const EdgeInsets.symmetric(horizontal: 8)
-                      : kept != null
-                      ? const EdgeInsets.only(left: 4, right: 8)
-                      : EdgeInsets.zero,
-                  decoration: on || kept != null
-                      ? ShapeDecoration(
-                          color: on
-                              ? theme.colorScheme.secondaryContainer
-                              : theme.colorScheme.surfaceContainerLow,
-                          shape: const StadiumBorder(),
-                        )
-                      : null,
-                  child: Center(
-                    widthFactor: 1,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: _Label(on: on, kept: kept, style: style),
+        child: AnimatedOpacity(
+          opacity: rests ? 0.4 : 1,
+          duration: const Duration(milliseconds: 200),
+          child: SizedBox(
+            width: StageRecordButton.width,
+            height: StageRecordButton.height,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                const ListeningShell(),
+                const SizedBox(height: 6),
+                ExcludeSemantics(
+                  child: Container(
+                    height: 22,
+                    padding: on
+                        ? const EdgeInsets.symmetric(horizontal: 8)
+                        : kept != null
+                        ? const EdgeInsets.only(left: 4, right: 8)
+                        : EdgeInsets.zero,
+                    decoration: on || kept != null
+                        ? ShapeDecoration(
+                            color: on
+                                ? theme.colorScheme.secondaryContainer
+                                : theme.colorScheme.surfaceContainerLow,
+                            shape: const StadiumBorder(),
+                          )
+                        : null,
+                    child: Center(
+                      widthFactor: 1,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: _Label(on: on, kept: kept, style: style),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

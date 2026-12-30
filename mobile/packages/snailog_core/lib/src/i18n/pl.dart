@@ -54,6 +54,8 @@ const polish = <String, String>{
   'A snail needs {time} to crawl along all that washi.':
       'Ślimak potrzebuje {time}, żeby przepełznąć po całym tym washi.',
   'a sticker sheet': 'arkusz naklejek',
+  'A video is being recorded. After it you can record your sound here.':
+      'Trwa nagrywanie filmu. Potem możesz tu nagrać dźwięk.',
   'a year': 'rocznie',
   'A {toLowerCase} is used without counting.': '{toLowerCase}: używane bez liczenia.',
   'About': 'O aplikacji',
@@ -64,6 +66,7 @@ const polish = <String, String>{
   'about {few} days': 'około {few} dni',
   'about {money} of materials in each creation': 'około {money} materiałów na pracę',
   'about {round} weeks': 'około {round} tyg.',
+  'About {time} of video': 'Około {time} filmu',
   'Account': 'Konto',
   'acquired at': 'kupione w',
   'acquired on': 'data zakupu',
@@ -178,6 +181,8 @@ const polish = <String, String>{
   'Banner': 'Wstęga',
   'Basics': 'Podstawowe',
   'Batik': 'Batik',
+  'Battery': 'Bateria',
+  'Battery temperature': 'Temperatura baterii',
   'Be the first': 'Zacznij jako pierwsza osoba',
   'Be the first to say something.': 'Napisz pierwszy komentarz.',
   'Before': 'Przed',
@@ -247,6 +252,7 @@ const polish = <String, String>{
   'Changed': 'Zmieniono',
   'Changes that weren’t sent yet: {count}. They stay on this phone, and go on when you sign in here again.': 'Zmiany jeszcze niewysłane: {count}. Zostają w tym telefonie i zostaną wysłane, gdy znów się tu zalogujesz.',
   'Changing or stopping your plan happens there.': 'Tam zmienisz lub zatrzymasz swój plan.',
+  'Charging': 'Ładuje się',
   'Check your inbox': 'Sprawdź pocztę',
   'Checks': 'Kratka',
   'Choose': 'Wybierz',
@@ -632,6 +638,7 @@ const polish = <String, String>{
   'How many?': 'Ile?',
   'How many{unitWord}': 'Ile{unitWord}',
   'How others find and mention you.': 'Tak inni Cię znajdują i oznaczają.',
+  'How the phone is doing': 'Stan telefonu',
   'https://… (optional)': 'https://… (opcjonalnie)',
   'Hue': 'Odcień',
   'I bought it': 'Zakup za mną',
@@ -730,6 +737,8 @@ const polish = <String, String>{
   'Keep it for me': 'Zachowaj dla mnie',
   'Keep it in the cloud too': 'Zachowaj też w chmurze',
   'Keep it on this phone too': 'Zachowaj też na tym telefonie',
+  'Keep it out of the sun, or pause the video for a while.':
+      'Trzymaj go z dala od słońca albo wstrzymaj film na chwilę.',
   'Keep snailog open until it’s done.': 'Nie zamykaj snailog, dopóki film nie będzie gotowy.',
   'Keep sticker': 'Zachowaj naklejkę',
   'Keep the sound of your journaling, all of it.':
@@ -1070,6 +1079,7 @@ const polish = <String, String>{
   'Resume': 'Wznów',
   'Right': 'Do prawej',
   'Room for 500 hours': 'Miejsce na 500 godzin',
+  'Room left': 'Wolne miejsce',
   'Round': 'Okrągły',
   'Rounded': 'Zaokrąglone',
   'Rub over the lines to erase.': 'Pocieraj linie, które chcesz wymazać.',
@@ -1216,8 +1226,7 @@ const polish = <String, String>{
   'The video has no sound': 'Wideo jest bez dźwięku',
   'The video paused because you left the app. What was recorded is kept.':
       'Wideo wstrzymano, bo aplikacja zeszła z ekranu. To, co nagrano, zostaje.',
-  'The video records the sound now. The shell can go on after it.':
-      'Dźwięk nagrywa się teraz z wideo. Muszla może działać dalej po nim.',
+  'The video pauses by itself at {degrees} °C': 'Film sam się wstrzyma przy {degrees} °C',
   'Then a whole year of them.': 'A potem cały rok takich stron.',
   'Every page kept, and you know how many stickers are left.':
       'Każda strona zostaje, a Ty wiesz, ile naklejek jeszcze masz.',
@@ -1734,9 +1743,7 @@ const polish = <String, String>{
       'Na tym telefonie nie ma już miejsca na dźwięk. To, co nagrano, zostaje.',
   'This phone has no room left for video. What was recorded is kept.':
       'Na tym telefonie nie ma już miejsca na wideo. To, co nagrano, zostaje.',
-  'This phone is getting hot. It pauses by itself if it has to.':
-      'Telefon się nagrzewa. W razie potrzeby film sam się wstrzyma.',
-  'This phone is getting hot. Unplug the charger.': 'Telefon się nagrzewa. Odłącz ładowarkę.',
+  'This phone is getting hot': 'Telefon się nagrzewa',
   'This phone is too hot for video. Let it cool down; what was recorded is kept.':
       'Ten telefon jest za gorący na wideo. Niech ostygnie; to, co nagrano, zostaje.',
   'This phone keeps snailog silent: its notifications are turned off.':
@@ -1830,6 +1837,8 @@ const polish = <String, String>{
   'Unlimited creations, photos, materials and tools. Live sessions too. If you stop PRO, everything you made stays yours.': 'Prace, zdjęcia, materiały i narzędzia bez limitu. Live też. Jeśli PRO się skończy, wszystko, co powstało, zostaje Twoje.',
   'Unlock': 'Odblokuj',
   'Unpin': 'Odepnij',
+  'Unplug the charger, and keep it out of the sun.':
+      'Odłącz ładowarkę i trzymaj go z dala od słońca.',
   'Unread': 'Nieprzeczytane',
   'until {formatShortMonthDay}': 'do {formatShortMonthDay}',
   'Up and down': 'Góra-dół',

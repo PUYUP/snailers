@@ -16,7 +16,7 @@ import 'video_recorder.dart';
 import 'video_watch_page.dart';
 import 'videos.dart';
 
-String _size(int bytes) => bytes >= 1000 * 1000 * 1000
+String sizeText(int bytes) => bytes >= 1000 * 1000 * 1000
     ? '${(bytes / 1e9).toStringAsFixed(1)} GB'
     : '${(bytes / 1e6).ceil()} MB';
 
@@ -123,7 +123,7 @@ class VideoList extends ConsumerWidget {
           title: Text(time),
           subtitle: Text(
             [
-              _size(take.bytes),
+              sizeText(take.bytes),
               if (take.id == going)
                 tr('Still recording')
               else if (take.heard)
