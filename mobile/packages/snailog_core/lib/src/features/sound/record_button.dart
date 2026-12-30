@@ -118,7 +118,7 @@ class StageRecordButton extends ConsumerStatefulWidget {
   final String title;
 
   static const width = 68.0;
-  static const height = 72.0;
+  static const height = 66.0;
 
   /// As large as the other buttons of the stage.
   static const shell = 44.0;
@@ -143,7 +143,13 @@ class _StageRecordButtonState extends ConsumerState<StageRecordButton>
     // The video has the sound then; a tap says so.
     final rests = !on && ref.watch(videoRecorderProvider.select((now) => now.on));
     final kept = this.kept;
-    final style = theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.2);
+    // Small: the shell is what matters, this only has to be readable.
+    final style = theme.textTheme.labelSmall?.copyWith(
+      fontSize: 11,
+      fontWeight: FontWeight.w700,
+      height: 1.2,
+      letterSpacing: 0,
+    );
     return Semantics(
       button: true,
       label: said(kept),
@@ -160,14 +166,14 @@ class _StageRecordButtonState extends ConsumerState<StageRecordButton>
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 const ListeningShell(size: StageRecordButton.shell, stops: true),
-                const SizedBox(height: 6),
+                const SizedBox(height: 5),
                 ExcludeSemantics(
                   child: Container(
-                    height: 22,
+                    height: 17,
                     padding: on
-                        ? const EdgeInsets.symmetric(horizontal: 8)
+                        ? const EdgeInsets.symmetric(horizontal: 6)
                         : kept != null
-                        ? const EdgeInsets.only(left: 4, right: 8)
+                        ? const EdgeInsets.only(left: 3, right: 6)
                         : EdgeInsets.zero,
                     decoration: on || kept != null
                         ? ShapeDecoration(
