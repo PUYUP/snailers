@@ -351,6 +351,7 @@ const indonesian = <String, String>{
   'currency': 'mata uang',
   'Cut out': 'Gunting',
   'Cut out the thing': 'Potong benda',
+  'Cut something out of this photo': 'Gunting sesuatu dari foto ini',
   'Cut the ends': 'Potong ujungnya',
   'cyan': 'sian',
   'Dab here and there, or rub. It gets darker where it’s dabbed again.':
@@ -503,6 +504,7 @@ const indonesian = <String, String>{
   'Fill my drawer': 'Isi laciku',
   'Fill/line': 'Isi/garis',
   'Films to watch': 'Film yang mau ditonton',
+  'Find it for me': 'Carikan bendanya',
   'Finish': 'Selesai',
   'Finish & publish': 'Selesai & terbitkan',
   'Finish the session?': 'Selesaikan sesi ini?',
@@ -566,6 +568,7 @@ const indonesian = <String, String>{
   'Gluing it together…': 'Sedang dilem…',
   'Gluing washi': 'Menempel washi',
   'Go around it myself': 'Lingkari sendiri',
+  'Go around it with your finger': 'Lingkari dengan jari',
   'Go around the thing with your finger, as close as you can.':
       'Lingkari bendanya dengan jari, sedekat mungkin.',
   'Go live': 'Mulai live',
@@ -725,6 +728,7 @@ const indonesian = <String, String>{
   'It’s taken off Coming up, and the {waiting} people waiting are told.':
       'Rencana ini dihapus dari Mendatang, dan {waiting} orang yang menunggu dikabari.',
   'It’s taken off Coming up.': 'Rencana ini dihapus dari Mendatang.',
+  'It’s with your stickers now': 'Tersimpan di laci Stiker',
   'January': 'Januari',
   'Japan': 'Jepang',
   'Journal book': 'Buku jurnal',
@@ -897,6 +901,8 @@ const indonesian = <String, String>{
   'Not shared yet: that comes with PRO + Recording': 'Belum dibagikan: itu ada di PRO + Rekaman',
   'Not shared yet: this month’s are used up': 'Belum dibagikan: jatah bulan ini habis',
   'Not yet, it isn’t finished': 'Nanti saja, belum selesai',
+  'Nothing found by itself. Go around it with your finger.':
+      'Tidak ketemu. Lingkari sendiri dengan jari, ya.',
   'Nothing hidden': 'Tidak ada yang disembunyikan',
   'Nothing is lost': 'Tidak ada yang hilang',
   'Nothing of it stays on this phone or on our server.':
@@ -1049,6 +1055,7 @@ const indonesian = <String, String>{
   'Put a frame on a photo, and what’s in it becomes a stamp.':
       'Pasang bingkai di foto, dan isinya jadi perangko.',
   'Put a photo on the page': 'Tempel foto di halaman',
+  'Put back': 'Kembalikan',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'Taruh 10–15 cm dari kertas, dengan mikrofon menghadap ke tanganmu.',
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
@@ -1201,6 +1208,7 @@ const indonesian = <String, String>{
   'Tap the page to write.': 'Ketuk halaman untuk menulis.',
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.': 'Ketuk cangkangnya saat kamu live atau di jurnal digital, dan suara pena serta kertasmu tersimpan di sini.',
   'Tap things, or drag a box around them.': 'Ketuk beberapa benda, atau tarik kotak.',
+  'Tap what should come along': 'Ketuk yang mau ikut digunting',
   'Tap ▶ when you’re back.': 'Ketuk ▶ kalau kamu sudah kembali.',
   'Tape': 'Pita',
   'Taped': 'Diselotip',
@@ -1226,6 +1234,8 @@ const indonesian = <String, String>{
       'Mikrofonnya berhenti. Ketuk Lanjut rekam untuk meneruskan.',
   'The others come by themselves on Wi-Fi.': 'Sisanya masuk sendiri saat ada Wi-Fi.',
   'The photo you just took': 'Foto yang baru kamu ambil',
+  'The piece comes off, and the photo has a hole on this page. The photo itself is kept whole.':
+      'Potongannya lepas dan fotonya berlubang di halaman ini. Foto aslinya tetap tersimpan utuh.',
   'The rest is sent by itself, also later.': 'Sisanya terkirim sendiri, nanti pun bisa.',
   'The rest of the recording stays yours alone.': 'Sisa rekamannya tetap hanya untukmu.',
   'The second phone can’t be reached. It goes on by itself.':
@@ -1722,6 +1732,7 @@ const indonesian = <String, String>{
   'There’s no running snailog PRO on this store account.':
       'Tidak ada snailog PRO yang aktif di akun toko ini.',
   'There’s not enough room on this phone for that.': 'Ruang di HP ini tidak cukup untuk itu.',
+  'There’s nothing left to cut there.': 'Di situ sudah tidak ada yang bisa digunting.',
   'These couldn’t be fetched:': 'Yang ini tidak bisa diambil:',
   'These videos are only in the cloud then: {count}. You can still watch them, and get them back whenever you like.': '{count} video nanti hanya ada di cloud. Tetap bisa ditonton, dan bisa diunduh lagi kapan saja.',
   'They run out as you use them': 'Habis kalau dipakai',
@@ -1802,6 +1813,7 @@ const indonesian = <String, String>{
   'To put each sticker where you want it, choose My own way.':
       'Mau menaruh stiker satu per satu? Pilih Caraku sendiri.',
   'to read': 'belum dibaca',
+  'To sticker': 'Jadi stiker',
   'To take part, put #{tag} on what you share this week.':
       'Untuk ikut, beri #{tag} pada yang kamu bagikan minggu ini.',
   'To the back': 'Ke belakang',
@@ -1823,6 +1835,7 @@ const indonesian = <String, String>{
   'Tools that break or get lost end up here.': 'Alat yang rusak atau hilang masuk ke sini.',
   'Top|order': 'Teratas',
   'Torn': 'Sobekan',
+  'Torn edge': 'Sobek',
   'Total': 'Total',
   'Track one design on each {unit} separately, like a cat on a sticker sheet.':
       'Hitung satu desain di tiap {unit} tersendiri, misalnya gambar kucing di lembar stiker.',
@@ -2001,11 +2014,13 @@ const indonesian = <String, String>{
   'Which pages?': 'Halaman yang mana?',
   'Which washi, stickers, stamps and pens, and how much.':
       'Washi, stiker, stempel, dan pena apa saja, dan seberapa banyak.',
+  'White edge': 'Tepi putih',
   'Who can comment': 'Siapa yang bisa berkomentar',
   'Who can hear it?': 'Siapa yang bisa mendengar?',
   'Who can see it': 'Siapa yang bisa melihat',
   'Who is this page for?': 'Halaman ini untuk siapa?',
   'Whoever watches live doesn’t hear this': 'Penonton live tidak mendengar ini',
+  'Whole again': 'Utuhkan lagi',
   'Whole photo': 'Foto utuh',
   'Why': 'Alasan',
   'Why (optional)': 'Alasannya (opsional)',

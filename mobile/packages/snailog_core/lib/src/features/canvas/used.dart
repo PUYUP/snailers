@@ -92,8 +92,15 @@ Iterable<Used> usesOf(Thing thing) sync* {
 List<Used> usedOn(Leaf leaf) {
   final paper = leaf.paper;
   final color = paper.color.toARGB32().toRadixString(16);
+  // What was cut out of a photo is that photo still, not one more.
+  final seen = {
+    for (final thing in leaf.things)
+      if (thing is Photo && thing.piece == null) thing.picture,
+  };
+  bool more(Thing thing) => thing is! Photo || thing.piece == null || seen.add(thing.picture);
   return _together([
-    for (final thing in leaf.things) ...usesOf(thing),
+    for (final thing in leaf.things)
+      if (more(thing)) ...usesOf(thing),
     Used(UsedKind.paper, paper.photo ?? '$color/${paper.ruling.name}', paper),
   ], samePage: true);
 }
@@ -327,19 +334,7 @@ abstract final class Swatches {
           pictures,
         );
       case final Photo photo:
-        paintThing(
-          canvas,
-          Photo(
-            id: '',
-            picture: photo.picture,
-            look: photo.look,
-            part: photo.part,
-            tilt: photo.tilt,
-            pose: fit(photo.size),
-            size: photo.size,
-          ),
-          pictures,
-        );
+        paintThing(canvas, photo.posed(fit(photo.size)), pictures);
       case final Frame frame:
         paintThing(
           canvas,

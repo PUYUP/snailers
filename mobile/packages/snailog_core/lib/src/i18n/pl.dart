@@ -350,6 +350,7 @@ const polish = <String, String>{
   'currency': 'waluta',
   'Cut out': 'Wytnij',
   'Cut out the thing': 'Wytnij przedmiot',
+  'Cut something out of this photo': 'Wytnij coś z tego zdjęcia',
   'Cut the ends': 'Przytnij końce',
   'cyan': 'cyjan',
   'Dab here and there, or rub. It gets darker where it’s dabbed again.':
@@ -507,6 +508,7 @@ const polish = <String, String>{
   'Fill my drawer': 'Wypełnij moją szufladę',
   'Fill/line': 'Tło/linia',
   'Films to watch': 'Filmy do obejrzenia',
+  'Find it for me': 'Znajdź za mnie',
   'Finish': 'Zakończ',
   'Finish & publish': 'Zakończ i opublikuj',
   'Finish the session?': 'Zakończyć sesję?',
@@ -569,6 +571,7 @@ const polish = <String, String>{
   'Gluing it together…': 'Przyklejamy wszystko…',
   'Gluing washi': 'Przyklejamy washi',
   'Go around it myself': 'Obrysuję samodzielnie',
+  'Go around it with your finger': 'Obrysuj to palcem',
   'Go around the thing with your finger, as close as you can.':
       'Obrysuj rzecz palcem, jak najbliżej się da.',
   'Go live': 'Zacznij live',
@@ -728,6 +731,7 @@ const polish = <String, String>{
   'It’s taken off Coming up, and the {waiting} people waiting are told.':
       'Znika z „Wkrótce”, a czekający ({waiting}) dostaną wiadomość.',
   'It’s taken off Coming up.': 'Znika z „Wkrótce”.',
+  'It’s with your stickers now': 'Jest teraz wśród twoich naklejek',
   'January': 'Styczeń',
   'Japan': 'Japonia',
   'Journal book': 'Książka z journala',
@@ -903,6 +907,8 @@ const polish = <String, String>{
   'Not shared yet: this month’s are used up':
       'Jeszcze nieudostępnione: limit na ten miesiąc wyczerpany',
   'Not yet, it isn’t finished': 'Jeszcze nie, nie jest skończona',
+  'Nothing found by itself. Go around it with your finger.':
+      'Nic nie znaleziono. Obrysuj to palcem.',
   'Nothing hidden': 'Nic nie jest ukryte',
   'Nothing is lost': 'Nic nie ginie',
   'Nothing of it stays on this phone or on our server.':
@@ -1055,6 +1061,7 @@ const polish = <String, String>{
   'Put a frame on a photo, and what’s in it becomes a stamp.':
       'Nałóż ramkę na zdjęcie, a to, co w środku, stanie się znaczkiem.',
   'Put a photo on the page': 'Umieść zdjęcie na stronie',
+  'Put back': 'Odłóż',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'Połóż go 10–15 cm od papieru, mikrofonem w stronę dłoni.',
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
@@ -1206,6 +1213,7 @@ const polish = <String, String>{
   'Tap the page to write.': 'Dotknij strony, aby pisać.',
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.': 'Dotknij muszli podczas transmisji na żywo lub w cyfrowym dzienniku, a dźwięk piór i papieru zostanie tutaj.',
   'Tap things, or drag a box around them.': 'Dotykaj rzeczy lub zaznacz je ramką.',
+  'Tap what should come along': 'Dotknij tego, co ma być wycięte',
   'Tap ▶ when you’re back.': 'Dotknij ▶, gdy wrócisz.',
   'Tape': 'Taśma',
   'Taped': 'Na taśmie',
@@ -1232,6 +1240,8 @@ const polish = <String, String>{
       'Mikrofon się zatrzymał. Dotknij Wznów, aby kontynuować.',
   'The others come by themselves on Wi-Fi.': 'Pozostałe pobiorą się same przez Wi-Fi.',
   'The photo you just took': 'Zdjęcie zrobione przed chwilą',
+  'The piece comes off, and the photo has a hole on this page. The photo itself is kept whole.':
+      'Kawałek odchodzi, a zdjęcie ma na tej stronie dziurę. Oryginał zostaje w całości.',
   'The rest is sent by itself, also later.': 'Reszta wyśle się sama, także później.',
   'The rest of the recording stays yours alone.': 'Reszta nagrania zostaje tylko dla ciebie.',
   'The second phone can’t be reached. It goes on by itself.':
@@ -1729,6 +1739,7 @@ const polish = <String, String>{
   'There’s no running snailog PRO on this store account.':
       'Na tym koncie nie ma aktywnego snailog PRO.',
   'There’s not enough room on this phone for that.': 'Na tym telefonie nie ma na to dość miejsca.',
+  'There’s nothing left to cut there.': 'Tam nie ma już nic do wycięcia.',
   'These couldn’t be fetched:': 'Tego nie udało się pobrać:',
   'These videos are only in the cloud then: {count}. You can still watch them, and get them back whenever you like.':
       'Te filmy będą tylko w chmurze: {count}. Nadal możesz je oglądać i pobrać, kiedy chcesz.',
@@ -1809,6 +1820,7 @@ const polish = <String, String>{
   'To put each sticker where you want it, choose My own way.':
       'Aby samodzielnie rozmieścić naklejki, wybierz Po mojemu.',
   'to read': 'do przeczytania',
+  'To sticker': 'Na naklejkę',
   'To take part, put #{tag} on what you share this week.':
       'Aby wziąć udział, dodaj #{tag} do tego, co udostępnisz w tym tygodniu.',
   'To the back': 'Pod spód',
@@ -1830,6 +1842,7 @@ const polish = <String, String>{
   'Tools that break or get lost end up here.': 'Tu trafiają zepsute lub zgubione narzędzia.',
   'Top|order': 'Najlepsze',
   'Torn': 'Oddarty',
+  'Torn edge': 'Podarty',
   'Total': 'Razem',
   'Track one design on each {unit} separately, like a cat on a sticker sheet.':
       'Licz każdy wzór osobno ({unit}), na przykład kota na arkuszu naklejek.',
@@ -2008,11 +2021,13 @@ const polish = <String, String>{
   'Which pages?': 'Które strony?',
   'Which washi, stickers, stamps and pens, and how much.':
       'Jakie washi, naklejki, stemple i pisaki, i ile.',
+  'White edge': 'Biały brzeg',
   'Who can comment': 'Kto może komentować',
   'Who can hear it?': 'Kto może to usłyszeć?',
   'Who can see it': 'Kto może to zobaczyć',
   'Who is this page for?': 'Dla kogo jest ta strona?',
   'Whoever watches live doesn’t hear this': 'Widzowie na żywo tego nie słyszą',
+  'Whole again': 'Znów całe',
   'Whole photo': 'Całe zdjęcie',
   'Why': 'Dlaczego',
   'Why (optional)': 'Dlaczego (opcjonalnie)',

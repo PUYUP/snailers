@@ -132,6 +132,12 @@ class Thing(models.Model):
     picture = models.CharField(max_length=KEY_LENGTH, blank=True)
     look = models.CharField(max_length=20, blank=True)
     part = ArrayField(models.FloatField(), size=4, null=True, blank=True)
+    tilt = models.FloatField(null=True)  # how far that part is turned on the photo
+    # Cut with scissors: what's gone from the photo, each a list of closed lines on it from 0 to
+    # 1; or, when it is what came out of one, its own lines and how its edge looks.
+    holes = models.JSONField(null=True, blank=True)
+    piece = models.JSONField(null=True, blank=True)
+    edge = models.CharField(max_length=20, blank=True, default="", db_default="")
     # Washi: which roll, how it's torn, and the line it lies along.
     roll = models.CharField(max_length=KEY_LENGTH, blank=True)
     seed = models.BigIntegerField(null=True)

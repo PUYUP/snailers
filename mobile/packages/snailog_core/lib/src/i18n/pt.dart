@@ -349,6 +349,7 @@ const portuguese = <String, String>{
   'currency': 'moeda',
   'Cut out': 'Recortar',
   'Cut out the thing': 'Recortar o objeto',
+  'Cut something out of this photo': 'Recortar algo desta foto',
   'Cut the ends': 'Cortar as pontas',
   'cyan': 'ciano',
   'Dab here and there, or rub. It gets darker where it’s dabbed again.':
@@ -504,6 +505,7 @@ const portuguese = <String, String>{
   'Fill my drawer': 'Encher minha gaveta',
   'Fill/line': 'Fundo/linha',
   'Films to watch': 'Filmes para ver',
+  'Find it for me': 'Encontre para mim',
   'Finish': 'Terminar',
   'Finish & publish': 'Terminar e publicar',
   'Finish the session?': 'Terminar a sessão?',
@@ -566,6 +568,7 @@ const portuguese = <String, String>{
   'Gluing it together…': 'Colando tudo…',
   'Gluing washi': 'Colando washi',
   'Go around it myself': 'Contornar eu mesmo',
+  'Go around it with your finger': 'Contorne com o dedo',
   'Go around the thing with your finger, as close as you can.':
       'Contorne o objeto com o dedo, o mais perto que puder.',
   'Go live': 'Entrar ao vivo',
@@ -721,6 +724,7 @@ const portuguese = <String, String>{
   'It’s taken off Coming up, and the {waiting} people waiting are told.':
       'Sai de Em breve, e as {waiting} pessoas que esperam são avisadas.',
   'It’s taken off Coming up.': 'Sai de Em breve.',
+  'It’s with your stickers now': 'Agora está com seus adesivos',
   'January': 'Janeiro',
   'Japan': 'Japão',
   'Journal book': 'Livro do journal',
@@ -892,6 +896,8 @@ const portuguese = <String, String>{
       'Ainda não compartilhado: isso vem com PRO + Gravação',
   'Not shared yet: this month’s are used up': 'Ainda não compartilhado: a cota do mês acabou',
   'Not yet, it isn’t finished': 'Ainda não, não está pronta',
+  'Nothing found by itself. Go around it with your finger.':
+      'Nada encontrado. Contorne com o dedo.',
   'Nothing hidden': 'Nada oculto',
   'Nothing is lost': 'Nada se perde',
   'Nothing of it stays on this phone or on our server.':
@@ -1043,6 +1049,7 @@ const portuguese = <String, String>{
   'Put a frame on a photo, and what’s in it becomes a stamp.':
       'Ponha uma moldura numa foto, e o que estiver dentro vira selo.',
   'Put a photo on the page': 'Colocar uma foto na página',
+  'Put back': 'Devolver',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'Coloque a 10–15 cm do papel, com o microfone virado para as suas mãos.',
   'Quiet for now. Put a hashtag on what you share, and it can be here.': 'Está calmo por enquanto. Coloque uma hashtag no que você compartilha e ela pode aparecer aqui.',
@@ -1196,6 +1203,7 @@ const portuguese = <String, String>{
   'Tap the page to write.': 'Toque na página para escrever.',
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.': 'Toque na concha enquanto estiver ao vivo ou em um diário digital, e o som das suas canetas e do papel fica guardado aqui.',
   'Tap things, or drag a box around them.': 'Toque nas coisas ou arraste uma caixa em volta.',
+  'Tap what should come along': 'Toque no que deve ir junto',
   'Tap ▶ when you’re back.': 'Toque em ▶ quando voltar.',
   'Tape': 'Fita',
   'Taped': 'Com fita',
@@ -1221,6 +1229,8 @@ const portuguese = <String, String>{
       'O microfone parou. Toque em Continuar para seguir.',
   'The others come by themselves on Wi-Fi.': 'As outras chegam sozinhas no Wi-Fi.',
   'The photo you just took': 'A foto que você acabou de tirar',
+  'The piece comes off, and the photo has a hole on this page. The photo itself is kept whole.':
+      'O pedaço se solta e a foto fica com um buraco nesta página. A original continua inteira.',
   'The rest is sent by itself, also later.': 'O resto é enviado sozinho, mesmo mais tarde.',
   'The rest of the recording stays yours alone.': 'O resto da gravação fica só para você.',
   'The second phone can’t be reached. It goes on by itself.':
@@ -1720,6 +1730,7 @@ const portuguese = <String, String>{
   'There’s no running snailog PRO on this store account.': 'Não há snailog PRO ativo nesta conta.',
   'There’s not enough room on this phone for that.':
       'Não há espaço suficiente neste celular para isso.',
+  'There’s nothing left to cut there.': 'Não sobrou nada para recortar aí.',
   'These couldn’t be fetched:': 'Não foi possível buscar:',
   'These videos are only in the cloud then: {count}. You can still watch them, and get them back whenever you like.': 'Estes vídeos ficarão só na nuvem: {count}. Você ainda pode assistir e baixar de novo quando quiser.',
   'They run out as you use them': 'Eles acabam conforme você usa',
@@ -1800,6 +1811,7 @@ const portuguese = <String, String>{
   'To put each sticker where you want it, choose My own way.':
       'Para pôr cada adesivo onde quiser, escolha Do meu jeito.',
   'to read': 'para ler',
+  'To sticker': 'Virar adesivo',
   'To take part, put #{tag} on what you share this week.':
       'Para participar, coloque #{tag} no que você compartilhar esta semana.',
   'To the back': 'Para trás',
@@ -1821,6 +1833,7 @@ const portuguese = <String, String>{
   'Tools that break or get lost end up here.': 'Ferramentas quebradas ou perdidas vêm para cá.',
   'Top|order': 'Principais',
   'Torn': 'Rasgado',
+  'Torn edge': 'Rasgada',
   'Total': 'Total',
   'Track one design on each {unit} separately, like a cat on a sticker sheet.':
       'Conte cada desenho por {unit} em separado, como um gato em uma cartela de adesivos.',
@@ -1999,11 +2012,13 @@ const portuguese = <String, String>{
   'Which pages?': 'Quais páginas?',
   'Which washi, stickers, stamps and pens, and how much.':
       'Quais washis, adesivos, carimbos e canetas, e quanto.',
+  'White edge': 'Borda branca',
   'Who can comment': 'Quem pode comentar',
   'Who can hear it?': 'Quem pode ouvir?',
   'Who can see it': 'Quem pode ver',
   'Who is this page for?': 'Para quem é esta página?',
   'Whoever watches live doesn’t hear this': 'Quem assiste ao vivo não ouve isto',
+  'Whole again': 'Inteira de novo',
   'Whole photo': 'Foto inteira',
   'Why': 'Por quê',
   'Why (optional)': 'Por quê (opcional)',

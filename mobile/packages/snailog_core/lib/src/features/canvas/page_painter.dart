@@ -8,6 +8,7 @@ import 'cover.dart';
 import 'editor.dart';
 import 'paint.dart';
 import 'paper_photo.dart' show paperPart;
+import 'photo_cuts.dart' show edgeOf;
 import 'shelf.dart';
 import 'things.dart';
 
@@ -181,7 +182,8 @@ Rect reachOf(Thing thing) => thing.bounds.inflate(switch (thing) {
   Ink(:final strokes, :final pose) =>
     2 + pose.scale * 3 * strokes.fold(0, (most, one) => math.max(most, one.width)),
   Words(:final style, :final pose) => 3 + pose.scale * style.size * 1.6,
-  Tape() || Sticker() || Photo() || Frame() => 4,
+  final Photo photo => 4 + photo.pose.scale * edgeOf(photo),
+  Tape() || Sticker() || Frame() => 4,
 });
 
 class _Layer {

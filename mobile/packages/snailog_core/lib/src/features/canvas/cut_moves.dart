@@ -273,49 +273,8 @@ class CuttingPainter extends CustomPainter {
       ..translate(tip.position.dx, tip.position.dy)
       ..rotate(turn)
       ..scale(1.3);
-    _scissors(canvas, 0.2 + 0.24 * math.sin(time.value * 75).abs());
+    paintScissors(canvas, 0.2 + 0.24 * math.sin(time.value * 75).abs());
     canvas.restore();
-  }
-
-  /// Scissors that point to the right and cut where the canvas is, their blades [open] apart.
-  void _scissors(Canvas canvas, double open) {
-    const steel = Color(0xFFF4F1EC);
-    const grip = Color(0xFFFFBB2C);
-    const dark = Color(0x99000000);
-    for (final (extra, blade, handle) in [(2.6, dark, dark), (0.0, steel, grip)]) {
-      for (final side in const [1.0, -1.0]) {
-        canvas
-          ..save()
-          ..translate(-7, 0)
-          ..rotate(open * side)
-          ..drawPath(
-            Path()
-              ..moveTo(-3, -1.8 * side)
-              ..lineTo(17, -0.2 * side)
-              ..lineTo(-3, 1.8 * side)
-              ..close(),
-            Paint()
-              ..color = blade
-              ..style = extra > 0 ? PaintingStyle.stroke : PaintingStyle.fill
-              ..strokeWidth = extra,
-          )
-          ..drawLine(
-            const Offset(-2, 0),
-            Offset(-9, -3.0 * side),
-            Paint()
-              ..color = handle
-              ..strokeWidth = 3 + extra,
-          )
-          ..drawOval(
-            Rect.fromCenter(center: Offset(-14, -5.0 * side), width: 12, height: 8),
-            Paint()
-              ..color = handle
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 3 + extra,
-          )
-          ..restore();
-      }
-    }
   }
 
   @override
@@ -327,3 +286,44 @@ class CuttingPainter extends CustomPainter {
 Duration cuttingTime(List<List<Offset>> loops, double fit) => Duration(
   milliseconds: (loops.isEmpty ? 0 : lengthOf(loops.first) * fit * 1.6).clamp(1500, 2600).round(),
 );
+
+/// Scissors that point to the right and cut where the canvas is, their blades [open] apart.
+void paintScissors(Canvas canvas, double open) {
+  const steel = Color(0xFFF4F1EC);
+  const grip = Color(0xFFFFBB2C);
+  const dark = Color(0x99000000);
+  for (final (extra, blade, handle) in [(2.6, dark, dark), (0.0, steel, grip)]) {
+    for (final side in const [1.0, -1.0]) {
+      canvas
+        ..save()
+        ..translate(-7, 0)
+        ..rotate(open * side)
+        ..drawPath(
+          Path()
+            ..moveTo(-3, -1.8 * side)
+            ..lineTo(17, -0.2 * side)
+            ..lineTo(-3, 1.8 * side)
+            ..close(),
+          Paint()
+            ..color = blade
+            ..style = extra > 0 ? PaintingStyle.stroke : PaintingStyle.fill
+            ..strokeWidth = extra,
+        )
+        ..drawLine(
+          const Offset(-2, 0),
+          Offset(-9, -3.0 * side),
+          Paint()
+            ..color = handle
+            ..strokeWidth = 3 + extra,
+        )
+        ..drawOval(
+          Rect.fromCenter(center: Offset(-14, -5.0 * side), width: 12, height: 8),
+          Paint()
+            ..color = handle
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 3 + extra,
+        )
+        ..restore();
+    }
+  }
+}

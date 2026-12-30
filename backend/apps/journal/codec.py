@@ -37,6 +37,7 @@ type Check = Callable[[Any], Any]
 
 MAX_THINGS, MAX_STROKES, MAX_NUMBERS = 5_000, 5_000, 40_000
 MAX_TEXT, MAX_EXTRA = 20_000, 20_000
+MAX_CUTS, MAX_LOOPS, MAX_LOOP = 1_000, 100, 2_000  # in a photo; in one of them; its numbers
 
 
 class Wrong(ValueError):  # noqa: N818
@@ -110,6 +111,13 @@ def points(value: Any) -> list[float]:
     return flat
 
 
+def loop(value: Any) -> list[float]:
+    flat = points(value)
+    if len(flat) > MAX_LOOP:
+        raise Wrong(f"at most {MAX_LOOP} numbers in a line")
+    return flat
+
+
 def objects(most: int) -> Check:
     def check(value: Any) -> list[Json]:
         if not isinstance(value, list) or len(value) > most:
@@ -122,6 +130,8 @@ def objects(most: int) -> Check:
 
 
 four = many(number, exactly=4)
+# What was cut along on a photo: closed lines, x, y, x, y, ... from 0 to 1.
+cut = many(loop, most=MAX_LOOPS)
 
 
 class Shape:
@@ -178,7 +188,16 @@ THINGS: dict[str, Shape] = {
     ),
     "sticker": Shape({"picture": ("picture", key)}, _MARKS),
     "photo": Shape(
-        {"picture": ("picture", key)}, {"look": ("look", word), "part": ("part", four), **_MARKS}
+        {"picture": ("picture", key)},
+        {
+            "look": ("look", word),
+            "part": ("part", four),
+            "tilt": ("tilt", number),
+            "holes": ("holes", many(cut, most=MAX_CUTS)),
+            "piece": ("piece", cut),
+            "edge": ("edge", word),
+            **_MARKS,
+        },
     ),
     "ink": Shape({}, _MARKS),
     "frame": Shape(

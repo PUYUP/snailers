@@ -59,6 +59,16 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
 - Potongan foto bisa diputar (`crop_page.dart`, `turned_frame.dart`, dipakai juga oleh bingkai perangko):
   dengan geseran, tombol 90° atau dua jari. Hasilnya selalu tegak. Putarannya disimpan di `tilt` (radian),
   hanya kalau tidak nol; versi lama tanpa `tilt` menampilkan potongannya tanpa putaran.
+- **Gunting** (`scissors_page.dart`, `photo_cuts.dart`): jari melingkari bagian foto dengan bentuk bebas, atau
+  HP mencarikan bendanya. Bagian itu lepas jadi potongan, dan fotonya berlubang. Keduanya tetap `Photo` dengan
+  `picture` yang sama; yang disimpan hanya garisnya, dalam ukuran foto 0 sampai 1: `holes` di foto yang
+  berlubang, `piece` dan `edge` (`plain`, `white`, `torn`) di potongannya. Jadi file fotonya tidak pernah berubah,
+  dan lubangnya ikut digeser, diputar, dipotong, dan diduplikat, juga di PDF dan rekaman.
+  - Paling banyak 160 titik per garis (`keptCut`), dibulatkan sama di lubang dan potongan, karena
+    **Kembalikan** mencari lubangnya dengan garis yang persis sama (`sameCut`).
+  - Ketukan di lubang mengenai apa yang ada di bawahnya; di luar garis potongan juga.
+  - Potongan tidak dihitung sebagai satu foto lagi (`usedOn`) dan bukan kotak di tata letak (`layoutOf`).
+  - **Jadi stiker** membuat gambar baru di laci; tanpa itu potongannya hanya ada di halaman itu.
 - Urutan layar: kartu di home (`journal_paper.dart`: tiga halaman terakhir dan jalan pintas) → rak buku
   → halaman satu buku (tombol halaman baru, lalu yang terbaru; nomornya tetap nomor di buku) → kanvas. Koleksi (`/canvas/things`) dan
   pembuatan stiker, stempel, kertas, washi (`makers.dart`) bisa dibuka tanpa membuka halaman.

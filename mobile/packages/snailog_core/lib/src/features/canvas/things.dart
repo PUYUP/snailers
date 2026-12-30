@@ -351,7 +351,25 @@ enum PhotoLook {
   );
 }
 
-/// A whole photo, or the part of it that was chosen.
+/// What was cut along: closed lines on a photo, all of which is from 0 to 1. One that lies
+/// within another is a hole in it.
+typedef Cut = List<List<Offset>>;
+
+/// The edge of what was cut out of a photo.
+enum PieceEdge { plain, white, torn }
+
+List<Object?> _cutOut(Cut cut) => [
+  for (final loop in cut)
+    [
+      for (final point in loop)
+        for (final at in [point.dx, point.dy]) (at * 10000).roundToDouble() / 10000,
+    ],
+];
+
+Cut _cutFrom(Object? json) => [for (final loop in json! as List<Object?>) pointsOf(loop)];
+
+/// A whole photo, or the part of it that was chosen, or a [piece] that was cut out of it. The
+/// photo itself never changes: what was cut is only lines on it.
 class Photo extends Boxed {
   const Photo({
     required super.id,
@@ -361,6 +379,9 @@ class Photo extends Boxed {
     this.look = PhotoLook.print,
     this.part = whole,
     this.tilt = 0,
+    this.holes = const [],
+    this.piece,
+    this.edge = PieceEdge.plain,
     super.locked,
     super.printed,
     super.group,
@@ -382,6 +403,12 @@ class Photo extends Boxed {
               part[3].toDouble(),
             ),
       tilt: _number(json['tilt'], 0),
+      holes: switch (json['holes']) {
+        final List<Object?> all => [for (final one in all) _cutFrom(one)],
+        _ => const [],
+      },
+      piece: json['piece'] == null ? null : _cutFrom(json['piece']),
+      edge: PieceEdge.values.asNameMap()[json['edge']] ?? PieceEdge.plain,
       pose: box.pose,
       size: box.size,
       locked: box.locked,
@@ -400,6 +427,14 @@ class Photo extends Boxed {
 
   /// How far [part] is turned on the photo, around its middle: a crooked photo lies straight.
   final double tilt;
+
+  /// What was cut out of it: what lies under it is seen there. They stay in their place on the
+  /// photo, whatever becomes of it.
+  final List<Cut> holes;
+
+  /// When it's only what was cut out of a photo: along these lines, with this [edge].
+  final Cut? piece;
+  final PieceEdge edge;
 
   /// The picture itself, without its edges.
   Rect get inner => look.within(size);
@@ -422,6 +457,9 @@ class Photo extends Boxed {
       look: to,
       part: part ?? this.part,
       tilt: tilt ?? this.tilt,
+      holes: holes,
+      piece: piece,
+      edge: edge,
       pose: Pose(
         pose.outside(old.center - to.within(outer).center),
         turn: pose.turn,
@@ -434,20 +472,33 @@ class Photo extends Boxed {
     );
   }
 
+  /// The same with other holes, or with another edge.
+  Photo snipped({List<Cut>? holes, PieceEdge? edge}) => _with(holes: holes, edge: edge);
+
   @override
-  Photo _with({Pose? pose, String? id, bool? locked, bool? printed, String? Function()? group}) =>
-      Photo(
-        id: id ?? this.id,
-        picture: picture,
-        look: look,
-        part: part,
-        tilt: tilt,
-        pose: pose ?? this.pose,
-        size: size,
-        locked: locked ?? this.locked,
-        printed: printed ?? this.printed,
-        group: group == null ? this.group : group(),
-      );
+  Photo _with({
+    Pose? pose,
+    String? id,
+    bool? locked,
+    bool? printed,
+    String? Function()? group,
+    List<Cut>? holes,
+    PieceEdge? edge,
+  }) => Photo(
+    id: id ?? this.id,
+    picture: picture,
+    look: look,
+    part: part,
+    tilt: tilt,
+    holes: holes ?? this.holes,
+    piece: piece,
+    edge: edge ?? this.edge,
+    pose: pose ?? this.pose,
+    size: size,
+    locked: locked ?? this.locked,
+    printed: printed ?? this.printed,
+    group: group == null ? this.group : group(),
+  );
 
   @override
   Map<String, Object?> toJson() => {
@@ -461,6 +512,9 @@ class Photo extends Boxed {
           (side * 100000).roundToDouble() / 100000,
       ],
     if (tilt != 0) 'tilt': (tilt * 100000).roundToDouble() / 100000,
+    if (holes.isNotEmpty) 'holes': [for (final one in holes) _cutOut(one)],
+    if (piece case final piece?) 'piece': _cutOut(piece),
+    if (edge != PieceEdge.plain) 'edge': edge.name,
   };
 }
 

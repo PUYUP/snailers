@@ -70,6 +70,8 @@ THINGS: list[dict[str, Any]] = [
         "picture": "p1",
         "look": "polaroid",
         "part": [0.0, 0.1, 0.9, 1.0],
+        "tilt": -0.12,
+        "holes": [[[0.2, 0.2, 0.4, 0.2, 0.3, 0.4]], [[0.6, 0.6, 0.8, 0.6, 0.7, 0.8]]],
         **BOX,
     },
     {
@@ -120,6 +122,16 @@ THINGS: list[dict[str, Any]] = [
         **BOX,
     },
     {"id": "future", "kind": "hologram", "lock": True, "beams": [1, {"a": None}], "size": 3},
+    {
+        "id": "piece",
+        "kind": "photo",
+        "picture": "p1",
+        "look": "plain",
+        "part": [0.2, 0.2, 0.4, 0.4],
+        "piece": [[0.2, 0.2, 0.4, 0.2, 0.3, 0.4], [0.28, 0.25, 0.32, 0.25, 0.3, 0.3]],
+        "edge": "torn",
+        **BOX,
+    },
 ]
 
 
@@ -319,6 +331,8 @@ def test_in_parts(me: APIClient, monkeypatch: pytest.MonkeyPatch) -> None:
         {"id": "a", "kind": "sticker", "picture": "x"},
         {"id": "a", "kind": "words", "text": "a\x00b", **BOX},
         {"id": "a", "kind": "ink", "strokes": [3], **BOX},
+        {"id": "a", "kind": "photo", "picture": "x", "holes": [[[0.1, 0.2, 0.3]]], **BOX},
+        {"id": "a", "kind": "photo", "picture": "x", "piece": [[0.5] * 2_002], **BOX},
         {"id": "a", "kind": "hologram", "much": "x" * 30_000},
     ],
 )

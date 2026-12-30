@@ -350,6 +350,7 @@ const italian = <String, String>{
   'currency': 'valuta',
   'Cut out': 'Ritaglia',
   'Cut out the thing': 'Ritaglia l’oggetto',
+  'Cut something out of this photo': 'Ritaglia qualcosa da questa foto',
   'Cut the ends': 'Taglia le estremità',
   'cyan': 'ciano',
   'Dab here and there, or rub. It gets darker where it’s dabbed again.':
@@ -505,6 +506,7 @@ const italian = <String, String>{
   'Fill my drawer': 'Riempi il mio cassetto',
   'Fill/line': 'Fondo/linea',
   'Films to watch': 'Film da vedere',
+  'Find it for me': 'Trovalo tu',
   'Finish': 'Termina',
   'Finish & publish': 'Termina e pubblica',
   'Finish the session?': 'Terminare la sessione?',
@@ -567,6 +569,7 @@ const italian = <String, String>{
   'Gluing it together…': 'Incollo tutto…',
   'Gluing washi': 'Incollo il washi',
   'Go around it myself': 'Lo contorno io',
+  'Go around it with your finger': 'Contornalo con il dito',
   'Go around the thing with your finger, as close as you can.':
       'Gira intorno all’oggetto con il dito, più vicino che puoi.',
   'Go live': 'Vai in live',
@@ -726,6 +729,7 @@ const italian = <String, String>{
   'It’s taken off Coming up, and the {waiting} people waiting are told.':
       'Sparisce da In arrivo, e le {waiting} persone in attesa vengono avvisate.',
   'It’s taken off Coming up.': 'Sparisce da In arrivo.',
+  'It’s with your stickers now': 'Ora è tra i tuoi adesivi',
   'January': 'Gennaio',
   'Japan': 'Giappone',
   'Journal book': 'Libro del journal',
@@ -900,6 +904,8 @@ const italian = <String, String>{
       'Non ancora condiviso: è compreso in PRO + Registrazione',
   'Not shared yet: this month’s are used up': 'Non ancora condiviso: quota del mese esaurita',
   'Not yet, it isn’t finished': 'Non ancora, non è finita',
+  'Nothing found by itself. Go around it with your finger.':
+      'Non ho trovato niente. Contornalo con il dito.',
   'Nothing hidden': 'Niente di nascosto',
   'Nothing is lost': 'Non si perde niente',
   'Nothing of it stays on this phone or on our server.':
@@ -1053,6 +1059,7 @@ const italian = <String, String>{
   'Put a frame on a photo, and what’s in it becomes a stamp.':
       'Metti una cornice su una foto: quello che c’è dentro diventa un francobollo.',
   'Put a photo on the page': 'Metti una foto sulla pagina',
+  'Put back': 'Rimetti',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'Mettilo a 10–15 cm dalla carta, con il microfono verso le tue mani.',
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
@@ -1206,6 +1213,7 @@ const italian = <String, String>{
   'Tap the page to write.': 'Tocca la pagina per scrivere.',
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.': 'Tocca il guscio mentre sei in diretta o in un diario digitale: il suono delle penne e della carta resta qui.',
   'Tap things, or drag a box around them.': 'Tocca le cose o traccia un riquadro intorno.',
+  'Tap what should come along': 'Tocca ciò che vuoi portare con te',
   'Tap ▶ when you’re back.': 'Tocca ▶ quando torni.',
   'Tape': 'Nastro',
   'Taped': 'Con nastro',
@@ -1232,6 +1240,8 @@ const italian = <String, String>{
       'Il microfono si è fermato. Tocca Riprendi per continuare.',
   'The others come by themselves on Wi-Fi.': 'Le altre arrivano da sole con il Wi-Fi.',
   'The photo you just took': 'La foto che hai appena scattato',
+  'The piece comes off, and the photo has a hole on this page. The photo itself is kept whole.':
+      'Il pezzo si stacca e la foto ha un buco in questa pagina. L’originale resta intera.',
   'The rest is sent by itself, also later.': 'Il resto si invia da solo, anche più tardi.',
   'The rest of the recording stays yours alone.': 'Il resto della registrazione rimane solo tuo.',
   'The second phone can’t be reached. It goes on by itself.':
@@ -1734,6 +1744,7 @@ const italian = <String, String>{
       'Nessun snailog PRO attivo con questo account.',
   'There’s not enough room on this phone for that.':
       'Non c’è abbastanza spazio su questo telefono.',
+  'There’s nothing left to cut there.': 'Lì non c’è più niente da ritagliare.',
   'These couldn’t be fetched:': 'Questi non è stato possibile recuperarli:',
   'These videos are only in the cloud then: {count}. You can still watch them, and get them back whenever you like.': 'Questi video resteranno solo nel cloud: {count}. Potrai guardarli e riprenderli quando vuoi.',
   'They run out as you use them': 'Finiscono man mano che li usi',
@@ -1812,6 +1823,7 @@ const italian = <String, String>{
   'To put each sticker where you want it, choose My own way.':
       'Per mettere ogni sticker dove vuoi, scegli A modo mio.',
   'to read': 'da leggere',
+  'To sticker': 'In adesivo',
   'To take part, put #{tag} on what you share this week.':
       'Per partecipare, metti #{tag} su ciò che condividi questa settimana.',
   'To the back': 'Sullo sfondo',
@@ -1833,6 +1845,7 @@ const italian = <String, String>{
   'Tools that break or get lost end up here.': 'Gli strumenti rotti o persi arrivano qui.',
   'Top|order': 'Popolari',
   'Torn': 'Strappato',
+  'Torn edge': 'Strappato',
   'Total': 'Totale',
   'Track one design on each {unit} separately, like a cat on a sticker sheet.':
       'Conta ogni disegno per {unit} separatamente, come un gatto su un foglio di sticker.',
@@ -2012,11 +2025,13 @@ const italian = <String, String>{
   'Which pages?': 'Quali pagine?',
   'Which washi, stickers, stamps and pens, and how much.':
       'Quali washi, sticker, timbri e penne, e quanto.',
+  'White edge': 'Bordo bianco',
   'Who can comment': 'Chi può commentare',
   'Who can hear it?': 'Chi può sentirlo?',
   'Who can see it': 'Chi può vederla',
   'Who is this page for?': 'Per chi è questa pagina?',
   'Whoever watches live doesn’t hear this': 'Chi guarda in diretta non sente questo',
+  'Whole again': 'Di nuovo intera',
   'Whole photo': 'Foto intera',
   'Why': 'Perché',
   'Why (optional)': 'Perché (facoltativo)',

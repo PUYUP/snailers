@@ -9,6 +9,7 @@ import 'package:flutter/painting.dart';
 
 import '../../i18n/tr.dart';
 import 'fonts.dart';
+import 'photo_cuts.dart';
 import 'paint.dart';
 import 'recording.dart';
 import 'rolls.dart';
@@ -1025,6 +1026,92 @@ class CanvasEditor extends ChangeNotifier {
     }
   }
 
+  /// [photo] gets a hole for each of [cuts], and what was in them lies on top, a little aside:
+  /// it has come off.
+  void cutPhoto(Photo photo, List<Cut> cuts) {
+    // It can have been taken away in the meantime, by an undo.
+    if (!things.any((one) => one.id == photo.id)) return;
+    var rest = photo;
+    final pieces = <Photo>[];
+    for (final cut in cuts) {
+      if (!hasSome(rest, cut)) continue;
+      final (:left, :piece) = cutApart(rest, cut, id: freshId());
+      rest = left;
+      pieces.add(piece);
+    }
+    if (pieces.isEmpty) return;
+    _remember();
+    message = null;
+    _replace({photo.id: rest});
+    things = [...things, ...pieces.map(_comeOff)];
+    chosen = {for (final piece in pieces) piece.id};
+    tool = Tool.stickers;
+    _changed();
+  }
+
+  /// So far that the hole shows, but not off the page.
+  Thing _comeOff(Photo piece) {
+    final (at, box, page) = (piece.pose.at, piece.bounds, book.page);
+    final right = math.min(
+      (box.width * 0.22).clamp(4.0, 16.0),
+      math.max(0.0, page.width - box.right),
+    );
+    final up = math.min((box.height * 0.3).clamp(4.0, 14.0), math.max(0.0, box.top));
+    return piece.moved(at, at + Offset(right, -up), turn: 0.05);
+  }
+
+  /// The photo that's chosen is whole again; what was cut out of it stays on the page.
+  void closeHoles() {
+    if (single case final Photo photo when photo.holes.isNotEmpty) {
+      _act(() => _replace({photo.id: photo.snipped(holes: const [])}));
+    }
+  }
+
+  void edgePiece(PieceEdge edge) {
+    if (single case final Photo photo when photo.piece != null) {
+      _act(() => _replace({photo.id: photo.snipped(edge: edge)}));
+    }
+  }
+
+  /// The piece that's chosen goes back into its photo; when that isn't on the page any more
+  /// it comes back too, whole.
+  void putBack() {
+    final piece = single;
+    if (piece is! Photo) return;
+    final cut = piece.piece;
+    if (cut == null) return;
+    bool cutHere(Photo photo) => photo.holes.any((one) => sameCut(one, cut));
+    final kin = things.whereType<Photo>().where(
+      (one) => one.id != piece.id && one.picture == piece.picture,
+    );
+    final photos = [...kin.where((one) => one.piece == null)];
+    // Of several the same, the topmost that misses it.
+    final home = photos.where(cutHere).lastOrNull ?? photos.lastOrNull;
+    final back = home == null
+        ? wholeOf(piece, id: freshId(), most: Size(book.page.width * 0.9, book.page.height * 0.9))
+        : null;
+    Photo mended(Photo photo) => photo.snipped(
+      holes: [
+        for (final one in photo.holes)
+          if (!sameCut(one, cut)) one,
+      ],
+    );
+    _act(() {
+      _replace({
+        if (home != null) home.id: mended(home),
+        // Something larger that was cut out around it misses it as well.
+        for (final one in kin)
+          if (one.piece != null && cutHere(one)) one.id: mended(one),
+      });
+      things = [
+        for (final thing in things)
+          if (thing.id != piece.id) thing else ?back,
+      ];
+      chosen = {(home ?? back!).id};
+    });
+    unawaited(HapticFeedback.lightImpact());
+  }
+
   /// What was last looked through in the sheet with all of a tool's things.
   final Map<Tool, String> lastKind = {};
 
@@ -1207,6 +1294,20 @@ class CanvasEditor extends ChangeNotifier {
         final reach = near / thing.pose.scale;
         final (x, y) = (spot.dx.abs(), spot.dy.abs());
         if (x > thing.size.width / 2 + reach || y > thing.size.height / 2 + reach) return false;
+        // Through a hole it's what lies under it that's touched, and beside a piece as well.
+        if (thing is Photo && (thing.piece != null || thing.holes.isNotEmpty)) {
+          final open = openIn(thing)?.contains(spot) ?? false;
+          if (!open && (pieceShape(thing)?.contains(spot) ?? true)) return true;
+          if (near == 0) return false;
+          bool beside(Cut cut) => cut.any(
+            (loop) =>
+                distanceTo([
+                  for (final one in [...loop, loop.first]) thing.placeOf(one),
+                ], spot) <
+                reach,
+          );
+          return thing.piece == null ? thing.holes.any(beside) : beside(thing.piece!);
+        }
         if (thing is Frame && thing.drawn != null) {
           final loop = thing.outline!;
           return distanceTo([...loop, loop.first], spot) < reach + 1.5 / thing.pose.scale ||

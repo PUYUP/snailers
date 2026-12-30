@@ -355,6 +355,7 @@ const german = <String, String>{
   'currency': 'Währung',
   'Cut out': 'Ausschneiden',
   'Cut out the thing': 'Ding ausschneiden',
+  'Cut something out of this photo': 'Etwas aus diesem Foto ausschneiden',
   'Cut the ends': 'Enden zuschneiden',
   'cyan': 'Cyan',
   'Dab here and there, or rub. It gets darker where it’s dabbed again.':
@@ -510,6 +511,7 @@ const german = <String, String>{
   'Fill my drawer': 'Schublade füllen',
   'Fill/line': 'Fläche/Linie',
   'Films to watch': 'Filme zum Anschauen',
+  'Find it for me': 'Für mich finden',
   'Finish': 'Abschließen',
   'Finish & publish': 'Abschließen & veröffentlichen',
   'Finish the session?': 'Session beenden?',
@@ -572,6 +574,7 @@ const german = <String, String>{
   'Gluing it together…': 'Wird zusammengeklebt…',
   'Gluing washi': 'Washi wird geklebt',
   'Go around it myself': 'Selbst umfahren',
+  'Go around it with your finger': 'Umkreise es mit dem Finger',
   'Go around the thing with your finger, as close as you can.':
       'Fahre mit dem Finger so dicht wie möglich um das Motiv.',
   'Go live': 'Live gehen',
@@ -730,6 +733,7 @@ const german = <String, String>{
   'It’s taken off Coming up, and the {waiting} people waiting are told.':
       'Es verschwindet aus „Demnächst“, und die {waiting} Wartenden erfahren es.',
   'It’s taken off Coming up.': 'Es verschwindet aus „Demnächst“.',
+  'It’s with your stickers now': 'Liegt jetzt bei deinen Stickern',
   'January': 'Januar',
   'Japan': 'Japan',
   'Journal book': 'Journalbuch',
@@ -904,6 +908,8 @@ const german = <String, String>{
       'Noch nicht geteilt: das gehört zu PRO + Aufnahme',
   'Not shared yet: this month’s are used up': 'Noch nicht geteilt: für diesen Monat aufgebraucht',
   'Not yet, it isn’t finished': 'Noch nicht, sie ist nicht fertig',
+  'Nothing found by itself. Go around it with your finger.':
+      'Nichts gefunden. Umkreise es mit dem Finger.',
   'Nothing hidden': 'Nichts verborgen',
   'Nothing is lost': 'Nichts geht verloren',
   'Nothing of it stays on this phone or on our server.':
@@ -1057,6 +1063,7 @@ const german = <String, String>{
   'Put a frame on a photo, and what’s in it becomes a stamp.':
       'Leg einen Rahmen auf ein Foto, und was darin ist, wird zur Briefmarke.',
   'Put a photo on the page': 'Foto auf die Seite kleben',
+  'Put back': 'Zurücksetzen',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'Leg es 10–15 cm neben das Papier, mit dem Mikrofon zu deinen Händen.',
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
@@ -1208,6 +1215,7 @@ const german = <String, String>{
   'Tap the page to write.': 'Tippe auf die Seite, um zu schreiben.',
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.': 'Tippe auf das Schneckenhaus, während du live bist oder in einem digitalen Journal, und der Klang deiner Stifte und deines Papiers bleibt hier.',
   'Tap things, or drag a box around them.': 'Tippe Dinge an oder ziehe einen Rahmen darum.',
+  'Tap what should come along': 'Tippe an, was mit soll',
   'Tap ▶ when you’re back.': 'Tippe auf ▶, wenn du zurück bist.',
   'Tape': 'Band',
   'Taped': 'Geklebt',
@@ -1234,6 +1242,7 @@ const german = <String, String>{
       'Das Mikrofon hat aufgehört. Tippe auf Fortsetzen, um weiterzumachen.',
   'The others come by themselves on Wi-Fi.': 'Der Rest kommt im WLAN von selbst.',
   'The photo you just took': 'Das Foto, das du gerade gemacht hast',
+  'The piece comes off, and the photo has a hole on this page. The photo itself is kept whole.': 'Das Stück löst sich, und das Foto hat auf dieser Seite ein Loch. Das Original bleibt ganz erhalten.',
   'The rest is sent by itself, also later.': 'Der Rest wird von selbst gesendet, auch später.',
   'The rest of the recording stays yours alone.': 'Der Rest der Aufnahme bleibt nur bei dir.',
   'The second phone can’t be reached. It goes on by itself.':
@@ -1736,6 +1745,7 @@ const german = <String, String>{
       'In diesem Store-Konto läuft kein snailog PRO.',
   'There’s not enough room on this phone for that.':
       'Dafür ist auf diesem Handy nicht genug Platz.',
+  'There’s nothing left to cut there.': 'Dort gibt es nichts mehr auszuschneiden.',
   'These couldn’t be fetched:': 'Das konnte nicht geholt werden:',
   'These videos are only in the cloud then: {count}. You can still watch them, and get them back whenever you like.': 'Diese Videos sind dann nur in der Cloud: {count}. Du kannst sie weiter ansehen und jederzeit zurückholen.',
   'They run out as you use them': 'Sie werden beim Benutzen weniger',
@@ -1815,6 +1825,7 @@ const german = <String, String>{
   'To put each sticker where you want it, choose My own way.':
       'Willst du jeden Sticker selbst platzieren, wähle Auf meine Art.',
   'to read': 'zu lesen',
+  'To sticker': 'Als Sticker',
   'To take part, put #{tag} on what you share this week.':
       'Mach mit: Setz #{tag} auf das, was du diese Woche teilst.',
   'To the back': 'Nach hinten',
@@ -1836,6 +1847,7 @@ const german = <String, String>{
   'Tools that break or get lost end up here.': 'Kaputte oder verlorene Werkzeuge landen hier.',
   'Top|order': 'Top',
   'Torn': 'Gerissen',
+  'Torn edge': 'Gerissen',
   'Total': 'Gesamt',
   'Track one design on each {unit} separately, like a cat on a sticker sheet.':
       'Zähle jedes Design pro {unit} einzeln, etwa eine Katze auf einem Stickerbogen.',
@@ -2016,11 +2028,13 @@ const german = <String, String>{
   'Which pages?': 'Welche Seiten?',
   'Which washi, stickers, stamps and pens, and how much.':
       'Welche Washis, Sticker, Stempel und Stifte, und wie viel davon.',
+  'White edge': 'Weißer Rand',
   'Who can comment': 'Wer kommentieren kann',
   'Who can hear it?': 'Wer kann es hören?',
   'Who can see it': 'Wer es sehen kann',
   'Who is this page for?': 'Für wen ist diese Seite?',
   'Whoever watches live doesn’t hear this': 'Wer live zuschaut, hört das nicht',
+  'Whole again': 'Wieder ganz',
   'Whole photo': 'Ganzes Foto',
   'Why': 'Warum',
   'Why (optional)': 'Warum (optional)',

@@ -328,6 +328,7 @@ const chinese = <String, String>{
   'currency': '貨幣',
   'Cut out': '剪下',
   'Cut out the thing': '剪下物品',
+  'Cut something out of this photo': '從這張照片剪下東西',
   'Cut the ends': '裁剪兩端',
   'cyan': '青色',
   'Dab here and there, or rub. It gets darker where it’s dabbed again.': '輕輕拍打或塗抹。重複拍打的地方會更深。',
@@ -472,6 +473,7 @@ const chinese = <String, String>{
   'Fill my drawer': '放進抽屜',
   'Fill/line': '填色／線條',
   'Films to watch': '想看的電影',
+  'Find it for me': '幫我找出來',
   'Finish': '完成',
   'Finish & publish': '完成並發布',
   'Finish the session?': '要結束這場直播嗎？',
@@ -530,6 +532,7 @@ const chinese = <String, String>{
   'Gluing it together…': '黏合中…',
   'Gluing washi': '黏貼紙膠帶',
   'Go around it myself': '自己圈',
+  'Go around it with your finger': '用手指圈出來',
   'Go around the thing with your finger, as close as you can.': '用手指沿著物件圈一圈，越貼近越好。',
   'Go live': '開始直播',
   'Go live while you make something, or write on a creation how long it took.':
@@ -671,6 +674,7 @@ const chinese = <String, String>{
   'It’s taken off Coming up, and the {waiting} people waiting are told.':
       '會從「即將開始」移除，並通知等待的 {waiting} 個人。',
   'It’s taken off Coming up.': '會從「即將開始」移除。',
+  'It’s with your stickers now': '已放進你的貼紙',
   'January': '1 月',
   'Japan': '日本',
   'Journal book': '手帳書',
@@ -839,6 +843,7 @@ const chinese = <String, String>{
   'Not shared yet: that comes with PRO + Recording': '尚未分享：需要 PRO + 錄製',
   'Not shared yet: this month’s are used up': '尚未分享：本月額度已用完',
   'Not yet, it isn’t finished': '先不要，還沒完成',
+  'Nothing found by itself. Go around it with your finger.': '沒有找到。請用手指圈出來。',
   'Nothing hidden': '沒有隱藏的留言',
   'Nothing is lost': '什麼都不會消失',
   'Nothing of it stays on this phone or on our server.': '這支手機和我們的伺服器都不會留下任何東西。',
@@ -977,6 +982,7 @@ const chinese = <String, String>{
   'Pull washi on the page. {left} left.': '在頁面上拉出紙膠帶。剩 {left}。',
   'Put a frame on a photo, and what’s in it becomes a stamp.': '在照片上放一個框，框內就會變成郵票。',
   'Put a photo on the page': '把照片貼到頁面上',
+  'Put back': '放回去',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       '放在離紙 10–15 公分處，麥克風朝向你的手。',
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
@@ -1123,6 +1129,7 @@ const chinese = <String, String>{
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.':
       '直播時或在數位手帳裡點一下蝸牛殼，筆和紙的聲音就會留在這裡。',
   'Tap things, or drag a box around them.': '點選物件，或拖曳框選。',
+  'Tap what should come along': '點選要一起剪下的東西',
   'Tap ▶ when you’re back.': '回來後點一下 ▶。',
   'Tape': '膠帶',
   'Taped': '膠帶',
@@ -1143,6 +1150,8 @@ const chinese = <String, String>{
   'The microphone stopped. Tap Resume to go on.': '麥克風停止了。點「繼續錄音」即可接著錄。',
   'The others come by themselves on Wi-Fi.': '其餘的會在連上 Wi-Fi 時自動下載。',
   'The photo you just took': '你剛拍的照片',
+  'The piece comes off, and the photo has a hole on this page. The photo itself is kept whole.':
+      '剪下的部分會分開，這一頁的照片會留下一個洞。原本的照片仍完整保存。',
   'The rest is sent by itself, also later.': '其餘的會自動傳送，晚點也可以。',
   'The rest of the recording stays yours alone.': '其餘的錄音仍然只屬於你。',
   'The second phone can’t be reached. It goes on by itself.': '連不上第二支手機。它會自己繼續錄。',
@@ -1621,6 +1630,7 @@ const chinese = <String, String>{
   'Then one with just a finger.': '接著，只用手指做一頁。',
   'There’s no running snailog PRO on this store account.': '這個商店帳號沒有使用中的 snailog PRO。',
   'There’s not enough room on this phone for that.': '這支手機的空間不夠。',
+  'There’s nothing left to cut there.': '那裡已經沒有東西可剪了。',
   'These couldn’t be fetched:': '無法取得的項目：',
   'These videos are only in the cloud then: {count}. You can still watch them, and get them back whenever you like.':
       '這 {count} 段影片將只留在雲端。你仍可觀看，也能隨時下載回來。',
@@ -1694,6 +1704,7 @@ const chinese = <String, String>{
   'To do': '待辦',
   'To put each sticker where you want it, choose My own way.': '想把貼紙放在自己喜歡的位置，請選「自己排」。',
   'to read': '未讀',
+  'To sticker': '變成貼紙',
   'To take part, put #{tag} on what you share this week.': '想參加，就在本週分享的內容加上 #{tag}。',
   'To the back': '移到最後',
   'To the front': '移到最前',
@@ -1713,6 +1724,7 @@ const chinese = <String, String>{
   'Tools that break or get lost end up here.': '壞掉或遺失的工具會放在這裡。',
   'Top|order': '熱門',
   'Torn': '撕開',
+  'Torn edge': '撕邊',
   'Total': '總計',
   'Track one design on each {unit} separately, like a cat on a sticker sheet.':
       '分別計算每{unit}上的款式，例如貼紙上的貓。',
@@ -1880,11 +1892,13 @@ const chinese = <String, String>{
   'Which design?': '哪個款式？',
   'Which pages?': '哪些頁？',
   'Which washi, stickers, stamps and pens, and how much.': '用了哪些紙膠帶、貼紙、印章和筆，以及用了多少。',
+  'White edge': '白邊',
   'Who can comment': '誰可以留言',
   'Who can hear it?': '誰聽得到？',
   'Who can see it': '誰看得到',
   'Who is this page for?': '這一頁要給誰看？',
   'Whoever watches live doesn’t hear this': '直播觀眾聽不到這個',
+  'Whole again': '恢復完整',
   'Whole photo': '整張照片',
   'Why': '原因',
   'Why (optional)': '原因（選填）',

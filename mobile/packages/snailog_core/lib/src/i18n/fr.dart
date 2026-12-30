@@ -351,6 +351,7 @@ const french = <String, String>{
   'currency': 'devise',
   'Cut out': 'Découper',
   'Cut out the thing': 'Découper l’objet',
+  'Cut something out of this photo': 'Découper quelque chose dans cette photo',
   'Cut the ends': 'Couper les bouts',
   'cyan': 'cyan',
   'Dab here and there, or rub. It gets darker where it’s dabbed again.':
@@ -506,6 +507,7 @@ const french = <String, String>{
   'Fill my drawer': 'Remplir mon tiroir',
   'Fill/line': 'Fond/trait',
   'Films to watch': 'Films à voir',
+  'Find it for me': 'Trouve-le pour moi',
   'Finish': 'Terminer',
   'Finish & publish': 'Terminer et publier',
   'Finish the session?': 'Terminer la session ?',
@@ -569,6 +571,7 @@ const french = <String, String>{
   'Gluing it together…': 'Collage en cours…',
   'Gluing washi': 'On colle le washi',
   'Go around it myself': 'Faire le tour moi-même',
+  'Go around it with your finger': 'Entoure-le avec le doigt',
   'Go around the thing with your finger, as close as you can.':
       'Fais le tour de l’objet avec le doigt, au plus près.',
   'Go live': 'Passer en direct',
@@ -728,6 +731,7 @@ const french = <String, String>{
   'It’s taken off Coming up, and the {waiting} people waiting are told.':
       'Il disparaît de « Bientôt », et les {waiting} personnes qui attendent sont prévenues.',
   'It’s taken off Coming up.': 'Il disparaît de « Bientôt ».',
+  'It’s with your stickers now': 'C’est maintenant avec tes autocollants',
   'January': 'Janvier',
   'Japan': 'Japon',
   'Journal book': 'Livre-journal',
@@ -902,6 +906,8 @@ const french = <String, String>{
       'Pas encore partagé : c’est avec PRO + Enregistrement',
   'Not shared yet: this month’s are used up': 'Pas encore partagé : quota du mois épuisé',
   'Not yet, it isn’t finished': 'Pas encore, elle n’est pas finie',
+  'Nothing found by itself. Go around it with your finger.':
+      'Rien trouvé. Entoure-le avec le doigt.',
   'Nothing hidden': 'Rien de masqué',
   'Nothing is lost': 'Rien n’est perdu',
   'Nothing of it stays on this phone or on our server.':
@@ -1056,6 +1062,7 @@ const french = <String, String>{
   'Put a frame on a photo, and what’s in it becomes a stamp.':
       'Pose un cadre sur une photo : son contenu devient un timbre.',
   'Put a photo on the page': 'Mettre une photo sur la page',
+  'Put back': 'Remettre',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'Pose-le à 10–15 cm du papier, le micro tourné vers tes mains.',
   'Quiet for now. Put a hashtag on what you share, and it can be here.': 'C’est calme pour l’instant. Ajoute un hashtag à ce que tu partages : il pourra apparaître ici.',
@@ -1208,6 +1215,7 @@ const french = <String, String>{
   'Tap the page to write.': 'Touche la page pour écrire.',
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.': 'Touche la coquille quand tu es en direct ou dans un journal numérique : le son de tes stylos et de ton papier est gardé ici.',
   'Tap things, or drag a box around them.': 'Touche des éléments ou trace un cadre autour.',
+  'Tap what should come along': 'Touche ce qui doit venir avec',
   'Tap ▶ when you’re back.': 'Touche ▶ à ton retour.',
   'Tape': 'Ruban',
   'Taped': 'Scotchée',
@@ -1235,6 +1243,8 @@ const french = <String, String>{
       'Le micro s’est arrêté. Touche Reprendre pour continuer.',
   'The others come by themselves on Wi-Fi.': 'Les autres arrivent toutes seules en Wi-Fi.',
   'The photo you just took': 'La photo que tu viens de prendre',
+  'The piece comes off, and the photo has a hole on this page. The photo itself is kept whole.':
+      'Le morceau se détache et la photo a un trou sur cette page. L’originale reste entière.',
   'The rest is sent by itself, also later.': 'Le reste s’envoie tout seul, même plus tard.',
   'The rest of the recording stays yours alone.': 'Le reste de l’enregistrement reste à toi.',
   'The second phone can’t be reached. It goes on by itself.':
@@ -1738,6 +1748,7 @@ const french = <String, String>{
   'There’s no running snailog PRO on this store account.': 'Aucun snailog PRO actif sur ce compte.',
   'There’s not enough room on this phone for that.':
       'Il n’y a pas assez de place sur ce téléphone pour ça.',
+  'There’s nothing left to cut there.': 'Il n’y a plus rien à découper ici.',
   'These couldn’t be fetched:': 'Ceci n’a pas pu être récupéré :',
   'These videos are only in the cloud then: {count}. You can still watch them, and get them back whenever you like.': 'Ces vidéos ne seront plus que dans le cloud : {count}. Tu peux toujours les regarder et les récupérer quand tu veux.',
   'They run out as you use them': 'Ils s’épuisent quand tu les utilises',
@@ -1818,6 +1829,7 @@ const french = <String, String>{
   'To put each sticker where you want it, choose My own way.':
       'Pour placer chaque sticker toi-même, choisis À ma façon.',
   'to read': 'à lire',
+  'To sticker': 'En autocollant',
   'To take part, put #{tag} on what you share this week.':
       'Pour participer, ajoute #{tag} à ce que tu partages cette semaine.',
   'To the back': 'À l’arrière-plan',
@@ -1839,6 +1851,7 @@ const french = <String, String>{
   'Tools that break or get lost end up here.': 'Les outils cassés ou perdus arrivent ici.',
   'Top|order': 'Populaires',
   'Torn': 'Déchiré',
+  'Torn edge': 'Déchiré',
   'Total': 'Total',
   'Track one design on each {unit} separately, like a cat on a sticker sheet.':
       'Suis chaque motif par {unit} séparément, comme un chat sur une planche de stickers.',
@@ -2019,11 +2032,13 @@ const french = <String, String>{
   'Which pages?': 'Quelles pages ?',
   'Which washi, stickers, stamps and pens, and how much.':
       'Quels washis, stickers, tampons et stylos, et combien.',
+  'White edge': 'Bord blanc',
   'Who can comment': 'Qui peut commenter',
   'Who can hear it?': 'Qui peut l’entendre ?',
   'Who can see it': 'Qui peut la voir',
   'Who is this page for?': 'À qui s’adresse cette page ?',
   'Whoever watches live doesn’t hear this': 'Qui regarde en direct n’entend pas ceci',
+  'Whole again': 'Refaire entière',
   'Whole photo': 'Photo entière',
   'Why': 'Pourquoi',
   'Why (optional)': 'Pourquoi (facultatif)',

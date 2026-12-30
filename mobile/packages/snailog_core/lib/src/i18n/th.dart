@@ -343,6 +343,7 @@ const thai = <String, String>{
   'currency': 'สกุลเงิน',
   'Cut out': 'ตัดออก',
   'Cut out the thing': 'ตัดสิ่งของออก',
+  'Cut something out of this photo': 'ตัดบางอย่างออกจากรูปนี้',
   'Cut the ends': 'ตัดปลาย',
   'cyan': 'ฟ้าอมเขียว',
   'Dab here and there, or rub. It gets darker where it’s dabbed again.':
@@ -493,6 +494,7 @@ const thai = <String, String>{
   'Fill my drawer': 'เติมลิ้นชักของฉัน',
   'Fill/line': 'พื้น/เส้น',
   'Films to watch': 'หนังที่อยากดู',
+  'Find it for me': 'หาให้หน่อย',
   'Finish': 'เสร็จสิ้น',
   'Finish & publish': 'เสร็จและเผยแพร่',
   'Finish the session?': 'จบเซสชัน?',
@@ -555,6 +557,7 @@ const thai = <String, String>{
   'Gluing it together…': 'กำลังติดทุกอย่าง…',
   'Gluing washi': 'กำลังติดวาชิ',
   'Go around it myself': 'วนรอบเอง',
+  'Go around it with your finger': 'ใช้นิ้ววาดรอบ',
   'Go around the thing with your finger, as close as you can.': 'ใช้นิ้ววนรอบสิ่งของให้ชิดที่สุด',
   'Go live': 'เริ่มไลฟ์',
   'Go live while you make something, or write on a creation how long it took.':
@@ -705,6 +708,7 @@ const thai = <String, String>{
   'It’s taken off Coming up, and the {waiting} people waiting are told.':
       'จะหายไปจากเร็วๆ นี้ และ {waiting} คนที่รออยู่จะได้รับแจ้ง',
   'It’s taken off Coming up.': 'จะหายไปจากเร็วๆ นี้',
+  'It’s with your stickers now': 'อยู่กับสติกเกอร์ของคุณแล้ว',
   'January': 'มกราคม',
   'Japan': 'ญี่ปุ่น',
   'Journal book': 'หนังสือเจอร์นัล',
@@ -875,6 +879,7 @@ const thai = <String, String>{
   'Not shared yet: that comes with PRO + Recording': 'ยังไม่ได้แชร์: มาพร้อมกับ PRO + บันทึก',
   'Not shared yet: this month’s are used up': 'ยังไม่ได้แชร์: ใช้สิทธิ์ของเดือนนี้หมดแล้ว',
   'Not yet, it isn’t finished': 'ยังก่อน ยังไม่เสร็จ',
+  'Nothing found by itself. Go around it with your finger.': 'ไม่พบอะไร ใช้นิ้ววาดรอบเองนะ',
   'Nothing hidden': 'ไม่มีอะไรที่ซ่อนไว้',
   'Nothing is lost': 'ไม่มีอะไรหายไป',
   'Nothing of it stays on this phone or on our server.':
@@ -1023,6 +1028,7 @@ const thai = <String, String>{
   'Put a frame on a photo, and what’s in it becomes a stamp.':
       'วางกรอบบนรูป แล้วสิ่งที่อยู่ในกรอบจะกลายเป็นแสตมป์',
   'Put a photo on the page': 'ติดรูปลงบนหน้า',
+  'Put back': 'ใส่กลับ',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'วางห่างจากกระดาษ 10–15 ซม. หันไมโครโฟนเข้าหามือ',
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
@@ -1176,6 +1182,7 @@ const thai = <String, String>{
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.':
       'แตะเปลือกหอยทากขณะไลฟ์หรือในสมุดดิจิทัล แล้วเสียงปากกากับกระดาษจะเก็บไว้ที่นี่',
   'Tap things, or drag a box around them.': 'แตะสิ่งต่าง ๆ หรือลากกรอบล้อมไว้',
+  'Tap what should come along': 'แตะสิ่งที่อยากตัดไปด้วย',
   'Tap ▶ when you’re back.': 'แตะ ▶ เมื่อกลับมา',
   'Tape': 'เทป',
   'Taped': 'ติดเทป',
@@ -1200,6 +1207,8 @@ const thai = <String, String>{
   'The microphone stopped. Tap Resume to go on.': 'ไมโครโฟนหยุดแล้ว แตะ “อัดต่อ” เพื่อทำต่อ',
   'The others come by themselves on Wi-Fi.': 'รูปที่เหลือจะเข้ามาเองเมื่อมี Wi-Fi',
   'The photo you just took': 'รูปที่เพิ่งถ่าย',
+  'The piece comes off, and the photo has a hole on this page. The photo itself is kept whole.':
+      'ชิ้นที่ตัดจะหลุดออก และรูปในหน้านี้จะเป็นรู ส่วนรูปต้นฉบับยังเก็บไว้ครบทั้งรูป',
   'The rest is sent by itself, also later.': 'ส่วนที่เหลือจะส่งเอง แม้ภายหลังก็ได้',
   'The rest of the recording stays yours alone.': 'ส่วนที่เหลือของเสียงยังเป็นของคุณคนเดียว',
   'The second phone can’t be reached. It goes on by itself.':
@@ -1694,6 +1703,7 @@ const thai = <String, String>{
   'There’s no running snailog PRO on this store account.':
       'ไม่มี snailog PRO ที่ใช้งานอยู่ในบัญชีนี้',
   'There’s not enough room on this phone for that.': 'พื้นที่ในโทรศัพท์เครื่องนี้ไม่พอ',
+  'There’s nothing left to cut there.': 'ตรงนั้นไม่มีอะไรให้ตัดแล้ว',
   'These couldn’t be fetched:': 'สิ่งที่ดึงมาไม่ได้:',
   'These videos are only in the cloud then: {count}. You can still watch them, and get them back whenever you like.':
       'วิดีโอ {count} รายการจะอยู่ในคลาวด์เท่านั้น ยังดูได้ และดึงกลับมาได้ทุกเมื่อ',
@@ -1775,6 +1785,7 @@ const thai = <String, String>{
   'To put each sticker where you want it, choose My own way.':
       'ถ้าอยากวางสติกเกอร์ทีละชิ้นเอง เลือก ตามใจฉัน',
   'to read': 'ต้องอ่าน',
+  'To sticker': 'ทำเป็นสติกเกอร์',
   'To take part, put #{tag} on what you share this week.':
       'ถ้าอยากเข้าร่วม ใส่ #{tag} ในสิ่งที่คุณแชร์สัปดาห์นี้',
   'To the back': 'ไปข้างหลังสุด',
@@ -1796,6 +1807,7 @@ const thai = <String, String>{
   'Tools that break or get lost end up here.': 'เครื่องมือที่พังหรือหายจะย้ายมาที่นี่',
   'Top|order': 'ยอดนิยม',
   'Torn': 'ฉีก',
+  'Torn edge': 'ขอบฉีก',
   'Total': 'รวม',
   'Track one design on each {unit} separately, like a cat on a sticker sheet.':
       'นับแต่ละลายใน{unit}แยกกัน เช่น แมวหนึ่งตัวบนแผ่นสติกเกอร์',
@@ -1975,11 +1987,13 @@ const thai = <String, String>{
   'Which pages?': 'หน้าไหน',
   'Which washi, stickers, stamps and pens, and how much.':
       'วาชิ สติกเกอร์ ตราประทับ และปากกาอะไรบ้าง และใช้ไปเท่าไร',
+  'White edge': 'ขอบขาว',
   'Who can comment': 'ใครแสดงความคิดเห็นได้',
   'Who can hear it?': 'ใครฟังได้บ้าง',
   'Who can see it': 'ใครดูได้',
   'Who is this page for?': 'หน้านี้ให้ใครดู?',
   'Whoever watches live doesn’t hear this': 'คนดูไลฟ์ไม่ได้ยินเสียงนี้',
+  'Whole again': 'ให้เต็มรูปอีกครั้ง',
   'Whole photo': 'ทั้งรูป',
   'Why': 'เหตุผล',
   'Why (optional)': 'เหตุผล (ไม่บังคับ)',

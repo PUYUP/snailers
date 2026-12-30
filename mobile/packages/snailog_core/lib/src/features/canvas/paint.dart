@@ -8,6 +8,7 @@ import '../../i18n/dates.dart';
 import '../../i18n/tr.dart';
 import '../../ui/packs/motif.dart';
 import 'fonts.dart';
+import 'photo_cuts.dart';
 import 'rolls.dart';
 import 'things.dart';
 import 'turned_frame.dart' show TurnedFrame, paintTurned;
@@ -50,7 +51,7 @@ int weightOf(Thing thing) => switch (thing) {
   Tape() => _tapeWeight(thing),
   Ink(:final strokes) => strokes.fold(0, (sum, one) => sum + _strokeWeight(one)),
   Words(:final style) => style.opacity < 1 || style.shadow != Shade.none ? 4 : 2,
-  Photo() => 8,
+  Photo(:final holes, :final piece) => 8 + holes.length * 2 + (piece == null ? 0 : 4),
   Sticker() || Frame() => 2,
 };
 
@@ -268,6 +269,7 @@ void _paint(Canvas canvas, Thing thing, Pictures pictures) {
 /// A whole photo with what's around it, its middle where the canvas is. While [picture] is
 /// still being read there's paper in its place.
 void paintPhoto(Canvas canvas, Photo photo, ui.Image? picture) {
+  if (photo.piece != null) return paintPiece(canvas, photo, picture);
   final box = Rect.fromCenter(
     center: Offset.zero,
     width: photo.size.width,
@@ -289,33 +291,24 @@ void paintPhoto(Canvas canvas, Photo photo, ui.Image? picture) {
       _ => 0,
     }),
   );
-  for (final wide in const [0.5, 1.3, 2.3]) {
-    canvas.drawRRect(
-      outline.shift(const Offset(0, 0.6)),
-      Paint()
-        ..color = const Color(0x12321E0A)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = wide,
-    );
+  // Where something was cut out there's no photo, no paper of it, and it has an edge there.
+  final open = openIn(photo);
+  final whole = Path()..addRRect(outline);
+  final lying = open == null ? whole : combined(PathOperation.difference, whole, open);
+  _shadeUnder(canvas, lying);
+  if (open != null) {
+    canvas
+      ..save()
+      ..clipPath(combined(PathOperation.difference, Path()..addRect(box.inflate(9)), open));
   }
   canvas.drawRRect(outline, Paint()..color = const Color(0xFFFFFDF8));
   if (picture == null) {
     canvas.drawRect(inner, Paint()..color = const Color(0x1F6B5443));
   } else {
-    final (w, h) = (picture.width.toDouble(), picture.height.toDouble());
-    final part = photo.part;
     canvas
       ..save()
       ..clipRRect(look == PhotoLook.round ? outline : RRect.fromRectAndRadius(inner, Radius.zero));
-    paintTurned(
-      canvas,
-      picture,
-      TurnedFrame(
-        Rect.fromLTRB(part.left * w, part.top * h, part.right * w, part.bottom * h),
-        photo.tilt,
-      ),
-      inner,
-    );
+    _pictureIn(canvas, photo, picture);
     canvas.restore();
   }
   if (look == PhotoLook.corners) {
@@ -362,6 +355,132 @@ void paintPhoto(Canvas canvas, Photo photo, ui.Image? picture) {
       ..drawPath(strip, Paint()..color = const Color(0xD9F2D9A0))
       ..restore();
   }
+  if (open != null) canvas.restore();
+}
+
+/// The soft shadow of paper lying on the page; [edge] is how far it goes on past [shape].
+void _shadeUnder(Canvas canvas, Path shape, {double edge = 0}) {
+  final low = shape.shift(const Offset(0, 0.6));
+  for (final wide in const [0.5, 1.3, 2.3]) {
+    canvas.drawPath(
+      low,
+      Paint()
+        ..color = const Color(0x12321E0A)
+        ..style = PaintingStyle.stroke
+        ..strokeJoin = StrokeJoin.round
+        ..strokeWidth = wide + edge * 2,
+    );
+  }
+}
+
+/// What's to be seen of [picture], where [photo] has it.
+void _pictureIn(Canvas canvas, Photo photo, ui.Image picture) {
+  final (w, h) = (picture.width.toDouble(), picture.height.toDouble());
+  final part = photo.part;
+  paintTurned(
+    canvas,
+    picture,
+    TurnedFrame(
+      Rect.fromLTRB(part.left * w, part.top * h, part.right * w, part.bottom * h),
+      photo.tilt,
+    ),
+    photo.inner,
+  );
+}
+
+/// What's seen of [photo] now, straight and by itself, as a picture [longest] long at most; what
+/// was cut out of it is see-through. Also how many dots of it go in one measure of the page.
+({ui.Image image, double scale}) seenOf(Photo photo, ui.Image picture, {double longest = 1100}) {
+  final inner = photo.inner;
+  final scale = longest / inner.longestSide;
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder)
+    ..scale(scale)
+    ..translate(-inner.left, -inner.top);
+  if (openIn(photo) case final open?) {
+    canvas.clipPath(combined(PathOperation.difference, Path()..addRect(inner), open));
+  }
+  _pictureIn(canvas, photo, picture);
+  final drawn = recorder.endRecording();
+  final image = drawn.toImageSync(
+    math.max(1, (inner.width * scale).round()),
+    math.max(1, (inner.height * scale).round()),
+  );
+  drawn.dispose();
+  return (image: image, scale: scale);
+}
+
+/// All of [picture], see-through where [photo] was cut out.
+ui.Image withHoles(Photo photo, ui.Image picture) {
+  final size = Size(picture.width.toDouble(), picture.height.toDouble());
+  final whole = Photo(
+    id: photo.id,
+    picture: photo.picture,
+    pose: const Pose(Offset.zero),
+    size: size,
+    look: PhotoLook.plain,
+    holes: photo.holes,
+  );
+  return seenOf(whole, picture, longest: size.longestSide).image;
+}
+
+/// A piece as a sticker: as it looks on the page, but without its shadow.
+ui.Image pieceSticker(Photo piece, ui.Image picture, {double longest = 520}) {
+  final edge = edgeOf(piece) + 0.2;
+  final box = Rect.fromCenter(
+    center: Offset.zero,
+    width: piece.size.width + edge * 2,
+    height: piece.size.height + edge * 2,
+  );
+  final scale = longest / box.longestSide;
+  final recorder = ui.PictureRecorder();
+  paintPiece(
+    Canvas(recorder)
+      ..scale(scale)
+      ..translate(-box.left, -box.top),
+    piece,
+    picture,
+    shadow: false,
+  );
+  final drawn = recorder.endRecording();
+  final image = drawn.toImageSync(
+    math.max(1, (box.width * scale).round()),
+    math.max(1, (box.height * scale).round()),
+  );
+  drawn.dispose();
+  return image;
+}
+
+/// What was cut out of a photo, with the edge it got.
+void paintPiece(Canvas canvas, Photo photo, ui.Image? picture, {bool shadow = true}) {
+  final shape = pieceShape(photo);
+  if (shape == null) return;
+  final edge = edgeOf(photo);
+  final paper = Paint()..color = const Color(0xFFFFFDF8);
+  final ragged = photo.edge == PieceEdge.torn ? tornShape(photo) : null;
+  if (shadow) {
+    _shadeUnder(canvas, ragged ?? shape, edge: photo.edge == PieceEdge.white ? edge : 0);
+  }
+  canvas.drawPath(ragged ?? shape, paper);
+  if (photo.edge == PieceEdge.white) {
+    canvas.drawPath(
+      shape,
+      Paint()
+        ..color = paper.color
+        ..style = PaintingStyle.stroke
+        ..strokeJoin = StrokeJoin.round
+        ..strokeWidth = edge * 2,
+    );
+  }
+  canvas
+    ..save()
+    ..clipPath(shape);
+  if (picture == null) {
+    canvas.drawPath(shape, Paint()..color = const Color(0x1F6B5443));
+  } else {
+    _pictureIn(canvas, photo, picture);
+  }
+  canvas.restore();
 }
 
 typedef _Shadow = ({ui.Image image, double scale, double edge});

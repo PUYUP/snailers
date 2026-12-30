@@ -80,6 +80,7 @@ import 'journal_pdf.dart';
 import 'journal_stock.dart';
 import 'journal_sync.dart';
 import 'own_kind.dart';
+import 'scissors_page.dart';
 import 'shelf.dart';
 import 'showing.dart';
 import 'skeletons.dart';
@@ -500,19 +501,87 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
     _cropping = true;
     final editor = _editor!;
     // On the page it's smaller, the more there are.
+    var picture = await editor.sharp(photo.picture);
+    _cropping = false;
+    if (!mounted) return picture?.dispose();
+    if (picture == null) return editor.tell(tr('This photo can’t be opened.'));
+    if (photo.holes.isNotEmpty) {
+      final whole = picture;
+      picture = withHoles(photo, whole);
+      whole.dispose();
+    }
+    final shown = picture;
+    final crop = await Navigator.push<Crop>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CropPage(shown, part: photo.part, tilt: photo.tilt),
+      ),
+    );
+    shown.dispose();
+    if (crop == null || !mounted) return;
+    editor.dressPhoto(part: crop.part, tilt: crop.tilt, ratio: crop.ratio);
+  }
+
+  /// Around something on the photo: that comes off, and the photo has a hole.
+  Future<void> _scissors(Photo photo) async {
+    if (_cropping) return;
+    _cropping = true;
+    final editor = _editor!;
     final picture = await editor.sharp(photo.picture);
     _cropping = false;
     if (!mounted) return picture?.dispose();
     if (picture == null) return editor.tell(tr('This photo can’t be opened.'));
-    final crop = await Navigator.push<Crop>(
+    final cuts = await Navigator.push<List<Cut>>(
       context,
       MaterialPageRoute(
-        builder: (_) => CropPage(picture, part: photo.part, tilt: photo.tilt),
+        builder: (_) => ScissorsPage(
+          picture,
+          photo: photo,
+          paper: editor.paper,
+          page: editor.book.page,
+          pictures: editor.picture,
+        ),
       ),
     );
     picture.dispose();
-    if (crop == null || !mounted) return;
-    editor.dressPhoto(part: crop.part, tilt: crop.tilt, ratio: crop.ratio);
+    if (cuts != null && mounted) editor.cutPhoto(photo, cuts);
+  }
+
+  /// The stickers that pieces became, by the piece and its edge: once is enough.
+  final Map<String, String> _pieceStickers = {};
+
+  Future<void> _toSticker(Photo piece) async {
+    if (_cropping) return;
+    _cropping = true;
+    final editor = _editor!;
+    final name = '${piece.id}/${piece.edge.name}';
+    if (!editor.shelf.stickers.any((one) => one.id == _pieceStickers[name])) {
+      final picture = await editor.sharp(piece.picture);
+      if (picture == null || !mounted) {
+        _cropping = false;
+        picture?.dispose();
+        if (mounted) editor.tell(tr('This photo can’t be opened.'));
+        return;
+      }
+      final image = pieceSticker(piece, picture);
+      picture.dispose();
+      final ratio = image.height / image.width;
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      if (!mounted) return;
+      final sticker = bytes == null
+          ? null
+          : await _stored(
+              context,
+              () => editor.shelf.addSticker(bytes.buffer.asUint8List(), ratio),
+            );
+      _cropping = false;
+      if (sticker == null || !mounted) return;
+      _pieceStickers[name] = sticker.id;
+    }
+    _cropping = false;
+    unawaited(HapticFeedback.lightImpact());
+    editor.tell(tr('It’s with your stickers now'));
   }
 
   /// What's on the page now, and where.
@@ -649,6 +718,8 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
                       onCut: _fromPhoto,
                       onPostage: _postage,
                       onCrop: _crop,
+                      onScissors: _scissors,
+                      onToSticker: _toSticker,
                       onRollEmpty: _rollEmpty,
                       onMore: _more,
                       onMake: _makeWashi,
@@ -1265,6 +1336,8 @@ class _Dock extends StatelessWidget {
     required this.onCut,
     required this.onPostage,
     required this.onCrop,
+    required this.onScissors,
+    required this.onToSticker,
     required this.onRollEmpty,
     required this.onMore,
     required this.onMake,
@@ -1279,6 +1352,8 @@ class _Dock extends StatelessWidget {
   final VoidCallback onCut;
   final VoidCallback onPostage;
   final ValueChanged<Photo> onCrop;
+  final ValueChanged<Photo> onScissors;
+  final ValueChanged<Photo> onToSticker;
   final ValueChanged<String> onRollEmpty;
   final VoidCallback onMore;
   final void Function([OwnWashi? old]) onMake;
@@ -1324,10 +1399,16 @@ class _Dock extends StatelessWidget {
                                 onMake: onMake,
                               ),
                               Tool.stickers => switch (editor.single) {
+                                final Photo piece when piece.piece != null => _PieceTray(
+                                  editor,
+                                  piece,
+                                  onToSticker: () => onToSticker(piece),
+                                ),
                                 final Photo photo => _PhotoTray(
                                   editor,
                                   photo,
                                   onCrop: () => onCrop(photo),
+                                  onScissors: () => onScissors(photo),
                                 ),
                                 _ => _StickerTray(
                                   editor,
@@ -1579,8 +1660,10 @@ class _Pick extends StatelessWidget {
     this.spoken,
     this.ink,
     this.onLongPress,
+    this.width = 66,
   });
 
+  final double width;
   final Widget child;
   final String label;
   final String? spoken;
@@ -1609,7 +1692,7 @@ class _Pick extends StatelessWidget {
           onTap: onTap,
           onLongPress: onLongPress,
           child: SizedBox(
-            width: 66,
+            width: width,
             height: 74,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -2044,18 +2127,32 @@ class _StickerTray extends StatelessWidget {
 
 /// The looks for the photo that's chosen, each showing that photo.
 class _PhotoTray extends StatelessWidget {
-  const _PhotoTray(this.editor, this.photo, {required this.onCrop});
+  const _PhotoTray(this.editor, this.photo, {required this.onCrop, required this.onScissors});
 
   final CanvasEditor editor;
   final Photo photo;
   final VoidCallback onCrop;
+  final VoidCallback onScissors;
 
   @override
   Widget build(BuildContext context) => ListView(
     scrollDirection: Axis.horizontal,
     padding: const EdgeInsets.fromLTRB(4, 6, 10, 6),
     children: [
+      if (photo.holes.isNotEmpty)
+        _Pick(
+          label: tr('Whole again'),
+          width: 88,
+          onTap: editor.closeHoles,
+          child: const _Make(Icons.healing_rounded),
+        ),
       _Pick(label: tr('Crop'), onTap: onCrop, child: const _Make(Icons.crop_rounded)),
+      _Pick(
+        label: tr('Cut out'),
+        spoken: tr('Cut something out of this photo'),
+        onTap: onScissors,
+        child: const _Make(Icons.content_cut_rounded),
+      ),
       for (final look in PhotoLook.values)
         _Pick(
           label: switch (look) {
@@ -2071,6 +2168,50 @@ class _PhotoTray extends StatelessWidget {
           child: CustomPaint(
             size: const Size(48, 46),
             painter: _PhotoLookPainter(photo.dressed(look: look), editor.picture, drawnAgain),
+          ),
+        ),
+    ],
+  );
+}
+
+/// For what was cut out of a photo: back into it, a sticker of it, and its edge.
+class _PieceTray extends StatelessWidget {
+  const _PieceTray(this.editor, this.piece, {required this.onToSticker});
+
+  final CanvasEditor editor;
+  final Photo piece;
+  final VoidCallback onToSticker;
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    scrollDirection: Axis.horizontal,
+    padding: const EdgeInsets.fromLTRB(4, 6, 10, 6),
+    children: [
+      _Pick(
+        label: tr('Put back'),
+        width: 80,
+        onTap: editor.putBack,
+        child: const _Make(Icons.undo_rounded),
+      ),
+      _Pick(
+        label: tr('To sticker'),
+        width: 72,
+        onTap: onToSticker,
+        child: const _Make(Icons.bookmark_add_outlined),
+      ),
+      for (final edge in PieceEdge.values)
+        _Pick(
+          label: switch (edge) {
+            PieceEdge.plain => tr('Plain'),
+            PieceEdge.white => tr('White edge'),
+            PieceEdge.torn => tr('Torn edge'),
+          },
+          width: 70,
+          on: edge == piece.edge,
+          onTap: () => editor.edgePiece(edge),
+          child: CustomPaint(
+            size: const Size(48, 40),
+            painter: _PhotoLookPainter(piece.snipped(edge: edge), editor.picture, drawnAgain),
           ),
         ),
     ],
@@ -2099,6 +2240,9 @@ class _PhotoLookPainter extends CustomPainter {
       old.photo.picture != photo.picture ||
       old.photo.part != photo.part ||
       old.photo.tilt != photo.tilt ||
+      old.photo.holes != photo.holes ||
+      old.photo.piece != photo.piece ||
+      old.photo.edge != photo.edge ||
       old.age != age;
 }
 

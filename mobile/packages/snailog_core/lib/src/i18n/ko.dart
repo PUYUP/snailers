@@ -334,6 +334,7 @@ const korean = <String, String>{
   'currency': '통화',
   'Cut out': '오려내기',
   'Cut out the thing': '물건 오려내기',
+  'Cut something out of this photo': '이 사진에서 오려내기',
   'Cut the ends': '끝 자르기',
   'cyan': '청록',
   'Dab here and there, or rub. It gets darker where it’s dabbed again.':
@@ -480,6 +481,7 @@ const korean = <String, String>{
   'Fill my drawer': '서랍 채우기',
   'Fill/line': '채우기/선',
   'Films to watch': '보고 싶은 영화',
+  'Find it for me': '대신 찾아 줘',
   'Finish': '완료',
   'Finish & publish': '완료하고 공개',
   'Finish the session?': '세션을 끝낼까요?',
@@ -538,6 +540,7 @@ const korean = <String, String>{
   'Gluing it together…': '붙이는 중…',
   'Gluing washi': '마스킹 테이프 붙이는 중',
   'Go around it myself': '직접 둘러 그리기',
+  'Go around it with your finger': '손가락으로 둘러 주세요',
   'Go around the thing with your finger, as close as you can.': '손가락으로 최대한 가까이 둘러 그리세요.',
   'Go live': '라이브 시작',
   'Go live while you make something, or write on a creation how long it took.':
@@ -684,6 +687,7 @@ const korean = <String, String>{
   'It’s taken off Coming up, and the {waiting} people waiting are told.':
       '곧 시작 목록에서 빠지고, 기다리는 {waiting}명에게 알려요.',
   'It’s taken off Coming up.': '곧 시작 목록에서 빠져요.',
+  'It’s with your stickers now': '스티커 서랍에 넣었어요',
   'January': '1월',
   'Japan': '일본',
   'Journal book': '저널 북',
@@ -854,6 +858,7 @@ const korean = <String, String>{
   'Not shared yet: that comes with PRO + Recording': '아직 공유 안 됨: PRO + 레코딩에서 할 수 있어요',
   'Not shared yet: this month’s are used up': '아직 공유 안 됨: 이번 달 횟수를 다 썼어요',
   'Not yet, it isn’t finished': '아직 완성 전이에요',
+  'Nothing found by itself. Go around it with your finger.': '찾지 못했어요. 손가락으로 둘러 주세요.',
   'Nothing hidden': '숨긴 댓글이 없어요',
   'Nothing is lost': '아무것도 사라지지 않아요',
   'Nothing of it stays on this phone or on our server.': '이 휴대폰이나 저희 서버에는 아무것도 남지 않아요.',
@@ -994,6 +999,7 @@ const korean = <String, String>{
   'Pull washi on the page. {left} left.': '페이지 위에서 테이프를 당기세요. {left} 남음.',
   'Put a frame on a photo, and what’s in it becomes a stamp.': '사진에 틀을 놓으면 그 안이 우표가 됩니다.',
   'Put a photo on the page': '페이지에 사진 붙이기',
+  'Put back': '되돌려 넣기',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       '종이에서 10~15cm 떨어진 곳에, 마이크가 손을 향하게 두세요.',
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
@@ -1143,6 +1149,7 @@ const korean = <String, String>{
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.':
       '라이브 중이나 디지털 저널에서 껍데기를 누르면 펜과 종이 소리가 여기에 남아요.',
   'Tap things, or drag a box around them.': '탭하거나 둘레를 끌어 고르세요.',
+  'Tap what should come along': '함께 오릴 것을 탭하세요',
   'Tap ▶ when you’re back.': '돌아오면 ▶ 를 누르세요.',
   'Tape': '테이프',
   'Taped': '테이프',
@@ -1166,6 +1173,8 @@ const korean = <String, String>{
   'The microphone stopped. Tap Resume to go on.': '마이크가 멈췄어요. 계속하려면 ‘계속 녹음’을 누르세요.',
   'The others come by themselves on Wi-Fi.': '나머지는 Wi-Fi에서 저절로 들어와요.',
   'The photo you just took': '방금 찍은 사진',
+  'The piece comes off, and the photo has a hole on this page. The photo itself is kept whole.':
+      '조각이 떨어지고 이 페이지의 사진에는 구멍이 생겨요. 원본 사진은 그대로 보관돼요.',
   'The rest is sent by itself, also later.': '나머지는 저절로 전송돼요. 나중에도 괜찮아요.',
   'The rest of the recording stays yours alone.': '녹음의 나머지는 나만 가지고 있어요.',
   'The second phone can’t be reached. It goes on by itself.': '두 번째 휴대폰에 연결할 수 없어요. 녹음은 계속돼요.',
@@ -1649,6 +1658,7 @@ const korean = <String, String>{
   'Then one with just a finger.': '이번엔 손가락 하나로 한 페이지.',
   'There’s no running snailog PRO on this store account.': '이 스토어 계정에는 이용 중인 snailog PRO가 없어요.',
   'There’s not enough room on this phone for that.': '이 폰에 공간이 부족해요.',
+  'There’s nothing left to cut there.': '그곳에는 더 오려낼 것이 없어요.',
   'These couldn’t be fetched:': '가져오지 못한 것:',
   'These videos are only in the cloud then: {count}. You can still watch them, and get them back whenever you like.':
       '동영상 {count}개가 클라우드에만 남아요. 계속 볼 수 있고, 언제든 다시 받을 수 있어요.',
@@ -1727,6 +1737,7 @@ const korean = <String, String>{
   'To put each sticker where you want it, choose My own way.':
       '스티커를 원하는 곳에 하나씩 놓으려면 ‘내 마음대로’를 고르세요.',
   'to read': '안 읽음',
+  'To sticker': '스티커로',
   'To take part, put #{tag} on what you share this week.': '참여하려면 이번 주에 공유할 때 #{tag} 를 달아 주세요.',
   'To the back': '맨 뒤로',
   'To the front': '맨 앞으로',
@@ -1746,6 +1757,7 @@ const korean = <String, String>{
   'Tools that break or get lost end up here.': '망가지거나 잃어버린 도구는 여기에 모여요.',
   'Top|order': '인기순',
   'Torn': '찢은 모양',
+  'Torn edge': '찢은 느낌',
   'Total': '합계',
   'Track one design on each {unit} separately, like a cat on a sticker sheet.':
       '스티커 시트의 고양이처럼 {unit}마다 디자인을 따로 세요.',
@@ -1919,11 +1931,13 @@ const korean = <String, String>{
   'Which design?': '어떤 디자인인가요?',
   'Which pages?': '어떤 페이지?',
   'Which washi, stickers, stamps and pens, and how much.': '어떤 마스킹 테이프, 스티커, 스탬프, 펜을 얼마나 썼는지.',
+  'White edge': '흰 테두리',
   'Who can comment': '댓글을 달 수 있는 사람',
   'Who can hear it?': '누가 들을 수 있나요?',
   'Who can see it': '볼 수 있는 사람',
   'Who is this page for?': '이 페이지를 누가 볼 수 있나요?',
   'Whoever watches live doesn’t hear this': '라이브 시청자에게는 들리지 않아요',
+  'Whole again': '구멍 메우기',
   'Whole photo': '사진 전체',
   'Why': '이유',
   'Why (optional)': '이유 (선택)',

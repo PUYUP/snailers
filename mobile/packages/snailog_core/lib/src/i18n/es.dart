@@ -347,6 +347,7 @@ const spanish = <String, String>{
   'currency': 'moneda',
   'Cut out': 'Recortar',
   'Cut out the thing': 'Recortar el objeto',
+  'Cut something out of this photo': 'Recortar algo de esta foto',
   'Cut the ends': 'Cortar los extremos',
   'cyan': 'cian',
   'Dab here and there, or rub. It gets darker where it’s dabbed again.':
@@ -503,6 +504,7 @@ const spanish = <String, String>{
   'Fill my drawer': 'Llenar mi cajón',
   'Fill/line': 'Relleno/línea',
   'Films to watch': 'Películas por ver',
+  'Find it for me': 'Búscalo por mí',
   'Finish': 'Terminar',
   'Finish & publish': 'Terminar y publicar',
   'Finish the session?': '¿Terminar la sesión?',
@@ -565,6 +567,7 @@ const spanish = <String, String>{
   'Gluing it together…': 'Pegando todo…',
   'Gluing washi': 'Pegando washi',
   'Go around it myself': 'Rodearlo yo',
+  'Go around it with your finger': 'Rodéalo con el dedo',
   'Go around the thing with your finger, as close as you can.':
       'Rodea el objeto con el dedo, lo más cerca que puedas.',
   'Go live': 'Transmitir en vivo',
@@ -723,6 +726,7 @@ const spanish = <String, String>{
   'It’s taken off Coming up, and the {waiting} people waiting are told.':
       'Se quita de Próximamente y se avisa a las {waiting} personas que esperan.',
   'It’s taken off Coming up.': 'Se quita de Próximamente.',
+  'It’s with your stickers now': 'Ya está con tus pegatinas',
   'January': 'Enero',
   'Japan': 'Japón',
   'Journal book': 'Libro del diario',
@@ -894,6 +898,8 @@ const spanish = <String, String>{
       'Aún sin compartir: eso va con PRO + Grabación',
   'Not shared yet: this month’s are used up': 'Aún sin compartir: se agotó lo de este mes',
   'Not yet, it isn’t finished': 'Aún no, no está terminada',
+  'Nothing found by itself. Go around it with your finger.':
+      'No se encontró nada. Rodéalo con el dedo.',
   'Nothing hidden': 'No hay nada oculto',
   'Nothing is lost': 'No se pierde nada',
   'Nothing of it stays on this phone or on our server.':
@@ -1046,6 +1052,7 @@ const spanish = <String, String>{
   'Put a frame on a photo, and what’s in it becomes a stamp.':
       'Pon un marco en una foto y lo que haya dentro será un sello.',
   'Put a photo on the page': 'Poner una foto en la página',
+  'Put back': 'Devolver',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       'Ponlo a 10–15 cm del papel, con el micrófono hacia tus manos.',
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
@@ -1198,6 +1205,7 @@ const spanish = <String, String>{
   'Tap the page to write.': 'Toca la página para escribir.',
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.': 'Toca la concha mientras estás en vivo o en un diario digital, y el sonido de tus bolígrafos y tu papel se guarda aquí.',
   'Tap things, or drag a box around them.': 'Toca cosas o traza un cuadro alrededor.',
+  'Tap what should come along': 'Toca lo que quieras llevarte',
   'Tap ▶ when you’re back.': 'Toca ▶ cuando vuelvas.',
   'Tape': 'Cinta',
   'Taped': 'Con cinta',
@@ -1224,6 +1232,7 @@ const spanish = <String, String>{
       'El micrófono se detuvo. Toca Continuar para seguir.',
   'The others come by themselves on Wi-Fi.': 'Las demás llegan solas con wifi.',
   'The photo you just took': 'La foto que acabas de hacer',
+  'The piece comes off, and the photo has a hole on this page. The photo itself is kept whole.': 'El trozo se suelta y la foto queda con un hueco en esta página. La original se guarda entera.',
   'The rest is sent by itself, also later.': 'El resto se envía solo, también más tarde.',
   'The rest of the recording stays yours alone.': 'El resto de la grabación queda solo para ti.',
   'The second phone can’t be reached. It goes on by itself.':
@@ -1725,6 +1734,7 @@ const spanish = <String, String>{
       'No hay un snailog PRO activo en esta cuenta.',
   'There’s not enough room on this phone for that.':
       'No hay espacio suficiente en este teléfono para eso.',
+  'There’s nothing left to cut there.': 'Ahí ya no queda nada que recortar.',
   'These couldn’t be fetched:': 'Esto no se pudo obtener:',
   'These videos are only in the cloud then: {count}. You can still watch them, and get them back whenever you like.': 'Estos vídeos quedarán solo en la nube: {count}. Podrás verlos y recuperarlos cuando quieras.',
   'They run out as you use them': 'Se acaban al usarlos',
@@ -1803,6 +1813,7 @@ const spanish = <String, String>{
   'To put each sticker where you want it, choose My own way.':
       'Para poner cada sticker donde quieras, elige A mi manera.',
   'to read': 'por leer',
+  'To sticker': 'A pegatina',
   'To take part, put #{tag} on what you share this week.':
       'Para participar, pon #{tag} en lo que compartas esta semana.',
   'To the back': 'Al fondo',
@@ -1824,6 +1835,7 @@ const spanish = <String, String>{
   'Tools that break or get lost end up here.': 'Las herramientas rotas o perdidas llegan aquí.',
   'Top|order': 'Destacados',
   'Torn': 'Rasgado',
+  'Torn edge': 'Rasgado',
   'Total': 'Total',
   'Track one design on each {unit} separately, like a cat on a sticker sheet.':
       'Cuenta cada diseño por {unit} por separado, como un gato en una hoja de stickers.',
@@ -2004,11 +2016,13 @@ const spanish = <String, String>{
   'Which pages?': '¿Qué páginas?',
   'Which washi, stickers, stamps and pens, and how much.':
       'Qué washis, stickers, sellos y plumas, y cuánto.',
+  'White edge': 'Borde blanco',
   'Who can comment': 'Quién puede comentar',
   'Who can hear it?': '¿Quién puede oírlo?',
   'Who can see it': 'Quién puede verla',
   'Who is this page for?': '¿Para quién es esta página?',
   'Whoever watches live doesn’t hear this': 'Quien mira en vivo no oye esto',
+  'Whole again': 'Entera otra vez',
   'Whole photo': 'Foto entera',
   'Why': 'Por qué',
   'Why (optional)': 'Por qué (opcional)',

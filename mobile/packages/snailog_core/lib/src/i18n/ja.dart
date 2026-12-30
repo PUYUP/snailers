@@ -334,6 +334,7 @@ const japanese = <String, String>{
   'currency': '通貨',
   'Cut out': '切り抜き',
   'Cut out the thing': 'ものを切り抜く',
+  'Cut something out of this photo': 'この写真から切り抜く',
   'Cut the ends': '端を切る',
   'cyan': 'シアン',
   'Dab here and there, or rub. It gets darker where it’s dabbed again.':
@@ -481,6 +482,7 @@ const japanese = <String, String>{
   'Fill my drawer': '引き出しに入れる',
   'Fill/line': '塗り／線',
   'Films to watch': '観たい映画',
+  'Find it for me': '自動で見つける',
   'Finish': '完了',
   'Finish & publish': '完了して公開',
   'Finish the session?': 'セッションを終了しますか？',
@@ -539,6 +541,7 @@ const japanese = <String, String>{
   'Gluing it together…': '貼り合わせています…',
   'Gluing washi': 'マステを貼っています…',
   'Go around it myself': '自分で囲む',
+  'Go around it with your finger': '指で囲んでください',
   'Go around the thing with your finger, as close as you can.': 'できるだけ近くを指で囲んでください。',
   'Go live': 'ライブを始める',
   'Go live while you make something, or write on a creation how long it took.':
@@ -684,6 +687,7 @@ const japanese = <String, String>{
   'It’s taken off Coming up, and the {waiting} people waiting are told.':
       '「もうすぐ」から外れ、待っている{waiting}人に知らせます。',
   'It’s taken off Coming up.': '「もうすぐ」から外れます。',
+  'It’s with your stickers now': 'シールの引き出しに入れました',
   'January': '1月',
   'Japan': '日本',
   'Journal book': 'ジャーナルブック',
@@ -852,6 +856,7 @@ const japanese = <String, String>{
   'Not shared yet: that comes with PRO + Recording': '未共有：PRO + レコーディング で使えます',
   'Not shared yet: this month’s are used up': '未共有：今月の分を使い切りました',
   'Not yet, it isn’t finished': 'まだ完成していない',
+  'Nothing found by itself. Go around it with your finger.': '見つかりませんでした。指で囲んでください。',
   'Nothing hidden': '非表示のコメントはありません',
   'Nothing is lost': '何も失われません',
   'Nothing of it stays on this phone or on our server.': 'このスマホにもサーバーにも何も残りません。',
@@ -992,6 +997,7 @@ const japanese = <String, String>{
   'Pull washi on the page. {left} left.': 'ページの上でマステを引っぱってください。残り{left}。',
   'Put a frame on a photo, and what’s in it becomes a stamp.': '写真に枠を置くと、その中が切手になります。',
   'Put a photo on the page': 'ページに写真を貼る',
+  'Put back': 'もとに戻す',
   'Put it 10–15 cm from the paper, with the microphone towards your hands.':
       '紙から10〜15cm離し、マイクを手のほうへ向けて置いてください。',
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
@@ -1142,6 +1148,7 @@ const japanese = <String, String>{
   'Tap the shell while you’re live or in a digital journal, and the sound of your pens and paper is kept here.':
       'ライブ中やデジタル手帳で殻をタップすると、ペンや紙の音がここに残ります。',
   'Tap things, or drag a box around them.': 'タップするか、囲んで選びます。',
+  'Tap what should come along': '切り抜くものをタップ',
   'Tap ▶ when you’re back.': '戻ったら ▶ をタップしてください。',
   'Tape': 'テープ',
   'Taped': 'テープ留め',
@@ -1165,6 +1172,8 @@ const japanese = <String, String>{
   'The microphone stopped. Tap Resume to go on.': 'マイクが止まりました。「再開」をタップすると続けられます。',
   'The others come by themselves on Wi-Fi.': '残りはWi-Fiにつながると自動で取り込まれます。',
   'The photo you just took': 'さっき撮った写真',
+  'The piece comes off, and the photo has a hole on this page. The photo itself is kept whole.':
+      '切り抜いた部分がはがれ、このページの写真に穴があきます。元の写真はそのまま残ります。',
   'The rest is sent by itself, also later.': '残りは自動で送られます。あとからでも大丈夫です。',
   'The rest of the recording stays yours alone.': '録音の残りは自分だけのものです。',
   'The second phone can’t be reached. It goes on by itself.': '2台目のスマホにつながりません。録音はそのまま続いています。',
@@ -1645,6 +1654,7 @@ const japanese = <String, String>{
   'Then one with just a finger.': '次は、指だけで一ページ。',
   'There’s no running snailog PRO on this store account.': 'このストアアカウントに有効なsnailog PROはありません。',
   'There’s not enough room on this phone for that.': 'このスマホには空き容量が足りません。',
+  'There’s nothing left to cut there.': 'そこにはもう切り抜くものがありません。',
   'These couldn’t be fetched:': '取得できなかったもの：',
   'These videos are only in the cloud then: {count}. You can still watch them, and get them back whenever you like.':
       '{count}本の動画がクラウドだけになります。そのまま見られ、いつでも取り戻せます。',
@@ -1722,6 +1732,7 @@ const japanese = <String, String>{
   'To do': 'やること',
   'To put each sticker where you want it, choose My own way.': 'シールを好きな場所に置くには「自分流」を選んでください。',
   'to read': '未読',
+  'To sticker': 'シールにする',
   'To take part, put #{tag} on what you share this week.': '参加するには、今週シェアするものに #{tag} をつけてください。',
   'To the back': '背面へ',
   'To the front': '前面へ',
@@ -1741,6 +1752,7 @@ const japanese = <String, String>{
   'Tools that break or get lost end up here.': '壊れた道具やなくした道具はここに入ります。',
   'Top|order': '人気順',
   'Torn': 'ちぎった形',
+  'Torn edge': 'ちぎり',
   'Total': '合計',
   'Track one design on each {unit} separately, like a cat on a sticker sheet.':
       'シールシートのねこのように、{unit}の中のデザインを1つずつ数えます。',
@@ -1911,11 +1923,13 @@ const japanese = <String, String>{
   'Which design?': 'どのデザイン？',
   'Which pages?': 'どのページ？',
   'Which washi, stickers, stamps and pens, and how much.': 'どのマステ、シール、スタンプ、ペンをどれだけ使ったか。',
+  'White edge': '白いふち',
   'Who can comment': 'コメントできる人',
   'Who can hear it?': 'だれが聞ける？',
   'Who can see it': '見られる人',
   'Who is this page for?': 'このページは誰に見せますか?',
   'Whoever watches live doesn’t hear this': 'ライブの視聴者には聞こえません',
+  'Whole again': '穴をふさぐ',
   'Whole photo': '写真全体',
   'Why': '理由',
   'Why (optional)': '理由（任意）',

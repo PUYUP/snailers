@@ -216,6 +216,8 @@ Map<String, Object?>? layoutOf(Leaf leaf, BookSize size) {
   final frames = [
     for (final thing in leaf.things)
       ?switch (thing) {
+        // What was cut out of one was only laid there: the place is that of the photo.
+        Photo(piece: _?) => null,
         Photo(:final id, :final pose, :final size) => Frame(id: id, pose: pose, size: size),
         Frame(:final id, :final pose, :final size, :final form, :final drawn, :final corner) =>
           Frame(id: id, pose: pose, size: size, form: form, drawn: drawn, corner: corner),
