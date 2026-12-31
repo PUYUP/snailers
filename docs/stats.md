@@ -47,9 +47,13 @@ tapi tidak dipakai sebagai foto.
 Semua bulan dan tahun ada di **Kilas balik** (`/stats/back`, `recaps_page.dart`), dibuka dari kartu di
 My stats: satu tahun sekali tampil, dari yang pertama ada isinya sampai sekarang.
 
-**Tanpa internet**: `recapProvider` menampilkan dulu yang ada di HP (karya dari salinan koleksi,
-`madeHereProvider`, dan halaman digital), lalu angka dari server begitu ada. Pesan gagal hanya bila di HP
-tidak ada apa-apa dan server tidak bisa dihubungi.
+**Tanpa internet**: HP menghitung sendiri dari salinan koleksi dan jurnal digitalnya (`kept_stats.dart`), dengan
+aturan yang sama dengan `backend/apps/stats/queries.py`. Keduanya menjumlah hari yang sama di tesnya
+(`test_offline_cases.py` dan `kept_rules_test.dart`), jadi yang satu tidak bisa berubah sendirian. `myStatsProvider`
+dan `recapProvider` menampilkan dulu hitungan HP, lalu angka server begitu ada; selama masih ada yang belum terkirim,
+hitungan HP yang dipakai. Jumlah suka datang dari orang lain: tanpa internet memakai yang terakhir diketahui, dan
+tidak ditampilkan bila belum pernah diketahui. Pesan gagal hanya bila di HP tidak ada apa-apa. **Jurnal** (buku
+bulanan) masih butuh server.
 
 ## Siput yang mengingatkan
 

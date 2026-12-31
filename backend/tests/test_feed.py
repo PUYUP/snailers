@@ -88,6 +88,66 @@ def test_profile_handle_rules(ana):
     assert error["handle"] == ["That handle is taken."]
 
 
+@pytest.mark.parametrize(
+    "handle",
+    [
+        "snailog",
+        "snalog",
+        "snailoger",
+        "snailogger",
+        "snail_log",
+        "sn.ai.log",
+        "snai1og",
+        "sna11og",
+        "snail0g",
+        "snaiog",
+        "snailog.official",
+        "real_snailog",
+        "snailog123",
+        "snalog88",
+        "snalog.id",
+        "snalogofficial",
+        "snialog",
+        "snaillog",
+        "snailstamp",
+        "mysnailog",
+        "support",
+        "official",
+    ],
+)
+def test_nobody_can_pass_for_the_app(ana, handle):
+    error = call(ana, "patch", "/api/v1/users/me/profile/", {"handle": handle}, 400)
+    assert error["handle"] == ["That handle is reserved."]
+
+
+@pytest.mark.parametrize(
+    "handle",
+    [
+        "snailmaker",
+        "snail_lover",
+        "snailovers",
+        "snail88",
+        "sailor",
+        "analog",
+        "daily_log",
+        "travelog",
+    ],
+)
+def test_a_name_with_a_snail_in_it_is_fine(ana, handle):
+    profile = call(ana, "patch", "/api/v1/users/me/profile/", {"handle": handle})
+    assert profile["handle"] == handle
+
+
+def test_who_has_such_a_name_keeps_it_and_the_team_can_take_one(ana):
+    mine = Profile.objects.get(handle="ana")
+    Profile.objects.filter(pk=mine.pk).update(handle="snailoger")
+    path = "/api/v1/users/me/profile/"
+    assert call(ana, "patch", path, {"handle": "snailoger", "bio": "x"})["bio"] == "x"
+    call(ana, "patch", path, {"handle": "snailogers"}, 400)
+    type(mine.user).objects.filter(pk=mine.pk).update(is_staff=True)
+    assert call(ana, "patch", path, {"handle": "snailog"})["handle"] == "snailog"
+
+
 @pytest.mark.django_db
 def test_profile_name_bio_and_square_avatar(ana):
     profile = call(ana, "patch", "/api/v1/users/me/profile/", {"name": "Ana P.", "bio": "washi!"})

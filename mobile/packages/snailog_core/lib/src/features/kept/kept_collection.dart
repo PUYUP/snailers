@@ -23,6 +23,7 @@ import 'errand_gate.dart';
 import 'errand_rules.dart';
 import 'kept_pictures.dart';
 import 'kept_rules.dart';
+import 'kept_stats.dart';
 import 'kept_store.dart';
 import 'kept_transport.dart' show Asking;
 
@@ -359,6 +360,20 @@ class KeptCollection extends Notifier<KeptNow> {
     final said = await _look(path, query);
     return said.status == 200 ? said.body : null;
   }
+
+  /// What "My stats" says by the copy, whether there's a connection or not; null without one.
+  Future<Json?> addUp(
+    Json query, {
+    required bool everything,
+    Iterable<PageTime> pages = const [],
+  }) async {
+    await _opening;
+    if (_mark == null) return null;
+    return statsOf(await _load(), query, now: _now, everything: everything, pages: pages);
+  }
+
+  /// The server can't be asked, or doesn't know yet of all that was done here.
+  bool get knowsBetter => _answers;
 
   /// What's asked of the server besides the collection: as it says it now, or said it last when
   /// it can't be reached. What was done here since is done to it either way.

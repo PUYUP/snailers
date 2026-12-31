@@ -18,6 +18,7 @@ import 'package:snailog_core/src/features/collection/application/collection_prov
 import 'package:snailog_core/src/features/collection/presentation/labels.dart';
 import 'package:snailog_core/src/features/kept/kept_collection.dart';
 import 'package:snailog_core/src/features/stats/recaps.dart';
+import 'package:snailog_core/src/features/stats/stats_providers.dart';
 import 'package:snailog_core/src/features/kept/kept_pictures.dart';
 import 'package:snailog_core/src/features/kept/kept_rules.dart' show Json;
 import 'package:snailog_core/src/features/kept/kept_store.dart';
@@ -182,6 +183,48 @@ void main() {
     final other = monthRange(2025, 1), none = app.listen(recapProvider(other), (_, _) {});
     await expectLater(app.read(recapProvider(other).future), throwsA(isA<Object>()));
     none.close();
+  });
+
+  test('who leaves before the server fails hears nothing of it', () async {
+    final late = Completer<int>();
+    Stream<int> waiting() async* {
+      yield 1;
+      yield await late.future;
+    }
+
+    final heard = <int>[], sub = whileWatched(waiting()).listen(heard.add);
+    await Future<void>.delayed(Duration.zero);
+    await sub.cancel();
+    late.completeError(StateError('too late'));
+    await Future<void>.delayed(Duration.zero);
+    expect(heard, [1]); // and nothing uncaught: that would fail this
+  });
+
+  test('my stats are there without a connection', () async {
+    final glue = {'kind': 'consumable', 'name': 'Glue'};
+    final bought = {'units': 2, 'unit_price': '7500', 'currency': 'IDR', 'place': 'Daiso'};
+    server
+      ..does('POST', 'items/', {'kind': 'creation', 'name': 'Rain', 'minutes_spent': 90})
+      ..does('POST', 'items/', {...glue, 'purchase': bought});
+    await kept().start();
+    await kept().now();
+    server.unreachable = true;
+    final seen = app.listen(myStatsProvider(allTime), (_, _) {});
+    var stats = await app.read(myStatsProvider(allTime).future);
+    expect((stats.creations, stats.minutes, stats.spent), (1, 90, '15000.00'));
+    expect((stats.shops.single.place, stats.waiting.single.name), ('Daiso', 'Glue'));
+    expect(stats.likes, lessThan(0)); // nobody knows
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(app.read(myStatsProvider(allTime)).hasError, isFalse);
+    // What's done here since counts at once.
+    await api().collectionItemsCreate(
+      body: const ItemCreateRequest(kind: KindEnum.creation, name: 'Snow', minutesSpent: 30),
+    );
+    app.invalidate(statsHereProvider);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    stats = app.read(myStatsProvider(allTime)).value!;
+    expect((stats.creations, stats.minutes), (2, 120));
+    seen.close();
   });
 
   test('a copy comes in parts, and goes on where it was', () async {

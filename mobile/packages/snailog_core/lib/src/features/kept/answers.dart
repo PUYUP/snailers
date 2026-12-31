@@ -139,6 +139,8 @@ class Answers {
     return switch (ErrandRules.way(asked.path)) {
       // The one that's going on goes on, also when the app is opened again meanwhile.
       ['live', 'mine'] => true,
+      // Of all time: those of the last thirty days are other ones each day.
+      ['stats'] => !asked.queryParameters.containsKey('start'),
       ['live', _] => switch (_said[name]?.json) {
         {'mine': true, 'is_live': true} => true,
         _ => false,

@@ -18,6 +18,9 @@ import 'package:snailog_core/src/theme/app_theme.dart';
 const _shots = String.fromEnvironment('SHOTS');
 
 /// Throwing away, moving, copying and finding pages, as it's done on the phone.
+/// The day of the last page: with its year, once that's over.
+final lastDay = DateTime.now().year == 2026 ? 'December 28' : 'December 28, 2026';
+
 void main() {
   setUpAll(() async {
     for (final (family, file) in [
@@ -211,7 +214,7 @@ void main() {
   testWidgets('a page goes to the bin, undone at once, or put back from there', (tester) async {
     await begin(tester, () => const JournalPagesPage('trips'));
     await until(tester, find.text('New page'));
-    expect(find.text('December 28'), findsOneWidget);
+    expect(find.text(lastDay), findsOneWidget);
     expect(find.text('At the sea'), findsOneWidget);
     await save(tester, 'm1');
 
@@ -262,7 +265,7 @@ void main() {
     expect(find.text('Name and date'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'Home again');
     await save(tester, 'm8');
-    await tap(tester, find.text('December 28').hitTestable());
+    await tap(tester, find.text(lastDay).hitTestable());
     await tap(tester, find.text('24'));
     await tap(tester, find.text('OK'));
     await tap(tester, find.text('Save'));

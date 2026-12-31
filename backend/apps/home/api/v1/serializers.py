@@ -59,7 +59,8 @@ class HomeSerializer(serializers.Serializer[Any]):
         many=True, help_text="Some of them, mine first; no sensitive ones."
     )
     replay = ReplaySerializer(
-        many=True, help_text="One to show while nobody is live; empty when somebody is."
+        many=True,
+        help_text="While nobody is live: other people's that ended less than 4 hours ago, a few.",
     )
     been_live = serializers.BooleanField(help_text="I made something live before.")
     stats = StatsSummarySerializer()

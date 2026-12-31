@@ -78,7 +78,7 @@ def test_home_shows_who_is_live_mine_first_and_no_sensitive_one(ana, budi):
 
 
 @pytest.mark.django_db
-def test_with_nobody_live_home_shows_the_making_of_a_page(ana, budi):
+def test_with_nobody_live_home_shows_what_was_just_missed(ana, budi):
     assert call(budi, "get", HOME)["replay"] == []
     session = start(ana, "Garden letters")
     shoot(ana, session, 3)
@@ -87,18 +87,29 @@ def test_with_nobody_live_home_shows_the_making_of_a_page(ana, budi):
     [replay] = call(budi, "get", HOME)["replay"]
     assert (replay["name"], replay["author"]["handle"]) == ("Garden letters", "ana")
     assert len(replay["photos"]) == 3
+    assert call(ana, "get", HOME)["replay"] == []  # she was there
+
+    def ended(hours: float) -> None:
+        at = timezone.now() - dt.timedelta(hours=hours)
+        LiveSession.objects.filter(pk=session["id"]).update(ended_at=at)
+
+    ended(3.9)
+    assert len(call(budi, "get", HOME)["replay"]) == 1
+    ended(4.1)  # also when it's among the good ones that were looked up before
+    assert call(budi, "get", HOME)["replay"] == []
+    ended(1)
     call(budi, "post", f"{FEED}/{session['creation_id']}/hide/", status=204)
     assert call(budi, "get", HOME)["replay"] == []
 
 
 @pytest.mark.django_db
-def test_a_replay_needs_photos_and_is_sooner_someone_elses(ana, budi):
+def test_what_was_missed_needs_photos_and_is_never_ones_own(ana, budi):
     for client, name, shots in ((ana, "Two only", 2), (budi, "Mine", 3)):
         session = start(client, name)
         shoot(client, session, shots)
         call(client, "post", f"{LIVE}/{session['id']}/finish/")
-    assert call(budi, "get", HOME)["replay"][0]["name"] == "Mine"  # better than nothing
-    assert call(ana, "get", HOME)["replay"][0]["name"] == "Mine"
+    assert call(budi, "get", HOME)["replay"] == []
+    assert [one["name"] for one in call(ana, "get", HOME)["replay"]] == ["Mine"]
 
 
 # --------------------------------------------------------------- someone new is live ----

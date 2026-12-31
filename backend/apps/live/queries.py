@@ -90,13 +90,14 @@ def planned(viewer: User) -> QuerySet[PlannedLive]:
 
 # To be worth watching again a session needs this many photos.
 REPLAY_PHOTOS = 3
-REPLAY_DAYS = 60
+# Later than this it's no news any more that somebody was live.
+MISSED_FOR = dt.timedelta(hours=4)
 _CHOICES, _KNOWN = 5, 60
-_KNOWN_FOR = 10 * 60  # seconds
+_KNOWN_FOR = 5 * 60  # seconds
 
 
 def _finished() -> QuerySet[LiveSession]:
-    """Those to watch again, the best first, by what people did with them."""
+    """Those that only just ended, the best first, by what people did with them."""
 
     def total(model: type[Like] | type[Sticker]) -> Coalesce:
         each = model.objects.filter(item=OuterRef("creation")).order_by().values("item")
@@ -106,7 +107,7 @@ def _finished() -> QuerySet[LiveSession]:
     return (
         LiveSession.objects.filter(
             finished=True,
-            ended_at__gte=timezone.now() - dt.timedelta(days=REPLAY_DAYS),
+            ended_at__gte=timezone.now() - MISSED_FOR,
             creation__visibility=Item.Visibility.PUBLIC,
             creation__sensitive=False,
         )
@@ -132,14 +133,16 @@ def _best(module: str | None) -> list[uuid.UUID]:
     return cache.get_or_set(f"live:best:{module or ''}", look, _KNOWN_FOR) or []
 
 
-def replay(viewer: User, module: str | None = None) -> LiveSession | None:
-    """One finished session to watch come together: another each day from the best few.
-    Someone else's, unless there's only the viewer's own."""
+def missed(viewer: User, module: str | None = None) -> list[LiveSession]:
+    """Other people's that ended in the last hours, the best first, to still see them come
+    together. Which of them they watched only their phone knows."""
     known = _best(module)
     seen = visible(viewer).filter(
-        pk__in=known, creation__visibility=Item.Visibility.PUBLIC, creation__sensitive=False
+        pk__in=known,
+        ended_at__gte=timezone.now() - MISSED_FOR,
+        creation__visibility=Item.Visibility.PUBLIC,
+        creation__sensitive=False,
     )
-    found = seen.select_related("owner", "owner__profile", "creation").in_bulk()
-    best = [found[pk] for pk in known if pk in found]
-    best = ([one for one in best if one.owner_id != viewer.pk] or best)[:_CHOICES]
-    return best[timezone.now().toordinal() % len(best)] if best else None
+    others = seen.exclude(owner=viewer).select_related("owner", "owner__profile", "creation")
+    found = others.in_bulk()
+    return [found[pk] for pk in known if pk in found][:_CHOICES]

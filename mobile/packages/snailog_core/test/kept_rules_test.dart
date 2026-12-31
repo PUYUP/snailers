@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snailog_core/src/features/kept/kept_rules.dart';
+import 'package:snailog_core/src/features/kept/kept_stats.dart';
 
 /// An answer without what's different each time: addresses, and seconds. As `plain` in the
 /// server's `test_offline_cases.py`.
@@ -50,7 +51,28 @@ void main() {
 
   test('the phone says what the server says', () async {
     final before = jsonEncode(copy);
+
+    /// What "My stats" says, with the likes left out: those come from others.
+    void adds(KeptRules rules, String name) {
+      for (final step in (cases[name]! as List).cast<Json>()) {
+        final query = {'module': 'journaling', ...step['query']! as Json};
+        final mine = plain(statsOf(rules, query, now: at(step)))! as Json;
+        final its = {...step['answer']! as Json}..remove('likes');
+        mine.remove('likes');
+        if (name == 'stats_later') {
+          // The clock of the server's test goes on between what's used at once.
+          for (final answer in [mine, its]) {
+            answer['days'] = [
+              for (final day in (answer['days']! as List).cast<Json>()) day['date'],
+            ];
+          }
+        }
+        expect(mine, its, reason: '$name: $query');
+      }
+    }
+
     final rules = KeptRules(items: byId('items'), usages: byId('usages'));
+    adds(rules, 'stats');
     final events = byId('events').values;
     var number = 0;
     for (final step in (cases['steps']! as List).cast<Json>()) {
@@ -84,7 +106,57 @@ void main() {
       );
     }
     expect(number, greaterThan(150));
+    adds(rules, 'stats_later');
     expect(jsonEncode(copy), before, reason: 'what the server gave stays as it was');
+  });
+
+  test('time made live and on pages counts too', () {
+    Json creation(String id, String made, Json more) => {
+      'id': id,
+      'module': 'journaling',
+      'kind': 'creation',
+      'name': id,
+      'published_at': null,
+      'created_at': made,
+      ...more,
+    };
+    final kept = KeptRules(
+      items: {
+        // Never finished: the time went into it all the same.
+        'live': creation('live', '2026-12-29T23:30:00Z', {
+          'live_session_id': 's',
+          'live_minutes': 48,
+          'minutes_spent': 0,
+        }),
+        'written': creation('written', '2026-12-01T01:00:00Z', {
+          'live_session_id': 't',
+          'live_minutes': 10,
+          'minutes_spent': 20,
+          'published_at': '2026-12-01T02:00:00Z',
+        }),
+      },
+    );
+    final began = DateTime.utc(2026, 12, 30, 5);
+    final pages = [
+      (page: 'p', began: began.add(const Duration(days: 1)), seconds: 1200),
+      (page: 'p', began: began, seconds: 600),
+      (page: 'old', began: DateTime.utc(2025), seconds: 600),
+      (page: 'looked at', began: began, seconds: 0),
+    ];
+    final said = statsOf(
+      kept,
+      {'module': 'journaling', 'start': '2026-12-01', 'end': '2026-12-31', 'utc_offset': 420},
+      now: DateTime.utc(2026, 12, 31),
+      pages: pages,
+    );
+    expect((said['minutes'], said['timed'], said['longest']), (48 + 20 + 30, 3, 48));
+    // Half past eleven in Greenwich is the next morning here.
+    expect(
+      [for (final day in (said['days']! as List).cast<Json>()) day['date']],
+      ['2026-12-01', '2026-12-30'],
+    );
+    expect(said['creations'], 1);
+    expect(said['minutes_before'], 0);
   });
 }
 

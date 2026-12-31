@@ -18,6 +18,7 @@ import '../collection/presentation/collection_widgets.dart' show runAction;
 import '../collection/presentation/labels.dart' show formatPrice;
 import '../feed/application/feed_providers.dart' show myProfileProvider;
 import '../feed/presentation/feed_card.dart' show AuthorAvatar;
+import '../live/application/watched.dart';
 import '../kept/kept_bar.dart';
 import '../kept/kept_collection.dart';
 import '../kept/what_waits.dart';
@@ -206,14 +207,18 @@ class AppHomePage extends ConsumerWidget {
     final (:offline, :refused) = ref.watch(
       whatWaitsProvider.select((now) => (offline: now.offline, refused: now.refused > 0)),
     );
+    final watched = ref.watch(watchedLivesProvider);
+    final missed = peek?.replay
+        .where((one) => one.photos.isNotEmpty && !watched.contains(one.id))
+        .firstOrNull;
     // What's new now, above what stays.
     final news = [
       // Not for the moment that something is being sent.
       if (offline || refused) const KeptBar(margin: EdgeInsets.zero),
       if (peek != null && peek.liveNow.isNotEmpty)
         LiveNowPaper(sessions: peek.liveNow, onOpen: open)
-      else if (peek?.replay.firstOrNull case final replay? when replay.photos.isNotEmpty)
-        ReplayPaper(replay: replay, onOpen: open),
+      else if (missed != null)
+        ReplayPaper(replay: missed, onOpen: open),
       if (newVersion) const NewVersionPaper(),
       if (asks) StartPaper(onOpen: open),
       if (firstSteps) FirstSteps(home: peek, materials: hobby.materialsLabel, onOpen: open),

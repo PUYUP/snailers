@@ -272,7 +272,7 @@ class _Prints extends StatelessWidget {
   );
 }
 
-/// Nobody is live: one that was, its photos played fast.
+/// Nobody is live: one that just ended and wasn't watched here, its photos played fast.
 class ReplayPaper extends StatefulWidget {
   const ReplayPaper({required this.replay, required this.onOpen, super.key});
 

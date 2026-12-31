@@ -79,7 +79,7 @@ class _StatsPageState extends ConsumerState<StatsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final read = ref.watch(statsProvider(_range));
+    final read = ref.watch(myStatsProvider(_range));
     if (read.value case final stats?) _last = (_range, stats);
     final last = _last;
     final failed = read.hasError && !read.isLoading;
@@ -537,13 +537,15 @@ class _Tiles extends StatelessWidget {
                 stats.bestStreak,
                 many(stats.bestStreak, 'week in a row', 'weeks in a row'),
               ),
-              tile(
-                3,
-                AppTheme.rose,
-                Icons.favorite_border_rounded,
-                stats.likes,
-                many(stats.likes, 'like received', 'likes received'),
-              ),
+              // Without a connection nobody knows of new ones.
+              if (stats.likes >= 0)
+                tile(
+                  3,
+                  AppTheme.rose,
+                  Icons.favorite_border_rounded,
+                  stats.likes,
+                  many(stats.likes, 'like received', 'likes received'),
+                ),
             ],
           ),
         ),

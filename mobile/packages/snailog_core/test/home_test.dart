@@ -16,6 +16,8 @@ import 'package:snailog_core/src/features/collection/application/collection_prov
 import 'package:snailog_core/src/features/collection/presentation/tabs.dart';
 import 'package:snailog_core/src/features/feed/application/feed_providers.dart'
     show myProfileProvider;
+import 'package:snailog_core/src/features/home/live_paper.dart' show ReplayPaper;
+import 'package:snailog_core/src/features/live/application/watched.dart';
 import 'package:snailog_core/src/features/home/app_home_page.dart';
 import 'package:snailog_core/src/config/app_config.dart';
 import 'package:snailog_core/src/features/canvas/canvas_page.dart'
@@ -277,6 +279,31 @@ void main() {
     await tester.tap(find.text('Watch how it came together'));
     await tester.pumpAndSettle();
     expect(find.text('session r'), findsOneWidget);
+  });
+
+  testWidgets('what was watched wasn’t missed: another one, or none', (tester) async {
+    Replay ended(String id, String name) => Replay(
+      id: id,
+      creationId: 'c$id',
+      name: name,
+      pack: '',
+      author: const Author(handle: 'raka', name: 'Raka', avatar: null),
+      minutes: 48,
+      photos: const ['https://x.test/1.jpg'],
+    );
+    await pumpHome(
+      tester,
+      journalApp,
+      peek: () => homePeek(creations: 1, replay: [ended('a', 'First'), ended('b', 'Second')]),
+    );
+    final app = ProviderScope.containerOf(tester.element(find.byType(ReplayPaper)));
+    expect(find.text('First by Raka, 48 m'), findsOneWidget);
+    app.read(watchedLivesProvider.notifier).saw('a');
+    await tester.pump();
+    expect(find.text('Second by Raka, 48 m'), findsOneWidget);
+    app.read(watchedLivesProvider.notifier).saw('b');
+    await tester.pump();
+    expect(find.byType(ReplayPaper), findsNothing);
   });
 
   testWidgets('each app names its parts in its own words', (tester) async {

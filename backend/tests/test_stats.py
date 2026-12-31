@@ -134,8 +134,14 @@ def test_months_are_the_persons_own(ana):
     at = (first - dt.timedelta(hours=2)).isoformat()
     use(ana, page(ana, "Page", at), pen, at, None)
     url = f"{COLLECTION}/items/{pen['id']}/use/"
-    assert [m["times"] for m in call(ana, "get", url)][-2:] == [1, 0]
-    assert [m["times"] for m in call(ana, "get", f"{url}?utc_offset=420")][-1] == 1
+    before = (first - dt.timedelta(days=1)).replace(day=1)
+
+    def used(query: str = "") -> list[int]:
+        times = {m["month"]: m["times"] for m in call(ana, "get", url + query)}
+        return [times[day.date().isoformat()] for day in (before, first)]
+
+    assert used() == [1, 0]
+    assert used("?utc_offset=420") == [0, 1]
 
 
 def test_money_by_shop_and_what_a_creation_costs(ana):

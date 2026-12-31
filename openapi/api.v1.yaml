@@ -5595,7 +5595,8 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Replay'
-          description: One to show while nobody is live; empty when somebody is.
+          description: 'While nobody is live: other people''s that ended less than
+            4 hours ago, a few.'
         been_live:
           type: boolean
           description: I made something live before.

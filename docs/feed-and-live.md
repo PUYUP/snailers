@@ -24,6 +24,9 @@ tampil setelah ada creation. Datanya dari `GET /api/v1/home/` (`been_live`).
 ## Profil publik (`apps/users`)
 
 `Profile`: `@handle` (huruf kecil, 3–30 karakter a-z 0-9 _ ., unik), bio (160), avatar persegi.
+Nama yang tidak bisa diambil ada di `apps/users/handles.py`: kata milik app (`admin`, `support`, `official`, …), semua
+yang memuat *snailog* atau *snailstamp*, dan yang mirip (satu huruf beda, kurang, lebih, atau tertukar; angka sebagai
+huruf; titik dan garis bawah diabaikan). Yang sudah punya tetap punya, dan akun staf boleh memakainya.
 Yang tampil ke orang lain: nama, handle, avatar, bio. **Email tidak pernah tampil.**
 `GET/PATCH /api/v1/users/me/profile/`, `POST/DELETE /api/v1/users/me/profile/avatar/`.
 
@@ -148,9 +151,9 @@ Tanpa video: status + progres.
 
 ### Live untuk pengguna baru
 
-- **Home** selalu dibuka dengan live (`live_paper.dart`): yang sedang live (`live_now`, paling banyak 5,
-  milikku dulu), atau bila tidak ada, satu sesi selesai yang diputar cepat (`replay`: dipilih dari 5
-  terbaik 60 hari terakhir, ganti tiap hari). Yang sensitif tidak pernah tampil di sini.
+- **Home** dibuka dengan yang sedang live (`live_paper.dart`, `live_now`, paling banyak 5, milikku dulu). Bila tidak
+  ada: live orang lain yang **selesai kurang dari 4 jam lalu** (`replay`, `queries.missed`, minimal 3 foto) dan belum
+  ditonton di HP ini (`WatchedLives`). Selain itu tidak ada kartu live. Yang sensitif tidak pernah tampil di sini.
 - **Follow saat menonton**: tombol di pil nama pembuat, dan setelah stiker pertama satu catatan
   "Hear when they're live again?".
 - **Makers to follow** di Feed (`GET feed/authors/suggested/`) hanya selama mengikuti kurang dari 3 orang.

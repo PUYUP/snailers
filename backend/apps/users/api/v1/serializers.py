@@ -8,7 +8,8 @@ from rest_framework import serializers
 from apps.core.media import signed_url
 from apps.feed.web import page_url
 from apps.modules.clients import hobby_of
-from apps.users.models import HANDLE_PATTERN, RESERVED_HANDLES, Profile, User, WhoComments
+from apps.users.handles import is_reserved
+from apps.users.models import HANDLE_PATTERN, Profile, User, WhoComments
 
 
 class UserSerializer(serializers.ModelSerializer[User]):
@@ -76,7 +77,10 @@ class ProfileSerializer(serializers.Serializer[Profile]):
             raise serializers.ValidationError(
                 _("Use 3-30 letters, digits, _ or . (starting and ending with a letter or digit).")
             )
-        if handle in RESERVED_HANDLES:
+        # Whoever has it already keeps it, and those who run snailog can be called so.
+        mine = self.instance is not None and handle == self.instance.handle
+        staff = self.instance is not None and self.instance.user.is_staff
+        if is_reserved(handle) and not (mine or staff):
             raise serializers.ValidationError(_("That handle is reserved."))
         taken = Profile.objects.filter(handle=handle).exclude(
             pk=self.instance.pk if self.instance else None

@@ -24,6 +24,7 @@ import '../../sound/sounds.dart';
 import '../application/lasted.dart';
 import '../application/live_outbox.dart';
 import '../application/live_providers.dart';
+import '../application/watched.dart';
 import '../application/live_socket.dart';
 import '../application/live_waiting.dart';
 import 'finishing.dart';
@@ -78,6 +79,10 @@ class _LiveSessionPageState extends ConsumerState<LiveSessionPage> {
       ref.invalidate(liveSessionProvider(widget.sessionId));
     });
     _clock = Timer.periodic(const Duration(seconds: 30), (_) => setState(() {}));
+    // Not while the page is being built.
+    Future.microtask(() {
+      if (mounted) ref.read(watchedLivesProvider.notifier).saw(widget.sessionId);
+    });
   }
 
   /// On the screen again: what happened meanwhile, over a new socket when the phone has

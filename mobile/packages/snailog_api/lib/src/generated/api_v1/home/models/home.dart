@@ -26,7 +26,7 @@ class Home {
     /// Some of them, mine first; no sensitive ones.
     required this.liveNow,
 
-    /// One to show while nobody is live; empty when somebody is.
+    /// While nobody is live: other people's that ended less than 4 hours ago, a few.
     required this.replay,
 
     /// I made something live before.
@@ -75,7 +75,7 @@ class Home {
   /// Some of them, mine first; no sensitive ones.
   final List<LiveSession> liveNow;
 
-  /// One to show while nobody is live; empty when somebody is.
+  /// While nobody is live: other people's that ended less than 4 hours ago, a few.
   final List<Replay> replay;
 
   /// I made something live before.

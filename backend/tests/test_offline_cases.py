@@ -17,6 +17,7 @@ from typing import Any
 from urllib.parse import urlencode
 
 import pytest
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from tests.device import uploaded
@@ -326,6 +327,27 @@ def look_around(do: Play) -> None:
         do("GET", f"/items/{pk}/use/", utc_offset=420)
 
 
+def add_up(client: APIClient) -> list[dict[str, Any]]:
+    """What "My stats" says of several periods; the phone works it out by itself too."""
+    asked: list[dict[str, Any]] = [
+        {"utc_offset": 0},
+        {"utc_offset": 420},
+        {"utc_offset": 420, "start": "2026-12-01", "end": "2026-12-31"},
+        {"utc_offset": -300, "start": "2026-11-12", "end": "2026-11-25"},
+        {"utc_offset": 0, "start": "2026-01-01", "end": "2026-12-31"},
+        {"utc_offset": 0, "start": "2020-01-01", "end": "2026-12-31"},
+        {"utc_offset": 0, "module": "bonsai"},
+    ]
+    return [
+        {
+            "query": query,
+            "at": plain(timezone.now().isoformat()),
+            "answer": plain(client.get("/api/v1/stats/", {"module": "journaling", **query}).json()),
+        }
+        for query in asked
+    ]
+
+
 @pytest.mark.django_db
 def test_the_app_goes_by_the_same_rules(client, monkeypatch):
     do = Play(client, monkeypatch)
@@ -342,9 +364,11 @@ def test_the_app_goes_by_the_same_rules(client, monkeypatch):
             rows += part[name]
     # Addresses of pictures are good for some hours; what's behind the `#` stays.
     kept = json.loads(re.sub(r'"https?://[^"#]*/media/[^"#]*#', '"https://x/#', json.dumps(copy)))
+    sums = add_up(client)
     without_a_connection(do)
     done = len(do.steps)
     look_around(do)
+    later = add_up(client)
     if os.environ.get("SHOW"):
         for step in do.steps[:done]:
             print(step["status"], step["method"], step["path"][:14], step.get("body"))
@@ -355,7 +379,9 @@ def test_the_app_goes_by_the_same_rules(client, monkeypatch):
         f'{{"copy": {json.dumps(kept, ensure_ascii=False)},',
         f'"done": {done}, "steps": [',
         ",\n".join(json.dumps(step, ensure_ascii=False) for step in do.steps),
-        "]}\n",
+        "],",
+        f'"stats": {json.dumps(sums, ensure_ascii=False)},',
+        f'"stats_later": {json.dumps(later, ensure_ascii=False)}}}\n',
     ]
     cases = "\n".join(lines)
     if os.environ.get("KEEP"):

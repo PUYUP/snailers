@@ -198,11 +198,12 @@ class KeptRules {
 
   Json _shownUsage(Json usage) => {
     ...usage,
-    'creation': _named(usage['creation']! as String),
-    'material': _named(usage['material']! as String),
+    'creation': named(usage['creation']! as String),
+    'material': named(usage['material']! as String),
   };
 
-  Json _named(String id) {
+  /// An item as others mention it.
+  Json named(String id) {
     final it = item(id) ?? const {};
     return {
       'id': id,

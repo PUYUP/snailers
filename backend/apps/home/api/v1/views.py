@@ -64,8 +64,7 @@ class HomeView(APIView):
             on.order_by("-started_at")[:LIVE],
             key=lambda s: (s.owner_id != me.pk, not any(u.image for u in s.updates.all())),
         )[:SHOWN]
-        again = None if data["live_now"] else live.replay(me, module_of(request))
-        data["replay"] = [again] if again else []
+        data["replay"] = [] if data["live_now"] else live.missed(me, module_of(request))
         data["been_live"] = by_module(
             LiveSession.objects.filter(owner=me), request, "creation__module"
         ).exists()

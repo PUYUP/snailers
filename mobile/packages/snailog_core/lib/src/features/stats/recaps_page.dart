@@ -91,7 +91,7 @@ class _RecapsPageState extends ConsumerState<RecapsPage> {
     final today = ref.watch(todayProvider);
     // The first month there's anything of, on paper or not.
     final starts = [
-      ?switch (ref.watch(statsProvider(allTime)).value?.start) {
+      ?switch (ref.watch(myStatsProvider(allTime)).value?.start) {
         final day? => DateTime.tryParse(day),
         null => null,
       },
