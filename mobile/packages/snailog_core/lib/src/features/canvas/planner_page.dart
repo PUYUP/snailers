@@ -968,6 +968,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
             ),
             IconButton.filled(
               tooltip: tr('Done'),
+              style: AppTheme.mainIcon(context),
               onPressed: () => unawaited(_finish()),
               icon: const Icon(Icons.check_rounded),
             ),
@@ -1354,8 +1355,11 @@ class _NotePageState extends State<_NotePage> {
   @override
   Widget build(BuildContext context) {
     final look = widget.look;
-    final face = fontStyle(look.text)
-        .copyWith(fontSize: 21 * (planFonts[look.text]?.$1 ?? 0.9) / 0.9, height: 1.45);
+    final face = fontStyle(look.text).copyWith(
+      fontSize: 21 * (planFonts[look.text]?.$1 ?? 0.9) / 0.9,
+      height: 1.45,
+      color: AppTheme.ink,
+    );
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (popped, _) {
@@ -1379,6 +1383,7 @@ class _NotePageState extends State<_NotePage> {
           actions: [
             IconButton.filled(
               tooltip: tr('Done'),
+              style: AppTheme.mainIcon(context),
               onPressed: _leave,
               icon: const Icon(Icons.check_rounded),
             ),

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
+import '../../../theme/app_theme.dart';
 import '../../../i18n/tr.dart';
 import '../../../ui/net_picture.dart';
 import '../../sound/sound_piece.dart';
@@ -97,7 +98,7 @@ class VideoMoment extends ConsumerWidget {
                 IconButton.filled(
                   tooltip: tr('Play'),
                   iconSize: 44,
-                  style: IconButton.styleFrom(fixedSize: const Size.square(76)),
+                  style: AppTheme.mainIcon(context, size: const Size.square(76)),
                   onPressed: onPlay,
                   icon: const Icon(Icons.play_arrow_rounded),
                 ),

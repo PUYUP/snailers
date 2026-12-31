@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../theme/app_theme.dart';
 import '../../i18n/tr.dart';
 import '../sound/sound_widgets.dart' show ClockText, clockText;
 import 'video_address.dart';
@@ -196,6 +197,7 @@ class VideoBar extends StatelessWidget {
             IconButton.filled(
               tooltip: playback.plays ? tr('Pause') : tr('Play'),
               iconSize: 28,
+              style: AppTheme.mainIcon(context),
               onPressed: ready ? playback.tapped : null,
               icon: Icon(playback.plays ? Icons.pause_rounded : Icons.play_arrow_rounded),
             ),

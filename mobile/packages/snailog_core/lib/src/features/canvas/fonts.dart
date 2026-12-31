@@ -1,5 +1,8 @@
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter/painting.dart';
 import 'package:google_fonts/google_fonts.dart';
+// ignore: implementation_imports
+import 'package:google_fonts/src/google_fonts_base.dart' show pendingFontFutures;
 
 import '../../i18n/tr.dart';
 
@@ -68,10 +71,39 @@ String fontLabel(String font) => switch (font) {
   _ => font,
 };
 
-/// [font] as a style, without a size. One this version doesn't know is written by hand.
-TextStyle fontStyle(String font, {bool bold = false}) {
+/// [font] as a style, without a size or a colour. One this version doesn't know is written by hand.
+///
+/// It takes nothing over from what's around it: the letters of the app come from a package, and a
+/// font that's fetched would be looked for in there, not be found, and look like any other.
+TextStyle fontStyle(String font, {bool bold = false}) =>
+    _styled(font, bold: bold).copyWith(inherit: false, textBaseline: TextBaseline.alphabetic);
+
+TextStyle _styled(String font, {required bool bold}) {
   if (_faces[font] case final face?) {
-    return face(fontWeight: bold ? FontWeight.w700 : FontWeight.w400);
+    final weight = bold ? FontWeight.w700 : FontWeight.w400;
+    final one = (font, bold);
+    if (_here.contains(one) || _coming.containsKey(one)) return face(fontWeight: weight);
+    // What Google Fonts can be asked to wait for is all there is on its way, so one that's large
+    // or doesn't come would hold up the others.
+    final others = {...pendingFontFutures};
+    final style = face(fontWeight: weight);
+    final own = pendingFontFutures.difference(others);
+    // Many have one weight, which may be on its way already.
+    final sister = _coming[(font, !bold)];
+    _coming[one] = () async {
+      try {
+        await Future.wait(own);
+        if (sister != null && !await sister) return false;
+        _here.add(one);
+        return true;
+      } on Object {
+        return false;
+      } finally {
+        _coming.remove(one)?.ignore();
+        fontsCome.value++;
+      }
+    }();
+    return style;
   }
   return TextStyle(
     fontFamily: ownFonts.contains(font) ? font : ownFonts.first,
@@ -81,18 +113,19 @@ TextStyle fontStyle(String font, {bool bold = false}) {
 }
 
 final Set<(String, bool)> _here = {};
+final Map<(String, bool), Future<bool>> _coming = {};
+
+/// Tells that one more has come, or won't.
+final fontsCome = ValueNotifier(0);
+
 bool fontIsHere(String font, {bool bold = false}) =>
     !_faces.containsKey(font) || _here.contains((font, bold));
 
 /// Fetches [font] if need be. False if it couldn't be: there's no internet.
 Future<bool> fetchFont(String font, {bool bold = false}) async {
   if (fontIsHere(font, bold: bold)) return true;
-  try {
-    await GoogleFonts.pendingFonts([fontStyle(font, bold: bold)])
-        .timeout(const Duration(seconds: 20));
-    _here.add((font, bold));
-    return true;
-  } on Object {
-    return false;
-  }
+  fontStyle(font, bold: bold);
+  final coming = _coming[(font, bold)];
+  if (coming == null) return fontIsHere(font, bold: bold);
+  return coming.timeout(const Duration(seconds: 20), onTimeout: () => false);
 }

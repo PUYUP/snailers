@@ -4,10 +4,8 @@ part of 'canvas_page.dart';
 const _atHand = 10;
 
 /// The first of [all], those picked before in front.
-List<T> _front<T>(List<T> all, List<T> recent) => [
-  ...recent.where(all.contains),
-  ...all.where((one) => !recent.contains(one)),
-].take(_atHand).toList();
+List<T> _front<T>(List<T> all, List<T> recent) =>
+    {...recent.where(all.contains), ...all}.take(_atHand).toList();
 
 void _picked<T>(List<T> recent, T one) {
   recent
@@ -734,7 +732,7 @@ class _FontSheetState extends State<_FontSheet> {
   );
 }
 
-class _FontRow extends StatefulWidget {
+class _FontRow extends StatelessWidget {
   const _FontRow(this.font, {required this.sample, required this.busy, required this.onTap});
 
   final String font;
@@ -743,36 +741,13 @@ class _FontRow extends StatefulWidget {
   final VoidCallback onTap;
 
   @override
-  State<_FontRow> createState() => _FontRowState();
-}
-
-class _FontRowState extends State<_FontRow> {
-  late bool _here = fontIsHere(widget.font);
-  bool _failed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    if (!_here) unawaited(_fetch());
-  }
-
-  Future<void> _fetch() async {
-    final here = await fetchFont(widget.font);
-    if (!mounted) return;
-    setState(() {
-      _here = here;
-      _failed = !here;
-    });
-  }
-
-  @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: fontLabel(widget.font),
+    label: fontLabel(font),
     excludeSemantics: true,
-    onTap: widget.onTap,
+    onTap: onTap,
     child: InkWell(
-      onTap: widget.onTap,
+      onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 6, 20, 6),
         child: Column(
@@ -780,31 +755,72 @@ class _FontRowState extends State<_FontRow> {
           children: [
             SizedBox(
               height: 40,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: _failed
-                    ? const Icon(Icons.cloud_off_rounded, size: 22)
-                    : _here
-                    ? Text(
-                        widget.sample,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: fontStyle(widget.font).copyWith(fontSize: 24, height: 1.3),
-                      )
-                    : const SizedBox.square(
-                        dimension: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-              ),
+              child: Align(alignment: Alignment.centerLeft, child: _FontSample(font, sample)),
             ),
             Text(
-              widget.busy ? tr('Fetching…') : fontLabel(widget.font),
+              busy ? tr('Fetching…') : fontLabel(font),
               style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ],
         ),
       ),
     ),
+  );
+}
+
+/// Words in a font; it's fetched if it isn't on the phone yet.
+class _FontSample extends StatefulWidget {
+  const _FontSample(this.font, this.text, {this.scaled = true});
+
+  final String font;
+  final String text;
+
+  /// Along with the size of the letters on the phone.
+  final bool scaled;
+
+  @override
+  State<_FontSample> createState() => _FontSampleState();
+}
+
+class _FontSampleState extends State<_FontSample> {
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_fetch());
+  }
+
+  @override
+  void didUpdateWidget(_FontSample old) {
+    super.didUpdateWidget(old);
+    if (old.font == widget.font) return;
+    _failed = false;
+    unawaited(_fetch());
+  }
+
+  Future<void> _fetch() async {
+    final font = widget.font;
+    final here = await fetchFont(font);
+    if (mounted && font == widget.font && _failed == here) setState(() => _failed = !here);
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: fontsCome,
+    builder: (context, _) => fontIsHere(widget.font)
+        ? Text(
+            widget.text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textScaler: widget.scaled ? null : TextScaler.noScaling,
+            style: fontStyle(
+              widget.font,
+            ).copyWith(fontSize: 24, height: 1.3, color: Theme.of(context).colorScheme.onSurface),
+          )
+        : _failed
+        ? const Icon(Icons.cloud_off_rounded, size: 22)
+        : const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)),
   );
 }
 

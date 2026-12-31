@@ -218,6 +218,9 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   - Catatan ditulis di halaman tersendiri, sampai 5000 huruf. Di planner (juga PDF dan gambar) yang tidak muat
     tampil awalnya saja dengan "…"; utuhnya ada di data, di pencarian, dan lewat "Baca catatan lengkap".
   - Ada juga di unduhan data (`planner.csv`). Minggu dan bulan belum ada.
+- **Font** (`fonts.dart`): deretan di alat teks dan daftar "Pilih font" menampilkan tulisannya sendiri dalam tiap
+  font. Setiap font ditunggu sendiri-sendiri. `fontStyle` sengaja tidak mewarisi gaya di sekitarnya: huruf aplikasi
+  berasal dari paket, dan font unduhan yang ikut memakai nama paket itu tidak akan ketemu.
 - **Cari halaman** (`finding.dart`, `find_page.dart`): lewat tulisan di halaman, nama, tanggal, nomor, deskripsi
   kiriman, dan hashtag stiker, stempel, washi, atau kertas di atasnya. Semua kata harus ada; huruf besar dan
   aksen tidak berpengaruh. Tanpa kata: per bulan. Isi halaman dibaca sekali di isolate lain dan diingat di

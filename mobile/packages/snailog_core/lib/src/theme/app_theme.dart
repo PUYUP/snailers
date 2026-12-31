@@ -66,6 +66,17 @@ abstract final class AppTheme {
     );
   }
 
+  /// A round button with only an icon that's the main thing to do: yellow with dark on it, as those
+  /// with words. By itself it would be dark on brown.
+  static ButtonStyle mainIcon(BuildContext context, {Size? size}) {
+    final colors = Theme.of(context).colorScheme;
+    return IconButton.styleFrom(
+      backgroundColor: colors.tertiary,
+      foregroundColor: colors.onTertiary,
+      fixedSize: size,
+    );
+  }
+
   /// The light theme in the colours in use, for what's on paper that stays light in the dark.
   static ThemeData onPaper(BuildContext context) =>
       light(Theme.of(context).extension<AppPalette>() ?? AppPalette.honey);

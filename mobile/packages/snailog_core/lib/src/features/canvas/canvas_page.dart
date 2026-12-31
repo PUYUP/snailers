@@ -2031,7 +2031,11 @@ class _Pick extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                SizedBox(height: 48, width: 56, child: Center(child: child)),
+                SizedBox(
+                  height: 48,
+                  width: width - 10,
+                  child: Center(child: child),
+                ),
                 const SizedBox(height: 2),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -3172,34 +3176,85 @@ Words? _wordsOf(CanvasEditor editor) => switch (editor.single) {
   _ => null,
 };
 
-class _WordTray extends StatelessWidget {
+class _WordTray extends StatefulWidget {
   const _WordTray(this.editor, {required this.onMore});
 
   final CanvasEditor editor;
   final VoidCallback onMore;
 
   @override
+  State<_WordTray> createState() => _WordTrayState();
+}
+
+class _WordTrayState extends State<_WordTray> {
+  /// As they were when they came out: one that's tapped stays under the finger.
+  late List<String> _fonts;
+  String? _first, _tapped;
+  int _anew = 0;
+
+  void _inOrder(String now) {
+    if (now == _first) return;
+    _first = now;
+    if (now == _tapped) return;
+    _tapped = null;
+    _anew++;
+    _fonts = _front(
+      [
+        ...ownFonts,
+        for (final (_, fonts) in fontGroups)
+          for (final font in fonts)
+            if (!ownFonts.contains(font)) font,
+      ],
+      [now, ...widget.editor.recentFonts],
+    );
+  }
+
+  Future<void> _use(String font) async {
+    _tapped = font;
+    final here = await widget.editor.useFont(font);
+    if (!here && mounted) {
+      widget.editor.tell(
+        tr('The font couldn\'t be fetched. The first time it needs the internet.'),
+      );
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final editor = widget.editor;
     final words = _wordsOf(editor);
     final style = words?.style ?? editor.wordStyle;
-    return _row(inset: 8, height: 86, [
-      _Pill(
-        icon: Icons.edit_rounded,
-        label: words == null ? tr('Write') : tr('Edit'),
-        on: true,
-        onTap: () => words == null ? editor.beginWords(null) : editor.editWords(words),
-      ),
-      _Pill(icon: Icons.font_download_outlined, label: tr('All fonts'), field: true, onTap: onMore),
-      for (final font in {...editor.recentFonts.take(5), style.font, ...ownFonts})
-        _Pill(
-          label: fontLabel(font),
-          on: style.font == font,
-          field: true,
-          face: fontIsHere(font) ? fontStyle(font, bold: true) : null,
-          onTap: () => unawaited(editor.useFont(font)),
+    _inOrder(style.font);
+    final said = words == null ? '' : editor.saidBy(words).trim().split('\n').first;
+    return ListView.builder(
+      key: ValueKey(_anew),
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(4, 6, 10, 6),
+      itemCount: _fonts.length + 2,
+      itemBuilder: (context, index) => switch (index) {
+        0 => _Pick(
+          label: words == null ? tr('Write') : tr('Edit'),
+          onTap: () => words == null ? editor.beginWords(null) : editor.editWords(words),
+          child: const _Make(Icons.edit_rounded),
         ),
-    ]);
+        1 => _Pick(
+          label: tr('All fonts'),
+          width: 72,
+          onTap: widget.onMore,
+          child: const _Make(Icons.font_download_outlined),
+        ),
+        _ => _fontPick(_fonts[index - 2], on: style.font, said: said),
+      },
+    );
   }
+
+  Widget _fontPick(String font, {required String on, required String said}) => _Pick(
+    label: fontLabel(font),
+    width: 86,
+    on: font == on,
+    onTap: () => unawaited(_use(font)),
+    child: _FontSample(font, said.isEmpty ? 'Abc' : said, scaled: false),
+  );
 }
 
 class _WriteBar extends StatelessWidget {

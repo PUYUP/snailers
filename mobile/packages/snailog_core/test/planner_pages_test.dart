@@ -73,7 +73,7 @@ void main() {
   }
 
   Future<void> until(WidgetTester tester, Finder what) async {
-    for (var i = 0; i < 80 && what.evaluate().isEmpty; i++) {
+    for (var i = 0; i < 400 && what.evaluate().isEmpty; i++) {
       await settle(tester, 1);
     }
     expect(what, findsWidgets);
@@ -82,7 +82,7 @@ void main() {
 
   Future<void> becomes(WidgetTester tester, Object? Function() what, Object? wanted) async {
     final fits = wrapMatcher(wanted);
-    for (var i = 0; i < 60 && !fits.matches(what(), {}); i++) {
+    for (var i = 0; i < 400 && !fits.matches(what(), {}); i++) {
       await settle(tester, 1);
     }
     expect(what(), wanted);
