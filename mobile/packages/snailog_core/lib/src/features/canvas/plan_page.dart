@@ -31,9 +31,10 @@ bool isWritten(String id) => isPlanned(id) && _written.contains(roleOf(id));
 /// Those that say which day it is.
 bool isDated(String id) => isPlanned(id) && const {'day', 'date'}.contains(roleOf(id));
 
-/// One of the five moods, or the circle around it.
-bool isMood(String id) => isPlanned(id) && const {'mood', 'face'}.contains(roleOf(id));
-DayMood? moodIn(String id) => isMood(id) ? DayMood.values.asNameMap()[id.split('.').last] : null;
+/// A mood or a habit, or the circle around it: what those look like is said by their [Face].
+bool isFaced(String id) =>
+    isPlanned(id) && const {'mood', 'face', 'habit', 'icon'}.contains(roleOf(id));
+Faced? facedIn(String id) => isFaced(id) ? id.split('.').last : null;
 
 /// Where something is written: at an hour, or in a row.
 class PlanSpot {
@@ -310,10 +311,9 @@ class PlanPage {
       printed: true,
     );
     return switch (_pattern[everyOne(id)]) {
-      final Frame one => _filled(
-        one.marked(id: id, printed: true, group: () => group) as Frame,
-        fresh,
-      )._at(fresh.pose.at),
+      final Frame one => (one.marked(id: id, printed: true, group: () => group) as Frame)._at(
+        fresh.pose.at,
+      ),
       _ => fresh,
     };
   }
@@ -358,7 +358,7 @@ class PlanPage {
   void _say(Words words, PlanSpot spot) {
     // One can be set out otherwise: where nothing's written yet, that's known as well.
     final placed = switch (_set ? _pattern[words.id] : null) {
-      final Words one => _content(one, words) as Words,
+      final Words one => _content(_flowed(one, words), words) as Words,
       _ => words,
     };
     spots[words.id] = spot;
@@ -715,32 +715,7 @@ class PlanPage {
     _title(PlanSection.habit, tr('Habits'), left, top, _right - left);
     for (final (index, (habit, done)) in plan.habits.indexed) {
       final at = Offset(left + 16.5 + index % across * 38, top + 34 + 16.5 + index ~/ across * 38);
-      final group = '${_mark}daily.${habit.id}';
-      _put(
-        _frame(
-          '${_mark}habit.${habit.id}',
-          at: at,
-          w: 33,
-          form: FrameForm.circle,
-          line: look.main,
-          fill: done ? look.main : null,
-          group: group,
-        ),
-      );
-      _put(
-        _inked(
-          _icon(
-            '${_mark}icon.${habit.id}',
-            habit.icon,
-            at: at,
-            side: 19,
-            color: look.main,
-            wide: 0.6,
-            group: group,
-          ),
-          done ? look.paper : null,
-        ),
-      );
+      _face(habit.id, plan.habitFace(habit), at, felt: done ? true : null);
     }
   }
 
@@ -834,83 +809,89 @@ class PlanPage {
   static const _moodY = 41.0, _moodsApart = 30.4;
 
   /// How wide the circle of a mood is; that of the chosen one is a little larger.
-  static const _moodWide = 25.0, _feltWide = 29.0;
+  static const _moodWide = 25.0, _feltWide = 29.0, habitWide = 33.0;
 
   /// The lines of a mood while another one is chosen.
   static const _notFelt = Color(0xFFBDB5AB);
 
-  /// Beside the day, one after the other. How they look is said by the moods themselves; only
-  /// where they are, how large and how turned can be changed on the page.
+  /// Beside the day, one after the other.
   void _moods() {
-    final all = switch (_pattern['${_mark}mood.*']) {
-      final Frame one => one.pose,
-      _ => null,
-    };
     for (final (index, mood) in DayMood.values.indexed) {
-      final pose = Pose(
-        Offset(_right - _moodWide / 2 - (DayMood.values.length - 1 - index) * _moodsApart, _moodY) *
-            _unit,
-        turn: all?.turn ?? 0,
-        scale: all?.scale ?? 1,
+      final before = DayMood.values.length - 1 - index;
+      _face(
+        mood.name,
+        plan.moodFace(mood),
+        Offset(_right - _moodWide / 2 - before * _moodsApart, _moodY),
+        felt: plan.mood == null ? null : plan.mood == mood,
       );
-      final state = switch (plan.mood) {
-        null => null,
-        final felt => felt == mood,
-      };
-      moodThings(
-        mood,
-        plan.faceOf(mood),
-        felt: state,
-        main: look.main,
-        pose: pose,
-        unit: _unit,
-      ).forEach(_put);
     }
   }
 
-  /// A mood in its circle: [felt] is null as long as none of them was chosen.
-  static List<Boxed> moodThings(
-    DayMood mood,
-    MoodFace face, {
+  /// A mood or a habit at [at]. How it looks is said by [face]; only where it is, how large and
+  /// how turned can be changed on the page.
+  void _face(Faced name, Face face, Offset at, {required bool? felt}) {
+    final all = switch (_pattern['$_mark${moodCalled(name) == null ? 'habit' : 'mood'}.*']) {
+      final Frame one => one.pose,
+      _ => null,
+    };
+    facedThings(
+      name,
+      face,
+      felt: felt,
+      main: look.main,
+      pose: Pose(at * _unit, turn: all?.turn ?? 0, scale: all?.scale ?? 1),
+      unit: _unit,
+    ).forEach(_put);
+  }
+
+  /// A mood or a habit in its circle. [felt]: it's the mood that was chosen, or a habit that was
+  /// kept up; not when it's another mood; null as long as there's nothing to say about it.
+  static List<Boxed> facedThings(
+    Faced name,
+    Face face, {
     required bool? felt,
     required Color main,
     Pose pose = const Pose(Offset.zero),
     double unit = 1,
   }) {
-    final (chosen, wide) = (felt ?? false, (felt ?? false) ? _feltWide : _moodWide);
-    final group = '${_mark}feel.${mood.name}';
-    final id = '${_mark}face.${mood.name}';
-    final line = felt == null ? face.color ?? main : _notFelt;
+    final isMood = moodCalled(name) != null;
+    final chosen = felt ?? false;
+    final wide = (isMood ? (chosen ? _feltWide : _moodWide) : habitWide) * unit;
+    final group = '$_mark${isMood ? 'feel' : 'daily'}.$name';
+    final id = '$_mark${isMood ? 'face' : 'icon'}.$name';
+    final line = felt == false ? _notFelt : face.color ?? main;
+    final full = face.chosen ?? main;
     final drawn = face.line;
     return [
       Frame(
-        id: '${_mark}mood.${mood.name}',
+        id: '$_mark${isMood ? 'mood' : 'habit'}.$name',
         form: FrameForm.circle,
         pose: pose,
-        size: Size.square(wide * unit),
+        size: Size.square(wide),
         line: chosen
-            ? face.chosen
-            : drawn == null
+            ? full
+            : isMood && drawn == null
             ? null
             : line,
         filled: !chosen
             ? null
             : drawn == null
-            ? lighter(face.chosen)
-            : face.chosen,
-        wide: 0.8,
+            ? lighter(full)
+            : full,
+        wide: isMood ? 0.8 : 0.85,
         group: group,
         printed: true,
       ),
       if (drawn != null)
-        _drawn(id, drawn, pose, wide * unit, chosen ? _seenOn(face.chosen) : line, group)
+        _drawn(id, drawn, pose, wide, chosen ? _seenOn(full) : line, group)
       else
         Sticker(
           id: id,
           picture: face.picture,
           pose: pose,
-          size: _sized(face, wide * unit),
-          pale: felt == false,
+          size: _sized(face, wide),
+          // Each habit speaks for itself: in grey until it's ticked.
+          pale: isMood ? felt == false : !chosen,
           group: group,
           printed: true,
         ),
@@ -918,7 +899,7 @@ class PlanPage {
   }
 
   /// Emoji fill the picture they're in; around a sticker there's an edge.
-  static Size _sized(MoodFace face, double wide) {
+  static Size _sized(Face face, double wide) {
     final side = wide * (face.sign == null ? 0.92 : 0.8);
     return face.ratio > 1 ? Size(side / face.ratio, side) : Size(side, side * face.ratio);
   }
@@ -927,11 +908,11 @@ class PlanPage {
   static Color _seenOn(Color color) =>
       color.computeLuminance() < 0.36 ? const Color(0xFFFFFFFF) : const Color(0xFF2B211B);
 
-  /// A mood drawn with lines, in a box as large as its circle: so another one is in the same
+  /// Something drawn with lines, in a box as large as its circle: so another one is in the same
   /// place, whatever it is.
   static Ink _drawn(String id, String name, Pose pose, double wide, Color color, String group) {
     final isFace = DayMood.values.asNameMap().containsKey(name);
-    final scale = wide * (isFace ? 1.08 : 0.62) / 240;
+    final scale = wide * (isFace ? 1.08 : 0.6) / 240;
     return Ink(
       id: id,
       strokes: [
@@ -952,11 +933,12 @@ class PlanPage {
     );
   }
 
-  /// A mood where and how large someone wants it, and for the rest as it is now.
+  /// A mood or a habit where and how large someone wants it, and for the rest as it is now.
   Thing _felt(Boxed own, Boxed fresh) {
     // Longer or wider than the circle was, whether it was the chosen one then or not.
     double side(double own, double fresh) =>
-        fresh > 0 && !const [_moodWide, _feltWide].any((one) => (one * _unit - own).abs() < 0.05)
+        fresh > 0 &&
+            !const [_moodWide, _feltWide, habitWide].any((one) => (one * _unit - own).abs() < 0.05)
         ? own
         : fresh;
     final now = switch (fresh) {
@@ -968,7 +950,12 @@ class PlanPage {
     };
     return now
         .posed(own.pose)
-        .marked(locked: own.locked, printed: own.printed, group: () => own.group);
+        .marked(
+          locked: own.locked,
+          printed: own.printed,
+          flow: () => own.flow,
+          group: () => own.group,
+        );
   }
 
   // --------------------------------------------------------------- pages from before ----
@@ -1023,30 +1010,15 @@ class PlanPage {
   // ------------------------------------------------- what someone made of it, over that ----
 
   /// [own], with what [fresh] says: someone changed how it looks, never what's planned.
-  Thing _content(Thing own, Thing fresh, [Map<String, Thing> all = const {}]) =>
-      switch ((own, fresh)) {
-        (final Boxed own, final Boxed fresh) when isMood(fresh.id) => _felt(own, fresh),
-        (final Words own, final Words fresh) when fresh.id == noteId => _noted(own, fresh),
-        (final Words own, final Words fresh)
-            when _written.contains(roleOf(fresh.id)) || isDated(fresh.id) =>
-          _retold(own, fresh.text),
-        (final Frame own, final Frame fresh) => _filled(own, fresh),
-        (final Ink own, final Ink fresh) when roleOf(fresh.id) == 'icon' => _inked(
-          own,
-          // Of a habit that isn't kept up yet it's as someone coloured it.
-          fresh.strokes.first.color == own.strokes.first.color
-              ? null
-              : _lightOf(fresh) ??
-                    // Coloured while it was kept up: now as the line around it.
-                    (_lightOf(own) == null
-                        ? null
-                        : switch (all[fresh.id.replaceFirst('icon', 'habit')]) {
-                            Frame(:final line?) => line,
-                            _ => fresh.strokes.first.color,
-                          }),
-        ),
-        _ => own,
-      };
+  Thing _content(Thing own, Thing fresh) => switch ((own, fresh)) {
+    (final Boxed own, final Boxed fresh) when isFaced(fresh.id) => _felt(own, fresh),
+    (final Words own, final Words fresh) when fresh.id == noteId =>
+      own.flow == Flow.all ? own : _noted(own, fresh),
+    (final Words own, final Words fresh)
+        when _written.contains(roleOf(fresh.id)) || isDated(fresh.id) =>
+      _retold(own, fresh.text),
+    _ => own,
+  };
 
   /// [own] with other words in it, as wide as it was and from the same corner on.
   static Words _retold(Words own, String text) {
@@ -1071,25 +1043,6 @@ class PlanPage {
     );
   }
 
-  static Color? _lightOf(Ink fresh) =>
-      fresh.strokes.first.color.computeLuminance() > 0.6 ? fresh.strokes.first.color : null;
-
-  /// A habit that was kept up is filled.
-  static Frame _filled(Frame own, Frame fresh) => roleOf(fresh.id) == 'habit'
-      ? own.coloured(
-          filled: () => fresh.filled == null
-              ? null
-              : own.filled ??
-                    switch (own.line) {
-                      final line? => line,
-                      _ => fresh.filled,
-                    },
-        )
-      : own;
-
-  static Ink _inked(Ink ink, Color? color) =>
-      color == null ? ink : ink.keeping([for (final stroke in ink.strokes) stroke.coloured(color)]);
-
   /// [thing] where it belongs when the box it's in was moved from [from] to [to].
   static Thing _along(Thing thing, Boxed from, Boxed to) => thing.moved(
     from.pose.at,
@@ -1098,10 +1051,11 @@ class PlanPage {
     turn: to.pose.turn - from.pose.turn,
   );
 
-  /// What a thing lies in and goes along with: a tick in its box, a face in its circle.
+  /// What a thing lies in and goes along with: a tick in its box, a face or a sign in its circle.
   static String? _holderOf(String id) => switch (roleOf(id)) {
     'tick' => id.replaceFirst('tick', 'box'),
     'face' => id.replaceFirst('face', 'mood'),
+    'icon' => id.replaceFirst('icon', 'habit'),
     _ => null,
   };
 
@@ -1111,17 +1065,145 @@ class PlanPage {
         (final Boxed from, final Boxed to) => _along(
           thing,
           from,
-          isMood(holder) ? _felt(to, from) as Boxed : to,
+          isFaced(holder) ? _felt(to, from) as Boxed : to,
         ),
         _ => thing,
       };
 
+  // ------------------------------------------------------------ what goes along with a row ----
+
+  /// Where a thing begins: words keep their upper left corner, whatever is done to them.
+  static Offset _startOf(Boxed one) =>
+      one is Words ? one.pose.outside(-one.size.center(Offset.zero)) : one.pose.at;
+
+  static bool _isUpright(Boxed one, Boxed other) =>
+      (one.pose.turn - other.pose.turn).abs() < 0.003 &&
+      (one.pose.scale - other.pose.scale).abs() < 0.005;
+
+  /// How [own] goes along with where it belongs: only somewhere else than [expected] it's where
+  /// someone wants it. In another colour, font or size it's still at its hour.
+  static Flow? _flowOf(Thing own, Thing expected) {
+    if (own is! Boxed || expected is! Boxed) return null;
+    final upright = _isUpright(own, expected);
+    final away = upright ? _startOf(own) - _startOf(expected) : own.pose.at - expected.pose.at;
+    if (away.distance > 0.12) return null;
+    bool near(double one, double other) => (one - other).abs() < 0.1;
+    final whole =
+        upright &&
+        switch ((own, expected)) {
+          (final Words own, final Words expected) =>
+            near(own.size.width, expected.size.width) &&
+                near(own.style.size, expected.style.size) &&
+                near(own.style.rows, expected.style.rows),
+          (final Frame own, final Frame expected) =>
+            near(own.size.width, expected.size.width) &&
+                near(own.size.height, expected.size.height),
+          (final Ink own, final Ink expected) => own.strokes.length == expected.strokes.length,
+          _ => false,
+        };
+    return whole ? Flow.all : Flow.place;
+  }
+
+  /// [own] where [fresh] is now, when it goes along with that.
+  static Thing _flowed(Thing own, Thing fresh) {
+    if (own.flow == null || own is! Boxed || fresh is! Boxed) return own;
+    if (own.flow == Flow.all) {
+      switch ((own, fresh)) {
+        case (final Frame own, final Frame fresh) when !isFaced(own.id):
+          return own.sized(fresh.size, fresh.pose);
+        case (final Ink own, final Ink fresh) when !isFaced(own.id):
+          Stroke like(int index) => own.strokes[index < own.strokes.length ? index : 0];
+          return own
+              .keeping([
+                for (final (index, stroke) in fresh.strokes.indexed)
+                  Stroke(
+                    nib: like(index).nib,
+                    color: like(index).color,
+                    size: like(index).size,
+                    points: stroke.points,
+                  ),
+              ], size: fresh.size)
+              .posed(fresh.pose);
+        case (final Words own, final Words fresh):
+          return _asLargeAs(own, fresh);
+        default:
+      }
+    }
+    final by = _isUpright(own, fresh)
+        ? _startOf(fresh) - _startOf(own)
+        : fresh.pose.at - own.pose.at;
+    return own.posed(Pose(own.pose.at + by, turn: own.pose.turn, scale: own.pose.scale));
+  }
+
+  /// [own] as large as [fresh], in its own font and colour. What the planner says is in it; an
+  /// hour or a heading that someone wrote over stays that.
+  static Words _asLargeAs(Words own, Words fresh) {
+    final says = _written.contains(roleOf(fresh.id)) || isDated(fresh.id);
+    var size = fresh.style.size;
+    if (own.style.font != fresh.style.font || own.style.bold != fresh.style.bold) {
+      // Another font can be wider: it has to go in as many rows.
+      final rows = math.max(1, (fresh.size.height / (fresh.style.size * fresh.style.rows)).round());
+      final letter = size / _factor(own.style.font) + own.style.spacing * size;
+      final needs = _wide(fresh.text, own.style.font) * letter / 0.94 / fresh.size.width;
+      if (needs > rows) size = _round(size * math.max(0.6, rows / needs));
+    }
+    final now = own.changed(
+      text: fresh.text,
+      style: own.style.copyWith(size: size, rows: fresh.style.rows),
+      size: fresh.size,
+      pose: fresh.pose,
+    );
+    return says ? now : _retold(now, own.text);
+  }
+
+  /// What someone changed on a page, by its name, where it is now that the page is set out like
+  /// this. What a thing lies in comes first.
+  Map<String, Thing> _nowOf(Map<String, Thing> own) {
+    final now = {...own};
+    for (final id in made.keys) {
+      if (own[id] case final one?) {
+        final (thing, expected) = (_broughtAlong(one), _expected(id, now));
+        final flow = thing.flow ?? _flowBefore(thing, expected) ?? _flowOf(thing, expected);
+        now[id] = _flowed(thing.marked(flow: () => flow), expected);
+      }
+    }
+    return now;
+  }
+
+  /// Drawings of habits had their own middle once, a little beside that of their circle.
+  static Flow? _flowBefore(Thing own, Thing expected) =>
+      own is Ink &&
+          expected is Boxed &&
+          isFaced(own.id) &&
+          (own.size.width - own.size.height).abs() > 0.05 &&
+          (own.pose.at - expected.pose.at).distance < 1.6
+      ? Flow.place
+      : null;
+
+  /// How [one], which is as it is on the page, goes along when the page is set out by another
+  /// pattern or by none: where the one there is now has put it by hand, it stays.
+  Flow? _flowBeside(Thing one) {
+    final below = _set ? _pattern[one.id] : null;
+    if (below == null) return one.printed ? null : one.flow;
+    if (one.printed) return below.flow;
+    if (one.flow == null || below.flow == null) return null;
+    return one.flow == Flow.all && below.flow == Flow.all ? Flow.all : Flow.place;
+  }
+
   /// Everything that belongs to the planner, as it's set out for this day.
   late final Map<String, Thing> made = () {
-    final placed = {
-      if (_set)
-        for (final MapEntry(:key, :value) in _pattern.entries) key: _broughtAlong(value),
-    };
+    final placed = <String, Thing>{};
+    if (_set) {
+      for (final MapEntry(key: id, value: thing) in _made.entries) {
+        if (_pattern[id] case final own?) {
+          final fresh = switch (_holderOf(id)) {
+            final holder? => _heldIn(holder, thing, _made, placed),
+            _ => thing,
+          };
+          placed[id] = _flowed(_broughtAlong(own), fresh);
+        }
+      }
+    }
     return {
       for (final MapEntry(key: id, value: thing) in _made.entries)
         id: switch ((placed[id], _holderOf(id))) {
@@ -1141,6 +1223,9 @@ class PlanPage {
   /// The same but for what's lost when it's written down, or when it was taken along with
   /// something else.
   static bool _alike(Thing one, Thing other) {
+    if (one.flow != null || other.flow != null) {
+      return _alike(one.marked(flow: () => null), other.marked(flow: () => null));
+    }
     if (textOf(one) == textOf(other)) return true;
     if ((one, other) case (final Boxed one, final Boxed other)) {
       final (a, b) = (one.pose, other.pose);
@@ -1184,14 +1269,12 @@ class PlanPage {
   /// stays as it is and where it is.
   Leaf over(Leaf? leaf) {
     final now = leaf ?? const Leaf();
-    final own = {
-      for (final MapEntry(:key, :value) in _ownOn(now).entries) key: _broughtAlong(value),
-    };
+    final own = _nowOf(_ownOn(now));
     final gone = {...now.paper.gone, if (_set) ...pattern.paper.gone}..removeWhere(own.containsKey);
     final fresh = {
       for (final id in made.keys)
         if (!gone.contains(id))
-          id: own[id] == null ? _expected(id, own) : _content(own[id]!, made[id]!, own),
+          id: own[id] == null ? _expected(id, own) : _content(own[id]!, made[id]!),
     };
     final things = <Thing>[];
     for (final thing in now.things) {
@@ -1250,17 +1333,22 @@ class PlanPage {
         // Only other words in it: it's still where all of them are.
         if (before != null && thing.printed && _isSet(thing, before)) {
           thing = before;
-        } else if (before != null && note != null && _isOf(text, note)) {
+        } else if (before != null &&
+            note != null &&
+            _isOf(text, note) &&
+            _flowOf(thing, before) != Flow.all) {
           thing = _noted(thing, before);
         }
       }
-      if (!thing.printed || !made.containsKey(thing.id)) {
+      if (!made.containsKey(thing.id)) {
         things.add(thing);
         continue;
       }
-      final same = _alike(_expected(thing.id, own), thing);
+      final expected = _expected(thing.id, own);
+      final same = thing.printed && _alike(expected, thing);
       if (!same) own[thing.id] = thing;
-      things.add(same ? thing : thing.marked(printed: false));
+      final flow = _flowOf(thing, expected);
+      things.add(same ? thing : thing.marked(printed: false, flow: () => flow));
     }
     return (
       leaf: Leaf(paper: leaf.paper.without(gone), things: things),
@@ -1288,7 +1376,7 @@ class PlanPage {
             one,
         for (final one in now.things)
           if (isPlanned(one.id) && (!one.printed || _set && _pattern.containsKey(one.id)))
-            one.marked(printed: true),
+            one.marked(printed: true, flow: () => _flowBeside(one)),
       ],
     );
   }
@@ -1305,7 +1393,7 @@ class PlanPage {
       things: [
         for (final one in now.things)
           _set && isPlanned(one.id) && _pattern.containsKey(one.id)
-              ? one.marked(printed: false)
+              ? one.marked(printed: false, flow: () => _flowBeside(one))
               : one,
       ],
     );
@@ -1353,16 +1441,17 @@ class PlanPage {
   static Thing _likeAll(Thing own, Thing all) {
     if ((own, all) case (final Boxed own, final Boxed all)
         when own.runtimeType == all.runtimeType) {
-      final near = (own.pose.at - all.pose.at).distance < 0.05;
+      final near = own.flow != null || (own.pose.at - all.pose.at).distance < 0.05;
       final said = switch ((own, all)) {
         // What someone wrote in place of an hour, or above a part.
         (final Words own, final Words all) when own.text != all.text => _retold(all, own.text),
         _ => all,
       };
       if (near && identical(said, all)) return all;
+      if (near) return said.marked(printed: false, flow: () => Flow.all);
       return said
           .posed(Pose(own.pose.at, turn: all.pose.turn, scale: all.pose.scale))
-          .marked(printed: false);
+          .marked(printed: false, flow: () => null);
     }
     return own;
   }

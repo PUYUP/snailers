@@ -83,6 +83,7 @@ const polish = <String, String>{
   'acquired on': 'data zakupu',
   'active day': 'aktywny dzień',
   'active days': 'aktywne dni',
+  'Activities': 'Zajęcia',
   'Add': 'Dodaj',
   'Add a comment…': 'Napisz komentarz…',
   'Add a design': 'Dodaj wzór',
@@ -124,7 +125,6 @@ const polish = <String, String>{
   'All 24 hours': 'Wszystkie 24 godziny',
   'All alike': 'Wszystkie tak',
   'All caught up': 'Wszystko przeczytane',
-  'All five as they were to begin with': 'Wszystkie pięć jak na początku',
   'All fonts': 'Wszystkie czcionki',
   'All journals': 'Wszystkie journale',
   'All of PRO': 'Wszystko z PRO',
@@ -191,6 +191,8 @@ const polish = <String, String>{
   'Arrangement': 'Układ',
   'Arrow': 'Strzałka',
   'As it is, without a frame or words.': 'Tak jak jest, bez ramki i napisów.',
+  'As it was to begin with': 'Jak na początku',
+  'As long as it isn’t ticked': 'Dopóki nieodhaczony',
   'As long as none is chosen': 'Dopóki żaden nie jest wybrany',
   'As the planner': 'Jak planer',
   'At least 1': 'Co najmniej 1',
@@ -843,7 +845,6 @@ const polish = <String, String>{
   'Japan': 'Japonia',
   'Join': 'Połącz',
   'Journal': 'Journal',
-  'Journal book': 'Książka z journala',
   'Journal pages, cards, collages you make on paper: take a photo, and note what went into it.':
       'Strony journala, kartki i kolaże robione na papierze: zrób zdjęcie i zapisz, czego użyto.',
   'Journaling': 'Journaling',
@@ -1443,8 +1444,8 @@ const polish = <String, String>{
       'Kawałek odchodzi, a zdjęcie ma na tej stronie dziurę. Oryginał zostaje w całości.',
   'The rest is sent by itself, also later.': 'Reszta wyśle się sama, także później.',
   'The rest of the recording stays yours alone.': 'Reszta nagrania zostaje tylko dla ciebie.',
-  'The same in all your planners. Tap one to change it.':
-      'Takie same we wszystkich planerach. Dotknij, by zmienić.',
+  'The same in all your planners. Tap one to change it, or its icon.':
+      'Takie same we wszystkich planerach. Dotknij nazwy lub ikony, aby je zmienić.',
   'The second phone can’t be reached. It goes on by itself.':
       'Brak łączności z drugim telefonem. Nagrywa dalej sam.',
   'The second phone listens': 'Drugi telefon słucha',
@@ -1946,6 +1947,7 @@ const polish = <String, String>{
       'Na tym koncie nie ma aktywnego snailog PRO.',
   'There’s not enough room on this phone for that.': 'Na tym telefonie nie ma na to dość miejsca.',
   'There’s nothing left to cut there.': 'Tam nie ma już nic do wycięcia.',
+  'These colours for all habits': 'Te kolory dla wszystkich nawyków',
   'These couldn’t be fetched:': 'Tego nie udało się pobrać:',
   'These videos are only in the cloud then: {count}. You can still watch them, and get them back whenever you like.':
       'Te filmy będą tylko w chmurze: {count}. Nadal możesz je oglądać i pobrać, kiedy chcesz.',
@@ -2252,6 +2254,7 @@ const polish = <String, String>{
   'When': 'Kiedy',
   'When it’s another one': 'Gdy wybrany jest inny',
   'When it’s the one you chose': 'Gdy wybierzesz ten',
+  'When it’s ticked': 'Gdy odhaczony',
   'When someone starts following you': 'Gdy ktoś zaczyna Cię obserwować',
   'Where': 'Gdzie',
   'Where do you want to start?': 'Od czego chcesz zacząć?',

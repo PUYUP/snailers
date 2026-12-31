@@ -1,10 +1,14 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+/// How a thing goes along when its page is set out otherwise: to its [place], or as large as it
+/// is to be there too.
+enum Flow { place, all }
+
 /// What lies on a journal page. All of it is measured in millimetres of paper, and nothing
 /// changes in place: moving a thing makes another one, so undo is keeping the older list.
 sealed class Thing {
-  const Thing({required this.id, this.locked = false, this.printed = false, this.group});
+  const Thing({required this.id, this.locked = false, this.printed = false, this.flow, this.group});
 
   final String id;
 
@@ -13,6 +17,10 @@ sealed class Thing {
 
   /// Part of the page's skeleton: laid out ahead, to be filled in later.
   final bool printed;
+
+  /// On the page of a planner, of what someone changed: how it goes along when the page is set
+  /// out otherwise. Null for what stays where they put it.
+  final Flow? flow;
 
   /// Things with the same one move together.
   final String? group;
@@ -35,7 +43,13 @@ sealed class Thing {
   /// Taken along from [from] to [to], [scale] times as large and turned by [turn].
   Thing moved(Offset from, Offset to, {double scale = 1, double turn = 0});
 
-  Thing marked({String? id, bool? locked, bool? printed, String? Function()? group});
+  Thing marked({
+    String? id,
+    bool? locked,
+    bool? printed,
+    Flow? Function()? flow,
+    String? Function()? group,
+  });
 
   Map<String, Object?> toJson();
 
@@ -43,6 +57,7 @@ sealed class Thing {
     'id': id,
     if (locked) 'lock': true,
     if (printed) 'print': true,
+    'flow': ?flow?.name,
     'group': ?group,
   };
 
@@ -109,6 +124,7 @@ class Tape extends Thing {
     this.ends = tornEnds,
     super.locked,
     super.printed,
+    super.flow,
     super.group,
   });
 
@@ -124,6 +140,7 @@ class Tape extends Thing {
     },
     locked: json['lock'] == true,
     printed: json['print'] == true,
+    flow: Flow.values.asNameMap()[json['flow']],
     group: json['group'] as String?,
   );
 
@@ -147,6 +164,7 @@ class Tape extends Thing {
     (TapeEnd, TapeEnd)? ends,
     bool? locked,
     bool? printed,
+    Flow? Function()? flow,
     String? Function()? group,
   }) => Tape(
     id: id ?? this.id,
@@ -157,6 +175,7 @@ class Tape extends Thing {
     ends: ends ?? this.ends,
     locked: locked ?? this.locked,
     printed: printed ?? this.printed,
+    flow: flow == null ? this.flow : flow(),
     group: group == null ? this.group : group(),
   );
 
@@ -185,8 +204,13 @@ class Tape extends Thing {
   );
 
   @override
-  Tape marked({String? id, bool? locked, bool? printed, String? Function()? group}) =>
-      _with(id: id, locked: locked, printed: printed, group: group);
+  Tape marked({
+    String? id,
+    bool? locked,
+    bool? printed,
+    Flow? Function()? flow,
+    String? Function()? group,
+  }) => _with(id: id, locked: locked, printed: printed, flow: flow, group: group);
 
   @override
   Map<String, Object?> toJson() => {
@@ -237,6 +261,7 @@ sealed class Boxed extends Thing {
     required this.size,
     super.locked,
     super.printed,
+    super.flow,
     super.group,
   });
 
@@ -254,15 +279,27 @@ sealed class Boxed extends Thing {
   Boxed posed(Pose pose) => _with(pose: pose);
 
   /// The same with another pose, or other marks.
-  Boxed _with({Pose? pose, String? id, bool? locked, bool? printed, String? Function()? group});
+  Boxed _with({
+    Pose? pose,
+    String? id,
+    bool? locked,
+    bool? printed,
+    Flow? Function()? flow,
+    String? Function()? group,
+  });
 
   @override
   Boxed moved(Offset from, Offset to, {double scale = 1, double turn = 0}) =>
       _with(pose: pose.moved(from, to, scale, turn));
 
   @override
-  Boxed marked({String? id, bool? locked, bool? printed, String? Function()? group}) =>
-      _with(id: id, locked: locked, printed: printed, group: group);
+  Boxed marked({
+    String? id,
+    bool? locked,
+    bool? printed,
+    Flow? Function()? flow,
+    String? Function()? group,
+  }) => _with(id: id, locked: locked, printed: printed, flow: flow, group: group);
 
   @override
   Map<String, Object?> get _json => {
@@ -272,7 +309,15 @@ sealed class Boxed extends Thing {
   };
 }
 
-typedef _Box = ({String id, Pose pose, Size size, bool locked, bool printed, String? group});
+typedef _Box = ({
+  String id,
+  Pose pose,
+  Size size,
+  bool locked,
+  bool printed,
+  Flow? flow,
+  String? group,
+});
 
 _Box _box(Map<String, Object?> json) {
   final [w, h] = (json['size']! as List<Object?>).cast<num>();
@@ -282,6 +327,7 @@ _Box _box(Map<String, Object?> json) {
     size: Size(w.toDouble(), h.toDouble()),
     locked: json['lock'] == true,
     printed: json['print'] == true,
+    flow: Flow.values.asNameMap()[json['flow']],
     group: json['group'] as String?,
   );
 }
@@ -296,6 +342,7 @@ class Sticker extends Boxed {
     this.pale = false,
     super.locked,
     super.printed,
+    super.flow,
     super.group,
   });
 
@@ -309,6 +356,7 @@ class Sticker extends Boxed {
       pale: json['pale'] == true,
       locked: box.locked,
       printed: box.printed,
+      flow: box.flow,
       group: box.group,
     );
   }
@@ -320,17 +368,24 @@ class Sticker extends Boxed {
   final bool pale;
 
   @override
-  Sticker _with({Pose? pose, String? id, bool? locked, bool? printed, String? Function()? group}) =>
-      Sticker(
-        id: id ?? this.id,
-        picture: picture,
-        pose: pose ?? this.pose,
-        size: size,
-        pale: pale,
-        locked: locked ?? this.locked,
-        printed: printed ?? this.printed,
-        group: group == null ? this.group : group(),
-      );
+  Sticker _with({
+    Pose? pose,
+    String? id,
+    bool? locked,
+    bool? printed,
+    Flow? Function()? flow,
+    String? Function()? group,
+  }) => Sticker(
+    id: id ?? this.id,
+    picture: picture,
+    pose: pose ?? this.pose,
+    size: size,
+    pale: pale,
+    locked: locked ?? this.locked,
+    printed: printed ?? this.printed,
+    flow: flow == null ? this.flow : flow(),
+    group: group == null ? this.group : group(),
+  );
 
   @override
   Map<String, Object?> toJson() => {
@@ -416,6 +471,7 @@ class Photo extends Boxed {
     this.edge = PieceEdge.plain,
     super.locked,
     super.printed,
+    super.flow,
     super.group,
   });
 
@@ -442,6 +498,7 @@ class Photo extends Boxed {
       size: box.size,
       locked: box.locked,
       printed: box.printed,
+      flow: box.flow,
       group: box.group,
     );
   }
@@ -497,6 +554,7 @@ class Photo extends Boxed {
       size: outer,
       locked: locked,
       printed: printed,
+      flow: flow,
       group: group,
     );
   }
@@ -510,6 +568,7 @@ class Photo extends Boxed {
     String? id,
     bool? locked,
     bool? printed,
+    Flow? Function()? flow,
     String? Function()? group,
     List<Hole>? holes,
     PieceEdge? edge,
@@ -526,6 +585,7 @@ class Photo extends Boxed {
     size: size,
     locked: locked ?? this.locked,
     printed: printed ?? this.printed,
+    flow: flow == null ? this.flow : flow(),
     group: group == null ? this.group : group(),
   );
 
@@ -717,6 +777,7 @@ class Ink extends Boxed {
     required super.size,
     super.locked,
     super.printed,
+    super.flow,
     super.group,
   });
 
@@ -743,6 +804,7 @@ class Ink extends Boxed {
       size: box.size,
       locked: box.locked,
       printed: box.printed,
+      flow: box.flow,
       group: box.group,
     );
   }
@@ -775,20 +837,28 @@ class Ink extends Boxed {
     size: size ?? this.size,
     locked: locked,
     printed: printed,
+    flow: flow,
     group: group,
   );
 
   @override
-  Ink _with({Pose? pose, String? id, bool? locked, bool? printed, String? Function()? group}) =>
-      Ink(
-        id: id ?? this.id,
-        strokes: strokes,
-        pose: pose ?? this.pose,
-        size: size,
-        locked: locked ?? this.locked,
-        printed: printed ?? this.printed,
-        group: group == null ? this.group : group(),
-      );
+  Ink _with({
+    Pose? pose,
+    String? id,
+    bool? locked,
+    bool? printed,
+    Flow? Function()? flow,
+    String? Function()? group,
+  }) => Ink(
+    id: id ?? this.id,
+    strokes: strokes,
+    pose: pose ?? this.pose,
+    size: size,
+    locked: locked ?? this.locked,
+    printed: printed ?? this.printed,
+    flow: flow == null ? this.flow : flow(),
+    group: group == null ? this.group : group(),
+  );
 
   @override
   Map<String, Object?> toJson() => {
@@ -860,6 +930,7 @@ class Frame extends Boxed {
     this.wide = thinLine,
     super.locked,
     super.printed,
+    super.flow,
     super.group,
   });
 
@@ -886,6 +957,7 @@ class Frame extends Boxed {
       wide: _number(json['wide'], thinLine),
       locked: box.locked,
       printed: box.printed,
+      flow: box.flow,
       group: box.group,
     );
   }
@@ -947,6 +1019,7 @@ class Frame extends Boxed {
     String? id,
     bool? locked,
     bool? printed,
+    Flow? Function()? flow,
     String? Function()? group,
     Size? size,
     Color? Function()? line,
@@ -969,6 +1042,7 @@ class Frame extends Boxed {
     wide: wide ?? this.wide,
     locked: locked ?? this.locked,
     printed: printed ?? this.printed,
+    flow: flow == null ? this.flow : flow(),
     group: group == null ? this.group : group(),
   );
 
@@ -1128,6 +1202,7 @@ class Words extends Boxed {
     this.fitted = true,
     super.locked,
     super.printed,
+    super.flow,
     super.group,
   });
 
@@ -1142,6 +1217,7 @@ class Words extends Boxed {
       fitted: json['fitted'] != false,
       locked: box.locked,
       printed: box.printed,
+      flow: box.flow,
       group: box.group,
     );
   }
@@ -1161,22 +1237,30 @@ class Words extends Boxed {
     fitted: fitted ?? this.fitted,
     locked: locked,
     printed: printed,
+    flow: flow,
     group: group,
   );
 
   @override
-  Words _with({Pose? pose, String? id, bool? locked, bool? printed, String? Function()? group}) =>
-      Words(
-        id: id ?? this.id,
-        text: text,
-        style: style,
-        pose: pose ?? this.pose,
-        size: size,
-        fitted: fitted,
-        locked: locked ?? this.locked,
-        printed: printed ?? this.printed,
-        group: group == null ? this.group : group(),
-      );
+  Words _with({
+    Pose? pose,
+    String? id,
+    bool? locked,
+    bool? printed,
+    Flow? Function()? flow,
+    String? Function()? group,
+  }) => Words(
+    id: id ?? this.id,
+    text: text,
+    style: style,
+    pose: pose ?? this.pose,
+    size: size,
+    fitted: fitted,
+    locked: locked ?? this.locked,
+    printed: printed ?? this.printed,
+    flow: flow == null ? this.flow : flow(),
+    group: group == null ? this.group : group(),
+  );
 
   @override
   Map<String, Object?> toJson() => {

@@ -3,7 +3,7 @@ part of 'shelf.dart';
 const _planMark = 'plan_';
 
 /// Counted up when pages are set out in another way: then those there are get it too.
-const _wayOfLaying = 2;
+const _wayOfLaying = 3;
 
 /// And the id of its book: the page that says how those of a planner are set out.
 const patternMark = 'pattern_';
@@ -322,15 +322,21 @@ extension Planning on Shelf {
     day: day,
   );
 
-  /// How moods look on every page that has none of its own; null for how they were to begin with.
-  Future<Undo> showMoods(Map<DayMood, MoodFace?> faces) => plan({
+  /// What makes [faced] look like [face] on every page: nothing, when that's as it was to begin
+  /// with.
+  (String, Json?) _everywhereLike(Faced faced, Face? face) =>
+      Plans.faceChange(faced, face != null && face.isLike(plans.usualFace(faced)) ? null : face);
+
+  /// How moods and habits look on every page that has none of its own; null for how they were to
+  /// begin with.
+  Future<Undo> showFaces(Map<Faced, Face?> faces) => plan({
     for (final MapEntry(:key, :value) in faces.entries)
-      if (Plans.faceChange(key, value) case (final name, final data)) name: data,
+      if (_everywhereLike(key, value) case (final name, final data)) name: data,
   });
 
   /// How they look on the page of [day] only; null for how they are everywhere. That page is set
   /// out anew right away, also when it's the one that's open.
-  Future<Undo> showMoodsOn(Book book, DateTime day, Map<DayMood, MoodFace?> faces) async {
+  Future<Undo> showFacesOn(Book book, DateTime day, Map<Faced, Face?> faces) async {
     final page = planPage(book.id, day);
     final leaf = await read(page);
     Future<Map<String, Json?>> put(Map<String, Json?> changes, [Leaf? back]) async {
@@ -488,14 +494,14 @@ extension Planning on Shelf {
   }
 
   /// All of the same kind look like [some], on every page; where they are stays. [some] are on
-  /// the page of [day]. Moods that look otherwise on that page do so on all of them then.
+  /// the page of [day]. Moods and habits that look otherwise on that page do so on all of them then.
   Future<Undo> styleAll(Book book, DateTime day, Iterable<Thing> some) async {
     final (:before, :pages) = _taken({
-      for (final mood in {for (final one in some) ?moodIn(one.id)})
-        if (plans.ownFace(mood, book.id, day) case final face?)
+      for (final faced in {for (final one in some) ?facedIn(one.id)})
+        if (plans.ownFace(faced, book.id, day) case final face?)
           for (final (name, data) in [
-            Plans.faceChange(mood, face),
-            Plans.faceChange(mood, null, book.id, day),
+            _everywhereLike(faced, face),
+            Plans.faceChange(faced, null, book.id, day),
           ])
             name: data,
     });
@@ -511,7 +517,7 @@ extension Planning on Shelf {
         for (final thing in pattern.things)
           if (!looks.containsKey(thing.id)) thing,
         for (final MapEntry(key: id, value: one) in looks.entries)
-          one.marked(id: id, locked: false, printed: true, group: () => null),
+          one.marked(id: id, locked: false, printed: true, flow: () => null, group: () => null),
       ],
     );
     final page = planPage(book.id, day);

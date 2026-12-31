@@ -134,6 +134,8 @@ class Thing(models.Model):
     locked = models.BooleanField(null=True)
     printed = models.BooleanField(null=True)
     pale = models.BooleanField(null=True)  # a sticker in grey: a mood that wasn't chosen
+    # In a planner, what someone changed: `place` or `all` when it still goes along with its row.
+    flow = models.CharField(max_length=20, blank=True, default="", db_default="")
     # Where its middle is, how it's turned and sized, and its own size before that.
     x = models.FloatField(null=True)
     y = models.FloatField(null=True)
@@ -331,11 +333,10 @@ class Mood(Kept):
     mood = models.CharField(max_length=20)
 
 
-class MoodIcon(Kept):
-    """How one of the five moods is shown: on every page of every planner, or, with a planner and
-    a day, on that page only."""
+class Icon(Kept):
+    """How a mood or a habit is shown: on every page of every planner, or, with a planner and a
+    day, on that page only."""
 
-    mood = models.CharField(max_length=20)
     # A sticker, one of the app's own (`line/happy`) or an emoji (`emoji/...`).
     picture = models.CharField(max_length=KEY_LENGTH, blank=True)
     ratio = models.FloatField(null=True, blank=True)  # height / width of that sticker
@@ -343,6 +344,17 @@ class MoodIcon(Kept):
     chosen_color = models.BigIntegerField(null=True, blank=True)
     planner = models.CharField(max_length=KEY_LENGTH, blank=True)
     day = models.DateField(null=True, blank=True)
+
+    class Meta(Kept.Meta):
+        abstract = True
+
+
+class MoodIcon(Icon):
+    mood = models.CharField(max_length=20)
+
+
+class HabitIcon(Icon):
+    habit = models.CharField(max_length=KEY_LENGTH)
 
 
 # ------------------------------------------------------------------ the collection ----

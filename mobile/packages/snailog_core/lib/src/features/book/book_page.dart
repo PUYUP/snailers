@@ -35,14 +35,15 @@ class BookPage extends ConsumerStatefulWidget {
 
 class _BookPageState extends ConsumerState<BookPage> {
   /// Null until they pick one: the last month with something in it.
-  late BookSpan? _picked = BookSpanDays.ofMonth(widget.month);
+  BookSpan? _picked;
 
   /// The month offered beside its whole year.
-  late BookSpan? _month = _picked;
+  BookSpan? _month;
 
   @override
   void initState() {
     super.initState();
+    _picked = _month = BookSpanDays.ofMonth(widget.month);
     // The colours they mixed are kept with their digital journals.
     if (ref.read(hasDigitalProvider)) unawaited(Shelf.open().then((_) {}, onError: (_) {}));
   }
@@ -67,7 +68,7 @@ class _BookPageState extends ConsumerState<BookPage> {
     final latest = ref.watch(latestMonthProvider);
     final span = _picked ?? latest.value;
     return Scaffold(
-      appBar: itemBar(context, title: tr('Journal book')),
+      appBar: itemBar(context, title: tr('Journal')),
       body: DottedPage(
         child: span == null
             ? latest.hasError

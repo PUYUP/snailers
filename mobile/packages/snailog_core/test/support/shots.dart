@@ -9,9 +9,10 @@ import 'package:flutter_test/flutter_test.dart';
 /// Without that nothing is drawn.
 const shots = String.fromEnvironment('SHOTS');
 
-/// The letters of the app, for a picture that's looked at.
-Future<void> loadLetters() async {
-  if (shots.isEmpty) return;
+/// The letters of the app, for a picture that's looked at; [always] where it matters how wide
+/// words are.
+Future<void> loadLetters({bool always = false}) async {
+  if (shots.isEmpty && !always) return;
   for (final file in ['Caveat', 'PlusJakartaSans']) {
     final bytes = File('assets/fonts/$file.ttf').readAsBytesSync();
     await (FontLoader(

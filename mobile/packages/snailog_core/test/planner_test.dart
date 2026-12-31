@@ -485,18 +485,18 @@ void main() {
     // To begin with five faces in the colour of the planner; one that's chosen is filled.
     expect((await ring(page, 'awful')).line, const PlanLook().main);
     await shelf.feel(book, day, DayMood.low);
-    expect((await ring(page, 'low')).filled, MoodFace.usual(DayMood.low).chosen);
+    expect((await ring(page, 'low')).filled, Face.usual(DayMood.low).chosen);
     expect((await ring(page, 'great')).filled, isNull);
     expect((await ring(page, 'great')).line, isNot(const PlanLook().main));
 
-    const snail = MoodFace('emoji/🐌', chosen: Color(0xFF112233));
-    const cat = MoodFace('own_1', ratio: 2, chosen: Color(0xFF445566));
-    final undo = await shelf.showMoods({DayMood.great: snail});
+    const snail = Face('emoji/🐌', chosen: Color(0xFF112233));
+    const cat = Face('own_1', ratio: 2, chosen: Color(0xFF445566));
+    final undo = await shelf.showFaces({'great': snail});
     await shelf.renewStale();
     expect(await face(page, 'great'), isA<Sticker>().having((one) => one.pale, 'pale', isTrue));
     expect(await face(other, 'great'), isA<Sticker>().having((one) => one.pale, 'pale', isFalse));
     // On one page, whatever it is on the others.
-    final back = await shelf.showMoodsOn(book, day, {DayMood.great: cat});
+    final back = await shelf.showFacesOn(book, day, {'great': cat});
     final (one, two) = (
       await face(page, 'great') as Sticker,
       await face(other, 'great') as Sticker,
@@ -514,7 +514,7 @@ void main() {
     expect((await face(page, 'great')).printed, isTrue);
     await shelf.feel(book, day, DayMood.great);
     final felt = await ring(page, 'great');
-    expect((felt.filled, felt.printed), (lighter(cat.chosen), false));
+    expect((felt.filled, felt.printed), (lighter(cat.chosen!), false));
     expect(felt.size.width, greaterThan(was.size.width));
     expect((await face(page, 'great') as Sticker).pose.at.dy, closeTo(felt.pose.at.dy, 0.1));
 
@@ -524,27 +524,93 @@ void main() {
     final second = await phone('b');
     await sync(second);
     for (final one in [again, second]) {
-      expect(one.plans.faceOf(DayMood.great).isLike(snail), isTrue);
-      expect(one.plans.ownFace(DayMood.great, 'b1', day)!.isLike(cat), isTrue);
+      expect(one.plans.faceOf('great').isLike(snail), isTrue);
+      expect(one.plans.ownFace('great', 'b1', day)!.isLike(cat), isTrue);
     }
     expect(await shelf.renew(page), isFalse);
 
     // For all of them then; and all of it undone.
     final all = await shelf.styleAll(book, day, [on(await shelf.read(page), 'plan.mood.great')]);
-    expect(shelf.plans.ownFace(DayMood.great, 'b1', day), isNull);
+    expect(shelf.plans.ownFace('great', 'b1', day), isNull);
     expect((await face(other, 'great') as Sticker).picture, 'own_1');
     await all();
     expect((await face(other, 'great') as Sticker).picture, 'emoji/🐌');
     await back();
-    expect(shelf.plans.ownFace(DayMood.great, 'b1', day), isNull);
+    expect(shelf.plans.ownFace('great', 'b1', day), isNull);
     await undo();
     await shelf.renewStale();
     expect(await face(other, 'great'), isA<Ink>());
 
     // Those of a page go with their planner.
-    await shelf.showMoodsOn(book, day, {DayMood.great: cat});
+    await shelf.showFacesOn(book, day, {'great': cat});
     shelf.plans.forget('b1');
-    expect(shelf.plans.ownFace(DayMood.great, 'b1', day), isNull);
+    expect(shelf.plans.ownFace('great', 'b1', day), isNull);
+  });
+
+  test('a habit has its own icon and colours, on one page or on all', () async {
+    final shelf = await phone('a');
+    final book = await planner(shelf);
+    final page = await shelf.openDay(book, day);
+    final other = await shelf.openDay(book, DateTime(2027, 1, 7));
+    final main = const PlanLook().main;
+    Future<Frame> ring(String page) async =>
+        on(await shelf.read(page), 'plan.habit.habit_read') as Frame;
+    Future<Thing> icon(String page) async => on(await shelf.read(page), 'plan.icon.habit_read');
+    // To begin with as the planner: drawn with a line, and full once it's ticked.
+    await shelf.keepHabit(book, day, 'habit_read', kept: false);
+    expect(((await ring(page)).filled, (await ring(page)).line), (null, main));
+    await shelf.keepHabit(book, day, 'habit_read', kept: true);
+    expect((await ring(page)).filled, main);
+
+    const books = Face('emoji/📚', chosen: Color(0xFF112233));
+    const own = Face('line/leaf', color: Color(0xFF556677), chosen: Color(0xFF445566));
+    final undo = await shelf.showFaces({'habit_read': books});
+    await shelf.renewStale();
+    expect(await icon(page), isA<Sticker>().having((one) => one.pale, 'pale', isFalse));
+    expect(await icon(other), isA<Sticker>().having((one) => one.pale, 'pale', isTrue));
+    expect((await ring(page)).filled, lighter(books.chosen!));
+    final back = await shelf.showFacesOn(book, day, {'habit_read': own});
+    expect(await icon(page), isA<Ink>());
+    expect((await ring(page)).filled, own.chosen);
+    await shelf.keepHabit(book, day, 'habit_read', kept: false);
+    expect(((await ring(page)).filled, (await ring(page)).line), (null, own.color));
+    expect((await icon(page) as Ink).strokes.first.color, own.color);
+    expect((await icon(other) as Sticker).picture, 'emoji/📚');
+
+    // Moved by hand it's still ticked and shown anew there.
+    final was = await ring(page);
+    await keep(
+      shelf,
+      page,
+      but(but(await shelf.read(page), 'plan.habit.habit_read', down), 'plan.icon.habit_read', down),
+    );
+    await shelf.keepHabit(book, day, 'habit_read', kept: true);
+    final now = await ring(page);
+    expect((now.pose.at - was.pose.at).dy, closeTo(60, 0.01));
+    expect(now.filled, own.chosen);
+
+    // On another phone too, and there after it was put away.
+    expect(await sync(shelf), isTrue);
+    final second = await phone('b');
+    await sync(second);
+    for (final one in [await phone('a'), second]) {
+      expect(one.plans.faceOf('habit_read').isLike(books), isTrue);
+      expect(one.plans.ownFace('habit_read', 'b1', day)!.isLike(own), isTrue);
+    }
+
+    // For all pages; and all of it undone.
+    final all = await shelf.styleAll(book, day, [await ring(page)]);
+    expect(shelf.plans.ownFace('habit_read', 'b1', day), isNull);
+    expect(shelf.plans.faceOf('habit_read').isLike(own), isTrue);
+    expect(await icon(other), isA<Ink>());
+    await all();
+    expect(await icon(other), isA<Sticker>());
+    await back();
+    expect(shelf.plans.ownFace('habit_read', 'b1', day), isNull);
+    await undo();
+    await shelf.renewStale();
+    expect(await icon(other), isA<Ink>());
+    expect(shelf.plans.faceOf('habit_read').line, 'book');
   });
 
   test('a page from before the moods were on top is set out anew', () async {
@@ -621,6 +687,88 @@ void main() {
         }
       }
     }
+  });
+
+  test('what someone only coloured goes along with its row, what they moved stays', () async {
+    final shelf = await phone('a');
+    final book = await planner(shelf);
+    await shelf.putEntry(at(8, 'meeting'));
+    await shelf.putEntry(at(16, 'swimming'));
+    await shelf.putEntry(task(2, 'water the plants'));
+    final page = planPage('b1', day);
+    const red = Color(0xFFD9534A);
+    Thing coloured(Thing one) => switch (one) {
+      final Words one => one.changed(style: one.style.copyWith(color: red)),
+      final Ink one => one.keeping([for (final stroke in one.strokes) stroke.coloured(red)]),
+      final Frame one => one.coloured(line: () => red),
+      _ => one,
+    };
+    var leaf = await shelf.read(page);
+    const all = ['plan.say.0800', 'plan.hour.0800', 'plan.rule.0800', 'plan.box.2', 'plan.task.2'];
+    for (final id in all) {
+      leaf = but(leaf, id, coloured);
+    }
+    leaf = but(leaf, 'plan.say.1600', (one) => down(coloured(one)));
+    // Larger letters stay that large.
+    leaf = but(leaf, 'plan.hour.1000', (one) {
+      final words = one as Words;
+      final style = words.style.copyWith(size: words.style.size * 1.4);
+      final size = Size(words.size.width, words.size.height * 1.4);
+      return words.changed(
+        style: style,
+        size: size,
+        pose: Pose(words.pose.at + Offset(0, (size.height - words.size.height) / 2)),
+      );
+    });
+    await keep(shelf, page, leaf);
+    final before = await shelf.read(page);
+    // As it would be without a hand on it.
+    Future<Leaf> plain() async => (await shelf.setOut(book, day)).over(null);
+    final moved = (on(before, 'plan.say.1600') as Boxed).pose.at;
+
+    for (final hours in [
+      [5, 7],
+      [9, 11, 13, 15, 17, 18, 20, 21, 22, 23, 0, 1, 2, 3, 4],
+    ]) {
+      for (final hour in hours) {
+        await shelf.putEntry(at(hour, 'more', id: 'x$hour'));
+      }
+      await shelf.takeAlong(const [], book, day);
+      final (now, fresh) = (await shelf.read(page), await plain());
+      for (final id in all) {
+        final (one, other) = (on(now, id) as Boxed, on(fresh, id) as Boxed);
+        expect((one.pose.at - other.pose.at).distance, lessThan(0.05), reason: '$id $hours');
+        expect((one.size.height - other.size.height).abs(), lessThan(0.05), reason: '$id $hours');
+        expect(one.printed, isFalse);
+      }
+      expect((on(now, 'plan.say.0800') as Words).style.color, red);
+      expect((on(now, 'plan.rule.0800') as Ink).strokes.first.color, red);
+      expect((on(now, 'plan.box.2') as Frame).line, red);
+      expect((on(now, 'plan.say.1600') as Boxed).pose.at, moved);
+      // Kept once more it's the same.
+      expect((await keep(shelf, page, now)).text, now.text);
+    }
+    final (ten, usual) = (
+      on(await shelf.read(page), 'plan.hour.1000') as Words,
+      on(await plain(), 'plan.hour.1000') as Words,
+    );
+    expect(ten.style.size, greaterThan(usual.style.size * 1.3));
+    double top(Words one) => one.pose.at.dy - one.size.height / 2;
+    expect(top(ten), closeTo(top(usual), 0.1));
+
+    // The pages from here on have their colour, and their own rows.
+    await shelf.arrangeLike(book, day);
+    final next = await shelf.dayPage(book, DateTime(2027, 1, 7));
+    final (hour, rule) = (on(next, 'plan.hour.0800') as Words, on(next, 'plan.rule.0800') as Ink);
+    expect(hour.style.color, red);
+    expect((rule.pose.at - (on(next, 'plan.rule.0600') as Ink).pose.at).dy, greaterThan(10));
+    expect(hour.pose.at.dy, closeTo(rule.pose.at.dy - 32 * book.size.page.width / 346 / 2, 0.2));
+
+    // Another phone sets it out alike.
+    expect(await sync(shelf), isTrue);
+    final second = await phone('b');
+    await sync(second);
+    expect((await second.read(page)).text, (await shelf.read(page)).text);
   });
 
   test('hundreds of days', () async {

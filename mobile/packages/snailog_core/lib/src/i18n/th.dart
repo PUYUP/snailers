@@ -85,6 +85,7 @@ const thai = <String, String>{
   'acquired on': 'ซื้อเมื่อ',
   'active day': 'วันที่ทำ',
   'active days': 'วันที่ทำ',
+  'Activities': 'กิจกรรม',
   'Add': 'เพิ่ม',
   'Add a comment…': 'เขียนความคิดเห็น…',
   'Add a design': 'เพิ่มลาย',
@@ -125,7 +126,6 @@ const thai = <String, String>{
   'All 24 hours': 'ครบ 24 ชั่วโมง',
   'All alike': 'เหมือนกันหมด',
   'All caught up': 'อ่านครบแล้ว',
-  'All five as they were to begin with': 'ทั้งห้าแบบกลับเป็นเหมือนตอนแรก',
   'All fonts': 'ฟอนต์ทั้งหมด',
   'All journals': 'ทุกเจอร์นัล',
   'All of PRO': 'ทุกอย่างใน PRO',
@@ -190,6 +190,8 @@ const thai = <String, String>{
   'Arrangement': 'การจัดเรียง',
   'Arrow': 'ลูกศร',
   'As it is, without a frame or words.': 'ตามที่เป็น ไม่มีกรอบหรือข้อความ',
+  'As it was to begin with': 'กลับเป็นเหมือนตอนแรก',
+  'As long as it isn’t ticked': 'ตอนที่ยังไม่ได้ติ๊ก',
   'As long as none is chosen': 'ตอนที่ยังไม่ได้เลือก',
   'As the planner': 'ตามแพลนเนอร์',
   'At least 1': 'อย่างน้อย 1',
@@ -820,7 +822,6 @@ const thai = <String, String>{
   'Japan': 'ญี่ปุ่น',
   'Join': 'รวม',
   'Journal': 'เจอร์นัล',
-  'Journal book': 'หนังสือเจอร์นัล',
   'Journal pages, cards, collages you make on paper: take a photo, and note what went into it.':
       'หน้าเจอร์นัล การ์ด หรือคอลลาจที่คุณทำบนกระดาษ ถ่ายรูปแล้วจดว่าใช้อะไรไปบ้าง',
   'Journaling': 'การทำเจอร์นัล',
@@ -1408,7 +1409,8 @@ const thai = <String, String>{
       'ชิ้นที่ตัดจะหลุดออก และรูปในหน้านี้จะเป็นรู ส่วนรูปต้นฉบับยังเก็บไว้ครบทั้งรูป',
   'The rest is sent by itself, also later.': 'ส่วนที่เหลือจะส่งเอง แม้ภายหลังก็ได้',
   'The rest of the recording stays yours alone.': 'ส่วนที่เหลือของเสียงยังเป็นของคุณคนเดียว',
-  'The same in all your planners. Tap one to change it.': 'เหมือนกันในทุกแพลนเนอร์ แตะเพื่อแก้ไข',
+  'The same in all your planners. Tap one to change it, or its icon.':
+      'เหมือนกันในแพลนเนอร์ทุกเล่ม แตะชื่อหรือไอคอนเพื่อเปลี่ยน',
   'The second phone can’t be reached. It goes on by itself.':
       'ติดต่อเครื่องที่สองไม่ได้ แต่ยังอัดต่อเอง',
   'The second phone listens': 'เครื่องที่สองกำลังอัด',
@@ -1906,6 +1908,7 @@ const thai = <String, String>{
       'ไม่มี snailog PRO ที่ใช้งานอยู่ในบัญชีนี้',
   'There’s not enough room on this phone for that.': 'พื้นที่ในโทรศัพท์เครื่องนี้ไม่พอ',
   'There’s nothing left to cut there.': 'ตรงนั้นไม่มีอะไรให้ตัดแล้ว',
+  'These colours for all habits': 'ใช้สีเหล่านี้กับทุกนิสัย',
   'These couldn’t be fetched:': 'สิ่งที่ดึงมาไม่ได้:',
   'These videos are only in the cloud then: {count}. You can still watch them, and get them back whenever you like.':
       'วิดีโอ {count} รายการจะอยู่ในคลาวด์เท่านั้น ยังดูได้ และดึงกลับมาได้ทุกเมื่อ',
@@ -2212,6 +2215,7 @@ const thai = <String, String>{
   'When': 'เมื่อไร',
   'When it’s another one': 'ตอนที่เลือกอันอื่น',
   'When it’s the one you chose': 'ตอนที่เลือกอันนี้',
+  'When it’s ticked': 'ตอนที่ติ๊กแล้ว',
   'When someone starts following you': 'เมื่อมีคนเริ่มติดตามคุณ',
   'Where': 'ที่ไหน',
   'Where do you want to start?': 'อยากเริ่มจากอะไร',

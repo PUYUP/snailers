@@ -121,7 +121,7 @@ part 'planner_sheets.dart';
 part 'planner_start.dart';
 part 'made_view.dart';
 part 'making_page.dart';
-part 'mood_sheet.dart';
+part 'face_sheet.dart';
 part 'use_layout.dart';
 part 'washi_maker.dart';
 
@@ -1567,8 +1567,8 @@ class _Dock extends StatelessWidget {
                       height: 86,
                       child: editor.isOwn && editor.looking && editor.chosen.isEmpty
                           ? _Arranged(editor)
-                          : editor.moods.isNotEmpty && !editor.allLocked
-                          ? _MoodTray(editor)
+                          : editor.faced.isNotEmpty && !editor.allLocked
+                          ? _FaceTray(editor)
                           : editor.selecting || editor.tool == Tool.hand
                           ? _Coloured(
                               editor,

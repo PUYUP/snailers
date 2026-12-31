@@ -30,6 +30,7 @@ from apps.journal.codec import (
 from apps.journal.models import (
     Book,
     HabitDay,
+    HabitIcon,
     Kept,
     Label,
     Lettering,
@@ -129,7 +130,7 @@ def _mine(model: type[models.Model], owner: User) -> models.QuerySet[Any]:
 def has_room(model: type[models.Model], owner: User) -> bool:
     here = Count("pk", filter=Q(removed_at=None))
     count = _mine(model, owner).aggregate(here=here, all=Count("pk"))
-    most = MAX_KEPT_DAILY if model in (PlanEntry, HabitDay, MoodIcon) else MAX_KEPT
+    most = MAX_KEPT_DAILY if model in (PlanEntry, HabitDay, HabitIcon, MoodIcon) else MAX_KEPT
     return bool(count["here"] < most and count["all"] < MAX_NAMES)
 
 
@@ -201,7 +202,7 @@ def _throw_away(turn: Turn, row: Any) -> None:
 
 
 def _forget_plans(turn: Turn, planner: str) -> None:
-    """What was planned in a planner goes with it, and the moods of its own pages. Habits and
+    """What was planned in a planner goes with it, and the icons of its own pages. Habits and
     moods don't: they're of the person. There can be thousands."""
     now = timezone.now()
     for kind, model, of in (
@@ -209,6 +210,7 @@ def _forget_plans(turn: Turn, planner: str) -> None:
         ("entry", PlanEntry, "planner"),
         ("routine", Routine, "planner"),
         ("moodicon", MoodIcon, "planner"),
+        ("habiticon", HabitIcon, "planner"),
     ):
         rows = list(_mine(model, turn.owner).filter(removed_at=None, **{of: planner}))
         for row in rows:

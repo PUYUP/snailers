@@ -14,7 +14,7 @@ import 'paint.dart';
 import 'recording.dart';
 import 'rolls.dart';
 import 'plan_page.dart';
-import 'planner.dart' show DayMood, MoodFace;
+import 'planner.dart' show Face, Faced, moodCalled;
 import 'shelf.dart';
 import 'small_pictures.dart';
 import 'skeletons.dart';
@@ -381,6 +381,10 @@ class CanvasEditor extends ChangeNotifier {
   void redo() => _step(_redo, _undo);
 
   void _step(List<_State> from, List<_State> to) {
+    if (_spreading > 0) {
+      _afterwards = () => _step(from, to);
+      return;
+    }
     if (from.isEmpty) return;
     to.add((things: things, paper: paper));
     final state = from.removeLast();
@@ -429,37 +433,63 @@ class CanvasEditor extends ChangeNotifier {
   };
 
   /// It's set out otherwise than the other pages.
-  bool get isOwn => day != null && (PlanPage.isOwn(things, paper) || _ownMoods(things).isNotEmpty);
+  bool get isOwn => day != null && (PlanPage.isOwn(things, paper) || _ownFaces(things).isNotEmpty);
 
-  /// The moods among [some] that look otherwise on this page than on the others.
-  Set<DayMood> _ownMoods(Iterable<Thing> some) => {
+  /// The moods and habits among [some] that look otherwise on this page than on the others.
+  Set<Faced> _ownFaces(Iterable<Thing> some) => {
     for (final one in some)
-      if (moodIn(one.id) case final mood?
-          when shelf.plans.ownFace(mood, shelf.current.id, day!) != null)
-        mood,
+      if (facedIn(one.id) case final faced?
+          when shelf.plans.ownFace(faced, shelf.current.id, day!) != null)
+        faced,
   };
 
-  /// The moods that are chosen, when nothing else is.
-  Set<DayMood> get moods {
-    final all = [for (final one in chosenThings) moodIn(one.id)];
-    return day == null || all.contains(null) ? const {} : {...all.nonNulls};
+  /// The moods that are chosen, or the habits, when nothing else is.
+  Set<Faced> get faced {
+    final all = {for (final one in chosenThings) facedIn(one.id)};
+    if (day == null || all.contains(null)) return const {};
+    final moods = all.where((one) => moodCalled(one!) != null).length;
+    return moods == 0 || moods == all.length ? {...all.nonNulls} : const {};
   }
 
-  /// How [mood] looks on this page.
-  MoodFace faceOf(DayMood mood) =>
-      shelf.plans.ownFace(mood, shelf.current.id, day!) ?? shelf.plans.faceOf(mood);
+  /// How a mood or a habit looks on this page.
+  Face faceOf(Faced faced) =>
+      shelf.plans.ownFace(faced, shelf.current.id, day!) ?? shelf.plans.faceOf(faced);
 
-  /// [mood] looks like that, on this page only.
-  Future<void> showMoods(Map<DayMood, MoodFace> faces) {
+  /// They look like that, on this page only.
+  Future<void> showFaces(Map<Faced, Face> faces) {
     final on = day!;
-    return _everywhere(() => shelf.showMoodsOn(shelf.current, on, faces));
+    return _everywhere(() => shelf.showFacesOn(shelf.current, on, faces));
   }
 
   /// By what's on the page since: what was done to all pages of the planner then, back and
   /// again.
   final _steps = Expando<(Undo, Undo)>();
 
+  /// How many of those are being done. They go one after the other, and undo waits for them, or
+  /// it would be what came before that's undone.
+  int _spreading = 0;
+  Future<void> _spread = Future.value();
+  VoidCallback? _afterwards;
+
   Future<void> _everywhere(Future<Undo> Function() work, [String? said]) async {
+    final page = _page;
+    final (before, done) = (_spread, Completer<void>());
+    _spread = done.future;
+    _spreading++;
+    try {
+      await before;
+      if (!_closed && page == _page) await _doEverywhere(work, said);
+    } finally {
+      _spreading--;
+      done.complete();
+    }
+    if (_spreading > 0) return;
+    final next = _afterwards;
+    _afterwards = null;
+    if (!_closed && page == _page) next?.call();
+  }
+
+  Future<void> _doEverywhere(Future<Undo> Function() work, String? said) async {
     if (!await save() || _closed) return;
     final page = _page;
     final Undo undo;
@@ -502,9 +532,9 @@ class CanvasEditor extends ChangeNotifier {
   /// What's chosen, or the whole page, as the planner has it.
   Future<void> plainAgain({bool all = false}) async {
     final (page, on) = (_page, day!);
-    if (_ownMoods(all ? things : planned) case final own when own.isNotEmpty) {
+    if (_ownFaces(all ? things : planned) case final own when own.isNotEmpty) {
       await _everywhere(
-        () => shelf.showMoodsOn(shelf.current, on, {for (final mood in own) mood: null}),
+        () => shelf.showFacesOn(shelf.current, on, {for (final faced in own) faced: null}),
       );
       if (_closed || page != _page) return;
     }
@@ -1165,6 +1195,7 @@ class CanvasEditor extends ChangeNotifier {
                 id: freshId(),
                 locked: false,
                 printed: false,
+                flow: () => null,
                 group: () => switch (thing.group) {
                   null => null,
                   final group => groups[group] ??= freshId(),
@@ -1426,9 +1457,9 @@ class CanvasEditor extends ChangeNotifier {
 
   /// What of things of several kinds can be given one colour together.
   Iterable<Thing> get _paintable =>
-      // Moods have colours of their own, that tell which one was chosen.
+      // Moods and habits have colours of their own, that tell what was chosen or ticked.
       chosenThings.where(
-        (one) => !one.locked && !isMood(one.id) && (one is Frame || one is Ink || one is Words),
+        (one) => !one.locked && !isFaced(one.id) && (one is Frame || one is Ink || one is Words),
       );
   bool get canPaint => _paintable.isNotEmpty;
   Color? get paintNow => switch (_paintable.firstOrNull) {

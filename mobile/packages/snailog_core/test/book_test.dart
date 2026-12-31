@@ -440,6 +440,18 @@ void main() {
       );
     });
 
+    testWidgets('all of the year right away, without having picked a month', (tester) async {
+      await pump(tester, creations: [made('Card')]);
+      await tester.tap(find.widgetWithText(ChoiceChip, 'All of 2026'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('My 2026'), findsOneWidget);
+      await tester.tap(find.widgetWithText(ChoiceChip, 'December'));
+      await tester.pumpAndSettle();
+      expect(find.text('My 2026'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('another month, or all of the year', (tester) async {
       await pump(tester, creations: [made('Card')]);
       await tester.tap(find.byTooltip('Pick another month or year'));

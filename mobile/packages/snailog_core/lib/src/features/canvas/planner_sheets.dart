@@ -494,55 +494,12 @@ class _WeekdayPick extends StatelessWidget {
 
 // ---- habits
 
-/// One of [planIcons], as on the page.
-class _PlanIcon extends StatelessWidget {
-  const _PlanIcon(this.name, {this.color});
-
-  final String name;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) => CustomPaint(
-    size: const Size.square(26),
-    painter: _IconPainter(name, color ?? Theme.of(context).colorScheme.onSurface),
-  );
-}
-
-class _IconPainter extends CustomPainter {
-  const _IconPainter(this.name, this.color);
-
-  final String name;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final ink = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 19
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    canvas
-      ..translate(size.width / 2, size.height / 2)
-      ..scale(size.width / 240);
-    for (final line in planIcons[name] ?? planIcons['star']!) {
-      final path = Path()..moveTo(line[0].toDouble(), line[1].toDouble());
-      for (var i = 2; i < line.length; i += 2) {
-        path.lineTo(line[i].toDouble(), line[i + 1].toDouble());
-      }
-      canvas.drawPath(path, ink);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_IconPainter old) => old.name != name || old.color != color;
-}
-
 /// What someone wants to do every day: the same in all their planners.
 class _HabitSheet extends StatefulWidget {
-  const _HabitSheet(this.shelf, this.book, this.day);
+  const _HabitSheet(this.editor, this.book, this.day);
 
-  final Shelf shelf;
+  final CanvasEditor editor;
+  Shelf get shelf => editor.shelf;
   final Book book;
   final DateTime day;
 
@@ -571,9 +528,15 @@ class _HabitSheetState extends State<_HabitSheet> {
   }
 
   Future<void> _edit(Habit? old) async {
-    final said = await showDialog<({String name, String icon, bool away})>(
+    final plans = widget.shelf.plans;
+    final said = await showDialog<({String name, Face face, bool away})>(
       context: context,
-      builder: (_) => _HabitDialog(old),
+      builder: (_) => _HabitDialog(
+        widget.editor,
+        old,
+        face: old == null ? null : plans.faceOf(old.id),
+        main: _main,
+      ),
     );
     if (said == null || !mounted) return;
     if (said.away) {
@@ -582,20 +545,41 @@ class _HabitSheetState extends State<_HabitSheet> {
         'habit ${old!.id}': widget.shelf.plans.wasKept(old.id)
             ? old.but(until: dayAfter(dateOf(DateTime.now()), -1)).toJson()
             : null,
+        if (!widget.shelf.plans.wasKept(old.id))
+          if (Plans.faceChange(old.id, null) case (final name, final data)) name: data,
       });
       if (undo != null && mounted) setState(() => _undo = undo);
       return;
     }
     final now =
-        old?.but(name: said.name, icon: said.icon) ??
+        old?.but(name: said.name, icon: said.face.line) ??
         Habit(
           id: 'habit_${freshId()}',
           name: said.name,
-          icon: said.icon,
+          icon: said.face.line ?? 'star',
           place: _next,
           since: _from,
         );
-    await _put({'habit ${now.id}': now.toJson()});
+    final (name, data) = Plans.faceChange(now.id, said.face.isLike(now.usual) ? null : said.face);
+    await _put({'habit ${now.id}': now.toJson(), name: data});
+  }
+
+  Color get _main => widget.shelf.plans.looks[widget.book.id]!.main;
+
+  /// How they look, on every page; [start] first.
+  Future<void> _show(Habit start) async {
+    final plans = widget.shelf.plans;
+    final now = await _pickFaces(
+      context,
+      widget.editor,
+      _habitsAs(_all, plans.faceOf),
+      main: _main,
+      everywhere: true,
+      start: start.id,
+    );
+    if (now.isEmpty || !mounted) return;
+    await _stored(context, () => widget.shelf.showFaces(now));
+    if (mounted) setState(() => _undo = null);
   }
 
   int get _next => switch (_all) {
@@ -631,7 +615,7 @@ class _HabitSheetState extends State<_HabitSheet> {
           child: Text(
             all.isEmpty
                 ? tr('There are none now, so they’re not on the page.')
-                : tr('The same in all your planners. Tap one to change it.'),
+                : tr('The same in all your planners. Tap one to change it, or its icon.'),
             style: theme.textTheme.bodyLarge,
           ),
         ),
@@ -675,8 +659,20 @@ class _HabitSheetState extends State<_HabitSheet> {
               final one = all[index];
               return ListTile(
                 key: ValueKey(one.id),
-                contentPadding: const EdgeInsets.only(left: 14, right: 4),
-                leading: _PlanIcon(one.icon, color: theme.colorScheme.primary),
+                contentPadding: const EdgeInsets.only(left: 6, right: 4),
+                horizontalTitleGap: 8,
+                leading: IconButton(
+                  tooltip: '${one.name}, ${tr('Change the icon')}',
+                  onPressed: () => unawaited(_show(one)),
+                  icon: _FacePicture(
+                    widget.editor,
+                    one.id,
+                    widget.shelf.plans.faceOf(one.id),
+                    felt: true,
+                    main: _main,
+                    side: 40,
+                  ),
+                ),
                 title: Text(one.name, maxLines: 2, overflow: TextOverflow.ellipsis),
                 trailing: ReorderableDragStartListener(
                   index: index,
@@ -725,9 +721,14 @@ class _HabitSheetState extends State<_HabitSheet> {
 }
 
 class _HabitDialog extends StatefulWidget {
-  const _HabitDialog(this.old);
+  const _HabitDialog(this.editor, this.old, {required this.face, required this.main});
 
+  final CanvasEditor editor;
   final Habit? old;
+
+  /// How the old one looks now.
+  final Face? face;
+  final Color main;
 
   @override
   State<_HabitDialog> createState() => _HabitDialogState();
@@ -735,15 +736,10 @@ class _HabitDialog extends StatefulWidget {
 
 class _HabitDialogState extends State<_HabitDialog> {
   late final _name = TextEditingController(text: widget.old?.name);
-  late String _icon = widget.old?.icon ?? 'star';
+  late Face _face = widget.face ?? _usual;
 
-  /// Those that are signs on the page aren't habits.
-  static final _icons = [
-    for (final name in planIcons.keys)
-      if (!const {'bell', 'check', 'cross'}.contains(name) &&
-          !DayMood.values.asNameMap().containsKey(name))
-        name,
-  ];
+  Face get _usual => widget.old?.usual ?? Face(Face.drawnBy('star'));
+  String get _id => widget.old?.id ?? 'habit';
 
   @override
   void dispose() {
@@ -752,7 +748,21 @@ class _HabitDialogState extends State<_HabitDialog> {
   }
 
   void _leave({bool away = false}) =>
-      Navigator.pop(context, (name: _name.text.trim(), icon: _icon, away: away));
+      Navigator.pop(context, (name: _name.text.trim(), face: _face, away: away));
+
+  Future<void> _pick({bool colours = false}) async {
+    FocusScope.of(context).unfocus();
+    final name = _name.text.trim();
+    final now = await _pickFaces(
+      context,
+      widget.editor,
+      {_id: (name: name.isEmpty ? tr('New habit') : name, face: _face, usual: _usual)},
+      main: widget.main,
+      everywhere: true,
+      colours: colours,
+    );
+    if (now[_id] case final face? when mounted) setState(() => _face = face);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -772,31 +782,27 @@ class _HabitDialogState extends State<_HabitDialog> {
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(labelText: tr('What’s the habit?'), counterText: ''),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
+          Center(
+            child: _FacePicture(widget.editor, _id, _face, felt: true, main: widget.main, side: 72),
+          ),
+          const SizedBox(height: 10),
           Wrap(
-            spacing: 6,
-            runSpacing: 6,
             alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
             children: [
-              for (final (index, icon) in _icons.indexed)
-                Semantics(
-                  button: true,
-                  selected: icon == _icon,
-                  label: tr('Icon {number}', {'number': index + 1}),
-                  child: Material(
-                    color: icon == _icon ? colors.primary : colors.surfaceContainerHighest,
-                    shape: const CircleBorder(),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: () => setState(() => _icon = icon),
-                      child: Padding(
-                        padding: const EdgeInsets.all(11),
-                        child: _PlanIcon(
-                          icon,
-                          color: icon == _icon ? colors.onPrimary : colors.onSurface,
-                        ),
-                      ),
-                    ),
+              for (final (icon, label, colours) in [
+                (Icons.emoji_emotions_outlined, tr('Change the icon'), false),
+                (Icons.palette_outlined, tr('Colours'), true),
+              ])
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: _Pill(
+                    icon: icon,
+                    label: label,
+                    field: true,
+                    onTap: () => unawaited(_pick(colours: colours)),
                   ),
                 ),
             ],

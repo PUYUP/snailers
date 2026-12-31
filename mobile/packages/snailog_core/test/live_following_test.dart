@@ -1,0 +1,89 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:snailog_api/api_v1.dart';
+import 'package:snailog_core/src/features/live/application/live_socket.dart';
+import 'package:snailog_core/src/features/live/presentation/creation_viewer.dart';
+import 'package:snailog_core/src/theme/app_theme.dart';
+
+class _Quiet extends LiveSocket {
+  _Quiet(super.id);
+
+  @override
+  int build() => 0;
+}
+
+LiveSessionDetail session(int moments) => LiveSessionDetail.fromJson({
+  'id': 'l1',
+  'author': {'handle': 'budi', 'name': 'Budi', 'avatar': null},
+  'creation_id': 'c1',
+  'module': 'journaling',
+  'name': 'Tuesday page',
+  'sensitive': false,
+  'status': '',
+  'started_at': '2026-12-31T06:00:00Z',
+  'ended_at': null,
+  'finished': false,
+  'is_live': true,
+  'pack': '',
+  'watching': 3,
+  'mine': false,
+  'cover': null,
+  'photos': <String>[],
+  'material_photos': <String>[],
+  'materials_used': 0,
+  'timeline': [
+    for (var i = 1; i <= moments; i++)
+      {
+        'id': 'm$i',
+        'kind': 'update',
+        'at': '2026-12-31T06:0$i:00Z',
+        'note': 'moment number $i',
+        'image': null,
+        'thumbnail': null,
+        'aspect_ratio': null,
+        'video_ms': null,
+        'video_heard': false,
+        'video_going': false,
+        'video_parts': <int>[],
+        'material_name': null,
+        'material_kind': null,
+        'part_name': null,
+        'quantity': null,
+      },
+  ],
+  'is_following': false,
+  'live_bell': false,
+  'visibility': 'public',
+});
+
+/// Who watches sees what's new right away, from the first time on.
+void main() {
+  testWidgets('the first new moment comes on the stage by itself', (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(360, 800);
+    addTearDown(tester.view.reset);
+    Future<void> show(int moments) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: <Override>[liveSocketProvider('l1').overrideWith(() => _Quiet('l1'))],
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            home: Scaffold(body: CreationViewer(session: session(moments))),
+          ),
+        ),
+      );
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 150));
+      }
+    }
+
+    await show(2);
+    expect(find.text('moment number 2'), findsWidgets);
+    await show(3);
+    expect(find.text('moment number 3'), findsWidgets);
+    expect(find.text('moment number 2'), findsNothing);
+  });
+}

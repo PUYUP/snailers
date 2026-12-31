@@ -659,7 +659,7 @@ class _PaperJournal extends StatelessWidget {
                 color: live > 0 ? const Color(0xFFC62828) : AppTheme.ink,
                 spoken: live > 0 ? tr('Live, {live} now', {'live': live}) : null,
               ),
-              quick(Icons.menu_book_rounded, tr('Journal book'), Routes.book),
+              quick(Icons.menu_book_rounded, tr('Journal'), Routes.book),
             ],
           ),
         ],

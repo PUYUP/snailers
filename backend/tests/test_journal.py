@@ -19,6 +19,7 @@ from apps.journal import recordings
 from apps.journal.models import (
     Book,
     HabitDay,
+    HabitIcon,
     Label,
     Lettering,
     Mood,
@@ -41,7 +42,7 @@ from tests.test_feed import call, client_for, creation
 pytestmark = pytest.mark.django_db
 
 JOURNAL = "/api/v1/journal"
-PLANNED = ("planner", "entry", "routine", "habit", "habitday", "mood", "moodicon")
+PLANNED = ("planner", "entry", "routine", "habit", "habitday", "mood", "moodicon", "habiticon")
 
 ENTITIES: dict[str, dict[str, Any]] = {
     "sticker": {"ratio": 1.25},
@@ -107,6 +108,15 @@ ENTITIES: dict[str, dict[str, Any]] = {
     },
     "habitday": {"habit": "habit_1", "day": "2027-01-06"},
     "mood": {"day": "2027-01-06", "mood": "happy"},
+    "habiticon": {
+        "habit": "habit_1",
+        "picture": "s1",
+        "ratio": 1.4,
+        "color": 0xFF84492A,
+        "chosen": 0xFF4E9F5B,
+        "planner": "b1",
+        "day": "2027-01-06",
+    },
     "moodicon": {
         "mood": "awful",
         "picture": "emoji/😢",
@@ -169,6 +179,7 @@ THINGS: list[dict[str, Any]] = [
         "id": "frame",
         "kind": "frame",
         "form": "arch",
+        "flow": "all",
         "line": 0xFF000000,
         "wide": 2.4,
         "fill": 0xFFFFFFFF,
@@ -525,6 +536,7 @@ def test_a_planner_goes_with_all_that_was_planned_in_it(me: APIClient) -> None:
         ("entry", "entry_1"),
         ("routine", "routine_1"),
         ("moodicon", "moodicon_1"),
+        ("habiticon", "habiticon_1"),
     }
     # The phone says so as well: that's nothing new.
     (again,) = keep(me, {"kind": "entry", "key": "entry_1", "base": 0, "removed": True})
@@ -699,7 +711,8 @@ def test_leaving(me: APIClient, django_capture_on_commit_callbacks: Any) -> None
         erase_owner_journal(me.user)  # type: ignore[attr-defined]
         me.user.delete()  # type: ignore[attr-defined]
     assert not default_storage.exists(file)
-    for model in (Shelf, Book, Page, Thing, Stroke, Picture, PlanEntry, HabitDay, Mood, MoodIcon):
+    planned = (PlanEntry, HabitDay, HabitIcon, Mood, MoodIcon)
+    for model in (Shelf, Book, Page, Thing, Stroke, Picture, *planned):
         assert not model.objects.exists()
 
 

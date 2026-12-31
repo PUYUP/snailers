@@ -364,8 +364,8 @@ void main() {
   testWidgets('the journal book is one of the things of a paper journal', (tester) async {
     final semantics = tester.ensureSemantics();
     await pumpHome(tester, journalApp);
-    expect(find.bySemanticsLabel('Journal book'), findsOneWidget);
-    await tester.tap(find.text('Journal book'));
+    expect(find.bySemanticsLabel('Journal'), findsOneWidget);
+    await tester.tap(find.text('Journal'));
     await tester.pumpAndSettle();
     expect(find.text('page ${Routes.book}'), findsOneWidget);
     semantics.dispose();

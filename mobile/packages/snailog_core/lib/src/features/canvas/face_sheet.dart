@@ -1,17 +1,25 @@
 part of 'canvas_page.dart';
 
-/// Opens the choice of how the moods look, and gives those that are other ones after it, however
+/// What there is to choose the looks of: all moods, or some habits.
+typedef _Subjects = Map<Faced, ({String name, Face face, Face usual})>;
+
+_Subjects _moodsAs(Face Function(Faced faced) face) => {
+  for (final mood in DayMood.values)
+    mood.name: (name: moodName(mood), face: face(mood.name), usual: Face.usual(mood)),
+};
+
+/// Opens the choice of how [all] of them look, and gives those that are other ones after it, however
 /// it was closed. They're put to use in one go: that can be on hundreds of pages.
-Future<Map<DayMood, MoodFace>> _pickMoods(
+Future<Map<Faced, Face>> _pickFaces(
   BuildContext context,
-  CanvasEditor editor, {
-  required Map<DayMood, MoodFace> faces,
+  CanvasEditor editor,
+  _Subjects all, {
   required Color main,
   required bool everywhere,
-  DayMood start = DayMood.awful,
+  Faced? start,
   bool colours = false,
 }) async {
-  final now = {...faces};
+  final now = {for (final MapEntry(:key, :value) in all.entries) key: value.face};
   await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -19,27 +27,29 @@ Future<Map<DayMood, MoodFace>> _pickMoods(
     showDragHandle: true,
     builder: (context) => SizedBox(
       height: MediaQuery.sizeOf(context).height * 0.86,
-      child: _MoodSheet(
+      child: _FaceSheet(
         editor,
+        all,
         now,
         main: main,
         everywhere: everywhere,
-        start: start,
+        start: start ?? all.keys.first,
         colours: colours,
       ),
     ),
   );
   return {
     for (final MapEntry(:key, :value) in now.entries)
-      if (!value.isLike(faces[key]!)) key: value,
+      if (!value.isLike(all[key]!.face)) key: value,
   };
 }
 
-enum _MoodPart { emoji, shapes, stickers, colours }
+enum _FacePart { emoji, shapes, stickers, colours }
 
-class _MoodSheet extends StatefulWidget {
-  const _MoodSheet(
+class _FaceSheet extends StatefulWidget {
+  const _FaceSheet(
     this.editor,
+    this.all,
     this.faces, {
     required this.main,
     required this.everywhere,
@@ -48,43 +58,48 @@ class _MoodSheet extends StatefulWidget {
   });
 
   final CanvasEditor editor;
+  final _Subjects all;
 
   /// Changed as they're picked.
-  final Map<DayMood, MoodFace> faces;
+  final Map<Faced, Face> faces;
 
   /// The colour of the planner.
   final Color main;
 
   /// On every page, or on one only.
   final bool everywhere;
-  final DayMood start;
+  final Faced start;
   final bool colours;
 
   @override
-  State<_MoodSheet> createState() => _MoodSheetState();
+  State<_FaceSheet> createState() => _FaceSheetState();
 }
 
-class _MoodSheetState extends State<_MoodSheet> {
-  late DayMood _mood = widget.start;
-  late _MoodPart _part = widget.colours ? _MoodPart.colours : _partOf(_face);
+class _FaceSheetState extends State<_FaceSheet> {
+  late Faced _one = widget.start;
+  late _FacePart _part = widget.colours ? _FacePart.colours : _partOf(_face);
   final _typed = TextEditingController();
   String? _emojis;
 
-  MoodFace get _face => widget.faces[_mood]!;
+  /// Not moods but habits: each has its two states, whatever the others are.
+  late final bool _habits = moodCalled(widget.start) == null;
 
-  static _MoodPart _partOf(MoodFace face) => face.sign != null
-      ? _MoodPart.emoji
+  Face get _face => widget.faces[_one]!;
+
+  static _FacePart _partOf(Face face) => face.sign != null
+      ? _FacePart.emoji
       : face.line != null
-      ? _MoodPart.shapes
-      : _MoodPart.stickers;
+      ? _FacePart.shapes
+      : _FacePart.stickers;
 
   @override
   void dispose() {
     _typed.dispose();
+    _along.dispose();
     super.dispose();
   }
 
-  void _set(MoodFace face) => setState(() => widget.faces[_mood] = face);
+  void _set(Face face) => setState(() => widget.faces[_one] = face);
 
   void _show(String picture, [double ratio = 1]) {
     unawaited(HapticFeedback.selectionClick());
@@ -99,38 +114,38 @@ class _MoodSheetState extends State<_MoodSheet> {
     if (sign == null) return;
     _typed.clear();
     FocusScope.of(context).unfocus();
-    if (sign.length <= 40) _show(MoodFace.emoji(sign));
+    if (sign.length <= 40) _show(Face.emoji(sign));
   }
 
-  Widget _level(DayMood mood) {
+  Widget _subject(Faced one) {
     final colors = Theme.of(context).colorScheme;
-    final on = mood == _mood;
-    return Expanded(
-      child: Semantics(
-        button: true,
-        selected: on,
-        label: moodName(mood),
-        excludeSemantics: true,
-        onTap: () => setState(() => _mood = mood),
-        child: Material(
-          color: on ? colors.surfaceContainerHighest : Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-            side: on ? BorderSide(color: colors.primary, width: 2.4) : BorderSide.none,
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: () => setState(() => _mood = mood),
-            child: SizedBox(
-              height: 60,
-              child: Center(
-                child: _MoodPicture(
-                  widget.editor,
-                  mood,
-                  widget.faces[mood]!,
-                  felt: true,
-                  main: widget.main,
-                ),
+    final on = one == _one;
+    void pick() => setState(() => _one = one);
+    return Semantics(
+      button: true,
+      selected: on,
+      label: widget.all[one]!.name,
+      excludeSemantics: true,
+      onTap: pick,
+      child: Material(
+        color: on ? colors.surfaceContainerHighest : Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: on ? BorderSide(color: colors.primary, width: 2.4) : BorderSide.none,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: pick,
+          child: SizedBox(
+            width: 64,
+            height: 60,
+            child: Center(
+              child: _FacePicture(
+                widget.editor,
+                one,
+                widget.faces[one]!,
+                felt: true,
+                main: widget.main,
               ),
             ),
           ),
@@ -138,6 +153,31 @@ class _MoodSheetState extends State<_MoodSheet> {
       ),
     );
   }
+
+  /// Side by side as on the page; there can be more habits than go beside each other.
+  Widget get _subjects {
+    final all = [...widget.all.keys];
+    if (all.length == 1) return Center(child: _subject(all.single));
+    if (all.length <= 5) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Row(children: [for (final one in all) Expanded(child: _subject(one))]),
+      );
+    }
+    return SizedBox(
+      height: 60,
+      child: ListView(
+        controller: _along,
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        children: [for (final one in all) _subject(one)],
+      ),
+    );
+  }
+
+  late final _along = ScrollController(
+    initialScrollOffset: math.max(0, ([...widget.all.keys].indexOf(_one) - 2) * 64.0),
+  );
 
   Widget _pick({
     required String label,
@@ -166,12 +206,16 @@ class _MoodSheetState extends State<_MoodSheet> {
     );
   }
 
+  late final List<(String, List<String>)> _signs = _habits
+      ? [(tr('Activities'), _activities), ..._emoji]
+      : [..._emoji, (tr('Activities'), _activities)];
+
   Widget get _allEmoji => Column(
     children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 6),
         child: TextField(
-          key: const Key('mood-emoji'),
+          key: const Key('face-emoji'),
           controller: _typed,
           onChanged: _type,
           decoration: InputDecoration(
@@ -188,14 +232,14 @@ class _MoodSheetState extends State<_MoodSheet> {
           height: 60,
           kind: _emojis,
           onKind: (kind) => _emojis = kind,
-          kinds: _moodEmoji,
-          groups: _moodEmoji,
+          kinds: _signs,
+          groups: _signs,
           pick: (sign) => _pick(
             label: sign,
             on: _face.sign == sign,
-            onTap: () => _show(MoodFace.emoji(sign)),
+            onTap: () => _show(Face.emoji(sign)),
             child: RawImage(
-              image: widget.editor.small(MoodFace.emoji(sign)),
+              image: widget.editor.small(Face.emoji(sign)),
               width: 36,
               height: 36,
               filterQuality: FilterQuality.medium,
@@ -206,14 +250,15 @@ class _MoodSheetState extends State<_MoodSheet> {
     ],
   );
 
-  /// Signs of the page itself aren't moods. The faces come first.
-  static final _shapes = [
-    for (final mood in DayMood.values) mood.name,
-    for (final name in planIcons.keys)
-      if (!const {'bell', 'check', 'cross'}.contains(name) &&
-          !DayMood.values.asNameMap().containsKey(name))
-        name,
-  ];
+  /// Without the signs of the page itself.
+  late final List<String> _shapes = () {
+    final moods = [for (final mood in DayMood.values) mood.name];
+    final others = [
+      for (final name in planIcons.keys)
+        if (!const {'bell', 'check', 'cross'}.contains(name) && !moods.contains(name)) name,
+    ];
+    return _habits ? [...others, ...moods] : [...moods, ...others];
+  }();
 
   Widget get _allShapes => _AllSheet<String>(
     title: '',
@@ -223,11 +268,11 @@ class _MoodSheetState extends State<_MoodSheet> {
     pick: (name) => _pick(
       label: tr('Icon {number}', {'number': _shapes.indexOf(name) + 1}),
       on: _face.line == name,
-      onTap: () => _show(MoodFace.drawnBy(name)),
-      child: _MoodPicture(
+      onTap: () => _show(Face.drawnBy(name)),
+      child: _FacePicture(
         widget.editor,
-        _mood,
-        MoodFace(MoodFace.drawnBy(name), chosen: _face.chosen),
+        _one,
+        Face(Face.drawnBy(name)),
         felt: null,
         main: Theme.of(context).colorScheme.onSurface,
       ),
@@ -235,62 +280,99 @@ class _MoodSheetState extends State<_MoodSheet> {
   );
 
   Widget get _allColours {
+    final habits = _habits;
     Widget caption(String text) => Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 6),
       child: Text(text, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
     );
-    Widget how({required bool? felt}) =>
-        _MoodPicture(widget.editor, _mood, _face, felt: felt, main: widget.main, side: 54);
+    Widget how({required bool? felt, Widget? beside}) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Row(
+        spacing: 14,
+        children: [
+          _FacePicture(widget.editor, _one, _face, felt: felt, main: widget.main, side: 54),
+          ?beside,
+        ],
+      ),
+    );
+    Widget plain({required bool on, required VoidCallback onTap}) => Flexible(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: _Pill(label: tr('As the planner'), field: true, on: on, onTap: onTap),
+      ),
+    );
+    // Only a sticker or an emoji that's in no circle has nothing to colour.
+    final lined = habits || _face.line != null;
+    final keeps = Text(tr('Emoji and stickers keep their own colours.'));
     return ListView(
       padding: const EdgeInsets.only(bottom: 24),
       children: [
-        caption(tr('When it’s the one you chose')),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Align(alignment: Alignment.centerLeft, child: how(felt: true)),
+        caption(habits ? tr('When it’s ticked') : tr('When it’s the one you chose')),
+        how(
+          felt: true,
+          beside: habits
+              ? plain(
+                  on: _face.chosen == null,
+                  onTap: () => _set(_face.but(chosen: () => null)),
+                )
+              : null,
         ),
         _ColorRow(
-          key: const Key('mood-chosen'),
+          key: const Key('face-chosen'),
           chosen: _face.chosen,
-          colors: [for (final mood in DayMood.values) MoodFace.usual(mood).chosen, ..._colors],
-          onColor: (color) => _set(_face.but(chosen: color)),
+          colors: [for (final mood in DayMood.values) Face.usual(mood).chosen!, ..._colors],
+          onColor: (color) => _set(_face.but(chosen: () => color)),
         ),
-        caption(tr('As long as none is chosen')),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Row(
-            spacing: 14,
-            children: [
-              how(felt: null),
-              if (_face.line == null)
-                Expanded(child: Text(tr('Emoji and stickers keep their own colours.')))
-              else
-                _Pill(
-                  label: tr('As the planner'),
-                  field: true,
+        caption(habits ? tr('As long as it isn’t ticked') : tr('As long as none is chosen')),
+        how(
+          felt: null,
+          beside: lined
+              ? plain(
                   on: _face.color == null,
                   onTap: () => _set(_face.but(color: () => null)),
-                ),
-            ],
-          ),
+                )
+              : Expanded(child: keeps),
         ),
-        if (_face.line != null)
+        if (lined)
           _ColorRow(
-            key: const Key('mood-color'),
+            key: const Key('face-color'),
             chosen: _face.color,
             onColor: (color) => _set(_face.but(color: () => color)),
           ),
-        caption(tr('When it’s another one')),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Align(alignment: Alignment.centerLeft, child: how(felt: false)),
-        ),
+        if (habits) ...[
+          if (_face.line == null)
+            Padding(padding: const EdgeInsets.fromLTRB(20, 6, 20, 0), child: keeps),
+          if (widget.all.length > 1)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+              child: FilledButton.tonalIcon(
+                onPressed: _alikeColours
+                    ? null
+                    : () => setState(() {
+                        for (final MapEntry(:key, :value) in {...widget.faces}.entries) {
+                          widget.faces[key] = value.but(
+                            color: () => _face.color,
+                            chosen: () => _face.chosen,
+                          );
+                        }
+                      }),
+                icon: const Icon(Icons.done_all_rounded),
+                label: Text(tr('These colours for all habits')),
+              ),
+            ),
+        ] else ...[
+          caption(tr('When it’s another one')),
+          how(felt: false),
+        ],
       ],
     );
   }
 
+  bool get _alikeColours =>
+      widget.faces.values.every((one) => one.color == _face.color && one.chosen == _face.chosen);
+
   bool get _isUsual =>
-      widget.faces.entries.every((one) => one.value.isLike(MoodFace.usual(one.key)));
+      widget.faces.entries.every((one) => one.value.isLike(widget.all[one.key]!.usual));
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -306,7 +388,7 @@ class _MoodSheetState extends State<_MoodSheet> {
               const SizedBox(height: 48),
               Expanded(
                 child: Text(
-                  '${tr('Mood')}: ${moodName(_mood)}',
+                  _habits ? widget.all[_one]!.name : '${tr('Mood')}: ${widget.all[_one]!.name}',
                   style: _heading(context),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -314,12 +396,12 @@ class _MoodSheetState extends State<_MoodSheet> {
               ),
               if (widget.everywhere && !_isUsual)
                 IconButton(
-                  tooltip: tr('All five as they were to begin with'),
+                  tooltip: tr('As it was to begin with'),
                   onPressed: () => setState(() {
-                    for (final mood in DayMood.values) {
-                      widget.faces[mood] = MoodFace.usual(mood);
+                    for (final MapEntry(:key, :value) in widget.all.entries) {
+                      widget.faces[key] = value.usual;
                     }
-                    if (_part != _MoodPart.colours) _part = _partOf(_face);
+                    if (_part != _FacePart.colours) _part = _partOf(_face);
                   }),
                   icon: const Icon(Icons.settings_backup_restore_rounded),
                 ),
@@ -335,17 +417,14 @@ class _MoodSheetState extends State<_MoodSheet> {
             style: Theme.of(context).textTheme.bodyMedium,
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Row(children: [for (final mood in DayMood.values) _level(mood)]),
-        ),
+        _subjects,
         const SizedBox(height: 10),
         _row([
           for (final (part, label) in [
-            (_MoodPart.emoji, tr('Emoji')),
-            (_MoodPart.shapes, tr('Shapes')),
-            (_MoodPart.stickers, tr('Stickers')),
-            (_MoodPart.colours, tr('Colours')),
+            (_FacePart.emoji, tr('Emoji')),
+            (_FacePart.shapes, tr('Shapes')),
+            (_FacePart.stickers, tr('Stickers')),
+            (_FacePart.colours, tr('Colours')),
           ])
             _Pill(
               label: label,
@@ -357,15 +436,15 @@ class _MoodSheetState extends State<_MoodSheet> {
         const SizedBox(height: 6),
         Expanded(
           child: switch (_part) {
-            _MoodPart.emoji => _allEmoji,
-            _MoodPart.shapes => _allShapes,
-            _MoodPart.stickers => _allStickers(
+            _FacePart.emoji => _allEmoji,
+            _FacePart.shapes => _allShapes,
+            _FacePart.stickers => _allStickers(
               widget.editor,
               title: '',
               on: _face.picture,
               onSticker: (id) => _show(id, _ratioOf(widget.editor, id)),
             ),
-            _MoodPart.colours => _allColours,
+            _FacePart.colours => _allColours,
           },
         ),
       ],
@@ -373,11 +452,11 @@ class _MoodSheetState extends State<_MoodSheet> {
   );
 }
 
-/// One of the moods, as it is on a page.
-class _MoodPicture extends StatelessWidget {
-  const _MoodPicture(
+/// A mood or a habit, as it is on a page.
+class _FacePicture extends StatelessWidget {
+  const _FacePicture(
     this.editor,
-    this.mood,
+    this.faced,
     this.face, {
     required this.felt,
     required this.main,
@@ -385,8 +464,8 @@ class _MoodPicture extends StatelessWidget {
   });
 
   final CanvasEditor editor;
-  final DayMood mood;
-  final MoodFace face;
+  final Faced faced;
+  final Face face;
   final bool? felt;
   final Color main;
   final double side;
@@ -394,9 +473,9 @@ class _MoodPicture extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CustomPaint(
     size: Size.square(side),
-    painter: _MoodPainter(
-      PlanPage.moodThings(mood, face, felt: felt, main: main),
-      (felt: felt, main: main, face: face),
+    painter: _FacePainter(
+      PlanPage.facedThings(faced, face, felt: felt, main: main),
+      (felt: felt, main: main, face: face, wide: moodCalled(faced) == null ? 36 : 31),
       pictures: editor.small,
       age: drawnAgain,
       news: editor.smalls,
@@ -404,8 +483,8 @@ class _MoodPicture extends StatelessWidget {
   );
 }
 
-class _MoodPainter extends CustomPainter {
-  const _MoodPainter(
+class _FacePainter extends CustomPainter {
+  const _FacePainter(
     this.things,
     this.look, {
     required this.pictures,
@@ -414,7 +493,7 @@ class _MoodPainter extends CustomPainter {
   }) : super(repaint: news);
 
   final List<Thing> things;
-  final ({bool? felt, Color main, MoodFace face}) look;
+  final ({bool? felt, Color main, Face face, double wide}) look;
   final Pictures pictures;
   final int age;
 
@@ -422,45 +501,54 @@ class _MoodPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas
       ..translate(size.width / 2, size.height / 2)
-      ..scale(size.width / 31);
+      ..scale(size.width / look.wide);
     for (final one in things) {
       paintThing(canvas, one, pictures, once: true);
     }
   }
 
   @override
-  bool shouldRepaint(_MoodPainter old) =>
+  bool shouldRepaint(_FacePainter old) =>
       old.age != age ||
       old.look.felt != look.felt ||
       old.look.main != look.main ||
       !old.look.face.isLike(look.face);
 }
 
-/// What's at hand while a mood is chosen on the page.
-class _MoodTray extends StatelessWidget {
-  const _MoodTray(this.editor);
+/// What's at hand while moods or habits are chosen on the page.
+class _FaceTray extends StatelessWidget {
+  const _FaceTray(this.editor);
 
   final CanvasEditor editor;
 
+  bool get _habits => moodCalled(editor.faced.first) == null;
+
+  _Subjects get _all => _habits
+      ? _habitsAs(editor.shelf.plans.habitsOn(editor.day!), editor.faceOf)
+      : _moodsAs(editor.faceOf);
+
   Future<void> _open(BuildContext context, {bool colours = false}) async {
-    final chosen = editor.moods;
-    final now = await _pickMoods(
+    final (chosen, all) = (editor.faced, _all);
+    final now = await _pickFaces(
       context,
       editor,
-      faces: {for (final mood in DayMood.values) mood: editor.faceOf(mood)},
+      all,
       main: _main,
       everywhere: false,
-      start: DayMood.values.firstWhere(chosen.contains, orElse: () => DayMood.fine),
+      start: all.keys.where(chosen.contains).firstOrNull,
       colours: colours,
     );
-    if (now.isNotEmpty) await editor.showMoods(now);
+    if (now.isNotEmpty) await editor.showFaces(now);
   }
 
   Color get _main => editor.shelf.plans.looks[editor.shelf.current.id]!.main;
 
   @override
   Widget build(BuildContext context) {
-    final moods = [...DayMood.values.where(editor.moods.contains)];
+    final all = _all;
+    final chosen = [...all.keys.where(editor.faced.contains)];
+    // Its habit was taken away meanwhile.
+    if (chosen.isEmpty) return const SizedBox();
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       spacing: 5,
@@ -468,7 +556,7 @@ class _MoodTray extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
-            moods.map(moodName).join(', '),
+            chosen.map((one) => all[one]!.name).join(', '),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
@@ -481,10 +569,10 @@ class _MoodTray extends StatelessWidget {
             child: Row(
               spacing: 10,
               children: [
-                _MoodPicture(
+                _FacePicture(
                   editor,
-                  moods.first,
-                  editor.faceOf(moods.first),
+                  chosen.first,
+                  all[chosen.first]!.face,
                   felt: true,
                   main: _main,
                 ),
@@ -509,8 +597,12 @@ class _MoodTray extends StatelessWidget {
   }
 }
 
-/// Those that are likely for how a day was; any other one can be typed.
-List<(String, List<String>)> get _moodEmoji => [
+_Subjects _habitsAs(List<Habit> habits, Face Function(Faced faced) face) => {
+  for (final one in habits) one.id: (name: one.name, face: face(one.id), usual: one.usual),
+};
+
+/// Those that are likely; any other one can be typed.
+List<(String, List<String>)> get _emoji => [
   (tr('Faces'), _faces),
   (tr('Hearts'), _hearts),
   (tr('Animals'), _animals),
@@ -533,4 +625,8 @@ final _weather = '⛈️ 🌧️ 🌦️ ☁️ ⛅ 🌤️ ☀️ 🌈 ❄️ �
     .split(' ');
 final _foods =
     '☕ 🍵 🧋 🍰 🎂 🍩 🍪 🍫 🍬 🍭 🍦 🍓 🍎 🍌 🍉 🍇 🍒 🍑 🍋 🥑 🌶️ 🍕 🍔 🍟 🍜 🍣 🍙 🍳 🥐 🍞'
+        .split(' ');
+final _activities =
+    '💧 🥤 📖 🏃 🚶 🧘 🏋️ 🚴 🏊 ⚽ 🤸 💤 🛌 ⏰ 🌅 💊 🩺 🦷 🪥 🧴 🚿 🧼 🥗 🍽️ 🧹 🧺 🪴 🐕 ✍️ 📓 📚 🎨 🧶 🎸 🎹 🎧 📷 💻 📵 💰 🛒 🧠 '
+            '🎯 ✅ 🙏 🕌 ⛪ 🛕 📿 📞 👨‍👩‍👧 🚭 🎮 🚗 ✈️'
         .split(' ');

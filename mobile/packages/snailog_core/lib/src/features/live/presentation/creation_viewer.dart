@@ -72,7 +72,7 @@ class _CreationViewerState extends ConsumerState<CreationViewer> with TickerProv
   late final _pages = PageController(initialPage: _selected);
 
   /// Following the newest moment: new ones slide in on their own.
-  late bool _following = _selected == _last;
+  bool _following = false;
   bool _revealed = false;
   bool _sticking = false;
 
@@ -84,6 +84,13 @@ class _CreationViewerState extends ConsumerState<CreationViewer> with TickerProv
   bool _asking = false;
 
   bool get _canFollow => !widget.session.mine && widget.session.author.handle != null;
+
+  @override
+  void initState() {
+    super.initState();
+    // Not once it's asked for: there can be a newer one by then.
+    _following = _selected == _last;
+  }
 
   Future<void> _follow({required bool on}) async {
     final handle = widget.session.author.handle;

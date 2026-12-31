@@ -167,7 +167,7 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   dipindah atau dikembalikan dari tempat sampah; salinan tidak ditandai. Di pencarian ada untuk semua jurnal.
 - **Planner** (`planner*.dart`, `plan_page.dart`, `shelf_plans.dart`): buku berjenis planner, satu halaman per
   hari yang diisi. Isinya data, bukan gambar: jadwal, tugas, catatan (`PlanEntry`), yang berulang (`Routine`),
-  kebiasaan (`Habit`, `HabitDay`), dan suasana hati (`Mood`, `MoodIcon`) masing-masing satu baris di server; kebiasaan dan
+  kebiasaan (`Habit`, `HabitDay`, `HabitIcon`), dan suasana hati (`Mood`, `MoodIcon`) masing-masing satu baris di server; kebiasaan dan
   suasana hati milik orangnya, sama di semua planner. Di HP: `plans.json`.
   - `PlanPage` menyusun halamannya dari data dan gaya (`PlanLook`). Benda bernama `plan.<peran>.<tempat>`;
     `printed` berarti belum pernah diubah tangan. Yang diubah (dipindah, diputar, diwarnai) tetap begitu, dan
@@ -197,15 +197,21 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
     halaman planner disusun ulang sekali. Yang dulu hanya diwarnai ikut pindah (`_broughtAlong`), yang pernah
     digeser tetap di tempatnya.
   - Suasana hati selalu lima tingkat (`DayMood`: awful, low, fine, happy, great); yang disimpan tingkatnya, bukan
-    ikonnya. Rupanya satu baris per tingkat (`MoodIcon`, di aplikasi `MoodFace`): ikon (`line/…`, `emoji/…`, atau
+    ikonnya. Rupanya satu baris per tingkat (`MoodIcon`, di aplikasi `Face`): ikon (`line/…`, `emoji/…`, atau
     id stiker), warna biasa, dan warna saat dipilih. Tanpa planner dan hari berlaku di semua halaman; dengan
     keduanya hanya di halaman itu. Dibuka dari titik tiga → "Suasana hati" (semua) atau "Hias halaman" → ketuk
     satu suasana hati (halaman itu; "Semua begini" untuk semua, "Polos" mengembalikan).
   - Belum ada yang dipilih: semua berwarna. Sudah: yang dipilih terisi warnanya dan sedikit lebih besar, yang lain
     abu-abu (`Sticker.pale`). Di halaman hanya letak, putaran, dan besarnya yang bisa jadi milik sendiri; warna
     dan ikon selalu dari data. Emoji digambar HP masing-masing, jadi bisa sedikit berbeda di iPhone.
-  - Kebiasaan (lingkaran dan gambarnya) diberi warna seperti gabungan lain: satu baris warna untuk semua yang
-    dipilih kalau jenisnya campur. Yang dicentang terisi warna itu.
+  - Kebiasaan punya hal yang sama (`HabitIcon`, juga `Face`; lembarnya satu, `face_sheet.dart`): ikon, warna
+    biasa, dan warna saat dicentang, di satu halaman atau di semua. Tanpa warna sendiri: garis berwarna planner,
+    dan terisi penuh warna itu saat dicentang. Emoji dan stiker abu-abu sampai dicentang, lalu berwarna di atas
+    lingkaran muda. Untuk semua halaman lewat "Kebiasaan" di bawah halaman (ketuk ikonnya, atau namanya);
+    "Warna ini untuk semua kebiasaan" ada di bagian warnanya.
+  - Baris yang hanya diberi warna, huruf, atau ukuran lain tetap mengikuti tempat barisnya saat jam ditambah atau
+    dibuang; yang pernah digeser sendiri tetap di tempatnya. `Thing.flow` menyimpan apa yang ikut: `place`
+    (letaknya) atau `all` (juga besarnya, seperti susunan di sana).
   - Beberapa benda sekaligus: pilih satu, "+ Lain", ketuk yang lain, lalu geser bersama atau "Gabung". Titik
     pegangan yang hanya diketuk meneruskan ketukannya ke benda di bawahnya. Berlaku di semua jurnal digital.
   - Semua 24 jam bisa dipilih. Di atas 16 jam, jadwal memakai seluruh sisi kiri dan bagian lain di kanan.

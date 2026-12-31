@@ -84,6 +84,7 @@ const french = <String, String>{
   'acquired on': 'acheté le',
   'active day': 'jour actif',
   'active days': 'jours actifs',
+  'Activities': 'Activités',
   'Add': 'Ajouter',
   'Add a comment…': 'Ajouter un commentaire…',
   'Add a design': 'Ajouter un motif',
@@ -125,7 +126,6 @@ const french = <String, String>{
   'All 24 hours': 'Les 24 heures',
   'All alike': 'Tous ainsi',
   'All caught up': 'Tout est lu',
-  'All five as they were to begin with': 'Les cinq comme au début',
   'All fonts': 'Toutes les polices',
   'All journals': 'Tous les journaux',
   'All of PRO': 'Tout PRO',
@@ -191,6 +191,8 @@ const french = <String, String>{
   'Arrangement': 'Disposition',
   'Arrow': 'Flèche',
   'As it is, without a frame or words.': 'Tel quel, sans cadre ni texte.',
+  'As it was to begin with': 'Comme au début',
+  'As long as it isn’t ticked': 'Tant que ce n’est pas coché',
   'As long as none is chosen': 'Tant qu’aucune n’est choisie',
   'As the planner': 'Comme le planner',
   'At least 1': 'Au moins 1',
@@ -843,7 +845,6 @@ const french = <String, String>{
   'Japan': 'Japon',
   'Join': 'Grouper',
   'Journal': 'Journal',
-  'Journal book': 'Livre-journal',
   'Journal pages, cards, collages you make on paper: take a photo, and note what went into it.': 'Pages de journal, cartes, collages faits sur papier : prends une photo et note ce que tu as utilisé.',
   'Journaling': 'Journaling',
   'Journals': 'Journaux',
@@ -1446,8 +1447,8 @@ const french = <String, String>{
       'Le morceau se détache et la photo a un trou sur cette page. L’originale reste entière.',
   'The rest is sent by itself, also later.': 'Le reste s’envoie tout seul, même plus tard.',
   'The rest of the recording stays yours alone.': 'Le reste de l’enregistrement reste à toi.',
-  'The same in all your planners. Tap one to change it.':
-      'Les mêmes dans tous tes planners. Touche-en une pour la modifier.',
+  'The same in all your planners. Tap one to change it, or its icon.':
+      'Les mêmes dans tous tes planners. Touche le nom ou l’icône pour les changer.',
   'The second phone can’t be reached. It goes on by itself.':
       'Le second téléphone est injoignable. Il continue tout seul.',
   'The second phone listens': 'Le second téléphone écoute',
@@ -1955,6 +1956,7 @@ const french = <String, String>{
   'There’s not enough room on this phone for that.':
       'Il n’y a pas assez de place sur ce téléphone pour ça.',
   'There’s nothing left to cut there.': 'Il n’y a plus rien à découper ici.',
+  'These colours for all habits': 'Ces couleurs pour toutes les habitudes',
   'These couldn’t be fetched:': 'Ceci n’a pas pu être récupéré :',
   'These videos are only in the cloud then: {count}. You can still watch them, and get them back whenever you like.': 'Ces vidéos ne seront plus que dans le cloud : {count}. Tu peux toujours les regarder et les récupérer quand tu veux.',
   'They all look like this now, on every page.':
@@ -2263,6 +2265,7 @@ const french = <String, String>{
   'When': 'Quand',
   'When it’s another one': 'Quand c’est une autre',
   'When it’s the one you chose': 'Quand c’est celle que tu as choisie',
+  'When it’s ticked': 'Quand c’est coché',
   'When someone starts following you': 'Quand quelqu’un commence à te suivre',
   'Where': 'Où',
   'Where do you want to start?': 'Par quoi veux-tu commencer ?',

@@ -605,7 +605,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
     await _finish();
     final book = _book;
     if (book == null || !mounted) return;
-    await _sheet((_) => _HabitSheet(_shelf, book, _day));
+    await _sheet((_) => _HabitSheet(_editor!, book, _day));
     if (mounted) await _look();
   }
 
@@ -629,17 +629,17 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
   /// How the moods look, on every page.
   Future<void> _moods() async {
     final plans = _shelf.plans;
-    final now = await _pickMoods(
+    final now = await _pickFaces(
       context,
       _editor!,
-      faces: {for (final mood in DayMood.values) mood: plans.faceOf(mood)},
+      _moodsAs(plans.faceOf),
       main: plans.looks[widget.book]!.main,
       everywhere: true,
-      start: plans.moodOf(_day) ?? DayMood.values.first,
+      start: plans.moodOf(_day)?.name,
     );
     if (now.isEmpty || !mounted) return;
     final tell = _undoneFrom(context, _shelf);
-    final undo = await _stored(context, () => _shelf.showMoods(now));
+    final undo = await _stored(context, () => _shelf.showFaces(now));
     if (undo == null || !mounted) return;
     tell(tr('They all look like this now, on every page.'), undo);
     await _look();

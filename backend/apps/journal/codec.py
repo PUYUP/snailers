@@ -19,6 +19,7 @@ from apps.journal.models import (
     Book,
     Habit,
     HabitDay,
+    HabitIcon,
     Label,
     Layout,
     Lettering,
@@ -247,7 +248,12 @@ class Shape:
 
 # ------------------------------------------------------------------------- a thing ----
 
-_MARKS = {"lock": ("locked", yes), "print": ("printed", yes), "group": ("group", key)}
+_MARKS = {
+    "lock": ("locked", yes),
+    "print": ("printed", yes),
+    "flow": ("flow", word),
+    "group": ("group", key),
+}
 
 THINGS: dict[str, Shape] = {
     "tape": Shape(
@@ -470,6 +476,16 @@ _PLANNED: dict[str, tuple[str, Check]] = {
     "remind": ("remind", place),
 }
 
+# How a mood or a habit is shown.
+_ICON: dict[str, tuple[str, Check]] = {
+    "picture": ("picture", key),
+    "ratio": ("ratio", number),
+    "color": ("color", color),
+    "chosen": ("chosen_color", color),
+    "planner": ("planner", key),
+    "day": ("day", day),
+}
+
 KINDS: dict[str, tuple[type[models.Model], Shape]] = {
     "book": (
         Book,
@@ -599,20 +615,8 @@ KINDS: dict[str, tuple[type[models.Model], Shape]] = {
     ),
     "habitday": (HabitDay, Shape({"habit": ("habit", key), "day": ("day", day)})),
     "mood": (Mood, Shape({"day": ("day", day), "mood": ("mood", word)})),
-    "moodicon": (
-        MoodIcon,
-        Shape(
-            {"mood": ("mood", word)},
-            {
-                "picture": ("picture", key),
-                "ratio": ("ratio", number),
-                "color": ("color", color),
-                "chosen": ("chosen_color", color),
-                "planner": ("planner", key),
-                "day": ("day", day),
-            },
-        ),
-    ),
+    "moodicon": (MoodIcon, Shape({"mood": ("mood", word)}, _ICON)),
+    "habiticon": (HabitIcon, Shape({"habit": ("habit", key)}, _ICON)),
 }
 PICTURE = Shape(
     {
