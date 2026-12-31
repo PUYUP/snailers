@@ -296,7 +296,7 @@ void main() {
     expect(await sync(b), isTrue);
     final page = planPage('b1', DateTime(2027));
     expect(b.plans.eachOf('b1'), PlanEach.month);
-    expect(b.books.last.pages, [page]);
+    expect(b.bookById('b1')!.pages, [page]);
     final leaf = await b.read(page);
     expect(leaf.text, (await a.read(page)).text);
     expect(leaf.things.whereType<Words>().any((one) => one.text == 'violin'), isFalse);

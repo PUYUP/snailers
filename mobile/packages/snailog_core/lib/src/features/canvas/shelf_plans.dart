@@ -43,6 +43,7 @@ extension Planning on Shelf {
   Future<void>? _savePlans() {
     if (!plans.touched) return null;
     plans.touched = false;
+    planned.value++;
     final text =
         '{"laid":$_wayOfLaying,"stale":${jsonEncode([...stale])},${plans.text.substring(1)}';
     final written = _next(() async {
@@ -414,6 +415,11 @@ extension Planning on Shelf {
     }
     return undo;
   }
+
+  List<Book> get planners => [
+    for (final book in books)
+      if (isPlanner(book)) book,
+  ];
 
   /// Those that pages can be begun in, brought to and taken from: all but the planners.
   List<Book> get journals => [

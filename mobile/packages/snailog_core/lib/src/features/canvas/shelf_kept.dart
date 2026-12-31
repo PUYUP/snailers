@@ -299,14 +299,15 @@ extension KeptShelf on Shelf {
     }
   }
 
-  /// The book nobody touched goes when there are others after all.
-  void dropUntouched() => books.removeWhere((book) => books.length > 1 && isUntouched(book));
+  /// The journal nobody touched goes when there are others after all. Planners don't count:
+  /// they're somewhere else.
+  void dropUntouched() => books.removeWhere((book) => journals.length > 1 && isUntouched(book));
 
   void settle() => _settle();
 
-  /// There's always a book, with a page, and one that's open.
+  /// There's always a journal, a page in every book, and one that's open.
   void _settle() {
-    if (books.isEmpty) {
+    if (journals.isEmpty) {
       books.add(
         Book(
           id: freshId(),

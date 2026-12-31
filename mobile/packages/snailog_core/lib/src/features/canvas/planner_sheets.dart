@@ -100,6 +100,7 @@ class _PlanSheet extends ConsumerStatefulWidget {
     this.routine,
     this.isLine = false,
     this.each = PlanEach.day,
+    this.shelf,
   });
 
   final PlanEntry entry;
@@ -111,6 +112,9 @@ class _PlanSheet extends ConsumerStatefulWidget {
 
   /// What its page is for. An empty line can only be put on that of a day.
   final PlanEach each;
+
+  /// It's written from elsewhere, not on a page: then it's asked in which planner on it.
+  final Shelf? shelf;
 
   @override
   ConsumerState<_PlanSheet> createState() => _PlanSheetState();
@@ -174,6 +178,50 @@ class _PlanSheetState extends ConsumerState<_PlanSheet> {
       lastDate: DateTime(2100, 12, 31),
     );
     if (day != null && mounted) setState(() => _now = _now.but(day: dateOf(day)));
+  }
+
+  /// At hand, the most used first; with more of them the others are on a list.
+  late final List<Book> _planners = [
+    if (widget.shelf case final shelf?)
+      for (final book in booksByUse(shelf))
+        if (shelf.isPlanner(book)) book,
+  ];
+  static const _atHand = 4;
+
+  Widget _whichPlanner(Shelf shelf) {
+    final many = _planners.length > _atHand + 1;
+    final here = many ? _planners.take(_atHand).toList() : _planners;
+    if (!here.any((one) => one.id == _now.planner)) {
+      here[here.length - 1] = _planners.firstWhere((one) => one.id == _now.planner);
+    }
+    void take(Book book) => setState(() => _now = _now.but(planner: book.id));
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final book in here)
+            _Pill(
+              label: book.name,
+              field: true,
+              on: book.id == _now.planner,
+              onTap: () => take(book),
+            ),
+          if (many)
+            _Pill(
+              icon: Icons.more_horiz_rounded,
+              spoken: tr('In which planner?'),
+              field: true,
+              onTap: () async {
+                FocusScope.of(context).unfocus();
+                final book = await choosePlanner(context, shelf);
+                if (book != null && mounted) take(book);
+              },
+            ),
+        ],
+      ),
+    );
   }
 
   Future<void> _leave({required bool away}) async {
@@ -258,6 +306,7 @@ class _PlanSheetState extends ConsumerState<_PlanSheet> {
   /// Nothing is written: then it can only be a line, on this day or on all of them.
   bool get _bare => _text.text.trim().isEmpty;
   bool get _canBare =>
+      widget.shelf == null &&
       widget.each == PlanEach.day &&
       _plan &&
       widget.isNew &&
@@ -330,6 +379,8 @@ class _PlanSheetState extends ConsumerState<_PlanSheet> {
                     ),
                     const SizedBox(height: 14),
                   ],
+                  if (widget.shelf case final shelf? when _planners.length > 1)
+                    _whichPlanner(shelf),
                   TextField(
                     key: const Key('plan-what'),
                     controller: _text,

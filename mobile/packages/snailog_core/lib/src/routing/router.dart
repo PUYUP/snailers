@@ -89,6 +89,9 @@ abstract final class Routes {
   static String canvasThings([OwnKind kind = OwnKind.stickers, bool make = false]) =>
       '/canvas/things?kind=${kind.name}${make ? '&make=1' : ''}';
 
+  /// The planners; with [make] to a new one right away.
+  static String planners({bool make = false}) => '/canvas/planners${make ? '?make=1' : ''}';
+
   /// A planner at a day of it.
   static String planner(String book, DateTime day) =>
       '/canvas/planner/${Uri.encodeComponent(book)}/${PageLabel.dayKey(day)}';
@@ -226,6 +229,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             book: state.uri.queryParameters['book'],
           ),
           routes: [
+            GoRoute(
+              path: 'planners',
+              builder: (_, state) => PlannersPage(make: state.uri.queryParameters['make'] != null),
+            ),
             GoRoute(
               path: 'planner/:book/:day',
               builder: (_, state) => PlannerPage(

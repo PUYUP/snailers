@@ -25,6 +25,15 @@ Future<Book?> chooseJournal(BuildContext context, Shelf shelf) async {
   );
 }
 
+/// One of many planners.
+Future<Book?> choosePlanner(BuildContext context, Shelf shelf) => showModalBottomSheet<Book>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  showDragHandle: true,
+  builder: (_) => _JournalChoice(shelf, planners: true),
+);
+
 /// The books, the most used first. What was done lately counts for more: half as much for
 /// every month that's gone by. A new one counts as used on the day it was made.
 List<Book> booksByUse(Shelf shelf) {
@@ -74,9 +83,12 @@ List<Book> _named(List<Book> books, String wanted) {
 const _manyBooks = 9;
 
 class _JournalChoice extends ConsumerStatefulWidget {
-  const _JournalChoice(this.shelf);
+  const _JournalChoice(this.shelf, {this.planners = false});
 
   final Shelf shelf;
+
+  /// Those instead of the journals.
+  final bool planners;
 
   @override
   ConsumerState<_JournalChoice> createState() => _JournalChoiceState();
@@ -87,7 +99,7 @@ class _JournalChoiceState extends ConsumerState<_JournalChoice> {
   late final _editor = CanvasEditor(widget.shelf, pro: ref.read(hasEverythingProvider));
   late final List<Book> _all = [
     for (final book in booksByUse(widget.shelf))
-      if (!widget.shelf.isPlanner(book)) book,
+      if (widget.shelf.isPlanner(book) == widget.planners) book,
   ];
   String _wanted = '';
 
@@ -111,12 +123,15 @@ class _JournalChoiceState extends ConsumerState<_JournalChoice> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-              child: Text(tr('In which journal?'), style: _heading(context)),
+              child: Text(
+                widget.planners ? tr('In which planner?') : tr('In which journal?'),
+                style: _heading(context),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
               child: SearchBox(
-                hint: tr('Search journals'),
+                hint: widget.planners ? tr('Search planners') : tr('Search journals'),
                 onChanged: (wanted) => setState(() => _wanted = wanted),
               ),
             ),

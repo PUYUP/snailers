@@ -359,11 +359,9 @@ void main() {
     await save('u2');
     // A new one, with a cover of one's own.
     await tester.tap(find.text('New book'));
-    await until(find.text('Next: its cover'));
+    await until(find.text('Make the book'));
     await settle();
     await tester.enterText(find.byType(TextField), 'Garden');
-    await tester.tap(find.text('Next: its cover'));
-    await until(find.text('Make the book'));
     await settle();
     await tester.tap(find.text('B6'));
     await settle(3);

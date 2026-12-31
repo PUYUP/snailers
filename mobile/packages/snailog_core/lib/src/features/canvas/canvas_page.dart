@@ -37,7 +37,9 @@ import '../../core/storage/preferences.dart';
 import '../../theme/palette.dart';
 import '../../ui/packs/motif.dart';
 import '../../ui/packs/pack.dart' show PackTape;
-import '../../ui/washi.dart' show WashiPattern, WashiTape;
+import '../../ui/quick_tile.dart';
+import '../../ui/snail.dart' show Snail;
+import '../../ui/washi.dart' show PaperPrint, TapedPaper, WashiPattern, WashiTape;
 import '../book/book_maker.dart' show openBookFileProvider, shareBookProvider;
 import '../collection/application/collection_providers.dart' show Paged, PagedController;
 import '../../ui/controls.dart' show FilterTabs;
@@ -120,8 +122,10 @@ part 'page_tabs.dart';
 part 'pdf_page.dart';
 part 'planner_days.dart';
 part 'planner_page.dart';
+part 'planner_paper.dart';
 part 'planner_sheets.dart';
 part 'planner_start.dart';
+part 'planners_page.dart';
 part 'made_view.dart';
 part 'making_page.dart';
 part 'face_sheet.dart';
@@ -4049,10 +4053,14 @@ class _BooksSheetState extends ConsumerState<_BooksSheet> with _Makers {
       if (book.id != _shelf.book) book.id,
   ];
 
+  /// Planners have a place of their own: they aren't between the journals here either.
+  bool get _planner => _shelf.isPlanner(_shelf.current);
+  List<Book> get _same => _planner ? _shelf.planners : _shelf.journals;
+
   List<Book> get _books {
     final place = {for (final (index, id) in _order.indexed) id: index};
     int of(Book book) => place[book.id] ?? _order.length;
-    return _named([..._shelf.books]..sort((a, b) => of(a).compareTo(of(b))), _wanted);
+    return _named(_same..sort((a, b) => of(a).compareTo(of(b))), _wanted);
   }
 
   @override
@@ -4076,7 +4084,9 @@ class _BooksSheetState extends ConsumerState<_BooksSheet> with _Makers {
     await _editor.save();
     if (!mounted) return;
     final before = _shelf.book;
-    await Navigator.push<Book>(context, MaterialPageRoute(builder: (_) => _NewBookPage(_editor)));
+    await (_planner
+        ? Navigator.push<Book>(context, MaterialPageRoute(builder: (_) => _NewPlannerPage(_editor)))
+        : _toCover());
     // Made, and maybe left with the back button.
     if (_shelf.book == before) return;
     await _editor.load();
@@ -4179,7 +4189,7 @@ class _BooksSheetState extends ConsumerState<_BooksSheet> with _Makers {
       _group ?? math.max(0, book.pages.indexOf(_shelf.page)) ~/ _PageGroups.each,
       count,
     );
-    final many = _shelf.books.length >= _manyBooks;
+    final many = _same.length >= _manyBooks;
     final marked = _shelf.markedIn(book).isNotEmpty;
     final books = _books;
     return SingleChildScrollView(
@@ -4191,7 +4201,7 @@ class _BooksSheetState extends ConsumerState<_BooksSheet> with _Makers {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
               child: SearchBox(
-                hint: tr('Search journals'),
+                hint: _planner ? tr('Search planners') : tr('Search journals'),
                 onChanged: (wanted) => setState(() => _wanted = wanted),
               ),
             ),
@@ -4206,7 +4216,7 @@ class _BooksSheetState extends ConsumerState<_BooksSheet> with _Makers {
               itemBuilder: (_, index) {
                 if (index == books.length) {
                   return _Small(
-                    label: tr('New book'),
+                    label: _planner ? tr('New planner') : tr('New book'),
                     onTap: _make,
                     child: const SizedBox(
                       height: 100,

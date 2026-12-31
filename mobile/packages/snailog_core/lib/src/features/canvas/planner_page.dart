@@ -522,16 +522,9 @@ class _PlannerPageState extends ConsumerState<PlannerPage>
   }
 
   /// Something new on [day]: after what's there.
-  PlanSpot _newOn(PlanKind kind, DateTime day) {
-    final plan = _shelf.plans.on(widget.book, day);
-    if (kind == PlanKind.task) {
-      return PlanSpot(kind, place: plan.tasks.keys.fold(-1, math.max) + 1, day: day);
-    }
-    final now = DateTime.now();
-    final last = plan.plans.lastOrNull?.begins;
-    final hour = math.max(day == dateOf(now) ? now.hour + 1 : 9, last == null ? 0 : last ~/ 60 + 1);
-    return PlanSpot(kind, begins: math.min(23, hour) * 60, day: day);
-  }
+  PlanSpot _newOn(PlanKind kind, DateTime day) => kind == PlanKind.task
+      ? PlanSpot(kind, place: _shelf.plans.rowAfter(widget.book, day), day: day)
+      : PlanSpot(kind, begins: _shelf.plans.hourAfter(widget.book, day, DateTime.now()), day: day);
 
   /// All of one day, on a page with more of them: to fill in, to look at and to tick off. After
   /// something was written it's there again.

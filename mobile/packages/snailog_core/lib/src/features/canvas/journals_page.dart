@@ -50,10 +50,6 @@ mixin _OnShelf<T extends ConsumerStatefulWidget> on ConsumerState<T>, _Makers<T>
     if (mounted) setState(() {});
   }
 
-  /// A new one of either kind.
-  Future<Book?> _toNewBook() =>
-      Navigator.push<Book>(context, MaterialPageRoute(builder: (_) => _NewBookPage(_editor!)));
-
   /// A new book, or another cover for [old].
   Future<Book?> _toCover([Book? old]) => Navigator.push<Book>(
     context,
@@ -79,54 +75,19 @@ mixin _OnShelf<T extends ConsumerStatefulWidget> on ConsumerState<T>, _Makers<T>
   }
 }
 
-/// All journals on this phone, and what to do with something nice that was just found.
-class JournalsPage extends ConsumerStatefulWidget {
-  const JournalsPage({this.newPage = false, this.book, super.key});
-
-  /// To a new page right away.
-  final bool newPage;
-
-  /// The journal it's for, by its id; else that's asked first, if there are more of them.
-  final String? book;
-
-  @override
-  ConsumerState<JournalsPage> createState() => _JournalsPageState();
-}
-
-class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnShelf, _Moves {
+/// A page with books beside each other: the journals, or the planners.
+mixin _Bookcase<T extends ConsumerStatefulWidget> on _Moves<T>, _OnShelf<T> {
   String _wanted = '';
 
-  Future<void> _things(OwnKind kind, {bool make = false}) => Navigator.push<void>(
-    context,
-    MaterialPageRoute(
-      builder: (_) => CollectionThingsPage(kind: kind, make: make),
-    ),
-  );
+  bool get _forPlanners;
+  Widget _pageOf(Book book);
+  Future<Book?> _toNewBook();
 
-  @override
-  void _opened() {
-    if (widget.newPage) unawaited(_begin());
-  }
+  Future<void> _toBook(Book book) => _toOwn(_pageOf(book));
 
-  Future<void> _begin() async {
-    final shelf = _editor!.shelf;
-    // With planners alone there's no journal to begin a page in.
-    if (shelf.journals.isEmpty) return _newBook();
-    final book =
-        shelf.books.where((one) => one.id == widget.book).firstOrNull ??
-        await chooseJournal(context, shelf);
-    if (book != null && mounted) await _toBook(book, newPage: true);
-  }
-
-  Future<void> _toBook(Book book, {bool newPage = false}) async {
-    await Navigator.push<void>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => _editor!.shelf.isPlanner(book)
-            ? PlannerPage(book.id)
-            : JournalPagesPage(book.id, newPage: newPage),
-      ),
-    );
+  /// What's here is looked at again afterwards.
+  Future<void> _toOwn(Widget page) async {
+    await Navigator.push<void>(context, MaterialPageRoute(builder: (_) => page));
     if (mounted) setState(() {});
   }
 
@@ -155,29 +116,153 @@ class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnSh
     if (mounted) setState(() {});
   }
 
+  List<Widget> _above(CanvasEditor editor) => [
+    IconButton(
+      tooltip: tr('Find a page'),
+      onPressed: () => unawaited(_FindPage.open(context)),
+      icon: const Icon(Icons.search_rounded),
+    ),
+    if (editor.shelf.inBin.length case final count when count > 0)
+      IconButton(
+        tooltip: '${tr('The bin')}, $count',
+        onPressed: _toBin,
+        icon: Badge(
+          label: Text('$count'),
+          backgroundColor: Theme.of(context).colorScheme.primary,
+          textColor: Theme.of(context).colorScheme.onPrimary,
+          child: const Icon(Icons.delete_outline_rounded),
+        ),
+      ),
+  ];
+
+  /// The covers with a new one after them, under what they're called and [about] them.
+  List<Widget> _shelves(CanvasEditor editor, {required String title, required String about}) {
+    final shelf = editor.shelf;
+    final all = _forPlanners ? shelf.planners : shelf.journals;
+    final many = all.length >= _manyBooks;
+    final books = many ? _named(all, _wanted) : all;
+    // A new one isn't what's looked for.
+    final searched = many && _wanted.isNotEmpty;
+    final text = Theme.of(context).textTheme.bodyLarge;
+    return [
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
+        sliver: SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: _heading(context)),
+              Text(about, style: text),
+              const SizedBox(height: 6),
+              const JournalKeptLine(),
+              if (many) ...[
+                const SizedBox(height: 12),
+                SearchBox(
+                  hint: _forPlanners ? tr('Search planners') : tr('Search journals'),
+                  onChanged: (wanted) => setState(() => _wanted = wanted),
+                ),
+                if (books.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 28),
+                    child: Center(child: Text(tr('Nothing matches'), style: text)),
+                  ),
+              ],
+            ],
+          ),
+        ),
+      ),
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 40),
+        sliver: SliverGrid.builder(
+          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: 210,
+            mainAxisExtent: 252,
+          ),
+          itemCount: books.length + (searched ? 0 : 1),
+          itemBuilder: (context, index) {
+            if (index == books.length) {
+              return _Small(
+                label: _forPlanners ? tr('New planner') : tr('New book'),
+                onTap: _newBook,
+                child: const Expanded(child: Center(child: _Make(Icons.add_rounded))),
+              );
+            }
+            final book = books[index];
+            return _Small(
+              key: ValueKey(book.id),
+              // Without a label on it, its name is nowhere else.
+              label: !book.showsName
+                  ? book.name
+                  : _forPlanners
+                  ? eachInWords(shelf.plans.eachOf(book.id))
+                  : tr('Pages: {count}', {'count': book.pages.length}),
+              onTap: () => _toBook(book),
+              onLongPress: () => _options(book),
+              child: Expanded(
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: FittedBox(fit: BoxFit.scaleDown, child: _Cover(editor, book, scale: 0.92)),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    ];
+  }
+}
+
+/// All journals on this phone, and what to do with something nice that was just found.
+class JournalsPage extends ConsumerStatefulWidget {
+  const JournalsPage({this.newPage = false, this.book, super.key});
+
+  /// To a new page right away.
+  final bool newPage;
+
+  /// The journal it's for, by its id; else that's asked first, if there are more of them.
+  final String? book;
+
+  @override
+  ConsumerState<JournalsPage> createState() => _JournalsPageState();
+}
+
+class _JournalsPageState extends ConsumerState<JournalsPage>
+    with _Makers, _OnShelf, _Moves, _Bookcase {
+  @override
+  bool get _forPlanners => false;
+
+  @override
+  Widget _pageOf(Book book) => JournalPagesPage(book.id);
+
+  @override
+  Future<Book?> _toNewBook() => _toCover();
+
+  Future<void> _things(OwnKind kind, {bool make = false}) => Navigator.push<void>(
+    context,
+    MaterialPageRoute(
+      builder: (_) => CollectionThingsPage(kind: kind, make: make),
+    ),
+  );
+
+  @override
+  void _opened() {
+    if (widget.newPage) unawaited(_begin());
+  }
+
+  Future<void> _begin() async {
+    final shelf = _editor!.shelf;
+    final book =
+        shelf.journals.where((one) => one.id == widget.book).firstOrNull ??
+        await chooseJournal(context, shelf);
+    if (book != null && mounted) await _toOwn(JournalPagesPage(book.id, newPage: true));
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: Text(tr('Digital journal')),
       actions: [
-        if (_editor case final editor?) ...[
-          IconButton(
-            tooltip: tr('Find a page'),
-            onPressed: () => unawaited(_FindPage.open(context)),
-            icon: const Icon(Icons.search_rounded),
-          ),
-          if (editor.shelf.inBin.length case final count when count > 0)
-            IconButton(
-              tooltip: '${tr('The bin')}, $count',
-              onPressed: _toBin,
-              icon: Badge(
-                label: Text('$count'),
-                backgroundColor: Theme.of(context).colorScheme.primary,
-                textColor: Theme.of(context).colorScheme.onPrimary,
-                child: const Icon(Icons.delete_outline_rounded),
-              ),
-            ),
-        ],
+        if (_editor case final editor?) ..._above(editor),
         IconButton(
           tooltip: tr('Time to write'),
           onPressed: () => WritingReminderChoice.open(context),
@@ -186,92 +271,18 @@ class _JournalsPageState extends ConsumerState<JournalsPage> with _Makers, _OnSh
         const SizedBox(width: 8),
       ],
     ),
-    body: _whenOpen((editor) {
-      final shelf = editor.shelf;
-      final many = shelf.books.length >= _manyBooks;
-      final books = many ? _named(shelf.books, _wanted) : shelf.books;
-      // A new one isn't what's looked for.
-      final searched = many && _wanted.isNotEmpty;
-      return CustomScrollView(
+    body: _whenOpen(
+      (editor) => CustomScrollView(
         slivers: [
           SliverToBoxAdapter(child: _Found(onMake: _things)),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
-            sliver: SliverToBoxAdapter(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(tr('My journals'), style: _heading(context)),
-                  Text(
-                    tr('Hold a book to change it or throw it away.'),
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
-                  const SizedBox(height: 6),
-                  const JournalKeptLine(),
-                  if (many) ...[
-                    const SizedBox(height: 12),
-                    SearchBox(
-                      hint: tr('Search journals'),
-                      onChanged: (wanted) => setState(() => _wanted = wanted),
-                    ),
-                    if (books.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 28),
-                        child: Center(
-                          child: Text(
-                            tr('Nothing matches'),
-                            style: Theme.of(context).textTheme.bodyLarge,
-                          ),
-                        ),
-                      ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 40),
-            sliver: SliverGrid.builder(
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 210,
-                mainAxisExtent: 252,
-              ),
-              itemCount: books.length + (searched ? 0 : 1),
-              itemBuilder: (context, index) {
-                if (index == books.length) {
-                  return _Small(
-                    label: tr('New book'),
-                    onTap: _newBook,
-                    child: const Expanded(child: Center(child: _Make(Icons.add_rounded))),
-                  );
-                }
-                final book = books[index];
-                return _Small(
-                  key: ValueKey(book.id),
-                  // Without a label on it, its name is nowhere else.
-                  label: book.showsName
-                      ? shelf.isPlanner(book)
-                            ? tr('Planner')
-                            : tr('Pages: {count}', {'count': book.pages.length})
-                      : book.name,
-                  onTap: () => _toBook(book),
-                  onLongPress: () => _options(book),
-                  child: Expanded(
-                    child: Align(
-                      alignment: Alignment.bottomCenter,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: _Cover(editor, book, scale: 0.92),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
+          ..._shelves(
+            editor,
+            title: tr('My journals'),
+            about: tr('Hold a book to change it or throw it away.'),
           ),
         ],
-      );
-    }),
+      ),
+    ),
   );
 }
 

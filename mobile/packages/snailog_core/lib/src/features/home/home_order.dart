@@ -4,11 +4,24 @@ import '../../config/app_config.dart';
 import '../../core/storage/preferences.dart';
 
 /// The papers on the home page that can be moved up and down.
-enum HomeCard { paper, digital, feed, stats, rest }
+enum HomeCard { paper, digital, planner, feed, stats, rest }
 
 /// The order someone put them in, kept on this device.
 class HomeOrder extends Notifier<List<HomeCard>> {
-  static const _key = 'home_order';
+  static const _key = 'home_order', _planner = 'home_planner';
+
+  /// Whether there has been a planner: then its card has a place, also before it's read.
+  bool get hadPlanner => _hadPlanner || (ref.read(preferencesProvider)?.getBool(_planner) ?? false);
+  bool _hadPlanner = false;
+
+  /// There's a planner. Of the first one the card goes on top, once: from then on it's where
+  /// someone puts it.
+  void plannerIsHere() {
+    if (hadPlanner) return;
+    _hadPlanner = true;
+    ref.read(preferencesProvider)?.setBool(_planner, true);
+    _keep([HomeCard.planner, ...state.where((card) => card != HomeCard.planner)]);
+  }
 
   @override
   List<HomeCard> build() {

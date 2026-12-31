@@ -3,6 +3,7 @@
 library;
 
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:ui' show Color;
 
 import 'package:flutter/foundation.dart' show listEquals;
@@ -359,6 +360,7 @@ class PlanEntry {
 
   PlanEntry but({
     String? id,
+    String? planner,
     DateTime? day,
     String? text,
     int? place,
@@ -370,7 +372,7 @@ class PlanEntry {
     bool? skipped,
   }) => PlanEntry(
     id: id ?? this.id,
-    planner: planner,
+    planner: planner ?? this.planner,
     day: day ?? this.day,
     kind: kind,
     text: text ?? this.text,
@@ -760,6 +762,21 @@ class Plans {
       mood: moodOf(day),
       faces: faces ? _facesOn(planner, day, habitsOn(day)) : const {},
     );
+  }
+
+  /// The row after all tasks of [day].
+  int rowAfter(String planner, DateTime day) =>
+      on(planner, day, faces: false).tasks.keys.fold(-1, math.max) + 1;
+
+  /// The hour something new on [day] is most likely about: after what's there and, today, after
+  /// [now]. In minutes.
+  int hourAfter(String planner, DateTime day, DateTime now) {
+    final last = on(planner, day, faces: false).plans.lastOrNull?.begins;
+    return 60 *
+        math.min(
+          23,
+          math.max(day == dateOf(now) ? now.hour + 1 : 9, last == null ? 0 : last ~/ 60 + 1),
+        );
   }
 
   /// What still had to be done on the last day before [day] with anything left, a week back at

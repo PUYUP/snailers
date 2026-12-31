@@ -1,18 +1,17 @@
 part of 'canvas_page.dart';
 
-/// What kind of book a new one is, and its name; how it looks comes after that. Gives the book
-/// once it's there.
-class _NewBookPage extends ConsumerStatefulWidget {
-  const _NewBookPage(this.editor);
+/// What each page of a new planner is for, and its name; how it looks comes after that. Gives
+/// the book once it's there.
+class _NewPlannerPage extends ConsumerStatefulWidget {
+  const _NewPlannerPage(this.editor);
 
   final CanvasEditor editor;
 
   @override
-  ConsumerState<_NewBookPage> createState() => _NewBookPageState();
+  ConsumerState<_NewPlannerPage> createState() => _NewPlannerPageState();
 }
 
-class _NewBookPageState extends ConsumerState<_NewBookPage> {
-  bool _planner = false;
+class _NewPlannerPageState extends ConsumerState<_NewPlannerPage> {
   PlanEach _each = PlanEach.day;
   bool _busy = false;
   final _name = TextEditingController();
@@ -28,13 +27,6 @@ class _NewBookPageState extends ConsumerState<_NewBookPage> {
     FocusScope.of(context).unfocus();
     final typed = _name.text.trim();
     final navigator = Navigator.of(context);
-    if (!_planner) {
-      final book = await navigator.push<Book>(
-        MaterialPageRoute(builder: (_) => _BookPage(widget.editor, name: typed)),
-      );
-      if (book != null && mounted) navigator.pop(book);
-      return;
-    }
     final look = await navigator.push<PlanLook>(
       MaterialPageRoute(
         builder: (_) => _PlanStylePage(widget.editor, look: const PlanLook().but(each: _each)),
@@ -61,11 +53,7 @@ class _NewBookPageState extends ConsumerState<_NewBookPage> {
   }
 
   /// What it's called when nobody says otherwise.
-  String get _usual => switch (_each) {
-    PlanEach.day => tr('Day planner'),
-    PlanEach.week => tr('Week planner'),
-    PlanEach.month => tr('Month planner'),
-  };
+  String get _usual => eachInWords(_each);
 
   /// What a page of the planner is for: that stays as it is once it's made.
   Widget _pages(PlanEach each, IconData icon, String name, String about) {
@@ -106,49 +94,10 @@ class _NewBookPageState extends ConsumerState<_NewBookPage> {
     );
   }
 
-  Widget _kind({required bool planner, required String name, required String about}) {
-    final colors = Theme.of(context).colorScheme;
-    final on = planner == _planner;
-    return Expanded(
-      child: Semantics(
-        button: true,
-        selected: on,
-        child: Material(
-          color: colors.surfaceContainerLow,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
-            side: on ? BorderSide(color: colors.primary, width: 2.6) : BorderSide.none,
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: () => setState(() => _planner = planner),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    planner ? Icons.event_note_outlined : Icons.auto_stories_outlined,
-                    size: 40,
-                    color: colors.primary,
-                  ),
-                  const SizedBox(height: 10),
-                  Text(name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 4),
-                  Text(about, style: Theme.of(context).textTheme.bodyMedium),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: _table(context),
-    appBar: AppBar(backgroundColor: _table(context), title: Text(tr('New book'))),
+    appBar: AppBar(backgroundColor: _table(context), title: Text(tr('New planner'))),
     body: SafeArea(
       child: Column(
         children: [
@@ -156,53 +105,32 @@ class _NewBookPageState extends ConsumerState<_NewBookPage> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
               children: [
-                IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 12,
-                    children: [
-                      _kind(
-                        planner: false,
-                        name: tr('Journal'),
-                        about: tr('Free pages: what’s on them is up to you.'),
-                      ),
-                      _kind(
-                        planner: true,
-                        name: tr('Planner'),
-                        about: tr('A page for each day, week or month, ready to fill in.'),
-                      ),
-                    ],
-                  ),
+                Text(tr('One page is for'), style: _heading(context)),
+                const SizedBox(height: 10),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 8,
+                  children: [
+                    _pages(
+                      PlanEach.day,
+                      Icons.calendar_view_day_outlined,
+                      tr('One day'),
+                      tr('Hours, tasks and a note: room for a full day.'),
+                    ),
+                    _pages(
+                      PlanEach.week,
+                      Icons.calendar_view_week_outlined,
+                      tr('One week'),
+                      tr('Seven days beside each other, to write on right away.'),
+                    ),
+                    _pages(
+                      PlanEach.month,
+                      Icons.calendar_view_month_outlined,
+                      tr('One month'),
+                      tr('All days at a glance: tap one to fill it in.'),
+                    ),
+                  ],
                 ),
-                if (_planner) ...[
-                  const SizedBox(height: 22),
-                  Text(tr('One page is for'), style: _heading(context)),
-                  const SizedBox(height: 10),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 8,
-                    children: [
-                      _pages(
-                        PlanEach.day,
-                        Icons.calendar_view_day_outlined,
-                        tr('One day'),
-                        tr('Hours, tasks and a note: room for a full day.'),
-                      ),
-                      _pages(
-                        PlanEach.week,
-                        Icons.calendar_view_week_outlined,
-                        tr('One week'),
-                        tr('Seven days beside each other, to write on right away.'),
-                      ),
-                      _pages(
-                        PlanEach.month,
-                        Icons.calendar_view_month_outlined,
-                        tr('One month'),
-                        tr('All days at a glance: tap one to fill it in.'),
-                      ),
-                    ],
-                  ),
-                ],
                 const SizedBox(height: 22),
                 TextField(
                   controller: _name,
@@ -211,19 +139,17 @@ class _NewBookPageState extends ConsumerState<_NewBookPage> {
                   textInputAction: TextInputAction.done,
                   decoration: InputDecoration(
                     labelText: tr('Name of the book'),
-                    hintText: _planner ? _usual : tr('New journal'),
+                    hintText: _usual,
                     counterText: '',
                   ),
                 ),
-                if (_planner) ...[
-                  const SizedBox(height: 16),
-                  Text(
-                    tr(
-                      'A page is only there once you fill it in. Empty ones add nothing to the book, and can still be filled in any time.',
-                    ),
-                    style: Theme.of(context).textTheme.bodyLarge,
+                const SizedBox(height: 16),
+                Text(
+                  tr(
+                    'A page is only there once you fill it in. Empty ones add nothing to the book, and can still be filled in any time.',
                   ),
-                ],
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
               ],
             ),
           ),
@@ -233,7 +159,7 @@ class _NewBookPageState extends ConsumerState<_NewBookPage> {
               width: double.infinity,
               child: FilledButton(
                 onPressed: _busy ? null : _next,
-                child: Text(_planner ? tr('Next: its style') : tr('Next: its cover')),
+                child: Text(tr('Next: its style')),
               ),
             ),
           ),

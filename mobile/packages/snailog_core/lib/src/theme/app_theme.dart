@@ -28,6 +28,7 @@ abstract final class AppTheme {
   static const butter = Color(0xFFFFE5A6);
   static const rose = Color(0xFFFFD3CF);
   static const sand = Color(0xFFE2D6C6);
+  static const sky = Color(0xFFD3E6EC);
 
   /// The card behind an item without a photo.
   static const print = Color(0xFFFFFFFF);

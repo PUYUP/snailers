@@ -169,6 +169,11 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   satu halaman per hari, minggu, atau bulan yang diisi. Isinya data, bukan gambar: jadwal, tugas, catatan (`PlanEntry`), yang berulang (`Routine`),
   kebiasaan (`Habit`, `HabitDay`, `HabitIcon`), dan suasana hati (`Mood`, `MoodIcon`) masing-masing satu baris di server; kebiasaan dan
   suasana hati milik orangnya, sama di semua planner. Di HP: `plans.json`.
+  - Planner punya halaman sendiri (`PlannersPage`, `/canvas/planners`) dan tidak ada di halaman Jurnal; di lembar
+    buku pada kanvas juga hanya buku sejenis yang tampil (`Shelf.planners`, `Shelf.journals`). Pencarian dan
+    tempat sampah tetap untuk keduanya. Selalu ada satu jurnal, juga untuk yang hanya memakai planner.
+  - Card di home (`planner_paper.dart`, `PlannerToday`) dibaca ulang setiap ada rencana yang berubah
+    (`Shelf.planned`), saat aplikasi dibuka lagi, dan saat jadwal terdekat sudah lewat.
   - `PlanPage` menyusun halamannya dari data dan gaya (`PlanLook`). Benda bernama `plan.<peran>.<tempat>`;
     `printed` berarti belum pernah diubah tangan. Yang diubah (dipindah, diputar, diwarnai) tetap begitu, dan
     kata-katanya tetap mengikuti data. Di mana pun letaknya, datanya tidak berubah.
@@ -234,7 +239,7 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
   - Semua 24 jam bisa dipilih. Di atas 16 jam, jadwal memakai seluruh sisi kiri dan bagian lain di kanan.
   - Catatan ditulis di halaman tersendiri, sampai 5000 huruf. Di planner (juga PDF dan gambar) yang tidak muat
     tampil awalnya saja dengan "…"; utuhnya ada di data, di pencarian, dan lewat "Baca catatan lengkap".
-  - Ada juga di unduhan data (`planner.csv`). Minggu dan bulan belum ada.
+  - Ada juga di unduhan data (`planner.csv`).
 - **Font** (`fonts.dart`): deretan di alat teks dan daftar "Pilih font" menampilkan tulisannya sendiri dalam tiap
   font. Setiap font ditunggu sendiri-sendiri. `fontStyle` sengaja tidak mewarisi gaya di sekitarnya: huruf aplikasi
   berasal dari paket, dan font unduhan yang ikut memakai nama paket itu tidak akan ketemu.

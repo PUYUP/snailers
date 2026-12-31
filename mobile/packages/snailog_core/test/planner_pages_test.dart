@@ -230,11 +230,10 @@ void main() {
   final field = find.byKey(const Key('plan-text'));
 
   testWidgets('a new planner: its name, its style, and it is there', (tester) async {
-    await begin(tester, const JournalsPage(), planner: false);
+    await begin(tester, const PlannersPage(), planner: false);
     await save(tester, 'pp1');
-    await tap(tester, find.textContaining('New'));
-    await until(tester, find.text('New book'));
-    await tap(tester, find.text('Planner'));
+    await tap(tester, find.text('New planner'));
+    await until(tester, find.text('One page is for'));
     await tester.enterText(find.byType(TextField), 'My days');
     await save(tester, 'pp2');
     await tap(tester, find.text('Next: its style'));
@@ -248,6 +247,8 @@ void main() {
     await until(tester, said(RegExp('Decorate the page')));
     final made = shelf.books.last;
     expect((made.name, shelf.isPlanner(made)), ('My days', true));
+    // The journal there is to begin with is still there: a planner isn't one.
+    expect(shelf.journals.map((one) => one.name), ['Daily journal']);
     expect(shelf.plans.looks[made.id]!.tick, PlanTick.heart);
     await save(tester, 'pp7');
   });
@@ -988,9 +989,7 @@ void main() {
   });
 
   testWidgets('a planner with a week on each page', (tester) async {
-    await begin(tester, const JournalsPage(), planner: false);
-    await tap(tester, find.textContaining('New'));
-    await tap(tester, find.text('Planner'));
+    await begin(tester, const PlannersPage(make: true), planner: false);
     await tap(tester, find.text('One week'));
     await save(tester, 'pw1');
     await tap(tester, find.text('Next: its style'));

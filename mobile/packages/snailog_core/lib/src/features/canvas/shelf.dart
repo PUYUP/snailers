@@ -795,6 +795,9 @@ class Shelf {
   /// from another device, or a picture that was still on its way.
   final ValueNotifier<int> arrived = ValueNotifier(0);
 
+  /// Rings when something that's planned changed, wherever that was done.
+  final ValueNotifier<int> planned = ValueNotifier(0);
+
   /// Told of everything that's written, and of a page that's put down.
   VoidCallback? onWritten;
 
@@ -989,6 +992,7 @@ class Shelf {
       final open = books.firstWhere((book) => book.id == json['book'], orElse: () => books.first);
       book = open.id;
       page = open.pages.contains(json['page']) ? json['page']! as String : open.pages.first;
+      if (journals.isEmpty) _settle();
     } on Object {
       // Nothing there yet, or not to be read: a first book. The files of pages stay.
       if (await _index.exists()) {

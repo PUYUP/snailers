@@ -50,7 +50,10 @@ mobile/
   modul. Dua kartu setara di atas: **Paper journal** (tombol Log a creation; tile Materials, Tools, Live, Journal book)
   dan **Digital journal** (tombol New page, langsung ke halaman baru di buku yang sedang dipakai; tile
   Sticker, Postage, Ink stamp, Collection; hanya dengan `JOURNAL_CANVAS`),
-  lalu Feed, My stats, dan sebaris Notifications + Account. Kartu ditahan lalu digeser untuk
+  lalu **Planner** (`canvas/planner_paper.dart`, juga dengan `JOURNAL_CANVAS`): tugas hari ini dari semua planner,
+  paling banyak empat dan bisa dicentang di sana, jadwal terdekat, dan yang belum selesai dari sebelumnya. Tanpa
+  planner hanya kartu kecil untuk membuatnya; begitu ada planner pertama kartunya naik ke paling atas, sekali
+  (`home_planner`), sesudah itu tetap di mana orangnya menaruhnya. Lalu Feed, My stats, dan sebaris Notifications + Account. Kartu ditahan lalu digeser untuk
   mengubah urutannya; urutan disimpan di HP itu (`home_order.dart`, kunci `home_order`), dan kartu
   baru di versi berikutnya masuk di tempat asalnya. Kabar (yang live, versi baru, langkah pertama,
   Your 2026) tetap di atas dan tidak ikut digeser.

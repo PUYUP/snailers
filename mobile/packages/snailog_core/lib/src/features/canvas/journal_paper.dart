@@ -8,7 +8,7 @@ import '../../i18n/tr.dart';
 import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
 import '../../ui/quick_tile.dart';
-import 'canvas_page.dart' show OwnKind, chooseJournal, openShelf;
+import 'canvas_page.dart' show OwnKind, booksByUse, chooseJournal, openShelf;
 import 'shelf.dart';
 
 /// The last pages of the journal that's in use, the newest first, in small.
@@ -18,7 +18,10 @@ final journalPeekProvider = FutureProvider.autoDispose<List<File>>((ref) async {
   void again() => ref.invalidateSelf();
   shelf.arrived.addListener(again);
   ref.onDispose(() => shelf.arrived.removeListener(again));
-  final book = shelf.current;
+  // One that's decorated can have been open last.
+  final book = shelf.isPlanner(shelf.current)
+      ? booksByUse(shelf).firstWhere((one) => !shelf.isPlanner(one))
+      : shelf.current;
   final thumbs = <File>[];
   for (final page in book.pages.reversed.take(6)) {
     if (thumbs.length == 3) break;

@@ -18,7 +18,11 @@ import 'package:snailog_core/src/features/feed/application/feed_providers.dart'
     show myProfileProvider;
 import 'package:snailog_core/src/features/home/app_home_page.dart';
 import 'package:snailog_core/src/config/app_config.dart';
+import 'package:snailog_core/src/features/canvas/canvas_page.dart'
+    show PlannerToday, plannerTodayProvider;
 import 'package:snailog_core/src/features/canvas/journal_paper.dart';
+import 'package:snailog_core/src/features/canvas/planner.dart' show PlanEntry;
+import 'package:snailog_core/src/features/canvas/shelf.dart' show Book, BookSize, Cover;
 import 'package:snailog_core/src/features/home/home_order.dart';
 import 'package:snailog_core/src/features/home/home_providers.dart';
 import 'package:snailog_core/src/features/live/presentation/live_card.dart';
@@ -37,6 +41,33 @@ import 'package:snailog_core/src/core/network/api_providers.dart' show tokenStor
 import 'support/fake_videos.dart';
 import 'support/fake_collection.dart';
 import 'support/hobbies.dart';
+
+/// A look at planners that have nothing in them.
+class _Planners extends Fake implements PlannerToday {
+  _Planners([this.names = const []]);
+
+  final List<String> names;
+
+  @override
+  DateTime get day => DateTime(2027, 1, 6);
+  @override
+  List<Book> get planners => [
+    for (final name in names)
+      Book(
+        id: name,
+        name: name,
+        size: BookSize.a5,
+        cover: const Cover(color: Color(0xFF84492A)),
+        pages: const [],
+      ),
+  ];
+  @override
+  List<PlanEntry> get tasks => const [];
+  @override
+  PlanEntry? get next => null;
+  @override
+  List<(Book, List<PlanEntry>)> get left => const [];
+}
 
 class MockHomeClient extends Mock implements HomeClient {}
 
@@ -83,6 +114,7 @@ Future<void> pumpHome(
   FutureOr<Home> Function()? peek,
   SharedPreferences? preferences,
   bool digital = AppConfig.journalCanvas,
+  PlannerToday? planners,
 }) async {
   // Tall enough to hold every paper: those out of sight aren't built.
   tester.view
@@ -96,7 +128,10 @@ Future<void> pumpHome(
         hasDigitalProvider.overrideWithValue(digital),
         videoStoreProvider.overrideWith((_) async => NoVideos()),
         tokenStorageProvider.overrideWithValue(NoTokens()),
-        if (digital) journalPeekProvider.overrideWith((_) async => const []),
+        if (digital) ...[
+          journalPeekProvider.overrideWith((_) async => const []),
+          plannerTodayProvider.overrideWith((_) async => planners ?? _Planners()),
+        ],
         if (preferences != null) preferencesProvider.overrideWithValue(preferences),
         notificationsApiProvider.overrideWithValue(unread(unreadCount)),
         homeProvider.overrideWith((ref) async => await peek?.call() ?? homePeek(creations: 1)),
@@ -126,6 +161,7 @@ Future<void> pumpHome(
               Routes.stats,
               Routes.book,
               Routes.canvas,
+              Routes.planners(),
             ])
               GoRoute(path: path, builder: (_, _) => Text('page $path')),
             GoRoute(
@@ -536,16 +572,60 @@ void main() {
       overrides: [preferencesProvider.overrideWithValue(await SharedPreferences.getInstance())],
     );
     addTearDown(container.dispose);
-    const digital = HomeCard.digital;
+    const digital = HomeCard.digital, planner = HomeCard.planner;
     expect(container.read(homeOrderProvider), [
-      HomeCard.stats, HomeCard.feed, HomeCard.paper, digital, HomeCard.rest, //
+      HomeCard.stats, HomeCard.feed, HomeCard.paper, digital, planner, HomeCard.rest, //
     ]);
     container
         .read(homeOrderProvider.notifier)
         .move([HomeCard.stats, HomeCard.feed, HomeCard.paper, HomeCard.rest], 0, 3);
     expect(container.read(homeOrderProvider), [
-      HomeCard.feed, HomeCard.paper, HomeCard.rest, digital, HomeCard.stats, //
+      HomeCard.feed, HomeCard.paper, HomeCard.rest, digital, planner, HomeCard.stats, //
     ]);
+  });
+
+  testWidgets('a planner has a card: small at first, on top once there is one', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    Future<void> home([List<String> names = const []]) => pumpHome(
+      tester,
+      journalApp,
+      digital: true,
+      preferences: preferences,
+      planners: _Planners(names),
+    );
+    double top(String label) => tester.getTopLeft(find.text(label)).dy;
+    await home();
+    expect(top('Planner'), greaterThan(top('Digital journal')));
+    expect(top('Planner'), lessThan(top('Feed')));
+    await tester.tap(find.text('Planner'));
+    await tester.pumpAndSettle();
+    expect(find.text('page /canvas/planners'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+
+    await home(['My days', 'Work']);
+    expect(
+      find.text('Wednesday, January 6${DateTime.now().year == 2027 ? '' : ', 2027'}'),
+      findsOneWidget,
+    );
+    expect(find.text('No tasks for today yet'), findsOneWidget);
+    expect(top('Planner'), lessThan(top('Paper journal')));
+    // Two of them: which one is asked there.
+    await tester.tap(find.text('Planner'));
+    await tester.pumpAndSettle();
+    expect(find.text('page /canvas/planners'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+
+    // Put elsewhere it stays there.
+    final container = ProviderContainer(
+      overrides: [preferencesProvider.overrideWithValue(preferences)],
+    );
+    addTearDown(container.dispose);
+    final order = container.read(homeOrderProvider);
+    expect(order.first, HomeCard.planner);
+    container.read(homeOrderProvider.notifier).move(order, 0, 2);
+    await home(['My days', 'Work']);
+    expect(top('Planner'), greaterThan(top('Digital journal')));
   });
 
   testWidgets('how it looks', (tester) async {

@@ -307,7 +307,7 @@ void main() {
       expect((on(leaf, 'plan.say.0900') as Words).text, 'meeting');
       expect((on(leaf, 'plan.task.0') as Words).text, 'buy paper');
       expect(on(leaf, 'plan.hour.0600').printed, isFalse);
-      expect(shelf.books.last.pages, [page, planPage('b1', dayAfter(day))]);
+      expect(shelf.bookById('b1')!.pages, [page, planPage('b1', dayAfter(day))]);
     }
     expect((await two.read(page)).text, (await one.read(page)).text);
     final calls = server.pageWrites.length;
@@ -323,7 +323,7 @@ void main() {
     final undo = await shelf.throwBook(book);
     expect(shelf.plans.entries, isNotEmpty);
     await undo();
-    expect(shelf.isPlanner(shelf.books.last), isTrue);
+    expect(shelf.isPlanner(shelf.bookById('b1')!), isTrue);
     await shelf.throwBook(book);
     await shelf.burn([book]);
     expect(shelf.plans.entries, isEmpty);

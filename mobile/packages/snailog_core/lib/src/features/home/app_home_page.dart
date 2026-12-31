@@ -16,6 +16,7 @@ import '../../ui/quick_tile.dart';
 import '../../ui/snail.dart';
 import '../../ui/unfinished.dart';
 import '../../ui/washi.dart';
+import '../canvas/canvas_page.dart' show PlannerPaper, plannerTodayProvider;
 import '../canvas/journal_paper.dart';
 import '../collection/presentation/collection_widgets.dart' show runAction;
 import '../collection/presentation/labels.dart' show formatPrice;
@@ -69,12 +70,24 @@ class AppHomePage extends ConsumerWidget {
     }
 
     final digitalToo = ref.watch(hasDigitalProvider);
+    // Null as long as that isn't known.
+    final planners = digitalToo
+        ? ref.watch(plannerTodayProvider.select((now) => now.value?.planners.length))
+        : 0;
+    if (digitalToo) {
+      ref.listen(plannerTodayProvider, (_, now) {
+        if (now.value?.planners.isNotEmpty ?? false) {
+          ref.read(homeOrderProvider.notifier).plannerIsHere();
+        }
+      });
+    }
     // Someone who has nothing yet, neither on paper nor in a digital journal.
     final asks =
         digitalToo &&
         peek != null &&
         peek.creations.count + peek.materials.count + peek.tools.count == 0 &&
         ref.watch(firstStepsProvider) == StepsState.unknown &&
+        (planners ?? 0) == 0 &&
         (ref.watch(journalPeekProvider).value ?? const []).isEmpty;
     final firstSteps =
         !asks &&
@@ -185,6 +198,9 @@ class AppHomePage extends ConsumerWidget {
       for (final card in ref.watch(homeOrderProvider))
         if (switch (card) {
           HomeCard.digital => digitalToo,
+          // Its place is kept free for it, so nothing moves once it's read.
+          HomeCard.planner =>
+            digitalToo && (planners != null || ref.read(homeOrderProvider.notifier).hadPlanner),
           HomeCard.stats => counts,
           _ => true,
         })
@@ -263,6 +279,7 @@ class AppHomePage extends ConsumerWidget {
                       child: placed(switch (shown[index]) {
                         HomeCard.paper => paper,
                         HomeCard.digital => digital,
+                        HomeCard.planner => PlannerPaper(onOpen: open),
                         HomeCard.feed => feed,
                         HomeCard.stats => stats,
                         HomeCard.rest => Row(

@@ -63,7 +63,7 @@ class QuickTile extends StatelessWidget {
                 const SizedBox(height: 4),
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(label, style: style),
+                  child: Text(label, textAlign: TextAlign.center, style: style),
                 ),
               ],
             ),
