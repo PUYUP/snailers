@@ -465,8 +465,17 @@ void latePhotoUsed() => _late = null;
 /// Asks camera or library, then picks one photo (null when cancelled).
 Future<XFile?> pickItemPhoto(BuildContext context) async => (await pickPhotos(context)).firstOrNull;
 
+/// The same for one of oneself: the camera starts at the front.
+Future<XFile?> pickPortrait(BuildContext context) async =>
+    (await pickPhotos(context, wide: 1200, camera: CameraDevice.front)).firstOrNull;
+
 /// The same for up to [most] at once from the library.
-Future<List<XFile>> pickPhotos(BuildContext context, {int most = 1}) async {
+Future<List<XFile>> pickPhotos(
+  BuildContext context, {
+  int most = 1,
+  double wide = 2400,
+  CameraDevice camera = CameraDevice.rear,
+}) async {
   final late = await latePhoto();
   if (!context.mounted) return const [];
   var chosen = false;
@@ -521,18 +530,27 @@ Future<List<XFile>> pickPhotos(BuildContext context, {int most = 1}) async {
   if (source == null || !context.mounted) return const [];
   final photos = source == ImageSource.gallery && most > 1
       ? await _photosFrom(context, most)
-      : [?await photoFrom(context, source)];
+      : [?await photoFrom(context, source, most: wide, camera: camera)];
   if (photos.isNotEmpty) latePhotoUsed();
   return photos;
 }
 
 /// A photo from the camera or the library. Null when none was chosen, and when the phone doesn't
 /// give one: then it's said why.
-Future<XFile?> photoFrom(BuildContext context, ImageSource source, {double most = 2400}) =>
-    _orWhyNot(
-      context,
-      () => ImagePicker().pickImage(source: source, maxWidth: most, imageQuality: 88),
-    );
+Future<XFile?> photoFrom(
+  BuildContext context,
+  ImageSource source, {
+  double most = 2400,
+  CameraDevice camera = CameraDevice.rear,
+}) => _orWhyNot(
+  context,
+  () => ImagePicker().pickImage(
+    source: source,
+    maxWidth: most,
+    imageQuality: 88,
+    preferredCameraDevice: camera,
+  ),
+);
 
 /// Up to [most] of them from the library. A phone that doesn't know of a limit can give more.
 Future<List<XFile>> _photosFrom(BuildContext context, int most) async {

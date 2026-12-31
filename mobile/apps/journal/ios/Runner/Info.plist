@@ -6,7 +6,7 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>Take photos of the items and creations in your collection.</string>
+	<string>Take photos of the items and creations in your collection, and of yourself for your profile.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Record the sound of your pens and paper when you tap the shell, and speak a live note instead of typing it.</string>
 	<key>UIBackgroundModes</key>
@@ -18,7 +18,7 @@
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Save the video of your journaling and the picture of your stats to your photos.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Add photos of the items and creations in your collection.</string>
+	<string>Add photos of the items and creations in your collection, and one for your profile.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

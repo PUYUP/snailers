@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snailog_api/api_v1.dart';
 
@@ -56,7 +55,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
   }
 
   Future<void> _pickAvatar() async {
-    final file = await photoFrom(context, ImageSource.gallery, most: 1200);
+    final file = await pickPortrait(context);
     if (file == null || !mounted) return;
     setState(() => _uploading = true);
     await runAction(context, () => ref.read(feedActionsProvider).setAvatar(file));

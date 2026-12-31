@@ -26,7 +26,17 @@ void main() {
     root = Directory.systemTemp.createTempSync('planner_wide');
     server = PretendServer();
   });
-  tearDown(() => root.deleteSync(recursive: true));
+  tearDown(() async {
+    // Other pages are still set out anew, after what a test waits for.
+    for (var i = 0; root.existsSync(); i++) {
+      try {
+        root.deleteSync(recursive: true);
+      } on FileSystemException {
+        if (i == 20) rethrow;
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+    }
+  });
 
   Future<Shelf> phone(String name) => Shelf.open(Directory('${root.path}/$name'));
   Future<bool> sync(Shelf shelf) => JournalKeeper(shelf, server.client, server.dio).run();

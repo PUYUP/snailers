@@ -14,8 +14,18 @@ import 'package:snailog_core/src/features/canvas/things.dart';
 import 'package:snailog_core/src/features/canvas/used.dart';
 import 'package:snailog_core/src/features/canvas/used_view.dart';
 import 'package:snailog_core/src/features/collection/presentation/collection_widgets.dart';
+import 'package:snailog_core/src/features/feed/application/feed_providers.dart';
 import 'package:snailog_core/src/features/pro/pro_status.dart';
+import 'package:snailog_core/src/features/profile/presentation/profile_edit_page.dart';
 import 'package:snailog_core/src/theme/app_theme.dart';
+
+import 'support/fake_feed.dart';
+
+class _Actions extends Fake implements FeedActions {
+  final List<String> faces = [];
+  @override
+  Future<void> setAvatar(XFile file) async => faces.add(file.path);
+}
 
 /// Photos the phone doesn't give, or that can't be read.
 void main() {
@@ -61,6 +71,49 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 6));
     await ask();
     expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('a photo of oneself: from the camera at the front, or from the library', (
+    tester,
+  ) async {
+    final asked = <Map<Object?, Object?>>[];
+    String? taken = '/taken.jpg';
+    phone(tester, (call) async {
+      if (call.method != 'pickImage') return null;
+      asked.add(call.arguments as Map<Object?, Object?>);
+      return taken;
+    });
+    final actions = _Actions();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          myProfileProvider.overrideWith((ref) async => profile()),
+          feedActionsProvider.overrideWithValue(actions),
+        ],
+        child: MaterialApp(theme: AppTheme.light(), home: const ProfileEditPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Future<void> pick(String from) async {
+      await tester.tap(find.text('Change photo'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(from));
+      await tester.pumpAndSettle();
+    }
+
+    await pick('Take a photo');
+    await pick('Choose from library');
+    expect(
+      [for (final one in asked) one['source']],
+      [ImageSource.camera.index, ImageSource.gallery.index],
+    );
+    expect(asked.first['cameraDevice'], CameraDevice.front.index);
+    expect(asked.first['maxWidth'], 1200);
+    expect(actions.faces, ['/taken.jpg', '/taken.jpg']);
+    // Thought better of it: the photo stays as it was.
+    taken = null;
+    await pick('Take a photo');
+    expect(actions.faces, hasLength(2));
   });
 
   testWidgets('a photo that can’t be read is no photo, on a page or in the collection', (
