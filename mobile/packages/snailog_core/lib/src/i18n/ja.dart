@@ -86,6 +86,9 @@ const japanese = <String, String>{
   'Add a paper journal': '紙のジャーナルを追加',
   'Add a photo': '写真を追加',
   'Add a photo to something in your drawer first.': 'まず引き出しの中のものに写真を追加してください。',
+  'Add a plan': '予定を追加',
+  'Add a task': 'タスクを追加',
+  'Add an empty line': '空の行を追加',
   'Add another photo': '別の写真を追加',
   'Add caption (tap here)': '説明を追加（ここをタップ）',
   'Add design': 'デザインを追加',
@@ -113,6 +116,7 @@ const japanese = <String, String>{
   'After': 'あと',
   'Again': 'もう一度',
   'All': 'すべて',
+  'All 24 hours': '24時間すべて',
   'All alike': '全部同じに',
   'All caught up': 'すべて確認済み',
   'All fonts': 'すべてのフォント',
@@ -507,6 +511,7 @@ const japanese = <String, String>{
   'Enter your password': 'パスワードを入力してください',
   'Erase': '消しゴム',
   'Evening maker': '夜の作り手',
+  'Every 2 hours': '2時間ごと',
   'Every day': '毎日',
   'Every live session becomes a film, without the snailog logo. Free has 2 a month.':
       'すべてのライブが、snailogロゴなしの映像になります。無料版は月2本です。',
@@ -1138,6 +1143,7 @@ const japanese = <String, String>{
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       'まだ静かです。シェアするものにハッシュタグをつけると、ここに出るかもしれません。',
   'Read': '読書する',
+  'Read the whole note': 'メモをすべて読む',
   'Ready for the main phone': 'メインのスマホで受け取れます',
   'Real': 'そのまま',
   'Recent|order': '新しい順',
@@ -1287,6 +1293,7 @@ const japanese = <String, String>{
   'Take off the plan': '予定から外す',
   'Take the tab off': '目印を外す',
   'Take this colour out': 'この色を外す',
+  'Take this line off': 'この行を外す',
   'Take to today': '今日に移す',
   'Taken away. The days it was ticked stay.': 'なくしました。チェックした日は残ります。',
   'Taken back: {what}': '取り消し：{what}',
@@ -1294,7 +1301,8 @@ const japanese = <String, String>{
       '各ステップの前後から取っています。先に聞いて、共有したくないものはオフにしてください。',
   'Taken off the plan.': '予定から外しました。',
   'Tap a few things, or drag a box around them.': 'いくつかタップするか、囲んで選びます。',
-  'Tap a line to write on it, and a box to tick it off.': '行をタップで書きこみ、ボックスをタップでチェック。',
+  'Tap a line to write on it, a box to tick it off. Pull with two fingers to see it larger.':
+      '行をタップで書きこみ、ボックスをタップでチェック。2本の指で広げると大きく見えます。',
   'Tap a page to go to its day, or its dots for all you can do.': 'ページをタップでその日へ。点をタップでできることを表示。',
   'Tap a sticker to stick it on.': 'シールをタップすると貼れます。',
   'Tap a thing to move or change it, or pick a tool below.': 'タップすると動かしたり変えたりできます。下から道具も選べます。',
@@ -1326,6 +1334,7 @@ const japanese = <String, String>{
   'The full session is on its way': 'セッション全体を送信中',
   'The last part of the video couldn’t be kept. What was before it is.':
       '動画の最後の部分を保存できませんでした。その前の分は残ります。',
+  'The line is off the page.': '行を外しました。',
   'The microphone can’t be used now. Another app may be using it.':
       '今はマイクを使えません。ほかのアプリが使っているかもしれません。',
   'The microphone stopped. Tap Resume to go on.': 'マイクが止まりました。「再開」をタップすると続けられます。',
@@ -1354,6 +1363,7 @@ const japanese = <String, String>{
   'The video paused because you left the app. What was recorded is kept.':
       'アプリを離れたため、動画を一時停止しました。撮った分は残ります。',
   'The video pauses by itself at {degrees} °C': '{degrees} °Cで動画は自動で一時停止します',
+  'The whole page': 'ページ全体',
   'The whole page back to the planner style': 'ページ全体をプランナーのスタイルに戻す',
   'Then a whole year of them.': 'そして、1年分のページに。',
   'Every page kept, and you know how many stickers are left.': 'ページはすべて残り、シールの残りもわかります。',
@@ -1854,6 +1864,7 @@ const japanese = <String, String>{
   'This journal': 'このジャーナル',
   'This journal has another size: what’s on the page is made to fit.':
       'このジャーナルはサイズが違うため、ページの内容が収まるように調整されます。',
+  'This line is on every day. Where do you want it off?': 'この行は毎日あります。どこから外しますか?',
   'This month': '今月',
   'This month’s creations are used up. With PRO there’s no limit.': '今月の作品分は使い切りました。PRO なら無制限です。',
   'This one and all after it': 'これ以降すべて',

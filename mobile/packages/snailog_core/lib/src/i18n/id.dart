@@ -91,6 +91,9 @@ const indonesian = <String, String>{
   'Add a photo': 'Tambah foto',
   'Add a photo to something in your drawer first.':
       'Beri foto dulu pada salah satu barang di lacimu.',
+  'Add a plan': 'Tambah jadwal',
+  'Add a task': 'Tambah tugas',
+  'Add an empty line': 'Tambah baris kosong',
   'Add another photo': 'Tambah foto lagi',
   'Add caption (tap here)': 'Tambah keterangan (ketuk di sini)',
   'Add design': 'Tambah desain',
@@ -118,6 +121,7 @@ const indonesian = <String, String>{
   'After': 'Sesudah',
   'Again': 'Ulangi',
   'All': 'Semua',
+  'All 24 hours': 'Semua 24 jam',
   'All alike': 'Semua begini',
   'All caught up': 'Sudah dibaca semua',
   'All fonts': 'Pilih font',
@@ -531,6 +535,7 @@ const indonesian = <String, String>{
   'Enter your password': 'Isi kata sandimu',
   'Erase': 'Hapus',
   'Evening maker': 'Pekarya sore',
+  'Every 2 hours': 'Tiap 2 jam',
   'Every day': 'Setiap hari',
   'Every live session becomes a film, without the snailog logo. Free has 2 a month.':
       'Tiap sesi live jadi film, tanpa logo snailog. Versi gratis dapat 2 sebulan.',
@@ -1201,6 +1206,7 @@ const indonesian = <String, String>{
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       'Masih sepi. Beri hashtag pada yang kamu bagikan, nanti bisa muncul di sini.',
   'Read': 'Membaca',
+  'Read the whole note': 'Baca catatan lengkap',
   'Ready for the main phone': 'Siap diterima HP utama',
   'Real': 'Asli',
   'Recent|order': 'Terbaru',
@@ -1352,6 +1358,7 @@ const indonesian = <String, String>{
   'Take off the plan': 'Hapus dari rencana',
   'Take the tab off': 'Lepas penanda',
   'Take this colour out': 'Hapus warna ini',
+  'Take this line off': 'Buang baris ini',
   'Take to today': 'Bawa ke hari ini',
   'Taken away. The days it was ticked stay.':
       'Sudah dihapus. Hari yang pernah dicentang tetap tersimpan.',
@@ -1361,8 +1368,8 @@ const indonesian = <String, String>{
   'Taken off the plan.': 'Dihapus dari rencana.',
   'Tap a few things, or drag a box around them.':
       'Ketuk beberapa benda, atau tarik kotak mengelilinginya.',
-  'Tap a line to write on it, and a box to tick it off.':
-      'Ketuk baris untuk menulis, dan kotak untuk mencentang.',
+  'Tap a line to write on it, a box to tick it off. Pull with two fingers to see it larger.':
+      'Ketuk garis untuk menulis, kotak untuk mencentang. Cubit dengan dua jari untuk memperbesar.',
   'Tap a page to go to its day, or its dots for all you can do.':
       'Ketuk halaman untuk ke harinya, atau titiknya untuk semua pilihan.',
   'Tap a sticker to stick it on.': 'Ketuk stiker untuk menempelnya.',
@@ -1397,6 +1404,7 @@ const indonesian = <String, String>{
   'The full session is on its way': 'Sesi penuh sedang dikirim',
   'The last part of the video couldn’t be kept. What was before it is.':
       'Bagian terakhir video tidak bisa disimpan. Yang sebelumnya tetap tersimpan.',
+  'The line is off the page.': 'Barisnya sudah dibuang.',
   'The microphone can’t be used now. Another app may be using it.':
       'Mikrofon belum bisa dipakai. Mungkin sedang dipakai aplikasi lain.',
   'The microphone stopped. Tap Resume to go on.':
@@ -1429,6 +1437,7 @@ const indonesian = <String, String>{
   'The video paused because you left the app. What was recorded is kept.':
       'Video dijeda karena kamu keluar dari aplikasi. Yang sudah terekam tetap tersimpan.',
   'The video pauses by itself at {degrees} °C': 'Video dijeda sendiri di {degrees} °C',
+  'The whole page': 'Satu halaman penuh',
   'The whole page back to the planner style': 'Kembalikan seluruh halaman ke gaya planner',
   'Then a whole year of them.': 'Lalu genap setahun.',
   'Every page kept, and you know how many stickers are left.':
@@ -1947,6 +1956,8 @@ const indonesian = <String, String>{
   'This journal': 'Jurnal ini',
   'This journal has another size: what’s on the page is made to fit.':
       'Ukuran jurnal ini berbeda: isi halamannya disesuaikan supaya muat.',
+  'This line is on every day. Where do you want it off?':
+      'Baris ini ada di setiap hari. Buang dari mana?',
   'This month': 'Bulan ini',
   'This month’s creations are used up. With PRO there’s no limit.':
       'Jatah karya bulan ini sudah habis. Dengan PRO tidak ada batasnya.',

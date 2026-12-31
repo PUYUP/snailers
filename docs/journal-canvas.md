@@ -183,6 +183,16 @@ Angkanya di `CanvasLimits` (`shelf.dart`). Yang sudah dibuat tetap ada setelah P
     didaftarkan setiap kali ada yang berubah atau aplikasi dibuka, dan lagi setelah HP dinyalakan ulang. Tugas
     yang sudah dicentang tetap berbunyi. Tepat di menitnya perlu izin alarm Android (`SCHEDULE_EXACT_ALARM`);
     tanpa itu bisa terlambat beberapa menit.
+  - Saat mengisi, halaman bisa diperbesar sampai 5× dengan dua jari dan digeser dengan satu. Menulis di baris
+    yang hurufnya di bawah 14 dp membesarkan halaman ke baris itu sendiri, lalu kembali setelah selesai.
+  - Baris jadwal dan tugas ditambah dengan "Tambah jadwal" dan "Tambah tugas" di bawah halaman (jadwal boleh
+    kosong dulu), dan dibuang dengan ikon buang saat baris itu ditulisi; baris lain merapat. Berlaku untuk hari
+    itu saja: tersimpan sebagai tanda `plan.add.*` dan `plan.off.*` di `Paper.gone` halamannya. Jam kosong yang
+    ada di semua hari ditanya dulu: hari ini saja atau setiap hari (`PlanLook.hours`). Jam yang diubah dari
+    barisnya membawa barisnya.
+  - Semua 24 jam bisa dipilih. Di atas 16 jam, jadwal memakai seluruh sisi kiri dan bagian lain di kanan.
+  - Catatan ditulis di halaman tersendiri, sampai 5000 huruf. Di planner (juga PDF dan gambar) yang tidak muat
+    tampil awalnya saja dengan "…"; utuhnya ada di data, di pencarian, dan lewat "Baca catatan lengkap".
   - Ada juga di unduhan data (`planner.csv`). Minggu dan bulan belum ada.
 - **Cari halaman** (`finding.dart`, `find_page.dart`): lewat tulisan di halaman, nama, tanggal, nomor, deskripsi
   kiriman, dan hashtag stiker, stempel, washi, atau kertas di atasnya. Semua kata harus ada; huruf besar dan

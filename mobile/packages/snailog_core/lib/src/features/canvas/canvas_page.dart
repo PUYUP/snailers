@@ -299,8 +299,10 @@ class _CanvasPageState extends ConsumerState<CanvasPage> with _Makers {
   }
 
   void _write(Words words, {required bool fresh}) {
-    _typing.text = words.text;
-    _typing.selection = TextSelection.collapsed(offset: words.text.length);
+    // Of a long note the page only has how it begins.
+    final text = _editor!.saidBy(words);
+    _typing.text = text;
+    _typing.selection = TextSelection.collapsed(offset: text.length);
     setState(() => _writing = true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_writing) return;

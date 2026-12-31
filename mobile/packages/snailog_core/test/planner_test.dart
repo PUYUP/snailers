@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart' hide Ink;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:snailog_core/src/features/canvas/finding.dart';
 import 'package:snailog_core/src/features/canvas/journal_keeper.dart';
 import 'package:snailog_core/src/features/canvas/plan_icons.dart';
 import 'package:snailog_core/src/features/canvas/plan_page.dart';
@@ -333,6 +334,143 @@ void main() {
       isEmpty,
     );
     expect(shelf.plans.habits, isNotEmpty);
+  });
+
+  test('every hour of the day has its line, whatever else is on the page', () async {
+    final shelf = await phone('a');
+    final hours = [for (var hour = 0; hour < 24; hour++) hour * 60];
+    for (final (index, sections) in [
+      const PlanLook().sections,
+      const {PlanSection.plan},
+      const {PlanSection.plan, PlanSection.note},
+      const {PlanSection.plan, PlanSection.task, PlanSection.mood},
+    ].indexed) {
+      final id = 'p$index';
+      final book = await planner(
+        shelf,
+        id: id,
+        look: const PlanLook().but(hours: hours, sections: {...sections}),
+      );
+      final leaf = await shelf.dayPage(book, day);
+      final paper = Offset.zero & book.size.page;
+      final rows = [
+        for (final hour in hours)
+          on(leaf, 'plan.hour.${'${hour ~/ 60}'.padLeft(2, '0')}00') as Words,
+      ];
+      for (final (row, one) in rows.indexed) {
+        expect(paper.contains(one.bounds.center), isTrue, reason: '$sections ${one.text}');
+        if (row > 0) {
+          final apart = one.pose.at.dy - rows[row - 1].pose.at.dy;
+          expect(apart, greaterThan(one.style.size * one.pose.scale * 0.95));
+        }
+      }
+      for (final one in leaf.things.whereType<Boxed>()) {
+        expect(one.bounds.bottom, lessThan(paper.bottom), reason: '$sections ${one.id}');
+      }
+    }
+  });
+
+  test('a long note is kept whole, whatever is seen of it', () async {
+    final shelf = await phone('a');
+    await planner(shelf);
+    final long = '${'A walk along the river, and tea after it. ' * 40}The end was a rainbow.';
+    await shelf.putEntry(
+      PlanEntry(id: 'n1', planner: 'b1', day: day, kind: PlanKind.note, text: long),
+    );
+    final page = planPage('b1', day);
+    String kept() => shelf.plans.on('b1', day).note!.text;
+    var leaf = await shelf.read(page);
+    expect((on(leaf, 'plan.note.0') as Words).text, allOf(startsWith('A walk'), endsWith('…')));
+    // Kept as it is, moved, and in another colour: it says the same.
+    leaf = await keep(shelf, page, leaf);
+    expect(kept(), long);
+    leaf = await keep(
+      shelf,
+      page,
+      but(leaf, 'plan.note.0', (one) => one.moved(Offset.zero, const Offset(0, -80))),
+    );
+    expect(kept(), long);
+    final words = on(leaf, 'plan.note.0') as Words;
+    leaf = await keep(
+      shelf,
+      page,
+      but(leaf, 'plan.note.0', (_) => words.changed(style: words.style.copyWith(size: 9))),
+    );
+    expect(kept(), long);
+    expect(await shelf.renew(page), isFalse);
+    // Found by how it ends, which isn't seen on the page.
+    final finding = Finding(shelf);
+    await finding.look();
+    expect(finding.find('rainbow').single.page, page);
+    finding.dispose();
+    // Written over on the page.
+    await keep(
+      shelf,
+      page,
+      but(leaf, 'plan.note.0', (one) => (one as Words).changed(text: 'short')),
+    );
+    expect(kept(), 'short');
+  });
+
+  test('lines are put on a day and taken off it, and on every day', () async {
+    final shelf = await phone('a');
+    final book = await planner(shelf);
+    final (page, next) = (planPage('b1', day), DateTime(2027, 1, 7));
+    String mark(PlanKind kind, String slot, {bool there = false}) =>
+        PlanPage.lineMark(kind, slot, there: there);
+    Future<List<String>> hours([DateTime? on]) async => [
+      for (final one in (await shelf.dayPage(book, on ?? day)).things)
+        if (one.id.startsWith('plan.hour.')) one.id.split('.').last,
+    ]..sort();
+    Future<List<String>> boxes() async => [
+      for (final one in (await shelf.dayPage(book, day)).things)
+        if (one.id.startsWith('plan.box.')) one.id.split('.').last,
+    ];
+    final usual = await hours();
+    expect(usual, ['0600', '0800', '1000', '1200', '1400', '1600', '1900']);
+    // Ten o'clock becomes one o'clock, on this day.
+    final back = await shelf.setLines(book, day, {
+      mark(PlanKind.plan, '1000'),
+      mark(PlanKind.plan, '1300', there: true),
+    });
+    final changed = ['0600', '0800', '1200', '1300', '1400', '1600', '1900'];
+    expect(await hours(), changed);
+    expect(await hours(next), usual);
+    expect(shelf.plans.isFilled('b1', day), isFalse, reason: 'a line says nothing');
+    // It stays so on another phone, and when it's kept by the editor.
+    await keep(shelf, page, await shelf.read(page));
+    expect(await hours(), changed);
+    // What's planned at an hour is seen, whatever lines there are.
+    await shelf.putEntry(at(10, 'dentist'));
+    expect(await hours(), ['0600', '0800', '1000', ...changed.skip(2)]);
+    await shelf.dropEntry(at(10, 'dentist'));
+    expect(await hours(), changed);
+    // Like it from here on; a line that's taken off there comes back by hand.
+    final alike = await shelf.arrangeLike(book, day);
+    expect(await hours(next), changed);
+    expect(await hours(), changed);
+    expect(await hours(DateTime(2027, 1, 5)), usual);
+    await shelf.setLines(book, next, {mark(PlanKind.plan, '1000', there: true)});
+    expect(await hours(next), ['0600', '0800', '1000', ...changed.skip(2)]);
+    await alike();
+    await back();
+    expect(await hours(), usual);
+    // On every day.
+    final every = await shelf.setHours(book, day, off: 600, on: 13 * 60);
+    expect(await hours(), changed);
+    expect(await hours(DateTime(2027, 2, 1)), changed);
+    expect((await shelf.read(page)).paper.gone, isEmpty);
+    await every();
+    expect(await hours(DateTime(2027, 2, 1)), usual);
+
+    // Tasks: one less, and the others close up; the one that's written stays what it was.
+    await shelf.putEntry(task(3, 'water the plants'));
+    final before = await boxes();
+    final high = on(await shelf.read(page), 'plan.task.3').bounds.top;
+    await shelf.setLines(book, day, {mark(PlanKind.task, '1')});
+    expect(await boxes(), [...before]..remove('1'));
+    expect(on(await shelf.read(page), 'plan.task.3').bounds.top, lessThan(high));
+    expect(shelf.plans.on('b1', day).tasks[3]!.text, 'water the plants');
   });
 
   test('hundreds of days', () async {

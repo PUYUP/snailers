@@ -247,6 +247,9 @@ class Finding extends ChangeNotifier {
     final lines = [
       if (known != null) ...known.words.split('\n'),
       if (post != null) ...post.words.split('\n'),
+      // Of a long one the page only has how it begins.
+      if (planIn(page) case (final planner, final day)?)
+        ...?shelf.plans.on(planner, day).note?.text.split('\n'),
     ];
     final (plainName, plainLines) = (plain(name), [...lines.map(plain)]);
     final plainTab = plain(shelf.tabOf(page)?.word ?? '');

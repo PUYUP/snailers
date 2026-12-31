@@ -420,6 +420,13 @@ class CanvasEditor extends ChangeNotifier {
             if (isPlanned(thing.id)) thing,
         ];
 
+  /// All that [words] stand for.
+  String saidBy(Words words) => switch (day) {
+    final day? when isPlanned(words.id) && roleOf(words.id) == 'note' =>
+      shelf.plans.on(shelf.current.id, day).note?.text ?? words.text,
+    _ => words.text,
+  };
+
   /// It's set out otherwise than the other pages.
   bool get isOwn => day != null && PlanPage.isOwn(things, paper);
 

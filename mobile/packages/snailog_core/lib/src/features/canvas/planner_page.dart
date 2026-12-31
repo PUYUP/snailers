@@ -26,7 +26,8 @@ class PlannerPage extends ConsumerStatefulWidget {
   ConsumerState<PlannerPage> createState() => _PlannerPageState();
 }
 
-class _PlannerPageState extends ConsumerState<PlannerPage> with _Makers, _OnShelf, _Moves {
+class _PlannerPageState extends ConsumerState<PlannerPage>
+    with _Makers, _OnShelf, _Moves, SingleTickerProviderStateMixin {
   late DateTime _day = dateOf(widget.day ?? DateTime.now());
 
   /// What's on the screen, and which day that is: the next one takes a moment.
@@ -54,6 +55,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage> with _Makers, _OnShel
   @override
   void dispose() {
     _life.dispose();
+    _lens.dispose();
     _typing.dispose();
     _focus.dispose();
     _weeks.dispose();
@@ -149,6 +151,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage> with _Makers, _OnShel
   final Map<String, String> _pending = {};
 
   Future<void> _write(String slot) async {
+    if (slot == PlanPage.noteId) return _writeNote();
     if (_slot == slot) return _focus.requestFocus();
     if (_pending.containsKey(slot)) await _finishing;
     if (!mounted || _seen?.out.spots[slot] == null) return;
@@ -156,6 +159,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage> with _Makers, _OnShel
   }
 
   void _begin(String slot) {
+    if (_wordsAt(slot) case final words?) _closeTo(words);
     setState(() {
       _slot = slot;
       _typing.text = _pending[slot] ?? _seen!.out.spots[slot]?.entry?.text ?? '';
@@ -178,6 +182,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage> with _Makers, _OnShel
     } else {
       setState(() => _slot = null);
       _focus.unfocus();
+      _backAway();
     }
     late final Future<void> work;
     work =
@@ -191,6 +196,103 @@ class _PlannerPageState extends ConsumerState<PlannerPage> with _Makers, _OnShel
         });
     _finishing = work;
     await work;
+  }
+
+  /// A note can be long: it's written on a page of its own.
+  Future<void> _writeNote() async {
+    await _finish();
+    final (book, seen) = (_book, _seen);
+    if (book == null || seen == null || !mounted) return;
+    final spot = seen.out.spots[PlanPage.noteId];
+    if (spot == null) return;
+    PlanEntry? now() => _shelf.plans.on(book.id, seen.day).note;
+    Future<void> keep(String text) async {
+      final had = now();
+      if (text == (had?.text ?? '')) return;
+      if (text.isEmpty) return _drop(had!);
+      final entry = (had ?? _entryAt(spot, seen.day)).but(text: text);
+      await (mounted
+          ? _stored(context, () => _shelf.putEntry(entry))
+          : _shelf.putEntry(entry).then((_) {}));
+    }
+
+    final text = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => _NotePage(
+          day: seen.day,
+          text: now()?.text ?? '',
+          look: _shelf.plans.looks[book.id]!,
+          onKeep: (text) => unawaited(keep(text)),
+        ),
+      ),
+    );
+    if (text != null) await keep(text);
+    if (mounted) await _look();
+  }
+
+  // ------------------------------------------------------------------- up close ----
+
+  late final _lens = _Lens(this)..addListener(_seenClose);
+  bool _close = false;
+
+  void _seenClose() {
+    if (_close != _lens.isClose && mounted) setState(() => _close = _lens.isClose);
+  }
+
+  /// How it was looked at before a line was written on that's too small to read.
+  (double, Offset)? _away;
+
+  /// How large a millimetre is on the screen, when all of the page is seen.
+  double _dot = 1;
+
+  /// So near to where [words] are written that they can be read, with their hour beside them.
+  void _closeTo(Words words) {
+    final letters = words.style.size * words.pose.scale * _dot;
+    final scale = math.max(_lens.scale, letters >= 14 ? 1.0 : 17 / letters);
+    if (scale == 1) return;
+    _away ??= (_lens.scale, _lens.at);
+    final written = words.bounds;
+    final from = Offset(_leftOf(words.id, written), written.center.dy) * _dot;
+    unawaited(
+      _lens
+          .to(scale, Offset(12 - from.dx * scale, _lens.size.height * 0.36 - from.dy * scale))
+          .then((_) {
+            final field = _fieldKey.currentContext;
+            if (field == null || !field.mounted) return;
+            unawaited(
+              Scrollable.ensureVisible(
+                field,
+                alignment: 0.4,
+                duration: const Duration(milliseconds: 160),
+              ),
+            );
+          }),
+    );
+  }
+
+  /// Where the line of [slot] begins: at its hour or its box, if that's still beside it.
+  double _leftOf(String slot, Rect written) {
+    final row = slot.split('.').last;
+    final beside = [
+      for (final one in _seen!.leaf.things)
+        if (one.id == 'plan.hour.$row' && slot.startsWith('plan.say.') ||
+            one.id == 'plan.box.$row' && slot.startsWith('plan.task.'))
+          one.bounds,
+    ].firstOrNull;
+    if (beside == null || beside.bottom < written.top || beside.top > written.bottom) {
+      return written.left;
+    }
+    final left = math.min(beside.left, written.left);
+    return written.left - left < _lens.size.width / _dot * 0.2 ? left : written.left;
+  }
+
+  final _fieldKey = GlobalKey();
+
+  /// Nothing is written any more: as it was before, unless someone moved the page since.
+  void _backAway() {
+    if (_away case (final scale, final at)?) unawaited(_lens.to(scale, at));
+    _away = null;
   }
 
   /// The line below, of the same part of the page.
@@ -272,6 +374,11 @@ class _PlannerPageState extends ConsumerState<PlannerPage> with _Makers, _OnShel
     final (book, seen) = (_book, _seen);
     if (book == null || seen == null) return;
     final typed = _slot != null && identical(seen.out.spots[_slot], spot);
+    // The line it's on, if it's on one.
+    final line = [
+      for (final MapEntry(:key, :value) in seen.out.spots.entries)
+        if (identical(value, spot)) key,
+    ].firstOrNull;
     final entry = _entryAt(spot, seen.day);
     final text = typed ? _typing.text.trim() : entry.text;
     if (typed) {
@@ -290,6 +397,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage> with _Makers, _OnShel
       builder: (_) => _PlanSheet(
         entry: entry.but(text: text),
         isNew: spot.entry == null,
+        isLine: line != null,
         routine: _shelf.plans.routines[entry.routine],
       ),
     );
@@ -304,11 +412,33 @@ class _PlannerPageState extends ConsumerState<PlannerPage> with _Makers, _OnShel
       if (mounted) await _look();
       return;
     }
-    final changes = asked.changes(_shelf.plans, spot.entry);
-    final undo = await _stored(
-      context,
-      () => _shelf.plan(changes, on: book, day: asked.now?.day ?? seen.day),
-    );
+    final now = asked.now;
+    final marks = {
+      // With another hour the line goes along.
+      if (now != null &&
+          now.kind == PlanKind.plan &&
+          now.day == seen.day &&
+          now.begins != spot.begins &&
+          asked.weekdays == null &&
+          line != null)
+        PlanPage.lineMark(PlanKind.plan, PlanPage.slotOf(spot.begins ?? 0), there: false),
+    };
+    final Future<Undo> Function() what;
+    if (now != null && now.text.isEmpty) {
+      final at = now.begins ?? 0;
+      what = asked.weekdays == null
+          ? () => _shelf.setLines(book, now.day, {
+              ...marks,
+              PlanPage.lineMark(PlanKind.plan, PlanPage.slotOf(at), there: true),
+            })
+          : () => _shelf.setHours(book, seen.day, off: line == null ? null : spot.begins, on: at);
+    } else {
+      final changes = asked.changes(_shelf.plans, spot.entry);
+      what = () => marks.isEmpty
+          ? _shelf.plan(changes, on: book, day: now?.day ?? seen.day)
+          : _shelf.setLines(book, seen.day, marks, changes: changes);
+    }
+    final undo = await _stored(context, what);
     if (undo == null || !mounted) return;
     if (asked.now == null) tell(tr('Taken off the plan.'), undo);
     if (asked.now case final now? when now.day != seen.day) {
@@ -320,18 +450,102 @@ class _PlannerPageState extends ConsumerState<PlannerPage> with _Makers, _OnShel
     await _look();
   }
 
-  /// Something new at an hour that has no line.
-  Future<void> _new() {
-    final taken = {
+  /// Something new at an hour that has no line yet, or at least nothing on it.
+  Future<void> _new() async {
+    await _finish();
+    if (!mounted || _seen == null) return;
+    final spots = [
       for (final spot in _seen!.out.spots.values)
-        if (spot.entry != null) ?spot.begins,
-    };
+        if (spot.kind == PlanKind.plan) spot,
+    ];
     final now = DateTime.now();
-    var hour = _day == dateOf(now) ? math.min(23, now.hour + 1) : 9;
-    while (hour < 23 && taken.contains(hour * 60)) {
-      hour++;
+    final from = _day == dateOf(now) ? math.min(23, now.hour + 1) : 9;
+    int? free(Iterable<PlanSpot> taken) {
+      final hours = {for (final spot in taken) (spot.begins ?? 0) ~/ 60};
+      return [
+        for (var hour = from; hour < 24; hour++)
+          if (!hours.contains(hour)) hour,
+      ].firstOrNull;
     }
-    return _about(PlanSpot(PlanKind.plan, begins: hour * 60));
+
+    final hour = free(spots) ?? free(spots.where((spot) => spot.entry != null)) ?? from;
+    await _about(PlanSpot(PlanKind.plan, begins: hour * 60));
+  }
+
+  /// Another task: on the first line that's free, or on one more.
+  Future<void> _newTask() async {
+    await _finish();
+    final (book, seen) = (_book, _seen);
+    if (book == null || seen == null || !mounted) return;
+    if (seen.out.freeTask case final row?) return _write('plan.task.$row');
+    final row = seen.out.plan.tasks.keys.fold(-1, math.max) + 1;
+    await _stored(
+      context,
+      () =>
+          _shelf.setLines(book, seen.day, {PlanPage.lineMark(PlanKind.task, '$row', there: true)}),
+    );
+    if (mounted) await _look();
+    if (!mounted) return;
+    final name = 'plan.task.$row';
+    // More than there's room for: it's on the list of that day.
+    await (_seen?.out.spots[name] == null
+        ? _about(PlanSpot(PlanKind.task, place: row))
+        : _write(name));
+  }
+
+  /// The line that's written on goes off the page, with what it says. The others close up.
+  Future<void> _takeOff(String slot) async {
+    final (book, seen) = (_book, _seen);
+    final spot = seen?.out.spots[slot];
+    if (book == null || seen == null || spot == null) return;
+    final (entry, plan) = (spot.entry, spot.kind == PlanKind.plan);
+    final hours = _shelf.plans.looks[book.id]!.hours;
+    final routine = _shelf.plans.routines[entry?.routine];
+    var only = true;
+    if (routine != null) {
+      final which = await _askWhichDays(context);
+      if (which == null) return;
+      only = which;
+    } else if (entry == null && plan && hours.length > 1 && hours.contains(spot.begins)) {
+      final which = await _askWhich(
+        context,
+        tr('This line is on every day. Where do you want it off?'),
+        one: tr('Only this day'),
+        all: tr('Every day'),
+      );
+      if (which == null) return;
+      only = which;
+    }
+    if (!mounted) return;
+    final tell = _undoneFrom(context, _shelf);
+    _focus.unfocus();
+    setState(() => _slot = null);
+    _backAway();
+    await _finishing;
+    if (!mounted) return;
+    final mark = PlanPage.lineMark(
+      spot.kind,
+      plan ? PlanPage.slotOf(spot.begins ?? 0) : '${spot.place}',
+      there: false,
+    );
+    final undo = await _stored(
+      context,
+      () => entry == null && !only
+          ? _shelf.setHours(book, seen.day, off: spot.begins)
+          : _shelf.setLines(
+              book,
+              seen.day,
+              {mark},
+              changes: entry == null
+                  ? const {}
+                  : routine == null
+                  ? {'entry ${entry.id}': null}
+                  : _Planned(null, routine: routine, only: only).changes(_shelf.plans, entry),
+            ),
+    );
+    if (undo == null || !mounted) return;
+    tell(tr('The line is off the page.'), undo);
+    await _look();
   }
 
   Future<void> _takeAlong(List<PlanEntry> left) async {
@@ -536,7 +750,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage> with _Makers, _OnShel
   /// A finger isn't exact: what's nearest counts. What someone stuck over it isn't in the way.
   void _tapped(Offset at, double scale) {
     Boxed? nearest;
-    var (least, size) = (16 / scale, double.infinity);
+    var (least, size) = (16 / scale / _lens.scale, double.infinity);
     for (final one in _within) {
       final inside = one.pose.inside(at);
       final beside = Offset(
@@ -558,7 +772,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage> with _Makers, _OnShel
   Widget _paper(double wide) {
     final (:day, :out, :leaf) = _seen!;
     final size = _book!.size;
-    final scale = wide / size.width;
+    final scale = _dot = wide / size.width;
     final written = _slot == null ? null : _wordsAt(_slot!);
     return SizedBox(
       key: ValueKey(day),
@@ -619,18 +833,15 @@ class _PlannerPageState extends ConsumerState<PlannerPage> with _Makers, _OnShel
   /// What's written looks as it will on the page, and is where it will be.
   Widget _field(Words words, double scale) {
     final Words(:style, :pose, size: box) = words;
-    final note = roleOf(words.id) == 'note';
-    final letters = math.max(12.5, style.size * pose.scale * scale);
-    final row = letters * (note ? style.rows : 1.2);
+    final letters = style.size * pose.scale * scale;
     final wide = box.width * pose.scale * scale;
-    final high = note ? math.max(row, box.height * pose.scale * scale) : row;
     final face = fontStyle(
       style.font,
       bold: style.bold,
-    ).copyWith(fontSize: letters, height: note ? style.rows : 1.2, color: style.color);
+    ).copyWith(fontSize: letters, height: 1.2, color: style.color);
     return Positioned(
       left: pose.at.dx * scale - wide / 2 - 4,
-      top: pose.at.dy * scale - high / 2 - 4,
+      top: pose.at.dy * scale - letters * 0.6 - 4,
       width: wide + 8,
       child: Transform.rotate(
         angle: pose.turn,
@@ -643,6 +854,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage> with _Makers, _OnShel
             padding: const EdgeInsets.all(4),
             // As large as on the page, which doesn't grow with the letters of the phone.
             child: MediaQuery.withNoTextScaling(
+              key: _fieldKey,
               child: TextField(
                 key: const Key('plan-text'),
                 controller: _typing,
@@ -650,11 +862,9 @@ class _PlannerPageState extends ConsumerState<PlannerPage> with _Makers, _OnShel
                 style: face,
                 strutStyle: StrutStyle.fromTextStyle(face, forceStrutHeight: true),
                 textAlign: style.align,
-                maxLines: note ? null : 1,
-                minLines: 1,
-                maxLength: note ? 2000 : 500,
+                maxLength: 500,
                 textCapitalization: TextCapitalization.sentences,
-                textInputAction: note ? TextInputAction.newline : TextInputAction.next,
+                textInputAction: TextInputAction.next,
                 cursorColor: Theme.of(context).colorScheme.primary,
                 scrollPadding: const EdgeInsets.all(48),
                 decoration:
@@ -669,9 +879,7 @@ class _PlannerPageState extends ConsumerState<PlannerPage> with _Makers, _OnShel
                     ),
                 // Or the keyboard goes away and comes back.
                 onEditingComplete: () {},
-                onSubmitted: note
-                    ? null
-                    : (_) => unawaited(_finish(then: _after(words.id, _seen!.out))),
+                onSubmitted: (_) => unawaited(_finish(then: _after(words.id, _seen!.out))),
               ),
             ),
           ),
@@ -692,44 +900,47 @@ class _PlannerPageState extends ConsumerState<PlannerPage> with _Makers, _OnShel
           spacing: 8,
           children: [
             Expanded(
-              child: spot.kind == PlanKind.note
-                  ? const SizedBox()
-                  : Align(
-                      alignment: Alignment.centerLeft,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Row(
-                          spacing: 8,
-                          children: [
-                            if (plan) ...[
-                              _Pill(
-                                icon: Icons.schedule_rounded,
-                                label: clockTime(spot.begins ?? 0),
-                                spoken: '${tr('Time')}, ${clockTime(spot.begins ?? 0)}',
-                                field: true,
-                                onTap: () => unawaited(_about(spot)),
-                              ),
-                              _Pill(
-                                icon: entry?.remind == null
-                                    ? Icons.notifications_none_rounded
-                                    : Icons.notifications_active_rounded,
-                                label: tr('Remind me'),
-                                on: entry?.remind != null,
-                                field: true,
-                                onTap: () => unawaited(_about(spot)),
-                              ),
-                            ] else
-                              _Pill(
-                                icon: Icons.repeat_rounded,
-                                label: tr('Repeat'),
-                                on: entry?.routine != null,
-                                field: true,
-                                onTap: () => unawaited(_about(spot)),
-                              ),
-                          ],
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    spacing: 8,
+                    children: [
+                      if (plan) ...[
+                        _Pill(
+                          icon: Icons.schedule_rounded,
+                          label: clockTime(spot.begins ?? 0),
+                          spoken: '${tr('Time')}, ${clockTime(spot.begins ?? 0)}',
+                          field: true,
+                          onTap: () => unawaited(_about(spot)),
                         ),
-                      ),
-                    ),
+                        _Pill(
+                          icon: entry?.remind == null
+                              ? Icons.notifications_none_rounded
+                              : Icons.notifications_active_rounded,
+                          label: tr('Remind me'),
+                          on: entry?.remind != null,
+                          field: true,
+                          onTap: () => unawaited(_about(spot)),
+                        ),
+                      ] else
+                        _Pill(
+                          icon: Icons.repeat_rounded,
+                          label: tr('Repeat'),
+                          on: entry?.routine != null,
+                          field: true,
+                          onTap: () => unawaited(_about(spot)),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            IconButton(
+              tooltip: tr('Take this line off'),
+              onPressed: () => unawaited(_takeOff(_slot!)),
+              icon: const Icon(Icons.delete_outline_rounded),
             ),
             IconButton.filled(
               tooltip: tr('Done'),
@@ -755,7 +966,16 @@ class _PlannerPageState extends ConsumerState<PlannerPage> with _Makers, _OnShel
         title: Text(_editor == null ? '' : _book?.name ?? ''),
         actions: [
           if (_editor != null && _book != null) ...[
-            if (_day != dateOf(DateTime.now()))
+            if (_close)
+              IconButton(
+                tooltip: tr('The whole page'),
+                onPressed: () {
+                  _away = null;
+                  unawaited(_lens.to(1, Offset.zero));
+                },
+                icon: const Icon(Icons.fit_screen_outlined),
+              )
+            else if (_day != dateOf(DateTime.now()))
               IconButton(
                 tooltip: tr('Today'),
                 onPressed: () => unawaited(_to(dateOf(DateTime.now()))),
@@ -847,24 +1067,31 @@ class _PlannerPageState extends ConsumerState<PlannerPage> with _Makers, _OnShel
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 tab == null ? const SizedBox(height: 8) : _TabRoom(tab),
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 240),
-                  switchInCurve: Curves.easeOutCubic,
-                  transitionBuilder: (child, shown) => FadeTransition(
-                    opacity: shown,
-                    child: SlideTransition(
-                      position: Tween(
-                        begin: Offset(
-                          (child.key == ValueKey(_seen!.day)) == _forth ? 0.12 : -0.12,
-                          0,
-                        ),
-                        end: Offset.zero,
-                      ).animate(shown),
-                      child: child,
+                _Magnified(
+                  _lens,
+                  onHand: () => _away = null,
+                  size: Size(wide, wide * book.size.height / book.size.width),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 240),
+                    switchInCurve: Curves.easeOutCubic,
+                    transitionBuilder: (child, shown) => FadeTransition(
+                      opacity: shown,
+                      child: SlideTransition(
+                        position: Tween(
+                          begin: Offset(
+                            (child.key == ValueKey(_seen!.day)) == _forth ? 0.12 : -0.12,
+                            0,
+                          ),
+                          end: Offset.zero,
+                        ).animate(shown),
+                        child: child,
+                      ),
                     ),
+                    child: _paper(wide),
                   ),
-                  child: _paper(wide),
                 ),
+                if (_seen!.out.isCut)
+                  TextButton(onPressed: _writeNote, child: Text(tr('Read the whole note'))),
                 if (more > 0)
                   TextButton(
                     onPressed: _list,
@@ -878,20 +1105,285 @@ class _PlannerPageState extends ConsumerState<PlannerPage> with _Makers, _OnShel
                   Padding(
                     padding: const EdgeInsets.only(top: 12),
                     child: Text(
-                      tr('Tap a line to write on it, and a box to tick it off.'),
+                      tr(
+                        'Tap a line to write on it, a box to tick it off. Pull with two fingers to see it larger.',
+                      ),
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyLarge,
                     ),
                   ),
                 const SizedBox(height: 12),
-                if (_slot == null)
+                if (_slot == null) ...[
+                  _Doings(ground: theme.colorScheme.surfaceContainerLow, [
+                    (Icons.more_time_rounded, tr('Add a plan'), _new),
+                    (Icons.add_task_rounded, tr('Add a task'), _newTask),
+                  ]),
+                  const SizedBox(height: 8),
                   _Doings(ground: theme.colorScheme.surfaceContainerLow, [
                     (Icons.brush_outlined, tr('Decorate the page'), _decorate),
                     tab == null
                         ? (Icons.bookmark_border_rounded, tr('Mark'), _mark)
                         : (Icons.bookmark_rounded, tr('Edit tab'), _mark),
                   ]),
+                ],
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// How near the page is looked at: [scale] times as large, its corner at [at].
+class _Lens extends ChangeNotifier {
+  _Lens(TickerProvider on)
+    : _run = AnimationController(vsync: on, duration: const Duration(milliseconds: 240)) {
+    _run.addListener(() {
+      final t = Curves.easeOutCubic.transform(_run.value);
+      _set(ui.lerpDouble(_from.$1, _to.$1, t)!, Offset.lerp(_from.$2, _to.$2, t)!);
+    });
+  }
+
+  final AnimationController _run;
+  (double, Offset) _from = (1, Offset.zero), _to = (1, Offset.zero);
+
+  static const most = 5.0;
+  double scale = 1;
+  Offset at = Offset.zero;
+
+  /// Of the page as a whole, and so of the window it's seen through.
+  Size size = Size.zero;
+
+  bool get isClose => scale > 1.02;
+
+  (double, Offset) _within(double scale, Offset at) {
+    final near = scale.clamp(1.0, most);
+    return (
+      near,
+      Offset(at.dx.clamp(size.width * (1 - near), 0), at.dy.clamp(size.height * (1 - near), 0)),
+    );
+  }
+
+  void _set(double scale, Offset at) {
+    this
+      ..scale = scale
+      ..at = at;
+    notifyListeners();
+  }
+
+  /// By hand: right away.
+  void hold(double scale, Offset at) {
+    _run.stop();
+    final (near, there) = _within(scale, at);
+    _set(near, there);
+  }
+
+  Future<void> to(double scale, Offset at) async {
+    _from = (this.scale, this.at);
+    _to = _within(scale, at);
+    if (_from == _to) return;
+    await _run.forward(from: 0).orCancel.onError<TickerCanceled>((_, _) {});
+  }
+
+  @override
+  void dispose() {
+    _run.dispose();
+    super.dispose();
+  }
+}
+
+/// Two fingers are for the page, whatever else would like them; and one is as well once it's
+/// looked at up close.
+class _LensGesture extends ScaleGestureRecognizer {
+  _LensGesture(this._lens);
+
+  final _Lens _lens;
+  Offset? _down;
+
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    super.addAllowedPointer(event);
+    // Those that were down already: this one is counted later.
+    _down = pointerCount == 0 ? event.position : null;
+    if (pointerCount > 0) resolve(GestureDisposition.accepted);
+  }
+
+  @override
+  void handleEvent(PointerEvent event) {
+    if (event is PointerMoveEvent && _lens.isClose) {
+      if (_down case final down? when (event.position - down).distance > 6) {
+        _down = null;
+        resolve(GestureDisposition.accepted);
+      }
+    }
+    super.handleEvent(event);
+  }
+}
+
+/// The page through a [_Lens]: pulled larger with two fingers and moved with one, inside the
+/// room it has as a whole.
+class _Magnified extends StatefulWidget {
+  const _Magnified(this.lens, {required this.size, required this.onHand, required this.child});
+
+  final _Lens lens;
+  final Size size;
+
+  /// Someone moved it by hand.
+  final VoidCallback onHand;
+  final Widget child;
+
+  @override
+  State<_Magnified> createState() => _MagnifiedState();
+}
+
+class _MagnifiedState extends State<_Magnified> {
+  double _scale = 1;
+
+  /// What's under the fingers, on the page.
+  Offset _held = Offset.zero;
+
+  @override
+  Widget build(BuildContext context) {
+    final lens = widget.lens..size = widget.size;
+    return RawGestureDetector(
+      excludeFromSemantics: true,
+      gestures: {
+        _LensGesture: GestureRecognizerFactoryWithHandlers<_LensGesture>(
+          () => _LensGesture(lens),
+          (one) => one
+            ..onStart = (at) {
+              _scale = lens.scale;
+              _held = (at.localFocalPoint - lens.at) / lens.scale;
+            }
+            ..onUpdate = (at) {
+              // One finger on a page that's seen whole does nothing here.
+              if (at.pointerCount < 2 && !lens.isClose) return;
+              widget.onHand();
+              final scale = (_scale * at.scale).clamp(1.0, _Lens.most);
+              lens.hold(scale, at.localFocalPoint - _held * scale);
+            }
+            ..onEnd = (_) {
+              if (!lens.isClose) lens.hold(1, Offset.zero);
+            },
+        ),
+      },
+      child: ListenableBuilder(
+        listenable: lens,
+        builder: (context, child) => ClipRRect(
+          clipBehavior: lens.isClose ? Clip.antiAlias : Clip.none,
+          borderRadius: BorderRadius.circular(6),
+          child: Transform(
+            transform: Matrix4.identity()
+              ..translateByDouble(lens.at.dx, lens.at.dy, 0, 1)
+              ..scaleByDouble(lens.scale, lens.scale, 1, 1),
+            child: child,
+          ),
+        ),
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+/// A note, with all the room there is to write it. What's on it when it's left is kept.
+class _NotePage extends StatefulWidget {
+  const _NotePage({
+    required this.day,
+    required this.text,
+    required this.look,
+    required this.onKeep,
+  });
+
+  final DateTime day;
+  final String text;
+  final PlanLook look;
+
+  /// The app is put away: it's kept already.
+  final ValueChanged<String> onKeep;
+
+  static const most = 5000;
+
+  @override
+  State<_NotePage> createState() => _NotePageState();
+}
+
+class _NotePageState extends State<_NotePage> {
+  late final _text = TextEditingController(text: widget.text);
+  late final _life = AppLifecycleListener(onPause: () => widget.onKeep(_text.text.trim()));
+
+  @override
+  void initState() {
+    super.initState();
+    _life;
+  }
+
+  @override
+  void dispose() {
+    _life.dispose();
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _leave() => Navigator.pop(context, _text.text.trim());
+
+  @override
+  Widget build(BuildContext context) {
+    final look = widget.look;
+    final face = fontStyle(look.text)
+        .copyWith(fontSize: 21 * (planFonts[look.text]?.$1 ?? 0.9) / 0.9, height: 1.45);
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) _leave();
+      },
+      child: Scaffold(
+        backgroundColor: look.paper,
+        appBar: AppBar(
+          backgroundColor: look.paper,
+          foregroundColor: AppTheme.ink,
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(tr('Notes')),
+              Text(
+                _dayInWords(context, widget.day),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppTheme.ink),
+              ),
+            ],
+          ),
+          actions: [
+            IconButton.filled(
+              tooltip: tr('Done'),
+              onPressed: _leave,
+              icon: const Icon(Icons.check_rounded),
+            ),
+            const SizedBox(width: 12),
+          ],
+        ),
+        body: SafeArea(
+          child: TextField(
+            key: const Key('plan-note'),
+            controller: _text,
+            autofocus: true,
+            expands: true,
+            maxLines: null,
+            maxLength: _NotePage.most,
+            textAlignVertical: TextAlignVertical.top,
+            textCapitalization: TextCapitalization.sentences,
+            style: face.copyWith(color: AppTheme.ink),
+            cursorColor: look.main,
+            // Only when it's about to matter.
+            buildCounter: (_, {required currentLength, required isFocused, maxLength}) =>
+                currentLength < _NotePage.most * 0.9 ? null : Text('$currentLength/$maxLength'),
+            decoration: InputDecoration(
+              filled: false,
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              contentPadding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+              hintText: tr('Write…'),
+              hintStyle: face.copyWith(color: AppTheme.ink.withValues(alpha: 0.45)),
             ),
           ),
         ),

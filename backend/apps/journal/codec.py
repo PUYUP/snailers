@@ -462,7 +462,7 @@ def used(value: Any) -> list[list[Json] | None]:
 
 # What something in a planner says and when it is, on one day or on many.
 _PLANNED: dict[str, tuple[str, Check]] = {
-    "text": ("text", text(2000)),
+    "text": ("text", text(5000)),
     "place": ("place", place),
     "begins": ("begins", minutes),
     "ends": ("ends", minutes),

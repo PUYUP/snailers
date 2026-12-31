@@ -479,7 +479,20 @@ class _PlanStylePageState extends State<_PlanStylePage> {
     if (_look.sections.contains(PlanSection.plan)) ...[
       _caption(tr('Hours with a line of their own')),
       _wrap([
-        for (var hour = 4; hour < 24; hour++)
+        for (final (label, hours) in [
+          (tr('All 24 hours'), [for (var hour = 0; hour < 24; hour++) hour * 60]),
+          (tr('Every 2 hours'), [for (var hour = 6; hour < 24; hour += 2) hour * 60]),
+        ])
+          _Pill(
+            label: label,
+            field: true,
+            on: listEquals(_look.hours, hours),
+            onTap: () => _set(_look.but(hours: hours)),
+          ),
+      ]),
+      const SizedBox(height: 10),
+      _wrap([
+        for (var hour = 0; hour < 24; hour++)
           _Pill(
             label: '$hour'.padLeft(2, '0'),
             spoken: clockTime(hour * 60),
@@ -488,9 +501,7 @@ class _PlanStylePageState extends State<_PlanStylePage> {
             onTap: () {
               final now = {..._look.hours};
               if (!now.remove(hour * 60)) now.add(hour * 60);
-              if (now.isNotEmpty && now.length <= PlanPage.mostRows) {
-                _set(_look.but(hours: [...now]..sort()));
-              }
+              if (now.isNotEmpty) _set(_look.but(hours: [...now]..sort()));
             },
           ),
       ]),

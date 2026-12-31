@@ -90,6 +90,9 @@ const polish = <String, String>{
   'Add a photo': 'Dodaj zdjęcie',
   'Add a photo to something in your drawer first.':
       'Najpierw dodaj zdjęcie do czegoś w swojej szufladzie.',
+  'Add a plan': 'Dodaj plan',
+  'Add a task': 'Dodaj zadanie',
+  'Add an empty line': 'Dodaj pustą linię',
   'Add another photo': 'Dodaj kolejne zdjęcie',
   'Add caption (tap here)': 'Dodaj podpis (dotknij tutaj)',
   'Add design': 'Dodaj wzór',
@@ -117,6 +120,7 @@ const polish = <String, String>{
   'After': 'Po',
   'Again': 'Jeszcze raz',
   'All': 'Wszystko',
+  'All 24 hours': 'Wszystkie 24 godziny',
   'All alike': 'Wszystkie tak',
   'All caught up': 'Wszystko przeczytane',
   'All fonts': 'Wszystkie czcionki',
@@ -534,6 +538,7 @@ const polish = <String, String>{
   'Enter your password': 'Wpisz hasło',
   'Erase': 'Gumka',
   'Evening maker': 'Tworzy wieczorem',
+  'Every 2 hours': 'Co 2 godziny',
   'Every day': 'Codziennie',
   'Every live session becomes a film, without the snailog logo. Free has 2 a month.':
       'Każde live staje się filmem, bez logo snailog. Za darmo masz 2 miesięcznie.',
@@ -1207,6 +1212,7 @@ const polish = <String, String>{
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       'Na razie cicho. Dodaj hashtag do tego, co udostępniasz, a może się tu pojawić.',
   'Read': 'Czytać',
+  'Read the whole note': 'Przeczytaj całą notatkę',
   'Ready for the main phone': 'Gotowe dla głównego telefonu',
   'Real': 'Prawdziwy',
   'Recent|order': 'Najnowsze',
@@ -1359,14 +1365,15 @@ const polish = <String, String>{
   'Take off the plan': 'Usuń z planu',
   'Take the tab off': 'Odklej zakładkę',
   'Take this colour out': 'Usuń ten kolor',
+  'Take this line off': 'Usuń tę linię',
   'Take to today': 'Przenieś na dziś',
   'Taken away. The days it was ticked stay.': 'Usunięto. Odhaczone dni zostają.',
   'Taken back: {what}': 'Cofnięto: {what}',
   'Taken from around every step. Listen first, and turn off what you don’t want to share.': 'Wzięte z okolic każdego kroku. Najpierw posłuchaj i wyłącz to, czego nie chcesz udostępniać.',
   'Taken off the plan.': 'Usunięto z planu.',
   'Tap a few things, or drag a box around them.': 'Dotknij kilku rzeczy lub zaznacz je ramką.',
-  'Tap a line to write on it, and a box to tick it off.':
-      'Dotknij linii, by pisać, i pola, by odhaczyć.',
+  'Tap a line to write on it, a box to tick it off. Pull with two fingers to see it larger.':
+      'Dotknij linii, aby pisać, a pola, aby je odhaczyć. Rozsuń dwa palce, aby powiększyć.',
   'Tap a page to go to its day, or its dots for all you can do.':
       'Dotknij strony, by przejść do jej dnia, lub kropek, by zobaczyć wszystkie opcje.',
   'Tap a sticker to stick it on.': 'Dotknij naklejki, aby ją przykleić.',
@@ -1402,6 +1409,7 @@ const polish = <String, String>{
   'The full session is on its way': 'Cała sesja jest w drodze',
   'The last part of the video couldn’t be kept. What was before it is.':
       'Nie udało się zapisać ostatniej części wideo. To, co było wcześniej, zostaje.',
+  'The line is off the page.': 'Linia usunięta.',
   'The microphone can’t be used now. Another app may be using it.':
       'Mikrofon jest teraz niedostępny. Może używa go inna aplikacja.',
   'The microphone stopped. Tap Resume to go on.':
@@ -1433,6 +1441,7 @@ const polish = <String, String>{
   'The video paused because you left the app. What was recorded is kept.':
       'Wideo wstrzymano, bo aplikacja zeszła z ekranu. To, co nagrano, zostaje.',
   'The video pauses by itself at {degrees} °C': 'Film sam się wstrzyma przy {degrees} °C',
+  'The whole page': 'Cała strona',
   'The whole page back to the planner style': 'Cała strona wraca do stylu planera',
   'Then a whole year of them.': 'A potem cały rok takich stron.',
   'Every page kept, and you know how many stickers are left.':
@@ -1953,6 +1962,8 @@ const polish = <String, String>{
   'This journal': 'Ten journal',
   'This journal has another size: what’s on the page is made to fit.':
       'Ten journal ma inny rozmiar: zawartość strony zostanie dopasowana.',
+  'This line is on every day. Where do you want it off?':
+      'Ta linia jest w każdym dniu. Skąd ją usunąć?',
   'This month': 'Ten miesiąc',
   'This month’s creations are used up. With PRO there’s no limit.':
       'Limit prac na ten miesiąc jest wyczerpany. Z PRO nie ma limitu.',

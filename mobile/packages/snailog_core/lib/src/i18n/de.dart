@@ -90,6 +90,9 @@ const german = <String, String>{
   'Add a photo': 'Foto hinzufügen',
   'Add a photo to something in your drawer first.':
       'Gib zuerst etwas in deiner Schublade ein Foto.',
+  'Add a plan': 'Termin hinzufügen',
+  'Add a task': 'Aufgabe hinzufügen',
+  'Add an empty line': 'Leere Zeile hinzufügen',
   'Add another photo': 'Weiteres Foto hinzufügen',
   'Add caption (tap here)': 'Beschreibung hinzufügen (hier tippen)',
   'Add design': 'Design hinzufügen',
@@ -117,6 +120,7 @@ const german = <String, String>{
   'After': 'Danach',
   'Again': 'Noch einmal',
   'All': 'Alle',
+  'All 24 hours': 'Alle 24 Stunden',
   'All alike': 'Alle so',
   'All caught up': 'Alles gelesen',
   'All fonts': 'Alle Schriften',
@@ -538,6 +542,7 @@ const german = <String, String>{
   'Enter your password': 'Gib dein Passwort ein',
   'Erase': 'Radieren',
   'Evening maker': 'Abends kreativ',
+  'Every 2 hours': 'Alle 2 Stunden',
   'Every day': 'Jeden Tag',
   'Every live session becomes a film, without the snailog logo. Free has 2 a month.':
       'Aus jeder Live-Session wird ein Film, ohne snailog-Logo. Kostenlos sind 2 im Monat.',
@@ -1209,6 +1214,7 @@ const german = <String, String>{
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       'Noch ist es ruhig. Gib dem, was du teilst, einen Hashtag, dann kann er hier stehen.',
   'Read': 'Lesen',
+  'Read the whole note': 'Ganze Notiz lesen',
   'Ready for the main phone': 'Bereit für das Haupthandy',
   'Real': 'Echt',
   'Recent|order': 'Neueste',
@@ -1360,6 +1366,7 @@ const german = <String, String>{
   'Take off the plan': 'Aus dem Plan nehmen',
   'Take the tab off': 'Markierung entfernen',
   'Take this colour out': 'Diese Farbe entfernen',
+  'Take this line off': 'Diese Zeile entfernen',
   'Take to today': 'Auf heute nehmen',
   'Taken away. The days it was ticked stay.': 'Entfernt. Die abgehakten Tage bleiben.',
   'Taken back: {what}': 'Zurückgenommen: {what}',
@@ -1367,8 +1374,7 @@ const german = <String, String>{
   'Taken off the plan.': 'Aus dem Plan genommen.',
   'Tap a few things, or drag a box around them.':
       'Tippe mehrere Dinge an oder ziehe einen Rahmen darum.',
-  'Tap a line to write on it, and a box to tick it off.':
-      'Tippe auf eine Zeile zum Schreiben und auf ein Kästchen zum Abhaken.',
+  'Tap a line to write on it, a box to tick it off. Pull with two fingers to see it larger.': 'Tippe auf eine Zeile zum Schreiben, auf ein Kästchen zum Abhaken. Mit zwei Fingern siehst du alles größer.',
   'Tap a page to go to its day, or its dots for all you can do.':
       'Tippe auf eine Seite, um zu ihrem Tag zu gehen, oder auf die Punkte für alles, was geht.',
   'Tap a sticker to stick it on.': 'Tippe auf einen Sticker, um ihn aufzukleben.',
@@ -1404,6 +1410,7 @@ const german = <String, String>{
   'The full session is on its way': 'Die ganze Sitzung ist unterwegs',
   'The last part of the video couldn’t be kept. What was before it is.':
       'Der letzte Teil des Videos konnte nicht gespeichert werden. Alles davor bleibt.',
+  'The line is off the page.': 'Die Zeile ist weg.',
   'The microphone can’t be used now. Another app may be using it.':
       'Das Mikrofon ist gerade nicht verfügbar. Vielleicht nutzt es eine andere App.',
   'The microphone stopped. Tap Resume to go on.':
@@ -1435,6 +1442,7 @@ const german = <String, String>{
   'The video paused because you left the app. What was recorded is kept.':
       'Das Video pausiert, weil du die App verlassen hast. Das schon Aufgenommene bleibt.',
   'The video pauses by itself at {degrees} °C': 'Bei {degrees} °C pausiert das Video von selbst',
+  'The whole page': 'Die ganze Seite',
   'The whole page back to the planner style': 'Die ganze Seite zurück zum Stil des Planers',
   'Then a whole year of them.': 'Dann ein ganzes Jahr davon.',
   'Every page kept, and you know how many stickers are left.':
@@ -1958,6 +1966,8 @@ const german = <String, String>{
   'This journal': 'Dieses Journal',
   'This journal has another size: what’s on the page is made to fit.':
       'Dieses Journal hat ein anderes Format: Der Inhalt der Seite wird angepasst.',
+  'This line is on every day. Where do you want it off?':
+      'Diese Zeile steht an jedem Tag. Wo soll sie weg?',
   'This month': 'Dieser Monat',
   'This month’s creations are used up. With PRO there’s no limit.':
       'Die Werke für diesen Monat sind aufgebraucht. Mit PRO gibt es keine Grenze.',

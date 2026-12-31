@@ -92,6 +92,9 @@ const malay = <String, String>{
   'Add a photo': 'Tambah foto',
   'Add a photo to something in your drawer first.':
       'Tambah foto pada sesuatu dalam laci anda dahulu.',
+  'Add a plan': 'Tambah jadual',
+  'Add a task': 'Tambah tugasan',
+  'Add an empty line': 'Tambah baris kosong',
   'Add another photo': 'Tambah foto lain',
   'Add caption (tap here)': 'Tambah kapsyen (ketik sini)',
   'Add design': 'Tambah corak',
@@ -119,6 +122,7 @@ const malay = <String, String>{
   'After': 'Selepas',
   'Again': 'Sekali lagi',
   'All': 'Semua',
+  'All 24 hours': 'Semua 24 jam',
   'All alike': 'Semua begini',
   'All caught up': 'Semua sudah dibaca',
   'All fonts': 'Semua fon',
@@ -533,6 +537,7 @@ const malay = <String, String>{
   'Enter your password': 'Masukkan kata laluan anda',
   'Erase': 'Padam',
   'Evening maker': 'Berkarya waktu petang',
+  'Every 2 hours': 'Setiap 2 jam',
   'Every day': 'Setiap hari',
   'Every live session becomes a film, without the snailog logo. Free has 2 a month.':
       'Setiap live jadi filem, tanpa logo snailog. Versi percuma dapat 2 sebulan.',
@@ -1206,6 +1211,7 @@ const malay = <String, String>{
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       'Masih sunyi. Letak hashtag pada apa yang anda kongsi, dan ia boleh muncul di sini.',
   'Read': 'Membaca',
+  'Read the whole note': 'Baca nota penuh',
   'Ready for the main phone': 'Sedia untuk telefon utama',
   'Real': 'Asli',
   'Recent|order': 'Terbaharu',
@@ -1358,6 +1364,7 @@ const malay = <String, String>{
   'Take off the plan': 'Buang daripada rancangan',
   'Take the tab off': 'Tanggalkan penanda',
   'Take this colour out': 'Buang warna ini',
+  'Take this line off': 'Buang baris ini',
   'Take to today': 'Bawa ke hari ini',
   'Taken away. The days it was ticked stay.': 'Sudah dibuang. Hari yang pernah ditanda kekal.',
   'Taken back: {what}': 'Dibatalkan: {what}',
@@ -1366,8 +1373,7 @@ const malay = <String, String>{
   'Taken off the plan.': 'Dibuang daripada rancangan.',
   'Tap a few things, or drag a box around them.':
       'Ketik beberapa benda, atau seret kotak mengelilinginya.',
-  'Tap a line to write on it, and a box to tick it off.':
-      'Ketik baris untuk menulis, dan kotak untuk menanda.',
+  'Tap a line to write on it, a box to tick it off. Pull with two fingers to see it larger.': 'Ketik garis untuk menulis, kotak untuk menandakannya. Cubit dengan dua jari untuk membesarkannya.',
   'Tap a page to go to its day, or its dots for all you can do.':
       'Ketik halaman untuk ke harinya, atau titiknya untuk semua pilihan.',
   'Tap a sticker to stick it on.': 'Ketik pelekat untuk menampalnya.',
@@ -1402,6 +1408,7 @@ const malay = <String, String>{
   'The full session is on its way': 'Sesi penuh sedang dihantar',
   'The last part of the video couldn’t be kept. What was before it is.':
       'Bahagian terakhir video tidak dapat disimpan. Yang sebelumnya tetap disimpan.',
+  'The line is off the page.': 'Baris itu sudah dibuang.',
   'The microphone can’t be used now. Another app may be using it.':
       'Mikrofon tidak dapat digunakan sekarang. Mungkin aplikasi lain sedang menggunakannya.',
   'The microphone stopped. Tap Resume to go on.':
@@ -1433,6 +1440,7 @@ const malay = <String, String>{
   'The video paused because you left the app. What was recorded is kept.':
       'Video dijeda kerana anda keluar dari aplikasi. Yang sudah dirakam tetap disimpan.',
   'The video pauses by itself at {degrees} °C': 'Video dijeda sendiri pada {degrees} °C',
+  'The whole page': 'Seluruh halaman',
   'The whole page back to the planner style': 'Kembalikan seluruh halaman ke gaya planner',
   'Then a whole year of them.': 'Kemudian, setahun penuh dengannya.',
   'Every page kept, and you know how many stickers are left.':
@@ -1958,6 +1966,8 @@ const malay = <String, String>{
   'This journal': 'Jurnal ini',
   'This journal has another size: what’s on the page is made to fit.':
       'Saiz jurnal ini berbeza: isi halaman disesuaikan supaya muat.',
+  'This line is on every day. Where do you want it off?':
+      'Baris ini ada pada setiap hari. Buang dari mana?',
   'This month': 'Bulan ini',
   'This month’s creations are used up. With PRO there’s no limit.':
       'Had karya bulan ini sudah habis. Dengan PRO tiada had.',

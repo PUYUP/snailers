@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -7,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Ink;
 import 'package:snailog_core/src/features/canvas/canvas_page.dart';
+import 'package:snailog_core/src/features/canvas/page_painter.dart';
 import 'package:snailog_core/src/features/canvas/plan_rings.dart';
 import 'package:snailog_core/src/features/canvas/planner.dart';
 import 'package:snailog_core/src/features/canvas/shelf.dart';
@@ -83,6 +85,15 @@ void main() {
     }
     expect(what(), wanted);
     await settle(tester, 2);
+  }
+
+  /// What the shelf does also waits for what the page began.
+  Future<T> work<T>(WidgetTester tester, Future<T> Function() what) async {
+    late T out;
+    var done = false;
+    await tester.runAsync(() async => unawaited(what().then((one) => (out, done) = (one, true))));
+    await becomes(tester, () => done, true);
+    return out;
   }
 
   Future<void> tap(WidgetTester tester, Finder what) async {
@@ -378,6 +389,176 @@ void main() {
     ], isEmpty);
     await save(tester, 'pp19c');
     await becomes(tester, () => find.text('Use this arrangement').evaluate().length, 0);
+  });
+
+  testWidgets('every hour of the day, written on up close', (tester) async {
+    await begin(tester, PlannerPage('b1', day: day), filled: true);
+    await tester.runAsync(
+      () => shelf.restyle(
+        book(),
+        const PlanLook().but(hours: [for (var hour = 0; hour < 24; hour++) hour * 60]),
+        day,
+      ),
+    );
+    shelf.arrived.value++;
+    await until(tester, said(RegExp('^23:00, Write here')));
+    await save(tester, 'pq1');
+    await press(tester, RegExp('^03:00, Write here'));
+    await until(tester, field);
+    double large(Finder what) =>
+        tester.getSize(what).height *
+        tester.renderObject<RenderBox>(what).getTransformTo(null).getMaxScaleOnAxis();
+    expect(large(field), greaterThan(18));
+    await tester.enterText(field, 'the first train');
+    await save(tester, 'pq2');
+    await tester.testTextInput.receiveAction(TextInputAction.next);
+    await settle(tester);
+    await save(tester, 'pq3');
+    // Done: the page as a whole again.
+    await tap(tester, find.byTooltip('Done'));
+    await becomes(tester, () => plan().plans.first.text, 'the first train');
+    await becomes(tester, () => find.byTooltip('The whole page').evaluate().length, 0);
+    // Two fingers.
+    final middle = tester.getCenter(find.byType(LeafThumb));
+    final one = await tester.startGesture(middle - const Offset(20, 0));
+    final two = await tester.startGesture(middle + const Offset(20, 0));
+    for (var i = 0; i < 8; i++) {
+      await one.moveBy(const Offset(-7, 0));
+      await two.moveBy(const Offset(7, 0));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await one.up();
+    await two.up();
+    await settle(tester);
+    expect(find.byTooltip('The whole page'), findsOneWidget);
+    await save(tester, 'pq4');
+    // It's moved with one, and stays this day.
+    final before = tester.getTopLeft(find.byType(LeafThumb));
+    await tester.dragFrom(middle, const Offset(-120, -60));
+    await settle(tester);
+    await save(tester, 'pq5');
+    expect(tester.getTopLeft(find.byType(LeafThumb)).dx, lessThan(before.dx - 60));
+    expect(said(RegExp('^03:00, the first train')), findsOneWidget);
+    await tap(tester, find.byTooltip('The whole page'));
+    await becomes(tester, () => find.byTooltip('The whole page').evaluate().length, 0);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('another plan and another task, and a line less', (tester) async {
+    await begin(tester, PlannerPage('b1', day: day), filled: true);
+    await save(tester, 'pr1');
+    // Ten o'clock isn't needed today, or on any day.
+    await press(tester, RegExp('^10:00, Write here'));
+    await until(tester, field);
+    await save(tester, 'pr2');
+    await tap(tester, find.byTooltip('Take this line off'));
+    await until(tester, find.text('Every day'));
+    await save(tester, 'pr3');
+    await tap(tester, find.text('Only this day'));
+    await becomes(tester, () => said(RegExp('^10:00')).evaluate().length, 0);
+    await save(tester, 'pr4');
+    await tap(tester, find.text('Undo'));
+    await until(tester, said(RegExp('^10:00')));
+
+    // An hour that isn't there, with nothing on it yet.
+    await tap(tester, find.text('Add a plan'));
+    await until(tester, find.byKey(const Key('plan-what')));
+    await save(tester, 'pr5');
+    await tap(tester, find.text('Add an empty line'));
+    await until(tester, said(RegExp('^09:00, Write here')));
+    expect(plan().plans.map((one) => one.text), ['morning walk', 'lunch with Sari']);
+    // And with something on it: gone with its line, and back.
+    await press(tester, RegExp('^12:00, lunch with Sari'));
+    await until(tester, field);
+    await tap(tester, find.byTooltip('Take this line off'));
+    await becomes(tester, () => plan().plans.length, 1);
+    await becomes(tester, () => said(RegExp('^12:00')).evaluate().length, 0);
+    await tap(tester, find.text('Undo'));
+    await until(tester, said(RegExp('^12:00, lunch with Sari')));
+
+    // Eight becomes one o'clock: the line goes along.
+    await press(tester, RegExp('^08:00, Write here'));
+    await until(tester, field);
+    await tap(tester, find.text('08:00'));
+    await until(tester, find.byKey(const Key('plan-what')));
+    await tap(tester, find.text('08:00').last);
+    await until(tester, find.byType(TimePickerDialog));
+    await tap(tester, find.byIcon(Icons.keyboard_outlined));
+    final hour = find.descendant(
+      of: find.byType(TimePickerDialog),
+      matching: find.byType(EditableText),
+    );
+    await until(tester, hour);
+    await tester.enterText(hour.first, '13');
+    await save(tester, 'pr8');
+    await tap(tester, find.text('OK'));
+    await until(tester, find.text('13:00'));
+    await tap(tester, find.text('Save'));
+    await until(tester, said(RegExp('^13:00, Write here')));
+    expect(said(RegExp('^08:00')), findsNothing);
+    await save(tester, 'pr9');
+
+    // Tasks: on the first free line, and more of them than there were lines for.
+    int boxes() => said(RegExp('^Task, ')).evaluate().length;
+    final before = boxes();
+    for (var i = 0; i < before; i++) {
+      await tap(tester, find.text('Add a task'));
+      await until(tester, field);
+      await tester.enterText(field, 'task $i');
+      await tap(tester, find.byTooltip('Done'));
+      await becomes(tester, () => plan().tasks.length, i + 3);
+    }
+    await becomes(tester, boxes, before + 3);
+    await save(tester, 'pr6');
+    await press(tester, RegExp('^Task, water the plants'));
+    await until(tester, field);
+    await tap(tester, find.byTooltip('Take this line off'));
+    await becomes(tester, () => said(RegExp('^Task, water')).evaluate().length, 0);
+    await save(tester, 'pr7');
+    expect(plan().tasks.length, before + 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a long note: how it begins is on the page, all of it is kept', (tester) async {
+    final long = [
+      for (var i = 1; i < 40; i++) 'Line $i: after dinner a bath, and to bed with the black cat.',
+    ].join('\n');
+    await begin(tester, PlannerPage('b1', day: day), filled: true);
+    await press(tester, RegExp('^Notes, gift idea'));
+    final note = find.byKey(const Key('plan-note'));
+    await until(tester, note);
+    await tester.enterText(note, long);
+    await save(tester, 'pq6');
+    await tap(tester, find.byTooltip('Done'));
+    await becomes(tester, () => plan().note?.text, long);
+    await until(tester, find.text('Read the whole note'));
+    await save(tester, 'pq7');
+    final page = planPage('b1', day);
+    Future<Words> there() async => (await work(
+      tester,
+      () => shelf.read(page),
+    )).things.whereType<Words>().firstWhere((one) => one.id == 'plan.note.0');
+    final shown = await there();
+    expect(shown.text, endsWith('…'));
+    expect(shown.pose.at.dy + shown.size.height / 2, lessThan(BookSize.a5.height));
+    // Moved on the page: it still says all it did.
+    await work(tester, () async {
+      final leaf = await shelf.read(page);
+      final moved = Leaf(
+        paper: leaf.paper,
+        things: [
+          for (final one in leaf.things)
+            one.id == 'plan.note.0' ? one.moved(Offset.zero, const Offset(0, -60)) : one,
+        ],
+      );
+      final settled = await shelf.settled(page, moved);
+      await shelf.write(page, settled.leaf);
+      await shelf.renew(page);
+    });
+    expect(plan().note!.text, long);
+    final higher = await there();
+    expect(higher.text.length, greaterThan(shown.text.length));
+    expect(higher.pose.at.dy + higher.size.height / 2, lessThan(BookSize.a5.height));
   });
 
   testWidgets('large letters', (tester) async {

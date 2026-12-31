@@ -81,6 +81,7 @@ class PlanPage {
     required this.look,
     required this.plan,
     this.pattern = const Leaf(),
+    this.lines = const {},
     Set<PlanSection> also = const {},
     bool strict = false,
   }) : sections = {...look.sections, if (!strict) ...also, if (!strict) ..._used(plan)} {
@@ -94,6 +95,57 @@ class PlanPage {
 
   /// How someone set out the pages from a day on, and how all things of a kind look.
   final Leaf pattern;
+
+  /// The lines someone put on this page or took off it, as [lineMark]s among what's gone from its
+  /// paper. The other lines move up or make room, so it isn't the same as a hole in the page.
+  final Set<String> lines;
+
+  /// A line that's on a page ([there]) or not, whatever the look says. [slot] is the end of the
+  /// names of what's in it.
+  static String lineMark(PlanKind kind, String slot, {required bool there}) =>
+      '$_mark${there ? 'add' : 'off'}.${kind.name}_$slot';
+
+  static final _lineMark = RegExp('^plan\\.(add|off)\\.');
+  static bool _isLineMark(String id) => _lineMark.hasMatch(id);
+  static String _otherMark(String id) =>
+      id.contains('.add.') ? id.replaceFirst('.add.', '.off.') : id.replaceFirst('.off.', '.add.');
+
+  static Set<String> bothMarks(String mark) => {mark, _otherMark(mark)};
+
+  /// [marks] and what of [below] they don't say otherwise.
+  static Set<String> _over(Set<String> marks, Iterable<String> below) => {
+    ...marks,
+    for (final id in below)
+      if (!_isLineMark(id) || !marks.contains(_otherMark(id))) id,
+  };
+
+  late final Set<String> _lines = _over(
+    lines.where(_isLineMark).toSet(),
+    _set ? pattern.paper.gone.where(_isLineMark) : const <String>[],
+  );
+
+  /// Whether there's a line at [slot]; null when nobody said anything about it.
+  bool? _lineAt(PlanKind kind, String slot) => _lines.contains(lineMark(kind, slot, there: true))
+      ? true
+      : _lines.contains(lineMark(kind, slot, there: false))
+      ? false
+      : null;
+
+  /// The hours that lines were put at by hand.
+  Iterable<int> get _addedHours sync* {
+    final start = lineMark(PlanKind.plan, '', there: true);
+    for (final id in _lines) {
+      if (!id.startsWith(start)) continue;
+      final at = int.tryParse(id.substring(start.length));
+      if (at != null && at ~/ 100 < 24 && at % 100 < 60) yield at ~/ 100 * 60 + at % 100;
+    }
+  }
+
+  /// The first row of the tasks that nothing is written on; null when there's none.
+  int? get freeTask => [
+    for (final spot in spots.values)
+      if (spot.kind == PlanKind.task && spot.entry == null) spot.place,
+  ].firstOrNull;
 
   /// A part that was left out later is still on the pages where something was written in it.
   final Set<PlanSection> sections;
@@ -125,6 +177,16 @@ class PlanPage {
 
   /// How many there are that there was no room for.
   int more = 0;
+
+  /// The note is longer than there's room for: only how it begins is on the page.
+  bool get isCut {
+    final note = plan.note?.text;
+    return note != null &&
+        switch (made[noteId]) {
+          Words(:final text) => text != note,
+          _ => false,
+        };
+  }
 
   // ------------------------------------------------------------------ how things look ----
 
@@ -315,6 +377,10 @@ class PlanPage {
     );
     const top = 92.0;
     var bottom = _high - 16;
+    if (plans && look.hours.length > _manyHours) {
+      _plans(_left, tasks || habits || notes || mood ? _half : _right, top, bottom);
+      return _beside(top, bottom, tasks: tasks, habits: habits, notes: notes, mood: mood);
+    }
     if (notes || mood) {
       // Notes have more room when there's nothing above them.
       final high = plans || tasks || habits ? 81.0 : bottom - top;
@@ -323,19 +389,61 @@ class PlanPage {
       bottom -= high + 12;
     }
     final aside = tasks || habits;
-    final half = (_right - _left - 16) / 2;
-    if (plans) _plans(_left, aside ? _left + half : _right, top, bottom);
+    if (plans) _plans(_left, aside ? _half : _right, top, bottom);
     if (!aside) return;
-    final from = plans ? _left + half + 16 : _left;
+    final from = plans ? _half + 16 : _left;
     var end = bottom;
     if (habits) {
-      final across = math.max(1, (_right - from + 6) ~/ 38);
-      final rows = (plan.habits.length / across).ceil();
-      final high = 34.0 + rows * 38 - 5;
+      final (across, high) = _habitRoom(from);
       _habits(from, tasks ? bottom - high : top, across);
       end = bottom - high - 12;
     }
     if (tasks) _tasks(from, _right, top, end);
+  }
+
+  /// The end of the left half, and how many hours fit there above the notes.
+  static const _half = _left + (_right - _left - 16) / 2;
+  static const _manyHours = 16;
+
+  /// How many habits go beside each other from [from] on, and how high they all are.
+  (int, double) _habitRoom(double from) {
+    final across = math.max(1, (_right - from + 6) ~/ 38);
+    return (across, 34.0 + (plan.habits.length / across).ceil() * 38 - 5);
+  }
+
+  /// With so many hours those have the whole left side, and the rest is on the right.
+  void _beside(
+    double top,
+    double bottom, {
+    required bool tasks,
+    required bool habits,
+    required bool notes,
+    required bool mood,
+  }) {
+    const from = _half + 16;
+    final (across, high) = habits ? _habitRoom(from) : (1, 0.0);
+    var room = bottom - top - (habits ? high + 12 : 0) - (mood ? 64 + 12 : 0);
+    // Four tasks at least, and two lines for a note; what's left is for the note.
+    final written = !notes
+        ? 0.0
+        : tasks
+        ? 27 + 27.0 * ((room - 27 - 4 * 27 - 12 - 27) ~/ 27).clamp(2, 8)
+        : room;
+    if (notes) room -= written + 12;
+    var y = top;
+    if (tasks) {
+      _tasks(from, _right, y, y + room);
+      y += room + 12;
+    }
+    if (habits) {
+      _habits(from, y, across);
+      y += high + 12;
+    }
+    if (mood) {
+      _moods(from, y);
+      y += 64 + 12;
+    }
+    if (notes) _notes(from, _right, bottom - written, bottom);
   }
 
   void _head() {
@@ -418,20 +526,34 @@ class PlanPage {
     _ => null,
   };
 
-  static String _slot(int minutes) =>
+  /// How large in a row that's so [high]. With many rows the letters fill them more: they're
+  /// small enough as it is.
+  static double _lettersIn(double high) =>
+      math.min(18, math.max(high * 0.6, math.min(13, high * 0.78)));
+
+  static String slotOf(int minutes) =>
       '${'${minutes ~/ 60}'.padLeft(2, '0')}${'${minutes % 60}'.padLeft(2, '0')}';
 
-  /// As many rows as can be read.
-  static const mostRows = 16;
+  /// As many rows as can be read: every hour of the day, and a few in between.
+  static const mostRows = 30, _mostTasks = 16;
 
   void _plans(double left, double right, double top, double bottom) {
     _title(PlanSection.plan, tr('Schedule'), left, top, right - left);
     // The hours someone wants to see, and those that something is at. An hour with something in
     // it, whatever the minute, needn't be there empty too.
     final taken = {for (final one in plan.plans) (one.begins ?? 0) ~/ 60};
+    final exactly = {for (final one in plan.plans) one.begins ?? 0};
+    final added = {
+      for (final at in _addedHours)
+        if (!exactly.contains(at)) at,
+    };
     var bare = [
+      ...added,
       for (final hour in look.hours)
-        if (!taken.contains(hour ~/ 60)) hour,
+        if (!taken.contains(hour ~/ 60) &&
+            !added.contains(hour) &&
+            _lineAt(PlanKind.plan, slotOf(hour)) != false)
+          hour,
     ];
     // Empty ones make room first.
     final room = math.max(0, mostRows - plan.plans.length);
@@ -445,13 +567,13 @@ class PlanPage {
     if (rows.isEmpty) return;
     final from = top + 27;
     final high = math.min(32.0, (bottom - from) / rows.length);
-    final letters = math.min(18.0, high * 0.6);
+    final letters = _lettersIn(high);
     final whole = rows.every((row) => row.$1 % 60 == 0);
-    final wide = whole ? 23.0 : 40.0;
+    final wide = (whole ? 23.0 : 40.0) * math.max(0.7, letters / 18);
     final seen = <int, int>{};
     for (final (index, (begins, entry)) in rows.indexed) {
       final (y, count) = (from + high * index, seen[begins] = (seen[begins] ?? 0) + 1);
-      final slot = '${_slot(begins)}${count == 1 ? '' : '_$count'}';
+      final slot = '${slotOf(begins)}${count == 1 ? '' : '_$count'}';
       _rule('rule', slot, left, right, y + high);
       _put(
         _words(
@@ -497,13 +619,19 @@ class PlanPage {
     final last = plan.tasks.keys.fold(-1, math.max);
     // Always one to write in, as long as there's room.
     final fits = math.max(1, (bottom - from) ~/ 32);
-    final wanted = math.max(fits, last + 2);
-    final rows = math.min(mostRows, wanted);
-    more += plan.tasks.keys.where((row) => row >= rows).length;
-    final high = math.min(32.0, (bottom - from) / rows);
+    final rows = [
+      for (var row = 0; row < math.max(fits, last + 2); row++)
+        if (plan.tasks.containsKey(row) || _lineAt(PlanKind.task, '$row') != false) row,
+    ];
+    if (rows.length > _mostTasks) {
+      more += rows.skip(_mostTasks).where(plan.tasks.containsKey).length;
+      rows.length = _mostTasks;
+    }
+    if (rows.isEmpty) return;
+    final high = math.min(32.0, (bottom - from) / rows.length);
     final box = math.min(23.0, high * 0.78);
-    for (var row = 0; row < rows; row++) {
-      final (y, entry) = (from + high * row, plan.tasks[row]);
+    for (final (index, row) in rows.indexed) {
+      final (y, entry) = (from + high * index, plan.tasks[row]);
       final at = Offset(left + box / 2, y + high / 2);
       final group = '${_mark}task.$row';
       _rule('line', '$row', left, right, y + high);
@@ -526,7 +654,7 @@ class PlanPage {
           y: y + high / 2,
           w: right - left - box - 7,
           h: high - 1,
-          letters: math.min(18, high * 0.6),
+          letters: _lettersIn(high),
         ),
         PlanSpot(PlanKind.task, entry: entry, place: row),
       );
@@ -628,29 +756,28 @@ class PlanPage {
 
   /// Written on the lines, or closer together when it's more than fits on them.
   Words _onLines(String text, double x, double w, double top, int lines) {
-    const id = '${_mark}note.0';
-    final words = _words(id, '', x: x, y: top, w: w, letters: 18).changed(text: text);
+    final words = _words(noteId, '', x: x, y: top, w: w, letters: 18).changed(text: text);
     final style = words.style;
     // How many rows it takes in letters of [size].
-    int rowsIn(double size) {
-      final row = w / words.pose.scale * 0.93 / size;
-      return text
-          .split('\n')
-          .fold(0, (sum, line) => sum + math.max(1, (_wide(line, style.font) / row).ceil()));
-    }
+    int rowsIn(double size) => _rowsOf(text, style.font, w / words.pose.scale * 0.93 / size);
 
     var letters = style.size / _factor(style.font) / _unit;
     var rows = rowsIn(letters);
-    // On each line while that goes, and in between them after that.
+    // On each line while that goes, and in between them after that; but not so small that it
+    // can't be read.
     var apart = 27.0;
-    for (var closer = 2; rows * apart > lines * 27 + 1 && closer < 7; closer++) {
+    for (var closer = 2; rows * apart > lines * 27 + 1 && closer < 4; closer++) {
       apart = 27 * 2 / (closer + 1);
       letters = math.min(letters, apart * 0.84);
       rows = rowsIn(letters);
     }
+    final most = (lines * 27 + 1) ~/ apart;
+    final shown = _begin(text, style.font, w / words.pose.scale * 0.93 / letters, most);
+    rows = math.min(rows, most);
     final size = _round(letters * _factor(style.font) * _unit);
     final high = apart * rows;
     return words.changed(
+      text: shown,
       style: style.copyWith(size: size, rows: _round(apart * _unit / size)),
       size: Size(words.size.width, high * _unit),
       pose: Pose(
@@ -659,6 +786,46 @@ class PlanPage {
         scale: words.pose.scale,
       ),
     );
+  }
+
+  static const noteId = '${_mark}note.0';
+
+  /// How many rows [text] takes when one has room for so many letters, as wide as they're high.
+  static int _rowsOf(String text, String font, double room) =>
+      text.split('\n').fold(0, (sum, line) => sum + math.max(1, (_wide(line, font) / room).ceil()));
+
+  /// What of [text] goes in [most] rows: all of it, or how it begins.
+  static String _begin(String text, String font, double room, int most) {
+    if (_rowsOf(text, font, room) <= most) return text;
+    var (from, to) = (0, text.length);
+    while (from < to) {
+      final half = (from + to + 1) ~/ 2;
+      _rowsOf('${text.substring(0, half)}…', font, room) <= most ? from = half : to = half - 1;
+    }
+    // Between two words, if there's a space nearby; and never within one sign.
+    final space = text.lastIndexOf(RegExp(r'\s'), from);
+    var end = space > from * 0.6 ? space : from;
+    if (end > 0 && end < text.length && text.codeUnitAt(end) & 0xFC00 == 0xDC00) end--;
+    return '${text.substring(0, end).replaceFirst(RegExp(r'[\s.,;:…]+$'), '')}…';
+  }
+
+  /// Whether [shown] is all of [text], or how it begins.
+  static bool _isOf(String shown, String text) =>
+      shown == text ||
+      shown.length > 1 &&
+          shown.endsWith('…') &&
+          text.startsWith(shown.substring(0, shown.length - 1));
+
+  /// [own] is where someone wants the note: as much of it as there's paper below.
+  Words _noted(Words own, Words fresh) {
+    final text = plan.note?.text;
+    if (text == null) return _retold(own, fresh.text);
+    final Words(:style, :size, :pose) = own;
+    final letter = style.size / _factor(style.font) + style.spacing * style.size;
+    final row = style.size * style.rows * pose.scale;
+    final top = pose.at.dy - size.height * pose.scale / 2;
+    final most = math.max(1, (this.size.height - 3 - top) ~/ row);
+    return _retold(own, _begin(text, style.font, size.width * 0.94 / letter, most));
   }
 
   void _moods(double left, double top) {
@@ -695,7 +862,8 @@ class PlanPage {
   // ------------------------------------------------- what someone made of it, over that ----
 
   /// [own], with what [fresh] says: someone changed how it looks, never what's planned.
-  static Thing _content(Thing own, Thing fresh) => switch ((own, fresh)) {
+  Thing _content(Thing own, Thing fresh) => switch ((own, fresh)) {
+    (final Words own, final Words fresh) when fresh.id == noteId => _noted(own, fresh),
     (final Words own, final Words fresh)
         when _written.contains(roleOf(fresh.id)) || isDated(fresh.id) =>
       _retold(own, fresh.text),
@@ -802,6 +970,18 @@ class PlanPage {
     return false;
   }
 
+  /// Whether [one] is where [other] is and looks like it, whatever they say.
+  static bool _isSet(Words one, Words other) {
+    Offset corner(Words of) => of.pose.outside(-of.size.center(Offset.zero));
+    return (corner(one) - corner(other)).distance < 0.1 &&
+        (one.size.width - other.size.width).abs() < 0.05 &&
+        (one.pose.turn - other.pose.turn).abs() < 0.003 &&
+        (one.pose.scale - other.pose.scale).abs() < 0.005 &&
+        one.locked == other.locked &&
+        one.group == other.group &&
+        '${one.style.toJson()}' == '${other.style.toJson()}';
+  }
+
   static Map<String, Thing> _ownOn(Leaf leaf) => {
     for (final one in leaf.things)
       if (isPlanned(one.id) && !one.printed) one.id: one,
@@ -869,17 +1049,26 @@ class PlanPage {
     }
     final own = _ownOn(leaf);
     final things = <Thing>[];
-    for (final thing in leaf.things) {
+    for (var thing in leaf.things) {
       if (!isPlanned(thing.id)) {
         things.add(thing);
         continue;
       }
       if (thing is Words && _written.contains(roleOf(thing.id))) {
         final before = switch (made[thing.id]) {
-          final Words one => one.text,
-          _ => '',
+          final Words one => one,
+          _ => null,
         };
-        if (thing.text.trim() != before) said[thing.id] = thing.text.trim();
+        final text = thing.text.trim();
+        // Of a long note only how it begins is there: that isn't what it says now.
+        final note = thing.id == noteId ? plan.note?.text : null;
+        if (note == null ? text != (before?.text ?? '') : !_isOf(text, note)) said[thing.id] = text;
+        // Only other words in it: it's still where all of them are.
+        if (before != null && thing.printed && _isSet(thing, before)) {
+          thing = before;
+        } else if (before != null && note != null && _isOf(text, note)) {
+          thing = _noted(thing, before);
+        }
       }
       if (!thing.printed || !made.containsKey(thing.id)) {
         things.add(thing);
@@ -902,10 +1091,12 @@ class PlanPage {
     final (leaf: now, said: _, undone: _) = changedOn(leaf);
     final here = {for (final one in now.things) one.id: one};
     return Leaf(
-      paper: now.paper.without({
-        if (_set) ...pattern.paper.gone.where((id) => !here.containsKey(id)),
-        ...now.paper.gone,
-      }, since: plan.day),
+      paper: now.paper.without(
+        _over(now.paper.gone, [
+          if (_set) ...pattern.paper.gone.where((id) => !here.containsKey(id)),
+        ]),
+        since: plan.day,
+      ),
       things: [
         for (final one in pattern.things)
           if (one.id == everyOne(one.id) ||
@@ -922,10 +1113,11 @@ class PlanPage {
   Leaf asOwn(Leaf leaf) {
     final now = over(leaf);
     return Leaf(
-      paper: now.paper.without({
-        ...now.paper.gone,
-        if (_set) ...pattern.paper.gone.where((id) => !now.things.any((one) => one.id == id)),
-      }),
+      paper: now.paper.without(
+        _over(now.paper.gone, [
+          if (_set) ...pattern.paper.gone.where((id) => !now.things.any((one) => one.id == id)),
+        ]),
+      ),
       things: [
         for (final one in now.things)
           _set && isPlanned(one.id) && _pattern.containsKey(one.id)

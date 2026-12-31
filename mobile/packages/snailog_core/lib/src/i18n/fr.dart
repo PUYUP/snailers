@@ -91,6 +91,9 @@ const french = <String, String>{
   'Add a photo': 'Ajouter une photo',
   'Add a photo to something in your drawer first.':
       'Ajoute d’abord une photo à un objet de ton tiroir.',
+  'Add a plan': 'Ajouter au planning',
+  'Add a task': 'Ajouter une tâche',
+  'Add an empty line': 'Ajouter une ligne vide',
   'Add another photo': 'Ajouter une autre photo',
   'Add caption (tap here)': 'Ajouter une légende (touche ici)',
   'Add design': 'Ajouter un motif',
@@ -118,6 +121,7 @@ const french = <String, String>{
   'After': 'Après',
   'Again': 'Encore',
   'All': 'Tout',
+  'All 24 hours': 'Les 24 heures',
   'All alike': 'Tous ainsi',
   'All caught up': 'Tout est lu',
   'All fonts': 'Toutes les polices',
@@ -532,6 +536,7 @@ const french = <String, String>{
   'Enter your password': 'Saisis ton mot de passe',
   'Erase': 'Gomme',
   'Evening maker': 'Crée le soir',
+  'Every 2 hours': 'Toutes les 2 heures',
   'Every day': 'Tous les jours',
   'Every live session becomes a film, without the snailog logo. Free has 2 a month.':
       'Chaque direct devient un film, sans le logo snailog. La version gratuite en a 2 par mois.',
@@ -1206,6 +1211,7 @@ const french = <String, String>{
   'Put “{name}” in the bin?': 'Mettre « {name} » à la corbeille ?',
   'Quiet for now. Put a hashtag on what you share, and it can be here.': 'C’est calme pour l’instant. Ajoute un hashtag à ce que tu partages : il pourra apparaître ici.',
   'Read': 'Lire',
+  'Read the whole note': 'Lire toute la note',
   'Ready for the main phone': 'Prêt pour le téléphone principal',
   'Real': 'Réel',
   'Recent|order': 'Récents',
@@ -1358,6 +1364,7 @@ const french = <String, String>{
   'Take off the plan': 'Retirer du programme',
   'Take the tab off': 'Retirer l’onglet',
   'Take this colour out': 'Retirer cette couleur',
+  'Take this line off': 'Retirer cette ligne',
   'Take to today': 'Reporter à aujourd’hui',
   'Taken away. The days it was ticked stay.': 'Retirée. Les jours cochés restent.',
   'Taken back: {what}': 'Annulé : {what}',
@@ -1366,8 +1373,8 @@ const french = <String, String>{
   'Taken off the plan.': 'Retiré du programme.',
   'Tap a few things, or drag a box around them.':
       'Touche quelques éléments ou trace un cadre autour.',
-  'Tap a line to write on it, and a box to tick it off.':
-      'Touche une ligne pour écrire, et une case pour la cocher.',
+  'Tap a line to write on it, a box to tick it off. Pull with two fingers to see it larger.':
+      'Touche une ligne pour écrire, une case pour la cocher. Écarte deux doigts pour agrandir.',
   'Tap a page to go to its day, or its dots for all you can do.':
       'Touche une page pour aller à son jour, ou ses points pour tout le reste.',
   'Tap a sticker to stick it on.': 'Touche un sticker pour le coller.',
@@ -1404,6 +1411,7 @@ const french = <String, String>{
   'The full session is on its way': 'La séance entière est en cours d’envoi',
   'The last part of the video couldn’t be kept. What was before it is.':
       'La dernière partie de la vidéo n’a pas pu être gardée. Ce qui la précède l’est.',
+  'The line is off the page.': 'La ligne est retirée.',
   'The microphone can’t be used now. Another app may be using it.':
       'Le micro n’est pas disponible. Une autre application l’utilise peut-être.',
   'The microphone stopped. Tap Resume to go on.':
@@ -1437,6 +1445,7 @@ const french = <String, String>{
   'The video paused because you left the app. What was recorded is kept.':
       'La vidéo est en pause, car tu as quitté l’appli. Ce qui est filmé est gardé.',
   'The video pauses by itself at {degrees} °C': 'La vidéo se met en pause à {degrees} °C',
+  'The whole page': 'La page entière',
   'The whole page back to the planner style': 'Toute la page revient au style du planner',
   'Then a whole year of them.': 'Puis toute une année.',
   'Every page kept, and you know how many stickers are left.':
@@ -1962,6 +1971,8 @@ const french = <String, String>{
   'This journal': 'Ce journal',
   'This journal has another size: what’s on the page is made to fit.':
       'Ce journal a un autre format : le contenu de la page est ajusté.',
+  'This line is on every day. Where do you want it off?':
+      'Cette ligne est là tous les jours. Où la retirer ?',
   'This month': 'Ce mois-ci',
   'This month’s creations are used up. With PRO there’s no limit.':
       'Les créations de ce mois sont épuisées. Avec PRO, il n’y a pas de limite.',

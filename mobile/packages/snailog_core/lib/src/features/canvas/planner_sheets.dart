@@ -61,14 +61,47 @@ class _Planned {
   }
 }
 
+/// Whether something is about one day only; null when it's left as it is.
+Future<bool?> _askWhich(
+  BuildContext context,
+  String title, {
+  required String one,
+  required String all,
+}) => showDialog<bool>(
+  context: context,
+  builder: (context) => AlertDialog(
+    title: Text(title),
+    content: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        FilledButton.tonal(onPressed: () => Navigator.pop(context, true), child: Text(one)),
+        FilledButton.tonal(onPressed: () => Navigator.pop(context, false), child: Text(all)),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
+      ],
+    ),
+  ),
+);
+
+Future<bool?> _askWhichDays(BuildContext context) => _askWhich(
+  context,
+  tr('It comes back. Which ones?'),
+  one: tr('Only this day'),
+  all: tr('This one and all after it'),
+);
+
 /// All about one thing in a planner: what, when, whether the phone rings for it and how often
-/// it comes back. Gives a [_Planned].
+/// it comes back. Gives a [_Planned]. A plan without a word is a line to write on later.
 class _PlanSheet extends ConsumerStatefulWidget {
-  const _PlanSheet({required this.entry, required this.isNew, this.routine});
+  const _PlanSheet({required this.entry, required this.isNew, this.routine, this.isLine = false});
 
   final PlanEntry entry;
   final bool isNew;
   final Routine? routine;
+
+  /// It's about a line that's on the page already.
+  final bool isLine;
 
   @override
   ConsumerState<_PlanSheet> createState() => _PlanSheetState();
@@ -92,6 +125,11 @@ class _PlanSheetState extends ConsumerState<_PlanSheet> {
     final picked = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: start ~/ 60 % 24, minute: start % 60),
+      // As the hours are written on the page.
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+        child: child!,
+      ),
     );
     return picked == null || !mounted ? null : picked.hour * 60 + picked.minute;
   }
@@ -129,30 +167,6 @@ class _PlanSheetState extends ConsumerState<_PlanSheet> {
     if (day != null && mounted) setState(() => _now = _now.but(day: dateOf(day)));
   }
 
-  /// Whether it's about this day only; null when it's left as it is.
-  Future<bool?> _askWhich() => showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(tr('It comes back. Which ones?')),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [
-          FilledButton.tonal(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(tr('Only this day')),
-          ),
-          FilledButton.tonal(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(tr('This one and all after it')),
-          ),
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
-        ],
-      ),
-    ),
-  );
-
   Future<void> _leave({required bool away}) async {
     final text = _text.text.trim();
     final now = away ? null : _now.but(text: text);
@@ -167,7 +181,7 @@ class _PlanSheetState extends ConsumerState<_PlanSheet> {
       if (same) return Navigator.pop(context);
       // Another rhythm can only be for those still to come.
       if (now == null || setEquals(_weekdays, routine.weekdays)) {
-        final which = await _askWhich();
+        final which = await _askWhichDays(context);
         if (which == null || !mounted) return;
         only = which;
       }
@@ -231,6 +245,10 @@ class _PlanSheetState extends ConsumerState<_PlanSheet> {
       ),
     );
   }
+
+  /// Nothing is written: then it can only be a line, on this day or on all of them.
+  bool get _bare => _text.text.trim().isEmpty;
+  bool get _canBare => _plan && widget.isNew && _now.remind == null && (_weekdays?.isEmpty ?? true);
 
   @override
   Widget build(BuildContext context) {
@@ -409,8 +427,10 @@ class _PlanSheetState extends ConsumerState<_PlanSheet> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 FilledButton(
-                  onPressed: _text.text.trim().isEmpty ? null : () => _leave(away: false),
-                  child: Text(tr('Save')),
+                  onPressed: _bare && !_canBare ? null : () => _leave(away: false),
+                  child: Text(
+                    _bare && _canBare && !widget.isLine ? tr('Add an empty line') : tr('Save'),
+                  ),
                 ),
                 if (!widget.isNew)
                   TextButton(

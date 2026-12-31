@@ -91,6 +91,9 @@ const thai = <String, String>{
   'Add a paper journal': 'เพิ่มเจอร์นัลกระดาษ',
   'Add a photo': 'เพิ่มรูป',
   'Add a photo to something in your drawer first.': 'เพิ่มรูปให้ของในลิ้นชักก่อน',
+  'Add a plan': 'เพิ่มกำหนดการ',
+  'Add a task': 'เพิ่มงาน',
+  'Add an empty line': 'เพิ่มบรรทัดว่าง',
   'Add another photo': 'เพิ่มอีกรูป',
   'Add caption (tap here)': 'เพิ่มคำบรรยาย (แตะที่นี่)',
   'Add design': 'เพิ่มลาย',
@@ -118,6 +121,7 @@ const thai = <String, String>{
   'After': 'หลัง',
   'Again': 'อีกครั้ง',
   'All': 'ทั้งหมด',
+  'All 24 hours': 'ครบ 24 ชั่วโมง',
   'All alike': 'เหมือนกันหมด',
   'All caught up': 'อ่านครบแล้ว',
   'All fonts': 'ฟอนต์ทั้งหมด',
@@ -521,6 +525,7 @@ const thai = <String, String>{
   'Enter your password': 'ใส่รหัสผ่านของคุณ',
   'Erase': 'ลบ',
   'Evening maker': 'สายทำตอนเย็น',
+  'Every 2 hours': 'ทุก 2 ชั่วโมง',
   'Every day': 'ทุกวัน',
   'Every live session becomes a film, without the snailog logo. Free has 2 a month.':
       'ทุกไลฟ์กลายเป็นคลิป ไม่มีโลโก้ snailog แบบฟรีได้เดือนละ 2 คลิป',
@@ -1174,6 +1179,7 @@ const thai = <String, String>{
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       'ตอนนี้ยังเงียบอยู่ ลองใส่แฮชแท็กในสิ่งที่คุณแชร์ แล้วอาจได้มาอยู่ตรงนี้',
   'Read': 'อ่านหนังสือ',
+  'Read the whole note': 'อ่านโน้ตทั้งหมด',
   'Ready for the main phone': 'พร้อมให้เครื่องหลักรับ',
   'Real': 'เหมือนจริง',
   'Recent|order': 'ล่าสุด',
@@ -1325,6 +1331,7 @@ const thai = <String, String>{
   'Take off the plan': 'เอาออกจากแผน',
   'Take the tab off': 'แกะแท็บออก',
   'Take this colour out': 'เอาสีนี้ออก',
+  'Take this line off': 'เอาบรรทัดนี้ออก',
   'Take to today': 'ยกมาวันนี้',
   'Taken away. The days it was ticked stay.': 'เอาออกแล้ว วันที่เคยติ๊กไว้ยังอยู่',
   'Taken back: {what}': 'ยกเลิก: {what}',
@@ -1332,7 +1339,8 @@ const thai = <String, String>{
       'ตัดมาจากช่วงรอบ ๆ แต่ละขั้น ลองฟังก่อน แล้วปิดช่วงที่ไม่อยากแชร์',
   'Taken off the plan.': 'เอาออกจากแผนแล้ว',
   'Tap a few things, or drag a box around them.': 'แตะหลายชิ้น หรือลากกรอบล้อมไว้',
-  'Tap a line to write on it, and a box to tick it off.': 'แตะบรรทัดเพื่อเขียน แตะช่องเพื่อติ๊ก',
+  'Tap a line to write on it, a box to tick it off. Pull with two fingers to see it larger.':
+      'แตะบรรทัดเพื่อเขียน แตะช่องเพื่อติ๊ก กางสองนิ้วเพื่อดูให้ใหญ่ขึ้น',
   'Tap a page to go to its day, or its dots for all you can do.':
       'แตะหน้าเพื่อไปวันนั้น หรือแตะจุดเพื่อดูทุกอย่างที่ทำได้',
   'Tap a sticker to stick it on.': 'แตะสติกเกอร์เพื่อติด',
@@ -1368,6 +1376,7 @@ const thai = <String, String>{
   'The full session is on its way': 'กำลังส่งทั้งเซสชัน',
   'The last part of the video couldn’t be kept. What was before it is.':
       'เก็บส่วนสุดท้ายของวิดีโอไม่ได้ ส่วนก่อนหน้ายังอยู่',
+  'The line is off the page.': 'เอาบรรทัดออกแล้ว',
   'The microphone can’t be used now. Another app may be using it.':
       'ตอนนี้ใช้ไมโครโฟนไม่ได้ อาจมีแอปอื่นใช้อยู่',
   'The microphone stopped. Tap Resume to go on.': 'ไมโครโฟนหยุดแล้ว แตะ “อัดต่อ” เพื่อทำต่อ',
@@ -1398,6 +1407,7 @@ const thai = <String, String>{
   'The video paused because you left the app. What was recorded is kept.':
       'วิดีโอหยุดชั่วคราวเพราะคุณออกจากแอป ส่วนที่ถ่ายไว้ยังอยู่',
   'The video pauses by itself at {degrees} °C': 'วิดีโอจะหยุดชั่วคราวเองที่ {degrees} °C',
+  'The whole page': 'ทั้งหน้า',
   'The whole page back to the planner style': 'คืนทั้งหน้าเป็นสไตล์ของแพลนเนอร์',
   'Then a whole year of them.': 'แล้วก็ครบหนึ่งปีเต็ม',
   'Every page kept, and you know how many stickers are left.':
@@ -1913,6 +1923,7 @@ const thai = <String, String>{
   'This journal': 'เจอร์นัลนี้',
   'This journal has another size: what’s on the page is made to fit.':
       'เจอร์นัลนี้มีขนาดต่างกัน เนื้อหาในหน้าจะถูกปรับให้พอดี',
+  'This line is on every day. Where do you want it off?': 'บรรทัดนี้มีทุกวัน จะเอาออกจากที่ไหน',
   'This month': 'เดือนนี้',
   'This month’s creations are used up. With PRO there’s no limit.':
       'ใช้สิทธิ์ผลงานของเดือนนี้หมดแล้ว ถ้าเป็น PRO จะไม่จำกัด',

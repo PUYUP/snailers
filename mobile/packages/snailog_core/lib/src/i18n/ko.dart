@@ -87,6 +87,9 @@ const korean = <String, String>{
   'Add a paper journal': '종이 저널 추가',
   'Add a photo': '사진 추가',
   'Add a photo to something in your drawer first.': '먼저 서랍 속 물건에 사진을 추가해 주세요.',
+  'Add a plan': '일정 추가',
+  'Add a task': '할 일 추가',
+  'Add an empty line': '빈 줄 추가',
   'Add another photo': '다른 사진 추가',
   'Add caption (tap here)': '설명 추가 (여기를 탭)',
   'Add design': '디자인 추가',
@@ -114,6 +117,7 @@ const korean = <String, String>{
   'After': '뒤',
   'Again': '다시',
   'All': '전체',
+  'All 24 hours': '24시간 모두',
   'All alike': '모두 이렇게',
   'All caught up': '모두 확인했어요',
   'All fonts': '모든 글꼴',
@@ -507,6 +511,7 @@ const korean = <String, String>{
   'Enter your password': '비밀번호를 입력해 주세요',
   'Erase': '지우개',
   'Evening maker': '저녁에 만드는 사람',
+  'Every 2 hours': '2시간마다',
   'Every day': '매일',
   'Every live session becomes a film, without the snailog logo. Free has 2 a month.':
       '모든 라이브가 snailog 로고 없는 영상이 돼요. 무료는 한 달에 2개예요.',
@@ -1142,6 +1147,7 @@ const korean = <String, String>{
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       '아직 조용해요. 공유할 때 해시태그를 달면 여기에 나올 수 있어요.',
   'Read': '책 읽기',
+  'Read the whole note': '메모 전체 읽기',
   'Ready for the main phone': '주 휴대폰이 받을 준비 완료',
   'Real': '그대로',
   'Recent|order': '최신순',
@@ -1291,6 +1297,7 @@ const korean = <String, String>{
   'Take off the plan': '계획에서 빼기',
   'Take the tab off': '탭 떼기',
   'Take this colour out': '이 색 빼기',
+  'Take this line off': '이 줄 빼기',
   'Take to today': '오늘로 가져오기',
   'Taken away. The days it was ticked stay.': '없앴어요. 체크한 날은 남아 있어요.',
   'Taken back: {what}': '취소함: {what}',
@@ -1298,7 +1305,8 @@ const korean = <String, String>{
       '단계마다 앞뒤 소리를 담았어요. 먼저 들어 보고 공유하고 싶지 않은 것은 꺼 주세요.',
   'Taken off the plan.': '계획에서 뺐어요.',
   'Tap a few things, or drag a box around them.': '몇 개를 탭하거나 둘레를 끌어 고르세요.',
-  'Tap a line to write on it, and a box to tick it off.': '줄을 탭하면 쓰고, 상자를 탭하면 체크해요.',
+  'Tap a line to write on it, a box to tick it off. Pull with two fingers to see it larger.':
+      '줄을 탭하면 쓰고, 상자를 탭하면 체크해요. 두 손가락으로 벌리면 크게 보여요.',
   'Tap a page to go to its day, or its dots for all you can do.':
       '페이지를 탭하면 그날로, 점을 탭하면 할 수 있는 일이 나와요.',
   'Tap a sticker to stick it on.': '스티커를 탭하면 붙어요.',
@@ -1332,6 +1340,7 @@ const korean = <String, String>{
   'The full session is on its way': '전체 세션을 보내는 중',
   'The last part of the video couldn’t be kept. What was before it is.':
       '동영상의 마지막 부분을 저장하지 못했어요. 그 앞은 남아 있어요.',
+  'The line is off the page.': '줄을 뺐어요.',
   'The microphone can’t be used now. Another app may be using it.':
       '지금은 마이크를 쓸 수 없어요. 다른 앱이 쓰고 있을 수 있어요.',
   'The microphone stopped. Tap Resume to go on.': '마이크가 멈췄어요. 계속하려면 ‘계속 녹음’을 누르세요.',
@@ -1360,6 +1369,7 @@ const korean = <String, String>{
   'The video paused because you left the app. What was recorded is kept.':
       '앱을 벗어나서 동영상이 일시 정지됐어요. 촬영한 것은 남아 있어요.',
   'The video pauses by itself at {degrees} °C': '{degrees} °C가 되면 동영상이 저절로 멈춰요',
+  'The whole page': '페이지 전체',
   'The whole page back to the planner style': '페이지 전체를 플래너 스타일로 되돌리기',
   'Then a whole year of them.': '그리고 어느새 한 해가 가득.',
   'Every page kept, and you know how many stickers are left.':
@@ -1863,6 +1873,7 @@ const korean = <String, String>{
   'This journal': '이 저널',
   'This journal has another size: what’s on the page is made to fit.':
       '이 저널은 크기가 달라요. 페이지 내용은 알맞게 맞춰져요.',
+  'This line is on every day. Where do you want it off?': '이 줄은 매일 있어요. 어디에서 뺄까요?',
   'This month': '이번 달',
   'This month’s creations are used up. With PRO there’s no limit.': '이번 달 작품을 다 썼어요. PRO는 제한이 없어요.',
   'This one and all after it': '이날과 이후 모두',

@@ -91,6 +91,9 @@ const italian = <String, String>{
   'Add a photo': 'Aggiungi una foto',
   'Add a photo to something in your drawer first.':
       'Prima aggiungi una foto a qualcosa nel tuo cassetto.',
+  'Add a plan': 'Aggiungi un impegno',
+  'Add a task': 'Aggiungi un’attività',
+  'Add an empty line': 'Aggiungi una riga vuota',
   'Add another photo': 'Aggiungi un’altra foto',
   'Add caption (tap here)': 'Aggiungi didascalia (tocca qui)',
   'Add design': 'Aggiungi disegno',
@@ -118,6 +121,7 @@ const italian = <String, String>{
   'After': 'Dopo',
   'Again': 'Di nuovo',
   'All': 'Tutto',
+  'All 24 hours': 'Tutte le 24 ore',
   'All alike': 'Tutti così',
   'All caught up': 'Tutto letto',
   'All fonts': 'Tutti i font',
@@ -532,6 +536,7 @@ const italian = <String, String>{
   'Enter your password': 'Inserisci la tua password',
   'Erase': 'Cancella',
   'Evening maker': 'Crea la sera',
+  'Every 2 hours': 'Ogni 2 ore',
   'Every day': 'Ogni giorno',
   'Every live session becomes a film, without the snailog logo. Free has 2 a month.':
       'Ogni live diventa un film, senza il logo snailog. Gratis ne hai 2 al mese.',
@@ -1204,6 +1209,7 @@ const italian = <String, String>{
   'Quiet for now. Put a hashtag on what you share, and it can be here.':
       'Per ora è tutto tranquillo. Metti un hashtag a ciò che condividi e potrà comparire qui.',
   'Read': 'Leggere',
+  'Read the whole note': 'Leggi tutta la nota',
   'Ready for the main phone': 'Pronta per il telefono principale',
   'Real': 'Reale',
   'Recent|order': 'Recenti',
@@ -1356,6 +1362,7 @@ const italian = <String, String>{
   'Take off the plan': 'Togli dal programma',
   'Take the tab off': 'Togli la linguetta',
   'Take this colour out': 'Togli questo colore',
+  'Take this line off': 'Togli questa riga',
   'Take to today': 'Porta a oggi',
   'Taken away. The days it was ticked stay.': 'Tolta. I giorni spuntati restano.',
   'Taken back: {what}': 'Annullato: {what}',
@@ -1364,8 +1371,8 @@ const italian = <String, String>{
   'Taken off the plan.': 'Tolto dal programma.',
   'Tap a few things, or drag a box around them.':
       'Tocca alcune cose o traccia un riquadro intorno.',
-  'Tap a line to write on it, and a box to tick it off.':
-      'Tocca una riga per scrivere e una casella per spuntarla.',
+  'Tap a line to write on it, a box to tick it off. Pull with two fingers to see it larger.':
+      'Tocca una riga per scrivere, una casella per spuntarla. Allarga due dita per ingrandire.',
   'Tap a page to go to its day, or its dots for all you can do.':
       'Tocca una pagina per andare al suo giorno, o i puntini per tutto il resto.',
   'Tap a sticker to stick it on.': 'Tocca uno sticker per attaccarlo.',
@@ -1401,6 +1408,7 @@ const italian = <String, String>{
   'The full session is on its way': 'La sessione completa è in arrivo',
   'The last part of the video couldn’t be kept. What was before it is.':
       'L’ultima parte del video non è stata salvata. Quello che c’era prima resta.',
+  'The line is off the page.': 'La riga è stata tolta.',
   'The microphone can’t be used now. Another app may be using it.':
       'Il microfono ora non è disponibile. Forse lo sta usando un’altra app.',
   'The microphone stopped. Tap Resume to go on.':
@@ -1434,6 +1442,7 @@ const italian = <String, String>{
   'The video paused because you left the app. What was recorded is kept.':
       'Il video è in pausa perché hai lasciato l’app. Ciò che è registrato resta.',
   'The video pauses by itself at {degrees} °C': 'Il video va in pausa da solo a {degrees} °C',
+  'The whole page': 'Tutta la pagina',
   'The whole page back to the planner style': 'Tutta la pagina torna allo stile del planner',
   'Then a whole year of them.': 'Poi un anno intero.',
   'Every page kept, and you know how many stickers are left.':
@@ -1956,6 +1965,8 @@ const italian = <String, String>{
   'This journal': 'Questo journal',
   'This journal has another size: what’s on the page is made to fit.':
       'Questo journal ha un altro formato: il contenuto della pagina viene adattato.',
+  'This line is on every day. Where do you want it off?':
+      'Questa riga c’è ogni giorno. Da dove la togli?',
   'This month': 'Questo mese',
   'This month’s creations are used up. With PRO there’s no limit.':
       'Le creazioni di questo mese sono finite. Con PRO non c’è limite.',

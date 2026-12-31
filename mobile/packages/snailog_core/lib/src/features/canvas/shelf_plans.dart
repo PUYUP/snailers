@@ -93,6 +93,7 @@ extension Planning on Shelf {
     look: plans.looks[book.id]!,
     plan: plans.on(book.id, day),
     pattern: await read('$patternMark${book.id}'),
+    lines: leaf?.paper.gone ?? const {},
     also: {
       for (final thing in leaf?.things ?? const <Thing>[])
         if (isPlanned(thing.id) && !thing.printed) ?PlanPage.sectionOf(thing.id),
@@ -207,6 +208,61 @@ extension Planning on Shelf {
 
   Future<Undo> dropEntry(PlanEntry one) =>
       plan(_entry(one, null), on: _planner(one.planner), day: one.day);
+
+  /// Puts lines on the page of [day] or takes them off it, by the marks of [PlanPage.lineMark];
+  /// and [changes] what's planned along with that. Nothing is said any more about the others of
+  /// [about]. On the other days nothing changes.
+  Future<Undo> setLines(
+    Book book,
+    DateTime day,
+    Set<String> marks, {
+    Map<String, Json?> changes = const {},
+    Set<String> about = const {},
+  }) async {
+    final page = planPage(book.id, day);
+    final all = {...about, for (final mark in marks) ...PlanPage.bothMarks(mark)};
+    final undo = await plan(changes, on: book, day: day);
+    Future<void> put(Set<String> marks) async {
+      final leaf = await read(page);
+      final gone = {...leaf.paper.gone.where((id) => !all.contains(id)), ...marks};
+      await write(page, Leaf(paper: leaf.paper.without(gone), things: leaf.things));
+      await renew(page);
+      await save();
+    }
+
+    final before = (await read(page)).paper.gone.intersection(all);
+    await put(marks);
+    return () async {
+      await undo();
+      await put(before);
+    };
+  }
+
+  /// One hour more with a line on every page, or one less; and so it is on that of [day] as well.
+  Future<Undo> setHours(Book book, DateTime day, {int? off, int? on}) async {
+    final look = plans.looks[book.id]!;
+    final hours = {...look.hours}..remove(off);
+    if (on != null) hours.add(on);
+    final about = {
+      for (final at in [?off, ?on])
+        ...PlanPage.bothMarks(PlanPage.lineMark(PlanKind.plan, PlanPage.slotOf(at), there: true)),
+    };
+    final undos = [
+      await restyle(book, look.but(hours: [...hours]..sort()), day),
+    ];
+    final pattern = await read('$patternMark${book.id}');
+    final gone = pattern.paper.gone.difference(about);
+    if (gone.length != pattern.paper.gone.length) {
+      final now = Leaf(paper: pattern.paper.without(gone), things: pattern.things);
+      undos.add(await _setPattern(book, now));
+    }
+    undos.add(await setLines(book, day, const {}, about: about));
+    return () async {
+      for (final undo in undos.reversed) {
+        await undo();
+      }
+    };
+  }
 
   /// What wasn't done goes to the first free rows of [day].
   Future<Undo> takeAlong(List<PlanEntry> left, Book book, DateTime day) {
@@ -331,7 +387,14 @@ extension Planning on Shelf {
       if (one == null || changes.containsKey('entry ${one.id}')) continue;
       changes['entry ${one.id}'] = one.but(done: false).toJson();
     }
-    if (changes.isEmpty) return (leaf: now, other: false);
+    if (changes.isEmpty) {
+      // A long note that has more room now, or less.
+      String? note(Leaf of) => [
+        for (final one in of.things.whereType<Words>())
+          if (one.id == PlanPage.noteId) one.text,
+      ].firstOrNull;
+      return (leaf: now, other: note(now) != note(leaf));
+    }
     for (final MapEntry(key: name, value: data) in changes.entries) {
       plans.take('entry', name.substring('entry '.length), data);
     }
