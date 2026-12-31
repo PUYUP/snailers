@@ -3802,8 +3802,8 @@ class _BooksSheetState extends ConsumerState<_BooksSheet> with _Makers {
             _PageTitle(_shelf, page, number: number, size: book.size),
             _Doings([
               (
-                Icons.bookmark_border_rounded,
-                tr('Mark'),
+                _shelf.tabOf(page) == null ? Icons.bookmark_border_rounded : Icons.bookmark_rounded,
+                _shelf.tabOf(page) == null ? tr('Mark') : tr('Edit tab'),
                 () => Navigator.pop(context, () async {
                   final did = await _markPages(book, [page]);
                   if (mounted) setState(() {});

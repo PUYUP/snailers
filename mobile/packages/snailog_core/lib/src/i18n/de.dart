@@ -483,6 +483,7 @@ const german = <String, String>{
   'Edit photo': 'Foto bearbeiten',
   'Edit profile': 'Profil bearbeiten',
   'Edit purchase': 'Kauf bearbeiten',
+  'Edit tab': 'Markierung ändern',
   'Edit the book': 'Buch bearbeiten',
   'Edit the post': 'Beitrag bearbeiten',
   'Edit {toLowerCase}': '{toLowerCase} bearbeiten',

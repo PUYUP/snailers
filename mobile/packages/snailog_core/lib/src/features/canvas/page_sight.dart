@@ -283,7 +283,11 @@ class _PageSheet extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           _Doings([
-            (Icons.bookmark_border_rounded, tr('Mark'), () => done(onMark)),
+            // It has a tab already: that one is changed or taken off.
+            if (shelf.tabOf(page) == null)
+              (Icons.bookmark_border_rounded, tr('Mark'), () => done(onMark))
+            else
+              (Icons.bookmark_rounded, tr('Edit tab'), () => done(onMark)),
             (Icons.drive_file_move_outline, tr('Move'), () => done(onMove)),
             (Icons.copy_rounded, tr('Copy'), () => done(onCopy)),
             (Icons.delete_outline_rounded, tr('Bin'), () => done(onTear)),

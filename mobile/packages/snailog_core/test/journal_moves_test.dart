@@ -562,7 +562,9 @@ void main() {
     // Taken off, and on again at once.
     await tester.longPress(find.text('Beach').first);
     await settle(tester, 4);
-    await tap(tester, find.text('Mark'));
+    expect(find.text('Mark'), findsNothing, reason: 'it has one');
+    await save(tester, 'tab5');
+    await tap(tester, find.text('Edit tab'));
     await tap(tester, find.text('Take the tab off'));
     expect(shelf.tabOf('p5'), isNull);
     expect(find.text('Marked'), findsNothing);
@@ -634,7 +636,7 @@ void main() {
     await roll(tester, find.byTooltip('Pilihan untuk halaman ini').first);
     await tap(tester, find.byTooltip('Pilihan untuk halaman ini').first);
     await save(tester, 'tab8');
-    await tap(tester, find.text('Tandai'));
+    await tap(tester, find.text('Edit tanda'));
     await save(tester, 'tab9');
     expect(tester.takeException(), isNull);
   });

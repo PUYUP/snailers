@@ -941,6 +941,7 @@ class _JournalPagesPageState extends ConsumerState<JournalPagesPage>
           setState(() => _chosen = chosen.length == all.length ? {} : all);
         },
         onMark: () => unawaited(_mark(_inOrder(chosen))),
+        marked: chosen.isNotEmpty && chosen.every((page) => _shelf.tabOf(page) != null),
       ),
       null => AppBar(
         backgroundColor: _table(context),

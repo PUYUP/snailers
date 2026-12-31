@@ -455,6 +455,7 @@ const japanese = <String, String>{
   'Edit photo': '写真を編集',
   'Edit profile': 'プロフィールを編集',
   'Edit purchase': '購入を編集',
+  'Edit tab': '目印を変更',
   'Edit the book': 'ノートを編集',
   'Edit the post': '投稿を編集',
   'Edit {toLowerCase}': '{toLowerCase}を編集',

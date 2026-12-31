@@ -485,7 +485,9 @@ class _TabSheetState extends State<_TabSheet> {
                   spacing: 6,
                   children: [
                     Text(
-                      count == 1
+                      _now.every((tab) => tab != null)
+                          ? tr('Edit tab')
+                          : count == 1
                           ? tr('Mark page {number}', {
                               'number': widget.book.pages.indexOf(page) + 1,
                             })

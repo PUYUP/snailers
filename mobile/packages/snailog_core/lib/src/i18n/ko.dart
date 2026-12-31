@@ -455,6 +455,7 @@ const korean = <String, String>{
   'Edit photo': '사진 편집',
   'Edit profile': '프로필 편집',
   'Edit purchase': '구매 편집',
+  'Edit tab': '탭 수정',
   'Edit the book': '노트 편집',
   'Edit the post': '게시물 수정',
   'Edit {toLowerCase}': '{toLowerCase} 편집',

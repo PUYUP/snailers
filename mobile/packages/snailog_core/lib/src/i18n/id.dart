@@ -479,6 +479,7 @@ const indonesian = <String, String>{
   'Edit photo': 'Ubah foto',
   'Edit profile': 'Ubah profil',
   'Edit purchase': 'Ubah pembelian',
+  'Edit tab': 'Edit tanda',
   'Edit the book': 'Ubah buku',
   'Edit the post': 'Ubah kiriman',
   'Edit {toLowerCase}': 'Ubah {toLowerCase}',

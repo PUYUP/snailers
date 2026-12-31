@@ -480,6 +480,7 @@ const polish = <String, String>{
   'Edit photo': 'Edytuj zdjęcie',
   'Edit profile': 'Edytuj profil',
   'Edit purchase': 'Edytuj zakup',
+  'Edit tab': 'Zmień zakładkę',
   'Edit the book': 'Edytuj zeszyt',
   'Edit the post': 'Edytuj post',
   'Edit {toLowerCase}': 'Edytuj: {toLowerCase}',

@@ -479,6 +479,7 @@ const french = <String, String>{
   'Edit photo': 'Modifier la photo',
   'Edit profile': 'Modifier le profil',
   'Edit purchase': 'Modifier l’achat',
+  'Edit tab': 'Modifier l’onglet',
   'Edit the book': 'Modifier le carnet',
   'Edit the post': 'Modifier la publication',
   'Edit {toLowerCase}': 'Modifier : {toLowerCase}',

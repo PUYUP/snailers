@@ -479,6 +479,7 @@ const italian = <String, String>{
   'Edit photo': 'Modifica foto',
   'Edit profile': 'Modifica profilo',
   'Edit purchase': 'Modifica acquisto',
+  'Edit tab': 'Modifica linguetta',
   'Edit the book': 'Modifica il quaderno',
   'Edit the post': 'Modifica il post',
   'Edit {toLowerCase}': 'Modifica {toLowerCase}',

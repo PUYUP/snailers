@@ -478,6 +478,7 @@ const portuguese = <String, String>{
   'Edit photo': 'Editar foto',
   'Edit profile': 'Editar perfil',
   'Edit purchase': 'Editar compra',
+  'Edit tab': 'Editar aba',
   'Edit the book': 'Editar o caderno',
   'Edit the post': 'Editar a publicação',
   'Edit {toLowerCase}': 'Editar {toLowerCase}',

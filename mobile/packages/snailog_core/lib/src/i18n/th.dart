@@ -469,6 +469,7 @@ const thai = <String, String>{
   'Edit photo': 'แก้ไขรูป',
   'Edit profile': 'แก้ไขโปรไฟล์',
   'Edit purchase': 'แก้ไขการซื้อ',
+  'Edit tab': 'แก้ไขแท็บ',
   'Edit the book': 'แก้ไขสมุด',
   'Edit the post': 'แก้ไขโพสต์',
   'Edit {toLowerCase}': 'แก้ไข{toLowerCase}',

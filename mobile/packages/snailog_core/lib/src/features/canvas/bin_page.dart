@@ -431,13 +431,15 @@ class _BinnedSheet extends StatelessWidget {
   }
 }
 
-/// While things are chosen: how many, all of them, or none after all.
+/// While things are chosen: how many, all of them, or none after all. [marked]: all that are
+/// chosen have a tab already.
 AppBar _chosenBar(
   BuildContext context,
   int count, {
   required VoidCallback onNone,
   required VoidCallback? onAll,
   VoidCallback? onMark,
+  bool marked = false,
 }) => AppBar(
   backgroundColor: _table(context),
   leading: IconButton(
@@ -449,9 +451,9 @@ AppBar _chosenBar(
   actions: [
     if (onMark != null)
       IconButton(
-        tooltip: tr('Mark'),
+        tooltip: marked ? tr('Edit tab') : tr('Mark'),
         onPressed: count == 0 ? null : onMark,
-        icon: const Icon(Icons.bookmark_border_rounded),
+        icon: Icon(marked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded),
       ),
     IconButton(
       tooltip: tr('Choose all'),

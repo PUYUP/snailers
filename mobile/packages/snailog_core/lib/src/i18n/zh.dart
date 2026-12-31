@@ -446,6 +446,7 @@ const chinese = <String, String>{
   'Edit photo': '編輯照片',
   'Edit profile': '編輯個人檔案',
   'Edit purchase': '編輯購買紀錄',
+  'Edit tab': '編輯標籤',
   'Edit the book': '編輯本子',
   'Edit the post': '編輯貼文',
   'Edit {toLowerCase}': '編輯{toLowerCase}',

@@ -480,6 +480,7 @@ const malay = <String, String>{
   'Edit photo': 'Edit foto',
   'Edit profile': 'Edit profil',
   'Edit purchase': 'Edit pembelian',
+  'Edit tab': 'Edit tanda',
   'Edit the book': 'Ubah buku',
   'Edit the post': 'Ubah siaran',
   'Edit {toLowerCase}': 'Edit {toLowerCase}',
